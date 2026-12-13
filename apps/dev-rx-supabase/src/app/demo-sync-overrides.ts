@@ -25,7 +25,7 @@ export const VISITOR_LOCAL_ONLY_ENTITIES = [Todo, ...ORDER_ENTITIES] as const;
  * 按身份给出的同步覆盖
  *
  * @param session - 远端模式的会话；本地模式（没有 Supabase 配置）为 `undefined`，此时根本不连远端
- * @returns 交给 `RxDBOptions.syncOverrides` 的覆盖
+ * @returns 交给 `AiaoRxOptions.syncOverrides` 的覆盖
  *
  * @remarks
  * - 商品：按授权分区同步（US-033），规则在每轮拉取时读当前关注的分类。

@@ -142,7 +142,7 @@ export const CLIENT_ID_HEADER = 'x-client-id';
  * 而通道的缺省是产品行为，不是被守护的默认值。
  *
  * 判据写成 `!== '0'` 而不是 `=== '1'`：这个函数只决定**开页那一刻**的状态，
- * 通道随后归页面上的开关管（`RxDBAdapterHttp.startChangeFeed()` / `stopChangeFeed()`）。
+ * 通道随后归页面上的开关管（`AiaoRxAdapterHttp.startChangeFeed()` / `stopChangeFeed()`）。
  * 一个只用来关掉它的参数，语义上是「例外」而不是「取值」，`=== '1'` 会让
  * `?changefeed=true` 这种手敲出来的写法静默关掉通道。
  *

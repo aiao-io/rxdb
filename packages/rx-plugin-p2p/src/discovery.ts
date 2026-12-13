@@ -85,12 +85,12 @@ export const toSyncManifestDocument = (record: P2PManifestRecord): Record<string
 });
 
 /**
- * 将 wire 清单映射成 RxDB 实体行。
+ * 将 wire 清单映射成 AiaoRx 实体行。
  *
  * `EntityBase.updatedAt` 是 Date；传输协议里的 updatedAt 是 epoch milliseconds。
  * 两种形状必须显式转换，避免把 number 直接塞进实体的日期字段。
  */
-export const toRxDBManifestDocument = (record: P2PManifestRecord): Record<string, unknown> => ({
+export const toAiaoRxManifestDocument = (record: P2PManifestRecord): Record<string, unknown> => ({
   ...toSyncManifestDocument(record),
   updatedAt: new Date(record.updatedAt)
 });

@@ -2,7 +2,7 @@
  * US-208 AC#4：桌面 PGlite 适配器 × 加密字段的五套共享契约。
  *
  * @remarks
- * 加密不是桌面 PGlite 适配器自己的实现——它继承 `RxDBAdapterPGlite`，只把
+ * 加密不是桌面 PGlite 适配器自己的实现——它继承 `AiaoRxAdapterPGlite`，只把
  * `createClient()` 一个接缝换成了走 IPC 的客户端。所以这个文件不写新逻辑，只接线：
  * 要证明的是「换掉传输层之后行为一字不差」，而不是某段桌面专属的加密代码。
  *

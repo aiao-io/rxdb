@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
@@ -90,7 +90,7 @@ describe('TreeFileLazyStore.treeNodes', () => {
         FileSearchService,
         FileDragDropService,
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: {
             entityManager: { saveMany: vi.fn(), removeMany, getRepository: vi.fn(() => ({ reorder })) }
           }
@@ -194,8 +194,9 @@ describe('TreeFileLazyStore.treeNodes', () => {
     await store.addBatch(3);
     random.mockRestore();
 
-    const entityManager = (TestBed.inject(RxDB) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } })
-      .entityManager;
+    const entityManager = (
+      TestBed.inject(AiaoRx) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } }
+    ).entityManager;
     expect(entityManager.saveMany).toHaveBeenCalledOnce();
     expect(entityManager.saveMany.mock.calls[0][0]).toHaveLength(3);
     expect(store.expandedFileIds()).toEqual(new Set());
@@ -212,8 +213,9 @@ describe('TreeFileLazyStore.treeNodes', () => {
     await store.addBatch(20);
     random.mockRestore();
 
-    const entityManager = (TestBed.inject(RxDB) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } })
-      .entityManager;
+    const entityManager = (
+      TestBed.inject(AiaoRx) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } }
+    ).entityManager;
     const saved = entityManager.saveMany.mock.calls[0][0] as object[];
     expect(saved).toHaveLength(20);
     expect(saved.some(file => Object.hasOwn(file, 'sortOrder'))).toBe(false);
@@ -224,8 +226,9 @@ describe('TreeFileLazyStore.treeNodes', () => {
     roots.next([root]);
     const store = TestBed.inject(TreeFileLazyStore<typeof SortableFileLarge>);
     store.expandNode(root.id);
-    const entityManager = (TestBed.inject(RxDB) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } })
-      .entityManager;
+    const entityManager = (
+      TestBed.inject(AiaoRx) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } }
+    ).entityManager;
     entityManager.saveMany.mockRejectedValueOnce(new Error('quota exceeded'));
 
     await expect(store.addBatch(2)).rejects.toThrow('quota exceeded');
@@ -240,8 +243,9 @@ describe('TreeFileLazyStore.treeNodes', () => {
   it('批量添加途中页面销毁：收尾不再重建订阅', async () => {
     roots.next([makeFile('root', '根', null, 'folder', true)]);
     const store = TestBed.inject(TreeFileLazyStore<typeof SortableFileLarge>);
-    const entityManager = (TestBed.inject(RxDB) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } })
-      .entityManager;
+    const entityManager = (
+      TestBed.inject(AiaoRx) as unknown as { entityManager: { saveMany: ReturnType<typeof vi.fn> } }
+    ).entityManager;
     let finishSave!: () => void;
     entityManager.saveMany.mockReturnValueOnce(new Promise<void>(resolve => (finishSave = resolve)));
 

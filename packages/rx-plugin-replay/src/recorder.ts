@@ -1,7 +1,7 @@
 import type { eventWithTime } from '@rrweb/types';
 import type { recordOptions } from 'rrweb';
 import { REPLAY_MARKER_TAGS, type ReplayMarkerPayloads, type ReplayTruncatedCode } from './markers.js';
-import type { ResolvedReplayOptions, RxDBReplayRecordOptions } from './options.js';
+import type { AiaoRxReplayRecordOptions, ResolvedReplayOptions } from './options.js';
 import type { ReplayAppendResult, ReplayEventEntry } from './store.js';
 
 /**
@@ -34,7 +34,7 @@ export interface ReplayRecorderOptions {
   /** 第一条事件的 `seq`；新会话为 0，续录时取会话行与暂存里较大的那个。 */
   readonly nextSeq: number;
   readonly flush: ResolvedReplayOptions['flush'];
-  readonly recordOptions: RxDBReplayRecordOptions;
+  readonly recordOptions: AiaoRxReplayRecordOptions;
   /** 截断或失败时调用一次；之后录制器不再收事件。 */
   readonly onEnd: (end: ReplayRecorderEnd) => void;
 }

@@ -17,9 +17,9 @@ import * as vue from 'vue';
 import { compileScript, parse } from 'vue/compiler-sfc';
 import { useEntityChange } from '../use-entity-change';
 
-const rxdbMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
+const rxMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
 
-vi.mock('@aiao/rx', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
+vi.mock('@aiao/rx', () => ({ getEntityStatus: rxMocks.getEntityStatus }));
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path: string): string => readFileSync(resolve(PACKAGE_ROOT, path), 'utf8');
@@ -60,8 +60,8 @@ describe('useEntityChange 文档示例（RV-01a1bb334bed）', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     patches = new Subject<void>();
-    rxdbMocks.getEntityStatus.mockReset();
-    rxdbMocks.getEntityStatus.mockReturnValue({ patches$: patches.asObservable() });
+    rxMocks.getEntityStatus.mockReset();
+    rxMocks.getEntityStatus.mockReturnValue({ patches$: patches.asObservable() });
   });
 
   afterEach(() => {

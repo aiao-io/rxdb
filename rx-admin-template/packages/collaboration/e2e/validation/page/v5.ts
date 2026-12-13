@@ -35,7 +35,7 @@ function canonical(records: Records): string {
 }
 
 const typeOf = (space: TeamDatabase, entity: string): EntityType =>
-  space.rxdb.config.entities.find(type => getEntityMetadata(type).name === entity)!;
+  space.rx.config.entities.find(type => getEntityMetadata(type).name === entity)!;
 
 /** 带系统字段的记录（导入的版本里与客户端形成的一样带审计字段）。 */
 function stamped(records: Records): Records {
@@ -53,7 +53,7 @@ function stamped(records: Records): Records {
 
 /** 合并结果相对 T 的差异作为一批写进当前分支（整批成功或整批不写），与 Node 层同一做法。 */
 async function writeDiff(space: TeamDatabase, target: Records, merged: Records): Promise<void> {
-  const manager = space.rxdb.entityManager;
+  const manager = space.rx.entityManager;
   const batch = { create: new Map(), update: new Map(), remove: new Map() } as Parameters<typeof manager.mutations>[0];
   const add = (kind: 'create' | 'update' | 'remove', type: EntityType, instance: unknown) => {
     const set = batch[kind].get(type) ?? new Set();
@@ -186,7 +186,7 @@ export async function runV5Browser(): Promise<{ name: string; outcome: string; m
       const created = await space.tree.createBranchFromCommit('replay', target.commitId);
       if (!created.ok) throw new Error(`branch rejected: ${created.reason}`);
       await space.switchBranch('replay');
-      const stored = () => readLocalRecords(space.rxdb, space.rxdb.config.entities, schema);
+      const stored = () => readLocalRecords(space.rx, space.rx.config.entities, schema);
       const before = await stored();
       const merged = mergeRecords(scenario.base, scenario.source, before, scenario.resolutions, system);
       const checks = checkRecords(schema, merged.records);

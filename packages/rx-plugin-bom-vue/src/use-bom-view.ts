@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import type { BomViewCommands, BomViewInput, BomViewState } from '@aiao/rx-plugin-bom';
 import { createBomView, createBomViewSession, initialBomViewState } from '@aiao/rx-plugin-bom';
 import {
@@ -40,7 +40,7 @@ export interface BomViewBinding {
  *
  * @example
  * ```ts
- * const props = defineProps<{ db: RxDB; input: BomViewInput }>();
+ * const props = defineProps<{ db: AiaoRx; input: BomViewInput }>();
  * const { state, commands } = useBomView(() => props.db, () => props.input);
  * ```
  *
@@ -48,7 +48,7 @@ export interface BomViewBinding {
  * @param input - 完整的解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）、ref、getter 或响应式对象
  * @returns 只读状态与共享命令，scope 销毁时自动释放订阅
  */
-export const useBomView = (db: MaybeRefOrGetter<RxDB>, input: MaybeRefOrGetter<BomViewInput>): BomViewBinding => {
+export const useBomView = (db: MaybeRefOrGetter<AiaoRx>, input: MaybeRefOrGetter<BomViewInput>): BomViewBinding => {
   if (!getCurrentScope()) throw new Error('useBomView 必须在 setup 或活动 effectScope 作用域中调用');
   const state = shallowRef(initialBomViewState());
   const session = createBomViewSession(createBomView, value => {

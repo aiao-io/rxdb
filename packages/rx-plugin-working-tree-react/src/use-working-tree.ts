@@ -10,7 +10,7 @@ import {
   type WorkingTreeAsyncStates,
   type WorkingTreeCommands
 } from '@aiao/rx-plugin-working-tree';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useCallback, useMemo, useState } from 'react';
 
 /**
@@ -21,12 +21,12 @@ import { useCallback, useMemo, useState } from 'react';
  * 库身份重新相等，首次 A 入口迟到的结果会混进第二次 A 入口，覆盖它已完成的查询。
  */
 interface WorkingTreeSlot {
-  readonly database: ReturnType<typeof useRxDB>;
+  readonly database: ReturnType<typeof useAiaoRx>;
   readonly entry: object;
   readonly states: WorkingTreeAsyncStates;
 }
 
-const openSlot = (database: ReturnType<typeof useRxDB>): WorkingTreeSlot => ({
+const openSlot = (database: ReturnType<typeof useAiaoRx>): WorkingTreeSlot => ({
   database,
   entry: {},
   states: WORKING_TREE_INITIAL_ASYNC_STATES
@@ -45,7 +45,7 @@ const openSlot = (database: ReturnType<typeof useRxDB>): WorkingTreeSlot => ({
  * / `useMemo` 的依赖数组；状态字段则随每一次相位变化产生新对象，这正是重渲染的触发源。
  *
  * 三端等价实现：Angular `useWorkingTree()`（`Signal`）、Vue `useWorkingTree()`
- * （`ComputedRef`），字段名、方法名与语义完全一致，只是容器形态不同。`RxDBProvider` 换了库时
+ * （`ComputedRef`），字段名、方法名与语义完全一致，只是容器形态不同。`AiaoRxProvider` 换了库时
  * 十六格回到初态，旧库迟到的结果丢弃；Angular / Vue 的入口绑定创建时的库，换库靠重建组件。
  *
  * `restore()` 的五个被拒成因走**返回值**而不是异常，`restoreState` 因此也**没有 empty**：
@@ -71,7 +71,7 @@ export type WorkingTreeResource = Readonly<WorkingTreeAsyncStates> & WorkingTree
  *
  * @returns 见 {@link WorkingTreeResource}
  * @throws 组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
- *   不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
+ *   不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useAiaoRx` 同语义）
  *
  * @example
  * ```tsx
@@ -106,7 +106,7 @@ export type WorkingTreeResource = Readonly<WorkingTreeAsyncStates> & WorkingTree
 export const useWorkingTree = (): WorkingTreeResource => {
   // 取整个库而不是解构 `workingTree`：清单第十一项 `switchBranch` 挂在 `versionManager` 上，
   // 两个入口都由命令层去取（见 `createWorkingTreeCommands` 的同名注记）。
-  const database = useRxDB();
+  const database = useAiaoRx();
   // RV-069：状态与产生它的库绑在同一份 state 里。库身份变了就在本次 render 收回初态
   // （React 认可的「渲染期调整状态」写法，不会闪一帧旧库状态）；旧库命令晚到的写回在
   // updater 里比对归属，不是当前库就原样丢弃。不用 ref 记「最新库」：渲染期写 ref 在

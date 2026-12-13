@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterDesktopError, isRxDBAdapterDesktopErrorCode } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError, isAiaoRxAdapterDesktopErrorCode } from '../desktop/desktop-error.js';
 import { parseDesktopHostFileRequest, parseDesktopHostRequest } from '../desktop/desktop-host-protocol.js';
 import {
   DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS,
@@ -413,7 +413,7 @@ describe('desktop pglite protocol', () => {
         'cleanup_pending',
         'unsupported_operation'
       ]) {
-        expect(isRxDBAdapterDesktopErrorCode(code)).toBe(true);
+        expect(isAiaoRxAdapterDesktopErrorCode(code)).toBe(true);
       }
     });
   });
@@ -453,7 +453,7 @@ describe('desktop pglite protocol', () => {
     it('错误应答还原成本地异常，未知错误码按协议违规处理', () => {
       expect(() =>
         assertDesktopPgliteResponse('pg.query', { kind: 'error', code: 'transaction_not_found', message: 'gone' })
-      ).toThrowError(RxDBAdapterDesktopError);
+      ).toThrowError(AiaoRxAdapterDesktopError);
       expect(() =>
         assertDesktopPgliteResponse('pg.query', { kind: 'error', code: 'made_up', message: 'x' })
       ).toThrowError(/^\[protocol_violation\]/);
@@ -463,8 +463,8 @@ describe('desktop pglite protocol', () => {
     });
 
     it('两个新错误码都在契约内，能跨 IPC 活着回来', () => {
-      expect(isRxDBAdapterDesktopErrorCode('transaction_not_found')).toBe(true);
-      expect(isRxDBAdapterDesktopErrorCode('transaction_unavailable')).toBe(true);
+      expect(isAiaoRxAdapterDesktopErrorCode('transaction_not_found')).toBe(true);
+      expect(isAiaoRxAdapterDesktopErrorCode('transaction_unavailable')).toBe(true);
     });
 
     it('推送的是裸 NOTIFY，批量与去重留在渲染进程', () => {

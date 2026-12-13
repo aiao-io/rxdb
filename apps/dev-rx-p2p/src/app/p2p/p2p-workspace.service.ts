@@ -14,7 +14,7 @@ import {
   deriveHolderId,
   downloadP2PFile,
   P2PFileManifestEntity,
-  toRxDBManifestDocument,
+  toAiaoRxManifestDocument,
   type P2PFileManifest,
   type P2PLocalContent,
   type P2PManifestRecord,
@@ -388,22 +388,22 @@ export class P2PWorkspace {
     this.#deviceKeys = deviceKeys;
     // 设备登记与本地库连接并行：本地库引导（wa-sqlite 迁移/索引收敛）是启动的大头，
     // 登记的 Supabase 验证往返藏在它里面，不额外占用启动时间。
-    const rxdb = createP2PDatabase(userId, this.#auth.client);
+    const rx = createP2PDatabase(userId, this.#auth.client);
     const [device] = await Promise.all([
       ensureDevice(userId, localStorage, deviceApi, name, deviceKeys.publicKeyBase64).then(registered => {
         this.device.set(registered);
         this.#principal.set({ principal: userId, deviceId: registered.id });
         return registered;
       }),
-      rxdb.connect(LOCAL_ADAPTER)
+      rx.connect(LOCAL_ADAPTER)
     ]);
-    await rxdb.connect(REMOTE_ADAPTER);
+    await rx.connect(REMOTE_ADAPTER);
     this.#watchRecords();
     this.#startSync({
-      pull: () => rxdb.syncManager.pull(),
-      push: () => rxdb.syncManager.push(),
-      addEventListener: (type, listener) => rxdb.addEventListener(type as never, listener as never),
-      removeEventListener: (type, listener) => rxdb.removeEventListener(type as never, listener as never)
+      pull: () => rx.syncManager.pull(),
+      push: () => rx.syncManager.push(),
+      addEventListener: (type, listener) => rx.addEventListener(type as never, listener as never),
+      removeEventListener: (type, listener) => rx.removeEventListener(type as never, listener as never)
     });
     this.#startSignaling(device);
     this.phase.set('ready');
@@ -638,9 +638,9 @@ export class P2PWorkspace {
   async #claim(manifest: P2PFileManifest, sourceUrl: string | undefined): Promise<void> {
     const record = createManifestRecord(bareManifest(manifest, sourceUrl), { principal: this.#requirePrincipal() });
     const existing = this.#entities.get(record.id);
-    if (!existing) await Object.assign(new P2PFileManifestEntity(), toRxDBManifestDocument(record)).save();
+    if (!existing) await Object.assign(new P2PFileManifestEntity(), toAiaoRxManifestDocument(record)).save();
     else if (sourceUrl && existing.sourceUrl !== sourceUrl) {
-      await Object.assign(existing, toRxDBManifestDocument(record)).save();
+      await Object.assign(existing, toAiaoRxManifestDocument(record)).save();
     }
     await this.#requireSync().push();
   }

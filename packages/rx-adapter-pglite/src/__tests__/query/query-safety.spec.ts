@@ -1,4 +1,5 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
@@ -6,11 +7,10 @@ import {
   PropertyType,
   RelationKind,
   type RuleGroup,
-  RxDB,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { build_rule_group_join_pg } from '../../query/join_sql.js';
 import { buildRuleGroupPG, generate_count_sql, generate_find_sql } from '../../query/query_sql.js';
 
@@ -41,15 +41,15 @@ class PGliteQuerySafetyParent extends EntityBase {}
 })
 class PGliteQuerySafetyChild extends EntityBase {}
 
-const createAdapter = (): RxDBAdapterPGlite => {
-  const rxdb = new RxDB({
+const createAdapter = (): AiaoRxAdapterPGlite => {
+  const rx = new AiaoRx({
     context: {},
     dbName: 'pglite-query-safety',
     entities: [PGliteQuerySafetyParent, PGliteQuerySafetyChild],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  rx.schemaManager.init();
+  return new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 };
 
 const asRuleGroup = (value: unknown): RuleGroup => value as RuleGroup;

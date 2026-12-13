@@ -17,7 +17,7 @@
  *    （见 benchmark-report.md）。把它钉在排除位上，比在 TSDoc 里写一句注意事项可靠。
  */
 
-import { RxDBMixedVersionedCacheTransactionError } from '@aiao/rx';
+import { AiaoRxMixedVersionedCacheTransactionError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { COMMIT_ERROR_CODES, CommitErrorCode, isCommitErrorCode } from '../../commit/commit-error-codes.js';
 
@@ -59,10 +59,10 @@ describe('提交错误码', () => {
     expect(isCommitErrorCode(7)).toBe(false);
   });
 
-  it('既有的 RxDBMixedVersionedCacheTransactionError 取用同一个常量，而不是自己那份字面量', () => {
+  it('既有的 AiaoRxMixedVersionedCacheTransactionError 取用同一个常量，而不是自己那份字面量', () => {
     // 该类早于本模块存在，`code` 是硬写的字符串字面量。两份真相里任何一份被改，
     // 另一份都不会报错——而这个码是 FR-046 指定的跨故事契约。
-    const error = new RxDBMixedVersionedCacheTransactionError(['CacheEntity'], ['VersionedEntity']);
+    const error = new AiaoRxMixedVersionedCacheTransactionError(['CacheEntity'], ['VersionedEntity']);
     expect(error.code).toBe(CommitErrorCode.mixed_versioned_cache_transaction);
   });
 });

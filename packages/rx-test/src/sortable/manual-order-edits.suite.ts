@@ -31,11 +31,11 @@ const byTitle = <R extends { title: string }>(rows: readonly R[]): Record<string
  * @param database - 外层 `beforeEach` 建好的当前用例数据库
  */
 export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabase): void {
-  const rxdb = () => database().rxdb;
-  const localAdapter = () => firstValueFrom(rxdb().localAdapter$);
-  const items = () => rxdb().entityManager.getRepository(SortableItem);
-  const todos = () => rxdb().entityManager.getRepository(SortableTodo);
-  const teams = () => rxdb().entityManager.getRepository(SortableTeamItem);
+  const rx = () => database().rx;
+  const localAdapter = () => firstValueFrom(rx().localAdapter$);
+  const items = () => rx().entityManager.getRepository(SortableItem);
+  const todos = () => rx().entityManager.getRepository(SortableTodo);
+  const teams = () => rx().entityManager.getRepository(SortableTeamItem);
 
   /** 绕开门面直接落库 */
   const seed = async (EntityType: EntityType, rows: readonly object[]): Promise<void> => {
@@ -49,7 +49,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
 
   /** 清掉实体缓存后按给定排序从适配器直接读 */
   const readRows = async <T extends EntityType>(EntityType: T, fields: string[]): Promise<InstanceType<T>[]> => {
-    rxdb().entityManager.cleanAllCache();
+    rx().entityManager.cleanAllCache();
     const adapter = await localAdapter();
     return adapter.getRepository(EntityType).find({ where: ALL, orderBy: orderBy(...fields, 'id') });
   };
@@ -132,7 +132,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
 
   describe('同批显式键先预留，自动键接在其后（R02）', () => {
     it('空组：显式键与缺键同批，缺键排在显式键之后', async () => {
-      await rxdb().entityManager.saveMany([item('explicit', 'a0'), item('missing')]);
+      await rx().entityManager.saveMany([item('explicit', 'a0'), item('missing')]);
 
       expect(await storedItems()).toEqual([
         ['explicit', 'a0'],
@@ -142,7 +142,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
 
     it('非空组：显式键越过库里尾键时，缺键接在显式键之后', async () => {
       await seed(SortableItem, [item('old', 'a0')]);
-      await rxdb().entityManager.saveMany([item('explicit', 'a5'), item('missing')]);
+      await rx().entityManager.saveMany([item('explicit', 'a5'), item('missing')]);
 
       expect(await storedItems()).toEqual([
         ['old', 'a0'],
@@ -155,7 +155,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
       await seed(SortableItem, [item('old', 'a0'), item('moved', 'a1')]);
       const { moved } = byTitle(await firstValueFrom(items().find({ where: ALL as RuleGroup<SortableItem> })));
       moved.sortOrder = 'a8';
-      await rxdb().entityManager.saveMany([moved, item('missing')]);
+      await rx().entityManager.saveMany([moved, item('missing')]);
 
       expect(await storedItems()).toEqual([
         ['old', 'a0'],
@@ -170,7 +170,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
       o1.completed = true;
       o0.completed = true;
       o0.sortOrder = 'a3';
-      await rxdb().entityManager.saveMany([o1, o0]);
+      await rx().entityManager.saveMany([o1, o0]);
 
       expect(await storedTodos()).toEqual([
         ['d0', true, 'a0'],
@@ -181,7 +181,7 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
 
     it('跨组混排：只预留同组的显式键，别的组照常从自己的尾键追加', async () => {
       await seed(SortableTeamItem, [team('x0', { team: 'x', phase: 'open' }, 'a0')]);
-      await rxdb().entityManager.saveMany([
+      await rx().entityManager.saveMany([
         team('x-explicit', { team: 'x', phase: 'open' }, 'a5'),
         team('x-missing', { team: 'x', phase: 'open' }),
         team('y-missing', { team: 'y', phase: 'open' })
@@ -216,14 +216,14 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
       const appended = item('appended');
       const explicit = item('explicit', 'a5');
       const broken = item(null);
-      await expect(rxdb().entityManager.saveMany([appended, explicit, broken])).rejects.toThrow();
+      await expect(rx().entityManager.saveMany([appended, explicit, broken])).rejects.toThrow();
       expect(appended.sortOrder).toBeUndefined();
       expect(broken.sortOrder).toBeUndefined();
       expect(explicit.sortOrder).toBe('a5');
 
       await items().create(item('other'));
       broken.title = 'broken';
-      await rxdb().entityManager.saveMany([appended, explicit, broken]);
+      await rx().entityManager.saveMany([appended, explicit, broken]);
 
       expect(await storedItems()).toEqual([
         ['other', 'a0'],
@@ -237,12 +237,12 @@ export function describeManualOrderEdits(database: () => ManualOrderSuiteDatabas
       await seed(SortableTodo, [todo('o0', false, 'a0'), todo('d0', true, 'a0')]);
       const { o0 } = byTitle(await firstValueFrom(todos().find({ where: ALL as RuleGroup<SortableTodo> })));
       o0.completed = true;
-      await expect(rxdb().entityManager.saveMany([o0, todo(null, false)])).rejects.toThrow();
+      await expect(rx().entityManager.saveMany([o0, todo(null, false)])).rejects.toThrow();
       expect(o0.sortOrder).toBe('a0');
       expect(getEntityStatus(o0).patch).toEqual({ completed: true });
 
       await todos().create(todo('d1', true));
-      await rxdb().entityManager.saveMany([o0, todo('o1', false)]);
+      await rx().entityManager.saveMany([o0, todo('o1', false)]);
 
       expect(await storedTodos()).toEqual([
         ['o1', false, 'a1'],

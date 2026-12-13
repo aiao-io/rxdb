@@ -1,12 +1,12 @@
 /**
- * @fileoverview 四个捕获挂载点的**安装层**：把 `RxDBAdapterLocalBase` 上的五个写原语包成
+ * @fileoverview 四个捕获挂载点的**安装层**：把 `AiaoRxAdapterLocalBase` 上的五个写原语包成
  * 可拦截的实例方法（adapter-contract.md §1）。
  *
  * @remarks
  * **为什么是包装而不是「基类里写一个具体方法调 protected abstract 原语」。**
  * 那个模板方法形态需要把抽象原语改名（`transaction` → `runTransaction` 之类），而
  * `capture-mount-points.spec.ts` 的漂移比对读的是 `rx-adapter.ts` 的**真实源码文本**：
- * 它要求 `RxDBAdapterLocalBase` 上仍然存在形参名逐字为 `(fun, transactionLog)` 的两条
+ * 它要求 `AiaoRxAdapterLocalBase` 上仍然存在形参名逐字为 `(fun, transactionLog)` 的两条
  * `abstract transaction` 声明。改名之后那条比对查不到声明，而它恰恰是「挂载点没被悄悄摘掉」
  * 的唯一机器化证据。所以抽象声明**一个字都不动**，拦截发生在实例上。
  *
@@ -18,7 +18,7 @@
  * 时被调用；没调用过的库，五个原语连一层包装都没有。FR-046 的零行为差异因此是结构性的，
  * 而不是靠一个运行时判断维持的。
  *
- * **本文件归核心，不随 `@aiao/rx-plugin-working-tree` 走。** 它是`RxDBAdapterLocalBase`
+ * **本文件归核心，不随 `@aiao/rx-plugin-working-tree` 走。** 它是`AiaoRxAdapterLocalBase`
  * 自己的装卸机制——`setWorkingTreeCaptureHook()` 直接调 {@link installWorkingTreeCapture}，
  * 搬进插件就等于核心 import 插件。{@link WorkingTreeCaptureHook} 因此只列**核心真正会调的**
  * 成员：四个挂载点、一次认领、三道转交门。域与实体归类不在其列——本文件一次都不读它们，
@@ -29,7 +29,7 @@
 import type { Observable } from 'rxjs';
 import type { SwitchBranchOptions, TransactionFun } from '../rx-adapter.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
-import type { RxDBChange } from '../system/change.js';
+import type { AiaoRxChange } from '../system/change.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import { WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS } from './capture-mount-points.js';
 import type { WorkingTreeWritePreconditionCheck } from './write-preconditions.js';
@@ -73,13 +73,13 @@ export interface WorkingTreeWriteHost {
  * {@link MergeChangesNext} 单独提供，不走这里。
  */
 export interface RawWritePrimitives {
-  /** 未拦截的 {@link RxDBAdapterLocalBase.transaction} */
+  /** 未拦截的 {@link AiaoRxAdapterLocalBase.transaction} */
   transaction(fun: TransactionFun, transactionLog?: boolean): Promise<unknown>;
 
   /** 未拦截的本地 `mergeChanges` 重载 */
   mergeChanges(
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers?: boolean
   ): Promise<number | void>;
 
@@ -104,7 +104,7 @@ export interface RawWritePrimitives {
 export type MergeChangesNext = (
   host: WorkingTreeWriteHost,
   actions: SwitchVersionActions,
-  localChanges?: Omit<RxDBChange, 'id'>[],
+  localChanges?: Omit<AiaoRxChange, 'id'>[],
   disableTriggers?: boolean
 ) => Promise<number | void>;
 
@@ -145,12 +145,12 @@ export interface WorkingTreeCaptureHook {
     transactionLog?: boolean
   ): Promise<unknown>;
 
-  /** 挂载点 2：本地 `mergeChanges`（远端同名重载不在此列，它在 `RxDBAdapterRemoteBase` 上） */
+  /** 挂载点 2：本地 `mergeChanges`（远端同名重载不在此列，它在 `AiaoRxAdapterRemoteBase` 上） */
   interceptMergeChanges(
     host: WorkingTreeWriteHost,
     next: MergeChangesNext,
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers?: boolean
   ): Promise<number | void>;
 
@@ -191,7 +191,7 @@ export interface WorkingTreeCaptureHook {
    *
    * @typeParam T - 通知体的返回类型；放行时原样透传
    * @param entityName - 被通知的实体名
-   * @param namespace - 已知时直接用；`rxdb` 即系统表
+   * @param namespace - 已知时直接用；`rx` 即系统表
    * @param notify - **还没被调用的**通知体
    * @returns `notify()` 的返回值本身
    * @throws 目标是版本化业务实体时抛出；此时一条事件都不会派发
@@ -308,7 +308,7 @@ export function installWorkingTreeCapture(
     function (
       this: WorkingTreeCaptureMountTarget,
       actions: SwitchVersionActions,
-      localChanges?: Omit<RxDBChange, 'id'>[],
+      localChanges?: Omit<AiaoRxChange, 'id'>[],
       disableTriggers?: boolean
     ): Promise<number | void> {
       return hook.interceptMergeChanges(this, mergeChangesNext, actions, localChanges, disableTriggers);

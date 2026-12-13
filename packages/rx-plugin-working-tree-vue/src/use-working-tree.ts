@@ -29,7 +29,7 @@ import {
   type WorkingTreeStatus,
   type WorkingTreeSwitchBranchOptions
 } from '@aiao/rx-plugin-working-tree';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { computed, shallowRef, type ComputedRef } from 'vue';
 
 /**
@@ -44,7 +44,7 @@ import { computed, shallowRef, type ComputedRef } from 'vue';
  *
  * 三端等价实现：Angular `useWorkingTree()`（`Signal`）、React `useWorkingTree()`
  * （渲染快照），字段名、方法名与语义完全一致，只是容器形态不同。入口绑定 `setup()` 时注入的库：
- * `provideRxDB()` 的源换了库，这里仍指着旧库——要跟着换，给用它的组件加 `:key` 随库重建
+ * `provideAiaoRx()` 的源换了库，这里仍指着旧库——要跟着换，给用它的组件加 `:key` 随库重建
  * （React 版在 Provider 换库时自己回到初态）。
  *
  * `restore()` 的五个被拒成因走**返回值**而不是异常，`restoreState` 因此也**没有 empty**：
@@ -145,7 +145,7 @@ export interface WorkingTreeResource {
  *
  * @returns 见 {@link WorkingTreeResource}
  * @throws 没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
- *   原样抛出创建异常（与 `useRxDB` 同语义）
+ *   原样抛出创建异常（与 `useAiaoRx` 同语义）
  *
  * @example
  * ```vue
@@ -165,7 +165,7 @@ export interface WorkingTreeResource {
  * ```
  *
  * @remarks
- * **必须在 setup 中调用** —— 它经 `useRxDB()` 取库（`inject` 只在 setup 期可用）。
+ * **必须在 setup 中调用** —— 它经 `useAiaoRx()` 取库（`inject` 只在 setup 期可用）。
  *
  * **创建入口本身一次 IO 都不发**：十六格初值全是 `idle`，只有真的调了方法才会去读库。
  * 挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询。
@@ -186,7 +186,7 @@ export interface WorkingTreeResource {
 export const useWorkingTree = (): WorkingTreeResource => {
   // 取整个库而不是解构 `workingTree`：清单第十一项 `switchBranch` 挂在 `versionManager` 上，
   // 两个入口都由命令层去取（见 `createWorkingTreeCommands` 的同名注记）。
-  const database = useRxDB();
+  const database = useAiaoRx();
   const states = shallowRef<WorkingTreeAsyncStates>(WORKING_TREE_INITIAL_ASYNC_STATES);
   const commands = createWorkingTreeCommands(database, (key, state) => {
     states.value = { ...states.value, [key]: state };

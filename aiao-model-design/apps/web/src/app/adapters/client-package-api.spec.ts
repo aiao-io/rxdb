@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clientPackageApi } from './client-package-api';
 
 const request = {
-  packageName: '@acme/blog-rxdb',
+  packageName: '@acme/blog-rx',
   generatedFiles: [
     { path: 'index.js', content: 'export class Post {}' },
     { path: 'index.d.ts', content: 'export declare class Post {}' }
@@ -20,8 +20,8 @@ describe('clientPackageApi', () => {
       new Response(new Uint8Array([31, 139]), {
         headers: {
           'content-type': 'application/gzip',
-          'content-disposition': 'attachment; filename="acme-blog-rxdb-1.0.0.tgz"',
-          'x-package-name': '@acme/blog-rxdb',
+          'content-disposition': 'attachment; filename="acme-blog-rx-1.0.0.tgz"',
+          'x-package-name': '@acme/blog-rx',
           'x-package-version': '1.0.0',
           'x-design-revision': 'a'.repeat(64)
         }
@@ -35,10 +35,10 @@ describe('clientPackageApi', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify(request) })
     );
     expect(result).toMatchObject({
-      packageName: '@acme/blog-rxdb',
+      packageName: '@acme/blog-rx',
       version: '1.0.0',
       designRevision: 'a'.repeat(64),
-      filename: 'acme-blog-rxdb-1.0.0.tgz'
+      filename: 'acme-blog-rx-1.0.0.tgz'
     });
     expect(result.blob.type).toBe('application/gzip');
   });
@@ -60,7 +60,7 @@ describe('clientPackageApi', () => {
     fetchMock.mockResolvedValue(
       new Response(
         JSON.stringify({
-          packageName: '@acme/blog-rxdb',
+          packageName: '@acme/blog-rx',
           version: '1.1.0',
           designRevision: 'a'.repeat(64),
           status: 'published'

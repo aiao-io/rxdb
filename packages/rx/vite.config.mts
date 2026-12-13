@@ -70,7 +70,7 @@ export default defineConfig(() => ({
       // dts 插件生成声明文件天然比 Rolldown 原生链接阶段慢，抑制误报的 PLUGIN_TIMINGS 警告
       checks: { pluginTimings: false },
       // 不打进库里的外部依赖。`vitest` 必须在其中：`./testing` 子路径的测试台用 `vi` 造
-      // RxDB 替身，打进产物等于把整个测试框架塞进发布包；它是**可选** peer，
+      // AiaoRx 替身，打进产物等于把整个测试框架塞进发布包；它是**可选** peer，
       // 只有装了 vitest 的消费者才会走到 `./testing` 这条子路径。
       external: ['@aiao/utils', 'rxjs', 'type-fest', 'uuid', 'vitest']
     }

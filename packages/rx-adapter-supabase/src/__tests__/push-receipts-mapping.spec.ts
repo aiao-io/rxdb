@@ -9,16 +9,16 @@
  * 全程 mock `client.rpc`，不连远端。
  */
 
-import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rx';
+import { compactChanges, type AiaoRx, type IAiaoRxChange } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
 /**
  * `dependsOn` 反查目标夹具：与 Todo 同命名空间（`public`）的另一张表，用于验证跨实体反查。
- * 本文件的 `schemaManager` 是手搭的替身（见 {@link createRxdb}），只认 {@link EntityMetadataFixture}
+ * 本文件的 `schemaManager` 是手搭的替身（见 {@link createAiaoRx}），只认 {@link EntityMetadataFixture}
  * 数组，不读真实的 `@Entity` 注册表，所以这里不需要、也不声明一个真正的实体类。
  */
 interface EntityMetadataFixture {
@@ -27,8 +27,8 @@ interface EntityMetadataFixture {
   tableName: string;
 }
 
-/** 造一个仅包含本套件需要的字段的 `RxDB` 替身：`schemaManager` 按表名/实体名双向查表 */
-function createRxdb(entities: EntityMetadataFixture[]): RxDB {
+/** 造一个仅包含本套件需要的字段的 `AiaoRx` 替身：`schemaManager` 按表名/实体名双向查表 */
+function createAiaoRx(entities: EntityMetadataFixture[]): AiaoRx {
   return {
     context: { userId: 'test-user', clientId: 'local-client' },
     ...syncedInstanceFields(),
@@ -41,7 +41,7 @@ function createRxdb(entities: EntityMetadataFixture[]): RxDB {
       )
     },
     reachability: { report: vi.fn() }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
 const TODO_METADATA: EntityMetadataFixture = { namespace: 'public', name: 'Todo', tableName: 'todos' };
@@ -49,13 +49,13 @@ const PROJECT_METADATA: EntityMetadataFixture = { namespace: 'public', name: 'Pr
 
 function createAdapter(entities: EntityMetadataFixture[] = [TODO_METADATA, PROJECT_METADATA]) {
   const rpc = vi.fn();
-  const rxdb = createRxdb(entities);
-  const adapter = new RxDBAdapterSupabase(rxdb, { client: { rpc } as never });
+  const rx = createAiaoRx(entities);
+  const adapter = new AiaoRxAdapterSupabase(rx, { client: { rpc } as never });
   return { adapter, rpc };
 }
 
 /** 一条最小的 Todo INSERT 源变更，`id` 即 `localId` */
-function makeChange(overrides: Partial<IRxDBChange> = {}): IRxDBChange {
+function makeChange(overrides: Partial<IAiaoRxChange> = {}): IAiaoRxChange {
   return {
     id: 1,
     namespace: 'public',
@@ -72,7 +72,7 @@ function makeChange(overrides: Partial<IRxDBChange> = {}): IRxDBChange {
   };
 }
 
-function callMergeChanges(adapter: RxDBAdapterSupabase, changes: IRxDBChange[]) {
+function callMergeChanges(adapter: AiaoRxAdapterSupabase, changes: IAiaoRxChange[]) {
   return adapter.mergeChanges(compactChanges(changes), 'main', changes);
 }
 

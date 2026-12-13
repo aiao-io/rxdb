@@ -5,28 +5,28 @@
  */
 
 import {
+  AiaoRx,
   type EntityBase,
   type EntityType,
   getEntityMetadata,
   getEntityStatus,
   junctionEntityId,
   RelationKind,
-  RxDB,
   SyncType
 } from '@aiao/rx';
 import { Category, ENTITIES, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 describe('MANY_TO_MANY 关系测试', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let user: User;
   let order: Order;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -35,10 +35,10 @@ describe('MANY_TO_MANY 关系测试', () => {
         type: SyncType.None
       }
     });
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
 
     user = new User();
     user.name = 'Test User';
@@ -52,7 +52,7 @@ describe('MANY_TO_MANY 关系测试', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('基础关系操作', () => {
@@ -434,7 +434,7 @@ describe('MANY_TO_MANY 关系测试', () => {
       });
       await stored.save();
       // 内存里不再有这一行：例如别的设备推上来、本机刚拉到，还没被任何查询加载
-      rxdb.entityManager.removeEntityCache(stored);
+      rx.entityManager.removeEntityCache(stored);
 
       await orderItem.categories$.add(category);
       await orderItem.save();

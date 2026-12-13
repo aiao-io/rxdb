@@ -1,16 +1,16 @@
 /**
  * 依赖调度器的纪元语义（US-015 AC#6 / AC#7～#9 与强制并发测试 5、6）。
  *
- * 为什么在这一层测而不是经 `RxDB`：
+ * 为什么在这一层测而不是经 `AiaoRx`：
  * - **AC#6**（适配器换成同名新实例、中途从未变为空）没有任何公开 API 能驱动 ——
- *   `RxDB.connect()` 走的是「断开 → 重连」，中途一定为空，恰好绕开了这条不变量。
+ *   `AiaoRx.connect()` 走的是「断开 → 重连」，中途一定为空，恰好绕开了这条不变量。
  *   只有喂一个假宿主，才能把「名字没变、引用变了」这一种纪元变化单独摆出来。
  * - **扫描趟数**（强制测试 5）要数的是 `resolveDependency` 的调用次数；宿主侧还有
  *   引导链、迁移、建表在同一条路径上，数出来的东西不再是调度器的行为。
  */
 import { LifecycleScope } from '@aiao/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../../rx-plugin.js';
+import type { AiaoRxPluginDependency, IAiaoRxPlugin } from '../../rx-plugin.js';
 import { PluginDependencyScheduler, type PluginSchedulerHost } from '../dependency-scheduler.js';
 
 /** 一个可外部结算的 Promise，用来把「安装挂起」这一刻钉住。 */
@@ -33,7 +33,7 @@ function deferred(): Deferred {
 /** 假宿主：依赖表可任意替换实例，全部动作记进 `log`。 */
 interface FakeHost extends PluginSchedulerHost {
   /** 依赖键 → 当前实例引用。直接改这张表即可制造纪元变化 */
-  readonly instances: Map<RxDBPluginDependency, object>;
+  readonly instances: Map<AiaoRxPluginDependency, object>;
   /** `install` / `release` 的时序流水 */
   readonly log: string[];
   /** 每次安装拿到的作用域，按发生序 */
@@ -41,14 +41,14 @@ interface FakeHost extends PluginSchedulerHost {
   /** `resolveDependency` 的累计调用次数 —— 扫描趟数的观测口 */
   resolveCalls: number;
   /** 插件名 → 提供方实例，喂给 `plugin:*` 的解析 */
-  readonly providers: Map<string, IRxDBPlugin>;
+  readonly providers: Map<string, IAiaoRxPlugin>;
   /** 由 `beforeEach` 回填：`plugin:*` 的就绪判据要查提供方的激活状态 */
   scheduler?: PluginDependencyScheduler;
 }
 
 function createHost(): FakeHost {
-  const instances = new Map<RxDBPluginDependency, object>();
-  const providers = new Map<string, IRxDBPlugin>();
+  const instances = new Map<AiaoRxPluginDependency, object>();
+  const providers = new Map<string, IAiaoRxPlugin>();
   const log: string[] = [];
   const scopes: LifecycleScope[] = [];
   const host: FakeHost = {
@@ -61,7 +61,7 @@ function createHost(): FakeHost {
       host.resolveCalls += 1;
       if (dependency === 'adapter:local' || dependency === 'adapter:remote') return instances.get(dependency);
       // D3：`plugin:*` 的就绪是「提供方已进入 active」，不是「登记过」。判据放在宿主侧而不是
-      // 调度器里，与真 `RxDB` 一致——调度器不认识名字，只按实例引用记账（INV-3）。
+      // 调度器里，与真 `AiaoRx` 一致——调度器不认识名字，只按实例引用记账（INV-3）。
       const provider = providers.get(dependency.slice('plugin:'.length));
       if (provider === undefined) return undefined;
       return host.scheduler?.activationState(provider) === 'active' ? provider : undefined;
@@ -84,18 +84,18 @@ function createHost(): FakeHost {
 }
 
 /** 测试插件：记录每次 `install()` 看到的作用域，安装体可注入。 */
-class TestPlugin implements IRxDBPlugin {
+class TestPlugin implements IAiaoRxPlugin {
   #body?: (scope: LifecycleScope) => void | Promise<void>;
 
   readonly lifecycle = 'scoped' as const;
   readonly name: Uncapitalize<string>;
-  readonly inject?: readonly RxDBPluginDependency[];
+  readonly inject?: readonly AiaoRxPluginDependency[];
   /** 历次安装拿到的作用域 */
   readonly seenScopes: LifecycleScope[] = [];
 
   constructor(
     name: Uncapitalize<string>,
-    inject?: readonly RxDBPluginDependency[],
+    inject?: readonly AiaoRxPluginDependency[],
     body?: (scope: LifecycleScope) => void | Promise<void>
   ) {
     this.name = name;
@@ -134,7 +134,7 @@ function provide(plugin: TestPlugin): TestPlugin {
 }
 
 /** 登记 + 对齐 + 等静止，测试里最常用的三连。 */
-async function settleWith(...plugins: IRxDBPlugin[]): Promise<void> {
+async function settleWith(...plugins: IAiaoRxPlugin[]): Promise<void> {
   for (const plugin of plugins) scheduler.register(plugin);
   scheduler.reconcile();
   await scheduler.settle();

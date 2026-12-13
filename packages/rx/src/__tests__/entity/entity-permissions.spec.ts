@@ -2,15 +2,17 @@
  * @fileoverview US-027 阶段 A — 实体操作权限的声明、继承、校验与系统表断言（AC#2～5）。
  *
  * 1. AC#3 按操作就近继承：整键覆盖会让「子类只收紧 delete」悄悄放开父类收紧的 update；
- * 2. AC#2 非法值与未知键在 `RxDB.init()` 汇总报错，消息点名实体、键与非法值；
+ * 2. AC#2 非法值与未知键在 `AiaoRx.init()` 汇总报错，消息点名实体、键与非法值；
  * 3. AC#4 核心 5 张系统表三操作都是 `'system'`（working-tree 的 10 张由插件包自测）；
  * 4. AC#5 插件贡献的系统表漏声明时 `init()` 抛错，而不是裸奔。
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import {
-  assertRxDBAccessOptions,
+  assertAiaoRxAccessOptions,
   assertSystemEntityPermissions,
   getEntityPermission,
   SYSTEM_ENTITY_PERMISSIONS
@@ -20,16 +22,14 @@ import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType, type EntityMetadataOptions } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { AiaoRxSystemContribution } from '../../rx-plugin-system.js';
 import type { Plugin } from '../../rx-plugin.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import { CORE_SYSTEM_ENTITIES } from '../../system/system-entities.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 const options = (name: string, overrides: Partial<EntityMetadataOptions> = {}): EntityMetadataOptions => ({
   name: name as Capitalize<string>,
@@ -121,20 +121,20 @@ describe('US-027 AC#2 非法值与未知键', () => {
     expect(violationsOf({ create: 'system', update: 'both' })).toEqual([]);
   });
 
-  it('RxDB.init() 汇总后抛错，消息带实体名、键与非法值', () => {
+  it('AiaoRx.init() 汇总后抛错，消息带实体名、键与非法值', () => {
     @Entity({ name: 'BadRate', properties: [], permissions: { update: 'none' as 'system' } })
     class BadRate extends EntityBase {}
 
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'permissions-invalid',
         entities: [BadRate],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
       })
     );
-    rxdb.adapter('sqlite', createMockAdapter);
+    rx.adapter('sqlite', createMockAdapter);
 
-    expect(() => rxdb.init()).toThrow(/BadRate[\s\S]*permissions\.update[\s\S]*none/);
+    expect(() => rx.init()).toThrow(/BadRate[\s\S]*permissions\.update[\s\S]*none/);
   });
 });
 
@@ -168,7 +168,7 @@ describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
   class HalfDeclaredProbe extends EntityBase {}
 
   it('未声明的表：点名表名与全部三个操作', () => {
-    expect(() => assertSystemEntityPermissions([UndeclaredProbe])).toThrow(RxDBError);
+    expect(() => assertSystemEntityPermissions([UndeclaredProbe])).toThrow(AiaoRxError);
     expect(() => assertSystemEntityPermissions([UndeclaredProbe])).toThrow(
       /rxdb\.UndeclaredProbe[\s\S]*create[\s\S]*update[\s\S]*delete/
     );
@@ -189,19 +189,19 @@ describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
       version: 1,
       packageSpecifier: '@example/rx-plugin-undeclared',
       entities: [UndeclaredProbe] as readonly EntityType[]
-    } as unknown as RxDBSystemContribution;
+    } as unknown as AiaoRxSystemContribution;
     const plugin: Plugin = () => ({ name: 'undeclared', system: contribution, install: () => undefined });
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'permissions-system',
         entities: [],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
       })
     );
-    rxdb.adapter('sqlite', createMockAdapter);
-    rxdb.use(plugin);
+    rx.adapter('sqlite', createMockAdapter);
+    rx.use(plugin);
 
-    expect(() => rxdb.init()).toThrow(/rxdb\.UndeclaredProbe/);
+    expect(() => rx.init()).toThrow(/rxdb\.UndeclaredProbe/);
   });
 });
 
@@ -215,12 +215,12 @@ describe('US-039 实例的库级作用域选项', () => {
     ['作用域键为空串', { scope: '' }, /\{ scope: "" \}/],
     ['不是对象', 'team:t1', /got "team:t1"/],
     ['null', null, /got null/]
-  ])('%s：一律抛 RxDBError，报错写明收到的形状', (_label, access, shape) => {
-    expect(() => assertRxDBAccessOptions(access)).toThrow(RxDBError);
-    expect(() => assertRxDBAccessOptions(access)).toThrow(shape);
+  ])('%s：一律抛 AiaoRxError，报错写明收到的形状', (_label, access, shape) => {
+    expect(() => assertAiaoRxAccessOptions(access)).toThrow(AiaoRxError);
+    expect(() => assertAiaoRxAccessOptions(access)).toThrow(shape);
   });
 
   it('恰好一个非空字符串 scope 放行', () => {
-    expect(() => assertRxDBAccessOptions({ scope: 'team:t1' })).not.toThrow();
+    expect(() => assertAiaoRxAccessOptions({ scope: 'team:t1' })).not.toThrow();
   });
 });

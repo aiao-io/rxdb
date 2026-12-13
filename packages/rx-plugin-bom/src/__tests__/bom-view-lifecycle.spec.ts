@@ -1,4 +1,4 @@
-import type { QueryManager, RxDB } from '@aiao/rx';
+import type { AiaoRx, QueryManager } from '@aiao/rx';
 import {
   filter,
   firstValueFrom,
@@ -18,11 +18,11 @@ import { createBomTestAdapter, disposeBomTestAdapter, type BomTestBackend } from
 
 const withFixture = async (
   backend: BomTestBackend,
-  run: (db: RxDB, fixture: BomViewFixture) => Promise<void>
+  run: (db: AiaoRx, fixture: BomViewFixture) => Promise<void>
 ): Promise<void> => {
   const adapter = await createBomTestAdapter(backend);
   try {
-    await run(adapter.rxdb, await loadBomViewFixture(adapter.rxdb));
+    await run(adapter.rx, await loadBomViewFixture(adapter.rx));
   } finally {
     vi.restoreAllMocks();
     await disposeBomTestAdapter(adapter);
@@ -64,7 +64,7 @@ const showRoot = async (view: BomViewHandle, recorded: ReturnType<typeof observe
   return recorded.until(state => state.nodes.some(node => node.depth === 1));
 };
 
-const snapshotOf = (db: RxDB, input: BomViewInput): Promise<BomViewSnapshot> =>
+const snapshotOf = (db: AiaoRx, input: BomViewInput): Promise<BomViewSnapshot> =>
   firstValueFrom(
     db.bom.watchView(input).pipe(
       filter(snapshot => !snapshot.refreshing),

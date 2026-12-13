@@ -8,7 +8,7 @@
  * Worker 一起回收。停在某个位置靠的是一个永不 resolve 的 Promise，而不是抛错——抛错会走正常的失败清理。
  */
 import { restorePGliteDatabase, type PGliteRestoreStage } from '../../backup/restore-pglite-database.js';
-import { chunkedSource, createBackupRxDB, PLAIN_ENTITIES } from './backup-test-fixture.js';
+import { chunkedSource, createBackupAiaoRx, PLAIN_ENTITIES } from './backup-test-fixture.js';
 
 /** 强杀的位置：读流中途、各阶段回调里，或恢复已经返回之后。 */
 export type RestoreInterruptPoint = 'streaming' | PGliteRestoreStage | 'returned';
@@ -43,7 +43,7 @@ const isOwnerRequest = (event: MessageEvent<unknown>): event is MessageEvent<Res
 scope.onmessage = async (event: MessageEvent<unknown>) => {
   if (!isOwnerRequest(event)) return;
   const { archive, dbName, stopAt } = event.data;
-  const target = createBackupRxDB(dbName, PLAIN_ENTITIES, { store: 'idb' });
+  const target = createBackupAiaoRx(dbName, PLAIN_ENTITIES, { store: 'idb' });
   const half = archive.byteLength / 2;
   const { stream } = chunkedSource(archive, 16 * 1024, async pulled => {
     if (stopAt === 'streaming' && pulled > half) await holdAt(stopAt);

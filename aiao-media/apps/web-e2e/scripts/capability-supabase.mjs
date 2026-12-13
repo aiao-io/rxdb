@@ -135,7 +135,7 @@ try {
     AIAO_FIXTURE_ASR: asr,
     AIAO_FIXTURE_TTS: tts
   };
-  const backend = process.argv.includes('--backend-rxdb');
+  const backend = process.argv.includes('--backend-rx');
   if (backend) {
     await child(
       'pnpm',
@@ -146,8 +146,8 @@ try {
         '--config',
         'vitest.config.mts',
         '--no-file-parallelism',
-        'src/backend-rxdb/backend-rxdb.local.integration.spec.ts',
-        'src/backend-rxdb/config-sync.local.integration.spec.ts'
+        'src/backend-rx/backend-rx.local.integration.spec.ts',
+        'src/backend-rx/config-sync.local.integration.spec.ts'
       ],
       { ...fixture, AIAO_MEDIA_RUN_LOCAL_SUPABASE: '1' },
       join(media, 'apps/api')

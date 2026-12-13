@@ -1,10 +1,10 @@
 import type {
+  AiaoRxGrantSnapshot,
   EntityMetadata,
   EntityPropertyMetadata,
   EntityRelationMetadata,
   FieldFormat,
-  FieldOptions,
-  RxDBGrantSnapshot
+  FieldOptions
 } from '@aiao/rx';
 import { PropertyType, RelationKind } from '@aiao/rx';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
@@ -48,17 +48,17 @@ export interface BuildEditableColumnsOptions {
   createdAtTitle?: string;
   /** 更新时间列标题（默认「更新时间」） */
   updatedAtTitle?: string;
-  /** 实体所在的实例是只读的（`rxdb.readOnly`）：所有列都不可编辑，操作列只剩查看 */
+  /** 实体所在的实例是只读的（`rx.readOnly`）：所有列都不可编辑，操作列只剩查看 */
   readOnly?: boolean;
   /**
-   * 授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的删除按行判定，见 {@link deriveRowCapabilities}
+   * 授权快照（`rx.grants.snapshot`，US-029）：规则形式的删除按行判定，见 {@link deriveRowCapabilities}
    *
    * @remarks
    * 没传时规则形式的行一律不出删除。快照变了要重新构建列，操作列才会按新快照出图标。
    */
-  grants?: RxDBGrantSnapshot;
+  grants?: AiaoRxGrantSnapshot;
   /**
-   * 本库所属的作用域键（`rxdb.grants.databaseScope`，US-039）：取库级作用域的实体的删除按它判，
+   * 本库所属的作用域键（`rx.grants.databaseScope`，US-039）：取库级作用域的实体的删除按它判，
    * 口径见 `EntityCapabilityContext.databaseScope`
    */
   databaseScope?: string;

@@ -57,16 +57,16 @@ export class GraphRepositoryGenerator extends RepositoryGeneratorBase {
 
   protected override generateMethods(context: GeneratorContext): void {
     // Graph 特有方法（基类方法已在 generator_entity_definition.ts 中单独生成）
-    const { metadata, rxdbNamedImports } = context;
+    const { metadata, rxNamedImports } = context;
     const { name: className } = metadata;
 
     // 添加图查询相关类型
-    rxdbNamedImports.add('FindNeighborsOptions');
-    rxdbNamedImports.add('FindPathsOptions');
-    rxdbNamedImports.add('GraphWhere');
-    rxdbNamedImports.add('GraphPath');
-    rxdbNamedImports.add('NeighborResult');
-    rxdbNamedImports.add('GraphQueryResult');
+    rxNamedImports.add('FindNeighborsOptions');
+    rxNamedImports.add('FindPathsOptions');
+    rxNamedImports.add('GraphWhere');
+    rxNamedImports.add('GraphPath');
+    rxNamedImports.add('NeighborResult');
+    rxNamedImports.add('GraphQueryResult');
 
     // 检查是否启用权重和属性
     const hasWeight = metadata.features?.graph?.weight === true;
@@ -146,7 +146,7 @@ export class GraphRepositoryGenerator extends RepositoryGeneratorBase {
 
     const graphImports = context.namedImportsByModule.get(GRAPH_MODULE) ?? new Set<string>();
     [...GRAPH_IMPORTED_TYPES, edgeFilterTypeName, edgeInfoTypeName].forEach(name => {
-      rxdbNamedImports.delete(name);
+      rxNamedImports.delete(name);
       graphImports.add(name);
     });
     context.namedImportsByModule.set(GRAPH_MODULE, graphImports);
@@ -226,7 +226,7 @@ export class GraphRepositoryGenerator extends RepositoryGeneratorBase {
     edgeInfoTypeName: string;
     edgePropertiesTypeName: string | undefined;
   } {
-    const { metadata, file, rxdbNamedImports } = context;
+    const { metadata, file, rxNamedImports } = context;
     const { name: className } = metadata;
 
     const variant: keyof typeof EDGE_TYPE_MAP =
@@ -235,8 +235,8 @@ export class GraphRepositoryGenerator extends RepositoryGeneratorBase {
       : hasProperties ? 'properties'
       : 'basic';
     const { filter: edgeFilterTypeName, info: edgeInfoTypeName } = EDGE_TYPE_MAP[variant];
-    rxdbNamedImports.add(edgeFilterTypeName);
-    rxdbNamedImports.add(edgeInfoTypeName);
+    rxNamedImports.add(edgeFilterTypeName);
+    rxNamedImports.add(edgeInfoTypeName);
 
     let edgePropertiesTypeName: string | undefined;
 

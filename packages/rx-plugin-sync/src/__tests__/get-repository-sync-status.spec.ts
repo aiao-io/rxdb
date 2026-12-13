@@ -1,11 +1,11 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   type EntityMetadata,
   type EntityType,
   type IRepository,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncType
 } from '@aiao/rx';
@@ -34,7 +34,7 @@ interface ChangeCountOptions {
   groupBy?: string[];
 }
 
-type SyncFind = (options: QueryOptions) => Promise<RxDBSync[]>;
+type SyncFind = (options: QueryOptions) => Promise<AiaoRxSync[]>;
 type ChangeCount = (options: ChangeCountOptions) => Promise<number>;
 type GetChangeCount = (
   sinceId: number,
@@ -84,8 +84,8 @@ const RemoteEntity = createEntityType('StatusRemote', REMOTE_SYNC);
 const LocalEntity = createEntityType('StatusLocal', LOCAL_SYNC);
 const NoneEntity = createEntityType('StatusNone', NONE_SYNC);
 
-function createSyncRecord(entity: string, overrides: Partial<RxDBSync> = {}): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(entity: string, overrides: Partial<AiaoRxSync> = {}): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   Object.assign(record, {
     id: `public:${entity}:main`,
     namespace: 'public',
@@ -117,7 +117,7 @@ const pendingRulesOf = (changeCount: ReturnType<typeof vi.fn<ChangeCount>>): Que
 interface StatusHarnessOptions {
   entities: EntityType[];
   branchId?: string;
-  syncRecords?: RxDBSync[];
+  syncRecords?: AiaoRxSync[];
   records?: PendingRecords;
   remoteResult?: { count: number; latestChangeId: number };
   remoteConfigured?: boolean;
@@ -130,19 +130,19 @@ function createStatusHarness(options: StatusHarnessOptions) {
   const changeCount = vi.fn<ChangeCount>(async ({ groupBy }) =>
     groupBy ? (options.records?.transactions ?? 0) : (options.records?.standalone ?? 0)
   );
-  const syncRepository = { find: syncFind } as unknown as IRepository<typeof RxDBSync>;
+  const syncRepository = { find: syncFind } as unknown as IRepository<typeof AiaoRxSync>;
   // `find` 答待拉数里「本库推上去的远端 id」（US-233）：这些用例没有推过
   const changeRepository = { count: changeCount, find: vi.fn(async () => []) } as unknown as IRepository<
-    typeof RxDBChange
+    typeof AiaoRxChange
   >;
   // 远端计数覆盖整条祖先链，`getAncestorBranchIds` 会沿 parentId 上溯；
   // 这里的分支都直接挂在 main 下
-  const branchFind = vi.fn(async (): Promise<RxDBBranch[]> => [{ id: branchId, parentId: 'main' } as RxDBBranch]);
-  const branchRepository = { find: branchFind } as unknown as IRepository<typeof RxDBBranch>;
+  const branchFind = vi.fn(async (): Promise<AiaoRxBranch[]> => [{ id: branchId, parentId: 'main' } as AiaoRxBranch]);
+  const branchRepository = { find: branchFind } as unknown as IRepository<typeof AiaoRxBranch>;
   const getRepository = vi.fn((EntityClass: unknown) => {
-    if (EntityClass === RxDBSync) return syncRepository;
-    if (EntityClass === RxDBChange) return changeRepository;
-    if (EntityClass === RxDBBranch) return branchRepository;
+    if (EntityClass === AiaoRxSync) return syncRepository;
+    if (EntityClass === AiaoRxChange) return changeRepository;
+    if (EntityClass === AiaoRxBranch) return branchRepository;
     throw new Error('Unexpected repository request');
   });
   const localAdapter = { getRepository };
@@ -157,21 +157,21 @@ function createStatusHarness(options: StatusHarnessOptions) {
   const getCurrentBranch = vi.fn(async () => ({ id: branchId }));
   const getLocalRepositories = vi.fn(async () => ({ adapter: localAdapter }));
   const getRemoteRepositories = vi.fn(async () => ({ adapter: remoteAdapter }));
-  const rxdb = {
+  const rx = {
     config: {
       entities: options.entities,
       sync: options.globalSync ?? FULL_SYNC
     },
     syncManager: {
-      rxdb: noIdentityDeclared,
+      rx: noIdentityDeclared,
       getCurrentBranch,
       getLocalRepositories,
       getRemoteRepositories
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   return {
-    rxdb,
+    rx,
     syncFind,
     changeCount,
     getChangeCount,
@@ -189,7 +189,7 @@ describe('getRepositorySyncStatus', () => {
   it('rejects an unregistered entity before opening repositories', async () => {
     const harness = createStatusHarness({ entities: [FullEntity] });
 
-    await expect(getRepositorySyncStatus(harness.rxdb, 'public', 'Missing')).rejects.toThrow(
+    await expect(getRepositorySyncStatus(harness.rx, 'public', 'Missing')).rejects.toThrow(
       'Entity not found: public.Missing'
     );
     expect(harness.getCurrentBranch).not.toHaveBeenCalled();
@@ -216,7 +216,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 3, latestChangeId: 23 }
     });
 
-    await expect(getRepositorySyncStatus(harness.rxdb, 'public', 'StatusFull')).resolves.toEqual({
+    await expect(getRepositorySyncStatus(harness.rx, 'public', 'StatusFull')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'StatusFull' },
       branchId: 'feature',
       syncType: 'full',
@@ -258,7 +258,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 0, latestChangeId: 0 }
     });
 
-    const status = await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusFull');
+    const status = await getRepositorySyncStatus(harness.rx, 'public', 'StatusFull');
 
     expect(status.pushableCount).toBe(3);
     expect(harness.changeCount).toHaveBeenCalledTimes(2);
@@ -273,7 +273,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 0, latestChangeId: 0 }
     });
 
-    const status = await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusFull');
+    const status = await getRepositorySyncStatus(harness.rx, 'public', 'StatusFull');
 
     expect(status).toEqual({
       repository: { namespace: 'public', entity: 'StatusFull' },
@@ -309,7 +309,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 0, latestChangeId: 0 }
     });
 
-    await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusFull');
+    await getRepositorySyncStatus(harness.rx, 'public', 'StatusFull');
 
     expect(pendingRulesOf(harness.changeCount)).toContainEqual({
       field: 'rejectedAt',
@@ -325,7 +325,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 4, latestChangeId: 9 }
     });
 
-    const status = await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusRemote');
+    const status = await getRepositorySyncStatus(harness.rx, 'public', 'StatusRemote');
 
     expect(status.syncType).toBe('remote');
     expect(status.pushableCount).toBe(0);
@@ -344,7 +344,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 99, latestChangeId: 99 }
     });
 
-    const status = await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusLocal');
+    const status = await getRepositorySyncStatus(harness.rx, 'public', 'StatusLocal');
 
     expect(status.syncType).toBe('local');
     // RXD-029：`enabled` 与能力矩阵同源 —— local 两个方向都不可同步，
@@ -366,7 +366,7 @@ describe('getRepositorySyncStatus', () => {
       remoteResult: { count: 4, latestChangeId: 4 }
     });
 
-    const status = await getRepositorySyncStatus(harness.rxdb, 'public', 'StatusNone');
+    const status = await getRepositorySyncStatus(harness.rx, 'public', 'StatusNone');
 
     expect(status.syncType).toBe('none');
     expect(status.enabled).toBe(false);
@@ -382,7 +382,7 @@ describe('getRepositorySyncStatus', () => {
       remoteConfigured: false
     });
 
-    await expect(getRepositorySyncStatus(harness.rxdb, 'public', 'StatusFull')).rejects.toThrow(
+    await expect(getRepositorySyncStatus(harness.rx, 'public', 'StatusFull')).rejects.toThrow(
       'Remote adapter not configured'
     );
   });

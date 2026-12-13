@@ -13,8 +13,8 @@ export * from './backup/backup-manifest.js';
 export * from './backup/backup-queue.js';
 export * from './backup/backup-target.js';
 export * from './backup/backup.interface.js';
-export { computeRxDBSchemaFingerprint } from './backup/schema-fingerprint.js';
-// 写捕获接缝（adapter-contract.md §1/§2）。**整条留在核心**：装卸口就在 `RxDBAdapterLocalBase`
+export { computeAiaoRxSchemaFingerprint } from './backup/schema-fingerprint.js';
+// 写捕获接缝（adapter-contract.md §1/§2）。**整条留在核心**：装卸口就在 `AiaoRxAdapterLocalBase`
 // 上，搬走等于核心反向依赖插件。这里只有机制与两道转交门，一个捕获语义都不认识——
 // 判定实现随 `@aiao/rx-plugin-working-tree` 走。`gateRawWrite` 必须出现在公开面上：
 // 适配器包在**包外**，它们的 `rawQuery?()` 是可选方法，核心拦不住，只能由各自实现调这一句。
@@ -42,9 +42,9 @@ export {
   type PermissionRuleViolationReason,
   type PermissionViolation
 } from './entity/entity-permissions.js';
-// 只转类型不转类：`RxDB.entityManager` 是公开成员，用户接得到就得能具名；
+// 只转类型不转类：`AiaoRx.entityManager` 是公开成员，用户接得到就得能具名；
 // `@aiao/rx-plugin-working-tree` 的捕获运行时与提交命令也都把它当形参收。
-// 不转类本身是因为构造器要的是整个 RxDB 实例、`init()` / `destroy()` 由宿主按生命周期调——
+// 不转类本身是因为构造器要的是整个 AiaoRx 实例、`init()` / `destroy()` 由宿主按生命周期调——
 // 那套装配是宿主的事，转出类只会让人以为可以自己 new 一个。
 export type { EntityManager } from './entity/entity-manager.js';
 // 只转类型不转类：`getEntityStatus()` 的返回值就是它，用户接得到就得能具名。
@@ -122,9 +122,9 @@ export * from './entity/storage-ddl.js';
 export * from './entity/storage-expression.js';
 export * from './entity/storage-override.js';
 // CHECK 违约原始错误的识别与归一化：适配器写入路径把 PG 23514 / SQLite
-// 'CHECK constraint failed' 归一成 RxDBCheckViolationError（按类名主判别）。
+// 'CHECK constraint failed' 归一成 AiaoRxCheckViolationError（按类名主判别）。
 export * from './system/check-violation.js';
-// 区间排他违约的识别与归一化（PG 23P01 / SQLite 排他触发器消息 → RxDBExclusionViolationError），
+// 区间排他违约的识别与归一化（PG 23P01 / SQLite 排他触发器消息 → AiaoRxExclusionViolationError），
 // 以及写入路径统一调用的 toStorageConstraintViolationError（CHECK 与排他各归各的错误类）。
 export * from './system/exclusion-violation.js';
 // 声明了区间排他的实体在批量写入与切换重放里的执行顺序（删除 → 更新 → 插入，AC#14）。
@@ -139,15 +139,15 @@ export * from './system/constraint-drift.js';
 // 包外另算一遍不会有编译错误，只会让核心与插件对同一个实体给出两种归属。
 // 实例级同步覆盖的条目形状与配置期错误（US-026）。
 export {
-  RxDBMissingPrimaryAdapterError,
-  RxDBMixedPrimaryAdapterError,
+  AiaoRxMissingPrimaryAdapterError,
+  AiaoRxMixedPrimaryAdapterError,
   getEntitySync,
   type PrimaryAdapterKind
 } from './entity/primary-adapter.js';
 export {
-  RxDBSyncOverrideError,
-  type EntitySyncOverride,
-  type RxDBSyncOverrideErrorReason
+  AiaoRxSyncOverrideError,
+  type AiaoRxSyncOverrideErrorReason,
+  type EntitySyncOverride
 } from './entity/sync-override.js';
 export * from './network/reachability.js';
 export { query_need_refresh_create as queryNeedRefreshCreate } from './query/need_refresh_create.js';
@@ -202,7 +202,7 @@ export type {
 } from './repository/query-cache-engine.interface.js';
 export * from './repository/query-cache.interface.js';
 // 出站队列本身随 `@aiao/rx-plugin-sync` 走（US-025 阶段 D）：它是 changelog 的第二个
-// 消费者，与 push / pull 共用 `RxDBSync.lastPushedChangeId` 这一条水位线。核心留下的
+// 消费者，与 push / pull 共用 `AiaoRxSync.lastPushedChangeId` 这一条水位线。核心留下的
 // 只有插件往里填的这个接口 —— `Repository` 建 QueryCache 会话时要问一次「谁还占着 id」。
 export type { QueryCacheOutboxProvider } from './repository/query-cache-outbox.interface.js';
 export * from './repository/query-options.interface.js';
@@ -228,23 +228,23 @@ export * from './rx-plugin-system.js';
 export * from './rx-plugin.js';
 export * from './rx-utils.js';
 export * from './worktree-snapshot.interface.js';
-// `addEventListener` 的形参与 `RxDBOptions` 的公开别名 —— 两者都出现在用户拿得到的
+// `addEventListener` 的形参与 `AiaoRxOptions` 的公开别名 —— 两者都出现在用户拿得到的
 // 签名上。整文件不转桶，其余成员仍是内部约定。
+export * from './AiaoRx.js';
+export * from './AiaoRxError.js';
 export * from './rx.interface.js';
-export type { EventListener, RxDBConfig } from './rx.types.js';
-export * from './RxDB.js';
-export * from './RxDBError.js';
+export type { AiaoRxConfig, EventListener } from './rx.types.js';
 export type { SchemaManager } from './schema/SchemaManager.js';
 export * from './sync-state.js';
 // 授权快照（US-029）：规则形式写权限的判定依据
 export {
-  RxDBGrantSnapshot,
-  type RxDBGrant,
-  type RxDBGrantSource,
-  type RxDBGrantStatus
+  AiaoRxGrantSnapshot,
+  type AiaoRxGrant,
+  type AiaoRxGrantSource,
+  type AiaoRxGrantStatus
 } from './grants/grant-snapshot.js';
-export { RxDBGrantState } from './grants/grant-state.js';
-export { RxDBGrants } from './grants/grants.js';
+export { AiaoRxGrantState } from './grants/grant-state.js';
+export { AiaoRxGrants } from './grants/grants.js';
 // active 分支基数守卫（FR-048）。**归核心而不是随提交能力走**：「恰好一个 active 分支」是
 // 分支拓扑不变量，核心的 `resolve-current-branch` / `sync-branches` / `create-branch` 本就在写它，
 // 与提交能力无关。`ACTIVE_BRANCH_KEY` 与 `MAIN_BRANCH_ID` 必须出现在公开面上：两个后端的
@@ -261,25 +261,25 @@ export {
   RX_CHANGE_ENTITY_ID_PREFIX,
   RX_CHANGE_SCHEMA_VERSION,
   RX_CHANGE_VALUE_ENVELOPE_KEY,
-  UnsupportedRxDBChangeVersionError,
-  UnsupportedRxDBEntityIdentityVersionError,
-  decodeRxDBChangeEntityId,
-  decodeRxDBChangePatch,
-  decodeRxDBEntityIdentity,
-  encodeRxDBChangeEntityId,
-  encodeRxDBChangePatch,
-  encodeRxDBEntityIdentity,
-  getRxDBChangeEntityIdQueryValues,
-  getRxDBEntityIdentityKey,
-  parseRxDBEntityIdentityKey,
-  type RxDBChangeEntityMetadataResolver
+  UnsupportedAiaoRxChangeVersionError,
+  UnsupportedAiaoRxEntityIdentityVersionError,
+  decodeAiaoRxChangeEntityId,
+  decodeAiaoRxChangePatch,
+  decodeAiaoRxEntityIdentity,
+  encodeAiaoRxChangeEntityId,
+  encodeAiaoRxChangePatch,
+  encodeAiaoRxEntityIdentity,
+  getAiaoRxChangeEntityIdQueryValues,
+  getAiaoRxEntityIdentityKey,
+  parseAiaoRxEntityIdentityKey,
+  type AiaoRxChangeEntityMetadataResolver
 } from './system/change-codec.js';
 export * from './system/change.js';
 export {
+  AiaoRxIdentityMismatchError,
   RX_ANONYMOUS_SUBJECT,
-  RxDBIdentityMismatchError,
-  getRxDBIdentityDatabaseName,
-  type RxDBIdentity
+  getAiaoRxIdentityDatabaseName,
+  type AiaoRxIdentity
 } from './system/identity-binding.js';
 export * from './system/migration.js';
 // 内容寻址摘要。必须出现在公开面上：`@aiao/rx-plugin-working-tree` 在包外，它的变更单元
@@ -305,7 +305,7 @@ export * from './transaction/transaction-executor.interface.js';
 export * from './trusted-write/index.js';
 // 级联调度契约里进公开 API 的只有这两项 —— 抛给调用方的结构化错误，
 // 以及错误消息用的仓库键渲染。资格判定谓词是 pull / push 两条路径的共享内部实现。
-export { RxDBDependencyFailedError, repositoryKey } from './sync-contract/cascade-contract.js';
+export { AiaoRxDependencyFailedError, repositoryKey } from './sync-contract/cascade-contract.js';
 // 两条 where 规则构造。推送资格给 push 与待推计数用，离线写资格给 QueryCache 出站队列用；
 // 判据 `push` 与 `offlineWrite && !push` 恰好互补，两侧计数相加不会重复计一行。
 // 两个消费者自 US-025 阶段 D 起都在 `@aiao/rx-plugin-sync` 里，而规则本身是**契约** ——
@@ -316,14 +316,14 @@ export {
 } from './sync-contract/pushable-repository-rules.js';
 // 待推数的计数口径：一个事务一条记录。历史插件的 `pushableCount$` 与同步插件的仓库状态共用，各数一套就会对不上。
 export {
-  countRxDBChangeRecords,
-  type RxDBChangeCounter,
-  type RxDBChangeWhere
+  countAiaoRxChangeRecords,
+  type AiaoRxChangeCounter,
+  type AiaoRxChangeWhere
 } from './sync-contract/change-records.js';
 // metadata-only 分支首次物化的来源契约：同步插件实现、工作树插件消费，两者互不依赖，
 // 接口、登记槽与两端都要算出同一个值的分页指纹只能留在核心。
 export * from './sync-contract/branch-materialization-source.js';
-// 同步水位线（`RxDBSync`）的读写。核心按它判定 QueryCache 出站资格，
+// 同步水位线（`AiaoRxSync`）的读写。核心按它判定 QueryCache 出站资格，
 // 历史插件按它记录推拉进度——同一张表、同一套解析，不能各写一份。
 export * from './sync-contract/compact-changes.js';
 export * from './sync-contract/conflict.js';
@@ -335,7 +335,7 @@ export {
   resolvePushIneligibility
 } from './sync-contract/sync-record-utils.js';
 export * from './sync-contract/sync-type-utils.js';
-// 实体生效同步配置的唯一解析入口（US-026）：优先级规则只写在这里，插件经 `rxdb.entitySync` 取值。
+// 实体生效同步配置的唯一解析入口（US-026）：优先级规则只写在这里，插件经 `rx.entitySync` 取值。
 export {
   createEntitySyncResolver,
   isEntitySyncResolver,

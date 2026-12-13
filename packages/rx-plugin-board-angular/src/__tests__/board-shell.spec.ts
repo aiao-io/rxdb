@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   Board,
   BoardLabel,
@@ -12,7 +12,7 @@ import {
   type BoardShellRuntime
 } from '@aiao/rx-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -29,7 +29,7 @@ vi.mock('../board-i18n.js', async () => {
  * 编排分支在核心包 BoardShellController 的单测；sqlite-wasm 上的真实恢复闭环在三端宿主与 demo 的 e2e。
  */
 describe('BoardShellComponent（Angular 外壳）', () => {
-  const opened: RxDB[] = [];
+  const opened: AiaoRx[] = [];
 
   const memoryRuntime = (seed: Record<string, string> = {}): BoardShellRuntime & { reload: () => void } => {
     const data = new Map(Object.entries(seed));
@@ -47,15 +47,15 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     };
   };
 
-  const createRxdb = (dbName: string): RxDB => {
-    const db = new RxDB({
+  const createAiaoRx = (dbName: string): AiaoRx => {
+    const db = new AiaoRx({
       dbName,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    db.use(rxDBPluginHistory);
-    db.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+    db.use(aiaoRxPluginHistory);
+    db.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
     opened.push(db);
     return db;
   };
@@ -78,7 +78,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
   const mount = (options: Partial<BoardShellOptions> = {}) => {
     const fixture = TestBed.createComponent(BoardShellComponent);
     fixture.componentRef.setInput('options', {
-      createRxdb,
+      createAiaoRx,
       adapterName: 'pglite',
       seed: seedReleaseBoardDataset,
       runtime: memoryRuntime(),
@@ -187,9 +187,9 @@ describe('BoardShellComponent（Angular 外壳）', () => {
       config: { dbName: 'rxdb-board-restore-0@0_1' },
       connect: () => new Promise(() => undefined),
       disconnectAll: async () => undefined
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
     const switching = mount({
-      createRxdb: () => hanging,
+      createAiaoRx: () => hanging,
       runtime: {
         ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rxdb-board-restore-0' }),
         listDatabases: async () => ['rxdb-board-restore-0']

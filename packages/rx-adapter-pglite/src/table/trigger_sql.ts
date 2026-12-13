@@ -1,4 +1,5 @@
 import {
+  AiaoRxChange,
   EntityMetadata,
   getEntityMetadata,
   PropertyType,
@@ -6,10 +7,9 @@ import {
   RX_CHANGE_ENTITY_ID_PREFIX,
   RX_CHANGE_SCHEMA_VERSION,
   RX_CHANGE_VALUE_ENVELOPE_KEY,
-  RxDBChange,
   WorktreeTableSet
 } from '@aiao/rx';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import { requireIdProperty } from '../primary-key-column.js';
 import { getChangeTriggerFunctionName, getTableNameByMetadata } from '../table-name-resolver.js';
 
@@ -71,7 +71,7 @@ interface TriggerOptions {
 /**
  * 生成 PostgreSQL 触发器 SQL
  *
- * 为实体表生成 INSERT/UPDATE/DELETE 触发器,自动记录所有数据变更到 RxDBChange 表
+ * 为实体表生成 INSERT/UPDATE/DELETE 触发器,自动记录所有数据变更到 AiaoRxChange 表
  * PostgreSQL 触发器需要先创建触发器函数,然后创建触发器本身
  *
  * transactionId 优先读取事务局部 setting，事务提交或回滚后自动失效。
@@ -93,9 +93,9 @@ interface TriggerOptions {
  */
 export function generate_trigger_sql(entityMetadata: EntityMetadata, options: TriggerOptions): string {
   const tableName = getTableNameByMetadata(entityMetadata, options.tableSet);
-  const rxDBChangeMetadata = getEntityMetadata(RxDBChange);
+  const aiaoRxChangeMetadata = getEntityMetadata(AiaoRxChange);
   // 变更日志全库只有一份，不分套
-  const rxDBChangeTableName = getTableNameByMetadata(rxDBChangeMetadata, WorktreeTableSet.MAIN);
+  const aiaoRxChangeTableName = getTableNameByMetadata(aiaoRxChangeMetadata, WorktreeTableSet.MAIN);
 
   const {
     propertyMap,
@@ -108,7 +108,7 @@ export function generate_trigger_sql(entityMetadata: EntityMetadata, options: Tr
   const { branchId, transactionId } = options;
   // 类型上已经必填，这里挡的是绕过类型的 JS 调用方：本函数是包的公开导出。
   if (!branchId) {
-    throw new RxdbAdapterPGliteError('generate_trigger_sql requires options.branchId.');
+    throw new AiaoRxAdapterPGliteError('generate_trigger_sql requires options.branchId.');
   }
 
   const safeEntityTableName = escapeIdentifier(entityTableName);
@@ -180,7 +180,7 @@ export function generate_trigger_sql(entityMetadata: EntityMetadata, options: Tr
     );
   };
 
-  // RxDBChange 表的列名
+  // AiaoRxChange 表的列名
   // 顺序设计：固定值(type, namespace, entity) -> 配置项(branchId, transactionId) -> 变化数据(entityId, inversePatch, patch)
   // 这样的顺序便于压缩 VALUES 里的值
   const columns = `type, namespace, entity, "branchId", "tableSetSuffix", "transactionId", "entityId", "inversePatch", patch`;
@@ -221,7 +221,7 @@ DECLARE
 BEGIN
   -- INSERT 操作
   IF (TG_OP = 'INSERT') THEN
-    INSERT INTO ${rxDBChangeTableName} (${columns})
+    INSERT INTO ${aiaoRxChangeTableName} (${columns})
     VALUES (
       'INSERT',
       ${values},
@@ -243,7 +243,7 @@ BEGIN
       new_values := '{}'::jsonb;
       ${safePropPairs.map(p => `IF OLD."${escapeIdentifier(p.dbColumn)}" IS DISTINCT FROM NEW."${escapeIdentifier(p.dbColumn)}" THEN new_values := new_values || jsonb_build_object('${escapeSqlString(p.jsName)}', ${getPatchValueExpr(p, 'NEW')}); END IF;`).join('\n      ')}
 
-      INSERT INTO ${rxDBChangeTableName} (${columns})
+      INSERT INTO ${aiaoRxChangeTableName} (${columns})
       VALUES (
         'UPDATE',
         ${values},
@@ -256,7 +256,7 @@ BEGIN
 
   -- DELETE 操作
   ELSIF (TG_OP = 'DELETE') THEN
-    INSERT INTO ${rxDBChangeTableName} (${columns})
+    INSERT INTO ${aiaoRxChangeTableName} (${columns})
     VALUES (
       'DELETE',
       ${values},

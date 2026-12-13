@@ -6,7 +6,7 @@ import {
   MAIN_BRANCH_ID,
   type WorktreeTableSet
 } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import inserts_sql from '../entity/inserts_sql.js';
 import { getSchemaName } from '../table-name-resolver.js';
 import create_table_sql from './create_table_sql.js';
@@ -81,7 +81,7 @@ const splitStatements = (blob: string): string[] =>
  * @public
  */
 export async function create_tables_statements<T extends EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   EntityTypes: T[],
   entities?: InstanceType<T>[]
@@ -95,9 +95,9 @@ export async function create_tables_statements<T extends EntityType>(
   const namespaces = new Set<string>();
 
   for (const EntityType of EntityTypes) {
-    const metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    const metadata = getEntityStorageMetadata(adapter.rx, EntityType);
 
-    // 0. CREATE SCHEMA。适配器自己的建库路径（RxDBAdapterPGlite `CREATE SCHEMA IF NOT EXISTS`）
+    // 0. CREATE SCHEMA。适配器自己的建库路径（AiaoRxAdapterPGlite `CREATE SCHEMA IF NOT EXISTS`）
     // 有这一步，公开 helper 没有 —— 于是它的输出在干净库上必然报 `schema "shop" does not exist`。
     const schema = getSchemaName(metadata, tableSet);
     if (schema && schema !== 'public') {
@@ -120,9 +120,9 @@ export async function create_tables_statements<T extends EntityType>(
       // 这里固定写根分支，因为本函数是纯生成器：没有连接可读，而且新库走到这里时 `rxdb_branch`
       // 表**正在**本次调用里被建出来（阶段顺序是「建表 → 触发器 → 初始行」），还没有行可读。
       //
-      // 库停在非根分支时（`RxDB.#ensureEntityTables` 补建缺失实体表），由调用方
-      // `RxDBAdapterPGlite.createTables` 在这批语句跑完之后、同一个事务里按当前分支重挂一次
-      // ——PG 侧**没有** sqlite 那样的每事务自愈（事务只设 `rxdb.transaction_id`，不碰分支），
+      // 库停在非根分支时（`AiaoRx.#ensureEntityTables` 补建缺失实体表），由调用方
+      // `AiaoRxAdapterPGlite.createTables` 在这批语句跑完之后、同一个事务里按当前分支重挂一次
+      // ——PG 侧**没有** sqlite 那样的每事务自愈（事务只设 `rx.transaction_id`，不碰分支），
       // 这一步漏掉就会让新实体的变更一直记在 `main` 名下，直到下次切分支。
       const triggerSQL = generate_trigger_sql(metadata, {
         branchId: MAIN_BRANCH_ID,
@@ -153,7 +153,7 @@ export async function create_tables_statements<T extends EntityType>(
         metadata,
         tableSet,
         Array.from(entitySet),
-        adapter.rxdb.context,
+        adapter.rx.context,
         adapter.encryptionContext
       );
       appendStatement(insertStatements, insertSQL);
@@ -198,7 +198,7 @@ export async function create_tables_statements<T extends EntityType>(
  * ```
  */
 export async function create_tables_sql<T extends EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   EntityTypes: T[],
   entities?: InstanceType<T>[]

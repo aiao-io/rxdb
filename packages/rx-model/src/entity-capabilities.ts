@@ -16,10 +16,10 @@ import {
   getEntityAccessScope,
   getEntityPermission,
   getEntityPermissionRule,
+  type AiaoRxGrantSnapshot,
   type EntityMetadata,
   type EntityOperation,
-  type EntityPropertyAccessScope,
-  type RxDBGrantSnapshot
+  type EntityPropertyAccessScope
 } from '@aiao/rx';
 
 /**
@@ -37,21 +37,21 @@ export interface EntityCapabilities {
 /** {@link deriveEntityCapabilities} 的实例侧上下文。 */
 export interface EntityCapabilityContext {
   /**
-   * 实体所在的实例是只读的（`rxdb.readOnly`，如只读检出位，US-313）：三项全关。
+   * 实体所在的实例是只读的（`rx.readOnly`，如只读检出位，US-313）：三项全关。
    *
    * @remarks
-   * 只读实例的公开写入口一律抛 `RxDBReadOnlyError`，出了写控件也只会点出一个错误。
+   * 只读实例的公开写入口一律抛 `AiaoRxReadOnlyError`，出了写控件也只会点出一个错误。
    */
   readonly readOnly?: boolean;
   /**
-   * 授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的操作按它派生
+   * 授权快照（`rx.grants.snapshot`，US-029）：规则形式的操作按它派生
    *
    * @remarks
-   * 没传与快照未取到一样，规则形式一律关闭。界面要随快照变化重算（订阅 `rxdb.grants.snapshot$`）。
+   * 没传与快照未取到一样，规则形式一律关闭。界面要随快照变化重算（订阅 `rx.grants.snapshot$`）。
    */
-  readonly grants?: RxDBGrantSnapshot;
+  readonly grants?: AiaoRxGrantSnapshot;
   /**
-   * 本库所属的作用域键（`rxdb.grants.databaseScope`，US-039）：取库级作用域的实体按它查快照
+   * 本库所属的作用域键（`rx.grants.databaseScope`，US-039）：取库级作用域的实体按它查快照
    *
    * @remarks
    * 实体级、按行与待建的行都看这一个键。没传时这类实体的规则形式按缺权限关闭；按属性取作用域的实体不看它。
@@ -100,10 +100,10 @@ export type EntityWriteBlockedReason = 'read-only-instance' | 'grants-unknown';
 type Declared = Pick<EntityMetadata, 'permissions' | 'access'>;
 
 /** 按属性取作用域时的放行判据：快照已取到，看候选作用域里有没有所需权限 */
-type RuleAllows = (grants: RxDBGrantSnapshot, requires: string, scope: EntityPropertyAccessScope) => boolean;
+type RuleAllows = (grants: AiaoRxGrantSnapshot, requires: string, scope: EntityPropertyAccessScope) => boolean;
 
 /** 库级作用域：实体级、按行、待建都看本库的那一个作用域键 */
-const databaseScopeAllows = (grants: RxDBGrantSnapshot, requires: string, databaseScope: string | undefined) =>
+const databaseScopeAllows = (grants: AiaoRxGrantSnapshot, requires: string, databaseScope: string | undefined) =>
   databaseScope !== undefined && databaseScope.length > 0 && grants.has(databaseScope, requires);
 
 const reasonOf = (
@@ -148,8 +148,8 @@ const rowScopeAllows =
  * @example
  * ```typescript
  * const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
- *   readOnly: rxdb.readOnly,
- *   grants: rxdb.grants.snapshot
+ *   readOnly: rx.readOnly,
+ *   grants: rx.grants.snapshot
  * });
  * ```
  */
@@ -202,7 +202,7 @@ export const deriveRowCapabilities = (
  *
  * @example
  * ```typescript
- * const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
+ * const context = { readOnly: rx.readOnly, grants: rx.grants.snapshot };
  * const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenantId: t.id }, context).canCreate);
  * ```
  */

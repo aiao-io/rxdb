@@ -80,7 +80,7 @@ afterEach(async () => {
   await store.close();
 });
 
-describe('真实 RxDB、WASM、IndexedDB、OPFS 的本机数据事务', () => {
+describe('真实 AiaoRx、WASM、IndexedDB、OPFS 的本机数据事务', () => {
   it('原偏好集合按 revision 迁入索引，重开、删除与原快照保持一致', async () => {
     const provider = defaultFreeProvider(),
       payload = JSON.stringify({ providers: [provider], defaultId: provider.id });

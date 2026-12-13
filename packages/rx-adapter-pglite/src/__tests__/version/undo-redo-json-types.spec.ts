@@ -1,8 +1,8 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 /**
@@ -11,11 +11,11 @@ import { cleanup_db, generateDbName } from '../test-utils.js';
  * PGlite 使用原生 text[] / numeric[] 列类型存储数组字段。
  */
 describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValue)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [TypeDemo],
       sync: {
@@ -26,25 +26,25 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterEach(async () => {
-    const historyManager = (rxdb.versionManager as unknown as { historyManager: { clearRedoStack(): void } })
+    const historyManager = (rx.versionManager as unknown as { historyManager: { clearRedoStack(): void } })
       .historyManager;
     historyManager.clearRedoStack();
     await cleanup_db(adapter);
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('stringArray: 创建 → 更新 → undo → 值恢复为数组', async () => {
@@ -76,7 +76,7 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     expect(rows[0].stringArray).toEqual(['cherry']);
 
     // undo → 恢复为 ['apple', 'banana']
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     rows = await repo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] } });
     expect(Array.isArray(rows[0].stringArray)).toBe(true);
@@ -103,7 +103,7 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     await demo.save();
 
     // 撤销。
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     const rows = await repo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
@@ -132,7 +132,7 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     await demo.save();
 
     // 撤销。
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     const rows = await repo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
@@ -167,14 +167,14 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     await demo.save();
 
     // undo 1 → ['v1', 'v2']
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     let rows = await repo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
     });
     expect(rows[0].stringArray).toEqual(['v1', 'v2']);
 
     // undo 2 → ['v1']
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     rows = await repo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] } });
     expect(rows[0].stringArray).toEqual(['v1']);
   });
@@ -198,14 +198,14 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     await demo.save();
 
     // 撤销。
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     let rows = await repo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
     });
     expect(rows[0].stringArray).toEqual(['a', 'b']);
 
     // 重做。
-    await rxdb.versionManager.history().redo();
+    await rx.versionManager.history().redo();
     rows = await repo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] } });
     expect(rows[0].stringArray).toEqual(['c', 'd', 'e']);
   });
@@ -234,7 +234,7 @@ describe('undo/redo - JSON 类型字段 (stringArray, numberArray, json, keyValu
     expect(rows.length).toBe(0);
 
     // undo → 恢复
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     rows = await repo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demoId }] } });
     expect(rows.length).toBe(1);
     expect(Array.isArray(rows[0].stringArray)).toBe(true);

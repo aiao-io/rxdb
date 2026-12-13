@@ -1,12 +1,12 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import {
   runCheckConstraintWriteBehaviorSuite,
   runConditionalUniqueWriteBehaviorSuite,
   runExclusionWriteBehaviorSuite,
   type CheckConstraintSuiteFactory
 } from '@aiao/rx-test/check-constraint';
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 /**
@@ -19,14 +19,14 @@ import { asyncWasmPath } from './wa-sqlite-wasm.js';
 const factory: CheckConstraintSuiteFactory = {
   name: 'wa-sqlite',
   createDatabase: async ({ dbName, entities, history }) => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
     });
-    rxdb.adapter('wa-sqlite', async db => {
-      return new RxDBAdapterWaSqlite(db, {
+    rx.adapter('wa-sqlite', async db => {
+      return new AiaoRxAdapterWaSqlite(db, {
         vfs: 'MemoryAsyncVFS',
         async: true,
         worker: false,
@@ -35,13 +35,13 @@ const factory: CheckConstraintSuiteFactory = {
       });
     });
     // 区间排他的 AC#14 要走 undo / redo 与切分支重放
-    if (history) rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('wa-sqlite');
+    if (history) rx.use(aiaoRxPluginHistory);
+    await rx.connect('wa-sqlite');
     return {
-      rxdb,
-      versionManager: history ? rxdb.versionManager : undefined,
+      rx,
+      versionManager: history ? rx.versionManager : undefined,
       dispose: async () => {
-        await rxdb.disconnectAll().catch(() => undefined);
+        await rx.disconnectAll().catch(() => undefined);
       }
     };
   }

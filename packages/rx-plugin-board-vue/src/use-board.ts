@@ -1,4 +1,4 @@
-import { type RxDB, type UUID } from '@aiao/rx';
+import { type AiaoRx, type UUID } from '@aiao/rx';
 import {
   assertBoardWritable,
   Board,
@@ -156,11 +156,11 @@ const shareLatest = <T>(source: Observable<T>): Observable<T> =>
 /**
  * 看板领域桥：Vue ref + 动作集合。组件卸载（或作用域释放）时自动清理订阅。
  *
- * @param rxdb - 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）
+ * @param rx - 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件）
  * @param options - 本地记录存储（默认 localStorage）
  * @throws Error 不在 `setup()` 或活动的 `effectScope()` 里调用（订阅与通知器将无人释放）
  */
-export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn {
+export function useBoard(rx: AiaoRx, options?: UseBoardOptions): UseBoardReturn {
   if (!getCurrentScope()) {
     throw new Error(
       '[rx-plugin-board-vue] useBoard() 必须在 setup() 或活动的 effectScope() 里调用——否则订阅与写入通知器永远不会释放'
@@ -187,16 +187,16 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
   const readAttempt$ = new BehaviorSubject(0);
 
   const ctx = () => ({ boardId: boardId$.value, restoring: restoring$.value });
-  const searchSource = options?.search ? new BoardSearchSource(rxdb, ctx, options.search.upstream, {}) : null;
-  const domain = new BoardDomain(rxdb, ctx);
-  const deletes = new BoardDeleteService(rxdb, ctx);
-  const details = new BoardDetailService(rxdb, ctx);
-  const labelService = new BoardLabelService(rxdb, ctx);
+  const searchSource = options?.search ? new BoardSearchSource(rx, ctx, options.search.upstream, {}) : null;
+  const domain = new BoardDomain(rx, ctx);
+  const deletes = new BoardDeleteService(rx, ctx);
+  const details = new BoardDetailService(rx, ctx);
+  const labelService = new BoardLabelService(rx, ctx);
   const notifier = new BoardWriteNotifier();
-  const moves = new BoardMoveService(rxdb, ctx, notifier);
-  const sorts = new BoardColumnSortService(rxdb, ctx, notifier);
+  const moves = new BoardMoveService(rx, ctx, notifier);
+  const sorts = new BoardColumnSortService(rx, ctx, notifier);
 
-  const boardRepo = rxdb.entityManager.getRepository(Board);
+  const boardRepo = rx.entityManager.getRepository(Board);
 
   const subs = new Subscription();
   onScopeDispose(() => {
@@ -278,11 +278,11 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
   };
   subs.add(
     combineLatest([boardId$, readAttempt$])
-      .pipe(switchMap(([boardId]) => observeBoardRead(rxdb, boardId)))
+      .pipe(switchMap(([boardId]) => observeBoardRead(rx, boardId)))
       .subscribe(applyReadState)
   );
 
-  const history = rxdb.versionManager.history();
+  const history = rx.versionManager.history();
   subs.add(history.undoCount$.subscribe({ next: count => void (undoCount.value = count), error: failRead }));
   subs.add(history.redoCount$.subscribe({ next: count => void (redoCount.value = count), error: failRead }));
   subs.add(

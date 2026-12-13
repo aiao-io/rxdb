@@ -79,7 +79,7 @@ export interface WebviewProbeGlobals {
   readonly objectUrl: boolean;
 }
 
-/** 探针用得到的那一小块 `rxdb.storage` 表面。 */
+/** 探针用得到的那一小块 `rx.storage` 表面。 */
 export interface WebviewFetchSurface {
   /** 把远程 URL 的内容缓存成一个原生文件并读回来。 */
   fetch(opfsPath: string, options: { readonly url: string; readonly mimeType: string }): Promise<Blob>;
@@ -113,7 +113,7 @@ export interface WebviewProbeResult {
 export interface WebviewProbeOptions {
   /** 一次取齐的运行时事实。 */
   readonly globals: WebviewProbeGlobals;
-  /** 已连接的 `rxdb.storage`。 */
+  /** 已连接的 `rx.storage`。 */
   readonly storage: WebviewFetchSurface;
   /** 跨源探针的服务根地址；`null` 表示这次不跑探针。 */
   readonly baseUrl: string | null;

@@ -7,7 +7,7 @@
  * 本地适配器。三端只换「查询入口」和「写入入口」（各自的 `useFind` / `useAction`），
  * 路由、数据与错误语义的断言值全部来自这里，任一端跑偏都会在自己的 spec 里失败。
  *
- * 框架绑定层**不读**任何同步配置：它们只调用 `rxdb.init()` 绑好的实体静态方法。
+ * 框架绑定层**不读**任何同步配置：它们只调用 `rx.init()` 绑好的实体静态方法。
  * 所以本夹具要证明的是「覆盖对三端透明」——三端不需要、也不允许出现各自的覆盖语义。
  *
  * 适配器只保留 Map 后备表与事件派发，不复制查询语义：`where` 恒为全量，排序交给调用方。
@@ -15,21 +15,21 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxAdapterLocalBase,
   Entity,
   EntityBase,
   EntityLocalCreatedEvent,
   getEntityMetadata,
   getEntityStatus,
   PropertyType,
-  RxDB,
-  RxDBAdapterLocalBase,
   SyncType,
   uuid,
+  type AiaoRxMutationsMap,
   type EntityInstanceType,
   type EntityType,
+  type IAiaoRxAdapter,
   type IRepository,
-  type IRxDBAdapter,
-  type RxDBMutationsMap,
   type SyncOptions,
   type TransactionExecutor,
   type TransactionFun,
@@ -100,7 +100,7 @@ export type SyncOverrideNoteType = EntityType<object, SyncOverrideNoteLike> &
  * 每个数据库一个全新的实体类。
  *
  * @remarks
- * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `RxDB` 会直接抛错；
+ * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `AiaoRx` 会直接抛错；
  * 对照组与覆盖组各开一个库，所以不能共用一个类。
  */
 export const defineSyncOverrideNote = (): SyncOverrideNoteType => {
@@ -131,7 +131,7 @@ class SyncOverrideRepository<T extends EntityType> implements IRepository<T> {
   async find(): Promise<InstanceType<T>[]> {
     const rows = [...this.adapter.tableFor(this.EntityType).values()];
     return rows.map(
-      row => this.adapter.rxdb.entityManager.createEntityRef(this.EntityType, { ...row } as never) as InstanceType<T>
+      row => this.adapter.rx.entityManager.createEntityRef(this.EntityType, { ...row } as never) as InstanceType<T>
     );
   }
 
@@ -160,7 +160,7 @@ class SyncOverrideRepository<T extends EntityType> implements IRepository<T> {
 }
 
 /** 记录写入去向的本地适配器 */
-class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapter {
+class SyncOverrideLocalAdapter extends AiaoRxAdapterLocalBase implements IAiaoRxAdapter {
   readonly #tables = new Map<EntityType, Map<string, Row>>();
   readonly #repositories = new Map<EntityType, IRepository<EntityType>>();
 
@@ -182,7 +182,7 @@ class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdap
   recordWrite(EntityType: EntityType, row: Row): void {
     const metadata = getEntityMetadata(EntityType);
     if (metadata.namespace === 'tri_sync') this.writes.push(row);
-    this.rxdb.dispatchEvent(
+    this.rx.dispatchEvent(
       new EntityLocalCreatedEvent([
         {
           type: 'INSERT',
@@ -197,7 +197,7 @@ class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdap
     );
   }
 
-  async connect(): Promise<IRxDBAdapter> {
+  async connect(): Promise<IAiaoRxAdapter> {
     return this;
   }
 
@@ -241,7 +241,7 @@ class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdap
     return entities;
   }
 
-  async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
+  async mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]> {
     const written = [...options.create.values(), ...options.update.values()].flatMap(set => [...set]);
     const removed = [...options.remove.values()].flatMap(set => [...set]);
     await this.saveMany(written);
@@ -256,7 +256,7 @@ class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdap
       tableSet: this.tableSet,
       query: async () => ({ rowsAffected: 0, rows: [], columns: [] }),
       tableRef: EntityType => getEntityMetadata(EntityType).tableName,
-      mutations: options => this.mutations(options as RxDBMutationsMap),
+      mutations: options => this.mutations(options as AiaoRxMutationsMap),
       getRepository: EntityType => this.getRepository(EntityType),
       saveMany: entities => this.saveMany(entities),
       removeMany: entities => this.removeMany(entities),
@@ -270,7 +270,7 @@ class SyncOverrideLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdap
     return undefined;
   }
 
-  async getRxDBChangeSequence(): Promise<number> {
+  async getAiaoRxChangeSequence(): Promise<number> {
     return 0;
   }
 
@@ -325,7 +325,7 @@ export class SingleTabBroadcastChannel {
 
 /** 一套打开的覆盖夹具 */
 export interface SyncOverrideHarness {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly Note: SyncOverrideNoteType;
   /** 本地适配器上发生过的业务写入标题，按发生顺序 */
   localWriteTitles(): string[];
@@ -341,7 +341,7 @@ let dbSequence = 0;
 const buildDatabase = (overridden: boolean) => {
   const Note = defineSyncOverrideNote();
   dbSequence += 1;
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `tri_sync_${dbSequence}`,
     entities: [Note],
     sync: SYNC_OVERRIDE_DATABASE_SYNC,
@@ -349,11 +349,11 @@ const buildDatabase = (overridden: boolean) => {
   });
   let local: SyncOverrideLocalAdapter | undefined;
   let remoteCalls = 0;
-  rxdb.adapter(SYNC_OVERRIDE_LOCAL_ADAPTER, db => {
+  rx.adapter(SYNC_OVERRIDE_LOCAL_ADAPTER, db => {
     local = new SyncOverrideLocalAdapter(db);
     return local;
   });
-  rxdb.adapter(SYNC_OVERRIDE_REMOTE_ADAPTER, db => {
+  rx.adapter(SYNC_OVERRIDE_REMOTE_ADAPTER, db => {
     remoteCalls += 1;
     return new SyncOverrideLocalAdapter(db);
   });
@@ -361,7 +361,7 @@ const buildDatabase = (overridden: boolean) => {
     if (!local) throw new Error('本地适配器尚未被连接');
     return local;
   };
-  return { rxdb, Note, local: connectedLocal, remoteCalls: () => remoteCalls };
+  return { rx, Note, local: connectedLocal, remoteCalls: () => remoteCalls };
 };
 
 /**
@@ -370,17 +370,17 @@ const buildDatabase = (overridden: boolean) => {
  * @returns 已连接的夹具；用完调用 `dispose()`
  */
 export const openSyncOverrideDatabase = async (): Promise<SyncOverrideHarness> => {
-  const { rxdb, Note, local, remoteCalls } = buildDatabase(true);
-  await rxdb.connect(SYNC_OVERRIDE_LOCAL_ADAPTER);
+  const { rx, Note, local, remoteCalls } = buildDatabase(true);
+  await rx.connect(SYNC_OVERRIDE_LOCAL_ADAPTER);
   for (const title of SYNC_OVERRIDE_SEED_TITLES) await new Note({ title }).save();
   return {
-    rxdb,
+    rx,
     Note,
     localWriteTitles: () => local().writes.map(row => String(row['title'])),
     remoteFactoryCalls: remoteCalls,
     dispose: async () => {
-      await rxdb.disconnectAll();
-      rxdb.entityManager.cleanAllCache();
+      await rx.disconnectAll();
+      rx.entityManager.cleanAllCache();
     }
   };
 };
@@ -391,10 +391,10 @@ export const openSyncOverrideDatabase = async (): Promise<SyncOverrideHarness> =
  * @returns `connect()` 的结果；应以缺 QueryCache 插件为由拒绝
  */
 export const connectWithoutSyncOverride = async (): Promise<unknown> => {
-  const { rxdb } = buildDatabase(false);
+  const { rx } = buildDatabase(false);
   try {
-    return await rxdb.connect(SYNC_OVERRIDE_LOCAL_ADAPTER);
+    return await rx.connect(SYNC_OVERRIDE_LOCAL_ADAPTER);
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 };

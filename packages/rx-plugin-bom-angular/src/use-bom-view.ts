@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import {
   createBomView,
   createBomViewSession,
@@ -28,7 +28,7 @@ export interface BomViewBinding {
  *
  * @example
  * ```ts
- * readonly db = input.required<RxDB>();
+ * readonly db = input.required<AiaoRx>();
  * readonly query = input.required<BomViewInput>();
  * readonly view = useBomView(this.db, this.query);
  * ```
@@ -37,7 +37,7 @@ export interface BomViewBinding {
  * @param input - 完整解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）或 `Signal`
  * @returns 只读状态 signal 与共享领域命令
  */
-export const useBomView = (db: RxDB | Signal<RxDB>, input: BomViewInput | Signal<BomViewInput>): BomViewBinding => {
+export const useBomView = (db: AiaoRx | Signal<AiaoRx>, input: BomViewInput | Signal<BomViewInput>): BomViewBinding => {
   const destroyRef = inject(DestroyRef);
   const state = signal(initialBomViewState());
   const session = createBomViewSession(createBomView, value => state.set(value));

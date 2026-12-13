@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { find_sql } from '../../query/find_sql.js';
 
 @Entity({
@@ -22,7 +22,7 @@ class SqliteEncryptedProfile extends EntityBase {}
 })
 class SqliteEncryptedOwner extends EntityBase {}
 
-class QueryValidationAdapter extends RxDBAdapterSqliteBase {
+class QueryValidationAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-query-validation';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -32,14 +32,14 @@ class QueryValidationAdapter extends RxDBAdapterSqliteBase {
 
 describe('SQLite encrypted relation query validation', () => {
   it('rejects a related encrypted field before SQL generation', () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       context: {},
       dbName: 'sqlite-encrypted-query-validation',
       entities: [SqliteEncryptedOwner, SqliteEncryptedProfile],
       sync: { local: { adapter: 'sqlite-query-validation' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    const adapter = new QueryValidationAdapter(rxdb);
+    rx.schemaManager.init();
+    const adapter = new QueryValidationAdapter(rx);
 
     expect(() =>
       find_sql(adapter, getEntityMetadata(SqliteEncryptedOwner), {

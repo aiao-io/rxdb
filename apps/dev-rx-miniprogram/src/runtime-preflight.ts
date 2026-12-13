@@ -40,7 +40,7 @@ let alipayRandomWorker: AlipayRandomWorker | undefined;
  * - wasm：逻辑层的标准 `WebAssembly`（无文档能力，缺失时宿主 `prepareRuntime` 报错）；代码包里有 wasm 原文件与 base64 副本，
  *   adapter 按指纹选。
  * - 随机数：逻辑层没有安全随机源，经包里的 Worker 取。
- * - 模拟器逻辑层没有 `BigInt` 与 `queueMicrotask`，由宿主 `prepareRuntime` 补；RxDB 栈留在懒加载 chunk 里等它补完
+ * - 模拟器逻辑层没有 `BigInt` 与 `queueMicrotask`，由宿主 `prepareRuntime` 补；AiaoRx 栈留在懒加载 chunk 里等它补完
  *   （`config/lazy-chunk-vite-plugin.ts`）。
  */
 export function alipayDemoRuntime(): MiniProgramDemoRuntime {
@@ -121,7 +121,7 @@ export function inspectMiniProgramRuntime({
   ];
 }
 
-/** 预检通过后交给 {@link openMiniProgramRxdbDemo} 的引用；缺硬依赖时列全缺失项。 */
+/** 预检通过后交给 {@link openMiniProgramAiaoRxDemo} 的引用；缺硬依赖时列全缺失项。 */
 export interface MiniProgramRuntimeReferences {
   readonly host: MiniProgramHost;
   readonly wasmRuntime: MiniProgramPlatformWasmRuntime;

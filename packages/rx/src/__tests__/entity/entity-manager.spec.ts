@@ -1,12 +1,14 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import { RxDBMissingPrimaryAdapterError, RxDBMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
-import { RxDBGrantSnapshot } from '../../grants/grant-snapshot.js';
+import { AiaoRxMissingPrimaryAdapterError, AiaoRxMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
+import { AiaoRxGrantSnapshot } from '../../grants/grant-snapshot.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import type { AiaoRxMutationsMap, IAiaoRxAdapter } from '../../rx-adapter.js';
 import {
   ENTITY_LOCAL_NEW_EVENT,
   type EntityLocalNewEvent,
@@ -15,11 +17,9 @@ import {
   TransactionRollbackEvent
 } from '../../rx-events.js';
 import { getEntityStatus, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 import { collectGarbageUntil } from '../fixtures/gc.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 // 用于测试的模拟适配器。
 type ManagedEntity = InstanceType<EntityType>;
@@ -78,7 +78,7 @@ const mockAdapter = {
     });
     return entities;
   },
-  mutations: async (options: RxDBMutationsMap) => {
+  mutations: async (options: AiaoRxMutationsMap) => {
     const results: ManagedEntity[] = [];
     if (options.create) {
       for (const [, entities] of options.create) {
@@ -104,7 +104,7 @@ const mockAdapter = {
   getRepository: () => mockAdapter
 };
 
-const { trackRxDB, trackSharedRxDB } = registerRxDBTeardown();
+const { trackAiaoRx, trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('EntityManager', () => {
   @Entity({
@@ -120,7 +120,7 @@ describe('EntityManager', () => {
     completed!: boolean;
   }
 
-  // 主键由调用方指定、没有默认值的实体（与 RxDBBranch 同形）。
+  // 主键由调用方指定、没有默认值的实体（与 AiaoRxBranch 同形）。
   // Todo 继承 EntityBase，id 在构造期就有 uuid 默认值，盖不住「构造后才有身份」这条路径。
   @Entity({
     name: 'Tag',
@@ -135,10 +135,10 @@ describe('EntityManager', () => {
     label!: string;
   }
 
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'Todo',
         entities: [Todo, Tag],
         sync: {
@@ -151,24 +151,24 @@ describe('EntityManager', () => {
     );
 
     // 注册模拟适配器。
-    rxdb.adapter('sqlite', () => mockAdapter as unknown as IRxDBAdapter);
-    rxdb.init();
+    rx.adapter('sqlite', () => mockAdapter as unknown as IAiaoRxAdapter);
+    rx.init();
   });
 
   it('同一 tick 内 new 出来的实体立刻可被 createEntityRef 命中（不产生第二个实例）', () => {
     const id = uuid();
-    const created = rxdb.entityManager.instantiate(Todo, { id, title: 'first' });
+    const created = rx.entityManager.instantiate(Todo, { id, title: 'first' });
 
     // 关键在「不 await」：从前 PROXY 工厂把 addEntityCache 塞进 nextMicroTask，
     // 于是这一行在缓存里什么都读不到，转而造出**第二个** Todo 并把它写进缓存 ——
     // 调用方手上那个 `created` 从此成了孤儿，两个对象各自持有同一 id 的不同状态，
     // 对其中一个的编辑另一个永远看不见。
-    const referenced = rxdb.entityManager.createEntityRef(Todo, { id, title: 'second' });
+    const referenced = rx.entityManager.createEntityRef(Todo, { id, title: 'second' });
 
     expect(referenced).toBe(created);
-    expect(rxdb.entityManager.getEntityRef(Todo, id)).toBe(created);
+    expect(rx.entityManager.getEntityRef(Todo, id)).toBe(created);
 
-    rxdb.entityManager.removeEntityCache(created);
+    rx.entityManager.removeEntityCache(created);
   });
 
   // 主键无默认值时，构造那一刻实体还没有身份。从前 PROXY 工厂照样按 `entity.id` 登记，
@@ -177,53 +177,53 @@ describe('EntityManager', () => {
   // 调用方拿到的引用从此是孤儿，后续 hydrate 只会另造一个实例去更新，
   // 于是 `switchBranch()` 之后调用方手上那个 branch 的 `activated` 永远停在 false（RXD-070）。
   it('构造后才赋主键的实体，赋值时补登记身份缓存', () => {
-    const tag = rxdb.entityManager.instantiate(Tag);
+    const tag = rx.entityManager.instantiate(Tag);
 
     // 没有身份就不该占槽：`undefined` 槽被占住时，任何 id 缺失的稀疏水合都会命中一个随机实体
-    expect(rxdb.entityManager.getEntityRef(Tag, undefined as unknown as string)).toBeUndefined();
+    expect(rx.entityManager.getEntityRef(Tag, undefined as unknown as string)).toBeUndefined();
 
     tag.id = 'tag_01';
 
-    expect(rxdb.entityManager.getEntityRef(Tag, 'tag_01')).toBe(tag);
+    expect(rx.entityManager.getEntityRef(Tag, 'tag_01')).toBe(tag);
     // 水合走的就是这条路：命中同一个引用，而不是另造一个实例
-    expect(rxdb.entityManager.createEntityRef(Tag, { id: 'tag_01', label: 'hydrated' })).toBe(tag);
+    expect(rx.entityManager.createEntityRef(Tag, { id: 'tag_01', label: 'hydrated' })).toBe(tag);
     expect(tag.label).toBe('hydrated');
 
-    rxdb.entityManager.removeEntityCache(tag);
+    rx.entityManager.removeEntityCache(tag);
   });
 
   it('主键改名后身份缓存跟着搬家，旧槽不留下指向新 id 的引用', () => {
-    const tag = rxdb.entityManager.instantiate(Tag, { id: 'tag_before' });
-    expect(rxdb.entityManager.getEntityRef(Tag, 'tag_before')).toBe(tag);
+    const tag = rx.entityManager.instantiate(Tag, { id: 'tag_before' });
+    expect(rx.entityManager.getEntityRef(Tag, 'tag_before')).toBe(tag);
 
     tag.id = 'tag_after';
 
-    expect(rxdb.entityManager.getEntityRef(Tag, 'tag_after')).toBe(tag);
+    expect(rx.entityManager.getEntityRef(Tag, 'tag_after')).toBe(tag);
     // 不清旧槽的话，`tag_before` 会查出一个 id 已经是 `tag_after` 的实体
-    expect(rxdb.entityManager.getEntityRef(Tag, 'tag_before')).toBeUndefined();
+    expect(rx.entityManager.getEntityRef(Tag, 'tag_before')).toBeUndefined();
 
-    rxdb.entityManager.removeEntityCache(tag);
+    rx.entityManager.removeEntityCache(tag);
   });
 
   it('实体创建事件仍然延后到微任务，不在构造函数里同步派发', async () => {
     const seen: string[] = [];
     const listener = () => seen.push('event');
-    rxdb.addEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
+    rx.addEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
 
     const id = uuid();
-    rxdb.entityManager.instantiate(Todo, { id, title: 'deferred' });
+    rx.entityManager.instantiate(Todo, { id, title: 'deferred' });
 
     // 缓存是同步进去的，事件不是：监听器若在构造过程中就被叫醒，
     // 拿到的是一个还没完成初始化的实例
-    expect(rxdb.entityManager.getEntityRef(Todo, id)).toBeDefined();
+    expect(rx.entityManager.getEntityRef(Todo, id)).toBeDefined();
     expect(seen).toEqual([]);
 
     await Promise.resolve();
     await Promise.resolve();
     expect(seen).toEqual(['event']);
 
-    rxdb.removeEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
-    rxdb.entityManager.removeEntityCache(rxdb.entityManager.getEntityRef(Todo, id)!);
+    rx.removeEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
+    rx.entityManager.removeEntityCache(rx.entityManager.getEntityRef(Todo, id)!);
   });
 
   it('NEW 的微任务执行后仍受事件事务上下文约束，COMMIT 后才交给监听器', async () => {
@@ -236,67 +236,67 @@ describe('EntityManager', () => {
       seen.push(id);
       delivered.resolve();
     };
-    rxdb.addEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
-    rxdb.dispatchEvent(new TransactionBeginEvent(transactionId));
+    rx.addEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
+    rx.dispatchEvent(new TransactionBeginEvent(transactionId));
     try {
-      rxdb.entityManager.instantiate(Todo, { id, title: 'queued-new' });
+      rx.entityManager.instantiate(Todo, { id, title: 'queued-new' });
       await Promise.resolve();
       expect(seen).toEqual([]);
 
-      rxdb.dispatchEvent(new TransactionCommitEvent(transactionId));
+      rx.dispatchEvent(new TransactionCommitEvent(transactionId));
       await delivered.promise;
       expect(seen).toEqual([id]);
     } finally {
-      rxdb.dispatchEvent(new TransactionRollbackEvent(transactionId));
-      rxdb.removeEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
-      rxdb.entityManager.removeEntityCache(rxdb.entityManager.getEntityRef(Todo, id)!);
+      rx.dispatchEvent(new TransactionRollbackEvent(transactionId));
+      rx.removeEventListener(ENTITY_LOCAL_NEW_EVENT, listener);
+      rx.entityManager.removeEntityCache(rx.entityManager.getEntityRef(Todo, id)!);
     }
   });
 
   it('操作实体缓存', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'todo',
       id: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
     });
     expect(todo).toBeInstanceOf(Todo);
-    const todo2 = rxdb.entityManager.getEntityRef(Todo, todo.id);
+    const todo2 = rx.entityManager.getEntityRef(Todo, todo.id);
     expect(todo).toEqual(todo2);
-    const has = rxdb.entityManager.hasEntityRef(Todo, todo.id);
+    const has = rx.entityManager.hasEntityRef(Todo, todo.id);
     expect(has).toEqual(true);
-    rxdb.entityManager.removeEntityCache(todo2);
-    const has2 = rxdb.entityManager.hasEntityRef(Todo, todo.id);
+    rx.entityManager.removeEntityCache(todo2);
+    const has2 = rx.entityManager.hasEntityRef(Todo, todo.id);
     expect(has2).toEqual(false);
   });
 
   it('getRepository', async () => {
-    const todoRepo = rxdb.entityManager.getRepository(Todo);
+    const todoRepo = rx.entityManager.getRepository(Todo);
     expect(todoRepo).toBeInstanceOf(Repository);
   });
 
   it('getRepository Err', async () => {
     class Todo2 {}
     try {
-      rxdb.entityManager.getRepository(Todo2);
+      rx.entityManager.getRepository(Todo2);
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBError);
+      expect(error).toBeInstanceOf(AiaoRxError);
     }
   });
 
   it('cleanAllCache 应清空所有缓存', () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'test',
       id: uuid()
     });
-    expect(rxdb.entityManager.hasEntityRef(Todo, todo.id)).toBe(true);
+    expect(rx.entityManager.hasEntityRef(Todo, todo.id)).toBe(true);
 
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
 
-    expect(rxdb.entityManager.hasEntityRef(Todo, todo.id)).toBe(false);
+    expect(rx.entityManager.hasEntityRef(Todo, todo.id)).toBe(false);
   });
 
   it('createEntityRef 应创建新实体引用', () => {
     const id = uuid();
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'New Todo',
       id,
       completed: false
@@ -305,17 +305,17 @@ describe('EntityManager', () => {
     expect(todo).toBeInstanceOf(Todo);
     expect(todo.title).toBe('New Todo');
     expect(todo.completed).toBe(false);
-    expect(rxdb.entityManager.hasEntityRef(Todo, id)).toBe(true);
+    expect(rx.entityManager.hasEntityRef(Todo, id)).toBe(true);
   });
 
   it('createEntityRef 应更新已存在的实体', () => {
     const id = uuid();
-    const todo1 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo1 = rx.entityManager.createEntityRef(Todo, {
       title: 'Original',
       id
     });
 
-    const todo2 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo2 = rx.entityManager.createEntityRef(Todo, {
       title: 'Updated',
       id
     });
@@ -326,7 +326,7 @@ describe('EntityManager', () => {
 
   it('createEntityRef 更新缓存实体时不应误标记为 modified', () => {
     const id = uuid();
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Original',
       id
     });
@@ -334,7 +334,7 @@ describe('EntityManager', () => {
     const status = getEntityStatus(todo);
     status.modified = false;
 
-    rxdb.entityManager.createEntityRef(Todo, {
+    rx.entityManager.createEntityRef(Todo, {
       title: 'Synced',
       id
     });
@@ -348,16 +348,16 @@ describe('EntityManager', () => {
 
   it('addEntityCache 应添加实体到缓存', () => {
     const id = uuid();
-    rxdb.entityManager.createEntityRef(Todo, {
+    rx.entityManager.createEntityRef(Todo, {
       id,
       title: 'Test'
     });
 
-    expect(rxdb.entityManager.hasEntityRef(Todo, id)).toBe(true);
+    expect(rx.entityManager.hasEntityRef(Todo, id)).toBe(true);
   });
 
   it('save 应为新实体调用 create', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Save Test',
       id: uuid()
     });
@@ -365,19 +365,19 @@ describe('EntityManager', () => {
     const status = getEntityStatus(todo);
     expect(status.local).toBe(false);
 
-    await rxdb.entityManager.save(todo);
+    await rx.entityManager.save(todo);
 
     // save 方法成功执行
     expect(todo.title).toBe('Save Test');
   });
 
   it('create 应创建新实体', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Create Test',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
     const status = getEntityStatus(todo);
     expect(status.local).toBe(true);
@@ -385,46 +385,46 @@ describe('EntityManager', () => {
   });
 
   it('update 应更新已修改的实体', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Original Title',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
     // 修改实体
     todo.title = 'Updated Title';
     const status = getEntityStatus(todo);
     expect(status.modified).toBe(true);
 
-    await rxdb.entityManager.update(todo);
+    await rx.entityManager.update(todo);
 
     expect(status.modified).toBe(false);
   });
 
   it('update 不应更新未修改的实体', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Unchanged',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
     const status = getEntityStatus(todo);
     status.modified = false;
 
-    const result = await rxdb.entityManager.update(todo);
+    const result = await rx.entityManager.update(todo);
 
     expect(result).toBe(todo);
   });
 
   it('update 对改回原值的实体应 no-op（空 patch 不产生 UPDATE）', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Keep',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
     // 改后又改回原值：modified 标记为 true，但 patch 为空
     todo.title = 'Changed';
@@ -433,7 +433,7 @@ describe('EntityManager', () => {
     expect(status.modified).toBe(true);
     expect(status.patch).toEqual({});
 
-    const result = await rxdb.entityManager.update(todo);
+    const result = await rx.entityManager.update(todo);
 
     expect(result).toBe(todo);
     // adapter.update 未被调用时，mock 不会重置 modified 标记
@@ -441,44 +441,44 @@ describe('EntityManager', () => {
   });
 
   it('reset 应重置已修改的实体', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'Original',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
     todo.title = 'Modified';
     const status = getEntityStatus(todo);
     expect(status.modified).toBe(true);
 
-    await rxdb.entityManager.reset(todo);
+    await rx.entityManager.reset(todo);
 
     expect(status.modified).toBe(false);
     expect(todo.title).toBe('Original');
   });
 
   it('remove 应删除实体', async () => {
-    const todo = rxdb.entityManager.createEntityRef(Todo, {
+    const todo = rx.entityManager.createEntityRef(Todo, {
       title: 'To Delete',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo);
+    await rx.entityManager.create(todo);
 
-    await rxdb.entityManager.remove(todo);
+    await rx.entityManager.remove(todo);
 
     const status = getEntityStatus(todo);
     expect(status.removed).toBe(true);
   });
 
   it('saveMany 应批量保存实体', async () => {
-    const todo1 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo1 = rx.entityManager.createEntityRef(Todo, {
       title: 'Todo 1',
       id: uuid()
     });
 
-    const todo2 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo2 = rx.entityManager.createEntityRef(Todo, {
       title: 'Todo 2',
       id: uuid()
     });
@@ -488,7 +488,7 @@ describe('EntityManager', () => {
     expect(status1.local).toBe(false);
     expect(status2.local).toBe(false);
 
-    await rxdb.entityManager.saveMany([todo1, todo2]);
+    await rx.entityManager.saveMany([todo1, todo2]);
 
     // saveMany 成功执行
     expect(todo1.title).toBe('Todo 1');
@@ -501,11 +501,11 @@ describe('EntityManager', () => {
   describe('批量与单条共用主适配器选择器（RXD-055）', () => {
     /** 记录自己收到过哪些批量写入的替身；local / remote 各建一个才分得清写去了哪边 */
     const createRecordingAdapter = (name: string) => {
-      const seen: RxDBMutationsMap[] = [];
+      const seen: AiaoRxMutationsMap[] = [];
       const adapter = {
         ...mockAdapter,
         name,
-        mutations: async (options: RxDBMutationsMap) => {
+        mutations: async (options: AiaoRxMutationsMap) => {
           seen.push(options);
           return mockAdapter.mutations(options);
         }
@@ -516,15 +516,15 @@ describe('EntityManager', () => {
 
     it('remote-only 配置下批量入口写到 remote 适配器，与单条 save 同一去向', async () => {
       const remote = createRecordingAdapter('supabase');
-      const remoteOnly = trackRxDB(
-        new RxDB({
+      const remoteOnly = trackAiaoRx(
+        new AiaoRx({
           dbName: 'RemoteOnlyBatch',
           entities: [Todo],
           // 类型上合法的 remote-only：`Remote` 变体的 `local` 是可选的
           sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
         })
       );
-      remoteOnly.adapter('supabase', () => remote.adapter as unknown as IRxDBAdapter);
+      remoteOnly.adapter('supabase', () => remote.adapter as unknown as IAiaoRxAdapter);
       remoteOnly.init();
 
       const todo = remoteOnly.entityManager.createEntityRef(Todo, { title: 'x', id: uuid() });
@@ -548,15 +548,15 @@ describe('EntityManager', () => {
 
       const local = createRecordingAdapter('sqlite');
       const remote = createRecordingAdapter('supabase');
-      const mixed = trackRxDB(
-        new RxDB({
+      const mixed = trackAiaoRx(
+        new AiaoRx({
           dbName: 'PerEntitySync',
           entities: [Todo, RemoteNote],
           sync: { local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' }, type: SyncType.Full }
         })
       );
-      mixed.adapter('sqlite', () => local.adapter as unknown as IRxDBAdapter);
-      mixed.adapter('supabase', () => remote.adapter as unknown as IRxDBAdapter);
+      mixed.adapter('sqlite', () => local.adapter as unknown as IAiaoRxAdapter);
+      mixed.adapter('supabase', () => remote.adapter as unknown as IAiaoRxAdapter);
       mixed.init();
 
       const note = mixed.entityManager.createEntityRef(RemoteNote, { title: 'n', id: uuid() });
@@ -581,15 +581,15 @@ describe('EntityManager', () => {
 
       const local = createRecordingAdapter('sqlite');
       const remote = createRecordingAdapter('supabase');
-      const mixed = trackRxDB(
-        new RxDB({
+      const mixed = trackAiaoRx(
+        new AiaoRx({
           dbName: 'MixedPrimaryBatch',
           entities: [Todo, RemoteMemo],
           sync: { local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' }, type: SyncType.Full }
         })
       );
-      mixed.adapter('sqlite', () => local.adapter as unknown as IRxDBAdapter);
-      mixed.adapter('supabase', () => remote.adapter as unknown as IRxDBAdapter);
+      mixed.adapter('sqlite', () => local.adapter as unknown as IAiaoRxAdapter);
+      mixed.adapter('supabase', () => remote.adapter as unknown as IAiaoRxAdapter);
       mixed.init();
 
       const todo = mixed.entityManager.createEntityRef(Todo, { title: 't', id: uuid() });
@@ -597,7 +597,7 @@ describe('EntityManager', () => {
       todo.title = 'dirty';
       memo.title = 'dirty';
 
-      await expect(mixed.entityManager.saveMany([todo, memo])).rejects.toThrow(RxDBMixedPrimaryAdapterError);
+      await expect(mixed.entityManager.saveMany([todo, memo])).rejects.toThrow(AiaoRxMixedPrimaryAdapterError);
       // 抛错前不能写出去任何一半
       expect(local.seen).toHaveLength(0);
       expect(remote.seen).toHaveLength(0);
@@ -610,8 +610,8 @@ describe('EntityManager', () => {
         title!: string;
       }
 
-      const orphan = trackRxDB(
-        new RxDB({
+      const orphan = trackAiaoRx(
+        new AiaoRx({
           dbName: 'NoAdapterBatch',
           entities: [OrphanDoc],
           sync: { type: SyncType.None } as never
@@ -622,12 +622,12 @@ describe('EntityManager', () => {
 
       const doc = orphan.entityManager.createEntityRef(OrphanDoc, { title: 'x', id: uuid() });
       doc.title = 'dirty';
-      await expect(orphan.entityManager.saveMany([doc])).rejects.toThrow(RxDBMissingPrimaryAdapterError);
+      await expect(orphan.entityManager.saveMany([doc])).rejects.toThrow(AiaoRxMissingPrimaryAdapterError);
     });
 
     it('空批次不需要任何适配器', async () => {
-      const orphan = trackRxDB(
-        new RxDB({
+      const orphan = trackAiaoRx(
+        new AiaoRx({
           dbName: 'EmptyBatch',
           entities: [Todo],
           sync: { type: SyncType.None } as never
@@ -647,7 +647,7 @@ describe('EntityManager', () => {
     class GuardedRepository<T extends EntityType> extends Repository<T> {
       override async writeMutations<M extends EntityType>(
         _executor: TransactionExecutor,
-        mutations: RxDBMutationsMap<M>,
+        mutations: AiaoRxMutationsMap<M>,
         next: () => Promise<InstanceType<M>[]>
       ): Promise<InstanceType<M>[]> {
         log.push(`hook:before:${[...mutations.create.values()].reduce((count, set) => count + set.size, 0)}`);
@@ -676,17 +676,17 @@ describe('EntityManager', () => {
     class RuleGuardedNote extends GuardedNote {}
 
     /** 带事务的替身：记下批量写入走的是 adapter.mutations 还是事务内的 executor.mutations */
-    const createGuardedDb = (dbName: string): RxDB => {
+    const createGuardedDb = (dbName: string): AiaoRx => {
       const executor = {
         getRepository: () => mockAdapter,
-        mutations: async (options: RxDBMutationsMap) => {
+        mutations: async (options: AiaoRxMutationsMap) => {
           log.push('executor.mutations');
           return mockAdapter.mutations(options);
         }
       };
       const adapter = {
         ...mockAdapter,
-        mutations: async (options: RxDBMutationsMap) => {
+        mutations: async (options: AiaoRxMutationsMap) => {
           log.push('adapter.mutations');
           return mockAdapter.mutations(options);
         },
@@ -703,20 +703,20 @@ describe('EntityManager', () => {
         }
       };
       adapter.getRepository = () => adapter;
-      const db = trackRxDB(
-        new RxDB({
+      const db = trackAiaoRx(
+        new AiaoRx({
           dbName,
           entities: [Todo, GuardedNote, RuleGuardedNote],
           sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
         })
       );
       db.repository('GuardedRepository', { class: GuardedRepository });
-      db.adapter('sqlite', () => adapter as unknown as IRxDBAdapter);
+      db.adapter('sqlite', () => adapter as unknown as IAiaoRxAdapter);
       db.init();
       return db;
     };
 
-    const dirtyNote = (db: RxDB): GuardedNote => {
+    const dirtyNote = (db: AiaoRx): GuardedNote => {
       const note = db.entityManager.createEntityRef(GuardedNote, { title: 'n', id: uuid() });
       note.title = 'dirty';
       return note;
@@ -737,7 +737,7 @@ describe('EntityManager', () => {
 
     it('成员权限通过后仍在同一事务调用门面批量写钩子', async () => {
       const db = createGuardedDb('RuleGuardedBatch');
-      const snapshot = RxDBGrantSnapshot.known([{ scope: 'dirty', permissions: ['edit'] }], 'app', new Date(0));
+      const snapshot = AiaoRxGrantSnapshot.known([{ scope: 'dirty', permissions: ['edit'] }], 'app', new Date(0));
       Object.defineProperty(db.grants, 'snapshot', { get: () => snapshot });
       const note = db.entityManager.createEntityRef(RuleGuardedNote, { title: 'n', id: uuid() });
       note.title = 'dirty';
@@ -750,7 +750,7 @@ describe('EntityManager', () => {
     it('钩子在写入之后拒绝：整批随事务回滚，调用方拿到钩子的错误', async () => {
       const db = createGuardedDb('GuardedBatchRejected');
       afterWrite = () => {
-        throw new RxDBError('批量校验拒绝');
+        throw new AiaoRxError('批量校验拒绝');
       };
 
       await expect(db.entityManager.saveMany([dirtyNote(db)])).rejects.toThrow('批量校验拒绝');
@@ -780,20 +780,20 @@ describe('EntityManager', () => {
   });
 
   it('removeMany 应批量删除实体', async () => {
-    const todo1 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo1 = rx.entityManager.createEntityRef(Todo, {
       title: 'Delete 1',
       id: uuid()
     });
 
-    const todo2 = rxdb.entityManager.createEntityRef(Todo, {
+    const todo2 = rx.entityManager.createEntityRef(Todo, {
       title: 'Delete 2',
       id: uuid()
     });
 
-    await rxdb.entityManager.create(todo1);
-    await rxdb.entityManager.create(todo2);
+    await rx.entityManager.create(todo1);
+    await rx.entityManager.create(todo2);
 
-    await rxdb.entityManager.removeMany([todo1, todo2]);
+    await rx.entityManager.removeMany([todo1, todo2]);
 
     const status1 = getEntityStatus(todo1);
     const status2 = getEntityStatus(todo2);
@@ -807,32 +807,32 @@ describe('EntityManager', () => {
     /** 建一个用完即弃的实体，只把 id 交出来——调用方拿不到强引用 */
     const createUnreferenced = (title: string) => {
       const id = uuid();
-      rxdb.entityManager.createEntityRef(Todo, { title, id });
+      rx.entityManager.createEntityRef(Todo, { title, id });
       return id;
     };
 
     it('没人再引用的实体会被回收，缓存不再返回它', async () => {
       const id = createUnreferenced('garbage');
-      expect(rxdb.entityManager.hasEntityRef(Todo, id)).toBe(true);
+      expect(rx.entityManager.hasEntityRef(Todo, id)).toBe(true);
 
-      expect(await collectGarbageUntil(() => rxdb.entityManager.hasEntityRef(Todo, id) === false)).toBe(true);
-      expect(rxdb.entityManager.getEntityRef(Todo, id)).toBeUndefined();
+      expect(await collectGarbageUntil(() => rx.entityManager.hasEntityRef(Todo, id) === false)).toBe(true);
+      expect(rx.entityManager.getEntityRef(Todo, id)).toBeUndefined();
     });
 
     // 这条守卫的是「删除时直接驱逐」这个错误解法：驱逐会让已订阅的 UI 读不到
     // removed=true，删除态在界面上表现为「这行凭空消失了」而不是「已删除」。
     it('订阅者还持有引用时，被删除的实体依旧读得到 removed=true', async () => {
-      const todo = rxdb.entityManager.createEntityRef(Todo, { title: 'kept', id: uuid() });
-      await rxdb.entityManager.create(todo);
-      await rxdb.entityManager.removeMany([todo]);
+      const todo = rx.entityManager.createEntityRef(Todo, { title: 'kept', id: uuid() });
+      await rx.entityManager.create(todo);
+      await rx.entityManager.removeMany([todo]);
 
       // 反过来断言：完整跑一次 GC 也回收不掉，因为 `todo` 还被这个作用域强引用着。
       // 反向断言只给 1 次：重试只对「还没来得及回收」有意义，强引用再跑多少次也不会变，
       // 白等的每一次都是一次全量 GC（跑完整个 suite 时够慢到把用例拖超时）。
-      expect(await collectGarbageUntil(() => rxdb.entityManager.getEntityRef(Todo, todo.id) === undefined, 1)).toBe(
+      expect(await collectGarbageUntil(() => rx.entityManager.getEntityRef(Todo, todo.id) === undefined, 1)).toBe(
         false
       );
-      expect(rxdb.entityManager.getEntityRef(Todo, todo.id)).toBe(todo);
+      expect(rx.entityManager.getEntityRef(Todo, todo.id)).toBe(todo);
       expect(getEntityStatus(todo).removed).toBe(true);
     });
 
@@ -840,12 +840,12 @@ describe('EntityManager', () => {
     // 而不是复活一个 removed=true 的僵尸。
     it('实体被回收后同 id 重建，拿到的是全新实例', async () => {
       const id = createUnreferenced('first');
-      expect(await collectGarbageUntil(() => rxdb.entityManager.hasEntityRef(Todo, id) === false)).toBe(true);
+      expect(await collectGarbageUntil(() => rx.entityManager.hasEntityRef(Todo, id) === false)).toBe(true);
 
-      const rebuilt = rxdb.entityManager.createEntityRef(Todo, { title: 'second', id });
+      const rebuilt = rx.entityManager.createEntityRef(Todo, { title: 'second', id });
       expect(rebuilt.title).toBe('second');
       expect(getEntityStatus(rebuilt).removed).toBe(false);
-      expect(rxdb.entityManager.getEntityRef(Todo, id)).toBe(rebuilt);
+      expect(rx.entityManager.getEntityRef(Todo, id)).toBe(rebuilt);
     });
   });
 });

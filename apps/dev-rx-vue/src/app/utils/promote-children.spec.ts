@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { promoteChildrenAndRemove } from './promote-children';
 
@@ -54,7 +54,7 @@ const makeNode = (id: string, parentId: string | null, sortOrder?: string): Node
 describe('promoteChildrenAndRemove', () => {
   const mutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
   const mutations = vi.fn(() => Promise.resolve());
-  const rxdb = { entityManager: { mutations } } as unknown as RxDB;
+  const rx = { entityManager: { mutations } } as unknown as AiaoRx;
 
   beforeEach(() => {
     mocks.getEntityMutations.mockReset().mockReturnValue(mutationsMap);
@@ -66,7 +66,7 @@ describe('promoteChildrenAndRemove', () => {
     const c1 = makeNode('c1', 'p', 'a0');
     const c2 = makeNode('c2', 'p', 'a1');
 
-    await promoteChildrenAndRemove(rxdb, deleted, [c1, c2]);
+    await promoteChildrenAndRemove(rx, deleted, [c1, c2]);
 
     expect([c1.parentId, c2.parentId]).toEqual(['g', 'g']);
     expect([c1.sortOrder, c2.sortOrder]).toEqual(['a0', 'a1']);
@@ -83,7 +83,7 @@ describe('promoteChildrenAndRemove', () => {
     const deleted = makeNode('p', null);
     const child = makeNode('c', 'p');
 
-    await promoteChildrenAndRemove(rxdb, deleted, [child]);
+    await promoteChildrenAndRemove(rx, deleted, [child]);
 
     expect(child.parentId).toBeNull();
     expect(Object.keys(child)).not.toContain('sortOrder');
@@ -92,14 +92,14 @@ describe('promoteChildrenAndRemove', () => {
   it('mutations 失败时错误原样抛出，由调用方的 guardWrite 接管', async () => {
     mutations.mockRejectedValueOnce(new Error('事务回滚'));
 
-    await expect(promoteChildrenAndRemove(rxdb, makeNode('p', null), [makeNode('c', 'p')])).rejects.toThrow('事务回滚');
+    await expect(promoteChildrenAndRemove(rx, makeNode('p', null), [makeNode('c', 'p')])).rejects.toThrow('事务回滚');
   });
 
   it('mutations 失败时退回子节点的 parentId，共享实例不留下失败的移动', async () => {
     mutations.mockRejectedValueOnce(new Error('唯一约束'));
     const child = makeNode('c', 'p');
 
-    await expect(promoteChildrenAndRemove(rxdb, makeNode('p', null), [child])).rejects.toThrow('唯一约束');
+    await expect(promoteChildrenAndRemove(rx, makeNode('p', null), [child])).rejects.toThrow('唯一约束');
 
     expect(child.parentId).toBe('p');
     expect(statuses.get(child)).toMatchObject({ patch: {}, modified: false });
@@ -110,7 +110,7 @@ describe('promoteChildrenAndRemove', () => {
     const child = makeNode('c', 'p');
     child.title = '改名中';
 
-    await expect(promoteChildrenAndRemove(rxdb, makeNode('p', null), [child])).rejects.toThrow('唯一约束');
+    await expect(promoteChildrenAndRemove(rx, makeNode('p', null), [child])).rejects.toThrow('唯一约束');
 
     expect(child.parentId).toBe('p');
     expect(statuses.get(child)).toMatchObject({ patch: { title: '改名中' }, modified: true });

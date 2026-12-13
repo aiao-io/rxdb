@@ -13,8 +13,8 @@ import { User } from '../fixtures/test-entities.js';
 
 describe('代码评审仓储复现', () => {
   it('最后一个订阅者离开后，应退订仍存活的 runner', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User] });
-    const manager = new QueryManager(rxdb, User);
+    const { rx, cleanup } = await createTestDB({ entities: [User] });
+    const manager = new QueryManager(rx, User);
     const release = vi.fn();
     const task = manager.createTask({
       options: { type: 'count', options: { where: { combinator: 'and', rules: [] } } },
@@ -36,7 +36,7 @@ describe('代码评审仓储复现', () => {
   });
 
   it('再次查询已编辑实体后，save 仍应提交未保存补丁', async () => {
-    const { rxdb, adapter, cleanup } = await createTestDB({ entities: [User] });
+    const { rx, adapter, cleanup } = await createTestDB({ entities: [User] });
     const row = {
       id: '00000000-0000-0000-0000-000000000099' as UUID,
       name: '原始值',
@@ -46,9 +46,9 @@ describe('代码评审仓储复现', () => {
     };
     const local = adapter.stubEntityRepository(User);
     vi.mocked(local.find).mockImplementation(async () => [
-      rxdb.entityManager.createEntityRef(User, row, { local: true, modified: false })
+      rx.entityManager.createEntityRef(User, row, { local: true, modified: false })
     ]);
-    const repository = rxdb.entityManager.getRepository(User);
+    const repository = rx.entityManager.getRepository(User);
     try {
       const user = await firstValueFrom(repository.get(row.id));
       user.name = '未保存编辑';
@@ -66,13 +66,13 @@ describe('代码评审仓储复现', () => {
   });
 
   it('updatedAt 单字段事件也应更新依赖该字段的 count 查询', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User] });
-    const manager = new QueryManager(rxdb, User);
+    const { rx, cleanup } = await createTestDB({ entities: [User] });
+    const manager = new QueryManager(rx, User);
     const oldDate = new Date('2025-01-01T00:00:00.000Z');
     const newDate = new Date('2025-01-03T00:00:00.000Z');
     const cutoff = new Date('2025-01-02T00:00:00.000Z');
     const id = '00000000-0000-0000-0000-000000000098';
-    rxdb.entityManager.createEntityRef(User, { id, updatedAt: oldDate }, { local: true, modified: false });
+    rx.entityManager.createEntityRef(User, { id, updatedAt: oldDate }, { local: true, modified: false });
     let authoritativeCount = 0;
     const seen: number[] = [];
     const task = manager.createTask({
@@ -87,7 +87,7 @@ describe('代码评审仓储复现', () => {
     try {
       expect(seen).toEqual([0]);
       authoritativeCount = 1;
-      rxdb.dispatchEvent(
+      rx.dispatchEvent(
         new EntityLocalUpdatedEvent([
           {
             type: 'UPDATE',
@@ -109,17 +109,17 @@ describe('代码评审仓储复现', () => {
   });
 
   it('updatedAt 排序查询收到时间戳事件后应重新排序', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User] });
-    const manager = new QueryManager(rxdb, User);
+    const { rx, cleanup } = await createTestDB({ entities: [User] });
+    const manager = new QueryManager(rx, User);
     const oldDate = new Date('2026-01-01T00:00:00.000Z');
     const middleDate = new Date('2026-01-02T00:00:00.000Z');
     const newDate = new Date('2026-01-03T00:00:00.000Z');
-    const a = rxdb.entityManager.createEntityRef(
+    const a = rx.entityManager.createEntityRef(
       User,
       { id: '00000000-0000-0000-0000-000000000097' as UUID, updatedAt: oldDate },
       { local: true, modified: false }
     );
-    const b = rxdb.entityManager.createEntityRef(
+    const b = rx.entityManager.createEntityRef(
       User,
       { id: '00000000-0000-0000-0000-000000000096' as UUID, updatedAt: middleDate },
       { local: true, modified: false }
@@ -143,7 +143,7 @@ describe('代码评审仓储复现', () => {
     const subscription = task.result$.subscribe(rows => seen.push(rows.map(row => row.id)));
     try {
       current = [b, a];
-      rxdb.dispatchEvent(
+      rx.dispatchEvent(
         new EntityLocalUpdatedEvent([
           {
             type: 'UPDATE',
@@ -228,15 +228,14 @@ describe('findByCursor：锚点行的排序键被编辑后，下一页跟着这�
    * （写后 `addQueryCache(result, true)`）同形 —— 第 2 页的锚点就是第 1 页结果里的那个实例。
    */
   const openTwoPages = async () => {
-    const { rxdb, adapter, cleanup } = await createTestDB({ entities: [User] });
+    const { rx, adapter, cleanup } = await createTestDB({ entities: [User] });
     const table = new Map<UUID, Row>(
       NAMES.map((name, index) => [
         rowId(index),
         { id: rowId(index), name, email: `${name}@example.com`, updatedAt: BEFORE }
       ])
     );
-    const hydrate = (row: Row) =>
-      rxdb.entityManager.createEntityRef(User, { ...row }, { local: true, modified: false });
+    const hydrate = (row: Row) => rx.entityManager.createEntityRef(User, { ...row }, { local: true, modified: false });
     const local = adapter.stubEntityRepository(User);
     vi.mocked(local.find).mockImplementation(async options => {
       // 通用仓储接口把 where 收成 object，这里就是仓储下发的规则组
@@ -251,7 +250,7 @@ describe('findByCursor：锚点行的排序键被编辑后，下一页跟着这�
       table.set(row.id, row);
       return hydrate(row);
     });
-    const repository = rxdb.entityManager.getRepository(User);
+    const repository = rx.entityManager.getRepository(User);
     const pages: InstanceType<typeof User>[][] = [[], []];
     const first = repository.findByCursor(pageOptions()).subscribe(rows => (pages[0] = rows));
     await vi.waitFor(() => expect(pages[0]).toHaveLength(10));
@@ -269,16 +268,16 @@ describe('findByCursor：锚点行的排序键被编辑后，下一页跟着这�
       second.unsubscribe();
       await cleanup();
     };
-    return { rxdb, repository, table, pages, anchor, settleRefresh, close };
+    return { rx, repository, table, pages, anchor, settleRefresh, close };
   };
 
   type TwoPages = Awaited<ReturnType<typeof openTwoPages>>;
 
   const renames: Record<'本实例保存' | '库外写入的变更通知', (ctx: TwoPages) => Promise<void>> = {
     // 仓储写库并回填身份缓存，随后适配器的变更捕获发出带前后值的 UPDATE
-    本实例保存: async ({ rxdb, repository, anchor }) => {
+    本实例保存: async ({ rx, repository, anchor }) => {
       await repository.update(anchor, { name: 'Jasmine' });
-      rxdb.dispatchEvent(
+      rx.dispatchEvent(
         new EntityLocalUpdatedEvent([
           {
             type: 'UPDATE',
@@ -293,9 +292,9 @@ describe('findByCursor：锚点行的排序键被编辑后，下一页跟着这�
       );
     },
     // 另一个标签页 / 绕过 ORM 的写：只有变更通知，身份缓存里的实例由增量合并就地更新
-    库外写入的变更通知: async ({ rxdb, table, anchor }) => {
+    库外写入的变更通知: async ({ rx, table, anchor }) => {
       table.set(anchor.id, { ...table.get(anchor.id)!, name: 'Jasmine', updatedAt: AFTER });
-      rxdb.entityManager.notifyExternalUpdate(User, anchor.id, { name: 'Jasmine', updatedAt: AFTER });
+      rx.entityManager.notifyExternalUpdate(User, anchor.id, { name: 'Jasmine', updatedAt: AFTER });
     }
   };
 
@@ -327,7 +326,7 @@ describe('findByCursor：锚点行的排序键被编辑后，下一页跟着这�
       // 第 2 页里另一行被库外改名（位置不变），两页都回 SQL 重查
       const opal = rowId(14);
       ctx.table.set(opal, { ...ctx.table.get(opal)!, name: 'Opaline', updatedAt: AFTER });
-      ctx.rxdb.entityManager.notifyExternalUpdate(User, opal, { name: 'Opaline', updatedAt: AFTER });
+      ctx.rx.entityManager.notifyExternalUpdate(User, opal, { name: 'Opaline', updatedAt: AFTER });
       await ctx.settleRefresh();
 
       expect(ctx.anchor.name).toBe('Zed');

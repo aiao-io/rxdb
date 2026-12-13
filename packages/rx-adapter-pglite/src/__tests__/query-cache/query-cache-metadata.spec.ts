@@ -2,15 +2,15 @@
  * PGL-012：QueryCache 的三个批量方法必须遵守实体 metadata。
  *
  * 这些方法是 `QueryCacheEngine` 的真实读写路径，数据来自远端适配器
- * （`RxDBAdapterSupabase.findByIds` 的 `select('*')`），键名由远端决定。
+ * （`AiaoRxAdapterSupabase.findByIds` 的 `select('*')`），键名由远端决定。
  * 旧实现从第一行取 `Object.keys` 直接拼列名，propertyMap / namespace /
  * 加密 / 类型转换全部绕过 —— 本文件逐条锁定正确契约。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
-import { RxDBQueryCacheRowContractError } from '../../query-cache/query_cache_row_contract.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
+import { AiaoRxQueryCacheRowContractError } from '../../query-cache/query_cache_row_contract.js';
 import { generateDbName } from '../test-utils.js';
 
 const PASSPHRASE = 'pgl-012-passphrase';
@@ -73,25 +73,25 @@ class QcTenantTwin extends EntityBase {
 }
 
 describe('PGL-012 QueryCache 必须遵守实体 metadata', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [QcArticle, QcShopItem, QcPublicTwin, QcTenantTwin],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
     await adapter.encryption.unlock({ passphrase: PASSPHRASE });
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const now = (): string => new Date().toISOString();
@@ -313,7 +313,7 @@ describe('PGL-012 QueryCache 必须遵守实体 metadata', () => {
       // "qc_articles" violates not-null constraint` —— 表名是加了 schema 的**本地**表名、
       // 列名在**远端**的 schema 里根本不存在、调用栈落在适配器内部而不是那次 find()。
       // 三重误导，读者第一反应是「本地表建错了」。现在换成点名实体与缺失列的契约错误。
-      expect(error).toBeInstanceOf(RxDBQueryCacheRowContractError);
+      expect(error).toBeInstanceOf(AiaoRxQueryCacheRowContractError);
       expect(error?.message).not.toMatch(/null value|not-null|syntax error/);
       expect(error?.message).toContain('QcArticle');
       expect(error?.message).toContain('createdAt');
@@ -346,7 +346,7 @@ describe('PGL-012 QueryCache 必须遵守实体 metadata', () => {
           (reason: unknown) => reason as Error
         );
 
-        expect(error).toBeInstanceOf(RxDBQueryCacheRowContractError);
+        expect(error).toBeInstanceOf(AiaoRxQueryCacheRowContractError);
         expect(error?.message).toContain('本批 2 行中 1 行不合格');
         expect(error?.message).toContain('一行都没有落地');
         expect(error?.message).toContain(broken);

@@ -1,10 +1,10 @@
-import { getEntityMetadata, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type AiaoRxIdentity } from '@aiao/rx';
 import type { SupabaseSession } from '@aiao/rx-adapter-supabase/session';
-import { RxDBAdapterWaSqlite, WA_SQLITE_MAX_DATABASE_NAME_BYTES } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite, WA_SQLITE_MAX_DATABASE_NAME_BYTES } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -16,18 +16,18 @@ import { DEMO_RLS_CHECK } from './supabase-rls-check';
 import { demoIdentityOf, type DemoSessionIdentity } from './supabase-session';
 import { buildWaSqliteOptions, isSharedWorkerSupported } from './wa-sqlite-options';
 
-// P2-8：原先是 `RxDB | null | undefined` —— 全文件唯一的赋值是下面的 `new RxDB(...)`，
+// P2-8：原先是 `AiaoRx | null | undefined` —— 全文件唯一的赋值是下面的 `new AiaoRx(...)`，
 // `null` 从来没有被赋过。多余的联合成员会逼所有读取点去处理一个不可能出现的状态。
-let rxdb: RxDB | undefined;
+let rx: AiaoRx | undefined;
 
-/** 远端模式下，创建 RxDB 之前就要定下来的会话信息。 */
+/** 远端模式下，创建 AiaoRx 之前就要定下来的会话信息。 */
 export interface PreparedSession {
   /** 会话层（US-237）：登录、退出与身份变化都经它 */
   readonly supabase: SupabaseSession;
   /** 会话层持有的那一个 supabase-js 客户端；应用自己的 REST / RPC 调用也用它 */
   readonly client: SupabaseClient;
   /** 库声明的身份：后端标识 + 会话主体（访客是 anon） */
-  readonly identity: RxDBIdentity;
+  readonly identity: AiaoRxIdentity;
   /** 会话属于哪一类身份 */
   readonly session: DemoSessionIdentity;
   /** 按身份算出的本地库名 */
@@ -44,7 +44,7 @@ export function getPreparedSession(): PreparedSession | undefined {
 }
 
 /**
- * 在创建 RxDB 之前调用：启动会话层，读出会话属于谁，算出这个身份的本地库名。
+ * 在创建 AiaoRx 之前调用：启动会话层，读出会话属于谁，算出这个身份的本地库名。
  *
  * @throws 缺少 Supabase 配置，或这个身份的库名超出 wa-sqlite 的上限时
  *
@@ -84,9 +84,9 @@ function overrideSessionOf(session: PreparedSession): DemoSyncOverrideSession {
 }
 
 export default () => {
-  if (rxdb) return rxdb;
+  if (rx) return rx;
   const dbName = prepared?.databaseName ?? resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME);
-  rxdb = new RxDB({
+  rx = new AiaoRx({
     dbName,
     ...(prepared ? { identity: prepared.identity } : {}),
     context: {
@@ -105,20 +105,19 @@ export default () => {
     },
     syncOverrides: demoSyncOverrides(prepared && overrideSessionOf(prepared))
   });
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
     // 推/拉同步（`syncManager.push()` / `pull()`）自 US-025 阶段 D 起单独成包；
     // 它 `inject: ['plugin:history']`，所以两个都得装。
-    .use(rxDBPluginSync)
+    .use(aiaoRxPluginSync)
     // 公开商品的在线浏览走 QueryCache（US-036）
-    .use(rxDBPluginQueryCache)
+    .use(aiaoRxPluginQueryCache)
     .adapter('supabase', async db => {
       if (!prepared) await prepareSupabaseSession();
       if (!prepared) throw new Error('Supabase session is required before the remote adapter can connect.');
-      const { RxDBAdapterSupabase } = await import('@aiao/rx-adapter-supabase');
+      const { AiaoRxAdapterSupabase } = await import('@aiao/rx-adapter-supabase');
       // 访客的客户端没有会话，适配器以 anon 身份读公开区；登录之后是 authenticated。适配器用的就是会话层那一个客户端
-      return new RxDBAdapterSupabase(db, { client: prepared.supabase.client, rlsCheck: DEMO_RLS_CHECK });
+      return new AiaoRxAdapterSupabase(db, { client: prepared.supabase.client, rlsCheck: DEMO_RLS_CHECK });
     })
     .adapter('wa-sqlite', async db => {
       // P1-1：能力判定与选项构造抽到 wa-sqlite-options.ts，那里能被单测覆盖；
@@ -138,17 +137,17 @@ export default () => {
             })
         }
       );
-      return new RxDBAdapterWaSqlite(db, options);
+      return new AiaoRxAdapterWaSqlite(db, options);
     });
 
   if (import.meta.env.DEV) {
-    // 先在同步作用域里定住实例：模块级 `rxdb` 是 `RxDB | undefined`，
+    // 先在同步作用域里定住实例：模块级 `rx` 是 `AiaoRx | undefined`，
     // 到了下面的 async 回调里收窄会失效。
-    const instance = rxdb;
+    const instance = rx;
     void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
       const devtools = getDevToolsConnector();
       devtools.init(instance, getEntityMetadata);
     });
   }
-  return rxdb;
+  return rx;
 };

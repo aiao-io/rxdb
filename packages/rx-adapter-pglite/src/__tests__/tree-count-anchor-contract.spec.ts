@@ -6,32 +6,32 @@
  * `rx-adapter-sqlite-core` 的 `max(count(*)-1, 0)` 同契约）；`PGliteTreeRepository.parseCountResult`
  * 额外拒绝负数结果作为防线。覆盖：存在叶子、不存在锚点、已删除锚点、级联删除后旧活查询。
  */
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 describe('PGlite 树计数契约：锚点不存在/已删除时非负（RV-079）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [MenuLarge],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
-    rxdb.adapter('pglite', db => {
-      return new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.use(aiaoRxPluginTree);
+    rx.adapter('pglite', db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
     });
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.init();
+    adapter = await rx.getAdapter('pglite');
+    rx.init();
   });
 
   afterEach(async () => {
@@ -39,7 +39,7 @@ describe('PGlite 树计数契约：锚点不存在/已删除时非负（RV-079�
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('存在的叶子节点：计数与对应数组长度一致（0 后代/0 祖先）', async () => {

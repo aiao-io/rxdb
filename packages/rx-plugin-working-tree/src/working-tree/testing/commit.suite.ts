@@ -51,18 +51,18 @@ import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type {
+  AiaoRx,
   BranchMaterializationPage,
   BranchMaterializationPagePayload,
-  LocalRxDBAdapter,
-  RxDB,
+  LocalAiaoRxAdapter,
   TransactionExecutor
 } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
   branchMaterializationPageFingerprint,
   getEntityMetadata,
   getEntityStatus,
-  RxDBBranch,
-  RxDBChange,
   uuid
 } from '@aiao/rx';
 import type { CommitChangeUnitContent } from '../../commit/change-unit.js';
@@ -142,10 +142,10 @@ interface CommitCorruptionEntryPoint {
  */
 interface CommitCorruptionEntryContext {
   /** 本条用例的数据库 */
-  readonly database: RxDB;
+  readonly database: AiaoRx;
 
   /** 开出 {@link CommitCorruptionEntryContext.executor} 的那个本地适配器 */
-  readonly adapter: LocalRxDBAdapter;
+  readonly adapter: LocalAiaoRxAdapter;
 
   /** 调用方那个写事务的执行器 */
   readonly executor: TransactionExecutor;
@@ -155,7 +155,7 @@ interface CommitCorruptionEntryContext {
 }
 
 /** 取当前库的本地适配器；提交上下文与写事务都从它来。 */
-const localAdapterOf = (database: RxDB): Promise<LocalRxDBAdapter> => firstValueFrom(database.localAdapter$);
+const localAdapterOf = (database: AiaoRx): Promise<LocalAiaoRxAdapter> => firstValueFrom(database.localAdapter$);
 
 /**
  * 开一个写事务跑一段命令体，语义与门面 `runEnabled()` 走的是同一条路。
@@ -166,8 +166,8 @@ const localAdapterOf = (database: RxDB): Promise<LocalRxDBAdapter> => firstValue
  * `localAdapter$` 可能拿到**另一个纪元**的实例——那时上下文与事务就不属于同一个库了。
  */
 const withTransaction = async <T>(
-  database: RxDB,
-  run: (executor: TransactionExecutor, adapter: LocalRxDBAdapter) => Promise<T>
+  database: AiaoRx,
+  run: (executor: TransactionExecutor, adapter: LocalAiaoRxAdapter) => Promise<T>
 ): Promise<T> => {
   const adapter = await localAdapterOf(database);
   return adapter.transaction(async executor => run(executor, adapter));
@@ -254,9 +254,9 @@ const buildUnit = (overrides: Partial<CommitChangeUnitContent> = {}): CommitChan
 });
 
 /** 读当前激活分支的 id。 */
-const readActiveBranchId = async (database: RxDB): Promise<string> =>
+const readActiveBranchId = async (database: AiaoRx): Promise<string> =>
   withTransaction(database, async executor => {
-    const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+    const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
     // `activated` 在 JS 侧过滤而不是下推进 WHERE：布尔字面量在六个后端上写法不一，
     // 下推等于让套件自己长出后端分支。
     const active = branches.find(branch => branch.activated);
@@ -284,14 +284,14 @@ interface CommitBranchRefSnapshot {
  * 是一个对象，`toEqual` 恒成立，HEAD 真被挪了也照样绿。本套件每一条「HEAD 前后如何」的
  * 断言都走这里，正是为了不留下那种永远不会红的断言。
  */
-const readRefSnapshot = async (database: RxDB, branchId: string): Promise<CommitBranchRefSnapshot> => {
+const readRefSnapshot = async (database: AiaoRx, branchId: string): Promise<CommitBranchRefSnapshot> => {
   const ref = await withTransaction(database, executor => readCommitBranchRef(executor, branchId));
   return { headCommitId: ref.headCommitId, headRevision: ref.headRevision, status: ref.status };
 };
 
 /** 各开一个事务提交一次；`operationId` 与 `units` 由调用方给，重放时原样再传一遍。 */
 const commitOnce = async (
-  database: RxDB,
+  database: AiaoRx,
   options: { branchId: string; operationId: string; message: string; units: readonly CommitChangeUnitContent[] }
 ): Promise<WriteCommitOutcome> =>
   withTransaction(database, async (executor, adapter) => {
@@ -320,15 +320,15 @@ const expectCommitted = (outcome: WriteCommitOutcome): Commit => {
  * @returns 注入分支的 id
  *
  * @remarks
- * 用**自环**而不是悬挂 `parentId`：`RxDBBranch` 声明了 `parent` 这条 MANY_TO_ONE 自关联，
+ * 用**自环**而不是悬挂 `parentId`：`AiaoRxBranch` 声明了 `parent` 这条 MANY_TO_ONE 自关联，
  * 悬挂指针在会把它落成数据库级外键的后端上压根插不进去，于是这条用例在一部分后端上测的
  * 是「插入失败」而不是「迁移全有或全无」。自环只需一条 INSERT，任何时刻外键都指向一条
  * 存在的行，而 `find_branch_path_to_root()` 第一步就判出环。
  */
-const injectCyclicBranch = async (database: RxDB): Promise<string> => {
+const injectCyclicBranch = async (database: AiaoRx): Promise<string> => {
   const branchId = `conformance-cycle-${uuid()}`;
   await withTransaction(database, async executor => {
-    const branch = database.entityManager.instantiate(RxDBBranch);
+    const branch = database.entityManager.instantiate(AiaoRxBranch);
     branch.id = branchId;
     branch.parentId = branchId;
     branch.activated = false;
@@ -341,9 +341,9 @@ const injectCyclicBranch = async (database: RxDB): Promise<string> => {
 };
 
 /** 往 `rxdb_change` 里塞一行旧变更，让「删光它」这条断言不是空转。 */
-const seedLegacyChange = async (database: RxDB, branchId: string): Promise<void> => {
+const seedLegacyChange = async (database: AiaoRx, branchId: string): Promise<void> => {
   await withTransaction(database, async executor => {
-    const change = database.entityManager.instantiate(RxDBChange);
+    const change = database.entityManager.instantiate(AiaoRxChange);
     change.id = 900001;
     change.branchId = branchId;
     change.type = 'UPDATE';
@@ -355,9 +355,9 @@ const seedLegacyChange = async (database: RxDB, branchId: string): Promise<void>
 };
 
 /** 删光 `rxdb_change`，返回删掉的行数。 */
-const deleteAllChanges = async (database: RxDB): Promise<number> =>
+const deleteAllChanges = async (database: AiaoRx): Promise<number> =>
   withTransaction(database, async executor => {
-    const repository = executor.getRepository(RxDBChange);
+    const repository = executor.getRepository(AiaoRxChange);
     const rows = await repository.find({ where: { combinator: 'and', rules: [] } });
     for (const row of rows) await repository.remove(row);
     return rows.length;
@@ -439,7 +439,7 @@ const changeOf = (entityId: string): ChangeCaptureSource => ({
  * §2.3 的两条断言分别盯着这件事的两面：另一个事务走过它之后，捕获型凭据必须失效；
  * 而它自己在并发下**不得**失败。
  */
-const captureOneWrite = async (database: RxDB, executor: TransactionExecutor, entityId: string): Promise<void> => {
+const captureOneWrite = async (database: AiaoRx, executor: TransactionExecutor, entityId: string): Promise<void> => {
   const token = await readActiveBranchToken(executor);
   await captureChanges(executor, database, {
     token,
@@ -451,7 +451,7 @@ const captureOneWrite = async (database: RxDB, executor: TransactionExecutor, en
 };
 
 /** 捕获两种来源后故意制造冗余总数漂移，用真实明细验证来源摘要。 */
-const captureMixedOriginsWithCountDrift = (database: RxDB, branchId: string): Promise<void> =>
+const captureMixedOriginsWithCountDrift = (database: AiaoRx, branchId: string): Promise<void> =>
   withTransaction(database, async executor => {
     const token = await readActiveBranchToken(executor);
     await captureChanges(executor, database, {
@@ -477,7 +477,7 @@ const captureMixedOriginsWithCountDrift = (database: RxDB, branchId: string): Pr
   });
 
 /** 读一次工作树摘要，各开一个事务——这正是调用方捕获那三个位的那一次读。 */
-const readStatus = (database: RxDB): Promise<WorkingTreeStatus> => withTransaction(database, readWorkingTreeStatus);
+const readStatus = (database: AiaoRx): Promise<WorkingTreeStatus> => withTransaction(database, readWorkingTreeStatus);
 
 /** 把一次 `status()` 折成 `commit()` 要的三个捕获位。 */
 const credentialsOf = (status: WorkingTreeStatus): WorkingTreeCredentials => ({
@@ -488,7 +488,7 @@ const credentialsOf = (status: WorkingTreeStatus): WorkingTreeCredentials => ({
 
 /** 拿一组捕获位提交一次；每次各开一个事务，与真实调用点同形。 */
 const commitWithCredentials = (
-  database: RxDB,
+  database: AiaoRx,
   credentials: WorkingTreeCredentials,
   message: string
 ): Promise<CommitResult> =>
@@ -505,7 +505,7 @@ const commitShapeOf = (result: CommitResult): unknown =>
   result.ok ? { ok: true, changeSetCount: result.changeSetCount } : { ok: false, conflict: result.conflict };
 
 /** 数一遍某分支真实的未提交条目行；与 `entryCount` 冗余列对照用。 */
-const countEntries = (database: RxDB, branchId: string): Promise<number> =>
+const countEntries = (database: AiaoRx, branchId: string): Promise<number> =>
   withTransaction(database, executor =>
     executor.getRepository(WorkingTreeEntry).count({
       where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branchId }] }
@@ -513,7 +513,7 @@ const countEntries = (database: RxDB, branchId: string): Promise<number> =>
   );
 
 /** 数一遍 `rxdb_commit_change_set` 全表行数。 */
-const countChangeSets = (database: RxDB): Promise<number> =>
+const countChangeSets = (database: AiaoRx): Promise<number> =>
   withTransaction(database, executor =>
     executor.getRepository(CommitChangeSet).count({ where: { combinator: 'and', rules: [] } })
   );
@@ -524,7 +524,7 @@ const rejectionsOf = (settled: readonly PromiseSettledResult<unknown>[]): string
 
 /** 恢复到某个 commit；捕获位由调用方给，与真实调用点同形。 */
 const restoreWithCredentials = (
-  database: RxDB,
+  database: AiaoRx,
   commitId: string,
   credentials: WorkingTreeCredentials
 ): Promise<WorkingTreeRestoreResult> =>
@@ -539,7 +539,7 @@ const restoreWithCredentials = (
  * 后面几条用例断言的全是「恢复之后」的状态，一次被拒的恢复会让它们在一棵空工作树上继续跑，
  * 然后以一堆看不出成因的 `0 !== 1` 结束。在这里就把出口摊开报出来。
  */
-const restoreOnce = async (database: RxDB, commitId: string): Promise<WorkingTreeRestoreResult> => {
+const restoreOnce = async (database: AiaoRx, commitId: string): Promise<WorkingTreeRestoreResult> => {
   const result = await restoreWithCredentials(database, commitId, credentialsOf(await readStatus(database)));
   if (!result.ok) throw new Error(`期望这次恢复落库，实际出口是 ${result.reason}`);
   return result;
@@ -553,7 +553,7 @@ const restoreOnce = async (database: RxDB, commitId: string): Promise<WorkingTre
  * 写事务在手时再开一个只会等到超时。这也正是真实调用点的形状——用户先看 `status()`，
  * 再决定丢不丢。
  */
-const discardWithFreshCredentials = async (database: RxDB): Promise<unknown> => {
+const discardWithFreshCredentials = async (database: AiaoRx): Promise<unknown> => {
   const credentials = credentialsOf(await readStatus(database));
   return withTransaction(database, (executor, adapter) =>
     discardWorkingTree(executor, createCommitWriteContext(adapter), credentials)
@@ -561,7 +561,7 @@ const discardWithFreshCredentials = async (database: RxDB): Promise<unknown> => 
 };
 
 /** 读 `rxdb_working_tree_restore_session` 全表；终态行也要数进来，「删掉了没有」全靠它。 */
-const readRestoreSessions = (database: RxDB): Promise<WorkingTreeRestoreSession[]> =>
+const readRestoreSessions = (database: AiaoRx): Promise<WorkingTreeRestoreSession[]> =>
   withTransaction(database, executor =>
     executor.getRepository(WorkingTreeRestoreSession).find({ where: { combinator: 'and', rules: [] } })
   );
@@ -596,7 +596,7 @@ const messageOfCommit = (rows: readonly Commit[], commitId: string | null): stri
 const RESTORED_NOTE_ID = '01933f9e-4c1b-7000-8000-000000000317';
 
 /** 铺一条两节点的历史，返回较老的那个——它就是后面每条用例的恢复目标。 */
-const seedTwoCommits = async (database: RxDB, branchId: string): Promise<Commit> => {
+const seedTwoCommits = async (database: AiaoRx, branchId: string): Promise<Commit> => {
   const older = expectCommitted(
     await commitOnce(database, {
       branchId,
@@ -681,9 +681,9 @@ const materializationPagesOf = (pageCount: number, crashAt?: number): AsyncItera
  * 物化用例全部停在前置条件上，一条都跑不到要测的那件事。US-308 说的那种分支本来也只是
  * 一行远端元数据：ref 要等这次物化成功才第一次出现。
  */
-const injectRemoteOnlyBranch = async (database: RxDB): Promise<string> => {
+const injectRemoteOnlyBranch = async (database: AiaoRx): Promise<string> => {
   await withTransaction(database, async executor => {
-    const branch = database.entityManager.instantiate(RxDBBranch);
+    const branch = database.entityManager.instantiate(AiaoRxBranch);
     branch.id = REMOTE_TARGET_ID;
     branch.parentId = null;
     branch.activated = false;
@@ -710,7 +710,7 @@ const injectRemoteOnlyBranch = async (database: RxDB): Promise<string> => {
  * 这也是真实调用方的形状——分页之间要发网络请求，不能把写事务一直攥着。
  */
 const stageOnce = async (
-  database: RxDB,
+  database: AiaoRx,
   attemptId: string,
   pages: AsyncIterable<BranchMaterializationPagePayload>
 ): Promise<BranchMaterializationStaging> => {
@@ -741,7 +741,7 @@ const stageOnce = async (
  * 续传那一趟接着上次的页号往下发，而不是从 0 重新发一遍。
  */
 const appendPagesFrom = async (
-  database: RxDB,
+  database: AiaoRx,
   attemptId: string,
   firstPageIndex: number,
   pages: AsyncIterable<BranchMaterializationPagePayload>
@@ -773,7 +773,7 @@ const appendPagesFrom = async (
  * 封口那一步自然到不了，于是头行停在 `pending`：屏障随后报 `stage_incomplete`，
  * 报的是真实成因而不是布景摆出来的成因。
  */
-const stagePartially = async (database: RxDB, attemptId: string, crashAt: number): Promise<unknown> => {
+const stagePartially = async (database: AiaoRx, attemptId: string, crashAt: number): Promise<unknown> => {
   await withTransaction(database, executor =>
     beginBranchMaterializationStage(database.entityManager, executor, {
       attemptId,
@@ -788,7 +788,7 @@ const stagePartially = async (database: RxDB, attemptId: string, crashAt: number
 };
 
 /** 数一遍某个 attempt 在 staging 两张表上各留了几行。 */
-const stagingFootprintOf = (database: RxDB, attemptId: string): Promise<{ stages: number; pages: number }> =>
+const stagingFootprintOf = (database: AiaoRx, attemptId: string): Promise<{ stages: number; pages: number }> =>
   withTransaction(database, async executor => ({
     stages: await executor.getRepository(WorkingTreeMaterializationStage).count({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: attemptId }] }
@@ -799,7 +799,7 @@ const stagingFootprintOf = (database: RxDB, attemptId: string): Promise<{ stages
   }));
 
 /** 数一遍某条分支有几行 ref；物化之前必须是 0，物化之后才第一次出现。 */
-const countRefs = (database: RxDB, branchId: string): Promise<number> =>
+const countRefs = (database: AiaoRx, branchId: string): Promise<number> =>
   withTransaction(database, executor =>
     executor.getRepository(CommitBranchRef).count({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] }
@@ -819,7 +819,7 @@ const countRefs = (database: RxDB, branchId: string): Promise<number> =>
  * 屏障的次序与收尾。来源方的漂移判定恒答「没漂」——漂移那条出口由单元测试单独盯。
  */
 const commitMaterialization = (
-  database: RxDB,
+  database: AiaoRx,
   attemptId: string,
   applied: number[]
 ): Promise<BranchMaterializationResult> =>
@@ -840,9 +840,9 @@ const commitMaterialization = (
   });
 
 /** 读全部激活分支的 id；`activated` 在 JS 侧过滤，理由同 {@link readActiveBranchId}。 */
-const activeBranchIdsOf = (database: RxDB): Promise<string[]> =>
+const activeBranchIdsOf = (database: AiaoRx): Promise<string[]> =>
   withTransaction(database, async executor => {
-    const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+    const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
     return branches.filter(branch => branch.activated).map(branch => branch.id);
   });
 
@@ -919,7 +919,7 @@ const CORRUPTION_ENTRY_POINTS: readonly CommitCorruptionEntryPoint[] = [
  */
 export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanceSuiteContext): void => {
   describe(`[${context.name}] 提交图与工作树提交一致性`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
 
     beforeEach(async () => {
       database = await context.createDatabase();
@@ -929,7 +929,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
       it('本地适配器实现了槽位：六个后端一个都不许缺', async () => {
         const adapter = await localAdapterOf(database);
 
-        // 槽位在核心上是**可选**的（`RxDBAdapterLocalBase.isEncryptedAtRest?`），缺席的合法
+        // 槽位在核心上是**可选**的（`AiaoRxAdapterLocalBase.isEncryptedAtRest?`），缺席的合法
         // 语义只有一条「这个适配器不支持列加密」。六个 v1 后端两族都支持，于是在这里缺席
         // 只可能是漏接线——而漏接线不会让任何既有用例变红：断言只在真有加密列要判时才
         // fail-closed 地抛，普通库上它整条是 no-op，一直安静到某个用户的库里真有一列加密。
@@ -1266,7 +1266,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
 
       it('CommitChangeSet 结构上不引用 rxdb_change（静态断言）', () => {
         const metadata = getEntityMetadata(CommitChangeSet);
-        const changeEntityName = getEntityMetadata(RxDBChange).name;
+        const changeEntityName = getEntityMetadata(AiaoRxChange).name;
         const propertyNames = metadata.properties.map(property => property.name);
 
         // 上一条用例只能证明「今天这个库里删掉 change 行没事」；引用一旦被加回来，
@@ -1294,7 +1294,7 @@ export const workingTreeCommitConformanceSuite = (context: WorkingTreeConformanc
     describe('§2.2 一次性启用迁移（US-305）', () => {
       it('每个既存分支都有 ref / state 初始行，且 generation 互不相同', async () => {
         const rows = await withTransaction(database, async executor => ({
-          branches: await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } }),
+          branches: await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } }),
           refs: await executor.getRepository(CommitBranchRef).find({ where: { combinator: 'and', rules: [] } }),
           states: await executor.getRepository(WorkingTreeState).find({ where: { combinator: 'and', rules: [] } })
         }));

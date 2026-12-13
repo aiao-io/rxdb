@@ -1,5 +1,5 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { BoardDomain } from '../board-domain.js';
@@ -12,30 +12,30 @@ import { inRule, matchAll, readFirst, whereEq } from '../query.js';
  * 重开、删除级联、撤销与恢复中门禁的完整验收在后续 spec 与本包浏览器趟补齐。
  */
 describe('BoardDomain 创建与归属（US-534 AC#1～5）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let ctx: { boardId: UUID | null; restoring: boolean };
 
-  const boardRepo = () => rxdb.entityManager.getRepository(Board);
-  const columnRepo = () => rxdb.entityManager.getRepository(Column);
-  const taskRepo = () => rxdb.entityManager.getRepository(Task);
+  const boardRepo = () => rx.entityManager.getRepository(Board);
+  const columnRepo = () => rx.entityManager.getRepository(Column);
+  const taskRepo = () => rx.entityManager.getRepository(Task);
 
   const allTasks = () => readFirst(taskRepo().find({ where: matchAll() }));
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-test-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   /** 建一块板并切换到它，返回板。 */

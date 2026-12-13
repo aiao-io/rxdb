@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { mount } from '@vue/test-utils';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,13 +13,13 @@ import { LAST_BOARD_KEY, useBoard, type UseBoardOptions, type UseBoardReturn } f
  * useBoard 桥接（Vue）：真实 PGlite + 历史插件，与 Angular / React 同组验收语义。
  */
 describe('useBoard（Vue 桥接）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let holder: { current: UseBoardReturn | null };
   const cleanups: (() => void)[] = [];
   const mountBoard = (options: UseBoardOptions | undefined, receive: (value: UseBoardReturn) => void) => {
     const Probe = defineComponent({
       setup() {
-        receive(useBoard(rxdb, options));
+        receive(useBoard(rx, options));
         return () => h('div');
       }
     });
@@ -37,15 +37,15 @@ describe('useBoard（Vue 桥接）', () => {
   };
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-vue-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
 
     holder = { current: null };
     mountBoard({ storage: { get: () => null, set: () => undefined } }, value => {
@@ -57,16 +57,16 @@ describe('useBoard（Vue 桥接）', () => {
   afterEach(async () => {
     cleanups.splice(0).forEach(cleanup => cleanup());
     vi.unstubAllGlobals();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   const board = (): UseBoardReturn => holder.current!;
 
   it('作用域外调用直接报错（订阅无人释放）；在 effectScope 里调用随作用域停止释放', async () => {
-    expect(() => useBoard(rxdb)).toThrow(/effectScope/);
+    expect(() => useBoard(rx)).toThrow(/effectScope/);
 
     const scope = effectScope();
-    const scoped = scope.run(() => useBoard(rxdb, { storage: { get: () => null, set: () => undefined } }))!;
+    const scoped = scope.run(() => useBoard(rx, { storage: { get: () => null, set: () => undefined } }))!;
     await scoped.actions.createBoard({ title: '作用域内建板' });
     await waitFor(() => scoped.boards.value.length === 1, '作用域内读到新板');
     scope.stop();
@@ -221,7 +221,7 @@ describe('useBoard（Vue 桥接）', () => {
 
     // 已显示中的刷新失败：活查询先给出数据再报错
     const live = new Subject<Column[]>();
-    const failing = vi.spyOn(rxdb.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
+    const failing = vi.spyOn(rx.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
     board().retryReads();
     live.next([column]);
     await waitFor(() => board().columns.value.length === 1 && !board().loading.value, '刷新出数据');

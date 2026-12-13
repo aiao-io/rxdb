@@ -7,7 +7,7 @@
  * 而判别这些码的调用方分散在六个适配器与三个框架绑定里。散着写字面量的代价不是
  * 编译错误，是某一处拼写漂了之后，另一端的 `catch` 分支安静地不再命中。
  *
- * **为什么不用 `enum`**：`RxDBMixedVersionedCacheTransactionError.code` 早就在用
+ * **为什么不用 `enum`**：`AiaoRxMixedVersionedCacheTransactionError.code` 早就在用
  * 裸字符串字面量，既有测试与适配器都写着 `code === 'mixed_versioned_cache_transaction'`。
  * 字符串 enum 的成员类型是**标称**的，与字符串字面量比较会被 TS 判成「无重叠」直接报错——
  * 换 enum 等于要求所有既有调用方同步改写。const 对象 + 派生联合类型给出同样的
@@ -76,7 +76,7 @@ export const CommitErrorCode = {
   commit_graph_corrupted: 'commit_graph_corrupted',
 
   /**
-   * 发现 `RxDBBranch.activated` 有多行为真。
+   * 发现 `AiaoRxBranch.activated` 有多行为真。
    *
    * @remarks
    * 首次启用迁移命中即整条迁移回滚，**不按查询顺序猜一个**（FR-048）。「按顺序取第一条」
@@ -125,7 +125,7 @@ export const CommitErrorCode = {
   stale_active_branch: 'stale_active_branch',
 
   /**
-   * 首次启用迁移时，某个**本地**分支无法沿 `RxDBChange` 链无缺口物化。
+   * 首次启用迁移时，某个**本地**分支无法沿 `AiaoRxChange` 链无缺口物化。
    *
    * @remarks
    * 迁移**整体失败**，不留下部分启用状态（FR-049）。断链的成因包括已被清理的 change、
@@ -159,7 +159,7 @@ export const CommitErrorCode = {
    * QueryCache 实体先写远端再落可丢弃缓存；同批只会得到「一半进了本地事务、一半先去了远端」。
    * 关闭变更日志的实体虽然也是 untracked，但与版本化实体同走本地事务，不在被拒之列。
    *
-   * 承载者是既有的 `RxDBMixedVersionedCacheTransactionError`，它先于本模块存在。
+   * 承载者是既有的 `AiaoRxMixedVersionedCacheTransactionError`，它先于本模块存在。
    * `origin='remote_sync'` **不是** untracked——来源不改变是否被捕获。
    */
   mixed_versioned_cache_transaction: 'mixed_versioned_cache_transaction'

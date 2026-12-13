@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { callSeeds } from './facetime-log';
@@ -8,10 +8,10 @@ import { FaceTimeCall } from './facetime.entities';
 export const FACETIME_SEED: DataSeed = {
   domain: 'facetime',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const calls = executor.getRepository(FaceTimeCall);
     for (const call of callSeeds(new Date())) {
-      await calls.create(rxdb.entityManager.instantiate(FaceTimeCall, call));
+      await calls.create(rx.entityManager.instantiate(FaceTimeCall, call));
     }
   }
 };

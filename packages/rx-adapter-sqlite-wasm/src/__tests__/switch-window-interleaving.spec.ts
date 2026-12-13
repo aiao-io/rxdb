@@ -10,10 +10,10 @@
  * 同时在切换开始后的某个时刻读出一条记录、改名并保存（偶数轮挑工作分支没改过的行，奇数轮挑改过的行）；落到主干上的保存
  * 读出条目、放弃后切回工作分支重放，让下一轮从同样的现场开始。
  */
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, expect, it } from 'vitest';
@@ -27,14 +27,14 @@ const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
   for (const adapter of opened.splice(0)) {
-    await adapter.rxdb.disconnectAll();
+    await adapter.rx.disconnectAll();
     await sqliteWasmFactory.cleanupAdapter?.(adapter);
   }
 });
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-async function credentials(db: RxDB) {
+async function credentials(db: AiaoRx) {
   const status = await db.workingTree.status();
   return {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
@@ -43,19 +43,19 @@ async function credentials(db: RxDB) {
   };
 }
 
-async function rename(db: RxDB, id: UUID, title: string): Promise<void> {
+async function rename(db: AiaoRx, id: UUID, title: string): Promise<void> {
   const row = await firstValueFrom(db.entityManager.getRepository(ConformanceNote).get(id));
   row.title = title;
   await db.entityManager.saveMany([row]);
 }
 
-async function titleOf(db: RxDB, id: UUID): Promise<string | undefined> {
+async function titleOf(db: AiaoRx, id: UUID): Promise<string | undefined> {
   const row = await firstValueFrom(db.entityManager.getRepository(ConformanceNote).get(id));
   return row.title;
 }
 
 /** 主干上 {@link ROWS} 条记录并提交，开出工作分支、改 {@link CHANGED_ON_WORK} 条（不提交）；返回主干分支与记录 id。 */
-async function prepare(db: RxDB): Promise<{ trunk: string; ids: UUID[] }> {
+async function prepare(db: AiaoRx): Promise<{ trunk: string; ids: UUID[] }> {
   await db.workingTree.enable();
   const notes = Array.from({ length: ROWS }, (_, index) =>
     db.entityManager.instantiate(ConformanceNote, { title: `原值 ${index}`, body: null })
@@ -80,11 +80,11 @@ async function prepare(db: RxDB): Promise<{ trunk: string; ids: UUID[] }> {
 it('切分支与在途保存随机交错：每次报成功的保存都在一条分支上，不丢、不串', { timeout: 120_000 }, async () => {
   const adapter = await sqliteWasmFactory.createAdapter<AdapterCleanupTarget>({
     entities: [ConformanceNote],
-    plugins: [rxDBPluginHistory, rxDBPluginWorkingTree],
+    plugins: [aiaoRxPluginHistory, aiaoRxPluginWorkingTree],
     persistent: true
   });
   opened.push(adapter);
-  const db = adapter.rxdb;
+  const db = adapter.rx;
   const { trunk, ids } = await prepare(db);
   const started = performance.now();
   await db.versionManager.switchBranch(trunk);

@@ -1,7 +1,7 @@
-import type { HistoryItem, RxDBChange } from '@aiao/rx';
+import type { AiaoRxChange, HistoryItem } from '@aiao/rx';
 import { entityLabelOf } from './entity-labels';
 
-const OPERATION_LABELS: Readonly<Record<RxDBChange['type'], string>> = {
+const OPERATION_LABELS: Readonly<Record<AiaoRxChange['type'], string>> = {
   INSERT: '新建',
   UPDATE: '修改',
   DELETE: '删除'
@@ -13,7 +13,7 @@ const OPERATION_LABELS: Readonly<Record<RxDBChange['type'], string>> = {
  * @param change - 变更
  * @returns 「操作 + 实体的中文叫法」，如「新建客户」
  */
-export function describeChange(change: Pick<RxDBChange, 'type' | 'entity'>): string {
+export function describeChange(change: Pick<AiaoRxChange, 'type' | 'entity'>): string {
   return `${OPERATION_LABELS[change.type]}${entityLabelOf(change.entity).name}`;
 }
 

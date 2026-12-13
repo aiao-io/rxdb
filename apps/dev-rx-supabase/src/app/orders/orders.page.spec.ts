@@ -1,4 +1,4 @@
-import { RxDB, type PullResult, type SyncRejection } from '@aiao/rx';
+import { AiaoRx, type PullResult, type SyncRejection } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { BehaviorSubject, of } from 'rxjs';
@@ -106,7 +106,7 @@ function render(
     redo: vi.fn(() => Promise.resolve())
   };
   const pending = new BehaviorSubject<PendingHistory[]>(options.pending ?? []);
-  const rxdb = {
+  const rx = {
     entityManager: { instantiate, saveMany },
     syncManager: { pull, push: vi.fn() },
     versionManager: {
@@ -135,7 +135,7 @@ function render(
   };
   TestBed.configureTestingModule({
     providers: [
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: RemoteSyncState, useValue: remoteSync },
       { provide: DemoSession, useValue: session }
     ]
@@ -181,7 +181,7 @@ function render(
     saveMany,
     pull,
     pending,
-    rxdb,
+    rx,
     history,
     session,
     customer,
@@ -280,12 +280,12 @@ describe('OrdersPage（US-227 阶段 A）', () => {
   });
 
   it('登记到顶栏：撤销、重做作用于订单的五个实体合起来，推拉是整机的（epic-016）', async () => {
-    const { fixture, rxdb, history, pull } = render();
+    const { fixture, rx, history, pull } = render();
     await settle(fixture);
     const page = TestBed.inject(PageWorkbench).current();
 
     expect(page).toMatchObject({ title: '订单', scopeLabel: '本页：订单' });
-    expect(rxdb.versionManager.history).toHaveBeenCalledWith([
+    expect(rx.versionManager.history).toHaveBeenCalledWith([
       DemoCustomer,
       DemoIdCard,
       DemoOrder,

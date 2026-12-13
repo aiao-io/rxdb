@@ -2,7 +2,7 @@ import { isRecord } from './internal/guards.js';
 import { serializeDevToolsValue } from './serializer.js';
 import type { DisconnectStatus } from './types.js';
 
-/** 断开 RxDB 实例的协议结果。 */
+/** 断开 AiaoRx 实例的协议结果。 */
 export type DisconnectResult = { success: boolean; error: string | null; status: DisconnectStatus };
 
 /** 强制释放本地 adapter 的探测结果。 */
@@ -68,7 +68,7 @@ export function serializeDocument(document: unknown, mask: (value: unknown) => u
  * 优雅断开失败后的兜底：直接掐掉本地 adapter 持有的 worker 句柄。
  *
  * @remarks
- * `IRxDBAdapter` 接口本身没有 `options` —— worker 句柄是各 SQLite 适配器
+ * `IAiaoRxAdapter` 接口本身没有 `options` —— worker 句柄是各 SQLite 适配器
  * 私有配置里的可选字段（`rx-adapter-sqlite` / `-sqlite-wasm` 的
  * `workerInstance` / `sharedWorkerInstance`）。因此这里只能在运行时结构性探测，
  * 探不到就如实回 `{ success: false }`，由调用方合成 `status: 'failed'`。

@@ -219,7 +219,7 @@ export class CanvasViewComponent implements AfterViewInit, OnDestroy {
     this.#graph.on('edge:connected', ({ edge }) => {
       const source = edge.getSourceCell();
       const target = edge.getTargetCell();
-      // 临时拖拽边始终移除；有效 pair 由 relationCreated → RxDB → syncGraphEdges 重绘
+      // 临时拖拽边始终移除；有效 pair 由 relationCreated → AiaoRx → syncGraphEdges 重绘
       edge.remove();
       if (!source || !target || source.id === target.id) return;
       if (source.id.startsWith(NS_PREFIX) || target.id.startsWith(NS_PREFIX)) return;

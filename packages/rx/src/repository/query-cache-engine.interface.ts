@@ -11,16 +11,16 @@
  * 只开**运行期**槽位，不开注册表类型：策略轴的 `SyncType` / `SyncOptions` 仍然闭合
  * （US-025 明列为 Out of Scope），`SyncType.QueryCache` 这个枚举成员留在核心 ——
  * 否则 `Repository` 构造里那处分支无从判定。代价是核心保留一个指向「可能没装的插件」
- * 的枚举值，`RxDBMissingPluginError` 就是为它准备的运行期护栏。
+ * 的枚举值，`AiaoRxMissingPluginError` 就是为它准备的运行期护栏。
  *
- * 与门面轴的 {@link RxDBRepositories} 注册表的区别：那一条决定 `getRepository(E)` 的
+ * 与门面轴的 {@link AiaoRxRepositories} 注册表的区别：那一条决定 `getRepository(E)` 的
  * **公开面**、成员可由插件用 `declare module` 任意扩充；这一条不改公开面，成员恒为
  * QueryCache 一个。一个名字只属于一条轴，因此这里叫 `*Engine` 而不是 `*Repository`。
  */
 
+import { AiaoRxMissingPluginError } from '../AiaoRxError.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import type { ReachabilityMonitor } from '../network/reachability.js';
-import { RxDBMissingPluginError } from '../RxDBError.js';
 import type { SyncStateHub } from '../sync-state.js';
 import type { QueryCachePendingWriteIds } from './query-cache.interface.js';
 import type { IRepository } from './repository.interface.js';
@@ -67,7 +67,7 @@ export interface QueryCacheSession<T extends EntityType> {
    * 语义在实现侧完成 —— 核心这边只负责按流重建，不知道记忆的存在。
    *
    * 形参取 `object` 而不是两个 QueryCache 适配器契约：能力校验（五个 duck 齐不齐）
-   * 是实现的责任，`RxDBQueryCacheCapabilityError` 要在**首次真正用到它的调用**上抛，
+   * 是实现的责任，`AiaoRxQueryCacheCapabilityError` 要在**首次真正用到它的调用**上抛，
    * 而不是在核心的类型签名上把不合格的适配器提前挡掉。
    */
   createPrimary(localAdapter: object, remoteAdapter: object): QueryCachePrimary<T>;
@@ -115,12 +115,12 @@ export interface QueryCacheSessionContext<T extends EntityType> {
 }
 
 /**
- * QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheEngine()` 登记。
+ * QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `AiaoRx.queryCacheEngine()` 登记。
  *
  * @remarks
  * 槽位为空时，声明了 `SyncType.QueryCache` 的实体在 `connect()` 阶段就被
- * `RxDBMissingPluginError` 拦下，**不静默降级为本地读**（US-025 B3）——静默降级会把
- * 「插件没装」伪装成「远端没有数据」，与 `RxDBQueryCacheCapabilityError` 拒绝降级是同一条理由。
+ * `AiaoRxMissingPluginError` 拦下，**不静默降级为本地读**（US-025 B3）——静默降级会把
+ * 「插件没装」伪装成「远端没有数据」，与 `AiaoRxQueryCacheCapabilityError` 拒绝降级是同一条理由。
  */
 export interface QueryCacheEngineFactory {
   /**
@@ -140,14 +140,14 @@ const QUERY_CACHE_PLUGIN_PACKAGE = '@aiao/rx-plugin-querycache';
  * @param entityName - 元数据里的实体名
  *
  * @remarks
- * 两个调用点共用一份消息：`RxDB.connect()` 的启动护栏，与 `Repository` 构造里的兜底
+ * 两个调用点共用一份消息：`AiaoRx.connect()` 的启动护栏，与 `Repository` 构造里的兜底
  * （仓储是惰性建的，`use()` 在连上之后卸掉插件仍会走到那里）。分开写两份，迟早会有一份
  * 不提包名。本函数**不导出到公开面** —— 它是核心内部的接缝细节，不是给插件作者的 API。
  */
-export const missingQueryCacheEngineError = (entityName: string): RxDBMissingPluginError =>
-  new RxDBMissingPluginError(
+export const missingQueryCacheEngineError = (entityName: string): AiaoRxMissingPluginError =>
+  new AiaoRxMissingPluginError(
     entityName,
     'SyncType.QueryCache',
     QUERY_CACHE_PLUGIN_PACKAGE,
-    'rxdb.use(rxDBPluginQueryCache)'
+    'rx.use(aiaoRxPluginQueryCache)'
   );

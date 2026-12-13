@@ -128,13 +128,9 @@ function ShellBoard({ state, controller, onRestoreFile }: ShellPartProps): React
           {state.error}
         </p>
       : null}
-      {state.rxdb ?
+      {state.rx ?
         // 换库即换视图实例：useBoard 只认挂载时的那个实例
-        <BoardView
-          key={state.rxdb.config.dbName}
-          rxdb={state.rxdb}
-          onExportBackup={() => controller.downloadBackup()}
-        />
+        <BoardView key={state.rx.config.dbName} rx={state.rx} onExportBackup={() => controller.downloadBackup()} />
       : null}
     </div>
   );

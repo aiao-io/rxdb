@@ -1,7 +1,7 @@
 /**
  * @fileoverview 区间排他违约的识别与归一化（US-030 阶段 C）。
  *
- * 两后端归一为同一个错误类 {@link RxDBExclusionViolationError}：
+ * 两后端归一为同一个错误类 {@link AiaoRxExclusionViolationError}：
  * - PostgreSQL：SQLSTATE `23P01`（`EXCLUDE USING gist`），约束名取错误对象的 `constraint`
  *   字段，再回退到消息文本 `violates exclusion constraint "…"`（worker 模式 / 错误再包装会丢
  *   字段，与 CHECK 的双重识别同口径）；双方区间取自 `DETAIL`；
@@ -16,6 +16,7 @@
  * {@link toStorageConstraintViolationError}：先 CHECK、后排他，两类违约各归各的错误类。
  */
 
+import { AiaoRxExclusionViolationError, type ExclusionRangeConflict } from '../AiaoRxError.js';
 import {
   EXCLUSION_NAME_PREFIX,
   findExclusionByConstraintName,
@@ -23,7 +24,6 @@ import {
   type CompiledExclusionRange
 } from '../entity/exclusion-constraint.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { RxDBExclusionViolationError, type ExclusionRangeConflict } from '../RxDBError.js';
 import { toCheckViolationErrorForRows } from './check-violation.js';
 
 /** SQLite 排他触发器 `RAISE` 消息的前缀（PG 侧插件触发器也用同一格式 `rxdb:<kind>:<detail>`）。 */
@@ -277,7 +277,7 @@ const exclusionConflictsOf = (
 };
 
 /**
- * 把区间排他违约的原始错误归一成 {@link RxDBExclusionViolationError}。
+ * 把区间排他违约的原始错误归一成 {@link AiaoRxExclusionViolationError}。
  *
  * @param cause - 适配器抛出的原始错误；不是本实体声明的区间排他违约时原样返回
  * @param metadata - 写入实体的元数据
@@ -288,12 +288,17 @@ export const toExclusionViolationError = (cause: unknown, metadata: EntityMetada
   if (!parsed || !parsed.constraintName.startsWith(EXCLUSION_NAME_PREFIX)) return cause;
   const exclusion = findExclusionByConstraintName(metadata, parsed.constraintName);
   if (!exclusion) return cause;
-  return new RxDBExclusionViolationError(metadata.name, exclusion.name, exclusionConflictsOf(exclusion, parsed), cause);
+  return new AiaoRxExclusionViolationError(
+    metadata.name,
+    exclusion.name,
+    exclusionConflictsOf(exclusion, parsed),
+    cause
+  );
 };
 
 /**
- * 写入路径的存储约束违约归一化：CHECK 归 {@link RxDBCheckViolationError}、区间排他归
- * {@link RxDBExclusionViolationError}，其余原样返回。
+ * 写入路径的存储约束违约归一化：CHECK 归 {@link AiaoRxCheckViolationError}、区间排他归
+ * {@link AiaoRxExclusionViolationError}，其余原样返回。
  *
  * @param cause - 适配器抛出的原始错误
  * @param metadata - 写入实体的元数据

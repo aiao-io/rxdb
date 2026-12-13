@@ -2,8 +2,8 @@
  * 按 adapter 参数化的搜索行为套件（US-703 AC#8）。
  *
  * 把原先硬编码 `sqlite-wasm` 的 `search-engine.integration.browser.spec.ts` 抽成
- * 「接收 harness 工厂」的共享套件：harness 工厂负责「建 RxDB → 注册给定 adapter →
- * 返回 { rxdb, adapter, plugin, resetSql, ranContainsFallback, executedSqlCount, cleanup }」。
+ * 「接收 harness 工厂」的共享套件：harness 工厂负责「建 AiaoRx → 注册给定 adapter →
+ * 返回 { rx, adapter, plugin, resetSql, ranContainsFallback, executedSqlCount, cleanup }」。
  *
  * 套件本身只通过 `SearchBehaviorHarness` 的抽象面与后端交互，不 import 任何具体 adapter。
  * 各 adapter 通过 `@aiao/rx-adapter-sqlite-core/testing` 的 {@link AdapterFactory} 契约
@@ -13,8 +13,8 @@
  * `*.browser.spec.ts` 入口 import 后调用 {@link searchBehaviorSuite} 执行。
  */
 
-import { RxDB } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRx } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
 import { Subscription } from 'rxjs';
@@ -22,7 +22,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { compile } from '../core/query-compiler.js';
 import { buildFieldMatchExpression } from '../core/search-engine.js';
-import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch } from '../plugin.js';
 import type { SearchHandle, SearchResult, SearchState } from '../types.js';
 import { Article } from './fixtures/article.entity.js';
 import { Comment } from './fixtures/comment.entity.js';
@@ -31,13 +31,13 @@ import { disposeScopes, installScoped } from './scoped-install.js';
 /**
  * 搜索行为套件依赖的 harness 抽象面。
  *
- * 刻意不暴露具体 adapter 类型：套件只用到 `rxdb.searchCollection()` / `rxdb.search()`
+ * 刻意不暴露具体 adapter 类型：套件只用到 `rx.searchCollection()` / `rx.search()`
  * 与 `adapter.rawQuery`（后两条用于 SQL 计数与 FTS5 列过滤探针）。
  */
 export interface SearchBehaviorHarness {
-  readonly rxdb: RxDB;
-  readonly adapter: RxDBAdapterSqliteBase;
-  readonly plugin: RxDBPluginSearch;
+  readonly rx: AiaoRx;
+  readonly adapter: AiaoRxAdapterSqliteBase;
+  readonly plugin: AiaoRxPluginSearch;
   /** 清空已记录的 SQL，用于把断言限定在下一次查询上 */
   resetSql(): void;
   /** 是否执行过 contains 兜底（instr 全表扫描）——FTS 命中时不应出现 */
@@ -120,16 +120,16 @@ const observeHandle = (handle: SearchHandle): HandleObserver => {
 };
 
 const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBehaviorHarness> => {
-  // 各 adapter factory 的 `createAdapter` 已经完成「建 RxDB → 注册 adapter → connect」，
-  // 返回的 adapter 携带 `.rxdb`。这里只补搜索插件装配 + fixture 数据 + rawQuery 计数。
-  const adapter = await adapterFactory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Article, Comment] });
-  const rxdb = adapter.rxdb;
+  // 各 adapter factory 的 `createAdapter` 已经完成「建 AiaoRx → 注册 adapter → connect」，
+  // 返回的 adapter 携带 `.rx`。这里只补搜索插件装配 + fixture 数据 + rawQuery 计数。
+  const adapter = await adapterFactory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Article, Comment] });
+  const rx = adapter.rx;
 
-  const articleRepo = rxdb.entityManager.getRepository(Article);
-  const commentRepo = rxdb.entityManager.getRepository(Comment);
+  const articleRepo = rx.entityManager.getRepository(Article);
+  const commentRepo = rx.entityManager.getRepository(Comment);
 
   await articleRepo.create(
-    rxdb.entityManager.instantiate(Article, {
+    rx.entityManager.instantiate(Article, {
       title: 'rxdb local-first guide',
       body: 'Long form workflows for rxdb local-first search integration coverage.',
       category: 'tech' as const,
@@ -139,7 +139,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     })
   );
   await articleRepo.create(
-    rxdb.entityManager.instantiate(Article, {
+    rx.entityManager.instantiate(Article, {
       title: 'rxdb adapters handbook',
       body: 'Focuses on adapter internals without the local first phrase.',
       category: 'tech' as const,
@@ -149,7 +149,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     })
   );
   await articleRepo.create(
-    rxdb.entityManager.instantiate(Article, {
+    rx.entityManager.instantiate(Article, {
       // 真实中文形态：不含人工空格。此前 fixture 写成「数据库 搜索 指南」用空格
       // 人工分了词，恰好掩盖了 unicode61 把整段中文切成单 token 的问题。
       title: '数据库搜索指南',
@@ -161,7 +161,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     })
   );
   await articleRepo.create(
-    rxdb.entityManager.instantiate(Article, {
+    rx.entityManager.instantiate(Article, {
       // SQLC-013：中英/数字紧邻且不带空格。unicode61 不在脚本边界切词，
       // 索引侧不补空格时整串是一个 token，查询侧却分段编译 → FTS 零召回。
       title: 'rxdb中文混排v2',
@@ -173,7 +173,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     })
   );
   await articleRepo.create(
-    rxdb.entityManager.instantiate(Article, {
+    rx.entityManager.instantiate(Article, {
       title: 'including semantics note',
       body: 'Includes a direct infix fallback regression fixture.',
       category: 'tech' as const,
@@ -184,14 +184,14 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
   );
 
   await commentRepo.create(
-    rxdb.entityManager.instantiate(Comment, {
+    rx.entityManager.instantiate(Comment, {
       articleId: 'article-a',
       content: 'rxdb local-first comments are useful for ranking checks.',
       authorName: 'Alice'
     })
   );
   await commentRepo.create(
-    rxdb.entityManager.instantiate(Comment, {
+    rx.entityManager.instantiate(Comment, {
       articleId: 'article-b',
       content: 'prefix searches should still find local-first phrases.',
       authorName: 'Bob'
@@ -206,12 +206,12 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     return originalRawQuery(sql, params);
   };
 
-  const plugin = rxDBPluginSearch(rxdb, { debounce: 0, pageSize: 10, snippetLength: 24 }) as RxDBPluginSearch;
+  const plugin = aiaoRxPluginSearch(rx, { debounce: 0, pageSize: 10, snippetLength: 24 }) as AiaoRxPluginSearch;
   const { scope } = installScoped(plugin);
   await plugin.ready;
 
   return {
-    rxdb,
+    rx,
     adapter,
     plugin,
     resetSql: () => {
@@ -222,7 +222,7 @@ const createHarness = async (adapterFactory: AdapterFactory): Promise<SearchBeha
     async cleanup() {
       // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
       await scope.dispose();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   };
 };
@@ -307,13 +307,13 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const english = observeHandle(harness.rxdb.searchCollection('Article', 'r'));
+      const english = observeHandle(harness.rx.searchCollection('Article', 'r'));
       const englishTerminal = await english.waitForTerminal();
       expect(englishTerminal.state).toBe('success');
       expect(englishTerminal.results.some(result => result.snippet.includes('rxdb'))).toBe(true);
       english.destroy();
 
-      const chinese = observeHandle(harness.rxdb.searchCollection('Article', '数'));
+      const chinese = observeHandle(harness.rx.searchCollection('Article', '数'));
       const chineseTerminal = await chinese.waitForTerminal();
       expect(chineseTerminal.state).toBe('success');
       expect(chineseTerminal.results.some(result => result.snippet.includes('数据库'))).toBe(true);
@@ -326,7 +326,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
 
       const search = async (query: string): Promise<string[]> => {
         harness.resetSql();
-        const observer = observeHandle(harness.rxdb.searchCollection('Article', query));
+        const observer = observeHandle(harness.rx.searchCollection('Article', query));
         const terminal = await observer.waitForTerminal();
         expect(harness.ranContainsFallback()).toBe(false);
         observer.destroy();
@@ -344,7 +344,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       cleanups.push(() => harness.cleanup());
 
       // '搜索' 位于 '数据库搜索指南' 正中间，且不是任何字段的前缀
-      const infix = observeHandle(harness.rxdb.searchCollection('Article', '搜索'));
+      const infix = observeHandle(harness.rx.searchCollection('Article', '搜索'));
       const infixTerminal = await infix.waitForTerminal();
       expect(infixTerminal.state).toBe('success');
       expect(infixTerminal.results.some(result => result.snippet.includes('数据库搜索指南'))).toBe(true);
@@ -354,7 +354,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       // 光断言「有结果」不够——FTS 零命中会掉进 instr() 全表扫描，照样能返回结果，
       // 从而掩盖 FTS 根本没工作。必须断言没走 contains 兜底。
       harness.resetSql();
-      const longer = observeHandle(harness.rxdb.searchCollection('Article', '引擎设计'));
+      const longer = observeHandle(harness.rx.searchCollection('Article', '引擎设计'));
       const longerTerminal = await longer.waitForTerminal();
       expect(longerTerminal.state).toBe('success');
       expect(longerTerminal.results.length).toBeGreaterThan(0);
@@ -362,24 +362,24 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       longer.destroy();
 
       // 不连续的词不应命中，避免 bigram 退化成「任意字符都能匹配」
-      const disjoint = observeHandle(harness.rxdb.searchCollection('Article', '数据库设计'));
+      const disjoint = observeHandle(harness.rx.searchCollection('Article', '数据库设计'));
       const disjointTerminal = await disjoint.waitForTerminal();
       expect(disjointTerminal.results).toHaveLength(0);
       disjoint.destroy();
     });
 
     // SQLC-013：索引侧只在 CJK 段内部切 bigram，段与相邻拉丁/数字之间不插空格，
-    // `rxdb搜索` 在 unicode61 眼里是一个 token，而查询侧编成 `rxdb AND 搜索` —— 两侧 token 失配。
+    // `rx搜索` 在 unicode61 眼里是一个 token，而查询侧编成 `rx AND 搜索` —— 两侧 token 失配。
     // 补边界空格前，下面每一条都会掉进 instr() 全表扫描（甚至直接零结果）。
     it('matches mixed CJK/latin/digit text without manual spaces', async () => {
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      // 每条查询都只有 'rxdb中文混排v2' 这一篇能命中，因此断言恰好 1 条；
+      // 每条查询都只有 'rx中文混排v2' 这一篇能命中，因此断言恰好 1 条；
       // 同时断言没走 instr() 兜底 —— 否则「有结果」只能证明全表扫描能捞到，证明不了 FTS 命中。
       const expectFtsOnlyHit = async (keyword: string): Promise<void> => {
         harness.resetSql();
-        const observer = observeHandle(harness.rxdb.searchCollection('Article', keyword));
+        const observer = observeHandle(harness.rx.searchCollection('Article', keyword));
         const terminal = await observer.waitForTerminal();
         expect(terminal.state).toBe('success');
         expect(terminal.results).toHaveLength(1);
@@ -387,9 +387,9 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
         observer.destroy();
       };
 
-      // 中英紧邻：'rxdb搜索' 编译成 rxdb 前缀 AND '搜索' phrase，body 里两段紧贴
+      // 中英紧邻：'rx搜索' 编译成 rx 前缀 AND '搜索' phrase，body 里两段紧贴
       await expectFtsOnlyHit('rxdb搜索');
-      // CJK 紧跟在拉丁词之后：'中文混排' 的第一个字紧贴 title 里的 'rxdb'
+      // CJK 紧跟在拉丁词之后：'中文混排' 的第一个字紧贴 title 里的 'rx'
       await expectFtsOnlyHit('中文混排');
       // 数字夹在两段 CJK 中间：'第3章'
       await expectFtsOnlyHit('第3章');
@@ -401,7 +401,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const handle = harness.rxdb.search('rxdb local-first', { pageSize: 1 });
+      const handle = harness.rx.search('rxdb local-first', { pageSize: 1 });
       const observer = observeHandle(handle);
       const firstPage = await observer.waitForTerminal();
       expect(firstPage.state).toBe('success');
@@ -419,7 +419,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       });
       observer.destroy();
 
-      const prefix = observeHandle(harness.rxdb.search('loca', { pageSize: 5 }));
+      const prefix = observeHandle(harness.rx.search('loca', { pageSize: 5 }));
       const prefixTerminal = await prefix.waitForTerminal();
       expect(prefixTerminal.state).toBe('success');
       expect(prefixTerminal.results.length).toBeGreaterThan(0);
@@ -433,7 +433,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       // 'local' 仅命中 Comment.content（两条都含），authorName 不含 —— 单字段命中。
       // engine 是「按字段各取 poolCap 条再合并」，单字段命中时整页全靠该字段的 LIMIT。
       // pageSize=1 时第一页必须 hasMore=true，否则单 collection 分页第二条永远拉不出来。
-      const handle = harness.rxdb.searchCollection('Comment', 'local', { pageSize: 1 });
+      const handle = harness.rx.searchCollection('Comment', 'local', { pageSize: 1 });
       const observer = observeHandle(handle);
       const firstPage = await observer.waitForTerminal();
       expect(firstPage.state).toBe('success');
@@ -460,10 +460,10 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
 
       // 基础 fixture 只有 2 条匹配，翻到第 2 页 hasMore 就是 false、loadMore 直接早退，
       // 根本触不到缓存。补足数据才能真正走到「第 3 页从池里切片」。
-      const commentRepo = harness.rxdb.entityManager.getRepository(Comment);
+      const commentRepo = harness.rx.entityManager.getRepository(Comment);
       for (let i = 0; i < 5; i += 1) {
         await commentRepo.create(
-          harness.rxdb.entityManager.instantiate(Comment, {
+          harness.rx.entityManager.instantiate(Comment, {
             articleId: 'article-a',
             content: `extra local-first comment ${i}`,
             authorName: `Author ${i}`
@@ -471,7 +471,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
         );
       }
 
-      const handle = harness.rxdb.searchCollection('Comment', 'local', { pageSize: 1 });
+      const handle = harness.rx.searchCollection('Comment', 'local', { pageSize: 1 });
       const observer = observeHandle(handle);
       const firstPage = await observer.waitForTerminal();
       expect(firstPage.state).toBe('success');
@@ -501,7 +501,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const hit = observeHandle(harness.rxdb.searchCollection('Article', 'guide', { snippetLength: 18 }));
+      const hit = observeHandle(harness.rx.searchCollection('Article', 'guide', { snippetLength: 18 }));
       const hitTerminal = await hit.waitForTerminal();
       expect(hitTerminal.state).toBe('success');
       expect(hitTerminal.results[0].snippet).toContain('guide');
@@ -510,7 +510,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       expect(hitTerminal.results[0].snippet).not.toContain('<');
       hit.destroy();
 
-      const miss = observeHandle(harness.rxdb.search('no-such-token'));
+      const miss = observeHandle(harness.rx.search('no-such-token'));
       const missTerminal = await miss.waitForTerminal();
       expect(missTerminal.state).toBe('empty');
       expect(missTerminal.results).toEqual([]);
@@ -521,11 +521,11 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
     it('returns bounded plain-text snippets around middle matches for long scalar and array fields', async () => {
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
-      const articleRepo = harness.rxdb.entityManager.getRepository(Article);
+      const articleRepo = harness.rx.entityManager.getRepository(Article);
       const longPrefix = 'prefix '.repeat(80);
       const longSuffix = ' suffix'.repeat(80);
       await articleRepo.create(
-        harness.rxdb.entityManager.instantiate(Article, {
+        harness.rx.entityManager.instantiate(Article, {
           title: 'middle snippet fixture',
           body: `${longPrefix}needlebody${longSuffix}`,
           category: 'tech' as const,
@@ -535,7 +535,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
         })
       );
 
-      const body = observeHandle(harness.rxdb.searchCollection('Article', 'needlebody', { snippetLength: 24 }));
+      const body = observeHandle(harness.rx.searchCollection('Article', 'needlebody', { snippetLength: 24 }));
       const bodyTerminal = await body.waitForTerminal();
       expect(bodyTerminal.state).toBe('success');
       expect(bodyTerminal.results[0].snippet).toContain('needlebody');
@@ -543,7 +543,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       expect(bodyTerminal.results[0].snippet).not.toContain('<');
       body.destroy();
 
-      const tags = observeHandle(harness.rxdb.searchCollection('Article', 'needletag', { snippetLength: 24 }));
+      const tags = observeHandle(harness.rx.searchCollection('Article', 'needletag', { snippetLength: 24 }));
       const tagsTerminal = await tags.waitForTerminal();
       expect(tagsTerminal.state).toBe('success');
       expect(tagsTerminal.results[0].snippet).toContain('needletag');
@@ -556,7 +556,7 @@ export const searchBehaviorSuite = (factory: SearchBehaviorHarnessFactory): void
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const infix = observeHandle(harness.rxdb.searchCollection('Article', 'ncluding'));
+      const infix = observeHandle(harness.rx.searchCollection('Article', 'ncluding'));
       const infixTerminal = await infix.waitForTerminal();
       expect(infixTerminal.state).toBe('success');
       expect(infixTerminal.results.some(result => result.snippet.includes('including'))).toBe(true);

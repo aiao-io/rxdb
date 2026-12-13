@@ -20,7 +20,7 @@ export function expectedColumns(entity: EntityType): string[] {
 
 /**
  * 探测库的现状：系统偏好表在不在、版本记录是什么、实体的表与列缺了哪些。**只读**，
- * 在 `RxDB.connect()` 之前跑——连接会静默补建缺失的表，等它补完就分不出「新增实体」和「缺表损坏」了。
+ * 在 `AiaoRx.connect()` 之前跑——连接会静默补建缺失的表，等它补完就分不出「新增实体」和「缺表损坏」了。
  *
  * @param inspector 只读探测面
  * @param entities 要核对的实体（桌面自己登记的那些）

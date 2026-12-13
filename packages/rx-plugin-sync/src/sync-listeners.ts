@@ -64,7 +64,7 @@ async function runQuietly(syncState: SyncStateHub, task: () => Promise<boolean>)
  * 用户数据的分派里。系统表自己的同步由 {@link SyncManager} 直接安排，从不经过这里。
  */
 function consumerEntities(sm: SyncManager): EntityType[] {
-  return sm.rxdb.config.entities.filter(EntityClass => !isSystemEntity(EntityClass));
+  return sm.rx.config.entities.filter(EntityClass => !isSystemEntity(EntityClass));
 }
 
 /**
@@ -75,7 +75,7 @@ function consumerEntities(sm: SyncManager): EntityType[] {
  * 现阶段只有 `querycache`。带 `push` 能力的仓库不在这里：它们由用户显式调
  * {@link SyncManager.push}，那条路自己按能力矩阵筛。
  *
- * 不在这里查 `RxDBSync.enabled`：那要为每个仓库读一次库，而
+ * 不在这里查 `AiaoRxSync.enabled`：那要为每个仓库读一次库，而
  * {@link flushQueryCacheOutbox} 入口本来就会判并返回 `skipped`。判两遍等于把同一个口径
  * 抄成两份。
  */
@@ -84,7 +84,7 @@ function queryCacheRepositories(sm: SyncManager): RepositoryIdentifier[] {
 
   for (const EntityClass of consumerEntities(sm)) {
     const metadata = getEntityMetadata(EntityClass);
-    const capability = getSyncCapability(getSyncType(metadata, sm.rxdb.entitySync));
+    const capability = getSyncCapability(getSyncType(metadata, sm.rx.entitySync));
     if (capability.offlineWrite && !capability.push) {
       repositories.push({ namespace: metadata.namespace, entity: metadata.name });
     }
@@ -111,8 +111,8 @@ function queryCacheRepositories(sm: SyncManager): RepositoryIdentifier[] {
  * 失败」原样交还给调用方，参与整轮 {@link flushRepositories} 的成功聚合。
  */
 async function flushRepository(sm: SyncManager, namespace: string, entity: string): Promise<boolean> {
-  const { syncState } = sm.rxdb;
-  const result = await flushQueryCacheOutbox(sm.rxdb, namespace, entity);
+  const { syncState } = sm.rx;
+  const result = await flushQueryCacheOutbox(sm.rx, namespace, entity);
 
   for (const entityId of result.conflicts) {
     syncState.reportConflict({ namespace, entity, entityId, winner: 'remote' });
@@ -133,7 +133,7 @@ async function flushRepository(sm: SyncManager, namespace: string, entity: strin
  * @returns 是否每个仓库都成功
  */
 async function flushRepositories(sm: SyncManager, repositories: RepositoryIdentifier[]): Promise<boolean> {
-  const { syncState } = sm.rxdb;
+  const { syncState } = sm.rx;
   let allSucceeded = true;
 
   for (const { namespace, entity } of repositories) {
@@ -157,7 +157,7 @@ async function flushRepositories(sm: SyncManager, repositories: RepositoryIdenti
  */
 async function refreshOutboxCount(sm: SyncManager): Promise<void> {
   try {
-    sm.rxdb.syncState.reportOutboxCount(await countQueryCacheOutbox(sm.rxdb));
+    sm.rx.syncState.reportOutboxCount(await countQueryCacheOutbox(sm.rx));
   } catch {
     // 面板保留上一个数字
   }
@@ -188,7 +188,7 @@ async function resumeSync(sm: SyncManager): Promise<void> {
     return;
   }
 
-  const { syncState } = sm.rxdb;
+  const { syncState } = sm.rx;
   syncState.beginRound();
 
   try {
@@ -220,16 +220,16 @@ async function resumeSync(sm: SyncManager): Promise<void> {
  * 否则挂在检出位上时错过的那次恢复，要等到下一次断网重连才补得上。
  */
 function createResumeTrigger(sm: SyncManager): Observable<unknown> {
-  const connected$ = sm.rxdb.connected$;
-  const onMainCheckout$ = sm.rxdb.worktreeTableSet$.pipe(map(tableSet => tableSet.isMain));
-  const ready$ = combineLatest([connected$, sm.rxdb.reachability.online$, onMainCheckout$]).pipe(
+  const connected$ = sm.rx.connected$;
+  const onMainCheckout$ = sm.rx.worktreeTableSet$.pipe(map(tableSet => tableSet.isMain));
+  const ready$ = combineLatest([connected$, sm.rx.reachability.online$, onMainCheckout$]).pipe(
     map(([connected, online, onMainCheckout]) => connected && online && onMainCheckout),
     distinctUntilChanged()
   );
 
   return merge(
     ready$.pipe(filter(ready => ready)),
-    sm.rxdb.reachability.wakeup$.pipe(
+    sm.rx.reachability.wakeup$.pipe(
       withLatestFrom(connected$, onMainCheckout$),
       filter(([, connected, onMainCheckout]) => connected && onMainCheckout)
     )
@@ -257,7 +257,7 @@ export function setupSyncListeners(sm: SyncManager): {
   const removers: Array<() => void> = [];
 
   // 1. 有远程适配器时，恢复联网后自动回推
-  const remoteAdapterName = sm.rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = sm.rx.config.sync?.remote?.adapter;
   if (remoteAdapterName) {
     // `exhaustMap` 而不是 `mergeMap`：恢复瞬间往往连着来好几个信号（`online` 事件、
     // 退避节拍、用户手动重试），并发起两轮回推会把同一批变更重放两次 ——
@@ -270,7 +270,7 @@ export function setupSyncListeners(sm: SyncManager): {
           // 触发流 —— 此后 online 事件、退避节拍、重新连接一律无效，自动回推永久停摆，
           // 而离线恢复本就是最容易出错的场景。吞掉不等于藏起来：错误进面板，用户看得见。
           resumeSync(sm).catch((error: unknown) => {
-            sm.rxdb.syncState.reportError(error);
+            sm.rx.syncState.reportError(error);
           })
         )
       )
@@ -306,9 +306,9 @@ export function setupSyncListeners(sm: SyncManager): {
   ] as const;
 
   for (const { type, handler } of remoteHandlers) {
-    sm.rxdb.addEventListener(type, handler);
+    sm.rx.addEventListener(type, handler);
     // 在注册点闭包捕获已静态对齐的 type/handler，解绑时无需类型断言
-    removers.push(() => sm.rxdb.removeEventListener(type, handler));
+    removers.push(() => sm.rx.removeEventListener(type, handler));
   }
 
   return { subscriptions, removers };

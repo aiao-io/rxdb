@@ -135,12 +135,12 @@ describe('EntityDialog（真实组件）', () => {
   it('遮罩点击与 Escape 关闭对话框（不触发 onCloseRequested，与 CDK 一致）', () => {
     const { closed, onDialogClose } = renderDialog();
 
-    fireEvent.pointerDown(document.querySelector('.rxdb-dialog-backdrop') as HTMLElement, {
+    fireEvent.pointerDown(document.querySelector('.rx-dialog-backdrop') as HTMLElement, {
       button: 0,
       pointerType: 'mouse'
     });
 
-    fireEvent.pointerUp(document.querySelector('.rxdb-dialog-backdrop') as HTMLElement, {
+    fireEvent.pointerUp(document.querySelector('.rx-dialog-backdrop') as HTMLElement, {
       button: 0,
       pointerType: 'mouse'
     });

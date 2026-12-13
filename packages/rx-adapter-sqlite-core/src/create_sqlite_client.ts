@@ -1,6 +1,6 @@
 import { createEndpoint, releaseProxy, wrap, type Remote } from 'comlink';
-import type { SqliteClientLike } from './RxDBAdapterSqliteBase.js';
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import type { SqliteClientLike } from './AiaoRxAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /**
  * 创建支持 Worker 的 SQLite 客户端的选项。
@@ -48,23 +48,23 @@ export function validateComlinkTransportOptions(options: CreateSqliteClientOptio
   const hasSharedWorkerInstance = options.sharedWorkerInstance !== undefined;
 
   if (hasWorkerFlag && !hasWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`worker` and `workerInstance` must be provided together');
+    throw new AiaoRxAdapterSqliteError('`worker` and `workerInstance` must be provided together');
   }
 
   if (options.worker === false && hasWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`worker` cannot be false when `workerInstance` is provided');
+    throw new AiaoRxAdapterSqliteError('`worker` cannot be false when `workerInstance` is provided');
   }
 
   if (hasSharedWorkerFlag && !hasSharedWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`sharedWorker` and `sharedWorkerInstance` must be provided together');
+    throw new AiaoRxAdapterSqliteError('`sharedWorker` and `sharedWorkerInstance` must be provided together');
   }
 
   if (options.sharedWorker === false && hasSharedWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`sharedWorker` cannot be false when `sharedWorkerInstance` is provided');
+    throw new AiaoRxAdapterSqliteError('`sharedWorker` cannot be false when `sharedWorkerInstance` is provided');
   }
 
   if ((hasWorkerFlag || hasWorkerInstance) && (hasSharedWorkerFlag || hasSharedWorkerInstance)) {
-    throw new RxDBAdapterSqliteError('Worker and SharedWorker transports are mutually exclusive');
+    throw new AiaoRxAdapterSqliteError('Worker and SharedWorker transports are mutually exclusive');
   }
 
   if (
@@ -72,11 +72,11 @@ export function validateComlinkTransportOptions(options: CreateSqliteClientOptio
     options.workerOwnership !== 'caller' &&
     options.workerOwnership !== 'client'
   ) {
-    throw new RxDBAdapterSqliteError('`workerOwnership` must be either `caller` or `client`');
+    throw new AiaoRxAdapterSqliteError('`workerOwnership` must be either `caller` or `client`');
   }
 
   if (options.workerOwnership !== undefined && !hasWorkerInstance && !hasSharedWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`workerOwnership` requires a Worker or SharedWorker transport');
+    throw new AiaoRxAdapterSqliteError('`workerOwnership` requires a Worker or SharedWorker transport');
   }
 }
 
@@ -92,7 +92,7 @@ export function validateComlinkTransportOptions(options: CreateSqliteClientOptio
  *
  * @param loadOptions - 将被传给 `client.init` 的运行期选项
  * @param options - transport 配置，用于判断是否真的跨 worker
- * @throws worker / sharedWorker 模式下存在函数型选项时抛 {@link RxDBAdapterSqliteError}
+ * @throws worker / sharedWorker 模式下存在函数型选项时抛 {@link AiaoRxAdapterSqliteError}
  */
 export function assertLoadOptionsTransferable(
   loadOptions: Readonly<Record<string, unknown>>,
@@ -103,7 +103,7 @@ export function assertLoadOptionsTransferable(
   const functionKeys = Object.keys(loadOptions).filter(key => typeof loadOptions[key] === 'function');
   if (functionKeys.length === 0) return;
 
-  throw new RxDBAdapterSqliteError(
+  throw new AiaoRxAdapterSqliteError(
     `Cannot transfer function options to a worker: ${functionKeys.join(', ')}. ` +
       'Functions are not structured-cloneable. Use `wasmPath` (a string URL) to locate WASM assets, ' +
       'and keep `print` / `printErr` on the main thread.'
@@ -183,10 +183,10 @@ export async function wrapWithComlinkEndpoint<T extends SqliteClientLike>(
   }
 
   if (root.ownership !== ownership) {
-    throw new RxDBAdapterSqliteError('Worker ownership cannot change while the transport is active');
+    throw new AiaoRxAdapterSqliteError('Worker ownership cannot change while the transport is active');
   }
   if (root.activeClients !== 0) {
-    throw new RxDBAdapterSqliteError('Worker transport already has an active SQLite client');
+    throw new AiaoRxAdapterSqliteError('Worker transport already has an active SQLite client');
   }
 
   root.activeClients = 1;

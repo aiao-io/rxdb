@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
 /**
  * `SqliteTransactionExecutor` 的真机行为（C2 第一步：executor 存在且可用，语义尚未翻转）。
@@ -23,26 +23,26 @@ class ExecNote extends EntityBase {
 }
 
 describe('SqliteTransactionExecutor', () => {
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   const connect = async () => {
-    let adapter: RxDBAdapterSqlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterSqlite | undefined;
+    const rx = new AiaoRx({
       dbName: `executor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       context: { userId: 'userId' },
       entities: [ExecNote],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    rxdb.adapter('sqlite-wasm', async database => {
-      adapter = new RxDBAdapterSqlite(database, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl });
+    rx.adapter('sqlite-wasm', async database => {
+      adapter = new AiaoRxAdapterSqlite(database, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl });
       return adapter;
     });
-    databases.push(rxdb);
-    await rxdb.connect('sqlite-wasm');
+    databases.push(rx);
+    await rx.connect('sqlite-wasm');
     return adapter!;
   };
 
-  const countRows = async (adapter: RxDBAdapterSqlite): Promise<number> => {
+  const countRows = async (adapter: AiaoRxAdapterSqlite): Promise<number> => {
     const result = await adapter.query('SELECT COUNT(*) FROM "exec$exec_note";');
     return Number(result.results[0]?.rows?.[0]?.[0] ?? 0);
   };

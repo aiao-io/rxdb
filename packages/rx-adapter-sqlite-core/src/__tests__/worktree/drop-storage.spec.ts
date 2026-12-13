@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSqliteError } from '../../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../../sqlite-core.utils.js';
 import { deleteIndexedDatabase, removeOpfsFiles } from '../../worktree/drop-storage.js';
 
 /**
@@ -100,7 +100,7 @@ describe('removeOpfsFiles', () => {
 
     expect(calls).toEqual([0, 50, 150, 350, 750, 1550, 3150].map(at => ({ name: 'held.sqlite', at })));
     expect(rejectedAt).toBe(3150);
-    expect(error).toBeInstanceOf(RxDBAdapterSqliteError);
+    expect(error).toBeInstanceOf(AiaoRxAdapterSqliteError);
     expect((error as Error).message).toBe('OPFS file "held.sqlite" is still held by another context');
     expect((error as Error).cause).toBe(failures[6]);
   });
@@ -154,7 +154,7 @@ describe('deleteIndexedDatabase', () => {
     request.onerror!();
     const error = await deleting.catch((reason: unknown) => reason);
 
-    expect(error).toBeInstanceOf(RxDBAdapterSqliteError);
+    expect(error).toBeInstanceOf(AiaoRxAdapterSqliteError);
     expect((error as Error).message).toBe('IndexedDB database "snapshot-db" could not be deleted');
     expect((error as Error).cause).toBe(request.error);
   });
@@ -169,7 +169,7 @@ describe('deleteIndexedDatabase', () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(deleting.status).toBe('rejected');
-    expect(deleting.reason).toBeInstanceOf(RxDBAdapterSqliteError);
+    expect(deleting.reason).toBeInstanceOf(AiaoRxAdapterSqliteError);
     expect((deleting.reason as Error).message).toBe('IndexedDB database "snapshot-db" is still open elsewhere');
   });
 

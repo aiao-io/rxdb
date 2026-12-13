@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { PHOTO_SEED_DATA, SUNFLOWER_PHOTO } from './photos-data';
@@ -11,10 +11,10 @@ const LEGACY_SUNFLOWER_URL =
 export const PHOTOS_SEED: DataSeed = {
   domain: 'photos',
   version: 2,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const albums = executor.getRepository(PhotoAlbum);
     const assets = executor.getRepository(PhotoAsset);
-    const { entityManager } = rxdb;
+    const { entityManager } = rx;
     for (const name of new Set(PHOTO_SEED_DATA.map(photo => photo.album)))
       await albums.create(entityManager.instantiate(PhotoAlbum, { name }));
     for (const [position, photo] of PHOTO_SEED_DATA.entries())

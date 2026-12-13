@@ -6,7 +6,7 @@ import {
   StorageOfflineError
 } from '@aiao/rx-plugin-storage';
 import { useI18n } from '@aiao/rx-i18n-vue';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { formatFileSize } from '@aiao/utils';
 import { Cloud, CloudDownload, Download, FileText, RefreshCw, Trash2, Wifi, WifiOff } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
@@ -50,7 +50,7 @@ const PRESETS: RemoteResource[] = [
 
 const REMOTE_DIR = '/remote';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 
 const customUrl = ref('https://picsum.photos/id/1025/300/200');
@@ -62,9 +62,9 @@ const logs = ref<LogEntry[]>([]);
 
 // 本页的预览地址：按文件复用，离开页面时全部回收，迟到的分配当场回收
 const previews = createObjectUrlCache<StorageFileMeta>({
-  list: () => rxdb.storage.list({ path: REMOTE_DIR }),
-  createObjectUrl: id => rxdb.storage.createObjectUrl(id),
-  revokeObjectUrl: url => rxdb.storage.revokeObjectUrl(url)
+  list: () => rx.storage.list({ path: REMOTE_DIR }),
+  createObjectUrl: id => rx.storage.createObjectUrl(id),
+  revokeObjectUrl: url => rx.storage.revokeObjectUrl(url)
 });
 
 const cachedSet = computed(() => new Set(cached.value.map(item => item.meta.opfsPath)));
@@ -104,7 +104,7 @@ async function fetchResource(resource: RemoteResource): Promise<void> {
 
   try {
     const startedAt = performance.now();
-    await rxdb.storage.fetch(resource.opfsPath, { url: resource.url });
+    await rx.storage.fetch(resource.opfsPath, { url: resource.url });
     const elapsed = Math.round(performance.now() - startedAt);
 
     pushLog({
@@ -136,7 +136,7 @@ async function fetchCustom(): Promise<void> {
 
 async function deleteCached(item: CachedItem): Promise<void> {
   try {
-    await rxdb.storage.delete(item.meta.id);
+    await rx.storage.delete(item.meta.id);
     pushLog({ kind: 'download', message: `Deleted: ${item.meta.opfsPath}` });
     await refresh();
   } catch (error) {
@@ -146,7 +146,7 @@ async function deleteCached(item: CachedItem): Promise<void> {
 
 async function clearAll(): Promise<void> {
   try {
-    await rxdb.storage.clear(REMOTE_DIR);
+    await rx.storage.clear(REMOTE_DIR);
     pushLog({ kind: 'download', message: `Cleared cache directory ${REMOTE_DIR}` });
     await refresh();
   } catch (error) {

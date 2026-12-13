@@ -64,13 +64,13 @@ export const DEMOS = [
  * 第二层（协议实现）：桌面宿主的文件协议方法名，以及 wa-sqlite 引擎的 wasm 文件名。
  * 到这一层说明整条分支的实现都进来了。
  *
- * 适配器名（`sqlite-electron` / `sqlite-tauri`）与 `__aiaoRxdbDesktopHost__` **不能**当标记：
+ * 适配器名（`sqlite-electron` / `sqlite-tauri`）与 `__aiaoRxDesktopHost__` **不能**当标记：
  * 候选表要在建库之前就报出后端身份、探针要在建库之前判断运行时，这几个字面量本来就该
  * 待在主 chunk 里（正因如此它们在源码里是抄的字面量，见各 `setup_rx.ts` 的 TSDoc）。
  */
 export const LAZY_MARKERS = [
   // 第一层：barrel 表层。
-  'RxDBAdapterDesktopError',
+  'AiaoRxAdapterDesktopError',
   'host_unavailable',
   'protocol_violation',
   'session_closed',

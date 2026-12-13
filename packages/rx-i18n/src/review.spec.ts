@@ -1,13 +1,13 @@
 import {
+  AiaoRx,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
   getEntityMetadata,
-  RxDB,
   SyncType,
   type EntityType,
   type TransactionExecutor
 } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { BehaviorSubject, firstValueFrom, Subject, type Subscription } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -72,7 +72,7 @@ const controlledDatabase = () => {
         return action(executor);
       }
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   return {
     db,
     settings,
@@ -101,7 +101,7 @@ describe('国际化运行时独立复核', () => {
 
   it('查询读回尚未完成时销毁，不发布迟到状态，并解除三个查询订阅', async () => {
     const controlled = controlledDatabase();
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     await runtime.init();
     controlled.block();
     const publish = vi.spyOn(runtime.locale$, 'next');
@@ -120,7 +120,7 @@ describe('国际化运行时独立复核', () => {
     const controlled = controlledDatabase();
     const delayed = new Subject<unknown[]>();
     controlled.sources.set(RemoteMessageEntry, delayed);
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     let ready = false;
     const initializing = runtime.init().then(() => {
       ready = true;
@@ -145,7 +145,7 @@ describe('国际化运行时独立复核', () => {
     const controlled = controlledDatabase();
     const delayed = new Subject<unknown[]>();
     controlled.sources.set(RemoteMessageEntry, delayed);
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     const initializing = runtime.init();
     await vi.waitFor(() => expect(delayed.observed).toBe(true));
     const rejected = expect(initializing).rejects.toThrow(/initialization|destroyed/i);
@@ -156,7 +156,7 @@ describe('国际化运行时独立复核', () => {
 
   it('后台无效状态发出可观测错误，修正后的下一次查询继续刷新', async () => {
     const controlled = controlledDatabase();
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     try {
       await runtime.init();
       controlled.settings.devicePreferredLocale = 'not_a_locale';
@@ -174,7 +174,7 @@ describe('国际化运行时独立复核', () => {
   it('首次初始化失败释放查询，修正数据后重试只建立一组订阅', async () => {
     const controlled = controlledDatabase();
     controlled.settings.devicePreferredLocale = 'invalid_locale';
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     try {
       await expect(runtime.init()).rejects.toThrow(RangeError);
       for (const source of controlled.sources.values()) expect(source.observed).toBe(false);
@@ -190,7 +190,7 @@ describe('国际化运行时独立复核', () => {
 
   it('发布新 locale 时，同一数据库快照的新文案已可同步读取', async () => {
     const controlled = controlledDatabase();
-    const runtime = new I18n({ rxdb: controlled.db });
+    const runtime = new I18n({ rx: controlled.db });
     const rendered: string[] = [];
     await runtime.init();
     const subscription = runtime.locale$.subscribe(locale => {
@@ -217,7 +217,7 @@ describe('国际化运行时独立复核', () => {
   });
 
   it('数据库已 init 后再向 config 塞实体，也在连接及查询之前拒绝', async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: `i18n-late-${crypto.randomUUID()}`,
       entities: [],
       multiInstance: false,
@@ -225,10 +225,10 @@ describe('国际化运行时独立复核', () => {
     });
     db.init();
     db.config.entities.push(...i18nEntities());
-    const runtime = new I18n({ rxdb: db });
+    const runtime = new I18n({ rx: db });
     const connect = vi.spyOn(db, 'connect');
     try {
-      await expect(runtime.init()).rejects.toThrow('before RxDB.init');
+      await expect(runtime.init()).rejects.toThrow('before AiaoRx.init');
       expect(connect).not.toHaveBeenCalled();
     } finally {
       runtime.destroy();
@@ -249,16 +249,16 @@ describe('国际化运行时独立复核', () => {
       }
     );
     const dbName = `i18n-review-${crypto.randomUUID()}`;
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName,
       entities: i18nEntities(),
       multiInstance: false,
       context: { userId: 'review' },
       sync: { type: SyncType.None, local: { adapter: 'pglite' } }
     });
-    db.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
-    const first = new I18n({ rxdb: db, deviceLocale: 'zh-Hans' });
-    const second = new I18n({ rxdb: db, deviceLocale: 'zh-Hans' });
+    db.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
+    const first = new I18n({ rx: db, deviceLocale: 'zh-Hans' });
+    const second = new I18n({ rx: db, deviceLocale: 'zh-Hans' });
     const events: unknown[] = [];
     db.addEventListener(ENTITY_LOCAL_CREATE_EVENT, event => events.push(event));
     db.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, event => events.push(event));

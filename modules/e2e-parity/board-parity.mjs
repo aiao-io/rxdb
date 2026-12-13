@@ -30,7 +30,7 @@ import { dirname, join } from 'node:path';
 /** golden 快照文件名（与本模块同目录）。 */
 const GOLDEN_FILE = 'board-parity.golden.json';
 /** 快照格式标识：改结构时必须一起改 version 与 golden。 */
-const SNAPSHOT_FORMAT = 'aiao-rxdb-e2e-board-parity';
+const SNAPSHOT_FORMAT = 'aiao-rx-e2e-board-parity';
 const SNAPSHOT_VERSION = 1;
 
 /**

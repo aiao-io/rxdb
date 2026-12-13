@@ -15,7 +15,7 @@ interface FakeModule {
 /**
  * 照 Taro 支付宝构建的实际模块图：只有 app 是 `isEntry`；页面与 custom-wrapper 是后发的 chunk，
  * 分包时 `isEntry` 仍为假，但没有任何引用者。页面静态引 preflight，preflight 静态引 /runtime；
- * 页面动态引 rxdb，rxdb 静态引 rxjs 与 /runtime（两边共用）。
+ * 页面动态引 rx，rx 静态引 rxjs 与 /runtime（两边共用）。
  */
 const GRAPH: Readonly<Record<string, FakeModule>> = {
   app: { isEntry: true, importedIds: ['taro'] },
@@ -24,7 +24,7 @@ const GRAPH: Readonly<Record<string, FakeModule>> = {
   taro: {},
   preflight: { importedIds: ['runtime'] },
   runtime: {},
-  rxdb: { importedIds: ['rxjs', 'runtime'] },
+  rx: { importedIds: ['rxjs', 'runtime'] },
   rxjs: {}
 };
 

@@ -1,20 +1,20 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   type EntityMetadata,
   type EntityType,
   type IRepository,
   type RuleGroup,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { checkRepositoryUpdates } from '../check-repository-updates.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
-import { RxDBSyncBucketProgress } from '../scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress } from '../scoped-sync.entity.js';
 import { filterFingerprint } from '../scoped-sync.js';
 import { noIdentityDeclared } from './fixtures/no-identity-declared.js';
 import { METADATA } from './fixtures/private-symbols.js';
@@ -33,7 +33,7 @@ interface QueryOptions {
   limit?: number;
 }
 
-type SyncFind = (options: QueryOptions) => Promise<RxDBSync[]>;
+type SyncFind = (options: QueryOptions) => Promise<AiaoRxSync[]>;
 type GetChangeCount = (
   sinceId: number,
   repositoryFilter?: string[],
@@ -83,8 +83,8 @@ const NoneEntity = createEntityType('CheckNone', NONE_SYNC);
 const InheritedEntity = createEntityType('CheckInherited');
 const FullEntity = createEntityType('CheckFull', FULL_SYNC);
 
-function createSyncRecord(entity: string, lastPullRemoteChangeId: number | null): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(entity: string, lastPullRemoteChangeId: number | null): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   Object.assign(record, {
     id: `public:${entity}:main`,
     namespace: 'public',
@@ -110,7 +110,7 @@ interface RemoteCount {
 interface CheckHarnessOptions {
   entities: EntityType[];
   branchId?: string;
-  syncRecords?: RxDBSync[];
+  syncRecords?: AiaoRxSync[];
   remoteResult?: RemoteCount;
   remoteConfigured?: boolean;
   globalSync?: SyncOptions;
@@ -123,28 +123,28 @@ interface CheckHarnessOptions {
   /** 分支 id → 该分支上的计数结果；给定时按 `branchId` 逐分支应答，未列出的分支直接报错 */
   remoteResultByBranch?: Readonly<Record<string, RemoteCount>>;
 
-  /** 本库推上去、本地记着的远端 id（`RxDBChange.remoteId`），按游标查到的那些 */
+  /** 本库推上去、本地记着的远端 id（`AiaoRxChange.remoteId`），按游标查到的那些 */
   ownRemoteIds?: readonly number[];
 }
 
 function createCheckHarness(options: CheckHarnessOptions) {
   const syncFind = vi.fn<SyncFind>(async () => options.syncRecords ?? []);
   const syncUpdate = vi.fn();
-  const syncRepository = { find: syncFind, update: syncUpdate } as unknown as IRepository<typeof RxDBSync>;
+  const syncRepository = { find: syncFind, update: syncUpdate } as unknown as IRepository<typeof AiaoRxSync>;
   // `getAncestorBranchIds` 沿 parentId 逐级向上查，非 main 分支才会走到这里
   const branchParents = options.branchParents ?? {};
-  const branchFind = vi.fn(async (query: QueryOptions): Promise<RxDBBranch[]> => {
+  const branchFind = vi.fn(async (query: QueryOptions): Promise<AiaoRxBranch[]> => {
     const id = query.where?.rules.find(rule => rule.field === 'id')?.value;
     if (typeof id !== 'string') return [];
-    return [{ id, parentId: branchParents[id] ?? null } as RxDBBranch];
+    return [{ id, parentId: branchParents[id] ?? null } as AiaoRxBranch];
   });
-  const branchRepository = { find: branchFind } as unknown as IRepository<typeof RxDBBranch>;
+  const branchRepository = { find: branchFind } as unknown as IRepository<typeof AiaoRxBranch>;
   const changeFind = vi.fn(async () => (options.ownRemoteIds ?? []).map(remoteId => ({ remoteId })));
   const localAdapter = {
     getRepository: vi.fn((EntityClass: unknown) => {
-      if (EntityClass === RxDBSync) return syncRepository;
-      if (EntityClass === RxDBBranch) return branchRepository;
-      if (EntityClass === RxDBChange) return { find: changeFind };
+      if (EntityClass === AiaoRxSync) return syncRepository;
+      if (EntityClass === AiaoRxBranch) return branchRepository;
+      if (EntityClass === AiaoRxChange) return { find: changeFind };
       throw new Error('Unexpected repository request');
     })
   };
@@ -168,7 +168,7 @@ function createCheckHarness(options: CheckHarnessOptions) {
     getLocalRepositories,
     getRemoteRepositories
   };
-  const rxdb = {
+  const rx = {
     entitySync: createEntitySyncResolver(options.globalSync ?? FULL_SYNC),
     config: {
       entities: options.entities,
@@ -177,11 +177,11 @@ function createCheckHarness(options: CheckHarnessOptions) {
     syncState: { reportError },
     ...noIdentityDeclared,
     syncManager
-  } as unknown as RxDB;
-  Object.assign(syncManager, { rxdb });
+  } as unknown as AiaoRx;
+  Object.assign(syncManager, { rx });
 
   return {
-    rxdb,
+    rx,
     syncFind,
     syncUpdate,
     reportError,
@@ -197,7 +197,7 @@ describe('checkRepositoryUpdates', () => {
   it('rejects an unregistered entity before querying synchronization state', async () => {
     const harness = createCheckHarness({ entities: [PullEntity] });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'Missing')).rejects.toThrow(
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'Missing')).rejects.toThrow(
       'Entity not found: public.Missing'
     );
     expect(harness.getCurrentBranch).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe('checkRepositoryUpdates', () => {
       remoteResult: { count: 9, latestChangeId: 9 }
     });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', entity)).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', entity)).resolves.toEqual({
       repository: { namespace: 'public', entity },
       remoteLatestChangeId: 0,
       localLastPullRemoteChangeId: null,
@@ -234,7 +234,7 @@ describe('checkRepositoryUpdates', () => {
       remoteResult: { count: 5, latestChangeId: 12 }
     });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckPull' },
       remoteLatestChangeId: 12,
       localLastPullRemoteChangeId: null,
@@ -258,7 +258,7 @@ describe('checkRepositoryUpdates', () => {
       remoteResult: { count: 0, latestChangeId: 40 }
     });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckPull' },
       remoteLatestChangeId: 40,
       localLastPullRemoteChangeId: 40,
@@ -274,7 +274,7 @@ describe('checkRepositoryUpdates', () => {
       remoteConfigured: false
     });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).rejects.toThrow(
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).rejects.toThrow(
       'Remote adapter not configured'
     );
     expect(harness.syncFind).toHaveBeenCalledTimes(1);
@@ -288,7 +288,7 @@ describe('checkRepositoryUpdates', () => {
       remoteResult: { count: 2, latestChangeId: 2 }
     });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckInherited')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckInherited')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckInherited' },
       remoteLatestChangeId: 2,
       localLastPullRemoteChangeId: null,
@@ -320,7 +320,7 @@ describe('checkRepositoryUpdates', () => {
         main: { count: 3, latestChangeId: 41 }
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toMatchObject({
         remoteLatestChangeId: 41,
         pendingCount: 3,
         hasUpdates: true
@@ -334,7 +334,7 @@ describe('checkRepositoryUpdates', () => {
         main: { count: 3, latestChangeId: 41 }
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toMatchObject({
         // 条数是两条分支之和；latestChangeId 是同一个远端序列上的位置，取 max 而非相加
         remoteLatestChangeId: 41,
         pendingCount: 5,
@@ -352,7 +352,7 @@ describe('checkRepositoryUpdates', () => {
         ownRemoteIds: [41]
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toMatchObject({
         pendingCount: 3
       });
       expect(harness.changeFind).not.toHaveBeenCalled();
@@ -367,7 +367,7 @@ describe('checkRepositoryUpdates', () => {
         ownRemoteIds: [41, 42]
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckFull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckFull')).resolves.toMatchObject({
         pendingCount: 1,
         hasUpdates: true
       });
@@ -392,7 +392,7 @@ describe('checkRepositoryUpdates', () => {
         ownRemoteIds: [41, 41]
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckFull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckFull')).resolves.toMatchObject({
         pendingCount: 1,
         hasUpdates: true
       });
@@ -406,7 +406,7 @@ describe('checkRepositoryUpdates', () => {
         ownRemoteIds: [41, 42]
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckFull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckFull')).resolves.toMatchObject({
         pendingCount: 0,
         hasUpdates: false
       });
@@ -414,7 +414,7 @@ describe('checkRepositoryUpdates', () => {
   });
 
   describe('远端身份', () => {
-    const boundTo = (remoteBackendId: string | null): RxDBSync =>
+    const boundTo = (remoteBackendId: string | null): AiaoRxSync =>
       Object.assign(createSyncRecord('CheckPull', 500), { remoteBackendId });
 
     it('游标属于另一个远端时拒绝去数：拿它数出来的 0 看着可信，其实是拉空', async () => {
@@ -424,7 +424,7 @@ describe('checkRepositoryUpdates', () => {
         backendId: 'backend-new'
       });
 
-      const error = await checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull').catch(
+      const error = await checkRepositoryUpdates(harness.rx, 'public', 'CheckPull').catch(
         (rejection: unknown) => rejection
       );
 
@@ -441,7 +441,7 @@ describe('checkRepositoryUpdates', () => {
         remoteResult: { count: 2, latestChangeId: 502 }
       });
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull')).resolves.toMatchObject({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckPull')).resolves.toMatchObject({
         pendingCount: 2,
         hasUpdates: true
       });
@@ -451,7 +451,7 @@ describe('checkRepositoryUpdates', () => {
     it('状态查询只比对不绑定：未绑定的旧记录原样留着', async () => {
       const harness = createCheckHarness({ entities: [PullEntity], syncRecords: [boundTo(null)] });
 
-      await checkRepositoryUpdates(harness.rxdb, 'public', 'CheckPull');
+      await checkRepositoryUpdates(harness.rx, 'public', 'CheckPull');
 
       expect(harness.syncUpdate).not.toHaveBeenCalled();
       expect(harness.getChangeCount).toHaveBeenCalled();
@@ -473,8 +473,8 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
     cursor: number,
     bucket = 'public',
     remoteBackendId = 'backend-a'
-  ): RxDBSyncBucketProgress =>
-    Object.assign(Object.create(RxDBSyncBucketProgress.prototype) as RxDBSyncBucketProgress, {
+  ): AiaoRxSyncBucketProgress =>
+    Object.assign(Object.create(AiaoRxSyncBucketProgress.prototype) as AiaoRxSyncBucketProgress, {
       namespace: 'public',
       entity: 'CheckBucketed',
       branchId: 'main',
@@ -486,16 +486,16 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
     });
 
   const createBucketedHarness = (
-    progresses: RxDBSyncBucketProgress[],
+    progresses: AiaoRxSyncBucketProgress[],
     snapshotPoint: number,
     pointsByBucket: Readonly<Record<string, number>> = { public: snapshotPoint },
     countsByBucket: Readonly<Record<string, number>> = {},
     own: { ids: readonly number[]; inBucket: Readonly<Record<string, number>> } = { ids: [], inBucket: {} }
   ) => {
     const repositories = new Map<unknown, unknown>([
-      [RxDBSync, { find: vi.fn(async () => []) }],
-      [RxDBSyncBucketProgress, { find: vi.fn(async () => progresses) }],
-      [RxDBChange, { find: vi.fn(async () => own.ids.map(remoteId => ({ remoteId }))) }]
+      [AiaoRxSync, { find: vi.fn(async () => []) }],
+      [AiaoRxSyncBucketProgress, { find: vi.fn(async () => progresses) }],
+      [AiaoRxChange, { find: vi.fn(async () => own.ids.map(remoteId => ({ remoteId }))) }]
     ]);
     const localAdapter = { getRepository: vi.fn((EntityClass: unknown) => repositories.get(EntityClass)) };
     const remoteAdapter = {
@@ -523,24 +523,24 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
       getLocalRepositories: vi.fn(async () => ({ adapter: localAdapter })),
       getRemoteRepositories: vi.fn(async () => ({ adapter: remoteAdapter }))
     };
-    const rxdb = {
+    const rx = {
       entitySync: createEntitySyncResolver(FULL_SYNC),
       config: { entities: [BucketedEntity], sync: FULL_SYNC },
       syncState: { reportError: vi.fn() },
       ...noIdentityDeclared,
       syncManager
-    } as unknown as RxDB;
-    Object.assign(syncManager, { rxdb });
-    return { rxdb, remoteAdapter };
+    } as unknown as AiaoRx;
+    Object.assign(syncManager, { rx });
+    return { rx, remoteAdapter };
   };
 
-  // 分支深度评审 #6：换了远端，旧远端的进度行因为清理被挡（RxDBBucketCleanupBlockedError）留着。pull() 认得出它属于
+  // 分支深度评审 #6：换了远端，旧远端的进度行因为清理被挡（AiaoRxBucketCleanupBlockedError）留着。pull() 认得出它属于
   // 别的远端、会从头重拉；状态查询拿它的大游标去比，就会报「已全部同步」
   it('换了远端、旧远端的进度行还留着：只按当前远端的进度算，与 pull() 同口径（没有进度就要补快照）', async () => {
     const current = filterFingerprint(ACTIVE);
     const harness = createBucketedHarness([progress(current, 50, 'public', 'backend-old')], 10);
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckBucketed' },
       remoteLatestChangeId: 10,
       localLastPullRemoteChangeId: null,
@@ -554,7 +554,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
     // 旧规则（不带 filter）那份进度停在 3，当前规则的进度已追到水位 10
     const harness = createBucketedHarness([progress('all', 3), progress(current, 10)], 10);
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckBucketed' },
       remoteLatestChangeId: 10,
       localLastPullRemoteChangeId: 10,
@@ -576,7 +576,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
       { 'tenant:1': 2 }
     );
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckBucketed' },
       remoteLatestChangeId: 10,
       localLastPullRemoteChangeId: 10,
@@ -603,7 +603,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
       }
     );
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'CheckBucketed' },
       remoteLatestChangeId: 142,
       localLastPullRemoteChangeId: 68,
@@ -634,7 +634,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
       }
     );
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toMatchObject({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toMatchObject({
       pendingCount: 1,
       hasUpdates: true
     });
@@ -654,7 +654,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
       }
     );
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toMatchObject({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toMatchObject({
       pendingCount: 0
     });
     const batches = harness.remoteAdapter.getBucketChangeCount.mock.calls
@@ -666,7 +666,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
   it('当前规则还没有进度：下一次拉取要先补快照，算有更新', async () => {
     const harness = createBucketedHarness([progress('all', 10)], 10);
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toMatchObject({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toMatchObject({
       localLastPullRemoteChangeId: null,
       pendingCount: 1,
       hasUpdates: true
@@ -699,7 +699,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
         }
       );
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).resolves.toEqual({
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).resolves.toEqual({
         repository: { namespace: 'public', entity: 'CheckBucketed' },
         remoteLatestChangeId: 10,
         localLastPullRemoteChangeId: 10,
@@ -719,7 +719,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
         }
       );
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).rejects.toBe(failure);
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).rejects.toBe(failure);
     });
 
     it('重读可读分区也失败：确认不了撤销，抛原来那个错误', async () => {
@@ -735,7 +735,7 @@ describe('checkRepositoryUpdates：按区同步的实体', () => {
         }
       );
 
-      await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'CheckBucketed')).rejects.toBe(failure);
+      await expect(checkRepositoryUpdates(harness.rx, 'public', 'CheckBucketed')).rejects.toBe(failure);
     });
   });
 });

@@ -2077,13 +2077,13 @@ AgentBranchRule>;
 declare type AgentBranchOrderByField = "id" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy" | "branchId" | "parentBranchId" | "modelDesignId" | "forkBase";
 
 /**
- * rxdb
+ * rx
  */
 declare module "@aiao/rx" {
   /**
-   * RxDB
+   * AiaoRx
    */
-  interface RxDB {
+  interface AiaoRx {
     /**
      * 模型设计
      */

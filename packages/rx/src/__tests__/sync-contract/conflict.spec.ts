@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LWWConflictResolver } from '../../sync-contract/LWWConflictResolver.js';
 import { Conflict } from '../../sync-contract/conflict.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxChange } from '../../system/change.js';
 /**
  * LWWConflictResolver 单元测试
  *
@@ -10,8 +10,8 @@ import { RxDBChange } from '../../system/change.js';
 describe('LWWConflictResolver', () => {
   let resolver: LWWConflictResolver;
 
-  // 辅助函数：创建模拟 RxDBChange
-  function createChange(createdAt: Date, clientId?: string): RxDBChange {
+  // 辅助函数：创建模拟 AiaoRxChange
+  function createChange(createdAt: Date, clientId?: string): AiaoRxChange {
     return {
       id: Math.floor(Math.random() * 10000),
       clientId,
@@ -23,7 +23,7 @@ describe('LWWConflictResolver', () => {
       inversePatch: null,
       createdAt,
       updatedAt: createdAt
-    } as unknown as RxDBChange;
+    } as unknown as AiaoRxChange;
   }
 
   // 辅助函数：创建 Conflict
@@ -153,7 +153,7 @@ describe('LWWConflictResolver', () => {
   });
 
   describe('edge cases', () => {
-    // createdAt 在 IRxDBChange 上必填。从前它缺失会被折成 epoch 0：两侧同时塌成 0 就成平局，
+    // createdAt 在 IAiaoRxChange 上必填。从前它缺失会被折成 epoch 0：两侧同时塌成 0 就成平局，
     // 胜负转由 clientId 字典序决定 —— 时间戳丢了这件事被吞掉，赢家却已经换人。
     // LWW 的全部依据就是这个时间戳，拿不到就没有「合理的默认」，只能拒绝裁决。
     it('createdAt 缺失时拒绝裁决而不是折成 epoch 0', async () => {

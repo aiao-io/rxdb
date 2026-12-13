@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableFileNode, SortableMenuLarge, SortableMenuSimple } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -69,7 +69,7 @@ describe('collapsed search paths', () => {
         size: 1
       })
     ]);
-    const store = useFileManagerStore(files, {} as RxDB);
+    const store = useFileManagerStore(files, {} as AiaoRx);
 
     store.setSearchKeyword('target');
 
@@ -93,7 +93,7 @@ describe('collapsed search paths', () => {
         sortOrder: 'a'
       })
     ]);
-    const store = useFileManagerStore(files, {} as RxDB);
+    const store = useFileManagerStore(files, {} as AiaoRx);
 
     store.setSearchKeyword('notes.txt');
     expect(store.treeNodes.value.map(node => [node.file.id, node.isExpanded])).toEqual([
@@ -112,8 +112,8 @@ describe('collapsed search paths', () => {
       { id: NESTED_ID, title: 'Nested', parentId: ROOT_ID, sortOrder: 'a' },
       { id: TARGET_ID, title: 'Target Menu', parentId: NESTED_ID, sortOrder: 'a' }
     ];
-    const simple = useTreeMenuStore(ref(rows.map(row => Object.assign({} as SortableMenuSimple, row))), {} as RxDB);
-    const virtual = useTreeMenuVirtualStore(ref(rows.map(row => createMenu(row))), {} as RxDB);
+    const simple = useTreeMenuStore(ref(rows.map(row => Object.assign({} as SortableMenuSimple, row))), {} as AiaoRx);
+    const virtual = useTreeMenuVirtualStore(ref(rows.map(row => createMenu(row))), {} as AiaoRx);
 
     simple.setSearchKeyword('target');
     virtual.setSearchKeyword('target');
@@ -135,7 +135,7 @@ describe('collapsed search paths', () => {
       createMenu({ id: NESTED_ID, title: 'Nested', parentId: ROOT_ID, sortOrder: 'a' }),
       createMenu({ id: TARGET_ID, title: 'Target Menu', parentId: NESTED_ID, sortOrder: 'a' })
     ]);
-    const store = useTreeMenuVirtualStore(menus, {} as RxDB);
+    const store = useTreeMenuVirtualStore(menus, {} as AiaoRx);
 
     store.setSearchKeyword('target');
 

@@ -25,6 +25,7 @@ import {
 } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import {
   create_table_sql,
   get_table_name_by_metadata,
@@ -33,7 +34,6 @@ import {
   normalizeUpdateEntity,
   transformEntityValueToSql
 } from '../index.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db } from './test-utils.js';
 
@@ -134,10 +134,10 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
   // ========== test-todo.spec.ts ==========
   describe(`Todo 实体 CRUD [${factory.name}]`, () => {
     let testTodo: Todo;
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
 
       testTodo = new Todo();
       testTodo.title = 'do1';
@@ -149,7 +149,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -297,7 +297,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         todo.title = 'test_' + `${i}`.padStart(3, '0');
         todos.push(todo);
       }
-      await adapter.rxdb.entityManager.saveMany(todos);
+      await adapter.rx.entityManager.saveMany(todos);
 
       const todoList = await firstValueFrom(
         Todo.findByCursor({
@@ -569,7 +569,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         new Todo({ title: 'Batch todo 3' })
       ];
 
-      await adapter.rxdb.entityManager.saveMany(batchTodos);
+      await adapter.rx.entityManager.saveMany(batchTodos);
 
       const savedIds = batchTodos.map(t => t.id);
       const foundTodos = await firstValueFrom(
@@ -600,7 +600,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
           })
       );
 
-      await adapter.rxdb.entityManager.saveMany(batchTodos);
+      await adapter.rx.entityManager.saveMany(batchTodos);
 
       const savedIds = batchTodos.map(todo => todo.id);
       const foundTodos = await firstValueFrom(
@@ -628,11 +628,11 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         new Todo({ title: 'Delete todo 3' })
       ];
 
-      await adapter.rxdb.entityManager.saveMany(todosToDelete);
+      await adapter.rx.entityManager.saveMany(todosToDelete);
 
       const deleteIds = todosToDelete.map(t => t.id);
 
-      await adapter.rxdb.entityManager.removeMany(todosToDelete);
+      await adapter.rx.entityManager.removeMany(todosToDelete);
 
       const remainingTodos = await firstValueFrom(
         Todo.findAll({
@@ -659,7 +659,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         new Todo({ title: 'Update todo 3', completed: false })
       ];
 
-      await adapter.rxdb.entityManager.saveMany(todosToUpdate);
+      await adapter.rx.entityManager.saveMany(todosToUpdate);
 
       const updateIds = todosToUpdate.map(t => t.id);
 
@@ -668,7 +668,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         todo.completed = true;
       });
 
-      await adapter.rxdb.entityManager.saveMany(todosToUpdate);
+      await adapter.rx.entityManager.saveMany(todosToUpdate);
 
       const updatedTodos = await firstValueFrom(
         Todo.findAll({
@@ -695,15 +695,15 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
   // ========== test-shop.spec.ts ==========
   describe(`Shop 实体 CRUD [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [...ENTITIES] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [...ENTITIES] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -1982,15 +1982,15 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
   // ========== test-shop-sort.spec.ts ==========
   describe(`Shop 排序 CRUD [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [...ENTITIES] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [...ENTITIES] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -2086,21 +2086,21 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
   describe(`findByCursor 跨过 NULL 键 [${factory.name}]`, () => {
     type CursorOrderBy = FindByCursorOptions<typeof TypeDemo>['orderBy'];
     const where = { combinator: 'and', rules: [] } as FindByCursorOptions<typeof TypeDemo>['where'];
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [TypeDemo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [TypeDemo] });
       const rows = ['s1', 's2', null, null].map(value => {
         const row = new TypeDemo();
         row.string = value as string;
         return row;
       });
-      await adapter.rxdb.entityManager.saveMany(rows);
+      await adapter.rx.entityManager.saveMany(rows);
     });
 
     afterAll(async () => {
       await cleanup_db(adapter);
-      await adapter.rxdb.disconnectAll();
+      await adapter.rx.disconnectAll();
     });
 
     // limit 1 逐行翻页，游标必然逐一落在每一行（含两条 NULL 行）上
@@ -2139,10 +2139,10 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
   // ========== test-types.spec.ts ==========
   describe(`类型测试 CRUD [${factory.name}]`, () => {
     let testTypeDemo: TypeDemo;
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [TypeDemo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [TypeDemo] });
 
       testTypeDemo = new TypeDemo();
       testTypeDemo.string = 'test string';
@@ -2177,7 +2177,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
     afterAll(async () => {
       await cleanup_db(adapter);
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -2620,7 +2620,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
         })
       ];
 
-      await adapter.rxdb.entityManager.saveMany(batch);
+      await adapter.rx.entityManager.saveMany(batch);
 
       const savedIds = batch.map(t => t.id);
       const found = await firstValueFrom(
@@ -2750,17 +2750,17 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
   // ========== test-column-name.spec.ts ==========
   describe(`columnName 支持 CRUD [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [CnDepartment, CnEmployee, CnProfile]
       });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -3024,15 +3024,15 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
   // ========== test-entity-id-change.spec.ts ==========
   describe(`entity id 变更行为 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -3104,7 +3104,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
   // 两条冲突记录，下游按属性取值的逻辑只能靠「谁在前面」这种非确定顺序决定。
   // 这条约束必须由数据库承担：应用层去重挡不住并发双写和批量导入。
   describe(`SKU 属性唯一性 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
     let sku: SKU;
     let otherSku: SKU;
     let mismatchSku: SKU;
@@ -3115,7 +3115,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
     let sizeS: AttributeValue;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [...ENTITIES] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [...ENTITIES] });
 
       const product = new Product({ name: 'RXT-011 T恤', description: 'SKU 属性唯一性夹具' });
       await product.save();
@@ -3150,7 +3150,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -3214,10 +3214,10 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
   // 锁定时写入被拒，库里的行数与原行内容都不变。
   describe.sequential(`加密 Id 后缀列（无外键实体） [${factory.name}]`, () => {
     const keyBytes = new Uint8Array(32).fill(7);
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [EncIdVault] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [EncIdVault] });
     });
 
     beforeEach(async () => {
@@ -3231,7 +3231,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -3262,7 +3262,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
 
     /** 清掉实体缓存再从库里读：缓存里的实例还带着写入时的明文 */
     const readBack = async (): Promise<EncIdVault[]> => {
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       return firstValueFrom(
         EncIdVault.find({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'label', sort: 'asc' }] })
@@ -3287,7 +3287,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
     });
 
     it('批量 mutations 创建与更新：每行两列都落库为信封，读回解得开', async () => {
-      await adapter.rxdb.entityManager.saveMany([
+      await adapter.rx.entityManager.saveMany([
         createVault('m1', 'secret-m1', 'token-m1'),
         createVault('m2', 'secret-m2', 'token-m2')
       ]);
@@ -3296,7 +3296,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
       const [m1, m2] = await readBack();
       m1.secretId = 'secret-m1x';
       m2.token = 'token-m2x';
-      await adapter.rxdb.entityManager.saveMany([m1, m2]);
+      await adapter.rx.entityManager.saveMany([m1, m2]);
 
       await expectStoredAsEnvelopes(['m1', 'm2']);
       expect(plainValues(await readBack())).toEqual([
@@ -3317,7 +3317,7 @@ export function crudIntegrationSuite(factory: AdapterFactory) {
       kept.secretId = 'secret-k2';
       await expect(kept.save()).rejects.toMatchObject(locked);
       await expect(
-        adapter.rxdb.entityManager.saveMany([createVault('batch', 'secret-x', 'token-x')])
+        adapter.rx.entityManager.saveMany([createVault('batch', 'secret-x', 'token-x')])
       ).rejects.toMatchObject(locked);
       expect(await readStoredRows()).toEqual(storedBefore);
 

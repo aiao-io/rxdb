@@ -1,12 +1,12 @@
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { handleFindAllUpdate, handleFindOneUpdate } from '../../query/merge-update-basic.js';
 import { UpdateDataCache, type UpdateClassification } from '../../query/merge-update.utils.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
-import type { RxDB } from '../../RxDB.js';
+import type { AiaoRxEntityLocalUpdatedEventData } from '../../rx-events.js';
 
 class Item {
   id!: string;
@@ -33,7 +33,7 @@ const createTask = (options: QueryOptions<typeof Item>): QueryTask<typeof Item> 
     options,
     runner: () => of<unknown>(undefined),
     entityType: Item,
-    rxdb: {} as RxDB,
+    rx: {} as AiaoRx,
     depEntityTypeMap: new Map(),
     serialize: data => data as unknown as Item,
     onClean: () => undefined,
@@ -54,7 +54,7 @@ const createUpdate = (
   id: string,
   patch: Readonly<Partial<Item>>,
   inversePatch: Readonly<Partial<Item>> = {}
-): RxDBEntityLocalUpdatedEventData<typeof Item> => ({
+): AiaoRxEntityLocalUpdatedEventData<typeof Item> => ({
   type: 'UPDATE',
   namespace: 'public',
   entity: 'Item',
@@ -64,7 +64,7 @@ const createUpdate = (
   inversePatch
 });
 
-const serializeUpdate = (event: RxDBEntityLocalUpdatedEventData<typeof Item>): Item =>
+const serializeUpdate = (event: AiaoRxEntityLocalUpdatedEventData<typeof Item>): Item =>
   createItem(event.id, event.patch.status ?? 'inactive', event.patch.score ?? 0);
 
 describe('merge-update-basic', () => {

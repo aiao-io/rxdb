@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rx';
-import { DESKTOP_HOST_PROTOCOL_VERSION, RxDBAdapterTauri } from '@aiao/rx-adapter-tauri';
+import type { AiaoRx } from '@aiao/rx';
+import { AiaoRxAdapterTauri, DESKTOP_HOST_PROTOCOL_VERSION } from '@aiao/rx-adapter-tauri';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,7 +52,7 @@ describe('安装版原生存储', () => {
       expect(backend.name).toBe('sqlite-tauri');
       if (backend.kind !== 'tauri') throw new Error('Expected native workspace');
       const adapter = await database.getAdapter(backend.name);
-      expect(adapter).toBeInstanceOf(RxDBAdapterTauri);
+      expect(adapter).toBeInstanceOf(AiaoRxAdapterTauri);
       expect(adapter).toHaveProperty('databaseName', 'aiao-desktop.sqlite');
       await expect(backend.workspacePath()).resolves.toBe('/app/workspace');
       const files = backend.filesystem('aiao-desktop-files');
@@ -117,7 +117,7 @@ describe('安装版原生存储', () => {
     const previousRecord = { version: from, build: 'fixture', upgradedAt: 1 };
     vi.stubGlobal('navigator', { locks: { request: (_: string, task: () => Promise<unknown>) => task() } });
     vi.stubGlobal('document', { baseURI: 'tauri://localhost/' });
-    const adapter = Object.assign(Object.create(RxDBAdapterTauri.prototype) as RxDBAdapterTauri, {
+    const adapter = Object.assign(Object.create(AiaoRxAdapterTauri.prototype) as AiaoRxAdapterTauri, {
       connect: vi.fn(async () => undefined),
       internalQuery: vi.fn(async () => ({ results: [{ rows: [[healthy ? 'ok' : 'damaged']] }] }))
     });
@@ -127,7 +127,7 @@ describe('安装版原生存储', () => {
       storage: { init: vi.fn(async () => undefined) },
       destroy: vi.fn(async () => undefined)
     };
-    const create = vi.spyOn(databaseFactory, 'createDesktopDatabase').mockReturnValue(database as unknown as RxDB);
+    const create = vi.spyOn(databaseFactory, 'createDesktopDatabase').mockReturnValue(database as unknown as AiaoRx);
     vi.spyOn(schemaProbe, 'probeSchema')
       .mockResolvedValueOnce({ hasPreferenceTable: true, recordValue: previousRecord, missing: [] })
       .mockResolvedValueOnce({
@@ -225,7 +225,7 @@ describe('安装版原生存储', () => {
     vi.stubEnv('DEV', false);
     const database = createDesktopDatabase('/', { native: await createTauriDesktopBackend() });
     native.invoke.mockClear();
-    const transaction = vi.spyOn(RxDBAdapterTauri.prototype, 'transaction');
+    const transaction = vi.spyOn(AiaoRxAdapterTauri.prototype, 'transaction');
     try {
       const adapter = await database.getAdapter(desktopBackendOf(database).name);
       schemaGuardOf(database).enable({

@@ -22,7 +22,7 @@ export interface SearchOptions {
 }
 
 /**
- * `rxDBPluginSearch(options)` 的初始化选项。
+ * `aiaoRxPluginSearch(options)` 的初始化选项。
  *
  * @public
  */
@@ -73,7 +73,7 @@ export interface SearchResult {
 }
 
 /**
- * 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。
+ * 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。
  *
  * 订阅 `results$` 即触发查询管道；调用 {@link SearchHandle.destroy} 释放所有内部订阅。
  * 框架绑定（Angular / React / Vue）会在生命周期末自动调用 `destroy()`。
@@ -102,7 +102,7 @@ export interface SearchHandle {
 }
 
 /**
- * 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。
+ * 暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。
  *
  * 三端绑定层（Angular / React / Vue）共用此约束，避免重复声明导致漂移。
  * `query` 仅接受 `string`：Observable 输入由调用方在 source 内部桥接。

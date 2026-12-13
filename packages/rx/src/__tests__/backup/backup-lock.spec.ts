@@ -3,38 +3,38 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { hasRxDBBackupWebLocks, tryAcquireRxDBBackupLock } from '../../backup/backup-lock.js';
+import { hasAiaoRxBackupWebLocks, tryAcquireAiaoRxBackupLock } from '../../backup/backup-lock.js';
 
 const lockName = (): string => `rx-backup-lock-spec:${crypto.randomUUID()}`;
 
-describe('tryAcquireRxDBBackupLock', () => {
+describe('tryAcquireAiaoRxBackupLock', () => {
   it('浏览器环境提供 Web Locks', () => {
-    expect(hasRxDBBackupWebLocks()).toBe(true);
+    expect(hasAiaoRxBackupWebLocks()).toBe(true);
   });
 
   it('独占锁被占时立即返回 null，释放后可再获取', async () => {
     const name = lockName();
-    const first = await tryAcquireRxDBBackupLock(name, 'exclusive');
+    const first = await tryAcquireAiaoRxBackupLock(name, 'exclusive');
     expect(first).not.toBeNull();
-    await expect(tryAcquireRxDBBackupLock(name, 'exclusive')).resolves.toBeNull();
-    await expect(tryAcquireRxDBBackupLock(name, 'shared')).resolves.toBeNull();
+    await expect(tryAcquireAiaoRxBackupLock(name, 'exclusive')).resolves.toBeNull();
+    await expect(tryAcquireAiaoRxBackupLock(name, 'shared')).resolves.toBeNull();
     await first?.release();
     await first?.release();
-    const second = await tryAcquireRxDBBackupLock(name, 'exclusive');
+    const second = await tryAcquireAiaoRxBackupLock(name, 'exclusive');
     expect(second).not.toBeNull();
     await second?.release();
   });
 
   it('共享锁之间互不阻塞，但挡住独占锁', async () => {
     const name = lockName();
-    const a = await tryAcquireRxDBBackupLock(name, 'shared');
-    const b = await tryAcquireRxDBBackupLock(name, 'shared');
+    const a = await tryAcquireAiaoRxBackupLock(name, 'shared');
+    const b = await tryAcquireAiaoRxBackupLock(name, 'shared');
     expect(a).not.toBeNull();
     expect(b).not.toBeNull();
-    await expect(tryAcquireRxDBBackupLock(name, 'exclusive')).resolves.toBeNull();
+    await expect(tryAcquireAiaoRxBackupLock(name, 'exclusive')).resolves.toBeNull();
     await a?.release();
     await b?.release();
-    const exclusive = await tryAcquireRxDBBackupLock(name, 'exclusive');
+    const exclusive = await tryAcquireAiaoRxBackupLock(name, 'exclusive');
     expect(exclusive).not.toBeNull();
     await exclusive?.release();
   });

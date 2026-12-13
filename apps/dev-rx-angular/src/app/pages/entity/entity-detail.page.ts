@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { EntityDetailComponent, EntityFormData } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +15,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   selector: 'app-entity-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityDetailComponent],
-  template: `<rxdb-entity-detail
+  template: `<rx-entity-detail
     class="block h-full"
     [entityId]="entityId()"
     [name]="name()"
@@ -29,8 +29,8 @@ export default class EntityDetailPage {
   readonly #router = inject(Router);
   readonly #route = inject(ActivatedRoute);
 
-  // 注入 RxDB 以初始化本地数据库
-  rxdb = inject(RxDB);
+  // 注入 AiaoRx 以初始化本地数据库
+  rx = inject(AiaoRx);
 
   /** 路由参数 :namespace / :name / :entityId（withComponentInputBinding 自动绑定） */
   readonly namespace = input.required<string>();

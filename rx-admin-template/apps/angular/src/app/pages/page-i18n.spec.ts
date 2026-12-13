@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   database: { config: { entities: [] as EntityType[] } }
 }));
 
-vi.mock('@aiao/rx-angular', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-angular', () => ({ useAiaoRx: () => mocks.database }));
 vi.mock('@aiao/rx-model-angular', async () => {
   const { Component: component, Input: input } = await import('@angular/core');
   // 选择器与真实组件相同，页面模板才能匹配到替身；输入只用来观察页面透传的路由身份

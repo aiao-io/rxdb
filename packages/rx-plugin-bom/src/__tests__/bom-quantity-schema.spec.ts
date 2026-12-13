@@ -5,7 +5,7 @@
  * 阶梯边界 15 位域（保存期一致拒绝）与直连 SQL 拒绝。
  */
 
-import { RxDBCheckViolationError } from '@aiao/rx';
+import { AiaoRxCheckViolationError } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BomHeader, BomItem, BomItemRevision, BomLine, BomLineOccurrence } from '../entities.js';
 import { BomDecimalFormatError } from '../types.js';
@@ -75,10 +75,10 @@ for (const backend of BACKENDS) {
       await expect((await makeOccurrence(header, child)).save()).resolves.toBeDefined();
       const both = await settled((await makeOccurrence(header, child, { qty: '1', qtyFormula: '1+1' })).save());
       expect(both.ok).toBe(false);
-      expect((both as { error: unknown }).error).toBeInstanceOf(RxDBCheckViolationError);
+      expect((both as { error: unknown }).error).toBeInstanceOf(AiaoRxCheckViolationError);
       const neither = await settled((await makeOccurrence(header, child, { qty: null })).save());
       expect(neither.ok).toBe(false);
-      expect((neither as { error: unknown }).error).toBeInstanceOf(RxDBCheckViolationError);
+      expect((neither as { error: unknown }).error).toBeInstanceOf(AiaoRxCheckViolationError);
       const formulaOnly = await makeOccurrence(header, child, {
         qty: null,
         qtyFormula: '长*宽',
@@ -93,10 +93,10 @@ for (const backend of BACKENDS) {
       await expect((await makeOccurrence(header, child)).save()).resolves.toBeDefined();
       const fromOnly = await settled((await makeOccurrence(header, child, { lotsizeFrom: '0' })).save());
       expect(fromOnly.ok).toBe(false);
-      expect((fromOnly as { error: unknown }).error).toBeInstanceOf(RxDBCheckViolationError);
+      expect((fromOnly as { error: unknown }).error).toBeInstanceOf(AiaoRxCheckViolationError);
       const tierOnly = await settled((await makeOccurrence(header, child, { tierGroupNo: 'g1' })).save());
       expect(tierOnly.ok).toBe(false);
-      expect((tierOnly as { error: unknown }).error).toBeInstanceOf(RxDBCheckViolationError);
+      expect((tierOnly as { error: unknown }).error).toBeInstanceOf(AiaoRxCheckViolationError);
       const tier = await makeOccurrence(header, child, { tierGroupNo: 'g1', lotsizeFrom: '0', lotsizeTo: '100' });
       await expect(tier.save()).resolves.toBeDefined();
       expect(tier.tierGroupNo).toBe('g1');

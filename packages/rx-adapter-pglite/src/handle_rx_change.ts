@@ -1,36 +1,36 @@
 /**
  * @fileoverview PGlite 数据库变更事件处理器
  *
- * 将 PGlite NOTIFY 事件转换为 RxDB 标准事件。
- * 支持 RxDBChange 表的双重事件触发机制。
+ * 将 PGlite NOTIFY 事件转换为 AiaoRx 标准事件。
+ * 支持 AiaoRxChange 表的双重事件触发机制。
  *
  * @module handle_rxdb_change
  */
 
 import {
+  AiaoRxChange,
+  type AiaoRxEntityId,
+  type AiaoRxEntityLocalCreatedEventData,
+  type AiaoRxEntityLocalRemovedEventData,
+  type AiaoRxEntityLocalUpdatedEventData,
   type EntityData,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
   type EntityMetadata,
   type EntityType,
-  RxDBChange,
-  type RxDBEntityId,
-  type RxDBEntityLocalCreatedEventData,
-  type RxDBEntityLocalRemovedEventData,
-  type RxDBEntityLocalUpdatedEventData,
   getEntityMetadata,
   isAdapterShutdownError
 } from '@aiao/rx';
 import { chunk, unionBy } from '@aiao/utils';
+import { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 import { PGliteChangeEvent, PGliteChangeType } from './pglite.interface.js';
 import { PGliteRepository } from './repository/PGliteRepository.js';
-import { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 
 const MAX_ROW_IDS_PER_QUERY = 200;
 const RX_SYSTEM_TABLES = new Set(['rxdb_change', 'rxdb_branch', 'rxdb_migration']);
 
-type EntityId = RxDBEntityId;
+type EntityId = AiaoRxEntityId;
 type EventEntity = EntityData & { id: EntityId };
 type EventEntityType = EntityType<object, EventEntity>;
 
@@ -43,8 +43,8 @@ const getTableNameInfo = (tableName: string): [string, string] => {
   return ['public', tableName];
 };
 
-const isRxDBChangeMetadata = (metadata: EntityMetadata): boolean => {
-  const changeMetadata = getEntityMetadata(RxDBChange);
+const isAiaoRxChangeMetadata = (metadata: EntityMetadata): boolean => {
+  const changeMetadata = getEntityMetadata(AiaoRxChange);
   return metadata.tableName === changeMetadata.tableName;
 };
 
@@ -62,7 +62,7 @@ const toEventEntity = (entity: object): EventEntity | undefined => {
   return { ...entity, id };
 };
 
-const isRxDBChangeEntity = (entity: object): entity is RxDBChange => {
+const isAiaoRxChangeEntity = (entity: object): entity is AiaoRxChange => {
   const id = Reflect.get(entity, 'id');
   const type = Reflect.get(entity, 'type');
   return (
@@ -80,10 +80,10 @@ const isRxDBChangeEntity = (entity: object): entity is RxDBChange => {
  * @param adapter - 适配器
  * @param changes - 变更行
  */
-const emitChangeEvent = (adapter: RxDBAdapterPGlite, changes: RxDBChange[]): void => {
-  const created: RxDBEntityLocalCreatedEventData<EventEntityType>[] = [];
-  const updated: RxDBEntityLocalUpdatedEventData<EventEntityType>[] = [];
-  const removed: RxDBEntityLocalRemovedEventData<EventEntityType>[] = [];
+const emitChangeEvent = (adapter: AiaoRxAdapterPGlite, changes: AiaoRxChange[]): void => {
+  const created: AiaoRxEntityLocalCreatedEventData<EventEntityType>[] = [];
+  const updated: AiaoRxEntityLocalUpdatedEventData<EventEntityType>[] = [];
+  const removed: AiaoRxEntityLocalRemovedEventData<EventEntityType>[] = [];
 
   for (const change of changes) {
     if (!change.namespace || !change.entity) {
@@ -91,7 +91,7 @@ const emitChangeEvent = (adapter: RxDBAdapterPGlite, changes: RxDBChange[]): voi
       continue;
     }
 
-    if (!adapter.rxdb.schemaManager.getEntityMetadata(change.entity, change.namespace)) {
+    if (!adapter.rx.schemaManager.getEntityMetadata(change.entity, change.namespace)) {
       console.warn(`Entity metadata not found for ${change.namespace}.${change.entity}`);
     }
 
@@ -144,21 +144,21 @@ const emitChangeEvent = (adapter: RxDBAdapterPGlite, changes: RxDBChange[]): voi
     }
   }
 
-  if (created.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(created));
-  if (updated.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(updated));
-  if (removed.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalRemovedEvent(removed));
+  if (created.length > 0) adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(created));
+  if (updated.length > 0) adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
+  if (removed.length > 0) adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(removed));
 };
 
-const dispatchRxDBChangeTableEvent = (
-  adapter: RxDBAdapterPGlite,
+const dispatchAiaoRxChangeTableEvent = (
+  adapter: AiaoRxAdapterPGlite,
   eventType: PGliteChangeType,
-  changes: RxDBChange[],
+  changes: AiaoRxChange[],
   fallbackRecordAt: Date
 ): void => {
-  const metadata = getEntityMetadata(RxDBChange);
+  const metadata = getEntityMetadata(AiaoRxChange);
 
   if (eventType === PGliteChangeType.INSERT) {
-    const events: RxDBEntityLocalCreatedEventData<typeof RxDBChange>[] = changes.map(change => ({
+    const events: AiaoRxEntityLocalCreatedEventData<typeof AiaoRxChange>[] = changes.map(change => ({
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'INSERT',
@@ -167,12 +167,12 @@ const dispatchRxDBChangeTableEvent = (
       inversePatch: null,
       recordAt: getRecordAt(change, fallbackRecordAt)
     }));
-    adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(events));
     return;
   }
 
   if (eventType === PGliteChangeType.UPDATE) {
-    const events: RxDBEntityLocalUpdatedEventData<typeof RxDBChange>[] = changes.map(change => ({
+    const events: AiaoRxEntityLocalUpdatedEventData<typeof AiaoRxChange>[] = changes.map(change => ({
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'UPDATE',
@@ -181,12 +181,12 @@ const dispatchRxDBChangeTableEvent = (
       inversePatch: {},
       recordAt: getRecordAt(change, fallbackRecordAt)
     }));
-    adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(events));
   }
 };
 
 const dispatchEntityTableEvent = <T extends EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   event: PGliteChangeEvent,
   metadata: EntityMetadata,
   entities: InstanceType<T>[]
@@ -199,7 +199,7 @@ const dispatchEntityTableEvent = <T extends EntityType>(
   });
 
   if (event.type === PGliteChangeType.INSERT) {
-    const events: RxDBEntityLocalCreatedEventData<EventEntityType>[] = eventEntities.map(entity => ({
+    const events: AiaoRxEntityLocalCreatedEventData<EventEntityType>[] = eventEntities.map(entity => ({
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'INSERT',
@@ -208,12 +208,12 @@ const dispatchEntityTableEvent = <T extends EntityType>(
       inversePatch: null,
       recordAt: getRecordAt(entity, event.recordAt)
     }));
-    if (events.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(events));
+    if (events.length > 0) adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(events));
     return;
   }
 
   if (event.type === PGliteChangeType.UPDATE) {
-    const events: RxDBEntityLocalUpdatedEventData<EventEntityType>[] = eventEntities.map(entity => ({
+    const events: AiaoRxEntityLocalUpdatedEventData<EventEntityType>[] = eventEntities.map(entity => ({
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'UPDATE',
@@ -222,11 +222,11 @@ const dispatchEntityTableEvent = <T extends EntityType>(
       inversePatch: {},
       recordAt: getRecordAt(entity, event.recordAt)
     }));
-    if (events.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(events));
+    if (events.length > 0) adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(events));
     return;
   }
 
-  const events: RxDBEntityLocalRemovedEventData<EventEntityType>[] = eventEntities.map(entity => ({
+  const events: AiaoRxEntityLocalRemovedEventData<EventEntityType>[] = eventEntities.map(entity => ({
     namespace: metadata.namespace,
     entity: metadata.name,
     type: 'DELETE',
@@ -235,18 +235,18 @@ const dispatchEntityTableEvent = <T extends EntityType>(
     inversePatch: entity,
     recordAt: getRecordAt(entity, event.recordAt)
   }));
-  if (events.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalRemovedEvent(events));
+  if (events.length > 0) adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(events));
 };
 
 export const handle_rxdb_change = <T extends EntityType = EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   event: PGliteChangeEvent
 ): Promise<void> => {
   const [namespace, name] = getTableNameInfo(event.tableName);
-  const entityType = adapter.rxdb.schemaManager.getEntityTypeByTableName<T>(name, namespace);
+  const entityType = adapter.rx.schemaManager.getEntityTypeByTableName<T>(name, namespace);
   if (!entityType) return Promise.resolve();
 
-  const metadata = adapter.rxdb.schemaManager.getEntityMetadataByTableName(name, namespace);
+  const metadata = adapter.rx.schemaManager.getEntityMetadataByTableName(name, namespace);
   if (!metadata) {
     console.warn(`Metadata not found for entity ${namespace}.${name}`);
     return Promise.resolve();
@@ -259,7 +259,7 @@ export const handle_rxdb_change = <T extends EntityType = EntityType>(
   if (uniqueRowIds.length === 0) return Promise.resolve();
 
   const repository = adapter.getRepository<T, PGliteRepository<T>>(entityType);
-  const rowIds = isRxDBChangeMetadata(metadata) ? uniqueRowIds.map(String) : uniqueRowIds;
+  const rowIds = isAiaoRxChangeMetadata(metadata) ? uniqueRowIds.map(String) : uniqueRowIds;
   return (async () => {
     const entities =
       rowIds.length <= MAX_ROW_IDS_PER_QUERY ?
@@ -267,15 +267,15 @@ export const handle_rxdb_change = <T extends EntityType = EntityType>(
       : (await Promise.all(chunk(rowIds, MAX_ROW_IDS_PER_QUERY).map(ids => repository.findByRowIds(ids)))).flat();
     if (entities.length === 0) return;
 
-    if (isRxDBChangeMetadata(metadata)) {
-      const changes = entities.filter(isRxDBChangeEntity);
+    if (isAiaoRxChangeMetadata(metadata)) {
+      const changes = entities.filter(isAiaoRxChangeEntity);
       if (changes.length !== entities.length) {
         console.warn(`Invalid RxDBChange rows received: expected=${entities.length}, valid=${changes.length}`);
       }
       if (changes.length === 0) return;
       // 日志UPDATE只改撤销或同步元状态，业务投影已经执行，不能重放原操作。
       if (event.type === PGliteChangeType.INSERT) emitChangeEvent(adapter, changes);
-      dispatchRxDBChangeTableEvent(adapter, event.type, changes, event.recordAt);
+      dispatchAiaoRxChangeTableEvent(adapter, event.type, changes, event.recordAt);
       return;
     }
 

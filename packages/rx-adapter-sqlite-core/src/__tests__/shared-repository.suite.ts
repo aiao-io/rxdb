@@ -1,16 +1,16 @@
 import {
+  AiaoRxChange,
   Entity,
   ENTITY_LOCAL_REMOVE_EVENT,
   EntityBase,
   getEntityStatus,
   PropertyType,
-  RxDBChange,
   type EntityLocalRemovedEvent
 } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db, settle_change_notifications } from './test-utils.js';
 
@@ -45,17 +45,17 @@ class RepoUnloggedNoteRef extends EntityBase {
 /** SqliteRepository 测试：仓库层 CRUD、查询与变更事件。 */
 export function sqliteRepositorySuite(factory: AdapterFactory) {
   describe.sequential(`SqliteRepository [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     afterEach(() => vi.restoreAllMocks());
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -72,7 +72,7 @@ export function sqliteRepositorySuite(factory: AdapterFactory) {
       await settle_change_notifications(adapter, () => todo.remove());
 
       const result = await firstValueFrom(
-        adapter.rxdb.entityManager.getRepository(RxDBChange).findAll({
+        adapter.rx.entityManager.getRepository(AiaoRxChange).findAll({
           where: {
             combinator: 'and',
             rules: []
@@ -175,17 +175,17 @@ export function sqliteRepositorySuite(factory: AdapterFactory) {
   // 核心在事务栈非空时把非事务事件排进本事务的队列，提交才派、回滚丢弃；本适配器在 BEGIN 之前、COMMIT 成功或失败之后
   // 各派一次事务事件，删行路径在事务里派的删除通知因此随事务走。这组用例钉住这条行为（INC-002：PGlite 曾在提交前就派了）。
   describe.sequential(`无日志实体的删除通知随事务提交（INC-002） [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
     let removedIds: string[] = [];
     const onRemoved = (event: EntityLocalRemovedEvent): void => {
       removedIds.push(...event.entities.map(entity => String(entity.id)));
     };
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [RepoUnloggedNote, RepoUnloggedNoteRef]
       });
-      adapter.rxdb.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, onRemoved);
+      adapter.rx.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, onRemoved);
     });
 
     beforeEach(async () => {
@@ -195,8 +195,8 @@ export function sqliteRepositorySuite(factory: AdapterFactory) {
 
     afterAll(async () => {
       if (adapter) {
-        adapter.rxdb.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, onRemoved);
-        await adapter.rxdb.disconnectAll();
+        adapter.rx.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, onRemoved);
+        await adapter.rx.disconnectAll();
       }
     });
 

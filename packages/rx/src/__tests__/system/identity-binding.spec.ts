@@ -12,53 +12,53 @@
 
 import { firstValueFrom, lastValueFrom, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
+  AiaoRxIdentityMismatchError,
+  assertAiaoRxIdentity,
   assertCallerIdentity,
   assertIdentityBinding,
-  assertRxDBIdentity,
   createIdentityGuardedQueryCacheRemote,
-  getRxDBIdentityDatabaseName,
-  getRxDBIdentityKey,
+  getAiaoRxIdentityDatabaseName,
+  getAiaoRxIdentityKey,
   identityWatermarkName,
   RX_ANONYMOUS_SUBJECT,
   RX_IDENTITY_WATERMARK_PREFIX,
-  RxDBIdentityMismatchError,
-  type RxDBIdentity
+  type AiaoRxIdentity
 } from '../../system/identity-binding.js';
 
 const SCOPE = 'https://project-a.supabase.co';
 const USER_A = '00000000-0000-4000-8000-0000000000a1';
 const USER_B = '00000000-0000-4000-8000-0000000000b2';
 
-const identityOf = (subject: string, scope = SCOPE): RxDBIdentity => ({ scope, subject });
-const remoteIdentity = (subject: string, scope = SCOPE): RxDBIdentity => identityOf(subject, scope);
+const identityOf = (subject: string, scope = SCOPE): AiaoRxIdentity => ({ scope, subject });
+const remoteIdentity = (subject: string, scope = SCOPE): AiaoRxIdentity => identityOf(subject, scope);
 
 describe('身份键', () => {
   it('同一组输入得到同一个键，是 64 位小写十六进制', () => {
-    const key = getRxDBIdentityKey(identityOf(USER_A));
+    const key = getAiaoRxIdentityKey(identityOf(USER_A));
     expect(key).toMatch(/^[0-9a-f]{64}$/);
-    expect(getRxDBIdentityKey(identityOf(USER_A))).toBe(key);
+    expect(getAiaoRxIdentityKey(identityOf(USER_A))).toBe(key);
   });
 
   it('身份不同、后端不同，键都不同', () => {
     const keys = new Set([
-      getRxDBIdentityKey(identityOf(RX_ANONYMOUS_SUBJECT)),
-      getRxDBIdentityKey(identityOf(USER_A)),
-      getRxDBIdentityKey(identityOf(USER_B)),
-      getRxDBIdentityKey(identityOf(USER_A, 'https://project-b.supabase.co'))
+      getAiaoRxIdentityKey(identityOf(RX_ANONYMOUS_SUBJECT)),
+      getAiaoRxIdentityKey(identityOf(USER_A)),
+      getAiaoRxIdentityKey(identityOf(USER_B)),
+      getAiaoRxIdentityKey(identityOf(USER_A, 'https://project-b.supabase.co'))
     ]);
     expect(keys.size).toBe(4);
   });
 
   it('后端标识与身份的拼接没有歧义：("a","bc") 与 ("ab","c") 是两个键', () => {
-    expect(getRxDBIdentityKey({ scope: 'a', subject: 'bc' })).not.toBe(
-      getRxDBIdentityKey({ scope: 'ab', subject: 'c' })
+    expect(getAiaoRxIdentityKey({ scope: 'a', subject: 'bc' })).not.toBe(
+      getAiaoRxIdentityKey({ scope: 'ab', subject: 'c' })
     );
   });
 
   it('键里不含用户 id 与后端标识的原文', () => {
-    const key = getRxDBIdentityKey(identityOf(USER_A));
+    const key = getAiaoRxIdentityKey(identityOf(USER_A));
     expect(key).not.toContain(USER_A);
     expect(key).not.toContain('supabase');
   });
@@ -67,10 +67,10 @@ describe('身份键', () => {
 describe('按身份算库名', () => {
   it('anon、A、B 三个名字互不相同；重复计算结果不变；不含用户 id 原文', () => {
     const names = [RX_ANONYMOUS_SUBJECT, USER_A, USER_B].map(subject =>
-      getRxDBIdentityDatabaseName('todo', identityOf(subject))
+      getAiaoRxIdentityDatabaseName('todo', identityOf(subject))
     );
     expect(new Set(names).size).toBe(3);
-    expect(getRxDBIdentityDatabaseName('todo', identityOf(USER_A))).toBe(names[1]);
+    expect(getAiaoRxIdentityDatabaseName('todo', identityOf(USER_A))).toBe(names[1]);
     for (const name of names) {
       expect(name.startsWith('todo-')).toBe(true);
       expect(name).not.toContain(USER_A);
@@ -79,28 +79,28 @@ describe('按身份算库名', () => {
   });
 
   it('同一个身份、两个不同的后端标识，名字不同', () => {
-    expect(getRxDBIdentityDatabaseName('todo', identityOf(USER_A))).not.toBe(
-      getRxDBIdentityDatabaseName('todo', identityOf(USER_A, 'https://project-b.supabase.co'))
+    expect(getAiaoRxIdentityDatabaseName('todo', identityOf(USER_A))).not.toBe(
+      getAiaoRxIdentityDatabaseName('todo', identityOf(USER_A, 'https://project-b.supabase.co'))
     );
   });
 
   it('基础名为空时拒绝', () => {
-    expect(() => getRxDBIdentityDatabaseName('', identityOf(USER_A))).toThrow(RxDBError);
+    expect(() => getAiaoRxIdentityDatabaseName('', identityOf(USER_A))).toThrow(AiaoRxError);
   });
 
   it('给了本地后端的库名上限：连同 `@0_1` 后缀量字节数，正好到上限放行，超一个字节就在打开库之前报错并写明上限与实际长度（US-237）', () => {
     // 库名是 `<基础名>-<16 位十六进制>`，后端看到的是 `<库名>@0_1`：比基础名多 21 个字节
     const base = 'a'.repeat(28);
-    expect(getRxDBIdentityDatabaseName(base, identityOf(USER_A), { maxBytes: 49 })).toBe(
-      getRxDBIdentityDatabaseName(base, identityOf(USER_A))
+    expect(getAiaoRxIdentityDatabaseName(base, identityOf(USER_A), { maxBytes: 49 })).toBe(
+      getAiaoRxIdentityDatabaseName(base, identityOf(USER_A))
     );
     const long = 'a'.repeat(29);
-    expect(() => getRxDBIdentityDatabaseName(long, identityOf(USER_A), { maxBytes: 49 })).toThrow(RxDBError);
-    expect(() => getRxDBIdentityDatabaseName(long, identityOf(USER_A), { maxBytes: 49 })).toThrow(
+    expect(() => getAiaoRxIdentityDatabaseName(long, identityOf(USER_A), { maxBytes: 49 })).toThrow(AiaoRxError);
+    expect(() => getAiaoRxIdentityDatabaseName(long, identityOf(USER_A), { maxBytes: 49 })).toThrow(
       /50 bytes.*at most 49 bytes.*at most 28 bytes/
     );
     // 按 UTF-8 字节数量，不按字符数：一个汉字三个字节
-    expect(() => getRxDBIdentityDatabaseName('库'.repeat(10), identityOf(USER_A), { maxBytes: 49 })).toThrow(
+    expect(() => getAiaoRxIdentityDatabaseName('库'.repeat(10), identityOf(USER_A), { maxBytes: 49 })).toThrow(
       /51 bytes/
     );
   });
@@ -114,17 +114,17 @@ describe('身份声明的形状', () => {
     ['身份不是字符串', { scope: SCOPE, subject: undefined }],
     ['不是对象', 'user-a']
   ])('%s：拒绝', (_label, identity) => {
-    expect(() => assertRxDBIdentity(identity as unknown as RxDBIdentity)).toThrow(RxDBError);
+    expect(() => assertAiaoRxIdentity(identity as unknown as AiaoRxIdentity)).toThrow(AiaoRxError);
   });
 
   it('合法声明放行', () => {
-    expect(() => assertRxDBIdentity(identityOf(USER_A))).not.toThrow();
+    expect(() => assertAiaoRxIdentity(identityOf(USER_A))).not.toThrow();
   });
 });
 
 describe('库内绑定的核对', () => {
-  const keyA = getRxDBIdentityKey(identityOf(USER_A));
-  const keyB = getRxDBIdentityKey(identityOf(USER_B));
+  const keyA = getAiaoRxIdentityKey(identityOf(USER_A));
+  const keyB = getAiaoRxIdentityKey(identityOf(USER_B));
 
   it('行名带前缀，能原样读回身份键', () => {
     expect(identityWatermarkName(keyA)).toBe(`${RX_IDENTITY_WATERMARK_PREFIX}${keyA}`);
@@ -149,14 +149,14 @@ describe('库内绑定的核对', () => {
     } catch (error) {
       thrown = error;
     }
-    expect(thrown).toBeInstanceOf(RxDBIdentityMismatchError);
-    expect(thrown).toBeInstanceOf(RxDBError);
+    expect(thrown).toBeInstanceOf(AiaoRxIdentityMismatchError);
+    expect(thrown).toBeInstanceOf(AiaoRxError);
     expect(thrown).toMatchObject({ source: 'database', clientKey: keyB, foundKeys: [keyA] });
   });
 
   it('库里同时有本身份与别的身份的行：同样拒绝（不能因为「也有我的」就放行）', () => {
     expect(() => assertIdentityBinding([identityWatermarkName(keyA), identityWatermarkName(keyB)], keyB)).toThrow(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
   });
 
@@ -171,7 +171,7 @@ describe('库内绑定的核对', () => {
     })();
     expect(error.message).not.toContain(USER_A);
     expect(error.message).not.toContain(USER_B);
-    expect(error.message).toContain('getRxDBIdentityDatabaseName');
+    expect(error.message).toContain('getAiaoRxIdentityDatabaseName');
   });
 });
 
@@ -200,11 +200,11 @@ describe('与远端交换数据前的核对', () => {
     const error = await assertCallerIdentity(identityOf(USER_A), {
       callerIdentity: async () => remoteIdentity(USER_B)
     }).catch((rejection: unknown) => rejection);
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(error).toMatchObject({
       source: 'remote',
-      clientKey: getRxDBIdentityKey(identityOf(USER_A)),
-      foundKeys: [getRxDBIdentityKey(identityOf(USER_B))]
+      clientKey: getAiaoRxIdentityKey(identityOf(USER_A)),
+      foundKeys: [getAiaoRxIdentityKey(identityOf(USER_B))]
     });
     expect((error as Error).message).not.toContain(USER_A);
     expect((error as Error).message).not.toContain(USER_B);
@@ -213,7 +213,7 @@ describe('与远端交换数据前的核对', () => {
   it('登录用户的库遇到未登录的会话：同样拒绝', async () => {
     await expect(
       assertCallerIdentity(identityOf(USER_A), { callerIdentity: async () => remoteIdentity(RX_ANONYMOUS_SUBJECT) })
-    ).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    ).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
   });
 
   // RV-01a21182277b752b859ed1effe55f063：核对是严格相等、不做归一化（库名与绑定都按原文取摘要），
@@ -227,7 +227,7 @@ describe('与远端交换数据前的核对', () => {
       callerIdentity: async () => remoteIdentity(USER_A)
     }).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(error).toMatchObject({ source: 'remote', scopes: { client: declared, remote: SCOPE } });
     expect((error as Error).message).toContain(`"${declared}"`);
     expect((error as Error).message).toContain(`"${SCOPE}"`);
@@ -239,8 +239,8 @@ describe('与远端交换数据前的核对', () => {
       callerIdentity: async () => remoteIdentity(USER_B)
     }).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
-    expect((error as RxDBIdentityMismatchError).scopes).toBeUndefined();
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
+    expect((error as AiaoRxIdentityMismatchError).scopes).toBeUndefined();
     expect((error as Error).message).not.toContain(SCOPE);
   });
 
@@ -248,20 +248,20 @@ describe('与远端交换数据前的核对', () => {
     const answers = [USER_A, USER_B];
     const remote = { callerIdentity: async () => remoteIdentity(answers.shift() as string) };
     await expect(assertCallerIdentity(identityOf(USER_A), remote)).resolves.toBeUndefined();
-    await expect(assertCallerIdentity(identityOf(USER_A), remote)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(assertCallerIdentity(identityOf(USER_A), remote)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
   });
 
   it('远端适配器不报告调用者身份：拒绝，不当作通过', async () => {
     const error = await assertCallerIdentity(identityOf(USER_A), {}).catch((rejection: unknown) => rejection);
-    expect(error).toBeInstanceOf(RxDBError);
-    expect(error).not.toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxError);
+    expect(error).not.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect((error as Error).message).toContain('callerIdentity');
   });
 
   it('远端报告了空身份：拒绝，不当作 anon', async () => {
     await expect(
       assertCallerIdentity(identityOf(USER_A), { callerIdentity: async () => ({ scope: '', subject: '' }) })
-    ).rejects.toBeInstanceOf(RxDBError);
+    ).rejects.toBeInstanceOf(AiaoRxError);
   });
 });
 
@@ -306,13 +306,13 @@ describe('QueryCache 的远端守卫', () => {
 
     await expect(
       firstValueFrom(guarded.fetchMetadata('Todo', { combinator: 'and', rules: [] }))
-    ).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
-    await expect(firstValueFrom(guarded.findByIds('Todo', ['1']))).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    ).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
+    await expect(firstValueFrom(guarded.findByIds('Todo', ['1']))).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     await expect(firstValueFrom(guarded.create!('Todo', { id: '2' }))).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
-    await expect(firstValueFrom(guarded.update!('Todo', '2', {}))).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
-    await expect(firstValueFrom(guarded.delete!('Todo', '2'))).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(firstValueFrom(guarded.update!('Todo', '2', {}))).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
+    await expect(firstValueFrom(guarded.delete!('Todo', '2'))).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     for (const method of Object.values(remote)) expect(method).not.toHaveBeenCalled();
   });
 

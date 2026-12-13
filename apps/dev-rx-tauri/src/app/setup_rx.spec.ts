@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { vi } from 'vitest';
 import { DESKTOP_DEMO_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
 import { DEVTOOLS_RUNTIME_CONFIG_KEY } from './devtools-runtime-config';
-import { RxDBLocalBackendTableError, selectLocalBackend } from './local-backend';
+import { AiaoRxLocalBackendTableError, selectLocalBackend } from './local-backend';
 import { localBackends, resolveLocalBackend, TAURI_ADAPTER_NAME, WA_SQLITE_ADAPTER_NAME } from './setup_rx';
 
 // 下面「强制档传参」一组要验证 `create` thunk 把 forceVfs 交给建库模块：建库模块本身
@@ -19,7 +19,7 @@ const read = (file: string): string => readFileSync(resolve(import.meta.dirname,
  *
  * @remarks
  * 下面几条门禁挡的都是某个具体写法，而源码里**解释为什么不这么写**的那句 TSDoc
- * 恰好逐字包含它 —— 「本模块不调用 `inject()`」「`inject(RxDB)` 会撞上尚未就绪」
+ * 恰好逐字包含它 —— 「本模块不调用 `inject()`」「`inject(AiaoRx)` 会撞上尚未就绪」
  * 「而不是 import `@aiao/rx-adapter-tauri`」。不剥注释的话，写得越清楚红得越快。
  *
  * 只剥不含引号的行注释：`'https://…'` 这类字符串里的 `//` 不该被当成注释切掉。
@@ -43,7 +43,7 @@ describe('localBackends', () => {
 
   /**
    * 适配器名与库名必须来自**同一条**候选。分开算的话，
-   * `provideRxDB` 建的是 desktop 库而 initializer 去连 wa-sqlite，
+   * `provideAiaoRx` 建的是 desktop 库而 initializer 去连 wa-sqlite，
    * 症状是「连接一个不存在的适配器」——错误信息指不到真正的原因。
    *
    * US-207 E11 之后 `create` 是个当场新建的箭头函数（里面裹着动态 `import()`），
@@ -67,7 +67,7 @@ describe('localBackends', () => {
     const dbNames = localBackends({}).map(({ dbName }) => dbName);
 
     expect(new Set(dbNames).size).toBe(dbNames.length);
-    expect(() => selectLocalBackend(localBackends({}))).not.toThrow(RxDBLocalBackendTableError);
+    expect(() => selectLocalBackend(localBackends({}))).not.toThrow(AiaoRxLocalBackendTableError);
   });
 });
 
@@ -170,7 +170,7 @@ describe('本地后端按需加载', () => {
     }
   });
 
-  it('运行时判定留在 provideRxDB 工厂内，两个建库模块不调用 inject()', () => {
+  it('运行时判定留在 provideAiaoRx 工厂内，两个建库模块不调用 inject()', () => {
     const config = read('app.config.ts');
     expect(config).toContain('isPlatformBrowser(inject(PLATFORM_ID))');
     expect(config).toContain('return localDatabase();');
@@ -181,7 +181,7 @@ describe('本地后端按需加载', () => {
   });
 
   /**
-   * 建库 Promise 只能有一份：`provideRxDB` 的工厂与 `startLocalDatabase` 是两个并发跑的
+   * 建库 Promise 只能有一份：`provideAiaoRx` 的工厂与 `startLocalDatabase` 是两个并发跑的
    * app initializer（Angular 用 `Promise.all`），各建各的就成了两个实例 —— 页面读到的
    * 状态属于其中一个，数据却写进另一个。
    */
@@ -189,8 +189,8 @@ describe('本地后端按需加载', () => {
     expect(read('setup_rx.ts')).toMatch(/database \?\?= resolveLocalBackend\(globalThis\)\.create\(\)/);
     const config = read('app.config.ts');
     expect(config).toContain('openDatabase: localDatabase');
-    // 剥注释：`app.config.ts` 的注释里逐字写着「`inject(RxDB)` 会撞上尚未就绪」——
+    // 剥注释：`app.config.ts` 的注释里逐字写着「`inject(AiaoRx)` 会撞上尚未就绪」——
     // 那句解释理由的话不该把它自己禁止的东西给判红。
-    expect(stripTsComments(config)).not.toContain('inject(RxDB)');
+    expect(stripTsComments(config)).not.toContain('inject(AiaoRx)');
   });
 });

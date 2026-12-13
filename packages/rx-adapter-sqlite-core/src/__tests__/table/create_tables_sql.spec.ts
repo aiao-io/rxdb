@@ -1,9 +1,9 @@
-import { Entity, EntityBase, MAIN_BRANCH_ID, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, MAIN_BRANCH_ID, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import { create_tables_sql } from '../../index.js';
 import { assertOo1Static } from '../../oo1-types.js';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 
 @Entity({
   name: 'CtsAlpha',
@@ -33,19 +33,19 @@ class CtsBinary extends EntityBase {
   payload?: Uint8Array | null;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-create-tables',
   entities: [CtsAlpha, CtsQuiet, CtsBinary],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-rxdb.entityManager.init();
+rx.schemaManager.init();
+rx.entityManager.init();
 
-// context getter 依赖 rxdb 完整初始化，纯 SQL 生成场景用轻量 mock 即可
+// context getter 依赖 rx 完整初始化，纯 SQL 生成场景用轻量 mock 即可
 const adapter = {
-  rxdb: { schemaManager: rxdb.schemaManager, context: {}, config: rxdb.config },
+  rx: { schemaManager: rx.schemaManager, context: {}, config: rx.config },
   encryptionContext: { keyring: null, namespace: 'create-tables-test' }
-} as unknown as RxDBAdapterSqliteBase;
+} as unknown as AiaoRxAdapterSqliteBase;
 
 describe('create_tables_sql', () => {
   it('应为每个实体生成建表 SQL，并只为开启日志的实体生成触发器', async () => {

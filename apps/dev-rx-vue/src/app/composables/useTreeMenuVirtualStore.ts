@@ -1,4 +1,4 @@
-import { type RxDB, type RxDBEntityId, type UUID } from '@aiao/rx';
+import { type AiaoRx, type AiaoRxEntityId, type UUID } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { computed, ref, toRaw, type Ref } from 'vue';
@@ -10,17 +10,17 @@ import { useTreeWriteError } from './useTreeWriteError';
 export type VirtualTreeNode = TreeMenuNode<SortableMenuLarge>;
 
 /** 按父节点从库里取直接子节点（不看页面已加载的列表）。 */
-const fetchChildren = (parentId: RxDBEntityId): Promise<SortableMenuLarge[]> =>
+const fetchChildren = (parentId: AiaoRxEntityId): Promise<SortableMenuLarge[]> =>
   firstValueFrom(
     SortableMenuLarge.findAll({
       where: { combinator: 'and', rules: [{ field: 'parentId', operator: '=', value: parentId as UUID }] }
     })
   );
 
-export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: RxDB) {
-  const expandedIds = ref<Set<RxDBEntityId>>(new Set());
-  const editingId = ref<RxDBEntityId | null>(null);
-  const selectedParentId = ref<RxDBEntityId | null>(null);
+export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rx: AiaoRx) {
+  const expandedIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const editingId = ref<AiaoRxEntityId | null>(null);
+  const selectedParentId = ref<AiaoRxEntityId | null>(null);
   const searchKeyword = ref('');
   const menuToDelete = ref<SortableMenuLarge | null>(null);
   const { writeError, clearWriteError, guardWrite } = useTreeWriteError();
@@ -36,7 +36,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
     )
   );
 
-  const toggleExpand = (menuId: RxDBEntityId) => {
+  const toggleExpand = (menuId: AiaoRxEntityId) => {
     const next = new Set(expandedIds.value);
     if (next.has(menuId)) {
       next.delete(menuId);
@@ -57,7 +57,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
     expandedIds.value = new Set();
   };
 
-  const startEdit = (menuId: RxDBEntityId) => {
+  const startEdit = (menuId: AiaoRxEntityId) => {
     editingId.value = menuId;
   };
 
@@ -92,7 +92,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
 
   // 批量添加：整批一次 saveMany，生成器不写 sortOrder
   const addManyMenus = (count: number) =>
-    guardWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge)));
+    guardWrite('批量添加', () => rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge)));
 
   // 是否弹对话框以库里的直接子节点为准；叶子节点直接删除
   const deleteMenu = async (menu: SortableMenuLarge): Promise<void> => {
@@ -116,7 +116,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
     if (!target) return;
 
     // 级联删除：删除自己和所有后代
-    const collectDescendants = (id: RxDBEntityId): RxDBEntityId[] => {
+    const collectDescendants = (id: AiaoRxEntityId): AiaoRxEntityId[] => {
       const children = menus.value.filter(m => m.parentId === id);
       return children.flatMap(child => [child.id, ...collectDescendants(child.id)]);
     };
@@ -139,7 +139,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
 
     await guardWrite('删除并提升子节点', async () => {
       const children = await fetchChildren(target.id);
-      await promoteChildrenAndRemove(rxdb, toRaw(target), children);
+      await promoteChildrenAndRemove(rx, toRaw(target), children);
     });
     menuToDelete.value = null;
   };
@@ -155,7 +155,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
   const deleteImpact = computed(() => {
     if (!menuToDelete.value) return { childrenCount: 0, descendantsCount: 0 };
 
-    const countDescendants = (id: RxDBEntityId): number => {
+    const countDescendants = (id: AiaoRxEntityId): number => {
       const children = menus.value.filter(m => m.parentId === id);
       return children.reduce((count, child) => count + 1 + countDescendants(child.id), 0);
     };
@@ -167,7 +167,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
     };
   });
 
-  const selectParent = (id: RxDBEntityId | null) => {
+  const selectParent = (id: AiaoRxEntityId | null) => {
     selectedParentId.value = id;
   };
 
@@ -176,7 +176,7 @@ export function useTreeMenuVirtualStore(menus: Ref<SortableMenuLarge[]>, rxdb: R
   };
 
   // 删除所有菜单：页内错误提示，不留未处理拒绝
-  const deleteAllMenus = () => guardWrite('删除全部', () => rxdb.entityManager.removeMany(menus.value));
+  const deleteAllMenus = () => guardWrite('删除全部', () => rx.entityManager.removeMany(menus.value));
 
   return {
     treeNodes,

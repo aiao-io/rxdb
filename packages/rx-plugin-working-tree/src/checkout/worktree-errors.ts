@@ -2,7 +2,7 @@
  * @fileoverview 检出位打不开、改不了名时的类型化错误：只读检出位（US-313）与可写检出位（US-314）共用。
  */
 
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 
 /**
  * 检出位打不开、改不了名的原因。
@@ -49,7 +49,7 @@ export type WorktreeUnavailableReason =
   | 'name_taken';
 
 /** 检出位打不开，或改不了名。 */
-export class WorktreeUnavailableError extends RxDBError {
+export class WorktreeUnavailableError extends AiaoRxError {
   /**
    * @param reason - 原因
    * @param detail - 人读的补充说明

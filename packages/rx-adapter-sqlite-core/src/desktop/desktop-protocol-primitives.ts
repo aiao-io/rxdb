@@ -15,7 +15,7 @@
  * @module desktop-protocol-primitives
  */
 
-import { RxDBAdapterDesktopError } from './desktop-error.js';
+import { AiaoRxAdapterDesktopError } from './desktop-error.js';
 
 /**
  * SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。
@@ -52,8 +52,8 @@ const HOST_ISSUED_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
  * @param message - 面向开发者的描述，不含错误码前缀
  * @returns code 为 `protocol_violation` 的错误
  */
-export const violation = (message: string): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError('protocol_violation', message);
+export const violation = (message: string): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError('protocol_violation', message);
 
 /**
  * 把未校验的入参收窄成普通对象。

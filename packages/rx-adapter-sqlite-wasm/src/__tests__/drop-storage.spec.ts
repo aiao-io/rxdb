@@ -5,30 +5,30 @@
  * 判据是浏览器里那个 IndexedDB 库真的没了：断开时客户端关掉 VFS，否则 `deleteDatabase` 会一直卡在 `blocked`。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
 });
 
 const createDatabase = async (vfs: 'idb' | 'memory', name?: string) => {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: name ?? `drop-storage-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterSqlite | undefined;
+  let adapter: AiaoRxAdapterSqlite | undefined;
   database.adapter(
     'sqlite-wasm',
     async db =>
-      (adapter = new RxDBAdapterSqlite(db, {
+      (adapter = new AiaoRxAdapterSqlite(db, {
         vfs,
         batchTimeout: 1,
         wasmUrl: vfs === 'idb' ? sqliteWasmAsyncUrl : sqliteWasmUrl
@@ -41,14 +41,14 @@ const createDatabase = async (vfs: 'idb' | 'memory', name?: string) => {
 
 const idbNames = async (): Promise<string[]> => (await indexedDB.databases()).map(info => info.name ?? '');
 
-describe('RxDBAdapterSqlite.dropStorage（sqlite-wasm）', () => {
+describe('AiaoRxAdapterSqlite.dropStorage（sqlite-wasm）', () => {
   it('OPFS：中文和空格库名按 VFS 的 URL 路径删除真实文件', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `中文 opfs-${crypto.randomUUID().slice(0, 8)}`,
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    const adapter = new RxDBAdapterSqlite(database, { vfs: 'opfs' });
+    const adapter = new AiaoRxAdapterSqlite(database, { vfs: 'opfs' });
     const file = new URL(`${database.config.dbName}.sqlite`, 'file://').pathname.slice(1);
     const root = await navigator.storage.getDirectory();
     await root.getFileHandle(file, { create: true });
@@ -102,16 +102,16 @@ describe('RxDBAdapterSqlite.dropStorage（sqlite-wasm）', () => {
 
   // 建快照库之前问一次：建得出却删不掉的快照库，关闭时回收不了
   it('canDropStorage：fs-handle 的根目录由调用方给，删不掉；其余 VFS 都删得掉', async () => {
-    const instance = new RxDB({
+    const instance = new AiaoRx({
       dbName: 'can-drop-storage',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
     for (const vfs of ['memory', 'idb', 'idb-memory', 'opfs'] as const) {
-      expect(new RxDBAdapterSqlite(instance, { vfs }).canDropStorage(), vfs).toBe(true);
+      expect(new AiaoRxAdapterSqlite(instance, { vfs }).canDropStorage(), vfs).toBe(true);
     }
 
-    const handle = new RxDBAdapterSqlite(instance, { vfs: 'fs-handle' });
+    const handle = new AiaoRxAdapterSqlite(instance, { vfs: 'fs-handle' });
     expect(handle.canDropStorage()).toBe(false);
     await expect(handle.dropStorage()).rejects.toThrow(/不支持删除存储/);
   });

@@ -4,18 +4,18 @@
  * 每条持久化目标上的失败都同时断言两件事：错误码对，且目标回到「从未恢复过」（没有任何对象、没有标记）。
  */
 import {
+  AiaoRx,
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupArchiveWriter,
   Entity,
   EntityBase,
-  isRxDBBackupError,
+  isAiaoRxBackupError,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBBackupArchiveReader,
-  RxDBBackupArchiveWriter,
   SyncType
 } from '@aiao/rx';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from '../backup/sqlite-backup.interface.js';
 import type {
   SqliteBackupEngineObjects,
@@ -27,7 +27,7 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   hasMemoryStorage,
   interceptSql,
   makeNote,
@@ -42,8 +42,8 @@ import {
   seedNotes,
   uniqueDbName,
   withRawClient,
-  type BackupLocation,
-  type BackupRxDB
+  type BackupAiaoRx,
+  type BackupLocation
 } from './backup/sqlite-backup-fixture.js';
 
 @Entity({
@@ -83,10 +83,10 @@ const indexOfBytes = (haystack: Uint8Array, text: string): number => {
 };
 
 async function withArchiveAdapter(archive: Uint8Array, name: string): Promise<Uint8Array> {
-  const source = new RxDBBackupArchiveReader(chunkedSource(archive).stream.getReader());
+  const source = new AiaoRxBackupArchiveReader(chunkedSource(archive).stream.getReader());
   const manifest = await source.readManifest();
   const sink = collectingSink();
-  const writer = new RxDBBackupArchiveWriter(sink.sink.getWriter());
+  const writer = new AiaoRxBackupArchiveWriter(sink.sink.getWriter());
   await writer.writeManifest({ ...manifest, adapter: { ...manifest.adapter, name } });
   for (let item = await source.next(); item.type !== 'end'; item = await source.next()) {
     if (item.type === 'entry') await writer.beginEntry(item.header);
@@ -136,7 +136,7 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
       'rejects databases with shadow tables it cannot write (AC#8) — not applicable: the backend writes shadow tables'
     : `rejects databases with shadow tables it cannot write (AC#8): ${shadowTablesRejected}`;
   describe(`${harness.adapterName} backup / restore failures`, () => {
-    const opened: BackupRxDB[] = [];
+    const opened: BackupAiaoRx[] = [];
 
     afterEach(async () => {
       await Promise.all(opened.splice(0).map(db => db.close()));
@@ -146,18 +146,19 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
       location: BackupLocation,
       dbName = uniqueDbName('backup-fail-dst'),
       entities = PLAIN_ENTITIES
-    ): BackupRxDB => {
-      const db = createBackupRxDB(harness, dbName, entities, location);
+    ): BackupAiaoRx => {
+      const db = createBackupAiaoRx(harness, dbName, entities, location);
       opened.push(db);
       return db;
     };
 
     /** 已连接、已播种的源库；整组共用一份，失败用例不能改动它。 */
-    let seededSource: Promise<{ source: BackupRxDB; adapter: RxDBAdapterSqliteBase; archive: Uint8Array }> | undefined;
+    let seededSource:
+      Promise<{ source: BackupAiaoRx; adapter: AiaoRxAdapterSqliteBase; archive: Uint8Array }> | undefined;
 
     const sharedSource = () => {
       seededSource ??= (async () => {
-        const source = createBackupRxDB(harness, uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, scratch);
+        const source = createBackupAiaoRx(harness, uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, scratch);
         const adapter = await source.connect();
         await seedNotes(source.entities);
         const out = collectingSink();
@@ -179,8 +180,8 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
     /** 在持久化目标上恢复，`prepare` 可在恢复前给目标 adapter 注入故障。 */
     const restorePersistent = async (
       stream: ReadableStream<Uint8Array>,
-      options: Parameters<RxDBAdapterSqliteBase['restore']>[1] = {},
-      prepare?: (adapter: RxDBAdapterSqliteBase) => void
+      options: Parameters<AiaoRxAdapterSqliteBase['restore']>[1] = {},
+      prepare?: (adapter: AiaoRxAdapterSqliteBase) => void
     ) => {
       const dbName = uniqueDbName('backup-fail-dst');
       const target = open('persistent', dbName);
@@ -208,8 +209,8 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
           () => undefined,
           (reason: unknown) => reason
         );
-        expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-        expect(isRxDBBackupError(error) && error.details.field).toBe('constraintFingerprint');
+        expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+        expect(isAiaoRxBackupError(error) && error.details.field).toBe('constraintFingerprint');
         await expectClean(dbName);
       });
 
@@ -323,7 +324,7 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
       const bob = { scope: 'https://backup.test', subject: 'bob' };
 
       it('refuses before committing, leaves the target empty, and the target still opens as its own identity', async () => {
-        const source = createBackupRxDB(harness, uniqueDbName('backup-identity-src'), PLAIN_ENTITIES, scratch, alice);
+        const source = createBackupAiaoRx(harness, uniqueDbName('backup-identity-src'), PLAIN_ENTITIES, scratch, alice);
         opened.push(source);
         const sourceAdapter = await source.connect();
         await seedNotes(source.entities);
@@ -331,14 +332,14 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
         await sourceAdapter.backup(out.sink);
 
         const dbName = uniqueDbName('backup-fail-dst');
-        const target = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent', bob);
+        const target = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent', bob);
         opened.push(target);
         const error = await restoreInto(target, chunkedSource(out.bytes()).stream).then(
           () => undefined,
           (reason: unknown) => reason
         );
-        expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-        expect(isRxDBBackupError(error) && error.details.field).toBe('identity');
+        expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+        expect(isAiaoRxBackupError(error) && error.details.field).toBe('identity');
         await expectClean(dbName);
 
         const reopened = await target.connect();
@@ -481,17 +482,17 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
     describe.skipIf(!unsupported)(unsupportedTitle, () => {
       const configuration = unsupported as SqliteBackupUnsupportedConfiguration;
       const unsupportedAdapter = () => {
-        const rxdb = new RxDB({
+        const rx = new AiaoRx({
           dbName: uniqueDbName('backup-unsupported'),
           context: { userId: 'backup-user' },
           entities: [],
           sync: { local: { adapter: harness.adapterName }, type: SyncType.None }
         });
-        return { rxdb, adapter: configuration.createAdapter(rxdb) };
+        return { rx, adapter: configuration.createAdapter(rx) };
       };
 
       it('does not touch the sink when backing up', async () => {
-        const { rxdb, adapter } = unsupportedAdapter();
+        const { rx, adapter } = unsupportedAdapter();
         const out = collectingSink();
         const error = await adapter.backup(out.sink).catch((caught: unknown) => caught);
         expect(error).toMatchObject({
@@ -501,19 +502,19 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
         expect(out.sink.locked).toBe(false);
         expect(out.aborted()).toBe(false);
         await adapter.disconnect();
-        await harness.release?.(rxdb);
+        await harness.release?.(rx);
       });
 
       it('does not read the source when restoring or cleaning up', async () => {
         const { archive } = await sharedSource();
-        const { rxdb, adapter } = unsupportedAdapter();
+        const { rx, adapter } = unsupportedAdapter();
         const { stream, probe } = chunkedSource(archive);
         expect(await backupErrorCode(adapter.restore(stream))).toBe('unsupported_combination');
         expect(probe.pulledBytes).toBe(0);
         expect(probe.cancelled).toBe(true);
         expect(await backupErrorCode(adapter.cleanupIncompleteRestore())).toBe('unsupported_combination');
         await adapter.disconnect();
-        await harness.release?.(rxdb);
+        await harness.release?.(rx);
       });
     });
 

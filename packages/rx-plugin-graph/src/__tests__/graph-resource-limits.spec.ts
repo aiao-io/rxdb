@@ -1,11 +1,11 @@
-import { PropertyType, RxDB, SyncType, getEntityMetadata } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType, getEntityMetadata } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GRAPH_DEFAULT_RESULT_LIMIT, GRAPH_MAX_PATH_EXPANSIONS } from '../constants.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { generate_entity_find_neighbors_sql, generate_entity_find_paths_sql } from '../sqlite/query_graph_sql.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { normalizeNeighborsOptions, normalizePathsOptions } from '../utils.js';
@@ -21,19 +21,19 @@ class BoundedGraphNode extends GraphEntityBase {
 }
 
 describe('图查询资源上限（GRAPH-007）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let repository: SqliteGraphRepository<typeof BoundedGraphNode>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `graph_limits_${Math.random().toString(36).slice(2)}`,
       entities: [BoundedGraphNode],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     repository = adapter.getRepository(BoundedGraphNode);
   });
 
@@ -44,7 +44,7 @@ describe('图查询资源上限（GRAPH-007）', () => {
   it('邻居遍历按层去重，不携带每条简单路径', () => {
     const options = normalizeNeighborsOptions({ entityId: 'a', direction: 'out', level: 8 });
     const { sql, params } = generate_entity_find_neighbors_sql(
-      adapter as unknown as RxDBAdapterSqliteBase,
+      adapter as unknown as AiaoRxAdapterSqliteBase,
       getEntityMetadata(BoundedGraphNode),
       options
     );
@@ -58,7 +58,7 @@ describe('图查询资源上限（GRAPH-007）', () => {
   it('路径遍历同时限制递归展开数和返回结果数', () => {
     const options = normalizePathsOptions({ fromId: 'a', toId: 'b', maxDepth: 100 });
     const { sql, params } = generate_entity_find_paths_sql(
-      adapter as unknown as RxDBAdapterSqliteBase,
+      adapter as unknown as AiaoRxAdapterSqliteBase,
       getEntityMetadata(BoundedGraphNode),
       options
     );
@@ -72,7 +72,7 @@ describe('图查询资源上限（GRAPH-007）', () => {
 
   it('邻居结果达到调用方上限时返回可观察的截断标志', async () => {
     const [a, b, c] = ['A', 'B', 'C'].map(label => new BoundedGraphNode({ label }));
-    await rxdb.entityManager.saveMany([a, b, c]);
+    await rx.entityManager.saveMany([a, b, c]);
     await repository.addEdge(a, b, 1);
     await repository.addEdge(a, c, 2);
 
@@ -84,7 +84,7 @@ describe('图查询资源上限（GRAPH-007）', () => {
 
   it('路径结果达到调用方上限时返回可观察的截断标志', async () => {
     const [a, b, c, d] = ['A', 'B', 'C', 'D'].map(label => new BoundedGraphNode({ label }));
-    await rxdb.entityManager.saveMany([a, b, c, d]);
+    await rx.entityManager.saveMany([a, b, c, d]);
     await repository.addEdge(a, b, 1);
     await repository.addEdge(b, d, 1);
     await repository.addEdge(a, c, 2);
@@ -102,7 +102,7 @@ describe('图查询资源上限（GRAPH-007）', () => {
     const layers = Array.from({ length: 16 }, (_, layer) =>
       Array.from({ length: 2 }, (_, branch) => new BoundedGraphNode({ label: `${layer}:${branch}` }))
     );
-    await rxdb.entityManager.saveMany([source, target, ...layers.flat()]);
+    await rx.entityManager.saveMany([source, target, ...layers.flat()]);
 
     await Promise.all(layers[0].map(node => repository.addEdge(source, node, 1)));
     for (let layer = 1; layer < layers.length; layer++) {

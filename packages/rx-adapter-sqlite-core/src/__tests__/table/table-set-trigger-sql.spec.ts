@@ -7,9 +7,9 @@
  * QueryCache 实体记日志又从不进影子表集，正中这一条。
  */
 
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import { remove_all_triggers_sql } from '../../table/remove_trigger_sql.js';
 import { generate_table_set_trigger_sql } from '../../table/trigger_sql.js';
 
@@ -42,19 +42,19 @@ class TableSetUnlogged extends EntityBase {
   body!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-table-set-trigger',
   entities: [TableSetTodo, TableSetCache, TableSetUnlogged],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
+rx.schemaManager.init();
 
 // 纯 SQL 生成场景，轻量桩即可（同 with_triggers_disabled.spec.ts / create_tables_sql.spec.ts 的取舍）
-const createAdapter = (): RxDBAdapterSqliteBase =>
+const createAdapter = (): AiaoRxAdapterSqliteBase =>
   ({
-    rxdb: { config: rxdb.config },
+    rx: { config: rx.config },
     encryptionContext: { keyring: null, namespace: 'table-set-trigger-test' }
-  }) as unknown as RxDBAdapterSqliteBase;
+  }) as unknown as AiaoRxAdapterSqliteBase;
 
 const shadow = WorktreeTableSet.of('wt_a1', [TableSetTodo]);
 

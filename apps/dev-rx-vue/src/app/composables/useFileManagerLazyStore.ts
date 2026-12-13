@@ -1,4 +1,4 @@
-import { RxDB, UUID, type RxDBEntityId } from '@aiao/rx';
+import { AiaoRx, UUID, type AiaoRxEntityId } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rx-i18n-vue';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
@@ -13,7 +13,7 @@ const fetchAllFiles = (): Promise<SortableFileLarge[]> =>
   firstValueFrom(SortableFileLarge.findAll({ where: { combinator: 'and', rules: [] } }));
 
 /** 库里某节点的直接子节点（不传 orderBy：沿用引擎默认的手动顺序）。 */
-const fetchChildren = (parentId: RxDBEntityId): Promise<SortableFileLarge[]> =>
+const fetchChildren = (parentId: AiaoRxEntityId): Promise<SortableFileLarge[]> =>
   firstValueFrom(
     SortableFileLarge.findAll({
       where: { combinator: 'and', rules: [{ field: 'parentId', operator: '=', value: parentId as UUID }] }
@@ -21,7 +21,7 @@ const fetchChildren = (parentId: RxDBEntityId): Promise<SortableFileLarge[]> =>
   );
 
 /** 库里某节点的子树：节点自身加全部后代。 */
-const fetchSubtree = (entityId: RxDBEntityId): Promise<SortableFileLarge[]> =>
+const fetchSubtree = (entityId: AiaoRxEntityId): Promise<SortableFileLarge[]> =>
   firstValueFrom(SortableFileLarge.findDescendants({ entityId: entityId as UUID }));
 
 /**
@@ -46,17 +46,17 @@ export interface DeleteImpact {
   descendantsCount: number;
 }
 
-export function useFileManagerLazyStore(rxdb: RxDB) {
+export function useFileManagerLazyStore(rx: AiaoRx) {
   const i18n = useI18nOptional();
   const uiLocale = computed(() => i18n?.locale.value ?? 'zh-CN');
-  const nodesMap = ref<Map<RxDBEntityId, SortableFileLarge>>(new Map());
-  const expandedIds = ref<Set<RxDBEntityId>>(new Set());
-  const loadingIds = ref<Set<RxDBEntityId>>(new Set());
-  const rootIds = ref<RxDBEntityId[]>([]);
-  const childrenMap = ref<Map<RxDBEntityId, RxDBEntityId[]>>(new Map()); // parentId -> childIds
-  const editingId = ref<RxDBEntityId | null>(null);
+  const nodesMap = ref<Map<AiaoRxEntityId, SortableFileLarge>>(new Map());
+  const expandedIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const loadingIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const rootIds = ref<AiaoRxEntityId[]>([]);
+  const childrenMap = ref<Map<AiaoRxEntityId, AiaoRxEntityId[]>>(new Map()); // parentId -> childIds
+  const editingId = ref<AiaoRxEntityId | null>(null);
   const searchKeyword = ref('');
-  const selectedFolderId = ref<RxDBEntityId | null>(null);
+  const selectedFolderId = ref<AiaoRxEntityId | null>(null);
   const fileToDelete = ref<SortableFileLarge | null>(null);
   const isAddingFile = ref(false);
   const sortMode = ref<SortMode>(loadStoredSortMode(Object.values(SortMode) as readonly SortMode[], SortMode.Manual));
@@ -64,7 +64,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
   const { writeError, clearWriteError, guardWrite } = useTreeWriteError();
 
   // 存储活跃的订阅，用于清理
-  const subscriptions = new Map<RxDBEntityId | string, { unsubscribe: () => void }>();
+  const subscriptions = new Map<AiaoRxEntityId | string, { unsubscribe: () => void }>();
   // 卸载后迟到的异步收尾（批量添加）不得再建订阅
   let disposed = false;
 
@@ -114,7 +114,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
 
   // 搜索匹配的文件 IDs
   const matchedFileIds = computed(() => {
-    const matched = new Set<RxDBEntityId>();
+    const matched = new Set<AiaoRxEntityId>();
     if (!searchKeyword.value) return matched;
 
     const keyword = searchKeyword.value.toLowerCase();
@@ -143,7 +143,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     const result: FileLazyNode[] = [];
     const comparator = getSortComparator(sortMode.value, uiLocale.value);
     // 手动模式 comparator 为 null：沿用查询顺序，不排序
-    const sortIds = (ids: readonly RxDBEntityId[]): readonly RxDBEntityId[] => {
+    const sortIds = (ids: readonly AiaoRxEntityId[]): readonly AiaoRxEntityId[] => {
       if (!comparator) return ids;
       return [...ids].sort((a, b) => {
         const nodeA = nodesMap.value.get(a);
@@ -153,7 +153,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
       });
     };
 
-    const traverse = (id: RxDBEntityId, level: number) => {
+    const traverse = (id: AiaoRxEntityId, level: number) => {
       const file = nodesMap.value.get(id);
       // 空白名称的行留在组里参与拖放换算，只是不展示
       if (!file || !hasVisibleName(file)) return;
@@ -183,7 +183,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     return result;
   });
 
-  const toggleExpand = async (id: RxDBEntityId) => {
+  const toggleExpand = async (id: AiaoRxEntityId) => {
     const file = nodesMap.value.get(id);
     if (!file || file.type !== 'folder') return;
 
@@ -195,8 +195,8 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
         subscriptions.delete(id);
       }
 
-      const descendantIds: RxDBEntityId[] = [];
-      const collectDescendants = (parentId: RxDBEntityId): void => {
+      const descendantIds: AiaoRxEntityId[] = [];
+      const collectDescendants = (parentId: AiaoRxEntityId): void => {
         for (const childId of childrenMap.value.get(parentId) ?? []) {
           descendantIds.push(childId);
           collectDescendants(childId);
@@ -206,7 +206,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
 
       // 后代的展开 / 加载标记随子树一起清掉：重开时它们是折叠的，不会画成「已展开却没有子项」；
       // 加载中折叠的订阅已退订、不会再收到 next，loading 也一并清掉
-      const collapsedIds = new Set<RxDBEntityId>([id, ...descendantIds]);
+      const collapsedIds = new Set<AiaoRxEntityId>([id, ...descendantIds]);
       expandedIds.value = new Set([...expandedIds.value].filter(nodeId => !collapsedIds.has(nodeId)));
       loadingIds.value = new Set([...loadingIds.value].filter(nodeId => !collapsedIds.has(nodeId)));
 
@@ -271,7 +271,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     }
   };
 
-  const startEdit = (id: RxDBEntityId) => {
+  const startEdit = (id: AiaoRxEntityId) => {
     editingId.value = id;
   };
   const cancelEdit = () => {
@@ -286,7 +286,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
 
     // 2. Generate and save files
     const saved = await guardWrite('批量添加', () =>
-      rxdb.entityManager.saveMany(generateBatchFiles(count, SortableFileLarge))
+      rx.entityManager.saveMany(generateBatchFiles(count, SortableFileLarge))
     );
     // 写入期间页面已卸载：不再重建订阅，否则没人退订
     if (disposed) return saved;
@@ -323,10 +323,10 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
 
     const subscription = allQuery$.subscribe({
       next: (allFiles: SortableFileLarge[]) => {
-        const newNodesMap = new Map<RxDBEntityId, SortableFileLarge>();
-        const newChildrenMap = new Map<RxDBEntityId, RxDBEntityId[]>();
-        const newRootIds: RxDBEntityId[] = [];
-        const newExpandedIds = new Set<RxDBEntityId>();
+        const newNodesMap = new Map<AiaoRxEntityId, SortableFileLarge>();
+        const newChildrenMap = new Map<AiaoRxEntityId, AiaoRxEntityId[]>();
+        const newRootIds: AiaoRxEntityId[] = [];
+        const newExpandedIds = new Set<AiaoRxEntityId>();
 
         // 各组保留完整成员（含空白名称的行），展示时才过滤
         allFiles.forEach(file => {
@@ -376,7 +376,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     subscribeToRoot();
   };
 
-  const selectFolder = (folderId: RxDBEntityId) => {
+  const selectFolder = (folderId: AiaoRxEntityId) => {
     selectedFolderId.value = folderId;
   };
 
@@ -426,7 +426,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     const operation = selected.type === 'folder' ? '级联删除' : '删除';
     await guardWrite(operation, async () => {
       // 子树取自库（含自身），一次 removeMany 提交
-      await rxdb.entityManager.removeMany(await fetchSubtree(selected.id));
+      await rx.entityManager.removeMany(await fetchSubtree(selected.id));
     });
     closeDeleteDialog();
   };
@@ -444,7 +444,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
       extension: type === 'file' ? extension?.replace(/^\./, '') || name.split('.').pop() : undefined,
       size: type === 'file' ? Math.floor(Math.random() * 10000) : undefined
     });
-    const saved = await guardWrite('新建', () => rxdb.entityManager.save(file));
+    const saved = await guardWrite('新建', () => rx.entityManager.save(file));
     if (!saved) return false;
 
     // Update local state
@@ -468,7 +468,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
       size: type === 'file' ? Math.floor(Math.random() * 10000) : undefined
     });
     file.parentId = parent.id;
-    const saved = await guardWrite('新建', () => rxdb.entityManager.save(file));
+    const saved = await guardWrite('新建', () => rx.entityManager.save(file));
     if (!saved) return false;
 
     // Update local state
@@ -500,7 +500,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
   const deleteAllFiles = () =>
     guardWrite('删除全部', async () => {
       const allFiles = await fetchAllFiles();
-      await rxdb.entityManager.removeMany(allFiles);
+      await rx.entityManager.removeMany(allFiles);
     });
 
   /**
@@ -512,7 +512,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
    * 某个父节点下已加载的完整子节点 id 序列（`null` 为根组），按手动顺序；
    * 拖放换算前后放置的邻居用它，不用页面可见行，也不用 `loadedNodes`。
    */
-  const siblingIds = (parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+  const siblingIds = (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
     parentId === null ? rootIds.value : (childrenMap.value.get(parentId) ?? []);
 
   return {

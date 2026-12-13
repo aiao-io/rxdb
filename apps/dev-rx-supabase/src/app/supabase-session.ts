@@ -16,7 +16,7 @@ export type DemoIdentityKind = 'visitor' | 'anonymous' | 'account';
 /** 会话属于谁。本地库按 `subject` 命名并绑定（US-035）。 */
 export interface DemoSessionIdentity {
   readonly kind: DemoIdentityKind;
-  /** `RxDBIdentity.subject`：访客是 {@link RX_ANONYMOUS_SUBJECT}，登录身份是用户 id */
+  /** `AiaoRxIdentity.subject`：访客是 {@link RX_ANONYMOUS_SUBJECT}，登录身份是用户 id */
   readonly subject: string;
   /** 账号的邮箱；访客与匿名用户没有 */
   readonly email: string | null;

@@ -13,7 +13,7 @@ const setupConflict = async () => {
     const remoteWinner = await ctx.patchRemote('remote-winner');
     expect(new Date(remoteWinner.updatedAt).getTime()).toBeGreaterThan(localChange.createdAt.getTime());
     const gate = ctx.proxy.holdNextByIds();
-    const flushing = flushQueryCacheOutbox(ctx.rxdb, META.namespace, META.name);
+    const flushing = flushQueryCacheOutbox(ctx.rx, META.namespace, META.name);
     return { ctx, gate, flushing };
   } catch (error) {
     await ctx.close();
@@ -40,9 +40,9 @@ describe('评审复验：outbox 接受远端旧判决不能覆盖本轮之后的
       expect(result.failures).toEqual([]);
       expect(result.discarded).toBe(1);
       expect(result.watermark).toBe(changes[0].id);
-      const pending = await pendingQueryCacheWriteIds(ctx.rxdb, META.namespace, META.name);
+      const pending = await pendingQueryCacheWriteIds(ctx.rx, META.namespace, META.name);
       expect(pending.has(TARGET_ID)).toBe(true);
-      expect(await countQueryCacheOutbox(ctx.rxdb)).toBe(1);
+      expect(await countQueryCacheOutbox(ctx.rx)).toBe(1);
       const title = ctx.readSqliteTitle();
       const [presented] = await firstValueFrom(ctx.repository.find({ where: ONE, offlineFallback: true }));
       console.info(
@@ -74,7 +74,7 @@ describe('评审复验：outbox 接受远端旧判决不能覆盖本轮之后的
       await flushing;
       expect(ctx.readSqliteTitle()).toBe('remote-winner');
       await addNewWrite(ctx);
-      expect(await countQueryCacheOutbox(ctx.rxdb)).toBe(1);
+      expect(await countQueryCacheOutbox(ctx.rx)).toBe(1);
       expect(ctx.readSqliteTitle()).toBe('offline-B');
       expect(ctx.proxy.errors).toEqual([]);
     } finally {

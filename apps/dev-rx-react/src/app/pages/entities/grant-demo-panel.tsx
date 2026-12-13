@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useEffect, useState } from 'react';
 import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, type GrantPreset } from './grant-demo';
 
@@ -12,19 +12,19 @@ export interface GrantDemoPanelProps {
 /**
  * 授权快照演示面板（US-029）：出在演示实体 `TenantNote` 的列表上方
  *
- * 状态文字随 `rxdb.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
+ * 状态文字随 `rx.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
  */
 export function GrantDemoPanel({ target }: GrantDemoPanelProps): React.JSX.Element {
   const { t } = useI18n();
-  const rxdb = useRxDB();
-  const [snapshot, setSnapshot] = useState(() => rxdb.grants.snapshot);
+  const rx = useAiaoRx();
+  const [snapshot, setSnapshot] = useState(() => rx.grants.snapshot);
   useEffect(() => {
-    const subscription = rxdb.grants.snapshot$.subscribe(setSnapshot);
+    const subscription = rx.grants.snapshot$.subscribe(setSnapshot);
     return () => subscription.unsubscribe();
-  }, [rxdb]);
+  }, [rx]);
 
   const status = describeSnapshot(snapshot);
-  const apply = (preset: GrantPreset): Promise<void> => rxdb.grants.set(grantPreset(preset, target.scope));
+  const apply = (preset: GrantPreset): Promise<void> => rx.grants.set(grantPreset(preset, target.scope));
 
   return (
     <section
@@ -37,7 +37,7 @@ export function GrantDemoPanel({ target }: GrantDemoPanelProps): React.JSX.Eleme
         {status.kind === 'message' ? t(status.key) : status.text}
       </span>
       <span className='flex-1' />
-      <button className='btn btn-xs' onClick={() => void seedScopedRows(rxdb, target)} type='button'>
+      <button className='btn btn-xs' onClick={() => void seedScopedRows(rx, target)} type='button'>
         {t('page.entity.grantDemo.seed')}
       </button>
       <button className='btn btn-xs' onClick={() => void apply('a-editable')} type='button'>

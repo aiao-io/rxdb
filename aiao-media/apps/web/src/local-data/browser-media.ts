@@ -34,8 +34,8 @@ import {
   type TranscriptResult,
   type VideoResultMetadata
 } from '@aiao-media/api-contracts';
-import type { EntityStaticType, EntityType, FindAllOptions, IRepository, RxDBEvent } from '@aiao/rx';
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import type { AiaoRxEvent, EntityStaticType, EntityType, FindAllOptions, IRepository } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 import { defer, distinctUntilChanged, firstValueFrom, map, Observable, Subject, takeUntil } from 'rxjs';
 import {
@@ -588,7 +588,7 @@ export class LocalMediaStore {
   }
   private constructor(
     readonly userId: string,
-    private readonly db: RxDB,
+    private readonly db: AiaoRx,
     private readonly filesystem: StorageFilesystem,
     readonly backend: 'browser' | 'desktop',
     private readonly closeBackend: () => Promise<void>
@@ -601,7 +601,7 @@ export class LocalMediaStore {
     };
   }
   static async open(userId: string): Promise<LocalMediaStore> {
-    const { rxDBPluginStorage } = await import('@aiao/rx-plugin-storage');
+    const { aiaoRxPluginStorage } = await import('@aiao/rx-plugin-storage');
     if ('__aiaoRxdbDesktopHost__' in globalThis || 'aiaoDesktop' in globalThis)
       throw new LocalMediaError('unavailable', '当前图片 MVP 仅支持 Web；桌面数据未打开或迁移。');
     if (
@@ -617,7 +617,7 @@ export class LocalMediaStore {
     const rootDir = `aiao-media-v1-${userId}`;
     const dbName = `am1-${userId.replace(/-/g, '')}`;
     const adapterName = localAdapterName;
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName,
       context: { userId },
       entities: [
@@ -643,7 +643,7 @@ export class LocalMediaStore {
     const filesystem: StorageFilesystem = await localFilesystem(rootDir);
     const closeBackend = async () => undefined;
     await configureLocalAdapter(db);
-    db.use(rxDBPluginStorage, {
+    db.use(aiaoRxPluginStorage, {
       rootDir,
       previewLimitBytes: 64 * 1024 * 1024,
       filesystem: () => filesystem
@@ -1079,7 +1079,7 @@ export class LocalMediaStore {
       throw new LocalMediaError('write_failed', '本机设置格式无效、重复或过大。');
     return this.exclusive(async () => {
       const adapter = await firstValueFrom(this.db.localAdapter$);
-      const events: RxDBEvent[] = [];
+      const events: AiaoRxEvent[] = [];
       const revisions = await adapter.transaction(async executor => {
         const repo = localRepository(LocalPreference, executor.getRepository(LocalPreference), event =>
           events.push(event)
@@ -1117,7 +1117,7 @@ export class LocalMediaStore {
     return this.exclusive(async () => {
       if (projectedWorks?.some(work => work.mimeType === 'image/jpeg')) await requireJpegSchema(this.userId);
       const adapter = await firstValueFrom(this.db.localAdapter$),
-        events: RxDBEvent[] = [];
+        events: AiaoRxEvent[] = [];
       await adapter.transaction(async executor => {
         const preferences = localRepository(LocalPreference, executor.getRepository(LocalPreference), event =>
           events.push(event)
@@ -1182,7 +1182,7 @@ export class LocalMediaStore {
   async refreshCollections(): Promise<void> {
     return this.exclusive(async () => {
       const adapter = await firstValueFrom(this.db.localAdapter$),
-        events: RxDBEvent[] = [];
+        events: AiaoRxEvent[] = [];
       await adapter.transaction(async executor => {
         const preferences = executor.getRepository(LocalPreference);
         for (const key of ['providers-v1', 'tasks-v1']) {
@@ -1722,7 +1722,7 @@ export class LocalMediaStore {
   }
   private projectPreference(
     executor: import('@aiao/rx').TransactionExecutor,
-    events: RxDBEvent[],
+    events: AiaoRxEvent[],
     key: string,
     payload: string,
     revision: number
@@ -1746,7 +1746,7 @@ export class LocalMediaStore {
     previous: { payload: string; revision: number } | null
   ): Promise<void> {
     const adapter = await firstValueFrom(this.db.localAdapter$),
-      events: RxDBEvent[] = [];
+      events: AiaoRxEvent[] = [];
     await adapter.transaction(async executor => {
       const repo = localRepository(entity, executor.getRepository(entity), event => events.push(event));
       const [row] = await repo.find({ where: emptyWhere });

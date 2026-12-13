@@ -18,7 +18,7 @@ describe('ELEC-11 连接生命周期', () => {
       expect(onStatus).toHaveBeenCalledExactlyOnceWith('connected', undefined);
     });
 
-    // 这是 ELEC-11 的主体：原来是 `void rxdb.connect(...).catch(console.error)` ——
+    // 这是 ELEC-11 的主体：原来是 `void rx.connect(...).catch(console.error)` ——
     // 失败只留在控制台，应用层拿不到任何信号，UI 会停在一个「看起来正常」的空列表上。
     it('连接失败必须把错误上报给调用方，而不是只打日志', async () => {
       const error = new Error('wa-sqlite connect failed');
@@ -40,7 +40,7 @@ describe('ELEC-11 连接生命周期', () => {
   });
 
   describe('shutdownDatabase', () => {
-    // ELEC-11 的另一半：`let rxdb` 模块级单例此前完全没有销毁路径。
+    // ELEC-11 的另一半：`let rx` 模块级单例此前完全没有销毁路径。
     it('断开所有适配器', async () => {
       const db = new TestDatabase();
       const onError = vi.fn();

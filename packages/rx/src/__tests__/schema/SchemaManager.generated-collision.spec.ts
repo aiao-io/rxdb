@@ -5,6 +5,7 @@
  * 关系与仓储拿到的是结构不兼容的用户实体；交换注册顺序又变成命名冲突——同一份配置的结论随顺序翻转。
  */
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
@@ -14,31 +15,30 @@ import {
   SyncType,
   type EntityRelationManyToManyMetadata
 } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 let databaseIndex = 0;
 
-const createDatabase = (entities: EntityType[]): RxDB => {
+const createDatabase = (entities: EntityType[]): AiaoRx => {
   databaseIndex += 1;
-  const database = trackRxDB(
-    new RxDB({
+  const database = trackAiaoRx(
+    new AiaoRx({
       dbName: `schema-generated-collision-${databaseIndex}`,
       entities,
       multiInstance: false,
       sync: { local: { adapter: 'schema-generated-collision' }, type: SyncType.None }
     })
   );
-  database.adapter('schema-generated-collision', () => ({}) as unknown as IRxDBAdapter);
+  database.adapter('schema-generated-collision', () => ({}) as unknown as IAiaoRxAdapter);
   return database;
 };
 
 /** 让 `repository: 'GeneratingRepository'` 的实体经 `entityGenerator` 产出 `generated`。 */
-const useGenerator = (database: RxDB, generated: () => EntityType | EntityType[]): void => {
+const useGenerator = (database: AiaoRx, generated: () => EntityType | EntityType[]): void => {
   const base = database.getRepositoryConfig('Repository');
   if (!base) throw new Error("Repository 'Repository' is required");
   database.repository('GeneratingRepository', { ...base, entityGenerator: generated });

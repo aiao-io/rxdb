@@ -1,4 +1,4 @@
-import type { RxDBRestoreOptions } from '@aiao/rx';
+import type { AiaoRxRestoreOptions } from '@aiao/rx';
 
 /** 归档里记录的引擎名。 */
 export const SQLITE_BACKUP_ENGINE = 'sqlite';
@@ -12,7 +12,7 @@ export const SQLITE_BACKUP_ENGINE = 'sqlite';
  */
 export const SQLITE_BACKUP_ENGINE_COMPATIBILITY = 'sqlite-3';
 
-/** {@link RxDBBackupOptions.lockTimeoutMs} 的默认值。 */
+/** {@link AiaoRxBackupOptions.lockTimeoutMs} 的默认值。 */
 export const SQLITE_BACKUP_LOCK_TIMEOUT_MS = 30_000;
 
 /**
@@ -59,7 +59,7 @@ export type SqliteSupportedBackupStorage = Exclude<SqliteBackupStorage, { readon
 export type SqliteRestoreStage = 'marker-written' | 'rows-written' | 'verified' | 'persisted';
 
 /** SQLite 恢复选项。 */
-export interface SqliteRestoreOptions extends RxDBRestoreOptions {
+export interface SqliteRestoreOptions extends AiaoRxRestoreOptions {
   /** 允许一个已知的 SQLite 源适配器名。默认仅接受目标同名适配器；其余兼容性校验不变。 */
   readonly sourceAdapterName?: string;
   /**

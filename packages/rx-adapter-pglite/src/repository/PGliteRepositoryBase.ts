@@ -7,20 +7,20 @@ import {
   RepositoryBase
 } from '@aiao/rx';
 import { Results } from '@electric-sql/pglite';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getEntityObjectFromResult } from '../pglite.utils.js';
 import generate_query_find_by_row_ids_sql from '../query/find_by_row_ids_sql.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
-import { decodeRxDBChangeRow, isRxDBChangeMetadata } from '../system/change-row.js';
+import { decodeAiaoRxChangeRow, isAiaoRxChangeMetadata } from '../system/change-row.js';
 
 export class PGliteRepositoryBase<T extends EntityType> extends RepositoryBase<T> {
   public readonly metadata!: EntityMetadata;
 
   constructor(
-    protected adapter: RxDBAdapterPGlite,
+    protected adapter: AiaoRxAdapterPGlite,
     EntityType: T
   ) {
-    super(adapter.rxdb, EntityType);
-    this.metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    super(adapter.rx, EntityType);
+    this.metadata = getEntityStorageMetadata(adapter.rx, EntityType);
   }
 
   /**
@@ -55,7 +55,7 @@ export class PGliteRepositoryBase<T extends EntityType> extends RepositoryBase<T
     return await Promise.all(
       result.rows.map(async row => {
         const rawData = await getEntityObjectFromResult(this.metadata, row, this.adapter.encryptionContext);
-        const data = isRxDBChangeMetadata(this.metadata) ? decodeRxDBChangeRow(this.adapter, rawData) : rawData;
+        const data = isAiaoRxChangeMetadata(this.metadata) ? decodeAiaoRxChangeRow(this.adapter, rawData) : rawData;
         const id = data['id'] as EntityStaticType<T, 'idType'>;
         const entityData = data as unknown as InstanceType<T>;
         let entity: InstanceType<T>;

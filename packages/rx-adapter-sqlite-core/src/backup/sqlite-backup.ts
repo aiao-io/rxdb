@@ -1,15 +1,21 @@
-import type { RxDB, RxDBBackupManifest, RxDBBackupOptions, RxDBBackupResult, RxDBBackupTrailer } from '@aiao/rx';
+import type {
+  AiaoRx,
+  AiaoRxBackupManifest,
+  AiaoRxBackupOptions,
+  AiaoRxBackupResult,
+  AiaoRxBackupTrailer
+} from '@aiao/rx';
 import {
+  AiaoRxBackupArchiveWriter,
+  AiaoRxBackupError,
   classifyBackupIoError,
-  getRxDBBackupAuthDomain,
-  getRxDBBackupConstraintFingerprint,
-  getRxDBBackupSchemaFingerprint,
-  runRxDBBackupWhenQueued,
+  getAiaoRxBackupAuthDomain,
+  getAiaoRxBackupConstraintFingerprint,
+  getAiaoRxBackupSchemaFingerprint,
+  runAiaoRxBackupWhenQueued,
   RX_BACKUP_FORMAT,
   RX_BACKUP_FORMAT_VERSION,
-  RX_BACKUP_SCOPE,
-  RxDBBackupArchiveWriter,
-  RxDBBackupError
+  RX_BACKUP_SCOPE
 } from '@aiao/rx';
 import type { AsyncQueueExecutor } from '@aiao/utils';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
@@ -52,7 +58,7 @@ let utf8: TextDecoder | undefined;
 
 /** 备份一次需要的全部上下文。 */
 export interface SqliteBackupInput {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly adapterName: string;
   readonly client: SqliteBackupExecutor;
   readonly storage: SqliteSupportedBackupStorage;
@@ -65,7 +71,7 @@ const assertUtf8Row = (bytes: Uint8Array, tableName: string): void => {
   try {
     (utf8 ??= new TextDecoder('utf-8', { fatal: true })).decode(bytes);
   } catch {
-    throw new RxDBBackupError('unsupported_combination', `Table "${tableName}" has TEXT that is not valid UTF-8`, {
+    throw new AiaoRxBackupError('unsupported_combination', `Table "${tableName}" has TEXT that is not valid UTF-8`, {
       details: { field: 'rowText', actual: tableName }
     });
   }
@@ -73,13 +79,13 @@ const assertUtf8Row = (bytes: Uint8Array, tableName: string): void => {
 
 /** 把一张表的行字面量攒成约 1 MiB 的条目，行与行之间用逗号连接，恰好是 `VALUES` 之后的文本。 */
 class SqliteRowEntries {
-  readonly #archive: RxDBBackupArchiveWriter;
+  readonly #archive: AiaoRxBackupArchiveWriter;
   readonly #table: number;
   #parts: Uint8Array[] = [];
   #bytes = 0;
   #seq = 0;
 
-  constructor(archive: RxDBBackupArchiveWriter, table: number) {
+  constructor(archive: AiaoRxBackupArchiveWriter, table: number) {
     this.#archive = archive;
     this.#table = table;
   }
@@ -92,7 +98,7 @@ class SqliteRowEntries {
    */
   async add(bytes: Uint8Array, tableName: string): Promise<void> {
     if (bytes.length > SQLITE_BACKUP_MAX_ENTRY_BYTES) {
-      throw new RxDBBackupError('unsupported_combination', `A row of table "${tableName}" is too large to back up`, {
+      throw new AiaoRxBackupError('unsupported_combination', `A row of table "${tableName}" is too large to back up`, {
         details: { field: 'rowBytes', expected: SQLITE_BACKUP_MAX_ENTRY_BYTES, actual: bytes.length }
       });
     }
@@ -134,7 +140,7 @@ const rowsWithinBudget = (bounds: readonly SQLiteCompatibleType[][]): number => 
 
 const dumpTable = async (
   executor: SqliteBackupExecutor,
-  archive: RxDBBackupArchiveWriter,
+  archive: AiaoRxBackupArchiveWriter,
   dump: SqliteTableDump,
   tableName: string
 ): Promise<number> => {
@@ -171,7 +177,7 @@ const dumpTable = async (
   return count;
 };
 
-const writeJsonEntry = async (archive: RxDBBackupArchiveWriter, path: string, value: unknown): Promise<void> => {
+const writeJsonEntry = async (archive: AiaoRxBackupArchiveWriter, path: string, value: unknown): Promise<void> => {
   const data = (encoder ??= new TextEncoder()).encode(JSON.stringify(value));
   await archive.beginEntry({ path, kind: 'file', size: data.length });
   await archive.writeData(data);
@@ -181,13 +187,13 @@ const dumpDatabase = async (
   input: SqliteBackupInput,
   writer: WritableStreamDefaultWriter<Uint8Array>,
   signal: AbortSignal | undefined
-): Promise<{ trailer: RxDBBackupTrailer; manifest: RxDBBackupManifest }> => {
-  const { client, rxdb } = input;
+): Promise<{ trailer: AiaoRxBackupTrailer; manifest: AiaoRxBackupManifest }> => {
+  const { client, rx } = input;
   const plan = await readSqliteBackupSchema(client);
   if (!input.shadowTablesWritable) assertNoSqliteShadowTables(plan.schema, input.adapterName);
   const versions = await readSqliteSystemVersionState(client, 'io_error');
-  const authDomain = getRxDBBackupAuthDomain(rxdb);
-  const manifest: RxDBBackupManifest = {
+  const authDomain = getAiaoRxBackupAuthDomain(rx);
+  const manifest: AiaoRxBackupManifest = {
     format: RX_BACKUP_FORMAT,
     formatVersion: RX_BACKUP_FORMAT_VERSION,
     createdAt: new Date().toISOString(),
@@ -201,15 +207,15 @@ const dumpDatabase = async (
       storage: input.storage.label
     },
     rxdb: {
-      version: rxdb.version,
+      version: rx.version,
       systemSchemaVersion: versions.schemaVersion,
       changeCodecVersion: versions.codecVersion
     },
-    schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
-    constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
+    schemaFingerprint: getAiaoRxBackupSchemaFingerprint(rx),
+    constraintFingerprint: getAiaoRxBackupConstraintFingerprint(rx),
     encryption: authDomain === null ? null : { authDomain }
   };
-  const archive = new RxDBBackupArchiveWriter(writer, signal);
+  const archive = new AiaoRxBackupArchiveWriter(writer, signal);
   await archive.writeManifest(manifest);
   await writeJsonEntry(archive, SQLITE_BACKUP_SCHEMA_ENTRY, plan.schema);
   const rows = plan.schema.tables.map(() => 0);
@@ -225,7 +231,7 @@ const snapshot = async (
   input: SqliteBackupInput,
   writer: WritableStreamDefaultWriter<Uint8Array>,
   signal: AbortSignal | undefined
-): Promise<{ trailer: RxDBBackupTrailer; manifest: RxDBBackupManifest }> => {
+): Promise<{ trailer: AiaoRxBackupTrailer; manifest: AiaoRxBackupManifest }> => {
   await runSqliteBackupSql(input.client, 'BEGIN;', undefined, 'io_error');
   try {
     const result = await dumpDatabase(input, writer, signal);
@@ -254,12 +260,12 @@ const snapshot = async (
 export const writeSqliteBackup = async (
   input: SqliteBackupInput,
   sink: WritableStream<Uint8Array>,
-  options: RxDBBackupOptions
-): Promise<RxDBBackupResult> => {
+  options: AiaoRxBackupOptions
+): Promise<AiaoRxBackupResult> => {
   const signal = options.signal;
   const writer = sink.getWriter();
   try {
-    const { trailer, manifest } = await runRxDBBackupWhenQueued(input.queue, () => snapshot(input, writer, signal), {
+    const { trailer, manifest } = await runAiaoRxBackupWhenQueued(input.queue, () => snapshot(input, writer, signal), {
       signal,
       timeoutMs: options.lockTimeoutMs ?? SQLITE_BACKUP_LOCK_TIMEOUT_MS,
       label: 'SQLite backup'

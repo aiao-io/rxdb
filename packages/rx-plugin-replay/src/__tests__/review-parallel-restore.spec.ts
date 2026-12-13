@@ -1,25 +1,29 @@
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree, type WorkingTreeDiffEntry, type WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
+import type { AiaoRx } from '@aiao/rx';
+import {
+  aiaoRxPluginWorkingTree,
+  type WorkingTreeDiffEntry,
+  type WorkingTreeStatus
+} from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { rxDBPluginReplay } from '../plugin.js';
+import { aiaoRxPluginReplay } from '../plugin.js';
 import { createPgliteDb, createRecordingDbFactory } from './fixtures/dbs.js';
 
-const apps: RxDB[] = [];
+const apps: AiaoRx[] = [];
 
-const createApp = async (): Promise<RxDB> => {
+const createApp = async (): Promise<AiaoRx> => {
   const db = createPgliteDb(`review-replay-restore-${crypto.randomUUID()}`, [ConformanceNote]);
   apps.push(db);
-  db.use(rxDBPluginWorkingTree);
-  db.use(rxDBPluginReplay, { createRecordingDb: createRecordingDbFactory().factory });
+  db.use(aiaoRxPluginWorkingTree);
+  db.use(aiaoRxPluginReplay, { createRecordingDb: createRecordingDbFactory().factory });
   await db.connect('pglite');
   await db.workingTree.enable();
   return db;
 };
 
 const createAndCommit = async (
-  db: RxDB,
+  db: AiaoRx,
   title: string
 ): Promise<{ commitId: string; noteId: ConformanceNote['id'] }> => {
   const note = db.entityManager.instantiate(ConformanceNote);
@@ -54,7 +58,7 @@ const contentOf = (entry: WorkingTreeDiffEntry) => ({
   origin: entry.origin
 });
 
-const projectionOf = async (db: RxDB) => {
+const projectionOf = async (db: AiaoRx) => {
   const adapter = await firstValueFrom(db.localAdapter$);
   return adapter.transaction(async executor => {
     const result = await executor.query(
@@ -64,7 +68,7 @@ const projectionOf = async (db: RxDB) => {
   }, false);
 };
 
-const noteIds = async (db: RxDB): Promise<string[]> => {
+const noteIds = async (db: AiaoRx): Promise<string[]> => {
   const adapter = await firstValueFrom(db.localAdapter$);
   return adapter.transaction(async executor => {
     const rows = await executor.getRepository(ConformanceNote).find({ where: { combinator: 'and', rules: [] } });

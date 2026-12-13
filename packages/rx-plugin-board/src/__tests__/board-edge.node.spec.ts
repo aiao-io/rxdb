@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { BoardDomain } from '../board-domain.js';
@@ -16,7 +16,7 @@ import { BoardWriteNotifier } from '../write-notifier.js';
 
 /** 边界与错误分支的定向用例：补齐覆盖率缺口并钉住可判别行为。 */
 describe('看板领域边界用例', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let deletes: BoardDeleteService;
   let moves: BoardMoveService;
@@ -25,32 +25,32 @@ describe('看板领域边界用例', () => {
   let events: { kind: string; columnId?: string }[];
   let ctx: { boardId: UUID | null; restoring: boolean };
 
-  const columnRepo = () => rxdb.entityManager.getRepository(Column);
+  const columnRepo = () => rx.entityManager.getRepository(Column);
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-edge-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
-    deletes = new BoardDeleteService(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
+    deletes = new BoardDeleteService(rx, () => ctx);
     notifier = new BoardWriteNotifier();
     events = [];
     notifier.events$.subscribe(event =>
       events.push({ kind: event.kind, columnId: 'columnId' in event ? event.columnId : undefined })
     );
-    moves = new BoardMoveService(rxdb, () => ctx, notifier);
-    sorts = new BoardColumnSortService(rxdb, () => ctx, notifier);
+    moves = new BoardMoveService(rx, () => ctx, notifier);
+    sorts = new BoardColumnSortService(rx, () => ctx, notifier);
   });
 
   afterEach(async () => {
     notifier.complete();
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('纯日期校验：合法 / 非法 / 闰日 / 格式（US-536 AC#13 服务层）', () => {
@@ -176,7 +176,7 @@ describe('看板领域边界用例', () => {
 
   it('本列排序失败路径：列不存在 → sort-failed 发布且重抛', async () => {
     await domain.createBoard({ title: 'B' });
-    ctx.boardId = (await readFirst(rxdb.entityManager.getRepository(Board).find({ where: matchAll() })))[0].id;
+    ctx.boardId = (await readFirst(rx.entityManager.getRepository(Board).find({ where: matchAll() })))[0].id;
     await expect(sorts.sortColumn('00000000-0000-4000-8000-0000000000ff', 'title')).rejects.toMatchObject({
       code: 'column_not_found'
     });
@@ -190,13 +190,13 @@ describe('看板领域边界用例', () => {
     ctx.boardId = board.id;
     const plan = await deletes.planBoardDelete(board.id);
     // 确认前新增板级标签 → 集合变化
-    await rxdb.entityManager
+    await rx.entityManager
       .getRepository(BoardLabel)
-      .create(rxdb.entityManager.instantiate(BoardLabel, { boardId: board.id, name: '新标签', color: '#000000' }));
+      .create(rx.entityManager.instantiate(BoardLabel, { boardId: board.id, name: '新标签', color: '#000000' }));
 
     await expect(deletes.executeDelete(plan)).rejects.toMatchObject({ code: 'confirm_stale' });
     expect(
-      await readFirst(rxdb.entityManager.getRepository(Board).find({ where: whereEq('id', board.id) }))
+      await readFirst(rx.entityManager.getRepository(Board).find({ where: whereEq('id', board.id) }))
     ).toHaveLength(1);
   });
 
@@ -207,13 +207,13 @@ describe('看板领域边界用例', () => {
   });
 
   it('标签颜色必须是 #rgb / #rrggbb，非法格式显式拒绝（US-539 AC#6）', async () => {
-    const labels = new BoardLabelService(rxdb, () => ctx);
+    const labels = new BoardLabelService(rx, () => ctx);
     const board = await domain.createBoard({ title: 'B' });
     ctx.boardId = board.id;
     const label = await labels.createLabel({ name: '合法', color: '#16a34a' });
     await expect(labels.createLabel({ name: '非法', color: 'red' })).rejects.toMatchObject({ code: 'invalid_color' });
     await expect(labels.recolorLabel(label.id, '#12345')).rejects.toMatchObject({ code: 'invalid_color' });
-    expect(await readFirst(rxdb.entityManager.getRepository(BoardLabel).find({ where: matchAll() }))).toHaveLength(1);
+    expect(await readFirst(rx.entityManager.getRepository(BoardLabel).find({ where: matchAll() }))).toHaveLength(1);
   });
 
   it('任务不存在时 requireTaskInBoard 可判别', async () => {

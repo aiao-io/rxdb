@@ -1,6 +1,6 @@
 import { CodeEditor } from '@aiao/code-editor-react';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,7 +13,7 @@ interface Props {
 
 export function StorageFilePreview({ entry, onClose }: Props) {
   const { t } = useI18n();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [content, setContent] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function StorageFilePreview({ entry, onClose }: Props) {
       setFileType('unknown');
 
       try {
-        const blob = await rxdb.storage.read(currentEntry.meta.id);
+        const blob = await rx.storage.read(currentEntry.meta.id);
 
         if (currentEntryPathRef.current !== entryPath) return;
 
@@ -91,7 +91,7 @@ export function StorageFilePreview({ entry, onClose }: Props) {
         }
       }
     },
-    [cleanupContentUrl, rxdb]
+    [cleanupContentUrl, rx]
   );
 
   useEffect(() => {

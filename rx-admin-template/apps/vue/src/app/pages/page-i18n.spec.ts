@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   database: { config: { entities: [] as EntityType[] } }
 }));
 
-vi.mock('@aiao/rx-vue', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-vue', () => ({ useAiaoRx: () => mocks.database }));
 vi.mock('@aiao/rx-model-vue', async () => {
   const { h: render } = await import('vue');
   const EntityList: FunctionalComponent<{ namespace: string; name: string }> = props =>

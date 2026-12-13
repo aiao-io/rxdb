@@ -1,11 +1,11 @@
 import { PropertyType, RelationKind, transitionMetadata, WorktreeTableSet, type FindOptions } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { count_sql } from '../query/count_sql.js';
 import { find_sql } from '../query/find_sql.js';
 import { generate_tree_sql } from '../query/query_tree_sql.js';
 import {
-  rxDBColumnTypeToSqliteType,
+  aiaoRxColumnTypeToSqliteType,
   transformEntityValueToSql,
   transformValueJsToSqlite,
   transformValueSqliteToJs
@@ -14,8 +14,8 @@ import { create_table_sql } from '../table/create_table_sql.js';
 
 const adapter = {
   tableSet: WorktreeTableSet.MAIN,
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterSqliteBase;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterSqliteBase;
 
 const metadata = transitionMetadata({
   name: 'BinaryRecord',
@@ -45,10 +45,10 @@ const treeMetadata = transitionMetadata({
 
 describe('SQLite bigint/binary contract', () => {
   it('maps schema types exhaustively and keeps bigint primary/default semantics', () => {
-    expect(rxDBColumnTypeToSqliteType({ type: PropertyType.bigint })).toBe('INTEGER');
-    expect(rxDBColumnTypeToSqliteType({ type: PropertyType.binary })).toBe('BLOB');
-    expect(() => rxDBColumnTypeToSqliteType({ type: 'unknown' })).toThrow(/unknown/i);
-    expect(() => rxDBColumnTypeToSqliteType({ type: 'unknown', encrypted: true })).toThrow(/unknown/i);
+    expect(aiaoRxColumnTypeToSqliteType({ type: PropertyType.bigint })).toBe('INTEGER');
+    expect(aiaoRxColumnTypeToSqliteType({ type: PropertyType.binary })).toBe('BLOB');
+    expect(() => aiaoRxColumnTypeToSqliteType({ type: 'unknown' })).toThrow(/unknown/i);
+    expect(() => aiaoRxColumnTypeToSqliteType({ type: 'unknown', encrypted: true })).toThrow(/unknown/i);
 
     const sql = create_table_sql(adapter, metadata, WorktreeTableSet.MAIN);
     expect(sql).toContain('"id" INTEGER PRIMARY KEY');

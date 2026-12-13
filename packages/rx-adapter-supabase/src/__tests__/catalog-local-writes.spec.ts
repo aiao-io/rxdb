@@ -9,15 +9,15 @@
  * 每轮用带 runId 的租户、分类与用户：租户、成员关系与种子行经 service_role 直写，结束时按 id 清理，
  * 不碰演示租户（星河零售、极光百货）与其他用例的数据。
  */
-import { RxDB, SyncType, type RuleGroup } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType, type RuleGroup } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { getSupabaseServiceRoleClient, signTestAccessToken } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -47,7 +47,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   const category = `us034-${runId}`;
   const alice = crypto.randomUUID();
   const service = getSupabaseServiceRoleClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const entityIds: string[] = [];
 
   function row(name: string, visibility: SeedRow['visibility']): SeedRow {
@@ -86,7 +86,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   });
 
   async function open(remote: SupabaseClient) {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `us034-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [CatalogItem],
@@ -102,34 +102,35 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
         }
       ]
     });
-    databases.push(rxdb);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    const local = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    await rxdb.connect('supabase');
-    return { rxdb, local };
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    const local = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    await rx.connect('supabase');
+    return { rx, local };
   }
 
-  const sync = (rxdb: RxDB) => rxdb.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
-  const push = (rxdb: RxDB) => rxdb.syncManager.pushRepository('public', 'CatalogItem');
+  const sync = (rx: AiaoRx) => rx.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
+  const push = (rx: AiaoRx) => rx.syncManager.pushRepository('public', 'CatalogItem');
 
-  async function localIds(local: RxDBAdapterWaSqlite): Promise<string[]> {
+  async function localIds(local: AiaoRxAdapterWaSqlite): Promise<string[]> {
     const rows = await local.getRepository(CatalogItem).find({ where: { combinator: 'and', rules: [] } });
     return rows.map(item => item.id).sort();
   }
 
-  async function localRow(local: RxDBAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
+  async function localRow(local: AiaoRxAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
     const rows = await local.getRepository(CatalogItem).find({ where: { combinator: 'and', rules: [] } });
     return rows.find(item => item.id === id);
   }
 
   /** 实体经门面取出来，改动才会被追踪、留下变更 */
-  const entity = (rxdb: RxDB, id: string) => firstValueFrom(rxdb.entityManager.getRepository(CatalogItem).get(id));
+  const entity = (rx: AiaoRx, id: string) => firstValueFrom(rx.entityManager.getRepository(CatalogItem).get(id));
 
   async function remoteRow(id: string) {
     const { data, error } = await service
@@ -151,9 +152,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     return (data ?? []) as Record<string, unknown>[];
   }
 
-  const undoCount = (rxdb: RxDB) => {
+  const undoCount = (rx: AiaoRx) => {
     let latest: number | undefined;
-    const subscription = rxdb.versionManager.history(CatalogItem).undoCount$.subscribe(value => (latest = value));
+    const subscription = rx.versionManager.history(CatalogItem).undoCount$.subscribe(value => (latest = value));
     onTestFinished(() => subscription.unsubscribe());
     return () => latest;
   };
@@ -168,7 +169,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   });
 
   afterAll(async () => {
-    await Promise.all(databases.map(rxdb => rxdb.disconnectAll().catch(() => undefined)));
+    await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('tenantId', tenant);
     expect(itemError).toBeNull();
     const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
@@ -181,16 +182,16 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
 
   it('AC#4：成员改了租户内部商品并推送，远端行更新，分区日志落在租户区、不带正文，撤销栈清空', async () => {
     const [internal] = await seed(row('internal', 'tenant'));
-    const { rxdb, local } = await open(client(alice));
-    const undo = undoCount(rxdb);
-    await sync(rxdb);
+    const { rx, local } = await open(client(alice));
+    const undo = undoCount(rx);
+    await sync(rx);
 
-    const item = await entity(rxdb, internal.id);
+    const item = await entity(rx, internal.id);
     item.price = 188;
     await item.save();
     await vi.waitFor(() => expect(undo()).toBe(1));
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 1, rejected: 0, failures: [] });
     expect(await remoteRow(internal.id)).toMatchObject({ price: 188, rxdb_bucket: `tenant:${tenant}` });
@@ -204,15 +205,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
       afterData: null
     });
     await vi.waitFor(() => expect(undo()).toBe(0));
-    await rxdb.versionManager.history(CatalogItem).undo();
+    await rx.versionManager.history(CatalogItem).undo();
     expect((await localRow(local, internal.id))?.price).toBe(188);
   });
 
   it('AC#1、#4：本机新建的商品推送之后远端有这一行，区由服务端按行算（生成列不随推送写入）', async () => {
-    const { rxdb } = await open(client(alice));
+    const { rx } = await open(client(alice));
     const id = crypto.randomUUID();
     entityIds.push(id);
-    const created = rxdb.entityManager.instantiate(CatalogItem, {
+    const created = rx.entityManager.instantiate(CatalogItem, {
       id,
       name: `${runId}/created`,
       category,
@@ -223,7 +224,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
     });
     await created.save();
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 1, rejected: 0, failures: [] });
     expect(await remoteRow(id)).toMatchObject({ price: 66, rxdb_bucket: `tenant:${tenant}` });
@@ -234,17 +235,17 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   it('AC#5：成员把公开商品改成租户内部并推送，访客下次同步时这件商品从本机移除', async () => {
     const [shared] = await seed(row('shared', 'public'));
     const visitor = await open(client(null));
-    await sync(visitor.rxdb);
+    await sync(visitor.rx);
     expect(await localIds(visitor.local)).toEqual([shared.id]);
 
     const member = await open(client(alice));
-    await sync(member.rxdb);
-    const item = await entity(member.rxdb, shared.id);
+    await sync(member.rx);
+    const item = await entity(member.rx, shared.id);
     item.visibility = 'tenant';
     await item.save();
-    expect(await push(member.rxdb)).toMatchObject({ pushed: 1, rejected: 0 });
+    expect(await push(member.rx)).toMatchObject({ pushed: 1, rejected: 0 });
 
-    await sync(visitor.rxdb);
+    await sync(visitor.rx);
 
     expect(await localIds(visitor.local)).toEqual([]);
     expect(await remoteRow(shared.id)).toMatchObject({ visibility: 'tenant', rxdb_bucket: `tenant:${tenant}` });
@@ -259,19 +260,19 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
   it('AC#6：离线改两件商品（改的时候一个请求都不发），恢复连接后推送，两条都被接受、远端一致', async () => {
     const [first, second] = await seed(row('offline-1', 'tenant'), row('offline-2', 'public'));
     const requests: RecordedRequest[] = [];
-    const { rxdb, local } = await open(client(alice, requests));
-    await sync(rxdb);
+    const { rx, local } = await open(client(alice, requests));
+    await sync(rx);
     requests.length = 0;
 
-    const a = await entity(rxdb, first.id);
+    const a = await entity(rx, first.id);
     a.price = 111;
     await a.save();
-    const b = await entity(rxdb, second.id);
+    const b = await entity(rx, second.id);
     b.name = `${runId}/offline-2-renamed`;
     await b.save();
     expect(requests).toEqual([]);
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 2, rejected: 0, failures: [] });
     expect(await remoteRow(first.id)).toMatchObject({ price: 111 });
@@ -281,23 +282,23 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
 
   it('AC#7：本地未推送的售价修改与远端更晚的修改冲突，先同步再推送，本地与远端收敛成同一行', async () => {
     const [contested] = await seed(row('contested', 'tenant'));
-    const { rxdb, local } = await open(client(alice));
-    await sync(rxdb);
-    const item = await entity(rxdb, contested.id);
+    const { rx, local } = await open(client(alice));
+    await sync(rx);
+    const item = await entity(rx, contested.id);
     item.price = 150;
     await item.save();
     const { error } = await service.from('catalog_items').update({ price: 175, cost: 70 }).eq('id', contested.id);
     expect(error).toBeNull();
 
-    const pulled = await sync(rxdb);
-    await push(rxdb);
+    const pulled = await sync(rx);
+    await push(rx);
 
     expect(pulled.conflictsResolved).toBe(1);
     const remote = await remoteRow(contested.id);
     const mine = await localRow(local, contested.id);
     expect(remote).toMatchObject({ price: 175, cost: 70 });
     expect(mine).toMatchObject({ price: remote?.price, cost: remote?.cost, name: remote?.name });
-    expect((await rxdb.syncManager.getRepositorySyncStatus('public', 'CatalogItem')).pushableCount).toBe(0);
+    expect((await rx.syncManager.getRepositorySyncStatus('public', 'CatalogItem')).pushableCount).toBe(0);
   });
 
   it('AC#8：有未推送的修改时被移出租户，推送以 denied 被拒，本地对齐、被拒清单显示这件商品', async () => {
@@ -307,9 +308,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
       .insert({ user_id: outsider, tenant_id: tenant, permissions: EDITOR });
     expect(joinError).toBeNull();
     const [kept] = await seed(row('kicked', 'tenant'));
-    const { rxdb, local } = await open(client(outsider));
-    await sync(rxdb);
-    const item = await entity(rxdb, kept.id);
+    const { rx, local } = await open(client(outsider));
+    await sync(rx);
+    const item = await entity(rx, kept.id);
     item.price = 1;
     await item.save();
     const { error: leaveError } = await service
@@ -319,10 +320,10 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
       .eq('user_id', outsider);
     expect(leaveError).toBeNull();
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 0, rejected: 1 });
-    expect(rxdb.syncState.snapshot.lastRejections).toEqual([
+    expect(rx.syncState.snapshot.lastRejections).toEqual([
       expect.objectContaining({ entity: 'CatalogItem', entityId: kept.id, reason: 'denied' })
     ]);
     expect(await localRow(local, kept.id)).toBeUndefined();

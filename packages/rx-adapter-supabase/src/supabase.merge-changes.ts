@@ -1,11 +1,11 @@
 /**
  * @fileoverview Supabase `mergeChanges` 的 RPC 参数构建
  *
- * 从 {@link RxDBAdapterSupabase} 抽出的纯函数：把 SwitchVersionActions / 原始变更
+ * 从 {@link AiaoRxAdapterSupabase} 抽出的纯函数：把 SwitchVersionActions / 原始变更
  * 翻译为 `rxdb_mutations` RPC 所需的 `p_upserts` / `p_updates` / `p_deletes` / `p_changes` 载荷。
  */
 
-import { MAIN_BRANCH_ID, parseRxDBChangeKey, type IRxDBChange, type SwitchVersionActions } from '@aiao/rx';
+import { MAIN_BRANCH_ID, parseAiaoRxChangeKey, type IAiaoRxChange, type SwitchVersionActions } from '@aiao/rx';
 
 export interface MergeChangesUpsertPayload {
   table: string;
@@ -68,7 +68,7 @@ function to_table_payloads<T>(grouped: Map<string, T>): Array<{ table: string; s
 export function build_merge_changes_payload(
   actions: SwitchVersionActions,
   branchId: string | undefined,
-  changes: IRxDBChange[] | undefined,
+  changes: IAiaoRxChange[] | undefined,
   userId: string | undefined,
   clientId: string | undefined,
   resolveTableKey: (namespace: string, entityName: string) => string
@@ -81,7 +81,7 @@ export function build_merge_changes_payload(
     return { schema, table };
   };
 
-  // 1. 构建 RxDBChange 记录
+  // 1. 构建 AiaoRxChange 记录
   const p_changes: Record<string, unknown>[] = [];
 
   if (changes?.length) {
@@ -104,7 +104,7 @@ export function build_merge_changes_payload(
     }
   } else {
     for (const [entityKey, { inversePatch }] of actions.deletes) {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
       const table = resolveChangeTable(namespace, entity);
       p_changes.push({
         namespace: namespace || 'public',
@@ -121,7 +121,7 @@ export function build_merge_changes_payload(
       });
     }
     for (const [entityKey, { patch, inversePatch }] of actions.updates) {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
       const table = resolveChangeTable(namespace, entity);
       p_changes.push({
         namespace: namespace || 'public',
@@ -138,7 +138,7 @@ export function build_merge_changes_payload(
       });
     }
     for (const [entityKey, { patch, inversePatch }] of actions.inserts) {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
       const table = resolveChangeTable(namespace, entity);
       p_changes.push({
         namespace: namespace || 'public',
@@ -162,7 +162,7 @@ export function build_merge_changes_payload(
   const deletesByTable = new Map<string, Array<string | number | bigint>>();
 
   for (const [entityKey] of actions.deletes) {
-    const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
     const table = resolveTableKey(namespace, entity);
     const ids = deletesByTable.get(table) ?? [];
     ids.push(entityId);
@@ -170,7 +170,7 @@ export function build_merge_changes_payload(
   }
 
   for (const [entityKey, { patch }] of actions.updates) {
-    const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
     const table = resolveTableKey(namespace, entity);
     const data = updatesByTable.get(table) ?? [];
     const updateData: Record<string, unknown> = { id: entityId, ...patch };
@@ -180,7 +180,7 @@ export function build_merge_changes_payload(
   }
 
   for (const [entityKey, { patch }] of actions.inserts) {
-    const [namespace, entity, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entity, entityId] = parseAiaoRxChangeKey(entityKey);
     const table = resolveTableKey(namespace, entity);
     const data = upsertsByTable.get(table) ?? [];
     const insertData: Record<string, unknown> = { id: entityId, ...patch };
@@ -192,7 +192,7 @@ export function build_merge_changes_payload(
     upsertsByTable.set(table, data);
   }
 
-  // 只有 main 的变更落实体表，其余分支只写 RxDBChange 记录。
+  // 只有 main 的变更落实体表，其余分支只写 AiaoRxChange 记录。
   // 判的是「是不是 main」，与本地哪条分支激活无关：本地两端早已允许任意分支激活，于是在
   // feature 分支上激活时的编辑推到这里只留变更记录、不进实体表，与本地分支语义不一致。
   // 要对齐，得先定服务端按什么判定「激活」（按连接、按用户还是全局）——登记在

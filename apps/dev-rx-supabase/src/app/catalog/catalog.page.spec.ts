@@ -1,4 +1,4 @@
-import { RxDB, type RxDBGrant } from '@aiao/rx';
+import { AiaoRx, type AiaoRxGrant } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { Component, signal } from '@angular/core';
@@ -14,7 +14,7 @@ import { CatalogLocalWrites } from './catalog-local-writes';
 import { CatalogRemoteState } from './catalog-remote-state';
 import CatalogPage from './catalog.page';
 
-// 三个面板各自要连 RxDB 与远端，这里只验页面怎么摆它们
+// 三个面板各自要连 AiaoRx 与远端，这里只验页面怎么摆它们
 @Component({ selector: 'app-catalog-synced-panel', template: '' })
 class SyncedPanelStub {}
 
@@ -29,7 +29,7 @@ const TENANTS = [
   { id: 'xinghe', name: '星河零售' }
 ];
 
-function renderCatalog(options: { blockedReason?: string | null; signedIn?: boolean; grants?: RxDBGrant[] } = {}) {
+function renderCatalog(options: { blockedReason?: string | null; signedIn?: boolean; grants?: AiaoRxGrant[] } = {}) {
   const history = {
     type: 'repository',
     histories$: of([]),
@@ -40,14 +40,14 @@ function renderCatalog(options: { blockedReason?: string | null; signedIn?: bool
     undo: vi.fn(() => Promise.resolve()),
     redo: vi.fn(() => Promise.resolve())
   };
-  const rxdb = {
+  const rx = {
     versionManager: { history: vi.fn(() => history), pushableCount$: of(0), pullableCount$: of(0) },
     syncManager: {}
   };
   TestBed.configureTestingModule({
     imports: [CatalogPage],
     providers: [
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       {
         provide: DemoSession,
         useValue: {
@@ -84,7 +84,7 @@ function renderCatalog(options: { blockedReason?: string | null; signedIn?: bool
   return {
     fixture,
     page,
-    rxdb,
+    rx,
     history,
     toggle: page.querySelector('[data-testid="catalog-server-toggle"]') as HTMLButtonElement
   };
@@ -151,11 +151,11 @@ describe('CatalogPage', () => {
   });
 
   it('登记到顶栏：撤销、重做只作用于商品，访客等写入口关着的原因交给顶栏（epic-016）', () => {
-    const { rxdb } = renderCatalog({ blockedReason: '访客只读：登录成员才能在本机改商品' });
+    const { rx } = renderCatalog({ blockedReason: '访客只读：登录成员才能在本机改商品' });
     const page = TestBed.inject(PageWorkbench).current();
 
     expect(page).toMatchObject({ title: '商品目录', scopeLabel: '本页：商品' });
-    expect(rxdb.versionManager.history).toHaveBeenCalledWith(CatalogItem);
+    expect(rx.versionManager.history).toHaveBeenCalledWith(CatalogItem);
     expect(page?.undo?.disabledReason()).toBe('访客只读：登录成员才能在本机改商品');
     expect(page?.redo?.disabledReason()).toBe('访客只读：登录成员才能在本机改商品');
   });

@@ -63,7 +63,7 @@ const VERSION_CONSTANT_PATTERNS = {
     systemSchema: /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
     changeCodec: /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
   },
-  rxdb: {
+  rx: {
     systemSchema: /export const RXDB_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
     changeCodec: /export const RXDB_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
   }

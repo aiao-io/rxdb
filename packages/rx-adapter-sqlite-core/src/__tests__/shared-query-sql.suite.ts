@@ -10,12 +10,12 @@ import {
   type RuleGroupBase,
   type StringRules
 } from '@aiao/rx';
-import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { TypeDemo, type TypeDemoRuleGroup } from '@aiao/rx-test/entities';
 import { Category, ENTITIES, Order, OrderItem, Product, User, UserRuleGroup } from '@aiao/rx-test/shop';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../index.js';
+import type { AiaoRxAdapterSqliteBase } from '../index.js';
 import {
   buildRuleGroup,
   count_sql as generate_query_count_sql,
@@ -336,21 +336,21 @@ export function querySqlSuite(factory: AdapterFactory) {
     });
 
     describe('生成 SQL 端到端', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
       let metaUser: EntityMetadata;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
           entities: [TmpUser, TmpIdCard, TmpTypeDemo]
         });
-        const metadata = adapter.rxdb.schemaManager.getEntityMetadata('TmpUser', 'public');
+        const metadata = adapter.rx.schemaManager.getEntityMetadata('TmpUser', 'public');
         if (!metadata) throw new Error('TmpUser metadata is not registered');
         metaUser = metadata;
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -416,7 +416,7 @@ export function querySqlSuite(factory: AdapterFactory) {
       });
 
       it('keyValue 字段点号访问生成 json_extract', () => {
-        const metaTypeDemo = adapter.rxdb.schemaManager.getEntityMetadata('TmpTypeDemo', 'public');
+        const metaTypeDemo = adapter.rx.schemaManager.getEntityMetadata('TmpTypeDemo', 'public');
         if (!metaTypeDemo) throw new Error('TmpTypeDemo metadata is not registered');
         const where: RuleGroup<Record<string, unknown>> = {
           combinator: 'and',
@@ -432,7 +432,7 @@ export function querySqlSuite(factory: AdapterFactory) {
       });
 
       it('keyValue 嵌套字段路径生成正确的 json_extract', () => {
-        const metaTypeDemo = adapter.rxdb.schemaManager.getEntityMetadata('TmpTypeDemo', 'public');
+        const metaTypeDemo = adapter.rx.schemaManager.getEntityMetadata('TmpTypeDemo', 'public');
         if (!metaTypeDemo) throw new Error('TmpTypeDemo metadata is not registered');
         const where: RuleGroup<Record<string, unknown>> = {
           combinator: 'and',
@@ -445,16 +445,16 @@ export function querySqlSuite(factory: AdapterFactory) {
     });
 
     describe('nullable 数组列负操作符的 SQL/内存对称（SQLC-008）', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [TypeDemo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [TypeDemo] });
       });
 
       afterAll(async () => {
         if (adapter) {
           await cleanup_db(adapter);
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -565,7 +565,7 @@ export function querySqlSuite(factory: AdapterFactory) {
     });
 
     describe('字符串匹配的 SQL/内存语义矩阵（SQLC-007）', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       // contains/startsWith/endsWith 的契约是「字面量匹配 + 大小写敏感」，与 JS 增量匹配的
       // String.includes/startsWith/endsWith 一致（pglite 侧同样如此）。此前 SQLite 编译成 LIKE，
@@ -583,7 +583,7 @@ export function querySqlSuite(factory: AdapterFactory) {
       const ids = {} as Record<keyof typeof samples, string>;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [TypeDemo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [TypeDemo] });
         for (const [key, value] of Object.entries(samples)) {
           const row = new TypeDemo();
           row.string = value;
@@ -595,7 +595,7 @@ export function querySqlSuite(factory: AdapterFactory) {
       afterAll(async () => {
         if (adapter) {
           await cleanup_db(adapter);
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -703,7 +703,7 @@ export function querySqlSuite(factory: AdapterFactory) {
     // （`items.productName`）或被归一化成外键的路径（`owner.id`），生成的列都会落到不存在的
     // 表别名上，SQLite 直接报 no such column（SQLC-010）。
     describe('EXISTS 子查询与树递归成员的关系路径（SQLC-010）', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
       let userA: User;
       let userB: User;
       let itemA: OrderItem;
@@ -712,11 +712,11 @@ export function querySqlSuite(factory: AdapterFactory) {
       let treeRepository: SqlcTreeNodeRepository;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
           entities: [...ENTITIES, SqlcTreeOwner, SqlcTreeNode],
-          plugins: [rxDBPluginTree]
+          plugins: [aiaoRxPluginTree]
         });
-        treeRepository = adapter.rxdb.entityManager.getRepository(SqlcTreeNode) as unknown as SqlcTreeNodeRepository;
+        treeRepository = adapter.rx.entityManager.getRepository(SqlcTreeNode) as unknown as SqlcTreeNodeRepository;
 
         // userA → orderA → itemA(sqlc-010-target) → category(sqlc-010-cat) → product(sqlc-010-prod)
         userA = new User();
@@ -804,7 +804,7 @@ export function querySqlSuite(factory: AdapterFactory) {
       afterAll(async () => {
         if (adapter) {
           await cleanup_db(adapter);
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 

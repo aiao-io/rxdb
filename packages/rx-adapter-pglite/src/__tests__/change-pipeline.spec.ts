@@ -2,7 +2,7 @@ import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => {
-  const handleRxdbChange = vi.fn(async () => undefined);
+  const handleAiaoRxChange = vi.fn(async () => undefined);
 
   /**
    * `flushPendingChangePipeline` 只对 `instanceof PGliteClient` 的客户端冲刷驱动侧队列，
@@ -13,16 +13,16 @@ const state = vi.hoisted(() => {
     pendingNotificationCount = 0;
   }
 
-  return { handleRxdbChange, MockPGliteClient };
+  return { handleAiaoRxChange, MockPGliteClient };
 });
 
-vi.mock('../handle_rx_change.js', () => ({ handle_rxdb_change: state.handleRxdbChange }));
+vi.mock('../handle_rx_change.js', () => ({ handle_rxdb_change: state.handleAiaoRxChange }));
 vi.mock('../PGliteClient.js', () => ({ PGliteClient: state.MockPGliteClient }));
 
-import type { IPGliteClient } from '../PGliteClient.js';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { flushPendingChangePipeline, trackChangeHandler, type ChangePipelineHost } from '../change-pipeline.js';
 import { PGliteChangeType, type PGliteChangeEvent } from '../pglite.interface.js';
+import type { IPGliteClient } from '../PGliteClient.js';
 
 const changeEvent = (tableName: string): PGliteChangeEvent => ({
   type: PGliteChangeType.INSERT,
@@ -37,7 +37,7 @@ const changeEvent = (tableName: string): PGliteChangeEvent => ({
  * 直接构造宿主而不是绕适配器的公开方法，是为了让「冲刷了几轮」这个断言只反映管道本身。
  */
 const createHost = (client: InstanceType<typeof state.MockPGliteClient>): ChangePipelineHost => ({
-  adapter: {} as RxDBAdapterPGlite,
+  adapter: {} as AiaoRxAdapterPGlite,
   suppressedChangeTables: new Set<string>(),
   pendingChangeHandlers: new Set<Promise<void>>(),
   pendingChangeQueues: new Map<string, Promise<void>>(),
@@ -54,8 +54,8 @@ describe('flushPendingChangePipeline', () => {
   let host: ChangePipelineHost;
 
   beforeEach(() => {
-    state.handleRxdbChange.mockClear();
-    state.handleRxdbChange.mockImplementation(async () => undefined);
+    state.handleAiaoRxChange.mockClear();
+    state.handleAiaoRxChange.mockImplementation(async () => undefined);
     client = new state.MockPGliteClient();
     host = createHost(client);
   });

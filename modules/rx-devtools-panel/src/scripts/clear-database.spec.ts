@@ -3,7 +3,7 @@ import { clearDatabase } from './clear-database';
 
 type DevToolsWindow = Window & {
   __AIAO_RX_DEVTOOLS__?: {
-    disconnectRxdb: () => Promise<{ error: string | null; success: boolean }>;
+    disconnectAiaoRx: () => Promise<{ error: string | null; success: boolean }>;
   };
 };
 
@@ -20,9 +20,9 @@ function createDeleteRequest(): DeleteRequestStub {
   return { error: null, onblocked: null, onerror: null, onsuccess: null };
 }
 
-function connectRxdbHelper(): void {
+function connectAiaoRxHelper(): void {
   (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
-    disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
+    disconnectAiaoRx: vi.fn().mockResolvedValue({ error: null, success: true })
   };
 }
 
@@ -45,7 +45,7 @@ describe('clearDatabase', () => {
   it('skips unnamed IndexedDB databases', async () => {
     const devtoolsWindow = window as DevToolsWindow;
     devtoolsWindow.__AIAO_RX_DEVTOOLS__ = {
-      disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
+      disconnectAiaoRx: vi.fn().mockResolvedValue({ error: null, success: true })
     };
 
     const root = {
@@ -89,7 +89,7 @@ describe('clearDatabase', () => {
   // blocked 只代表「还有连接没关，我在排队等」，deleteDatabase 之后照常 fire success。
   // 把它当终态失败，就会在数据其实已经删掉的情况下报错。
   it('treats a blocked IndexedDB deletion as waiting, not as a failure', async () => {
-    connectRxdbHelper();
+    connectAiaoRxHelper();
     stubEmptyOpfs();
     vi.stubGlobal('indexedDB', {
       databases: vi.fn().mockResolvedValue([{ name: 'blocked-db' }]),
@@ -110,7 +110,7 @@ describe('clearDatabase', () => {
 
   it('reports a permanently blocked database without hiding the others', async () => {
     vi.useFakeTimers();
-    connectRxdbHelper();
+    connectAiaoRxHelper();
     stubEmptyOpfs();
     const deletedNames: string[] = [];
     vi.stubGlobal('indexedDB', {
@@ -140,7 +140,7 @@ describe('clearDatabase', () => {
   // 第二次点击于是彻底静默，面板只能等到 15s 超时。
   it('reuses the pending deletion instead of queueing a duplicate on the next run', async () => {
     vi.useFakeTimers();
-    connectRxdbHelper();
+    connectAiaoRxHelper();
     stubEmptyOpfs();
     const deleteDatabase = vi.fn(() => {
       const request = createDeleteRequest();
@@ -169,7 +169,7 @@ describe('clearDatabase', () => {
   // 自带 deadline 才能把「卡在哪一步」传回去。
   it('returns partial results instead of hanging when a step never settles', async () => {
     vi.useFakeTimers();
-    connectRxdbHelper();
+    connectAiaoRxHelper();
     Object.defineProperty(navigator, 'storage', {
       configurable: true,
       value: { getDirectory: vi.fn(() => new Promise(() => undefined)) }
@@ -180,7 +180,7 @@ describe('clearDatabase', () => {
     await vi.advanceTimersByTimeAsync(12_000);
     const result = await resultPromise;
 
-    expect(result.rxdb.success).toBe(true);
+    expect(result.rx.success).toBe(true);
     expect(result.opfs.success).toBe(false);
     expect(result.opfs.error).toContain('清理超时');
     expect(result.indexedDB.success).toBe(false);
@@ -190,7 +190,7 @@ describe('clearDatabase', () => {
   it('retries transient OPFS lock errors', async () => {
     vi.useFakeTimers();
     (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
-      disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
+      disconnectAiaoRx: vi.fn().mockResolvedValue({ error: null, success: true })
     };
     const locked = new DOMException('locked', 'NoModificationAllowedError');
     const removeEntry = vi.fn().mockRejectedValueOnce(locked).mockResolvedValue(undefined);
@@ -215,7 +215,7 @@ describe('clearDatabase', () => {
   it('ignores only temporary OPFS proxy locks and reports hard failures', async () => {
     vi.useFakeTimers();
     (window as DevToolsWindow).__AIAO_RX_DEVTOOLS__ = {
-      disconnectRxdb: vi.fn().mockResolvedValue({ error: null, success: true })
+      disconnectAiaoRx: vi.fn().mockResolvedValue({ error: null, success: true })
     };
     const removeEntry = vi.fn().mockRejectedValue(new DOMException('locked', 'NoModificationAllowedError'));
     const root = {

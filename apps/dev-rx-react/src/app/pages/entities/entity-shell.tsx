@@ -1,6 +1,6 @@
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useCount, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useCount } from '@aiao/rx-react';
 import { useEffect, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 
@@ -44,7 +44,7 @@ function EntityCatalogLink({ entity }: { entity: EntityOption }): React.JSX.Elem
  * 无子路由时自动重定向到首个实体。右侧由 `:namespace/:name` 子路由渲染实体列表。
  */
 export default function EntityShell(): React.JSX.Element {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,7 +52,7 @@ export default function EntityShell(): React.JSX.Element {
 
   const entityList: EntityOption[] = useMemo(
     () =>
-      rxdb.config.entities.map(cls => {
+      rx.config.entities.map(cls => {
         const meta = getEntityMetadata(cls);
         return {
           namespace: meta.namespace,
@@ -62,7 +62,7 @@ export default function EntityShell(): React.JSX.Element {
           cls
         };
       }),
-    [rxdb]
+    [rx]
   );
 
   const publicEntities = useMemo(() => entityList.filter(e => e.namespace === 'public'), [entityList]);

@@ -1,11 +1,11 @@
 import {
   Entity,
   EntityBase,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   WorktreeTableSet,
-  type IRxDBChange,
-  type RxDB,
+  type AiaoRx,
+  type IAiaoRxChange,
   type SwitchVersionActions
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
@@ -17,19 +17,19 @@ class ScopeMember extends EntityBase {}
 @Entity({ name: 'ScopeShared' })
 class ScopeShared extends EntityBase {}
 
-const rxdb = {
+const rx = {
   schemaManager: {
     getEntityMetadata: (entity: string, namespace: string) =>
       [ScopeMember, ScopeShared]
         .map(EntityClass => getEntityMetadata(EntityClass))
         .find(metadata => metadata.name === entity && metadata.namespace === namespace)
   }
-} as unknown as RxDB;
+} as unknown as AiaoRx;
 
 const shadow = WorktreeTableSet.of('wt_scope1', [ScopeMember]);
 const keyOf = (EntityClass: typeof ScopeMember, id: string) => {
   const { namespace, name } = getEntityMetadata(EntityClass);
-  return getRxDBChangeKey({ namespace, entity: name, entityId: id } as IRxDBChange);
+  return getAiaoRxChangeKey({ namespace, entity: name, entityId: id } as IAiaoRxChange);
 };
 
 // 记日志却不进影子表集的实体落回主表：挂在可写检出位上照写就改了主检出位的表（US-314 B2.1）
@@ -37,10 +37,10 @@ describe('table_set_scope', () => {
   it('主表集什么都管；影子表集只管成员，查不到元数据的不管', () => {
     const { namespace } = getEntityMetadata(ScopeMember);
 
-    expect(table_set_scope(rxdb, WorktreeTableSet.MAIN)(namespace, 'Unknown')).toBe(true);
-    expect(table_set_scope(rxdb, shadow)(namespace, 'ScopeMember')).toBe(true);
-    expect(table_set_scope(rxdb, shadow)(namespace, 'ScopeShared')).toBe(false);
-    expect(table_set_scope(rxdb, shadow)(namespace, 'Unknown')).toBe(false);
+    expect(table_set_scope(rx, WorktreeTableSet.MAIN)(namespace, 'Unknown')).toBe(true);
+    expect(table_set_scope(rx, shadow)(namespace, 'ScopeMember')).toBe(true);
+    expect(table_set_scope(rx, shadow)(namespace, 'ScopeShared')).toBe(false);
+    expect(table_set_scope(rx, shadow)(namespace, 'Unknown')).toBe(false);
   });
 });
 
@@ -56,11 +56,11 @@ describe('keep_table_set_actions', () => {
 
   it('主表集原样返回', () => {
     const all = actions();
-    expect(keep_table_set_actions(rxdb, all, WorktreeTableSet.MAIN)).toBe(all);
+    expect(keep_table_set_actions(rx, all, WorktreeTableSet.MAIN)).toBe(all);
   });
 
   it('影子表集三类操作都只留成员', () => {
-    const kept = keep_table_set_actions(rxdb, actions(), shadow);
+    const kept = keep_table_set_actions(rx, actions(), shadow);
 
     expect([...kept.inserts.keys()]).toEqual([keyOf(ScopeMember, 'm1')]);
     expect([...kept.updates.keys()]).toEqual([]);

@@ -10,7 +10,7 @@
 import { record } from 'rrweb';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { resolveReplayOptions, type RxDBReplayRecordOptions } from '../options.js';
+import { resolveReplayOptions, type AiaoRxReplayRecordOptions } from '../options.js';
 import { ReplayRecorder } from '../recorder.js';
 import type { ReplayEventEntry } from '../store.js';
 
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 /** 用插件解析后的 `record` 选项录一段，`act` 里做页面操作，返回落库的事件 JSON。 */
-const recordWith = async (recordOptions: RxDBReplayRecordOptions, act: () => Promise<void>) => {
+const recordWith = async (recordOptions: AiaoRxReplayRecordOptions, act: () => Promise<void>) => {
   const resolved = resolveReplayOptions({
     createRecordingDb: () => {
       throw new Error('masking spec does not open a recording db');

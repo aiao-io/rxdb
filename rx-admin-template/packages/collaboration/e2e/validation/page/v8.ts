@@ -1,12 +1,12 @@
 /**
- * V8（ADMIN-US-226 AC#8）：启用了版本能力的空间库同时装搜索（`rxDBPluginSearch`）与活动索引（与三端的
+ * V8（ADMIN-US-226 AC#8）：启用了版本能力的空间库同时装搜索（`aiaoRxPluginSearch`）与活动索引（与三端的
  * `apps/<端>/src/app/rxdb/workbench-activity-index.ts` 相同的一份），切分支、导入、放弃修改、恢复历史版本之后各搜一次、
  * 各查一次最近活动：搜索结果与当前分支的数据逐条一致才算通过；活动索引能否建上、活动查询是否只返回当前分支的变更另记结论。
  * 另记 1 万条记录的搜索存量回填耗时，以及「部分实体已建好全文索引时，不装搜索插件打开、再带插件重开是否报错」。
  */
-import { getEntityMetadata, RxDBChange, type EntityType, type IRxDBPlugin, type RxDB } from '@aiao/rx';
+import { AiaoRxChange, getEntityMetadata, type AiaoRx, type EntityType, type IAiaoRxPlugin } from '@aiao/rx';
 import { sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { filter, firstValueFrom } from 'rxjs';
 import type { TeamDatabase } from '../../../src/client/team-database.js';
 import { credentials, openSpace, Trunk } from './space.js';
@@ -14,14 +14,14 @@ import { credentials, openSpace, Trunk } from './space.js';
 const userId = 'v8-user';
 
 /** 与三端应用 `workbench-activity-index.ts` 相同：连接后为活动查询建覆盖索引。 */
-function activityIndex(db: RxDB) {
+function activityIndex(db: AiaoRx) {
   return {
     name: 'workbench-activity-index',
     lifecycle: 'scoped',
     inject: ['adapter:local'],
     async install(): Promise<void> {
       const adapter = db.localAdapterSync;
-      const table = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBChange), db.worktreeTableSet).replaceAll(
+      const table = sqliteGetTableNameByMetadata(getEntityMetadata(AiaoRxChange), db.worktreeTableSet).replaceAll(
         '"',
         '""'
       );
@@ -32,18 +32,18 @@ function activityIndex(db: RxDB) {
         false
       );
     }
-  } satisfies IRxDBPlugin;
+  } satisfies IAiaoRxPlugin;
 }
 
-const withSearch = (database: RxDB) =>
-  database.use(activityIndex).use(rxDBPluginSearch, { debounce: 0, pageSize: 200, snippetLength: 32 });
+const withSearch = (database: AiaoRx) =>
+  database.use(activityIndex).use(aiaoRxPluginSearch, { debounce: 0, pageSize: 200, snippetLength: 32 });
 
 const assetType = (space: TeamDatabase): EntityType =>
-  space.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+  space.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
 
 /** 全文搜索 `term`，返回命中的资产标识（排序）。 */
 async function search(space: TeamDatabase, term: string): Promise<string[]> {
-  const handle = space.rxdb.search('', { debounce: 0, pageSize: 200, snippetLength: 32 });
+  const handle = space.rx.search('', { debounce: 0, pageSize: 200, snippetLength: 32 });
   try {
     handle.setQuery(term);
     const state = await firstValueFrom(handle.state$.pipe(filter(value => value !== 'loading')), {
@@ -64,7 +64,7 @@ async function search(space: TeamDatabase, term: string): Promise<string[]> {
 
 /** 当前分支上名称含 `term` 的资产（逐条读出来比对）。 */
 async function expected(space: TeamDatabase, term: string): Promise<string[]> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const rows = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] }, limit: 20_000 }));
   return rows
     .map(row => row as unknown as { id: string; name: string })
@@ -76,7 +76,7 @@ async function expected(space: TeamDatabase, term: string): Promise<string[]> {
 /** 最近 50 条活动（按当前分支筛选），以及它们是否都属于当前分支。 */
 async function recentActivity(space: TeamDatabase) {
   const branch = await space.currentBranch();
-  const repository = space.rxdb.entityManager.getRepository(RxDBChange as unknown as EntityType);
+  const repository = space.rx.entityManager.getRepository(AiaoRxChange as unknown as EntityType);
   const rows = await firstValueFrom(
     repository.find({
       where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch }] },
@@ -90,7 +90,7 @@ async function recentActivity(space: TeamDatabase) {
 
 /** 把一批资产的名称加上一个标记词（普通编辑）。 */
 async function mark(space: TeamDatabase, ids: string[], term: string): Promise<void> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const rows = await firstValueFrom(
     repository.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: ids }] },
@@ -101,7 +101,7 @@ async function mark(space: TeamDatabase, ids: string[], term: string): Promise<v
     const value = row as unknown as { name: string };
     value.name = `${value.name} ${term}`;
   }
-  await space.rxdb.entityManager.saveMany(rows);
+  await space.rx.entityManager.saveMany(rows);
 }
 
 export async function runV8(options: { records?: number }) {

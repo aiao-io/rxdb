@@ -2,7 +2,7 @@
  * @fileoverview 数值主键树实体的查询缓存合并回归（RXD-069）
  *
  * @remarks
- * `RxDBEntityId = string | number | bigint`，数值主键是**公开契约支持**的用法。
+ * `AiaoRxEntityId = string | number | bigint`，数值主键是**公开契约支持**的用法。
  * 树查询在数值主键上多一层风险：`entityId` / `parentId` 同时可能是 `0`，
  * 而 `0` 会被 `??` 之外的任何真值判断吃掉 —— 一旦某处用 `if (entityId)` 代替 `!= null`，
  * `findAncestors` 会退化成「查所有根节点」、`findDescendants` 会把子节点判成「不在 scope 内」，
@@ -15,9 +15,9 @@
 import {
   ENTITY_STATIC_TYPES,
   QueryTask,
-  type RxDBEntityLocalCreatedEventData,
-  type RxDBEntityLocalRemovedEventData,
-  type RxDBEntityLocalUpdatedEventData
+  type AiaoRxEntityLocalCreatedEventData,
+  type AiaoRxEntityLocalRemovedEventData,
+  type AiaoRxEntityLocalUpdatedEventData
 } from '@aiao/rx';
 import { createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rx/testing';
 import { of } from 'rxjs';
@@ -40,9 +40,9 @@ describe('数值主键树实体的查询缓存合并（RXD-069）', () => {
 
   type NumericEntityType = typeof NumericEntity;
   type NumericEntityData = InstanceType<NumericEntityType>;
-  type CreatedEvent = RxDBEntityLocalCreatedEventData<NumericEntityType>;
-  type UpdatedEvent = RxDBEntityLocalUpdatedEventData<NumericEntityType>;
-  type RemovedEvent = RxDBEntityLocalRemovedEventData<NumericEntityType>;
+  type CreatedEvent = AiaoRxEntityLocalCreatedEventData<NumericEntityType>;
+  type UpdatedEvent = AiaoRxEntityLocalUpdatedEventData<NumericEntityType>;
+  type RemovedEvent = AiaoRxEntityLocalRemovedEventData<NumericEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(

@@ -1,12 +1,12 @@
-import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, type EntityUpdateData, getEntityStatus, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { SqliteRepository } from '../../repository/SqliteRepository.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { Todo } from '../fixtures/Todo.js';
 
 /** 写入挂在 `gate` 上：测试在写入返回之前改实体，模拟「保存等待期间继续输入」 */
-class DeferredWriteAdapter extends RxDBAdapterSqliteBase {
+class DeferredWriteAdapter extends AiaoRxAdapterSqliteBase {
   #pending?: (result: SqliteSuccessResult) => void;
   readonly name = 'sqlite-core-deferred-write-test';
   readonly writes: string[] = [];
@@ -37,17 +37,17 @@ const STORED = '2026-01-02T00:00:00.000Z';
 const WRITTEN = '2026-01-03T00:00:00.000Z';
 
 const setup = (dbName: string, local: boolean) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     entities: [Todo],
     sync: { local: { adapter: 'noop' }, type: SyncType.None },
     multiInstance: false
   });
-  rxdb.schemaManager.init();
-  rxdb.entityManager.init();
-  const adapter = new DeferredWriteAdapter(rxdb);
+  rx.schemaManager.init();
+  rx.entityManager.init();
+  const adapter = new DeferredWriteAdapter(rx);
   const repository = new SqliteRepository(adapter, Todo);
-  const todo = rxdb.entityManager.createEntityRef(
+  const todo = rx.entityManager.createEntityRef(
     Todo,
     {
       id: 'todo',

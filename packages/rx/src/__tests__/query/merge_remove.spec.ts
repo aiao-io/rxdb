@@ -5,7 +5,7 @@ import query_merge_remove_cache_impl from '../../query/merge_remove.js';
 import type { CountOptions } from '../../repository/query-options.interface.js';
 import { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import { RxDBEntityLocalRemovedEventData } from '../../rx-events.js';
+import { AiaoRxEntityLocalRemovedEventData } from '../../rx-events.js';
 import { METADATA } from '../../rx.private.js';
 import {
   collectEmissions,
@@ -23,7 +23,7 @@ describe('query_merge_remove_cache', () => {
 
   type TestEntityType = typeof TestEntity;
   type TestEntityData = InstanceType<TestEntityType>;
-  type RemovedEvent = RxDBEntityLocalRemovedEventData<TestEntityType>;
+  type RemovedEvent = AiaoRxEntityLocalRemovedEventData<TestEntityType>;
 
   /**
    * 经真正的 `QueryManager` 造查询任务：`result$` 与 `serialize` 全部来自生产代码。
@@ -726,7 +726,7 @@ describe('query_merge_remove_cache', () => {
           recordAt: new Date(0),
           patch: null,
           inversePatch: { id: 'tag-1', postId: 'post-1' }
-        } as unknown as RxDBEntityLocalRemovedEventData<typeof Post>
+        } as unknown as AiaoRxEntityLocalRemovedEventData<typeof Post>
       ]);
 
       expect(emissions).toEqual([4]);
@@ -923,7 +923,7 @@ describe('query_merge_remove_cache', () => {
         parentId: 'menu-parent-1',
         active: true
       });
-      const childMenuRemoveEvent: RxDBEntityLocalRemovedEventData<typeof Menu> = {
+      const childMenuRemoveEvent: AiaoRxEntityLocalRemovedEventData<typeof Menu> = {
         type: 'DELETE',
         namespace: 'test',
         entity: 'Menu',
@@ -1005,7 +1005,7 @@ describe('query_merge_remove_cache', () => {
         recordAt: new Date(0),
         patch: null,
         inversePatch: { id: 'user1', name: 'John', idCardId: 'card-1' }
-      } as unknown as RxDBEntityLocalRemovedEventData<typeof User>;
+      } as unknown as AiaoRxEntityLocalRemovedEventData<typeof User>;
 
       query_merge_remove_cache_impl(task as unknown as QueryTask<typeof User>, [removedUser]);
 

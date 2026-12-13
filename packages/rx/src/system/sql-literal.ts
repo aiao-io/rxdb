@@ -13,7 +13,7 @@
  * 拼 SQL 的地方一旦开始「尽力而为」，转义失败就会变成一条语法正确、语义错误的语句。
  *
  * 表引用是唯一的例外，而且**不由本文件拼**：PGlite 把 `namespace` 建成 schema
- * （`"rxdb"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
+ * （`"rx"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
  * （`"rxdb$rxdb_commit_capability"`），两边都不等于 `metadata.tableName`。
  * 它由 `TransactionExecutor.tableRef()` 按后端解析后传进来 —— 命名规则属于适配器，
  * 在这里再抄一份就会抄错其中一边。{@link quoteSqlIdentifier} 只用于**列名**。
@@ -22,7 +22,7 @@
  * 的参数化路径；那里方言差异由适配器负责，不需要任何一方自己拼字符串。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 
 /** PostgreSQL 的 text/varchar 不接受 NUL，SQLite 则会在 NUL 处截断——两边都不能放行。 */
 const NUL = '\u0000';
@@ -38,11 +38,11 @@ const NUL = '\u0000';
  * 不加引号时两边都会折叠大小写（PostgreSQL 折成小写），而本仓的列名是 `enabledAt` 这类
  * 驼峰——不加引号的 CAS 会在 PGlite 上找不到列。
  *
- * @throws {@link RxDBError} 标识符为空或含 NUL 时
+ * @throws {@link AiaoRxError} 标识符为空或含 NUL 时
  */
 export const quoteSqlIdentifier = (identifier: string): string => {
   if (identifier.length === 0 || identifier.includes(NUL)) {
-    throw new RxDBError(`不能作为 SQL 标识符：${JSON.stringify(identifier)}`);
+    throw new AiaoRxError(`不能作为 SQL 标识符：${JSON.stringify(identifier)}`);
   }
   return `"${identifier.replaceAll('"', '""')}"`;
 };
@@ -58,12 +58,12 @@ export const quoteSqlIdentifier = (identifier: string): string => {
  * `on`，反斜杠不再是转义符）与 SQLite（反斜杠从来就不是转义符）都完备——两边都不需要，
  * 也**不应该**再对反斜杠做任何处理。
  *
- * @throws {@link RxDBError} 值含 NUL 时：PostgreSQL 会拒绝整条语句，SQLite 会静默截断，
+ * @throws {@link AiaoRxError} 值含 NUL 时：PostgreSQL 会拒绝整条语句，SQLite 会静默截断，
  *   两种结果都比抛错难排查
  */
 export const sqlStringLiteral = (value: string): string => {
   if (value.includes(NUL)) {
-    throw new RxDBError('SQL 字符串字面量不能包含 NUL（\\u0000）');
+    throw new AiaoRxError('SQL 字符串字面量不能包含 NUL（\\u0000）');
   }
   return `'${value.replaceAll("'", "''")}'`;
 };
@@ -78,11 +78,11 @@ export const sqlStringLiteral = (value: string): string => {
  * 只收安全整数。`NaN` / `Infinity` 会拼出标识符而不是数字（在 PostgreSQL 上还恰好是合法的
  * 浮点输入），`1e21` 会拼出指数形式——三者都能通过语法检查，然后比较出错误的结果。
  *
- * @throws {@link RxDBError} 值不是安全整数时
+ * @throws {@link AiaoRxError} 值不是安全整数时
  */
 export const sqlIntegerLiteral = (value: number): string => {
   if (!Number.isSafeInteger(value)) {
-    throw new RxDBError(`不是安全整数，不能内联进 SQL：${String(value)}`);
+    throw new AiaoRxError(`不是安全整数，不能内联进 SQL：${String(value)}`);
   }
   return String(value);
 };
@@ -110,12 +110,12 @@ export const sqlBooleanLiteral = (value: boolean): string => (value ? 'true' : '
  * 与两边的日期列存储形态一致：PGlite 的 `timestamptz` 接受 ISO 文本的赋值转换，
  * SQLite 家族本就把 `PropertyType.date` 存成 ISO TEXT。
  *
- * @throws {@link RxDBError} 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
+ * @throws {@link AiaoRxError} 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
  *   在 SQLite 上安静落库，在 PGlite 上要到执行时才炸
  */
 export const sqlTimestampLiteral = (value: Date): string => {
   if (Number.isNaN(value.getTime())) {
-    throw new RxDBError('Invalid Date 不能内联进 SQL');
+    throw new AiaoRxError('Invalid Date 不能内联进 SQL');
   }
   return sqlStringLiteral(value.toISOString());
 };

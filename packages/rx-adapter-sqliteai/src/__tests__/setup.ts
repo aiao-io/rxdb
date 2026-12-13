@@ -16,7 +16,7 @@ import {
   menuIntegrationSuite,
   querySqlSuite,
   relationIntegrationSuite,
-  rxdbAdapterSuite,
+  rxAdapterSuite,
   sqliteClientBatchTimeoutSuite,
   sqliteClientSuite,
   sqliteRepositorySuite,
@@ -33,7 +33,7 @@ import { sqliteaiFactory } from './sqliteai-factory.js';
 // 核心功能套件。
 bigintBinaryClientSuite(sqliteaiFactory);
 bigintBinaryEntitySuite(sqliteaiFactory);
-rxdbAdapterSuite(sqliteaiFactory);
+rxAdapterSuite(sqliteaiFactory);
 sqliteRepositorySuite(sqliteaiFactory);
 systemSchemaMigrationSuite(sqliteaiFactory);
 sqliteClientSuite(sqliteaiFactory);

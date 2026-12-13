@@ -24,10 +24,10 @@ import {
  *    读到 `DesktopLaunch` 的真实行。
  * 2. **全部 `RX_EVENT_TYPES`**：本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` /
  *    `ENTITY_REMOTE_*` / `MERGE_BRANCH_*` 靠真实操作永远不会发生。所以走应用自己的
- *    `RxDB.dispatchEvent()`（`devtools-event-probe.ts`）逐类派发一遍，再核对面板 Events 页
+ *    `AiaoRx.dispatchEvent()`（`devtools-event-probe.ts`）逐类派发一遍，再核对面板 Events 页
  *    **一类不少**。派发口是公开成员、不是测试后门；从 connector 的 26 条订阅往后全程生产链路。
  * 3. **branch**：在面板里建分支、切分支，再回到**应用自己**的读数上核对
- *    （首页 `rxdb-current-branch`，直接来自 `versionManager.getCurrentBranch()`）。
+ *    （首页 `rx-current-branch`，直接来自 `versionManager.getCurrentBranch()`）。
  *    只看面板自己的选中项证明不了应用真的切过去了——两条路互为对照才算数。
  *
  * 另加一条否定判据：全程结束后 WebView 自有存储（`File System` / `IndexedDB`）里
@@ -57,7 +57,7 @@ const PROBE_BRANCH = 'ac46-branch';
  * @remarks
  * 写死而不 import：本项目 `tsconfig.json` 的 `rootDir: '.'` 不允许引工作区源码
  * （同 `devtools-wire-tap.ts` 的说明）。上游新增事件类型时这里不会自动跟上，
- * 但**不会静默放行**：`connector-events.ts` 那份清单有 `satisfies Record<keyof RxDBEventMap, boolean>`
+ * 但**不会静默放行**：`connector-events.ts` 那份清单有 `satisfies Record<keyof AiaoRxEventMap, boolean>`
  * 的编译期契约兜底，而探针会把新类型也派发出来，于是面板上多出一类、下面的等值断言直接红。
  */
 const EXPECTED_EVENT_TYPES = [
@@ -292,8 +292,8 @@ test.describe('面板的数据、事件全集与 branch 都与应用一致（US-
       expect(await panelEventCount(app), '清空之后面板的事件计数不为 0').toBe(0);
       await clearWireTap(page);
 
-      await page.getByTestId('rxdb-dispatch-events').click();
-      await expect(page.getByTestId('rxdb-dispatched-count')).toHaveText(String(EXPECTED_EVENT_TYPES.length));
+      await page.getByTestId('rx-dispatch-events').click();
+      await expect(page.getByTestId('rx-dispatched-count')).toHaveText(String(EXPECTED_EVENT_TYPES.length));
 
       // 判据一：**类型全集**取自 wire——connector 发往面板的每一条 v2 `EVENT` 帧都经过
       // 被检查页的 window 总线，旁路录得到。这是唯一能逐类核对的观测点（DOM 不行，见
@@ -312,13 +312,13 @@ test.describe('面板的数据、事件全集与 branch 都与应用一致（US-
       // 起始分支必须**不是**探针分支，否则下面那条「切过去了」的断言从一开始就成立、
       // 失去区分力。用 web-first 断言而不是读 textContent：读一次快照会在页面还没
       // 填好读数时拿到空串，那同样满足「不等于探针分支」。
-      await expect(page.getByTestId('rxdb-current-branch')).not.toHaveText(PROBE_BRANCH);
+      await expect(page.getByTestId('rx-current-branch')).not.toHaveText(PROBE_BRANCH);
       await createBranchInPanel(app, PROBE_BRANCH);
       // 建分支后面板会重新拉一次列表；等它出现在下拉里再切。
       await expect.poll(() => switchBranchInPanel(app, PROBE_BRANCH), { timeout: PANEL_BUDGET_MS }).toBe(true);
 
       // 判据落在**应用自己**的读数上：面板显示切过去了只说明面板这么认为。
-      await expect(page.getByTestId('rxdb-current-branch')).toHaveText(PROBE_BRANCH, { timeout: PANEL_BUDGET_MS });
+      await expect(page.getByTestId('rx-current-branch')).toHaveText(PROBE_BRANCH, { timeout: PANEL_BUDGET_MS });
 
       // ---------- ④ 无 OPFS / IndexedDB fallback ----------
       expect(

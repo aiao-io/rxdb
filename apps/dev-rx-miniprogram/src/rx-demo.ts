@@ -1,13 +1,13 @@
-import type { EntityType, RxDB } from '@aiao/rx';
-import type { RxDBAdapterWaSqliteMiniProgram } from '@aiao/rx-adapter-miniprogram';
-import { defineBenchmarkEntities, RxdbBenchmarkWorkload } from './benchmark/rx-workload';
+import type { AiaoRx, EntityType } from '@aiao/rx';
+import type { AiaoRxAdapterWaSqliteMiniProgram } from '@aiao/rx-adapter-miniprogram';
+import { AiaoRxBenchmarkWorkload, defineBenchmarkEntities } from './benchmark/rx-workload';
 import { runBenchmarkSuites, type BenchmarkResult, type BenchmarkSuiteInfo } from './benchmark/scenarios';
 import { formatBenchmarkValue } from './benchmark/stats';
 import { logStep } from './debug-log';
 import { firstValue } from './first-value';
 import type { MiniProgramRuntimeReferences, RuntimeCapability } from './runtime-preflight';
 
-type RxdbModule = typeof import('@aiao/rx');
+type AiaoRxModule = typeof import('@aiao/rx');
 
 type CheckStatus = 'passed' | 'pending';
 
@@ -23,7 +23,7 @@ export interface TodoItem {
 }
 
 export interface DemoOpenResult {
-  readonly demo: MiniProgramRxdbDemo;
+  readonly demo: MiniProgramAiaoRxDemo;
   readonly capabilities: readonly RuntimeCapability[];
   readonly sqliteVersion: string;
   readonly launchPersistence: DemoCheck;
@@ -49,7 +49,7 @@ const LAUNCH_PROBE_KEY = 'launch-persistence';
  * `useUnload` 只能 fire-and-forget（Taro 生命周期不接受返回 Promise），而 `reLaunch`
  * 之类的跳转不保证旧页面的 `onUnload` 一定赶在新页面的 `onLoad` 之前跑完。
  */
-let activeDemo: MiniProgramRxdbDemo | undefined;
+let activeDemo: MiniProgramAiaoRxDemo | undefined;
 
 /** 正在进行中的 `dispose()`；成功与否都算「这一轮已经收场」。 */
 let pendingDispose: Promise<void> = Promise.resolve();
@@ -67,47 +67,47 @@ async function releaseActiveDemo(): Promise<void> {
   await activeDemo?.dispose();
 }
 
-function defineEntities(rxdb: RxdbModule) {
-  class TodoModel extends rxdb.EntityBase {
+function defineEntities(rx: AiaoRxModule) {
+  class TodoModel extends rx.EntityBase {
     title!: string;
     completed!: boolean;
   }
 
-  class RuntimeProbeModel extends rxdb.EntityBase {
+  class RuntimeProbeModel extends rx.EntityBase {
     key!: string;
     value!: string;
   }
 
-  const Todo = rxdb.Entity({
+  const Todo = rx.Entity({
     name: 'MiniProgramTodo',
     tableName: 'todo',
     namespace: 'miniprogram',
     log: false,
     properties: [
-      { name: 'title', type: rxdb.PropertyType.string, required: true },
-      { name: 'completed', type: rxdb.PropertyType.boolean, default: false }
+      { name: 'title', type: rx.PropertyType.string, required: true },
+      { name: 'completed', type: rx.PropertyType.boolean, default: false }
     ]
   })(TodoModel);
 
-  const RuntimeProbe = rxdb.Entity({
+  const RuntimeProbe = rx.Entity({
     name: 'MiniProgramRuntimeProbe',
     tableName: 'runtime_probe',
     namespace: 'miniprogram',
     log: false,
     properties: [
-      { name: 'key', type: rxdb.PropertyType.string, required: true, unique: true },
-      { name: 'value', type: rxdb.PropertyType.string, required: true }
+      { name: 'key', type: rx.PropertyType.string, required: true, unique: true },
+      { name: 'value', type: rx.PropertyType.string, required: true }
     ]
   })(RuntimeProbeModel);
 
   // 性能测试的表与演示 Todo 分开，跑测不动演示数据；已装的库会在 connect 时补建缺失的表
-  return { Todo, RuntimeProbe, ...defineBenchmarkEntities(rxdb) };
+  return { Todo, RuntimeProbe, ...defineBenchmarkEntities(rx) };
 }
 
 type DemoEntities = ReturnType<typeof defineEntities>;
 
-export class MiniProgramRxdbDemo {
-  private readonly rxdb: RxDB;
+export class MiniProgramAiaoRxDemo {
+  private readonly rx: AiaoRx;
   private readonly entities: DemoEntities;
   private readonly adapterName: string;
 
@@ -120,8 +120,8 @@ export class MiniProgramRxdbDemo {
   /** `dispose()` 已经开始。 */
   private disposed = false;
 
-  constructor(rxdb: RxDB, entities: DemoEntities, adapterName: string) {
-    this.rxdb = rxdb;
+  constructor(rx: AiaoRx, entities: DemoEntities, adapterName: string) {
+    this.rx = rx;
     this.entities = entities;
     this.adapterName = adapterName;
   }
@@ -223,7 +223,7 @@ export class MiniProgramRxdbDemo {
 
   private async runBenchmarkSuites(listener: BenchmarkListener): Promise<void> {
     logStep('[性能] 开始');
-    await runBenchmarkSuites(new RxdbBenchmarkWorkload(this.rxdb, this.entities), {
+    await runBenchmarkSuites(new AiaoRxBenchmarkWorkload(this.rx, this.entities), {
       now: () => globalThis.performance.now(),
       isCancelled: () => this.disposed,
       onSuiteStart: suite => {
@@ -245,7 +245,7 @@ export class MiniProgramRxdbDemo {
     probe.value = 'created';
     await probe.save();
 
-    const connectedAdapter = await this.rxdb.connect('wa-sqlite-miniprogram');
+    const connectedAdapter = await this.rx.connect('wa-sqlite-miniprogram');
     if ((await this.readProbeValue(connectedAdapter, key)) !== 'created') {
       throw new Error('CRUD 自检未从 SQLite 读回新建记录');
     }
@@ -257,8 +257,8 @@ export class MiniProgramRxdbDemo {
       throw new Error('CRUD 自检未从 SQLite 读回更新记录');
     }
 
-    await this.rxdb.disconnect(this.adapterName);
-    const reopenedAdapter = await this.rxdb.connect('wa-sqlite-miniprogram');
+    await this.rx.disconnect(this.adapterName);
+    const reopenedAdapter = await this.rx.connect('wa-sqlite-miniprogram');
 
     if ((await this.readProbeValue(reopenedAdapter, key)) !== 'updated') {
       throw new Error('断开重连后未从 SQLite 读到已更新记录');
@@ -286,7 +286,7 @@ export class MiniProgramRxdbDemo {
   private async closeAfterPendingWork(): Promise<void> {
     await this.pendingReconnect;
     await this.pendingBenchmark;
-    await this.rxdb.disconnectAll();
+    await this.rx.disconnectAll();
   }
 
   private async findTodo(id: string) {
@@ -300,11 +300,11 @@ export class MiniProgramRxdbDemo {
   }
 
   private async list<T extends EntityType>(Entity: T): Promise<InstanceType<T>[]> {
-    const repository = this.rxdb.entityManager.getRepository(Entity);
+    const repository = this.rx.entityManager.getRepository(Entity);
     return firstValue(repository.findAll({ where: EMPTY_RULE_GROUP }));
   }
 
-  private async readProbeValue(adapter: RxDBAdapterWaSqliteMiniProgram, key: string): Promise<string | undefined> {
+  private async readProbeValue(adapter: AiaoRxAdapterWaSqliteMiniProgram, key: string): Promise<string | undefined> {
     const result = await adapter.query('SELECT "value" FROM "miniprogram$runtime_probe" WHERE "key" = ? LIMIT 1', [
       key
     ]);
@@ -313,7 +313,7 @@ export class MiniProgramRxdbDemo {
   }
 }
 
-export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferences): Promise<DemoOpenResult> {
+export async function openMiniProgramAiaoRxDemo(runtime: MiniProgramRuntimeReferences): Promise<DemoOpenResult> {
   logStep('释放上一个 demo');
   await releaseActiveDemo();
   logStep('引导运行时（补 TextEncoder / TextDecoder / queueMicrotask 等）');
@@ -321,7 +321,7 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   await runtimePackage.prepareMiniProgramHostRuntime(runtime.host);
 
   logStep('加载 AiaoRX 与 adapter');
-  const [rxdb, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rx, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   // glue 与 wasm 都来自 `@subframe7536/sqlite-wasm`（编入 FTS5），adapter 负责定位 glue，
   // wasm 由 `@aiao/rx-taro` 放到产物根的 `wa-sqlite/`，三个平台的宿主都指向它（支付宝另有 base64 副本）。
   logStep('加载 wa-sqlite glue');
@@ -340,21 +340,21 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   }
 
   logStep('创建 AiaoRX 实例');
-  const entities = defineEntities(rxdb);
-  const database = new rxdb.RxDB({
+  const entities = defineEntities(rx);
+  const database = new rx.AiaoRx({
     dbName: 'dev-rx-miniprogram',
     context: { userId: 'mini-program-user' },
     entities: [entities.Todo, entities.RuntimeProbe, entities.BenchmarkTodo],
     multiInstance: false,
     sync: {
       local: { adapter: adapterPackage.ADAPTER_NAME },
-      type: rxdb.SyncType.None
+      type: rx.SyncType.None
     }
   });
   database.adapter(
     adapterPackage.ADAPTER_NAME,
     currentDatabase =>
-      new adapterPackage.RxDBAdapterWaSqliteMiniProgram(currentDatabase, {
+      new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(currentDatabase, {
         moduleFactory,
         host: runtime.host,
         wasmRuntime: runtime.wasmRuntime
@@ -364,7 +364,7 @@ export async function openMiniProgramRxdbDemo(runtime: MiniProgramRuntimeReferen
   logStep('连接数据库');
   const adapter = await database.connect(adapterPackage.ADAPTER_NAME);
   logStep('读取 SQLite 版本与跨启动持久化记录');
-  const demo = new MiniProgramRxdbDemo(database, entities, adapterPackage.ADAPTER_NAME);
+  const demo = new MiniProgramAiaoRxDemo(database, entities, adapterPackage.ADAPTER_NAME);
   activeDemo = demo;
   return {
     demo,

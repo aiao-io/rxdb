@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, HistoryItem, RxDBChange, UUID } from '@aiao/rx';
+import { AiaoRxChange, getAiaoRxEntityIdentityKey, HistoryItem, UUID } from '@aiao/rx';
 import { isNil } from '@aiao/utils';
 /**
  * 生成历史项的描述文本
@@ -7,7 +7,7 @@ import { isNil } from '@aiao/utils';
  * - 单条 INSERT/UPDATE/DELETE → 「创建 Foo」「更新 Foo」「删除 Foo」
  * - 事务（多条变更）→ 「事务: 创建2条, 更新3条」
  */
-export function generateHistoryDescription(changes: RxDBChange[]): string {
+export function generateHistoryDescription(changes: AiaoRxChange[]): string {
   if (changes.length === 1) {
     const change = changes[0];
     const action =
@@ -37,7 +37,7 @@ export function generateHistoryDescription(changes: RxDBChange[]): string {
  * @param changes - 属于同一事务的变更记录（至少一条）
  * @returns 结构化的历史项，包含描述、类型、状态等信息
  */
-export function createHistoryItem(changes: RxDBChange[]): HistoryItem {
+export function createHistoryItem(changes: AiaoRxChange[]): HistoryItem {
   const first_change = changes[0]!;
   const count = changes.length;
   const transactionId = first_change.transactionId ?? null;
@@ -47,7 +47,9 @@ export function createHistoryItem(changes: RxDBChange[]): HistoryItem {
   const type = transactionId ? 'TRANSACTION' : first_change.type;
   const changeId = changes.reduce((max, c) => (c.id > max ? c.id : max), changes[0].id);
   // createdAt 只到毫秒、不保证唯一；change id 是变更日志的序列号，带上它指纹才唯一（redo 栈按指纹出栈）
-  const fingerprint = [type, getRxDBEntityIdentityKey(first_change.entityId), createdAt.getTime(), changeId].join(':');
+  const fingerprint = [type, getAiaoRxEntityIdentityKey(first_change.entityId), createdAt.getTime(), changeId].join(
+    ':'
+  );
   const reverted = changes.some(c => isNil(c.revertChangeId) === false);
   const redoInvalidated = changes.some(c => isNil(c.redoInvalidatedAt) === false);
 
@@ -74,9 +76,9 @@ export function createHistoryItem(changes: RxDBChange[]): HistoryItem {
  * - 相同 transactionId 的连续变更合并为一个 HistoryItem
  * - 无 transactionId 的变更单独成为一个 HistoryItem
  */
-export function convertChangesToHistories(changes: RxDBChange[]): HistoryItem[] {
+export function convertChangesToHistories(changes: AiaoRxChange[]): HistoryItem[] {
   const histories: HistoryItem[] = [];
-  const next_transaction: RxDBChange[] = [];
+  const next_transaction: AiaoRxChange[] = [];
   let _transaction_id: UUID | undefined | null = undefined;
 
   changes.forEach(d => {

@@ -43,7 +43,7 @@ const recordingFilesystem = (record: { reads: string[]; writes: string[] }): Sto
   };
 };
 
-describe('RxdbFileStorage', () => {
+describe('AiaoRxFileStorage', () => {
   let rootHandle: MemoryDirectoryHandle;
 
   const expectNoTemporaryEntries = (): void => {
@@ -193,7 +193,7 @@ describe('RxdbFileStorage', () => {
    * 读取抛 `NotReadableError`。
    *
    * 而回滚流程恰恰是「先读快照 → 覆写文件 → 失败时用快照还原」——快照在覆写那一步就失效了，
-   * 回滚自身抛错，最终 OPFS 留新内容、RxDB 留旧 meta，正是 README 声称要避免的不一致。
+   * 回滚自身抛错，最终 OPFS 留新内容、AiaoRx 留旧 meta，正是 README 声称要避免的不一致。
    *
    * 既有测试替身的 `getFile()` 每次都从当前 blob 新建 File、永不失效，所以从未抓到；
    * 且 `restoreFileState` 的 `previous !== null` 分支在覆盖率里完全未覆盖。
@@ -1244,7 +1244,7 @@ describe('RxdbFileStorage', () => {
 
   it('should throw StorageUnavailableError when local adapter is missing', async () => {
     const { service } = createService();
-    service['rxdb'].config.sync = {};
+    service['rx'].config.sync = {};
     await expect(service.list()).rejects.toThrow('AiaoRX local adapter is required for storage plugin');
   });
 
@@ -1370,7 +1370,7 @@ describe('RxdbFileStorage', () => {
   });
 });
 
-describe('RxdbFileStorage.fetch (remote cache)', () => {
+describe('AiaoRxFileStorage.fetch (remote cache)', () => {
   let rootHandle: MemoryDirectoryHandle;
 
   const expectNoTemporaryEntries = (): void => {

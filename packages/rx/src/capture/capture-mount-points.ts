@@ -6,7 +6,7 @@
  * 调用的东西，看起来覆盖了全部 CRUD；漏掉的是同步、撤销、分支物化，而那几条路径根本不经
  * Repository，却恰恰是工作树里 `origin != 'local'` 的全部来源。
  *
- * **这份清单为什么归核心**：它随**核心的写原语**变——多一个 `RxDBAdapterLocalBase` 写方法就多
+ * **这份清单为什么归核心**：它随**核心的写原语**变——多一个 `AiaoRxAdapterLocalBase` 写方法就多
  * 一个挂载点，而按 `capture/index.ts` 立的那条线，随核心写原语变的东西归核心。
  * `@aiao/rx-plugin-working-tree` 那侧的同名导出是本模块的**转发**，不是平行的第二份声明；
  * 早先它是各写一遍的形态，形参名在两处手抄，核心改名不会让任何一处编译红。
@@ -88,31 +88,31 @@ type MountPointDetail = Omit<WorkingTreeCaptureMountPoint, 'method'>;
 const MOUNT_POINTS_BY_PRIMITIVE: Readonly<Record<keyof RawWritePrimitives, MountPointDetail>> = {
   transaction: {
     ordinal: 1,
-    host: 'RxDBAdapterLocalBase',
+    host: 'AiaoRxAdapterLocalBase',
     parameters: ['fun', 'transactionLog'],
     why: '普通 CRUD 与显式事务的共同入口，提供 FR-039 那四步所需的原子边界。'
   },
   mergeChanges: {
     ordinal: 2,
-    host: 'RxDBAdapterLocalBase',
+    host: 'AiaoRxAdapterLocalBase',
     parameters: ['actions', 'localChanges', 'disableTriggers'],
     why: 'restore / merge / 同步的实体应用都经这里；远端重载同名但语义相反，按形参序列区分。'
   },
   switchBranch: {
     ordinal: 3,
-    host: 'RxDBAdapterLocalBase',
+    host: 'AiaoRxAdapterLocalBase',
     parameters: ['options'],
     why: '分支物化、redo 失效标记、undo/redo 应用三条路径都改写业务投影，且都不经 Repository。'
   },
   upsertMany: {
     ordinal: 4,
-    host: 'RxDBAdapterLocalBase',
+    host: 'AiaoRxAdapterLocalBase',
     parameters: ['entityName', 'data'],
     why: '不经 rawQuery 也不经 transaction，4 步 bypass 判定够不到；不显式挂载就是一个敞口。'
   },
   deleteByIds: {
     ordinal: 4,
-    host: 'RxDBAdapterLocalBase',
+    host: 'AiaoRxAdapterLocalBase',
     parameters: ['entityName', 'ids'],
     why: '与 upsertMany 同一个敞口的删除侧；只堵住写入侧等于没堵。'
   }
@@ -156,7 +156,7 @@ function sameParameters(left: readonly string[], right: readonly string[]): bool
  * @example
  * ```ts
  * isWorkingTreeCaptureMountPoint({
- *   host: 'RxDBAdapterLocalBase',
+ *   host: 'AiaoRxAdapterLocalBase',
  *   method: 'mergeChanges',
  *   parameters: ['actions', 'localChanges', 'disableTriggers']
  * }); // true —— 本地重载

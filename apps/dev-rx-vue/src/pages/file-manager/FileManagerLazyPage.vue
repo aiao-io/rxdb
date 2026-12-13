@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useObservable } from '@vueuse/rxjs';
 import {
@@ -39,7 +39,7 @@ import { getFileIcon } from '../../app/utils/file-icons';
 import { pairVirtualRows } from '../../app/utils/virtual-rows';
 import { useShowHistory } from '../../app/composables/useShowHistory';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const { showHistory } = useShowHistory();
 const newName = ref('');
@@ -48,17 +48,17 @@ const loadingActions = ref<Set<string>>(new Set());
 const isDeleting = ref(false);
 const parentRef = ref<HTMLDivElement | null>(null);
 
-const history = computed(() => rxdb.versionManager.history(SortableFileLarge));
+const history = computed(() => rx.versionManager.history(SortableFileLarge));
 const histories = useObservable(history.value.histories$, { initialValue: [] });
 const undoCount = useObservable(history.value.undoCount$, { initialValue: 0 });
 const redoCount = useObservable(history.value.redoCount$, { initialValue: 0 });
 
-const store = useFileManagerLazyStore(rxdb);
+const store = useFileManagerLazyStore(rx);
 
 // 拖放判环用 store 已加载节点快照，避免重复订阅全表（lazy 模式 10k 节点会 OOM）；
 // 前后放置的邻居取目标所在父节点已加载的整组子节点。
 const dragDrop = useDragDrop<SortableFileLarge>(store.loadedNodes, {
-  repository: rxdb.entityManager.getRepository(SortableFileLarge),
+  repository: rx.entityManager.getRepository(SortableFileLarge),
   guardWrite: store.guardWrite,
   isFolder: node => node.type === 'folder',
   sortMode: store.sortMode,

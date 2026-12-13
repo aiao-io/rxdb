@@ -14,20 +14,20 @@
  *   在真实适配器里走的是 `transaction(..., false)`（不记事务日志）。所以断言口径是：
  *   QueryCache 只碰后两个 duck，前两条路一次都不亮。
  */
-import type { EntitySyncOverride, IRxDBAdapter, RuleGroup } from '@aiao/rx';
+import type { EntitySyncOverride, IAiaoRxAdapter, RuleGroup } from '@aiao/rx';
 import {
+  AiaoRx,
   Entity,
   ENTITY_STATIC_TYPES,
   EntityBase,
   isEntityMatchWhere,
   PropertyType,
-  RxDB,
   SyncType,
   type EntityUpdateData
 } from '@aiao/rx';
 import { delay, firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
+import { AiaoRxQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
 import { noPendingWriteOutbox } from './fixtures/pending-writes.js';
 
 @Entity({
@@ -99,7 +99,7 @@ const PUBLISHED: RuleGroup<CachedArticle> = {
 const createLocalAdapter = (initial: Row[] = []) => {
   const store = new Map(initial.map(item => [item.id, item]));
   // 真实行仓储返回的是**实体实例**（带状态机），统一 `Repository` 会对每行读状态。
-  // 只有 `rxdb.init()` 之后才拿得到 `entityManager`，所以这里留一个装配口。
+  // 只有 `rx.init()` 之后才拿得到 `entityManager`，所以这里留一个装配口。
   let toEntity: (data: Row) => Row = data => data;
 
   const repository = {
@@ -196,29 +196,29 @@ const createDatabase = (
 ) => {
   const local = createLocalAdapter(localRows);
   const remote = createRemoteAdapter(remoteRows, remoteDelayMs);
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     entities: [CachedArticle, VersionedArticle],
     sync: { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } },
     syncOverrides
   });
-  rxdb.adapter('sqlite', () => local.adapter as unknown as IRxDBAdapter);
-  rxdb.adapter('supabase', () => remote.adapter as unknown as IRxDBAdapter);
+  rx.adapter('sqlite', () => local.adapter as unknown as IAiaoRxAdapter);
+  rx.adapter('supabase', () => remote.adapter as unknown as IAiaoRxAdapter);
   // 读引擎搬进本包后不再由 `Repository` 直构造（US-025 B1）。这里直填槽位而不是
-  // `rxdb.plugin(rxDBPluginQueryCache())`：本用例只跑到 `init()`，而插件安装排在 `connect()`。
+  // `rx.plugin(aiaoRxPluginQueryCache())`：本用例只跑到 `init()`，而插件安装排在 `connect()`。
   // 出站队列是第二个槽，归 `@aiao/rx-plugin-sync`（US-025 阶段 D）——本用例不验离线写，
   // 桩答空集即可。
-  rxdb.queryCacheEngine(new RxDBQueryCacheEngineFactory());
-  rxdb.queryCacheOutbox(noPendingWriteOutbox);
-  rxdb.init();
+  rx.queryCacheEngine(new AiaoRxQueryCacheEngineFactory());
+  rx.queryCacheOutbox(noPendingWriteOutbox);
+  rx.init();
   // `Row` 是适配器口径的原始行（`updatedAt` 是 ISO 串），实体口径是 `Date`，两端在这里对接
   local.attach(
     data =>
-      rxdb.entityManager.createEntityRef(CachedArticle, data as unknown as EntityUpdateData<typeof CachedArticle>, {
+      rx.entityManager.createEntityRef(CachedArticle, data as unknown as EntityUpdateData<typeof CachedArticle>, {
         local: true
       }) as unknown as Row
   );
-  return { rxdb, local, remote };
+  return { rx, local, remote };
 };
 
 describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
@@ -240,9 +240,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     it('回源只包含命中 where 且本地缺失的 id，范围外的行一条都不拉', async () => {
       const ctx = build();
 
-      const result = await firstValueFrom(
-        ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED })
-      );
+      const result = await firstValueFrom(ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
 
       expect(ctx.remote.adapter.findByIds).toHaveBeenCalledWith('CachedArticle', ['a2', 'a3']);
       expect(ctx.local.adapter.upsertMany).toHaveBeenCalledTimes(1);
@@ -254,7 +252,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     it('本地已新鲜的那条不重复回源', async () => {
       const ctx = build();
 
-      await firstValueFrom(ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
+      await firstValueFrom(ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
       const pulled = vi.mocked(ctx.remote.adapter.findByIds).mock.calls[0][1];
 
       expect(pulled).not.toContain('a1');
@@ -263,7 +261,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     it('同步范围经 where 收窄：远端 fetchMetadata 收到原样的 RuleGroup', async () => {
       const ctx = build();
 
-      await firstValueFrom(ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
+      await firstValueFrom(ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
 
       expect(ctx.remote.adapter.fetchMetadata).toHaveBeenCalledWith('CachedArticle', PUBLISHED);
     });
@@ -283,7 +281,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
       const ctx = build();
 
       const first = await firstValueFrom(
-        ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED, localCacheFirst: true })
+        ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED, localCacheFirst: true })
       );
 
       // 远端元数据还在路上，结果已经交付 → 首发确实来自本地缓存
@@ -298,7 +296,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
       const ctx = build();
 
       await firstValueFrom(
-        ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED, localCacheFirst: true })
+        ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED, localCacheFirst: true })
       );
       await vi.waitFor(() => expect(ctx.local.adapter.upsertMany).toHaveBeenCalledTimes(1));
 
@@ -318,13 +316,13 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     });
 
     it('create 只落 upsertMany，不碰 mutations 也不碰本地行仓储的写方法', async () => {
-      const entity = ctx.rxdb.entityManager.createEntityRef(CachedArticle, {
+      const entity = ctx.rx.entityManager.createEntityRef(CachedArticle, {
         id: 'a9',
         title: 'a9',
         status: 'published'
       });
 
-      await ctx.rxdb.entityManager.getRepository(CachedArticle).create(entity);
+      await ctx.rx.entityManager.getRepository(CachedArticle).create(entity);
 
       expect(ctx.local.adapter.upsertMany).toHaveBeenCalledTimes(1);
       expect(ctx.local.adapter.mutations).not.toHaveBeenCalled();
@@ -333,13 +331,13 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     });
 
     it('remove 只落 deleteByIds，不碰 mutations 也不碰本地行仓储的 remove', async () => {
-      const entity = ctx.rxdb.entityManager.createEntityRef(
+      const entity = ctx.rx.entityManager.createEntityRef(
         CachedArticle,
         { id: 'a1', title: 'a1', status: 'published' },
         { local: true }
       );
 
-      await ctx.rxdb.entityManager.getRepository(CachedArticle).remove(entity);
+      await ctx.rx.entityManager.getRepository(CachedArticle).remove(entity);
 
       expect(ctx.local.adapter.deleteByIds).toHaveBeenCalledWith('CachedArticle', ['a1']);
       expect(ctx.local.adapter.mutations).not.toHaveBeenCalled();
@@ -347,7 +345,7 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     });
 
     it('孤儿清理走 deleteByIds，同样不进 mutations', async () => {
-      await firstValueFrom(ctx.rxdb.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
+      await firstValueFrom(ctx.rx.entityManager.getRepository(CachedArticle).find({ where: PUBLISHED }));
 
       expect(ctx.local.adapter.deleteByIds).toHaveBeenCalledWith('CachedArticle', ['orphan']);
       expect(ctx.local.adapter.mutations).not.toHaveBeenCalled();
@@ -355,13 +353,13 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
     });
 
     it('对照组：Full 实体的写仍经本地行仓储（版本化路径靠它进 changelog）', async () => {
-      const entity = ctx.rxdb.entityManager.createEntityRef(VersionedArticle, {
+      const entity = ctx.rx.entityManager.createEntityRef(VersionedArticle, {
         id: 'v1',
         title: 'v1',
         status: 'published'
       });
 
-      await ctx.rxdb.entityManager.getRepository(VersionedArticle).create(entity);
+      await ctx.rx.entityManager.getRepository(VersionedArticle).create(entity);
 
       expect(ctx.local.repository.create).toHaveBeenCalledTimes(1);
       expect(ctx.local.adapter.upsertMany).not.toHaveBeenCalled();
@@ -376,11 +374,11 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
           sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } }
         }
       ]);
-      const repository = ctx.rxdb.entityManager.getRepository(VersionedArticle);
+      const repository = ctx.rx.entityManager.getRepository(VersionedArticle);
 
       await firstValueFrom(repository.find({ where: PUBLISHED as RuleGroup<VersionedArticle> }));
       await repository.create(
-        ctx.rxdb.entityManager.createEntityRef(VersionedArticle, { id: 'v9', title: 'v9', status: 'published' })
+        ctx.rx.entityManager.createEntityRef(VersionedArticle, { id: 'v9', title: 'v9', status: 'published' })
       );
 
       expect(ctx.remote.adapter.fetchMetadata).toHaveBeenCalledWith('VersionedArticle', PUBLISHED);
@@ -396,11 +394,11 @@ describe('US-020 阶段 B：QueryCache 生产路径（AC#18 / AC#20）', () => {
       const ctx = createDatabase('QueryCacheOverrideOut', [], [row('a1', '2026-08-01T00:00:00.000Z')], 0, [
         { entity: CachedArticle, sync: { type: SyncType.None, local: { adapter: 'sqlite' } } }
       ]);
-      const repository = ctx.rxdb.entityManager.getRepository(CachedArticle);
+      const repository = ctx.rx.entityManager.getRepository(CachedArticle);
 
       await firstValueFrom(repository.find({ where: PUBLISHED }));
       await repository.create(
-        ctx.rxdb.entityManager.createEntityRef(CachedArticle, { id: 'a9', title: 'a9', status: 'published' })
+        ctx.rx.entityManager.createEntityRef(CachedArticle, { id: 'a9', title: 'a9', status: 'published' })
       );
 
       expect(ctx.local.repository.find).toHaveBeenCalled();

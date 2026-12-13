@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RuleGroup, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx, type RuleGroup } from '@aiao/rx';
 import {
   buildFormFields,
   createSchemaFromEntity,
@@ -40,8 +40,8 @@ export const queryFields: FieldMetadata[] = createSchemaFromEntity(metadata, {
  * 新建表单的基线：用实体构造函数实例化的草稿（与默认组件同一做法），保留实体默认值（如 `viewCount` 的 0）。
  * 控制器缺省的 `createDefaultFormData` 把未填字段置 null，直接拿去建实体会覆盖默认值并触发 NOT NULL 约束。
  */
-export const createBlankArticle = (rxdb: RxDB): EntityFormData =>
-  entityToFormData(rxdb.entityManager.instantiate(Article) as unknown as Record<string, unknown>, createFields);
+export const createBlankArticle = (rx: AiaoRx): EntityFormData =>
+  entityToFormData(rx.entityManager.instantiate(Article) as unknown as Record<string, unknown>, createFields);
 /** 详情的两个 Tab：可编辑字段与只读系统字段；label 存目录键，渲染时经 t() 翻译。 */
 export const detailTabs: DetailTab[] = [
   { key: 'basic', label: 'page.headless.tabBasic', type: 'form' },
@@ -87,11 +87,11 @@ export interface DetailSaveResult {
 
 const EMPTY_QUERY: RuleGroup = { combinator: 'and', rules: [] };
 
-/** 创建绑定到 RxDB 实例的 Article 数据源；键名与列表控制器的选项一致，页面直接展开传入。 */
-export function createArticleSource(rxdb: RxDB): EntityListControllerOptions<ArticleRecord> {
-  const repository = rxdb.entityManager.getRepository(Article);
+/** 创建绑定到 AiaoRx 实例的 Article 数据源；键名与列表控制器的选项一致，页面直接展开传入。 */
+export function createArticleSource(rx: AiaoRx): EntityListControllerOptions<ArticleRecord> {
+  const repository = rx.entityManager.getRepository(Article);
   return {
-    capabilities: deriveEntityCapabilities(metadata, { readOnly: rxdb.readOnly }),
+    capabilities: deriveEntityCapabilities(metadata, { readOnly: rx.readOnly }),
     async load({ query, sorts, page, pageSize, signal }) {
       const where = (query ?? EMPTY_QUERY) as RuleGroup<Article>;
       const aborted = fromEvent(signal, 'abort');
@@ -109,7 +109,7 @@ export function createArticleSource(rxdb: RxDB): EntityListControllerOptions<Art
       return { records: records as unknown as ArticleRecord[], total };
     },
     async onCreate(data) {
-      const article = rxdb.entityManager.instantiate(Article, data as Partial<Article>);
+      const article = rx.entityManager.instantiate(Article, data as Partial<Article>);
       return (await repository.create(article)) as unknown as ArticleRecord;
     },
     async onUpdate(record, changes) {

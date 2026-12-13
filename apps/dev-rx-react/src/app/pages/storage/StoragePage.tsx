@@ -1,6 +1,6 @@
 import { useI18n } from '@aiao/rx-i18n-react';
 import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import {
   fileError,
@@ -49,7 +49,7 @@ function buildUrlFromPath(path: string): string {
 
 export default function StoragePage(): React.JSX.Element {
   const { t, locale } = useI18n();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const navigate = useNavigate();
   const params = useParams();
   const routePath = normalizeRoutePath(params['*']);
@@ -104,7 +104,7 @@ export default function StoragePage(): React.JSX.Element {
     refresh,
     refreshRef,
     setCurrentPathImmediate
-  } = useStorageBrowser(rxdb, showToast);
+  } = useStorageBrowser(rx, showToast);
   const entries = useMemo(() => orderFileEntries(listedEntries, locale), [listedEntries, locale]);
   const { clearSelection, handleEntryClick, selectedPaths, selectionBox, startBoxSelection } =
     useStorageSelection(entries);
@@ -114,7 +114,7 @@ export default function StoragePage(): React.JSX.Element {
     handleUpload,
     handleUploadFolder
   } = useStorageTransfer({
-    rxdb,
+    rx,
     currentPath: () => currentPathRef.current,
     findExistingFileEntry,
     refresh: path => refresh(path ?? currentPathRef.current),
@@ -267,7 +267,7 @@ export default function StoragePage(): React.JSX.Element {
     if (!name) return;
 
     try {
-      await rxdb.storage.createDirectory(name, { path: currentPathRef.current });
+      await rx.storage.createDirectory(name, { path: currentPathRef.current });
       setShowNewFolder(false);
       setNewFolderName('');
       showToast(fileMessage('file.folderCreated'), 'success');
@@ -282,9 +282,9 @@ export default function StoragePage(): React.JSX.Element {
 
     try {
       if (renameDialog.entry.kind === 'file' && renameDialog.entry.meta) {
-        await rxdb.storage.rename(renameDialog.entry.meta.id, renameDialog.newName.trim());
+        await rx.storage.rename(renameDialog.entry.meta.id, renameDialog.newName.trim());
       } else {
-        await rxdb.storage.renameDirectory(renameDialog.entry.path, renameDialog.newName.trim());
+        await rx.storage.renameDirectory(renameDialog.entry.path, renameDialog.newName.trim());
       }
 
       setRenameDialog({ show: false, entry: null, newName: '' });
@@ -428,7 +428,7 @@ export default function StoragePage(): React.JSX.Element {
     }
 
     try {
-      await rxdb.storage.clear('/');
+      await rx.storage.clear('/');
       clearSelection();
       setPreviewEntry(null);
       showToast(fileMessage('file.clearSuccess'), 'success');

@@ -7,7 +7,7 @@
  * `body['limit']` 抛 `TypeError`（兜底成 500），数组被当成「没带任何参数」的空查询接受
  * （200，返回种子数据）。两者都不是本协议端点要求的参数对象，应统一回 400。
  *
- * 用真实 `createDemoServer`（RxDB + pglite 落盘）起服务，不 mock handler——与
+ * 用真实 `createDemoServer`（AiaoRx + pglite 落盘）起服务，不 mock handler——与
  * `server.spec.ts` 同一套夹具。
  */
 

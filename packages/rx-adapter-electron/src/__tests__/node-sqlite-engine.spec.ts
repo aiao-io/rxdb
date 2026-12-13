@@ -4,7 +4,7 @@ import {
   WATCH_TABLES,
   type SqliteChangeEvent
 } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -92,7 +92,7 @@ describe('NodeSqliteEngine.open', () => {
       engine.execute('DELETE FROM notes_fts_data');
       expect.unreachable('should have refused to modify the shadow table');
     } catch (error) {
-      expect((error as RxDBAdapterDesktopError).code).toBe('statement_failed');
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('statement_failed');
       expect((error as Error).message).toContain('may not be modified');
     }
     expect(engine.execute("SELECT body FROM notes_fts WHERE notes_fts MATCH 'indexed'").results[0]?.rows).toEqual([
@@ -104,7 +104,7 @@ describe('NodeSqliteEngine.open', () => {
   it('reports open_failed without leaving an empty database behind', () => {
     const filePath = join(workspace, 'missing-dir', 'app.sqlite3');
     expect(() => NodeSqliteEngine.open({ filePath, dbName: 'app.sqlite3', onChange: () => undefined })).toThrowError(
-      RxDBAdapterDesktopError
+      AiaoRxAdapterDesktopError
     );
     expect(existsSync(filePath)).toBe(false);
   });
@@ -116,7 +116,7 @@ describe('NodeSqliteEngine.open', () => {
       NodeSqliteEngine.open({ filePath, dbName: 'not-a-db.sqlite3', onChange: () => undefined });
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect((error as RxDBAdapterDesktopError).code).toBe('database_corrupted');
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('database_corrupted');
     }
   });
 });
@@ -128,8 +128,8 @@ describe('NodeSqliteEngine file scope', () => {
       engine.execute(sql);
       expect.unreachable(`should have denied: ${sql}`);
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-      expect((error as RxDBAdapterDesktopError).code).toBe('permission_denied');
+      expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('permission_denied');
     }
   };
 
@@ -142,7 +142,7 @@ describe('NodeSqliteEngine file scope', () => {
 
     expect(existsSync(escaped)).toBe(false);
     // 附加库真被拒了，命名空间就不该存在；否则后续语句仍能写出去
-    expect(() => engine.execute('CREATE TABLE escaped.proof (value TEXT)')).toThrowError(RxDBAdapterDesktopError);
+    expect(() => engine.execute('CREATE TABLE escaped.proof (value TEXT)')).toThrowError(AiaoRxAdapterDesktopError);
     expect(existsSync(escaped)).toBe(false);
   });
 
@@ -157,7 +157,7 @@ describe('NodeSqliteEngine file scope', () => {
 
     const engine = openEngine();
     expectDenied(engine, `ATTACH DATABASE '${sqlPath(victimPath)}' AS victim`);
-    expect(() => engine.execute('SELECT value FROM victim.secret')).toThrowError(RxDBAdapterDesktopError);
+    expect(() => engine.execute('SELECT value FROM victim.secret')).toThrowError(AiaoRxAdapterDesktopError);
 
     expect(readFileSync(victimPath).equals(before)).toBe(true);
   });

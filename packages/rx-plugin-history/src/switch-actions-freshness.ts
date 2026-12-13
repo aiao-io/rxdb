@@ -14,8 +14,8 @@
  * Admin 的阶段 0 技术验证（V4）在浏览器里踩中这段窗口：整段落在 `switchBranch()` 进行中的保存，106 次里 36 次既不在
  * 主干也不在分支上。
  */
-import type { RxDB, SwitchVersionActions, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
-import { RxDBBranch, RxDBChange, RxDBError } from '@aiao/rx';
+import type { AiaoRx, SwitchVersionActions, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxChange, AiaoRxError } from '@aiao/rx';
 import { compute_switch_branch_actions } from './switch-branch-actions.js';
 import { keep_table_set_actions } from './table-set-scope.js';
 
@@ -35,7 +35,7 @@ export const MAX_SWITCH_ACTION_ATTEMPTS = 5;
  * `switchBranch()` 自己接住它，按 {@link BranchSwitchInterruptedError.fresh} 重来；连续
  * {@link MAX_SWITCH_ACTION_ATTEMPTS} 次都这样才原样抛给调用方。调用方收到时分支没有切换、没有任何写入丢失，可以直接重试。
  */
-export class BranchSwitchInterruptedError extends RxDBError {
+export class BranchSwitchInterruptedError extends AiaoRxError {
   /**
    * @param targetBranchId - 没切成的目标分支
    * @param attempts - 已经试了几次
@@ -68,7 +68,7 @@ export const switch_actions_fingerprint = (actions: SwitchVersionActions): strin
       inserts: [...actions.inserts].sort(([a], [b]) => a.localeCompare(b)),
       updates: [...actions.updates].sort(([a], [b]) => a.localeCompare(b)),
       deletes: [...actions.deletes].sort(([a], [b]) => a.localeCompare(b)),
-      sequence: actions.updateRxDBChangeSequence ?? null
+      sequence: actions.updateAiaoRxChangeSequence ?? null
     },
     (_key, value: unknown) => (typeof value === 'bigint' ? `${value}n` : value)
   );
@@ -86,7 +86,7 @@ export interface SwitchActionsFreshnessPlan {
 /**
  * 在切换事务里核对要套用的增量仍然对得上现场，对不上就抛 {@link BranchSwitchInterruptedError}（带新增量）。
  *
- * @param rxdb - 实例
+ * @param rx - 实例
  * @param executor - 切换事务的执行器
  * @param planned - 要套用的增量（已按表集筛过）
  * @param plan - 目标、起点与表集
@@ -96,18 +96,18 @@ export interface SwitchActionsFreshnessPlan {
  * @internal
  */
 export const assert_switch_actions_fresh = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   executor: TransactionExecutor,
   planned: SwitchVersionActions,
   plan: SwitchActionsFreshnessPlan,
   attempt: number
 ): Promise<void> => {
   const readers = {
-    branchRepository: executor.getRepository(RxDBBranch),
-    changeRepository: executor.getRepository(RxDBChange)
+    branchRepository: executor.getRepository(AiaoRxBranch),
+    changeRepository: executor.getRepository(AiaoRxChange)
   };
   const fresh = keep_table_set_actions(
-    rxdb,
+    rx,
     await compute_switch_branch_actions(readers, plan.branchId, plan.fromBranchId),
     plan.tableSet
   );

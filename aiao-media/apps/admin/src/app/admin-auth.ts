@@ -94,7 +94,7 @@ async function defaultFactory(config: AdminSupabaseConfig): Promise<AdminSupabas
  *
  * @param config - 账号服务地址与公开 Key
  * @param accessToken - 返回当前管理员普通 JWT；会话失效时应抛错
- * @returns 只用于 RxDB 远端适配器的客户端，不持久化会话、不刷新令牌
+ * @returns 只用于 AiaoRx 远端适配器的客户端，不持久化会话、不刷新令牌
  */
 export function createAdminSupabaseSyncClient(
   config: AdminSupabaseConfig,

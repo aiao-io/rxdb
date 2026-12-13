@@ -9,10 +9,10 @@
  * 「同规模空闲数据库」的基线，不计入新增。
  */
 import {
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupArchiveWriter,
   RX_BACKUP_CHUNK_SIZE,
-  RxDBBackupArchiveReader,
-  RxDBBackupArchiveWriter,
-  type RxDBBackupManifest
+  type AiaoRxBackupManifest
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
@@ -27,7 +27,7 @@ import {
 const DIR_MODE = 0o040000;
 const FILE_MODE = 0o100000;
 
-const MANIFEST: RxDBBackupManifest = {
+const MANIFEST: AiaoRxBackupManifest = {
   format: 'rx-backup',
   formatVersion: 1,
   createdAt: '2026-09-27T00:00:00.000Z',
@@ -118,14 +118,14 @@ const pipe = async (size: number): Promise<Meter> => {
   const channel = new TransformStream<Uint8Array, Uint8Array>();
   const produce = (async () => {
     const writer = channel.writable.getWriter();
-    const archive = new RxDBBackupArchiveWriter(writer);
+    const archive = new AiaoRxBackupArchiveWriter(writer);
     await archive.writeManifest(MANIFEST);
     await writeDataDirSnapshot(walkEmscriptenDataDir(virtualSourceFs(size, meter)), archive);
     const trailer = await archive.finish();
     await writer.close();
     return trailer;
   })();
-  const reader = new RxDBBackupArchiveReader(channel.readable.getReader());
+  const reader = new AiaoRxBackupArchiveReader(channel.readable.getReader());
   await reader.readManifest();
   const [trailer, restored] = await Promise.all([produce, restoreDataDirEntries(countingTargetFs(meter), reader)]);
   expect(restored).toEqual(trailer);

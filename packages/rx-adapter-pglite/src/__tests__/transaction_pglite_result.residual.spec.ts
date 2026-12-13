@@ -1,16 +1,16 @@
-import { getEntityMetadata, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, getEntityMetadata, getEntityStatus, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { PGliteExecuteResult, transaction_pglite_result } from '../transaction_pglite_result.js';
 
 describe('transaction_pglite_result residual computed/forcedUpdate', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       context: { userId: 'userId' },
       dbName: `transaction-pglite-residual-${Date.now()}`,
       entities: [MenuLarge],
@@ -20,15 +20,15 @@ describe('transaction_pglite_result residual computed/forcedUpdate', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    db.use(rxDBPluginTree);
-    db.adapter('pglite', async d => new RxDBAdapterPGlite(d, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.use(aiaoRxPluginTree);
+    db.adapter('pglite', async d => new AiaoRxAdapterPGlite(d, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('updates computed properties even when forcedUpdate is false', async () => {

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityStatus } from '../../entity/entity-status.js';
 import { ENTITY_STATIC_TYPES, type UUID } from '../../entity/entity.interface.js';
 import { setSafeObjectKey } from '../../entity/entity.utils.js';
 import { RepositoryBase } from '../../repository/RepositoryBase.js';
 import { STATUS } from '../../rx.private.js';
-import { RxDB } from '../../RxDB.js';
 
 class TestEntity {
   static [ENTITY_STATIC_TYPES] = { idType: '' as string };
@@ -18,8 +18,8 @@ class TestEntity {
 }
 
 class TestRepository extends RepositoryBase<typeof TestEntity> {
-  constructor(rxdb: RxDB) {
-    super(rxdb, TestEntity);
+  constructor(rx: AiaoRx) {
+    super(rx, TestEntity);
   }
 }
 
@@ -48,10 +48,10 @@ const asEntityUpdate = (update: Partial<TestEntity>): TestEntity => update as Te
  * （`patch` getter 比较的是 proxyTarget 与 origin，指向同一对象即可正确算出差异）。
  */
 const attachStatus = <T extends TestEntity>(
-  rxdb: RxDB,
+  rx: AiaoRx,
   entity: T
 ): T & { [STATUS]: EntityStatus<typeof TestEntity> } => {
-  const status = new EntityStatus<typeof TestEntity>(rxdb, {
+  const status = new EntityStatus<typeof TestEntity>(rx, {
     target: entity
   } as unknown as ConstructorParameters<typeof EntityStatus<typeof TestEntity>>[1]);
   setSafeObjectKey(status, 'proxyTarget', entity);
@@ -67,18 +67,18 @@ const createMockEntityManager = () => ({
 type MockEntityManager = ReturnType<typeof createMockEntityManager>;
 
 describe('RepositoryBase', () => {
-  let mockRxDB: RxDB;
+  let mockAiaoRx: AiaoRx;
   let mockEntityManager: MockEntityManager;
   let repository: TestRepository;
 
   beforeEach(() => {
     mockEntityManager = createMockEntityManager();
 
-    mockRxDB = {
+    mockAiaoRx = {
       entityManager: mockEntityManager
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    repository = new TestRepository(mockRxDB);
+    repository = new TestRepository(mockAiaoRx);
   });
 
   describe('构造函数', () => {
@@ -156,7 +156,7 @@ describe('RepositoryBase', () => {
 
   describe('updateEntity', () => {
     it('净实体：整行覆盖并把基线推到新值', () => {
-      const entity = attachStatus(mockRxDB, createEntity({ name: 'Old Name' }));
+      const entity = attachStatus(mockAiaoRx, createEntity({ name: 'Old Name' }));
 
       repository.updateEntity(entity, asEntityUpdate({ name: 'New Name' }));
 
@@ -170,7 +170,7 @@ describe('RepositoryBase', () => {
     it('脏实体：保留本地未保存的编辑，只把基线前移', () => {
       // 回归：以前这里无条件 replace，用户改了一半的字段会被写进基线后清空，
       // UI 看起来没变，下一次 save() 静默 no-op，编辑永久丢失。
-      const entity = attachStatus(mockRxDB, createEntity({ name: 'Old Name', value: 1 }));
+      const entity = attachStatus(mockAiaoRx, createEntity({ name: 'Old Name', value: 1 }));
       // 模拟 proxy set 陷阱走过一遍：写值 + 标脏（单测不经代理，两步得自己做）
       entity.name = '用户改到一半';
       entity[STATUS].markChanged('name');
@@ -187,7 +187,7 @@ describe('RepositoryBase', () => {
     });
 
     it('应处理部分更新：未出现在 update 里的字段保持不变', () => {
-      const entity = attachStatus(mockRxDB, createEntity({ name: 'Old', value: 100 }));
+      const entity = attachStatus(mockAiaoRx, createEntity({ name: 'Old', value: 100 }));
 
       repository.updateEntity(entity, asEntityUpdate({ name: 'Updated' }));
 
@@ -197,7 +197,7 @@ describe('RepositoryBase', () => {
     });
 
     it('应将更新属性展开到实体（含 update 带来的新字段）', () => {
-      const entity = attachStatus(mockRxDB, createEntity({ name: 'Original' }));
+      const entity = attachStatus(mockAiaoRx, createEntity({ name: 'Original' }));
       const update = asEntityUpdate({ id: TEST_ID, name: 'Modified', extra: 'field' });
 
       repository.updateEntity(entity, update);
@@ -207,7 +207,7 @@ describe('RepositoryBase', () => {
     });
 
     it('应清空上一轮的本地 patch 历史', () => {
-      const entity = attachStatus(mockRxDB, createEntity({ name: 'Name' }));
+      const entity = attachStatus(mockAiaoRx, createEntity({ name: 'Name' }));
       entity[STATUS].checkChange();
       expect(entity[STATUS].patches).toHaveLength(1);
 

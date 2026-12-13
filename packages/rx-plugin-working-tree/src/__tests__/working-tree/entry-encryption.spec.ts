@@ -39,15 +39,15 @@
 import type { EntityManager, EntityMetadata } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
   getEntityMetadata,
   PropertyType,
   RX_CHANGE_VALUE_ENVELOPE_KEY,
-  RxDB,
-  RxDBBranch,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createWorkingTreeCapturePort, fingerprintOf } from '../../working-tree/capture-runtime.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
@@ -134,15 +134,15 @@ const errorSurfaceOf = (error: unknown): string => {
 };
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-entry-encryption-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -166,7 +166,7 @@ interface Scene {
  */
 function scene(options: { readonly withState?: boolean } = {}): Scene {
   const probe = createCommitGraphProbe();
-  probe.seed(RxDBBranch, [
+  probe.seed(AiaoRxBranch, [
     { id: BRANCH_ID, local: true, remote: false, activated: true, activeKey: ACTIVE_BRANCH_KEY }
   ]);
   probe.seed(WorkingTreeActivationState, [

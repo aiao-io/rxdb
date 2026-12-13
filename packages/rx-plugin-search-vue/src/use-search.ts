@@ -106,7 +106,7 @@ export interface UseSearchReturn {
  * <template><input v-model="query" /></template>
  * ```
  *
- * @param source - 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）；
+ * @param source - 暴露 `search()` 方法的数据源（`AiaoRx` / `RxCollection`）；
  *   接受值 / `Ref` / getter，解析值变化时重建 handle
  * @param options - 单次调用级 {@link SearchOptions}；接受值 / `Ref` / getter，
  *   语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle

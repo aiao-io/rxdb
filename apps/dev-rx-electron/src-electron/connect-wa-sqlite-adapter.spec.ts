@@ -92,19 +92,19 @@ describe('connectWithOpfsFallback', () => {
     expect(source).not.toMatch(/\.connect\(/);
   });
 
-  // 拆卸归 provideRxDB：source 是工厂，工厂产出的实例由它在注入器销毁时 disconnectAll()。
+  // 拆卸归 provideAiaoRx：source 是工厂，工厂产出的实例由它在注入器销毁时 disconnectAll()。
   // 建库模块或服务再补一刀就是两次断开 —— 第二次落在已经关掉的连接上。
   it.each([
     '../src/app/setup_rx_wa-sqlite.ts',
     '../src/app/setup_rx_desktop.ts',
     '../src/app/services/local-database.service.ts'
-  ])('%s leaves teardown to provideRxDB', file => {
+  ])('%s leaves teardown to provideAiaoRx', file => {
     const source = readFileSync(resolve(import.meta.dirname, file), 'utf8');
     expect(source).not.toContain('shutdownDatabase');
     expect(source).not.toContain('DestroyRef');
   });
 
-  // 建库 Promise 只能有一份：provideRxDB 的工厂与 LocalDatabaseService.start() 是两个
+  // 建库 Promise 只能有一份：provideAiaoRx 的工厂与 LocalDatabaseService.start() 是两个
   // 并发跑的 app initializer（Angular 用 Promise.all），各建各的就成了两个实例 ——
   // 页面读到的状态属于其中一个，数据却写进另一个。
   it('memoises the database handle so both initializers share one instance', () => {

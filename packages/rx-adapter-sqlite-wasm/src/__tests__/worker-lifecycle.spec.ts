@@ -11,14 +11,14 @@
  * SWM-002 / SWM-010 的回归断言也保留在本文件，确保生命周期修复落在真实线程上。
  */
 
-import { Entity, ENTITY_LOCAL_CREATE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, ENTITY_LOCAL_CREATE_EVENT, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import type { SqliteBlankDatabase, SqliteChangeEvent, SqliteClientLike } from '@aiao/rx-adapter-sqlite-core';
 import { releaseComlinkProxy, SQLiteChangeType, wrapWithComlink } from '@aiao/rx-adapter-sqlite-core';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { proxy, releaseProxy } from 'comlink';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 import { createSqliteClient } from '../create_sqlite_client.js';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
 import type { LoadModuleOptions } from '../sqlite.interface.js';
 import { SqliteClient } from '../SqliteClient.js';
 
@@ -344,7 +344,7 @@ class WorkerNote extends EntityBase {
 }
 
 describe('SWM-006 · 适配器走真实 Worker 的端到端路径', () => {
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   afterEach(async () => {
     const pending = databases.splice(0);
@@ -352,17 +352,17 @@ describe('SWM-006 · 适配器走真实 Worker 的端到端路径', () => {
   });
 
   it('connect → 建表 → 写入 → 读回全程跨线程，且变更事件经 proxy 回调回到主线程', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `swm006-adapter-${Math.random().toString(36).slice(2, 8)}`,
       context: { userId: 'userId' },
       entities: [WorkerNote],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'sqlite-wasm',
       async database =>
-        new RxDBAdapterSqlite(database, {
+        new AiaoRxAdapterSqlite(database, {
           vfs: 'memory',
           batchTimeout: 1,
           wasmUrl: sqliteWasmUrl,
@@ -372,10 +372,10 @@ describe('SWM-006 · 适配器走真实 Worker 的端到端路径', () => {
     );
 
     const created: unknown[] = [];
-    rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, event => created.push(event));
+    rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, event => created.push(event));
 
-    await rxdb.connect('sqlite-wasm');
-    const adapter = (await rxdb.getAdapter('sqlite-wasm')) as RxDBAdapterSqlite;
+    await rx.connect('sqlite-wasm');
+    const adapter = (await rx.getAdapter('sqlite-wasm')) as AiaoRxAdapterSqlite;
 
     const note = new WorkerNote();
     note.label = 'written-across-the-thread-boundary';
@@ -384,7 +384,7 @@ describe('SWM-006 · 适配器走真实 Worker 的端到端路径', () => {
     const rows = await adapter.query('SELECT label FROM "swm006$worker_note";');
     expect(rows.results[0].rows).toEqual([['written-across-the-thread-boundary']]);
 
-    // `RxDBAdapterSqliteBase#ensureClientEventListeners` 用 comlink `proxy()` 注册回调；
+    // `AiaoRxAdapterSqliteBase#ensureClientEventListeners` 用 comlink `proxy()` 注册回调；
     // 回调是主线程的闭包，被 Worker 里的 update_hook 反向调用。这条链断掉的话
     // 一切写入照常成功、只是活查询永远不刷新——正是 mock 门禁看不见的那类失效。
     await vi.waitFor(() => expect(created.length).toBeGreaterThan(0));

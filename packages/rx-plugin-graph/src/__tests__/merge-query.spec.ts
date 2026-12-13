@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData,
   PropertyType,
-  QueryTask,
-  RxDB,
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData
+  QueryTask
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
@@ -30,7 +30,7 @@ const node = Object.assign(Object.create(GraphMergeUnitNode.prototype) as GraphM
   label: 'node'
 });
 const recordAt = new Date('2026-07-10T00:00:00.000Z');
-const createEvent: RxDBEntityLocalCreatedEventData<typeof GraphMergeUnitNode> = {
+const createEvent: AiaoRxEntityLocalCreatedEventData<typeof GraphMergeUnitNode> = {
   type: 'INSERT',
   namespace: 'public',
   entity: ENTITY_NAME,
@@ -40,7 +40,7 @@ const createEvent: RxDBEntityLocalCreatedEventData<typeof GraphMergeUnitNode> = 
   inversePatch: null,
   recordAt
 };
-const updateEvent: RxDBEntityLocalUpdatedEventData<typeof GraphMergeUnitNode> = {
+const updateEvent: AiaoRxEntityLocalUpdatedEventData<typeof GraphMergeUnitNode> = {
   type: 'UPDATE',
   namespace: 'public',
   entity: ENTITY_NAME,
@@ -50,7 +50,7 @@ const updateEvent: RxDBEntityLocalUpdatedEventData<typeof GraphMergeUnitNode> = 
   inversePatch: { label: 'before' },
   recordAt
 };
-const removeEvent: RxDBEntityLocalRemovedEventData<typeof GraphMergeUnitNode> = {
+const removeEvent: AiaoRxEntityLocalRemovedEventData<typeof GraphMergeUnitNode> = {
   type: 'DELETE',
   namespace: 'public',
   entity: ENTITY_NAME,
@@ -75,22 +75,22 @@ const createTask = (type: QueryType, whereId?: typeof OTHER_ID) => {
         }
       }
     : { entityId: NODE_ID };
-  const rxdb = {
+  const rx = {
     schemaManager: {
       getEntityMetadata: vi.fn(() => undefined)
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   // RXD-017 之后 queryNeedRefreshUpdate 内部靠 task.serialize 把 UPDATE 事件的增量 patch
   // 重建成完整实体（UpdateDataCache），这里必须提供，否则 merge_update 走到该分支就会
   // TypeError: task.serialize is not a function ——不是伪造数据，是补齐 QueryTask 契约。
-  const serialize = vi.fn((event: RxDBEntityLocalUpdatedEventData<typeof GraphMergeUnitNode>) =>
+  const serialize = vi.fn((event: AiaoRxEntityLocalUpdatedEventData<typeof GraphMergeUnitNode>) =>
     Object.assign(Object.create(GraphMergeUnitNode.prototype) as GraphMergeUnitNode, node, event.patch)
   );
   const task = {
     type,
     options,
     entityType: GraphMergeUnitNode,
-    rxdb,
+    rx,
     resultEntityIds: new Set(),
     resultEntitySet: new Set(),
     refresh,
@@ -147,19 +147,19 @@ describe('graph query merge hooks', () => {
       type: 'INSERT',
       patch: { sourceId: NODE_ID, targetId: OTHER_ID },
       inversePatch: null
-    } as unknown as RxDBEntityLocalCreatedEventData<typeof GraphMergeUnitNode>;
+    } as unknown as AiaoRxEntityLocalCreatedEventData<typeof GraphMergeUnitNode>;
     const edgeUpdate = {
       ...edgeBase,
       type: 'UPDATE',
       patch: { weight: 2 },
       inversePatch: { weight: 1 }
-    } as unknown as RxDBEntityLocalUpdatedEventData<typeof GraphMergeUnitNode>;
+    } as unknown as AiaoRxEntityLocalUpdatedEventData<typeof GraphMergeUnitNode>;
     const edgeRemove = {
       ...edgeBase,
       type: 'DELETE',
       patch: null,
       inversePatch: { sourceId: NODE_ID, targetId: OTHER_ID }
-    } as unknown as RxDBEntityLocalRemovedEventData<typeof GraphMergeUnitNode>;
+    } as unknown as AiaoRxEntityLocalRemovedEventData<typeof GraphMergeUnitNode>;
 
     it('带 where 的图查询在边新增时必须刷新', () => {
       const scoped = createTask('findNeighbors', OTHER_ID);
@@ -192,7 +192,7 @@ describe('graph query merge hooks', () => {
       const foreignEdge = {
         ...edgeCreate,
         entity: 'SomeOtherNode_edges'
-      } as unknown as RxDBEntityLocalCreatedEventData<typeof GraphMergeUnitNode>;
+      } as unknown as AiaoRxEntityLocalCreatedEventData<typeof GraphMergeUnitNode>;
       merge_create(scoped.task, [foreignEdge]);
       expect(scoped.refresh).not.toHaveBeenCalled();
     });

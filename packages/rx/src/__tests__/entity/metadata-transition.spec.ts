@@ -235,7 +235,7 @@ describe('transitionMetadata — 实体级配置沿原型链继承', () => {
     const sync = { type: SyncType.None, local: { adapter: 'local' } } satisfies SyncOptions;
     const meta = transitionMetadata(child(), [ancestor({ sync })]);
 
-    // `Repository.ts` 取的是 `metadata.sync || rxdb.config.sync`：继承断链会让子类
+    // `Repository.ts` 取的是 `metadata.sync || rx.config.sync`：继承断链会让子类
     // 静默掉回全局同步配置 —— 基类说「只存本地」，子类却把数据推到远端
     expect(meta.sync).toEqual(sync);
   });

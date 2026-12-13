@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { I18n, type MessageCatalog } from '@aiao/rx-i18n';
 
 import { DESKTOP_MESSAGES_EN } from './messages-en';
@@ -51,9 +51,9 @@ export const shouldAwaitZhCatalog = (language: string): boolean => /^zh([-_]|$)/
  * 英文目录随包静态注册；zh 目录 chunk 就绪后异步注册（`changes$` 触发响应式绑定重算，界面跟随刷新）。
  * 首屏渲染前必须 await init()；init 由桌面页排在 DesktopData.ready 之后执行（见 desktop-page.ts）。
  */
-export function createDesktopI18n(rxdb: RxDB): I18n {
+export function createDesktopI18n(rx: AiaoRx): I18n {
   const i18n = new I18n({
-    rxdb,
+    rx,
     defaultLocale: DESKTOP_DEFAULT_LOCALE,
     namespace: DESKTOP_I18N_NAMESPACE,
     catalogs: DESKTOP_CATALOGS_EN
@@ -67,8 +67,8 @@ export function createDesktopI18n(rxdb: RxDB): I18n {
 let desktopI18n: I18n | undefined;
 
 /** 页面级单例：provideI18n 的工厂与退出清理共用同一个运行时。 */
-export function getDesktopI18n(rxdb: RxDB): I18n {
-  desktopI18n ??= createDesktopI18n(rxdb);
+export function getDesktopI18n(rx: AiaoRx): I18n {
+  desktopI18n ??= createDesktopI18n(rx);
   return desktopI18n;
 }
 

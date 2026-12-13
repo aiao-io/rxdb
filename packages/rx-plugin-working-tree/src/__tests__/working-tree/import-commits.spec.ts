@@ -23,7 +23,7 @@
 import {
   createEntitySyncResolver,
   getEntityMetadata,
-  parseRxDBChangeKey,
+  parseAiaoRxChangeKey,
   SyncType,
   takeDeclaredWrite,
   WorktreeTableSet,
@@ -264,7 +264,7 @@ const writeStatementsOf = (scene: WorkingTreeScene): string[] => scene.probe.sta
 const bucketOf = (bucket: ReadonlyMap<string, SwitchVersionChange>): Record<string, unknown> =>
   Object.fromEntries(
     [...bucket].map(([key, change]) => {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(key);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(key);
       return [`${namespace}:${entity}:${String(entityId)}`, { patch: change.patch, inversePatch: change.inversePatch }];
     })
   );

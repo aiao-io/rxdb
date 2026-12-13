@@ -4,7 +4,7 @@
  * @module __tests__/tauri-host-transport
  */
 
-import { RxDBAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createTauriHostTransport,
@@ -266,7 +266,7 @@ describe('createTauriHostTransport', () => {
 
   /**
    * 🟡 评审 #13：`invoke` 的 reject 此前原样透传，于是宿主忘了 `generate_handler!` 时
-   * `rxdb.connect()` 以一个**没有错误码**的裸字符串失败，README 写的
+   * `rx.connect()` 以一个**没有错误码**的裸字符串失败，README 写的
    * `error.code === 'host_unavailable'` 分支永远走不到。
    */
   it('turns an invoke rejection into host_unavailable and keeps the original cause', async () => {
@@ -279,9 +279,9 @@ describe('createTauriHostTransport', () => {
       (reason: unknown) => reason
     );
 
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((error as RxDBAdapterDesktopError).code).toBe('host_unavailable');
-    expect((error as RxDBAdapterDesktopError).cause).toBe(failure);
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((error as AiaoRxAdapterDesktopError).code).toBe('host_unavailable');
+    expect((error as AiaoRxAdapterDesktopError).cause).toBe(failure);
   });
 
   /**
@@ -298,8 +298,8 @@ describe('createTauriHostTransport', () => {
       (reason: unknown) => reason
     );
 
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((error as RxDBAdapterDesktopError).code).toBe('host_internal_error');
-    expect((error as RxDBAdapterDesktopError).cause).toBe(failure);
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((error as AiaoRxAdapterDesktopError).code).toBe('host_internal_error');
+    expect((error as AiaoRxAdapterDesktopError).cause).toBe(failure);
   });
 });

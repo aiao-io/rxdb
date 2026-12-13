@@ -7,7 +7,7 @@
  * 手写比维护 codegen 工具链更划算。
  */
 
-import { RxDBEntityId, UUID } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, UUID } from '../entity/entity.interface.js';
 import {
   CountOptions,
   FindAllOptions,
@@ -32,29 +32,29 @@ import {
   RelationStringRules,
   RelationUUIDRules
 } from '../repository/relation-query.interface.js';
-import { RxDBBranch } from './branch.js';
-import { RxDBChange } from './change.js';
-import { RxDBMigration } from './migration.js';
-import { RxDBSync } from './sync.js';
+import { AiaoRxBranch } from './branch.js';
+import { AiaoRxChange } from './change.js';
+import { AiaoRxMigration } from './migration.js';
+import { AiaoRxSync } from './sync.js';
 
 /**
  * 规则
  */
-declare type RxDBSyncRule =
-  | StringRules<RxDBSync, 'id'>
-  | StringRules<RxDBSync, 'namespace'>
-  | StringRules<RxDBSync, 'entity'>
-  | StringRules<RxDBSync, 'syncType'>
-  | NumberRules<RxDBSync, 'lastPushedChangeId'>
-  | DateRules<RxDBSync, 'lastPushedAt'>
-  | DateRules<RxDBSync, 'lastPulledAt'>
-  | NumberRules<RxDBSync, 'lastPullRemoteChangeId'>
-  | StringRules<RxDBSync, 'remoteBackendId'>
-  | BooleanRules<RxDBSync, 'enabled'>
-  | DateRules<RxDBSync, 'createdAt'>
-  | DateRules<RxDBSync, 'updatedAt'>
-  | StringRules<RxDBSync, 'branchId'>
-  | RelationExistsRules<'branch', RxDBBranchRuleGroup>
+declare type AiaoRxSyncRule =
+  | StringRules<AiaoRxSync, 'id'>
+  | StringRules<AiaoRxSync, 'namespace'>
+  | StringRules<AiaoRxSync, 'entity'>
+  | StringRules<AiaoRxSync, 'syncType'>
+  | NumberRules<AiaoRxSync, 'lastPushedChangeId'>
+  | DateRules<AiaoRxSync, 'lastPushedAt'>
+  | DateRules<AiaoRxSync, 'lastPulledAt'>
+  | NumberRules<AiaoRxSync, 'lastPullRemoteChangeId'>
+  | StringRules<AiaoRxSync, 'remoteBackendId'>
+  | BooleanRules<AiaoRxSync, 'enabled'>
+  | DateRules<AiaoRxSync, 'createdAt'>
+  | DateRules<AiaoRxSync, 'updatedAt'>
+  | StringRules<AiaoRxSync, 'branchId'>
+  | RelationExistsRules<'branch', AiaoRxBranchRuleGroup>
   | RelationStringRules<'branch.id', string>
   | RelationBooleanRules<'branch.activated', boolean>
   | RelationNumberRules<'branch.fromChangeId', number | null>
@@ -70,7 +70,7 @@ declare type RxDBSyncRule =
   | RelationUUIDRules<'branch.changes.transactionId', UUID | null>
   | RelationStringRules<'branch.changes.namespace', string>
   | RelationStringRules<'branch.changes.entity', string>
-  | RelationUUIDRules<'branch.changes.entityId', RxDBEntityId>
+  | RelationUUIDRules<'branch.changes.entityId', AiaoRxEntityId>
   | RelationDateRules<'branch.changes.createdAt', Date>
   | RelationDateRules<'branch.changes.updatedAt', Date>
   | RelationDateRules<'branch.changes.revertChangedAt', Date | null>
@@ -97,8 +97,8 @@ declare type RxDBSyncRule =
 /**
  * 规则组基类
  */
-export declare type RxDBSyncRuleGroup = RuleGroupBase<
-  typeof RxDBSync,
+export declare type AiaoRxSyncRuleGroup = RuleGroupBase<
+  typeof AiaoRxSync,
   | 'id'
   | 'namespace'
   | 'entity'
@@ -151,13 +151,13 @@ export declare type RxDBSyncRuleGroup = RuleGroupBase<
   | 'branch.parent.createdAt'
   | 'branch.parent.updatedAt'
   | 'branch.parent.parentId',
-  RxDBSyncRule
+  AiaoRxSyncRule
 >;
 
 /**
  * 排序字段
  */
-export declare type RxDBSyncOrderByField =
+export declare type AiaoRxSyncOrderByField =
   | 'id'
   | 'namespace'
   | 'entity'
@@ -174,44 +174,44 @@ export declare type RxDBSyncOrderByField =
 /**
  * 规则
  */
-declare type RxDBMigrationRule =
-  NumberRules<RxDBMigration, 'id'> | StringRules<RxDBMigration, 'name'> | DateRules<RxDBMigration, 'executedAt'>;
+declare type AiaoRxMigrationRule =
+  NumberRules<AiaoRxMigration, 'id'> | StringRules<AiaoRxMigration, 'name'> | DateRules<AiaoRxMigration, 'executedAt'>;
 
 /**
  * 规则组基类
  */
-export declare type RxDBMigrationRuleGroup = RuleGroupBase<
-  typeof RxDBMigration,
+export declare type AiaoRxMigrationRuleGroup = RuleGroupBase<
+  typeof AiaoRxMigration,
   'id' | 'name' | 'executedAt',
-  RxDBMigrationRule
+  AiaoRxMigrationRule
 >;
 
 /**
  * 排序字段
  */
-export declare type RxDBMigrationOrderByField = 'id' | 'name' | 'executedAt';
+export declare type AiaoRxMigrationOrderByField = 'id' | 'name' | 'executedAt';
 
 /**
  * 规则
  */
-declare type RxDBChangeRule =
-  | NumberRules<RxDBChange, 'id'>
-  | NumberRules<RxDBChange, 'remoteId'>
-  | NumberRules<RxDBChange, 'localId'>
-  | StringRules<RxDBChange, 'type'>
-  | StringRules<RxDBChange, 'tableSetSuffix'>
-  | UUIDRules<RxDBChange, 'transactionId'>
-  | StringRules<RxDBChange, 'namespace'>
-  | StringRules<RxDBChange, 'entity'>
-  | UUIDRules<RxDBChange, 'entityId', RxDBEntityId>
-  | DateRules<RxDBChange, 'createdAt'>
-  | DateRules<RxDBChange, 'updatedAt'>
-  | DateRules<RxDBChange, 'rejectedAt'>
-  | DateRules<RxDBChange, 'revertChangedAt'>
-  | NumberRules<RxDBChange, 'revertChangeId'>
-  | DateRules<RxDBChange, 'redoInvalidatedAt'>
-  | StringRules<RxDBChange, 'branchId'>
-  | RelationExistsRules<'branch', RxDBBranchRuleGroup>
+declare type AiaoRxChangeRule =
+  | NumberRules<AiaoRxChange, 'id'>
+  | NumberRules<AiaoRxChange, 'remoteId'>
+  | NumberRules<AiaoRxChange, 'localId'>
+  | StringRules<AiaoRxChange, 'type'>
+  | StringRules<AiaoRxChange, 'tableSetSuffix'>
+  | UUIDRules<AiaoRxChange, 'transactionId'>
+  | StringRules<AiaoRxChange, 'namespace'>
+  | StringRules<AiaoRxChange, 'entity'>
+  | UUIDRules<AiaoRxChange, 'entityId', AiaoRxEntityId>
+  | DateRules<AiaoRxChange, 'createdAt'>
+  | DateRules<AiaoRxChange, 'updatedAt'>
+  | DateRules<AiaoRxChange, 'rejectedAt'>
+  | DateRules<AiaoRxChange, 'revertChangedAt'>
+  | NumberRules<AiaoRxChange, 'revertChangeId'>
+  | DateRules<AiaoRxChange, 'redoInvalidatedAt'>
+  | StringRules<AiaoRxChange, 'branchId'>
+  | RelationExistsRules<'branch', AiaoRxBranchRuleGroup>
   | RelationStringRules<'branch.id', string>
   | RelationBooleanRules<'branch.activated', boolean>
   | RelationNumberRules<'branch.fromChangeId', number | null>
@@ -253,8 +253,8 @@ declare type RxDBChangeRule =
 /**
  * 规则组基类
  */
-export declare type RxDBChangeRuleGroup = RuleGroupBase<
-  typeof RxDBChange,
+export declare type AiaoRxChangeRuleGroup = RuleGroupBase<
+  typeof AiaoRxChange,
   | 'id'
   | 'remoteId'
   | 'localId'
@@ -308,13 +308,13 @@ export declare type RxDBChangeRuleGroup = RuleGroupBase<
   | 'branch.parent.createdAt'
   | 'branch.parent.updatedAt'
   | 'branch.parent.parentId',
-  RxDBChangeRule
+  AiaoRxChangeRule
 >;
 
 /**
  * 排序字段
  */
-export declare type RxDBChangeOrderByField =
+export declare type AiaoRxChangeOrderByField =
   | 'id'
   | 'remoteId'
   | 'localId'
@@ -335,17 +335,17 @@ export declare type RxDBChangeOrderByField =
 /**
  * 规则
  */
-declare type RxDBBranchRule =
-  | StringRules<RxDBBranch, 'id'>
-  | BooleanRules<RxDBBranch, 'activated'>
-  | StringRules<RxDBBranch, 'activeKey'>
-  | NumberRules<RxDBBranch, 'fromChangeId'>
-  | BooleanRules<RxDBBranch, 'local'>
-  | BooleanRules<RxDBBranch, 'remote'>
-  | DateRules<RxDBBranch, 'createdAt'>
-  | DateRules<RxDBBranch, 'updatedAt'>
-  | StringRules<RxDBBranch, 'parentId'>
-  | RelationExistsRules<'changes', RxDBChangeRuleGroup>
+declare type AiaoRxBranchRule =
+  | StringRules<AiaoRxBranch, 'id'>
+  | BooleanRules<AiaoRxBranch, 'activated'>
+  | StringRules<AiaoRxBranch, 'activeKey'>
+  | NumberRules<AiaoRxBranch, 'fromChangeId'>
+  | BooleanRules<AiaoRxBranch, 'local'>
+  | BooleanRules<AiaoRxBranch, 'remote'>
+  | DateRules<AiaoRxBranch, 'createdAt'>
+  | DateRules<AiaoRxBranch, 'updatedAt'>
+  | StringRules<AiaoRxBranch, 'parentId'>
+  | RelationExistsRules<'changes', AiaoRxChangeRuleGroup>
   | RelationNumberRules<'changes.id', number>
   | RelationNumberRules<'changes.remoteId', number | null>
   | RelationNumberRules<'changes.localId', number | null>
@@ -353,14 +353,14 @@ declare type RxDBBranchRule =
   | RelationUUIDRules<'changes.transactionId', UUID | null>
   | RelationStringRules<'changes.namespace', string>
   | RelationStringRules<'changes.entity', string>
-  | RelationUUIDRules<'changes.entityId', RxDBEntityId>
+  | RelationUUIDRules<'changes.entityId', AiaoRxEntityId>
   | RelationDateRules<'changes.createdAt', Date>
   | RelationDateRules<'changes.updatedAt', Date>
   | RelationDateRules<'changes.revertChangedAt', Date | null>
   | RelationNumberRules<'changes.revertChangeId', number | null>
   | RelationDateRules<'changes.redoInvalidatedAt', Date | null>
   | RelationStringRules<'changes.branchId', string | null>
-  | RelationExistsRules<'syncs', RxDBSyncRuleGroup>
+  | RelationExistsRules<'syncs', AiaoRxSyncRuleGroup>
   | RelationStringRules<'syncs.id', string>
   | RelationStringRules<'syncs.namespace', string>
   | RelationStringRules<'syncs.entity', string>
@@ -374,7 +374,7 @@ declare type RxDBBranchRule =
   | RelationDateRules<'syncs.createdAt', Date | null>
   | RelationDateRules<'syncs.updatedAt', Date | null>
   | RelationStringRules<'syncs.branchId', string>
-  | RelationExistsRules<'children', RxDBBranchRuleGroup>
+  | RelationExistsRules<'children', AiaoRxBranchRuleGroup>
   | RelationStringRules<'children.id', string>
   | RelationBooleanRules<'children.activated', boolean>
   | RelationNumberRules<'children.fromChangeId', number | null>
@@ -383,7 +383,7 @@ declare type RxDBBranchRule =
   | RelationDateRules<'children.createdAt', Date | null>
   | RelationDateRules<'children.updatedAt', Date | null>
   | RelationStringRules<'children.parentId', string | null>
-  | RelationExistsRules<'parent', RxDBBranchRuleGroup>
+  | RelationExistsRules<'parent', AiaoRxBranchRuleGroup>
   | RelationStringRules<'parent.id', string>
   | RelationBooleanRules<'parent.activated', boolean>
   | RelationNumberRules<'parent.fromChangeId', number | null>
@@ -396,8 +396,8 @@ declare type RxDBBranchRule =
 /**
  * 规则组基类
  */
-export declare type RxDBBranchRuleGroup = RuleGroupBase<
-  typeof RxDBBranch,
+export declare type AiaoRxBranchRuleGroup = RuleGroupBase<
+  typeof AiaoRxBranch,
   | 'id'
   | 'activated'
   | 'activeKey'
@@ -454,19 +454,19 @@ export declare type RxDBBranchRuleGroup = RuleGroupBase<
   | 'parent.createdAt'
   | 'parent.updatedAt'
   | 'parent.parentId',
-  RxDBBranchRule
+  AiaoRxBranchRule
 >;
 
 /**
  * 排序字段
  */
-export declare type RxDBBranchOrderByField =
+export declare type AiaoRxBranchOrderByField =
   'id' | 'activated' | 'fromChangeId' | 'local' | 'remote' | 'createdAt' | 'updatedAt';
 
 /**
  * 静态类型
  */
-export interface RxDBSyncStaticTypes {
+export interface AiaoRxSyncStaticTypes {
   /**
    * id 类型
    */
@@ -478,33 +478,33 @@ export interface RxDBSyncStaticTypes {
   /**
    * 查询选项
    */
-  findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
+  findOneOrFailOptions: FindOneOrFailOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>;
   /**
    * 查询选项
    */
-  findOptions: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
+  findOptions: FindOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>;
   /**
    * 查询选项
    */
-  findOneOptions: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
+  findOneOptions: FindOneOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>;
   /**
    * 查询选项
    */
-  findAllOptions: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
+  findAllOptions: FindAllOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>;
   /**
    * 查询选项
    */
-  findByCursorOptions: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
+  findByCursorOptions: FindByCursorOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>;
   /**
    * 查询选项
    */
-  countOptions: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>;
+  countOptions: CountOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup>;
 }
 
 /**
  * 初始化数据
  */
-export interface RxDBSyncInitData {
+export interface AiaoRxSyncInitData {
   /**
    * id
    */
@@ -557,7 +557,7 @@ export interface RxDBSyncInitData {
 /**
  * 静态类型
  */
-export interface RxDBMigrationStaticTypes {
+export interface AiaoRxMigrationStaticTypes {
   /**
    * id 类型
    */
@@ -569,33 +569,41 @@ export interface RxDBMigrationStaticTypes {
   /**
    * 查询选项
    */
-  findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
+  findOneOrFailOptions: FindOneOrFailOptions<
+    typeof AiaoRxMigration,
+    AiaoRxMigrationRuleGroup,
+    AiaoRxMigrationOrderByField
+  >;
   /**
    * 查询选项
    */
-  findOptions: FindOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
+  findOptions: FindOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
   /**
    * 查询选项
    */
-  findOneOptions: FindOneOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
+  findOneOptions: FindOneOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
   /**
    * 查询选项
    */
-  findAllOptions: FindAllOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
+  findAllOptions: FindAllOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>;
   /**
    * 查询选项
    */
-  findByCursorOptions: FindByCursorOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>;
+  findByCursorOptions: FindByCursorOptions<
+    typeof AiaoRxMigration,
+    AiaoRxMigrationRuleGroup,
+    AiaoRxMigrationOrderByField
+  >;
   /**
    * 查询选项
    */
-  countOptions: CountOptions<typeof RxDBMigration, RxDBMigrationRuleGroup>;
+  countOptions: CountOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup>;
 }
 
 /**
  * 初始化数据
  */
-export interface RxDBMigrationInitData {
+export interface AiaoRxMigrationInitData {
   /**
    * id
    */
@@ -614,7 +622,7 @@ export interface RxDBMigrationInitData {
 /**
  * 静态类型
  */
-export interface RxDBChangeStaticTypes {
+export interface AiaoRxChangeStaticTypes {
   /**
    * id 类型
    */
@@ -626,33 +634,33 @@ export interface RxDBChangeStaticTypes {
   /**
    * 查询选项
    */
-  findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+  findOneOrFailOptions: FindOneOrFailOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
   /**
    * 查询选项
    */
-  findOptions: FindOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+  findOptions: FindOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
   /**
    * 查询选项
    */
-  findOneOptions: FindOneOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+  findOneOptions: FindOneOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
   /**
    * 查询选项
    */
-  findAllOptions: FindAllOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+  findAllOptions: FindAllOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
   /**
    * 查询选项
    */
-  findByCursorOptions: FindByCursorOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+  findByCursorOptions: FindByCursorOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
   /**
    * 查询选项
    */
-  countOptions: CountOptions<typeof RxDBChange, RxDBChangeRuleGroup>;
+  countOptions: CountOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup>;
 }
 
 /**
  * 初始化数据
  */
-export interface RxDBChangeInitData {
+export interface AiaoRxChangeInitData {
   /**
    * id
    */
@@ -680,7 +688,7 @@ export interface RxDBChangeInitData {
   /**
    * 实体 ID
    */
-  entityId?: RxDBEntityId;
+  entityId?: AiaoRxEntityId;
   /**
    * 逆向补丁
    */
@@ -716,7 +724,7 @@ export interface RxDBChangeInitData {
 /**
  * 静态类型
  */
-export interface RxDBBranchStaticTypes {
+export interface AiaoRxBranchStaticTypes {
   /**
    * id 类型
    */
@@ -728,37 +736,37 @@ export interface RxDBBranchStaticTypes {
   /**
    * 查询选项
    */
-  findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
+  findOneOrFailOptions: FindOneOrFailOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>;
   /**
    * 查询选项
    */
-  findOptions: FindOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
+  findOptions: FindOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>;
   /**
    * 查询选项
    */
-  findOneOptions: FindOneOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
+  findOneOptions: FindOneOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>;
   /**
    * 查询选项
    */
-  findAllOptions: FindAllOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
+  findAllOptions: FindAllOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>;
   /**
    * 查询选项
    */
-  findByCursorOptions: FindByCursorOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
+  findByCursorOptions: FindByCursorOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>;
   /**
    * 查询选项
    */
-  countOptions: CountOptions<typeof RxDBBranch, RxDBBranchRuleGroup>;
+  countOptions: CountOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup>;
   /**
    * 查询的实体
    */
-  entity: RxDBBranch;
+  entity: AiaoRxBranch;
 }
 
 /**
  * 初始化数据
  */
-export interface RxDBBranchInitData {
+export interface AiaoRxBranchInitData {
   /**
    * id
    */

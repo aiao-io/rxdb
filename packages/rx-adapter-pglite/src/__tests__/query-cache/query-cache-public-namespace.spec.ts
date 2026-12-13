@@ -11,13 +11,13 @@
  * 远端是内存桩，行按 id 存放并记下每次收到的实体标识：要验的是本地缓存怎么解析这个标识，
  * 远端怎么存不是这里的命题。
  */
-import { Entity, EntityBase, NetworkOfflineError, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { countQueryCacheOutbox, flushQueryCacheOutbox, rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, Entity, EntityBase, NetworkOfflineError, PropertyType, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync, countQueryCacheOutbox, flushQueryCacheOutbox } from '@aiao/rx-plugin-sync';
 import { firstValueFrom, of, type Observable } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 const REMOTE_ADAPTER = 'qc-public-namespace-remote';
@@ -84,29 +84,29 @@ const createRemote = () => {
 const isoAt = (offsetMs: number): string => new Date(Date.now() + offsetMs).toISOString();
 
 describe('RV-01a1bb299b62 QueryCache 的 public 裸名经真实链路落在 public 表', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   const remote = createRemote();
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'qc-public-namespace' },
       entities: [PublicCachedTwin, TenantCachedTwin],
       sync: { local: { adapter: 'pglite' }, remote: { adapter: REMOTE_ADAPTER }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.adapter(REMOTE_ADAPTER, () => remote.adapter as never);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.adapter(REMOTE_ADAPTER, () => remote.adapter as never);
     // sync 插件声明了 `inject: ['plugin:history']`，缺历史插件时它不装，出站队列随之报缺插件
-    rxdb.use(rxDBPluginQueryCache);
-    rxdb.use(rxDBPluginSync);
-    rxdb.use(rxDBPluginHistory);
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginQueryCache);
+    rx.use(aiaoRxPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.destroy();
+    if (rx) await rx.destroy();
   });
 
   const labelsIn = async (schema: 'public' | 'tenant', ids: string[]): Promise<Map<unknown, unknown>> => {
@@ -120,7 +120,7 @@ describe('RV-01a1bb299b62 QueryCache 的 public 裸名经真实链路落在 publ
   it('经 QueryCache 仓储读、计数 public 实体：远端与本地缓存都按裸名定位，回填落进 public 表', async () => {
     const id = crypto.randomUUID();
     remote.rows.set(id, { id, label: 'remote', createdAt: isoAt(-1_000), updatedAt: isoAt(-1_000) });
-    const repository = rxdb.entityManager.getRepository(PublicCachedTwin);
+    const repository = rx.entityManager.getRepository(PublicCachedTwin);
 
     const found = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }));
     const counted = await firstValueFrom(repository.count({ where: { combinator: 'and', rules: [] } }));
@@ -144,18 +144,18 @@ describe('RV-01a1bb299b62 QueryCache 的 public 裸名经真实链路落在 publ
     // 本地离线改动之后远端又被改过：LWW 判远端赢，本地缓存要按远端行回填
     remote.rows.set(id, { ...seeded, label: 'remote-winner', updatedAt: isoAt(60_000) });
 
-    rxdb.reachability.report(new NetworkOfflineError(new Error('受控离线')));
-    await rxdb.entityManager.getRepository(PublicCachedTwin).update(twin, { label: 'offline' });
-    expect(await countQueryCacheOutbox(rxdb)).toBe(1);
-    rxdb.reachability.report(null);
+    rx.reachability.report(new NetworkOfflineError(new Error('受控离线')));
+    await rx.entityManager.getRepository(PublicCachedTwin).update(twin, { label: 'offline' });
+    expect(await countQueryCacheOutbox(rx)).toBe(1);
+    rx.reachability.report(null);
 
-    const result = await flushQueryCacheOutbox(rxdb, 'public', 'QcCachedTwin');
+    const result = await flushQueryCacheOutbox(rx, 'public', 'QcCachedTwin');
 
     expect(result.failures).toEqual([]);
     expect(result.discarded).toBe(1);
     expect(await labelsIn('public', [id])).toEqual(new Map([[id, 'remote-winner']]));
     expect(await labelsIn('tenant', [id])).toEqual(new Map());
-    expect(await countQueryCacheOutbox(rxdb)).toBe(0);
+    expect(await countQueryCacheOutbox(rx)).toBe(0);
     expect(new Set(remote.identifiers)).toEqual(new Set(['QcCachedTwin']));
   });
 });

@@ -19,8 +19,8 @@
  */
 
 import type {
+  AiaoRxEntityId,
   EntityType,
-  RxDBEntityId,
   TransactionExecutor,
   WorkingTreeExpectedBranch,
   WorkingTreePreconditionedWrite,
@@ -28,7 +28,7 @@ import type {
   WorkingTreeWriteOperation,
   WorkingTreeWritePreconditionCheck
 } from '@aiao/rx';
-import { getEntityMetadata, getEntityStatus, getRxDBEntityIdentityKey, RxDBError } from '@aiao/rx';
+import { AiaoRxError, getAiaoRxEntityIdentityKey, getEntityMetadata, getEntityStatus } from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
 import { readActiveBranchToken } from './capture-runtime.js';
 import { UNTRACKED_BOOKKEEPING_FIELDS } from './versioned-domain.js';
@@ -79,7 +79,7 @@ export interface WorkingTreeRecordConflict {
   readonly entity: string;
 
   /** 实体主键 */
-  readonly entityId: RxDBEntityId;
+  readonly entityId: AiaoRxEntityId;
 
   /** 这条写的操作种类 */
   readonly operation: WorkingTreeWriteOperation;
@@ -104,7 +104,7 @@ export interface WorkingTreeRecordConflict {
  *
  * @public
  */
-export class WorkingTreeRecordBaselineChangedError extends RxDBError {
+export class WorkingTreeRecordBaselineChangedError extends AiaoRxError {
   /** 全部不符的条目，按写入顺序 */
   readonly conflicts: readonly WorkingTreeRecordConflict[];
 
@@ -140,7 +140,7 @@ export class WorkingTreeRecordBaselineChangedError extends RxDBError {
  * ```ts
  * const baseline = captureWorkingTreeWriteBaseline(note);
  * note.title = '新标题';
- * await rxdb.entityManager.save(note, { expectedBranch, baselines: new Map([[note, baseline]]) });
+ * await rx.entityManager.save(note, { expectedBranch, baselines: new Map([[note, baseline]]) });
  * ```
  *
  * @public
@@ -180,7 +180,7 @@ const readCurrentRecords = async (
   executor: TransactionExecutor,
   writes: readonly WorkingTreePreconditionedWrite[]
 ): Promise<Map<string, WorkingTreeRecordBaseline>> => {
-  const byType = new Map<EntityType, RxDBEntityId[]>();
+  const byType = new Map<EntityType, AiaoRxEntityId[]>();
   for (const write of writes) byType.set(write.EntityType, [...(byType.get(write.EntityType) ?? []), write.id]);
   const records = new Map<string, WorkingTreeRecordBaseline>();
   for (const [EntityType, ids] of byType) {
@@ -196,9 +196,9 @@ const readCurrentRecords = async (
 };
 
 /** 记录在本次核对里的身份 */
-const recordKeyOf = (EntityType: EntityType, id: RxDBEntityId): string => {
+const recordKeyOf = (EntityType: EntityType, id: AiaoRxEntityId): string => {
   const metadata = getEntityMetadata(EntityType);
-  return `${metadata.namespace}:${metadata.name}:${getRxDBEntityIdentityKey(id)}`;
+  return `${metadata.namespace}:${metadata.name}:${getAiaoRxEntityIdentityKey(id)}`;
 };
 
 /**

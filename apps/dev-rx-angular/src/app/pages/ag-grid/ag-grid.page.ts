@@ -1,4 +1,4 @@
-import { getEntityStatus, RxDB } from '@aiao/rx';
+import { AiaoRx, getEntityStatus } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { Todo } from '@aiao/rx-test/entities';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
@@ -67,14 +67,14 @@ export default class AgGridPage {
   readonly #i18n = useI18n();
   readonly #themeService = inject(ThemeService);
 
-  // 需要注入 RxDB 才会初始化数据库
-  protected rxdb = inject(RxDB);
+  // 需要注入 AiaoRx 才会初始化数据库
+  protected rx = inject(AiaoRx);
   protected gridApi = viewChild(AgGridAngular);
   protected gridOptions: GridOptions = {
     onCellValueChanged: event => {
       const updatedData = event.data as Todo;
-      // 保存修改（RxDB 会自动检测变化并更新数据库）
-      this.rxdb.entityManager.save(updatedData).catch(err => {
+      // 保存修改（AiaoRx 会自动检测变化并更新数据库）
+      this.rx.entityManager.save(updatedData).catch(err => {
         console.error('Failed to save todo:', err);
       });
     }

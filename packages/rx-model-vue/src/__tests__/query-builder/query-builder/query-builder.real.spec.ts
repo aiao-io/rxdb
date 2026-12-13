@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import QueryBuilder from '../../../query-builder/query-builder/QueryBuilder.vue';
-import type { RxDBQueryOutput } from '../../../query-builder/query-builder/query-builder-types';
+import type { AiaoRxQueryOutput } from '../../../query-builder/query-builder/query-builder-types';
 
 /**
  * QueryBuilder —— **真实加载组件源码 + 真实 QueryBuilderService**（对齐 Angular 侧）。
@@ -35,7 +35,7 @@ type QueryBuilderVM = InstanceType<typeof QueryBuilder> & {
 
 describe('QueryBuilder（真实组件）', () => {
   function render(
-    inputs: Partial<{ fields: FieldMetadata[]; initialQuery: RxDBQueryOutput<Record<string, unknown>> }> = {}
+    inputs: Partial<{ fields: FieldMetadata[]; initialQuery: AiaoRxQueryOutput<Record<string, unknown>> }> = {}
   ) {
     const wrapper = mount(QueryBuilder, {
       props: {
@@ -98,7 +98,7 @@ describe('QueryBuilder（真实组件）', () => {
     await host.wrapper.vm.$nextTick();
 
     // emit 由 watch 驱动，必须先 nextTick 才能拿到最新一次
-    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as RxDBQueryOutput<Record<string, unknown>>;
+    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as AiaoRxQueryOutput<Record<string, unknown>>;
     expect(last?.combinator).toBe('and');
     expect(last?.rules.length).toBe(1);
     expect(last?.rules[0]).toMatchObject({ field: 'title', operator: '=' });
@@ -108,7 +108,9 @@ describe('QueryBuilder（真实组件）', () => {
     const boolFirst = render({ fields: [FIELDS[2], FIELDS[0]] });
     boolFirst.vm.addFirstRule();
     await boolFirst.wrapper.vm.$nextTick();
-    const boolQuery = boolFirst.wrapper.emitted('queryChange')?.at(-1)?.[0] as RxDBQueryOutput<Record<string, unknown>>;
+    const boolQuery = boolFirst.wrapper.emitted('queryChange')?.at(-1)?.[0] as AiaoRxQueryOutput<
+      Record<string, unknown>
+    >;
     expect(boolQuery?.rules[0]).toMatchObject({ field: 'published', value: false });
 
     const relationFirst = render({
@@ -116,7 +118,7 @@ describe('QueryBuilder（真实组件）', () => {
     });
     relationFirst.vm.addFirstRule();
     await relationFirst.wrapper.vm.$nextTick();
-    const relQuery = relationFirst.wrapper.emitted('queryChange')?.at(-1)?.[0] as RxDBQueryOutput<
+    const relQuery = relationFirst.wrapper.emitted('queryChange')?.at(-1)?.[0] as AiaoRxQueryOutput<
       Record<string, unknown>
     >;
     expect(relQuery?.rules[0]).toMatchObject({ operator: 'exists' });
@@ -217,7 +219,7 @@ describe('QueryBuilder（真实组件）', () => {
     host.vm.onUpdateRule({ id: ruleId, updates: { field: 'views', operator: '>', value: 10 } });
     await host.wrapper.vm.$nextTick();
 
-    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as RxDBQueryOutput<Record<string, unknown>>;
+    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as AiaoRxQueryOutput<Record<string, unknown>>;
     expect(last?.rules[0]).toMatchObject({ field: 'views', operator: '>', value: 10 });
   });
 
@@ -227,7 +229,7 @@ describe('QueryBuilder（真实组件）', () => {
     await host.wrapper.vm.$nextTick();
 
     expect(host.vm.rootGroup?.combinator).toBe('or');
-    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as RxDBQueryOutput<Record<string, unknown>>;
+    const last = host.wrapper.emitted('queryChange')?.at(-1)?.[0] as AiaoRxQueryOutput<Record<string, unknown>>;
     expect(last?.combinator).toBe('or');
   });
 
@@ -236,7 +238,7 @@ describe('QueryBuilder（真实组件）', () => {
       initialQuery: {
         combinator: 'and',
         rules: [{ field: 'title', operator: '=', value: 'hello' }]
-      } as RxDBQueryOutput<Record<string, unknown>>
+      } as AiaoRxQueryOutput<Record<string, unknown>>
     });
 
     expect(vm.hasRules).toBe(true);
@@ -245,12 +247,12 @@ describe('QueryBuilder（真实组件）', () => {
 
   it('宿主换了 initialQuery 引用：载入新查询并只对外发一次，同一引用再设置不覆盖用户编辑', async () => {
     const titleQuery = (value: string) =>
-      ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as RxDBQueryOutput<
+      ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as AiaoRxQueryOutput<
         Record<string, unknown>
       >;
     const replaced = titleQuery('replaced');
     const { wrapper, vm } = render({ initialQuery: titleQuery('hello') });
-    const emitted = () => (wrapper.emitted('queryChange') ?? []).map(args => args[0] as RxDBQueryOutput<object>);
+    const emitted = () => (wrapper.emitted('queryChange') ?? []).map(args => args[0] as AiaoRxQueryOutput<object>);
     const before = emitted().length;
 
     await wrapper.setProps({ initialQuery: replaced });
@@ -289,7 +291,7 @@ describe('QueryBuilder（真实组件）', () => {
           { field: 'title', operator: '=', value: 'hello' },
           { field: 'missing', operator: '=', value: 'x' }
         ]
-      } as RxDBQueryOutput<Record<string, unknown>>;
+      } as AiaoRxQueryOutput<Record<string, unknown>>;
       const { wrapper } = render({ initialQuery: initial });
       await nextTick();
 
@@ -304,7 +306,7 @@ describe('QueryBuilder（真实组件）', () => {
     const TITLE_OK = {
       combinator: 'and',
       rules: [{ field: 'title', operator: '=', value: 'ok' }]
-    } as RxDBQueryOutput<Record<string, unknown>>;
+    } as AiaoRxQueryOutput<Record<string, unknown>>;
     const SCHEMA: SchemaInfo = { entityName: 'Post', fields: [FIELDS[0]] };
 
     function renderWith(props: { fields?: FieldMetadata[]; schema?: SchemaInfo }) {

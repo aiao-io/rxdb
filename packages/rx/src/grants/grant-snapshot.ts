@@ -8,19 +8,19 @@
  * 快照只是本机的快速失败依据，不是安全边界：远端由 RLS 按当前身份裁决，离线时感知不到远端刚发生的降权。
  */
 
+import { AiaoRxError } from '../AiaoRxError.js';
 import { firstArrayHole, isPlainRecord } from '../entity/json-safe.js';
-import { RxDBError } from '../RxDBError.js';
 
 /**
  * 授权快照的来源
  *
- * - `'app'`：应用经 `rxdb.grants.set()` 设入（没有远端的应用、单测、演示）
+ * - `'app'`：应用经 `rx.grants.set()` 设入（没有远端的应用、单测、演示）
  * - `'remote'`：远端适配器报告（如 Supabase 的 `rxdb_caller_grants()`）
  */
-export type RxDBGrantSource = 'app' | 'remote';
+export type AiaoRxGrantSource = 'app' | 'remote';
 
 /** 授权快照的全部来源 */
-export const RX_GRANT_SOURCES: readonly RxDBGrantSource[] = ['app', 'remote'];
+export const RX_GRANT_SOURCES: readonly AiaoRxGrantSource[] = ['app', 'remote'];
 
 /**
  * 调用者在一个作用域上的权限
@@ -28,7 +28,7 @@ export const RX_GRANT_SOURCES: readonly RxDBGrantSource[] = ['app', 'remote'];
  * @remarks
  * 形状与 Supabase 参考实现 `rxdb_caller_grants()` 的返回行一致：`TABLE(scope text, permissions text[])`。
  */
-export interface RxDBGrant {
+export interface AiaoRxGrant {
   /** 作用域键，如 `tenant:<tenantId>`、`user:<userId>` */
   readonly scope: string;
   /** 在该作用域上的权限名，如 `['read', 'edit']` */
@@ -36,7 +36,7 @@ export interface RxDBGrant {
 }
 
 /** 快照状态：`'unknown'` 还没取到（规则判定一律拒绝），`'known'` 已取到 */
-export type RxDBGrantStatus = 'unknown' | 'known';
+export type AiaoRxGrantStatus = 'unknown' | 'known';
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 
@@ -80,7 +80,7 @@ export const grantsIssue = (grants: unknown): string | null => {
 };
 
 /** 规范化：同一作用域合并，作用域与权限名按码元排序去重，没有权限的作用域丢掉；结果冻结 */
-const normalizeGrants = (grants: readonly RxDBGrant[]): readonly RxDBGrant[] => {
+const normalizeGrants = (grants: readonly AiaoRxGrant[]): readonly AiaoRxGrant[] => {
   const merged = new Map<string, Set<string>>();
   for (const { scope, permissions } of grants) {
     const set = merged.get(scope) ?? new Set<string>();
@@ -100,21 +100,21 @@ const normalizeGrants = (grants: readonly RxDBGrant[]): readonly RxDBGrant[] => 
  * 授权快照：不可变的值
  *
  * @remarks
- * 只有两种取得方式：{@link RxDBGrantSnapshot.UNKNOWN}，或经 {@link RxDBGrantSnapshot.known} 校验并规范化。
- * 两份快照「状态、来源、授权」都相同即 {@link RxDBGrantSnapshot.equals}，不比取得时间：同样的授权再刷新一次不算变化。
+ * 只有两种取得方式：{@link AiaoRxGrantSnapshot.UNKNOWN}，或经 {@link AiaoRxGrantSnapshot.known} 校验并规范化。
+ * 两份快照「状态、来源、授权」都相同即 {@link AiaoRxGrantSnapshot.equals}，不比取得时间：同样的授权再刷新一次不算变化。
  *
  * @example
  * ```typescript
- * const snapshot = rxdb.grants.snapshot;
+ * const snapshot = rx.grants.snapshot;
  * if (snapshot.has(`tenant:${item.tenantId}`, 'edit')) showEditButton();
  * ```
  */
-export class RxDBGrantSnapshot {
+export class AiaoRxGrantSnapshot {
   /** 作用域键 → 权限集合，判定时 O(1) 查 */
   readonly #index: ReadonlyMap<string, ReadonlySet<string>>;
 
   /** 还没取到：判定一律拒绝 */
-  static readonly UNKNOWN: RxDBGrantSnapshot = new RxDBGrantSnapshot(
+  static readonly UNKNOWN: AiaoRxGrantSnapshot = new AiaoRxGrantSnapshot(
     'unknown',
     Object.freeze([]),
     undefined,
@@ -123,11 +123,11 @@ export class RxDBGrantSnapshot {
 
   private constructor(
     /** 快照状态 */
-    readonly status: RxDBGrantStatus,
+    readonly status: AiaoRxGrantStatus,
     /** 规范化后的授权：按作用域排序，每个作用域的权限名排序去重；未取到时为空 */
-    readonly grants: readonly RxDBGrant[],
+    readonly grants: readonly AiaoRxGrant[],
     /** 来源；未取到时为 `undefined` */
-    readonly source: RxDBGrantSource | undefined,
+    readonly source: AiaoRxGrantSource | undefined,
     /** 取得时间；未取到时为 `undefined` */
     readonly updatedAt: Date | undefined
   ) {
@@ -140,15 +140,15 @@ export class RxDBGrantSnapshot {
    * @param grants - 调用者在各作用域上的权限
    * @param source - 来源
    * @param updatedAt - 取得时间
-   * @throws {@link RxDBError} 授权形状不对、来源不认识
+   * @throws {@link AiaoRxError} 授权形状不对、来源不认识
    */
-  static known(grants: readonly RxDBGrant[], source: RxDBGrantSource, updatedAt: Date): RxDBGrantSnapshot {
+  static known(grants: readonly AiaoRxGrant[], source: AiaoRxGrantSource, updatedAt: Date): AiaoRxGrantSnapshot {
     const issue = grantsIssue(grants);
-    if (issue) throw new RxDBError(`授权形状不对：${issue}`);
+    if (issue) throw new AiaoRxError(`授权形状不对：${issue}`);
     if (!RX_GRANT_SOURCES.includes(source)) {
-      throw new RxDBError(`授权来源只能是 ${RX_GRANT_SOURCES.join(' / ')}，实际为 ${JSON.stringify(source)}`);
+      throw new AiaoRxError(`授权来源只能是 ${RX_GRANT_SOURCES.join(' / ')}，实际为 ${JSON.stringify(source)}`);
     }
-    return new RxDBGrantSnapshot('known', normalizeGrants(grants), source, updatedAt);
+    return new AiaoRxGrantSnapshot('known', normalizeGrants(grants), source, updatedAt);
   }
 
   /**
@@ -167,7 +167,7 @@ export class RxDBGrantSnapshot {
    *
    * @param other - 另一份快照
    */
-  equals(other: RxDBGrantSnapshot): boolean {
+  equals(other: AiaoRxGrantSnapshot): boolean {
     return (
       this.status === other.status &&
       this.source === other.source &&

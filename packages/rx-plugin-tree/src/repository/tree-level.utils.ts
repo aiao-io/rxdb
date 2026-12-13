@@ -5,7 +5,7 @@ import { assertOptionalNonNegativeSafeInteger } from '@aiao/rx';
  *
  * @param level - 查询深度
  * @returns 非负安全整数；未提供时返回 `undefined`
- * @throws 当深度不是非负安全整数时抛出 `RxDBError`
+ * @throws 当深度不是非负安全整数时抛出 `AiaoRxError`
  */
 export const assertTreeLevel = (level: number | undefined): number | undefined =>
   assertOptionalNonNegativeSafeInteger(

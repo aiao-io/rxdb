@@ -11,14 +11,14 @@
  *   问的是此刻的调用者而不是缓存值：令牌可能在两次请求之间换了主人。
  *
  * 不提供自动改绑：把库改绑给另一个身份，等于把上一个身份的数据交给他。身份不匹配只有一种处置，
- * 就是换到该身份自己的库（{@link getRxDBIdentityDatabaseName}）。
+ * 就是换到该身份自己的库（{@link getAiaoRxIdentityDatabaseName}）。
  *
  * 防的是误混，不是保密：本地库不加密时，能打开浏览器存储的人仍然读得到每个身份的库。
  */
 
 import { defer, from, switchMap, type Observable } from 'rxjs';
+import { AiaoRxError } from '../AiaoRxError.js';
 import type { QueryCacheRemoteAdapter } from '../repository/query-cache.interface.js';
-import { RxDBError } from '../RxDBError.js';
 import { RX_DB_NAME_SUFFIX } from '../version.js';
 import { sha256Hex } from './sha256.js';
 
@@ -28,7 +28,7 @@ import { sha256Hex } from './sha256.js';
  * @remarks
  * 两个字段都只在内存里使用：库里记的、库名里用的都是它们的不可逆摘要。
  */
-export interface RxDBIdentity {
+export interface AiaoRxIdentity {
   /**
    * 后端标识：同一个身份在不同后端是不同的库
    *
@@ -89,16 +89,16 @@ const shortKey = (key: string): string => key.slice(0, SHORT_KEY_LENGTH);
  * 校验身份声明的形状
  *
  * @param identity - 应用声明的身份
- * @throws {@link RxDBError} 缺字段、字段不是非空字符串
+ * @throws {@link AiaoRxError} 缺字段、字段不是非空字符串
  *
  * @remarks
  * 声明里的空串不会被当成「未登录」悄悄放行：未登录要显式写 {@link RX_ANONYMOUS_SUBJECT}。
  */
-export function assertRxDBIdentity(identity: RxDBIdentity): void {
+export function assertAiaoRxIdentity(identity: AiaoRxIdentity): void {
   const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
   if (typeof identity !== 'object' || identity === null || !isText(identity.scope) || !isText(identity.subject)) {
-    throw new RxDBError(
-      'RxDBOptions.identity must be { scope, subject } with two non-empty strings; ' +
+    throw new AiaoRxError(
+      'AiaoRxOptions.identity must be { scope, subject } with two non-empty strings; ' +
         `use "${RX_ANONYMOUS_SUBJECT}" as the subject for an unauthenticated client.`
     );
   }
@@ -116,7 +116,7 @@ export function assertRxDBIdentity(identity: RxDBIdentity): void {
  *
  * @internal
  */
-export function getRxDBIdentityKey(identity: RxDBIdentity): string {
+export function getAiaoRxIdentityKey(identity: AiaoRxIdentity): string {
   const encoded = JSON.stringify(['rxdb-identity', IDENTITY_KEY_VERSION, identity.scope, identity.subject]);
   return sha256Hex(new TextEncoder().encode(encoded));
 }
@@ -126,10 +126,10 @@ export function getRxDBIdentityKey(identity: RxDBIdentity): string {
  *
  * @param baseName - 应用自己的库名（用户可读的逻辑名）
  * @param identity - 应用声明的身份
- * @param options - `maxBytes`：本地后端对库名（`rxdb.config.dbName`，含 `@0_1` 后缀）的 UTF-8 字节上限，
+ * @param options - `maxBytes`：本地后端对库名（`rx.config.dbName`，含 `@0_1` 后缀）的 UTF-8 字节上限，
  *   例如 wa-sqlite 的 `WA_SQLITE_MAX_DATABASE_NAME_BYTES`；给了就在打开库之前校验
  * @returns `<baseName>-<身份键前 16 位>`：同一个身份恒得同一个名字，不同身份或不同后端互不相同，名字里不含用户 id 原文
- * @throws {@link RxDBError} 基础名为空、身份声明不合法，或连同后缀超出 `maxBytes`（报错写明上限、实际长度与基础名最多多长）
+ * @throws {@link AiaoRxError} 基础名为空、身份声明不合法，或连同后缀超出 `maxBytes`（报错写明上限、实际长度与基础名最多多长）
  *
  * @remarks
  * 名字比基础名多 17 个字节，后端看到的库名再多 `@0_1` 4 个字节。wa-sqlite 内置 VFS 的上限 49 字节，所以基础名要留在 28 字节以内。
@@ -138,24 +138,24 @@ export function getRxDBIdentityKey(identity: RxDBIdentity): string {
  * @example
  * ```ts
  * const identity = { scope: new URL(supabaseUrl).origin, subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT };
- * const rxdb = new RxDB({
- *   dbName: getRxDBIdentityDatabaseName('todo', identity),
+ * const rx = new AiaoRx({
+ *   dbName: getAiaoRxIdentityDatabaseName('todo', identity),
  *   identity,
  *   entities: [Todo],
  *   sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
  * });
  * ```
  */
-export function getRxDBIdentityDatabaseName(
+export function getAiaoRxIdentityDatabaseName(
   baseName: string,
-  identity: RxDBIdentity,
+  identity: AiaoRxIdentity,
   options?: { readonly maxBytes?: number }
 ): string {
   if (typeof baseName !== 'string' || baseName.length === 0) {
-    throw new RxDBError('getRxDBIdentityDatabaseName requires a non-empty base name.');
+    throw new AiaoRxError('getAiaoRxIdentityDatabaseName requires a non-empty base name.');
   }
-  assertRxDBIdentity(identity);
-  const name = `${baseName}-${getRxDBIdentityKey(identity).slice(0, DATABASE_NAME_KEY_LENGTH)}`;
+  assertAiaoRxIdentity(identity);
+  const name = `${baseName}-${getAiaoRxIdentityKey(identity).slice(0, DATABASE_NAME_KEY_LENGTH)}`;
   if (options?.maxBytes !== undefined) assertDatabaseNameFits(baseName, name, options.maxBytes);
   return name;
 }
@@ -166,7 +166,7 @@ function assertDatabaseNameFits(baseName: string, name: string, maxBytes: number
   const actual = bytes(`${name}@${RX_DB_NAME_SUFFIX}`);
   if (actual <= maxBytes) return;
   const overhead = actual - bytes(baseName);
-  throw new RxDBError(
+  throw new AiaoRxError(
     `Database name for this identity is ${actual} bytes including the @${RX_DB_NAME_SUFFIX} suffix, ` +
       `but the local backend allows at most ${maxBytes} bytes. ` +
       `Shorten the base name ${JSON.stringify(baseName)} to at most ${Math.max(maxBytes - overhead, 0)} bytes.`
@@ -177,25 +177,25 @@ const mismatchMessage = (
   source: 'database' | 'remote',
   client: string,
   found: string,
-  scopes: RxDBIdentityMismatchError['scopes']
+  scopes: AiaoRxIdentityMismatchError['scopes']
 ): string => {
   if (source === 'database') {
     return (
       `Local database is bound to a different identity: this client is ${client} but the database belongs to ${found}. ` +
-      `Local data is untouched. Open the database of this identity instead (see getRxDBIdentityDatabaseName).`
+      `Local data is untouched. Open the database of this identity instead (see getAiaoRxIdentityDatabaseName).`
     );
   }
   if (scopes) {
     return (
       `The remote reports a different backend scope: this client declares "${scopes.client}" but the remote reports "${scopes.remote}" ` +
       `(identity ${client} vs ${found}). Nothing was exchanged with the remote and local data is untouched. ` +
-      `RxDBIdentity.scope must be exactly what the remote adapter reports; if it really is another backend, ` +
-      `open the database of that identity instead (see getRxDBIdentityDatabaseName).`
+      `AiaoRxIdentity.scope must be exactly what the remote adapter reports; if it really is another backend, ` +
+      `open the database of that identity instead (see getAiaoRxIdentityDatabaseName).`
     );
   }
   return (
     `The remote session belongs to a different identity: this client is ${client} but the remote reports ${found}. ` +
-    `Nothing was exchanged with the remote and local data is untouched. Open the database of the signed-in identity instead (see getRxDBIdentityDatabaseName).`
+    `Nothing was exchanged with the remote and local data is untouched. Open the database of the signed-in identity instead (see getAiaoRxIdentityDatabaseName).`
   );
 };
 
@@ -208,10 +208,10 @@ const mismatchMessage = (
  * - `remote`：远端会话实际是别的身份。没有与远端交换任何数据，本地数据一行不动，待推变更留在原处。
  *
  * 唯一的处置是换到该身份自己的库。身份键都是不可逆摘要，文案与字段里没有用户 id 原文；
- * 只有远端报告的 scope 与声明的不同时，两边的 scope 原文写进 {@link RxDBIdentityMismatchError.scopes} 与文案：
+ * 只有远端报告的 scope 与声明的不同时，两边的 scope 原文写进 {@link AiaoRxIdentityMismatchError.scopes} 与文案：
  * scope 是后端地址、不含用户信息，写出原文才分得清是写法不一致（尾斜杠、路径段、大小写）还是真连到了别的后端。
  */
-export class RxDBIdentityMismatchError extends RxDBError {
+export class AiaoRxIdentityMismatchError extends AiaoRxError {
   constructor(
     /** 在哪一处发现对不上 */
     readonly source: 'database' | 'remote',
@@ -226,15 +226,15 @@ export class RxDBIdentityMismatchError extends RxDBError {
     readonly scopes?: { readonly client: string; readonly remote: string }
   ) {
     super(mismatchMessage(source, shortKey(clientKey), foundKeys.map(shortKey).join(', '), scopes));
-    this.name = 'RxDBIdentityMismatchError';
-    Object.setPrototypeOf(this, RxDBIdentityMismatchError.prototype);
+    this.name = 'AiaoRxIdentityMismatchError';
+    Object.setPrototypeOf(this, AiaoRxIdentityMismatchError.prototype);
   }
 }
 
 /**
  * 身份绑定水位行的行名
  *
- * @param key - {@link getRxDBIdentityKey} 的结果
+ * @param key - {@link getAiaoRxIdentityKey} 的结果
  * @returns `rxdb_migration."name"`
  *
  * @internal
@@ -250,7 +250,7 @@ export const identityClaimName = (): string => RX_IDENTITY_CLAIM_NAME;
  * @param migrationNames - `rxdb_migration` 全表的 `name` 列，顺序无关
  * @param clientKey - 本客户端声明的身份键；没有声明身份时为 `undefined`
  * @returns 库里已经绑定了本身份时为 `true`；没有声明身份、或库还没绑定时为 `false`（调用方据此决定要不要绑定）
- * @throws {@link RxDBIdentityMismatchError} 库里有别的身份的绑定
+ * @throws {@link AiaoRxIdentityMismatchError} 库里有别的身份的绑定
  *
  * @remarks
  * 库里同时有本身份与别的身份的行也拒绝：正常路径写不出这种库，出现了就是并发打开或手工改库，
@@ -264,16 +264,16 @@ export function assertIdentityBinding(migrationNames: readonly string[], clientK
     .filter(name => name.startsWith(RX_IDENTITY_WATERMARK_PREFIX))
     .map(name => name.slice(RX_IDENTITY_WATERMARK_PREFIX.length));
   const foreign = bound.filter(key => key !== clientKey);
-  if (foreign.length > 0) throw new RxDBIdentityMismatchError('database', clientKey, foreign);
+  if (foreign.length > 0) throw new AiaoRxIdentityMismatchError('database', clientKey, foreign);
   if (migrationNames.includes(RX_IDENTITY_CLAIM_NAME) && bound.length === 0) {
-    throw new RxDBError('The local database identity claim is incomplete; refusing to bind an unknown identity.');
+    throw new AiaoRxError('The local database identity claim is incomplete; refusing to bind an unknown identity.');
   }
   return bound.length > 0;
 }
 
-/** 能报告「当前调用者是谁」的远端：对应 `RxDBAdapterRemoteBase.callerIdentity()` */
+/** 能报告「当前调用者是谁」的远端：对应 `AiaoRxAdapterRemoteBase.callerIdentity()` */
 export interface CallerIdentityReporter {
-  callerIdentity?: () => Promise<RxDBIdentity>;
+  callerIdentity?: () => Promise<AiaoRxIdentity>;
 }
 
 /**
@@ -281,8 +281,8 @@ export interface CallerIdentityReporter {
  *
  * @param identity - 本客户端声明的身份；没有声明时不核对，也不问远端
  * @param remote - 远端适配器
- * @throws {@link RxDBIdentityMismatchError} 远端会话是别的身份
- * @throws {@link RxDBError} 适配器不报告调用者身份，或报告了空值
+ * @throws {@link AiaoRxIdentityMismatchError} 远端会话是别的身份
+ * @throws {@link AiaoRxError} 适配器不报告调用者身份，或报告了空值
  *
  * @remarks
  * 适配器不报告身份时拒绝，不当作通过：声明了身份却无法核对，就是没有这道防线，不能静默降级。
@@ -291,21 +291,26 @@ export interface CallerIdentityReporter {
  * @internal
  */
 export async function assertCallerIdentity(
-  identity: RxDBIdentity | undefined,
+  identity: AiaoRxIdentity | undefined,
   remote: CallerIdentityReporter
 ): Promise<void> {
   if (identity === undefined) return;
   if (typeof remote.callerIdentity !== 'function') {
-    throw new RxDBError(
-      'RxDBOptions.identity is set but the remote adapter does not implement callerIdentity(), ' +
+    throw new AiaoRxError(
+      'AiaoRxOptions.identity is set but the remote adapter does not implement callerIdentity(), ' +
         'so the session identity cannot be verified before exchanging data.'
     );
   }
   const reported = await remote.callerIdentity();
-  assertRxDBIdentity(reported);
+  assertAiaoRxIdentity(reported);
   if (reported.scope === identity.scope && reported.subject === identity.subject) return;
   const scopes = reported.scope === identity.scope ? undefined : { client: identity.scope, remote: reported.scope };
-  throw new RxDBIdentityMismatchError('remote', getRxDBIdentityKey(identity), [getRxDBIdentityKey(reported)], scopes);
+  throw new AiaoRxIdentityMismatchError(
+    'remote',
+    getAiaoRxIdentityKey(identity),
+    [getAiaoRxIdentityKey(reported)],
+    scopes
+  );
 }
 
 /**
@@ -323,7 +328,7 @@ export async function assertCallerIdentity(
  * @internal
  */
 export function createIdentityGuardedQueryCacheRemote<R extends QueryCacheRemoteAdapter & CallerIdentityReporter>(
-  identity: RxDBIdentity | undefined,
+  identity: AiaoRxIdentity | undefined,
   remote: R
 ): QueryCacheRemoteAdapter {
   if (identity === undefined) return remote;

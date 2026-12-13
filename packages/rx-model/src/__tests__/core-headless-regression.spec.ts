@@ -239,7 +239,7 @@ describe('headless 查询构建器封装回归', () => {
     expect('service' in query).toBe(false);
     expect(() => query.addRule()).toThrow(/readonly/);
     expect(() => query.clear()).toThrow(/readonly/);
-    expect(() => query.fromRxDBQuery({ combinator: 'and', rules: [] })).toThrow(/readonly/);
+    expect(() => query.fromAiaoRxQuery({ combinator: 'and', rules: [] })).toThrow(/readonly/);
   });
 
   it('query initialQuery 与字段元数据修改不会绕过控制器动作', () => {
@@ -291,7 +291,7 @@ describe('headless 查询构建器封装回归', () => {
       ...options
     });
     rules.length = 0;
-    expect(query.toRxDBQuery().rules).toHaveLength(1);
+    expect(query.toAiaoRxQuery().rules).toHaveLength(1);
     expect(query.snapshot.query.rules).toHaveLength(1);
     expect(query.validate()).toEqual(query.snapshot.validation);
   });

@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { CHAT_SEED_DATA } from './messages-data';
@@ -8,10 +8,10 @@ import { ChatMessage, ChatThread } from './messages.entities';
 export const MESSAGES_SEED: DataSeed = {
   domain: 'messages',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const threads = executor.getRepository(ChatThread);
     const lines = executor.getRepository(ChatMessage);
-    const { entityManager } = rxdb;
+    const { entityManager } = rx;
     for (const [position, chat] of CHAT_SEED_DATA.entries()) {
       const thread = await threads.create(
         entityManager.instantiate(ChatThread, {

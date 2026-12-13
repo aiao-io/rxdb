@@ -34,7 +34,7 @@ const withTimeWindows = <T>(source: Observable<T>, debounce: number, audit: numb
 };
 
 /**
- * RxDB 实体变化指令
+ * AiaoRx 实体变化指令
  * 如果你使用了 `changeDetection: ChangeDetectionStrategy.OnPush`
  * 那么正在输入的变化不会触发 angular 渲染机制，使用这个指令可以实现实时渲染
  *
@@ -43,10 +43,10 @@ const withTimeWindows = <T>(source: Observable<T>, debounce: number, audit: numb
  *
  * ```html
  * <!-- 每次 patch 都立即重渲染 -->
- * <div [rxdbChangeDetector]="todo">{{ todo.title }}</div>
+ * <div [rxChangeDetector]="todo">{{ todo.title }}</div>
  *
  * <!-- 输入停止 200ms 后才重渲染 -->
- * <div [rxdbChangeDetector]="todo" [debounceTime]="200">{{ todo.title }}</div>
+ * <div [rxChangeDetector]="todo" [debounceTime]="200">{{ todo.title }}</div>
  * ```
  *
  * @remarks
@@ -57,15 +57,15 @@ const withTimeWindows = <T>(source: Observable<T>, debounce: number, audit: numb
  * 禁用对应 operator。两个窗口都禁用时 patch 同步透传，OnPush 视图能在当前
  * 变更周期内完成 `markForCheck`（RAN-011）。
  */
-@Directive({ selector: '[rxdbChangeDetector]' })
-export class RxDBEntityChangeDirective {
+@Directive({ selector: '[rxChangeDetector]' })
+export class AiaoRxEntityChangeDirective {
   readonly #changeDetectorRef = inject(ChangeDetectorRef);
   readonly #errorHandler = inject(ErrorHandler);
 
   /**
    * 要监听的实体实例。为 `undefined` 时不建立订阅（可安全地绑定尚未加载的实体）。
    */
-  readonly rxdbChangeDetector = input<InstanceType<EntityType>>();
+  readonly rxChangeDetector = input<InstanceType<EntityType>>();
 
   /**
    * 防抖窗口，**单位毫秒**。默认 `0` 表示不防抖（每次 patch 都同步触发一次变更检测）。
@@ -91,7 +91,7 @@ export class RxDBEntityChangeDirective {
 
   constructor() {
     effect(onCleanup => {
-      const entity = this.rxdbChangeDetector();
+      const entity = this.rxChangeDetector();
       const debounce = this.debounceTime();
       const audit = this.auditTime();
       if (!entity) return;

@@ -36,7 +36,7 @@
  * - `cleanup_pending`：恢复失败后的清理本身也失败，目标保持可判别的未完成状态（US-217）
  * - `unsupported_operation`：host 未启用该操作，例如宿主没有配置备份与恢复
  */
-export type RxDBAdapterDesktopErrorCode =
+export type AiaoRxAdapterDesktopErrorCode =
   | 'unsupported_runtime_engine'
   | 'invalid_database_name'
   | 'host_unavailable'
@@ -60,7 +60,7 @@ export type RxDBAdapterDesktopErrorCode =
   | 'cleanup_pending'
   | 'unsupported_operation';
 
-const ERROR_CODES: readonly RxDBAdapterDesktopErrorCode[] = [
+const ERROR_CODES: readonly AiaoRxAdapterDesktopErrorCode[] = [
   'unsupported_runtime_engine',
   'invalid_database_name',
   'host_unavailable',
@@ -89,26 +89,26 @@ const ERROR_CODES: readonly RxDBAdapterDesktopErrorCode[] = [
  * 判断一个值是否为已知的桌面错误码。
  *
  * @remarks
- * 错误码要跨 IPC 传回 renderer，而 `RxDBAdapterDesktopError` 这个类本身跨不过结构化克隆。
+ * 错误码要跨 IPC 传回 renderer，而 `AiaoRxAdapterDesktopError` 这个类本身跨不过结构化克隆。
  * renderer 收到的是裸字符串，必须先确认它确实在契约内，否则会把 host 侧的任意字符串
  * 当成错误码往上抛，调用方的 `switch (error.code)` 就会静默走到 default。
  *
  * @param value - 待判断的值，通常来自 IPC 响应
  * @returns 是已知错误码时为 `true`
  */
-export function isRxDBAdapterDesktopErrorCode(value: unknown): value is RxDBAdapterDesktopErrorCode {
-  return typeof value === 'string' && ERROR_CODES.includes(value as RxDBAdapterDesktopErrorCode);
+export function isAiaoRxAdapterDesktopErrorCode(value: unknown): value is AiaoRxAdapterDesktopErrorCode {
+  return typeof value === 'string' && ERROR_CODES.includes(value as AiaoRxAdapterDesktopErrorCode);
 }
 
 /**
  * 桌面适配器错误。
  *
  * @remarks
- * 错误消息以 `[code]` 前缀开头，便于日志检索；程序分支请读 {@link RxDBAdapterDesktopError.code}
+ * 错误消息以 `[code]` 前缀开头，便于日志检索；程序分支请读 {@link AiaoRxAdapterDesktopError.code}
  * 而不是匹配文本。原始原因通过 `cause` 原样透传，不做包装或吞并（AC#4）。
  */
-export class RxDBAdapterDesktopError extends Error {
-  override readonly name = 'RxDBAdapterDesktopError';
+export class AiaoRxAdapterDesktopError extends Error {
+  override readonly name = 'AiaoRxAdapterDesktopError';
 
   /**
    * 未加 `[code]` 前缀的原始描述。
@@ -125,7 +125,7 @@ export class RxDBAdapterDesktopError extends Error {
    * @param options - 标准 `ErrorOptions`，用 `cause` 携带原始错误
    */
   constructor(
-    readonly code: RxDBAdapterDesktopErrorCode,
+    readonly code: AiaoRxAdapterDesktopErrorCode,
     detail: string,
     options?: ErrorOptions
   ) {

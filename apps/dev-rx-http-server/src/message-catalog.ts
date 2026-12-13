@@ -2,7 +2,7 @@ import type { RuleGroup } from '@aiao/rx';
 import { catalogMessages, messageId, RemoteMessageEntry } from '@aiao/rx-i18n';
 import { HttpError } from './http-utils.ts';
 import { mapEngineError, normalizeWhere, readObject } from './recipes-repository.ts';
-import type { RxdbRecipeStore } from './rx-store.ts';
+import type { AiaoRxRecipeStore } from './rx-store.ts';
 
 export const MESSAGES_RESOURCE = 'messages';
 export const REMOTE_MESSAGE_ENTITY = 'RemoteMessageEntry';
@@ -11,10 +11,10 @@ const byId = (id: string): RuleGroup<RemoteMessageEntry> => ({
   combinator: 'and',
   rules: [{ field: 'id', operator: '=', value: id }]
 });
-const repository = (store: RxdbRecipeStore) => store.rxdb.localAdapterSync.getRepository(RemoteMessageEntry);
+const repository = (store: AiaoRxRecipeStore) => store.rx.localAdapterSync.getRepository(RemoteMessageEntry);
 const toWire = (row: RemoteMessageEntry) => ({ ...row, updatedAt: row.updatedAt.toISOString() });
 
-export const listMessageMetadata = async (store: RxdbRecipeStore, where: unknown, limit: number, offset: number) => {
+export const listMessageMetadata = async (store: AiaoRxRecipeStore, where: unknown, limit: number, offset: number) => {
   try {
     const rows = await repository(store).find({
       where: normalizeWhere(where) as RuleGroup<RemoteMessageEntry>,
@@ -35,7 +35,7 @@ const readIds = (input: unknown): string[] => {
   return ids;
 };
 
-export const findMessagesByIds = async (store: RxdbRecipeStore, input: unknown) => {
+export const findMessagesByIds = async (store: AiaoRxRecipeStore, input: unknown) => {
   const ids = readIds(input);
   const rows = await repository(store).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: ids }] },
@@ -61,13 +61,13 @@ const validateMessage = (input: unknown) => {
   }
 };
 
-export const createRemoteMessage = async (store: RxdbRecipeStore, input: unknown) => {
+export const createRemoteMessage = async (store: AiaoRxRecipeStore, input: unknown) => {
   const value = validateMessage(input);
   try {
-    return await store.rxdb.localAdapterSync.transaction(async executor => {
+    return await store.rx.localAdapterSync.transaction(async executor => {
       const repo = executor.getRepository(RemoteMessageEntry);
       if ((await repo.find({ where: byId(value.id) })).length) throw new HttpError(409, 'Message already exists');
-      const entity = Object.assign(store.rxdb.entityManager.instantiate(RemoteMessageEntry), value, {
+      const entity = Object.assign(store.rx.entityManager.instantiate(RemoteMessageEntry), value, {
         updatedAt: new Date()
       });
       await repo.create(entity);
@@ -78,9 +78,9 @@ export const createRemoteMessage = async (store: RxdbRecipeStore, input: unknown
   }
 };
 
-export const updateRemoteMessage = async (store: RxdbRecipeStore, id: string, input: unknown) => {
+export const updateRemoteMessage = async (store: AiaoRxRecipeStore, id: string, input: unknown) => {
   const body = readObject(input, 'catalog update');
-  return store.rxdb.localAdapterSync.transaction(async executor => {
+  return store.rx.localAdapterSync.transaction(async executor => {
     const repo = executor.getRepository(RemoteMessageEntry);
     const [current] = await repo.find({ where: byId(id) });
     if (!current) throw new HttpError(404, 'Message not found');
@@ -91,9 +91,9 @@ export const updateRemoteMessage = async (store: RxdbRecipeStore, id: string, in
   });
 };
 
-export const deleteRemoteMessages = async (store: RxdbRecipeStore, input: unknown): Promise<number> => {
+export const deleteRemoteMessages = async (store: AiaoRxRecipeStore, input: unknown): Promise<number> => {
   const ids = readIds(input);
-  return store.rxdb.localAdapterSync.transaction(async executor => {
+  return store.rx.localAdapterSync.transaction(async executor => {
     const repo = executor.getRepository(RemoteMessageEntry);
     const rows = await repo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: ids }] }
@@ -103,7 +103,7 @@ export const deleteRemoteMessages = async (store: RxdbRecipeStore, input: unknow
   });
 };
 
-export const seedMessageCatalog = async (store: RxdbRecipeStore): Promise<void> => {
+export const seedMessageCatalog = async (store: AiaoRxRecipeStore): Promise<void> => {
   const rows = await repository(store).find({ where: ALL });
   for (const row of rows) await repository(store).remove(row);
   for (const key of ['greeting', 'status'])

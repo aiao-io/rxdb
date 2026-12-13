@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { ALBUM_SEED_DATA, PLAYLIST_SEED_DATA, SONG_SEED_DATA } from './music-data';
@@ -8,11 +8,11 @@ import { MusicAlbum, MusicPlaylist, MusicTrack } from './music.entities';
 export const MUSIC_SEED: DataSeed = {
   domain: 'music',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const albums = executor.getRepository(MusicAlbum);
     const tracks = executor.getRepository(MusicTrack);
     const playlists = executor.getRepository(MusicPlaylist);
-    const { entityManager } = rxdb;
+    const { entityManager } = rx;
     const albumIds: string[] = [];
     for (const [position, album] of ALBUM_SEED_DATA.entries()) {
       const created = await albums.create(entityManager.instantiate(MusicAlbum, { ...album, position }));

@@ -27,35 +27,35 @@
  */
 import { PropertyType, RelationKind, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import { queryCachePrimaryProperty } from './query_cache_target.js';
 
 /**
  * QueryCache 拉取落地时，远端行不满足本地表列契约。
  *
  * @remarks
- * 单独立一个类型而不是复用 {@link RxdbAdapterPGliteError}，是为了让调用方能把
+ * 单独立一个类型而不是复用 {@link AiaoRxAdapterPGliteError}，是为了让调用方能把
  * **「远端给的数据不对」** 与本适配器其余的失败（连接、SQL、加密）分开处理 ——
  * 前者的修法在后端或协议实现里，重试多少次都不会变。
  *
  * `name` 与 sqlite-core 侧的同名错误**逐字相同**。两个包各有自己的类：pglite 不依赖
  * sqlite-core，而把类挪进 `@aiao/rx` 会改掉 sqlite-core 已发布导出的基类，现有
- * `catch (e instanceof RxDBAdapterSqliteError)` 会漏掉它。跨后端识别因此靠 `name`。
+ * `catch (e instanceof AiaoRxAdapterSqliteError)` 会漏掉它。跨后端识别因此靠 `name`。
  *
  * @example
  * ```ts
  * try {
  *   await firstValueFrom(adapter.upsertMany('Recipe', rows));
  * } catch (error) {
- *   if (error instanceof RxDBQueryCacheRowContractError) reportToBackendTeam(error.message);
+ *   if (error instanceof AiaoRxQueryCacheRowContractError) reportToBackendTeam(error.message);
  * }
  * ```
  */
-export class RxDBQueryCacheRowContractError extends RxdbAdapterPGliteError {
+export class AiaoRxQueryCacheRowContractError extends AiaoRxAdapterPGliteError {
   constructor(message: string) {
     super(message);
-    this.name = 'RxDBQueryCacheRowContractError';
-    Object.setPrototypeOf(this, RxDBQueryCacheRowContractError.prototype);
+    this.name = 'AiaoRxQueryCacheRowContractError';
+    Object.setPrototypeOf(this, AiaoRxQueryCacheRowContractError.prototype);
   }
 }
 
@@ -143,7 +143,7 @@ export const requiredQueryCacheColumns = (metadata: EntityMetadata): ReadonlyMap
  *
  * @remarks
  * 一个外键列有三种等价写法，远端发哪一种取决于远端适配器
- * （`RxDBAdapterSupabase.findByIds` 走 `select('*')`，发的是物理列名）：
+ * （`AiaoRxAdapterSupabase.findByIds` 走 `select('*')`，发的是物理列名）：
  *
  * | 写法 | 例 | 出处 |
  * | --- | --- | --- |
@@ -371,7 +371,7 @@ const buildMessage = (entityName: string, total: number, violations: readonly Ro
  * @param entityName - `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息
  * @param rows - 待落地的远端行
  * @param metadata - 实体元数据（`resolveQueryCacheTarget` 已 fail-fast，这里必然拿得到）
- * @throws {RxDBQueryCacheRowContractError} 存在不满足契约的行
+ * @throws {AiaoRxQueryCacheRowContractError} 存在不满足契约的行
  */
 export const assertQueryCacheRowContract = (
   entityName: string,
@@ -391,7 +391,7 @@ export const assertQueryCacheRowContract = (
   rows.forEach((row, index) => {
     const keys = new Set(Object.keys(row));
     // 每个必填列都放行 JS 属性名与物理列名两种键：远端既可能发 `id`，也可能发 `todo_id`
-    // （`RxDBAdapterSupabase.findByIds` 走 `select('*')`）；外键列再多认一种别名 `teamId`。
+    // （`AiaoRxAdapterSupabase.findByIds` 走 `select('*')`）；外键列再多认一种别名 `teamId`。
     // 三种写法共用 {@link queryCacheForeignKeyColumns} 这张表，与落地路径归一键名时
     // 用的是同一张 —— 契约窄一格就会拒掉原本能落的行。
     const claims = foreignKeyColumnsInRow(keys, spellings);
@@ -406,5 +406,5 @@ export const assertQueryCacheRowContract = (
   });
 
   if (violations.length === 0) return;
-  throw new RxDBQueryCacheRowContractError(buildMessage(entityName, rows.length, violations));
+  throw new AiaoRxQueryCacheRowContractError(buildMessage(entityName, rows.length, violations));
 };

@@ -9,10 +9,10 @@
  * 正是这么调的，于是那条路径可以切进一份重放不出来的历史。
  *
  * 两者仍然同住一个模块：它们是同一次切换的两道前置，接线点也是同一处
- * （`RxDBSystemContribution.prepareBranchSwitch`），拆成两个文件只会让那一处要 import 两次。
+ * （`AiaoRxSystemContribution.prepareBranchSwitch`），拆成两个文件只会让那一处要 import 两次。
  */
 
-import { RxDBError, type RxDBBranchSwitchPreconditions, type TransactionExecutor } from '@aiao/rx';
+import { AiaoRxError, type AiaoRxBranchSwitchPreconditions, type TransactionExecutor } from '@aiao/rx';
 import { assertCommitGraphIntact } from '../commit/commit-graph-guard.js';
 import { BranchNotMaterializedError, classifyBranchMaterialization } from './branch-materialization.js';
 import { readActiveBranchToken, readWorkingTreeStateRow } from './capture-runtime.js';
@@ -22,7 +22,7 @@ import { StaleActiveBranchError } from './write-entry.js';
  * `switchBranch()` 的可选第二形参（FR-017、contracts/core-api.md §6）。
  *
  * @remarks
- * 是核心 {@link RxDBBranchSwitchPreconditions} 的**同一个类型**，不是它的副本：形状必须在核心
+ * 是核心 {@link AiaoRxBranchSwitchPreconditions} 的**同一个类型**，不是它的副本：形状必须在核心
  * 才能让 `VersionManager.switchBranch()` 在方法声明处就带上补全，含义则只有本能力解释得了
  * （两个字段的判据都在本插件贡献的表上）。别名让两处**只有一处声明**——`switch-branch-options.spec.ts`
  * 上那条「不多不少就这两个字段」的类型断言因此同时看住了核心那一侧。
@@ -31,7 +31,7 @@ import { StaleActiveBranchError } from './write-entry.js';
  * `{ branchId, actions }`，是另一层的入参；漏进公开 API 等于让用户看见适配器的内部形状，
  * 还得自己造一份 `SwitchVersionActions` 才调得动。
  */
-export type WorkingTreeSwitchBranchOptions = RxDBBranchSwitchPreconditions;
+export type WorkingTreeSwitchBranchOptions = AiaoRxBranchSwitchPreconditions;
 
 /**
  * 工作树非空导致切换被拒（FR-017）。
@@ -40,7 +40,7 @@ export type WorkingTreeSwitchBranchOptions = RxDBBranchSwitchPreconditions;
  * 带上 `branchId` 与 `entryCount` 而不只是一句话：界面拿裸 `Error` 只能把消息原样贴出去，
  * 带上这两项它才说得出「main 上还有 2 条未提交改动，先提交或丢弃」。
  */
-export class WorkingTreeDirtyError extends RxDBError {
+export class WorkingTreeDirtyError extends AiaoRxError {
   /** 稳定错误码 */
   readonly code = 'working_tree_dirty';
 
@@ -121,7 +121,7 @@ export const assertSwitchBranchPreconditions = async (
  * 判在前面之后，它拿到的是 `branch_not_materialized`，而那个码上挂着可操作的下一步。
  *
  * 到得了这里说明 `takeOverBranchSwitch` 没有接管这次切换（本连接没登记快照来源，或调用方
- * 绕开 `rxdb.switchBranch()` 直接打到了适配器），所以成因写作 `source_unavailable`，
+ * 绕开 `rx.switchBranch()` 直接打到了适配器），所以成因写作 `source_unavailable`，
  * `attemptId` 是 `null`——一次尝试都还没开始。
  *
  * 判定**整个**转交 {@link assertCommitGraphIntact}，本模块一个字面量都不重复：FR-051 要的是
@@ -147,7 +147,7 @@ export const assertSwitchTargetIntact = async (
       'source_unavailable',
       '这条分支本地只有 metadata，切过去要先把远端快照物化成本地历史；' +
         '本次切换没有经过 takeOverBranchSwitch——这条连接上没有分支物化来源' +
-        '（官方来源由 @aiao/rx-plugin-sync 在装配时登记），或者调用方绕开了 rxdb.switchBranch()。'
+        '（官方来源由 @aiao/rx-plugin-sync 在装配时登记），或者调用方绕开了 rx.switchBranch()。'
     );
   }
   await assertCommitGraphIntact(executor, targetBranchId);

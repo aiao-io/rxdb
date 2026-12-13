@@ -1,6 +1,6 @@
 import {
+  AiaoRxError,
   parseEntityFieldsDescriptor,
-  RxDBError,
   type EntityFieldDescriptor,
   type EntityFieldsDescriptor,
   type EntityPropertyFieldDescriptor,
@@ -145,7 +145,7 @@ function parseEntity(value: unknown, index: number): EntityFieldsDescriptor {
   try {
     return parseEntityFieldsDescriptor(value);
   } catch (error) {
-    if (error instanceof RxDBError) throw new CollaborationError('invalid', formatError, { entity: index });
+    if (error instanceof AiaoRxError) throw new CollaborationError('invalid', formatError, { entity: index });
     throw error;
   }
 }

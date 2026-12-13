@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import RemoteCachePage from './remote-cache.page';
@@ -54,7 +54,7 @@ describe('RemoteCachePage 预览地址的生命周期', () => {
 
   beforeEach(() => {
     fake = createStorage();
-    TestBed.configureTestingModule({ providers: [{ provide: RxDB, useValue: { storage: fake.storage } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: AiaoRx, useValue: { storage: fake.storage } }] });
   });
 
   afterEach(() => TestBed.resetTestingModule());

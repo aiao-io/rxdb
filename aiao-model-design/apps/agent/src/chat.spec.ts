@@ -113,7 +113,7 @@ describe('modelDesignerAgent', () => {
     expect(text(turn.chunks)).toBe('已为订单加上发票。');
 
     const [first, , , last] = model.doStreamCalls.map(call => promptTexts(call.prompt));
-    expect(first[0]).toMatch(/^你是 RxDB 模型设计器里的数据建模智能体/);
+    expect(first[0]).toMatch(/^你是 AiaoRx 模型设计器里的数据建模智能体/);
     expect(first.at(-2)).toMatch(/^<model_state>\nCustomer「客户」/);
     expect(first.at(-1)).toBe('给订单加发票');
     expect(last.join('\n')).toContain('模型校验通过，没有问题');

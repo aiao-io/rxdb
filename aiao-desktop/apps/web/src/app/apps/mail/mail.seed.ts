@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { INBOX_SEED_DATA, MAILBOX_SEED_DATA, MAIL_OWNER } from './mail-data';
@@ -8,10 +8,10 @@ import { MailMailbox, MailMessage } from './mail.entities';
 export const MAIL_SEED: DataSeed = {
   domain: 'mail',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const mailboxes = executor.getRepository(MailMailbox);
     const messages = executor.getRepository(MailMessage);
-    const { entityManager } = rxdb;
+    const { entityManager } = rx;
     for (const [position, box] of MAILBOX_SEED_DATA.entries())
       await mailboxes.create(
         entityManager.instantiate(MailMailbox, { name: box.name, icon: box.icon, badge: box.count, position })

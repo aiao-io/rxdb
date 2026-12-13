@@ -5,7 +5,7 @@
  * 断言对象是归一后的错误类与落库行为，SQLite family 与 PGlite 各跑一份。
  */
 
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 
 /** 建库参数。`dbName` 由套件生成，保证每个用例都是全新的空库。 */
 export interface CheckConstraintSuiteDatabaseOptions {
@@ -26,8 +26,8 @@ export interface CheckConstraintSuiteDatabaseOptions {
  * 套件用到的 `versionManager` 子集。
  *
  * @remarks
- * 这是**结构类型**，不是核心 `RxDB` 上的成员：历史 / 撤销重做 / 分支住在 `@aiao/rx-plugin-history`
- * 里。本包因此不 `import` 那个插件，只写下套件需要的形状；装插件并交回 `rxdb.versionManager`
+ * 这是**结构类型**，不是核心 `AiaoRx` 上的成员：历史 / 撤销重做 / 分支住在 `@aiao/rx-plugin-history`
+ * 里。本包因此不 `import` 那个插件，只写下套件需要的形状；装插件并交回 `rx.versionManager`
  * 是 runner 的活（`history: true` 时）。
  */
 export interface CheckConstraintSuiteVersionManager {
@@ -42,8 +42,8 @@ export interface CheckConstraintSuiteVersionManager {
 /** 工厂交回给套件的一次性数据库句柄。 */
 export interface CheckConstraintSuiteDatabase {
   /** 已经 `connect()` 完成的实例。 */
-  readonly rxdb: RxDB;
-  /** `history: true` 时交回的版本管理器（历史插件装在 `rxdb` 上）；其余情况不给。 */
+  readonly rx: AiaoRx;
+  /** `history: true` 时交回的版本管理器（历史插件装在 `rx` 上）；其余情况不给。 */
   readonly versionManager?: CheckConstraintSuiteVersionManager;
   /** 释放连接。 */
   dispose(): Promise<void>;

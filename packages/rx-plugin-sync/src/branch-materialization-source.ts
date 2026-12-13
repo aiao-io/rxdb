@@ -11,6 +11,11 @@
  */
 
 import {
+  AiaoRx,
+  type AiaoRxAdapterRemoteBase,
+  AiaoRxBranch,
+  AiaoRxError,
+  AiaoRxSync,
   type BranchMaterializationBarrierContext,
   type BranchMaterializationIntent,
   branchMaterializationPageFingerprint,
@@ -31,11 +36,6 @@ import {
   type RemoteChange,
   repositoryKey,
   type RuleGroup,
-  RxDB,
-  type RxDBAdapterRemoteBase,
-  RxDBBranch,
-  RxDBError,
-  RxDBSync,
   type SwitchVersionActions,
   type TransactionExecutor
 } from '@aiao/rx';
@@ -58,7 +58,7 @@ interface SyncRecordReader {
    * @param options - 查询选项
    * @returns 命中的记录
    */
-  find(options: EntityStaticType<typeof RxDBSync, 'findOptions'>): Promise<RxDBSync[]>;
+  find(options: EntityStaticType<typeof AiaoRxSync, 'findOptions'>): Promise<AiaoRxSync[]>;
 }
 
 /** 算本地 scope 要读的两张系统表 */
@@ -143,7 +143,7 @@ const isStringArray = (value: unknown): value is string[] =>
 /**
  * 从意图里解出冻结值。
  *
- * @throws {@link RxDBError} 形状不是本来源冻结的那一种时
+ * @throws {@link AiaoRxError} 形状不是本来源冻结的那一种时
  *
  * @remarks
  * 意图落库之后是 JSON 往返回来的，类型信息早就丢了；在这里验一次形状，下游才敢按字段取。
@@ -159,7 +159,7 @@ const readFrozenIntent = (intent: BranchMaterializationIntent): FrozenIntent => 
     isRecord(filters) &&
     intent.syncScope.every(key => typeof cutoffs[key] === 'number' && key in filters);
   if (!wellFormed) {
-    throw new RxDBError(`分支物化意图不是同步插件冻结的形状：${canonicalMaterializationJson(watermark)}`);
+    throw new AiaoRxError(`分支物化意图不是同步插件冻结的形状：${canonicalMaterializationJson(watermark)}`);
   }
   return {
     syncScope: intent.syncScope,
@@ -173,7 +173,7 @@ const readFrozenIntent = (intent: BranchMaterializationIntent): FrozenIntent => 
 /**
  * 从一页 payload 里解出游标与变更。
  *
- * @throws {@link RxDBError} 形状不对时
+ * @throws {@link AiaoRxError} 形状不对时
  */
 const readPage = (payload: Record<string, unknown>): MaterializationPage => {
   const { repository, sinceId, lastId, done, changes } = payload;
@@ -184,23 +184,23 @@ const readPage = (payload: Record<string, unknown>): MaterializationPage => {
     typeof done === 'boolean' &&
     Array.isArray(changes);
   if (!wellFormed) {
-    throw new RxDBError(`分支物化分页不是同步插件交出的形状：${canonicalMaterializationJson(payload)}`);
+    throw new AiaoRxError(`分支物化分页不是同步插件交出的形状：${canonicalMaterializationJson(payload)}`);
   }
   // `createdAt` / `updatedAt` 落库往返后是字符串；投影只读 id / 类型 / 补丁，不碰它们。
   return { repository, sinceId, lastId, done, changes: changes as RemoteChange[] };
 };
 
 /** 按仓库键找实体元数据；配置里没有这张表时抛 */
-const metadataOf = (rxdb: RxDB, key: string): EntityMetadata => {
-  for (const EntityClass of rxdb.config.entities) {
+const metadataOf = (rx: AiaoRx, key: string): EntityMetadata => {
+  for (const EntityClass of rx.config.entities) {
     const metadata = getEntityMetadata(EntityClass);
     if (repositoryKey({ namespace: metadata.namespace, entity: metadata.name }) === key) return metadata;
   }
-  throw new RxDBError(`分支物化范围里的仓库 ${key} 不在当前实体配置里`);
+  throw new AiaoRxError(`分支物化范围里的仓库 ${key} 不在当前实体配置里`);
 };
 
 /** 按主键读一条同步记录，只读不创建 */
-const findSyncRecord = async (reader: SyncRecordReader, syncId: string): Promise<RxDBSync | undefined> =>
+const findSyncRecord = async (reader: SyncRecordReader, syncId: string): Promise<AiaoRxSync | undefined> =>
   (
     await reader.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: syncId }] },
@@ -211,50 +211,50 @@ const findSyncRecord = async (reader: SyncRecordReader, syncId: string): Promise
 /**
  * 算本地此刻认定的物化范围。
  *
- * @param rxdb - 宿主实例
+ * @param rx - 宿主实例
  * @param readers - 事务外传适配器仓库，屏障里传执行器仓库
  * @param targetBranchId - 目标分支
  * @returns 见 {@link LocalScope}
  *
  * @remarks
- * 仓库枚举与 `pullBatch` 同一口径：能力矩阵判 pull、`RxDBSync.enabled` 判开关，顺序取拉取拓扑序。
+ * 仓库枚举与 `pullBatch` 同一口径：能力矩阵判 pull、`AiaoRxSync.enabled` 判开关，顺序取拉取拓扑序。
  * 开关读的是**目标分支**那条记录——物化之后的水位也结算在它上面。
  *
  * 不走 `resolvePullIneligibility`：它读的是绑在适配器上的仓库，屏障里用会死锁。
  */
-const readLocalScope = async (rxdb: RxDB, readers: ScopeReaders, targetBranchId: string): Promise<LocalScope> => {
+const readLocalScope = async (rx: AiaoRx, readers: ScopeReaders, targetBranchId: string): Promise<LocalScope> => {
   const lineage = await ancestorBranchIdsFrom(readers.branchRepository, targetBranchId);
-  const ordered = topologicalSortForPull(buildDependencyGraph(rxdb.config.entities.map(e => getEntityMetadata(e))));
+  const ordered = topologicalSortForPull(buildDependencyGraph(rx.config.entities.map(e => getEntityMetadata(e))));
   const syncScope: string[] = [];
   const filters: Record<string, RuleGroup | null> = {};
   for (const repository of ordered) {
     const key = repositoryKey(repository);
-    const metadata = metadataOf(rxdb, key);
-    const syncType = getSyncType(metadata, rxdb.entitySync);
+    const metadata = metadataOf(rx, key);
+    const syncType = getSyncType(metadata, rx.entitySync);
     if (!getSyncCapability(syncType).pull) continue;
     const record = await findSyncRecord(readers.syncRepository, `${key}:${targetBranchId}`);
     if (!isRepositorySyncEnabled(record)) continue;
     syncScope.push(key);
-    filters[key] = resolveCascadeFilter(key, getSyncConfig(metadata, rxdb.entitySync), syncType, undefined) ?? null;
+    filters[key] = resolveCascadeFilter(key, getSyncConfig(metadata, rx.entitySync), syncType, undefined) ?? null;
   }
   return { lineage, syncScope, filters };
 };
 
 /** 执行器上的两张系统表 */
 const executorReaders = (executor: TransactionExecutor): ScopeReaders => ({
-  branchRepository: executor.getRepository(RxDBBranch),
-  syncRepository: executor.getRepository(RxDBSync)
+  branchRepository: executor.getRepository(AiaoRxBranch),
+  syncRepository: executor.getRepository(AiaoRxSync)
 });
 
 /**
  * 按本地同步记录核对远端身份后取远端适配器。
  *
- * @throws {@link RxDBError} 没配远端时——`remoteAdapter$` 在那种库上永远不发值，等下去就是挂死
+ * @throws {@link AiaoRxError} 没配远端时——`remoteAdapter$` 在那种库上永远不发值，等下去就是挂死
  * @throws `RemoteBackendMismatchError` 本地同步记录属于另一个远端时。
  *   本地还没有同步记录时这一关放行，冻结与续拉之间的远端重建由意图里冻结的身份把关
  */
-const remoteAdapterOf = async (sm: SyncManager): Promise<RxDBAdapterRemoteBase> => {
-  if (!sm.rxdb.config.sync?.remote?.adapter) throw new RxDBError('Remote adapter not configured.');
+const remoteAdapterOf = async (sm: SyncManager): Promise<AiaoRxAdapterRemoteBase> => {
+  if (!sm.rx.config.sync?.remote?.adapter) throw new AiaoRxError('Remote adapter not configured.');
   await sm.verifyRemoteBackend();
   const { adapter } = await sm.getRemoteRepositories();
   return adapter;
@@ -268,7 +268,7 @@ const remoteAdapterOf = async (sm: SyncManager): Promise<RxDBAdapterRemoteBase> 
  * 截止 id 只用来划「到哪为止」，落在哪条上都不影响取到的集合。
  */
 const freezeCutoff = async (
-  remote: RxDBAdapterRemoteBase,
+  remote: AiaoRxAdapterRemoteBase,
   key: string,
   lineage: readonly string[]
 ): Promise<number> => {
@@ -285,7 +285,7 @@ interface ResumePoint {
 /**
  * 从最后落库的那一页推出续拉起点。
  *
- * @throws {@link RxDBError} 那一页的表不在冻结范围里时——staging 与意图对不上，接不下去
+ * @throws {@link AiaoRxError} 那一页的表不在冻结范围里时——staging 与意图对不上，接不下去
  */
 const resumePointOf = (
   intent: FrozenIntent,
@@ -294,7 +294,7 @@ const resumePointOf = (
   if (!previous) return { index: 0, sinceId: 0 };
   const page = readPage(previous.payload);
   const index = intent.syncScope.indexOf(page.repository);
-  if (index < 0) throw new RxDBError(`续拉游标指向的仓库 ${page.repository} 不在冻结范围里`);
+  if (index < 0) throw new AiaoRxError(`续拉游标指向的仓库 ${page.repository} 不在冻结范围里`);
   return page.done ? { index: index + 1, sinceId: 0 } : { index, sinceId: page.lastId };
 };
 
@@ -305,13 +305,13 @@ const resumePointOf = (
  * 空页也照交：它把「这张表拉完了」落进 staging，续拉时不必再为同一张表白跑一趟。
  */
 const pullPage = async (
-  rxdb: RxDB,
-  remote: RxDBAdapterRemoteBase,
+  rx: AiaoRx,
+  remote: AiaoRxAdapterRemoteBase,
   intent: FrozenIntent,
   key: string,
   sinceId: number
 ): Promise<BranchMaterializationPagePayload> => {
-  const metadata = metadataOf(rxdb, key);
+  const metadata = metadataOf(rx, key);
   const cutoff = intent.cutoffs[key];
   const pulled = await pullAncestorBranchChanges(
     remote,
@@ -385,7 +385,7 @@ const describeDrift = (frozen: FrozenIntent, current: LocalScope): string | unde
  * 造同步插件的分支物化来源。
  *
  * @param sm - 本纪元的同步管理器
- * @returns 交给 `rxdb.branchMaterializationSource()` 登记的来源
+ * @returns 交给 `rx.branchMaterializationSource()` 登记的来源
  *
  * @remarks
  * 各成员的调用时机由工作树插件决定，这里只守契约：
@@ -400,13 +400,13 @@ const describeDrift = (frozen: FrozenIntent, current: LocalScope): string | unde
  * @internal
  */
 export const createSyncBranchMaterializationSource = (sm: SyncManager): BranchMaterializationSource => {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
   return {
     async freezeIntent(targetBranchId: string): Promise<BranchMaterializationIntent> {
       const { adapter } = await sm.getLocalRepositories();
       const scope = await readLocalScope(
-        rxdb,
-        { branchRepository: adapter.getRepository(RxDBBranch), syncRepository: adapter.getRepository(RxDBSync) },
+        rx,
+        { branchRepository: adapter.getRepository(AiaoRxBranch), syncRepository: adapter.getRepository(AiaoRxSync) },
         targetBranchId
       );
       const remote = await remoteAdapterOf(sm);
@@ -435,7 +435,7 @@ export const createSyncBranchMaterializationSource = (sm: SyncManager): BranchMa
         const key = intent.syncScope[index];
         let done = sinceId >= intent.cutoffs[key];
         while (!done) {
-          const page = await pullPage(rxdb, remote, intent, key, sinceId);
+          const page = await pullPage(rx, remote, intent, key, sinceId);
           // 拉这一页的时候远端可能正被重建：交出去之前再比一次，前后两次都对得上，这一页才出自冻结时的远端
           await assertRemoteBackendIs(sm, remote, intent.backendId);
           yield page;
@@ -455,7 +455,7 @@ export const createSyncBranchMaterializationSource = (sm: SyncManager): BranchMa
       }
       const remoteDrift = describeRemoteDrift(frozen, sm.remoteBackendId);
       if (remoteDrift !== undefined) return remoteDrift;
-      const current = await readLocalScope(rxdb, executorReaders(context.executor), context.targetBranchId);
+      const current = await readLocalScope(rx, executorReaders(context.executor), context.targetBranchId);
       return describeDrift(frozen, current);
     },
 
@@ -465,17 +465,17 @@ export const createSyncBranchMaterializationSource = (sm: SyncManager): BranchMa
 
     async settle(context: BranchMaterializationBarrierContext): Promise<void> {
       const intent = readFrozenIntent(context.intent);
-      const syncRepository = context.executor.getRepository(RxDBSync);
+      const syncRepository = context.executor.getRepository(AiaoRxSync);
       const now = new Date();
       for (const key of intent.syncScope) {
-        const metadata = metadataOf(rxdb, key);
+        const metadata = metadataOf(rx, key);
         const record = await getOrCreateSyncRecord(
           syncRepository,
           {
             namespace: metadata.namespace,
             entity: metadata.name,
             branchId: context.targetBranchId,
-            syncType: getSyncType(metadata, rxdb.entitySync)
+            syncType: getSyncType(metadata, rx.entitySync)
           },
           () => instantiateSyncRecord(sm)
         );

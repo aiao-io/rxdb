@@ -7,7 +7,7 @@ import * as path from 'path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
-// RRE-009：真实 RxDB / Repository 与 React 的 layout-passive 提交时序只在真浏览器里成立，
+// RRE-009：真实 AiaoRx / Repository 与 React 的 layout-passive 提交时序只在真浏览器里成立，
 // 由 `nx test-browser rx-react` 通过该环境变量驱动（见 project.json）。
 const isBrowserTest = process.env.VITEST_BROWSER === 'true';
 
@@ -56,7 +56,7 @@ export default defineConfig(() => ({
       external: ['react', 'react-dom', 'react/jsx-runtime', '@aiao/rx', '@aiao/utils', 'rxjs']
     }
   },
-  // wa-sqlite 只在浏览器 project 里用到（RRE-009 的真实 RxDB 夹具）：
+  // wa-sqlite 只在浏览器 project 里用到（RRE-009 的真实 AiaoRx 夹具）：
   // 它的 wasm 与 VFS 必须绕开 vite 预打包，且要 COOP/COEP 才能拿到 SharedArrayBuffer。
   server: {
     headers: {

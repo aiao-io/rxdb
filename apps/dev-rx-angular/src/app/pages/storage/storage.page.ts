@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
@@ -139,7 +139,7 @@ export default class StoragePage implements OnInit, OnDestroy {
   private readonly browser: StoragePageBrowser;
   private readonly transfer: StoragePageTransfer;
 
-  readonly rxdb = inject(RxDB);
+  readonly rx = inject(AiaoRx);
   readonly router = inject(Router);
   readonly route = inject(ActivatedRoute);
 
@@ -207,7 +207,7 @@ export default class StoragePage implements OnInit, OnDestroy {
   }
 
   constructor() {
-    this.browser = new StoragePageBrowser(this.rxdb.storage, {
+    this.browser = new StoragePageBrowser(this.rx.storage, {
       currentPath: this.currentPath,
       lastSelectedPath: this.lastSelectedPath,
       selectedPaths: this.selectedPaths,
@@ -217,7 +217,7 @@ export default class StoragePage implements OnInit, OnDestroy {
     this.entries = computed(() => orderFileEntries(this.browser.entries(), this.#i18n.locale()));
     this.loading = this.browser.loading;
     this.error = this.browser.error;
-    this.transfer = new StoragePageTransfer(this.rxdb.storage, {
+    this.transfer = new StoragePageTransfer(this.rx.storage, {
       currentPath: () => this.currentPath(),
       fileInputFiles: () => this.fileInputRef?.files,
       findExistingFileEntry: (fileName, directoryPath) => this.browser.findExistingFileEntry(fileName, directoryPath),
@@ -407,7 +407,7 @@ export default class StoragePage implements OnInit, OnDestroy {
     if (!name) return;
 
     try {
-      await this.rxdb.storage.createDirectory(name, { path: this.currentPath() });
+      await this.rx.storage.createDirectory(name, { path: this.currentPath() });
       this.showNewFolder.set(false);
       this.newFolderName.set('');
       this.showToast(fileMessage('file.folderCreated'), 'success');
@@ -423,9 +423,9 @@ export default class StoragePage implements OnInit, OnDestroy {
 
     try {
       if (dialog.entry.kind === 'file' && dialog.entry.meta) {
-        await this.rxdb.storage.rename(dialog.entry.meta.id, dialog.newName.trim());
+        await this.rx.storage.rename(dialog.entry.meta.id, dialog.newName.trim());
       } else {
-        await this.rxdb.storage.renameDirectory(dialog.entry.path, dialog.newName.trim());
+        await this.rx.storage.renameDirectory(dialog.entry.path, dialog.newName.trim());
       }
 
       this.renameDialog.set({ show: false, entry: null, newName: '' });
@@ -607,7 +607,7 @@ export default class StoragePage implements OnInit, OnDestroy {
     }
 
     try {
-      await this.rxdb.storage.clear('/');
+      await this.rx.storage.clear('/');
       this.clearSelection();
       this.previewEntry.set(null);
       this.showToast(fileMessage('file.clearSuccess'), 'success');

@@ -6,7 +6,7 @@ import { ELECTRON_PGLITE_ADAPTER_NAME as PACKAGE_ELECTRON_PGLITE_ADAPTER_NAME } 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DESKTOP_DEMO_DB_NAME, DESKTOP_PGLITE_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
-import { RxDBLocalBackendTableError, selectLocalBackend } from './local-backend';
+import { AiaoRxLocalBackendTableError, selectLocalBackend } from './local-backend';
 import { ELECTRON_ADAPTER_NAME, ELECTRON_PGLITE_ADAPTER_NAME, localBackends, WA_SQLITE_ADAPTER_NAME } from './setup_rx';
 
 /** 读同目录下的源文件；下面几条静态门禁都靠它。 */
@@ -17,7 +17,7 @@ const read = (file: string): string => readFileSync(resolve(import.meta.dirname,
  *
  * @remarks
  * 下面几条门禁挡的都是某个具体写法，而源码里**解释为什么不这么写**的那句 TSDoc
- * 恰好逐字包含它 —— 「本模块不调用 `inject()`」「`inject(RxDB)` 会撞上尚未就绪」
+ * 恰好逐字包含它 —— 「本模块不调用 `inject()`」「`inject(AiaoRx)` 会撞上尚未就绪」
  * 「而不是 import 适配器包」。不剥注释的话，写得越清楚红得越快。
  *
  * 只剥不含引号的行注释：`'https://…'` 这类字符串里的 `//` 不该被当成注释切掉。
@@ -54,7 +54,7 @@ describe('localBackends', () => {
 
   /**
    * 适配器名与库名必须来自**同一条**候选。分开算的话，
-   * `provideRxDB` 建的是 desktop 库而 `LocalDatabaseService` 去连 wa-sqlite，
+   * `provideAiaoRx` 建的是 desktop 库而 `LocalDatabaseService` 去连 wa-sqlite，
    * 症状是「连接一个不存在的适配器」——错误信息指不到真正的原因。
    *
    * US-207 E11 之后 `create` 是个当场新建的箭头函数（里面裹着动态 `import()`），
@@ -78,7 +78,7 @@ describe('localBackends', () => {
     const dbNames = localBackends({}).map(({ dbName }) => dbName);
 
     expect(new Set(dbNames).size).toBe(dbNames.length);
-    expect(() => selectLocalBackend(localBackends({}))).not.toThrow(RxDBLocalBackendTableError);
+    expect(() => selectLocalBackend(localBackends({}))).not.toThrow(AiaoRxLocalBackendTableError);
   });
 });
 
@@ -125,7 +125,7 @@ describe('本地后端按需加载', () => {
     }
   });
 
-  it('运行时判定留在 provideRxDB 工厂内，两个建库模块不调用 inject()', () => {
+  it('运行时判定留在 provideAiaoRx 工厂内，两个建库模块不调用 inject()', () => {
     const config = read('app.config.ts');
     expect(config).toContain('isPlatformBrowser(inject(PLATFORM_ID))');
     expect(config).toContain('return localDatabase();');
@@ -136,14 +136,14 @@ describe('本地后端按需加载', () => {
   });
 
   /**
-   * 建库 Promise 只能有一份：`provideRxDB` 的工厂与 `LocalDatabaseService.start()` 是两个
+   * 建库 Promise 只能有一份：`provideAiaoRx` 的工厂与 `LocalDatabaseService.start()` 是两个
    * 并发跑的 app initializer（Angular 用 `Promise.all`），各建各的就成了两个实例 ——
    * 页面读到的状态属于其中一个，数据却写进另一个。
    */
   it('建库 Promise 由 localDatabase 记住，两个 initializer 共用一份', () => {
     expect(read('setup_rx.ts')).toMatch(/database \?\?= resolveLocalBackend\(globalThis\)\.create\(\)/);
     // 服务必须 await 那个被记住的 handle。自己去 `create()` 一次就是第二个实例：
-    // `provideRxDB` 持有的那个照常连接，而页面上的状态与计数属于另一个。
+    // `provideAiaoRx` 持有的那个照常连接，而页面上的状态与计数属于另一个。
     const service = stripTsComments(read('services/local-database.service.ts'));
     expect(service).toContain('await localDatabase()');
     // 服务读候选是为了拿适配器名（`#backend`），到此为止；`create()` 只能由 `localDatabase()` 调。

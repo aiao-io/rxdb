@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { EntityLocalCreatedEvent, RxDBEvent, RxDBEventMap } from '../rx-events.js';
+import { AiaoRxEvent, AiaoRxEventMap, EntityLocalCreatedEvent } from '../rx-events.js';
 import {
   closeTransactionContext,
   emitEvent,
@@ -11,12 +11,12 @@ import {
 } from '../rx.transaction.js';
 import type { EventListener, TransactionContext } from '../rx.types.js';
 
-type EventMap = Map<keyof RxDBEventMap, Set<EventListener<RxDBEvent>>>;
+type EventMap = Map<keyof AiaoRxEventMap, Set<EventListener<AiaoRxEvent>>>;
 
 /** 造一个只挂了 `entity:local:create` 监听器的事件表 */
-function createEventMap(...listeners: EventListener<RxDBEvent>[]): EventMap {
+function createEventMap(...listeners: EventListener<AiaoRxEvent>[]): EventMap {
   const map: EventMap = new Map();
-  map.set(new EntityLocalCreatedEvent([]).type as keyof RxDBEventMap, new Set(listeners));
+  map.set(new EntityLocalCreatedEvent([]).type as keyof AiaoRxEventMap, new Set(listeners));
   return map;
 }
 
@@ -59,7 +59,7 @@ describe('emitEvent', () => {
     // 这是**有意**的契约，不是漏隔离：继续调用后续监听器等于替出错方兜底，
     // 与「暴露问题而不是兜底」相悖。跨项隔离只用于批量语义（事务事件的监听器列表、
     // 提交/回滚排空队列时的事件之间），由调用点自己包 runIsolated。
-    // 对应契约测试见 `RxDB.spec.ts`「普通事件监听器抛错时应该保持 fail-fast」。
+    // 对应契约测试见 `AiaoRx.spec.ts`「普通事件监听器抛错时应该保持 fail-fast」。
     expect(first).toHaveBeenCalledWith(event);
     expect(second).not.toHaveBeenCalled();
   });
@@ -109,7 +109,7 @@ describe('事务上下文栈', () => {
     const boom = new Error('第一个事件的监听器炸了');
     const firstEvent = new EntityLocalCreatedEvent([]);
     const secondEvent = new EntityLocalCreatedEvent([]);
-    const listener = vi.fn((event: RxDBEvent) => {
+    const listener = vi.fn((event: AiaoRxEvent) => {
       if (event === firstEvent) throw boom;
     });
 
@@ -118,7 +118,7 @@ describe('事务上下文栈', () => {
     stack[0].events.push(firstEvent, secondEvent);
 
     expect(() =>
-      handleTransactionCommit(stack, createEventMap(listener as EventListener<RxDBEvent>), undefined, {
+      handleTransactionCommit(stack, createEventMap(listener as EventListener<AiaoRxEvent>), undefined, {
         transactionId: 'tx'
       } as never)
     ).toThrow(boom);

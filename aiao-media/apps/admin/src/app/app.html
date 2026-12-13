@@ -13,7 +13,7 @@
         (logout)="logout()"
       />
     </span>
-    <ng-container *rxdbAdminPage>
+    <ng-container *rxAdminPage>
       @if (accountPage()) {
         <app-admin-account [client]="client" [state]="account" [user]="signedIn.user" />
       } @else if (routeTab() !== 'templates' && routeTab() !== 'policies' && routeTab() !== 'platforms') {

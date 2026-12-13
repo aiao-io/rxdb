@@ -17,7 +17,7 @@ import { useModelI18n } from '../../i18n';
 
 /** 可搜索的单选弹层。 */
 @Component({
-  selector: 'rxdb-popover-select',
+  selector: 'rx-popover-select',
   imports: [
     Combobox,
     ComboboxContent,

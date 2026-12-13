@@ -1,23 +1,23 @@
 import {
-  encodeRxDBChangeEntityId,
+  AiaoRx,
+  AiaoRxChange,
+  AiaoRxMigration,
+  encodeAiaoRxChangeEntityId,
   Entity,
   EntityBase,
   MAIN_BRANCH_ID,
   PropertyType,
-  RxDB,
-  RxDBChange,
-  RxDBMigration,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 
 /**
  * 建库时不在 `entities` 里、事后才由 `createTables()` 单独补出来的实体。
  *
  * @remarks
- * 复刻 `RxDB.#ensureEntityTables` 的输入形态：一张此前不存在的表，在一条**已经跑起来**的连接上补建。
+ * 复刻 `AiaoRx.#ensureEntityTables` 的输入形态：一张此前不存在的表，在一条**已经跑起来**的连接上补建。
  */
 @Entity({
   name: 'PglLateTodo',
@@ -35,8 +35,8 @@ class PglEarlyTodo extends EntityBase {
   title!: string;
 }
 
-const databases = new Set<RxDB>();
-const adapters = new Set<RxDBAdapterPGlite>();
+const databases = new Set<AiaoRx>();
+const adapters = new Set<AiaoRxAdapterPGlite>();
 let databaseIndex = 0;
 
 afterEach(async () => {
@@ -49,20 +49,20 @@ afterEach(async () => {
 });
 
 /** 起一个正常的内存库（含系统表与 main 分支行） */
-const openDatabase = async (): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite }> => {
-  const rxdb = new RxDB({
+const openDatabase = async (): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite }> => {
+  const rx = new AiaoRx({
     dbName: `pglite-late-table-${++databaseIndex}-${Date.now()}`,
     entities: [PglEarlyTodo],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-  rxdb.use(rxDBPluginHistory);
-  const adapter = await rxdb.connect('pglite');
-  databases.add(rxdb);
-  return { rxdb, adapter };
+  rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+  rx.use(aiaoRxPluginHistory);
+  const adapter = await rx.connect('pglite');
+  databases.add(rx);
+  return { rx, adapter };
 };
 
-const insertLateTodo = async (adapter: RxDBAdapterPGlite, title: string): Promise<string> => {
+const insertLateTodo = async (adapter: AiaoRxAdapterPGlite, title: string): Promise<string> => {
   const id = crypto.randomUUID();
   await adapter.internalQuery(
     `INSERT INTO "public"."PglLateTodo" ("id", "title", "createdAt", "updatedAt") VALUES ($1, $2, now(), now())`,
@@ -71,20 +71,20 @@ const insertLateTodo = async (adapter: RxDBAdapterPGlite, title: string): Promis
   return id;
 };
 
-const readChangeBranchIds = async (adapter: RxDBAdapterPGlite, id: string): Promise<string[]> => {
+const readChangeBranchIds = async (adapter: AiaoRxAdapterPGlite, id: string): Promise<string[]> => {
   const result = await adapter.internalQuery<{ branchId: string }>(
     `SELECT "branchId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1`,
-    [encodeRxDBChangeEntityId(id)]
+    [encodeAiaoRxChangeEntityId(id)]
   );
   return result.rows.map(row => row.branchId);
 };
 
 describe('createTables 补建的表，变更触发器挂在哪条分支上', () => {
   it('库停在非根分支时，补建的表要把变更记在当前分支名下', async () => {
-    const { rxdb, adapter } = await openDatabase();
+    const { rx, adapter } = await openDatabase();
     const branchId = 'feature-late-table';
-    await rxdb.versionManager.createBranch(branchId);
-    await rxdb.versionManager.switchBranch(branchId);
+    await rx.versionManager.createBranch(branchId);
+    await rx.versionManager.switchBranch(branchId);
 
     await adapter.createTables([PglLateTodo]);
 
@@ -106,16 +106,16 @@ describe('createTables 补建的表，变更触发器挂在哪条分支上', () 
   it('连 rxdb_branch 都还没有的旧库上，补建照样要能跑完', async () => {
     // `system-schema-migration.spec.ts` 里那条升级用例正是这个形态：只有 rxdb_migration 与
     // rxdb_change 两张表；日志列按当前模式准备，只验证分支表缺失。补建时去读当前分支
-    // 必须先问「读得到吗」——直接读就是在这里报 `relation "rxdb"."rxdb_branch" does not exist`，
+    // 必须先问「读得到吗」——直接读就是在这里报 `relation "rx"."rxdb_branch" does not exist`，
     // 把一条本来能跑完的升级路径堵死在建表上。
-    const rxdb = {
-      config: { dbName: `pglite-late-table-legacy-${++databaseIndex}`, entities: [RxDBChange, RxDBMigration] },
+    const rx = {
+      config: { dbName: `pglite-late-table-legacy-${++databaseIndex}`, entities: [AiaoRxChange, AiaoRxMigration] },
       context: {},
       connect: vi.fn(async () => undefined),
       dispatchEvent: vi.fn(),
       schemaManager: { getEntityMetadata: vi.fn(), getEntityTypeByTableName: vi.fn() }
-    } as unknown as RxDB;
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    } as unknown as AiaoRx;
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
     adapters.add(adapter);
     await adapter.connect();
     await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rxdb"');

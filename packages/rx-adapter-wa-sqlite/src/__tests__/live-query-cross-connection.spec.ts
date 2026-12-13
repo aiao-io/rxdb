@@ -1,19 +1,19 @@
 import {
+  AiaoRx,
   ENTITY_LOCAL_UPDATE_EVENT,
-  RxDB,
   SyncType,
   uuid,
+  type AiaoRxEntityLocalUpdatedEventData,
   type RuleGroup,
-  type RxDBEntityLocalUpdatedEventData,
   type TransactionExecutor
 } from '@aiao/rx';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 const cleanups: Array<() => void> = [];
 const POLL = { timeout: 5_000 };
 const where: RuleGroup<ConformanceNote> = {
@@ -29,8 +29,8 @@ afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
 });
 
-const openConnection = async (dbName: string): Promise<RxDB> => {
-  const database = new RxDB({
+const openConnection = async (dbName: string): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     context: { userId: 'cross-tab-query' },
     entities: [ConformanceNote],
@@ -39,7 +39,7 @@ const openConnection = async (dbName: string): Promise<RxDB> => {
   database.adapter(
     'wa-sqlite',
     async db =>
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         worker: false,
@@ -52,7 +52,7 @@ const openConnection = async (dbName: string): Promise<RxDB> => {
   return database;
 };
 
-const openPair = async (): Promise<{ a: RxDB; b: RxDB; id: ConformanceNote['id'] }> => {
+const openPair = async (): Promise<{ a: AiaoRx; b: AiaoRx; id: ConformanceNote['id'] }> => {
   const dbName = `lq-${uuid()}`;
   const a = await openConnection(dbName);
   const id = uuid();
@@ -67,7 +67,7 @@ const openPair = async (): Promise<{ a: RxDB; b: RxDB; id: ConformanceNote['id']
 };
 
 const updateNote = async (
-  database: RxDB,
+  database: AiaoRx,
   id: ConformanceNote['id'],
   patch: Partial<Pick<ConformanceNote, 'title' | 'body'>>
 ): Promise<void> => {
@@ -81,12 +81,12 @@ const updateNote = async (
   });
 };
 
-const renameNote = (database: RxDB, id: ConformanceNote['id'], title: string): Promise<void> =>
+const renameNote = (database: AiaoRx, id: ConformanceNote['id'], title: string): Promise<void> =>
   updateNote(database, id, { title });
 
-const receivedUpdates = (database: RxDB, id: ConformanceNote['id']): RxDBEntityLocalUpdatedEventData[] => {
-  const received: RxDBEntityLocalUpdatedEventData[] = [];
-  const listener = (event: { entities: RxDBEntityLocalUpdatedEventData[] }): void => {
+const receivedUpdates = (database: AiaoRx, id: ConformanceNote['id']): AiaoRxEntityLocalUpdatedEventData[] => {
+  const received: AiaoRxEntityLocalUpdatedEventData[] = [];
+  const listener = (event: { entities: AiaoRxEntityLocalUpdatedEventData[] }): void => {
     for (const entity of event.entities) {
       if (entity.id === id && entity.origin === 'cross-tab') received.push(structuredClone(entity));
     }
@@ -96,7 +96,7 @@ const receivedUpdates = (database: RxDB, id: ConformanceNote['id']): RxDBEntityL
   return received;
 };
 
-const expectIncrementalUpdate = (event: RxDBEntityLocalUpdatedEventData, title: string): void => {
+const expectIncrementalUpdate = (event: AiaoRxEntityLocalUpdatedEventData, title: string): void => {
   expect(event.patch).toMatchObject({ title });
   expect(event.patch).not.toHaveProperty('body');
   expect(event.inversePatch).not.toHaveProperty('body');

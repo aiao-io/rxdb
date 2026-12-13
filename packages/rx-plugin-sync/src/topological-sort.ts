@@ -6,7 +6,7 @@
  * - Push（子->父）: 确保子实体先同步，避免外键约束错误
  */
 
-import { repositoryKey, RxDBError } from '@aiao/rx';
+import { AiaoRxError, repositoryKey } from '@aiao/rx';
 import type { DependencyCycle, DependencyGraph, RepositoryIdentifier } from './dependency-graph.js';
 
 /**
@@ -94,7 +94,7 @@ export function topologicalSort(graph: DependencyGraph, direction: SortDirection
     if (visited.has(unitId)) return;
 
     if (tempMarked.has(unitId)) {
-      throw new RxDBError(`Circular dependency detected at ${key}`);
+      throw new AiaoRxError(`Circular dependency detected at ${key}`);
     }
 
     tempMarked.add(unitId);
@@ -102,7 +102,7 @@ export function topologicalSort(graph: DependencyGraph, direction: SortDirection
     for (const memberKey of unit) {
       const dep = graph.get(memberKey);
       if (!dep) {
-        throw new RxDBError(`Repository ${memberKey} not found in dependency graph`);
+        throw new AiaoRxError(`Repository ${memberKey} not found in dependency graph`);
       }
 
       // 根据方向选择遍历的邻居（边的选择集中在 dependencyEdgeOf，闸门那一侧读同一份）
@@ -232,7 +232,7 @@ export function filterAndSort(
   for (const key of keys) {
     const dep = graph.get(key);
     if (!dep) {
-      throw new RxDBError(`Repository ${key} not found in dependency graph`);
+      throw new AiaoRxError(`Repository ${key} not found in dependency graph`);
     }
 
     // 过滤依赖，只保留在 keys 中的

@@ -1,5 +1,5 @@
 import type { EntityType } from '@aiao/rx';
-import type { DevToolsEntityMetadata, DevToolsRxDB, GetEntityMetadataFn } from './connector-types.js';
+import type { DevToolsAiaoRx, DevToolsEntityMetadata, GetEntityMetadataFn } from './connector-types.js';
 import type {
   DevToolsEntityField,
   DevToolsEntityFieldOption,
@@ -153,16 +153,16 @@ export function resolveEntityKey(
   return {};
 }
 
-/** 从 RxDB 配置与元数据读取函数收集实体身份。 */
+/** 从 AiaoRx 配置与元数据读取函数收集实体身份。 */
 export interface CollectedEntityInfo {
   entityInfo: EntityInfo[];
   modelMap: Map<string, DevToolsEntityModel>;
 }
 
-function collectEntityView(rxdb: DevToolsRxDB, getEntityMetadata: GetEntityMetadataFn): CollectedEntityInfo {
+function collectEntityView(rx: DevToolsAiaoRx, getEntityMetadata: GetEntityMetadataFn): CollectedEntityInfo {
   const entityInfo: EntityInfo[] = [];
   const modelMap = new Map<string, DevToolsEntityModel>();
-  for (const entityType of rxdb.config.entities) {
+  for (const entityType of rx.config.entities) {
     const metadata = getEntityMetadata(entityType);
     if (!metadata?.name) continue;
     const namespace = metadata.namespace || 'public';
@@ -177,16 +177,16 @@ function collectEntityView(rxdb: DevToolsRxDB, getEntityMetadata: GetEntityMetad
   return { entityInfo, modelMap };
 }
 
-export function collectEntityInfo(rxdb: DevToolsRxDB, getEntityMetadata: GetEntityMetadataFn): EntityInfo[] {
-  return collectEntityView(rxdb, getEntityMetadata).entityInfo;
+export function collectEntityInfo(rx: DevToolsAiaoRx, getEntityMetadata: GetEntityMetadataFn): EntityInfo[] {
+  return collectEntityView(rx, getEntityMetadata).entityInfo;
 }
 
 /** 从实体元数据生成不会携带 Map、函数、默认值或约束的模型投影。 */
 export function collectEntityModels(
-  rxdb: DevToolsRxDB,
+  rx: DevToolsAiaoRx,
   getEntityMetadata: GetEntityMetadataFn
 ): Map<string, DevToolsEntityModel> {
-  return collectEntityView(rxdb, getEntityMetadata).modelMap;
+  return collectEntityView(rx, getEntityMetadata).modelMap;
 }
 
 /** 由实体身份列表派生查询 / 遮罩索引。 */
@@ -243,7 +243,7 @@ function sameEntityList(a: readonly EntityType[], b: readonly EntityType[]): boo
 }
 
 /**
- * 建一个跟随 `rxdb.config.entities` 的实体注册表。
+ * 建一个跟随 `rx.config.entities` 的实体注册表。
  *
  * @remarks
  * `config.entities` 是**活数组**（`LIVE_BEHAVIOUR_CONFIG_KEYS` 把它排除在 config 冻结之外）：
@@ -254,16 +254,16 @@ function sameEntityList(a: readonly EntityType[], b: readonly EntityType[]): boo
  *   fail-fast 的，在遮罩路径上 catch-and-skip 等于静默不遮罩（= 明文泄漏），
  *   所以这里不设兜底。生产上该输入不可达 —— `SchemaManager.init()` 会先一步抛。
  */
-export function createEntityRegistry(rxdb: DevToolsRxDB, getEntityMetadata: GetEntityMetadataFn): EntityRegistry {
+export function createEntityRegistry(rx: DevToolsAiaoRx, getEntityMetadata: GetEntityMetadataFn): EntityRegistry {
   let lastEntities: readonly EntityType[] = [];
   let lastIndex: EntityIndex = EMPTY_ENTITY_INDEX;
   let collected = false;
 
   return {
     sync(): EntityIndex {
-      const entities = rxdb.config.entities;
+      const entities = rx.config.entities;
       if (collected && sameEntityList(lastEntities, entities)) return lastIndex;
-      const view = collectEntityView(rxdb, getEntityMetadata);
+      const view = collectEntityView(rx, getEntityMetadata);
       lastEntities = [...entities];
       lastIndex = { entityInfo: view.entityInfo, ...entityIndexMaps(view.entityInfo), modelMap: view.modelMap };
       collected = true;

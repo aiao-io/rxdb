@@ -6,17 +6,17 @@
  * - 只有 id/createdAt/createdBy 的实体 → 生成空 `DO UPDATE SET`，PG 语法错误
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   PropertyType,
   RelationKind,
-  RxDB,
   type SwitchVersionActions,
   type SwitchVersionChange,
   SyncType
 } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';
 import { generateDbName } from '../test-utils.js';
 
@@ -57,23 +57,23 @@ class ConflictItem extends EntityBase {
 class ConflictBare extends EntityBase {}
 
 describe('PGL-010 ON CONFLICT 列集合', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       context: { userId: 'userId' },
       dbName: generateDbName(),
       entities: [ConflictOwner, ConflictItem, ConflictBare],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const upsertSqlFor = async (key: string, patch: object): Promise<string> => {

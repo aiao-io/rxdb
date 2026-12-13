@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableFileNode, SortableMenuSimple } from '@aiao/rx-test/entities';
@@ -28,7 +28,7 @@ const configure = () =>
     providers: [
       provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs })),
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: {
           versionManager: { history: vi.fn(() => ({ undo: vi.fn(), redo: vi.fn() })) },
           entityManager: { saveMany: vi.fn(), removeMany: vi.fn() }

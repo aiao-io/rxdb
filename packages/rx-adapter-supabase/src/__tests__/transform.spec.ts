@@ -11,13 +11,13 @@
  * 纯单元测试，不依赖 Supabase 连接。
  */
 
-import { RxDB, SyncType, getEntityMetadata, type IRxDBAdapter } from '@aiao/rx';
+import { AiaoRx, SyncType, getEntityMetadata, type IAiaoRxAdapter } from '@aiao/rx';
 import { Todo, TypeDemo } from '@aiao/rx-test/entities';
 import { ENTITIES } from '@aiao/rx-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { transform_row_to_entity } from '../transform.js';
 
-function makeMockSqliteAdapter(): IRxDBAdapter {
+function makeMockSqliteAdapter(): IAiaoRxAdapter {
   const noop = () => undefined;
   const asyncNoop = async () => undefined;
   return {
@@ -32,18 +32,18 @@ function makeMockSqliteAdapter(): IRxDBAdapter {
       update: asyncNoop,
       remove: asyncNoop
     })
-  } as unknown as IRxDBAdapter;
+  } as unknown as IAiaoRxAdapter;
 }
 
 describe('transform_row_to_entity', () => {
   beforeAll(() => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'transform-unit-test',
       entities: [Todo, TypeDemo, ...ENTITIES],
       sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
     });
-    rxdb.adapter('sqlite', () => makeMockSqliteAdapter());
-    rxdb.init();
+    rx.adapter('sqlite', () => makeMockSqliteAdapter());
+    rx.init();
   });
   // ============================================
   // 基础：Todo（string + boolean）

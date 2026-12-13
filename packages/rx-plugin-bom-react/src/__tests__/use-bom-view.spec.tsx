@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { createBomView, type BomViewHandle } from '@aiao/rx-plugin-bom';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { StrictMode } from 'react';
@@ -13,8 +13,8 @@ vi.mock('@aiao/rx-plugin-bom', async importOriginal => ({
   createBomView: vi.fn()
 }));
 
-const db = new RxDB({ dbName: 'react-bom-binding', entities: [], sync: { type: SyncType.None } });
-const otherDb = new RxDB({ dbName: 'react-bom-binding-other', entities: [], sync: { type: SyncType.None } });
+const db = new AiaoRx({ dbName: 'react-bom-binding', entities: [], sync: { type: SyncType.None } });
+const otherDb = new AiaoRx({ dbName: 'react-bom-binding-other', entities: [], sync: { type: SyncType.None } });
 const input: BomViewInput = {
   context: { bomType: 'ebom', orgId: 'X', asOfDate: new Date('2099-01-01T00:00:00Z') },
   target: { parentItemId: 'root' },
@@ -136,7 +136,7 @@ describe('React BOM 显式绑定与生命周期', () => {
   });
 
   it('更换显式数据库会释放旧 handle，旧流迟到值不会覆盖新数据库', () => {
-    const hook = renderHook(({ database }: { database: RxDB }) => useBomView(database, input), {
+    const hook = renderHook(({ database }: { database: AiaoRx }) => useBomView(database, input), {
       initialProps: { database: db }
     });
     hook.rerender({ database: otherDb });

@@ -27,12 +27,12 @@ import { useModelI18n } from '../../i18n';
  * 树节点 Directive，实现 CDK {@link Highlightable} 接口
  *
  * 保留给使用 CDK 高亮接口的调用方。
- * `exportAs: 'rxdbTreeItem'` 允许模板中通过 `#ref="rxdbTreeItem"` 访问实例。
+ * `exportAs: 'rxTreeItem'` 允许模板中通过 `#ref="rxTreeItem"` 访问实例。
  */
 @Directive({
-  selector: '[rxdbTreeItem]',
+  selector: '[rxTreeItem]',
   standalone: true,
-  exportAs: 'rxdbTreeItem'
+  exportAs: 'rxTreeItem'
 })
 export class TreeItemDirective implements Highlightable {
   private readonly _active = signal(false);
@@ -49,7 +49,7 @@ export class TreeItemDirective implements Highlightable {
 
 /** 可搜索的关系字段选择器。 */
 @Component({
-  selector: 'rxdb-tree-select',
+  selector: 'rx-tree-select',
   imports: [
     Input,
     NgTemplateOutlet,

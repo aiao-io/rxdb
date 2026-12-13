@@ -5,7 +5,7 @@
  * 装配层唯一的判据是**宣告了什么**：descriptor 集就是面板点亮按钮的依据，所以
  * 「接上了 database」和「没接上」必须在这里可分辨，而不是等到某次 invoke 才发现。
  *
- * 有意不测 `provider('database')` 的业务行为——那是 `rxdb/database-provider.spec.ts` 的事。
+ * 有意不测 `provider('database')` 的业务行为——那是 `rx/database-provider.spec.ts` 的事。
  * 这里只测接线：领域出不出现、事件回调有没有接到、未装配的领域会不会返回替身。
  */
 
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { createConnectorProviders } from '../connector-providers.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../connector-types.js';
 import { createDevToolsDesktopSettingsProvider } from '../native/settings-provider.js';
-import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rx.js';
+import { createMockAiaoRx, listenerCount, type MockAiaoRx } from './fixtures/mock-rx.js';
 import { createFakeNativeFilesystem } from './native/fake-native-filesystem.js';
 
 class Article {}
@@ -25,8 +25,8 @@ const METADATA = new Map<EntityType, DevToolsEntityMetadata>([[ARTICLE, { name: 
 
 const getEntityMetadata: GetEntityMetadataFn = entity => METADATA.get(entity);
 
-function mockRxDB(): MockRxDB {
-  return createMockRxDB({ config: { dbName: 'devtools', entities: [ARTICLE] } });
+function mockAiaoRx(): MockAiaoRx {
+  return createMockAiaoRx({ config: { dbName: 'devtools', entities: [ARTICLE] } });
 }
 
 function domainsOf(ports: Parameters<typeof createConnectorProviders>[0]): readonly string[] {
@@ -41,7 +41,7 @@ describe('页内 provider 装配', () => {
 
   it('给了入口时宣告 database，且顺序仍按领域枚举', () => {
     const descriptors = createConnectorProviders({
-      database: { getRxDB: () => mockRxDB(), getEntityMetadata, emitEvent: () => undefined }
+      database: { getAiaoRx: () => mockAiaoRx(), getEntityMetadata, emitEvent: () => undefined }
     }).descriptors;
 
     // 顺序跟着领域枚举走而不是装配顺序：wire 上的顺序必须可复现。
@@ -50,18 +50,18 @@ describe('页内 provider 装配', () => {
   });
 
   it('把 provider 推上来的事件交给装配时给的回调', async () => {
-    const rxdb = mockRxDB();
+    const rx = mockAiaoRx();
     const emitted: { eventType: string; data: unknown }[] = [];
     const providers = createConnectorProviders({
       database: {
-        getRxDB: () => rxdb,
+        getAiaoRx: () => rx,
         getEntityMetadata,
         emitEvent: (eventType, data) => emitted.push({ eventType, data })
       }
     });
 
     await providers.provider('database').invoke('events', {});
-    rxdb.emit('ENTITY_LOCAL_CREATE', {
+    rx.emit('ENTITY_LOCAL_CREATE', {
       type: 'ENTITY_LOCAL_CREATE',
       entities: [{ entity: 'Article', namespace: 'public', data: { id: 'a1' } }]
     });
@@ -71,17 +71,17 @@ describe('页内 provider 装配', () => {
   });
 
   it('dispose 摘掉 database provider 挂在实例上的全部监听', async () => {
-    const rxdb = mockRxDB();
+    const rx = mockAiaoRx();
     const providers = createConnectorProviders({
-      database: { getRxDB: () => rxdb, getEntityMetadata, emitEvent: () => undefined }
+      database: { getAiaoRx: () => rx, getEntityMetadata, emitEvent: () => undefined }
     });
 
     await providers.provider('database').invoke('events', {});
-    expect(listenerCount(rxdb)).toBeGreaterThan(0);
+    expect(listenerCount(rx)).toBeGreaterThan(0);
 
     providers.dispose();
     // 只拆端点不拆订阅的话，被换掉的实例会因为监听器还在而无法回收。
-    expect(listenerCount(rxdb)).toBe(0);
+    expect(listenerCount(rx)).toBe(0);
   });
 
   it('未装配的领域仍然抛错，不返回「什么都不支持」的替身', () => {
@@ -106,7 +106,7 @@ describe('页内 provider 装配 — 原生后端（阶段 D）', () => {
 
   it('native-files 的 runtime 与 database 同源，不各报各的（US-905 AC#10）', () => {
     const providers = createConnectorProviders({
-      database: { getRxDB: () => mockRxDB(), getEntityMetadata, emitEvent: () => undefined },
+      database: { getAiaoRx: () => mockAiaoRx(), getEntityMetadata, emitEvent: () => undefined },
       nativeFiles: { filesystem: createFakeNativeFilesystem(), maxTransferBytes: 64 },
       runtime: 'tauri'
     });
@@ -140,7 +140,7 @@ describe('页内 provider 装配 — 原生后端（阶段 D）', () => {
 
   it('runtime 进本层构造的每个 descriptor，不只是 database', () => {
     const providers = createConnectorProviders({
-      database: { getRxDB: () => mockRxDB(), getEntityMetadata, emitEvent: () => undefined },
+      database: { getAiaoRx: () => mockAiaoRx(), getEntityMetadata, emitEvent: () => undefined },
       // OPFS 不是浏览器专有：Tauri / Electron 的 webview 里同样能落在 OPFS 上。
       getRootDirectory: () => Promise.resolve({} as FileSystemDirectoryHandle),
       runtime: 'tauri'

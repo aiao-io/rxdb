@@ -12,7 +12,7 @@ import EntityShell from './entity-shell';
 @Entity({ name: 'ShellOther', namespace: 'other' })
 class ShellOther extends EntityBase {}
 
-const rxdbHolder = vi.hoisted(() => ({ current: { config: { entities: [] as unknown[] } } }));
+const rxHolder = vi.hoisted(() => ({ current: { config: { entities: [] as unknown[] } } }));
 /** 组件桩的记录器与桩本体：mock 工厂在导入期执行（早于模块体），共享状态只能走 hoisted。 */
 const stubs = vi.hoisted(() => ({
   listProps: { props: null as Record<string, unknown> | null },
@@ -22,7 +22,7 @@ const stubs = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/rx-react', () => ({
-  useRxDB: () => rxdbHolder.current,
+  useAiaoRx: () => rxHolder.current,
   useCount: () => ({ value: 0, error: undefined, isLoading: false, isEmpty: undefined, hasValue: false })
 }));
 
@@ -42,7 +42,7 @@ vi.mock('@aiao/rx-model-react', async () => {
   return { EntityList: stubs.EntityListStub, EntityDetail: stubs.EntityDetailStub };
 });
 
-const makeRxdb = (entities: unknown[] = [Todo]) => ({ config: { entities } });
+const makeAiaoRx = (entities: unknown[] = [Todo]) => ({ config: { entities } });
 
 describe('entity demo page construction contracts', () => {
   beforeEach(() => {
@@ -55,7 +55,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：public 实体平铺、其余按 namespace 分组，无子路由时重定向到首个实体', async () => {
-    rxdbHolder.current = makeRxdb([ShellOther, Todo]);
+    rxHolder.current = makeAiaoRx([ShellOther, Todo]);
 
     render(
       <MemoryRouter initialEntries={['/entities']}>
@@ -78,7 +78,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：已有子路由时不重定向', async () => {
-    rxdbHolder.current = makeRxdb([ShellOther, Todo]);
+    rxHolder.current = makeAiaoRx([ShellOther, Todo]);
 
     render(
       <MemoryRouter initialEntries={['/entities/public/Todo']}>
@@ -97,7 +97,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-list 页以 namespace/name 路由参数定位实体（查看由组件内置编辑对话框承载）', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
 
     render(
       <MemoryRouter initialEntries={['/entities/public/Todo']}>
@@ -113,7 +113,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-list 页把 fixedQuery 查询参数（JSON）作为固定查询传给列表，缺省时不传', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
     const pinned = { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: false }] };
 
     render(
@@ -130,7 +130,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-detail 页按 namespace/name/entityId 路由参数定位实体，保存/取消后相对导航回实体列表', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
     const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 
     render(

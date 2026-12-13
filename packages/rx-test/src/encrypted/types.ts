@@ -27,7 +27,7 @@ export interface EncryptedAdapterEncryption {
  * 套件用到的 `versionManager` 子集。
  *
  * @remarks
- * 这是**结构类型**，不是核心 `RxDB` 上的成员：历史 / 撤销重做 / 分支自 US-025 阶段 C
+ * 这是**结构类型**，不是核心 `AiaoRx` 上的成员：历史 / 撤销重做 / 分支自 US-025 阶段 C
  * 起住在 `@aiao/rx-plugin-history` 里。本包因此不 `import` 那个插件 —— 它只把套件
  * 需要的形状写下来，装插件是 factory 的活（见 {@link EncryptedAdapterFactory}）。
  */
@@ -52,7 +52,7 @@ export interface EncryptedAdapterVersionManager {
 export interface EncryptedTestAdapter {
   /**
    * adapter 级缓存清理。**可选**：只有部分后端在 adapter 根上暴露它
-   * （`rxdb.entityManager.cleanAllCache()` 才是所有后端都有的那个）。
+   * （`rx.entityManager.cleanAllCache()` 才是所有后端都有的那个）。
    * 这里如实标成可选，而不是为了「看起来统一」逼所有 adapter 都实现。
    */
   cleanAllCache?(): void;
@@ -71,7 +71,7 @@ export interface EncryptedTestAdapter {
     }): Promise<ReadonlyArray<InstanceType<T>>>;
   };
   readonly encryption: EncryptedAdapterEncryption;
-  readonly rxdb: {
+  readonly rx: {
     disconnectAll(): Promise<void>;
     entityManager: {
       cleanAllCache(): void;
@@ -87,7 +87,7 @@ export interface EncryptedTestAdapter {
  * @remarks
  * `createAdapter()` 交出的实例**必须已装 `@aiao/rx-plugin-history`**：
  * `bigint-binary` / `change-log` / `lifecycle` 三份套件直接读
- * `adapter.rxdb.versionManager`（见 {@link EncryptedTestAdapter}）。
+ * `adapter.rx.versionManager`（见 {@link EncryptedTestAdapter}）。
  * 历史 / 撤销重做 / 分支自 US-025 阶段 C 起不在核心里，工厂不 `use()` 就是没有 ——
  * 且必须早于 `connect()`，`connect()` 内部会调 `init()`，插件在那一刻才装上。
  */

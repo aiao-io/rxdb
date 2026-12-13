@@ -1,6 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RuleGroup, type SyncOptions } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type RuleGroup, type SyncOptions } from '@aiao/rx';
 import { firstValueFrom, lastValueFrom, toArray } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterHttp } from '../AiaoRxAdapterHttp.js';
 import {
   HttpConfigError,
   HttpHandlerContractError,
@@ -9,7 +10,6 @@ import {
 } from '../errors.js';
 import type { HttpAdapterOptions } from '../http.interface.js';
 import { createRestHandlers, type RestHandlersOptions } from '../rest.js';
-import { RxDBAdapterHttp } from '../RxDBAdapterHttp.js';
 
 /**
  * US-212 阶段 B AC#27：REST resource URL 模板。
@@ -37,8 +37,8 @@ class RestRecipe extends EntityBase {
 const buildAdapter = (
   restOptions: RestHandlersOptions = {},
   adapterOptions: Partial<HttpAdapterOptions> = {}
-): RxDBAdapterHttp =>
-  new RxDBAdapterHttp(new RxDB({ dbName: 'rx-adapter-http-rest-spec', entities: [], sync: LOCAL_ONLY }), {
+): AiaoRxAdapterHttp =>
+  new AiaoRxAdapterHttp(new AiaoRx({ dbName: 'rx-adapter-http-rest-spec', entities: [], sync: LOCAL_ONLY }), {
     baseUrl: BASE_URL,
     handlers: createRestHandlers(restOptions),
     ...adapterOptions
@@ -54,7 +54,7 @@ const buildAdapter = (
 const createAdapter = async (
   restOptions: RestHandlersOptions = {},
   adapterOptions: Partial<HttpAdapterOptions> = {}
-): Promise<RxDBAdapterHttp> => {
+): Promise<AiaoRxAdapterHttp> => {
   const adapter = buildAdapter(restOptions, adapterOptions);
   await adapter.connect();
   return adapter;

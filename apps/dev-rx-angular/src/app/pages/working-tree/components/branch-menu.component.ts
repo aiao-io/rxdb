@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { CommonModule } from '@angular/common';
 import {
   afterRenderEffect,
@@ -226,7 +226,7 @@ import { fitToolbarPopup } from '../working-tree.popup';
 export class WorkingTreeBranchMenuComponent {
   private readonly popup = viewChild<ElementRef<HTMLElement>>('popup');
 
-  readonly branches = input.required<readonly RxDBBranch[]>();
+  readonly branches = input.required<readonly AiaoRxBranch[]>();
   readonly activeBranch = input('');
   /** 下拉面板宽：与仓库 foldout 同宽（页面把左栏宽传进来）。 */
   readonly popupWidth = input(320);
@@ -237,7 +237,7 @@ export class WorkingTreeBranchMenuComponent {
 
   readonly switchBranch = output<string>();
   /** 行上右键；页面按条目拼菜单（复制分支名 / 删除）。 */
-  readonly menuRequest = output<{ target: RxDBBranch; event: MouseEvent }>();
+  readonly menuRequest = output<{ target: AiaoRxBranch; event: MouseEvent }>();
   /** 下拉底部「Choose a branch to merge into 当前分支」：页面打开合并对话框，在里面挑来源 */
   readonly mergeRequest = output<void>();
 
@@ -309,12 +309,12 @@ export class WorkingTreeBranchMenuComponent {
   }
 
   /** 分支的展示时间：优先 updatedAt，没有就 createdAt。 */
-  branchTime(branch: RxDBBranch): Date {
+  branchTime(branch: AiaoRxBranch): Date {
     return branch.updatedAt ?? branch.createdAt ?? new Date(0);
   }
 
   /** 点行：非当前分支立即切换（GitHub Desktop 同款），当前分支只收起菜单。 */
-  onRowClick(branch: RxDBBranch) {
+  onRowClick(branch: AiaoRxBranch) {
     if (branch.id === this.activeBranch()) {
       this.closeAll();
       return;
@@ -326,7 +326,7 @@ export class WorkingTreeBranchMenuComponent {
    * 触屏没有右键：行尾 ⋯ 按钮按自身位置合成一次 contextmenu 请求，
    * 打开与右键相同的菜单（桌面端按钮隐藏，仍走原生右键）。
    */
-  openRowMenu(event: MouseEvent, branch: RxDBBranch): void {
+  openRowMenu(event: MouseEvent, branch: AiaoRxBranch): void {
     event.stopPropagation();
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     this.menuRequest.emit({

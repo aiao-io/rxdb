@@ -231,7 +231,7 @@ for (const backend of BACKENDS) {
         { seq: 20, run: '1' }
       ]);
       const operations = await firstValueFrom(
-        adapter.rxdb.entityManager.getRepository(BomRoutingOperation).find({
+        adapter.rx.entityManager.getRepository(BomRoutingOperation).find({
           where: { combinator: 'and', rules: [{ field: 'routingId', operator: '=', value: header.routingId! }] }
         })
       );

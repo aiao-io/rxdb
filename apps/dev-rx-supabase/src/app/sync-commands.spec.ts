@@ -1,4 +1,4 @@
-import { RxDB, RxDBIdentityMismatchError } from '@aiao/rx';
+import { AiaoRx, AiaoRxIdentityMismatchError } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -22,7 +22,7 @@ function setup(options: { pull?: () => Promise<unknown>; push?: () => Promise<un
   TestBed.configureTestingModule({
     providers: [
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: { syncManager, versionManager: { pushableCount$: pushable$, pullableCount$: pullable$ } }
       },
       { provide: DemoSession, useValue: { reload } }
@@ -90,7 +90,7 @@ describe('SyncCommands', () => {
 
   it('身份不匹配的消息带「重新加载」', async () => {
     const { commands, toasts, reload } = setup({
-      pull: () => Promise.reject(new RxDBIdentityMismatchError('remote', 'client-key', ['other-key']))
+      pull: () => Promise.reject(new AiaoRxIdentityMismatchError('remote', 'client-key', ['other-key']))
     });
 
     await commands.pull.run();
@@ -103,7 +103,7 @@ describe('SyncCommands', () => {
 
   it('会话已在别处换了身份：结果标出身份不匹配，好给出「重新加载」', async () => {
     const { commands } = setup({
-      pull: () => Promise.reject(new RxDBIdentityMismatchError('remote', 'client-key', ['other-key']))
+      pull: () => Promise.reject(new AiaoRxIdentityMismatchError('remote', 'client-key', ['other-key']))
     });
 
     await commands.pull.run();

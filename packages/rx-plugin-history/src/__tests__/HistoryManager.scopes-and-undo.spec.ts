@@ -1,19 +1,19 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   EntityBase,
   type EntityType,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   type HistoryItem,
   type HistoryScope,
   PropertyType,
   REPOSITORY_SYNC_COMPLETE_EVENT,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
-  RxDBSync,
   type SwitchVersionActions,
   SyncType,
   type UUID,
@@ -23,7 +23,7 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, throwError } fr
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { convertChangesToHistories } from '../history-item-builder.js';
 import { filterUndoableHistories, HistoryManager } from '../HistoryManager.js';
-import { RxDBCrossScopeTransactionError } from '../scope-selection.js';
+import { AiaoRxCrossScopeTransactionError } from '../scope-selection.js';
 import { emptyPushInFlight } from './fixtures/push-inflight.js';
 import { Post, Tag, User } from './fixtures/test-entities.js';
 
@@ -55,7 +55,7 @@ type Deferred<T> = {
 };
 
 type Harness = {
-  activeBranch$: BehaviorSubject<RxDBBranch | null>;
+  activeBranch$: BehaviorSubject<AiaoRxBranch | null>;
   addEventListener: ReturnType<typeof vi.fn>;
   branchFind: ReturnType<typeof vi.fn>;
   branchFindOne: ReturnType<typeof vi.fn>;
@@ -64,17 +64,17 @@ type Harness = {
   getCurrentBranch: ReturnType<typeof vi.fn>;
   getLocalRepositories: ReturnType<typeof vi.fn>;
   getRepository: ReturnType<typeof vi.fn>;
-  getRxDBChangeSequence: ReturnType<typeof vi.fn>;
+  getAiaoRxChangeSequence: ReturnType<typeof vi.fn>;
   historyManager: HistoryManager;
   localAdapterGetRepository: ReturnType<typeof vi.fn>;
   removeEventListener: ReturnType<typeof vi.fn>;
   repositorySyncComplete: () => void;
-  rxdb: RxDB;
+  rx: AiaoRx;
   switchBranch: ReturnType<typeof vi.fn>;
   syncFind: ReturnType<typeof vi.fn>;
 };
 
-const activeBranch = { id: 'main', activated: true } as RxDBBranch;
+const activeBranch = { id: 'main', activated: true } as AiaoRxBranch;
 const firstConnectedAt = new Date('2026-07-10T08:00:00.000Z');
 const managers = new Set<HistoryManager>();
 let findAllMock: ReturnType<typeof vi.fn>;
@@ -90,7 +90,7 @@ const deferred = <T>(): Deferred<T> => {
   return { promise, reject, resolve };
 };
 
-const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const createChange = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     namespace: 'public',
@@ -107,13 +107,13 @@ const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChan
     createdAt: new Date(firstConnectedAt.getTime() + id * 1000),
     updatedAt: new Date(firstConnectedAt.getTime() + id * 1000),
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
-const createHistory = (...changes: RxDBChange[]): HistoryItem => convertChangesToHistories(changes)[0];
+const createHistory = (...changes: AiaoRxChange[]): HistoryItem => convertChangesToHistories(changes)[0];
 
 const asQuery = (value: unknown): QueryOptions => value as QueryOptions;
 
-/** 待推数分两次数（`countRxDBChangeRecords`），两次查询外层都是「那批待推变更 AND transactionId 条件」 */
+/** 待推数分两次数（`countAiaoRxChangeRecords`），两次查询外层都是「那批待推变更 AND transactionId 条件」 */
 const pendingOf = (value: unknown): QueryRule => asQuery(value).where.rules[0];
 
 /** 分组计数给事务数，普通计数给不在事务里的变更数；订阅自己那次触发查询也走普通计数 */
@@ -154,7 +154,7 @@ const PUSHABLE_ENTITIES: EntityType[] = [User, Post, Tag];
 
 const createHarness = (
   options: {
-    branch?: RxDBBranch | null;
+    branch?: AiaoRxBranch | null;
     connected?: boolean;
     entities?: EntityType[];
     firstConnectedAt?: Date;
@@ -163,7 +163,7 @@ const createHarness = (
   } = {}
 ): Harness => {
   const connected$ = new BehaviorSubject(options.connected ?? false);
-  const activeBranch$ = new BehaviorSubject<RxDBBranch | null>(
+  const activeBranch$ = new BehaviorSubject<AiaoRxBranch | null>(
     options.branch === undefined ? activeBranch : options.branch
   );
   const branchFindOne = vi.fn(() => activeBranch$.asObservable());
@@ -171,7 +171,7 @@ const createHarness = (
   const changeFind = vi.fn().mockResolvedValue([]);
   const syncFind = vi.fn().mockResolvedValue([]);
   const switchBranch = vi.fn().mockResolvedValue(undefined);
-  const getRxDBChangeSequence = vi.fn().mockResolvedValue(100);
+  const getAiaoRxChangeSequence = vi.fn().mockResolvedValue(100);
   const getCurrentBranch = vi.fn().mockResolvedValue(activeBranch);
   const listeners = new Map<string, () => void>();
   const addEventListener = vi.fn((type: string, listener: () => void) => {
@@ -183,22 +183,22 @@ const createHarness = (
   // findAll 是子分支分叉点的活查询（US-315）：默认没有子分支
   const branchRepository = { find: branchFind, findOne: branchFindOne, findAll: vi.fn(() => of([])) };
   const changeRepository = { count: countMock, find: changeFind, findAll: findAllMock };
-  const adapter = { getRxDBChangeSequence, switchBranch };
+  const adapter = { getAiaoRxChangeSequence, switchBranch };
   const getLocalRepositories = vi.fn().mockResolvedValue({ adapter, branchRepository, changeRepository });
   const syncRepository = { find: syncFind };
-  const localAdapterGetRepository = vi.fn((entity: unknown) => (entity === RxDBSync ? syncRepository : null));
+  const localAdapterGetRepository = vi.fn((entity: unknown) => (entity === AiaoRxSync ? syncRepository : null));
   const localAdapter = { getRepository: localAdapterGetRepository };
   const getRepository = vi.fn((entity: unknown) => {
-    if (entity === RxDBBranch) return branchRepository;
-    if (entity === RxDBChange) return changeRepository;
+    if (entity === AiaoRxBranch) return branchRepository;
+    if (entity === AiaoRxChange) return changeRepository;
     return null;
   });
   const PUSHABLE_SYNC = { type: SyncType.Full, local: { adapter: 'local' }, remote: { adapter: 'remote' } } as const;
-  const rxdb = {
+  const rx = {
     addEventListener,
     entitySync: createEntitySyncResolver(PUSHABLE_SYNC),
     config: {
-      // RXD-034：可推送仓库集合来自 config.entities × syncType，而不是「已有 RxDBSync 记录的仓库」
+      // RXD-034：可推送仓库集合来自 config.entities × syncType，而不是「已有 AiaoRxSync 记录的仓库」
       entities: options.entities ?? PUSHABLE_ENTITIES,
       sync: PUSHABLE_SYNC
     },
@@ -217,8 +217,8 @@ const createHarness = (
     localAdapter$: of(localAdapter),
     removeEventListener,
     versionManager: { getCurrentBranch, getLocalRepositories, pushInFlight: emptyPushInFlight() }
-  } as unknown as RxDB;
-  const historyManager = new HistoryManager(rxdb);
+  } as unknown as AiaoRx;
+  const historyManager = new HistoryManager(rx);
   managers.add(historyManager);
   const repositorySyncComplete = () => {
     const listener = listeners.get(REPOSITORY_SYNC_COMPLETE_EVENT);
@@ -235,12 +235,12 @@ const createHarness = (
     getCurrentBranch,
     getLocalRepositories,
     getRepository,
-    getRxDBChangeSequence,
+    getAiaoRxChangeSequence,
     historyManager,
     localAdapterGetRepository,
     removeEventListener,
     repositorySyncComplete,
-    rxdb,
+    rx,
     switchBranch,
     syncFind
   };
@@ -269,7 +269,7 @@ describe('历史流、作用域与撤销重做执行', () => {
     /** 清单与操作历史的活查询共用变更表的 findAll：清单的查询带 remoteId 条件，操作历史的没有 */
     const isPendingPushQuery = (query: unknown) => getRule(asQuery(query), 'remoteId') !== undefined;
     const pendingPushQueries = () => findAllMock.mock.calls.filter(([query]) => isPendingPushQuery(query));
-    const listChanges = (changes: RxDBChange[]) =>
+    const listChanges = (changes: AiaoRxChange[]) =>
       findAllMock.mockImplementation((query: unknown) => of(isPendingPushQuery(query) ? changes : []));
 
     it('按待推条件查当前分支上没撤销、没推上去的变更，一个事务一项、最新在前；查全部行，不受默认 100 行截断', async () => {
@@ -402,7 +402,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       harness.connected$.next(true);
       await vi.waitFor(() => expect(findAllMock).toHaveBeenCalledTimes(1));
       vi.setSystemTime(new Date('2026-07-10T11:00:00.000Z'));
-      harness.activeBranch$.next({ id: 'other', activated: true } as RxDBBranch);
+      harness.activeBranch$.next({ id: 'other', activated: true } as AiaoRxBranch);
       await vi.waitFor(() => expect(findAllMock).toHaveBeenCalledTimes(2));
 
       const firstQuery = asQuery(findAllMock.mock.calls[0][0]);
@@ -419,14 +419,14 @@ describe('历史流、作用域与撤销重做执行', () => {
       const harness = createHarness();
       const database = harness.historyManager.history();
       const explicitDatabase = harness.historyManager.history({ type: 'database' });
-      const repository = harness.historyManager.history(RxDBChange);
-      const instance = Object.create(RxDBChange.prototype) as RxDBChange;
+      const repository = harness.historyManager.history(AiaoRxChange);
+      const instance = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
       Object.defineProperty(instance, 'id', { value: 42 });
       const entity = harness.historyManager.history(instance);
-      const zeroIdInstance = Object.create(RxDBChange.prototype) as RxDBChange;
+      const zeroIdInstance = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
       Object.defineProperty(zeroIdInstance, 'id', { value: 0 });
       const zeroId = harness.historyManager.history(zeroIdInstance);
-      const metadata = getEntityMetadata(RxDBChange);
+      const metadata = getEntityMetadata(AiaoRxChange);
 
       expect(database.type).toBe('database');
       expect(repository.type).toBe('repository');
@@ -438,12 +438,12 @@ describe('历史流、作用域与撤销重做执行', () => {
       // 没有订阅者的 api 不进缓存（否则 history(record).undo() 会按记录 id 永久堆积，
       // 见 history-scope-api.spec.ts）。所以先订阅让作用域成为该 cacheKey 的规范实例。
       const databaseSub = harness.historyManager.history().histories$.subscribe();
-      const repositorySub = harness.historyManager.history(RxDBChange).histories$.subscribe();
+      const repositorySub = harness.historyManager.history(AiaoRxChange).histories$.subscribe();
 
       const canonicalDatabase = harness.historyManager.history();
       expect(harness.historyManager.history({ type: 'database' })).toBe(canonicalDatabase);
 
-      const canonicalRepository = harness.historyManager.history(RxDBChange);
+      const canonicalRepository = harness.historyManager.history(AiaoRxChange);
       expect(
         harness.historyManager.history({
           entity: metadata.name,
@@ -463,7 +463,7 @@ describe('历史流、作用域与撤销重做执行', () => {
 
       expect(scope.type).toBe('repositories');
       expect(harness.historyManager.history([Post, User])).toBe(scope);
-      expect(() => harness.historyManager.history([])).toThrow(RxDBError);
+      expect(() => harness.historyManager.history([])).toThrow(AiaoRxError);
 
       subscription.unsubscribe();
     });
@@ -637,14 +637,14 @@ describe('历史流、作用域与撤销重做执行', () => {
       // 回放只作用于当前分支，不自带 branchId —— 事务外采样会在并发切换时把 activated
       // 与全部触发器倒回旧分支（见 SwitchBranchOptions.branchId）。
       expect(undoCall.branchId).toBeUndefined();
-      expect(undoCall.actions.updateRxDBChangeSequence).toBe(103);
+      expect(undoCall.actions.updateAiaoRxChangeSequence).toBe(103);
       expect(undoCall.actions.updates.get('rxdb:RxDBChange:3')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 101, revertChangedAt: expect.any(Date) })
       );
       expect(undoCall.actions.updates.get('rxdb:RxDBChange:2')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 102 })
       );
-      expect(undoCall.actions.updates.get(getRxDBChangeKey(changes[1]))?.patch).toEqual({ value: 1 });
+      expect(undoCall.actions.updates.get(getAiaoRxChangeKey(changes[1]))?.patch).toEqual({ value: 1 });
       expect(undoCall.actions.updates.get('rxdb:RxDBChange:1')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: 103 })
       );
@@ -660,7 +660,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       expect(redoCall.actions.updates.get('rxdb:RxDBChange:2')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: null })
       );
-      expect(redoCall.actions.updates.get(getRxDBChangeKey(changes[1]))?.patch).toEqual({ value: 2 });
+      expect(redoCall.actions.updates.get(getAiaoRxChangeKey(changes[1]))?.patch).toEqual({ value: 2 });
       expect(redoCall.actions.updates.get('rxdb:RxDBChange:3')?.patch).toEqual(
         expect.objectContaining({ revertChangeId: null })
       );
@@ -707,13 +707,13 @@ describe('历史流、作用域与撤销重做执行', () => {
     it('cancels an undo that crosses the second generation check', async () => {
       const harness = createHarness({ firstConnectedAt });
       harness.changeFind.mockResolvedValue([createChange(1)]);
-      // 悬停点取 getRxDBChangeSequence：它落在两次代次检查之间（回放本身不再查当前分支，
+      // 悬停点取 getAiaoRxChangeSequence：它落在两次代次检查之间（回放本身不再查当前分支，
       // 分支由适配器在切换事务内解析）。
       const sequence = deferred<number>();
-      harness.getRxDBChangeSequence.mockReturnValue(sequence.promise);
+      harness.getAiaoRxChangeSequence.mockReturnValue(sequence.promise);
 
       const undo = harness.historyManager.history().undo();
-      await vi.waitFor(() => expect(harness.getRxDBChangeSequence).toHaveBeenCalled());
+      await vi.waitFor(() => expect(harness.getAiaoRxChangeSequence).toHaveBeenCalled());
       expect(harness.historyManager.isExecutingUndoRedo()).toBe(true);
       harness.historyManager.clearUndoHistory();
       sequence.resolve(100);
@@ -726,12 +726,12 @@ describe('历史流、作用域与撤销重做执行', () => {
     it('resets execution state and keeps the operation queue usable after failure', async () => {
       const harness = createHarness({ firstConnectedAt });
       harness.changeFind.mockResolvedValue([createChange(1)]);
-      harness.getRxDBChangeSequence.mockRejectedValueOnce(new Error('sequence failed'));
+      harness.getAiaoRxChangeSequence.mockRejectedValueOnce(new Error('sequence failed'));
       const api = harness.historyManager.history();
 
       await expect(api.undo()).rejects.toThrow('sequence failed');
       expect(harness.historyManager.isExecutingUndoRedo()).toBe(false);
-      harness.getRxDBChangeSequence.mockResolvedValue(100);
+      harness.getAiaoRxChangeSequence.mockResolvedValue(100);
       await api.undo();
 
       expect(harness.switchBranch).toHaveBeenCalledTimes(1);
@@ -741,7 +741,7 @@ describe('历史流、作用域与撤销重做执行', () => {
   describe('cross-scope transaction boundaries (RXD-026)', () => {
     const USER_SCOPE: HistoryScope = { entity: 'User', namespace: 'public', type: 'repository' };
     /** 同一个事务同时改了 public:User 和 public:Post */
-    const crossScopeTransaction = (): RxDBChange[] => [
+    const crossScopeTransaction = (): AiaoRxChange[] => [
       createChange(2, { transactionId: 'tx-1' as UUID }),
       createChange(1, { entity: 'Post', entityId: 'post-1' as UUID, transactionId: 'tx-1' as UUID })
     ];
@@ -751,7 +751,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       harness.changeFind.mockResolvedValue(crossScopeTransaction());
 
       await expect(harness.historyManager.history(USER_SCOPE).undo()).rejects.toBeInstanceOf(
-        RxDBCrossScopeTransactionError
+        AiaoRxCrossScopeTransactionError
       );
       expect(harness.switchBranch).not.toHaveBeenCalled();
     });
@@ -797,7 +797,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       harness.changeFind.mockResolvedValue([createChange(3), ...crossScopeTransaction()]);
 
       await expect(harness.historyManager.history(USER_SCOPE).undo(2)).rejects.toBeInstanceOf(
-        RxDBCrossScopeTransactionError
+        AiaoRxCrossScopeTransactionError
       );
       expect(harness.switchBranch).not.toHaveBeenCalled();
     });
@@ -807,7 +807,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       harness.historyManager.pushToRedoStack([createHistory(...crossScopeTransaction())]);
 
       await expect(harness.historyManager.history(USER_SCOPE).redo()).rejects.toBeInstanceOf(
-        RxDBCrossScopeTransactionError
+        AiaoRxCrossScopeTransactionError
       );
       expect(harness.switchBranch).not.toHaveBeenCalled();
       await expect(firstValueFrom(harness.historyManager.redoCount$)).resolves.toBe(1);
@@ -815,7 +815,7 @@ describe('历史流、作用域与撤销重做执行', () => {
   });
 
   describe('branch-scoped undo sessions (RXD-026)', () => {
-    const featureBranch = { activated: true, id: 'feature' } as RxDBBranch;
+    const featureBranch = { activated: true, id: 'feature' } as AiaoRxBranch;
 
     it('同步来源回调在换挂后只清 main，保留另一分支的 undo 与 redo', async () => {
       findAllMock.mockReturnValue(of([createChange(3), createChange(2)]));
@@ -1226,8 +1226,8 @@ describe('历史流、作用域与撤销重做执行', () => {
     // RXD-034：`#updatePushableCount` 是异步的，多次触发会并行在飞。
     // 旧实现每次都直接 `next()`，先发起的那次晚到就会把新值盖回去。
     it('ignores a stale refresh that settles after a newer one', async () => {
-      const slow = deferred<RxDBSync[]>();
-      const fast = deferred<RxDBSync[]>();
+      const slow = deferred<AiaoRxSync[]>();
+      const fast = deferred<AiaoRxSync[]>();
       // 每次刷新数两次（不在事务里的变更、事务），两次相加才是那次刷新的结果
       countMock
         .mockReturnValueOnce(of(0)) // 订阅自身那次
@@ -1257,8 +1257,8 @@ describe('历史流、作用域与撤销重做执行', () => {
 
     it('does not let a stale refresh failure zero a newer count', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      const slow = deferred<RxDBSync[]>();
-      const fast = deferred<RxDBSync[]>();
+      const slow = deferred<AiaoRxSync[]>();
+      const fast = deferred<AiaoRxSync[]>();
       countMock.mockReturnValueOnce(of(0)).mockImplementation(recordCounts(0, 11));
       const harness = createHarness({ entities: [User] });
       harness.syncFind.mockReturnValueOnce(slow.promise).mockReturnValueOnce(fast.promise);
@@ -1313,7 +1313,7 @@ describe('历史流、作用域与撤销重做执行', () => {
 
       // 报错必须**降级**而不是终结：一次瞬时查询失败不该让计数流永久停摆。
       // 这也是内层 catchError 不能删、只能改成「报了再 EMPTY」的原因。
-      harness.activeBranch$.next({ ...activeBranch, id: 'main' } as RxDBBranch);
+      harness.activeBranch$.next({ ...activeBranch, id: 'main' } as AiaoRxBranch);
       await Promise.resolve();
       await Promise.resolve();
 
@@ -1385,7 +1385,7 @@ describe('历史流、作用域与撤销重做执行', () => {
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       countMock.mockReturnValueOnce(of(0));
       const harness = createHarness();
-      const syncResult = deferred<RxDBSync[]>();
+      const syncResult = deferred<AiaoRxSync[]>();
       harness.syncFind.mockReturnValue(syncResult.promise);
 
       harness.connected$.next(true);

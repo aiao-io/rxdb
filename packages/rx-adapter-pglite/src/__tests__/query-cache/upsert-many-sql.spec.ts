@@ -16,7 +16,7 @@ import {
   type EntityType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBQueryCacheRowContractError } from '../../query-cache/query_cache_row_contract.js';
+import { AiaoRxQueryCacheRowContractError } from '../../query-cache/query_cache_row_contract.js';
 import type { QueryCacheTarget } from '../../query-cache/query_cache_target.js';
 import { buildQueryCacheUpsertStatements } from '../../query-cache/upsert_many_sql.js';
 import { getTableNameByMetadata } from '../../table-name-resolver.js';
@@ -170,7 +170,7 @@ describe('PGL-012 buildQueryCacheUpsertStatements', () => {
       buildQueryCacheUpsertStatements(targetOf(QcUnitMember), [
         { ...baseColumns, createdAt: value, id: 'm1', nickName: '阿花', teamId: 't1' }
       ])
-    ).rejects.toThrow(RxDBQueryCacheRowContractError);
+    ).rejects.toThrow(AiaoRxQueryCacheRowContractError);
   });
 
   it('诊断消息报的是 QueryCache 传入的限定名，不是 metadata.name', async () => {
@@ -219,7 +219,7 @@ describe('PGL-012 buildQueryCacheUpsertStatements', () => {
   // 同一行里混用两种写法必须 fail-fast。归一之前，两种写法在 `transformEntityValueToSql` 里
   // 按 `Object.keys` 顺序后者覆盖前者：落地的是哪个值取决于键的枚举顺序，且没有任何信号。
   // 两个值不同时这是数据错误，不是风格问题（sqlite 侧同款判据在
-  // `RxDBAdapterSqliteBase.ts` 的 `assert_single_spelling_per_column`，那边 SQLite 连重复列名
+  // `AiaoRxAdapterSqliteBase.ts` 的 `assert_single_spelling_per_column`，那边 SQLite 连重复列名
   // 都不报，只留第一个）。
   it.each([
     ['外键两种写法', { teamId: 't1', team_id: 't2' }, 'team_id'],

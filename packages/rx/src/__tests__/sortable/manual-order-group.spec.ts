@@ -12,6 +12,7 @@
 
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { PermissionDeniedError } from '../../entity/entity-permissions.js';
 import { Entity } from '../../entity/entity.decorator.js';
@@ -21,7 +22,6 @@ import type { EntityPropertyMetadataOptions } from '../../entity/property-types.
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { FindOptions } from '../../repository/query-options.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import type { ReorderTarget } from '../../sortable/sortable.interface.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import {
@@ -64,7 +64,7 @@ class ShelfLocked extends EntityBase {
 type Shelved = Sortable & { shelf: string | null };
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   cleanup: () => Promise<void>;
 }
@@ -85,14 +85,14 @@ const stored = (
   sortOrder: string,
   EntityType: EntityType = ShelfItem
 ) =>
-  ctx.rxdb.entityManager.createEntityRef(EntityType, { id, title: id, shelf, sortOrder } as never, {
+  ctx.rx.entityManager.createEntityRef(EntityType, { id, title: id, shelf, sortOrder } as never, {
     local: true,
     modified: false
   }) as Shelved;
 
 /** 还没落库的新实体；不给键即缺键创建 */
 const fresh = (ctx: Context, shelf: string | null, sortOrder?: unknown): Shelved => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(ShelfItem, { id: uuid() } as never) as Shelved;
+  const entity = ctx.rx.entityManager.createEntityRef(ShelfItem, { id: uuid() } as never) as Shelved;
   entity.title = 'fresh';
   entity.shelf = shelf;
   if (sortOrder !== undefined) entity.sortOrder = sortOrder as string;
@@ -149,7 +149,7 @@ describe('US-028 AC#13 分组实体的读归一化', () => {
   it('findAll 未给 orderBy 时补 [shelf asc, sortOrder asc, id asc]，NULL 组整体在最前', async () => {
     const repository = install(ctx, seed(ctx).reverse());
     const rows = await firstValueFrom(
-      ctx.rxdb.entityManager.getRepository(ShelfItem).findAll({ where: { combinator: 'and', rules: [] } })
+      ctx.rx.entityManager.getRepository(ShelfItem).findAll({ where: { combinator: 'and', rules: [] } })
     );
     expect(repository.find).toHaveBeenCalledWith(expect.objectContaining({ orderBy: DEFAULT_ORDER_BY }));
     expect(rows.map(row => row.id)).toEqual(['n0', 'n1', 'A0', 'A1', 'A2', 'A3', 'B0', 'B1']);
@@ -169,7 +169,7 @@ describe('US-028 AC#14 按组创建追加', () => {
     await ctx.cleanup();
   });
 
-  const create = (entity: Shelved) => ctx.rxdb.entityManager.getRepository(ShelfItem).create(entity as never);
+  const create = (entity: Shelved) => ctx.rx.entityManager.getRepository(ShelfItem).create(entity as never);
 
   it('只读本组尾键：A 组追加在 a3 之后，与其他组无关', async () => {
     const entity = fresh(ctx, 'A');
@@ -196,7 +196,7 @@ describe('US-028 AC#14 按组创建追加', () => {
 
   it('同批按组拆分：每组读一次本组尾键，组内按批内顺序递增、互不碰撞', async () => {
     const batch = [fresh(ctx, 'A'), fresh(ctx, null), fresh(ctx, 'A'), fresh(ctx, 'C'), fresh(ctx, null)];
-    await ctx.rxdb.entityManager.saveMany(batch as never[]);
+    await ctx.rx.entityManager.saveMany(batch as never[]);
     const [a1, n1, a2, c1, n2] = batch.map(entity => entity.sortOrder!);
     expect([a1, a2]).toEqual(['a4', 'a5']);
     expect([n1, n2]).toEqual(['a2', 'a3']);
@@ -236,7 +236,7 @@ describe('US-028 AC#15 分组实体的 reorder()', () => {
   });
 
   const reorder = (id: string, target: ReorderTarget<string>) =>
-    ctx.rxdb.entityManager.getRepository(ShelfItem).reorder(id as UUID, target as ReorderTarget<UUID>);
+    ctx.rx.entityManager.getRepository(ShelfItem).reorder(id as UUID, target as ReorderTarget<UUID>);
 
   /** 唯一一次 update 写了哪些字段 */
   const writtenFields = (): string[] => {
@@ -362,7 +362,7 @@ describe('US-028 AC#15 分组实体的 reorder()', () => {
 
   it('update 只许系统写：开事务前抛 PermissionDeniedError，零写', async () => {
     const error = await rejectionOf(
-      ctx.rxdb.entityManager.getRepository(ShelfLocked).reorder('A0' as UUID, { group: { shelf: 'B' } })
+      ctx.rx.entityManager.getRepository(ShelfLocked).reorder('A0' as UUID, { group: { shelf: 'B' } })
     );
     expect(error).toBeInstanceOf(PermissionDeniedError);
     expect(ctx.adapter.transaction).not.toHaveBeenCalled();
@@ -383,7 +383,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
     await ctx.cleanup();
   });
 
-  const facade = () => ctx.rxdb.entityManager.getRepository(ShelfItem);
+  const facade = () => ctx.rx.entityManager.getRepository(ShelfItem);
 
   it('门面 update：在事务内追加到新组末尾，patch 只多带 sortOrder', async () => {
     await facade().update(rowOf(repository, 'A1') as never, { shelf: 'B' } as never);
@@ -404,7 +404,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
   it('移入 NULL 组', async () => {
     const row = rowOf(repository, 'B1');
     row.shelf = null;
-    await ctx.rxdb.entityManager.save(row as never);
+    await ctx.rx.entityManager.save(row as never);
     expect(row.sortOrder).toBe('a2');
     expect(layout(repository).null).toEqual(['n0', 'n1', 'B1']);
   });
@@ -412,7 +412,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
   it('saveMany：同批 n 条改到同一新组，按批内顺序追加、互不碰撞，一个事务', async () => {
     const rows = ['A2', 'A0', 'A3'].map(id => rowOf(repository, id));
     for (const row of rows) row.shelf = 'B';
-    await ctx.rxdb.entityManager.saveMany(rows as never[]);
+    await ctx.rx.entityManager.saveMany(rows as never[]);
     const keys = rows.map(row => row.sortOrder!);
     expect(keys).toEqual(['a2', 'a3', 'a4']);
     expect(layout(repository).B).toEqual(['B0', 'B1', 'A2', 'A0', 'A3']);
@@ -424,7 +424,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
     const created = fresh(ctx, 'B');
     const moved = rowOf(repository, 'A0');
     moved.shelf = 'B';
-    await ctx.rxdb.entityManager.saveMany([created, moved] as never[]);
+    await ctx.rx.entityManager.saveMany([created, moved] as never[]);
     expect([created.sortOrder, moved.sortOrder]).toEqual(['a2', 'a3']);
     expect(repository.find).toHaveBeenCalledTimes(1);
   });
@@ -432,7 +432,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
   it('saveMany 里改组的行带上 sortOrder 进 patch', async () => {
     const row = rowOf(repository, 'A0');
     row.shelf = 'C';
-    await ctx.rxdb.entityManager.saveMany([row] as never[]);
+    await ctx.rx.entityManager.saveMany([row] as never[]);
     const update = ctx.adapter.mutations.mock.calls[0][0].update.get(ShelfItem);
     expect(update).toContain(row);
     expect(row.sortOrder).toBe('a0');
@@ -448,7 +448,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
     const row = rowOf(repository, 'A1');
     row.shelf = 'B';
     row.sortOrder = 'bad key';
-    await expectSortOrderError(ctx.rxdb.entityManager.saveMany([row] as never[]), 'invalidKey');
+    await expectSortOrderError(ctx.rx.entityManager.saveMany([row] as never[]), 'invalidKey');
     expect(ctx.adapter.mutations).not.toHaveBeenCalled();
   });
 
@@ -472,7 +472,7 @@ describe('US-028 AC#16 改分组字段的用户写入追加到新组末尾', () 
   it('键按码点序递增（与契约同口径）', async () => {
     const rows = ['A0', 'A1'].map(id => rowOf(repository, id));
     for (const row of rows) row.shelf = null;
-    await ctx.rxdb.entityManager.saveMany(rows as never[]);
+    await ctx.rx.entityManager.saveMany(rows as never[]);
     const keys = ['a0', 'a1', ...rows.map(row => row.sortOrder!)];
     expect(keys).toEqual([...keys].sort(byCodePoint));
   });

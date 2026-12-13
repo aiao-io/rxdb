@@ -9,6 +9,8 @@
 
 import {
   advancedIndexesOf,
+  AiaoRx,
+  AiaoRxBranch,
   compileAdvancedIndex,
   compileGeneratedColumn,
   Entity,
@@ -17,16 +19,14 @@ import {
   getEntityMetadata,
   getEntityStorageMetadata,
   PropertyType,
-  RxDB,
-  RxDBBranch,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterEach, describe, expect, it } from 'vitest';
 import { memdbBackupHarness } from '../__tests__/backup/memdb-harness.js';
 import { create_worktree_table_set } from '../__tests__/test-utils.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_storage_object_name, get_table_name_by_metadata } from '../table-name-resolver.js';
@@ -41,15 +41,15 @@ import { get_storage_object_name, get_table_name_by_metadata } from '../table-na
 class HotItem extends EntityBase {}
 
 describe('可写检出位的影子表带上实例级存储声明（entityStorage）', () => {
-  let rxdb: RxDB | undefined;
+  let rx: AiaoRx | undefined;
 
   afterEach(async () => {
-    await rxdb?.disconnectAll();
-    rxdb = undefined;
+    await rx?.disconnectAll();
+    rx = undefined;
   });
 
   it('影子表有声明的生成列与引用它的高级索引（名字按表集区分），主表的行原样复制，挂上检出位能按生成列查', async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `worktree-entity-storage-${crypto.randomUUID()}`,
       context: { userId: 'worktree-user' },
       entities: [HotItem],
@@ -67,14 +67,14 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
       ],
       sync: { local: { adapter: memdbBackupHarness.adapterName }, type: SyncType.None }
     });
-    rxdb.adapter(memdbBackupHarness.adapterName, db => memdbBackupHarness.createAdapter(db, 'memory'));
-    rxdb.use(rxDBPluginHistory);
-    const adapter = (await rxdb.connect(memdbBackupHarness.adapterName)) as RxDBAdapterSqliteBase;
+    rx.adapter(memdbBackupHarness.adapterName, db => memdbBackupHarness.createAdapter(db, 'memory'));
+    rx.use(aiaoRxPluginHistory);
+    const adapter = (await rx.connect(memdbBackupHarness.adapterName)) as AiaoRxAdapterSqliteBase;
     const rows = async (sql: string, bindings?: SQLiteCompatibleType[]): Promise<unknown[][]> =>
       (await adapter.internalQuery(sql, bindings)).results.flatMap(result => result.rows);
 
     const tableSet = WorktreeTableSet.of('wt_hot', [HotItem]);
-    const metadata = getEntityStorageMetadata(rxdb, HotItem);
+    const metadata = getEntityStorageMetadata(rx, HotItem);
     const [column] = generatedColumnsOf(metadata).map(declared => compileGeneratedColumn(metadata, declared, 'sqlite'));
     const [index] = advancedIndexesOf(metadata).flatMap(declared => {
       const compiled = compileAdvancedIndex(metadata, declared, 'sqlite');
@@ -93,9 +93,9 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
       `INSERT INTO ${quote_sql_identifier(mainTable)} ("id", "ext", "createdAt", "updatedAt") VALUES (?, ?, ?, ?)`,
       [id, JSON.stringify({ status: 'ok' }), now, now]
     );
-    await rxdb.versionManager.createBranch('held');
+    await rx.versionManager.createBranch('held');
     await adapter.internalQuery(
-      `UPDATE ${quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN))}
+      `UPDATE ${quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN))}
        SET "activeKey" = ? WHERE "id" = ?`,
       [tableSet.holderKey, 'held']
     );
@@ -111,7 +111,7 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
     expect(await managedIndexesOf(shadowTable)).toEqual([[get_storage_object_name(index.name, metadata, tableSet)]]);
     expect(await rows(`SELECT "id" FROM ${quote_sql_identifier(shadowTable)}`)).toEqual([[id]]);
 
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     const found = await adapter.transaction(
       executor =>
         executor.query(

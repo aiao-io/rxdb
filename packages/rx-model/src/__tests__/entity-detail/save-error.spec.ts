@@ -1,4 +1,4 @@
-import { RxDBUniqueViolationError } from '@aiao/rx';
+import { AiaoRxUniqueViolationError } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { expect, it } from 'vitest';
 import { formatEntitySaveError } from '../../entity-detail/save-error.js';
@@ -8,7 +8,7 @@ import { modelEnMessages, modelMessages } from '../../messages.js';
 const metadata = { namespace: 'assets', name: 'AssetCategory' } as const;
 const nameField: FormFieldConfig = { field: 'name', displayName: '分类名', type: 'string' };
 const cause = new Error('UNIQUE constraint failed: assets$asset_category.name');
-const conflict = new RxDBUniqueViolationError(metadata.namespace, metadata.name, nameField.field, cause);
+const conflict = new AiaoRxUniqueViolationError(metadata.namespace, metadata.name, nameField.field, cause);
 
 it('用当前表单字段的显示名提示重名', () => {
   expect(formatEntitySaveError(conflict, metadata, [nameField])).toBe('保存失败：分类名已存在，请修改后重试。');

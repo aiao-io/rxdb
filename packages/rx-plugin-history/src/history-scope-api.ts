@@ -1,10 +1,10 @@
 import {
+  AiaoRxEntityId,
   EntityType,
   getEntityMetadata,
   type HistoryItem,
   type HistoryScope,
-  type HistoryScopeAPI,
-  RxDBEntityId
+  type HistoryScopeAPI
 } from '@aiao/rx';
 import { distinctUntilChanged, map, Observable, shareReplay } from 'rxjs';
 import {
@@ -82,7 +82,7 @@ export function resolveHistoryScope<T extends EntityType>(options?: T | Instance
 
   const metadata = getEntityMetadata(options as T | InstanceType<T>);
   const id = 'id' in options ? (options as { id: unknown }).id : undefined;
-  const entityId: RxDBEntityId | undefined =
+  const entityId: AiaoRxEntityId | undefined =
     typeof id === 'string' || typeof id === 'number' || typeof id === 'bigint' ? id : undefined;
   if (entityId !== undefined) {
     return {

@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -13,12 +13,12 @@ import {
 import { createTestDatabase } from './sqlite-database';
 
 /**
- * 用真实（非 mock）RxDB 实例验证 DesignProperty/DesignRelation/DesignIndex
+ * 用真实（非 mock）AiaoRx 实例验证 DesignProperty/DesignRelation/DesignIndex
  * 对 DesignEntity 的 CASCADE 删除声明在运行时确实生效——`model-design.service.ts`
  * 的 `rollback()` 依赖此行为清理旧实体的子记录，不可只信任装饰器声明。
  */
-describe('DesignEntity cascade delete (real RxDB)', () => {
-  let rxdb: RxDB;
+describe('DesignEntity cascade delete (real AiaoRx)', () => {
+  let rx: AiaoRx;
   let dispose: () => Promise<void>;
 
   beforeAll(async () => {
@@ -31,7 +31,7 @@ describe('DesignEntity cascade delete (real RxDB)', () => {
       ChatSession,
       ChatMessage
     ]);
-    rxdb = testDatabase.database;
+    rx = testDatabase.database;
     dispose = testDatabase.dispose;
   });
 
@@ -67,7 +67,7 @@ describe('DesignEntity cascade delete (real RxDB)', () => {
     const removeMap = new Map<unknown, Set<unknown>>();
     removeMap.set(DesignEntity, new Set([entity]));
 
-    await rxdb.entityManager.mutations({ create: new Map(), update: new Map(), remove: removeMap });
+    await rx.entityManager.mutations({ create: new Map(), update: new Map(), remove: removeMap });
 
     const remainingProperties = await firstValueFrom(DesignProperty.find({ where: byEntity }));
     const remainingRelations = await firstValueFrom(DesignRelation.find({ where: byEntity }));

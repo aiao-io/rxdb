@@ -159,7 +159,7 @@ const h = vi.hoisted(() => {
       // 同真实控制器：同一个工作台库是同一个对象
       this.spaceDatabase ??= {
         // 按数据模式比对的只读开关打开（ADMIN-US-246）：替身照比对结果给，内核不重开
-        rxdb: { readOnly: this.direction === 'app-newer' },
+        rx: { readOnly: this.direction === 'app-newer' },
         grantsStatus: () => state.grants.status,
         permits: (permission: string) =>
           state.grants.status === 'known' && state.grants.permissions.includes(permission),

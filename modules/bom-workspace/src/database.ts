@@ -1,18 +1,18 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
-import { BOM_ENTITIES, rxDBPluginBom } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { BOM_ENTITIES, aiaoRxPluginBom } from '@aiao/rx-plugin-bom';
 
-export const createBomDatabase = (databaseName: string): RxDB => {
-  const rxdb = new RxDB({
+export const createBomDatabase = (databaseName: string): AiaoRx => {
+  const rx = new AiaoRx({
     dbName: databaseName,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginBom);
-  rxdb.adapter(
+  rx.use(aiaoRxPluginBom);
+  rx.adapter(
     'wa-sqlite',
     db =>
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         worker: false,
@@ -21,5 +21,5 @@ export const createBomDatabase = (databaseName: string): RxDB => {
         repositories: { BomRepository: SqliteRepository } as unknown as WaSqliteOptions['repositories']
       })
   );
-  return rxdb;
+  return rx;
 };

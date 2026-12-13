@@ -5,7 +5,7 @@
  * 多一个字符都报 `corrupt_archive`，而不是交给 SQLite 去「尽量理解」。
  */
 
-import { isRxDBBackupError } from '@aiao/rx';
+import { isAiaoRxBackupError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   assertSqliteSchemaSql,
@@ -21,7 +21,7 @@ const codeOf = (fn: () => unknown): string | undefined => {
   try {
     fn();
   } catch (error) {
-    return isRxDBBackupError(error) ? error.code : `not-backup-error: ${String(error)}`;
+    return isAiaoRxBackupError(error) ? error.code : `not-backup-error: ${String(error)}`;
   }
   return undefined;
 };

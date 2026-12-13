@@ -6,9 +6,9 @@
  * `updatedAt` **早于**实体缓存里的 `updatedAt` 时，这条事件描述的是一个已经过期的版本，
  * 拿它去改写缓存或做增量计算都只会得出错误结论。
  */
+import type { AiaoRx } from '../AiaoRx.js';
 import type { EntityType } from '../entity/entity.interface.js';
-import type { RxDBEntityLocalEventData, RxDBEntityLocalRemovedEventData } from '../rx-events.js';
-import type { RxDB } from '../RxDB.js';
+import type { AiaoRxEntityLocalEventData, AiaoRxEntityLocalRemovedEventData } from '../rx-events.js';
 
 /**
  * 读取并归一化 `updatedAt` 时间戳。
@@ -55,14 +55,14 @@ export const isStaleEventPayload = (cached: unknown, payload: unknown): boolean 
  * 缓存里没有该实体时返回 `false`——无从比较，且此时事件正是唯一的信息来源。
  * DELETE 事件的 `patch` 是 `null`，同样落到「无从判断 → 不拦」。
  *
- * @param rxdb RxDB 实例，用于解析实体类型与读取实体缓存
+ * @param rx AiaoRx 实例，用于解析实体类型与读取实体缓存
  * @param event 本地实体变更事件
  * @public
  */
-export const isStaleEntityEvent = <T extends EntityType>(rxdb: RxDB, event: RxDBEntityLocalEventData<T>): boolean => {
-  const entityType = event.entityType || rxdb.schemaManager.getEntityType<T>(event.entity, event.namespace);
+export const isStaleEntityEvent = <T extends EntityType>(rx: AiaoRx, event: AiaoRxEntityLocalEventData<T>): boolean => {
+  const entityType = event.entityType || rx.schemaManager.getEntityType<T>(event.entity, event.namespace);
   if (!entityType) return false;
-  const cached = rxdb.entityManager.getEntityRef(entityType, event.id);
+  const cached = rx.entityManager.getEntityRef(entityType, event.id);
   if (!cached) return false;
   return isStaleEventPayload(cached, event.patch);
 };
@@ -76,17 +76,17 @@ export const isStaleEntityEvent = <T extends EntityType>(rxdb: RxDB, event: RxDB
  *
  * 缓存里没有该实体时返回 `false`——无从比较，正常放行删除。
  *
- * @param rxdb RxDB 实例，用于解析实体类型与读取实体缓存
+ * @param rx AiaoRx 实例，用于解析实体类型与读取实体缓存
  * @param event 本地实体删除事件
  * @public
  */
 export const isStaleEntityRemoveEvent = <T extends EntityType>(
-  rxdb: RxDB,
-  event: RxDBEntityLocalRemovedEventData<T>
+  rx: AiaoRx,
+  event: AiaoRxEntityLocalRemovedEventData<T>
 ): boolean => {
-  const entityType = event.entityType || rxdb.schemaManager.getEntityType<T>(event.entity, event.namespace);
+  const entityType = event.entityType || rx.schemaManager.getEntityType<T>(event.entity, event.namespace);
   if (!entityType) return false;
-  const cached = rxdb.entityManager.getEntityRef(entityType, event.id);
+  const cached = rx.entityManager.getEntityRef(entityType, event.id);
   if (!cached) return false;
   return isStaleEventPayload(cached, event.inversePatch);
 };

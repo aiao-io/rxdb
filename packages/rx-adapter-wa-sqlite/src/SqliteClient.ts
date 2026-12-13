@@ -1,9 +1,9 @@
 import {
+  AiaoRxAdapterSqliteError,
   BATCH_TIMEOUT,
   DEFAULT_BATCH_TIMEOUT,
   DEFAULT_CACHE_SIZE_KB,
   releaseComlinkProxy,
-  RxDBAdapterSqliteError,
   validateSqliteNumericOption
 } from '@aiao/rx-adapter-sqlite-core';
 import { checkVFSConfig, openWaSqliteDatabase, waSqliteLoad } from './sqlite-load.utils.js';
@@ -78,7 +78,7 @@ const assertUniqueVfsFile = (dbName: string): void => {
     forms.some(form => form === undefined) || vfsFilePathOf(dbName) !== `/${forms.join('')}${VFS_FILE_SUFFIX}`;
   const aliased = [...dbName.matchAll(/%/g)].some(match => isProducibleEscapeAt(dbName, match.index));
   if (!rewritten && !aliased) return;
-  throw new RxDBAdapterSqliteError(
+  throw new AiaoRxAdapterSqliteError(
     `wa-sqlite database name maps to a VFS file that another name also maps to: ` +
       `dbName=${JSON.stringify(dbName)}, file=${JSON.stringify(vfsFilePathOf(dbName))}. ` +
       'Avoid ?, #, \\, tabs, leading spaces, dot segments, scheme-like prefixes and literal percent-escapes ' +
@@ -90,13 +90,13 @@ const assertUniqueVfsFile = (dbName: string): void => {
  * 在加载浏览器 VFS 前校验数据库名。
  *
  * @param dbName - 适配器的库名
- * @throws {@link RxDBAdapterSqliteError} UTF-8 字节数超过 {@link WA_SQLITE_MAX_DATABASE_NAME_BYTES}，
+ * @throws {@link AiaoRxAdapterSqliteError} UTF-8 字节数超过 {@link WA_SQLITE_MAX_DATABASE_NAME_BYTES}，
  *   或名字会与别的名字落到同一个 VFS 文件（`tenant alice` / `tenant%20alice`、`a?x` / `a?y` 这类）
  */
 export const assertWaSqliteDatabaseName = (dbName: string): void => {
   const byteLength = new TextEncoder().encode(dbName).byteLength;
   if (byteLength > WA_SQLITE_MAX_DATABASE_NAME_BYTES) {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `wa-sqlite database name exceeds the VFS path limit: actual=${byteLength} bytes, ` +
         `maximum=${WA_SQLITE_MAX_DATABASE_NAME_BYTES} bytes, dbName=${JSON.stringify(dbName)}. ` +
         'The built-in VFS reserves 8 bytes for -journal and the adapter appends .sqlite.'

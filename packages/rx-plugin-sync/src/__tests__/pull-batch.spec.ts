@@ -1,21 +1,21 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  type AiaoRxEvent,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   ConflictDetectedEvent,
   createEntitySyncResolver,
   Entity,
   EntityBase,
   type EntityType,
-  getRxDBChangeKey,
+  getAiaoRxChangeKey,
   PropertyType,
   type PullBatchRequest,
   type PullResult,
   RelationKind,
   type RemoteChange,
   type RuleGroup,
-  RxDBBranch,
-  RxDBChange,
-  type RxDBEvent,
-  RxDBPartialSyncError,
-  RxDBSync,
   type SwitchVersionActions,
   type SyncOptions,
   SyncType,
@@ -152,10 +152,10 @@ type MergeChanges = (actions: SwitchVersionActions, localChanges?: unknown, disa
 interface HarnessOptions {
   entities: EntityType[];
   sync?: SyncOptions;
-  syncRecords?: RxDBSync[];
-  localChanges?: RxDBChange[];
+  syncRecords?: AiaoRxSync[];
+  localChanges?: AiaoRxChange[];
   branchId?: string;
-  branches?: RxDBBranch[];
+  branches?: AiaoRxBranch[];
   clientId?: string;
   batchChanges?: RemoteChange[];
   fallbackChanges?: (...args: Parameters<PullChanges>) => RemoteChange[];
@@ -241,8 +241,8 @@ function createSyncRecord(
   lastPullRemoteChangeId: number | null,
   lastPushedChangeId: number | null = null,
   namespace = 'public'
-): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   record.id = `${namespace}:${entity}:${branchId}`;
   record.namespace = namespace;
   record.entity = entity;
@@ -258,12 +258,12 @@ function createSyncRecord(
   return record;
 }
 
-function createLocalChange(id: number, entity: string, entityId: string, createdAt: Date): RxDBChange {
-  const change = Object.create(RxDBChange.prototype) as RxDBChange;
+function createLocalChange(id: number, entity: string, entityId: string, createdAt: Date): AiaoRxChange {
+  const change = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
   change.id = id;
   change.namespace = 'public';
   change.entity = entity;
-  change.entityId = entityId as RxDBChange['entityId'];
+  change.entityId = entityId as AiaoRxChange['entityId'];
   change.branchId = 'main';
   change.type = 'UPDATE';
   change.patch = { value: 'local' };
@@ -276,8 +276,8 @@ function createLocalChange(id: number, entity: string, entityId: string, created
   return change;
 }
 
-function createBranch(id: string, parentId: string | null): RxDBBranch {
-  const branch = Object.create(RxDBBranch.prototype) as RxDBBranch;
+function createBranch(id: string, parentId: string | null): AiaoRxBranch {
+  const branch = Object.create(AiaoRxBranch.prototype) as AiaoRxBranch;
   branch.id = id;
   branch.parentId = parentId;
   branch.activated = id === 'feature';
@@ -317,9 +317,9 @@ function createHarness(options: HarnessOptions) {
   const branchRepository = createRepository(branches);
   const mergeChanges = vi.fn<MergeChanges>(async () => undefined);
   const getRepository = vi.fn((EntityClass: unknown) => {
-    if (EntityClass === RxDBSync) return syncRepository;
-    if (EntityClass === RxDBChange) return changeRepository;
-    if (EntityClass === RxDBBranch) return branchRepository;
+    if (EntityClass === AiaoRxSync) return syncRepository;
+    if (EntityClass === AiaoRxChange) return changeRepository;
+    if (EntityClass === AiaoRxBranch) return branchRepository;
     const rows = options.entityRows?.get(EntityClass as EntityType);
     if (rows) return createRepository(rows);
     throw new Error('Unexpected local repository request');
@@ -337,12 +337,12 @@ function createHarness(options: HarnessOptions) {
   const pullChanges = vi.fn<PullChanges>(async (...args) => options.fallbackChanges?.(...args) ?? []);
   const pullChangesBatch = vi.fn<PullChangesBatch>(async () => options.batchChanges ?? []);
   const remoteAdapter = options.useBatch === false ? { pullChanges } : { pullChanges, pullChangesBatch };
-  const dispatchEvent = vi.fn<(event: RxDBEvent) => void>();
+  const dispatchEvent = vi.fn<(event: AiaoRxEvent) => void>();
   // 落库之前的远端身份核对；按记录比对的本体在 remote-backend.spec.ts
   const verifyRemoteBackend = vi.fn<() => Promise<void>>(async () => undefined);
   const branchId = options.branchId ?? 'main';
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver(options.sync ?? FULL_SYNC),
       config: {
         entities: options.entities,
@@ -409,7 +409,7 @@ describe('pullBatch 生产路径', () => {
   // US-236：系统表不带自己的 `sync`，跟随库级 Full 被判成能拉取，此前各建一条同步记录、各占批量请求里的一个条件；
   // 它们是 `log: false` 的本地簿记表，远端日志里永远没有它们的行
   it('系统表跟随库级 Full 也不进批量拉取：不建同步记录，不进请求', async () => {
-    const harness = createHarness({ entities: [RxDBBranch, RxDBChange, RxDBSync] });
+    const harness = createHarness({ entities: [AiaoRxBranch, AiaoRxChange, AiaoRxSync] });
 
     const result = await pullBatch(harness.vm, { limit: 5 });
 
@@ -518,7 +518,7 @@ describe('pullBatch 生产路径', () => {
     const [actions, localChanges, disableTriggers] = harness.mergeChanges.mock.calls[0];
     expect([...actions.updates]).toEqual([
       [
-        getRxDBChangeKey(batchChanges[0]!),
+        getAiaoRxChangeKey(batchChanges[0]!),
         {
           patch: { value: 'remote-21', status: 'done' },
           inversePatch: { value: 'base-21', status: 'todo' }
@@ -601,8 +601,8 @@ describe('pullBatch 生产路径', () => {
       'tenant:PullBatchParent:main'
     ]);
     expect(harness.mergeChanges.mock.calls.map(([actions]) => [...actions.updates.keys()])).toEqual([
-      [getRxDBChangeKey(batchChanges[0]!)],
-      [getRxDBChangeKey(batchChanges[1]!)]
+      [getAiaoRxChangeKey(batchChanges[0]!)],
+      [getAiaoRxChangeKey(batchChanges[1]!)]
     ]);
   });
 
@@ -781,8 +781,8 @@ describe('pullBatch 生产路径', () => {
 
       const error = await pullBatch(harness.vm, { limit: 1, fetchAll: true }).catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
-      const partial = error as RxDBPartialSyncError<PullResult>;
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+      const partial = error as AiaoRxPartialSyncError<PullResult>;
       expect(partial.cause).toBe(boom);
       // 第一轮已应用，必须如实回报
       expect(partial.result.applied).toBe(1);
@@ -804,9 +804,9 @@ describe('pullBatch 生产路径', () => {
 
       const error = await pullBatch(harness.vm, { limit: 1, fetchAll: true }).catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
-      expect((error as RxDBPartialSyncError<PullResult>).cause).toBe(mismatch);
-      expect((error as RxDBPartialSyncError<PullResult>).result).toMatchObject({ applied: 1 });
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+      expect((error as AiaoRxPartialSyncError<PullResult>).cause).toBe(mismatch);
+      expect((error as AiaoRxPartialSyncError<PullResult>).result).toMatchObject({ applied: 1 });
       expect(harness.syncRecords[0]?.lastPullRemoteChangeId).toBe(1);
       expect(harness.mergeChanges).toHaveBeenCalledTimes(1);
       const [, secondFetchAt] = harness.pullChangesBatch.mock.invocationCallOrder;
@@ -857,8 +857,8 @@ describe('pullBatch 生产路径', () => {
 
       const error = await pullBatch(harness.vm, { limit: 1, fetchAll: true }).catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
-      const partial = error as RxDBPartialSyncError<PullResult>;
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+      const partial = error as AiaoRxPartialSyncError<PullResult>;
       expect(partial.cause).toBe(boom);
       // 第一轮只回填了 remoteId：没有实体数据变化，但水位线已经推进
       expect(partial.result.applied).toBe(0);

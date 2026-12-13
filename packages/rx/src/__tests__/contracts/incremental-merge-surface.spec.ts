@@ -16,11 +16,11 @@
  */
 import { of } from 'rxjs';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { ENTITY_STATIC_TYPES, type RxDBEntityId } from '../../entity/entity.interface.js';
+import { ENTITY_STATIC_TYPES, type AiaoRxEntityId } from '../../entity/entity.interface.js';
 import type { UpdateClassification, UpdateDataCache } from '../../index.js';
 import * as api from '../../index.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
+import type { AiaoRxEntityLocalUpdatedEventData } from '../../rx-events.js';
 import { createHarnessQueryTask } from '../../testing/query-task-harness.js';
 
 /** 插件实现增量 merge 必须够得着的那批符号。 */
@@ -49,7 +49,7 @@ class TestEntity {
 }
 
 type TestEntityType = typeof TestEntity;
-type UpdateEvent = RxDBEntityLocalUpdatedEventData<TestEntityType>;
+type UpdateEvent = AiaoRxEntityLocalUpdatedEventData<TestEntityType>;
 
 const updateEvent = (id: string, patch: Partial<TestEntity>, inversePatch: Partial<TestEntity>): UpdateEvent =>
   ({
@@ -77,7 +77,7 @@ describe('US-025 E：增量合并原语的公开面', () => {
   });
 
   it('两个分类型导得出：插件 handler 的形参靠它们命名', () => {
-    // 真正的门禁是 `pnpm nx typecheck rxdb`：类型没导出时本文件顶部的 import 就编译不过
+    // 真正的门禁是 `pnpm nx typecheck rx`：类型没导出时本文件顶部的 import 就编译不过
     expectTypeOf<UpdateClassification>().toHaveProperty('newlyUnmatchedIds');
     expectTypeOf<UpdateDataCache<TestEntityType>>().toHaveProperty('getSerializedBefore');
   });
@@ -85,7 +85,7 @@ describe('US-025 E：增量合并原语的公开面', () => {
   it('getSerializedBefore 只收 id：前态按 id 缓存，同批同 id 的事件构造时已合成一条', () => {
     // 再收一份旧值的话，与缓存里那份不同也只会拿到先算出来的那一份
     expectTypeOf<UpdateDataCache<TestEntityType>['getSerializedBefore']>().parameters.toEqualTypeOf<
-      [id: RxDBEntityId]
+      [id: AiaoRxEntityId]
     >();
   });
 

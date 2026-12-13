@@ -4,10 +4,10 @@
  * @remarks
  * 只验适配器这一侧：参数、日期、形状与错误。可见性、脱敏与写入点由 SQL 回归 `change-history` 与真栈用例覆盖。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, ReachabilityMonitor, type RxDB } from '@aiao/rx';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, ReachabilityMonitor, type AiaoRx } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 
 @Entity({ name: 'HistoryProbe', namespace: 'shop', properties: [{ name: 'title', type: PropertyType.string }] })
 class HistoryProbe extends EntityBase {
@@ -47,19 +47,19 @@ function createAdapter(response: { data: unknown; error: unknown; status: number
     removeEventListener: () => undefined
   });
   monitors.push(reachability);
-  const rxdb = {
+  const rx = {
     context: { userId: 'test-user', clientId: 'local-client' },
     config: { entities: [HistoryProbe] },
     schemaManager: { getEntityMetadata: vi.fn(() => getEntityMetadata(HistoryProbe)) },
     dispatchEvent: vi.fn(),
     reachability
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const rpc = vi.fn(() => Promise.resolve({ ...response, statusText: 'OK' }));
-  const adapter = new RxDBAdapterSupabase(rxdb, { client: { rpc, from: vi.fn(), schema: vi.fn() } as never });
+  const adapter = new AiaoRxAdapterSupabase(rx, { client: { rpc, from: vi.fn(), schema: vi.fn() } as never });
   return { adapter, rpc };
 }
 
-describe('RxDBAdapterSupabase.getEntityHistory（US-229）', () => {
+describe('AiaoRxAdapterSupabase.getEntityHistory（US-229）', () => {
   it('按实体的命名空间与名字调读取 RPC，日期转成 Date，其余字段原样交出', async () => {
     const { adapter, rpc } = createAdapter({ data: [row], error: null, status: 200 });
 

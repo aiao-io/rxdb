@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import {
   StorageFetchError,
   StorageFileMeta,
@@ -66,14 +66,14 @@ const REMOTE_DIR = '/remote';
 export default class RemoteCachePage implements OnInit, OnDestroy {
   private onlineListener?: () => void;
   private offlineListener?: () => void;
-  // 回调在 ngOnInit 之后才调用，那时 rxdb 已注入
+  // 回调在 ngOnInit 之后才调用，那时 rx 已注入
   private readonly previews = createObjectUrlCache<StorageFileMeta>({
-    list: () => this.rxdb.storage.list({ path: REMOTE_DIR }),
-    createObjectUrl: id => this.rxdb.storage.createObjectUrl(id),
-    revokeObjectUrl: url => this.rxdb.storage.revokeObjectUrl(url)
+    list: () => this.rx.storage.list({ path: REMOTE_DIR }),
+    createObjectUrl: id => this.rx.storage.createObjectUrl(id),
+    revokeObjectUrl: url => this.rx.storage.revokeObjectUrl(url)
   });
 
-  readonly rxdb = inject(RxDB);
+  readonly rx = inject(AiaoRx);
 
   readonly Cloud = Cloud;
   readonly CloudDownload = CloudDownload;
@@ -116,7 +116,7 @@ export default class RemoteCachePage implements OnInit, OnDestroy {
 
     try {
       const startedAt = performance.now();
-      await this.rxdb.storage.fetch(resource.opfsPath, { url: resource.url });
+      await this.rx.storage.fetch(resource.opfsPath, { url: resource.url });
       const elapsed = Math.round(performance.now() - startedAt);
 
       this.pushLog({
@@ -148,7 +148,7 @@ export default class RemoteCachePage implements OnInit, OnDestroy {
 
   async deleteCached(item: CachedItem): Promise<void> {
     try {
-      await this.rxdb.storage.delete(item.meta.id);
+      await this.rx.storage.delete(item.meta.id);
       this.pushLog({ kind: 'download', message: `Deleted: ${item.meta.opfsPath}` });
       await this.refresh();
     } catch (error) {
@@ -158,7 +158,7 @@ export default class RemoteCachePage implements OnInit, OnDestroy {
 
   async clearAll(): Promise<void> {
     try {
-      await this.rxdb.storage.clear(REMOTE_DIR);
+      await this.rx.storage.clear(REMOTE_DIR);
       this.pushLog({ kind: 'download', message: `Cleared cache directory ${REMOTE_DIR}` });
       await this.refresh();
     } catch (error) {

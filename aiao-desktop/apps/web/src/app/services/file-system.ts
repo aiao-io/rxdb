@@ -60,7 +60,7 @@ import {
 } from '../disk/file-operations';
 import { LOFI_SAMPLE_PATH, upgradeMediaSamples } from '../disk/media-samples';
 import { ProtectedDiskStore } from '../disk/protected-store';
-import { BLOB_DIR, RxdbDiskStore } from '../disk/rx-disk-store';
+import { AiaoRxDiskStore, BLOB_DIR } from '../disk/rx-disk-store';
 import { TAGS_KEY, TagColor, TagsMap, tagsOf as diskTagsOf, migrateTags, parseTagsMap, withTags } from '../disk/tags';
 import { USER_PROFILE } from '../shared/user-profile';
 import { ApplicationCatalog } from './application-catalog';
@@ -167,7 +167,7 @@ export class FileSystem {
   private readonly rootState = signal<FsNode>(emptyVolume());
   private readonly stateValue = signal<DiskState>('mounting');
   private readonly errorValue = signal<string | null>(null);
-  private store: RxdbDiskStore | null = null;
+  private store: AiaoRxDiskStore | null = null;
   private guardedStore: ProtectedDiskStore | null = null;
   private volume: DiskVolume | null = null;
   private marker: DiskMarker | null = null;
@@ -722,7 +722,7 @@ export class FileSystem {
     try {
       await this.installed.ready;
       const database = await this.data.ready;
-      const store = new RxdbDiskStore({
+      const store = new AiaoRxDiskStore({
         repository: () => this.data.repository(DesktopFile),
         writeEntries: task =>
           this.data.transaction(executor => {
@@ -802,7 +802,7 @@ export class FileSystem {
   }
 
   /** 卷的完成标记存在系统偏好表里；抹掉时删光文件行，再清空 storage 插件里的文件体。 */
-  private diskVolume(store: RxdbDiskStore): DiskVolume {
+  private diskVolume(store: AiaoRxDiskStore): DiskVolume {
     const markers = () => this.data.repository(SystemPreference);
     const markerRow = async (): Promise<SystemPreference | undefined> =>
       (await (await markers()).find({ where: keyIs(DISK_MARKER_KEY), limit: 1 }))[0];
@@ -883,7 +883,7 @@ export class FileSystem {
     return this.volume;
   }
 
-  private mountedRawStore(): RxdbDiskStore {
+  private mountedRawStore(): AiaoRxDiskStore {
     if (!this.store) throw new Error(this.hdUnavailableMessage());
     return this.store;
   }

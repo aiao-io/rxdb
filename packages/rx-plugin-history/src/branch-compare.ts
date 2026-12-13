@@ -11,10 +11,10 @@
 
 import {
   ENTITY_BOOKKEEPING_FIELDS,
-  parseRxDBChangeKey,
+  parseAiaoRxChangeKey,
+  type AiaoRxBranch,
+  type AiaoRxEntityId,
   type MergeStrategy,
-  type RxDBBranch,
-  type RxDBEntityId,
   type SwitchVersionActions
 } from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
@@ -52,7 +52,7 @@ export interface BranchDiffEntry {
   readonly entity: string;
 
   /** 实体主键 */
-  readonly entityId: RxDBEntityId;
+  readonly entityId: AiaoRxEntityId;
 
   /** 从起点走到终点，这个实体的净操作 */
   readonly operation: BranchDiffOperation;
@@ -105,7 +105,7 @@ export interface MergePreviewEntry {
   readonly entity: string;
 
   /** 实体主键 */
-  readonly entityId: RxDBEntityId;
+  readonly entityId: AiaoRxEntityId;
 
   /** 合并会落的操作 */
   readonly operation: BranchDiffOperation;
@@ -187,7 +187,7 @@ const differingBusinessFields = (fields: Iterable<string>, left: Row, right: Row
   [...new Set(fields)].filter(field => !BOOKKEEPING.has(field) && !isEqual(left[field], right[field]));
 
 const identityOf = (key: string): Pick<BranchDiffEntry, 'namespace' | 'entity' | 'entityId'> => {
-  const [namespace, entity, entityId] = parseRxDBChangeKey(key);
+  const [namespace, entity, entityId] = parseAiaoRxChangeKey(key);
   return { namespace, entity, entityId };
 };
 
@@ -198,13 +198,13 @@ const keyInTableSet = (key: string, inTableSet: ChangeInTableSet): boolean => {
 };
 
 /** 从全量分支行里取一条；没有就按合并的口径报错。 */
-const branchOf = (branches: readonly RxDBBranch[], branchId: string): RxDBBranch => {
+const branchOf = (branches: readonly AiaoRxBranch[], branchId: string): AiaoRxBranch => {
   const branch = branches.find(candidate => candidate.id === branchId);
   if (!branch) throw branch_not_found_error(branchId);
   return branch;
 };
 
-const allBranches = (readers: SwitchBranchActionReaders): Promise<RxDBBranch[]> =>
+const allBranches = (readers: SwitchBranchActionReaders): Promise<AiaoRxBranch[]> =>
   readers.branchRepository.find({ where: { combinator: 'and', rules: [] }, limit: Number.MAX_SAFE_INTEGER });
 
 /** 一个实体在起点、终点各自的值，折成一条差异；两侧一样时没有条目。 */
@@ -226,7 +226,7 @@ const diffEntry = (key: string, before: Row | undefined, after: Row | undefined)
  * @param toBranchId - 终点分支
  * @param inTableSet - 只对比落在挂着那套表里的实体，与 `previewMerge()` 传同一份判定；缺省全比
  * @returns 有差异的实体；同一条分支时为空数组
- * @throws {@link RxDBError} 任一分支不存在时
+ * @throws {@link AiaoRxError} 任一分支不存在时
  *
  * @remarks
  * 「起点 → 终点」的增量给出终点上的值；起点上的值不能取折叠结果里的 `inversePatch`
@@ -386,7 +386,7 @@ const previewEntry = (sides: MergeSides, key: string): MergePreviewEntry => {
  * 一个变更点在自己父链上第 `index` 条分支上看到的位置：在它自己那条分支上是它停的变更，
  * 在祖先上是往下一级子分支的分叉点。
  */
-const positionOn = (point: BranchPoint, path: readonly RxDBBranch[], index: number): number =>
+const positionOn = (point: BranchPoint, path: readonly AiaoRxBranch[], index: number): number =>
   index === 0 ? (point.changeId ?? forkPointOf(point.branch)) : forkPointOf(path[index - 1]);
 
 /**
@@ -397,7 +397,7 @@ const positionOn = (point: BranchPoint, path: readonly RxDBBranch[], index: numb
  * 两边不在同一棵树上时（`syncBranches` 会原样落下远端 `parentId` 为空的分支，库里于是不止一个根），
  * 与 `find_switch_branch_step` 的「经根」同一口径：两边都是从空库长出来的，基准就是空库——源那棵树的根停在 0。
  */
-const mergeBasePoint = (branches: readonly RxDBBranch[], source: BranchPoint, target: BranchPoint): BranchPoint => {
+const mergeBasePoint = (branches: readonly AiaoRxBranch[], source: BranchPoint, target: BranchPoint): BranchPoint => {
   const branchMap = new Map(branches.map(branch => [branch.id, branch]));
   const sourcePath = find_branch_path_to_root(source.branch, branchMap);
   const targetPath = find_branch_path_to_root(target.branch, branchMap);
@@ -420,7 +420,7 @@ const mergeBasePoint = (branches: readonly RxDBBranch[], source: BranchPoint, ta
  * @param options - 见 {@link MergePreviewOptions}
  * @param inTableSet - 只预览落在目标那套表里的变更，与 `mergeBranch()` 传同一份判定
  * @returns 合并会落的实体、`merged` 计数与覆盖标注
- * @throws {@link RxDBError} 合并进自己、或任一分支不存在时，与 `mergeBranch()` 同一句报错
+ * @throws {@link AiaoRxError} 合并进自己、或任一分支不存在时，与 `mergeBranch()` 同一句报错
  *
  * @remarks
  * 源分支的改动与合并取法相同（{@link find_source_changes}）。压缩策略复用 {@link squash_source_changes}；

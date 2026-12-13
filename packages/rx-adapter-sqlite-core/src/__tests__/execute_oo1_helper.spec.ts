@@ -2,7 +2,7 @@ import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { describe, expect, it } from 'vitest';
 import { executeOo1Helper } from '../execute_oo1_helper.js';
 import { assertOo1Static, type Oo1Database, type Oo1PreparedStatement } from '../oo1-types.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 interface FakeStatementOptions {
   columns?: string[];
@@ -160,13 +160,13 @@ describe('executeOo1Helper', () => {
       expect(statement.finalized).toBe(1);
     });
 
-    it('prepare 抛错时应该包装为 RxDBAdapterSqliteError', () => {
+    it('prepare 抛错时应该包装为 AiaoRxAdapterSqliteError', () => {
       const db = new FakeHelperDb();
       db.prepare = () => {
         throw new Error('prepare boom');
       };
 
-      expect(() => executeOo1Helper('test', db, 'SELECT 1')).toThrow(RxDBAdapterSqliteError);
+      expect(() => executeOo1Helper('test', db, 'SELECT 1')).toThrow(AiaoRxAdapterSqliteError);
       expect(() => executeOo1Helper('test', db, 'SELECT 1')).toThrow(/prepare\(\) failed for SQL "SELECT 1"/);
     });
 
@@ -242,11 +242,11 @@ describe('executeOo1Helper', () => {
         caught = error;
       }
 
-      expect(caught).toBeInstanceOf(RxDBAdapterSqliteError);
-      expect((caught as RxDBAdapterSqliteError).message).toBe(
+      expect(caught).toBeInstanceOf(AiaoRxAdapterSqliteError);
+      expect((caught as AiaoRxAdapterSqliteError).message).toBe(
         'test execute() failed for SQL "DELETE FROM t": exec boom'
       );
-      expect((caught as RxDBAdapterSqliteError).cause).toBe(cause);
+      expect((caught as AiaoRxAdapterSqliteError).cause).toBe(cause);
     });
 
     it('exec 抛非 Error 值时应该字符串化后包装', () => {

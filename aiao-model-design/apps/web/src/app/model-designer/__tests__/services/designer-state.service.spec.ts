@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   TreeEntity: () => (target: unknown) => target,
   EntityBase: class {
@@ -47,7 +47,7 @@ vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => [] })
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DEFAULT_TRANSLATIONS } from '../../i18n';
 import { AiOperationGuardService } from '../../services/ai-operation-guard.service';
 import { CLIENT_PACKAGE_ADAPTER } from '../../services/client-package-adapter';
@@ -138,13 +138,13 @@ describe('DesignerStateService — 删除二次确认 / 关系 / 类型变更', 
     historyRedoSpy = vi.fn();
     archivePackageSpy = vi.fn().mockResolvedValue({
       blob: new Blob(['tgz'], { type: 'application/gzip' }),
-      packageName: '@acme/blog-rxdb',
+      packageName: '@acme/blog-rx',
       version: '1.0.0',
       designRevision: 'a'.repeat(64),
-      filename: 'acme-blog-rxdb-1.0.0.tgz'
+      filename: 'acme-blog-rx-1.0.0.tgz'
     });
     publishPackageSpy = vi.fn().mockResolvedValue({
-      packageName: '@acme/blog-rxdb',
+      packageName: '@acme/blog-rx',
       version: '1.1.0',
       designRevision: 'b'.repeat(64),
       status: 'published'
@@ -251,7 +251,7 @@ describe('DesignerStateService — 删除二次确认 / 关系 / 类型变更', 
           }
         },
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: {
             versionManager: {
               history: () => ({ undoCount$: of(0), redoCount$: of(0), undo: historyUndoSpy, redo: historyRedoSpy })
@@ -491,14 +491,14 @@ describe('DesignerStateService — 删除二次确认 / 关系 / 类型变更', 
         { path: 'index.js', content: 'export class Post {}' },
         { path: 'index.d.ts', content: 'export declare class Post {}' }
       ]);
-      service.clientPackageName.set('@acme/blog-rxdb');
+      service.clientPackageName.set('@acme/blog-rx');
 
       await service.onArchiveClientPackage();
 
       expect(archivePackageSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ packageName: '@acme/blog-rxdb', generatedFiles: service.generatedFiles() })
+        expect.objectContaining({ packageName: '@acme/blog-rx', generatedFiles: service.generatedFiles() })
       );
-      expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), 'acme-blog-rxdb-1.0.0.tgz');
+      expect(downloadBlobSpy).toHaveBeenCalledWith(expect.any(Blob), 'acme-blog-rx-1.0.0.tgz');
       expect(service.clientPackageVersion()).toBe('1.0.0');
     });
 
@@ -507,12 +507,12 @@ describe('DesignerStateService — 删除二次确认 / 关系 / 类型变更', 
         { path: 'index.js', content: 'export class Post {}' },
         { path: 'index.d.ts', content: 'export declare class Post {}' }
       ]);
-      service.clientPackageName.set('@acme/blog-rxdb');
+      service.clientPackageName.set('@acme/blog-rx');
 
       await service.onPublishClientPackage();
 
       expect(publishPackageSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ packageName: '@acme/blog-rxdb', generatedFiles: service.generatedFiles() })
+        expect.objectContaining({ packageName: '@acme/blog-rx', generatedFiles: service.generatedFiles() })
       );
       expect(service.clientPackageVersion()).toBe('1.1.0');
     });
@@ -839,7 +839,7 @@ describe('DesignerStateService — 空目标、可选数据和计算状态', () 
           }
         },
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: {
             versionManager: {
               history: () => ({ undoCount$: of(0), redoCount$: of(0), undo: vi.fn(), redo: vi.fn() })

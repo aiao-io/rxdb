@@ -27,15 +27,15 @@ function demoPlatform(): MiniProgramBuildPlatform {
  * adapter 的构建前提（glue 去 `import.meta.url`、构建目标、代码包资源、抖音与支付宝绑定真实全局对象）来自 `@aiao/rx-taro`：
  * 微信、抖音经 `plugins` 里的 Taro 插件一行接入；Taro 插件不开支付宝，支付宝经 `@aiao/rx-taro/vite` 组装。
  */
-function rxdbTaroPlugins(platform: MiniProgramBuildPlatform): string[] {
+function rxTaroPlugins(platform: MiniProgramBuildPlatform): string[] {
   return platform === 'alipay' ? [] : ['@aiao/rx-taro'];
 }
 
 /**
  * demo 自己的构建插件。
  *
- * - 全部平台：不走 babel（语法降级全由 esbuild 按构建目标做，含 RxDB 包的私有成员）。
- * - 支付宝：adapter 的构建前提（Taro 以启动目录为 appPath，nx target 的 cwd 是本 app 根）；RxDB 栈留在懒加载 chunk，
+ * - 全部平台：不走 babel（语法降级全由 esbuild 按构建目标做，含 AiaoRx 包的私有成员）。
+ * - 支付宝：adapter 的构建前提（Taro 以启动目录为 appPath，nx target 的 cwd 是本 app 根）；AiaoRx 栈留在懒加载 chunk，
  *   等 host 的 `prepareRuntime` 补完 `BigInt` 才求值；标签语句里的 `var` 提升到函数开头，「真机调试」的 Boatman 解释器
  *   才不会把它写穿到外层闭包。
  */
@@ -62,7 +62,7 @@ export default defineConfig<'vite'>(async merge => {
     },
     sourceRoot: 'src',
     outputRoot,
-    plugins: ['@tarojs/plugin-generator', ...rxdbTaroPlugins(demoPlatform())],
+    plugins: ['@tarojs/plugin-generator', ...rxTaroPlugins(demoPlatform())],
     defineConstants: {},
     // 代码包资源由 `@aiao/rx-taro` 发出，不走 copy 规则
     copy: {

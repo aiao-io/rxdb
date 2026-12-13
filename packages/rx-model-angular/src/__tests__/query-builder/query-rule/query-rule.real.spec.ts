@@ -73,7 +73,7 @@ describe('QueryRuleComponent（真实组件）', () => {
       const opOptions = host.component.operatorSelectorInputs();
       expect(opOptions.selectedOperator).toBe('=');
       // 值输入渲染（string + '='）
-      expect(el.querySelector('rxdb-value-input')).toBeTruthy();
+      expect(el.querySelector('rx-value-input')).toBeTruthy();
     });
 
     it('fieldAsString 与 rule 字段一致', () => {
@@ -104,7 +104,7 @@ describe('QueryRuleComponent（真实组件）', () => {
       const el = withExists.fixture.nativeElement as HTMLElement;
 
       expect(el.textContent).toContain('+ 子条件');
-      expect(el.querySelector('rxdb-value-input')).toBeNull();
+      expect(el.querySelector('rx-value-input')).toBeNull();
       expect(withExists.component.isExistsOperator()).toBe(true);
       expect(withExists.component.isNoValueOperator()).toBe(false);
     });
@@ -128,7 +128,7 @@ describe('QueryRuleComponent（真实组件）', () => {
 
       expect(expanded.component.subqueryVisible()).toBe(true);
       expect(el.textContent).not.toContain('+ 子条件');
-      expect(el.querySelector('rxdb-value-input')).toBeTruthy();
+      expect(el.querySelector('rx-value-input')).toBeTruthy();
     });
 
     it('where 存在但规则为空时仍显示按钮', () => {
@@ -148,7 +148,7 @@ describe('QueryRuleComponent（真实组件）', () => {
 
       expect(withNull.component.isNoValueOperator()).toBe(true);
       expect(withNull.component.isExistsOperator()).toBe(false);
-      expect(el.querySelector('rxdb-value-input')).toBeNull();
+      expect(el.querySelector('rx-value-input')).toBeNull();
       expect(el.textContent).not.toContain('+ 子条件');
     });
 
@@ -156,7 +156,7 @@ describe('QueryRuleComponent（真实组件）', () => {
       const withNotNull = render({ rule: rule({ operator: 'notNull', value: null }) });
 
       expect(withNotNull.component.isNoValueOperator()).toBe(true);
-      expect((withNotNull.fixture.nativeElement as HTMLElement).querySelector('rxdb-value-input')).toBeNull();
+      expect((withNotNull.fixture.nativeElement as HTMLElement).querySelector('rx-value-input')).toBeNull();
     });
   });
 

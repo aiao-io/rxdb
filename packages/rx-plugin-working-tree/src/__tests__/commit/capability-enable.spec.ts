@@ -23,7 +23,7 @@
  * 3. **版本字段会被顺手重写**。启用时手边就有三个进程常量，把它们一起 `SET` 进去是
  *    一行的事，而且在版本没变的那天完全看不出来——要到某个客户端带着新常量连上旧库、
  *    把旧库的版本行悄悄改成新版本时才炸，那时 fail-closed 已经失效了。
- * 4. **不匹配会被写成「大于才拒」**。`assertSupportedRxDBSystemVersions()` 就是那么写的，
+ * 4. **不匹配会被写成「大于才拒」**。`assertSupportedAiaoRxSystemVersions()` 就是那么写的，
  *    照抄它是最可能的实现。但系统 schema 有迁移阶梯把 `<` 的缺口补上，能力三元组在 v1
  *    **没有任何阶梯**：存低于进程常量的值意味着这行是旧库写的、且永远不会有人更新它。
  *    严格相等是唯一诚实的答案。
@@ -31,11 +31,11 @@
 
 import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
 import {
+  AiaoRx,
   getEntityMetadata,
   RX_CHANGE_CODEC_VERSION,
-  RxDB,
   SyncType,
-  UnsupportedRxDBSystemVersionError,
+  UnsupportedAiaoRxSystemVersionError,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
@@ -53,21 +53,21 @@ import {
   readCommitCapability,
   SUPPORTED_COMMIT_CAPABILITY_VERSIONS
 } from '../../commit/commit-capability.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { fakeTableRef } from '../fixtures/fake-table-ref.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 /** 只为拿一个真的 {@link EntityManager}——能力行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-commit-capability-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -322,7 +322,7 @@ describe('提交能力启用（FR-037）', () => {
       const row = createCapabilityRow(entityManager, overrides);
       const { executor, statements, patches } = createCapabilityProbe(row);
 
-      await expect(enableCommitCapability(executor)).rejects.toThrow(UnsupportedRxDBSystemVersionError);
+      await expect(enableCommitCapability(executor)).rejects.toThrow(UnsupportedAiaoRxSystemVersionError);
       // 先比对后写，不是写完再比对：拒绝必须发生在库被改动之前。
       expect({ field, statements, patches }).toEqual({ field, statements: [], patches: [] });
       expect(row.enabled).toBe(false);
@@ -331,13 +331,13 @@ describe('提交能力启用（FR-037）', () => {
 
   it('比对是严格相等：存着低于进程常量的版本同样拒绝', async () => {
     const entityManager = createEntityManager();
-    // `assertSupportedRxDBSystemVersions()` 只拒 `>`，因为系统 schema 有迁移阶梯把 `<`
+    // `assertSupportedAiaoRxSystemVersions()` 只拒 `>`，因为系统 schema 有迁移阶梯把 `<`
     // 的缺口补上。能力三元组在 v1 没有任何阶梯——存低版本意味着这行是旧库写的、
     // 且永远不会有人更新它，继续跑就是拿新协议去写旧图。
     const row = createCapabilityRow(entityManager, { protocolVersion: COMMIT_PROTOCOL_VERSION - 1 });
     const { executor, statements } = createCapabilityProbe(row);
 
-    await expect(enableCommitCapability(executor)).rejects.toThrow(UnsupportedRxDBSystemVersionError);
+    await expect(enableCommitCapability(executor)).rejects.toThrow(UnsupportedAiaoRxSystemVersionError);
     expect(statements).toEqual([]);
   });
 
@@ -392,7 +392,7 @@ describe('提交能力启用（FR-037）', () => {
       { ...base, codecVersion: base.codecVersion + 1 }
     ];
     for (const info of mismatched) {
-      expect(() => assertSupportedCommitCapability(info)).toThrow(UnsupportedRxDBSystemVersionError);
+      expect(() => assertSupportedCommitCapability(info)).toThrow(UnsupportedAiaoRxSystemVersionError);
     }
   });
 });

@@ -7,11 +7,11 @@
  */
 import type { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { isEntityMatchWhere } from '../../query/query-matching.utils.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import { EntityLocalUpdatedEvent } from '../../rx-events.js';
-import { RxDB } from '../../RxDB.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { Tag, TEST_ENTITIES } from '../fixtures/test-entities.js';
 
@@ -46,7 +46,7 @@ describe('in / notIn 的日期成员判定', () => {
 });
 
 describe('日期 in 条件的活查询', () => {
-  let database: RxDB;
+  let database: AiaoRx;
   let adapter: MockLocalAdapter;
   const subscriptions: Subscription[] = [];
 
@@ -61,7 +61,7 @@ describe('日期 in 条件的活查询', () => {
       callback({ didTimeout: false, timeRemaining: () => 50 } as IdleDeadline);
       return 1;
     });
-    database = new RxDB({
+    database = new AiaoRx({
       dbName: `date-in-matching-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       entities: TEST_ENTITIES,
       multiInstance: false,

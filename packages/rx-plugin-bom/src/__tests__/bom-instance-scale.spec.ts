@@ -199,9 +199,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         };
         expect(after).toEqual(before);
         expect(JSON.stringify(after.plans)).not.toContain('bom_instance_node');
-        const instance = await adapter.rxdb.bom.expandInstance(instanceId(0));
+        const instance = await adapter.rx.bom.expandInstance(instanceId(0));
         expect(instance.nodes).toHaveLength(NODES_PER_DEVICE);
-        const traced = await adapter.rxdb.bom.whereUsedInstance({ serialNumber: `DEVICE-${DEVICE_COUNT - 1}` });
+        const traced = await adapter.rx.bom.whereUsedInstance({ serialNumber: `DEVICE-${DEVICE_COUNT - 1}` });
         expect(traced.matches).toHaveLength(1);
         expect(traced.matches[0].root.id).toBe(instanceId((DEVICE_COUNT - 1) * NODES_PER_DEVICE));
       } finally {

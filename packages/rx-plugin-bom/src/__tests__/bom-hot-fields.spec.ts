@@ -57,13 +57,13 @@ const create = async <T extends EntityType>(
   key: string,
   data: Partial<InstanceType<T>>
 ) => {
-  const row = adapter.rxdb.entityManager.instantiate(entity, {
+  const row = adapter.rx.entityManager.instantiate(entity, {
     ...data,
     id: id(key),
     createdAt: instant,
     updatedAt: instant
   } as Partial<InstanceType<T>>);
-  return adapter.rxdb.entityManager.getRepository(entity).create(row);
+  return adapter.rx.entityManager.getRepository(entity).create(row);
 };
 const seedDefinitions = async (adapter: BomTestAdapter): Promise<void> => {
   for (const [scope] of scopes) {
@@ -153,7 +153,7 @@ const capture = (adapter: BomTestAdapter): { adapter: BomLocalAdapter; queries: 
   const queries: CapturedQuery[] = [];
   const facade: BomLocalAdapter = {
     name: adapter.name,
-    rxdb: adapter.rxdb,
+    rx: adapter.rx,
     transaction: <T extends TransactionFun>(fun: T, transactionLog?: boolean): Promise<Awaited<ReturnType<T>>> =>
       adapter.transaction(
         (async (executor: TransactionExecutor) =>
@@ -226,7 +226,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       await withAdapter(backend, true, async adapter => {
         await seed(adapter);
         const warning = vi.spyOn(console, 'warn');
-        const repository = adapter.rxdb.entityManager.getRepository(BomItem);
+        const repository = adapter.rx.entityManager.getRepository(BomItem);
         const row = await firstValueFrom(repository.get(id('item:0')));
         await repository.update(row, { ext: JSON.stringify({ rohs_status: 'no', lead_days: 6, active: false }) });
         expect(Object.keys(row).some(key => key.startsWith('gc_'))).toBe(false);
@@ -247,14 +247,14 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           false
         );
         const definition = await firstValueFrom(
-          adapter.rxdb.entityManager.getRepository(BomAttrDef).get(id('wrong-type'))
+          adapter.rx.entityManager.getRepository(BomAttrDef).get(id('wrong-type'))
         );
         await expect(filterByAttr(adapter, 'item', [{ code: 'rohs_status', op: 'eq', value: 3 }])).rejects.toThrow(
           /rohs_status.*类型|类型.*rohs_status/
         );
-        await adapter.rxdb.entityManager.getRepository(BomAttrDef).update(definition, { dataType: 'string' });
+        await adapter.rx.entityManager.getRepository(BomAttrDef).update(definition, { dataType: 'string' });
         await expect(
-          adapter.rxdb.entityManager.getRepository(BomAttrDef).update(definition, { dataType: 'number' })
+          adapter.rx.entityManager.getRepository(BomAttrDef).update(definition, { dataType: 'number' })
         ).rejects.toThrow(/rohs_status.*类型|类型.*rohs_status/);
       });
     });
@@ -281,7 +281,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             ),
           false
         );
-        const metadata = getEntityStorageMetadata(adapter.rxdb, BomItem);
+        const metadata = getEntityStorageMetadata(adapter.rx, BomItem);
         if (backend === 'pglite') {
           const gin = compileAdvancedIndex(metadata, metadata.indexMap.get('ext_gin')!, 'postgres')!;
           const maintenance = await adapter.transaction(
@@ -379,7 +379,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           () => filterByAttr(adapter, 'item', [{ code: 'rohs_status', op: 'eq', value: 'rare' }]),
           16
         );
-        const repository = adapter.rxdb.entityManager.getRepository(BomItem);
+        const repository = adapter.rx.entityManager.getRepository(BomItem);
         const row = await firstValueFrom(repository.get(hot[0]['id'] as UUID));
         let saved = 0;
         await measure(

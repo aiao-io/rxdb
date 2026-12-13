@@ -14,16 +14,16 @@
  * 两个适配器语义必须一致，否则同一段业务代码换存储后结果会变。
  */
 
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { rxDBPluginTree, type FindTreeOptions } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { aiaoRxPluginTree, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
 describe('SUPA-003 — 树查询应用 FindTreeOptions.where', () => {
-  let adapter: RxDBAdapterSupabase;
+  let adapter: AiaoRxAdapterSupabase;
   let repository: SupabaseTreeRepository<typeof MenuLarge>;
 
   const prefix = `tw-${Date.now()}`;
@@ -53,19 +53,19 @@ describe('SUPA-003 — 树查询应用 FindTreeOptions.where', () => {
   };
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `tree-where-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [MenuLarge],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.init();
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.init();
 
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
     repository = adapter.getRepository(MenuLarge) as SupabaseTreeRepository<typeof MenuLarge>;
 

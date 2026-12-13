@@ -116,7 +116,7 @@ export class StorageConflictError extends Error {
  * 换路径还是等前一个完成。
  *
  * 注意这只覆盖**并发窗口**；路径上已有缓存时「不发请求直接返回缓存」是
- * {@link RxdbFileStorage.fetch} 既定的永久缓存语义，与本错误无关。
+ * {@link AiaoRxFileStorage.fetch} 既定的永久缓存语义，与本错误无关。
  */
 export class StorageFetchUrlConflictError extends Error {
   /** 发生冲突的规范化 OPFS 相对路径。 */
@@ -138,7 +138,7 @@ export class StorageFetchUrlConflictError extends Error {
   }
 }
 
-/** 当前环境或 RxDB 配置无法提供 storage 依赖时抛出。 */
+/** 当前环境或 AiaoRx 配置无法提供 storage 依赖时抛出。 */
 export class StorageUnavailableError extends Error {
   /** 创建 storage 不可用错误。 */
   constructor(message: string) {

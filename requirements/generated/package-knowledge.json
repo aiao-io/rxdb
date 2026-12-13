@@ -745,8 +745,8 @@
         ],
         "name": "@aiao/rx-plugin-graph",
         "plugin": {
-          "class": "RxDBPluginGraph",
-          "factory": "rxDBPluginGraph",
+          "class": "AiaoRxPluginGraph",
+          "factory": "aiaoRxPluginGraph",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -777,8 +777,8 @@
         ],
         "name": "@aiao/rx-plugin-history",
         "plugin": {
-          "class": "RxDBPluginHistory",
-          "factory": "rxDBPluginHistory",
+          "class": "AiaoRxPluginHistory",
+          "factory": "aiaoRxPluginHistory",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -821,8 +821,8 @@
         ],
         "name": "@aiao/rx-plugin-querycache",
         "plugin": {
-          "class": "RxDBPluginQueryCache",
-          "factory": "rxDBPluginQueryCache",
+          "class": "AiaoRxPluginQueryCache",
+          "factory": "aiaoRxPluginQueryCache",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -859,8 +859,8 @@
         ],
         "name": "@aiao/rx-plugin-replay",
         "plugin": {
-          "class": "RxDBPluginReplay",
-          "factory": "rxDBPluginReplay",
+          "class": "AiaoRxPluginReplay",
+          "factory": "aiaoRxPluginReplay",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -969,8 +969,8 @@
         ],
         "name": "@aiao/rx-plugin-search",
         "plugin": {
-          "class": "RxDBPluginSearch",
-          "factory": "rxDBPluginSearch",
+          "class": "AiaoRxPluginSearch",
+          "factory": "aiaoRxPluginSearch",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -1091,8 +1091,8 @@
         ],
         "name": "@aiao/rx-plugin-storage",
         "plugin": {
-          "class": "RxDBPluginStorage",
-          "factory": "rxDBPluginStorage",
+          "class": "AiaoRxPluginStorage",
+          "factory": "aiaoRxPluginStorage",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -1129,8 +1129,8 @@
         ],
         "name": "@aiao/rx-plugin-sync",
         "plugin": {
-          "class": "RxDBPluginSync",
-          "factory": "rxDBPluginSync",
+          "class": "AiaoRxPluginSync",
+          "factory": "aiaoRxPluginSync",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -1167,8 +1167,8 @@
         ],
         "name": "@aiao/rx-plugin-tree",
         "plugin": {
-          "class": "RxDBPluginTree",
-          "factory": "rxDBPluginTree",
+          "class": "AiaoRxPluginTree",
+          "factory": "aiaoRxPluginTree",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -1301,8 +1301,8 @@
         ],
         "name": "@aiao/rx-plugin-working-tree",
         "plugin": {
-          "class": "RxDBPluginWorkingTree",
-          "factory": "rxDBPluginWorkingTree",
+          "class": "AiaoRxPluginWorkingTree",
+          "factory": "aiaoRxPluginWorkingTree",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -1428,9 +1428,9 @@
         ],
         "name": "@aiao/rx-plugin-workspace",
         "plugin": {
-          "class": "RxDBPluginWorkspace",
-          "factory": "rxDBPluginWorkspace",
-          "source": "src/RxDBPluginWorkspace.ts"
+          "class": "AiaoRxPluginWorkspace",
+          "factory": "aiaoRxPluginWorkspace",
+          "source": "src/AiaoRxPluginWorkspace.ts"
         },
         "role": "plugin",
         "slots": [],
@@ -1635,7 +1635,7 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginGraph",
+            "factory": "aiaoRxPluginGraph",
             "id": "graph",
             "inject": [],
             "name": "@aiao/rx-plugin-graph"
@@ -1661,19 +1661,19 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginHistory",
+            "factory": "aiaoRxPluginHistory",
             "id": "history",
             "inject": [],
             "name": "@aiao/rx-plugin-history"
           },
           {
-            "factory": "rxDBPluginQueryCache",
+            "factory": "aiaoRxPluginQueryCache",
             "id": "queryCache",
             "inject": [],
             "name": "@aiao/rx-plugin-querycache"
           },
           {
-            "factory": "rxDBPluginSync",
+            "factory": "aiaoRxPluginSync",
             "id": "sync",
             "inject": [
               "plugin:history"
@@ -1716,13 +1716,13 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginHistory",
+            "factory": "aiaoRxPluginHistory",
             "id": "history",
             "inject": [],
             "name": "@aiao/rx-plugin-history"
           },
           {
-            "factory": "rxDBPluginSync",
+            "factory": "aiaoRxPluginSync",
             "id": "sync",
             "inject": [
               "plugin:history"
@@ -1748,7 +1748,7 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginTree",
+            "factory": "aiaoRxPluginTree",
             "id": "tree",
             "inject": [],
             "name": "@aiao/rx-plugin-tree"
@@ -2818,8 +2818,8 @@
         ],
         "name": "@aiao/rx-plugin-bom",
         "plugin": {
-          "class": "RxDBPluginBom",
-          "factory": "rxDBPluginBom",
+          "class": "AiaoRxPluginBom",
+          "factory": "aiaoRxPluginBom",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -2940,8 +2940,8 @@
         ],
         "name": "@aiao/rx-plugin-graph",
         "plugin": {
-          "class": "RxDBPluginGraph",
-          "factory": "rxDBPluginGraph",
+          "class": "AiaoRxPluginGraph",
+          "factory": "aiaoRxPluginGraph",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -2972,8 +2972,8 @@
         ],
         "name": "@aiao/rx-plugin-history",
         "plugin": {
-          "class": "RxDBPluginHistory",
-          "factory": "rxDBPluginHistory",
+          "class": "AiaoRxPluginHistory",
+          "factory": "aiaoRxPluginHistory",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3000,8 +3000,8 @@
         ],
         "name": "@aiao/rx-plugin-p2p",
         "plugin": {
-          "class": "RxDBPluginP2PFiles",
-          "factory": "rxDBPluginP2PFiles",
+          "class": "AiaoRxPluginP2PFiles",
+          "factory": "aiaoRxPluginP2PFiles",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3044,8 +3044,8 @@
         ],
         "name": "@aiao/rx-plugin-querycache",
         "plugin": {
-          "class": "RxDBPluginQueryCache",
-          "factory": "rxDBPluginQueryCache",
+          "class": "AiaoRxPluginQueryCache",
+          "factory": "aiaoRxPluginQueryCache",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3082,8 +3082,8 @@
         ],
         "name": "@aiao/rx-plugin-replay",
         "plugin": {
-          "class": "RxDBPluginReplay",
-          "factory": "rxDBPluginReplay",
+          "class": "AiaoRxPluginReplay",
+          "factory": "aiaoRxPluginReplay",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3192,8 +3192,8 @@
         ],
         "name": "@aiao/rx-plugin-search",
         "plugin": {
-          "class": "RxDBPluginSearch",
-          "factory": "rxDBPluginSearch",
+          "class": "AiaoRxPluginSearch",
+          "factory": "aiaoRxPluginSearch",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3314,8 +3314,8 @@
         ],
         "name": "@aiao/rx-plugin-storage",
         "plugin": {
-          "class": "RxDBPluginStorage",
-          "factory": "rxDBPluginStorage",
+          "class": "AiaoRxPluginStorage",
+          "factory": "aiaoRxPluginStorage",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3352,8 +3352,8 @@
         ],
         "name": "@aiao/rx-plugin-sync",
         "plugin": {
-          "class": "RxDBPluginSync",
-          "factory": "rxDBPluginSync",
+          "class": "AiaoRxPluginSync",
+          "factory": "aiaoRxPluginSync",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3390,8 +3390,8 @@
         ],
         "name": "@aiao/rx-plugin-tree",
         "plugin": {
-          "class": "RxDBPluginTree",
-          "factory": "rxDBPluginTree",
+          "class": "AiaoRxPluginTree",
+          "factory": "aiaoRxPluginTree",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3524,8 +3524,8 @@
         ],
         "name": "@aiao/rx-plugin-working-tree",
         "plugin": {
-          "class": "RxDBPluginWorkingTree",
-          "factory": "rxDBPluginWorkingTree",
+          "class": "AiaoRxPluginWorkingTree",
+          "factory": "aiaoRxPluginWorkingTree",
           "source": "src/plugin.ts"
         },
         "role": "plugin",
@@ -3651,9 +3651,9 @@
         ],
         "name": "@aiao/rx-plugin-workspace",
         "plugin": {
-          "class": "RxDBPluginWorkspace",
-          "factory": "rxDBPluginWorkspace",
-          "source": "src/RxDBPluginWorkspace.ts"
+          "class": "AiaoRxPluginWorkspace",
+          "factory": "aiaoRxPluginWorkspace",
+          "source": "src/AiaoRxPluginWorkspace.ts"
         },
         "role": "plugin",
         "slots": [],
@@ -3858,7 +3858,7 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginGraph",
+            "factory": "aiaoRxPluginGraph",
             "id": "graph",
             "inject": [],
             "name": "@aiao/rx-plugin-graph"
@@ -3884,19 +3884,19 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginHistory",
+            "factory": "aiaoRxPluginHistory",
             "id": "history",
             "inject": [],
             "name": "@aiao/rx-plugin-history"
           },
           {
-            "factory": "rxDBPluginQueryCache",
+            "factory": "aiaoRxPluginQueryCache",
             "id": "queryCache",
             "inject": [],
             "name": "@aiao/rx-plugin-querycache"
           },
           {
-            "factory": "rxDBPluginSync",
+            "factory": "aiaoRxPluginSync",
             "id": "sync",
             "inject": [
               "plugin:history"
@@ -3939,13 +3939,13 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginHistory",
+            "factory": "aiaoRxPluginHistory",
             "id": "history",
             "inject": [],
             "name": "@aiao/rx-plugin-history"
           },
           {
-            "factory": "rxDBPluginSync",
+            "factory": "aiaoRxPluginSync",
             "id": "sync",
             "inject": [
               "plugin:history"
@@ -3971,7 +3971,7 @@
         ],
         "plugins": [
           {
-            "factory": "rxDBPluginTree",
+            "factory": "aiaoRxPluginTree",
             "id": "tree",
             "inject": [],
             "name": "@aiao/rx-plugin-tree"
@@ -3986,7 +3986,7 @@
       }
     ]
   },
-  "digest": "cd78fe88c279306e083fc5f9acb93092024e75269887be853e4ba36dd9e377cc",
+  "digest": "e6a6da0e8b986a5f3405c63c89d9362fe7fd593e50b3a265cb26823c4ada2566",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,
@@ -4002,7 +4002,7 @@
     },
     "devInstall": "pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6",
     "install": "pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28",
-    "source": "import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';\nimport { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';\nimport { rxDBPluginHistory } from '@aiao/rx-plugin-history';\nimport assert from 'node:assert/strict';\n\n@Entity({\n  name: 'AiNote',\n  namespace: 'ai_example',\n  tableName: 'notes',\n  log: false,\n  properties: [{ name: 'label', type: PropertyType.string, required: true }]\n})\nexport class Note extends EntityBase {\n  label!: string;\n}\n\nconst database = new RxDB({\n  dbName: 'aiao-ai-local',\n  context: { userId: 'ai-example' },\n  entities: [Note],\n  sync: { local: { adapter: 'pglite' }, type: SyncType.None }\n});\n\ndatabase.use(rxDBPluginHistory);\ndatabase.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));\n\ntry {\n  const adapter = await database.connect('pglite');\n  assert.ok(adapter instanceof RxDBAdapterPGlite);\n  await adapter.transaction(async executor => {\n    const repository = executor.getRepository(Note);\n    const draft = database.entityManager.instantiate(Note);\n    draft.label = 'created';\n    const created = await repository.create(draft);\n    const query = { where: { combinator: 'and' as const, rules: [] } };\n    const rows = await repository.find(query);\n    assert.equal(rows.length, 1);\n    assert.equal(rows[0]?.label, 'created');\n    await repository.update(created, { label: 'updated' });\n    assert.equal((await repository.find(query))[0]?.label, 'updated');\n    await repository.remove(created);\n    assert.equal((await repository.find(query)).length, 0);\n  });\n  console.log('✅ 离线样例：初始化、CRUD 与事务执行器全部通过');\n} finally {\n  await database.disconnectAll();\n}\n"
+    "source": "import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';\nimport { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';\nimport { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';\nimport assert from 'node:assert/strict';\n\n@Entity({\n  name: 'AiNote',\n  namespace: 'ai_example',\n  tableName: 'notes',\n  log: false,\n  properties: [{ name: 'label', type: PropertyType.string, required: true }]\n})\nexport class Note extends EntityBase {\n  label!: string;\n}\n\nconst database = new AiaoRx({\n  dbName: 'aiao-ai-local',\n  context: { userId: 'ai-example' },\n  entities: [Note],\n  sync: { local: { adapter: 'pglite' }, type: SyncType.None }\n});\n\ndatabase.use(aiaoRxPluginHistory);\ndatabase.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));\n\ntry {\n  const adapter = await database.connect('pglite');\n  assert.ok(adapter instanceof AiaoRxAdapterPGlite);\n  await adapter.transaction(async executor => {\n    const repository = executor.getRepository(Note);\n    const draft = database.entityManager.instantiate(Note);\n    draft.label = 'created';\n    const created = await repository.create(draft);\n    const query = { where: { combinator: 'and' as const, rules: [] } };\n    const rows = await repository.find(query);\n    assert.equal(rows.length, 1);\n    assert.equal(rows[0]?.label, 'created');\n    await repository.update(created, { label: 'updated' });\n    assert.equal((await repository.find(query))[0]?.label, 'updated');\n    await repository.remove(created);\n    assert.equal((await repository.find(query)).length, 0);\n  });\n  console.log('✅ 离线样例：初始化、CRUD 与事务执行器全部通过');\n} finally {\n  await database.disconnectAll();\n}\n"
   },
   "schemaVersion": 1,
   "version": "v0.0.28"

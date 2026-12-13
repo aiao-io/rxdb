@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   cloneEntityClasses,
   Entity,
   EntityBase,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type EntityType,
   type HistoryScopeAPI
@@ -18,8 +18,8 @@ import { nextTick } from 'vue';
 import EntityList from '../../entity-list/EntityList.vue';
 import QueryTable from '../../entity-table/QueryTable.vue';
 import { FakeListTable } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
-import { mountWithRxDB } from '../testing/mount-utils';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
+import { mountWithAiaoRx } from '../testing/mount-utils';
 
 // VTable 引擎打桩（列表经 query-table → entity-table 渲染真实组件链，只替换渲染引擎）
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -73,7 +73,7 @@ class TeamNote extends EntityBase {
 }
 
 type ListVM = InstanceType<typeof EntityList> & {
-  rxdb: RxDB;
+  rx: AiaoRx;
   confirmDelete: () => Promise<void>;
   displayName: string;
   isCreateBlocked: boolean;
@@ -130,8 +130,8 @@ type ListVM = InstanceType<typeof EntityList> & {
  */
 
 describe('EntityList（真实组件）', () => {
-  let rxdb: RxDB;
-  let adapter: InMemoryRxDBAdapter;
+  let rx: AiaoRx;
+  let adapter: InMemoryAiaoRxAdapter;
   const mounted: Array<ReturnType<typeof mount>> = [];
 
   beforeAll(async () => {
@@ -167,7 +167,7 @@ describe('EntityList（真实组件）', () => {
         }
       }
     );
-    rxdb = createInMemoryRxdb([
+    rx = createInMemoryAiaoRx([
       Todo,
       Task,
       Account,
@@ -177,9 +177,9 @@ describe('EntityList（真实组件）', () => {
       LockedTask,
       ReadonlyFieldNote
     ] as unknown as EntityType[]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
     const { firstValueFrom } = await import('rxjs');
-    adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter;
+    adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
   });
 
   beforeEach(() => {
@@ -209,7 +209,7 @@ describe('EntityList（真实组件）', () => {
       attachTo: HTMLElement;
     }> = {}
   ) {
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       attachTo: inputs.attachTo,
       props: {
         namespace: inputs.namespace ?? 'public',
@@ -232,7 +232,7 @@ describe('EntityList（真实组件）', () => {
   }
 
   /** 列表渲染树里的真实表格引擎实例（entity-list → query-table → entity-table）。 */
-  function tableOf(child: ReturnType<typeof mountWithRxDB>['child']): FakeListTable {
+  function tableOf(child: ReturnType<typeof mountWithAiaoRx>['child']): FakeListTable {
     return child.findComponent(QueryTable).vm.tableInstance as unknown as FakeListTable;
   }
 
@@ -247,7 +247,7 @@ describe('EntityList（真实组件）', () => {
     expect(column()?.['maxWidth']).toBe(120);
   });
 
-  const repoOf = () => rxdb.entityManager.getRepository(Todo as unknown as EntityType);
+  const repoOf = () => rx.entityManager.getRepository(Todo as unknown as EntityType);
 
   it('字段配置、查询排序与分组通过工具栏生效', async () => {
     await seedTodo('beta', false);
@@ -366,7 +366,7 @@ describe('EntityList（真实组件）', () => {
 
   const titlesOf = async (entityType: EntityType): Promise<string[]> => {
     const seen: string[][] = [];
-    const subscription = rxdb.entityManager
+    const subscription = rx.entityManager
       .getRepository(entityType)
       .find({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'title', sort: 'asc' }] } as never)
       .subscribe(rows => seen.push(rows.map(r => (r as unknown as { title: string }).title)));
@@ -456,7 +456,7 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('撤销与重做按钮的无障碍名称包含可见次数', async () => {
-    const versionManager = (rxdb as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
+    const versionManager = (rx as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
     const history = vi.spyOn(versionManager, 'history').mockReturnValue({
       ...versionManager.history(),
       undoCount$: of(2),
@@ -473,7 +473,7 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('撤销 / 重做栈被子分支分叉点拦住：按钮停用并说明原因（US-315）', async () => {
-    const versionManager = (rxdb as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
+    const versionManager = (rx as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
     const inherited = { reason: 'inherited_by_branch' as const, branchIds: ['feature'] };
     const history = vi.spyOn(versionManager, 'history').mockReturnValue({
       ...versionManager.history(),
@@ -688,15 +688,15 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('未安装历史插件时删除确认不承诺撤销恢复', async () => {
-    const plain = new RxDB({
+    const plain = new AiaoRx({
       dbName: 'delete-without-history',
-      entities: [...rxdb.config.entities],
+      entities: [...rx.config.entities],
       sync: { type: SyncType.None, local: { adapter: IN_MEMORY_ADAPTER_NAME } }
     });
-    plain.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryRxDBAdapter(db));
+    plain.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryAiaoRxAdapter(db));
     await plain.connect(IN_MEMORY_ADAPTER_NAME);
     await plain.entityManager.instantiate(Todo, { title: 'without-history' }).save();
-    const { wrapper, child } = mountWithRxDB(EntityList, plain, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, plain, {
       props: { namespace: 'public', name: 'Todo' }
     });
     const component = child.vm as unknown as ListVM;
@@ -740,7 +740,7 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
     expect(component.tableRecords).toHaveLength(1);
     const remove = vi
-      .spyOn(rxdb.entityManager, 'remove')
+      .spyOn(rx.entityManager, 'remove')
       .mockRejectedValueOnce(new Error('FOREIGN KEY constraint failed'));
     const deleteErrorOf = (): Element | null => wrapper.element.querySelector('[data-testid="delete-error"]');
 
@@ -1075,7 +1075,7 @@ describe('EntityList（真实组件）', () => {
 
   it('creationChain 含当前实体时阻断新增（按钮隐藏、openCreateDialog 为 no-op）', async () => {
     await seedTodo('blocked');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo', creationChain: ['public:Todo'] }
     });
     mounted.push(wrapper);
@@ -1102,13 +1102,13 @@ describe('EntityList（真实组件）', () => {
   });
 
   describe('手动排序（US-028 阶段 B）', () => {
-    type Child = ReturnType<typeof mountWithRxDB>['child'];
+    type Child = ReturnType<typeof mountWithAiaoRx>['child'];
     /** 钉住「进行中」一组：Task 按 completed 分组排序 */
     const ACTIVE_ONLY = {
       combinator: 'and' as const,
       rules: [{ field: 'completed', operator: '=', value: false }]
     };
-    const taskRepo = () => rxdb.entityManager.getRepository(Task as unknown as EntityType);
+    const taskRepo = () => rx.entityManager.getRepository(Task as unknown as EntityType);
 
     afterEach(() => {
       vi.restoreAllMocks();
@@ -1134,7 +1134,7 @@ describe('EntityList（真实组件）', () => {
     };
 
     async function renderTasks(fixedQuery?: typeof ACTIVE_ONLY) {
-      const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+      const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
         props: { namespace: 'public', name: 'Task', ...(fixedQuery ? { fixedQuery } : {}) }
       });
       mounted.push(wrapper);
@@ -1267,7 +1267,7 @@ describe('EntityList（真实组件）', () => {
 
     it('AC#7 update: system 的可排序实体整表不开手柄，强制拖放零写入、sortOrder 不变', async () => {
       for (const title of ['甲', '乙']) await new LockedTask({ title }).save();
-      const reorder = vi.spyOn(rxdb.entityManager.getRepository(LockedTask as unknown as EntityType), 'reorder');
+      const reorder = vi.spyOn(rx.entityManager.getRepository(LockedTask as unknown as EntityType), 'reorder');
       const { child } = await renderList({ namespace: 'test', name: 'LockedTask' });
       await vi.waitFor(() => {
         expect(tableTitles(child)).toEqual(['甲', '乙']);
@@ -1298,7 +1298,7 @@ describe('EntityList（真实组件）', () => {
   });
 
   describe('US-027 新增 / 编辑 / 删除入口按实体 permissions 派生', () => {
-    type Child = ReturnType<typeof mountWithRxDB>['child'];
+    type Child = ReturnType<typeof mountWithAiaoRx>['child'];
     type IconColumn = { field?: string; icon: (args: unknown) => Array<{ name: string }> };
     type EditorColumn = { field?: string; editor: (args: unknown) => unknown };
 
@@ -1323,7 +1323,7 @@ describe('EntityList（真实组件）', () => {
 
     it('只读实例（只读检出位，US-313）：不出新增，单元格无编辑器，操作列只剩查看', async () => {
       const [ReadOnlyTodo] = cloneEntityClasses([Todo as unknown as EntityType]) as unknown as [typeof Todo];
-      const readOnly = createInMemoryRxdb([ReadOnlyTodo as unknown as EntityType], undefined, { readOnly: true });
+      const readOnly = createInMemoryAiaoRx([ReadOnlyTodo as unknown as EntityType], undefined, { readOnly: true });
       await readOnly.connect(IN_MEMORY_ADAPTER_NAME);
       const { firstValueFrom } = await import('rxjs');
       const readOnlyAdapter = await firstValueFrom(readOnly.localAdapter$);
@@ -1334,7 +1334,7 @@ describe('EntityList（真实组件）', () => {
         update: new Map(),
         remove: new Map()
       });
-      const { wrapper, child } = mountWithRxDB(EntityList, readOnly, {
+      const { wrapper, child } = mountWithAiaoRx(EntityList, readOnly, {
         props: { namespace: 'public', name: 'Todo' }
       });
       mounted.push(wrapper);
@@ -1419,8 +1419,8 @@ describe('EntityList（真实组件）', () => {
 
     describe('US-029 规则形式的入口按行与授权快照派生', () => {
       type Scoped = EntityBase & { title: string; tenantId: string };
-      type Wrapper = ReturnType<typeof mountWithRxDB>['wrapper'];
-      let scoped: RxDB;
+      type Wrapper = ReturnType<typeof mountWithAiaoRx>['wrapper'];
+      let scoped: AiaoRx;
       let rows: { a: Scoped; b: Scoped };
 
       const GRANTS = [
@@ -1437,7 +1437,7 @@ describe('EntityList（真实组件）', () => {
         const [ScopedNote] = cloneEntityClasses([TenantNote as unknown as EntityType]) as unknown as [
           new (data: Partial<Scoped>) => Scoped
         ];
-        scoped = createInMemoryRxdb([ScopedNote as unknown as EntityType]);
+        scoped = createInMemoryAiaoRx([ScopedNote as unknown as EntityType]);
         await scoped.connect(IN_MEMORY_ADAPTER_NAME);
         const { firstValueFrom } = await import('rxjs');
         const scopedAdapter = await firstValueFrom(scoped.localAdapter$);
@@ -1465,7 +1465,7 @@ describe('EntityList（真实组件）', () => {
 
       /** 挂载 TenantNote 列表并等首页加载完成 */
       async function renderScoped() {
-        const { wrapper, child } = mountWithRxDB(EntityList, scoped, {
+        const { wrapper, child } = mountWithAiaoRx(EntityList, scoped, {
           props: { namespace: 'public', name: 'TenantNote' }
         });
         mounted.push(wrapper);
@@ -1525,7 +1525,7 @@ describe('EntityList（真实组件）', () => {
 
     describe('US-039 库级作用域：每一行都按本库的作用域判', () => {
       type TeamRow = EntityBase & { title: string };
-      let team: RxDB;
+      let team: AiaoRx;
       let rows: TeamRow[];
 
       const EDITOR = [{ scope: 'team:t1', permissions: ['read', 'edit'] }];
@@ -1539,7 +1539,7 @@ describe('EntityList（真实组件）', () => {
         const [Note] = cloneEntityClasses([TeamNote as unknown as EntityType]) as unknown as [
           new (data: Partial<TeamRow>) => TeamRow
         ];
-        team = createInMemoryRxdb([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
+        team = createInMemoryAiaoRx([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
         await team.connect(IN_MEMORY_ADAPTER_NAME);
         const { firstValueFrom } = await import('rxjs');
         const teamAdapter = await firstValueFrom(team.localAdapter$);
@@ -1561,7 +1561,7 @@ describe('EntityList（真实组件）', () => {
 
       /** 挂载 TeamNote 列表并等首页加载完成 */
       async function renderTeam() {
-        const { wrapper, child } = mountWithRxDB(EntityList, team, {
+        const { wrapper, child } = mountWithAiaoRx(EntityList, team, {
           props: { namespace: 'test', name: 'TeamNote' }
         });
         mounted.push(wrapper);
@@ -1642,7 +1642,7 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('initial-filter-a');
     await seedTodo('initial-filter-b');
 
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: {
         namespace: 'public',
         name: 'Todo',
@@ -1664,7 +1664,7 @@ describe('EntityList（真实组件）', () => {
     });
 
     // 非法 JSON：保持空筛选且不抛错
-    const { wrapper: badWrapper, child: badChild } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper: badWrapper, child: badChild } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo', initialFilter: '{not-json' }
     });
     mounted.push(badWrapper);
@@ -1682,7 +1682,7 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('fixed-b');
     await seedTodo('other');
 
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: {
         namespace: 'public',
         name: 'Todo',
@@ -1716,7 +1716,7 @@ describe('EntityList（真实组件）', () => {
   it('未知实体：displayName 回退 name、列回退 actionsColumn、编辑与新增全部安全 no-op', async () => {
     const updatesBefore = adapter.changes.filter(c => c.type === 'UPDATE').length;
 
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Ghost' }
     });
     mounted.push(wrapper);
@@ -1745,7 +1745,7 @@ describe('EntityList（真实组件）', () => {
 
   it('MANY_TO_MANY 模式渲染「+ 添加」按钮并暴露 isM2m', async () => {
     await seedTodo('m2m-item');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo', relationKind: RelationKind.MANY_TO_MANY }
     });
     mounted.push(wrapper);
@@ -1759,13 +1759,13 @@ describe('EntityList（真实组件）', () => {
   });
 
   it('键盘：无历史时 Ctrl+Z / Ctrl+Shift+Z 不拦截（独立 AiaoRX 实例）', async () => {
-    // 共享 rxdb 的历史变更日志跨用例只增不减，canUndo 不可控；
+    // 共享 rx 的历史变更日志跨用例只增不减，canUndo 不可控；
     // 用全新实例保证 undoCount 从 0 开始；用完 destroy 解除实体类全局绑定，
     // 否则后续用例 new Todo() 会撞上「multiple AiaoRX instances」。
-    const fresh = createInMemoryRxdb([Todo as unknown as EntityType]);
+    const fresh = createInMemoryAiaoRx([Todo as unknown as EntityType]);
     await fresh.connect(IN_MEMORY_ADAPTER_NAME);
     try {
-      const { wrapper, child } = mountWithRxDB(EntityList, fresh, {
+      const { wrapper, child } = mountWithAiaoRx(EntityList, fresh, {
         props: { namespace: 'public', name: 'Todo' }
       });
       mounted.push(wrapper);
@@ -1930,7 +1930,7 @@ describe('EntityList（真实组件）', () => {
   it('选择模式：alreadyLinkedIds 过滤已关联记录，m2mAlreadyLinkedIds 合并 db 与草稿', async () => {
     const a = await seedTodo('linked-a');
     const b = await seedTodo('linked-b');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: {
         namespace: 'public',
         name: 'Todo',
@@ -1959,7 +1959,7 @@ describe('EntityList（真实组件）', () => {
   it('M2M 确认：父实体关系 add + save；无关系属性时只 save；无父实体安全 no-op', async () => {
     await seedTodo('m2m-a');
     await seedTodo('m2m-b');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo' }
     });
     mounted.push(wrapper);
@@ -1989,7 +1989,7 @@ describe('EntityList（真实组件）', () => {
     expect(saveNoRel).toHaveBeenCalled();
 
     // 无父实体 / 无关系名：安全 no-op
-    const { wrapper: loneWrapper, child: loneChild } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper: loneWrapper, child: loneChild } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo' }
     });
     mounted.push(loneWrapper);
@@ -2001,7 +2001,7 @@ describe('EntityList（真实组件）', () => {
 
   it('M2M 确认：有父实体但无关系名时跳过关系处理', async () => {
     await seedTodo('m2m-norel-a');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo' }
     });
     mounted.push(wrapper);
@@ -2021,7 +2021,7 @@ describe('EntityList（真实组件）', () => {
   it('M2M 确认：草稿父实体只合并本地草稿，不 save', async () => {
     await seedTodo('m2m-draft-a');
     await seedTodo('m2m-draft-b');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo' }
     });
     mounted.push(wrapper);
@@ -2144,7 +2144,7 @@ describe('EntityList（真实组件）', () => {
 
   it('editChain 含记录 id 时 view-action 只 emit 不打开编辑对话框（防环）', async () => {
     const chained = await seedTodo('chained');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo', editChain: [chained.id] }
     });
     mounted.push(wrapper);
@@ -2161,7 +2161,7 @@ describe('EntityList（真实组件）', () => {
 
   it('草稿行 view-action 只 emit 不打开编辑对话框', async () => {
     await seedTodo('draft-victim');
-    const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+    const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
       props: { namespace: 'public', name: 'Todo' }
     });
     mounted.push(wrapper);
@@ -2200,7 +2200,7 @@ describe('EntityList（真实组件）', () => {
     const dialogButton = (text: string): HTMLButtonElement =>
       [...pane()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === text)!;
     /** 列表按顺序发出的 dirty-change。 */
-    const reportsOf = (child: ReturnType<typeof mountWithRxDB>['child']): boolean[] =>
+    const reportsOf = (child: ReturnType<typeof mountWithAiaoRx>['child']): boolean[] =>
       ((child.emitted('dirtyChange') as unknown as boolean[][] | undefined) ?? []).map(event => event[0]!);
     async function openCreate(component: ListVM): Promise<void> {
       component.openCreateDialog();
@@ -2261,10 +2261,10 @@ describe('EntityList（真实组件）', () => {
       expect(reportsOf(child)).toEqual([true]);
 
       document.body
-        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .querySelector<HTMLElement>('.rx-dialog-overlay')!
         .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
       document.body
-        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .querySelector<HTMLElement>('.rx-dialog-overlay')!
         .dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
       await vi.waitFor(() => expect(pane()).toBeNull());
       expect(reportsOf(child)).toEqual([true, false]);
@@ -2286,7 +2286,7 @@ describe('EntityList（真实组件）', () => {
     it('卸载时仍有未保存输入：补发一次 false，宿主不会停在 true', async () => {
       // 卸载会清掉 test-utils 的 emitted() 记录：改用宿主的监听属性收事件
       const reports: boolean[] = [];
-      const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+      const { wrapper, child } = mountWithAiaoRx(EntityList, rx, {
         props: { namespace: 'public', name: 'Todo', onDirtyChange: (dirty: boolean) => reports.push(dirty) }
       });
       await FLUSH();

@@ -3,7 +3,7 @@
  *
  * ## 测试分层说明（重要 — 避免误判重构）
  *
- * RxDB 项目采用两层测试架构：
+ * AiaoRx 项目采用两层测试架构：
  *
  * 1. **Unit 层（本包内 `__tests__/`）**：使用 {@link createMockAdapter} —— 只有形状、没有存储的假适配器
  *    - 跑得快、零外部依赖、覆盖**纯逻辑**：query merging / scope filter / entity status / patch 计算 等
@@ -21,20 +21,20 @@
 
 import { type Observable, of } from 'rxjs';
 import { type Mock, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import {
-  type IRxDBAdapter,
-  RxDBAdapterLocalBase,
-  type RxDBMutationsMap,
+  AiaoRxAdapterLocalBase,
+  type AiaoRxMutationsMap,
+  type IAiaoRxAdapter,
   type SwitchBranchOptions,
   type TransactionFun
 } from '../../rx-adapter.js';
-import type { RxDBOptions } from '../../rx.interface.js';
-import { RxDB } from '../../RxDB.js';
+import type { AiaoRxOptions } from '../../rx.interface.js';
 import type { SwitchVersionActions } from '../../sync-contract/VersionManager.interface.js';
-import type { RxDBChange } from '../../system/change.js';
+import type { AiaoRxChange } from '../../system/change.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 import { fakeTableRef } from './fake-table-ref.js';
 import { TEST_ENTITIES } from './test-entities.js';
@@ -78,7 +78,7 @@ export const stubAdapterRepository = (adapter: MockLocalAdapter, repository: unk
  * unit 层用的本地适配器替身。
  *
  * @remarks
- * **它是 {@link RxDBAdapterLocalBase} 的真子类，而不是一个被 `as unknown as IRxDBAdapter`
+ * **它是 {@link AiaoRxAdapterLocalBase} 的真子类，而不是一个被 `as unknown as IAiaoRxAdapter`
  * 强行认领的对象字面量。** 这一条是本文件唯一重要的设计决定：
  *
  * - 强转版本长期实现着 `create` / `update` / `remove` / `findOne` / `findMany` / `count`
@@ -96,7 +96,7 @@ export const stubAdapterRepository = (adapter: MockLocalAdapter, repository: unk
  * 不实现可选的 `rawQuery` —— 它在接口里就是可选的，而 `Repository.rawQuery()` 在适配器
  * 没有它时抛「not supported」。补一个假的等于把那条路径永久遮住。
  */
-export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapter {
+export class MockLocalAdapter extends AiaoRxAdapterLocalBase implements IAiaoRxAdapter {
   /**
    * 所有 `getRepository()` 调用共享同一个仓库桩。
    *
@@ -120,7 +120,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 
   name = 'mock';
 
-  connect: Mock<() => Promise<IRxDBAdapter>> = vi.fn(async () => this);
+  connect: Mock<() => Promise<IAiaoRxAdapter>> = vi.fn(async () => this);
 
   disconnect = vi.fn<() => Promise<void>>(async () => undefined);
 
@@ -134,12 +134,12 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 
   switchBranch = vi.fn<(options: SwitchBranchOptions) => Promise<void>>(async () => undefined);
 
-  getRxDBChangeSequence = vi.fn<() => Promise<number>>(async () => 0);
+  getAiaoRxChangeSequence = vi.fn<() => Promise<number>>(async () => 0);
 
   mergeChanges = vi.fn<
     (
       actions: SwitchVersionActions,
-      localChanges?: Omit<RxDBChange, 'id'>[],
+      localChanges?: Omit<AiaoRxChange, 'id'>[],
       disableTriggers?: boolean
     ) => Promise<number | void>
   >(async () => undefined);
@@ -158,7 +158,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
     async entities => entities
   );
 
-  mutations = vi.fn<(options: RxDBMutationsMap<EntityType>) => Promise<InstanceType<EntityType>[]>>(async options =>
+  mutations = vi.fn<(options: AiaoRxMutationsMap<EntityType>) => Promise<InstanceType<EntityType>[]>>(async options =>
     [...options.create.values(), ...options.update.values(), ...options.remove.values()].flatMap(set => [...set])
   );
 
@@ -170,13 +170,13 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
    * `Mock<T>` 把调用签名重写成 `(...args: MockParameters<T>) => MockReturnType<T>` ——
    * 泛型在这一步就被抹平了，任何 `Mock<…>` 都不可能满足一个返回 `RT` 的成员。
    *
-   * 所以这里把两半拼起来：调用签名取**真接口上的那一个**（`IRxDBAdapter['getRepository']`，
+   * 所以这里把两半拼起来：调用签名取**真接口上的那一个**（`IAiaoRxAdapter['getRepository']`，
    * 接口一改这里就崩），mock 那套方法取 `Mock<…>`。转换发生在两个描述同一个值的类型之间，
-   * 不是拿它盖住某个缺失的成员 —— 与被删掉的 `as unknown as IRxDBAdapter` 完全是两回事。
+   * 不是拿它盖住某个缺失的成员 —— 与被删掉的 `as unknown as IAiaoRxAdapter` 完全是两回事。
    */
-  getRepository: IRxDBAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>> = vi.fn(
+  getRepository: IAiaoRxAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>> = vi.fn(
     EntityType => this.#dedicatedRepositories.get(EntityType) ?? this.#repository
-  ) as IRxDBAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>>;
+  ) as IAiaoRxAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>>;
 
   /**
    * 事务替身：把回调放进一个最小 {@link TransactionExecutor} 里同步跑掉，不做任何隔离。
@@ -192,7 +192,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
       tableSet: this.tableSet,
       query: vi.fn(async () => ({ rowsAffected: 0, rows: [], columns: [] })),
       tableRef: fakeTableRef,
-      mutations: options => this.mutations(options as RxDBMutationsMap<EntityType>),
+      mutations: options => this.mutations(options as AiaoRxMutationsMap<EntityType>),
       getRepository: EntityType => this.getRepository(EntityType),
       saveMany: entities => this.saveMany(entities),
       removeMany: entities => this.removeMany(entities),
@@ -236,16 +236,16 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 /**
  * 创建假适配器。
  *
- * @param rxdb - 该适配器所属的数据库实例
+ * @param rx - 该适配器所属的数据库实例
  *
  * @remarks
- * `rxdb` 是**必填**的，因为 {@link RxDBAdapterLocalBase} 的构造函数就要它，而真适配器
- * 一律经 `AdapterFactory`（`rxdb.adapter(name, db => new XxxAdapter(db))`）拿到同一个实例。
- * 替身自己造一个占位数据库会让 `adapter.rxdb` 指向一个谁都没在用的对象 —— 那比 `undefined`
+ * `rx` 是**必填**的，因为 {@link AiaoRxAdapterLocalBase} 的构造函数就要它，而真适配器
+ * 一律经 `AdapterFactory`（`rx.adapter(name, db => new XxxAdapter(db))`）拿到同一个实例。
+ * 替身自己造一个占位数据库会让 `adapter.rx` 指向一个谁都没在用的对象 —— 那比 `undefined`
  * 更难查。注册时照真适配器的写法传工厂参数即可：`db => createMockAdapter(db)`。
  */
-export function createMockAdapter(rxdb: RxDB): MockLocalAdapter {
-  return new MockLocalAdapter(rxdb);
+export function createMockAdapter(rx: AiaoRx): MockLocalAdapter {
+  return new MockLocalAdapter(rx);
 }
 
 /**
@@ -259,21 +259,21 @@ export interface TestDBOptions {
   /** 建只读实例（默认 `false`） */
   readOnly?: boolean;
   /** 本库所属的作用域（US-039，默认不给） */
-  access?: RxDBOptions['access'];
+  access?: AiaoRxOptions['access'];
 }
 
 /**
- * 创建测试用 RxDB 实例
+ * 创建测试用 AiaoRx 实例
  *
  * @example
  * ```ts
- * const { rxdb, cleanup } = await createTestDB();
+ * const { rx, cleanup } = await createTestDB();
  * // ... run tests
  * await cleanup();
  * ```
  */
 export async function createTestDB(options: TestDBOptions = {}): Promise<{
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   cleanup: () => Promise<void>;
 }> {
@@ -284,7 +284,7 @@ export async function createTestDB(options: TestDBOptions = {}): Promise<{
     access
   } = options;
 
-  const rxdbOptions: RxDBOptions = {
+  const rxOptions: AiaoRxOptions = {
     dbName,
     entities,
     readOnly,
@@ -297,34 +297,34 @@ export async function createTestDB(options: TestDBOptions = {}): Promise<{
     }
   };
 
-  const rxdb = new RxDB(rxdbOptions);
-  const adapter = createMockAdapter(rxdb);
+  const rx = new AiaoRx(rxOptions);
+  const adapter = createMockAdapter(rx);
 
-  rxdb.adapter('sqlite', () => adapter);
-  rxdb.init();
+  rx.adapter('sqlite', () => adapter);
+  rx.init();
 
-  // 经 `rxdb.disconnectAll()` 拆，而不是直接叫 `adapter.disconnect()`：
+  // 经 `rx.disconnectAll()` 拆，而不是直接叫 `adapter.disconnect()`：
   // 后者只关了连接，插件销毁、gateway、versionManager、全局监听器全部留在原地，
   // 泄漏会跨用例累积到下一个 spec 里去。
   const cleanup = async (): Promise<void> => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   };
 
-  return { rxdb, adapter, cleanup };
+  return { rx, adapter, cleanup };
 }
 
 /**
  * 创建带有远程同步配置的测试数据库
  */
 export async function createTestDBWithRemote(options: TestDBOptions = {}): Promise<{
-  rxdb: RxDB;
+  rx: AiaoRx;
   localAdapter: MockLocalAdapter;
   remoteAdapter: MockLocalAdapter;
   cleanup: () => Promise<void>;
 }> {
   const { dbName = `test-db-${Date.now()}-${Math.random().toString(36).slice(2)}`, entities = TEST_ENTITIES } = options;
 
-  const rxdbOptions: RxDBOptions = {
+  const rxOptions: AiaoRxOptions = {
     dbName,
     entities,
     sync: {
@@ -338,19 +338,19 @@ export async function createTestDBWithRemote(options: TestDBOptions = {}): Promi
     }
   };
 
-  const rxdb = new RxDB(rxdbOptions);
-  const localAdapter = createMockAdapter(rxdb);
-  const remoteAdapter = createMockAdapter(rxdb);
+  const rx = new AiaoRx(rxOptions);
+  const localAdapter = createMockAdapter(rx);
+  const remoteAdapter = createMockAdapter(rx);
 
-  rxdb.adapter('sqlite', () => localAdapter);
-  rxdb.adapter('remote', () => remoteAdapter);
-  rxdb.init();
+  rx.adapter('sqlite', () => localAdapter);
+  rx.adapter('remote', () => remoteAdapter);
+  rx.init();
 
   const cleanup = async (): Promise<void> => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   };
 
-  return { rxdb, localAdapter, remoteAdapter, cleanup };
+  return { rx, localAdapter, remoteAdapter, cleanup };
 }
 
 /**

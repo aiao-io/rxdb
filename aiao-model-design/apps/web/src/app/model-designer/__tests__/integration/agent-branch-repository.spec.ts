@@ -1,5 +1,5 @@
 import { sampleShop } from '@aiao-model-design/model-ops/testing';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import '@angular/compiler';
 import { Injector } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { AgentBranch, AgentConversation } from '../../models/index.js';
 import { AgentConversationRepository } from '../../services/agent-conversation-repository';
 import { createTestDatabase } from './sqlite-database';
 
-describe('AI 分支的 fork 记录（真实 RxDB）', () => {
+describe('AI 分支的 fork 记录（真实 AiaoRx）', () => {
   let repository: AgentConversationRepository;
   let dispose: () => Promise<void>;
 
@@ -15,7 +15,7 @@ describe('AI 分支的 fork 记录（真实 RxDB）', () => {
     const testDatabase = await createTestDatabase([AgentConversation, AgentBranch]);
     dispose = testDatabase.dispose;
     repository = Injector.create({
-      providers: [{ provide: RxDB, useValue: testDatabase.database }, AgentConversationRepository]
+      providers: [{ provide: AiaoRx, useValue: testDatabase.database }, AgentConversationRepository]
     }).get(AgentConversationRepository);
   });
 

@@ -1,8 +1,8 @@
 /**
- * @fileoverview RxDB 自带的系统迁移清单
+ * @fileoverview AiaoRx 自带的系统迁移清单
  *
  * @remarks
- * 与 `RxDBConfig.migrations`（接入方自己的迁移）是**两条独立的链**，共用同一张
+ * 与 `AiaoRxConfig.migrations`（接入方自己的迁移）是**两条独立的链**，共用同一张
  * `rxdb_migration` 表与同一把仲裁锁（`name` 上的唯一索引），但执行时机不同：
  * 系统迁移必须先于 `migrateSystemSchema()` 落下的水位线跑完，接入方迁移跑在它之后。
  * 合成一条链就没法表达这个先后，而先后正是「全有或全无」的全部依据（data-model.md §8）。
@@ -12,7 +12,7 @@
  */
 
 import type { EntityManager } from '../../entity/entity-manager.js';
-import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { AiaoRxSystemContribution } from '../../rx-plugin-system.js';
 import type { MigrationType } from '../../rx.interface.js';
 import { capabilityWatermarkName } from '../capability-watermark.js';
 
@@ -31,7 +31,7 @@ import { capabilityWatermarkName } from '../capability-watermark.js';
  * 正确性无关；同批任一迁移失败时这条认领行跟着同一个事务回滚，不会留下「认领了、表没建成」
  * 的库。
  */
-function createCapabilityClaimMigration(contribution: RxDBSystemContribution): MigrationType {
+function createCapabilityClaimMigration(contribution: AiaoRxSystemContribution): MigrationType {
   return {
     name: capabilityWatermarkName(contribution),
     up: async () => undefined,
@@ -40,7 +40,7 @@ function createCapabilityClaimMigration(contribution: RxDBSystemContribution): M
 }
 
 /**
- * 造出全部 RxDB 系统迁移
+ * 造出全部 AiaoRx 系统迁移
  *
  * @param entityManager - 迁移用来 `instantiate()` 初始行的实体管理器
  * @param contributions - 已注册的插件系统贡献；每个贡献额外产出一条能力认领行
@@ -62,7 +62,7 @@ function createCapabilityClaimMigration(contribution: RxDBSystemContribution): M
  */
 export function createSystemMigrations(
   entityManager: EntityManager,
-  contributions: readonly RxDBSystemContribution[] = []
+  contributions: readonly AiaoRxSystemContribution[] = []
 ): MigrationType[] {
   return contributions.flatMap(contribution => [
     ...contribution.createMigrations(entityManager),

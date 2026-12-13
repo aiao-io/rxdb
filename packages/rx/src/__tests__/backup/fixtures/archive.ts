@@ -6,7 +6,7 @@
  * 两边共用一份编码逻辑时，编码器的 bug 会同时出现在「期望」和「实际」里互相抵消。
  */
 
-import type { RxDBBackupManifest } from '../../../backup/backup.interface.js';
+import type { AiaoRxBackupManifest } from '../../../backup/backup.interface.js';
 import { createSha256 } from '../../../system/sha256.js';
 
 export const MAGIC = Uint8Array.from([0x52, 0x58, 0x44, 0x42, 0x42, 0x41, 0x4b, 0x01]);
@@ -60,7 +60,7 @@ export const buildArchive = (
   return concatBytes([prefix, jsonFrame(FRAME_TRAILER, trailer ? trailer(computed) : computed)]);
 };
 
-export const sampleManifest = (overrides: Partial<RxDBBackupManifest> = {}): RxDBBackupManifest => ({
+export const sampleManifest = (overrides: Partial<AiaoRxBackupManifest> = {}): AiaoRxBackupManifest => ({
   format: 'rx-backup',
   formatVersion: 1,
   createdAt: '2026-09-27T00:00:00.000Z',

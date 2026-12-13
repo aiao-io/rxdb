@@ -1,5 +1,5 @@
-export class RxDBPluginTree {
+export class AiaoRxPluginTree {
   name = 'tree';
   readonly inject = [] as const;
 }
-export const rxDBPluginTree = () => new RxDBPluginTree();
+export const aiaoRxPluginTree = () => new AiaoRxPluginTree();

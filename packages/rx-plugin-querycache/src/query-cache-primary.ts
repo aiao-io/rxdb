@@ -16,10 +16,10 @@
  * 又不必把整表读进内存做 JS 过滤。
  */
 import {
+  AiaoRxQueryCacheCapabilityError,
   getEntityMetadata,
   isNetworkError,
   parseEntityRecordValues,
-  RxDBQueryCacheCapabilityError,
   type EntityMetadata,
   type EntityStaticType,
   type EntityType,
@@ -39,10 +39,10 @@ import { firstValueFrom, map, Observable } from 'rxjs';
 import { QueryCacheEngine } from './QueryCacheEngine.js';
 import { queryCacheFingerprint, QueryCacheSyncMemo } from './query-cache-sync-memo.js';
 
-/** 远端适配器必须提供的 QueryCache duck（`RxDBAdapterRemoteBase` 的 `abstract` 成员） */
+/** 远端适配器必须提供的 QueryCache duck（`AiaoRxAdapterRemoteBase` 的 `abstract` 成员） */
 const REMOTE_DUCKS = ['fetchMetadata', 'findByIds'] as const;
 
-/** 本地适配器必须提供的 QueryCache duck（`RxDBAdapterLocalBase` 的 `abstract` 成员） */
+/** 本地适配器必须提供的 QueryCache duck（`AiaoRxAdapterLocalBase` 的 `abstract` 成员） */
 const LOCAL_DUCKS = ['getMetadataByIds', 'upsertMany', 'deleteByIds'] as const;
 
 /** 本地适配器：QueryCache 的三个 duck，外加取行仓储的入口 */
@@ -88,7 +88,7 @@ const OFFLINE = Symbol('query-cache-offline');
  * @param entity - 实体名，用于错误消息
  * @param localAdapter - 本地适配器
  * @param remoteAdapter - 远端适配器
- * @throws {@link RxDBQueryCacheCapabilityError} 任一侧缺任一必需 duck
+ * @throws {@link AiaoRxQueryCacheCapabilityError} 任一侧缺任一必需 duck
  *
  * @remarks
  * 继承适配器基类时这五个成员是 `abstract`，编译期即保证存在，本函数恒通过。
@@ -98,11 +98,11 @@ const OFFLINE = Symbol('query-cache-offline');
 export function assertQueryCacheCapabilities(entity: string, localAdapter: object, remoteAdapter: object): void {
   const missingLocal = missingMembers(localAdapter, LOCAL_DUCKS);
   if (missingLocal.length > 0) {
-    throw new RxDBQueryCacheCapabilityError(entity, 'local', missingLocal);
+    throw new AiaoRxQueryCacheCapabilityError(entity, 'local', missingLocal);
   }
   const missingRemote = missingMembers(remoteAdapter, REMOTE_DUCKS);
   if (missingRemote.length > 0) {
-    throw new RxDBQueryCacheCapabilityError(entity, 'remote', missingRemote);
+    throw new AiaoRxQueryCacheCapabilityError(entity, 'remote', missingRemote);
   }
 }
 
@@ -129,7 +129,7 @@ export class QueryCachePrimaryRepository<T extends EntityType> implements IRepos
     private readonly localCacheFirst: boolean,
     /** 「刚同步过」的记忆；由 `Repository` 持有，跨本类实例存活（US-020 D13） */
     private readonly syncMemo: QueryCacheSyncMemo,
-    /** 远端可达性；写路径据此决定先打远端还是先落本地，生命周期跟着 `RxDB` 实例 */
+    /** 远端可达性；写路径据此决定先打远端还是先落本地，生命周期跟着 `AiaoRx` 实例 */
     private readonly reachability: ReachabilityMonitor,
     /** 同步状态面板；离线写入队时报一声，用户才看得见积压 */
     private readonly syncState: SyncStateHub,
@@ -428,10 +428,10 @@ const entityId = <T extends EntityType>(entity: InstanceType<T>): string => (ent
  * @param remoteAdapter - 远端适配器
  * @param localCacheFirst - `sync.local.localCacheFirst`
  * @param syncMemo - 「刚同步过」的记忆，由调用方持有以跨适配器发射存活（D13）
- * @param reachability - 远端可达性监视器，取自 `RxDB` 实例
- * @param syncState - 同步状态面板，取自 `RxDB` 实例
+ * @param reachability - 远端可达性监视器，取自 `AiaoRx` 实例
+ * @param syncState - 同步状态面板，取自 `AiaoRx` 实例
  * @param pendingWriteIds - 查询本仓库出站队列占用的出口，生产实现是 `pendingQueryCacheWriteIds`
- * @throws {@link RxDBQueryCacheCapabilityError} 适配器缺必需 duck
+ * @throws {@link AiaoRxQueryCacheCapabilityError} 适配器缺必需 duck
  *
  * @remarks
  * 远端与本地缓存按 `queryCacheEntityIdentifier` 定位实体（非 public 为 `namespace:entity`）。

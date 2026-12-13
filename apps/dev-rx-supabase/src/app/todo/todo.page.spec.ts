@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
@@ -53,13 +53,13 @@ function renderTodoPage(
   };
   const pull = vi.fn(options.pull ?? (() => Promise.resolve()));
   const push = vi.fn(options.push ?? (() => Promise.resolve()));
-  const rxdb = {
+  const rx = {
     entityManager: {
       removeMany: vi.fn(options.removeMany ?? (() => Promise.resolve())),
       saveMany: vi.fn(() => Promise.resolve())
     },
-    // 自 US-025 阶段 D 起推拉入口归 `@aiao/rx-plugin-sync`（`rxdb.syncManager`），
-    // 而撤销重做与两个待推/待拉计数仍是历史插件的（`rxdb.versionManager`）。
+    // 自 US-025 阶段 D 起推拉入口归 `@aiao/rx-plugin-sync`（`rx.syncManager`），
+    // 而撤销重做与两个待推/待拉计数仍是历史插件的（`rx.versionManager`）。
     // 替身照着这条边界分成两半，页面读错哪一边都会当场红。
     syncManager: {
       pull,
@@ -86,14 +86,14 @@ function renderTodoPage(
   const session = { canSyncTodo: options.canSyncTodo ?? true, $switching: signal(false), switchTo: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: RemoteSyncState, useValue: remoteSync },
       { provide: DemoSession, useValue: session }
     ]
   });
   const fixture = TestBed.createComponent(TodoPage);
   fixture.detectChanges();
-  return { fixture, history, pull, push, rxdb, session };
+  return { fixture, history, pull, push, rx, session };
 }
 
 describe('TodoPage：顶栏登记（epic-016）', () => {
@@ -113,11 +113,11 @@ describe('TodoPage：顶栏登记（epic-016）', () => {
 
   // 无参 history() 是整库作用域：撤销会撤到页面外的实体（商品、订单）
   it('登记标题与 Todo 作用域；撤销、重做走 history(Todo)', async () => {
-    const { history, rxdb } = renderTodoPage();
+    const { history, rx } = renderTodoPage();
     const page = TestBed.inject(PageWorkbench).current();
 
     expect(page).toMatchObject({ title: 'Todo', scopeLabel: '本页：Todo' });
-    expect(rxdb.versionManager.history.mock.calls).toEqual([[Todo]]);
+    expect(rx.versionManager.history.mock.calls).toEqual([[Todo]]);
     expect(page?.history).toBe(history);
     await page?.undo?.run();
     await page?.redo?.run();

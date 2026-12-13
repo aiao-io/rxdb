@@ -1,4 +1,4 @@
-import { Entity, EntityBase, type IRxDBAdapter, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, type IAiaoRxAdapter, PropertyType, SyncType } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { checkRepositoryUpdates } from '../../check-repository-updates.js';
 import type { CheckRepositoryUpdatesResult } from '../../index.js';
@@ -28,10 +28,10 @@ class EntryTypeHonestyEntity extends EntityBase {
 }
 
 describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'entry-type-honesty',
       entities: [EntryTypeHonestyEntity],
       sync: {
@@ -39,7 +39,7 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
         type: SyncType.None
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -54,15 +54,15 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
             update: async () => undefined,
             remove: async () => undefined
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    await rxdb.init();
+    await rx.init();
   });
 
   describe('CheckRepositoryUpdatesResult', () => {
     it('入口导出的类型必须能接住运行时真正返回的对象（编译期断言）', async () => {
       // 走 `needsPull === false` 的短路分支：不碰任何适配器 I/O，拿到的仍是真实返回值。
-      const runtime = await checkRepositoryUpdates(rxdb, 'public', 'EntryTypeHonestyEntity');
+      const runtime = await checkRepositoryUpdates(rx, 'public', 'EntryTypeHonestyEntity');
 
       // 红线在这一行：漂移那份类型缺 `repository` / `pendingCount` /
       // `remoteLatestChangeId` / `localLastPullRemoteChangeId`，且多要 3 个运行时不给的字段。
@@ -76,7 +76,7 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
     });
 
     it('运行时返回的字段集必须与声明一一对应，不能多也不能少', async () => {
-      const runtime = await checkRepositoryUpdates(rxdb, 'public', 'EntryTypeHonestyEntity');
+      const runtime = await checkRepositoryUpdates(rx, 'public', 'EntryTypeHonestyEntity');
       expect(Object.keys(runtime).sort()).toEqual(
         ['hasUpdates', 'localLastPullRemoteChangeId', 'pendingCount', 'remoteLatestChangeId', 'repository'].sort()
       );

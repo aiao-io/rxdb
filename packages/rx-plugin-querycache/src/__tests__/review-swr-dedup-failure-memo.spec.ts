@@ -24,7 +24,7 @@ describe('评审复验：SWR 去重不能把失败同步记成已校验', () => 
       expect(ctx.remote.fetchMetadata).toHaveBeenCalledTimes(2);
     } finally {
       reply.complete();
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -41,7 +41,7 @@ describe('评审复验：SWR 去重不能把失败同步记成已校验', () => 
       expect(ctx.remote.fetchMetadata).toHaveBeenCalledTimes(2);
     } finally {
       reply.complete();
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -58,7 +58,7 @@ describe('评审复验：SWR 去重不能把失败同步记成已校验', () => 
       expect(ctx.remote.fetchMetadata).toHaveBeenCalledTimes(1);
     } finally {
       reply.complete();
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 });

@@ -1,4 +1,7 @@
 import {
+  AiaoRxDependencyFailedError,
+  AiaoRxError,
+  AiaoRxPartialSyncError,
   type EntityMetadata,
   findCurrentSyncRecord,
   getEntityMetadata,
@@ -11,9 +14,6 @@ import {
   PullResult,
   type RepositoryIdentifier,
   repositoryKey,
-  RxDBDependencyFailedError,
-  RxDBError,
-  RxDBPartialSyncError,
   SyncBeginEvent,
   SyncCompleteEvent,
   SyncErrorEvent,
@@ -21,7 +21,7 @@ import {
 } from '@aiao/rx';
 import { BulkSyncOptions } from './bulk-sync.js';
 import { buildDependencyGraph, type DependencyGraph } from './dependency-graph.js';
-import { RxDBForeignKeyCycleError } from './foreign-key-cycle-error.js';
+import { AiaoRxForeignKeyCycleError } from './foreign-key-cycle-error.js';
 import { pullBatch } from './pull-batch.js';
 import { cycleMemberPullDetail, unsupportedPullCycles } from './pull-cycle.js';
 import { pullRepository } from './pull-repository.js';
@@ -42,17 +42,17 @@ import type { SyncManager } from './SyncManager.js';
  * @returns Pull 结果
  */
 export async function pull(sm: SyncManager, options?: PullOptions): Promise<PullResult> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 验证远程适配器配置
-  const remoteAdapterName = rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) {
-    throw new RxDBError('Remote adapter not configured.');
+    throw new AiaoRxError('Remote adapter not configured.');
   }
   assertPullLimit(options?.limit, 'pull');
 
   // 触发同步开始事件
-  rxdb.dispatchEvent(new SyncBeginEvent('pull'));
+  rx.dispatchEvent(new SyncBeginEvent('pull'));
 
   try {
     let pullResult: PullResult;
@@ -84,12 +84,12 @@ export async function pull(sm: SyncManager, options?: PullOptions): Promise<Pull
     }
 
     // 触发同步完成事件
-    rxdb.dispatchEvent(new SyncCompleteEvent('pull', pullResult));
+    rx.dispatchEvent(new SyncCompleteEvent('pull', pullResult));
 
     return pullResult;
   } catch (error) {
     // 触发同步错误事件
-    rxdb.dispatchEvent(new SyncErrorEvent('pull', error as Error));
+    rx.dispatchEvent(new SyncErrorEvent('pull', error as Error));
     throw error;
   }
 }
@@ -107,14 +107,14 @@ async function blockedPullCycles(
   sm: SyncManager,
   bucketedRepositories: ReadonlySet<string>
 ): Promise<{ excluded: Set<string>; failures: SyncFailure[] }> {
-  const entities = sm.rxdb.config.entities.map(EntityType => getEntityMetadata(EntityType));
+  const entities = sm.rx.config.entities.map(EntityType => getEntityMetadata(EntityType));
   const graph = buildDependencyGraph(entities);
   const cycles = await unsupportedPullCycles(graph, repo =>
-    cycleMemberPullDetail(sm.rxdb, repo, bucketedRepositories.has(repositoryKey(repo)))
+    cycleMemberPullDetail(sm.rx, repo, bucketedRepositories.has(repositoryKey(repo)))
   );
   const pullable = new Set(
     entities
-      .filter(metadata => getSyncCapability(getSyncType(metadata, sm.rxdb.entitySync)).pull)
+      .filter(metadata => getSyncCapability(getSyncType(metadata, sm.rx.entitySync)).pull)
       .map(metadata => repositoryKey({ namespace: metadata.namespace, entity: metadata.name }))
   );
 
@@ -123,19 +123,19 @@ async function blockedPullCycles(
   for (const { cycle, member, detail } of cycles) {
     const downstream = downstreamOf(graph, cycle.members);
     if (![...cycle.members, ...downstream].some(repo => pullable.has(repositoryKey(repo)))) continue;
-    const cause = new RxDBForeignKeyCycleError(member, cycle, 'pull-unsupported-member', detail);
+    const cause = new AiaoRxForeignKeyCycleError(member, cycle, 'pull-unsupported-member', detail);
     for (const repo of cycle.members) {
       if (excluded.has(repositoryKey(repo))) continue;
       excluded.add(repositoryKey(repo));
       failures.push({
         repository: repo,
-        error: new RxDBForeignKeyCycleError(repo, cycle, 'pull-unsupported-member', detail)
+        error: new AiaoRxForeignKeyCycleError(repo, cycle, 'pull-unsupported-member', detail)
       });
     }
     for (const child of downstream) {
       if (excluded.has(repositoryKey(child))) continue;
       excluded.add(repositoryKey(child));
-      failures.push({ repository: child, error: new RxDBDependencyFailedError(child, member, cause) });
+      failures.push({ repository: child, error: new AiaoRxDependencyFailedError(child, member, cause) });
     }
   }
   return { excluded, failures };
@@ -159,10 +159,10 @@ function downstreamOf(graph: DependencyGraph, seeds: readonly RepositoryIdentifi
 
 /** 能拉取的接入方仓库：系统表跟随库级配置会被判成能拉取，远端却从不登记、也从不记它们的日志 */
 function pullableConsumers(sm: SyncManager): EntityMetadata[] {
-  return sm.rxdb.config.entities
+  return sm.rx.config.entities
     .filter(EntityType => !isSystemEntity(EntityType))
     .map(EntityType => getEntityMetadata(EntityType))
-    .filter(metadata => getSyncCapability(getSyncType(metadata, sm.rxdb.entitySync)).pull);
+    .filter(metadata => getSyncCapability(getSyncType(metadata, sm.rx.entitySync)).pull);
 }
 
 /**
@@ -193,7 +193,7 @@ function bucketedBatchRepositories(
 ): ReadonlySet<string> {
   return new Set(
     pullableConsumers(sm)
-      .filter(metadata => getSyncType(metadata, sm.rxdb.entitySync) !== 'filter')
+      .filter(metadata => getSyncType(metadata, sm.rx.entitySync) !== 'filter')
       .map(metadata => `${metadata.namespace}:${metadata.name}`)
       .filter(key => syncInfos.get(key)?.bucketed === true)
   );
@@ -210,14 +210,14 @@ async function pullBucketedRepositories(
   bucketedRepositories: ReadonlySet<string>,
   excluded: ReadonlySet<string>
 ) {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
-  for (const EntityType of rxdb.config.entities) {
+  for (const EntityType of rx.config.entities) {
     const metadata = getEntityMetadata(EntityType);
     const key = `${metadata.namespace}:${metadata.name}`;
     if (!bucketedRepositories.has(key) || excluded.has(key)) continue;
 
-    const repoSync = await findCurrentSyncRecord(rxdb, metadata.namespace, metadata.name);
+    const repoSync = await findCurrentSyncRecord(rx, metadata.namespace, metadata.name);
     if (!isRepositorySyncEnabled(repoSync)) continue;
 
     try {
@@ -238,12 +238,12 @@ async function pullBucketedRepositories(
       aggregated.failures.push(...result.failures);
     } catch (error) {
       const normalized = error instanceof Error ? error : new Error(String(error));
-      if (normalized instanceof RxDBPartialSyncError) {
+      if (normalized instanceof AiaoRxPartialSyncError) {
         accumulatePullProgress(aggregated, normalized.result as PullRepositoryResult);
       }
       aggregated.failures.push({
         repository: { namespace: metadata.namespace, entity: metadata.name },
-        error: normalized instanceof RxDBPartialSyncError ? normalized.cause : normalized
+        error: normalized instanceof AiaoRxPartialSyncError ? normalized.cause : normalized
       });
     }
   }
@@ -269,16 +269,16 @@ async function pullFilterRepositories(
   excluded: ReadonlySet<string>,
   syncInfos: ReadonlyMap<string, ScopedEntitySyncInfo>
 ) {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
-  for (const EntityClass of rxdb.config.entities) {
+  for (const EntityClass of rx.config.entities) {
     const metadata = getEntityMetadata(EntityClass);
-    const syncType = getSyncType(metadata, rxdb.entitySync);
+    const syncType = getSyncType(metadata, rx.entitySync);
     const key = `${metadata.namespace}:${metadata.name}`;
     if (syncType !== 'filter' || !getSyncCapability(syncType).pull) continue;
     if (excluded.has(key)) continue;
 
-    const repoSync = await findCurrentSyncRecord(sm.rxdb, metadata.namespace, metadata.name);
+    const repoSync = await findCurrentSyncRecord(sm.rx, metadata.namespace, metadata.name);
     if (!isRepositorySyncEnabled(repoSync)) continue;
 
     let result: PullRepositoryResult;
@@ -297,13 +297,13 @@ async function pullFilterRepositories(
       );
     } catch (error) {
       const normalized = error instanceof Error ? error : new Error(String(error));
-      // 失败前已提交的进度挂在 RxDBPartialSyncError.result 上，同样要并进聚合
-      if (normalized instanceof RxDBPartialSyncError) {
+      // 失败前已提交的进度挂在 AiaoRxPartialSyncError.result 上，同样要并进聚合
+      if (normalized instanceof AiaoRxPartialSyncError) {
         accumulatePullProgress(aggregated, normalized.result as PullRepositoryResult);
       }
       aggregated.failures.push({
         repository: { namespace: metadata.namespace, entity: metadata.name },
-        error: normalized instanceof RxDBPartialSyncError ? normalized.cause : normalized
+        error: normalized instanceof AiaoRxPartialSyncError ? normalized.cause : normalized
       });
       continue;
     }
@@ -356,7 +356,7 @@ async function pullWithBulkSync(sm: SyncManager, options: PullOptions): Promise<
   };
 
   for (const result of bulkResult.results) {
-    // 失败仓库自己已提交的进度也要累加 —— 它藏在 `RxDBPartialSyncError.result`
+    // 失败仓库自己已提交的进度也要累加 —— 它藏在 `AiaoRxPartialSyncError.result`
     // 里，被 bulkSync 原样挂在 `result.result` 上，只看 success 会把这段进度丢掉。
     const pullResult = result.result?.pullResult;
     if (pullResult) {
@@ -376,11 +376,11 @@ async function pullWithBulkSync(sm: SyncManager, options: PullOptions): Promise<
     // 只留第一个失败会让后面几个仓库的失败无处可查，全部结构化保留
     const failure =
       result.error ??
-      new RxDBError(`Repository pull failed: ${result.repository.namespace}:${result.repository.entity}`);
+      new AiaoRxError(`Repository pull failed: ${result.repository.namespace}:${result.repository.entity}`);
     aggregated.failures.push({
       repository: result.repository,
       // 嵌套的 partial error 解包成根因，避免调用方拿到「错误里套错误」
-      error: failure instanceof RxDBPartialSyncError ? failure.cause : failure
+      error: failure instanceof AiaoRxPartialSyncError ? failure.cause : failure
     });
   }
 
@@ -389,7 +389,7 @@ async function pullWithBulkSync(sm: SyncManager, options: PullOptions): Promise<
     // 单个失败且零进度时包装只会多剥一层，原始错误更有用（对齐 pull-batch.ts 的约定）；
     // 但只要有进度、或有多于一个失败，就必须包装 —— 否则进度和其余失败都无处可查。
     if (!aggregated.persistedProgress && aggregated.failures.length === 1) throw firstFailure.error;
-    throw new RxDBPartialSyncError<PullResult>(aggregated, firstFailure.error);
+    throw new AiaoRxPartialSyncError<PullResult>(aggregated, firstFailure.error);
   }
 
   return aggregated;

@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { catchError, combineLatest, map, of, startWith, switchMap, type Observable } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';
@@ -41,10 +41,10 @@ const groupLabels = (
   return grouped;
 };
 
-const readTasks = (rxdb: RxDB, columns: readonly Column[]): Observable<readonly Task[]> =>
+const readTasks = (rx: AiaoRx, columns: readonly Column[]): Observable<readonly Task[]> =>
   columns.length === 0 ?
     of([])
-  : rxdb.entityManager.getRepository(Task).findAll({
+  : rx.entityManager.getRepository(Task).findAll({
       where: {
         combinator: 'and',
         rules: [
@@ -56,10 +56,10 @@ const readTasks = (rxdb: RxDB, columns: readonly Column[]): Observable<readonly 
       }
     });
 
-const readLinks = (rxdb: RxDB, tasks: readonly Task[]): Observable<readonly TaskLabel[]> =>
+const readLinks = (rx: AiaoRx, tasks: readonly Task[]): Observable<readonly TaskLabel[]> =>
   tasks.length === 0 ?
     of([])
-  : rxdb.entityManager.getRepository(TaskLabel).findAll({
+  : rx.entityManager.getRepository(TaskLabel).findAll({
       where: {
         combinator: 'and',
         rules: [
@@ -72,27 +72,25 @@ const readLinks = (rxdb: RxDB, tasks: readonly Task[]): Observable<readonly Task
     });
 
 const readTaskSnapshot = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   columns: readonly Column[],
   labels: readonly BoardLabel[]
 ): Observable<BoardReadSnapshot> =>
-  readTasks(rxdb, columns).pipe(
+  readTasks(rx, columns).pipe(
     switchMap(tasks =>
-      readLinks(rxdb, tasks).pipe(
+      readLinks(rx, tasks).pipe(
         map(links => ({ columns, tasks, labels, taskLabels: groupLabels(tasks, labels, links) }))
       )
     )
   );
 
-const readSnapshot = (rxdb: RxDB, boardId: UUID | null): Observable<BoardReadSnapshot> => {
+const readSnapshot = (rx: AiaoRx, boardId: UUID | null): Observable<BoardReadSnapshot> => {
   const columns$ =
-    boardId === null ?
-      of([])
-    : rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) });
+    boardId === null ? of([]) : rx.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) });
   const labels$ =
     boardId === null ?
       of([])
-    : rxdb.entityManager.getRepository(BoardLabel).findAll({
+    : rx.entityManager.getRepository(BoardLabel).findAll({
         where: whereEq('boardId', boardId),
         orderBy: [
           { field: 'createdAt', sort: 'asc' },
@@ -100,18 +98,18 @@ const readSnapshot = (rxdb: RxDB, boardId: UUID | null): Observable<BoardReadSna
         ]
       });
   return combineLatest([columns$, labels$]).pipe(
-    switchMap(([columns, labels]) => readTaskSnapshot(rxdb, columns, labels))
+    switchMap(([columns, labels]) => readTaskSnapshot(rx, columns, labels))
   );
 };
 
 /**
  * 观察当前板的全部子集合；退订会同时取消所有在途子查询。
- * @param rxdb - 已连接的看板实例
+ * @param rx - 已连接的看板实例
  * @param boardId - 当前板，未选板时为 null
  * @returns 先发布读取中，再发布完整快照或可判别失败
  */
-export const observeBoardRead = (rxdb: RxDB, boardId: UUID | null): Observable<BoardReadState> =>
-  readSnapshot(rxdb, boardId).pipe(
+export const observeBoardRead = (rx: AiaoRx, boardId: UUID | null): Observable<BoardReadState> =>
+  readSnapshot(rx, boardId).pipe(
     map(snapshot => ({ kind: 'ready' as const, snapshot })),
     startWith({ kind: 'loading' as const }),
     catchError((error: unknown) =>

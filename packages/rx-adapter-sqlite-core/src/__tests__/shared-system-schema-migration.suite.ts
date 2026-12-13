@@ -1,20 +1,20 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxMigration,
   AmbiguousActiveBranchError,
   RX_CHANGE_CODEC_WATERMARK,
   RX_SYSTEM_SCHEMA_WATERMARK,
-  RxDBBranch,
-  RxDBChange,
-  RxDBMigration,
-  UnsupportedRxDBSystemVersionError,
+  UnsupportedAiaoRxSystemVersionError,
   WorktreeBranchHeldError,
   WorktreeTableSet,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   getEntityMetadata
 } from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 import { getTableColumnIndexName, get_table_name_by_metadata } from '../table-name-resolver.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
@@ -26,9 +26,9 @@ const currentWatermarks = [RX_SYSTEM_SCHEMA_WATERMARK, RX_CHANGE_CODEC_WATERMARK
 
 const placeholders = currentWatermarks.map(() => '?').join(', ');
 
-const readWatermarks = async (adapter: RxDBAdapterSqliteBase): Promise<Array<[number, string]>> => {
+const readWatermarks = async (adapter: AiaoRxAdapterSqliteBase): Promise<Array<[number, string]>> => {
   const table = quote_sql_identifier(
-    get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+    get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
   );
   const result = await adapter.internalQuery(
     `SELECT "id", "name" FROM ${table} WHERE "name" IN (${placeholders}) ORDER BY "id"`,
@@ -37,35 +37,35 @@ const readWatermarks = async (adapter: RxDBAdapterSqliteBase): Promise<Array<[nu
   return (result.results[0]?.rows ?? []) as Array<[number, string]>;
 };
 
-const readRows = async (adapter: RxDBAdapterSqliteBase, sql: string): Promise<unknown[][]> => {
+const readRows = async (adapter: AiaoRxAdapterSqliteBase, sql: string): Promise<unknown[][]> => {
   const result = await adapter.internalQuery(sql);
   return result.results.flatMap(item => item.rows);
 };
 
 const reconnectAdapter = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   adapterName: string
-): Promise<RxDBAdapterSqliteBase> => {
-  const rxdb = adapter.rxdb;
-  await rxdb.disconnectAll();
-  const connect = rxdb.connect.bind(rxdb) as (name: string) => Promise<RxDBAdapterSqliteBase>;
+): Promise<AiaoRxAdapterSqliteBase> => {
+  const rx = adapter.rx;
+  await rx.disconnectAll();
+  const connect = rx.connect.bind(rx) as (name: string) => Promise<AiaoRxAdapterSqliteBase>;
   return connect(adapterName);
 };
 
 /** system schema 迁移测试：系统表结构的升级与持久化。 */
 export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
   describe.sequential(`system schema migration [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo], persistent: true });
-      await firstValueFrom(adapter.rxdb.versionManager.history().undoHistories$);
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo], persistent: true });
+      await firstValueFrom(adapter.rx.versionManager.history().undoHistories$);
     });
 
     afterAll(async () => {
       if (!adapter) return;
       try {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       } finally {
         await factory.cleanupAdapter?.(adapter);
       }
@@ -75,10 +75,10 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       '升级旧 UUID/plain JSON change，重复执行不改写历史',
       async () => {
         const migrationTable = quote_sql_identifier(
-          get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+          get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
         );
         const changeTable = quote_sql_identifier(
-          get_table_name_by_metadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN)
+          get_table_name_by_metadata(getEntityMetadata(AiaoRxChange), WorktreeTableSet.MAIN)
         );
         const todoTable = quote_sql_identifier(
           get_table_name_by_metadata(getEntityMetadata(Todo), WorktreeTableSet.MAIN)
@@ -102,7 +102,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
         adapter = await reconnectAdapter(adapter, factory.name);
 
-        const changes = await adapter.getRepository(RxDBChange).find({
+        const changes = await adapter.getRepository(AiaoRxChange).find({
           where: {
             combinator: 'and',
             rules: [{ field: 'entityId', operator: '=', value: legacyId }]
@@ -112,7 +112,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
         expect(changes[0].entityId).toBe(legacyId);
         expect(changes[0].patch).toEqual({ title: 'legacy' });
 
-        const history = adapter.rxdb.versionManager.history(Todo);
+        const history = adapter.rx.versionManager.history(Todo);
         await firstValueFrom(
           history.undoHistories$.pipe(
             filter(histories =>
@@ -123,14 +123,14 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
           )
         );
 
-        await adapter.rxdb.versionManager.createBranch('legacy-history');
-        await adapter.rxdb.versionManager.switchBranch('legacy-history');
+        await adapter.rx.versionManager.createBranch('legacy-history');
+        await adapter.rx.versionManager.switchBranch('legacy-history');
         expect(
           await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: legacyId }] }
           })
         ).toHaveLength(1);
-        await adapter.rxdb.versionManager.switchBranch('main');
+        await adapter.rx.versionManager.switchBranch('main');
 
         // legacy-history 继承了这条旧 change：它在的时候撤销不了（US-315），删掉之后照常撤销
         const legacyTodos = () =>
@@ -139,7 +139,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
           });
         await history.undo();
         expect(await legacyTodos()).toHaveLength(1);
-        await adapter.rxdb.versionManager.removeBranch('legacy-history');
+        await adapter.rx.versionManager.removeBranch('legacy-history');
         await history.undo();
         expect(await legacyTodos()).toHaveLength(0);
         const firstWatermarks = await readWatermarks(adapter);
@@ -168,10 +168,10 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
     it('迁移失败完整回滚，重新打开后自动重试且不改写 change', async () => {
       const migrationTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
       );
       const changeTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxChange), WorktreeTableSet.MAIN)
       );
       const failureTrigger = quote_sql_identifier('reject_codec_watermark');
       const changesBefore = await readRows(
@@ -219,9 +219,9 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
     // 那批库的约束就永远缺席，且不报任何错。
     it('给既有库补 activeKey 列与唯一索引；多 active 时整体回滚', async () => {
       const migrationTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
       );
-      const branchMetadata = getEntityMetadata(RxDBBranch);
+      const branchMetadata = getEntityMetadata(AiaoRxBranch);
       const branchTableName = get_table_name_by_metadata(branchMetadata, WorktreeTableSet.MAIN);
       const branchTable = quote_sql_identifier(branchTableName);
       const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
@@ -241,7 +241,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
       // 「多 active」要两行：自带第二条分支，不靠前面的用例留下分支（单跑这一条时前面那条根本没跑）
       const otherBranch = 'second-branch';
-      await adapter.rxdb.versionManager.createBranch(otherBranch);
+      await adapter.rx.versionManager.createBranch(otherBranch);
 
       // 退回 v4 形态。索引得先掉，否则 SQLite 不让 DROP COLUMN。
       await adapter.internalQuery(`DROP INDEX ${quote_sql_identifier(indexName)}`);
@@ -285,9 +285,9 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
     // UPDATE，落进调用方的事件流，且没有任何东西会报错。
     it('库已是目标形态时一行都不写', async () => {
       const migrationTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
       );
-      const branchMetadata = getEntityMetadata(RxDBBranch);
+      const branchMetadata = getEntityMetadata(AiaoRxBranch);
       const branchTable = quote_sql_identifier(get_table_name_by_metadata(branchMetadata, WorktreeTableSet.MAIN));
       // 不依赖上一个用例留下的库态：先把「恰好一个 active 且哨兵值已就位」这个前提写死。
       await adapter.internalQuery(`UPDATE ${branchTable} SET "activated" = 0, "activeKey" = NULL WHERE "id" != 'main'`);
@@ -328,9 +328,9 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       const holderKey = WorktreeTableSet.of('wt_held', []).holderKey;
       const heldBranch = 'held-branch';
       const branchTableOf = (): string =>
-        quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN));
+        quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN));
       const migrationTableOf = (): string =>
-        quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN));
+        quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN));
       const readBranchRows = async (): Promise<unknown[][]> =>
         readRows(adapter, `SELECT "id", "activated", "activeKey" FROM ${branchTableOf()} ORDER BY "id"`);
       const dropWatermarks = async (): Promise<void> => {
@@ -341,7 +341,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
       // 不依赖前面用例留下的库态：只留 main 与一条待持有的分支，main 是主检出位停着的那条。
       beforeAll(async () => {
-        await adapter.rxdb.versionManager.createBranch(heldBranch);
+        await adapter.rx.versionManager.createBranch(heldBranch);
       });
 
       // 还原成「main 被主检出位持有、别的分支没人持有」，再把水位线补回来：后面的用例要一个已是当前版本的库。
@@ -414,7 +414,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
           await adapter.internalQuery(remove_all_triggers_sql(adapter, tableSet));
           await adapter.internalQuery(remove_all_triggers_sql(adapter, WorktreeTableSet.MAIN));
           const changeTable = quote_sql_identifier(
-            get_table_name_by_metadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN)
+            get_table_name_by_metadata(getEntityMetadata(AiaoRxChange), WorktreeTableSet.MAIN)
           );
           await adapter.internalQuery(`ALTER TABLE ${changeTable} DROP COLUMN "tableSetSuffix"`);
           await dropWatermarks();
@@ -429,14 +429,14 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
           );
           const changeRows = await adapter.internalQuery(
             `SELECT "branchId", "tableSetSuffix" FROM ${changeTable} WHERE "entityId" = ?`,
-            [encodeRxDBChangeEntityId(todoId)]
+            [encodeAiaoRxChangeEntityId(todoId)]
           );
           expect(changeRows.results.flatMap(item => item.rows)).toEqual([[heldBranch, tableSet.suffix]]);
           const main = new Todo({ title: 'main after migration' });
           await main.save();
           const mainChanges = await adapter.internalQuery(
             `SELECT "tableSetSuffix" FROM ${changeTable} WHERE "entityId" = ?`,
-            [encodeRxDBChangeEntityId(main.id)]
+            [encodeAiaoRxChangeEntityId(main.id)]
           );
           expect(mainChanges.results.flatMap(item => item.rows)).toEqual([[null]]);
         } finally {
@@ -464,20 +464,20 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
     // 两端形状必须一致，否则同一个库换个后端打开就是另一套行为。
     it('迁移重建的变更触发器按活动分支写，而不是固定 main', async () => {
       const migrationTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
       );
       const changeTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxChange), WorktreeTableSet.MAIN)
       );
       const todoTable = quote_sql_identifier(
         get_table_name_by_metadata(getEntityMetadata(Todo), WorktreeTableSet.MAIN)
       );
       const branchTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN)
       );
       const branchId = 'migration-trigger-branch';
 
-      await adapter.rxdb.versionManager.createBranch(branchId);
+      await adapter.rx.versionManager.createBranch(branchId);
       // 直接改分支行，不走 `switchBranch()`：这条用例只要「活动分支不是 main」这一个前提，
       // 而 switchBranch() 自己跑一个默认事务，COMMIT 时就把触发器重建成正确的分支了，
       // 待测的迁移路径会被盖掉。
@@ -505,7 +505,7 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
       );
 
       const changeRows = await adapter.internalQuery(`SELECT "branchId" FROM ${changeTable} WHERE "entityId" = ?`, [
-        encodeRxDBChangeEntityId(todoId)
+        encodeAiaoRxChangeEntityId(todoId)
       ]);
       expect(changeRows.results.flatMap(item => item.rows)).toEqual([[branchId]]);
 
@@ -518,14 +518,14 @@ export function systemSchemaMigrationSuite(factory: AdapterFactory): void {
 
     it('高版本水位 fail-fast', async () => {
       const migrationTable = quote_sql_identifier(
-        get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+        get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
       );
       await adapter.internalQuery(
         `INSERT INTO ${migrationTable} ("name", "executedAt") VALUES (?, CURRENT_TIMESTAMP)`,
         ['__rxdb_change_codec__:2']
       );
 
-      await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedRxDBSystemVersionError);
+      await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedAiaoRxSystemVersionError);
     });
   });
 }

@@ -1,18 +1,18 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite, type SqliteOptions } from '@aiao/rx-adapter-sqlite';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite, type SqliteOptions } from '@aiao/rx-adapter-sqlite';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
 
-let rxdb: RxDB | null | undefined;
+let rx: AiaoRx | null | undefined;
 
 export default () => {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -20,8 +20,8 @@ export default () => {
 
   const baseHref = inject(APP_BASE_HREF);
 
-  if (rxdb) return rxdb;
-  rxdb = new RxDB({
+  if (rx) return rx;
+  rx = new AiaoRx({
     dbName: 'test_sqlite_10',
     context: { userId: 'userId' },
     entities: [...ENTITIES, ...shop_entities],
@@ -32,12 +32,11 @@ export default () => {
       type: SyncType.None
     }
   });
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginStorage)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginWorkspace)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginStorage)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginWorkspace)
     .adapter('sqlite', async db => {
       let options: SqliteOptions = {
         wasmPath: `${baseHref}official-sqlite-wasm/sqlite3.wasm`,
@@ -56,13 +55,13 @@ export default () => {
         };
       }
 
-      return new RxDBAdapterSqlite(db, options);
+      return new AiaoRxAdapterSqlite(db, options);
     });
 
-  rxdb.init();
+  rx.init();
 
   const devtools = getDevToolsConnector();
-  devtools.init(rxdb, getEntityMetadata);
+  devtools.init(rx, getEntityMetadata);
 
-  return rxdb;
+  return rx;
 };

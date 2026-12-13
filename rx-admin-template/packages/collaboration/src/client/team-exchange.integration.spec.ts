@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import {
   computeCommitExchangeRecordFingerprint,
   type CommitExchangeRecord
@@ -118,24 +118,24 @@ async function device() {
   await tasks.login(admin.id);
   return tasks;
 }
-const rxdbOf = (tasks: TeamTasks): RxDB => tasks.database!.rxdb;
-const typeOf = (rxdb: RxDB, entity: string) =>
-  rxdb.config.entities.find(type => getEntityMetadata(type).name === entity)!;
+const rxOf = (tasks: TeamTasks): AiaoRx => tasks.database!.rx;
+const typeOf = (rx: AiaoRx, entity: string) =>
+  rx.config.entities.find(type => getEntityMetadata(type).name === entity)!;
 async function create(tasks: TeamTasks, entity: string, fields: Record<string, unknown>) {
-  const rxdb = rxdbOf(tasks);
-  const instance = rxdb.entityManager.instantiate(typeOf(rxdb, entity), fields as never);
-  await rxdb.entityManager.save(instance);
+  const rx = rxOf(tasks);
+  const instance = rx.entityManager.instantiate(typeOf(rx, entity), fields as never);
+  await rx.entityManager.save(instance);
   return String((instance as unknown as { id: string }).id);
 }
 async function update(tasks: TeamTasks, entity: string, id: string, fields: Record<string, unknown>) {
-  const rxdb = rxdbOf(tasks);
-  const found = await firstValueFrom(rxdb.entityManager.getRepository(typeOf(rxdb, entity)).get(id as never));
+  const rx = rxOf(tasks);
+  const found = await firstValueFrom(rx.entityManager.getRepository(typeOf(rx, entity)).get(id as never));
   Object.assign(found as object, fields);
-  await rxdb.entityManager.save(found);
+  await rx.entityManager.save(found);
 }
 /** 当前分支上全部业务记录的业务字段（与服务端记录比较时只看清单里的属性与外键，系统字段是每台设备自己的簿记）。 */
 async function businessRows(tasks: TeamTasks) {
-  const rxdb = rxdbOf(tasks);
+  const rx = rxOf(tasks);
   const tracked: Record<string, readonly string[]> = {
     AssetCategory: ['name', 'description'],
     Asset: ['name', 'status', 'purchasePrice', 'categoryId'],
@@ -144,7 +144,7 @@ async function businessRows(tasks: TeamTasks) {
   const rows: Record<string, { entity: string; fields: Record<string, unknown> }> = {};
   for (const [entity, fields] of Object.entries(tracked)) {
     const found = await firstValueFrom(
-      rxdb.entityManager.getRepository(typeOf(rxdb, entity)).findAll({ where: { combinator: 'and', rules: [] } })
+      rx.entityManager.getRepository(typeOf(rx, entity)).findAll({ where: { combinator: 'and', rules: [] } })
     );
     for (const row of found.map(item => item as unknown as Record<string, unknown>))
       rows[String(row['id'])] = {

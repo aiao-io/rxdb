@@ -12,7 +12,7 @@ import {
   type WorktreeTarget,
   type WorktreeView
 } from '@aiao/rx-plugin-working-tree';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { computed, onScopeDispose, shallowRef, type ComputedRef } from 'vue';
 
 /**
@@ -21,12 +21,12 @@ import { computed, onScopeDispose, shallowRef, type ComputedRef } from 'vue';
  * @remarks
  * 十格状态与核心的 `WorktreeAsyncStates` 一一对应，各包一层 `ComputedRef`；方法签名与插件包 `WorktreeManager`
  * 上的同名方法一致。三端同名、同字段、同签名：React `useWorktrees()`（渲染快照）、Angular `useWorktrees()`（`Signal`）。
- * 入口绑定 `setup()` 时注入的库：`provideRxDB()` 的源换了库，这里仍指着旧库——要跟着换，给用它的组件加 `:key`
+ * 入口绑定 `setup()` 时注入的库：`provideAiaoRx()` 的源换了库，这里仍指着旧库——要跟着换，给用它的组件加 `:key`
  * 随库重建（React 版在 Provider 换库时自己回到初态）。
  *
- * 打开得到的视图把 `view.rxdb` 交给 `provideRxDB()`，现有的组合函数照用；查询要用 `view.entityOf()` 换过的类。
+ * 打开得到的视图把 `view.rx` 交给 `provideAiaoRx()`，现有的组合函数照用；查询要用 `view.entityOf()` 换过的类。
  *
- * `mounted` 是本实例此刻挂的那套表（`rxdb.worktreeTableSet$`，换挂收尾、实体缓存清空之后才变）：`mounted.value.isMain` 即挂在主检出位，
+ * `mounted` 是本实例此刻挂的那套表（`rx.worktreeTableSet$`，换挂收尾、实体缓存清空之后才变）：`mounted.value.isMain` 即挂在主检出位，
  * 可写检出位的登记行里 `tableSetSuffix === mounted.value.suffix` 的那一行就是挂着的；当前分支是 `activeKey === mounted.value.holderKey`
  * 的那条。换挂之后 `useWorkingTree()` 的各格不会自己重读，要跟着换的组件 `watch(mounted)` 再重读。
  *
@@ -90,7 +90,7 @@ export interface WorktreesResource {
  * @public
  */
 export const useWorktrees = (): WorktreesResource => {
-  const database = useRxDB();
+  const database = useAiaoRx();
   const states = shallowRef<WorktreeAsyncStates>(WORKTREE_INITIAL_ASYNC_STATES);
   const commands = createWorktreeCommands(database, (key, state) => {
     states.value = { ...states.value, [key]: state };

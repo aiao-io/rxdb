@@ -2,7 +2,7 @@
  * @fileoverview 捕获挂载点注册表（contracts/adapter-contract.md §1）的**转出口，不是第二份声明**。
  *
  * @remarks
- * 清单本身归核心：它随 `RxDBAdapterLocalBase` 的写原语变，而不是随捕获规则变——核心多一个写方法，
+ * 清单本身归核心：它随 `AiaoRxAdapterLocalBase` 的写原语变，而不是随捕获规则变——核心多一个写方法，
  * 就多一个必须被包住的挂载点，插件这侧一个字都不用改。核心的
  * {@link https://github.com/aiao-io/rx | `@aiao/rx`} 把它按 `keyof RawWritePrimitives` 键控，
  * 并且**装卸两侧真的遍历它**，所以「注册表少一行」与「有个写原语没被包住」在运行时是同一件事。

@@ -2,31 +2,31 @@
  * @fileoverview 过期数据清理
  *
  * 清理不再满足 Filter 条件的本地过期数据。
- * 删除操作不会记录到 RxDBChange，因此不会同步到远程。
+ * 删除操作不会记录到 AiaoRxChange，因此不会同步到远程。
  */
 
 import {
+  AiaoRxChange,
+  type AiaoRxEntityId,
+  AiaoRxError,
   declareTrustedWrite,
+  getAiaoRxChangeEntityIdQueryValues,
+  getAiaoRxEntityIdentityKey,
   getEntityMetadata,
-  getRxDBChangeEntityIdQueryValues,
-  getRxDBEntityIdentityKey,
   getSyncConfig,
   getSyncType,
   type OperatorName,
   type Rule,
   type RuleGroup,
-  RxDBChange,
-  type RxDBEntityId,
-  RxDBError,
   type SwitchVersionActions,
   TrustedWriteIntent
 } from '@aiao/rx';
 /**
- * 仅要求「能拿到 RxDBChange 仓库并 find」的最小结构 —— 适配器与
+ * 仅要求「能拿到 AiaoRxChange 仓库并 find」的最小结构 —— 适配器与
  * {@link TransactionExecutor} 都满足。声明成两者的联合类型会因泛型方法不可调用而失败。
  */
-interface RxDBChangeRepositorySource {
-  getRepository(EntityType: typeof RxDBChange): { find(options: never): Promise<unknown> };
+interface AiaoRxChangeRepositorySource {
+  getRepository(EntityType: typeof AiaoRxChange): { find(options: never): Promise<unknown> };
 }
 
 import type { SyncManager } from './SyncManager.js';
@@ -61,13 +61,13 @@ export interface CleanupExpiredResult {
   /**
    * 被清理的实体 ID 列表（仅 dryRun 模式或实际删除时）
    */
-  removedIds?: RxDBEntityId[];
+  removedIds?: AiaoRxEntityId[];
 }
 
 /**
  * 清理不再满足过滤条件的本地过期数据
  *
- * 注意: 删除操作不会记录到 RxDBChange，因此不会同步到远程
+ * 注意: 删除操作不会记录到 AiaoRxChange，因此不会同步到远程
  * 这适用于"只保留最近 N 天数据"的场景
  *
  * @param sm - SyncManager 实例
@@ -94,32 +94,32 @@ export async function cleanupExpired(
   entityName: string,
   options?: CleanupExpiredOptions
 ): Promise<CleanupExpiredResult> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
   const { adapter: localAdapter } = await sm.getLocalRepositories();
 
   // 验证实体存在
-  const EntityType = rxdb.config.entities.find(e => {
+  const EntityType = rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entityName;
   });
 
   if (!EntityType) {
-    throw new RxDBError(`Entity not found: ${namespace}:${entityName}`);
+    throw new AiaoRxError(`Entity not found: ${namespace}:${entityName}`);
   }
 
   const metadata = getEntityMetadata(EntityType);
-  const syncType = getSyncType(metadata, rxdb.entitySync);
+  const syncType = getSyncType(metadata, rx.entitySync);
 
   // 获取 filter 条件
   let filter = options?.filter;
   if (!filter && syncType === 'filter') {
     // 取生效配置而不是装饰器原值：实例覆盖可能换掉了 filter
-    const syncConfig = getSyncConfig(metadata, rxdb.entitySync) as { remote?: { filter?: () => RuleGroup } };
+    const syncConfig = getSyncConfig(metadata, rx.entitySync) as { remote?: { filter?: () => RuleGroup } };
     if (syncConfig?.remote?.filter) {
       try {
         filter = syncConfig.remote.filter();
       } catch (error) {
-        throw new RxDBError(
+        throw new AiaoRxError(
           `Filter function failed for ${namespace}:${entityName}: ${error instanceof Error ? error.message : String(error)}`
         );
       }
@@ -127,7 +127,7 @@ export async function cleanupExpired(
   }
 
   if (!filter) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `No filter provided and entity ${namespace}:${entityName} does not have a Filter sync configuration.`
     );
   }
@@ -138,7 +138,7 @@ export async function cleanupExpired(
   /**
    * 剔除仍有未推送变更的候选。
    *
-   * 删除走 `mergeChanges(..., disableTriggers=true)`，**不产生 RxDBChange**。
+   * 删除走 `mergeChanges(..., disableTriggers=true)`，**不产生 AiaoRxChange**。
    * 若候选还有未推送的 INSERT/UPDATE，删掉就等于让那些变更永远推不出去，
    * 远端则永久保留一条幽灵记录 —— 本地与远端从此分叉。这类候选一律跳过。
    *
@@ -147,11 +147,11 @@ export async function cleanupExpired(
    * 重新排队并排在自己所在的事务后面（队列并发度 1），永久挂起。
    */
   const rejectUnpushed = async (
-    candidates: { id: RxDBEntityId }[],
-    source: RxDBChangeRepositorySource
-  ): Promise<{ id: RxDBEntityId }[]> => {
+    candidates: { id: AiaoRxEntityId }[],
+    source: AiaoRxChangeRepositorySource
+  ): Promise<{ id: AiaoRxEntityId }[]> => {
     if (candidates.length === 0) return candidates;
-    const changeRepo = source.getRepository(RxDBChange);
+    const changeRepo = source.getRepository(AiaoRxChange);
     const unpushed = await changeRepo.find({
       where: {
         combinator: 'and',
@@ -167,17 +167,17 @@ export async function cleanupExpired(
           {
             field: 'entityId',
             operator: 'in',
-            value: getRxDBChangeEntityIdQueryValues(candidates.map(record => record.id))
+            value: getAiaoRxChangeEntityIdQueryValues(candidates.map(record => record.id))
           }
         ]
       }
     } as never);
     const blocked = new Set(
-      (unpushed as { entityId: RxDBEntityId }[]).map(change => getRxDBEntityIdentityKey(change.entityId))
+      (unpushed as { entityId: AiaoRxEntityId }[]).map(change => getAiaoRxEntityIdentityKey(change.entityId))
     );
     return blocked.size === 0 ?
         candidates
-      : candidates.filter(record => !blocked.has(getRxDBEntityIdentityKey(record.id)));
+      : candidates.filter(record => !blocked.has(getAiaoRxEntityIdentityKey(record.id)));
   };
 
   // dryRun 模式只报数、不删除；同样要扣除被保护的候选，否则报的数字是假的
@@ -206,13 +206,13 @@ export async function cleanupExpired(
     if (removedIds.length > 0) {
       const deletes = new Map<string, { patch: null; inversePatch: null }>();
       for (const record of expiredRecords) {
-        deletes.set(`${namespace}:${entityName}:${getRxDBEntityIdentityKey(record.id)}`, {
+        deletes.set(`${namespace}:${entityName}:${getAiaoRxEntityIdentityKey(record.id)}`, {
           patch: null,
           inversePatch: null
         });
       }
       const actions: SwitchVersionActions = { deletes, updates: new Map(), inserts: new Map() };
-      // 使用 mergeChanges + disableTriggers 删除，避免生成 RxDBChange 记录
+      // 使用 mergeChanges + disableTriggers 删除，避免生成 AiaoRxChange 记录
       // 过期清理走 cleanup_expired 入口：删的是本地缓存副本，不是用户删的数据。
       declareTrustedWrite(executor, {
         file: 'cleanup-expired.ts',
@@ -278,7 +278,7 @@ function invertRule(rule: Rule): Rule {
 
   const invertedOperator = invertedOperators[rule.operator];
   if (!invertedOperator) {
-    throw new RxDBError(`Cannot invert operator: ${rule.operator}`);
+    throw new AiaoRxError(`Cannot invert operator: ${rule.operator}`);
   }
 
   return {

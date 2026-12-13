@@ -7,8 +7,8 @@
  * 备份套件用自己的 host 与工作区，免得和共享适配器套件的库文件、送达失败记录互相串。
  * 强杀用例（AC#11）另起 host 子进程（`electron-sqlite-host-process.ts`），在同一个工作区上恢复、到点被 SIGKILL。
  */
-import type { RxDB } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRx } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { DEFAULT_DATABASE_SUFFIX, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import {
   hostKillingRestoreWorker,
@@ -19,9 +19,9 @@ import {
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { AiaoRxAdapterElectron } from '../../AiaoRxAdapterElectron.js';
 import { ADAPTER_NAME } from '../../electron-adapter.interface.js';
 import { createElectronSqliteHost, type ElectronSqliteHost } from '../../electron-sqlite-host.js';
-import { RxDBAdapterElectron } from '../../RxDBAdapterElectron.js';
 import type { SqliteHostProcessBody } from './electron-sqlite-host-process.js';
 import { forkHostProcess, removeHostProcessBundles } from './forked-host-process.js';
 
@@ -159,18 +159,18 @@ export const stopElectronBackupHost = async (): Promise<{
 /**
  * 按 harness 的约定造一个 Electron adapter。
  *
- * @param rxdb - 绑定的实例
+ * @param rx - 绑定的实例
  * @param transport - 连到哪个 host
  * @param databaseName - 逻辑库名；省略时按 `dbName` 推出默认库文件
  * @returns adapter
  */
 export const createElectronBackupAdapter = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   transport: DesktopHostTransport,
   databaseName?: string
-): RxDBAdapterSqliteBase =>
+): AiaoRxAdapterSqliteBase =>
   // 基类的 `repository_map` 以 `this` 为泛型参数，Map 不变让任何子类都不能直接当基类用，只能经 unknown 上转。
-  new RxDBAdapterElectron(rxdb, { transport, batchTimeout: 1, databaseName }) as unknown as RxDBAdapterSqliteBase;
+  new AiaoRxAdapterElectron(rx, { transport, batchTimeout: 1, databaseName }) as unknown as AiaoRxAdapterSqliteBase;
 
 /**
  * 为强杀用例（AC#11）起一个子进程 host：与共用 host 开同一个工作区，恢复经它写库文件，到点被 SIGKILL。
@@ -184,7 +184,7 @@ const startKillableHost = (): KillableRestoreHost => {
     harness: {
       // 调用发生在用例里，那时下面的契约早已定义。
       ...electronSqliteBackupHarness,
-      createAdapter: (rxdb: RxDB) => createElectronBackupAdapter(rxdb, host.transport)
+      createAdapter: (rx: AiaoRx) => createElectronBackupAdapter(rx, host.transport)
     },
     kill: () => host.kill()
   };
@@ -208,7 +208,7 @@ const startForeignHost = (wrap: (transport: DesktopHostTransport) => DesktopHost
     harness: {
       // 调用发生在用例里，那时下面的契约早已定义。
       ...electronSqliteBackupHarness,
-      createAdapter: (rxdb: RxDB) => createElectronBackupAdapter(rxdb, transport)
+      createAdapter: (rx: AiaoRx) => createElectronBackupAdapter(rx, transport)
     },
     stop: () => host.kill(),
     peakRss: () => host.peakRss()
@@ -221,12 +221,12 @@ export const electronSqliteBackupHarness: SqliteBackupHarness = {
   persistentLabel: 'file',
   // 库只存在于应用数据目录里的文件中，没有内存档位。
   storageKinds: ['persistent'],
-  createAdapter: (rxdb: RxDB) => createElectronBackupAdapter(rxdb, electronBackupHost().transport),
-  createRelocatedAdapter: (rxdb: RxDB) =>
+  createAdapter: (rx: AiaoRx) => createElectronBackupAdapter(rx, electronBackupHost().transport),
+  createRelocatedAdapter: (rx: AiaoRx) =>
     createElectronBackupAdapter(
-      rxdb,
+      rx,
       electronBackupHost().transport,
-      `${rxdb.config.dbName}.relocated${DEFAULT_DATABASE_SUFFIX}`
+      `${rx.config.dbName}.relocated${DEFAULT_DATABASE_SUFFIX}`
     ),
   unsupportedConfiguration: {
     none: 'every Electron SQLite option (transport, databaseName, batchTimeout) is in the backup matrix'

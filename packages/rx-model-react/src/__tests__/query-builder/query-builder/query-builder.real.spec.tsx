@@ -10,7 +10,7 @@ import type { FieldMetadata, SchemaInfo, ValidationResult } from '@aiao/rx-model
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { Activity, StrictMode, type JSX } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { QueryBuilder, type RxDBQueryOutput } from '../../../query-builder/query-builder/query-builder';
+import { QueryBuilder, type AiaoRxQueryOutput } from '../../../query-builder/query-builder/query-builder';
 
 const FIELDS: FieldMetadata[] = [
   { name: 'title', type: 'string', displayName: '标题' },
@@ -23,10 +23,10 @@ describe('QueryBuilder（真实组件）', () => {
     props: Partial<{
       fields: FieldMetadata[];
       schema: { fields: unknown[] };
-      initialQuery: RxDBQueryOutput<object>;
+      initialQuery: AiaoRxQueryOutput<object>;
     }> = {}
   ) {
-    const emitted: Array<RxDBQueryOutput<object>> = [];
+    const emitted: Array<AiaoRxQueryOutput<object>> = [];
     const utils = render(
       <QueryBuilder<object>
         fields={props.fields ?? FIELDS}
@@ -198,7 +198,7 @@ describe('QueryBuilder（真实组件）', () => {
       initialQuery: {
         combinator: 'and',
         rules: [{ field: 'title', operator: '=', value: 'hello' }]
-      } as RxDBQueryOutput<object>
+      } as AiaoRxQueryOutput<object>
     });
 
     expect(container.querySelector('.rx-query-group')).toBeTruthy();
@@ -206,13 +206,16 @@ describe('QueryBuilder（真实组件）', () => {
   });
 
   it('StrictMode 双挂载重建服务后仍载入 initialQuery', () => {
-    const emitted: Array<RxDBQueryOutput<object>> = [];
+    const emitted: Array<AiaoRxQueryOutput<object>> = [];
     const { container } = render(
       <StrictMode>
         <QueryBuilder<object>
           fields={FIELDS}
           initialQuery={
-            { combinator: 'and', rules: [{ field: 'title', operator: '=', value: 'hello' }] } as RxDBQueryOutput<object>
+            {
+              combinator: 'and',
+              rules: [{ field: 'title', operator: '=', value: 'hello' }]
+            } as AiaoRxQueryOutput<object>
           }
           onQueryChange={query => emitted.push(query)}
         />
@@ -234,12 +237,12 @@ describe('QueryBuilder（真实组件）', () => {
     container.querySelector('input[placeholder="输入值"]');
 
   /** 单条 `title = value` 的查询。 */
-  const titleQuery = (value: string): RxDBQueryOutput<object> =>
-    ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as RxDBQueryOutput<object>;
+  const titleQuery = (value: string): AiaoRxQueryOutput<object> =>
+    ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as AiaoRxQueryOutput<object>;
 
   it('宿主在显示期间换了 initialQuery 引用：载入新查询并只对外发一次，同一引用重渲染不覆盖用户编辑', () => {
-    const queries: Array<RxDBQueryOutput<object>> = [];
-    const element = (initial: RxDBQueryOutput<object>) => (
+    const queries: Array<AiaoRxQueryOutput<object>> = [];
+    const element = (initial: AiaoRxQueryOutput<object>) => (
       <QueryBuilder<object> fields={FIELDS} initialQuery={initial} onQueryChange={query => queries.push(query)} />
     );
     const replaced = titleQuery('replaced');
@@ -261,7 +264,7 @@ describe('QueryBuilder（真实组件）', () => {
     const TITLE_OK = titleQuery('ok');
 
     function renderWith(initial: { fields?: FieldMetadata[]; schema?: SchemaInfo }) {
-      const queries: Array<RxDBQueryOutput<object>> = [];
+      const queries: Array<AiaoRxQueryOutput<object>> = [];
       const validations: ValidationResult[] = [];
       const element = (props: { fields?: FieldMetadata[]; schema?: SchemaInfo }): JSX.Element => (
         <QueryBuilder<object>
@@ -323,9 +326,9 @@ describe('QueryBuilder（真实组件）', () => {
   });
 
   describe('Activity 隐藏再显示（effect 断开后重连，state / ref 保留）', () => {
-    function renderInActivity(initialQuery?: RxDBQueryOutput<object>, strict = false) {
-      const queries: Array<RxDBQueryOutput<object>> = [];
-      const element = (mode: 'visible' | 'hidden', initial: RxDBQueryOutput<object> | undefined): JSX.Element => {
+    function renderInActivity(initialQuery?: AiaoRxQueryOutput<object>, strict = false) {
+      const queries: Array<AiaoRxQueryOutput<object>> = [];
+      const element = (mode: 'visible' | 'hidden', initial: AiaoRxQueryOutput<object> | undefined): JSX.Element => {
         const tree = (
           <Activity mode={mode}>
             <QueryBuilder<object> fields={FIELDS} initialQuery={initial} onQueryChange={query => queries.push(query)} />
@@ -372,7 +375,7 @@ describe('QueryBuilder（真实组件）', () => {
     it('宿主回写当前查询：隐藏时交回收到的最新查询，重显界面与发出的查询都是它，中途不发空查询', () => {
       const host = renderInActivity(titleQuery('hello'));
       fireEvent.change(valueInput(host.container) as HTMLInputElement, { target: { value: 'world' } });
-      const latest = host.queries.at(-1) as RxDBQueryOutput<object>;
+      const latest = host.queries.at(-1) as AiaoRxQueryOutput<object>;
       const emitted = host.queries.length;
 
       host.hide(latest);

@@ -6,8 +6,8 @@ import {
   type EntityMetadata
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
-import { transitionMetadata } from '../core/RxDBClientGenerator.utils.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
+import { transitionMetadata } from '../core/AiaoRxClientGenerator.utils.js';
 
 /**
  * US-018：生成器元数据序列化管线与 `default` 语义。
@@ -200,7 +200,7 @@ describe('US-018 生成器 default 序列化', () => {
 
   describe('AC#7 EntityBase 继承', () => {
     it('继承 EntityBase 的函数 default 不触发失败——序列化源只含自身声明成员（G1）', () => {
-      const generator = new RxDBClientGenerator();
+      const generator = new AiaoRxClientGenerator();
       generator.registerAbstractMetadata('EntityBase', [ENTITY_BASE_METADATA_OPTIONS]);
       generator.addEntity({
         name: 'Article',
@@ -221,7 +221,7 @@ describe('US-018 生成器 default 序列化', () => {
     });
 
     it('抽象元数据只进 metadataMap、不进 metadataSet，因此不被序列化输出', () => {
-      const generator = new RxDBClientGenerator();
+      const generator = new AiaoRxClientGenerator();
       generator.registerAbstractMetadata('EntityBase', [ENTITY_BASE_METADATA_OPTIONS]);
 
       const abstractMetadata = generator.getMetadata('EntityBase', 'public');

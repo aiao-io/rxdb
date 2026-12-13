@@ -9,7 +9,7 @@
  * 并发覆盖同一 host 的其他窗口与共用数据根目录的其他 host 进程：谁先取得目标的独占权谁就拥有它，
  * 其余的恢复、清理与连接请求在独占期间一律被拒绝，且都不改动目标。
  */
-import { isRxDBBackupError, type RxDB } from '@aiao/rx';
+import { isAiaoRxBackupError, type AiaoRx } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rx-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -21,7 +21,7 @@ import {
   backupErrorCode,
   backupSeededArchive,
   chunkedSource,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   deferred,
   interceptTransport,
@@ -47,10 +47,10 @@ beforeAll(preparePgliteTemplate, 60_000);
 afterAll(removePgliteTemplate);
 
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   // 几个 host 可能共用一个根目录：全部关完再删，删目录时上面不再有打开的运行时。
   const started = hosts.splice(0);
   for (const host of started) await host.close();
@@ -73,8 +73,8 @@ const seededArchive = (): Promise<SeededArchive> => {
 
 /** 某个窗口里一个尚未连接的实例；同一 `dbName` 的实例指向同一个数据目录。 */
 const instanceOn = (host: BackupHost, dbName: string, transport: DesktopHostTransport = host.transportFor(OWNER)) => {
-  const instance = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport });
-  opened.push(instance.rxdb);
+  const instance = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport });
+  opened.push(instance.rx);
   return instance;
 };
 
@@ -83,7 +83,7 @@ const readAll = async (host: BackupHost, dbName: string, ownerId = OTHER_OWNER) 
   const reader = instanceOn(host, dbName, host.transportFor(ownerId));
   const adapter = await reader.connect();
   const notes = await readNotes(adapter, reader.entities);
-  await reader.rxdb.disconnectAll();
+  await reader.rx.disconnectAll();
   return notes;
 };
 
@@ -109,15 +109,15 @@ describe(
       const dbName = uniqueDbName('electron-pg-dst');
       const { transport, onStage } = interrupt(host);
       const target = instanceOn(host, dbName, transport);
-      const dataDirectoryName = dataDirectoryNameOf(target.rxdb);
+      const dataDirectoryName = dataDirectoryNameOf(target.rx);
 
       const error = await restoreElectronPGliteDatabase(chunkedSource(bytes).stream, target, { onStage }).catch(
         (caught: unknown) => caught
       );
 
       // 窗口没了，发起方收不到成功：本次恢复在 host 上已被打断，残留要靠清理。
-      expect(isRxDBBackupError(error) && error.code).toBe('cleanup_pending');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('cleanup_pending');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'dataDirectoryName',
         actual: dataDirectoryName
       });
@@ -180,7 +180,7 @@ describe(
       await host.close();
       const restarted = start({ root: host.root });
 
-      expect(await restarted.targetState(dataDirectoryNameOf(target.rxdb))).toEqual({ empty: false, marker: false });
+      expect(await restarted.targetState(dataDirectoryNameOf(target.rx))).toEqual({ empty: false, marker: false });
       expect(await readAll(restarted, dbName)).toEqual(SEEDED_NOTES);
     });
   }
@@ -219,7 +219,7 @@ describe(
       expect(losers).toEqual(['target_busy']);
       expect(sources.map(source => source.probe.pulledBytes).filter(pulled => pulled === 0)).toHaveLength(1);
       expect(host.host.openRestoreCount).toBe(0);
-      expect(await host.targetState(dataDirectoryNameOf(targets[0].rxdb))).toEqual({ empty: false, marker: false });
+      expect(await host.targetState(dataDirectoryNameOf(targets[0].rx))).toEqual({ empty: false, marker: false });
       expect(await readAll(host, dbName)).toEqual(SEEDED_NOTES);
     });
 
@@ -237,7 +237,7 @@ describe(
             () => undefined,
             (caught: unknown) => caught
           );
-        return isRxDBBackupError(error) ? error.code : (error as { code?: unknown } | undefined)?.code;
+        return isAiaoRxBackupError(error) ? error.code : (error as { code?: unknown } | undefined)?.code;
       };
 
       await restoreElectronPGliteDatabase(chunkedSource(bytes).stream, target, {
@@ -318,13 +318,13 @@ describe(
       // 谁先取得独占无所谓，要紧的是只有一方成功，另一方拿到对应的可判别错误。
       expect([connected.status, restored.status].sort()).toEqual(['fulfilled', 'rejected']);
       if (restored.status === 'fulfilled') {
-        expect(connected.status === 'rejected' && isRxDBBackupError(connected.reason) && connected.reason.code).toBe(
+        expect(connected.status === 'rejected' && isAiaoRxBackupError(connected.reason) && connected.reason.code).toBe(
           'restore_in_progress'
         );
         expect(await readAll(host, dbName)).toEqual(SEEDED_NOTES);
         return;
       }
-      expect(isRxDBBackupError(restored.reason) && restored.reason.code).toBe('target_busy');
+      expect(isAiaoRxBackupError(restored.reason) && restored.reason.code).toBe('target_busy');
       expect(source.probe.pulledBytes).toBe(0);
       expect(host.host.openRestoreCount).toBe(0);
       const adapter = connected.status === 'fulfilled' ? connected.value : undefined;

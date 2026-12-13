@@ -1,34 +1,34 @@
 import {
-  encodeRxDBChangeEntityId,
-  encodeRxDBChangePatch,
+  AiaoRx,
+  AiaoRxChange,
+  encodeAiaoRxChangeEntityId,
+  encodeAiaoRxChangePatch,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDB,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { PGliteRepositoryBase } from '../../repository/PGliteRepositoryBase.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 const makeRepo = () => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `repo-base-unit-${Date.now()}`,
     entities: [Todo],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
+  rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' })).init();
   const query = vi.fn();
   const adapter = {
     query,
     encryptionContext: undefined,
-    rxdb
+    rx
   };
   const repo = new PGliteRepositoryBase(adapter as never, Todo);
-  return { repo, query, rxdb, adapter };
+  return { repo, query, rx, adapter };
 };
 
 @Entity({
@@ -58,9 +58,9 @@ describe('PGliteRepositoryBase unit edges', () => {
   });
 
   it('addQueryCache updates existing entity refs and creates when missing', async () => {
-    const { repo, rxdb } = makeRepo();
+    const { repo, rx } = makeRepo();
 
-    const existing = rxdb.entityManager.createEntityRef(Todo, {
+    const existing = rx.entityManager.createEntityRef(Todo, {
       id: '1',
       title: 'old',
       completed: false
@@ -87,12 +87,12 @@ describe('PGliteRepositoryBase unit edges', () => {
     expect(result[0]).toBe(existing);
     expect((result[0] as { title: string }).title).toBe('new-1');
     expect((result[1] as { id: string }).id).toBe('2');
-    expect(rxdb.entityManager.hasEntityRef(Todo, '2' as never)).toBe(true);
+    expect(rx.entityManager.hasEntityRef(Todo, '2' as never)).toBe(true);
   });
 
   it('addQueryCache with forcedUpdate=false keeps existing entity fields', async () => {
-    const { repo, rxdb } = makeRepo();
-    const existing = rxdb.entityManager.createEntityRef(Todo, {
+    const { repo, rx } = makeRepo();
+    const existing = rx.entityManager.createEntityRef(Todo, {
       id: 'keep-1',
       title: 'old-title',
       completed: false
@@ -126,18 +126,18 @@ describe('PGliteRepositoryBase unit edges', () => {
 
   it('hydrates RxDBChange typed values before creating the entity ref', async () => {
     const entityId = 9_007_199_254_740_993n;
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `repo-base-change-codec-${Date.now()}`,
       entities: [PGliteRepositoryTypedRecord],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
-    const adapter = { query: vi.fn(), encryptionContext: undefined, rxdb };
-    const repo = new PGliteRepositoryBase(adapter as never, RxDBChange);
+    rx.schemaManager.init();
+    rx.entityManager.init();
+    const adapter = { query: vi.fn(), encryptionContext: undefined, rx };
+    const repo = new PGliteRepositoryBase(adapter as never, AiaoRxChange);
     const secretAmount = '{"v":1,"ciphertext":"amount"}';
     const secretPayload = '{"v":1,"ciphertext":"payload"}';
-    const encodedPatch = encodeRxDBChangePatch(getEntityMetadata(PGliteRepositoryTypedRecord), {
+    const encodedPatch = encodeAiaoRxChangePatch(getEntityMetadata(PGliteRepositoryTypedRecord), {
       amount: entityId,
       payload: new Uint8Array([0, 255]),
       secretAmount,
@@ -150,7 +150,7 @@ describe('PGliteRepositoryBase unit edges', () => {
           rows: Array<Record<string, unknown>>;
           fields: unknown[];
           affectedRows: number;
-        }) => Promise<RxDBChange[]>;
+        }) => Promise<AiaoRxChange[]>;
       }
     ).addQueryCache({
       rows: [
@@ -159,7 +159,7 @@ describe('PGliteRepositoryBase unit edges', () => {
           type: 'INSERT',
           namespace: 'public',
           entity: 'PGliteRepositoryTypedRecord',
-          entityId: encodeRxDBChangeEntityId(entityId),
+          entityId: encodeAiaoRxChangeEntityId(entityId),
           inversePatch: null,
           patch: encodedPatch,
           createdAt: new Date('2026-01-01T00:00:00.000Z'),

@@ -6,10 +6,10 @@
  * 删除并提升子节点是一次 `mutations`，子节点取自库而不是页面已加载的列表；
  * 折叠节点（子节点未加载）删除时仍弹对话框；写入失败时设置页内错误状态，且不留未处理拒绝、不走 toast。
  *
- * 实体换成不依赖 RxDB 初始化的替身（真实实体构造需要全局 RxDB）；
+ * 实体换成不依赖 AiaoRx 初始化的替身（真实实体构造需要全局 AiaoRx）；
  * 替身只记录「被赋了哪些字段」，所以 `'sortOrder' in menu` 能抓到任何对排序键的赋值。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { BehaviorSubject, of, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -107,7 +107,7 @@ const fixture = (data: Partial<FakeMenu> = {}): FakeMenu => {
   return menu;
 };
 
-const makeRxdb = () => ({
+const makeAiaoRx = () => ({
   entityManager: {
     saveMany: vi.fn<(entities: unknown[]) => Promise<void>>().mockResolvedValue(undefined),
     mutations: vi.fn<(options: unknown) => Promise<void>>().mockResolvedValue(undefined),
@@ -115,13 +115,13 @@ const makeRxdb = () => ({
   }
 });
 
-type FakeRxdb = ReturnType<typeof makeRxdb>;
+type FakeAiaoRx = ReturnType<typeof makeAiaoRx>;
 
-const asRxdb = (rxdb: FakeRxdb): RxDB => rxdb as unknown as RxDB;
+const asAiaoRx = (rx: FakeAiaoRx): AiaoRx => rx as unknown as AiaoRx;
 
 /** 各 composable 对外一致的最小操作面，用例只通过它驱动。 */
 interface Harness {
-  rxdb: FakeRxdb;
+  rx: FakeAiaoRx;
   writeError(): string | null;
   clearWriteError(): void;
   menuToDelete(): unknown;
@@ -165,10 +165,10 @@ const inApp = <T>(setup: () => T): T => {
 };
 
 const simpleHarness: HarnessFactory = (memory = []) => {
-  const rxdb = makeRxdb();
-  const store = useTreeMenuStore(ref(memory as never[]), asRxdb(rxdb));
+  const rx = makeAiaoRx();
+  const store = useTreeMenuStore(ref(memory as never[]), asAiaoRx(rx));
   return {
-    rxdb,
+    rx,
     writeError: () => store.writeError.value,
     clearWriteError: store.clearWriteError,
     menuToDelete: () => store.menuToDelete.value,
@@ -192,10 +192,10 @@ const simpleHarness: HarnessFactory = (memory = []) => {
 };
 
 const virtualHarness: HarnessFactory = (memory = []) => {
-  const rxdb = makeRxdb();
-  const store = useTreeMenuVirtualStore(ref(memory as never[]), asRxdb(rxdb));
+  const rx = makeAiaoRx();
+  const store = useTreeMenuVirtualStore(ref(memory as never[]), asAiaoRx(rx));
   return {
-    rxdb,
+    rx,
     writeError: () => store.writeError.value,
     clearWriteError: store.clearWriteError,
     menuToDelete: () => store.menuToDelete.value,
@@ -216,13 +216,13 @@ const virtualHarness: HarnessFactory = (memory = []) => {
 };
 
 const lazyHarness: HarnessFactory = () => {
-  const rxdb = makeRxdb();
+  const rx = makeAiaoRx();
   const observeChildMenus = vi.fn<(parentId: string) => Observable<never[]>>(() => of([]));
   const observeAllMenus = vi.fn(() => of([] as never[]));
   const dataSource = { observeAllMenus, observeChildMenus, observeRootMenus: () => of([] as never[]) };
-  const store = inApp(() => useTreeMenuLazyStore(asRxdb(rxdb), dataSource));
+  const store = inApp(() => useTreeMenuLazyStore(asAiaoRx(rx), dataSource));
   return {
-    rxdb,
+    rx,
     writeError: () => store.writeError.value,
     clearWriteError: store.clearWriteError,
     menuToDelete: () => store.menuToDelete.value,
@@ -360,8 +360,8 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
 
       await h.addManyMenus(100);
 
-      expect(h.rxdb.entityManager.saveMany).toHaveBeenCalledTimes(1);
-      const [batch] = h.rxdb.entityManager.saveMany.mock.calls[0] as [FakeMenu[]];
+      expect(h.rx.entityManager.saveMany).toHaveBeenCalledTimes(1);
+      const [batch] = h.rx.entityManager.saveMany.mock.calls[0] as [FakeMenu[]];
       expect(batch).toHaveLength(100);
       for (const menu of batch) {
         expect('sortOrder' in menu).toBe(false);
@@ -373,7 +373,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
 
     it('失败：写入「批量添加失败：…」且不抛出', async () => {
       const h = makeHarness();
-      h.rxdb.entityManager.saveMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.saveMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.addManyMenus(100);
 
@@ -413,7 +413,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       const h = makeHarness([parent, child]);
       h.setDbChildren([child]);
       h.setDbAll([parent, child]);
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
       await h.deleteMenu(parent);
 
       await h.executeCascadeDelete();
@@ -426,7 +426,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
   describe('删除全部', () => {
     it('失败：写入「删除全部失败：…」且不抛出', async () => {
       const h = makeHarness();
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.deleteAll();
 
@@ -455,8 +455,8 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       // 传给引擎的必须是原始实体，不是 menuToDelete 这个 ref 里的响应式代理（代理身份对不上实体状态表）
       const [options] = registry.getEntityMutations.mock.calls[0] as [{ needRemoveEntities: unknown[] }];
       expect(options.needRemoveEntities[0]).toBe(parent);
-      expect(h.rxdb.entityManager.mutations).toHaveBeenCalledTimes(1);
-      expect(h.rxdb.entityManager.mutations).toHaveBeenCalledWith(registry.getEntityMutations.mock.results[0].value);
+      expect(h.rx.entityManager.mutations).toHaveBeenCalledTimes(1);
+      expect(h.rx.entityManager.mutations).toHaveBeenCalledWith(registry.getEntityMutations.mock.results[0].value);
       expect(c1.parentId).toBe(grandparentId);
       expect(c2.parentId).toBe(grandparentId);
       expect('sortOrder' in c1).toBe(false);
@@ -487,7 +487,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       const child = fixture({ id: 'c1', parentId: 'p' });
       h.setDbChildren([child]);
       await h.deleteMenu(parent);
-      h.rxdb.entityManager.mutations.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.mutations.mockRejectedValueOnce(new Error('boom'));
 
       await h.executePromoteChildrenDelete();
 
@@ -525,7 +525,7 @@ describe('useTreeMenuLazyStore（lazy）的折叠与批量添加收尾', () => {
     const c = fixture({ id: 'c', parentId: 'p', hasChildren: true, title: 'c' });
     const g = fixture({ id: 'g', parentId: 'c', title: 'g' });
     const { dataSource } = lazySource([p, c, g]);
-    const store = inApp(() => useTreeMenuLazyStore(asRxdb(makeRxdb()), dataSource));
+    const store = inApp(() => useTreeMenuLazyStore(asAiaoRx(makeAiaoRx()), dataSource));
     await store.toggleExpand('p');
     await store.toggleExpand('c');
     expect(store.treeNodes.value.map(node => node.menu.id)).toEqual(['p', 'c', 'g']);
@@ -544,7 +544,7 @@ describe('useTreeMenuLazyStore（lazy）的折叠与批量添加收尾', () => {
     const a = fixture({ id: 'a', parentId: null, hasChildren: true, title: 'a' });
     const b = fixture({ id: 'b', parentId: 'a', title: 'b' });
     const { all$, dataSource } = lazySource([a, b]);
-    const store = inApp(() => useTreeMenuLazyStore(asRxdb(makeRxdb()), dataSource));
+    const store = inApp(() => useTreeMenuLazyStore(asAiaoRx(makeAiaoRx()), dataSource));
     store.expandAll();
 
     await store.addManyMenus(1);
@@ -557,10 +557,10 @@ describe('useTreeMenuLazyStore（lazy）的折叠与批量添加收尾', () => {
 
   it('批量添加途中卸载：收尾不再重建订阅', async () => {
     const { all$, dataSource } = lazySource([fixture({ id: 'a', parentId: null, title: 'a' })]);
-    const rxdb = makeRxdb();
+    const rx = makeAiaoRx();
     let finishSave: () => void = () => undefined;
-    rxdb.entityManager.saveMany.mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
-    const store = inApp(() => useTreeMenuLazyStore(asRxdb(rxdb), dataSource));
+    rx.entityManager.saveMany.mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
+    const store = inApp(() => useTreeMenuLazyStore(asAiaoRx(rx), dataSource));
     store.expandAll();
 
     const adding = store.addManyMenus(1);

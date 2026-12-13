@@ -1,11 +1,11 @@
 import {
+  AiaoRxBackupError,
   classifyBackupIoError,
   RX_BACKUP_CHUNK_SIZE,
-  RxDBBackupError,
-  type RxDBBackupArchiveItem,
-  type RxDBBackupArchiveReader,
-  type RxDBBackupArchiveWriter,
-  type RxDBBackupTrailer
+  type AiaoRxBackupArchiveItem,
+  type AiaoRxBackupArchiveReader,
+  type AiaoRxBackupArchiveWriter,
+  type AiaoRxBackupTrailer
 } from '@aiao/rx';
 
 /** PGlite 在 Emscripten 虚拟文件系统里的数据目录（IdbFs 下是指向挂载点的符号链接）。 */
@@ -55,10 +55,10 @@ export interface EmscriptenFS {
  * 逐块流回 renderer，两边都交给 {@link writeDataDirSnapshot} 写进归档。`data` 的字节只在取下一项之前
  * 有效：生产方可以复用同一块缓冲区。
  */
-export type PGliteDataDirItem = Exclude<RxDBBackupArchiveItem, { type: 'end' }>;
+export type PGliteDataDirItem = Exclude<AiaoRxBackupArchiveItem, { type: 'end' }>;
 
-const fsError = (error: unknown, message: string): RxDBBackupError =>
-  error instanceof RxDBBackupError ? error : classifyBackupIoError(error, message);
+const fsError = (error: unknown, message: string): AiaoRxBackupError =>
+  error instanceof AiaoRxBackupError ? error : classifyBackupIoError(error, message);
 
 const childNames = (FS: EmscriptenFS, dir: string): string[] =>
   FS.readdir(dir)
@@ -76,7 +76,7 @@ async function* readFile(
     let position = 0;
     while (position < size) {
       const length = FS.read(stream, buffer, 0, Math.min(buffer.length, size - position), position);
-      if (length <= 0) throw new RxDBBackupError('io_error', `Data file shrank while being read: ${source}`);
+      if (length <= 0) throw new AiaoRxBackupError('io_error', `Data file shrank while being read: ${source}`);
       // 消费方（归档写入器）会把字节拷进自己的帧，下一次 next() 之前缓冲区不会被改写。
       yield { type: 'data', bytes: buffer.subarray(0, length) };
       position += length;
@@ -102,7 +102,7 @@ async function* walk(
       continue;
     }
     if (!FS.isFile(stat.mode)) {
-      throw new RxDBBackupError('io_error', `Unsupported file type in the data directory: ${path}`);
+      throw new AiaoRxBackupError('io_error', `Unsupported file type in the data directory: ${path}`);
     }
     yield { type: 'entry', header: { path, kind: 'file', size: stat.size } };
     yield* readFile(FS, full, stat.size, buffer);
@@ -119,7 +119,7 @@ async function* walk(
  *
  * @param FS - PGlite 运行时的 Emscripten 文件系统
  * @returns 数据目录各项；`data` 的字节在取下一项之前有效
- * @throws RxDBBackupError `io_error` / `storage_full`：文件系统读取失败、文件读取中变短或遇到非常规文件
+ * @throws AiaoRxBackupError `io_error` / `storage_full`：文件系统读取失败、文件读取中变短或遇到非常规文件
  */
 export async function* walkEmscriptenDataDir(FS: EmscriptenFS): AsyncGenerator<PGliteDataDirItem> {
   try {
@@ -138,11 +138,11 @@ export async function* walkEmscriptenDataDir(FS: EmscriptenFS): AsyncGenerator<P
  *
  * @param items - 数据目录各项，例如 {@link walkEmscriptenDataDir} 或桌面 host 流回的快照
  * @param writer - 已写完 manifest 的归档写入器
- * @throws RxDBBackupError 数据目录各项的读取错误，以及写入器自身的错误
+ * @throws AiaoRxBackupError 数据目录各项的读取错误，以及写入器自身的错误
  */
 export const writeDataDirSnapshot = async (
   items: AsyncIterable<PGliteDataDirItem>,
-  writer: RxDBBackupArchiveWriter
+  writer: AiaoRxBackupArchiveWriter
 ): Promise<void> => {
   for await (const item of items) {
     if (item.type === 'entry') await writer.beginEntry(item.header);
@@ -153,7 +153,7 @@ export const writeDataDirSnapshot = async (
 const openEntry = (FS: EmscriptenFS, path: string, kind: 'file' | 'directory'): EmscriptenStream | undefined => {
   const name = path.slice(path.lastIndexOf('/') + 1);
   if (PGLITE_EXCLUDED_FILES.has(name)) {
-    throw new RxDBBackupError('corrupt_archive', `Archive contains a runtime-only file: ${path}`, {
+    throw new AiaoRxBackupError('corrupt_archive', `Archive contains a runtime-only file: ${path}`, {
       details: { field: 'entry.path', actual: path }
     });
   }
@@ -176,12 +176,12 @@ const openEntry = (FS: EmscriptenFS, path: string, kind: 'file' | 'directory'): 
  * @param FS - 目标运行时的 Emscripten 文件系统
  * @param reader - 已读完 manifest 的归档读取器
  * @returns 已校验的结束标记
- * @throws RxDBBackupError 读取器的归档错误，或 `corrupt_archive` / `io_error` / `storage_full`
+ * @throws AiaoRxBackupError 读取器的归档错误，或 `corrupt_archive` / `io_error` / `storage_full`
  */
 export const restoreDataDirEntries = async (
   FS: EmscriptenFS,
-  reader: RxDBBackupArchiveReader
-): Promise<RxDBBackupTrailer> => {
+  reader: AiaoRxBackupArchiveReader
+): Promise<AiaoRxBackupTrailer> => {
   if (!FS.analyzePath(PGLITE_DATA_DIR).exists) FS.mkdirTree(PGLITE_DATA_DIR);
   let stream: EmscriptenStream | undefined;
   try {

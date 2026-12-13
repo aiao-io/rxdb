@@ -1,7 +1,7 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generate_tree_sql } from '../../query/query_tree_sql.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 @Entity({
   name: 'TreeResidualNode',
@@ -29,24 +29,24 @@ import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 class TreeResidualNode extends EntityBase {}
 
 describe('query_tree_sql residual', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `tree-sql-residual-${Date.now()}`,
       entities: [TreeResidualNode],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('collectFieldAliases ignores null/non-object rules and still builds SQL', () => {

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 
 export const nativeBackend = false;
@@ -26,12 +26,12 @@ export function persistNativeProfile(profileId: string): Promise<void> {
   return Promise.resolve();
 }
 /** 浏览器构建只注册浏览器数据库，不加载原生桥接。 */
-export async function configureLocalAdapter(db: RxDB): Promise<void> {
-  const { RxDBAdapterWaSqlite } = await import('@aiao/rx-adapter-wa-sqlite');
+export async function configureLocalAdapter(db: AiaoRx): Promise<void> {
+  const { AiaoRxAdapterWaSqlite } = await import('@aiao/rx-adapter-wa-sqlite');
   db.adapter(
     localAdapterName,
     host =>
-      new RxDBAdapterWaSqlite(host, {
+      new AiaoRxAdapterWaSqlite(host, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'

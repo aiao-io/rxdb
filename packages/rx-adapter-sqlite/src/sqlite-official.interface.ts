@@ -1,11 +1,11 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
-import type { OpfsFallback, RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { EntityType, IAiaoRxAdapterOptions, IEntity, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase, OpfsFallback } from '@aiao/rx-adapter-sqlite-core';
 
 /** 任意实体构造器：`never[]` 参数使所有构造器都可赋值，避免 `any`。 */
 type AnyEntityType = EntityType & (new (...args: never[]) => IEntity);
 
 /** 官方 sqlite-wasm 适配器不含 repository 注册表的基础选项。 */
-interface SqliteOfficialOptionsBase extends IRxDBAdapterOptions {
+interface SqliteOfficialOptionsBase extends IAiaoRxAdapterOptions {
   /** 是否使用 OPFS 持久化数据库。 */
   opfs?: boolean;
   /** sqlite WASM 文件的显式 URL。 */
@@ -43,7 +43,7 @@ interface SqliteOfficialOptionsBase extends IRxDBAdapterOptions {
 
 /** 自定义 Repository 类的构造器签名。 */
 export type SqliteRepositoryConstructor<T extends RepositoryBase<AnyEntityType>> = new (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: EntityType
 ) => T;
 

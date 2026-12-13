@@ -1,4 +1,10 @@
-import { getEntityMetadata, type EntityType, type RxDB, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
+import {
+  getEntityMetadata,
+  type AiaoRx,
+  type EntityType,
+  type TransactionExecutor,
+  type TransactionFun
+} from '@aiao/rx';
 import {
   BomEcn,
   BomError,
@@ -138,7 +144,7 @@ const transactionHarness = (
     })
   };
   let instantiated = 0;
-  const rxdb = {
+  const rx = {
     bom: { explodeBom: vi.fn(), exportBom: vi.fn().mockResolvedValue({ manifest: {} }), importBomDraft: vi.fn() },
     entityManager: {
       instantiate: (entity: EntityType) => materialize(entity, { id: `created-instance-${++instantiated}` })
@@ -146,9 +152,9 @@ const transactionHarness = (
   };
   for (const [entity] of initial) installFind(entity, (options: FindOptions) => of(matching(entity, options)));
   const service = TestBed.inject(BomDemoService);
-  Object.assign(service, { adapter, rxdb });
+  Object.assign(service, { adapter, rx });
   service.ready.set(true);
-  return { service, adapter, rxdb, rows, legacySave, query, executor };
+  return { service, adapter, rx, rows, legacySave, query, executor };
 };
 
 const reviewContext: BomWorkspaceContext = {
@@ -289,7 +295,7 @@ describe('BomDemoService', () => {
   });
 
   it('改版核对从真实 ECN 日期建立同一只读快照，沿用计划单位与所有筛选条件', async () => {
-    const { service, adapter, executor, rxdb } = changeReviewHarness();
+    const { service, adapter, executor, rx } = changeReviewHarness();
     vi.mocked(explodeBom).mockImplementation(async scoped =>
       scoped.transaction(async active => {
         expect(active).toBe(executor);
@@ -304,7 +310,7 @@ describe('BomDemoService', () => {
     expect(adapter.transaction.mock.calls[0][1]).toBe(false);
     expect(adapter.rawQuery).not.toHaveBeenCalled();
     expect(executor.query).toHaveBeenCalledTimes(2);
-    expect(rxdb.bom.explodeBom).not.toHaveBeenCalled();
+    expect(rx.bom.explodeBom).not.toHaveBeenCalled();
     expect(explodeBom).toHaveBeenCalledTimes(2);
     expect(explodeBom).toHaveBeenNthCalledWith(
       1,
@@ -542,7 +548,7 @@ describe('BomDemoService', () => {
   });
 
   it('展开、导出和成本使用同一份完整解析条件及显式计划量', async () => {
-    const { service, rxdb, adapter } = transactionHarness([], () => false);
+    const { service, rx, adapter } = transactionHarness([], () => false);
     service.itemNos.set(new Map([['root-id', 'ROOT']]));
     const options = {
       bomType: 'sales' as const,
@@ -559,12 +565,12 @@ describe('BomDemoService', () => {
     await service.rollup('ROOT', '2026-10-17', { ...options, plannedQty: { value: '7', uom: 'pcs' } });
 
     const context = expect.objectContaining({ ...options, asOfDate: new Date('2026-10-17T00:00:00.000Z') });
-    expect(rxdb.bom.explodeBom).toHaveBeenCalledWith(
+    expect(rx.bom.explodeBom).toHaveBeenCalledWith(
       context,
       { parentItemId: 'root-id' },
       { plannedQty: { value: '7', uom: 'pcs' } }
     );
-    expect(rxdb.bom.exportBom).toHaveBeenCalledWith(
+    expect(rx.bom.exportBom).toHaveBeenCalledWith(
       context,
       { parentItemId: 'root-id' },
       { plannedQty: { value: '7', uom: 'pcs' } }
@@ -640,13 +646,13 @@ describe('BomDemoService', () => {
   });
 
   it('计划单位进入数量合同，不混入结构解析上下文', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
+    const { service, rx } = transactionHarness([], () => false);
     service.itemNos.set(new Map([['root-id', 'ROOT']]));
     await service.explode('2026-10-17', '2', 'ROOT', { plannedUom: 'box', unit: 136 });
     const exported = await service.exportBom('2026-10-17', 'ROOT', '2', { plannedUom: 'box', unit: 136 });
     expect(JSON.parse(exported).manifest.plannedQty).toEqual({ value: '2', uom: 'box' });
 
-    for (const operation of [rxdb.bom.explodeBom, rxdb.bom.exportBom]) {
+    for (const operation of [rx.bom.explodeBom, rx.bom.exportBom]) {
       expect(operation).toHaveBeenCalledWith(
         expect.not.objectContaining({ plannedUom: 'box' }),
         { parentItemId: 'root-id' },
@@ -656,15 +662,15 @@ describe('BomDemoService', () => {
   });
 
   it('双图展开同一物料（SHEET-ASSY）的设计与制造两张清单，只换清单类型', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
-    rxdb.bom.explodeBom.mockResolvedValueOnce('设计清单展开').mockResolvedValueOnce('制造清单展开');
+    const { service, rx } = transactionHarness([], () => false);
+    rx.bom.explodeBom.mockResolvedValueOnce('设计清单展开').mockResolvedValueOnce('制造清单展开');
 
     const view = await service.dualExplode('2026-10-15');
 
     const context = { orgId: 'org-x', asOfDate: new Date('2026-10-15T00:00:00.000Z') };
     const root = { parentItemId: goldenItemId('SHEET-ASSY') };
     const quantity = { plannedQty: { value: '1', uom: 'pcs' } };
-    expect(rxdb.bom.explodeBom.mock.calls).toEqual([
+    expect(rx.bom.explodeBom.mock.calls).toEqual([
       [{ ...context, bomType: 'ebom' }, root, quantity],
       [{ ...context, bomType: 'mbom' }, root, quantity]
     ]);
@@ -988,11 +994,11 @@ describe('BomDemoService', () => {
   });
 
   it('重置等待已开始的写入结束，阻塞删除保持互斥且失败不伪装成功', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
+    const { service, rx } = transactionHarness([], () => false);
     const disconnect = vi.fn().mockResolvedValue(undefined);
-    Object.assign(rxdb, { disconnectAll: disconnect });
+    Object.assign(rx, { disconnectAll: disconnect });
     let finishImport: ((result: { committed: boolean; diagnostics: []; headerIds: string[] }) => void) | undefined;
-    rxdb.bom.importBomDraft.mockImplementation(
+    rx.bom.importBomDraft.mockImplementation(
       () =>
         new Promise(resolve => {
           finishImport = resolve;
@@ -1029,8 +1035,8 @@ describe('BomDemoService', () => {
 });
 
 describe('connectDevTools', () => {
-  it('把 RxDB 实例挂到 DevTools 连接器并传入实体元数据读取函数', async () => {
-    const instance = { rxdb: true } as unknown as RxDB;
+  it('把 AiaoRx 实例挂到 DevTools 连接器并传入实体元数据读取函数', async () => {
+    const instance = { rx: true } as unknown as AiaoRx;
 
     connectDevTools(instance);
 
@@ -1045,7 +1051,7 @@ describe('connectDevTools', () => {
     });
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
-      connectDevTools({ rxdb: true } as unknown as RxDB);
+      connectDevTools({ rx: true } as unknown as AiaoRx);
 
       await vi.waitFor(() => expect(consoleError).toHaveBeenCalledWith(expect.any(String), failure));
     } finally {
@@ -1054,13 +1060,13 @@ describe('connectDevTools', () => {
   });
 
   it('重新准备案例换用新数据库时，连接器释放旧实例并能继续检查新数据', async () => {
-    const before = { rxdb: 'before-reset' } as unknown as RxDB;
-    const after = { rxdb: 'after-reset' } as unknown as RxDB;
-    let active: RxDB | undefined;
+    const before = { rx: 'before-reset' } as unknown as AiaoRx;
+    const after = { rx: 'after-reset' } as unknown as AiaoRx;
+    let active: AiaoRx | undefined;
     initDevTools.mockReset();
     disconnectDevTools.mockReset();
-    initDevTools.mockImplementation((instance: RxDB) => {
-      if (active && active !== instance) throw new Error('DevToolsConnector supports a single RxDB instance');
+    initDevTools.mockImplementation((instance: AiaoRx) => {
+      if (active && active !== instance) throw new Error('DevToolsConnector supports a single AiaoRx instance');
       active = instance;
     });
     disconnectDevTools.mockImplementation(() => {
@@ -1159,10 +1165,10 @@ describe('领域入口连接状态与互斥边界', () => {
 
 describe('领域查询委托与映射确认边界', () => {
   it('实例与追溯把当前时点和历史查询明确传给领域 API', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
+    const { service, rx } = transactionHarness([], () => false);
     const expand = vi.fn().mockResolvedValue({ nodes: [] });
     const trace = vi.fn().mockResolvedValue({ matches: [] });
-    Object.assign(rxdb.bom, { expandInstance: expand, whereUsedInstance: trace });
+    Object.assign(rx.bom, { expandInstance: expand, whereUsedInstance: trace });
     await service.instanceTree('r');
     expect(expand).toHaveBeenLastCalledWith('r', {});
     await service.instanceTree('r', '2026-11-14');
@@ -1173,18 +1179,18 @@ describe('领域查询委托与映射确认边界', () => {
     expect(trace).toHaveBeenLastCalledWith({ lotCode: 'LOT' }, { asOfDate: new Date('2026-11-14') });
   });
   it('属性过滤、使用处与双图查询保留领域返回值', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
+    const { service, rx } = transactionHarness([], () => false);
     const filter = vi.fn().mockResolvedValue([{ itemNo: 'A', ext: '{"rohs":"yes"}' }]);
     const used = vi.fn().mockResolvedValue({ matches: [] });
-    Object.assign(rxdb.bom, { filterByAttr: filter, whereUsed: used });
+    Object.assign(rx.bom, { filterByAttr: filter, whereUsed: used });
     expect(await service.filterExt('ne', 'no')).toEqual([{ itemNo: 'A', ext: '{"rohs":"yes"}' }]);
     expect(filter).toHaveBeenCalledWith('item', [{ code: 'rohs', op: 'ne', value: 'no' }]);
     expect(await service.whereUsed('2026-11-14', 'child')).toEqual({ matches: [] });
-    rxdb.bom.explodeBom.mockResolvedValue(reviewExplosion());
+    rx.bom.explodeBom.mockResolvedValue(reviewExplosion());
     const result = await service.dualExplode('2026-11-14');
     expect(result.ebom).toEqual(reviewExplosion());
     expect(result.mbom).toEqual(reviewExplosion());
-    expect(rxdb.bom.explodeBom.mock.calls.map(call => call[0].bomType)).toEqual(['ebom', 'mbom']);
+    expect(rx.bom.explodeBom.mock.calls.map(call => call[0].bomType)).toEqual(['ebom', 'mbom']);
   });
   it('统计支持 adapter 的 results 结果，原样读取全部实体行数', async () => {
     const { service, adapter } = transactionHarness([], () => false);
@@ -1200,16 +1206,16 @@ describe('领域查询委托与映射确认边界', () => {
     expect(await service.readDemoInstanceState()).toEqual({ replacementDate: '2026-11-01', masterRevised: true });
   });
   it('导出默认、序列条件与显式单位均不会转换 Decimal 为 number', async () => {
-    const { service, rxdb } = transactionHarness([], () => false);
+    const { service, rx } = transactionHarness([], () => false);
     service.itemNos.set(new Map([['root', 'ROOT']]));
     await service.exportBom('2026-11-14', 'ROOT', '0.123456789123456789');
-    expect(rxdb.bom.exportBom).toHaveBeenLastCalledWith(
+    expect(rx.bom.exportBom).toHaveBeenLastCalledWith(
       expect.objectContaining({ orgId: 'org-x' }),
       { parentItemId: 'root' },
       { plannedQty: { value: '0.123456789123456789', uom: 'pcs' } }
     );
     await service.exportBom('2026-11-14', 'ROOT', '2', 137);
-    expect(rxdb.bom.exportBom).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 137 }), expect.anything(), {
+    expect(rx.bom.exportBom).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 137 }), expect.anything(), {
       plannedQty: { value: '2', uom: 'pcs' }
     });
     await service.exportBom('2026-11-14', 'ROOT', '2', {});

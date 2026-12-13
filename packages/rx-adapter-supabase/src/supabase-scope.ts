@@ -11,7 +11,7 @@ import { SupabaseConfigError } from './errors.js';
  * @throws {@link SupabaseConfigError} 不是合法的绝对 URL
  *
  * @remarks
- * `RxDBIdentity.scope` 按逐字相等核对（US-035），尾斜杠、路径段不同都算另一个后端。两处各算一遍迟早对不上，所以只有这一份。
+ * `AiaoRxIdentity.scope` 按逐字相等核对（US-035），尾斜杠、路径段不同都算另一个后端。两处各算一遍迟早对不上，所以只有这一份。
  *
  * @internal
  */

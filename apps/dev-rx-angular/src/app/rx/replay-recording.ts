@@ -1,6 +1,6 @@
-import { EntityType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay, type ReplayManager } from '@aiao/rx-plugin-replay';
+import { AiaoRx, EntityType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginReplay, type ReplayManager } from '@aiao/rx-plugin-replay';
 import { DEMO_ADAPTER_NAME, mainThreadIdbOptions } from './demo-rx-config';
 
 // 录制回放 demo（US-909 阶段 C，research D11）：只在录制开关打开时经 `import()` 加载，见 ./replay-toggle。
@@ -56,13 +56,13 @@ export function replayRecordingDbName(dbName: string): string {
  * @param entities - 录制插件交来的实体类
  * @returns 未初始化的录制库
  */
-export function createReplayRecordingDb(dbName: string, baseHref: string, entities: readonly EntityType[]): RxDB {
-  return new RxDB({
+export function createReplayRecordingDb(dbName: string, baseHref: string, entities: readonly EntityType[]): AiaoRx {
+  return new AiaoRx({
     dbName,
     entities: [...entities],
     multiInstance: false,
     sync: { local: { adapter: DEMO_ADAPTER_NAME }, type: SyncType.None }
-  }).adapter(DEMO_ADAPTER_NAME, async db => new RxDBAdapterSqlite(db, mainThreadIdbOptions(baseHref)));
+  }).adapter(DEMO_ADAPTER_NAME, async db => new AiaoRxAdapterSqlite(db, mainThreadIdbOptions(baseHref)));
 }
 
 /**
@@ -79,14 +79,14 @@ export function createReplayRecordingDb(dbName: string, baseHref: string, entiti
  * @returns `db.replay`
  */
 export async function installReplay(
-  db: RxDB,
+  db: AiaoRx,
   options: { readonly dbName: string; readonly baseHref: string }
 ): Promise<ReplayManager> {
   const adapterName = db.config.sync.local?.adapter;
   if (adapterName === undefined) throw new Error('[demo] sync.local.adapter is not configured');
   const recordingDbName = replayRecordingDbName(options.dbName);
   if (db.getPlugins('replay').length === 0) {
-    db.use(rxDBPluginReplay, {
+    db.use(aiaoRxPluginReplay, {
       createRecordingDb: entities => createReplayRecordingDb(recordingDbName, options.baseHref, entities)
     });
   }

@@ -2,7 +2,7 @@
  * @fileoverview 推送在飞窗口内的 undo 隔离
  *
  * 契约是「**只有还没推上去的变更可以撤销**」（`filterUndoableHistories` 的 `notPushed` 判据）。
- * 判据的数据源是 `RxDBSync.lastPushedChangeId`，而那个值只在 push **提交**时才写。
+ * 判据的数据源是 `AiaoRxSync.lastPushedChangeId`，而那个值只在 push **提交**时才写。
  * push 的远端往返在事务之外，于是有一段窗口：变更已经发到远端、水位线还没推进。
  * 这期间一次 `undo()` 会认为它「还没推」而放行，把它在本地回滚成 `revertChangeId != null`。
  *
@@ -14,7 +14,7 @@
  * undo 把认领区间当成已推。
  */
 
-import { type HistoryItem, type RxDBChange } from '@aiao/rx';
+import { type AiaoRxChange, type HistoryItem } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildLastPushedMap, filterUndoableHistories } from '../history-filters.js';
 import { PushInFlightRegistry } from '../push-inflight.js';
@@ -31,7 +31,7 @@ const history = (id: number, entity = 'User'): HistoryItem =>
     transactionId: null,
     changeId: id,
     fingerprint: `fp-${id}`,
-    changes: [{ id, namespace: 'public', entity, revertChangeId: null, remoteId: null } as RxDBChange],
+    changes: [{ id, namespace: 'public', entity, revertChangeId: null, remoteId: null } as AiaoRxChange],
     type: 'INSERT',
     count: 1,
     createdAt: new Date('2026-03-01T00:00:00.000Z'),

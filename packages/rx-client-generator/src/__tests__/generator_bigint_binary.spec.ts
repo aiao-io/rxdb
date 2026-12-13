@@ -1,10 +1,10 @@
 import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
-const createGenerator = (): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const createGenerator = (): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.addEntity({
     name: 'Owner',
     namespace: 'public',
@@ -48,8 +48,8 @@ const createGenerator = (): RxDBClientGenerator => {
   return generator;
 };
 
-const createManyToManyGenerator = (): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const createManyToManyGenerator = (): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.addEntity({
     name: 'Member',
     namespace: 'public',

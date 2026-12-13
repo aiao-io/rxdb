@@ -1,12 +1,12 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   assertUsableBranchId,
-  type LocalRxDBBranchRepository,
-  type LocalRxDBChangeRepository,
+  type LocalAiaoRxBranchRepository,
+  type LocalAiaoRxChangeRepository,
   resolve_current_branch,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   type TransactionExecutor
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
@@ -20,14 +20,14 @@ export interface NewBranchRowInput {
   readonly parentId: string;
   /** 分叉点：父分支上的一条变更 id；`null` 是停在父分支自己的分叉点上 */
   readonly fromChangeId: number | null;
-  /** 点名的源提交，原样交给贡献方（见 `RxDBBranchCreationContext.fromCommitId`） */
+  /** 点名的源提交，原样交给贡献方（见 `AiaoRxBranchCreationContext.fromCommitId`） */
   readonly fromCommitId?: string;
 }
 
 /**
  * 在调用方的事务里写下一条新分支：分支行，再加每个系统贡献方的那几行。
  *
- * @param rxdb - 宿主；取它的实体管理器与系统贡献
+ * @param rx - 宿主；取它的实体管理器与系统贡献
  * @param executor - 调用方那个写事务的执行器
  * @param input - 见 {@link NewBranchRowInput}
  * @returns 刚写下的分支行
@@ -43,14 +43,14 @@ export interface NewBranchRowInput {
  * @internal
  */
 export const write_new_branch = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   executor: TransactionExecutor,
   input: NewBranchRowInput
-): Promise<RxDBBranch> => {
-  const branchRepository = executor.getRepository(RxDBBranch) as unknown as LocalRxDBBranchRepository;
+): Promise<AiaoRxBranch> => {
+  const branchRepository = executor.getRepository(AiaoRxBranch) as unknown as LocalAiaoRxBranchRepository;
   // 用事务内仓库的 `create` 而非 `branch.save()`：后者经 entityManager 打到适配器上，
   // 正是事务体内不能碰的那条队列。
-  const branch = rxdb.entityManager.instantiate(RxDBBranch);
+  const branch = rx.entityManager.instantiate(AiaoRxBranch);
   branch.id = input.branchId;
   branch.activated = false;
   // 冗余列与 `activated` 必须同写（`system/branch.ts` 的唯一索引就架在它上面）。
@@ -67,8 +67,8 @@ export const write_new_branch = async (
     input.fromCommitId === undefined ?
       { executor, branchId: input.branchId }
     : { executor, branchId: input.branchId, fromCommitId: input.fromCommitId };
-  for (const contribution of rxdb.systemContributions) {
-    await contribution.writeBranchRows(rxdb.entityManager, context);
+  for (const contribution of rx.systemContributions) {
+    await contribution.writeBranchRows(rx.entityManager, context);
   }
   return branch;
 };
@@ -78,7 +78,7 @@ export const write_new_branch = async (
  *
  * @param version - 取远端配置与远端仓库
  * @param branchId - 要建的分支 id
- * @throws {@link RxDBError} 远端已有同名分支时
+ * @throws {@link AiaoRxError} 远端已有同名分支时
  *
  * @remarks
  * 没配远端、远端还没连上（离线打开、连接失败）或远端适配器不支持查询时不查：这是一次尽力而为的预检，真正的互斥由本地
@@ -88,13 +88,13 @@ export const write_new_branch = async (
  * @internal
  */
 export const assert_branch_id_free_on_remote = async (version: VersionManager, branchId: string): Promise<void> => {
-  const remoteAdapterName = version.rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = version.rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) return;
-  if (!(await firstValueFrom(version.rxdb.adapterConnected$(remoteAdapterName)))) return;
+  if (!(await firstValueFrom(version.rx.adapterConnected$(remoteAdapterName)))) return;
   const { adapter: remoteAdapter } = await version.getRemoteRepositories();
   if (!remoteAdapter.branchExists) return;
   if (await remoteAdapter.branchExists(branchId)) {
-    throw new RxDBError(`Branch id (${branchId}) already exists on remote`);
+    throw new AiaoRxError(`Branch id (${branchId}) already exists on remote`);
   }
 };
 
@@ -114,7 +114,7 @@ export const assert_branch_id_free_on_remote = async (version: VersionManager, b
  * 写队列被一次 RTT 堵住。它本来也只是尽力而为的预检，真正的互斥由本地主键约束兜底。
  *
  * **一条分支未必只有一行。** 贡献系统能力的插件可以在同一个事务里追写自己那几行
- * （{@link RxDBSystemContribution.writeBranchRows}）——装了 `@aiao/rx-plugin-working-tree`
+ * （{@link AiaoRxSystemContribution.writeBranchRows}）——装了 `@aiao/rx-plugin-working-tree`
  * 时是 `CommitBranchRef` 与 `WorkingTreeState` 两行。同属一个事务，正是为了不让
  * 「建了分支却没有对应视图」这种半成品状态存在：那样一条分支与一条正常的老分支
  * 在形状上分辨不出来，只会在下一次用到它时抛一句读不出主语的错。
@@ -136,15 +136,15 @@ export const create_branch = async (version: VersionManager, branchId: string, f
     },
     limit: 1
   });
-  if (branchEntity.length) throw new RxDBError(`Branch id (${branchId}) already exists`);
+  if (branchEntity.length) throw new AiaoRxError(`Branch id (${branchId}) already exists`);
 
   // 检查分支 ID 是否存在（远程）
   await assert_branch_id_free_on_remote(version, branchId);
 
   // 校验失败返回而不是就地抛出，理由同 `remove_branch`：不让适配器的事务包装层改写异常身份。
   const result = await adapter.transaction(async executor => {
-    const branchRepository = executor.getRepository(RxDBBranch) as unknown as LocalRxDBBranchRepository;
-    const changeRepository = executor.getRepository(RxDBChange) as unknown as LocalRxDBChangeRepository;
+    const branchRepository = executor.getRepository(AiaoRxBranch) as unknown as LocalAiaoRxBranchRepository;
+    const changeRepository = executor.getRepository(AiaoRxChange) as unknown as LocalAiaoRxChangeRepository;
 
     const existed = await branchRepository.find({
       where: {
@@ -155,12 +155,12 @@ export const create_branch = async (version: VersionManager, branchId: string, f
     });
     if (existed.length) return `Branch id (${branchId}) already exists`;
 
-    let fromBranch: InstanceType<typeof RxDBBranch> | undefined;
-    let fromChange: InstanceType<typeof RxDBChange> | undefined;
+    let fromBranch: InstanceType<typeof AiaoRxBranch> | undefined;
+    let fromChange: InstanceType<typeof AiaoRxChange> | undefined;
 
     // 找出当前分支
     if (fromChangeId) {
-      // 从 RxDBChange 表查找包含指定 changeId 的记录，获取其 branchId
+      // 从 AiaoRxChange 表查找包含指定 changeId 的记录，获取其 branchId
       const changeEntity = (
         await changeRepository.find({
           where: {
@@ -188,7 +188,7 @@ export const create_branch = async (version: VersionManager, branchId: string, f
     } else {
       // 不能调 `version.getCurrentBranch()`：那一份走绑在适配器上的仓库，
       // 会排在自己这个事务后面（队列并发度 1）而挂死。共用同一段逻辑，换成事务内的仓库。
-      fromBranch = await resolve_current_branch(branchRepository, version.rxdb);
+      fromBranch = await resolve_current_branch(branchRepository, version.rx);
       fromChange = await get_current_branch_last_change(changeRepository, fromBranch.id);
     }
     if (!fromBranch) return 'Source branch not found';
@@ -199,14 +199,14 @@ export const create_branch = async (version: VersionManager, branchId: string, f
     //
     // 串行而非 `Promise.all`：`executor` 是一条并发度为 1 的队列，并行发起只会让
     // 写入顺序取决于各贡献方内部 await 的排布，出问题时复现不出来。
-    return write_new_branch(version.rxdb, executor, {
+    return write_new_branch(version.rx, executor, {
       branchId,
       parentId: fromBranch.id,
       fromChangeId: fromChange?.id ?? null
     });
   });
 
-  if (typeof result === 'string') throw new RxDBError(result);
+  if (typeof result === 'string') throw new AiaoRxError(result);
   return result;
 };
 
@@ -220,7 +220,7 @@ export const create_branch = async (version: VersionManager, branchId: string, f
  * 独立导出而非内联，是为了被 `__tests__/version/create-branch.spec.ts` 单独测试。
  */
 export const get_current_branch_last_change = async (
-  changeRepository: LocalRxDBChangeRepository,
+  changeRepository: LocalAiaoRxChangeRepository,
   currentBranchId?: string
 ) => {
   return (

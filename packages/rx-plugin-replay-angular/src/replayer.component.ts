@@ -38,7 +38,7 @@ const changedInputs = (previous: ReplayerInputs, next: ReplayerInputs): Partial<
  *
  * @example
  * ```html
- * <ao-replayer #replayer [replay]="rxdb.replay" [sessionId]="sessionId" (aoCommitRestore)="onRestore($event)" />
+ * <ao-replayer #replayer [replay]="rx.replay" [sessionId]="sessionId" (aoCommitRestore)="onRestore($event)" />
  * <button (click)="replayer.play()">播放</button>
  * ```
  */
@@ -60,7 +60,7 @@ export class ReplayerComponent {
   // viewChild 不能用在 ES 私有字段上
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
 
-  /** 录制门面（`rxdb.replay`）。换实例会重新加载。 */
+  /** 录制门面（`rx.replay`）。换实例会重新加载。 */
   readonly replay = input.required<ReplayerOptions['replay']>();
   /** 要回放的会话。换会话会重新加载，不重建组件。 */
   readonly sessionId = input.required<string>();

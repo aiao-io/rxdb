@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 describe('树结构增量算法测试 - REMOVE 事件', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [MenuLarge],
@@ -20,15 +20,15 @@ describe('树结构增量算法测试 - REMOVE 事件', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter('pglite', db => {
-      return new RxDBAdapterPGlite(db, {
+    rx.adapter('pglite', db => {
+      return new AiaoRxAdapterPGlite(db, {
         store: 'memory'
       });
     });
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.init();
+    adapter = await rx.getAdapter('pglite');
+    rx.init();
   });
 
   afterEach(async () => {
@@ -36,7 +36,7 @@ describe('树结构增量算法测试 - REMOVE 事件', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('findDescendants - 删除增量更新', () => {

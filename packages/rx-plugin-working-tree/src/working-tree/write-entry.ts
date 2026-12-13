@@ -13,7 +13,7 @@
  * 摊到每次 `save()` 上会顶穿 SC-001 的 100 ms 预算。见规则 4。
  */
 
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { CommitErrorCode } from '../commit/commit-error-codes.js';
 import type { WriteEntryOrigin } from './write-entry-matrix.js';
 
@@ -61,7 +61,7 @@ export interface CapturedWrite {
   /** 所属事务；无显式事务时为 `null` */
   readonly transactionId: string | null;
 
-  /** 触发这次捕获的 `RxDBChange`；**仅诊断**，不得作为重放数据来源 */
+  /** 触发这次捕获的 `AiaoRxChange`；**仅诊断**，不得作为重放数据来源 */
   readonly sourceChangeId: number | null;
 }
 
@@ -278,7 +278,7 @@ export interface ActiveBranchToken {
  * @remarks
  * 比 {@link ActiveBranchToken} 松一格，松的正是 `branchId`：写路径的调用方交的是完整捕获值
  * （`ActiveBranchToken` 直接可赋值过来），而 `switchBranch(branchId, options)` 的调用方
- * 经公开入口 `RxDBBranchSwitchPreconditions` 只交得出 `expectedActivationRevision`
+ * 经公开入口 `AiaoRxBranchSwitchPreconditions` 只交得出 `expectedActivationRevision`
  * 一个数——那个形状被一条「不多不少就这两个字段」的类型断言钉住，里面没有分支这一格。
  *
  * **`null` 写的是「没表态」，不是「不知道」。** 此前那一处拿库里**当前**的 branchId 去补，
@@ -361,7 +361,7 @@ export interface WorkingTreeCapturePort {
  * 抛出时业务表**零变化**：校验排在业务写入之前，不是写完再回滚。
  * 处理方式是让用户知道分支已被切换，然后用新分支重新读取实体——而不是重试同一笔写入。
  */
-export class StaleActiveBranchError extends RxDBError {
+export class StaleActiveBranchError extends AiaoRxError {
   /** 稳定错误码，见 {@link CommitErrorCode.stale_active_branch} */
   readonly code = CommitErrorCode.stale_active_branch;
 

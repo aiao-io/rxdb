@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -36,19 +36,19 @@ const FULL_COLUMNS = [
 ];
 
 describe('findNeighbors 结果行守卫（GRAPH-009）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let repo: SqliteGraphRepository<typeof GuardNode>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_guard_' + Math.random().toString(36).substring(7),
       entities: [GuardNode],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     repo = adapter.getRepository(GuardNode);
   });
 

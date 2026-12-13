@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe, CommonModule } from '@angular/common';
@@ -59,8 +59,8 @@ import { FILE_ENTITY_CLASS, FILE_HISTORY, TreeFileLazyStore } from './file-manag
     {
       provide: FILE_HISTORY,
       useFactory: () => {
-        const rxdb = inject(RxDB);
-        return rxdb.versionManager.history(SortableFileLarge);
+        const rx = inject(AiaoRx);
+        return rx.versionManager.history(SortableFileLarge);
       }
     }
   ]

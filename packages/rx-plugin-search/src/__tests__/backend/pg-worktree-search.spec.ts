@@ -7,11 +7,11 @@
  * 与适配器删表集的找法相同（`wt_` 的下划线在 `LIKE` 里是通配符，所以用 `right()` 比）。
  */
 
-import { RxDB, SyncType, type WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, SyncType, type WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，适配器本体在下面按需 `import()`。
-import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import type { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
-import type { RxDBPluginSearch } from '../../plugin.js';
+import type { AiaoRxPluginSearch } from '../../plugin.js';
 import {
   searchPluginForWorktreeSuite,
   WorktreeSearchNote,
@@ -39,28 +39,28 @@ const FTS_OBJECTS_SQL = [
 const SCHEMAS_SQL = `SELECT 'schema:' || nspname AS name FROM pg_namespace WHERE right(nspname, length($1::text)) = $1::text`;
 
 const openPgHarness = async (): Promise<WorktreeSearchHarness> => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `pg-worktree-search-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     context: { userId: 'tester' },
     entities: [WorktreeSearchNote],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterPGlite | undefined;
-  rxdb.adapter('pglite', async db => {
-    const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
+  let adapter: AiaoRxAdapterPGlite | undefined;
+  rx.adapter('pglite', async db => {
+    const { AiaoRxAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
     adapter = new PGliteAdapter(db, { store: 'memory' });
     return adapter;
   });
-  rxdb.use(searchPluginForWorktreeSuite);
-  await rxdb.connect('pglite');
-  await (rxdb.getPlugins('search')[0] as RxDBPluginSearch).ready;
+  rx.use(searchPluginForWorktreeSuite);
+  await rx.connect('pglite');
+  await (rx.getPlugins('search')[0] as AiaoRxPluginSearch).ready;
   const namesOf = async (sql: string, tableSet: WorktreeTableSet): Promise<readonly string[]> =>
     (await adapter!.rawQuery(sql, [`$${tableSet.suffix}`])).rows.map(row => String(row[0])).sort();
   return {
-    rxdb,
+    rx,
     ftsObjectsOf: tableSet => namesOf(FTS_OBJECTS_SQL, tableSet),
     leftoversOf: tableSet => namesOf(SCHEMAS_SQL, tableSet),
-    cleanup: () => rxdb.disconnectAll()
+    cleanup: () => rx.disconnectAll()
   };
 };
 

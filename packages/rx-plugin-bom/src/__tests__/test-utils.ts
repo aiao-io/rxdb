@@ -1,22 +1,22 @@
 /**
- * @fileoverview BOM 插件测试装配：wa-sqlite 与 pglite 双后端各建一个已装插件的 RxDB。
+ * @fileoverview BOM 插件测试装配：wa-sqlite 与 pglite 双后端各建一个已装插件的 AiaoRx。
  */
 
 import {
+  AiaoRx,
   EntityType,
-  RxDB,
   SyncType,
   type AdapterRepositoryConstructor,
   type EntityStorageOverride,
-  type IRxDBAdapter,
+  type IAiaoRxAdapter,
   type MigrationType,
   type RawQueryResult,
   type TransactionFun
 } from '@aiao/rx';
-import { PGliteRepository, RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterPGlite, PGliteRepository } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { BOM_ENTITIES, BomItem } from '../entities.js';
-import { rxDBPluginBom } from '../plugin.js';
+import { aiaoRxPluginBom } from '../plugin.js';
 import { loadHistory } from '../resolve/history-loader.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -25,10 +25,10 @@ export type BomTestBackend = 'wa-sqlite' | 'pglite';
 /** 两个真实后端共有的测试门面，保留事务结果推断与本地备份能力。 */
 export interface BomTestAdapter
   extends
-    Pick<RxDBAdapterPGlite, 'backup' | 'checkEntityConstraints' | 'mergeChanges'>,
-    Pick<IRxDBAdapter, 'getRepository'> {
+    Pick<AiaoRxAdapterPGlite, 'backup' | 'checkEntityConstraints' | 'mergeChanges'>,
+    Pick<IAiaoRxAdapter, 'getRepository'> {
   readonly name: string;
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   transaction<T extends TransactionFun>(fun: T, transactionLog?: boolean): Promise<Awaited<ReturnType<T>>>;
   bootstrapTransaction<T extends TransactionFun>(fun: T, transactionLog?: boolean): Promise<Awaited<ReturnType<T>>>;
   rawQuery(sql: string, params?: unknown[]): Promise<RawQueryResult>;
@@ -43,26 +43,26 @@ export const createBomTestAdapter = async (
     persistent?: boolean;
     migrations?: MigrationType[];
     entityStorage?: readonly EntityStorageOverride[];
-    configure?: (db: RxDB) => void;
+    configure?: (db: AiaoRx) => void;
     deferConnect?: boolean;
   } = {}
 ): Promise<BomTestAdapter> => {
   // 固定 dbName 用于「两个连接同一份存储」的快照一致性场景；persistent 走 IDBBatchAtomicVFS
   // （按名共享），memory 走 MemoryAsyncVFS（按实例独立）
   const dbName = options.dbName ?? `bom-test-${backend}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     migrations: options.migrations,
     entityStorage: options.entityStorage,
     entities: [...entities],
     sync: { local: { adapter: backend }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginBom);
-  options.configure?.(rxdb);
+  rx.use(aiaoRxPluginBom);
+  options.configure?.(rx);
   let adapter: BomTestAdapter;
-  rxdb.adapter(backend, db => {
+  rx.adapter(backend, db => {
     if (backend === 'wa-sqlite') {
-      const sqlite = new RxDBAdapterWaSqlite(db, {
+      const sqlite = new AiaoRxAdapterWaSqlite(db, {
         vfs: options.persistent ? 'IDBBatchAtomicVFS' : 'MemoryAsyncVFS',
         async: true,
         worker: false,
@@ -73,21 +73,21 @@ export const createBomTestAdapter = async (
       adapter = sqlite;
       return sqlite;
     }
-    const postgres = new RxDBAdapterPGlite(db, {
+    const postgres = new AiaoRxAdapterPGlite(db, {
       store: options.persistent ? 'idb' : 'memory',
-      repositories: { BomRepository: PGliteRepository as unknown as AdapterRepositoryConstructor<RxDBAdapterPGlite> }
+      repositories: { BomRepository: PGliteRepository as unknown as AdapterRepositoryConstructor<AiaoRxAdapterPGlite> }
     });
     adapter = postgres;
     return postgres;
   });
   if (options.deferConnect) {
-    await rxdb.getAdapter(backend);
+    await rx.getAdapter(backend);
     return adapter!;
   }
   try {
-    await rxdb.connect(backend);
+    await rx.connect(backend);
   } catch (failure) {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
     throw failure;
   }
   return adapter!;
@@ -95,10 +95,10 @@ export const createBomTestAdapter = async (
 
 /** 断开并释放测试数据库。 */
 export const disposeBomTestAdapter = async (adapter: BomTestAdapter): Promise<void> => {
-  await adapter.rxdb.disconnectAll();
+  await adapter.rx.disconnectAll();
 };
 
-export { rxDBPluginBom };
+export { aiaoRxPluginBom };
 
 // -----------------------------------------------------[ 数量展开 fixture ]
 
@@ -186,21 +186,21 @@ export const buildQuantityFixture = async (
 
 /** 建一个不装 BOM 插件、不含任何 BOM 实体的持久库并关闭，模拟引入 BOM 之前的应用版本。 */
 export const createPlainPersistentDatabase = async (backend: BomTestBackend, dbName: string): Promise<void> => {
-  const rxdb = new RxDB({ dbName, entities: [], sync: { local: { adapter: backend }, type: SyncType.None } });
-  rxdb.adapter(backend, db =>
+  const rx = new AiaoRx({ dbName, entities: [], sync: { local: { adapter: backend }, type: SyncType.None } });
+  rx.adapter(backend, db =>
     backend === 'wa-sqlite' ?
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         worker: false,
         wasmPath: asyncWasmPath,
         batchTimeout: 1
       })
-    : new RxDBAdapterPGlite(db, { store: 'idb' })
+    : new AiaoRxAdapterPGlite(db, { store: 'idb' })
   );
   try {
-    await rxdb.connect(backend);
+    await rx.connect(backend);
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 };

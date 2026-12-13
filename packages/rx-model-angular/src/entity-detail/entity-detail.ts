@@ -1,4 +1,4 @@
-import { getEntityMetadata, RelationKind, RxDB, type EntityMetadata, type EntityType } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, RelationKind, type EntityMetadata, type EntityType } from '@aiao/rx';
 import type {
   DetailTab,
   DetailTableTab,
@@ -105,7 +105,7 @@ const loadErrorMessage = (error: unknown): string =>
  * 关系 Tab 内嵌的实体列表可继续打开子实体详情对话框（套娃），由 `editChain` 阻断环。
  */
 @Component({
-  selector: 'rxdb-entity-detail',
+  selector: 'rx-entity-detail',
   imports: [
     Button,
     EntityFormComponent,
@@ -127,7 +127,7 @@ export class EntityDetailComponent implements OnDestroy {
 
   readonly #dialogRef = inject(DialogRef, { optional: true });
   readonly #dialogData = inject(DIALOG_DATA, { optional: true }) as EntityDetailDialogData | null;
-  readonly #rxdb = inject(RxDB, { optional: true }) as RxDB | null;
+  readonly #rx = inject(AiaoRx, { optional: true }) as AiaoRx | null;
   readonly #errorHandler = inject(ErrorHandler);
 
   /** 创建模式下的草稿实体实例（立即创建，不保存） */
@@ -139,13 +139,13 @@ export class EntityDetailComponent implements OnDestroy {
 
   // 根据 namespace + name 查找对应实体类
   readonly #entityCls = computed<EntityType | null>(() => {
-    const rxdb = this.#rxdb;
-    if (!rxdb) return null;
+    const rx = this.#rx;
+    if (!rx) return null;
     const ns = this.namespace();
     const nm = this.name();
     if (!ns || !nm) return null;
     return (
-      rxdb.config.entities.find(cls => {
+      rx.config.entities.find(cls => {
         const meta = getEntityMetadata(cls);
         return meta.namespace === ns && meta.name === nm;
       }) ?? null
@@ -154,11 +154,11 @@ export class EntityDetailComponent implements OnDestroy {
 
   /** Dialog / metadata input 传入的实体类（根据 metadata 查找） */
   readonly #entityClsFromDialog = computed<EntityType | null>(() => {
-    const rxdb = this.#rxdb;
+    const rx = this.#rx;
     const meta = this.metadata() ?? this.#dialogData?.metadata;
-    if (!rxdb || !meta) return null;
+    if (!rx || !meta) return null;
     return (
-      rxdb.config.entities.find(cls => {
+      rx.config.entities.find(cls => {
         const m = getEntityMetadata(cls);
         return m.namespace === meta.namespace && m.name === meta.name;
       }) ?? null
@@ -203,11 +203,11 @@ export class EntityDetailComponent implements OnDestroy {
    */
   readonly #editGuard = computed(() => {
     const inst = this.#entityInstance();
-    return this.#rxdb && inst ? new EntityWriteGuard(this.#rxdb, inst, 'edit') : null;
+    return this.#rx && inst ? new EntityWriteGuard(this.#rx, inst, 'edit') : null;
   });
   readonly #draftGuard = computed(() => {
     const draft = this.draftEntitySignal();
-    return this.#rxdb && draft ? new EntityWriteGuard(this.#rxdb, draft, 'create') : null;
+    return this.#rx && draft ? new EntityWriteGuard(this.#rx, draft, 'create') : null;
   });
   /** 守卫是可变对象：选定、被拒之后递增，冲突区随之重算 */
   readonly #conflictRevision = signal(0);
@@ -250,7 +250,7 @@ export class EntityDetailComponent implements OnDestroy {
    * 没有注入数据库时无从加载，`entityId` 只随表单数据透传，不算等待。
    */
   protected readonly isEditPending = computed(
-    () => this.#rxdb !== null && !this.isCreateMode() && !!this.#editTarget().id && this.#entityInstance() === null
+    () => this.#rx !== null && !this.isCreateMode() && !!this.#editTarget().id && this.#entityInstance() === null
   );
 
   /** 写入冲突区：没有冲突时为 `null` */
@@ -666,10 +666,10 @@ export class EntityDetailComponent implements OnDestroy {
       this.#editGeneration++;
       this.#dirty.reset();
     });
-    const rxdb = this.#rxdb;
+    const rx = this.#rx;
     const { cls, id } = target;
-    if (!rxdb || !cls || !id) return;
-    const subscription = rxdb.entityManager
+    if (!rx || !cls || !id) return;
+    const subscription = rx.entityManager
       .getRepository(cls)
       .get(id)
       .subscribe({
@@ -697,8 +697,8 @@ export class EntityDetailComponent implements OnDestroy {
 
   /** 清理草稿实体缓存 */
   #cleanupDraftEntity(): void {
-    if (!this.#draftEntity || !this.#rxdb) return;
-    this.#rxdb.entityManager.removeEntityCache(this.#draftEntity);
+    if (!this.#draftEntity || !this.#rx) return;
+    this.#rx.entityManager.removeEntityCache(this.#draftEntity);
     this.#draftEntity = null;
     this.draftEntitySignal.set(null);
   }

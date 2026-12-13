@@ -7,7 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { dirname, resolve } from 'node:path';
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   BomHeader,
   BomInstanceNode,
@@ -76,7 +76,7 @@ const measure = async <T>(
   return measurement(name, budgetMs, samples);
 };
 
-const createDatabase = async (): Promise<RxDB> =>
+const createDatabase = async (): Promise<AiaoRx> =>
   (
     await createBomBenchmarkDatabase({
       prefix: 'bom-benchmark',
@@ -84,7 +84,7 @@ const createDatabase = async (): Promise<RxDB> =>
     })
   ).db;
 
-const seedReadFixture = async (rxdb: RxDB) => {
+const seedReadFixture = async (rx: AiaoRx) => {
   const parent = new BomItem();
   parent.itemNo = 'BENCH-PARENT';
   await parent.save();
@@ -92,7 +92,7 @@ const seedReadFixture = async (rxdb: RxDB) => {
   child.itemNo = 'BENCH-CHILD';
   await child.save();
   const revisionId = crypto.randomUUID();
-  await rxdb.bom.loadHistory({
+  await rx.bom.loadHistory({
     batchNo: 'bom-benchmark-seed',
     revisions: [{ id: revisionId, itemId: parent.id, revisionNo: 'A', effectiveFrom: AS_OF }],
     headers: [
@@ -143,23 +143,23 @@ const importPayload = (prefix: string, lines: number): Record<string, unknown>[]
   return records;
 };
 
-const assertImported = (result: Awaited<ReturnType<RxDB['bom']['importBomDraft']>>): void => {
+const assertImported = (result: Awaited<ReturnType<AiaoRx['bom']['importBomDraft']>>): void => {
   if (!result.committed || result.diagnostics.length > 0 || result.headerIds.length !== 1) {
     throw new Error(`BOM 导入基准失败：${JSON.stringify(result)}`);
   }
 };
 
 const measureInstances = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   fixture: Awaited<ReturnType<typeof seedReadFixture>>
 ): Promise<Measurement[]> => {
   const childRevisionId = crypto.randomUUID();
-  await rxdb.bom.loadHistory({
+  await rx.bom.loadHistory({
     batchNo: 'bom-benchmark-instance-revision',
     revisions: [{ id: childRevisionId, itemId: fixture.child.id, revisionNo: 'A', effectiveFrom: AS_OF }],
     headers: []
   });
-  const resolved = await rxdb.bom.resolve(
+  const resolved = await rx.bom.resolve(
     { bomType: 'ebom', orgId: ORG_ID, asOfDate: AS_OF },
     { parentItemId: fixture.parent.id }
   );
@@ -184,7 +184,7 @@ const measureInstances = async (
   const expand = await measure(
     'expandInstance',
     QUERY_BUDGET_MS,
-    () => () => rxdb.bom.expandInstance(root.id, { asOfDate: AS_OF }),
+    () => () => rx.bom.expandInstance(root.id, { asOfDate: AS_OF }),
     result => {
       if (result.nodes.length !== INSTANCE_NODES || result.truncated) throw new Error('实例展开基准结构不完整');
     }
@@ -192,7 +192,7 @@ const measureInstances = async (
   const trace = await measure(
     'whereUsedInstance',
     QUERY_BUDGET_MS,
-    () => () => rxdb.bom.whereUsedInstance({ serialNumber: 'BENCH-INSTANCE-PART-0' }, { asOfDate: AS_OF }),
+    () => () => rx.bom.whereUsedInstance({ serialNumber: 'BENCH-INSTANCE-PART-0' }, { asOfDate: AS_OF }),
     result => {
       if (result.matches.length !== 1 || result.matches[0].path.length !== 2 || result.truncated) {
         throw new Error('实例序列号反查未命中唯一整机路径');
@@ -230,10 +230,10 @@ const assertViewSnapshot = (snapshot: BomViewSnapshot): void => {
   }
 };
 
-const measureViewWrites = async (rxdb: RxDB, fixture: Awaited<ReturnType<typeof loadBomViewFixture>>) => {
+const measureViewWrites = async (rx: AiaoRx, fixture: Awaited<ReturnType<typeof loadBomViewFixture>>) => {
   const input = fixture.inputFor('performance');
   const changes = new ReplaySubject<BomViewSnapshot>(1);
-  const subscription = rxdb.bom.watchView(input).subscribe({
+  const subscription = rx.bom.watchView(input).subscribe({
     next: snapshot => changes.next(snapshot),
     error: (failure: unknown) => changes.error(failure)
   });
@@ -249,7 +249,7 @@ const measureViewWrites = async (rxdb: RxDB, fixture: Awaited<ReturnType<typeof 
         )
       )
     );
-    const repository = rxdb.entityManager.getRepository(BomItem);
+    const repository = rx.entityManager.getRepository(BomItem);
     const item = await firstValueFrom(repository.get(fixture.ids.items.performance));
     for (let iteration = 0; iteration < WARMUP + SAMPLES; iteration += 1) {
       const description = `BOM 活视图性能样本 ${iteration}`;
@@ -291,23 +291,23 @@ const measureViewWrites = async (rxdb: RxDB, fixture: Awaited<ReturnType<typeof 
 };
 
 const measureView = async () => {
-  const rxdb = await createDatabase();
+  const rx = await createDatabase();
   try {
-    const fixture = await loadBomViewFixture(rxdb);
+    const fixture = await loadBomViewFixture(rx);
     const input = fixture.inputFor('performance');
     const query = await measure(
       'watchViewRecreatedTask',
       QUERY_BUDGET_MS,
       () => () =>
         firstValueFrom(
-          rxdb.bom.watchView(input).pipe(
+          rx.bom.watchView(input).pipe(
             filter(snapshot => !snapshot.refreshing),
             timeout(10_000)
           )
         ),
       assertViewSnapshot
     );
-    const writes = await measureViewWrites(rxdb, fixture);
+    const writes = await measureViewWrites(rx, fixture);
     return {
       fixture: {
         source: 'loadBomViewFixture(db).inputFor(performance)',
@@ -342,21 +342,21 @@ const measureView = async () => {
       }
     };
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 };
 
 const run = async () => {
-  const rxdb = await createDatabase();
+  const rx = await createDatabase();
   try {
-    const fixture = await seedReadFixture(rxdb);
+    const fixture = await seedReadFixture(rx);
     const context = { bomType: 'ebom' as const, orgId: ORG_ID, asOfDate: AS_OF, alternativeNo: 1 };
     const target = { parentItemId: fixture.parent.id };
     const explosionOptions = { plannedQty: { value: '1', uom: 'pcs' } };
     const resolveMetric = await measure(
       'resolve',
       QUERY_BUDGET_MS,
-      () => () => rxdb.bom.resolve(context, target),
+      () => () => rx.bom.resolve(context, target),
       result => {
         if (result.occurrences.length !== READ_LINES || result.manifest.unresolved.length > 0)
           throw new Error('解析基准的发生项计数或完整性不符');
@@ -365,7 +365,7 @@ const run = async () => {
     const explodeMetric = await measure(
       'explode',
       QUERY_BUDGET_MS,
-      () => () => rxdb.bom.explodeBom(context, target, explosionOptions),
+      () => () => rx.bom.explodeBom(context, target, explosionOptions),
       result => {
         if (
           result.requirementLines.length !== READ_LINES ||
@@ -378,7 +378,7 @@ const run = async () => {
     const exportMetric = await measure(
       'export',
       QUERY_BUDGET_MS,
-      () => () => rxdb.bom.exportBom(context, target, explosionOptions),
+      () => () => rx.bom.exportBom(context, target, explosionOptions),
       result => {
         if (result.occurrences.length !== READ_LINES) throw new Error('导出基准的发生项计数不符');
       }
@@ -413,14 +413,14 @@ const run = async () => {
       }
     );
 
-    const instanceMetrics = await measureInstances(rxdb, fixture);
+    const instanceMetrics = await measureInstances(rx, fixture);
 
     for (let iteration = 0; iteration < WARMUP; iteration += 1) {
-      assertImported(await rxdb.bom.importBomDraft(importPayload(`WARMUP-${iteration}`, 1)));
+      assertImported(await rx.bom.importBomDraft(importPayload(`WARMUP-${iteration}`, 1)));
     }
     const payload = importPayload('THOUSAND', IMPORT_LINES);
     const importStart = performance.now();
-    const imported = await rxdb.bom.importBomDraft(payload);
+    const imported = await rx.bom.importBomDraft(payload);
     const importMs = performance.now() - importStart;
     assertImported(imported);
     const view = await measureView();
@@ -473,7 +473,7 @@ const run = async () => {
       }
     };
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 };
 

@@ -79,7 +79,7 @@ const injectAfterFirstRead = (
   return {
     target: {
       name: adapter.name,
-      rxdb: adapter.rxdb,
+      rx: adapter.rx,
       transaction: async <T extends TransactionFun>(
         fun: T,
         transactionLog?: boolean

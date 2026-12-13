@@ -4,7 +4,7 @@
  * 与 `../encrypted/types.ts`、`../transaction/types.ts` 同一口径：只声明**结构类型**，
  * 不 import 任何具体 adapter 包 —— PGlite 与 sqlite-core 系不共享基类，却必须满足同一契约。
  */
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 
 /** 建库参数。`dbName` 由套件生成，保证每个用例都是全新的空库。 */
 export interface TreeUniqueSuiteDatabaseOptions {
@@ -17,7 +17,7 @@ export interface TreeUniqueSuiteDatabaseOptions {
 /** 工厂交回给套件的一次性数据库句柄。 */
 export interface TreeUniqueSuiteDatabase {
   /** 已经 `connect()` 完成的实例。 */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   /**
    * 直接数表里的行数。
    *

@@ -3,8 +3,8 @@
  * `@aiao/rx-plugin-sync` —— 推拉同步、冲突处理与仓库依赖序。
  *
  * @remarks
- * 核心 `@aiao/rx` 只保留**原语**：`RxDBSync` 水位表、变更编解码、冲突模型
- * （`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：
+ * 核心 `@aiao/rx` 只保留**原语**：`AiaoRxSync` 水位表、变更编解码、冲突模型
+ * （`ConflictResolution` / `AiaoRxConflictError`）与同步资格判定。搬进本包的是**消费者**：
  * 整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与出站队列。
  *
  * US-025 阶段 D 之前这些入口挂在 `@aiao/rx-plugin-history` 的 `VersionManager` 上。
@@ -16,14 +16,14 @@
  *
  * @example
  * ```ts
- * import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
- * import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+ * import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+ * import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
  *
- * rxdb.use(rxDBPluginHistory);
- * rxdb.use(rxDBPluginSync);
- * await rxdb.connect();
+ * rx.use(aiaoRxPluginHistory);
+ * rx.use(aiaoRxPluginSync);
+ * await rx.connect();
  *
- * await rxdb.syncManager.sync();
+ * await rx.syncManager.sync();
  * ```
  */
 export * from './plugin.js';
@@ -38,9 +38,9 @@ export type { CleanupExpiredOptions, CleanupExpiredResult } from './cleanup-expi
 // `SyncManager.getRepositoryDependencyGraph()` 的返回值，连同图上的外键与环（US-038）。图的构建函数是内部实现。
 export type { DependencyCycle, DependencyForeignKey, DependencyGraph } from './dependency-graph.js';
 // 分区清理时还被本地别的行经外键引用、暂时留在本机的行，进拉取结果的 `failures`（US-033）。
-export { RxDBBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
+export { AiaoRxBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
 // 外键成环的仓库推拉不了时进 `failures` 的错误（US-038）。
-export { RxDBForeignKeyCycleError, type RxDBForeignKeyCycleReason } from './foreign-key-cycle-error.js';
+export { AiaoRxForeignKeyCycleError, type AiaoRxForeignKeyCycleReason } from './foreign-key-cycle-error.js';
 // `SyncManager.getAllRepositorySyncStatus()` 的可选过滤器。
 export type { GetAllRepositorySyncStatusFilter } from './get-all-repository-sync-status.js';
 // `getRepositorySyncStatus()` 的返回值。
@@ -65,7 +65,7 @@ export { queryCacheEntityIdentifier } from './query-cache-entity-identifier.js';
 // 元素类型），自由函数收回。
 export type { SyncBranchSkipReason, SyncBranchesResult } from './sync-branches.js';
 // 实例由插件装配，用户不自己 new，因此只转类型不转类。
-export { RxDBSyncBucketProgress, RxDBSyncBucketRow, RxDBSyncIdentityBinding } from './scoped-sync.entity.js';
+export { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow, AiaoRxSyncIdentityBinding } from './scoped-sync.entity.js';
 export {
   IdentityMismatchError,
   canonicalize,

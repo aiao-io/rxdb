@@ -20,7 +20,7 @@
  * class Product { ... }
  *
  * // 使用方式与普通 Repository 一致
- * const products = await firstValueFrom(rxdb.getRepository(Product).find({ where: ... }));
+ * const products = await firstValueFrom(rx.getRepository(Product).find({ where: ... }));
  * ```
  */
 

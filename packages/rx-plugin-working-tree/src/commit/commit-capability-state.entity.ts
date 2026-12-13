@@ -30,7 +30,7 @@ export const COMMIT_PROTOCOL_VERSION = 1;
  * 提交图结构版本
  *
  * @remarks
- * 与 `RX_SYSTEM_SCHEMA_VERSION` **不是**同一个号：后者覆盖 RxDB 全部系统表，
+ * 与 `RX_SYSTEM_SCHEMA_VERSION` **不是**同一个号：后者覆盖 AiaoRx 全部系统表，
  * 任何一张系统表的形状变动都会推高它；本号只跟着提交图自己的物理形状走。
  */
 export const COMMIT_GRAPH_SCHEMA_VERSION = 1;
@@ -42,7 +42,7 @@ export const COMMIT_GRAPH_SCHEMA_VERSION = 1;
  * - **启用是一次 CAS**：`UPDATE … SET enabled = true WHERE id = 'default' AND enabled = false`。
  *   重复启用命中 0 行 = 幂等，不报错、不重置版本字段。
  * - 启用后 `protocolVersion` / `schemaVersion` / `codecVersion` 只读；每个 writer 连接时读本行
- *   与进程常量比对，任一不匹配按既有 `UnsupportedRxDBSystemVersionError` 语义 fail-closed。
+ *   与进程常量比对，任一不匹配按既有 `UnsupportedAiaoRxSystemVersionError` 语义 fail-closed。
  * - `enabled = false` 时全部捕获与门禁短路，对应 FR-046 的**零行为差异**。
  *
  * @see {@link COMMIT_CAPABILITY_STATE_ID}
@@ -112,7 +112,7 @@ export class CommitCapabilityState {
    * 与 `RX_CHANGE_CODEC_VERSION` 对齐的编解码版本
    *
    * @remarks
-   * 不一致时按既有 `UnsupportedRxDBSystemVersionError` 口径拒绝，**不做降级读取**。
+   * 不一致时按既有 `UnsupportedAiaoRxSystemVersionError` 口径拒绝，**不做降级读取**。
    */
   codecVersion!: number;
 

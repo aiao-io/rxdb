@@ -15,11 +15,11 @@
 
 import type { EntityMetadata } from '@aiao/rx';
 import {
-  decodeRxDBChangeEntityId,
-  decodeRxDBChangePatch,
+  AiaoRxError,
+  decodeAiaoRxChangeEntityId,
+  decodeAiaoRxChangePatch,
   deterministicStringify,
-  RelationKind,
-  RxDBError
+  RelationKind
 } from '@aiao/rx';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
@@ -61,14 +61,14 @@ export type WorkingTreeEntityMetadataSource = (namespace: string, entity: string
 /**
  * 校验上限
  *
- * @throws {@link RxDBError} 条数不是正整数，或字节数给了却不是正数
+ * @throws {@link AiaoRxError} 条数不是正整数，或字节数给了却不是正数
  */
 export const assertCommitLimit = (limit: WorkingTreeCommitLimit): void => {
   if (!Number.isSafeInteger(limit.maxEntries) || limit.maxEntries < 1) {
-    throw new RxDBError(`拆分提交的条数上限必须是正整数，收到 ${String(limit.maxEntries)}`);
+    throw new AiaoRxError(`拆分提交的条数上限必须是正整数，收到 ${String(limit.maxEntries)}`);
   }
   if (limit.maxBytes !== undefined && !(limit.maxBytes > 0)) {
-    throw new RxDBError(`拆分提交的字节上限必须是正数，收到 ${String(limit.maxBytes)}`);
+    throw new AiaoRxError(`拆分提交的字节上限必须是正数，收到 ${String(limit.maxBytes)}`);
   }
 };
 
@@ -211,9 +211,9 @@ export const batchRowOf = (
   metadataOf: WorkingTreeEntityMetadataSource,
   current: RowValues | undefined
 ): BatchRow => {
-  const id = decodeRxDBChangeEntityId(entry.entityId);
+  const id = decodeAiaoRxChangeEntityId(entry.entityId);
   const rowOf = (patch: RowValues | null): RowValues | null => {
-    const decoded = decodeRxDBChangePatch(metadata, patch, (entity, namespace) => metadataOf(namespace, entity));
+    const decoded = decodeAiaoRxChangePatch(metadata, patch, (entity, namespace) => metadataOf(namespace, entity));
     return decoded === null ? null : { ...current, ...decoded, id };
   };
   return { entry, before: rowOf(entry.inversePatch), after: rowOf(entry.patch) };
@@ -252,7 +252,7 @@ const orderNodes = (nodes: readonly DependencyNode[]): WorkingTreeEntry[] => {
     }
   }
   if (ordered.length !== nodes.length) {
-    throw new RxDBError('工作树存在循环引用或唯一键循环转让，无法拆成依赖顺序有效的提交');
+    throw new AiaoRxError('工作树存在循环引用或唯一键循环转让，无法拆成依赖顺序有效的提交');
   }
   return ordered;
 };
@@ -265,7 +265,7 @@ const orderNodes = (nodes: readonly DependencyNode[]): WorkingTreeEntry[] => {
  * @param currentOf - 需要补齐复合键或索引条件时已读出的当前行
  * @param memberships - 改动前后落入的各个条件唯一索引
  * @returns 依赖排在接手其数据的条目前的顺序
- * @throws {@link RxDBError} 条目的依赖成环
+ * @throws {@link AiaoRxError} 条目的依赖成环
  */
 export const planCommitBatches = (
   entries: readonly WorkingTreeEntry[],
@@ -359,7 +359,7 @@ export const splitCommitBatches = (
   for (const entry of ordered) {
     const size = byteLimit === undefined ? 0 : estimateChangeUnitBytes(unitOf(entry));
     if (byteLimit !== undefined && size > byteLimit) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `变更单元 ${entry.namespace}:${entry.entity}#${entry.entityId} 自己就超过了单个提交的字节上限 ${byteLimit}，无法拆分`
       );
     }

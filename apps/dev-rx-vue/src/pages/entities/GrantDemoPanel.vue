@@ -2,10 +2,10 @@
 /**
  * 授权快照演示面板（US-029）：出在演示实体 `TenantNote` 的列表上方
  *
- * 状态文字随 `rxdb.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
+ * 状态文字随 `rx.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
  */
 import { useI18n } from '@aiao/rx-i18n-vue';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { computed, shallowRef, watchEffect } from 'vue';
 import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, type GrantPreset } from './grant-demo';
 
@@ -15,11 +15,11 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 
-const snapshot = shallowRef(rxdb.grants.snapshot);
+const snapshot = shallowRef(rx.grants.snapshot);
 watchEffect(onCleanup => {
-  const subscription = rxdb.grants.snapshot$.subscribe(next => (snapshot.value = next));
+  const subscription = rx.grants.snapshot$.subscribe(next => (snapshot.value = next));
   onCleanup(() => subscription.unsubscribe());
 });
 
@@ -27,10 +27,10 @@ watchEffect(onCleanup => {
 const status = computed(() => describeSnapshot(snapshot.value));
 
 /** 经本地适配器落 a、b 各一行（系统写） */
-const seed = (): Promise<void> => seedScopedRows(rxdb, props.target);
+const seed = (): Promise<void> => seedScopedRows(rx, props.target);
 
 /** 设入一组演示授权 */
-const apply = (preset: GrantPreset): Promise<void> => rxdb.grants.set(grantPreset(preset, props.target.scope));
+const apply = (preset: GrantPreset): Promise<void> => rx.grants.set(grantPreset(preset, props.target.scope));
 </script>
 
 <template>

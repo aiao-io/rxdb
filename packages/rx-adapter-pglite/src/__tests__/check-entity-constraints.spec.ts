@@ -8,6 +8,8 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxConstraintDriftError,
   compileCheckConstraint,
   compileConditionalUniqueIndex,
   compileExclusionConstraint,
@@ -16,15 +18,13 @@ import {
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBConstraintDriftError,
   SyncType,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { PGliteClient, type IPGliteClient } from '../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /**
@@ -65,25 +65,25 @@ const qtyConstraintName = (): string => {
 
 const openDatabase = async (
   entities: readonly EntityType[] = [DriftChecked as EntityType]
-): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite; dispose: () => Promise<void> }> => {
-  let adapter: RxDBAdapterPGlite | undefined;
-  const rxdb = new RxDB({
+): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite; dispose: () => Promise<void> }> => {
+  let adapter: AiaoRxAdapterPGlite | undefined;
+  const rx = new AiaoRx({
     dbName: `drift-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     context: { userId: 'userId' },
     entities: [...entities],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', async database => {
-    adapter = new RxDBAdapterPGlite(database, { store: 'memory' });
+  rx.adapter('pglite', async database => {
+    adapter = new AiaoRxAdapterPGlite(database, { store: 'memory' });
     return adapter;
   });
-  await rxdb.connect('pglite');
+  await rx.connect('pglite');
   if (!adapter) throw new Error('adapter not created');
   return {
-    rxdb,
+    rx,
     adapter,
     dispose: async () => {
-      await rxdb.disconnectAll().catch(() => undefined);
+      await rx.disconnectAll().catch(() => undefined);
     }
   };
 };
@@ -98,7 +98,7 @@ describe('PGlite 漂移检查（AC#10 / #11 / #16）', () => {
     }
   });
 
-  it('AC#10：库里缺一条 CHECK → 抛 RxDBConstraintDriftError 列出缺失，不自动补建', async () => {
+  it('AC#10：库里缺一条 CHECK → 抛 AiaoRxConstraintDriftError 列出缺失，不自动补建', async () => {
     const { adapter, dispose } = await openDatabase();
     try {
       const name = qtyConstraintName();
@@ -109,8 +109,8 @@ describe('PGlite 漂移检查（AC#10 / #11 / #16）', () => {
         await adapter.checkEntityConstraints([DriftChecked as EntityType]);
         expect.unreachable('漂移应当抛错');
       } catch (error) {
-        expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-        const drift = error as RxDBConstraintDriftError;
+        expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.entity).toBe('DriftChecked');
         expect(drift.missing).toEqual([name]);
         expect(drift.extra).toEqual([]);
@@ -134,7 +134,7 @@ describe('PGlite 漂移检查（AC#10 / #11 / #16）', () => {
         await adapter.checkEntityConstraints([DriftChecked as EntityType]);
         expect.unreachable('漂移应当抛错');
       } catch (error) {
-        const drift = error as RxDBConstraintDriftError;
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.missing).toEqual([]);
         expect(drift.extra).toEqual(['ck_DriftChecked_stale_0badc0de']);
       }
@@ -156,7 +156,7 @@ describe('PGlite 漂移检查（AC#10 / #11 / #16）', () => {
         await adapter.checkEntityConstraints([DriftChecked as EntityType]);
         expect.unreachable('漂移应当抛错');
       } catch (error) {
-        const drift = error as RxDBConstraintDriftError;
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.missing).toEqual([name]);
         expect(drift.extra).toEqual(['ck_DriftChecked_qty_positive_deadbeef']);
       }
@@ -175,8 +175,8 @@ describe('PGlite 漂移检查（AC#10 / #11 / #16）', () => {
         await adapter.checkEntityConstraints([DriftChecked as EntityType]);
         expect.unreachable('表缺失应当报漂移');
       } catch (error) {
-        expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-        const drift = error as RxDBConstraintDriftError;
+        expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.tableMissing).toBe(true);
         expect(drift.missing).toEqual([name]);
         expect(drift.message).toContain('missing from the database catalog');
@@ -249,8 +249,8 @@ describe('PGlite 漂移检查：条件唯一索引与区间排他（阶段 B / C
         await adapter.checkEntityConstraints([DriftRanged as EntityType]);
         expect.unreachable('漂移应当抛错');
       } catch (error) {
-        expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-        const drift = error as RxDBConstraintDriftError;
+        expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.missing).toEqual([unique]);
         expect(drift.extra).toEqual([]);
       }
@@ -269,7 +269,7 @@ describe('PGlite 漂移检查：条件唯一索引与区间排他（阶段 B / C
         await adapter.checkEntityConstraints([DriftRanged as EntityType]);
         expect.unreachable('漂移应当抛错');
       } catch (error) {
-        const drift = error as RxDBConstraintDriftError;
+        const drift = error as AiaoRxConstraintDriftError;
         expect(drift.missing).toEqual([exclusion]);
         expect(drift.extra).toEqual(['uq_DriftRanged_stale_0badc0de']);
       }
@@ -281,28 +281,28 @@ describe('PGlite 漂移检查：条件唯一索引与区间排他（阶段 B / C
 
 describe('PGlite 运行时没装载 btree_gist（桌面宿主自建 PGlite 的形态）', () => {
   /** 换掉客户端、不装载服务端扩展：模拟 Electron 主进程建的 PGlite 漏装 btree_gist。 */
-  class AdapterWithoutServerExtensions extends RxDBAdapterPGlite {
+  class AdapterWithoutServerExtensions extends AiaoRxAdapterPGlite {
     protected override createClient(): IPGliteClient {
       return new PGliteClient();
     }
   }
 
   it('声明了区间排他时 connect() 显式失败并点名扩展（AC#6），不留到建表才报 SQL 错误', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `drift-no-gist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       context: { userId: 'userId' },
       entities: [DriftRanged as EntityType],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async database => new AdapterWithoutServerExtensions(database, { store: 'memory' }));
+    rx.adapter('pglite', async database => new AdapterWithoutServerExtensions(database, { store: 'memory' }));
     try {
-      await expect(rxdb.connect('pglite')).rejects.toMatchObject({
-        name: 'RxdbAdapterPGliteError',
+      await expect(rx.connect('pglite')).rejects.toMatchObject({
+        name: 'AiaoRxAdapterPGliteError',
         code: 'MISSING_SERVER_EXTENSION',
         message: expect.stringContaining('btree_gist')
       });
     } finally {
-      await rxdb.disconnectAll().catch(() => undefined);
+      await rx.disconnectAll().catch(() => undefined);
     }
   });
 });

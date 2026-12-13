@@ -1,10 +1,10 @@
-import type { RxDBEvent, RxDBEventMap } from '@aiao/rx';
+import type { AiaoRxEvent, AiaoRxEventMap } from '@aiao/rx';
 
 /**
- * 事件订阅清单：键穷尽 `RxDBEventMap`，值表示是否转发到 DevTools。
+ * 事件订阅清单：键穷尽 `AiaoRxEventMap`，值表示是否转发到 DevTools。
  *
  * @remarks
- * `satisfies Record<keyof RxDBEventMap, boolean>` 是这份清单的**编译期契约**：
+ * `satisfies Record<keyof AiaoRxEventMap, boolean>` 是这份清单的**编译期契约**：
  * 上游新增事件时本文件直接编译失败，而不是像手写字符串数组那样静默漏掉。
  * 此前漏掉的正是 `ENTITY_LOCAL_NEW`、`TRANSACTION_*` 与 `MERGE_BRANCH_*` 八项 ——
  * merge 失败「已部分应用、并未回滚」的诊断完全不到 DevTools。
@@ -41,22 +41,22 @@ export const RX_EVENT_SUBSCRIPTIONS = {
   REPOSITORY_SYNC_ERROR: true,
   REMOTE_ENTITY_INVALIDATED: true,
   CAPABILITY_ENABLED: true
-} as const satisfies Record<keyof RxDBEventMap, boolean>;
+} as const satisfies Record<keyof AiaoRxEventMap, boolean>;
 
 /** 实际订阅的事件类型（{@link RX_EVENT_SUBSCRIPTIONS} 中值为 `true` 的键）。 */
-export const RX_EVENT_TYPES: readonly (keyof RxDBEventMap)[] = (
-  Object.keys(RX_EVENT_SUBSCRIPTIONS) as (keyof RxDBEventMap)[]
+export const RX_EVENT_TYPES: readonly (keyof AiaoRxEventMap)[] = (
+  Object.keys(RX_EVENT_SUBSCRIPTIONS) as (keyof AiaoRxEventMap)[]
 ).filter(type => RX_EVENT_SUBSCRIPTIONS[type]);
 
 /**
  * 事件在遮罩 / 序列化路径上的记录视图。
  *
  * @remarks
- * `RxDBEvent` 是一组类实例的联合，TS 不认为它可赋给带索引签名的记录类型。
+ * `AiaoRxEvent` 是一组类实例的联合，TS 不认为它可赋给带索引签名的记录类型。
  * 遮罩逻辑必须按字段名动态读写（`entities` / `conflicts` / `patch` …），
  * 所以这里做一次显式转换并收口在 {@link toEventRecord}，不散落到各处。
  */
 export type EventRecord = { type: string } & Record<string, unknown>;
 
-/** 把 RxDB 事件转成记录视图。 */
-export const toEventRecord = (event: RxDBEvent): EventRecord => event as unknown as EventRecord;
+/** 把 AiaoRx 事件转成记录视图。 */
+export const toEventRecord = (event: AiaoRxEvent): EventRecord => event as unknown as EventRecord;

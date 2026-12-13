@@ -14,17 +14,17 @@
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { applyExternalEntityUpdate } from '../../query/merge-update.utils.js';
 import { QueryManager } from '../../repository/QueryManager.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import type { RxDBEntityLocalEventData } from '../../rx-events.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
+import type { AiaoRxEntityLocalEventData } from '../../rx-events.js';
 import { getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 @Entity({
   name: 'Node',
@@ -55,7 +55,7 @@ const mockAdapter = {
   getRepository: () => mockAdapter
 };
 
-const buildEvent = (patch: Record<string, unknown>, recordAt: Date): RxDBEntityLocalEventData<typeof Node> =>
+const buildEvent = (patch: Record<string, unknown>, recordAt: Date): AiaoRxEntityLocalEventData<typeof Node> =>
   ({
     type: 'INSERT',
     namespace: 'public',
@@ -64,26 +64,26 @@ const buildEvent = (patch: Record<string, unknown>, recordAt: Date): RxDBEntityL
     id: NODE_ID,
     patch,
     recordAt
-  }) as unknown as RxDBEntityLocalEventData<typeof Node>;
+  }) as unknown as AiaoRxEntityLocalEventData<typeof Node>;
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 describe('QueryManager 事件回写的单调性（P0-004）', () => {
-  let rxdb: RxDB;
-  let serialize: (data: RxDBEntityLocalEventData<typeof Node>) => Node;
+  let rx: AiaoRx;
+  let serialize: (data: AiaoRxEntityLocalEventData<typeof Node>) => Node;
 
   beforeEach(() => {
-    rxdb = trackRxDB(
-      new RxDB({
+    rx = trackAiaoRx(
+      new AiaoRx({
         dbName: `p0-004-${Math.floor(performance.now() * 1000)}`,
         entities: [Node],
         sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
       })
     );
-    rxdb.adapter('sqlite', () => mockAdapter as unknown as IRxDBAdapter);
-    rxdb.init();
+    rx.adapter('sqlite', () => mockAdapter as unknown as IAiaoRxAdapter);
+    rx.init();
 
-    const queryManager = new QueryManager(rxdb, Node as unknown as EntityType);
+    const queryManager = new QueryManager(rx, Node as unknown as EntityType);
     const task = queryManager.createTask({
       options: { type: 'find', options: { where: { combinator: 'and', rules: [] } } } as never,
       runner: () => of([]),
@@ -94,7 +94,7 @@ describe('QueryManager 事件回写的单调性（P0-004）', () => {
 
   /** 缓存中放一个「已保存到 DB、版本为 NEWER」的实体 */
   const seedCached = (): Node =>
-    rxdb.entityManager.createEntityRef(
+    rx.entityManager.createEntityRef(
       Node,
       { id: NODE_ID, title: 'from-db', parentId: 'root', updatedAt: NEWER } as never,
       { modified: false, local: true }

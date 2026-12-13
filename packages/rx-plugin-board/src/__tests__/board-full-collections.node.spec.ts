@@ -1,24 +1,24 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BoardDomain } from '../board-domain.js';
 import { BoardDeleteService } from '../delete-service.js';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '../entities/index.js';
 
-let db: RxDB;
+let db: AiaoRx;
 afterEach(async () => {
   if (db) await db.disconnectAll();
 });
 describe('看板完整集合回归', () => {
   it('板内第101个任务仍可查询且整列可删除', async () => {
-    db = new RxDB({
+    db = new AiaoRx({
       dbName: 'pr139-review-101',
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    db.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+    db.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
     await db.connect('pglite');
     const ctx: { boardId: UUID | null; restoring: boolean } = { boardId: null, restoring: false };
     const domain = new BoardDomain(db, () => ctx);

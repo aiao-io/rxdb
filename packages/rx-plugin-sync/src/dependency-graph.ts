@@ -9,7 +9,7 @@
  * 排序把环当作一个单元，推拉按环调度。
  */
 
-import { RelationKind, type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rx';
+import { AiaoRxError, RelationKind, type RepositoryIdentifier, repositoryKey } from '@aiao/rx';
 
 /** 依赖图读到的一条关系 */
 interface DependencyGraphEntityRelation {
@@ -471,7 +471,7 @@ export function getAllDependencies(namespace: string, entity: string, graph: Dep
   const key = `${namespace}:${entity}`;
   const dep = graph.get(key);
   if (!dep) {
-    throw new RxDBError(`Repository ${key} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${key} not found in dependency graph`);
   }
 
   const result: RepositoryIdentifier[] = [];
@@ -525,7 +525,7 @@ export function getAllRequiredBy(namespace: string, entity: string, graph: Depen
   const key = `${namespace}:${entity}`;
   const dep = graph.get(key);
   if (!dep) {
-    throw new RxDBError(`Repository ${key} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${key} not found in dependency graph`);
   }
 
   const result: RepositoryIdentifier[] = [];
@@ -570,7 +570,7 @@ export function getDirectParents(namespace: string, entity: string, graph: Depen
   const key = `${namespace}:${entity}`;
   const dep = graph.get(key);
   if (!dep) {
-    throw new RxDBError(`Repository ${key} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${key} not found in dependency graph`);
   }
   return dep.dependsOn;
 }
@@ -587,7 +587,7 @@ export function getDirectChildren(namespace: string, entity: string, graph: Depe
   const key = `${namespace}:${entity}`;
   const dep = graph.get(key);
   if (!dep) {
-    throw new RxDBError(`Repository ${key} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${key} not found in dependency graph`);
   }
   return dep.requiredBy;
 }

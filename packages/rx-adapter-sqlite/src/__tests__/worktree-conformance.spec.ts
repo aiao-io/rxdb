@@ -10,9 +10,9 @@
  * 快照库的 Worker 在用例之间统一收掉；真实存储的删除由 `drop-storage.spec.ts` 验。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginWorkingTree, type WorktreeAdapterFactory } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree, type WorktreeAdapterFactory } from '@aiao/rx-plugin-working-tree';
 import {
   WORKTREE_CONFORMANCE_ENTITIES,
   workingTreeCommitBatchesConformanceSuite,
@@ -31,21 +31,21 @@ const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
   for (const adapter of opened.splice(0)) {
-    await adapter.rxdb.disconnectAll();
+    await adapter.rx.disconnectAll();
     await sqliteOfficialFactory.cleanupAdapter?.(adapter);
   }
   terminateSqliteOfficialWorktreeWorkers();
 });
 
 /** 建一个已启用提交能力、快照库由 `snapshotAdapter` 造的库。 */
-const createDatabase = async (snapshotAdapter: WorktreeAdapterFactory): Promise<RxDB> => {
+const createDatabase = async (snapshotAdapter: WorktreeAdapterFactory): Promise<AiaoRx> => {
   const adapter = await sqliteOfficialFactory.createAdapter<AdapterCleanupTarget>({
     entities: [...WORKTREE_CONFORMANCE_ENTITIES],
-    plugins: [(db: RxDB) => rxDBPluginWorkingTree(db, { worktrees: { adapter: snapshotAdapter } })]
+    plugins: [(db: AiaoRx) => aiaoRxPluginWorkingTree(db, { worktrees: { adapter: snapshotAdapter } })]
   });
   opened.push(adapter);
-  await adapter.rxdb.workingTree.enable();
-  return adapter.rxdb;
+  await adapter.rx.workingTree.enable();
+  return adapter.rx;
 };
 
 const context = {

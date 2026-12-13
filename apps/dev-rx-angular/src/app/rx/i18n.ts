@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
 import { I18n, resolveUiLocale, type MessageCatalog, type UiLocale } from '@aiao/rx-i18n';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
@@ -240,7 +240,7 @@ const enMessages: Readonly<Record<string, string>> = {
   'page.i18n.availableLocales': 'Available locales',
   'page.i18n.bundleTitle': 'Bundled catalog',
   'page.i18n.bundleDescription':
-    'Every message comes from the same RxDB i18n bundle; changing locale never reloads the page.',
+    'Every message comes from the same AiaoRx i18n bundle; changing locale never reloads the page.',
   'page.i18n.icuTitle': 'ICU parameters and pluralization',
   'page.i18n.icuDescription':
     'Edit the inputs and watch interpolation, select, and plural messages update in the active locale.',
@@ -341,7 +341,7 @@ const enMessages: Readonly<Record<string, string>> = {
   'i18n.greeting': 'Hello, {name}! This message comes from the application catalog.',
   'i18n.items': '{count, plural, =0 {No records} one {# record} other {# records}}',
   'i18n.role': '{role, select, admin {Administrator} developer {Developer} other {Reader}}',
-  'i18n.persisted': 'The language preference is saved to the local RxDB.',
+  'i18n.persisted': 'The language preference is saved to the local AiaoRx.',
   'i18n.locale.zh': '简体中文',
   'i18n.locale.en': 'English'
 };
@@ -387,10 +387,10 @@ export function resolveDemoInitialLocale(): {
   };
 }
 
-export function createDemoI18n(rxdb: RxDB): I18n {
+export function createDemoI18n(rx: AiaoRx): I18n {
   const { deviceLocale, hostLocale } = resolveDemoInitialLocale();
   const i18n = new I18n({
-    rxdb,
+    rx,
     deviceLocale,
     hostLocale,
     catalogs: [
@@ -400,6 +400,6 @@ export function createDemoI18n(rxdb: RxDB): I18n {
       ...demoMessages
     ]
   });
-  getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n, mutationPolicy: 'allow' });
+  getDevToolsConnector().init(rx, getEntityMetadata, { i18n, mutationPolicy: 'allow' });
   return i18n;
 }

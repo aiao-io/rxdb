@@ -12,6 +12,8 @@
  */
 
 import {
+  AiaoRxConstraintDriftError,
+  AiaoRxExclusionViolationError,
   compileExclusionConstraint,
   Entity,
   EntityBase,
@@ -20,8 +22,6 @@ import {
   hashConstraintDefinition,
   parseExclusionViolation,
   PropertyType,
-  RxDBConstraintDriftError,
-  RxDBExclusionViolationError,
   toExclusionViolationError,
   transitionMetadata,
   WorktreeTableSet,
@@ -31,7 +31,7 @@ import {
   type ExclusionBounds
 } from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../../sqlite-core.interface.js';
 import { quote_sql_identifier } from '../../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../../table-name-resolver.js';
@@ -47,8 +47,8 @@ const MIN = -9223372036854775808n;
 type Span = readonly [bigint | null, bigint | null];
 
 const adapterStub = {
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterSqliteBase;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterSqliteBase;
 
 const databases = new Set<RealSqliteDatabase>();
 
@@ -294,9 +294,9 @@ describe('bigint 区间排他换名的迁移（RV-01a1bbb3b74e）', () => {
     const drift = await check_entity_constraints_sqlite(catalogOf(database), WorktreeTableSet.MAIN, [
       SerialLedger
     ]).catch((error: unknown) => error);
-    expect(drift).toBeInstanceOf(RxDBConstraintDriftError);
-    expect((drift as RxDBConstraintDriftError).missing).toEqual([...exclusionTriggerNames(exclusion.name)]);
-    expect((drift as RxDBConstraintDriftError).extra).toEqual([...exclusionTriggerNames(LEGACY_NAME)]);
+    expect(drift).toBeInstanceOf(AiaoRxConstraintDriftError);
+    expect((drift as AiaoRxConstraintDriftError).missing).toEqual([...exclusionTriggerNames(exclusion.name)]);
+    expect((drift as AiaoRxConstraintDriftError).extra).toEqual([...exclusionTriggerNames(LEGACY_NAME)]);
 
     renameExclusionTriggersSqlite(database, exclusion.name);
     await expect(
@@ -309,9 +309,9 @@ describe('bigint 区间排他换名的迁移（RV-01a1bbb3b74e）', () => {
       `VALUES ('2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'L', ${literal(from)}, ${literal(to)})`;
     database.exec(insert([0n, MAX]));
     const violation = toExclusionViolationError(attempt(database, insert([MAX, MAX])), metadata);
-    expect(violation).toBeInstanceOf(RxDBExclusionViolationError);
-    expect((violation as RxDBExclusionViolationError).constraint).toBe(exclusion.name);
-    expect((violation as RxDBExclusionViolationError).ranges).toEqual([
+    expect(violation).toBeInstanceOf(AiaoRxExclusionViolationError);
+    expect((violation as AiaoRxExclusionViolationError).constraint).toBe(exclusion.name);
+    expect((violation as AiaoRxExclusionViolationError).ranges).toEqual([
       { from: 'serialFrom', to: 'serialTo', bounds: '[]', incoming: [MAX, MAX], existing: [0n, MAX] }
     ]);
   });

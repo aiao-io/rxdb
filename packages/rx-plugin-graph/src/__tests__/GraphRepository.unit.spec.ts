@@ -1,4 +1,4 @@
-import { createEntitySyncResolver, EntityType, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, createEntitySyncResolver, EntityType, PropertyType, SyncType } from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
@@ -54,7 +54,7 @@ const setup = () => {
     Object.assign(Object.create(GraphRepositoryUnitNode.prototype) as GraphRepositoryUnitNode, data)
   );
   const sync = { type: SyncType.None, local: { adapter: 'local' } } as const;
-  const rxdb = {
+  const rx = {
     localAdapter$: of({ getRepository }),
     remoteAdapter$: NEVER,
     entitySync: createEntitySyncResolver(sync),
@@ -63,10 +63,10 @@ const setup = () => {
     schemaManager: { getEntityType: vi.fn(() => undefined) },
     addEventListener: vi.fn(),
     removeEventListener: vi.fn()
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   return {
-    repository: new TestGraphRepository(rxdb, GraphRepositoryUnitNode),
+    repository: new TestGraphRepository(rx, GraphRepositoryUnitNode),
     findNeighbors,
     countNeighbors,
     findPaths,

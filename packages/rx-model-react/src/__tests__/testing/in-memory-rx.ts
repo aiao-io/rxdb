@@ -1,14 +1,14 @@
 /**
- * @fileoverview 测试专用内存版 RxDB 适配器与组装工厂。
+ * @fileoverview 测试专用内存版 AiaoRx 适配器与组装工厂。
  *
  * 组件真实 spec（entity-list / entity-detail）需要一条**真实可写**的本地链路：
  * entityManager → Repository → adapter.getRepository().find / mutations，以及
- * `@aiao/rx-plugin-history` 的撤销重做（RxDBChange 变更行 + EntityLocal* 事件 → 活查询）。
+ * `@aiao/rx-plugin-history` 的撤销重做（AiaoRxChange 变更行 + EntityLocal* 事件 → 活查询）。
  * 真实适配器（wa-sqlite / PGlite）依赖浏览器或 WASM 运行时，不适合 happy-dom 单测；
  * 本模块以内存 Map 实现同一份适配器契约：
  *
  * - 写入（create / update / remove / mutations）与 sqlite-core 同口径地生成
- *   `RxDBChange` 变更行（patch / inversePatch / branchId / transactionId），
+ *   `AiaoRxChange` 变更行（patch / inversePatch / branchId / transactionId），
  *   并派发 `EntityLocalCreatedEvent` / `EntityLocalUpdatedEvent` /
  *   `EntityLocalRemovedEvent` —— 活查询（QueryManager 增量合并）与历史管理器都吃这一口；
  * - `find` / `count` 直接复用核心包的 `isEntityMatchWhere` / `calculateOrderBy`，
@@ -20,6 +20,8 @@
  * @internal 仅测试使用，不随库发布。
  */
 import {
+  AiaoRx,
+  AiaoRxAdapterLocalBase,
   calculateOrderBy,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
@@ -27,29 +29,27 @@ import {
   getEntityMetadata,
   getEntityStatus,
   isEntityMatchWhere,
-  parseRxDBChangeKey,
+  parseAiaoRxChangeKey,
   quoteSqlIdentifier,
-  RxDB,
-  RxDBAdapterLocalBase,
   SyncType,
   uuid,
+  type AiaoRxEntityLocalCreatedEventData,
+  type AiaoRxEntityLocalRemovedEventData,
+  type AiaoRxEntityLocalUpdatedEventData,
+  type AiaoRxMutationsMap,
+  type AiaoRxOptions,
   type EntityInstanceType,
   type EntityStaticType,
   type EntityType,
+  type IAiaoRxAdapter,
   type IRepository,
-  type IRxDBAdapter,
   type RawQueryResult,
-  type RxDBEntityLocalCreatedEventData,
-  type RxDBEntityLocalRemovedEventData,
-  type RxDBEntityLocalUpdatedEventData,
-  type RxDBMutationsMap,
-  type RxDBOptions,
   type SwitchBranchOptions,
   type SwitchVersionActions,
   type TransactionExecutor,
   type TransactionFun
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { generateTestDbName } from '@aiao/rx-test';
 import { of, type Observable } from 'rxjs';
 
@@ -119,7 +119,7 @@ const withoutId = (row: Row): Record<string, unknown> => {
 };
 
 /**
- * 内存版仓库：按 RxDB 查询语义在 Map 后备表上求值。
+ * 内存版仓库：按 AiaoRx 查询语义在 Map 后备表上求值。
  *
  * @remarks 返回的实体一律经 {@link EntityManager.createEntityRef} 还原为带状态机的实例，
  * 与 sqlite 适配器仓库同口径（查询回来的实例与缓存同身份）。
@@ -132,7 +132,7 @@ export class InMemoryRepository<T extends EntityType> implements IRepository<T> 
   }
 
   constructor(
-    private readonly adapter: InMemoryRxDBAdapter,
+    private readonly adapter: InMemoryAiaoRxAdapter,
     private readonly EntityType: T
   ) {}
 
@@ -252,20 +252,20 @@ export class InMemoryRepository<T extends EntityType> implements IRepository<T> 
 
   #instantiate(row: Row): EntityInstanceType<T> {
     const data = { ...row };
-    return this.adapter.rxdb.entityManager.createEntityRef(this.EntityType, data as never);
+    return this.adapter.rx.entityManager.createEntityRef(this.EntityType, data as never);
   }
 }
 
 /**
- * 内存版 RxDB 本地适配器。
+ * 内存版 AiaoRx 本地适配器。
  *
  * @remarks 变更行写入与 sqlite-core 触发器同口径：
  * INSERT → patch=整行（不含 id）/inversePatch=null；
  * UPDATE → patch=新值/inversePatch=旧值（仅变更字段）；
  * DELETE → patch=null/inversePatch=整行（不含 id）。
- * 每次写入后先派发业务实体事件、再派发 RxDBChange 元事件（与 handle_rxdb_change 顺序一致）。
+ * 每次写入后先派发业务实体事件、再派发 AiaoRxChange 元事件（与 handle_rxdb_change 顺序一致）。
  */
-export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAdapter {
+export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAiaoRxAdapter {
   readonly #tables = new Map<string, Map<string, Row>>();
   readonly #repositories = new Map<EntityType, IRepository<EntityType>>();
   #tablesCreated = false;
@@ -288,9 +288,9 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
   /**
    * 引导就绪门：建表完成（completeBootstrap）前挂起仓库查询。
    *
-   * @remarks 与 sqlite 家族适配器的就绪门同语义 —— RxDB.connect() 在 init() 里
+   * @remarks 与 sqlite 家族适配器的就绪门同语义 —— AiaoRx.connect() 在 init() 里
    * 就放行 localAdapter$，仓库查询此刻已能到达适配器，而建表要等引导链；
-   * 没有这道门，HistoryManager 对 RxDBBranch 的 findOne 会在空表上完成首次运行，
+   * 没有这道门，HistoryManager 对 AiaoRxBranch 的 findOne 会在空表上完成首次运行，
    * 任务缓存永远停在空结果（活查询等不来任何事件）。
    */
   ready(): Promise<void> {
@@ -308,16 +308,16 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
     return table;
   }
 
-  /** 变更行落库 + 派发实体事件与 RxDBChange 元事件。 */
+  /** 变更行落库 + 派发实体事件与 AiaoRxChange 元事件。 */
   recordChanges(changes: PendingChangeRow[]): void {
     if (changes.length === 0) return;
     const branchId = this.#activeBranchId();
     const transactionId = uuid();
     const now = new Date();
     const changeRows: ChangeRow[] = [];
-    const created: RxDBEntityLocalCreatedEventData[] = [];
-    const updated: RxDBEntityLocalUpdatedEventData[] = [];
-    const removed: RxDBEntityLocalRemovedEventData[] = [];
+    const created: AiaoRxEntityLocalCreatedEventData[] = [];
+    const updated: AiaoRxEntityLocalUpdatedEventData[] = [];
+    const removed: AiaoRxEntityLocalRemovedEventData[] = [];
     for (const change of changes) {
       this.#changeSequence += 1;
       const row: ChangeRow = {
@@ -374,11 +374,11 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
       }
     }
 
-    // 先业务实体事件，再 RxDBChange 元事件 —— 与 handle_rxdb_change 的顺序一致
-    if (created.length) this.rxdb.dispatchEvent(new EntityLocalCreatedEvent(created));
-    if (updated.length) this.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(updated));
-    if (removed.length) this.rxdb.dispatchEvent(new EntityLocalRemovedEvent(removed));
-    this.rxdb.dispatchEvent(
+    // 先业务实体事件，再 AiaoRxChange 元事件 —— 与 handle_rxdb_change 的顺序一致
+    if (created.length) this.rx.dispatchEvent(new EntityLocalCreatedEvent(created));
+    if (updated.length) this.rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
+    if (removed.length) this.rx.dispatchEvent(new EntityLocalRemovedEvent(removed));
+    this.rx.dispatchEvent(
       new EntityLocalCreatedEvent(
         changeRows.map(change => ({
           type: change.type,
@@ -409,7 +409,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
       const [namespace, entity] = key.split(':');
       for (const row of [...table.values()]) {
         table.delete(String(row['id']));
-        this.rxdb.dispatchEvent(
+        this.rx.dispatchEvent(
           new EntityLocalRemovedEvent([
             {
               type: 'DELETE',
@@ -426,9 +426,9 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
     }
   }
 
-  async connect(): Promise<IRxDBAdapter> {
+  async connect(): Promise<IAiaoRxAdapter> {
     this.#disconnected = false;
-    return this as unknown as IRxDBAdapter;
+    return this as unknown as IAiaoRxAdapter;
   }
 
   async disconnect(): Promise<void> {
@@ -495,7 +495,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
     return entities;
   }
 
-  async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
+  async mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]> {
     const all = new Set<InstanceType<T>>();
 
     for (const [EntityType, entities] of options.create) {
@@ -535,7 +535,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
         return Promise.resolve({ rowsAffected: 0, rows: [], columns: [] });
       },
       tableRef: EntityType => quoteSqlIdentifier(getEntityMetadata(EntityType).tableName),
-      mutations: options => this.mutations(options as RxDBMutationsMap),
+      mutations: options => this.mutations(options as AiaoRxMutationsMap),
       getRepository: EntityType => this.getRepository(EntityType),
       saveMany: entities => this.saveMany(entities),
       removeMany: entities => this.removeMany(entities),
@@ -557,7 +557,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
     await this.#applyActions(options.actions);
   }
 
-  async getRxDBChangeSequence(): Promise<number> {
+  async getAiaoRxChangeSequence(): Promise<number> {
     return this.#changeSequence;
   }
 
@@ -614,14 +614,14 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
   /**
    * 按 SwitchVersionActions 键应用回放动作。
    *
-   * @remarks 业务实体键由核心的 `getRxDBChangeKey` 生成（实体 id 经身份编码），
-   * 必须用核心的 {@link parseRxDBChangeKey} 还原；变更行键由历史插件以原始 id
+   * @remarks 业务实体键由核心的 `getAiaoRxChangeKey` 生成（实体 id 经身份编码），
+   * 必须用核心的 {@link parseAiaoRxChangeKey} 还原；变更行键由历史插件以原始 id
    * 拼接（`rxdb:RxDBChange:{id}`），单独解析。
    */
   async #applyActions(actions: SwitchVersionActions): Promise<void> {
-    const created: RxDBEntityLocalCreatedEventData[] = [];
-    const updated: RxDBEntityLocalUpdatedEventData[] = [];
-    const removed: RxDBEntityLocalRemovedEventData[] = [];
+    const created: AiaoRxEntityLocalCreatedEventData[] = [];
+    const updated: AiaoRxEntityLocalUpdatedEventData[] = [];
+    const removed: AiaoRxEntityLocalRemovedEventData[] = [];
     const now = new Date();
 
     const parseKey = (key: string): readonly [string, string, unknown] => {
@@ -629,7 +629,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
       if (key.startsWith(changePrefix)) {
         return ['rxdb', 'RxDBChange', key.slice(changePrefix.length)];
       }
-      return parseRxDBChangeKey(key);
+      return parseAiaoRxChangeKey(key);
     };
 
     for (const [key] of actions.deletes) {
@@ -662,7 +662,7 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
         namespace,
         entity,
         id: id as never,
-        // 变更行（RxDBChange）的更新事件按整行广播，业务实体按 patch 广播
+        // 变更行（AiaoRxChange）的更新事件按整行广播，业务实体按 patch 广播
         patch: (entity === 'RxDBChange' ? { ...row } : (action.patch ?? {})) as never,
         inversePatch: (action.inversePatch ?? {}) as never,
         recordAt: now
@@ -686,46 +686,46 @@ export class InMemoryRxDBAdapter extends RxDBAdapterLocalBase implements IRxDBAd
       });
     }
 
-    if (actions.updateRxDBChangeSequence != null) {
-      this.#changeSequence = Math.max(this.#changeSequence, actions.updateRxDBChangeSequence);
+    if (actions.updateAiaoRxChangeSequence != null) {
+      this.#changeSequence = Math.max(this.#changeSequence, actions.updateAiaoRxChangeSequence);
     }
 
-    if (created.length) this.rxdb.dispatchEvent(new EntityLocalCreatedEvent(created));
-    if (updated.length) this.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(updated));
-    if (removed.length) this.rxdb.dispatchEvent(new EntityLocalRemovedEvent(removed));
+    if (created.length) this.rx.dispatchEvent(new EntityLocalCreatedEvent(created));
+    if (updated.length) this.rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
+    if (removed.length) this.rx.dispatchEvent(new EntityLocalRemovedEvent(removed));
   }
 }
 
 /** 变更行物理键（供 switchBranch 键解析与测试断言复用）。 */
 export const changeKeyOf = changeRowKey;
 
-/** 本内存适配器在 RxDB 注册表与 sync.local.adapter 中的统一名字。 */
+/** 本内存适配器在 AiaoRx 注册表与 sync.local.adapter 中的统一名字。 */
 export const IN_MEMORY_ADAPTER_NAME = 'memory';
 
 /**
- * 组装一个接好内存适配器与历史插件的 RxDB 实例。
+ * 组装一个接好内存适配器与历史插件的 AiaoRx 实例。
  *
  * @param entities - 注册的业务实体
  * @param dbName - 数据库名（默认生成唯一名）
  * @param options - `readOnly`：只读实例（只读检出位，US-313）
- * @returns RxDB 实例；调用方必须 `await rxdb.connect(IN_MEMORY_ADAPTER_NAME)` 后使用
+ * @returns AiaoRx 实例；调用方必须 `await rx.connect(IN_MEMORY_ADAPTER_NAME)` 后使用
  *
  * @remarks 每个实例独立持表，测试之间无共享可变状态；
  * 历史插件（undo/redo）为 entity-list 组件的硬依赖，在此一并安装。
  */
-export function createInMemoryRxdb(
+export function createInMemoryAiaoRx(
   entities: EntityType[],
   dbName: string = generateTestDbName('rx-model-react'),
-  options: { readonly readOnly?: boolean; readonly access?: RxDBOptions['access'] } = {}
-): RxDB {
-  const rxdb = new RxDB({
+  options: { readonly readOnly?: boolean; readonly access?: AiaoRxOptions['access'] } = {}
+): AiaoRx {
+  const rx = new AiaoRx({
     dbName,
     entities,
     readOnly: options.readOnly,
     ...(options.access === undefined ? {} : { access: options.access }),
     sync: { type: SyncType.None, local: { adapter: IN_MEMORY_ADAPTER_NAME } }
   });
-  rxdb.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryRxDBAdapter(db));
-  rxdb.use(rxDBPluginHistory);
-  return rxdb;
+  rx.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryAiaoRxAdapter(db));
+  rx.use(aiaoRxPluginHistory);
+  return rx;
 }

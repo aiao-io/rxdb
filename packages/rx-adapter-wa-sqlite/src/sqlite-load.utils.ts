@@ -1,8 +1,8 @@
 import {
+  AiaoRxAdapterSqliteError,
   isOpfsAccessHandleBusy,
   openOpfsWithRetry,
-  releaseOpfsCoopSyncHandles,
-  RxDBAdapterSqliteError
+  releaseOpfsCoopSyncHandles
 } from '@aiao/rx-adapter-sqlite-core';
 import { Factory } from 'wa-sqlite';
 import { type LoadModuleOptions, type SupportVFS } from './sqlite.interface.js';
@@ -238,24 +238,24 @@ export type ResolvedVFSConfig = WaSqliteVfsConfig & {
 export const checkVFSConfig = (options: LoadModuleOptions): ResolvedVFSConfig => {
   const vfs = options.vfs ?? DEFAULT_VFS;
   const vfsConfig = WA_SQLITE_VFS_LIST.find(candidate => candidate.name === vfs);
-  if (!vfsConfig) throw new RxDBAdapterSqliteError(`vfs ${vfs} not found`);
+  if (!vfsConfig) throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not found`);
 
   // 先解析出实际会被使用的模式，再拿它去校验——校验对象必须与被校验对象一致
   const useAsync = options.async ?? vfsConfig.async;
   if (useAsync && !vfsConfig.async) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} not support async: true`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support async: true`);
   }
   if (!useAsync && !vfsConfig.sync) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} not support async: false`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support async: false`);
   }
   if (options.worker && !vfsConfig.worker) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} not support worker`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support worker`);
   }
   if (options.sharedWorker && !vfsConfig.sharedWorker) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} not support sharedWorker`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support sharedWorker`);
   }
   if (!options.worker && !options.sharedWorker && !vfsConfig.jsContext) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} only support worker`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} only support worker`);
   }
 
   return { ...vfsConfig, useAsync };
@@ -267,7 +267,7 @@ const WASM_FILE_NAME = { async: 'wa-sqlite-async.wasm', sync: 'wa-sqlite.wasm' }
 /**
  * 组装 Emscripten module factory 配置。
  *
- * @throws {RxDBAdapterSqliteError} `wasmPath` 的文件名与解析出的加载模式不匹配时
+ * @throws {AiaoRxAdapterSqliteError} `wasmPath` 的文件名与解析出的加载模式不匹配时
  *
  * @remarks
  * asyncify glue 与非 asyncify wasm 的 import/export 不兼容，两者混搭在实例化阶段就会失败，
@@ -286,7 +286,7 @@ function getModuleFactoryConfig(options: LoadModuleOptions, useAsync: boolean): 
   const mismatched = useAsync ? WASM_FILE_NAME.sync : WASM_FILE_NAME.async;
   const actual = wasmPath.split(/[?#]/)[0].split('/').pop();
   if (actual === mismatched) {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `wasmPath "${wasmPath}" is the ${useAsync ? 'sync' : 'asyncify'} build but the resolved mode needs "${expected}" (async: ${useAsync}). ` +
         `asyncify glue and non-asyncify wasm are not interchangeable. ` +
         `Pass \`async: ${useAsync ? 'false' : 'true'}\` explicitly, point wasmPath at "${expected}", or supply \`locateFile\` to resolve it yourself.`
@@ -338,7 +338,7 @@ const RETRY_OPEN_ON_BUSY_ACCESS_HANDLE: Readonly<Record<SupportVFS, boolean>> = 
  * @param dbName - 库名
  * @param options - 加载配置
  * @returns `attempt` 的结果
- * @throws {@link RxDBAdapterSqliteError} 重试用尽、库文件仍被别的上下文占着时；原错误挂在 `cause` 上
+ * @throws {@link AiaoRxAdapterSqliteError} 重试用尽、库文件仍被别的上下文占着时；原错误挂在 `cause` 上
  */
 export const openWaSqliteDatabase = <T>(
   attempt: () => Promise<T>,

@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { restoreElectronPGliteDatabase } from '../../pglite/restore-electron-pglite-database.js';
 import {
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   forkBackupHost,
   makeNote,
@@ -79,7 +79,7 @@ const directoryBytes = (directory: string): number =>
 /** 在进程内 host 上写入 `mib` MiB 负载后优雅关闭，返回数据目录的字节数。 */
 const seed = async (root: string, dbName: string, mib: number): Promise<number> => {
   const host = startBackupHost({ root });
-  const db = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) });
+  const db = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) });
   try {
     await db.connect();
     for (let index = 0; index < (mib * MIB) / backupMemoryTools.payloadBytes; index += 1) {
@@ -88,15 +88,15 @@ const seed = async (root: string, dbName: string, mib: number): Promise<number> 
       await note.save();
     }
   } finally {
-    await db.rxdb.disconnectAll();
+    await db.rx.disconnectAll();
     await host.close();
   }
-  return directoryBytes(host.directoryOf(dataDirectoryNameOf(db.rxdb)));
+  return directoryBytes(host.directoryOf(dataDirectoryNameOf(db.rx)));
 };
 
 /** 在子进程 host 上空闲打开 `dbName`，返回实例与基线峰值。 */
 const openIdle = async (host: ForkedBackupHost, dbName: string) => {
-  const db = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) });
+  const db = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) });
   // 只连接：读出负载会让 PGlite 的 WASM 堆先长到装下整个结果集，基线就被抬高了。
   const adapter = await db.connect();
   return { db, adapter, baseline: await host.peakRss() };
@@ -124,7 +124,7 @@ const measure = (mib: number, serverVersion: string): Promise<BackupMemoryMeasur
         const meter = backupMemoryTools.rendererMeter();
         await backupMemoryTools.backupToFile(sink => adapter.backup(sink), archive, meter);
         backup = { host: (await backupHost.peakRss()) - baseline, renderer: meter.delta() };
-        await db.rxdb.disconnectAll();
+        await db.rx.disconnectAll();
       } finally {
         await finish(backupHost);
       }
@@ -133,7 +133,7 @@ const measure = (mib: number, serverVersion: string): Promise<BackupMemoryMeasur
       let restore: BackupMemoryDelta;
       try {
         const { db, baseline } = await openIdle(restoreHost, dbName);
-        const target = createElectronBackupRxDB(uniqueDbName('electron-pg-memory-target'), PLAIN_ENTITIES, {
+        const target = createElectronBackupAiaoRx(uniqueDbName('electron-pg-memory-target'), PLAIN_ENTITIES, {
           transport: restoreHost.transportFor(OWNER + 1)
         });
         const meter = backupMemoryTools.rendererMeter();
@@ -141,8 +141,8 @@ const measure = (mib: number, serverVersion: string): Promise<BackupMemoryMeasur
         restore = { host: (await restoreHost.peakRss()) - baseline, renderer: meter.delta() };
         const restored = await readNotes(await target.connect(), target.entities);
         expect(restored).toHaveLength((mib * MIB) / backupMemoryTools.payloadBytes);
-        await target.rxdb.disconnectAll();
-        await db.rxdb.disconnectAll();
+        await target.rx.disconnectAll();
+        await db.rx.disconnectAll();
       } finally {
         await finish(restoreHost);
       }

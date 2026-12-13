@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { BomViewInput } from '@aiao/rx-plugin-bom';
 import { NEVER } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,7 @@ const input: BomViewInput = {
 
 const database = () => {
   const watchView = vi.fn<(value: BomViewInput) => typeof NEVER>(() => NEVER);
-  return { db: { bom: { watchView } } as unknown as RxDB, watchView };
+  return { db: { bom: { watchView } } as unknown as AiaoRx, watchView };
 };
 
 describe('Vue 响应式输入进入真实共享控制器', () => {

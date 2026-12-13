@@ -1,6 +1,6 @@
 /** @fileoverview US-523 实例安装事实、时间查询与写入约束的双后端回归。 */
 
-import { RxDBExclusionViolationError, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
+import { AiaoRxExclusionViolationError, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { BomInstanceNode, BomItem } from '../entities.js';
 import { whereUsedInstance } from '../instance.js';
@@ -161,7 +161,7 @@ const countingAdapter = (adapter: BomTestAdapter, statements: string[]): BomLoca
     });
   return {
     name: adapter.name,
-    rxdb: adapter.rxdb,
+    rx: adapter.rx,
     transaction: <T extends TransactionFun>(fun: T, transactionLog?: boolean) =>
       adapter.transaction((executor => fun(counted(executor))) as T, transactionLog)
   };
@@ -181,7 +181,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           serialNumber: null,
           lotCode: 'BATCH-01'
         });
-        const tree = await fixture.adapter.rxdb.bom.expandInstance(device.id);
+        const tree = await fixture.adapter.rx.bom.expandInstance(device.id);
         expect(tree.nodes.map(value => value.id)).toEqual([device.id, actualBulk.id]);
         expect(tree.nodes[1]).toMatchObject({
           itemRevisionId: fixture.bulkRevisionId,
@@ -235,7 +235,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       await withFixture(backend, async fixture => {
         const device = await root(fixture);
         const part = await child(fixture, device, { serialNumber: 'ACTUAL-D' });
-        const before = await fixture.adapter.rxdb.bom.expandInstance(device.id);
+        const before = await fixture.adapter.rx.bom.expandInstance(device.id);
         const nextRevisionId = crypto.randomUUID();
         await loadHistory(fixture.adapter, {
           batchNo: 'new-master-revision',
@@ -261,7 +261,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         expect(
           planned.occurrences.find(value => value.occurrenceId === fixture.serialSourceId)?.resolvedChildRevisionId
         ).toBe(nextRevisionId);
-        const after = await fixture.adapter.rxdb.bom.expandInstance(device.id);
+        const after = await fixture.adapter.rx.bom.expandInstance(device.id);
         expect(after).toEqual(before);
         expect(after.nodes.find(value => value.id === part.id)).toMatchObject({
           itemRevisionId: fixture.serialRevisionId,
@@ -281,22 +281,22 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           lotCode: 'NEW-LOT',
           installedAt: CHANGED
         });
-        const before = await fixture.adapter.rxdb.bom.expandInstance(device.id, {
+        const before = await fixture.adapter.rx.bom.expandInstance(device.id, {
           asOfDate: new Date(CHANGED.getTime() - 1)
         });
-        const after = await fixture.adapter.rxdb.bom.expandInstance(device.id, { asOfDate: CHANGED });
-        const history = await fixture.adapter.rxdb.bom.expandInstance(device.id);
+        const after = await fixture.adapter.rx.bom.expandInstance(device.id, { asOfDate: CHANGED });
+        const history = await fixture.adapter.rx.bom.expandInstance(device.id);
         expect(before.nodes.map(value => value.id)).toEqual([device.id, oldPart.id]);
         expect(after.nodes.map(value => value.id)).toEqual([device.id, newPart.id]);
         expect(history.nodes.map(value => value.id)).toEqual([device.id, oldPart.id, newPart.id]);
-        expect(history).toEqual(await fixture.adapter.rxdb.bom.expandInstance(device.id));
-        const trace = await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'OLD-PART' });
+        expect(history).toEqual(await fixture.adapter.rx.bom.expandInstance(device.id));
+        const trace = await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'OLD-PART' });
         expect(trace.matches).toHaveLength(1);
         expect(trace.matches[0].root.id).toBe(device.id);
         expect(trace.matches[0].path.map(value => value.id)).toEqual([device.id, oldPart.id]);
         expect(trace.matches[0].node.removedAt).toEqual(CHANGED);
         expect(
-          (await fixture.adapter.rxdb.bom.whereUsedInstance({ lotCode: 'OLD-LOT' }, { asOfDate: CHANGED })).matches
+          (await fixture.adapter.rx.bom.whereUsedInstance({ lotCode: 'OLD-LOT' }, { asOfDate: CHANGED })).matches
         ).toEqual([]);
       });
     });
@@ -315,20 +315,20 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           serialNumber: null,
           lotCode: 'SHARED-LOT'
         });
-        const result = await fixture.adapter.rxdb.bom.whereUsedInstance({
+        const result = await fixture.adapter.rx.bom.whereUsedInstance({
           lotCode: 'SHARED-LOT',
           itemRevisionId: fixture.bulkRevisionId
         });
         expect(result.matches.map(value => value.root.id).sort()).toEqual([first.id, second.id].sort());
         expect(
           (
-            await fixture.adapter.rxdb.bom.whereUsedInstance({
+            await fixture.adapter.rx.bom.whereUsedInstance({
               lotCode: 'SHARED-LOT',
               itemRevisionId: fixture.serialRevisionId
             })
           ).matches
         ).toEqual([]);
-        const quoted = await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: "SN-'002" });
+        const quoted = await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: "SN-'002" });
         expect(quoted.matches[0].node.id).toBe(second.id);
         expect(quoted.matches[0].path.map(value => value.id)).toEqual([second.id]);
       });
@@ -345,7 +345,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           () => undefined,
           (cause: unknown) => cause
         );
-        expect(error).toBeInstanceOf(RxDBExclusionViolationError);
+        expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
         expect((error as Error).message).toContain('2026-01-10');
         expect((error as Error).message).toContain('2026-01-15');
         await expect(
@@ -355,12 +355,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             serialNumber: 'S',
             installedAt: overlap
           }).save()
-        ).rejects.toBeInstanceOf(RxDBExclusionViolationError);
+        ).rejects.toBeInstanceOf(AiaoRxExclusionViolationError);
         await child(fixture, second, { serialNumber: 'S', installedAt: CHANGED });
-        const atBoundary = await fixture.adapter.rxdb.bom.whereUsedInstance(
-          { serialNumber: 'S' },
-          { asOfDate: CHANGED }
-        );
+        const atBoundary = await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'S' }, { asOfDate: CHANGED });
         expect(atBoundary.matches).toHaveLength(1);
         expect(atBoundary.matches[0].root.id).toBe(second.id);
       });
@@ -371,7 +368,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const first = await root(fixture);
         const second = await root(fixture, 'SN-002');
         const part = await child(fixture, first, { serialNumber: 'REINSTALL', lotCode: 'FACT-LOT' });
-        const original = await fixture.adapter.rxdb.bom.expandInstance(first.id);
+        const original = await fixture.adapter.rx.bom.expandInstance(first.id);
         part.parentInstanceId = second.id;
         await expect(part.save()).rejects.toBeInstanceOf(BomInstanceError);
         const patches = [
@@ -387,14 +384,12 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             fixture.adapter.rawQuery(`UPDATE ${table(fixture)} SET ${patch} WHERE "id" = '${part.id}'`)
           ).rejects.toThrow(/rxdb:bom_instance:/);
         }
-        expect(await fixture.adapter.rxdb.bom.expandInstance(first.id)).toEqual(original);
+        expect(await fixture.adapter.rx.bom.expandInstance(first.id)).toEqual(original);
         part.parentInstanceId = first.id;
         part.removedAt = CHANGED;
         await part.save();
         await child(fixture, second, { serialNumber: 'REINSTALL', installedAt: CHANGED });
-        expect((await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'REINSTALL' })).matches).toHaveLength(
-          2
-        );
+        expect((await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'REINSTALL' })).matches).toHaveLength(2);
       });
     });
 
@@ -429,7 +424,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           ('${secondId}', '${fixture.serialRevisionId}', '${firstId}', '${fixture.serialSourceId}', 'CYCLE-B', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}', '${INSTALLED.toISOString()}')`
           )
         ).rejects.toThrow(/rxdb:bom_instance:/);
-        expect((await fixture.adapter.rxdb.bom.expandInstance(device.id)).nodes).toHaveLength(3);
+        expect((await fixture.adapter.rx.bom.expandInstance(device.id)).nodes).toHaveLength(3);
       });
     });
 
@@ -439,13 +434,13 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         await child(fixture, device, { serialNumber: 'HISTORICAL-PATH' });
         device.removedAt = CHANGED;
         await device.save();
-        expect((await fixture.adapter.rxdb.bom.expandInstance(device.id, { asOfDate: CHANGED })).nodes).toEqual([]);
+        expect((await fixture.adapter.rx.bom.expandInstance(device.id, { asOfDate: CHANGED })).nodes).toEqual([]);
         expect(
-          (await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'HISTORICAL-PATH' }, { asOfDate: CHANGED }))
+          (await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'HISTORICAL-PATH' }, { asOfDate: CHANGED }))
             .matches
         ).toEqual([]);
         expect(
-          (await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'HISTORICAL-PATH' })).matches[0].root.id
+          (await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'HISTORICAL-PATH' })).matches[0].root.id
         ).toBe(device.id);
       });
     });
@@ -455,16 +450,16 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const device = await root(fixture);
         const part = await child(fixture, device);
         await child(fixture, part, { serialNumber: 'DEEPEST' });
-        const rootOnly = await fixture.adapter.rxdb.bom.expandInstance(device.id, { maxDepth: 0 });
+        const rootOnly = await fixture.adapter.rx.bom.expandInstance(device.id, { maxDepth: 0 });
         expect(rootOnly.nodes.map(value => value.id)).toEqual([device.id]);
         expect(rootOnly.truncated).toBe(true);
-        const oneNode = await fixture.adapter.rxdb.bom.expandInstance(device.id, { maxNodes: 1 });
+        const oneNode = await fixture.adapter.rx.bom.expandInstance(device.id, { maxNodes: 1 });
         expect(oneNode.nodes).toHaveLength(1);
         expect(oneNode.truncated).toBe(true);
-        const exact = await fixture.adapter.rxdb.bom.expandInstance(device.id, { maxDepth: 2, maxNodes: 3 });
+        const exact = await fixture.adapter.rx.bom.expandInstance(device.id, { maxDepth: 2, maxNodes: 3 });
         expect(exact.nodes).toHaveLength(3);
         expect(exact.truncated).toBe(false);
-        const trace = await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'DEEPEST' }, { maxDepth: 0 });
+        const trace = await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'DEEPEST' }, { maxDepth: 0 });
         expect(trace.matches).toEqual([]);
         expect(trace.truncated).toBe(true);
       });
@@ -475,9 +470,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const device = await root(fixture);
         const part = await child(fixture, device);
         const deepest = await child(fixture, part, { serialNumber: 'DEEPEST' });
-        const expandAt = (maxDepth: number) => fixture.adapter.rxdb.bom.expandInstance(device.id, { maxDepth });
+        const expandAt = (maxDepth: number) => fixture.adapter.rx.bom.expandInstance(device.id, { maxDepth });
         const traceAt = (maxDepth: number) =>
-          fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'DEEPEST' }, { maxDepth });
+          fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'DEEPEST' }, { maxDepth });
         // 命中节点深度 2：maxDepth = 2 时两边都完整，maxDepth = 1 时两边都截断
         expect((await expandAt(2)).nodes.map(value => value.id)).toContain(deepest.id);
         expect((await expandAt(2)).truncated).toBe(false);
@@ -495,13 +490,13 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     it('缺失根与无匹配目标返回空，非法目标、时点及预算明确报错', async () => {
       await withFixture(backend, async fixture => {
         const id = crypto.randomUUID();
-        expect(await fixture.adapter.rxdb.bom.expandInstance(id)).toEqual({ rootId: id, nodes: [], truncated: false });
-        expect(await fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'MISSING' })).toEqual({
+        expect(await fixture.adapter.rx.bom.expandInstance(id)).toEqual({ rootId: id, nodes: [], truncated: false });
+        expect(await fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'MISSING' })).toEqual({
           matches: [],
           truncated: false
         });
-        await expect(fixture.adapter.rxdb.bom.whereUsedInstance({})).rejects.toBeInstanceOf(BomInstanceError);
-        await expect(fixture.adapter.rxdb.bom.whereUsedInstance({ lotCode: '   ' })).rejects.toBeInstanceOf(
+        await expect(fixture.adapter.rx.bom.whereUsedInstance({})).rejects.toBeInstanceOf(BomInstanceError);
+        await expect(fixture.adapter.rx.bom.whereUsedInstance({ lotCode: '   ' })).rejects.toBeInstanceOf(
           BomInstanceError
         );
         for (const options of [
@@ -511,9 +506,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           { maxNodes: 1.5 },
           { asOfDate: new Date('invalid') }
         ]) {
-          await expect(fixture.adapter.rxdb.bom.expandInstance(id, options)).rejects.toBeInstanceOf(BomInstanceError);
+          await expect(fixture.adapter.rx.bom.expandInstance(id, options)).rejects.toBeInstanceOf(BomInstanceError);
           await expect(
-            fixture.adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'MISSING' }, options)
+            fixture.adapter.rx.bom.whereUsedInstance({ serialNumber: 'MISSING' }, options)
           ).rejects.toBeInstanceOf(BomInstanceError);
         }
       });

@@ -24,7 +24,7 @@ export type RepositorySyncType = 'full' | 'filter' | 'querycache' | 'remote' | '
  * 获取实体的有效同步配置（支持全局配置回退）
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 实体的有效同步配置，如果没有任何配置则返回 undefined
  */
 export function getSyncConfig(
@@ -38,7 +38,7 @@ export function getSyncConfig(
  * 从 EntityMetadata 获取同步类型
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选，作为回退）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选，作为回退）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 同步类型
  *
  * @example
@@ -129,7 +129,7 @@ export interface RepositorySyncCapability {
  *
  * `querycache` 的 `push` 保持 `false`，`offlineWrite` 取 `true`：这两个字段回答的不是
  * 同一个问题。`push` 问「能不能走 `remoteAdapter.mergeChanges`」——
- * `RxDBAdapterHttp.mergeChanges()` 直接抛 `HttpChangelogUnsupportedError`，QueryCache 的
+ * `AiaoRxAdapterHttp.mergeChanges()` 直接抛 `HttpChangelogUnsupportedError`，QueryCache 的
  * 远端根本没有 changelog 端点，翻成 `true` 等于把它送进一条它的适配器不实现的管道。
  * `offlineWrite` 问「远端不可达时能不能先落本地、之后按 REST 动词重放」——这条它做得到，
  * 也正是 local-first 要的东西（推翻 US-020 D5「不为 QueryCache 做乐观离线写」）。
@@ -165,7 +165,7 @@ const SYNC_TYPE_INELIGIBILITY: Readonly<Record<RepositorySyncType, string>> = {
 };
 
 /**
- * `RxDBSync.enabled` 被关闭时的原因短语
+ * `AiaoRxSync.enabled` 被关闭时的原因短语
  *
  * @remarks
  * 与 {@link SYNC_TYPE_INELIGIBILITY} 分开：前者说「这类仓库天生就没有这个方向」，
@@ -204,10 +204,10 @@ export function syncTypeIneligibility(syncType: RepositorySyncType): string {
 }
 
 /**
- * 仓库同步开关：`RxDBSync` 中与资格判定相关的那一个字段
+ * 仓库同步开关：`AiaoRxSync` 中与资格判定相关的那一个字段
  *
  * @remarks
- * 刻意只声明 `enabled`，让判定谓词不必依赖完整的 `RxDBSync` 实例 —— 状态展示、
+ * 刻意只声明 `enabled`，让判定谓词不必依赖完整的 `AiaoRxSync` 实例 —— 状态展示、
  * 批量枚举、单仓入口拿到的记录形态各不相同，共享的只有这一个字段。
  */
 export interface RepositorySyncSwitch {
@@ -222,7 +222,7 @@ export interface RepositorySyncSwitch {
  * @returns 是否启用
  *
  * @remarks
- * **查不到记录视为启用**：`RxDBSync` 是懒创建的（首次同步时才写入，且写入即
+ * **查不到记录视为启用**：`AiaoRxSync` 是懒创建的（首次同步时才写入，且写入即
  * `enabled = true`），把「没有记录」当成禁用会让任何仓库的第一次同步都被自己挡住。
  *
  * @example
@@ -239,11 +239,11 @@ export function isRepositorySyncEnabled(repoSync?: RepositorySyncSwitch | null):
  * 检查 repository 是否需要 pull
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 是否需要 pull
  *
  * @remarks
- * 只看 `syncType` 的能力，**不看 `RxDBSync.enabled`** —— 这是报表侧谓词，
+ * 只看 `syncType` 的能力，**不看 `AiaoRxSync.enabled`** —— 这是报表侧谓词，
  * 「有多少可拉」和「现在允不允许拉」是两件事，后者由
  * `pullIneligibility` 在调度入口上把关。
  *
@@ -265,7 +265,7 @@ export function needsPull(metadata: EntityMetadata, globalSync?: SyncOptions | E
  * 检查 repository 是否需要 push
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 是否需要 push
  *
  * @example
@@ -282,7 +282,7 @@ export function needsPull(metadata: EntityMetadata, globalSync?: SyncOptions | E
  * 公开契约写明「只在本地」。此前返回 `true` 会让私有本地数据进入推送队列（对外泄露），
  * 而且这类仓库连 remote adapter 都没有，推送本就无从执行。
  *
- * 与 {@link needsPull} 一样只看 `syncType`，不看 `RxDBSync.enabled`。
+ * 与 {@link needsPull} 一样只看 `syncType`，不看 `AiaoRxSync.enabled`。
  */
 export function needsPush(metadata: EntityMetadata, globalSync?: SyncOptions | EntitySyncResolver): boolean {
   return getSyncCapability(getSyncType(metadata, globalSync)).push;
@@ -292,7 +292,7 @@ export function needsPush(metadata: EntityMetadata, globalSync?: SyncOptions | E
  * 检查 repository 在远端不可达时是否接受本地写（并在恢复连接后重放）
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 是否支持离线写
  *
  * @example
@@ -317,7 +317,7 @@ export function needsOfflineWrite(metadata: EntityMetadata, globalSync?: SyncOpt
  * 检查 repository 是否完全不同步
  *
  * @param metadata - 实体元数据
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 是否不同步
  *
  * @example
@@ -337,7 +337,7 @@ export function isNoSync(metadata: EntityMetadata, globalSync?: SyncOptions | En
  * 获取需要同步的 repository 列表
  *
  * @param entities - 实体元数据数组
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 需要同步的实体列表
  *
  * @example
@@ -358,7 +358,7 @@ export function getSyncableRepositories(
  * 按同步类型分组 repositories
  *
  * @param entities - 实体元数据数组
- * @param globalSync - 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析
+ * @param globalSync - 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析
  * @returns 按同步类型分组的实体
  *
  * @example

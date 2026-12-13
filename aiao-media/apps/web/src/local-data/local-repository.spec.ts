@@ -1,4 +1,4 @@
-import type { RxDBEvent } from '@aiao/rx';
+import type { AiaoRxEvent } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { LocalPreference } from './browser-media';
 import { localRepository } from './local-repository';
@@ -22,12 +22,12 @@ function rig() {
       return row;
     })
   };
-  const events: RxDBEvent[] = [];
+  const events: AiaoRxEvent[] = [];
   return { value, raw, events, repository: localRepository(LocalPreference, raw, event => events.push(event)) };
 }
 
 describe('local repositories without persistent change logs', () => {
-  it('publishes detached before and after images through standard RxDB events', async () => {
+  it('publishes detached before and after images through standard AiaoRx events', async () => {
     const r = rig();
     await r.repository.create(r.value);
     await r.repository.update(r.value, { payload: 'after', revision: 2 });

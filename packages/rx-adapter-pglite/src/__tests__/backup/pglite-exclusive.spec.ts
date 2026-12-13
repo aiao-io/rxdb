@@ -1,7 +1,7 @@
 /**
  * US-217 AC#8：快照依赖的 PGlite 内部件不受 semver 约束，缺了要明确报不支持。
  */
-import { isRxDBBackupError } from '@aiao/rx';
+import { isAiaoRxBackupError } from '@aiao/rx';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, describe, expect, it } from 'vitest';
 import { requirePGliteExclusiveInternals } from '../../backup/pglite-exclusive.js';
@@ -38,7 +38,7 @@ describe('requirePGliteExclusiveInternals', () => {
         }
         return undefined;
       })();
-      expect(isRxDBBackupError(error, 'unsupported_combination')).toBe(true);
+      expect(isAiaoRxBackupError(error, 'unsupported_combination')).toBe(true);
       expect((error as { details: unknown }).details).toEqual({ field: 'pglite', actual: name });
     });
   }

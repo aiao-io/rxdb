@@ -84,8 +84,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         expect(serialized.every(item => item.serialized)).toBe(true);
 
         const options = { asOfDate: day('2026-10-17') };
-        const first = await adapter.rxdb.bom.expandInstance(deterministicId('instance:SC-100:SN-001'), options);
-        const second = await adapter.rxdb.bom.expandInstance(deterministicId('instance:SC-100:SN-002'), options);
+        const first = await adapter.rx.bom.expandInstance(deterministicId('instance:SC-100:SN-001'), options);
+        const second = await adapter.rx.bom.expandInstance(deterministicId('instance:SC-100:SN-002'), options);
         expect(first.truncated).toBe(false);
         expect(second.truncated).toBe(false);
         expect(first.nodes.map(node => [node.itemNo, node.revisionNo, node.serialNumber])).toEqual([
@@ -103,10 +103,10 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           lotCode: 'CELL-LOT-F',
           sourceOccurrenceId: protectedSourceId
         });
-        const byLot = await adapter.rxdb.bom.whereUsedInstance({ lotCode: 'PACK-LOT-A' }, options);
+        const byLot = await adapter.rx.bom.whereUsedInstance({ lotCode: 'PACK-LOT-A' }, options);
         expect(byLot.truncated).toBe(false);
         expect(byLot.matches.map(match => match.root.serialNumber).sort()).toEqual(['SN-001', 'SN-002']);
-        const bySerial = await adapter.rxdb.bom.whereUsedInstance({ serialNumber: 'PACK-001' }, options);
+        const bySerial = await adapter.rx.bom.whereUsedInstance({ serialNumber: 'PACK-001' }, options);
         expect(bySerial.matches).toHaveLength(1);
         expect(bySerial.matches[0].path.map(node => node.itemNo)).toEqual(['SC-100', 'BATT']);
         expect(bySerial.matches[0].node.revisionNo).toBe('A');
@@ -129,7 +129,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         expect(
           (await adapter.getRepository(BomLineOccurrence).find(allRows)).some(row => row.id === protectedSourceId)
         ).toBe(true);
-        expect(await adapter.rxdb.bom.expandInstance(second.rootId, options)).toEqual(second);
+        expect(await adapter.rx.bom.expandInstance(second.rootId, options)).toEqual(second);
         expect(await adapter.getRepository(BomInstanceNode).find(allRows)).toHaveLength(5);
       } finally {
         await disposeBomTestAdapter(adapter);

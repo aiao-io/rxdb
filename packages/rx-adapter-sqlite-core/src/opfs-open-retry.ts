@@ -17,7 +17,7 @@
  * 否则重试撞上的是自己。
  */
 
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /** 退避时长（毫秒），合计约 3 秒：刷新时上一个页面的句柄通常在百毫秒内关闭。删 OPFS 文件的重试也用这一组。 */
 export const OPFS_OPEN_RETRY_DELAYS_MS: readonly number[] = [50, 100, 200, 400, 800, 1600];
@@ -28,8 +28,8 @@ const SQLITE_CANTOPEN = 14;
 const isCantOpen = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && (error as { code?: unknown }).code === SQLITE_CANTOPEN;
 
-const isAccessHandleTimeout = (error: unknown): error is RxDBAdapterSqliteError =>
-  error instanceof RxDBAdapterSqliteError && error.code === undefined && isCantOpen(error.cause);
+const isAccessHandleTimeout = (error: unknown): error is AiaoRxAdapterSqliteError =>
+  error instanceof AiaoRxAdapterSqliteError && error.code === undefined && isCantOpen(error.cause);
 
 /** 退避重试的两种失败：库文件的句柄被占（`SQLITE_CANTOPEN`），或新建 VFS 时临时目录里还有没关的句柄。 */
 const isRetryable = (error: unknown): boolean =>
@@ -56,7 +56,7 @@ export interface OpfsOpenRetryOptions {
  * @param open - 一次完整的打开（每次都新建 VFS 与连接）
  * @param options - 见 {@link OpfsOpenRetryOptions}
  * @returns `open` 的结果
- * @throws {@link RxDBAdapterSqliteError} 重试用尽、句柄仍被占用时，或探针自己失败、判不出占用时；最后一次的打开错误挂在 `cause` 上
+ * @throws {@link AiaoRxAdapterSqliteError} 重试用尽、句柄仍被占用时，或探针自己失败、判不出占用时；最后一次的打开错误挂在 `cause` 上
  */
 export async function openOpfsWithRetry<T>(open: () => Promise<T>, options: OpfsOpenRetryOptions): Promise<T> {
   const delays = options.delaysMs ?? OPFS_OPEN_RETRY_DELAYS_MS;
@@ -76,7 +76,7 @@ export async function openOpfsWithRetry<T>(open: () => Promise<T>, options: Opfs
       }
       if (!(await isBusyOrExplain(options, error))) throw error;
       const waited = delays.reduce((sum, ms) => sum + ms, 0);
-      throw new RxDBAdapterSqliteError(
+      throw new AiaoRxAdapterSqliteError(
         `OPFS database file "${options.fileName}" is held by another context (its sync access handle was not released within ${waited}ms)`,
         { cause: error }
       );
@@ -86,7 +86,7 @@ export async function openOpfsWithRetry<T>(open: () => Promise<T>, options: Opfs
 
 async function waitForAccessHandleRelease(
   options: OpfsOpenRetryOptions,
-  error: RxDBAdapterSqliteError,
+  error: AiaoRxAdapterSqliteError,
   delays: readonly number[],
   sleep: (ms: number) => Promise<void>
 ): Promise<void> {
@@ -103,7 +103,7 @@ async function waitForAccessHandleRelease(
  * @param options - 带探针的选项
  * @param lastError - 最后一次打开失败的错误
  * @returns 是否被占用
- * @throws {@link RxDBAdapterSqliteError} 探针自己失败时（比如在开不了同步访问句柄的上下文里）：`cause` 是 `lastError`，
+ * @throws {@link AiaoRxAdapterSqliteError} 探针自己失败时（比如在开不了同步访问句柄的上下文里）：`cause` 是 `lastError`，
  * 探针的错写进消息
  */
 async function isBusyOrExplain(options: OpfsOpenRetryOptions, lastError: unknown): Promise<boolean> {
@@ -111,7 +111,7 @@ async function isBusyOrExplain(options: OpfsOpenRetryOptions, lastError: unknown
     return await options.isAccessHandleBusy();
   } catch (probeError) {
     const reason = probeError instanceof Error ? probeError.message : String(probeError);
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `OPFS database file "${options.fileName}" could not be opened (SQLITE_CANTOPEN), and checking whether another context holds its sync access handle failed: ${reason}`,
       { cause: lastError }
     );
@@ -139,7 +139,7 @@ const partsOf = (vfs: object): CoopSyncVfsParts => {
   if (persistentFiles instanceof Map && unboundAccessHandles instanceof Set && typeof releaser === 'function') {
     return { persistentFiles, unboundAccessHandles, releaser: releaser as () => void };
   }
-  throw new RxDBAdapterSqliteError(
+  throw new AiaoRxAdapterSqliteError(
     'OPFSCoopSyncVFS lacks persistentFiles / unboundAccessHandles / releaser: the upstream VFS changed, its leftover sync access handles cannot be released'
   );
 };

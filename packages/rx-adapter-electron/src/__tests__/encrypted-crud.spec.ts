@@ -3,8 +3,8 @@
  *
  * @remarks
  * 加密不是桌面适配器自己的实现 —— `system/encrypt-patch.ts` 住在
- * `@aiao/rx-adapter-sqlite-core` 里，`RxDBAdapterElectron` 继承
- * `RxDBAdapterSqliteBase` 就该继承这份行为。所以这个文件不写新逻辑，只接线：
+ * `@aiao/rx-adapter-sqlite-core` 里，`AiaoRxAdapterElectron` 继承
+ * `AiaoRxAdapterSqliteBase` 就该继承这份行为。所以这个文件不写新逻辑，只接线：
  * 真正要证明的是「继承确实成立」，而不是某段桌面专属的加密代码。
  *
  * @module __tests__/encrypted-crud

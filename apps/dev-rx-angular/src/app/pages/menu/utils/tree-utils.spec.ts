@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { MenuEntity, MenuNode } from './tree-utils';
 import { collectDescendants, countDescendants, generateBatchMenus } from './tree-utils';
@@ -38,8 +38,8 @@ describe('generateBatchMenus 标题唯一性', () => {
   let seq = 0;
 
   class FakeMenu implements MenuEntity {
-    readonly id: RxDBEntityId = `fake-${seq++}`;
-    parentId: RxDBEntityId | null = null;
+    readonly id: AiaoRxEntityId = `fake-${seq++}`;
+    parentId: AiaoRxEntityId | null = null;
     /** 生成器对 `sortOrder` 的每一次赋值都记在这里 */
     sortOrderWrites: unknown[] = [];
     title = '';
@@ -71,8 +71,8 @@ describe('generateBatchMenus 标题唯一性', () => {
  */
 describe('generateBatchMenus 不写 sortOrder', () => {
   class FakeMenu implements MenuEntity {
-    readonly id: RxDBEntityId = `fake-${Math.random()}`;
-    parentId: RxDBEntityId | null = null;
+    readonly id: AiaoRxEntityId = `fake-${Math.random()}`;
+    parentId: AiaoRxEntityId | null = null;
     sortOrderWrites: unknown[] = [];
     title = '';
 

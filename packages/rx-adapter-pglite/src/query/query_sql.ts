@@ -14,13 +14,13 @@ import {
   type RuleGroup,
   SORT_ORDER_FIELD
 } from '@aiao/rx';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
+  AiaoRxAdapterPGliteError,
   INVALID_QUERY_ERROR_CODE,
   quoteIdentifier,
-  RxdbAdapterPGliteError,
   transformValueJsToPGlite
 } from '../pglite.utils.js';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import { build_rule_group_join_pg } from './join_sql.js';
 import { type FieldAlias, jsonAccessor, type JsonAccessorKind, wantsJsonbComparison } from './json_accessor.js';
@@ -92,14 +92,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const readRuleGroup = (value: unknown): RuntimeRuleGroup => {
   if (!isRecord(value) || typeof value['combinator'] !== 'string' || !Array.isArray(value['rules'])) {
-    throw new RxdbAdapterPGliteError('Invalid query rule group', INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError('Invalid query rule group', INVALID_QUERY_ERROR_CODE);
   }
   return { combinator: value['combinator'], rules: value['rules'] };
 };
 
 const readRule = (value: unknown): RuntimeRule => {
   if (!isRecord(value) || typeof value['field'] !== 'string' || typeof value['operator'] !== 'string') {
-    throw new RxdbAdapterPGliteError('Invalid query rule', INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError('Invalid query rule', INVALID_QUERY_ERROR_CODE);
   }
   return { field: value['field'], operator: value['operator'], value: value['value'] };
 };
@@ -108,19 +108,19 @@ const isRuleGroup = (value: unknown): boolean => isRecord(value) && Array.isArra
 
 const assertSafeIdentifier = (value: string, label: string): void => {
   if (!SAFE_IDENTIFIER.test(value)) {
-    throw new RxdbAdapterPGliteError(`Invalid ${label}: ${value}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Invalid ${label}: ${value}`, INVALID_QUERY_ERROR_CODE);
   }
 };
 
 const assertSafeJsonPath = (parts: string[]): void => {
   if (parts.some(part => !SAFE_JSON_PATH_SEGMENT.test(part))) {
-    throw new RxdbAdapterPGliteError(`Invalid JSON path: ${parts.join('.')}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Invalid JSON path: ${parts.join('.')}`, INVALID_QUERY_ERROR_CODE);
   }
 };
 
 const resolve_column_name = (fieldName: string, entityMetadata?: EntityMetadata): string => {
   if (fieldName.includes('.')) {
-    throw new RxdbAdapterPGliteError(`Invalid direct query field: ${fieldName}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Invalid direct query field: ${fieldName}`, INVALID_QUERY_ERROR_CODE);
   }
   if (!entityMetadata) {
     assertSafeIdentifier(fieldName, 'query field');
@@ -135,7 +135,7 @@ const resolve_column_name = (fieldName: string, entityMetadata?: EntityMetadata)
   const fkIndex = foreignKeyNames.indexOf(fieldName);
   if (fkIndex >= 0) return foreignKeyColumnNames[fkIndex];
 
-  throw new RxdbAdapterPGliteError(`Unknown query field: ${fieldName}`, INVALID_QUERY_ERROR_CODE);
+  throw new AiaoRxAdapterPGliteError(`Unknown query field: ${fieldName}`, INVALID_QUERY_ERROR_CODE);
 };
 
 const formatColumn = (columnName: string): string => quoteIdentifier(columnName);
@@ -170,14 +170,14 @@ const foreign_key_type = (
   const relation = metadata.foreignKeyRelationMap.get(field);
   if (!relation) return undefined;
   if (!resolve) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `Foreign key "${field}" needs an entity metadata resolver to decide its collation`,
       INVALID_QUERY_ERROR_CODE
     );
   }
   const mapped = resolve(relation.mappedEntity, relation.mappedNamespace ?? metadata.namespace);
   if (!mapped) {
-    throw new RxdbAdapterPGliteError(`Mapped entity metadata '${relation.mappedEntity}' not found`);
+    throw new AiaoRxAdapterPGliteError(`Mapped entity metadata '${relation.mappedEntity}' not found`);
   }
   return Array.from(mapped.propertyMap.values()).find(property => (property as { primary?: boolean }).primary)?.type;
 };
@@ -210,11 +210,11 @@ const build_order_by = (
     .map(item => {
       const sort = String(item.sort).toLowerCase();
       if (sort !== 'asc' && sort !== 'desc') {
-        throw new RxdbAdapterPGliteError(`Invalid sort direction: ${String(item.sort)}`, INVALID_QUERY_ERROR_CODE);
+        throw new AiaoRxAdapterPGliteError(`Invalid sort direction: ${String(item.sort)}`, INVALID_QUERY_ERROR_CODE);
       }
       const property = metadata?.propertyMap.get(item.field);
       if (property?.type === PropertyType.binary) {
-        throw new RxdbAdapterPGliteError(
+        throw new AiaoRxAdapterPGliteError(
           `Binary property "${item.field}" does not support sorting`,
           INVALID_QUERY_ERROR_CODE
         );
@@ -260,7 +260,7 @@ const get_field_sql = (
   }
 
   if (entityMetadata) {
-    throw new RxdbAdapterPGliteError(`Unknown relation query field: ${originalField}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Unknown relation query field: ${originalField}`, INVALID_QUERY_ERROR_CODE);
   }
 
   parts.forEach(part => assertSafeIdentifier(part, 'query field'));
@@ -275,19 +275,19 @@ const getProperty = (field: string, metadata?: EntityMetadata) => {
 
 const assertOperator = (operator: string): void => {
   if (!SUPPORTED_OPERATORS.has(operator)) {
-    throw new RxdbAdapterPGliteError(`Unsupported query operator: ${operator}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Unsupported query operator: ${operator}`, INVALID_QUERY_ERROR_CODE);
   }
 };
 
 const assertPropertyOperator = (property: ReturnType<typeof getProperty>, operator: string): void => {
   if (property?.type === PropertyType.binary && !BINARY_OPERATORS.has(operator)) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `Binary property "${property.name}" does not support operator ${operator}`,
       INVALID_QUERY_ERROR_CODE
     );
   }
   if (property?.type === PropertyType.bigint && PATTERN_OPERATORS.has(operator)) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `Bigint property "${property.name}" does not support operator ${operator}`,
       INVALID_QUERY_ERROR_CODE
     );
@@ -355,10 +355,10 @@ const build_rule_pg = (
   if (value === null) {
     if (operator === '=') return `${fieldSql} IS NULL`;
     if (operator === '!=') return `${fieldSql} IS NOT NULL`;
-    throw new RxdbAdapterPGliteError(`Operator ${operator} does not accept null`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Operator ${operator} does not accept null`, INVALID_QUERY_ERROR_CODE);
   }
   if (value === undefined) {
-    throw new RxdbAdapterPGliteError(`Operator ${operator} requires a value`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Operator ${operator} requires a value`, INVALID_QUERY_ERROR_CODE);
   }
 
   // in/notIn 的空候选集是两个 SQL 后端与核心 JS 都已归一化成的恒假/恒真常量
@@ -372,7 +372,7 @@ const build_rule_pg = (
   if (prop && (prop.type === PropertyType.json || prop.type === PropertyType.keyValue)) {
     if (operator === 'contains' || operator === 'notContains') {
       if (!isRecord(value)) {
-        throw new RxdbAdapterPGliteError(
+        throw new AiaoRxAdapterPGliteError(
           `JSON operator ${operator} requires an object value`,
           INVALID_QUERY_ERROR_CODE
         );
@@ -406,7 +406,7 @@ const build_rule_pg = (
   if (prop && (prop.type === PropertyType.stringArray || prop.type === PropertyType.numberArray)) {
     if (operator === 'in' || operator === 'notIn') {
       if (!Array.isArray(value)) {
-        throw new RxdbAdapterPGliteError(`Operator ${operator} requires an array value`, INVALID_QUERY_ERROR_CODE);
+        throw new AiaoRxAdapterPGliteError(`Operator ${operator} requires an array value`, INVALID_QUERY_ERROR_CODE);
       }
       const castType = prop.type === PropertyType.stringArray ? 'text[]' : 'numeric[]';
       params.push(value);
@@ -420,7 +420,7 @@ const build_rule_pg = (
 
   if (operator === 'in' || operator === 'notIn') {
     if (!Array.isArray(value)) {
-      throw new RxdbAdapterPGliteError(`Operator ${operator} requires an array value`, INVALID_QUERY_ERROR_CODE);
+      throw new AiaoRxAdapterPGliteError(`Operator ${operator} requires an array value`, INVALID_QUERY_ERROR_CODE);
     }
     params.push(value.map(item => transformQueryValue(item, prop)));
     return `${fieldSql} ${operator === 'in' ? '= ANY' : '!= ALL'}($${params.length})`;
@@ -428,7 +428,7 @@ const build_rule_pg = (
 
   if (operator === 'between' || operator === 'notBetween') {
     if (!Array.isArray(value) || value.length !== 2) {
-      throw new RxdbAdapterPGliteError(`Operator ${operator} requires a two-value array`, INVALID_QUERY_ERROR_CODE);
+      throw new AiaoRxAdapterPGliteError(`Operator ${operator} requires a two-value array`, INVALID_QUERY_ERROR_CODE);
     }
     params.push(transformQueryValue(value[0], prop), transformQueryValue(value[1], prop));
     const sqlOperator = operator === 'between' ? 'BETWEEN' : 'NOT BETWEEN';
@@ -437,7 +437,7 @@ const build_rule_pg = (
 
   if (PATTERN_OPERATORS.has(operator)) {
     if (typeof value !== 'string') {
-      throw new RxdbAdapterPGliteError(`Operator ${operator} requires a string value`, INVALID_QUERY_ERROR_CODE);
+      throw new AiaoRxAdapterPGliteError(`Operator ${operator} requires a string value`, INVALID_QUERY_ERROR_CODE);
     }
     const literal = escapeLikePattern(value);
     const pattern =
@@ -449,7 +449,7 @@ const build_rule_pg = (
   }
 
   if (!COMPARISON_OPERATORS.has(operator)) {
-    throw new RxdbAdapterPGliteError(`Unsupported query operator: ${operator}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Unsupported query operator: ${operator}`, INVALID_QUERY_ERROR_CODE);
   }
   params.push(transformQueryValue(value, prop));
   if (prop?.type === PropertyType.uuid) {
@@ -471,7 +471,10 @@ export const buildRuleGroupPG = <RG extends RuleGroup<EntityData> = RuleGroup<En
   const runtimeGroup = readRuleGroup(ruleGroup);
   const combinator = runtimeGroup.combinator.toLowerCase();
   if (combinator !== 'and' && combinator !== 'or') {
-    throw new RxdbAdapterPGliteError(`Invalid query combinator: ${runtimeGroup.combinator}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(
+      `Invalid query combinator: ${runtimeGroup.combinator}`,
+      INVALID_QUERY_ERROR_CODE
+    );
   }
 
   const processedRules = runtimeGroup.rules
@@ -519,7 +522,7 @@ const build_count_group_by = (metadata: EntityMetadata, groupBy: readonly string
     .map(field => {
       const column = getEntityColumnName(metadata, field);
       if (column === undefined) {
-        throw new RxdbAdapterPGliteError(
+        throw new AiaoRxAdapterPGliteError(
           `Count groupBy field "${field}" must be a property or foreign key of ${metadata.name}`,
           INVALID_QUERY_ERROR_CODE
         );
@@ -543,12 +546,12 @@ const generate_count_sql_helper = (options: GenerateSqlOptions & { groupBy?: str
 
 /** 按适配器的 schemaManager 解析关联实体元数据 */
 export const metadata_resolver =
-  (adapter: RxDBAdapterPGlite): EntityMetadataResolver =>
+  (adapter: AiaoRxAdapterPGlite): EntityMetadataResolver =>
   (name, namespace) =>
-    adapter.rxdb.schemaManager.getEntityMetadata(name, namespace);
+    adapter.rx.schemaManager.getEntityMetadata(name, namespace);
 
 export const generate_find_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: FindOptions | FindAllOptions
 ): GenerateSqlResult => {
@@ -561,7 +564,7 @@ export const generate_find_sql = (
       groupBy: 'groupBy' in options ? options.groupBy : undefined,
       projection: 'projection' in options ? options.projection : undefined
     },
-    (name, namespace) => adapter.rxdb.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
+    (name, namespace) => adapter.rx.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
   );
   const tableName = getTableNameByMetadata(metadata, adapter.tableSet);
   const params: unknown[] = [];
@@ -580,12 +583,12 @@ export const generate_find_sql = (
 };
 
 export const generate_count_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: CountOptions
 ): GenerateSqlResult => {
   validateEncryptedQuery(metadata, { where: options.where, groupBy: options.groupBy }, (name, namespace) =>
-    adapter.rxdb.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
+    adapter.rx.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
   );
   const groupBy = options.groupBy?.length ? build_count_group_by(metadata, options.groupBy) : undefined;
 

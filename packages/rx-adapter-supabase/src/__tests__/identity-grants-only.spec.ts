@@ -10,22 +10,22 @@
  * 只部署最小安装集的真栈用例见 `identity-grants-only-stack.spec.ts`；最小安装集的 SQL 与完整安装（04）的一致性在文末。
  */
 import {
+  AiaoRx,
+  AiaoRxIdentityMismatchError,
   Entity,
   EntityBase,
   PropertyType,
-  RxDB,
-  RxDBIdentityMismatchError,
   SyncType,
   type EntityType,
   type SyncOptions
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseConfigError } from '../errors.js';
 import { RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { testJwt } from './realtime-test-tokens.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -165,10 +165,10 @@ type FakeClient = ReturnType<typeof createFakeClient>;
 /** 等实时队列里排着的轮换都跑完 */
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(databases.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(databases.splice(0).map(rx => rx.disconnectAll()));
   vi.restoreAllMocks();
 });
 
@@ -177,29 +177,29 @@ afterEach(async () => {
  *
  * @param entities - 实例的实体
  * @param fake - 桩客户端
- * @param declared - 库声明的身份（`RxDBOptions.identity.subject`）；不给就不声明
+ * @param declared - 库声明的身份（`AiaoRxOptions.identity.subject`）；不给就不声明
  */
-function openDatabase(entities: EntityType[], fake: FakeClient, declared?: string): RxDB {
-  const rxdb = new RxDB({
+function openDatabase(entities: EntityType[], fake: FakeClient, declared?: string): AiaoRx {
+  const rx = new AiaoRx({
     dbName: `grants-${crypto.randomUUID().slice(0, 12)}`,
     context: { userId: USER_A },
     ...(declared === undefined ? {} : { identity: { scope: SCOPE, subject: declared } }),
     entities,
     sync: INSTANCE_SYNC
   });
-  databases.push(rxdb);
-  rxdb.adapter(
+  databases.push(rx);
+  rx.adapter(
     'wa-sqlite',
-    db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+    db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
   );
-  rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: fake.client as never, supabaseUrl: SCOPE }));
-  return rxdb;
+  rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: fake.client as never, supabaseUrl: SCOPE }));
+  return rx;
 }
 
 /** 不经实例连接，直接拿适配器（实例不连本地库） */
-function createAdapter(entities: EntityType[], fake: FakeClient): RxDBAdapterSupabase {
-  const rxdb = new RxDB({ dbName: `grants-${crypto.randomUUID().slice(0, 12)}`, entities, sync: INSTANCE_SYNC });
-  return new RxDBAdapterSupabase(rxdb, { client: fake.client as never, supabaseUrl: SCOPE });
+function createAdapter(entities: EntityType[], fake: FakeClient): AiaoRxAdapterSupabase {
+  const rx = new AiaoRx({ dbName: `grants-${crypto.randomUUID().slice(0, 12)}`, entities, sync: INSTANCE_SYNC });
+  return new AiaoRxAdapterSupabase(rx, { client: fake.client as never, supabaseUrl: SCOPE });
 }
 
 /** 适配器自己打到控制台的每一条（info / warn / error） */
@@ -209,34 +209,34 @@ function captureSupabaseLogs(): () => string[] {
     spies
       .flatMap(spy => spy.mock.calls)
       .map(args => args.map(String).join(' '))
-      .filter(line => line.startsWith('[RxDB Supabase]') || line.includes('Supabase Realtime'));
+      .filter(line => line.startsWith('[AiaoRx Supabase]') || line.includes('Supabase Realtime'));
 }
 
 describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-238）', () => {
   it('AC#1 连接时只调授权函数：不做 RLS 自检、不问分区、不订阅变更频道，控制台没有自检或频道告警', async () => {
     const fake = createFakeClient();
     const logs = captureSupabaseLogs();
-    const rxdb = openDatabase([TeamNote], fake, USER_A);
+    const rx = openDatabase([TeamNote], fake, USER_A);
 
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
 
     expect(fake.requests).toEqual(['rpc:rxdb_caller_grants']);
     expect(fake.client.channel).not.toHaveBeenCalled();
-    expect(rxdb.grants.snapshot).toMatchObject({ source: 'remote', grants: TEAM_GRANTS });
+    expect(rx.grants.snapshot).toMatchObject({ source: 'remote', grants: TEAM_GRANTS });
     expect(logs()).toEqual([]);
   });
 
   it('AC#2 之后的刷新、登录事件与令牌换人：只再问授权函数，不补订阅', async () => {
     const fake = createFakeClient();
     const logs = captureSupabaseLogs();
-    const rxdb = openDatabase([TeamNote], fake);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    const rx = openDatabase([TeamNote], fake);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
 
-    await rxdb.grants.refresh();
+    await rx.grants.refresh();
     fake.emitSignIn(USER_B);
-    const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    const adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.callerIdentity();
     await settle();
 
@@ -245,36 +245,36 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
     expect(logs()).toEqual([]);
   });
 
-  it('AC#3 会话换成另一个用户：下一次碰远端照常报 RxDBIdentityMismatchError，一个请求都不发', async () => {
+  it('AC#3 会话换成另一个用户：下一次碰远端照常报 AiaoRxIdentityMismatchError，一个请求都不发', async () => {
     const fake = createFakeClient();
-    const rxdb = openDatabase([TeamNote], fake, USER_A);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    const rx = openDatabase([TeamNote], fake, USER_A);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
     const sent = fake.requests.length;
 
     fake.signInAs(USER_B);
 
-    await expect(rxdb.grants.refresh()).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(rx.grants.refresh()).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(fake.requests).toHaveLength(sent);
   });
 
   it('AC#5 误调同步入口 pull() / push()：配置错误，说明实例没有经该远端同步的实体；不碰日志 SQL', async () => {
     const fake = createFakeClient();
-    const rxdb = openDatabase([TeamNote], fake, USER_A);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    const rx = openDatabase([TeamNote], fake, USER_A);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
 
-    for (const entry of [() => rxdb.syncManager.pull(), () => rxdb.syncManager.push()]) {
+    for (const entry of [() => rx.syncManager.pull(), () => rx.syncManager.push()]) {
       const error = await entry().catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(SupabaseConfigError);
-      expect((error as Error).message).toMatch(/no entity of this RxDB instance syncs through the Supabase remote/);
+      expect((error as Error).message).toMatch(/no entity of this AiaoRx instance syncs through the Supabase remote/);
     }
     expect(new Set(fake.requests)).toEqual(new Set(['rpc:rxdb_caller_grants']));
   });
 
-  it.each<[string, (adapter: RxDBAdapterSupabase) => Promise<unknown>]>([
+  it.each<[string, (adapter: AiaoRxAdapterSupabase) => Promise<unknown>]>([
     ['backendId', adapter => adapter.backendId()],
     ['syncIdentity', adapter => adapter.syncIdentity()],
     ['pullChanges', adapter => adapter.pullChanges(0)],
@@ -301,14 +301,14 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
 
   it('本地照常建分支：history 插件建分支前问远端 branchExists()，不发请求、答 false（本实例的分支从不登记到远端）', async () => {
     const fake = createFakeClient();
-    const rxdb = openDatabase([TeamNote], fake, USER_A);
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
-    const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    const rx = openDatabase([TeamNote], fake, USER_A);
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
+    const adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
 
     await expect(adapter.branchExists('main')).resolves.toBe(false);
-    const branch = await rxdb.versionManager.createBranch('feature');
+    const branch = await rx.versionManager.createBranch('feature');
 
     expect(branch.id).toBe('feature');
     expect(fake.requests).toEqual(['rpc:rxdb_caller_grants']);

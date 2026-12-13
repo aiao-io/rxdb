@@ -1,9 +1,9 @@
 import { v7 as v7_uuid } from 'uuid';
+import { AiaoRxError } from './AiaoRxError.js';
 import { EntityStatus } from './entity/entity-status.js';
 import { EntityType, UUID } from './entity/entity.interface.js';
 import { EntityMetadata } from './entity/metadata.interface.js';
 import { ENTITY_TYPE, METADATA, STATUS } from './rx.private.js';
-import { RxDBError } from './RxDBError.js';
 
 interface SymbolKeyed {
   [METADATA]?: EntityMetadata;
@@ -30,7 +30,7 @@ const readSymbolSlot = <V>(target: unknown, key: keyof SymbolKeyed): V | undefin
  *
  * @param target - 实体类或实体实例
  * @returns 实体元数据对象
- * @throws RxDBError 当 `target` 没有被 `@Entity` 装饰时
+ * @throws AiaoRxError 当 `target` 没有被 `@Entity` 装饰时
  *
  * @remarks
  * **查不到就抛，不返回 `undefined`。** 旧实现用 `!` 把 `undefined` 压成 `EntityMetadata`，
@@ -40,7 +40,7 @@ const readSymbolSlot = <V>(target: unknown, key: keyof SymbolKeyed): V | undefin
  */
 export const getEntityMetadata = <T extends EntityType>(target: T | InstanceType<T>): EntityMetadata => {
   const metadata = readSymbolSlot<EntityMetadata>(target, METADATA);
-  if (!metadata) throw new RxDBError('Target has no entity metadata: it is not decorated with @Entity');
+  if (!metadata) throw new AiaoRxError('Target has no entity metadata: it is not decorated with @Entity');
   return metadata;
 };
 
@@ -64,7 +64,7 @@ export const tryGetEntityMetadata = (target: unknown): EntityMetadata | undefine
  *
  * @param metadata - 实体元数据（由 {@link getEntityMetadata} 或 `SchemaManager` 取得）
  * @returns 实体类型
- * @throws RxDBError 当元数据上没有实体类反向引用时
+ * @throws AiaoRxError 当元数据上没有实体类反向引用时
  *
  * @remarks
  * **入参从 `T | InstanceType<T> | EntityMetadata` 收窄成只剩 `EntityMetadata`。**
@@ -74,7 +74,7 @@ export const tryGetEntityMetadata = (target: unknown): EntityMetadata | undefine
  */
 export const getEntityType = (metadata: EntityMetadata): EntityType => {
   const entityType = readSymbolSlot<EntityType>(metadata, ENTITY_TYPE);
-  if (!entityType) throw new RxDBError('Metadata has no entity type back-reference');
+  if (!entityType) throw new AiaoRxError('Metadata has no entity type back-reference');
   return entityType;
 };
 
@@ -83,12 +83,12 @@ export const getEntityType = (metadata: EntityMetadata): EntityType => {
  *
  * @param target - 实体实例
  * @returns 实体状态对象
- * @throws RxDBError 当 `target` 不是已挂载的实体实例时
+ * @throws AiaoRxError 当 `target` 不是已挂载的实体实例时
  *
  * @remarks
  * 旧实现是 `target && target[STATUS]`：`target` 为假值时返回的是 **`target` 自己**
  * （`null` / `undefined` / `0` / `''`），却声明成 `EntityStatus<T>`。
- * 需要「探测」语义的只有 {@link isRxDBEntity}，它现在自己直接读槽位，
+ * 需要「探测」语义的只有 {@link isAiaoRxEntity}，它现在自己直接读槽位，
  * 所以这里可以老老实实 fail-fast。
  *
  * 形参写 `object` 而不是实例类型：`T` 从形参根本推不出来（实例类型是条件类型，
@@ -98,12 +98,12 @@ export const getEntityType = (metadata: EntityMetadata): EntityType => {
  */
 export const getEntityStatus = <T extends EntityType>(target: object): EntityStatus<T> => {
   const status = readSymbolSlot<EntityStatus<T>>(target, STATUS);
-  if (!status) throw new RxDBError('Target has no entity status: it is not an attached AiaoRX entity');
+  if (!status) throw new AiaoRxError('Target has no entity status: it is not an attached AiaoRX entity');
   return status;
 };
 
 /**
- * 检查是否为 RxDB 实体。
+ * 检查是否为 AiaoRx 实体。
  *
  * @param target - 要检查的对象
  * @returns 是实体返回 `true`，否则返回 `false`
@@ -113,7 +113,7 @@ export const getEntityStatus = <T extends EntityType>(target: object): EntitySta
  * 自己直接读 `STATUS` 槽位。返回值也从 `target && ...`（假值时把入参原样吐回来）
  * 改成真正的 `boolean`，并声明为类型守卫。
  */
-export const isRxDBEntity = <T extends EntityType>(target: unknown): target is InstanceType<T> =>
+export const isAiaoRxEntity = <T extends EntityType>(target: unknown): target is InstanceType<T> =>
   !!readSymbolSlot<EntityStatus<T>>(target, STATUS);
 
 /**
@@ -240,9 +240,9 @@ const hasAdapterClosed = (message: string): boolean => {
 /**
  * 判断错误是否由 adapter 关闭/断连引起。
  *
- * 在 RxDB.disconnect 期间，in-flight 的查询会撞到已断连的 adapter 并立即抛错，
+ * 在 AiaoRx.disconnect 期间，in-flight 的查询会撞到已断连的 adapter 并立即抛错，
  * 属于预期行为，通常不应作为错误日志输出。本函数统一各底层驱动（SQLite/PGlite/IndexedDB）
- * 的关闭错误识别，供 HistoryManager、RxDBAdapterPGlite、RxDBPluginTrigger 等模块共享。
+ * 的关闭错误识别，供 HistoryManager、AiaoRxAdapterPGlite、AiaoRxPluginTrigger 等模块共享。
  */
 export const isAdapterShutdownError = (err: unknown): boolean => {
   if (!err) return false;

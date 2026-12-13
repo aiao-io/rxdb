@@ -1,4 +1,4 @@
-import { RxDBBranch, RxDBError } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxError } from '@aiao/rx';
 /**
  * 分支切换步骤
  *
@@ -8,7 +8,7 @@ export interface SwitchBranchStep {
   /**
    * 分支对象
    */
-  branch: RxDBBranch;
+  branch: AiaoRxBranch;
   /**
    * 开始变更 ID
    */
@@ -27,12 +27,12 @@ export interface FindBranchPathOptions {
   /**
    * 所需分支列表
    */
-  branches: RxDBBranch[];
+  branches: AiaoRxBranch[];
 
   /**
    * 当前分支
    */
-  currentBranch: RxDBBranch;
+  currentBranch: AiaoRxBranch;
 
   /**
    * 当前分支的变更 ID
@@ -42,7 +42,7 @@ export interface FindBranchPathOptions {
   /**
    * 目标分支
    */
-  nextBranch: RxDBBranch;
+  nextBranch: AiaoRxBranch;
 
   /**
    * 目标分支的变更 ID
@@ -66,7 +66,7 @@ export interface FindBranchPathOptions {
  *
  * @internal
  */
-export const forkPointOf = (branch: RxDBBranch): number => branch.fromChangeId ?? 0;
+export const forkPointOf = (branch: AiaoRxBranch): number => branch.fromChangeId ?? 0;
 
 /**
  * 沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。
@@ -89,26 +89,26 @@ export const forkPointOf = (branch: RxDBBranch): number => branch.fromChangeId ?
  * @param branch - 起点分支
  * @param branchMap - 分支 id → 分支；必须是全量集合
  * @returns 从 `branch` 到根的路径，`branch` 在第 0 位
- * @throws {@link RxDBError} 父链成环或指向不存在的分支时
+ * @throws {@link AiaoRxError} 父链成环或指向不存在的分支时
  *
  * @internal
  */
 export const find_branch_path_to_root = (
-  branch: RxDBBranch,
-  branchMap: ReadonlyMap<string, RxDBBranch>
-): RxDBBranch[] => {
-  const path: RxDBBranch[] = [branch];
+  branch: AiaoRxBranch,
+  branchMap: ReadonlyMap<string, AiaoRxBranch>
+): AiaoRxBranch[] => {
+  const path: AiaoRxBranch[] = [branch];
   const visited = new Set<string>([branch.id]);
   let current = branch;
   while (current.parentId) {
     if (visited.has(current.parentId)) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `Branch history is corrupt: cycle detected at branch '${current.id}' (parentId '${current.parentId}' already visited)`
       );
     }
     const parent = branchMap.get(current.parentId);
     if (!parent) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `Branch history is corrupt: branch '${current.id}' references missing parent '${current.parentId}'`
       );
     }
@@ -124,7 +124,7 @@ export const find_branch_path_to_root = (
  *
  * @param options - 起点分支、目标分支、两侧当前变更 id，以及**全量**分支集合
  * @returns 按执行顺序排好的步骤；两侧停在同一个变更 id 时为空数组
- * @throws {@link RxDBError} 父链成环或指向不存在的分支时（经 {@link find_branch_path_to_root}）
+ * @throws {@link AiaoRxError} 父链成环或指向不存在的分支时（经 {@link find_branch_path_to_root}）
  *
  * @remarks
  * 规则四条：
@@ -165,7 +165,7 @@ export const find_switch_branch_step = (options: FindBranchPathOptions): SwitchB
   }
 
   // 构建分支映射表
-  const branchMap = new Map<string, RxDBBranch>();
+  const branchMap = new Map<string, AiaoRxBranch>();
   for (const branch of branches) {
     branchMap.set(branch.id, branch);
   }
@@ -175,7 +175,7 @@ export const find_switch_branch_step = (options: FindBranchPathOptions): SwitchB
   const nextPath = find_branch_path_to_root(nextBranch, branchMap);
 
   // 找到最近的共同祖先
-  let commonAncestor: RxDBBranch | null = null;
+  let commonAncestor: AiaoRxBranch | null = null;
   let commonAncestorIndex = -1;
 
   for (let i = 0; i < currentPath.length; i++) {

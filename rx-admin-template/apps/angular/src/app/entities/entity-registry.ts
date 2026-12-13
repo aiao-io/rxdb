@@ -4,7 +4,7 @@ import { appConfig } from '../app-config';
 /**
  * 工作台实体可见性：导航与「声明可见」从同一份元数据派生（US-526 AC#1）。
  *
- * @remarks 不另建菜单配置表——RxDB 实例注册的实体就是单一真相源，
+ * @remarks 不另建菜单配置表——AiaoRx 实例注册的实体就是单一真相源，
  * 命名空间不在 {@link WORKBENCH_NAMESPACES} 内的实体即使注册了也不给出导航入口。
  */
 

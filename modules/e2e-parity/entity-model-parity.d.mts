@@ -81,7 +81,7 @@ export interface ParityFilterSnapshot {
 
 /** 归一化后的整份语义快照（与 golden 同构）。 */
 export interface ParitySnapshot {
-  format: 'aiao-rxdb-e2e-entity-model-parity';
+  format: 'aiao-rx-e2e-entity-model-parity';
   version: number;
   entity: string;
   list: ParityListSnapshot;

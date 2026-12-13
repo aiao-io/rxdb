@@ -1,5 +1,5 @@
-export class RxDBPluginQueryCache {
+export class AiaoRxPluginQueryCache {
   name = 'queryCache';
   readonly inject = [] as const;
 }
-export const rxDBPluginQueryCache = () => new RxDBPluginQueryCache();
+export const aiaoRxPluginQueryCache = () => new AiaoRxPluginQueryCache();

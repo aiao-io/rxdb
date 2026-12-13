@@ -8,6 +8,8 @@
  * 环上有按条件同步的成员时这一环失败、其他仓库照常拉。最后一组用 shop 夹具的全部实体（含复合外键）复验。
  */
 import {
+  AiaoRx,
+  AiaoRxSync,
   Entity,
   EntityBase,
   type EntitySyncOverride,
@@ -16,15 +18,13 @@ import {
   PropertyType,
   RelationKind,
   type RemoteChange,
-  RxDB,
-  RxDBSync,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { ENTITIES as ShopEntities, IdCard as ShopIdCard, User as ShopUser } from '@aiao/rx-test/shop';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
   applied,
   newScript,
@@ -71,7 +71,7 @@ class CycleNote extends EntityBase {
   declare title: string;
 }
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -81,18 +81,18 @@ const createDatabase = async (
   script: RemoteScript,
   entities: EntityType[] = [CycleCard, CycleUser],
   syncOverrides: EntitySyncOverride[] = []
-): Promise<RxDB> => {
-  const database = new RxDB({
+): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName: `fk-cycle-push-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     context: { userId: 'us038' },
     entities,
     sync: { type: SyncType.Full, local: { adapter: 'pglite' }, remote: { adapter: SCRIPTED_REMOTE_ADAPTER } },
     syncOverrides
   });
-  database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+  database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
   database.adapter(SCRIPTED_REMOTE_ADAPTER, async db => new ScriptedRemote(db, script));
-  database.use(rxDBPluginSync);
-  database.use(rxDBPluginHistory);
+  database.use(aiaoRxPluginSync);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('pglite');
   await database.connect(SCRIPTED_REMOTE_ADAPTER);
@@ -101,7 +101,7 @@ const createDatabase = async (
 };
 
 /** 同一个事务里新建互相引用的一对：本地外键延迟到提交时检查 */
-const savePair = async (database: RxDB, n: number) => {
+const savePair = async (database: AiaoRx, n: number) => {
   const userId = crypto.randomUUID();
   const cardId = crypto.randomUUID();
   const user = database.entityManager.instantiate(CycleUser, { id: userId as never, name: `u${n}`, cardId });
@@ -110,7 +110,7 @@ const savePair = async (database: RxDB, n: number) => {
   return { userId, cardId };
 };
 
-const localIds = async (database: RxDB) => {
+const localIds = async (database: AiaoRx) => {
   const adapter = await database.getAdapter('pglite');
   const all = { combinator: 'and' as const, rules: [] };
   return {
@@ -119,9 +119,9 @@ const localIds = async (database: RxDB) => {
   };
 };
 
-const watermarks = async (database: RxDB) => {
+const watermarks = async (database: AiaoRx) => {
   const adapter = await database.getAdapter('pglite');
-  const records = await adapter.getRepository(RxDBSync).find({ where: { combinator: 'and', rules: [] } });
+  const records = await adapter.getRepository(AiaoRxSync).find({ where: { combinator: 'and', rules: [] } });
   return Object.fromEntries(records.map(record => [record.entity, record.lastPushedChangeId]));
 };
 
@@ -208,7 +208,7 @@ const remoteInsert = (id: number, entity: string, row: Record<string, unknown>):
   updatedAt: new Date(REMOTE_AT)
 });
 
-const localRows = async (database: RxDB) => {
+const localRows = async (database: AiaoRx) => {
   const adapter = await database.getAdapter('pglite');
   const all = { combinator: 'and' as const, rules: [] };
   const users = await adapter.getRepository(CycleUser).find({ where: all });
@@ -297,10 +297,10 @@ describe('环上有同步关着的成员（评审 #3）', () => {
     const database = await createDatabase(script, [CycleCard, CycleUser, CycleNote]);
     await database.syncManager.pull({ fetchAll: true });
     const adapter = await database.getAdapter('pglite');
-    const records = await adapter.getRepository(RxDBSync).find({ where: { combinator: 'and', rules: [] } });
+    const records = await adapter.getRepository(AiaoRxSync).find({ where: { combinator: 'and', rules: [] } });
     const card = records.find(record => record.entity === 'CycleCard');
     if (!card) throw new Error('CycleCard 没有同步记录');
-    await adapter.getRepository(RxDBSync).update(card, { enabled: false });
+    await adapter.getRepository(AiaoRxSync).update(card, { enabled: false });
 
     const userId = crypto.randomUUID();
     const cardId = crypto.randomUUID();

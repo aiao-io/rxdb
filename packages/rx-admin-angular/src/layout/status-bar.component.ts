@@ -30,7 +30,7 @@ import { injectAdminShell, injectAdminStore, injectAdminText } from '../context'
  * <rx-admin-layout [menu]="menu" [url]="url()">
  *   <app-branch-chip statusBarStart />
  *   <app-sync-status statusBarEnd />
- *   <router-outlet *rxdbAdminPage />
+ *   <router-outlet *rxAdminPage />
  * </rx-admin-layout>
  * ```
  */

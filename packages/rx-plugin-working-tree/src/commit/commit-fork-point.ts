@@ -9,7 +9,7 @@
  */
 
 import type { EntityManager, TransactionExecutor } from '@aiao/rx';
-import { RxDBBranch, RxDBChange, RxDBError } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxChange, AiaoRxError } from '@aiao/rx';
 import { find_branch_path_to_root, forkPointOf, get_branch_max_change } from '@aiao/rx-plugin-history';
 import { CommitForkPoint } from './commit-fork-point.entity.js';
 
@@ -32,7 +32,7 @@ interface LineageSegment {
  * @param branchId - 分叉点所在的分支
  * @param changeId - 分叉点；`null` 是停在这条分支自己的分叉点上
  * @returns 继承范围非空的那几段，分叉点所在的分支在前
- * @throws {@link RxDBError} 分叉点所在的分支不在库里，或父链断裂、成环时
+ * @throws {@link AiaoRxError} 分叉点所在的分支不在库里，或父链断裂、成环时
  *
  * @remarks
  * 第一段到分叉点为止，往上每一段到下一级分支的分叉点为止，与切分支同一份父链遍历、同一个「分叉于根记 0」的约定，
@@ -43,11 +43,11 @@ const lineageSegmentsOf = async (
   branchId: string,
   changeId: number | null
 ): Promise<LineageSegment[]> => {
-  const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+  const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
   const branchMap = new Map(branches.map(branch => [branch.id, branch]));
   const branch = branchMap.get(branchId);
   if (!branch) {
-    throw new RxDBError(`分叉点所在的分支 ${branchId} 不在库里：分叉点只会落在仍有后代或就是当前分支的分支上`);
+    throw new AiaoRxError(`分叉点所在的分支 ${branchId} 不在库里：分叉点只会落在仍有后代或就是当前分支的分支上`);
   }
   const path = find_branch_path_to_root(branch, branchMap);
   return path
@@ -94,7 +94,7 @@ const readLineageRevertState = async (
       }
     ]
   };
-  const changes = executor.getRepository(RxDBChange);
+  const changes = executor.getRepository(AiaoRxChange);
   const revertedCount = await changes.count({ where });
   if (revertedCount === 0) return { revertedCount, maxRevertChangeId: null };
   const [latest] = await changes.find({ where, orderBy: [{ field: 'revertChangeId', sort: 'desc' }], limit: 1 });
@@ -119,7 +119,7 @@ export const recordCommitForkPoint = async (
   commitId: string,
   branchId: string
 ): Promise<void> => {
-  const tip = await get_branch_max_change(executor.getRepository(RxDBChange), branchId);
+  const tip = await get_branch_max_change(executor.getRepository(AiaoRxChange), branchId);
   const changeId = tip ? tip.id : null;
   const state = await readLineageRevertState(executor, branchId, changeId);
   const row = entityManager.instantiate(CommitForkPoint);

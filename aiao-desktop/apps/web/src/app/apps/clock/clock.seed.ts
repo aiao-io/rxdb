@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { WorldClock } from './clock.entities';
@@ -15,10 +15,10 @@ const WORLD_CLOCK_SEEDS = [
 export const CLOCK_SEED: DataSeed = {
   domain: 'clock',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const clocks = executor.getRepository(WorldClock);
     for (const [position, [city, offsetHours]] of WORLD_CLOCK_SEEDS.entries()) {
-      await clocks.create(rxdb.entityManager.instantiate(WorldClock, { city, offsetHours, position }));
+      await clocks.create(rx.entityManager.instantiate(WorldClock, { city, offsetHours, position }));
     }
   }
 };

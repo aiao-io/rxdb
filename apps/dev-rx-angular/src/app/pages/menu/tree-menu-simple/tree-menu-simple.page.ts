@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { AsyncPipe } from '@angular/common';
@@ -61,13 +61,13 @@ export default class MenuTreePage extends TreeMenuDragDropBase<typeof SortableMe
   readonly Search = Search;
 
   constructor() {
-    const rxdb = inject(RxDB);
+    const rx = inject(AiaoRx);
     super(
       useFindAll(SortableMenuSimple, {
         where: { combinator: 'and', rules: [] }
       }),
       SortableMenuSimple,
-      rxdb.versionManager.history(SortableMenuSimple)
+      rx.versionManager.history(SortableMenuSimple)
     );
   }
 }

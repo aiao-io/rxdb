@@ -1,9 +1,9 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { zipSync, type Zippable } from 'fflate';
 import { mapStorageEntry } from './storage-page.helpers';
 import type { StorageBrowserItem } from './utils/storage-utils';
 
-export type StorageZipService = Pick<RxDB['storage'], 'listEntries' | 'read'>;
+export type StorageZipService = Pick<AiaoRx['storage'], 'listEntries' | 'read'>;
 
 export function isZipDirectory(entry: unknown): entry is Zippable {
   return !!entry && typeof entry === 'object' && !Array.isArray(entry) && !(entry instanceof Uint8Array);

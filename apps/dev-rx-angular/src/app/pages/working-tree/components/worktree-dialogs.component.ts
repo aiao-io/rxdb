@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rx';
+import type { AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -190,7 +190,7 @@ import { WorkingTreeDialogShellComponent } from './dialog-shell.component';
 export class WorkingTreeWorktreeDialogsComponent {
   readonly createOpen = input(false);
   readonly activeBranch = input('');
-  readonly branches = input<readonly RxDBBranch[]>([]);
+  readonly branches = input<readonly AiaoRxBranch[]>([]);
   readonly createName = model('');
   readonly createBranch = model('');
   readonly renameTarget = input<Worktree | null>(null);

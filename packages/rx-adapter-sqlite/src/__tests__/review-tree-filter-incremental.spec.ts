@@ -1,16 +1,21 @@
-import { rxDBPluginTree, type FindTreeOptions, type ITreeRepository, type TreeRepository } from '@aiao/rx-plugin-tree';
+import {
+  aiaoRxPluginTree,
+  type FindTreeOptions,
+  type ITreeRepository,
+  type TreeRepository
+} from '@aiao/rx-plugin-tree';
 import { MenuSimple } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqlite } from '../RxDBAdapterSqliteOfficial.js';
+import type { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqliteOfficial.js';
 import { sqliteOfficialFactory } from './sqlite-official-factory.js';
 
 describe('评审：树筛选增量必须与实际递归 SQL 重查一致', () => {
   it.each(['hidden-parent', 'visible-parent'])('父节点 %s 时，叶子变为匹配不能改变遍历筛选语义', async parentTitle => {
-    const adapter = await sqliteOfficialFactory.createAdapter<RxDBAdapterSqlite>({
+    const adapter = await sqliteOfficialFactory.createAdapter<AiaoRxAdapterSqlite>({
       entities: [MenuSimple],
-      plugins: [rxDBPluginTree]
+      plugins: [aiaoRxPluginTree]
     });
-    const db = adapter.rxdb;
+    const db = adapter.rx;
     let unsubscribe = (): void => undefined;
     try {
       const root = db.entityManager.instantiate(MenuSimple);

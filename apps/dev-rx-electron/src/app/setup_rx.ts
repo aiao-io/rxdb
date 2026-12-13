@@ -1,13 +1,13 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { DESKTOP_DEMO_DB_NAME, DESKTOP_PGLITE_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
 import { selectLocalBackend, type LocalBackendCandidate } from './local-backend';
 import { isDesktopHostRuntime } from './services/desktop-environment';
 
-/** wa-sqlite 适配器在 `RxDBAdapters` 注册表中的名字。 */
+/** wa-sqlite 适配器在 `AiaoRxAdapters` 注册表中的名字。 */
 export const WA_SQLITE_ADAPTER_NAME = 'wa-sqlite';
 
 /**
- * Electron 适配器在 `RxDBAdapters` 注册表中的名字。
+ * Electron 适配器在 `AiaoRxAdapters` 注册表中的名字。
  *
  * @remarks
  * 这里刻意**抄一份字面量**，而不是 `import` 适配器包里的同名常量。本模块在主 chunk 里
@@ -22,7 +22,7 @@ export const WA_SQLITE_ADAPTER_NAME = 'wa-sqlite';
 export const ELECTRON_ADAPTER_NAME = 'sqlite-electron';
 
 /**
- * PGlite 适配器在 `RxDBAdapters` 注册表中的名字（US-208）。
+ * PGlite 适配器在 `AiaoRxAdapters` 注册表中的名字（US-208）。
  *
  * @remarks
  * 与 {@link ELECTRON_ADAPTER_NAME} 同一条「抄字面量」纪律：不 `import` 适配器包，
@@ -72,8 +72,8 @@ const wantsPgliteBackend = (runtime: unknown): boolean => {
  * {@link wantsPgliteBackend} 换成 PGlite 身份 —— 候选表保持「一个桌面 + 一个 web」，
  * 不会改变 `selectLocalBackend` 的查重与优先级语义。
  */
-export const localBackends = (runtime: unknown): readonly LocalBackendCandidate<Promise<RxDB>>[] => {
-  const desktop: LocalBackendCandidate<Promise<RxDB>> =
+export const localBackends = (runtime: unknown): readonly LocalBackendCandidate<Promise<AiaoRx>>[] => {
+  const desktop: LocalBackendCandidate<Promise<AiaoRx>> =
     wantsPgliteBackend(runtime) ?
       {
         adapter: ELECTRON_PGLITE_ADAPTER_NAME,
@@ -93,7 +93,7 @@ export const localBackends = (runtime: unknown): readonly LocalBackendCandidate<
     {
       // 浏览器预览（`nx serve dev-rx-electron`）里 preload 没跑过，桌面桥接不存在，
       // 所以不能只留桌面一条路。这一条永远可用，因此它同时是「表里至少有一个可用候选」
-      // 的保证 —— 换句话说本 demo 不会走到 `RxDBLocalBackendUnavailableError`。
+      // 的保证 —— 换句话说本 demo 不会走到 `AiaoRxLocalBackendUnavailableError`。
       adapter: WA_SQLITE_ADAPTER_NAME,
       dbName: WEB_PREVIEW_DB_NAME,
       isAvailable: () => true,
@@ -102,7 +102,7 @@ export const localBackends = (runtime: unknown): readonly LocalBackendCandidate<
   ];
 };
 
-let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
+let selected: LocalBackendCandidate<Promise<AiaoRx>> | undefined;
 
 /**
  * 本次运行选中的本地后端。**判定只做一次**，之后所有调用方读到同一个结果。
@@ -111,7 +111,7 @@ let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
  * @returns 选中的候选（适配器名、库名、工厂）
  *
  * @remarks
- * US-207 E10 要的「storage 插件后端跟随同一次判定」落在这里：`provideRxDB` 的工厂、
+ * US-207 E10 要的「storage 插件后端跟随同一次判定」落在这里：`provideAiaoRx` 的工厂、
  * 连接用的适配器名、卡片上显示的后端身份，读的都是这一个结果，而不是各自再探一次。
  * 探针虽是纯函数、重复调用同样安全，但「同一次判定」写成三处调用就只是碰巧一致而已。
  *
@@ -119,23 +119,23 @@ let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
  * 换一个 runtime 再调用不会重新判定。测试要覆盖两条分支时请直接组合
  * {@link localBackends} 与 `selectLocalBackend`。
  */
-export const resolveLocalBackend = (runtime: unknown): LocalBackendCandidate<Promise<RxDB>> =>
+export const resolveLocalBackend = (runtime: unknown): LocalBackendCandidate<Promise<AiaoRx>> =>
   (selected ??= selectLocalBackend(localBackends(runtime)));
 
-let database: Promise<RxDB> | undefined;
+let database: Promise<AiaoRx> | undefined;
 
 /**
- * 本 app 唯一的 RxDB 实例（尚未 `connect()`）。
+ * 本 app 唯一的 AiaoRx 实例（尚未 `connect()`）。
  *
  * @returns 建库 Promise；重复调用返回**同一个** Promise
  *
  * @remarks
- * 一个 handle 同时交给两个消费者：`provideRxDB()` 拿它填 `inject(RxDB)`，
+ * 一个 handle 同时交给两个消费者：`provideAiaoRx()` 拿它填 `inject(AiaoRx)`，
  * `LocalDatabaseService.start()` 拿它做连接与启动计数。
  *
  * 必须是同一个 Promise 而不是两次调用：Angular 的 app initializer 是
- * `Promise.all` 并发跑的，`provideRxDB` 自带的那个还没 resolve 时
- * `inject(RxDB)` 会抛「尚未就绪」。让连接那一步 await 本函数，
+ * `Promise.all` 并发跑的，`provideAiaoRx` 自带的那个还没 resolve 时
+ * `inject(AiaoRx)` 会抛「尚未就绪」。让连接那一步 await 本函数，
  * 两个 initializer 就落在同一条依赖链上，不必猜谁先谁后。
  */
-export const localDatabase = (): Promise<RxDB> => (database ??= resolveLocalBackend(globalThis).create());
+export const localDatabase = (): Promise<AiaoRx> => (database ??= resolveLocalBackend(globalThis).create());

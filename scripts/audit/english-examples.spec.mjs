@@ -32,7 +32,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
   const fixture = write(
     'context.d.ts',
     `
-    declare const database: import('@aiao/rx').RxDB;
+    declare const database: import('@aiao/rx').AiaoRx;
     declare const rxdb: typeof database;
     declare const runtime: import('@aiao/rx-i18n').I18n;
     declare const metadata: import('@aiao/rx').EntityMetadata;
@@ -45,7 +45,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
     declare function TodoList(): import('react').ReactElement;
   `
   );
-  write('database.ts', "export declare const database: import('@aiao/rx').RxDB;");
+  write('database.ts', "export declare const database: import('@aiao/rx').AiaoRx;");
   const complete = [
     ['README.md', 'root'],
     ['packages/rx/README.md', 'core'],

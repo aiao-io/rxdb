@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
@@ -8,13 +9,12 @@ import {
   getFingerprintByEntity,
   getFingerprintPrimitive
 } from '../../repository/fingerprint.utils.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityStatus, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { getRxDBEntityIdentityKey } from '../../system/change-codec.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { getAiaoRxEntityIdentityKey } from '../../system/change-codec.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('fingerprint.utils', () => {
   @Entity({
@@ -29,11 +29,11 @@ describe('fingerprint.utils', () => {
     count!: number;
   }
 
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'fingerprint-utils-test',
         entities: [TestEntity],
         sync: {
@@ -44,7 +44,7 @@ describe('fingerprint.utils', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -73,9 +73,9 @@ describe('fingerprint.utils', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   describe('getFingerprintPrimitive', () => {
@@ -150,7 +150,7 @@ describe('fingerprint.utils', () => {
       const result = getFingerprintByEntity(entity);
 
       // 第三段是内容修订号，未经改动的实体从 0 起（RXD-052）
-      expect(result).toEqual([`${getRxDBEntityIdentityKey(entity.id)}@${updatedAt.getTime()}@0`]);
+      expect(result).toEqual([`${getAiaoRxEntityIdentityKey(entity.id)}@${updatedAt.getTime()}@0`]);
     });
   });
 

@@ -1,20 +1,20 @@
-import { getEntityMetadata, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, getEntityMetadata, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectMediaDevTools as connectProductionDevTools } from './media-devtools';
 import { connectMediaDevTools } from './media-devtools.development';
 
 const connector = vi.hoisted(() => {
-  const init = vi.fn<(db: RxDB, metadata: typeof getEntityMetadata) => void>();
+  const init = vi.fn<(db: AiaoRx, metadata: typeof getEntityMetadata) => void>();
   const disconnect = vi.fn<() => void>();
   return { init, disconnect, get: vi.fn(() => ({ init, disconnect })) };
 });
 
 vi.mock('@aiao/rx-devtools', () => ({ getDevToolsConnector: connector.get }));
 
-function database(name: string): RxDB {
-  return new RxDB({
+function database(name: string): AiaoRx {
+  return new AiaoRx({
     dbName: name,
-    entities: [RxDBBranch],
+    entities: [AiaoRxBranch],
     sync: { type: SyncType.None, local: { adapter: 'memory' } }
   });
 }
@@ -22,7 +22,7 @@ function database(name: string): RxDB {
 describe('媒体工作区开发工具', () => {
   const cleanups: (() => void)[] = [];
 
-  function connect(db: RxDB): () => void {
+  function connect(db: AiaoRx): () => void {
     const cleanup = connectMediaDevTools(db);
     cleanups.push(cleanup);
     return cleanup;

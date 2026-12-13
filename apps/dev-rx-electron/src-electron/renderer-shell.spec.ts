@@ -159,22 +159,22 @@ describe('ELEC-10 file: 协议下的生产外壳', () => {
     expect(stripHtmlComments(read(file))).not.toMatch(/<base\b/);
   });
 
-  // ELEC-11：`provideRxDB` 现在自带 app initializer，bootstrap 阶段必然跑到工厂 ——
+  // ELEC-11：`provideAiaoRx` 现在自带 app initializer，bootstrap 阶段必然跑到工厂 ——
   // 「初始化器确实实例化了数据库」由 packages/rx-angular 的 rx.provider.spec.ts 锁定。
-  // 这里只钉两件 demo 侧的事：source 确实交给了 provideRxDB（漏掉的话状态卡会永久停在
+  // 这里只钉两件 demo 侧的事：source 确实交给了 provideAiaoRx（漏掉的话状态卡会永久停在
   // 「连接中…」且零诊断信号：无 worker、无请求、无报错），以及别再手写那一刀补偿式注入。
-  it('AiaoRX 由 provideRxDB 在 bootstrap 阶段接管', () => {
+  it('AiaoRX 由 provideAiaoRx 在 bootstrap 阶段接管', () => {
     const source = read('src/app/app.config.ts');
     // US-207 E11 起 source 是个异步工厂（候选的 create 走动态 import），不再是裸函数引用。
     expect(source).toMatch(/provideRxDB\(\(\)\s*=>\s*\{/);
     expect(source).toContain('return localDatabase();');
-    expect(source).not.toMatch(/provideAppInitializer\(\(\)\s*=>\s*\{\s*\n\s*inject\(RxDB\);/);
+    expect(source).not.toMatch(/provideAppInitializer\(\(\)\s*=>\s*\{\s*\n\s*inject\(AiaoRx\);/);
   });
 
   // US-207 E11：`inject()` 一旦跨过 `await` 就离开注入上下文，NG0203 的报错文案与存储
   // 毫无关系 —— 排查会从「数据库没起来」一路绕到依赖注入上。工厂模块由动态 `import()`
   // 加载，调用点必然已在 await 之后，因此那道浏览器闸必须留在 app.config.ts 的工厂里。
-  it('运行时判定留在 provideRxDB 工厂内，两个建库模块不调用 inject()', () => {
+  it('运行时判定留在 provideAiaoRx 工厂内，两个建库模块不调用 inject()', () => {
     expect(read('src/app/app.config.ts')).toContain('isPlatformBrowser(inject(PLATFORM_ID))');
     for (const file of ['src/app/setup_rx_desktop.ts', 'src/app/setup_rx_wa-sqlite.ts']) {
       // 剥注释：这两个模块的 TSDoc 里逐字写着「本模块不调用 `inject()`」。
@@ -258,7 +258,7 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
   // AC#8 的打包 e2e 靠这几个 testid 断言「重启后计数 +1」，E9 还靠 `rx-backend` 断言
   // 选中的确实是桌面后端。改名不会让 e2e 变红，只会让它在等待选择器时超时 ——
   // 排查成本远高于这条断言。（合并成一张卡之前它们叫 `desktop-*`。）
-  it.each(['rx-status', 'rx-error', 'rxdb-launch-count', 'rx-backend', 'rxdb-db-name'])('首页暴露 %s', testId => {
+  it.each(['rx-status', 'rx-error', 'rx-launch-count', 'rx-backend', 'rx-db-name'])('首页暴露 %s', testId => {
     expect(read('src/app/pages/home/home.page.html')).toContain(`data-testid="${testId}"`);
   });
 
@@ -279,12 +279,12 @@ describe('US-504 本地文件存储在渲染进程一侧的接线', () => {
   // 离真正的原因隔着一整个启动流程。顺序在这里钉死，比事后排查便宜得多。
   //
   // 两个后端都要查：浏览器预览那份漏了 use()，`/storage` 页在 `nx serve` 下会直接炸在
-  // `rxdb.storage` 上 —— 而这个 demo 想让人看见的恰恰是「同一个页面、同一套 API」。
+  // `rx.storage` 上 —— 而这个 demo 想让人看见的恰恰是「同一个页面、同一套 API」。
   it.each(['src/app/setup_rx_desktop.ts', 'src/app/setup_rx_wa-sqlite.ts'])(
-    '%s 的 use(rxDBPluginStorage) 排在 init() 之前',
+    '%s 的 use(aiaoRxPluginStorage) 排在 init() 之前',
     file => {
       const source = read(file);
-      const useAt = source.indexOf('use(rxDBPluginStorage');
+      const useAt = source.indexOf('use(aiaoRxPluginStorage');
       const initAt = source.indexOf('.init()');
       expect(useAt).toBeGreaterThan(-1);
       expect(initAt).toBeGreaterThan(-1);

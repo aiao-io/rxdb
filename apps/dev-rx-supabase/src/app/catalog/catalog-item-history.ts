@@ -1,5 +1,5 @@
-import { RxDB } from '@aiao/rx';
-import type { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { AiaoRx } from '@aiao/rx';
+import type { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import {
   afterNextRender,
@@ -76,7 +76,7 @@ let nextHistoryId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CatalogItemHistory {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #session = inject(DemoSession);
   readonly #injector = inject(Injector);
   readonly #item = signal<HistoryTarget | null>(null);
@@ -100,8 +100,8 @@ export class CatalogItemHistory {
     afterNextRender(() => this.dialogRef().nativeElement.showModal(), { injector: this.#injector });
     this.#loading.set(true);
     try {
-      const adapter = (await this.#rxdb.getAdapter('supabase')) as unknown as Pick<
-        RxDBAdapterSupabase,
+      const adapter = (await this.#rx.getAdapter('supabase')) as unknown as Pick<
+        AiaoRxAdapterSupabase,
         'getEntityHistory'
       >;
       const me = this.#session.prepared?.session.subject ?? null;

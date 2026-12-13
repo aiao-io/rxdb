@@ -7,7 +7,7 @@
  * 起一个新 host、用新实例打开目标：判定只能依赖盘上的状态，不依赖发起恢复的进程还活着。
  * 窗口关闭与正常退出见 `electron-pglite-restore-concurrency.spec.ts`。
  */
-import { isRxDBBackupError, type RxDB } from '@aiao/rx';
+import { isAiaoRxBackupError, type AiaoRx } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rx-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -22,7 +22,7 @@ import {
   backupErrorCode,
   backupSeededArchive,
   chunkedSource,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   forkBackupHost,
   interceptTransport,
@@ -53,10 +53,10 @@ afterAll(() => {
 const roots: string[] = [];
 const forked: ForkedBackupHost[] = [];
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   const killed = forked.splice(0);
   await Promise.all(killed.map(host => host.kill()));
   // 被杀的进程也要交出输出：SIGKILL 不给它写任何东西的机会，那里出现的字只能来自被杀之前。
@@ -92,8 +92,8 @@ const seededArchive = (): Promise<SeededArchive> => {
 
 /** 一个尚未连接的实例；同一 `dbName` 的实例指向同一个数据目录。 */
 const instanceOn = (dbName: string, transport: DesktopHostTransport) => {
-  const instance = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport });
-  opened.push(instance.rxdb);
+  const instance = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport });
+  opened.push(instance.rx);
   return instance;
 };
 
@@ -102,7 +102,7 @@ const readAll = async (host: BackupHost, dbName: string) => {
   const reader = instanceOn(dbName, host.transportFor(OTHER_OWNER));
   const adapter = await reader.connect();
   const notes = await readNotes(adapter, reader.entities);
-  await reader.rxdb.disconnectAll();
+  await reader.rx.disconnectAll();
   return notes;
 };
 
@@ -128,15 +128,15 @@ describe(
       const dbName = uniqueDbName('electron-pg-dst');
       const { transport = host.transportFor(OWNER), onStage } = arm(host);
       const target = instanceOn(dbName, transport);
-      const dataDirectoryName = dataDirectoryNameOf(target.rxdb);
+      const dataDirectoryName = dataDirectoryNameOf(target.rx);
 
       const error = await restoreElectronPGliteDatabase(chunkedSource(bytes).stream, target, { onStage }).catch(
         (caught: unknown) => caught
       );
 
       // host 没了：发起方收不到成功，也没有谁替它删掉残留。
-      expect(isRxDBBackupError(error) && error.code).toBe('cleanup_pending');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('cleanup_pending');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'dataDirectoryName',
         actual: dataDirectoryName
       });
@@ -209,9 +209,9 @@ describe(
       );
 
       // 发起方不知道提交成没成，只能报可判别的待清理；重新打开时以盘上状态为准。
-      expect(isRxDBBackupError(error) && error.code).toBe('cleanup_pending');
+      expect(isAiaoRxBackupError(error) && error.code).toBe('cleanup_pending');
       const restarted = restartOn(root);
-      expect(await restarted.targetState(dataDirectoryNameOf(target.rxdb))).toEqual({ empty: false, marker: false });
+      expect(await restarted.targetState(dataDirectoryNameOf(target.rx))).toEqual({ empty: false, marker: false });
       // 清理只认标记，完整的库不会被当成残留删掉。
       expect(
         await cleanupIncompleteElectronPGliteRestore(instanceOn(dbName, restarted.transportFor(OTHER_OWNER)))
@@ -230,7 +230,7 @@ describe(
 
       expect(restored.manifest).toEqual(manifest);
       const restarted = restartOn(root);
-      expect(await restarted.targetState(dataDirectoryNameOf(target.rxdb))).toEqual({ empty: false, marker: false });
+      expect(await restarted.targetState(dataDirectoryNameOf(target.rx))).toEqual({ empty: false, marker: false });
       expect(await readAll(restarted, dbName)).toEqual(SEEDED_NOTES);
     });
   }

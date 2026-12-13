@@ -1,6 +1,6 @@
 /** @fileoverview 活视图读取：物料显示信息分块、刷新合并与候选物料预取。 */
 
-import type { RxDB, TransactionFun } from '@aiao/rx';
+import type { AiaoRx, TransactionFun } from '@aiao/rx';
 import { filter, firstValueFrom, ReplaySubject, timeout } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { BomHeader, BomItem, createBomView, type BomRepository } from '../index.js';
@@ -105,7 +105,7 @@ const loadWideBom = async (adapter: BomTestAdapter): Promise<{ input: BomViewInp
       await executor
         .getRepository(BomItem)
         .create(
-          adapter.rxdb.entityManager.instantiate(BomItem, { id, itemNo: `BOM-VIEW-WIDE-${index}` } as Partial<BomItem>)
+          adapter.rx.entityManager.instantiate(BomItem, { id, itemNo: `BOM-VIEW-WIDE-${index}` } as Partial<BomItem>)
         );
     }
   });
@@ -139,7 +139,7 @@ const loadWideBom = async (adapter: BomTestAdapter): Promise<{ input: BomViewInp
  * paths=3 时结构遍历收满两个替代成员就截断；数量遍历不为零份额成员计预算，能进入子装配并报告候选。
  * 两遍均为 BFS，差异来自零份额成员是否生成节点，保证只有数量侧报告的候选也会预取物料标签。
  */
-const loadDivergentBom = async (db: RxDB): Promise<BomViewInput> => {
+const loadDivergentBom = async (db: AiaoRx): Promise<BomViewInput> => {
   const id = (key: string) => deterministicId(`bom-view-divergent:${key}`);
   const stamp = new Date(BOM_VIEW_FIXTURE_DATES.baseline);
   const keys = ['root', 'sub', 'leaf', 'idle', 'red', 'blue'] as const;
@@ -215,7 +215,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           }
         });
         const snapshots = new ReplaySubject<BomViewSnapshot>(1);
-        const subscription = adapter.rxdb.bom.watchView(input).subscribe(snapshots);
+        const subscription = adapter.rx.bom.watchView(input).subscribe(snapshots);
         try {
           const snapshot = await settledSnapshot(snapshots);
           expect(snapshot.expansion.nodes).toHaveLength(WIDE_LEAVES + 1);
@@ -236,18 +236,18 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend);
       let restore: () => void = () => undefined;
       try {
-        const fixture = await loadBomViewFixture(adapter.rxdb);
+        const fixture = await loadBomViewFixture(adapter.rx);
         let viewReads = 0;
         restore = probeTransactions(adapter, {
           afterCommit: async viewRead => {
             if (viewRead) viewReads += 1;
           }
         });
-        const repository = adapter.rxdb.entityManager.getRepository<typeof BomHeader, BomRepository<typeof BomHeader>>(
+        const repository = adapter.rx.entityManager.getRepository<typeof BomHeader, BomRepository<typeof BomHeader>>(
           BomHeader
         );
         const snapshots = new ReplaySubject<BomViewSnapshot>(1);
-        const subscription = adapter.rxdb.bom.watchView(fixture.input).subscribe(snapshots);
+        const subscription = adapter.rx.bom.watchView(fixture.input).subscribe(snapshots);
         try {
           await settledSnapshot(snapshots);
           const before = await untilQuiet(() => viewReads);
@@ -280,10 +280,10 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend);
       let restore: () => void = () => undefined;
       try {
-        const fixture = await loadBomViewFixture(adapter.rxdb);
+        const fixture = await loadBomViewFixture(adapter.rx);
         const keys = ['main', 'assembly', 'resistor', 'wire', 'phantom'] as const;
         const items = await Promise.all(
-          keys.map(key => firstValueFrom(adapter.rxdb.entityManager.getRepository(BomItem).get(fixture.ids.items[key])))
+          keys.map(key => firstValueFrom(adapter.rx.entityManager.getRepository(BomItem).get(fixture.ids.items[key])))
         );
         let slow = false;
         let viewReads = 0;
@@ -296,7 +296,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           }
         });
         const snapshots = new ReplaySubject<BomViewSnapshot>(1);
-        const subscription = adapter.rxdb.bom.watchView(fixture.input).subscribe(snapshots);
+        const subscription = adapter.rx.bom.watchView(fixture.input).subscribe(snapshots);
         try {
           await settledSnapshot(snapshots);
           const before = await untilQuiet(() => viewReads);
@@ -326,11 +326,11 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     it('爆炸越过展开截断报告的序列候选也有物料标签', async () => {
       const adapter = await createBomTestAdapter(backend);
       try {
-        const input = await loadDivergentBom(adapter.rxdb);
-        const snapshot = await readBomViewSnapshot(adapter.rxdb, input);
+        const input = await loadDivergentBom(adapter.rx);
+        const snapshot = await readBomViewSnapshot(adapter.rx, input);
         expect(snapshot.expansion.unresolved).toBeUndefined();
         expect(snapshot.explosion?.manifest.unresolved).toHaveLength(1);
-        const view = createBomView(adapter.rxdb, input);
+        const view = createBomView(adapter.rx, input);
         const states = new ReplaySubject<BomViewState>(1);
         const subscription = view.state$.subscribe(states);
         try {

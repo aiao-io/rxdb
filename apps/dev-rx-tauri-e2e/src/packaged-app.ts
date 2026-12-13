@@ -82,9 +82,9 @@ export const CONFIG_EXIT_CODE = 3;
  * @remarks
  * 由三段拼成，少一段就指到一个不存在的路径上：
  * - `rxdb-data/` —— Rust 宿主 `session.rs` 建库用的子目录名
- * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）；
+ * - `desktop_demo` —— demo 传给 `AiaoRx` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）；
  *   浏览器预览那份另叫 `test_6`，两个后端不同名是 US-207 E9 的要求
- * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
+ * - `@0_1` —— `AiaoRx` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
  * - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
  *
  * 物理文件名刻意**不进报告**：那会绕开 AC#4 划下的边界（物理路径不出协议）。拼错了是本文件
@@ -294,7 +294,7 @@ export interface DevToolsNativeProbe {
    *
    * @remarks
    * 驱动从协商帧的 `capabilities.descriptors` 里取，不另开通道。真实档是
-   * `rxdb` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
+   * `rx` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
    * `files` / `settings` 换成 `opfs` 或 `idb`（idb 下 `files` 缺席——不宣告是现状行为）。
    */
   readonly descriptorKinds?: Record<string, string> | null;

@@ -1,4 +1,4 @@
-import { getEntityMutations, type EntityInstanceType, type RxDB, type UUID } from '@aiao/rx';
+import { getEntityMutations, type AiaoRx, type EntityInstanceType, type UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 import { BoardLabel } from '../entities/board-label.entity.js';
@@ -124,9 +124,9 @@ const ISOLATION_DESCRIPTION = '同步机制同步回放';
  * @throws {@link BoardDomainError} `seed_target_not_empty`：库里已有看板（种子不向已有库追加，
  *   否则固定 ID 撞主键、逐条写入会在中途失败留下半套种子）。外键 RESTRICT 保证无板即五张表全空
  */
-export async function seedReleaseBoardDataset(rxdb: RxDB): Promise<void> {
-  const instantiate = rxdb.entityManager.instantiate.bind(rxdb.entityManager);
-  const boardRepo = rxdb.entityManager.getRepository(Board);
+export async function seedReleaseBoardDataset(rx: AiaoRx): Promise<void> {
+  const instantiate = rx.entityManager.instantiate.bind(rx.entityManager);
+  const boardRepo = rx.entityManager.getRepository(Board);
   if ((await firstValueFrom(boardRepo.count({ where: matchAll() }))) > 0) {
     throw new BoardDomainError('seed_target_not_empty', '演示数据只能装进空库');
   }
@@ -237,7 +237,7 @@ export async function seedReleaseBoardDataset(rxdb: RxDB): Promise<void> {
     );
   }
 
-  await rxdb.entityManager.mutations(
+  await rx.entityManager.mutations(
     getEntityMutations({
       needSaveEntities: entities,
       needRemoveEntities: []

@@ -23,13 +23,13 @@ import {
   getEntityMetadata,
   NetworkOfflineError,
   ReachabilityMonitor,
+  type AiaoRx,
   type EntityType,
-  type RuleGroup,
-  type RxDB
+  type RuleGroup
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
 @Entity({ name: 'Probe', namespace: 'public', tableName: 'probe', properties: [] })
@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 interface Harness {
-  readonly adapter: RxDBAdapterSupabase;
+  readonly adapter: AiaoRxAdapterSupabase;
   readonly reachability: ReachabilityMonitor;
 }
 
@@ -96,7 +96,7 @@ function createHarness(response: unknown): Harness {
   monitors.push(reachability);
 
   const metadata = [getEntityMetadata(Probe)];
-  const rxdb = {
+  const rx = {
     context: { userId: 'test-user', clientId: 'local-client' },
     ...syncedInstanceFields([Probe]),
     schemaManager: {
@@ -107,7 +107,7 @@ function createHarness(response: unknown): Harness {
     },
     dispatchEvent: vi.fn(),
     reachability
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   const from = vi.fn(() => alwaysResolves(response));
   const client = {
@@ -116,7 +116,7 @@ function createHarness(response: unknown): Harness {
     rpc: vi.fn(() => alwaysResolves(response))
   };
 
-  return { adapter: new RxDBAdapterSupabase(rxdb, { client: client as never }), reachability };
+  return { adapter: new AiaoRxAdapterSupabase(rx, { client: client as never }), reachability };
 }
 
 /**

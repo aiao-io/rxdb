@@ -6,16 +6,16 @@ import { Directive, effect, inject, input, TemplateRef, untracked, ViewContainer
  *
  * @example
  * ```html
- * <div *rxdbAdminRemount="refreshKey()">…</div>
+ * <div *rxAdminRemount="refreshKey()">…</div>
  * ```
  */
-@Directive({ selector: '[rxdbAdminRemount]' })
+@Directive({ selector: '[rxAdminRemount]' })
 export class AdminRemountDirective {
   readonly #container = inject(ViewContainerRef);
   readonly #template = inject<TemplateRef<unknown>>(TemplateRef);
 
   /** 变化即重建的键。 */
-  readonly key = input.required<unknown>({ alias: 'rxdbAdminRemount' });
+  readonly key = input.required<unknown>({ alias: 'rxAdminRemount' });
 
   constructor() {
     effect(() => {

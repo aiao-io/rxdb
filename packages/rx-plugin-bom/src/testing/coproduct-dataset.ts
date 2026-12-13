@@ -48,7 +48,7 @@ export const loadCoproductDataset = async (
   adapter: BomLocalAdapter,
   options: { itemExt?: Readonly<Record<string, unknown>> } = {}
 ): Promise<typeof COPRODUCT_DATASET.ids> => {
-  const manager = adapter.rxdb?.entityManager;
+  const manager = adapter.rx?.entityManager;
   if (manager === undefined) throw new Error('联产演示种子需要显式实体构造门面');
   const { ids } = COPRODUCT_DATASET;
   const ext = options.itemExt === undefined ? null : normalizeExtValue(options.itemExt);

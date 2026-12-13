@@ -34,7 +34,7 @@ export interface FailureArchiveRequest {
 /** 没能归档的原因。 */
 export interface FailureArchiveReason {
   readonly stage: 'connect' | 'inspect' | 'backup' | 'page' | 'transfer';
-  /** `RxDBBackupError.code` / `timeout` / `context_unavailable` / `error` */
+  /** `AiaoRxBackupError.code` / `timeout` / `context_unavailable` / `error` */
   readonly code: string;
   readonly message: string;
 }
@@ -84,7 +84,7 @@ declare global {
 
 /** 摘要附件 `rxdb-failure-summary` 的内容。 */
 export interface FailureArchiveSummary {
-  readonly format: 'aiao-rxdb-e2e-failure-summary';
+  readonly format: 'aiao-rx-e2e-failure-summary';
   readonly version: 1;
   /** 归档时的 `testInfo.status`：自动触发时是 `failed` / `timedOut` */
   readonly testStatus: TestInfo['status'];
@@ -207,7 +207,7 @@ export async function archiveFailure(
   const started = Date.now();
   const { nodeGuardMs = DEFAULT_NODE_GUARD_MS, crashed = false, ...overrides } = options;
   const request: FailureArchiveRequest = { ...DEFAULT_REQUEST, ...overrides };
-  const head = { format: 'aiao-rxdb-e2e-failure-summary', version: 1, testStatus: testInfo.status } as const;
+  const head = { format: 'aiao-rx-e2e-failure-summary', version: 1, testStatus: testInfo.status } as const;
 
   const chosen = await choosePage(page, crashed);
   const transferred: Transfer =

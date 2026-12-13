@@ -1,4 +1,7 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   buildPushableRepositoryRules,
   declareTrustedWrite,
   EntityType,
@@ -8,9 +11,6 @@ import {
   HistoryScopeAPI,
   isAdapterShutdownError,
   REPOSITORY_SYNC_COMPLETE_EVENT,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SKIP_BRANCH_SWITCH_PREPARE,
   TrustedWriteIntent,
   type EntityMetadata,
@@ -60,14 +60,14 @@ import {
 } from './history-undo-session.types.js';
 import { settledPullableCount } from './pullable-count.js';
 import { RedoStack } from './redo-stack.js';
-import { repositoriesScopeOf, RxDBCrossScopeTransactionError, selectScopedHistories } from './scope-selection.js';
+import { AiaoRxCrossScopeTransactionError, repositoriesScopeOf, selectScopedHistories } from './scope-selection.js';
 import { get_switch_version_actions } from './switch-branch-actions.js';
 import {
   applyUndoRedoHistories,
   buildPendingPushWhere,
   fetchChildForks,
   fetchLatestHistories,
-  getLocalRxDBSyncRepository,
+  getLocalAiaoRxSyncRepository,
   updatePushableCount,
   type UndoRedoApplyHost
 } from './undo-redo-apply.js';
@@ -98,7 +98,7 @@ const minChangeId = (changeIds: readonly number[]): number =>
 /**
  * 历史记录管理器：变更历史、内存 redo 栈、多作用域 undo/redo API。
  *
- * 数据流：`RxDBChange[] → #all_changes$ → histories$ → undoHistories$ / redoHistories$`
+ * 数据流：`AiaoRxChange[] → #all_changes$ → histories$ → undoHistories$ / redoHistories$`
  */
 export class HistoryManager {
   #subscriptions: Subscription[] = [];
@@ -139,7 +139,7 @@ export class HistoryManager {
   #redoInvalidationFloor = 0;
 
   /** 当前分支 session 内变更流 */
-  #all_changes$!: Observable<RxDBChange[]>;
+  #all_changes$!: Observable<AiaoRxChange[]>;
 
   /** 首次连接时间：createdAt 早于此的变更不可 undo */
   #firstConnectedAt: Date | null = null;
@@ -231,21 +231,21 @@ export class HistoryManager {
     return this.#currentUndoBranchId;
   }
 
-  constructor(private rxdb: RxDB) {
+  constructor(private rx: AiaoRx) {
     // Host 必须在任何订阅之前建好：pushableCount 订阅会同步触发 #updatePushableCount。
     this.#scopeHost = this.#createScopeHost();
     this.#applyHost = this.#createApplyHost();
 
-    const branchRepository = rxdb.entityManager.getRepository(RxDBBranch);
-    const changeRepository = rxdb.entityManager.getRepository(RxDBChange);
+    const branchRepository = rx.entityManager.getRepository(AiaoRxBranch);
+    const changeRepository = rx.entityManager.getRepository(AiaoRxChange);
     // 连上之后才查：仓库活查询会经适配器的就绪门把实例连起来，构造期直接订阅等于 `init()` 之后插件
     // 自己把库连上了，「连接前先恢复」之类必须对着未连接实例做的操作就永远拿不到空目标。
     // 断开时交 NEVER：丢掉挂在已断适配器上的查询，undo session 停在最后一个分支上，重连再查。
     // 当前分支跟着本实例挂的那套表走（US-314 B1.4）：换挂之后是那套表持有的分支，查法随之换掉。
-    const current_branch$ = this.rxdb.connected$.pipe(
+    const current_branch$ = this.rx.connected$.pipe(
       switchMap(connected =>
         connected ?
-          this.rxdb.worktreeTableSet$.pipe(
+          this.rx.worktreeTableSet$.pipe(
             switchMap(tableSet => branchRepository.findOne({ where: tableSet.heldBranchWhere }))
           )
         : NEVER
@@ -264,7 +264,7 @@ export class HistoryManager {
     // `undo()` / `redo()` 执行时现查到的也写回来（见 {@link #publishChildForks}）。
     // 不订阅分支表的活查询：常驻一条会被别人同条件的查询共用，把旧缓存发给它们（工作树的一致性套件在 sqlite / sqliteai 上撞过）。
     this.#subscriptions.push(
-      this.rxdb.connected$
+      this.rx.connected$
         .pipe(
           switchMap(connected => (connected ? this.#childForksRefresh$.pipe(startWith(undefined)) : NEVER)),
           // 一次查询失败只报出去、保留上一次的分叉点，不让整条流就此停摆
@@ -284,7 +284,7 @@ export class HistoryManager {
     );
 
     this.#all_changes$ = combineLatest({
-      connected: this.rxdb.connected$,
+      connected: this.rx.connected$,
       branch: current_branch$
     }).pipe(
       filter(({ connected, branch }) => connected && !!branch),
@@ -340,16 +340,16 @@ export class HistoryManager {
 
         try {
           const branch = await firstValueFrom(
-            this.rxdb.entityManager.getRepository(RxDBBranch).findOne({
-              where: this.rxdb.worktreeTableSet.heldBranchWhere
+            this.rx.entityManager.getRepository(AiaoRxBranch).findOne({
+              where: this.rx.worktreeTableSet.heldBranchWhere
             })
           );
 
           if (!branch) return nothingUndoable(forks);
 
-          const localAdapter = await firstValueFrom(this.rxdb.localAdapter$);
-          const RxDBSyncRepo = getLocalRxDBSyncRepository(localAdapter);
-          const repoSyncs = await RxDBSyncRepo.find({
+          const localAdapter = await firstValueFrom(this.rx.localAdapter$);
+          const AiaoRxSyncRepo = getLocalAiaoRxSyncRepository(localAdapter);
+          const repoSyncs = await AiaoRxSyncRepo.find({
             where: {
               combinator: 'and',
               rules: [{ field: 'branchId', operator: '=', value: branch.id }]
@@ -358,7 +358,7 @@ export class HistoryManager {
 
           // 与 `fetchLatestHistories` 同源：反应式的可撤销列表必须和真正执行撤销时
           // 的判定逐字一致，否则 UI 上还亮着的那一项点下去要么无效、要么撤掉一条在飞的变更
-          const lastPushedMap = buildLastPushedMap(repoSyncs, this.rxdb.versionManager.pushInFlight.snapshot());
+          const lastPushedMap = buildLastPushedMap(repoSyncs, this.rx.versionManager.pushInFlight.snapshot());
 
           const partition: UndoablePartition = partitionUndoableHistories(
             histories,
@@ -415,9 +415,9 @@ export class HistoryManager {
     );
 
     const hasPushableRepositories =
-      buildPushableRepositoryRules(this.rxdb.config.entities, this.rxdb.entitySync, []).length > 0;
+      buildPushableRepositoryRules(this.rx.config.entities, this.rx.entitySync, []).length > 0;
     const pushableCountSub = combineLatest({
-      connected: this.rxdb.connected$,
+      connected: this.rx.connected$,
       branch: current_branch$
     })
       .pipe(
@@ -456,7 +456,7 @@ export class HistoryManager {
       });
     this.#subscriptions.push(pushableCountSub);
 
-    this.rxdb.addEventListener(REPOSITORY_SYNC_COMPLETE_EVENT, this.#onRepositorySyncComplete);
+    this.rx.addEventListener(REPOSITORY_SYNC_COMPLETE_EVENT, this.#onRepositorySyncComplete);
     this.#updatePushableCount();
   }
 
@@ -468,7 +468,7 @@ export class HistoryManager {
       sub.unsubscribe();
     }
     this.#subscriptions.length = 0;
-    this.rxdb.removeEventListener(REPOSITORY_SYNC_COMPLETE_EVENT, this.#onRepositorySyncComplete);
+    this.rx.removeEventListener(REPOSITORY_SYNC_COMPLETE_EVENT, this.#onRepositorySyncComplete);
     this.#revertStateWatermarks.clear();
     this.#pushableRefresh$.complete();
     this.errors$.complete();
@@ -710,7 +710,7 @@ export class HistoryManager {
         const redoableChanges = redoHistories.flatMap(h => h.changes);
         const now = new Date();
         const actions = get_switch_version_actions([], false);
-        const { adapter } = await this.rxdb.versionManager.getLocalRepositories();
+        const { adapter } = await this.rx.versionManager.getLocalRepositories();
 
         redoableChanges.forEach(change => {
           const changeKey = `rxdb:RxDBChange:${change.id}`;
@@ -755,7 +755,7 @@ export class HistoryManager {
 
   /** 几个实体合起来的作用域（US-316）：两端都列出的多对多中间表一并算进来 */
   #repositoriesScope(EntityTypes: readonly EntityType[]): HistoryScope {
-    const schema = this.rxdb.schemaManager;
+    const schema = this.rx.schemaManager;
     const junctions = schema.generatedEntities.flatMap(Junction => {
       const endpoints = schema.junctionEndpointsOf(Junction);
       return endpoints ?
@@ -768,11 +768,11 @@ export class HistoryManager {
     );
   }
 
-  /** 选出完整事务；跨作用域则抛 {@link RxDBCrossScopeTransactionError} */
+  /** 选出完整事务；跨作用域则抛 {@link AiaoRxCrossScopeTransactionError} */
   #selectWholeTransactions(histories: HistoryItem[], scope: HistoryScope, step: number): HistoryItem[] {
     const { crossScope, selected } = selectScopedHistories(histories, scope, step);
     if (crossScope.length > 0) {
-      throw new RxDBCrossScopeTransactionError(scope, crossScope);
+      throw new AiaoRxCrossScopeTransactionError(scope, crossScope);
     }
     return selected;
   }
@@ -855,7 +855,7 @@ export class HistoryManager {
     });
   }
 
-  #getNextRevertStateUpdatedAt(changes: RxDBChange[]): Date {
+  #getNextRevertStateUpdatedAt(changes: AiaoRxChange[]): Date {
     let updatedAt = Date.now();
 
     for (const change of changes) {
@@ -866,7 +866,7 @@ export class HistoryManager {
     return new Date(updatedAt);
   }
 
-  #setRevertStateWatermarks(changes: RxDBChange[], reverted: boolean, updatedAt: Date): void {
+  #setRevertStateWatermarks(changes: AiaoRxChange[], reverted: boolean, updatedAt: Date): void {
     for (const change of changes) {
       this.#revertStateWatermarks.set(change.id, { reverted, updatedAt: updatedAt.getTime() });
     }
@@ -882,7 +882,7 @@ export class HistoryManager {
 
   #getFirstConnectedAt(): Date {
     if (!this.#firstConnectedAt) {
-      this.#firstConnectedAt = this.rxdb.firstConnectedAt ?? this.#sessionStartedAt;
+      this.#firstConnectedAt = this.rx.firstConnectedAt ?? this.#sessionStartedAt;
     }
     return this.#firstConnectedAt;
   }
@@ -895,12 +895,12 @@ export class HistoryManager {
     undoBoundary: UndoBoundary
   ): Promise<{ histories: HistoryItem[]; lastPushedMap: Map<string, number>; forks: ChildFork[] }> {
     const generation = ++this.#childForksQueryGeneration;
-    const tableSet = this.rxdb.worktreeTableSet;
+    const tableSet = this.rx.worktreeTableSet;
     const session = this.#undoSession$.value;
     const latest = await fetchLatestHistories(this.#applyHost, undoBoundary);
     if (
       generation === this.#childForksQueryGeneration &&
-      tableSet === this.rxdb.worktreeTableSet &&
+      tableSet === this.rx.worktreeTableSet &&
       session === this.#undoSession$.value
     ) {
       this.#publishChildForks(latest.forks);
@@ -911,13 +911,13 @@ export class HistoryManager {
   /** 直接查当前分支的子分支分叉点，查到的顺手写回视图 */
   async #fetch_child_forks(): Promise<ChildFork[]> {
     const generation = ++this.#childForksQueryGeneration;
-    const tableSet = this.rxdb.worktreeTableSet;
-    const { branchRepository } = await this.rxdb.versionManager.getLocalRepositories();
+    const tableSet = this.rx.worktreeTableSet;
+    const { branchRepository } = await this.rx.versionManager.getLocalRepositories();
     const [branch] = await branchRepository.find({ where: tableSet.heldBranchWhere, limit: 1 });
     const forks = branch ? await fetchChildForks(branchRepository, branch.id) : [];
     if (
       generation === this.#childForksQueryGeneration &&
-      tableSet === this.rxdb.worktreeTableSet &&
+      tableSet === this.rx.worktreeTableSet &&
       (branch?.id ?? null) === this.#currentUndoBranchId
     ) {
       this.#publishChildForks(forks);
@@ -956,11 +956,11 @@ export class HistoryManager {
 
   /** 按待推条件查一次本地变更，按事务分组（US-317） */
   async #fetchPushableHistories(): Promise<HistoryItem[]> {
-    const where = await buildPendingPushWhere(this.rxdb);
+    const where = await buildPendingPushWhere(this.rx);
     if (!where) return [];
     // 与计数同一个仓库、同一个条件（见 `updatePushableCount`），只是取行而不是数。用 findAll：find 不传 limit 时
     // 核心仓储按 100 截断，待推超过 100 项时清单就只剩最新的 100 项，与待推数对不上
-    const changeRepository = this.rxdb.entityManager.getRepository(RxDBChange);
+    const changeRepository = this.rx.entityManager.getRepository(AiaoRxChange);
     const changes = await firstValueFrom(changeRepository.findAll({ where, orderBy: [{ field: 'id', sort: 'desc' }] }));
     // 计数按 transactionId 分组，这里只合并相邻的同事务行：两边一致的前提是同一事务的行 id 连号。
     // 本地写入一次一个事务、自增 id，一个事务的变更一次写完，倒序读出来同一事务的行必然挨在一起
@@ -1003,8 +1003,8 @@ export class HistoryManager {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- 宿主 getter 需捕获 HistoryManager 私有字段
     const manager = this;
     return {
-      get rxdb() {
-        return manager.rxdb;
+      get rx() {
+        return manager.rx;
       },
       get destroyed() {
         return manager.#destroyed;

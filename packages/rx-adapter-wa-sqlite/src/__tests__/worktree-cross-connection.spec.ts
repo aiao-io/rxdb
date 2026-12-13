@@ -24,13 +24,20 @@
  * 断言看推送历史而不只看最新一次：错合进来的值随后可能被一次整查冲掉。
  */
 
-import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import {
+  AiaoRx,
+  ENTITY_LOCAL_UPDATE_EVENT,
+  SyncType,
+  getEntityMetadata,
+  uuid,
+  type TransactionExecutor
+} from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import type { WaSqliteOptions } from '../sqlite.interface.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -42,7 +49,7 @@ const POLL = { timeout: 5_000 };
 /** 两个实例共享同一个库的两种连法：各开一条连接连同一个 IndexedDB 库，或连同一个 SharedWorker 里的那一条连接 */
 type Transport = 'idb' | 'shared-worker';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 const cleanups: Array<() => void> = [];
 
 afterEach(async () => {
@@ -76,16 +83,16 @@ const adapterOptions = (transport: Transport, workerName: string): WaSqliteOptio
     };
 
 /** 开一条连到 `dbName` 的真实连接，形状与 `working-tree-cross-connection.spec.ts` 相同 */
-const openConnection = async (dbName: string, options: WaSqliteOptions): Promise<RxDB> => {
-  const database = new RxDB({
+const openConnection = async (dbName: string, options: WaSqliteOptions): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
     entities: [ConformanceNote],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  database.adapter('wa-sqlite', async db => new RxDBAdapterWaSqlite(db, options));
-  database.use(rxDBPluginWorkingTree);
-  database.use(rxDBPluginHistory);
+  database.adapter('wa-sqlite', async db => new AiaoRxAdapterWaSqlite(db, options));
+  database.use(aiaoRxPluginWorkingTree);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('wa-sqlite');
   return database;
@@ -97,7 +104,7 @@ const openConnection = async (dbName: string, options: WaSqliteOptions): Promise
  * @param transport - 两条连接怎么共享这个库
  * @returns 两条连接与那条 note 的 id；检出位由用例自己开
  */
-const openPair = async (transport: Transport): Promise<{ a: RxDB; b: RxDB; shared: string }> => {
+const openPair = async (transport: Transport): Promise<{ a: AiaoRx; b: AiaoRx; shared: string }> => {
   const dbName = freshName('wt-cross-checkout');
   const workerName = freshName('wt-cross-shared');
   const a = await openConnection(dbName, adapterOptions(transport, workerName));
@@ -113,7 +120,7 @@ const openPair = async (transport: Transport): Promise<{ a: RxDB; b: RxDB; share
 };
 
 /** 让 `database` 挂上 `branchId` 的可写检出位 */
-const mountCheckout = async (database: RxDB, branchId: string): Promise<void> => {
+const mountCheckout = async (database: AiaoRx, branchId: string): Promise<void> => {
   const checkout = await database.workingTree.checkouts.add(branchId);
   await database.workingTree.checkouts.mount(checkout.id);
 };
@@ -125,7 +132,7 @@ const mountCheckout = async (database: RxDB, branchId: string): Promise<void> =>
  * 建行走 `database.entityManager.createEntityRef()`：同一个 realm 里挂着两个实例时，裸构造器的全局解析会抛
  *（见 `working-tree-cross-connection.spec.ts` 的 `writeNote`）。
  */
-async function createNote(database: RxDB, title: string): Promise<string> {
+async function createNote(database: AiaoRx, title: string): Promise<string> {
   const adapter = await database.getAdapter('wa-sqlite');
   const id = uuid();
   await adapter.transaction(async (executor: TransactionExecutor) => {
@@ -136,7 +143,7 @@ async function createNote(database: RxDB, title: string): Promise<string> {
 }
 
 /** 在某条连接上改一条 note 的标题 */
-const renameNote = async (database: RxDB, id: string, title: string): Promise<void> => {
+const renameNote = async (database: AiaoRx, id: string, title: string): Promise<void> => {
   const adapter = await database.getAdapter('wa-sqlite');
   await adapter.transaction(async (executor: TransactionExecutor) => {
     const repository = executor.getRepository(ConformanceNote);
@@ -154,7 +161,7 @@ interface TitleWatch {
 }
 
 /** 订阅一条连接上 note 的活查询，记下每一次推送 */
-const watchTitles = (database: RxDB): TitleWatch => {
+const watchTitles = (database: AiaoRx): TitleWatch => {
   let latest: string[] = [];
   const everSeen = new Set<string>();
   const subscription = database.entityManager
@@ -169,7 +176,7 @@ const watchTitles = (database: RxDB): TitleWatch => {
 };
 
 /** 记下一条连接收到的 note 改行事件（含别的连接经网关转发来的），返回「收到过这个 id 没有」 */
-const recordNoteUpdates = (database: RxDB): ((id: string) => boolean) => {
+const recordNoteUpdates = (database: AiaoRx): ((id: string) => boolean) => {
   const ids = new Set<unknown>();
   const { name } = getEntityMetadata(ConformanceNote);
   const listener = (event: { entities: { entity: string; id: unknown }[] }) => {
@@ -181,7 +188,7 @@ const recordNoteUpdates = (database: RxDB): ((id: string) => boolean) => {
 };
 
 /** 同步点：自己写一条、等它出现在自己的活查询里，此前派发给这条连接的事件就都处理过了 */
-const settle = async (database: RxDB, watch: TitleWatch): Promise<void> => {
+const settle = async (database: AiaoRx, watch: TitleWatch): Promise<void> => {
   const marker = `同步点 ${uuid()}`;
   await createNote(database, marker);
   await expect.poll(watch.latest, POLL).toContain(marker);

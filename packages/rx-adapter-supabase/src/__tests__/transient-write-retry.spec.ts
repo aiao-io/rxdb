@@ -1,9 +1,9 @@
-import { isNetworkError, NetworkOfflineError, type RxDB, type SwitchVersionActions } from '@aiao/rx';
+import { isNetworkError, NetworkOfflineError, type AiaoRx, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { RETRYABLE_SUPABASE_WRITE_MAX_ATTEMPTS } from '../supabase.helpers.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
@@ -23,14 +23,14 @@ function createRpcAdapter(responses: Array<MockWriteResponse<unknown>>) {
     rpc.mockResolvedValueOnce(response);
   }
   const client = { rpc } as unknown as SupabaseClient;
-  const rxdb = {
+  const rx = {
     context: { userId: 'u1', clientId: 'c1' },
     ...syncedInstanceFields(),
     schemaManager: { getEntityMetadata: () => undefined },
     // 适配器每次往返都往这儿报结局；本套件只判重试次数与错误分类，用桩避免真 monitor 的退避定时器漏进下个用例
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
-  return { adapter: new RxDBAdapterSupabase(rxdb, { client }), rpc };
+  } as unknown as AiaoRx;
+  return { adapter: new AiaoRxAdapterSupabase(rx, { client }), rpc };
 }
 
 const emptyActions = (): SwitchVersionActions => ({
@@ -59,14 +59,14 @@ function createMockAdapter(responses: Array<MockWriteResponse<unknown>>) {
   const from = vi.fn(() => ({ upsert }));
   const schema = vi.fn(() => ({ from }));
   const client = { from, schema } as unknown as SupabaseClient;
-  const rxdb = {
+  const rx = {
     context: { userId: 'test-user' },
     ...syncedInstanceFields(),
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   return {
-    adapter: new RxDBAdapterSupabase(rxdb, { client }),
+    adapter: new AiaoRxAdapterSupabase(rx, { client }),
     select,
     upsert,
     from,
@@ -81,12 +81,12 @@ function createDeleteAdapter(response: MockWriteResponse<unknown>) {
   const from = vi.fn(() => ({ delete: remove }));
   const schema = vi.fn(() => ({ from }));
   const client = { from, schema } as unknown as SupabaseClient;
-  const rxdb = {
+  const rx = {
     context: {},
     ...syncedInstanceFields(),
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
-  return { adapter: new RxDBAdapterSupabase(rxdb, { client }), select };
+  } as unknown as AiaoRx;
+  return { adapter: new AiaoRxAdapterSupabase(rx, { client }), select };
 }
 
 describe('Supabase transient write retry', () => {

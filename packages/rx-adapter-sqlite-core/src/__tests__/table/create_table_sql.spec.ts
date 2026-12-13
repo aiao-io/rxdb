@@ -1,18 +1,18 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   transitionMetadata,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { create_table_sql } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
 @Entity({
   name: 'CtIntParent',
@@ -103,7 +103,7 @@ const funParentDefault = vi.fn(() => 7);
 })
 class CtChild extends EntityBase {}
 
-class CreateTableTestAdapter extends RxDBAdapterSqliteBase {
+class CreateTableTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-create-table-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -112,13 +112,13 @@ class CreateTableTestAdapter extends RxDBAdapterSqliteBase {
 }
 
 const createAdapter = (entities: EntityType[]): CreateTableTestAdapter => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'sqlite-core-create-table',
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new CreateTableTestAdapter(rxdb);
+  rx.schemaManager.init();
+  return new CreateTableTestAdapter(rx);
 };
 
 const adapter = createAdapter([CtIntParent, CtNumParent, CtStrParent, CtChild]);

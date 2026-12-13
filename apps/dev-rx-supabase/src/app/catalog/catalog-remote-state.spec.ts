@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot, type RxDBGrant } from '@aiao/rx';
+import { AiaoRx, AiaoRxGrantSnapshot, type AiaoRxGrant } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
@@ -16,7 +16,7 @@ vi.mock('./catalog-remote', () => remote);
 
 const client = {};
 
-const known = (grants: RxDBGrant[]) => RxDBGrantSnapshot.known(grants, 'remote', new Date(0));
+const known = (grants: AiaoRxGrant[]) => AiaoRxGrantSnapshot.known(grants, 'remote', new Date(0));
 
 const ALICE = known([
   { scope: 'tenant:jiguang', permissions: ['read'] },
@@ -24,14 +24,14 @@ const ALICE = known([
   { scope: 'user:u-alice', permissions: ['read', 'edit'] }
 ]);
 
-function setup(snapshot: RxDBGrantSnapshot = ALICE) {
+function setup(snapshot: AiaoRxGrantSnapshot = ALICE) {
   const round = signal(0);
   const snapshot$ = new BehaviorSubject(snapshot);
   const grants = { snapshot$, refresh: vi.fn(async () => undefined) };
   TestBed.configureTestingModule({
     providers: [
       CatalogRemoteState,
-      { provide: RxDB, useValue: { grants } },
+      { provide: AiaoRx, useValue: { grants } },
       { provide: DemoSession, useValue: { signedIn: true, prepared: { client } } },
       { provide: SyncCommands, useValue: { round } }
     ]
@@ -51,7 +51,7 @@ describe('CatalogRemoteState：成员权限出自引擎的授权快照（US-234 
     remote.fetchCallerBuckets.mockResolvedValue(['public', 'tenant:jiguang', 'tenant:xinghe']);
   });
 
-  it('所在的租户、能改的租户与能管理成员的租户都出自 rxdb.grants 的快照，不再自己读 rxdb_caller_grants()', () => {
+  it('所在的租户、能改的租户与能管理成员的租户都出自 rx.grants 的快照，不再自己读 rxdb_caller_grants()', () => {
     const { state } = setup();
 
     expect(state.$grantSnapshot()).toBe(ALICE);
@@ -61,7 +61,7 @@ describe('CatalogRemoteState：成员权限出自引擎的授权快照（US-234 
   });
 
   it('快照还没取到（访客也一样没有租户作用域）：没有所在的租户', () => {
-    const { state } = setup(RxDBGrantSnapshot.UNKNOWN);
+    const { state } = setup(AiaoRxGrantSnapshot.UNKNOWN);
 
     expect(state.$grants()).toEqual([]);
     expect(state.$myTenantIds()).toEqual([]);
@@ -76,7 +76,7 @@ describe('CatalogRemoteState：成员权限出自引擎的授权快照（US-234 
     expect(state.$myTenantIds()).toEqual(['xinghe']);
   });
 
-  it('页面打开、本页改了成员关系之后：连同授权快照一起刷新（rxdb.grants.refresh()）', async () => {
+  it('页面打开、本页改了成员关系之后：连同授权快照一起刷新（rx.grants.refresh()）', async () => {
     const { state, grants } = setup();
 
     await state.refresh();

@@ -30,28 +30,28 @@ import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
+  AiaoRx,
   BranchMaterializationSource,
   EntityType,
-  IRxDBChange,
-  LocalRxDBAdapter,
-  RxDB,
+  IAiaoRxChange,
+  LocalAiaoRxAdapter,
   SwitchVersionActions,
   TransactionExecutor,
   UUID
 } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxGrantState,
+  AiaoRxMigration,
+  AiaoRxMixedVersionedCacheTransactionError,
+  AiaoRxSync,
   branchMaterializationPageFingerprint,
   declareTrustedWrite,
   gateRawWrite,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   isSystemEntity,
-  RxDBBranch,
-  RxDBChange,
-  RxDBGrantState,
-  RxDBMigration,
-  RxDBMixedVersionedCacheTransactionError,
-  RxDBSync,
   SKIP_BRANCH_SWITCH_PREPARE,
   SYSTEM_ENTITIES,
   TrustedWriteIntent,
@@ -87,7 +87,7 @@ import {
 import type { WorkingTreeConformanceSuiteContext } from './suite-context.js';
 
 /** 取本地适配器；受信写声明与 raw 判定上下文都挂在这个实例上。 */
-const localAdapterOf = (database: RxDB): Promise<LocalRxDBAdapter> => firstValueFrom(database.localAdapter$);
+const localAdapterOf = (database: AiaoRx): Promise<LocalAiaoRxAdapter> => firstValueFrom(database.localAdapter$);
 
 /**
  * 取本地适配器上的捕获运行时
@@ -107,7 +107,7 @@ const localAdapterOf = (database: RxDB): Promise<LocalRxDBAdapter> => firstValue
  * 钩子缺席时抛而不是跳过：`workingTree.enable()` 没生效的库上，本节全部断言都会以
  * 「归类为 versioned」的形态假绿。
  */
-const hookOf = (adapter: LocalRxDBAdapter): WorkingTreeCaptureRuntime => {
+const hookOf = (adapter: LocalAiaoRxAdapter): WorkingTreeCaptureRuntime => {
   const hook = adapter.workingTreeCaptureHook;
   if (!hook) throw new Error('本地适配器上没有捕获钩子：工作树没有启用，本节的全部前置都无从谈起');
   if (!(hook instanceof WorkingTreeCaptureRuntime)) {
@@ -126,7 +126,7 @@ const hookOf = (adapter: LocalRxDBAdapter): WorkingTreeCaptureRuntime => {
  * **不从 `adapter.workingTreeRawWriteContext` 上取**：那是适配器与核心之间的接缝，未启用形态在
  * 类型上就没有域可读（{@link RawWriteContext} 是个判别联合）。域是判定的输入，只在运行时手上。
  */
-const domainOf = (adapter: LocalRxDBAdapter): VersionedDomainView => hookOf(adapter).domain;
+const domainOf = (adapter: LocalAiaoRxAdapter): VersionedDomainView => hookOf(adapter).domain;
 
 /**
  * 凑一份「已启用」的判定上下文
@@ -138,7 +138,7 @@ const domainOf = (adapter: LocalRxDBAdapter): VersionedDomainView => hookOf(adap
  * 能力位恒为真：本套件只跑在已启用提交能力的库上。唯一的例外是 §1.3 第 1 步——它要的正是
  * 能力位为假，所以那一条自己现造，不走这里。
  */
-const judgmentContextOf = (adapter: LocalRxDBAdapter): RawWriteJudgmentContext => ({
+const judgmentContextOf = (adapter: LocalAiaoRxAdapter): RawWriteJudgmentContext => ({
   capabilityEnabled: true,
   domain: domainOf(adapter)
 });
@@ -155,7 +155,7 @@ const judgmentContextOf = (adapter: LocalRxDBAdapter): RawWriteJudgmentContext =
 const newEntityId = (): UUID => uuid();
 
 /** 开一个写事务跑一段命令体，语义与门面 `runEnabled()` 走的是同一条路。 */
-const withTransaction = async <T>(database: RxDB, run: (executor: TransactionExecutor) => Promise<T>): Promise<T> => {
+const withTransaction = async <T>(database: AiaoRx, run: (executor: TransactionExecutor) => Promise<T>): Promise<T> => {
   const adapter = await localAdapterOf(database);
   return adapter.transaction(async executor => run(executor));
 };
@@ -168,7 +168,7 @@ const withTransaction = async <T>(database: RxDB, run: (executor: TransactionExe
  * 套件自己长出后端分支。提交侧套件里那一份同理由、同写法。
  */
 const readActiveBranchId = async (executor: TransactionExecutor): Promise<string> => {
-  const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+  const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
   const active = branches.find(branch => branch.activated);
   if (!active) throw new Error('这个库没有激活分支，套件的全部前置都无从谈起');
   return active.id;
@@ -394,7 +394,7 @@ const readColumnValues = async (
  * @param database - 被测库
  * @returns 该库里受工作树跟踪的一致性实体
  */
-const trackedConformanceEntitiesOf = (database: RxDB): readonly EntityType[] =>
+const trackedConformanceEntitiesOf = (database: AiaoRx): readonly EntityType[] =>
   WORKING_TREE_CONFORMANCE_ENTITIES.filter(
     EntityClass => database.entitySync.resolveType(EntityClass) !== 'querycache'
   );
@@ -407,7 +407,7 @@ const trackedConformanceEntitiesOf = (database: RxDB): readonly EntityType[] =>
  * @returns 无
  * @throws {@link ColdReplayMismatchError} 重放结果与业务表对不上
  */
-const expectColdReplayIntact = async (database: RxDB, head: ColdReplaySnapshot = []): Promise<void> => {
+const expectColdReplayIntact = async (database: AiaoRx, head: ColdReplaySnapshot = []): Promise<void> => {
   const adapter = await localAdapterOf(database);
   const exclusions = exclusionsOf(domainOf(adapter));
   await withTransaction(database, async executor => {
@@ -483,14 +483,14 @@ const noteFields = (title: string, body: string | null): Record<string, unknown>
  * `SwitchVersionActions` 的键
  *
  * @remarks
- * 必须走 {@link getRxDBChangeKey} 而不是手拼 `${namespace}:${entity}:${entityId}`：真正的键第三段是
+ * 必须走 {@link getAiaoRxChangeKey} 而不是手拼 `${namespace}:${entity}:${entityId}`：真正的键第三段是
  * `rxid1:<hex>` 身份键（自带冒号），生产侧三个造 actions 的地方都是它拼的。手写裸 id 的键会让
  * 「按冒号切第三片」这种解析**恰好答对**，于是六个后端全绿、真跑起来捕获到的 `entityId` 却是
  * 字面量 `'rxid1'`——套件的键形态与生产分叉时，被掩盖的正是它要证的那条命题。
  */
 const actionKeyOf = (EntityClass: EntityType, entityId: string): string => {
   const metadata = getEntityMetadata(EntityClass);
-  return getRxDBChangeKey({ namespace: metadata.namespace, entity: metadata.name, entityId } as IRxDBChange);
+  return getAiaoRxChangeKey({ namespace: metadata.namespace, entity: metadata.name, entityId } as IAiaoRxChange);
 };
 
 /** 三个桶都空的 actions；三个具体构造器各自往里放一条。 */
@@ -582,9 +582,9 @@ const METADATA_ONLY_BRANCH_ID = 'conformance-capture-metadata-only';
  * 不能用 `createBranch()`：那条路会连 ref、工作树状态行一起写下，目标于是被判成已物化，
  * 切换照常走普通路径，屏障一行都不会跑。提交侧套件里那一份同理由、同写法。
  */
-const injectMetadataOnlyBranch = async (database: RxDB): Promise<string> => {
+const injectMetadataOnlyBranch = async (database: AiaoRx): Promise<string> => {
   await withTransaction(database, async executor => {
-    const branch = database.entityManager.instantiate(RxDBBranch);
+    const branch = database.entityManager.instantiate(AiaoRxBranch);
     branch.id = METADATA_ONLY_BRANCH_ID;
     branch.parentId = null;
     branch.activated = false;
@@ -649,11 +649,11 @@ const identityOf = (EntityClass: EntityType): string => {
  * 与下面的清单同一个理由手写：核心再加一张系统表，这里先失败，逼着加表的人确认它不该过 §1.5 的契约。
  */
 const CORE_OWNED_SYSTEM_ENTITIES: readonly EntityType[] = [
-  RxDBBranch,
-  RxDBChange,
-  RxDBMigration,
-  RxDBSync,
-  RxDBGrantState
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxMigration,
+  AiaoRxSync,
+  AiaoRxGrantState
 ];
 
 /**
@@ -692,7 +692,7 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
   const expectedSystemEntities = [...EPIC_006_SYSTEM_ENTITIES, ...(context.additionalSystemEntities ?? [])];
 
   describe(`[${context.name}] 工作树捕获一致性`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
 
     beforeEach(async () => {
       database = await context.createDatabase();
@@ -1037,7 +1037,7 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
         const entries = await withTransaction(database, readEntries);
         expect(entries.map(entry => entry.origin)).toEqual(['remote_sync']);
         const changes = await withTransaction(database, executor =>
-          executor.getRepository(RxDBChange).find({ where: { combinator: 'and', rules: [] } })
+          executor.getRepository(AiaoRxChange).find({ where: { combinator: 'and', rules: [] } })
         );
         expect(
           changes.filter(change => change.entity === getEntityMetadata(ConformanceNote).name),
@@ -1519,7 +1519,7 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
 
       it('清单外的实体默认 tracked —— 新增一类 untracked 必须先改 epic-006', async () => {
         const hook = hookOf(await localAdapterOf(database));
-        // 三个名字都没在 `rxdb.config.entities` 里登记过。默认值必须是 tracked：漏登记一个实体的
+        // 三个名字都没在 `rx.config.entities` 里登记过。默认值必须是 tracked：漏登记一个实体的
         // 代价因此是「它的写被当成用户编辑」（可发现、可修），而不是「它的写悄悄不进版本控制」
         // （不可发现、数据已经丢了）。命名也不给豁免——带 Cache / Index 的名字照样 versioned，
         // 否则新的一类 untracked 就能靠改个名字混进来，而它按契约必须先改 epic-006 的「版本化域」表。
@@ -1550,8 +1550,8 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
           () => undefined,
           (thrown: unknown) => thrown
         );
-        expect(error, '混用批通过了').toBeInstanceOf(RxDBMixedVersionedCacheTransactionError);
-        const mixed = error as RxDBMixedVersionedCacheTransactionError;
+        expect(error, '混用批通过了').toBeInstanceOf(AiaoRxMixedVersionedCacheTransactionError);
+        const mixed = error as AiaoRxMixedVersionedCacheTransactionError;
         expect(mixed.code).toBe(CommitErrorCode.mixed_versioned_cache_transaction);
         expect(mixed.cacheEntities).toContain(getEntityMetadata(ConformanceCache).name);
         expect(mixed.versionedEntities).toContain(getEntityMetadata(ConformanceNote).name);
@@ -1667,7 +1667,7 @@ export const workingTreeCaptureConformanceSuite = (context: WorkingTreeConforman
       });
 
       it('WorkingTreeEntry 与 CommitChangeSet 的 relations 不引用 RxDBChange（静态断言）', async () => {
-        const changeEntityName = getEntityMetadata(RxDBChange).name;
+        const changeEntityName = getEntityMetadata(AiaoRxChange).name;
         // 契约点名的是这两张表（`rxdb_working_tree_entry` / `rxdb_commit_change_set`）：
         // 它们各自独立完整地复制 patch / inversePatch，不复用也不只引用变更日志行。
         // 引用过去的话，变更日志一旦被裁剪（它按水位清理），工作树与提交历史就会指向不存在的行——

@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkingTreeBranchMenuComponent } from './branch-menu.component';
@@ -10,14 +10,14 @@ import { WorkingTreeBranchMenuComponent } from './branch-menu.component';
 
 const shadow = WorktreeTableSet.of('wt_x', []);
 
-const branch = (id: string, activeKey: string | null): RxDBBranch =>
+const branch = (id: string, activeKey: string | null): AiaoRxBranch =>
   ({
     id,
     activeKey,
     activated: activeKey === WorktreeTableSet.MAIN.holderKey,
     createdAt: new Date(0),
     updatedAt: new Date(0)
-  }) as unknown as RxDBBranch;
+  }) as unknown as AiaoRxBranch;
 
 const rowOf = (fixture: ComponentFixture<WorkingTreeBranchMenuComponent>, id: string): HTMLElement => {
   const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(

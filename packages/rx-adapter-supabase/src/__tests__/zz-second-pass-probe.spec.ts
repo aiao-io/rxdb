@@ -1,10 +1,10 @@
 /* eslint-disable */
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx, type EntityType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SUPABASE_IN_CHUNK_SIZE } from '../pagination.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
 import { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
 import { SIGNED_IN_TOKEN } from './realtime-test-tokens.js';
@@ -16,7 +16,7 @@ class FakeTreeEntity {
   parentId: string | null = null;
 }
 
-function createRxdb(entities: EntityType[] = []): RxDB {
+function createAiaoRx(entities: EntityType[] = []): AiaoRx {
   const metadata = entities.map(entity => getEntityMetadata(entity));
   return {
     context: { userId: 'test-user', clientId: 'local-client' },
@@ -33,12 +33,12 @@ function createRxdb(entities: EntityType[] = []): RxDB {
     dispatchEvent: vi.fn(),
     // 适配器每次往返都往这儿报结局；本套件不判可达性，用桩避免真 monitor 的退避定时器漏进下个用例
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
 // 默认一个经 Supabase 同步的 Todo：适配器只在实例里有实体经它同步时订阅变更、放行日志同步（US-238）
 function createAdapter(clientOverrides: Record<string, unknown> = {}, entities: EntityType[] = [Todo]) {
-  return new RxDBAdapterSupabase(createRxdb(entities), {
+  return new AiaoRxAdapterSupabase(createAiaoRx(entities), {
     // 订阅私有频道前适配器会先 realtime.setAuth()（US-225），桩客户端默认给一个
     client: {
       realtime: { setAuth: async () => undefined, accessTokenValue: SIGNED_IN_TOKEN },
@@ -77,12 +77,12 @@ function resolvedRecordingQuery(response: QueryResponse | ((calls: Call[]) => Qu
 
 type Call = { method: string; args: unknown[] };
 
-function buildTreeRepository(adapter: RxDBAdapterSupabase, overrides: Record<string, unknown> = {}) {
+function buildTreeRepository(adapter: AiaoRxAdapterSupabase, overrides: Record<string, unknown> = {}) {
   const repository = Object.create(SupabaseTreeRepository.prototype) as SupabaseTreeRepository<typeof FakeTreeEntity>;
   Object.assign(repository, {
     adapter,
-    // 真构造函数走的是 `super(adapter.rxdb, …)`；这里绕开了构造函数，得自己补上同一份引用
-    rxdb: adapter.rxdb,
+    // 真构造函数走的是 `super(adapter.rx, …)`；这里绕开了构造函数，得自己补上同一份引用
+    rx: adapter.rx,
     EntityType: FakeTreeEntity,
     metadata: { name: 'MenuLarge', tableName: 'menu_large', propertyMap: new Map(), features: {}, ...overrides }
   });
@@ -287,7 +287,7 @@ describe('second pass probes', () => {
       propertyMap: new Map(),
       relationMap: new Map()
     };
-    adapter.rxdb.schemaManager.getEntityMetadata = vi.fn((name: string) =>
+    adapter.rx.schemaManager.getEntityMetadata = vi.fn((name: string) =>
       name === 'OrderItem' ? orderItemMetadata : productMetadata
     ) as never;
 

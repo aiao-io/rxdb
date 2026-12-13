@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
-import { injectRxDB, useInfiniteScroll } from '@aiao/rx-vue';
+import { injectAiaoRx, useInfiniteScroll } from '@aiao/rx-vue';
 import { useVirtualizer, type Virtualizer } from '@tanstack/vue-virtual';
 import { ArrowDown, ArrowUp, Pen, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -8,7 +8,7 @@ import { pairVirtualRows } from '../app/utils/virtual-rows';
 
 const ITEM_SIZE = 32;
 
-const rxdb = injectRxDB();
+const rx = injectAiaoRx();
 const title = ref('');
 const currentTab = ref<'all' | 'active' | 'completed'>('all');
 const completedSort = ref<'asc' | 'desc'>('asc');
@@ -164,7 +164,7 @@ const handleRemove = async (todo: Todo) => {
 
 // Add many todos
 const handleAddMany = async (count: number, actionKey: string) => {
-  if (!rxdb) return;
+  if (!rx) return;
   loadingActions.value = new Set(loadingActions.value).add(actionKey);
   try {
     const todos: Todo[] = [];
@@ -174,7 +174,7 @@ const handleAddMany = async (count: number, actionKey: string) => {
       todo.title = `test-${timestamp}-${i}`;
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
     resource.refresh();
   } finally {
     const next = new Set(loadingActions.value);

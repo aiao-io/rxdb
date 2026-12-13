@@ -17,14 +17,14 @@ import {
   DESKTOP_HOST_PROTOCOL_VERSION,
   isDesktopHostAdapterName,
   resolveDesktopHostTransport,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostFileEntry,
   type DesktopHostFileLockMode,
   type DesktopHostFileReadResult,
   type DesktopHostFileRequest,
   type DesktopHostFileResponse,
   type DesktopHostFileStat,
-  type DesktopHostTransport,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopHostTransport
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { StorageBackendError, StorageInvalidPathError, type StorageBackendErrorCode } from './errors.js';
 import { decodePhysicalName, encodePhysicalName } from './filesystem/physical-name.js';
@@ -58,7 +58,7 @@ export interface DesktopStorageFilesystemOptions {
  * 那边路径非法与类型不符抛的都是这个类，落到 `StorageBackendError` 上会让调用方按后端分支。
  */
 const BACKEND_ERROR_CODES: Readonly<
-  Record<Exclude<RxDBAdapterDesktopErrorCode, 'file_not_found' | 'invalid_file_path'>, StorageBackendErrorCode>
+  Record<Exclude<AiaoRxAdapterDesktopErrorCode, 'file_not_found' | 'invalid_file_path'>, StorageBackendErrorCode>
 > = {
   unsupported_runtime_engine: 'backend_unavailable',
   invalid_database_name: 'backend_internal_error',
@@ -127,7 +127,7 @@ const toBackendError = (record: Record<string, unknown>, path: string | undefine
   }
 
   const mapped =
-    BACKEND_ERROR_CODES[code as Exclude<RxDBAdapterDesktopErrorCode, 'file_not_found' | 'invalid_file_path'>];
+    BACKEND_ERROR_CODES[code as Exclude<AiaoRxAdapterDesktopErrorCode, 'file_not_found' | 'invalid_file_path'>];
   if (!mapped) {
     return new StorageBackendError(
       'backend_internal_error',
@@ -598,7 +598,7 @@ const assertReadResult = (result: DesktopHostFileReadResult): DesktopHostFileRea
  * 字符串常量而依赖两个运行时适配器包。
  *
  * @param options - 可选的传输层覆盖
- * @returns 可直接交给 `RxDBStoragePluginOptions.filesystem` 的工厂
+ * @returns 可直接交给 `AiaoRxStoragePluginOptions.filesystem` 的工厂
  * @throws {@link StorageBackendError} 本地适配器不是桌面适配器时抛 `adapter_mismatch`
  */
 export const createDesktopStorageFilesystem = (

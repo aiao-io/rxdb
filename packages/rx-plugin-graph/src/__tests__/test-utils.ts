@@ -1,11 +1,11 @@
-import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, type AiaoRx } from '@aiao/rx';
 import { quote_sql_identifier } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-export const create_graph_test_adapter = (rxdb: RxDB): RxDBAdapterWaSqlite =>
-  new RxDBAdapterWaSqlite(rxdb, {
+export const create_graph_test_adapter = (rx: AiaoRx): AiaoRxAdapterWaSqlite =>
+  new AiaoRxAdapterWaSqlite(rx, {
     vfs: 'MemoryAsyncVFS',
     async: true,
     worker: false,
@@ -16,8 +16,8 @@ export const create_graph_test_adapter = (rxdb: RxDB): RxDBAdapterWaSqlite =>
     }
   });
 
-export const cleanup_db = async (adapter: RxDBAdapterWaSqlite) => {
-  adapter.rxdb.entityManager.cleanAllCache();
+export const cleanup_db = async (adapter: AiaoRxAdapterWaSqlite) => {
+  adapter.rx.entityManager.cleanAllCache();
   adapter.cleanAllCache();
 
   await adapter.transaction(async tx => {
@@ -44,6 +44,6 @@ export const cleanup_db = async (adapter: RxDBAdapterWaSqlite) => {
     }
   }, false);
 
-  adapter.rxdb.entityManager.cleanAllCache();
+  adapter.rx.entityManager.cleanAllCache();
   adapter.cleanAllCache();
 };

@@ -1,4 +1,4 @@
-import { WorktreeBranchHeldError, type RxDBBranch, type WorktreeTableSet } from '@aiao/rx';
+import { WorktreeBranchHeldError, type AiaoRxBranch, type WorktreeTableSet } from '@aiao/rx';
 
 /**
  * @fileoverview 工作树页的检出位口径（US-314 C2）：当前分支、被别处持有（React / Vue 端 `utils/worktrees.ts` 同名同逻辑）。
@@ -15,7 +15,7 @@ import { WorktreeBranchHeldError, type RxDBBranch, type WorktreeTableSet } from 
  * @param mounted - 本实例挂着的那套表（`useWorktrees().mounted`）
  * @returns 当前分支 id；一条都对不上（库刚建、还没读出分支）时为空串
  */
-export const currentBranchOf = (branches: readonly RxDBBranch[], mounted: WorktreeTableSet): string =>
+export const currentBranchOf = (branches: readonly AiaoRxBranch[], mounted: WorktreeTableSet): string =>
   branches.find(branch => branch.activeKey === mounted.holderKey)?.id ?? '';
 
 /**
@@ -25,7 +25,7 @@ export const currentBranchOf = (branches: readonly RxDBBranch[], mounted: Worktr
  * @param mounted - 本实例挂着的那套表
  * @returns 被别处持有时交回那份持有错误（`holderKey` 指明持有者），没人持有、或本套持有时为 `null`
  */
-export const heldElsewhere = (branch: RxDBBranch, mounted: WorktreeTableSet): WorktreeBranchHeldError | null =>
+export const heldElsewhere = (branch: AiaoRxBranch, mounted: WorktreeTableSet): WorktreeBranchHeldError | null =>
   WorktreeBranchHeldError.heldBy(branch.id, branch.activeKey, mounted.holderKey);
 
 interface WorktreeCreationCommands {

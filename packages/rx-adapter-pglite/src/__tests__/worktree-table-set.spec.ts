@@ -11,33 +11,33 @@
 import {
   ACTIVE_BRANCH_KEY,
   advancedIndexesOf,
+  AiaoRx,
+  AiaoRxBranch,
   compileAdvancedIndex,
   compileGeneratedColumn,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   Entity,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   EntityBase,
   generatedColumnsOf,
+  getAiaoRxChangeKey,
   getEntityMetadata,
   getEntityStorageMetadata,
-  getRxDBChangeKey,
-  type IRxDBChange,
+  type IAiaoRxChange,
   PropertyType,
-  RxDB,
-  RxDBBranch,
   type SwitchVersionActions,
   SyncType,
   uuid,
   WorktreeBranchHeldError,
   WorktreeTableSet
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom, skip } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { quoteIdentifier } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getSchemaName, getTableNameByMetadata } from '../table-name-resolver.js';
 import { execute_switch_actions } from '../version/execute_switch_actions.js';
 import { generateDbName } from './test-utils.js';
@@ -80,8 +80,8 @@ const emptyActions = (): SwitchVersionActions => ({ inserts: new Map(), updates:
 describe('可写检出位的表集（US-314 B1.3）', () => {
   const heldBranch = 'held';
   const tableSet = WorktreeTableSet.of('wt_probe', [Todo]);
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   const tableOf = (set: WorktreeTableSet): string =>
     set.isMain ? '"public"."todos"' : `"public$${set.suffix}"."todos"`;
@@ -101,7 +101,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     (
       await adapter.internalQuery<{ branchId: string }>(
         `SELECT "branchId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text ORDER BY "id"`,
-        [encodeRxDBChangeEntityId(id)]
+        [encodeAiaoRxChangeEntityId(id)]
       )
     ).rows.map(row => row.branchId);
 
@@ -131,7 +131,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
 
   /** 建一条分支，让 `set` 持有它（写持有键） */
   const holdBranchFor = async (set: WorktreeTableSet, branchId: string): Promise<void> => {
-    await rxdb.versionManager.createBranch(branchId);
+    await rx.versionManager.createBranch(branchId);
     await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       set.holderKey,
       branchId
@@ -146,7 +146,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   /** 一行 Todo 的变更键：`<命名空间>:<实体>:<身份键>` */
   const todoKey = (id: string): string => {
     const { namespace, name } = getEntityMetadata(Todo);
-    return getRxDBChangeKey({ namespace, entity: name, entityId: id } as IRxDBChange);
+    return getAiaoRxChangeKey({ namespace, entity: name, entityId: id } as IAiaoRxChange);
   };
 
   const schemasLike = async (pattern: string): Promise<string[]> =>
@@ -161,15 +161,15 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   // 清库（TRUNCATE … RESTART IDENTITY）让变更 id 从 1 重新编号，上一条用例恢复会话时留下的边界会把这一条的写
   // 当成边界之前的旧变更，撤销数一直是 0（US-314 B2.3 时变更事件的时序一变就常挂）
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo, WorktreeSeqNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    adapter = await rxdb.connect('pglite');
-    await rxdb.versionManager.createBranch(heldBranch);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    adapter = await rx.connect('pglite');
+    await rx.versionManager.createBranch(heldBranch);
     await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       tableSet.holderKey,
       heldBranch
@@ -178,7 +178,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('建出成员自己的表：影子表的写记在持有分支，主表的写照旧记在主检出位的分支', async () => {
@@ -193,7 +193,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       (
         await adapter.internalQuery<{ tableSetSuffix: string | null }>(
           'SELECT "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1',
-          [encodeRxDBChangeEntityId(id)]
+          [encodeAiaoRxChangeEntityId(id)]
         )
       ).rows.map(row => row.tableSetSuffix);
     expect(await sourceOf(shadowId)).toEqual([tableSet.suffix]);
@@ -224,7 +224,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   it('撤销 / 重做不写分支表，也不动影子表', async () => {
     const todo = new Todo({ title: 'undo-me' });
     await todo.save();
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     // 每例一个新实例，撤销会话从空状态恢复：等本次写入可撤销了再撤
     await expect.poll(() => firstValueFrom(history.undoCount$)).toBe(1);
     const versionsBefore = await branchRowVersions();
@@ -238,13 +238,13 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   });
 
   it('主检出位真切分支：只重挂主表集，影子表的触发器还挂在持有分支', async () => {
-    await rxdb.versionManager.createBranch('feature');
-    await rxdb.versionManager.switchBranch('feature');
+    await rx.versionManager.createBranch('feature');
+    await rx.versionManager.switchBranch('feature');
 
     expect(await branchesOfChanges(await rawInsert(tableSet, 'shadow'))).toEqual([heldBranch]);
     expect(await branchesOfChanges(await rawInsert(WorktreeTableSet.MAIN, 'main'))).toEqual(['feature']);
 
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
   });
 
   it('删表集：成员所在的 schema 连同触发器函数一起没了，主表集原样', async () => {
@@ -277,12 +277,12 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   });
 
   it('删除表集时保留同后缀的主 schema 及其数据', async () => {
-    const protectedDb = new RxDB({
+    const protectedDb = new AiaoRx({
       dbName: generateDbName(),
       entities: [WorktreeLookalike],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    protectedDb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    protectedDb.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
     try {
       const protectedAdapter = await protectedDb.connect('pglite');
       await new WorktreeLookalike({ title: 'keep' }).save();
@@ -304,7 +304,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   it('主表集不经这里建，成员也必须记变更日志', async () => {
     await expect(createTableSet(WorktreeTableSet.MAIN, 'main')).rejects.toThrow(/主表集/);
     await expect(dropTableSet(WorktreeTableSet.MAIN)).rejects.toThrow(/主表集/);
-    await expect(createTableSet(WorktreeTableSet.of('wt_branch', [RxDBBranch]), heldBranch)).rejects.toThrow(
+    await expect(createTableSet(WorktreeTableSet.of('wt_branch', [AiaoRxBranch]), heldBranch)).rejects.toThrow(
       /变更日志/
     );
   });
@@ -345,7 +345,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       const stray = WorktreeTableSet.of('wt_stray', [Todo]);
       await holdBranchFor(stray, 'stray-held');
       const { namespace, name } = getEntityMetadata(WorktreeSeqNote);
-      const outside = getRxDBChangeKey({ namespace, entity: name, entityId: 1 } as IRxDBChange);
+      const outside = getAiaoRxChangeKey({ namespace, entity: name, entityId: 1 } as IAiaoRxChange);
 
       await expect(
         createTableSet(stray, 'stray-held', {
@@ -390,7 +390,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       const seqSet = WorktreeTableSet.of('wt_seq', [WorktreeSeqNote]);
       const { namespace, name } = getEntityMetadata(WorktreeSeqNote);
       const farId = 500;
-      const key = getRxDBChangeKey({ namespace, entity: name, entityId: farId } as IRxDBChange);
+      const key = getAiaoRxChangeKey({ namespace, entity: name, entityId: farId } as IAiaoRxChange);
       const now = new Date();
       await holdBranchFor(seqSet, 'seq-held');
 
@@ -417,17 +417,13 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
   // 实例挂在可写检出位上（US-314 B1.4）：与 sqlite-core 共享套件的同名一组逐条对应
   describe('实例挂在可写检出位上（US-314 B1.4）', () => {
     const titlesThroughRepository = async (): Promise<string[]> =>
-      (
-        await firstValueFrom(
-          rxdb.entityManager.getRepository(Todo).findAll({ where: { combinator: 'and', rules: [] } })
-        )
-      )
+      (await firstValueFrom(rx.entityManager.getRepository(Todo).findAll({ where: { combinator: 'and', rules: [] } })))
         .map(todo => String(todo.title))
         .sort();
 
     // 先挂回主表集再断开：用例中途失败也不把实例留在影子表集上
     afterEach(async () => {
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
     });
 
     /** 开始收某类事件里 Todo 的那几条（id 与写在哪套表上），`stop()` 摘掉监听 */
@@ -440,8 +436,8 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
             .filter(entity => entity.entity === name)
             .map(({ id, tableSetSuffix }) => ({ id, tableSetSuffix }))
         );
-      rxdb.addEventListener(type, listener as never);
-      return { seen, stop: () => rxdb.removeEventListener(type, listener as never) };
+      rx.addEventListener(type, listener as never);
+      return { seen, stop: () => rx.removeEventListener(type, listener as never) };
     };
 
     // 本地实体事件按表集打标（US-314 B2.3）：与 sqlite-core 共享套件的同名用例逐条对应
@@ -464,14 +460,14 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     });
 
     it('检出位里切分支派出的事件带后缀', async () => {
-      await rxdb.mountWorktreeTableSet(tableSet);
-      await rxdb.versionManager.createBranch('feature');
-      await rxdb.versionManager.switchBranch('feature');
+      await rx.mountWorktreeTableSet(tableSet);
+      await rx.versionManager.createBranch('feature');
+      await rx.versionManager.switchBranch('feature');
       const featureOnly = await rawInsert(tableSet, 'on-feature');
       const removed = listenTodoEvents(ENTITY_LOCAL_REMOVE_EVENT);
 
       try {
-        await rxdb.versionManager.switchBranch(heldBranch);
+        await rx.versionManager.switchBranch(heldBranch);
         expect(removed.seen).toEqual([{ id: featureOnly, tableSetSuffix: tableSet.suffix }]);
       } finally {
         removed.stop();
@@ -483,11 +479,11 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       const todo = new Todo({ title: 'cached' });
       await todo.save();
       const cachedAtSignal: boolean[] = [];
-      const subscription = rxdb.worktreeTableSet$
+      const subscription = rx.worktreeTableSet$
         .pipe(skip(1))
-        .subscribe(() => cachedAtSignal.push(rxdb.entityManager.hasEntityRef(Todo, todo.id)));
+        .subscribe(() => cachedAtSignal.push(rx.entityManager.hasEntityRef(Todo, todo.id)));
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       subscription.unsubscribe();
 
       expect(cachedAtSignal).toEqual([false]);
@@ -496,18 +492,18 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     // 检出位里合并只合这套表的成员（US-314 B2.1）：`WorktreeSeqNote` 记日志、不是这套影子表的成员，照合会落回主表、
     // 记在主检出位的分支名下（与 QueryCache 同步的实体同一种处境）
     it('挂在检出位上合并：只合这套表的成员，非成员的变更不落主表、不进日志', async () => {
-      await rxdb.versionManager.createBranch('merge-src');
-      await rxdb.versionManager.switchBranch('merge-src');
+      await rx.versionManager.createBranch('merge-src');
+      await rx.versionManager.switchBranch('merge-src');
       // 裸写：主表集的触发器此刻挂在 merge-src 上，两行都记在它名下
       await rawInsert(WorktreeTableSet.MAIN, 'from-src');
       await adapter.internalQuery(
         `INSERT INTO "wtseq"."wtseq_note" ("title", "createdAt", "updatedAt") VALUES ('not-a-member', now(), now())`
       );
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       const before = await countChanges();
-      const result = await rxdb.versionManager.mergeBranch('merge-src');
+      const result = await rx.versionManager.mergeBranch('merge-src');
 
       expect(result.merged).toBe(1);
       expect(await titlesOf(tableSet)).toEqual(['from-src']);
@@ -520,22 +516,22 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     // 检出位里的分支对比与切分支、合并同一口径（US-312 AC#3）：`WorktreeSeqNote` 不是这套影子表的成员，
     // 检出位里切分支不动它，对比也不列它
     it('挂在检出位上对比：只列这套表的成员，与检出位里切过去读到的一致', async () => {
-      await rxdb.versionManager.createBranch('compare-src');
-      await rxdb.versionManager.switchBranch('compare-src');
+      await rx.versionManager.createBranch('compare-src');
+      await rx.versionManager.switchBranch('compare-src');
       // 裸写：主表集的触发器此刻挂在 compare-src 上，两行都记在它名下
       await rawInsert(WorktreeTableSet.MAIN, 'from-src');
       await adapter.internalQuery(
         `INSERT INTO "wtseq"."wtseq_note" ("title", "createdAt", "updatedAt") VALUES ('not-a-compared-member', now(), now())`
       );
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
-      await rxdb.mountWorktreeTableSet(tableSet);
-      const { entries } = await rxdb.versionManager.compareBranches(heldBranch, 'compare-src');
+      await rx.mountWorktreeTableSet(tableSet);
+      const { entries } = await rx.versionManager.compareBranches(heldBranch, 'compare-src');
 
       expect(entries.map(({ entity, operation, patch }) => [entity, operation, patch?.['title']])).toEqual([
         [getEntityMetadata(Todo).name, 'INSERT', 'from-src']
       ]);
-      await rxdb.versionManager.switchBranch('compare-src');
+      await rx.versionManager.switchBranch('compare-src');
       expect(await titlesOf(tableSet)).toEqual(['from-src']);
       // 清库不清 wtseq 这个 schema：只看非成员那一行有没有被检出位里的切分支写回主表
       const titles = (await adapter.internalQuery<{ title: string }>(`SELECT "title" FROM "wtseq"."wtseq_note"`)).rows;
@@ -549,7 +545,7 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       ['主检出位', () => WorktreeTableSet.MAIN],
       ['挂在检出位上', () => tableSet]
     ])('%s写 QueryCache：行不进变更日志，主表与影子表的触发器都照旧挂在各自的分支', async (_label, mountedSet) => {
-      await rxdb.mountWorktreeTableSet(mountedSet());
+      await rx.mountWorktreeTableSet(mountedSet());
       const before = await countChanges();
 
       await firstValueFrom(
@@ -567,9 +563,9 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
     it('挂上之后读写落在影子表、记在持有分支，当前分支是持有分支；挂回主表集一切照旧', async () => {
       await rawInsert(WorktreeTableSet.MAIN, 'main-row');
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
 
-      expect((await rxdb.versionManager.getCurrentBranch()).id).toBe(heldBranch);
+      expect((await rx.versionManager.getCurrentBranch()).id).toBe(heldBranch);
       const todo = new Todo({ title: 'in-worktree' });
       await todo.save();
       expect(await titlesOf(tableSet)).toEqual(['in-worktree']);
@@ -577,9 +573,9 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       expect(await branchesOfChanges(todo.id)).toEqual([heldBranch]);
       expect(await titlesThroughRepository()).toEqual(['in-worktree']);
 
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
 
-      expect((await rxdb.versionManager.getCurrentBranch()).id).toBe('main');
+      expect((await rx.versionManager.getCurrentBranch()).id).toBe('main');
       expect(await titlesThroughRepository()).toEqual(['main-row']);
     });
 
@@ -587,15 +583,15 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       await rawInsert(WorktreeTableSet.MAIN, 'main-row');
       await rawInsert(tableSet, 'shadow-row');
       let latest: string[] = [];
-      const subscription = rxdb.entityManager
+      const subscription = rx.entityManager
         .getRepository(Todo)
         .findAll({ where: { combinator: 'and', rules: [] } })
         .subscribe(rows => (latest = rows.map(row => String(row.title)).sort()));
       try {
         await expect.poll(() => latest).toEqual(['main-row']);
-        await rxdb.mountWorktreeTableSet(tableSet);
+        await rx.mountWorktreeTableSet(tableSet);
         await expect.poll(() => latest).toEqual(['shadow-row']);
-        await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+        await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
         await expect.poll(() => latest).toEqual(['main-row']);
       } finally {
         subscription.unsubscribe();
@@ -604,10 +600,10 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
 
     it('撤销 / 重做撤的是影子表里的写，主表集不动', async () => {
       await rawInsert(WorktreeTableSet.MAIN, 'main-row');
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       const todo = new Todo({ title: 'undo-in-worktree' });
       await todo.save();
-      const history = rxdb.versionManager.history();
+      const history = rx.versionManager.history();
       // 撤销会话跟着当前分支换到了持有分支，靠这里的本地写入异步恢复：等它可撤销了再撤
       await expect.poll(() => firstValueFrom(history.undoCount$)).toBe(1);
 
@@ -632,14 +628,14 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
 
     // 检出位里切分支（US-314 B2.2）：与 sqlite-core 共享套件的同名用例逐条对应
     it('挂在检出位上切分支：只动这套表与持有键，主检出位的行不动；之后的写记在新分支，切回来改动还在', async () => {
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       const heldOnly = await rawInsert(tableSet, 'on-held');
-      await rxdb.versionManager.createBranch('feature');
+      await rx.versionManager.createBranch('feature');
 
-      const written = await rewrittenBranches(() => rxdb.versionManager.switchBranch('feature'));
+      const written = await rewrittenBranches(() => rx.versionManager.switchBranch('feature'));
 
       expect(written).toEqual(['feature', heldBranch]);
-      expect((await rxdb.versionManager.getCurrentBranch()).id).toBe('feature');
+      expect((await rx.versionManager.getCurrentBranch()).id).toBe('feature');
       const rows = await adapter.internalQuery<{ id: string; activated: boolean; activeKey: string | null }>(
         `SELECT "id", "activated", "activeKey" FROM "rxdb"."rxdb_branch" WHERE "id" IN ('feature', $1::text, 'main') ORDER BY "id"`,
         [heldBranch]
@@ -653,51 +649,51 @@ describe('可写检出位的表集（US-314 B1.3）', () => {
       expect(await branchesOfChanges(featureId)).toEqual(['feature']);
       expect(await branchesOfChanges(await rawInsert(WorktreeTableSet.MAIN, 'main-row'))).toEqual(['main']);
 
-      await rxdb.versionManager.switchBranch(heldBranch);
+      await rx.versionManager.switchBranch(heldBranch);
       expect(await titlesOf(tableSet)).toEqual(['on-held']);
       expect(await branchesOfChanges(heldOnly)).toEqual([heldBranch]);
     });
 
     it('挂在检出位上切到被占的分支：主检出位的当前分支、别的检出位持有的，都一行不动地拒绝', async () => {
       await holdBranchFor(WorktreeTableSet.of('wt_other', [Todo]), 'other-held');
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
 
       const written = await rewrittenBranches(async () => {
-        await expect(rxdb.versionManager.switchBranch('main')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
-        await expect(rxdb.versionManager.switchBranch('other-held')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
+        await expect(rx.versionManager.switchBranch('main')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
+        await expect(rx.versionManager.switchBranch('other-held')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
       });
 
       expect(written).toEqual([]);
-      expect((await rxdb.versionManager.getCurrentBranch()).id).toBe(heldBranch);
+      expect((await rx.versionManager.getCurrentBranch()).id).toBe(heldBranch);
     });
 
     // 建分支在事务里取「当前分支」做父分支：挂在可写检出位上时是持有分支，不是主检出位激活的那一条
     it('挂在可写检出位上建分支：父分支是持有分支', async () => {
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
 
-      const branch = await rxdb.versionManager.createBranch('from-worktree');
+      const branch = await rx.versionManager.createBranch('from-worktree');
 
       expect(branch.parentId).toBe(heldBranch);
     });
 
     it('没有持有分支的表集挂不上', async () => {
-      await expect(rxdb.mountWorktreeTableSet(WorktreeTableSet.of('wt_none', [Todo]))).rejects.toThrow(/持有/);
-      expect(rxdb.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
+      await expect(rx.mountWorktreeTableSet(WorktreeTableSet.of('wt_none', [Todo]))).rejects.toThrow(/持有/);
+      expect(rx.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
     });
   });
 });
 
 // 影子表与主表按同一份生效的存储元数据建：实例级声明的生成列与引用它的高级索引，影子表上也各有一份
 describe('可写检出位的影子表带上实例级存储声明（entityStorage）', () => {
-  let rxdb: RxDB | undefined;
+  let rx: AiaoRx | undefined;
 
   afterEach(async () => {
-    await rxdb?.disconnectAll();
-    rxdb = undefined;
+    await rx?.disconnectAll();
+    rx = undefined;
   });
 
   it('影子表有声明的生成列与引用它的高级索引，主表的行原样复制，挂上检出位能按生成列查', async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [WorktreeHotItem],
       entityStorage: [
@@ -714,12 +710,12 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
       ],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    const adapter: RxDBAdapterPGlite = await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    const adapter: AiaoRxAdapterPGlite = await rx.connect('pglite');
 
     const tableSet = WorktreeTableSet.of('wt_hot', [WorktreeHotItem]);
-    const metadata = getEntityStorageMetadata(rxdb, WorktreeHotItem);
+    const metadata = getEntityStorageMetadata(rx, WorktreeHotItem);
     const [column] = generatedColumnsOf(metadata).map(declared =>
       compileGeneratedColumn(metadata, declared, 'postgres')
     );
@@ -735,7 +731,7 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
        VALUES ($1::uuid, $2::jsonb, now(), now())`,
       [id, JSON.stringify({ status: 'ok' })]
     );
-    await rxdb.versionManager.createBranch('held');
+    await rx.versionManager.createBranch('held');
     await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = $2::text`, [
       tableSet.holderKey,
       'held'
@@ -765,7 +761,7 @@ describe('可写检出位的影子表带上实例级存储声明（entityStorage
       [{ id }]
     );
 
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     const found = await adapter.transaction(
       executor =>
         executor.query(

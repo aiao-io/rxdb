@@ -62,7 +62,7 @@ export class TreeRepositoryGenerator extends RepositoryMethodsGenerator {
 
   protected override generateMethods(context: GeneratorContext): void {
     // Tree 特有方法（基类方法已在 generator_entity_definition.ts 中单独生成）
-    const { metadata, rxdbNamedImports, siblingNamedImports, generator, file, staticTypesInterface } = context;
+    const { metadata, rxNamedImports, siblingNamedImports, generator, file, staticTypesInterface } = context;
     const { name: className } = metadata;
 
     // TreeRuleGroup 规则。
@@ -72,7 +72,7 @@ export class TreeRepositoryGenerator extends RepositoryMethodsGenerator {
     if (entityRules.length === 0) {
       throw new Error(`${className} TreeRepository requires children query rules`);
     }
-    const rules = buildRules(entityRules, rxdbNamedImports, siblingNamedImports);
+    const rules = buildRules(entityRules, rxNamedImports, siblingNamedImports);
     const names = entityRules.map(r => `'${r.key}'`).join(' | ');
 
     file.addTypeAlias({

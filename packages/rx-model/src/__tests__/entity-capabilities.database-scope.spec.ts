@@ -2,10 +2,10 @@
  * @fileoverview US-039 — 库级作用域的界面能力派生
  *
  * 实体声明 `access: { scope: 'database' }` 时，实体级、按行与待建的行都看同一个作用域键：上下文的 `databaseScope`
- * （界面传 `rxdb.grants.databaseScope`）。不再像按属性的作用域那样在实体级猜前缀：别的团队有 `edit` 不能让本库开入口。
+ * （界面传 `rx.grants.databaseScope`）。不再像按属性的作用域那样在实体级猜前缀：别的团队有 `edit` 不能让本库开入口。
  * 快照没传或未取到时规则形式一律关闭，没传作用域键时按缺权限关闭，与写入口的 fail-closed 同口径。
  */
-import { RxDBGrantSnapshot, type EntityMetadata } from '@aiao/rx';
+import { AiaoRxGrantSnapshot, type EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   deriveCreateCapability,
@@ -25,7 +25,7 @@ const DATABASE_SCOPED: Declared = {
 };
 
 const known = (grants: { scope: string; permissions: string[] }[]) =>
-  RxDBGrantSnapshot.known(grants, 'app', new Date(0));
+  AiaoRxGrantSnapshot.known(grants, 'app', new Date(0));
 
 /** 本库的作用域有 edit */
 const EDITOR = known([{ scope: TEAM, permissions: ['read', 'edit'] }]);
@@ -63,7 +63,7 @@ describe('deriveEntityCapabilities：库级作用域（US-039）', () => {
   });
 
   it.each([
-    ['快照未取到', RxDBGrantSnapshot.UNKNOWN],
+    ['快照未取到', AiaoRxGrantSnapshot.UNKNOWN],
     ['没传快照', undefined]
   ])('%s：一律关闭，写入口全关的原因是授权未知', (_label, grants) => {
     const context = { grants, databaseScope: TEAM };

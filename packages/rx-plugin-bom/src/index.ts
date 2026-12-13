@@ -52,7 +52,7 @@ export type {
   BomInstanceTreeNode,
   BomInstanceTreeResult
 } from './instance.js';
-export { RxDBPluginBom, rxDBPluginBom } from './plugin.js';
+export { AiaoRxPluginBom, aiaoRxPluginBom } from './plugin.js';
 export { rollupCost } from './quantity/cost-api.js';
 export { DEFAULT_COST_ROLLUP_BUDGETS } from './quantity/cost-budgets.js';
 export { BomCostError } from './quantity/cost-error.js';

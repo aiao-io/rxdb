@@ -8,12 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupArchiveWriter,
   RX_BACKUP_CHUNK_SIZE,
-  RxDBBackupArchiveReader,
-  RxDBBackupArchiveWriter,
-  type RxDBBackupArchiveItem
+  type AiaoRxBackupArchiveItem
 } from '../../backup/backup-archive.js';
-import { RxDBBackupError, type RxDBBackupErrorCode } from '../../backup/backup-error.js';
+import { AiaoRxBackupError, type AiaoRxBackupErrorCode } from '../../backup/backup-error.js';
 import {
   FRAME_DATA,
   FRAME_ENTRY,
@@ -40,7 +40,7 @@ interface ReadBack {
 }
 
 const readAll = async (source: ReadableStream<Uint8Array>, signal?: AbortSignal): Promise<ReadBack> => {
-  const reader = new RxDBBackupArchiveReader(source.getReader(), signal);
+  const reader = new AiaoRxBackupArchiveReader(source.getReader(), signal);
   const result: ReadBack = {
     manifest: await reader.readManifest(),
     files: new Map(),
@@ -53,7 +53,7 @@ const readAll = async (source: ReadableStream<Uint8Array>, signal?: AbortSignal)
   const flush = () => {
     if (current) result.files.set(current, concatBytes(pending.splice(0)));
   };
-  for (let item: RxDBBackupArchiveItem = await reader.next(); ; item = await reader.next()) {
+  for (let item: AiaoRxBackupArchiveItem = await reader.next(); ; item = await reader.next()) {
     if (item.type === 'end') {
       flush();
       result.trailer = item.trailer;
@@ -71,15 +71,15 @@ const readAll = async (source: ReadableStream<Uint8Array>, signal?: AbortSignal)
   }
 };
 
-const expectBackupError = async (promise: Promise<unknown>, code: RxDBBackupErrorCode, field?: string) => {
+const expectBackupError = async (promise: Promise<unknown>, code: AiaoRxBackupErrorCode, field?: string) => {
   const error = await promise.then(
     () => undefined,
     (reason: unknown) => reason
   );
-  expect(error).toBeInstanceOf(RxDBBackupError);
-  expect((error as RxDBBackupError).code).toBe(code);
-  if (field !== undefined) expect((error as RxDBBackupError).details.field).toBe(field);
-  return error as RxDBBackupError;
+  expect(error).toBeInstanceOf(AiaoRxBackupError);
+  expect((error as AiaoRxBackupError).code).toBe(code);
+  if (field !== undefined) expect((error as AiaoRxBackupError).details.field).toBe(field);
+  return error as AiaoRxBackupError;
 };
 
 const FILES: ReadonlyArray<[string, Uint8Array]> = [
@@ -91,7 +91,7 @@ const FILES: ReadonlyArray<[string, Uint8Array]> = [
 ];
 
 const writeSample = async (sinkStream: WritableStream<Uint8Array>, pieceSize = 50_000) => {
-  const writer = new RxDBBackupArchiveWriter(sinkStream.getWriter());
+  const writer = new AiaoRxBackupArchiveWriter(sinkStream.getWriter());
   await writer.writeManifest(sampleManifest());
   await writer.beginEntry({ path: 'base', kind: 'directory', size: 0 });
   await writer.beginEntry({ path: 'base/1', kind: 'directory', size: 0 });
@@ -111,7 +111,7 @@ const sampleArchive = async (): Promise<Uint8Array> => {
   return sink.bytes();
 };
 
-describe('RxDBBackupArchiveWriter / Reader 往返', () => {
+describe('AiaoRxBackupArchiveWriter / Reader 往返', () => {
   it('写出的归档逐字节读回，结束标记与实际内容一致', async () => {
     const sink = collectingSink();
     const trailer = await writeSample(sink.stream);
@@ -147,7 +147,7 @@ describe('RxDBBackupArchiveWriter / Reader 往返', () => {
 
   it('写入方不改动调用方传入的缓冲区', async () => {
     const sink = collectingSink();
-    const writer = new RxDBBackupArchiveWriter(sink.stream.getWriter());
+    const writer = new AiaoRxBackupArchiveWriter(sink.stream.getWriter());
     const data = patternBytes(100);
     const copy = data.slice();
     await writer.writeManifest(sampleManifest());
@@ -172,10 +172,10 @@ function trailerPayloadLength(bytes: Uint8Array): number {
   throw new Error('trailer not found');
 }
 
-describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
+describe('AiaoRxBackupArchiveWriter 拒绝违反契约的调用', () => {
   const started = async () => {
     const sink = collectingSink();
-    const writer = new RxDBBackupArchiveWriter(sink.stream.getWriter());
+    const writer = new AiaoRxBackupArchiveWriter(sink.stream.getWriter());
     await writer.writeManifest(sampleManifest());
     return writer;
   };
@@ -213,7 +213,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
   });
 
   it('未写 manifest 就开始条目', async () => {
-    const writer = new RxDBBackupArchiveWriter(collectingSink().stream.getWriter());
+    const writer = new AiaoRxBackupArchiveWriter(collectingSink().stream.getWriter());
     await expectBackupError(writer.beginEntry({ path: 'a', kind: 'directory', size: 0 }), 'invalid_state');
   });
 
@@ -225,7 +225,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
       }
     });
     const error = await expectBackupError(
-      new RxDBBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
+      new AiaoRxBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
       'io_error'
     );
     expect(error.cause).toBe(cause);
@@ -238,7 +238,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
       }
     });
     await expectBackupError(
-      new RxDBBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
+      new AiaoRxBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
       'storage_full'
     );
   });
@@ -246,7 +246,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
   it('信号已取消时不再写出任何字节', async () => {
     const sink = collectingSink();
     const controller = new AbortController();
-    const writer = new RxDBBackupArchiveWriter(sink.stream.getWriter(), controller.signal);
+    const writer = new AiaoRxBackupArchiveWriter(sink.stream.getWriter(), controller.signal);
     await writer.writeManifest(sampleManifest());
     const written = sink.chunks.length;
     controller.abort(new Error('stop'));
@@ -264,14 +264,14 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
 
   it('JSON 帧超过 64 KiB 属于误用，且不写出该帧', async () => {
     const sink = collectingSink();
-    const writer = new RxDBBackupArchiveWriter(sink.stream.getWriter());
+    const writer = new AiaoRxBackupArchiveWriter(sink.stream.getWriter());
     await writer.writeManifest(sampleManifest());
     const written = sink.chunks.length;
     await expectBackupError(writer.beginEntry({ path: 'a'.repeat(64 * 1024), kind: 'file', size: 0 }), 'invalid_state');
     expect(sink.chunks.length).toBe(written);
     const oversized = sampleManifest({ schemaFingerprint: 'f'.repeat(64 * 1024) });
     await expectBackupError(
-      new RxDBBackupArchiveWriter(collectingSink().stream.getWriter()).writeManifest(oversized),
+      new AiaoRxBackupArchiveWriter(collectingSink().stream.getWriter()).writeManifest(oversized),
       'invalid_state'
     );
   });
@@ -284,7 +284,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
       }
     });
     const error = await expectBackupError(
-      new RxDBBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
+      new AiaoRxBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
       'storage_full'
     );
     expect(error.cause).toBe(foreign);
@@ -299,7 +299,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
       }
     });
     const error = await expectBackupError(
-      new RxDBBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
+      new AiaoRxBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
       'storage_full'
     );
     expect(error.cause).toBe(full);
@@ -313,7 +313,7 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
       }
     });
     await expectBackupError(
-      new RxDBBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
+      new AiaoRxBackupArchiveWriter(stream.getWriter()).writeManifest(sampleManifest()),
       'io_error'
     );
   });
@@ -321,20 +321,22 @@ describe('RxDBBackupArchiveWriter 拒绝违反契约的调用', () => {
   it('输出流卡住时取消也能返回', async () => {
     const stream = new WritableStream<Uint8Array>({ write: () => new Promise(() => undefined) });
     const controller = new AbortController();
-    const pending = new RxDBBackupArchiveWriter(stream.getWriter(), controller.signal).writeManifest(sampleManifest());
+    const pending = new AiaoRxBackupArchiveWriter(stream.getWriter(), controller.signal).writeManifest(
+      sampleManifest()
+    );
     controller.abort();
     await expectBackupError(pending, 'aborted');
   });
 });
 
-describe('RxDBBackupArchiveReader 损坏分类（AC#6）', () => {
+describe('AiaoRxBackupArchiveReader 损坏分类（AC#6）', () => {
   const manifestFrame = jsonFrame(FRAME_MANIFEST, sampleManifest());
   const fileBody = (path: string, bytes: Uint8Array) => [
     jsonFrame(FRAME_ENTRY, { path, kind: 'file', size: bytes.length }),
     frame(FRAME_DATA, bytes)
   ];
 
-  const expectRead = (bytes: Uint8Array, code: RxDBBackupErrorCode, field?: string) =>
+  const expectRead = (bytes: Uint8Array, code: AiaoRxBackupErrorCode, field?: string) =>
     expectBackupError(readAll(sourceOf(bytes, 97)), code, field);
 
   it('手工拼出的合法归档能被读回（夹具自检）', async () => {
@@ -499,7 +501,7 @@ describe('RxDBBackupArchiveReader 损坏分类（AC#6）', () => {
   });
 });
 
-describe('RxDBBackupArchiveReader 输入流失败与取消', () => {
+describe('AiaoRxBackupArchiveReader 输入流失败与取消', () => {
   it('输入流报错归类为 io_error', async () => {
     const cause = new Error('network reset');
     const source = new ReadableStream<Uint8Array>({
@@ -521,12 +523,12 @@ describe('RxDBBackupArchiveReader 输入流失败与取消', () => {
   });
 
   it('readManifest 之前调用 next 属于误用', async () => {
-    const reader = new RxDBBackupArchiveReader(sourceOf(await sampleArchive()).getReader());
+    const reader = new AiaoRxBackupArchiveReader(sourceOf(await sampleArchive()).getReader());
     await expectBackupError(reader.next(), 'invalid_state');
   });
 
   it('读到 end 之后再调用 next 属于误用', async () => {
-    const reader = new RxDBBackupArchiveReader(sourceOf(await sampleArchive()).getReader());
+    const reader = new AiaoRxBackupArchiveReader(sourceOf(await sampleArchive()).getReader());
     await reader.readManifest();
     let item = await reader.next();
     while (item.type !== 'end') item = await reader.next();
@@ -536,7 +538,7 @@ describe('RxDBBackupArchiveReader 输入流失败与取消', () => {
   it('manifest 结构不合格时报 incompatible_archive', async () => {
     const bytes = buildArchive([jsonFrame(FRAME_MANIFEST, { ...sampleManifest(), formatVersion: 2 })]);
     await expectBackupError(
-      new RxDBBackupArchiveReader(sourceOf(bytes).getReader()).readManifest(),
+      new AiaoRxBackupArchiveReader(sourceOf(bytes).getReader()).readManifest(),
       'incompatible_archive',
       'formatVersion'
     );

@@ -1,7 +1,7 @@
 /**
  * @fileoverview 性能测试的计时与统计，口径同仓库根 `benchmarks/src/utils/performance.ts` 与 `analysis/percentile.ts`。
  *
- * 不依赖 RxDB 与 `simple-statistics`：页面静态引用本模块，支付宝构建要求 RxDB 栈只经动态 `import()` 可达
+ * 不依赖 AiaoRx 与 `simple-statistics`：页面静态引用本模块，支付宝构建要求 AiaoRx 栈只经动态 `import()` 可达
  * （`config/lazy-chunk-vite-plugin.ts`）。时钟由调用方注入——小程序里 `performance.now` 可能是 adapter 按
  * `Date.now` 补的毫秒精度 polyfill，单测里则是假时钟。
  */

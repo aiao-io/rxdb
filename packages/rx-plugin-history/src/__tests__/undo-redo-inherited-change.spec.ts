@@ -7,7 +7,7 @@
  * 真后端上的端到端判定在适配器的分支套件里（PGlite `undo_inherited_change.spec.ts`、SQLite 共享分支套件）；
  * 这里钉住纯函数的口径，以及「选候选之后才建出子分支」那个只能在写事务里判的竞态。
  */
-import { RxDBBranch, RxDBSync, type RxDB, type RxDBChange, type UUID } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxSync, type AiaoRx, type AiaoRxChange, type UUID } from '@aiao/rx';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -25,7 +25,7 @@ import { emptyPushInFlight } from './fixtures/push-inflight.js';
 
 const firstConnectedAt = new Date('2026-10-20T08:00:00.000Z');
 
-const change = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const change = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     branchId: 'main',
@@ -42,9 +42,9 @@ const change = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
     revertChangeId: null,
     redoInvalidatedAt: null,
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
-const history = (...changes: RxDBChange[]) => createHistoryItem(changes);
+const history = (...changes: AiaoRxChange[]) => createHistoryItem(changes);
 const ids = (histories: readonly { changeId: number }[]) => histories.map(item => item.changeId);
 
 describe('子分支分叉点', () => {
@@ -147,23 +147,23 @@ describe('写事务里复核分叉点（选候选之后才建出子分支）', (
     const find = vi.fn().mockResolvedValue(children);
     const executor = {
       getRepository: (entity: unknown) => {
-        if (entity === RxDBSync) return { find: vi.fn().mockResolvedValue([]) };
-        if (entity !== RxDBBranch) throw new Error('只该查分支表与推送水位线');
+        if (entity === AiaoRxSync) return { find: vi.fn().mockResolvedValue([]) };
+        if (entity !== AiaoRxBranch) throw new Error('只该查分支表与推送水位线');
         return { find };
       }
     };
     const switchBranch = vi.fn(async (options: { prepare: (context: unknown) => Promise<void> }) => {
       await options.prepare({ executor, targetBranchId });
     });
-    const adapter = { getRxDBChangeSequence: vi.fn().mockResolvedValue(10), switchBranch };
-    const rxdb = {
+    const adapter = { getAiaoRxChangeSequence: vi.fn().mockResolvedValue(10), switchBranch };
+    const rx = {
       versionManager: {
         pushInFlight: emptyPushInFlight(),
         getLocalRepositories: vi.fn().mockResolvedValue({ adapter, branchRepository: {}, changeRepository: {} })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
     const host: UndoRedoApplyHost = {
-      rxdb,
+      rx,
       destroyed: false,
       isUndoRedoInProgress: false,
       redoInvalidationFloor: 0,

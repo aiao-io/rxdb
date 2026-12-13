@@ -3,15 +3,15 @@ import {
   createMediaConfigSyncOptions,
   templateAttributionMigration
 } from '@aiao-media/domain';
-import { RxDB, type EntityType } from '@aiao/rx';
-import { RxDBAdapterSqlite, type SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite, type SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { normalizeAdminUserId } from './admin-rxdb';
+import { normalizeAdminUserId } from './admin-rx';
 
 // 配置库的适配器与插件只在打开配置页时按需加载，不进入后台首屏包。
 
@@ -19,9 +19,9 @@ import { normalizeAdminUserId } from './admin-rxdb';
  * 适配器声明里的 SupabaseClient：同一版本的 supabase-js 经适配器的产物类型解析时是另一份类型身份，
  * 结构相同却被 TS 视为无关类型，所以按适配器自己的构造参数取类型。
  */
-type RxdbSupabaseClient = NonNullable<ConstructorParameters<typeof RxDBAdapterSupabase>[1]['client']>;
+type AiaoRxSupabaseClient = NonNullable<ConstructorParameters<typeof AiaoRxAdapterSupabase>[1]['client']>;
 
-/** Admin 配置工作区使用的领域实体；RxDB 内部系统实体不进入 Supabase 业务同步契约。 */
+/** Admin 配置工作区使用的领域实体；AiaoRx 内部系统实体不进入 Supabase 业务同步契约。 */
 export const ADMIN_CONFIG_ENTITIES: readonly EntityType[] = MEDIA_CONFIG_SYNC_ENTITIES;
 
 /** 需要 RLS 自检的远端配置表。 */
@@ -51,13 +51,13 @@ export interface AdminConfigDatabaseOptions {
  * @remarks
  * 配置实体按工作区双向同步并受工作树版本控制；提交投影以查询缓存读取，写入与状态推进见 `ProductClient`。
  */
-export function createAdminConfigDatabase(options: AdminConfigDatabaseOptions): RxDB {
+export function createAdminConfigDatabase(options: AdminConfigDatabaseOptions): AiaoRx {
   const userId = normalizeAdminUserId(options.userId);
   const plan = createMediaConfigSyncOptions({
     workspaceId: options.workspaceId,
     adapters: { local: 'sqlite-wasm', remote: 'supabase' }
   });
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: options.dbName,
     context: { userId },
     entities: [...ADMIN_CONFIG_ENTITIES],
@@ -66,22 +66,22 @@ export function createAdminConfigDatabase(options: AdminConfigDatabaseOptions): 
     syncOverrides: plan.syncOverrides
   });
   database
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginSync)
-    .use(rxDBPluginQueryCache)
-    .use(rxDBPluginWorkingTree)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginSync)
+    .use(aiaoRxPluginQueryCache)
+    .use(aiaoRxPluginWorkingTree)
     .adapter('sqlite-wasm', db => {
       const sqlite: SqliteOptions = {
         vfs: 'idb',
         wasmUrl: new URL('sqlite-wasm/wa-sqlite-async.wasm', document.baseURI).href
       };
-      return new RxDBAdapterSqlite(db, sqlite);
+      return new AiaoRxAdapterSqlite(db, sqlite);
     })
     .adapter(
       'supabase',
       db =>
-        new RxDBAdapterSupabase(db, {
-          client: options.supabase as unknown as RxdbSupabaseClient,
+        new AiaoRxAdapterSupabase(db, {
+          client: options.supabase as unknown as AiaoRxSupabaseClient,
           rlsCheck: { failureMode: 'throw', tables: ADMIN_CONFIG_RLS_TABLES.map(table => ({ ...table })) }
         })
     );

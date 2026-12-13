@@ -15,13 +15,13 @@
 import { emptyFunction } from '@aiao/utils';
 import type { Observable } from 'rxjs';
 import { vi } from 'vitest';
+import type { AiaoRx } from '../AiaoRx.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import { getFingerprintPrimitive, type Fingerprint } from '../repository/fingerprint.utils.js';
 import type { QueryOptions } from '../repository/QueryManager.interface.js';
 import { QueryManager } from '../repository/QueryManager.js';
 import type { QueryTask } from '../repository/QueryTask.js';
 import { STATUS } from '../rx.private.js';
-import type { RxDB } from '../RxDB.js';
 
 /**
  * 按**结果形状**选取指纹算法。
@@ -56,7 +56,7 @@ const harnessFingerprint = (result: unknown): Fingerprint[] => {
 /**
  * 实体缓存替身：键是实体 id，值是「已在缓存里的那个实例」。
  *
- * 只收字符串与数值主键 —— `RxDBEntityId` 允许 `bigint`，但它不能当对象键，
+ * 只收字符串与数值主键 —— `AiaoRxEntityId` 允许 `bigint`，但它不能当对象键，
  * 需要覆盖 bigint 主键时改用 `Map` 而不是在这里放宽类型。
  */
 export type EntityCache = Record<string | number, unknown>;
@@ -89,7 +89,7 @@ const attachStatus = <T extends object>(entity: T): T => {
 };
 
 /**
- * 造一个只够 `QueryManager` 跑起来的 RxDB 替身。
+ * 造一个只够 `QueryManager` 跑起来的 AiaoRx 替身。
  *
  * `QueryManager` 只碰三样东西：构造期注册事件监听、`schemaManager` 解实体类型与关系、
  * `entityManager` 读写实体缓存。这里如实提供这三样，其余一概不给 —— 用到了就该报错，
@@ -104,14 +104,14 @@ const attachStatus = <T extends object>(entity: T): T => {
  * `getEntityStatus(entity).markContentChanged()`。不挂就会 fail-fast 抛错。
  *
  * @remarks
- * 这里保留唯一一处 `as unknown as RxDB`：真 `RxDB` 要拖进适配器、连接与整套引导链，
+ * 这里保留唯一一处 `as unknown as AiaoRx`：真 `AiaoRx` 要拖进适配器、连接与整套引导链，
  * 而 `merge_*` 是纯函数级用例。七份副本各有一处同样的转换，收敛成一处已是净收益。
  */
-const createHarnessRxDB = (
+const createHarnessAiaoRx = (
   entityType: EntityType,
   cachedById: EntityCache,
   schemaOverrides: HarnessSchemaOverrides
-): RxDB =>
+): AiaoRx =>
   ({
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
@@ -131,7 +131,7 @@ const createHarnessRxDB = (
         return attachStatus(cached);
       })
     }
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 /**
  * 对一次发射做结构快照：数组逐元素浅拷贝，标量原样返回。
@@ -199,8 +199,8 @@ export const createHarnessQueryTask = <T extends EntityType, RT>(
   taskOptions: HarnessTaskOptions<T, RT>
 ): QueryTask<T, RT> => {
   const { runner, cachedById = {}, schemaManager = {}, ...queryOptions } = taskOptions;
-  const rxdb = createHarnessRxDB(entityType, cachedById, schemaManager);
-  const queryManager = new QueryManager<T>(rxdb, entityType);
+  const rx = createHarnessAiaoRx(entityType, cachedById, schemaManager);
+  const queryManager = new QueryManager<T>(rx, entityType);
   return queryManager.createTask<RT>({
     options: queryOptions as QueryOptions<T>,
     runner,

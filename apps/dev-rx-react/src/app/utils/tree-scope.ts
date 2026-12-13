@@ -1,9 +1,9 @@
-import type { RxDBEntityId, UUID } from '@aiao/rx';
+import type { AiaoRxEntityId, UUID } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 
 interface TreeScopeNode {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /**
@@ -12,7 +12,7 @@ interface TreeScopeNode {
  * 懒加载 store 的子节点订阅、删除前判断「库里有没有子节点」、删除并提升时读子节点都用它，
  * 三处必须同一口径。
  */
-export const byParent = (parentId: RxDBEntityId | null) => ({
+export const byParent = (parentId: AiaoRxEntityId | null) => ({
   combinator: 'and' as const,
   rules: [{ field: 'parentId' as const, operator: '=' as const, value: parentId as UUID | null }]
 });
@@ -29,13 +29,13 @@ export const byParent = (parentId: RxDBEntityId | null) => ({
  * @returns 去重后的合并结果
  */
 export const mergeById = <T extends ITreeEntity>(primary: T[], extra: T[]): T[] => {
-  const seen = new Set<RxDBEntityId>(primary.map(item => item.id));
+  const seen = new Set<AiaoRxEntityId>(primary.map(item => item.id));
   return [...primary, ...extra.filter(item => !seen.has(item.id))];
 };
 
 /** 返回目标节点及其子树的后序列表，保证删除时子节点先于父节点。 */
 export const collectSubtreePostOrder = <T extends TreeScopeNode>(root: T, nodes: readonly T[]): T[] => {
-  const childrenByParent = new Map<RxDBEntityId | null, T[]>();
+  const childrenByParent = new Map<AiaoRxEntityId | null, T[]>();
   for (const node of nodes) {
     const parentId = node.parentId ?? null;
     const children = childrenByParent.get(parentId) ?? [];
@@ -44,7 +44,7 @@ export const collectSubtreePostOrder = <T extends TreeScopeNode>(root: T, nodes:
   }
 
   const result: T[] = [];
-  const visited = new Set<RxDBEntityId>();
+  const visited = new Set<AiaoRxEntityId>();
   const visit = (node: T): void => {
     if (visited.has(node.id)) return;
     visited.add(node.id);

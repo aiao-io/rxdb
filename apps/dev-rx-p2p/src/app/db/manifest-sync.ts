@@ -16,7 +16,7 @@ export interface RemoteEntityEvent {
   readonly entities: readonly { readonly namespace: string; readonly entity: string }[];
 }
 
-/** 同步的对象：`rxdb.syncManager` 的推拉与 RxDB 的事件订阅。 */
+/** 同步的对象：`rx.syncManager` 的推拉与 AiaoRx 的事件订阅。 */
 export interface ManifestSyncTarget {
   pull(): Promise<unknown>;
   push(): Promise<unknown>;

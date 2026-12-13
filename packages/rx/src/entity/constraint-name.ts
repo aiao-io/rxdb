@@ -14,7 +14,7 @@
  * `namespace`——两个 namespace 下同名表、同名约束、同一定义不会撞成同一个名字。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import type { EntityMetadata } from './metadata.interface.js';
 
 /** 作者给的约束名形状：小写开头，只含小写字母、数字与下划线。 */
@@ -44,7 +44,7 @@ export const hashConstraintDefinition = (definition: string): string => {
  * @param name - 作者给的约束名
  * @param definition - 规范化定义（哈希输入）
  * @param kind - 错误消息里的约束种类，如 `CHECK`、`条件唯一索引`
- * @throws {@link RxDBError} 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
+ * @throws {@link AiaoRxError} 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
  *   或整名超 63 UTF-8 字节时（AC#15）
  */
 export const storageConstraintName = (
@@ -55,19 +55,19 @@ export const storageConstraintName = (
   kind: string
 ): string => {
   if (!CONSTRAINT_NAME_PATTERN.test(name)) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `${kind} 约束名 '${name}' 非法：只允许 [a-z][a-z0-9_]*（小写字母开头，只含小写字母、数字与下划线）`
     );
   }
   if (!CONSTRAINT_TABLE_NAME_PATTERN.test(metadata.tableName)) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `${kind} 约束名的表名 '${metadata.tableName}' 非法：声明了存储约束的实体，表名只允许字母、数字与下划线——` +
         '约束名要原样出现在 SQLite 的违约消息与建表 SQL 里，空白、冒号、逗号、引号会把它截断，违约就无法归一'
     );
   }
   const fullName = `${prefix}${metadata.tableName}_${name}_${hashConstraintDefinition(definition)}`;
   if (new TextEncoder().encode(fullName).length > CONSTRAINT_NAME_MAX_BYTES) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `${kind} 约束名 '${fullName}' 超过 ${CONSTRAINT_NAME_MAX_BYTES} UTF-8 字节（PG 标识符上限），请缩短表名或约束 name；不截断，截断会让两个约束撞名`
     );
   }

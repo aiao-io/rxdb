@@ -5,19 +5,19 @@
  * PGlite 适配器在建表、CRUD、查询等环节是否正确使用数据库列名
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getEntityObjectFromResult, normalizeCreateEntity, transformEntityValueToSql } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import create_table_sql from '../table/create_table_sql.js';
 
 // -- 测试实体定义 --
@@ -85,11 +85,11 @@ class PgProfile extends EntityBase {
 // -- 测试 --
 
 describe('PGlite 适配器 - columnName 支持', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `pg-column-name-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [PgDepartment, PgEmployee, PgProfile],
@@ -99,17 +99,17 @@ describe('PGlite 适配器 - columnName 支持', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 

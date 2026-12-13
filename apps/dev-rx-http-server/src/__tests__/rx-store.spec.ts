@@ -3,7 +3,7 @@
  *
  * @remarks
  * 后端与前端共用 `@modules/recipes-domain` 的同一个 {@link Recipe} 类：装饰器上的
- * QueryCache + http 声明原样保留给前端，后端只靠 `RxDB` 实例的 `syncOverrides`
+ * QueryCache + http 声明原样保留给前端，后端只靠 `AiaoRx` 实例的 `syncOverrides`
  * 换成 `None + local: pglite`。这里钉死三件事：仓储绑的是共享类、生效策略是纯本地、
  * 原声明不被实例覆盖改写——任何一条回退，都意味着第二个实体类又长了回来。
  */
@@ -16,15 +16,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { RxdbRecipeStore } from '../rx-store.ts';
-import { createRxdbRecipeStore, SERVER_RECIPE_SYNC } from '../rx-store.ts';
+import type { AiaoRxRecipeStore } from '../rx-store.ts';
+import { createAiaoRxRecipeStore, SERVER_RECIPE_SYNC } from '../rx-store.ts';
 
 let workdir: string;
-let store: RxdbRecipeStore;
+let store: AiaoRxRecipeStore;
 
 beforeEach(async () => {
   workdir = mkdtempSync(join(tmpdir(), 'us026-store-'));
-  store = await createRxdbRecipeStore(join(workdir, 'pglite'));
+  store = await createAiaoRxRecipeStore(join(workdir, 'pglite'));
 });
 
 afterEach(async () => {
@@ -40,8 +40,8 @@ describe('后端 Recipe 单类收敛', () => {
 
   it('生效策略是实例覆盖的纯本地 pglite，不是装饰器上的 QueryCache', () => {
     expect(SERVER_RECIPE_SYNC).toEqual({ type: SyncType.None, local: { adapter: 'pglite' } });
-    expect(store.rxdb.entitySync.resolve(Recipe)).toEqual(SERVER_RECIPE_SYNC);
-    expect(store.rxdb.entitySync.resolveType(Recipe)).toBe('local');
+    expect(store.rx.entitySync.resolve(Recipe)).toEqual(SERVER_RECIPE_SYNC);
+    expect(store.rx.entitySync.resolveType(Recipe)).toBe('local');
   });
 
   it('实例覆盖不改写共享类的原声明', () => {

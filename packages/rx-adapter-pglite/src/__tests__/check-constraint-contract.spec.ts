@@ -1,12 +1,12 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import {
   runCheckConstraintWriteBehaviorSuite,
   runConditionalUniqueWriteBehaviorSuite,
   runExclusionWriteBehaviorSuite,
   type CheckConstraintSuiteFactory
 } from '@aiao/rx-test/check-constraint';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 /**
  * 声明式存储约束（US-030：CHECK AC#1 / #2 / #8、条件唯一 AC#3、区间排他 AC#4 / #12 / #13 / #14）的 PGlite runner。
@@ -18,23 +18,23 @@ import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 const factory: CheckConstraintSuiteFactory = {
   name: 'pglite',
   createDatabase: async ({ dbName, entities, history }) => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async database => {
-      return new RxDBAdapterPGlite(database, { store: 'memory' });
+    rx.adapter('pglite', async database => {
+      return new AiaoRxAdapterPGlite(database, { store: 'memory' });
     });
     // 区间排他的 AC#14 要走 undo / redo 与切分支重放
-    if (history) rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    if (history) rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
     return {
-      rxdb,
-      versionManager: history ? rxdb.versionManager : undefined,
+      rx,
+      versionManager: history ? rx.versionManager : undefined,
       dispose: async () => {
-        await rxdb.disconnectAll().catch(() => undefined);
+        await rx.disconnectAll().catch(() => undefined);
       }
     };
   }

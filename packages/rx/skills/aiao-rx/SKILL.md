@@ -6,7 +6,7 @@ license: MIT
 
 # AiaoRX 组合指南
 
-事实摘要：`8e45cde6d1be9eaa9b735ea8a091575f5b5c6f3bf6fdd90c4f15a45cbad4eda8`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
+事实摘要：`d6392192011210f427281c732f8b852220c4859047c51a7185bb0ea6509216bf`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 
 ## 何时使用
 
@@ -104,13 +104,13 @@ license: MIT
 
 ### 图插件
 必需包：rx、rx-adapter-wa-sqlite、rx-plugin-graph
-插件（注册工厂，顺序不限）：rxDBPluginGraph
+插件（注册工厂，顺序不限）：aiaoRxPluginGraph
 槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
 
 ### HTTP QueryCache
 必需包：rx、rx-adapter-http、rx-adapter-wa-sqlite、rx-plugin-history、rx-plugin-querycache、rx-plugin-sync
-插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
+插件（注册工厂，顺序不限）：aiaoRxPluginHistory、aiaoRxPluginQueryCache、aiaoRxPluginSync
 槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-http
 时序：首次 connect() 之前 use
 
@@ -122,13 +122,13 @@ license: MIT
 
 ### 双向同步
 必需包：rx、rx-adapter-supabase、rx-adapter-wa-sqlite、rx-plugin-history、rx-plugin-sync
-插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginSync
+插件（注册工厂，顺序不限）：aiaoRxPluginHistory、aiaoRxPluginSync
 槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-supabase
 时序：首次 connect() 之前 use
 
 ### 树插件
 必需包：rx、rx-adapter-wa-sqlite、rx-plugin-tree
-插件（注册工厂，顺序不限）：rxDBPluginTree
+插件（注册工厂，顺序不限）：aiaoRxPluginTree
 槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
 
@@ -160,9 +160,9 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({
@@ -176,19 +176,19 @@ export class Note extends EntityBase {
   label!: string;
 }
 
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: 'aiao-ai-local',
   context: { userId: 'ai-example' },
   entities: [Note],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-database.use(rxDBPluginHistory);
-database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+database.use(aiaoRxPluginHistory);
+database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
 
 try {
   const adapter = await database.connect('pglite');
-  assert.ok(adapter instanceof RxDBAdapterPGlite);
+  assert.ok(adapter instanceof AiaoRxAdapterPGlite);
   await adapter.transaction(async executor => {
     const repository = executor.getRepository(Note);
     const draft = database.entityManager.instantiate(Note);

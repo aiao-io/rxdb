@@ -8,7 +8,7 @@
 import type { RuleGroup } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { useEntityDialog, useEntityList } from '@aiao/rx-model-vue/headless';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { computed, reactive, watch } from 'vue';
 import ArticleForm from './ArticleForm.vue';
 import ArticleList from './ArticleList.vue';
@@ -24,9 +24,9 @@ import DetailDialog from './DetailDialog.vue';
 import QueryPanel from './QueryPanel.vue';
 import './headless.css';
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const { t } = useI18n();
-const source = createArticleSource(rxdb);
+const source = createArticleSource(rx);
 
 const options = reactive({ ...source, query: undefined as RuleGroup | undefined, pageSize: PAGE_SIZE });
 const { controller: list, snapshot } = useEntityList<ArticleRecord>(options);

@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalRemovedEventData } from '@aiao/rx';
+import { ENTITY_STATIC_TYPES, QueryTask, type AiaoRxEntityLocalRemovedEventData } from '@aiao/rx';
 import { collectEmissions, createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -14,7 +14,7 @@ describe('query_merge_tree_remove_cache - REMOVE 事件的树形查询', () => {
 
   type TestEntityType = typeof TestEntity;
   type TestEntityData = InstanceType<TestEntityType>;
-  type RemovedEvent = RxDBEntityLocalRemovedEventData<TestEntityType>;
+  type RemovedEvent = AiaoRxEntityLocalRemovedEventData<TestEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(
@@ -1354,7 +1354,7 @@ describe('query_merge_tree_remove_cache - REMOVE 事件的树形查询', () => {
   });
 
   describe('假值主键', () => {
-    // `RxDBEntityId` 允许 `string | number | bigint`，`0` / `0n` / `''` 都是合法主键。
+    // `AiaoRxEntityId` 允许 `string | number | bigint`，`0` / `0n` / `''` 都是合法主键。
     // 级联删除若用 `ancestor.id && removed_ids.has(ancestor.id)` 这种真值判断，
     // 会把这些主键当成「没有 id」直接跳过，被删节点名下的子树整棵留在结果里。
     class NumericEntity {
@@ -1364,7 +1364,7 @@ describe('query_merge_tree_remove_cache - REMOVE 事件的树形查询', () => {
     }
 
     type NumericEntityType = typeof NumericEntity;
-    type NumericRemovedEvent = RxDBEntityLocalRemovedEventData<NumericEntityType>;
+    type NumericRemovedEvent = AiaoRxEntityLocalRemovedEventData<NumericEntityType>;
 
     const createNumericRemoveEvent = (entity: InstanceType<NumericEntityType>): NumericRemovedEvent => ({
       type: 'DELETE',

@@ -1,6 +1,6 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { WorkingTreeRestoreResult } from '@aiao/rx-plugin-working-tree';
-import { RxDBReplayError } from './errors.js';
+import { AiaoRxReplayError } from './errors.js';
 import type { ReplayRestoreRejection, ReplayRestoreResult } from './types.js';
 
 /**
@@ -28,7 +28,7 @@ const RESTORE_HINTS: Readonly<Record<Extract<WorkingTreeRestoreResult, { ok: fal
 export const replayRestoreHint = (reason: ReplayRestoreRejection): string => RESTORE_HINTS[reason];
 
 /** 这个库上装没装工作树插件（装了不等于启用，未启用由门面自己抛）。 */
-export const hasWorkingTree = (rxdb: RxDB): boolean => rxdb.getPlugins(WORKING_TREE_PLUGIN_NAME).length > 0;
+export const hasWorkingTree = (rx: AiaoRx): boolean => rx.getPlugins(WORKING_TREE_PLUGIN_NAME).length > 0;
 
 /**
  * 取此刻的工作树凭据，把工作树恢复到 `commitId`。
@@ -37,17 +37,17 @@ export const hasWorkingTree = (rxdb: RxDB): boolean => rxdb.getPlugins(WORKING_T
  * 凭据必须现取：回放里的标记是录制当时的事，拿那时的 HEAD 去 CAS 只会稳定地撞 `conflict`。
  * `status()` 与 `restore()` 之间若有人写入，CAS 照样拒成 `conflict`，由用户重试。
  *
- * @throws `RxDBReplayError('working_tree_unavailable')`：没装工作树插件；门面抛的错误原样透传
+ * @throws `AiaoRxReplayError('working_tree_unavailable')`：没装工作树插件；门面抛的错误原样透传
  */
-export const restoreToCommit = async (rxdb: RxDB, commitId: string): Promise<ReplayRestoreResult> => {
-  if (!hasWorkingTree(rxdb)) {
-    throw new RxDBReplayError(
+export const restoreToCommit = async (rx: AiaoRx, commitId: string): Promise<ReplayRestoreResult> => {
+  if (!hasWorkingTree(rx)) {
+    throw new AiaoRxReplayError(
       'working_tree_unavailable',
       'restoreToCommit() needs @aiao/rx-plugin-working-tree installed on this database'
     );
   }
-  const status = await rxdb.workingTree.status();
-  return rxdb.workingTree.restore(
+  const status = await rx.workingTree.status();
+  return rx.workingTree.restore(
     { commitId },
     {
       expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },

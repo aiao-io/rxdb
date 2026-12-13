@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityType, type FindOptions } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type EntityType, type FindOptions } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import {
   Attribute,
@@ -13,10 +13,10 @@ import {
   User
 } from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { find_sql } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
-class FindSqlTestAdapter extends RxDBAdapterSqliteBase {
+class FindSqlTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-find-sql-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -24,7 +24,7 @@ class FindSqlTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-find-sql',
   entities: [
     Order,
@@ -41,8 +41,8 @@ const rxdb = new RxDB({
   ],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-const adapter = new FindSqlTestAdapter(rxdb);
+rx.schemaManager.init();
+const adapter = new FindSqlTestAdapter(rx);
 
 type Options = FindOptions<EntityType, object>;
 

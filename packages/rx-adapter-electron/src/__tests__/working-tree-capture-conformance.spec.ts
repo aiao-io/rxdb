@@ -6,9 +6,9 @@
  * 写在这里**：一旦某个后端在本地加一条「它自己的」断言，六份就开始各测各的，而这套套件存在
  * 的理由恰恰是「六个后端对同一组语义给出同一个答案」。
  *
- * 库由本包既有的 {@link electronAdapterFactory} 建，不另写一份 `new RxDB(...)`：桌面路径要走
+ * 库由本包既有的 {@link electronAdapterFactory} 建，不另写一份 `new AiaoRx(...)`：桌面路径要走
  * 「客户端 → 协议校验 → host → `node:sqlite`」全程，连法写第二遍就意味着共享套件跑的链路与
- * 本包其余测试跑的链路可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rxdb`。
+ * 本包其余测试跑的链路可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rx`。
  *
  * 与提交侧调用点（`working-tree-commit-conformance.spec.ts`）的形态差别有三处，都是捕获侧的
  * 命题决定的，而且后两处同出一源——清单里那个 `SyncType.QueryCache` 实体：
@@ -22,15 +22,15 @@
  *    这个名字下不会有适配器被注册，也不需要：`remoteAdapter$` 是惰性的，`connect()` 与
  *    `workingTree.enable()` 都不会去订阅它。
  * 3. **`plugins` 里必须多装三个。** US-025 把 QueryCache 的两半都拆了出去，核心只留槽位：
- *    读引擎在 {@link rxDBPluginQueryCache}，出站队列在 {@link rxDBPluginSync}
+ *    读引擎在 {@link aiaoRxPluginQueryCache}，出站队列在 {@link aiaoRxPluginSync}
  *    （`query-cache-outbox.interface.ts` 的结论——「一个 QueryCache 实体要两个插件」）。任一
  *    槽位空着，`connect()` 的启动护栏都会把声明了 QueryCache 的实体当场拦下
- *    （`RxDBMissingPluginError`），**不静默降级**。套件从不对这个实体调 `getRepository()`，
+ *    （`AiaoRxMissingPluginError`），**不静默降级**。套件从不对这个实体调 `getRepository()`，
  *    但护栏查的是注册清单而不是实际用没用到，所以两个插件照样得装。
  *
- *    第三个是 {@link rxDBPluginHistory}：sync 插件声明了 `inject: ['plugin:history']`，依赖
+ *    第三个是 {@link aiaoRxPluginHistory}：sync 插件声明了 `inject: ['plugin:history']`，依赖
  *    缺失时宿主**不装它、只告警一次**。于是少了历史插件的症状不是「同步没装上」，而是上面
- *    那条出站队列的 `RxDBMissingPluginError`——装了 sync 却照样报缺 sync，这是唯一的线索。
+ *    那条出站队列的 `AiaoRxMissingPluginError`——装了 sync 却照样报缺 sync，这是唯一的线索。
  *
  * `afterAll` 里那条 {@link electronHostDeliveryErrors} 断言不违反上面那句：它断言的是**测试
  * 宿主**没有吞掉变更事件，与工作树语义无关——host 的 `onDeliveryError` 是 best-effort，不会
@@ -45,17 +45,17 @@
  * 之后跑，把本条用例开过的库全部断开。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
 import {
-  RxDBSyncBucketProgress,
-  RxDBSyncBucketRow,
-  RxDBSyncIdentityBinding,
-  rxDBPluginSync
+  AiaoRxSyncBucketProgress,
+  AiaoRxSyncBucketRow,
+  AiaoRxSyncIdentityBinding,
+  aiaoRxPluginSync
 } from '@aiao/rx-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
@@ -73,7 +73,7 @@ const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
-  for (const adapter of pending) await adapter.rxdb.disconnectAll();
+  for (const adapter of pending) await adapter.rx.disconnectAll();
 });
 
 afterAll(() => {
@@ -85,16 +85,16 @@ afterAll(() => {
 });
 
 workingTreeCaptureConformanceSuite({
-  additionalSystemEntities: [RxDBSyncBucketProgress, RxDBSyncBucketRow, RxDBSyncIdentityBinding],
+  additionalSystemEntities: [AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow, AiaoRxSyncIdentityBinding],
   name: 'electron',
-  createDatabase: async (): Promise<RxDB> => {
+  createDatabase: async (): Promise<AiaoRx> => {
     const adapter = await electronAdapterFactory.createAdapter<AdapterCleanupTarget>({
       entities: [...WORKING_TREE_CONFORMANCE_ENTITIES],
-      plugins: [rxDBPluginWorkingTree, rxDBPluginQueryCache, rxDBPluginSync, rxDBPluginHistory],
+      plugins: [aiaoRxPluginWorkingTree, aiaoRxPluginQueryCache, aiaoRxPluginSync, aiaoRxPluginHistory],
       remoteAdapter: WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER
     });
     opened.push(adapter);
-    await adapter.rxdb.workingTree.enable();
-    return adapter.rxdb;
+    await adapter.rx.workingTree.enable();
+    return adapter.rx;
   }
 });

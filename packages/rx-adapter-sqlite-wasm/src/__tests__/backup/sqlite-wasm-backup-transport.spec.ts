@@ -2,19 +2,19 @@
  * US-217：未交付的 idb Worker / SharedWorker 传输在备份、恢复、清理入口都直接拒绝，
  * 且不碰输出流与归档源。
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../../AiaoRxAdapterSqlite.js';
 import type { SqliteOptions } from '../../sqlite.interface.js';
 
-const createAdapter = (options: Partial<SqliteOptions>): RxDBAdapterSqlite => {
-  const rxdb = new RxDB({
+const createAdapter = (options: Partial<SqliteOptions>): AiaoRxAdapterSqlite => {
+  const rx = new AiaoRx({
     dbName: `backup-transport-${crypto.randomUUID()}`,
     context: { userId: 'backup-user' },
     entities: [],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  return new RxDBAdapterSqlite(rxdb, { vfs: 'idb', ...options });
+  return new AiaoRxAdapterSqlite(rx, { vfs: 'idb', ...options });
 };
 
 const TRANSPORTS = [

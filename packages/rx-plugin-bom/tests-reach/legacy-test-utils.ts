@@ -1,11 +1,11 @@
-import { getEntityMetadata, RxDB, SyncType, type AdapterRepositoryConstructor } from '@aiao/rx';
-import { PGliteRepository, RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, getEntityMetadata, SyncType, type AdapterRepositoryConstructor } from '@aiao/rx';
+import { AiaoRxAdapterPGlite, PGliteRepository } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { type BomTestAdapter, type BomTestBackend } from '../src/__tests__/test-utils.js';
 import { asyncWasmPath } from '../src/__tests__/wa-sqlite-wasm.js';
 import { buildPgBomTriggerDdl, buildSqliteBomTriggerDdl } from '../src/backend/bom-trigger-ddl.js';
 import { BOM_ENTITIES, BomHeader, BomItem, BomLine, BomLineOccurrence } from '../src/entities.js';
-import { rxDBPluginBom } from '../src/plugin.js';
+import { aiaoRxPluginBom } from '../src/plugin.js';
 import { BomRepository } from '../src/repository.js';
 import { bomSqlDialectFor } from '../src/resolve/bom-sql.js';
 import { loadHistory } from '../src/resolve/history-loader.js';
@@ -22,24 +22,24 @@ export const connectReachUpgradeDatabase = async (
   legacy: boolean,
   observe?: (adapter: BomTestAdapter) => void
 ): Promise<BomTestAdapter> => {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: backend }, type: SyncType.None }
   });
   if (legacy) db.repository('BomRepository', { class: BomRepository });
-  else db.use(rxDBPluginBom);
+  else db.use(aiaoRxPluginBom);
   let local: BomTestAdapter | undefined;
   db.adapter(backend, owner => {
     const instance =
       backend === 'pglite' ?
-        new RxDBAdapterPGlite(owner, {
+        new AiaoRxAdapterPGlite(owner, {
           store: 'idb',
           repositories: {
-            BomRepository: PGliteRepository as unknown as AdapterRepositoryConstructor<RxDBAdapterPGlite>
+            BomRepository: PGliteRepository as unknown as AdapterRepositoryConstructor<AiaoRxAdapterPGlite>
           }
         })
-      : new RxDBAdapterWaSqlite(owner, {
+      : new AiaoRxAdapterWaSqlite(owner, {
           vfs: 'IDBBatchAtomicVFS',
           async: true,
           worker: false,
@@ -75,7 +75,7 @@ export const connectReachUpgradeDatabase = async (
 export const seedReachUpgradeDatabase = async (adapter: BomTestAdapter): Promise<void> => {
   const keys = ['UPGRADE-A', 'UPGRADE-B', 'UPGRADE-C'];
   for (const key of keys) {
-    await adapter.rxdb.entityManager
+    await adapter.rx.entityManager
       .instantiate(BomItem, { id: deterministicId(`reach-upgrade:${key}`), itemNo: key })
       .save();
   }
@@ -136,15 +136,15 @@ export const insertReachUpgradeEdge = async (adapter: BomTestAdapter, parent: st
       ]),
     false
   );
-  const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+  const header = adapter.rx.entityManager.instantiate(BomHeader, {
     parentRevisionId: String(revision.rows[0][0]),
     bomType: 'ebom',
     orgId: 'reach-upgrade-org'
   });
   await header.save();
-  const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
+  const line = adapter.rx.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
   await line.save();
-  await adapter.rxdb.entityManager
+  await adapter.rx.entityManager
     .instantiate(BomLineOccurrence, {
       lineId: line.id,
       childItemId: deterministicId(`reach-upgrade:${child}`),

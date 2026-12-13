@@ -9,7 +9,7 @@
  * 错误码与路径，没有这个标记（有意的）。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { BomCycleError } from '../types.js';
 import { bomSqlDialectFor, type BomSqlDialect } from './bom-sql.js';
@@ -106,18 +106,18 @@ const readEdgeIntervals = async (
 /**
  * 给 {@link BomCycleError} 附 `unionOnly` 标记：路径上不存在所有边同时生效的时点。
  *
- * @param rxdb - RxDB 实例（经 localAdapter$ 取本地适配器）
+ * @param rx - AiaoRx 实例（经 localAdapter$ 取本地适配器）
  * @param error - 已归一的环错误
  * @param attempted - 被拒的发生项写入（闭合边未落库，其生效区间取尝试写入的值）
  * @returns 附标记后的环错误（`unionOnly` 命中时是新实例）；自环、缺被拒写入或读不到作用域时原样返回
  */
 export const attachUnionOnlyMark = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   error: BomCycleError,
   attempted?: AttemptedOccurrence
 ): Promise<BomCycleError> => {
   if (error.path.length < 2 || attempted === undefined) return error;
-  const adapter = await firstValueFrom(rxdb.localAdapter$);
+  const adapter = await firstValueFrom(rx.localAdapter$);
   // rawQuery 在接口上可选：本地适配器必有；缺席即读不到区间，不标 unionOnly
   const rawQuery = adapter.rawQuery?.bind(adapter);
   if (rawQuery === undefined) return error;

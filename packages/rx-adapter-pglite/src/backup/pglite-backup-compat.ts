@@ -1,19 +1,19 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
+  AiaoRxBackupError,
+  AiaoRxMigration,
+  getAiaoRxBackupAuthDomain,
+  getAiaoRxBackupConstraintFingerprint,
+  getAiaoRxBackupSchemaFingerprint,
+  getAiaoRxSystemVersionState,
   getEntityMetadata,
-  getRxDBBackupAuthDomain,
-  getRxDBBackupConstraintFingerprint,
-  getRxDBBackupSchemaFingerprint,
-  getRxDBSystemVersionState,
   RX_CHANGE_CODEC_VERSION,
   RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_VERSION,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBBackupError,
-  RxDBMigration,
   WorktreeTableSet,
-  type RxDBBackupCompatibility,
-  type RxDBSystemVersionState
+  type AiaoRxBackupCompatibility,
+  type AiaoRxSystemVersionState
 } from '@aiao/rx';
 import { PGlite, type Results } from '@electric-sql/pglite';
 import { ADAPTER_NAME, type PGliteClientOptions } from '../pglite.interface.js';
@@ -105,8 +105,8 @@ export const probePGliteEngineInfo = (): Promise<PGliteEngineInfo> => {
  * @param db - 已就绪的 PGlite 或客户端
  * @returns 水位
  */
-export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise<RxDBSystemVersionState> => {
-  const migrationTable = getTableNameByMetadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN);
+export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise<AiaoRxSystemVersionState> => {
+  const migrationTable = getTableNameByMetadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
   const result = await db.query<{ name: string }>(
     `SELECT "name" FROM ${migrationTable}
      WHERE left("name", $1::integer) = $2::text OR left("name", $3::integer) = $4::text`,
@@ -117,7 +117,7 @@ export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise
       RX_CHANGE_CODEC_WATERMARK_PREFIX
     ]
   );
-  return getRxDBSystemVersionState(result.rows.map(row => row.name));
+  return getAiaoRxSystemVersionState(result.rows.map(row => row.name));
 };
 
 /**
@@ -127,7 +127,7 @@ export const readPGliteSystemVersionState = async (db: PGliteQueryable): Promise
  * @returns `rxdb_migration."name"` 全列
  */
 export const readPGliteMigrationNames = async (db: PGliteQueryable): Promise<string[]> => {
-  const migrationTable = getTableNameByMetadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN);
+  const migrationTable = getTableNameByMetadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN);
   const result = await db.query<{ name: string }>(`SELECT "name" FROM ${migrationTable}`);
   return result.rows.map(row => row.name);
 };
@@ -138,14 +138,14 @@ export const readPGliteMigrationNames = async (db: PGliteQueryable): Promise<str
  * @param dataDir - {@link resolvePGliteInitOptions} 的 `dataDir`
  * @param operation - 用于错误信息
  * @returns 存储后端
- * @throws RxDBBackupError `unsupported_combination` OPFS-AHP、Node 文件系统等尚未交付的后端
+ * @throws AiaoRxBackupError `unsupported_combination` OPFS-AHP、Node 文件系统等尚未交付的后端
  */
 export const resolvePGliteBackupStorage = (dataDir: string | undefined, operation: string): PGliteBackupStorage => {
   if (dataDir === undefined || dataDir === 'memory://') return { kind: 'memory' };
   if (dataDir.startsWith('idb://') && dataDir.length > 'idb://'.length) {
     return { kind: 'idb', name: dataDir.slice('idb://'.length), storageKey: dataDir };
   }
-  throw new RxDBBackupError('unsupported_combination', `PGlite ${operation} does not support storage "${dataDir}"`, {
+  throw new AiaoRxBackupError('unsupported_combination', `PGlite ${operation} does not support storage "${dataDir}"`, {
     details: { field: 'dataDir', actual: dataDir }
   });
 };
@@ -164,15 +164,15 @@ export const pgliteBackupExtensions = (options: PGliteClientOptions): string[] =
 /**
  * 目标侧的兼容性期望。
  *
- * @param rxdb - 目标实例（会被 `init()`，但不会连接）
+ * @param rx - 目标实例（会被 `init()`，但不会连接）
  * @param options - 目标 adapter 选项
  * @returns 兼容性期望
  */
 export const pgliteTargetCompatibility = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   options: PGliteClientOptions
-): Promise<RxDBBackupCompatibility> => {
-  rxdb.init();
+): Promise<AiaoRxBackupCompatibility> => {
+  rx.init();
   const engine = await probePGliteEngineInfo();
   return {
     adapterName: ADAPTER_NAME,
@@ -181,8 +181,8 @@ export const pgliteTargetCompatibility = async (
     extensions: pgliteBackupExtensions(options),
     systemSchemaVersion: RX_SYSTEM_SCHEMA_VERSION,
     changeCodecVersion: RX_CHANGE_CODEC_VERSION,
-    schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
-    constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
-    authDomain: getRxDBBackupAuthDomain(rxdb)
+    schemaFingerprint: getAiaoRxBackupSchemaFingerprint(rx),
+    constraintFingerprint: getAiaoRxBackupConstraintFingerprint(rx),
+    authDomain: getAiaoRxBackupAuthDomain(rx)
   };
 };

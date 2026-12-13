@@ -1,12 +1,12 @@
 import {
+  AiaoRx,
   getEntityMetadata,
-  RxDB,
   type EntityType,
   type TransactionExecutor,
   type TransactionFun,
   type UUID
 } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import {
   BomEcn,
   BomError,
@@ -64,7 +64,7 @@ import { materialChanges, type BomChangeReview } from './presentation/change-rev
 import { loadRequirementBasis } from './presentation/requirement-basis';
 
 /**
- * 把已连接的 RxDB 实例挂到 RxDB DevTools 连接器，供 DevTools 扩展检查。
+ * 把已连接的 AiaoRx 实例挂到 AiaoRx DevTools 连接器，供 DevTools 扩展检查。
  *
  * @remarks
  * 动态 `import()` 换的是初始 chunk 的体积：`project.json` 的 production budget 卡在
@@ -74,7 +74,7 @@ import { loadRequirementBasis } from './presentation/requirement-basis';
  *
  * 模块级导出是给单测留的直接打点口；生产路径只有 {@link BomDemoService} 的连接流程一处调用。
  */
-export const connectDevTools = (instance: RxDB): void => {
+export const connectDevTools = (instance: AiaoRx): void => {
   void import('@aiao/rx-devtools')
     .then(({ getDevToolsConnector }) => {
       const connector = getDevToolsConnector();
@@ -110,9 +110,9 @@ const assertSeedRow = (rowsAffected: number, subject: string, seed: string): voi
 
 /** 经同一执行器建实体：演示写入要么整笔提交，要么随预期的拒绝整笔回滚。 */
 const executorCreate =
-  (executor: TransactionExecutor, rxdb: RxDB) =>
+  (executor: TransactionExecutor, rx: AiaoRx) =>
   <T extends EntityType>(Entity: T, fields: Partial<InstanceType<T>>): Promise<InstanceType<T>> =>
-    executor.getRepository(Entity).create(Object.assign(rxdb.entityManager.instantiate(Entity), fields));
+    executor.getRepository(Entity).create(Object.assign(rx.entityManager.instantiate(Entity), fields));
 
 const nextDemoLineNo = async (executor: TransactionExecutor, headerId: string): Promise<number> => {
   const { rows } = await executor.query(
@@ -190,8 +190,8 @@ export class BomDemoService {
   readonly #operations = new Set<Promise<unknown>>();
   private readonly config = inject(BOM_WORKSPACE_CONFIG);
   private readonly databaseKey = `bom:active-database:${this.config.databaseName}`;
-  private rxdb?: RxDB;
-  private adapter?: RxDBAdapterWaSqlite;
+  private rx?: AiaoRx;
+  private adapter?: AiaoRxAdapterWaSqlite;
   /** 直连演示用的 draft 头（挂在 PCBA 的演示修订下，环演示边经它插入）。 */
   private demoHeaderId?: UUID;
   /** 进行中的连接（页面自动连接与手动重置共用一把互斥，防双实例）。 */
@@ -246,7 +246,7 @@ export class BomDemoService {
   async connectExisting(): Promise<void> {
     if (this.migrating()) throw new Error('正在迁移，请稍后操作');
     if (this.resetPromise) return this.resetPromise;
-    if (this.rxdb) return;
+    if (this.rx) return;
     this.ready.set(false);
     await this.#connect();
   }
@@ -259,8 +259,8 @@ export class BomDemoService {
     effectivity: BomDemoResolutionOptions = { unit: 137 }
   ): Promise<ExplosionResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      return this.rxdb.bom.explodeBom(
+      if (!this.rx) throw new Error('demo 未就绪');
+      return this.rx.bom.explodeBom(
         {
           ...this.#resolution(asOfDate, effectivity),
           configSelection: effectivity.configSelection ?? { 颜色: ['红'] }
@@ -343,8 +343,8 @@ export class BomDemoService {
   /** 按声明的属性类型过滤物料，缺字段与显式空值由查询合同统一处理。 */
   async filterExt(op: 'eq' | 'ne', value: string): Promise<{ itemNo: string; ext: string }[]> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      const rows = await this.rxdb.bom.filterByAttr('item', [{ code: 'rohs', op, value }]);
+      if (!this.rx) throw new Error('demo 未就绪');
+      const rows = await this.rx.bom.filterByAttr('item', [{ code: 'rohs', op, value }]);
       return rows.map(row => ({ itemNo: String(row['itemNo']), ext: String(row['ext']) }));
     });
   }
@@ -357,8 +357,8 @@ export class BomDemoService {
     unitOrOptions?: number | BomDemoResolutionOptions
   ): Promise<string> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      const payload = await this.rxdb.bom.exportBom(
+      if (!this.rx) throw new Error('demo 未就绪');
+      const payload = await this.rx.bom.exportBom(
         {
           configSelection: { 颜色: ['红'] },
           ...this.#resolution(asOfDate, typeof unitOrOptions === 'number' ? { unit: unitOrOptions } : unitOrOptions)
@@ -382,9 +382,9 @@ export class BomDemoService {
   /** 导入文件至草稿，返回整批结果与逐条诊断。 */
   async importBom(payload: unknown) {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
+      if (!this.rx) throw new Error('demo 未就绪');
       const epoch = this.dataEpoch();
-      const result = await this.rxdb.bom.importBomDraft(payload);
+      const result = await this.rx.bom.importBomDraft(payload);
       if (result.committed && epoch === this.dataEpoch()) await this.#hydrate();
       return result;
     });
@@ -441,27 +441,27 @@ export class BomDemoService {
   /** 按安装事实查询整机；省略时点时保留全部安装历史。 */
   async instanceTree(rootId: string, asOfDate?: string): Promise<BomInstanceTreeResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
+      if (!this.rx) throw new Error('demo 未就绪');
       const options = asOfDate === undefined ? {} : { asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) };
-      return this.rxdb.bom.expandInstance(rootId, options);
+      return this.rx.bom.expandInstance(rootId, options);
     });
   }
 
   /** 按实际序列号或批次追溯到安装它的整机。 */
   async traceInstance(kind: 'serial' | 'lot', value: string, asOfDate?: string): Promise<BomInstanceTraceResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
+      if (!this.rx) throw new Error('demo 未就绪');
       const target = kind === 'serial' ? { serialNumber: value } : { lotCode: value };
       const options = asOfDate === undefined ? {} : { asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) };
-      return this.rxdb.bom.whereUsedInstance(target, options);
+      return this.rx.bom.whereUsedInstance(target, options);
     });
   }
 
   /** 依次截止旧电池安装、追加新电池安装，旧事实保持可查。 */
   async replaceDemoInstance(installedAt: string): Promise<void> {
     return this.#run(async () => {
-      if (!this.rxdb || !this.adapter) throw new Error('demo 未就绪');
-      const rxdb = this.rxdb;
+      if (!this.rx || !this.adapter) throw new Error('demo 未就绪');
+      const rx = this.rx;
       const instant = this.#date(installedAt);
       try {
         await this.adapter.transaction(async executor => {
@@ -476,7 +476,7 @@ export class BomDemoService {
           if (old.removedAt !== null) throw new Error('SN-001 已记录换件，请查看现有安装历史');
           if (instant < old.installedAt) throw new Error('换件日期不能早于原电池安装日期');
           await repository.update(old, { removedAt: instant });
-          const replacement = rxdb.entityManager.instantiate(BomInstanceNode);
+          const replacement = rx.entityManager.instantiate(BomInstanceNode);
           Object.assign(replacement, {
             itemRevisionId: old.itemRevisionId,
             parentInstanceId: old.parentInstanceId,
@@ -515,8 +515,8 @@ export class BomDemoService {
   /** 发布未来生效的电池 B 版，用实际查询回读发布结果。 */
   async reviseDemoInstanceMaster(effectiveFrom: string): Promise<string> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      const revision = this.rxdb.entityManager.instantiate(BomItemRevision);
+      if (!this.rx) throw new Error('demo 未就绪');
+      const revision = this.rx.entityManager.instantiate(BomItemRevision);
       revision.itemId = this.#itemId('BATT');
       revision.revisionNo = 'B';
       revision.effectiveFrom = new Date(`${effectiveFrom}T00:00:00.000Z`);
@@ -524,7 +524,7 @@ export class BomDemoService {
       revision.state = 'released';
       await revision.save();
       this.dataRevision.update(value => value + 1);
-      const resolved = await this.rxdb.bom.resolve(
+      const resolved = await this.rx.bom.resolve(
         {
           bomType: 'ebom',
           orgId: 'org-x',
@@ -562,12 +562,12 @@ export class BomDemoService {
    */
   async dualExplode(asOfDate: string): Promise<{ ebom: ExplosionResult; mbom: ExplosionResult }> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
+      if (!this.rx) throw new Error('demo 未就绪');
       const ebomContext = { bomType: 'ebom' as const, orgId: 'org-x', asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) };
       const root = { parentItemId: goldenItemId('SHEET-ASSY') };
       const [ebom, mbom] = await Promise.all([
-        this.rxdb.bom.explodeBom(ebomContext, root, { plannedQty: { value: '1', uom: 'pcs' } }),
-        this.rxdb.bom.explodeBom({ ...ebomContext, bomType: 'mbom' }, root, { plannedQty: { value: '1', uom: 'pcs' } })
+        this.rx.bom.explodeBom(ebomContext, root, { plannedQty: { value: '1', uom: 'pcs' } }),
+        this.rx.bom.explodeBom({ ...ebomContext, bomType: 'mbom' }, root, { plannedQty: { value: '1', uom: 'pcs' } })
       ]);
       return { ebom, mbom };
     });
@@ -624,7 +624,7 @@ export class BomDemoService {
   /** 唯一解析目标发生项后推进映射基线，不以空值覆盖未裁决目标。 */
   async confirmMap(mappingId: string, asOfDate: string): Promise<void> {
     return this.#run(async () => {
-      if (!this.adapter || !this.rxdb) throw new Error('demo 未就绪');
+      if (!this.adapter || !this.rx) throw new Error('demo 未就绪');
       const rows = this.#rows(
         await this.adapter.rawQuery(
           'SELECT m."relation", m."targetLineId", h."parentRevisionId", h."orgId", h."alternativeNo" FROM "bom$bom_map" m LEFT JOIN "bom$bom_line" l ON l."id" = m."targetLineId" LEFT JOIN "bom$bom_header" h ON h."id" = l."headerId" WHERE m."id" = ?',
@@ -636,7 +636,7 @@ export class BomDemoService {
       let targetOccurrenceId: string | null = null;
       if (row[0] !== 'removed') {
         if (row[1] === null || row[2] === null) throw new Error('映射缺少制造目标行，不能确认跟进');
-        const resolved = await this.rxdb.bom.resolve(
+        const resolved = await this.rx.bom.resolve(
           this.#resolution(asOfDate, {
             bomType: 'mbom',
             orgId: String(row[3]),
@@ -663,7 +663,7 @@ export class BomDemoService {
     } = {}
   ): Promise<CostRollupResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
+      if (!this.rx) throw new Error('demo 未就绪');
       const day = new Date(`${asOfDate}T00:00:00.000Z`);
       return rollupCost(
         this.adapter!,
@@ -691,11 +691,11 @@ export class BomDemoService {
   /** 替代组发布拒绝演示（US-525 AC#7 ②）：draft 组 0.5/0.3 发布 → 拒绝并给实际合计 0.8。 */
   async demoSubstitutePublishRejection(): Promise<BomDemoOutcome> {
     return this.#run(async () => {
-      if (!this.rxdb || !this.adapter) throw new Error('demo 未就绪');
-      const rxdb = this.rxdb;
+      if (!this.rx || !this.adapter) throw new Error('demo 未就绪');
+      const rx = this.rx;
       // 草稿与发布在同一事务：预期的拒绝整笔回滚，重复点击不堆积草稿修订
       try {
-        await this.adapter.transaction(executor => this.#writeSubstituteDemo(executor, rxdb));
+        await this.adapter.transaction(executor => this.#writeSubstituteDemo(executor, rx));
       } catch (error) {
         return rejected(error);
       }
@@ -706,8 +706,8 @@ export class BomDemoService {
   /** where-used 反查（AC#6：M3 螺钉的全部父件与路径，含虚拟件路径）。 */
   async whereUsed(asOfDate: string, childItemId: string): Promise<ExpansionResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      return this.rxdb.bom.whereUsed(
+      if (!this.rx) throw new Error('demo 未就绪');
+      return this.rx.bom.whereUsed(
         { bomType: 'ebom', orgId: 'org-x', asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) },
         { childItemId }
       );
@@ -717,12 +717,12 @@ export class BomDemoService {
   /** 发布演示头（AC#3：39/100 位号计数违约，错误同时给两个数）。 */
   async publishDemoHeader(): Promise<BomDemoOutcome> {
     return this.#run(async () => {
-      if (!this.rxdb || !this.adapter) throw new Error('demo 未就绪');
-      const rxdb = this.rxdb;
+      if (!this.rx || !this.adapter) throw new Error('demo 未就绪');
+      const rx = this.rx;
       const headerId = this.demoHeaderId;
       if (!headerId) throw new Error('演示头未就绪');
       // 草稿只建一次（保存草稿允许）：重复点击复用它重试发布，得到同一拒绝而不是撞 (headerId, lineNo) 唯一键
-      await this.adapter.transaction(executor => this.#ensureDesignatorDraft(executor, rxdb, headerId));
+      await this.adapter.transaction(executor => this.#ensureDesignatorDraft(executor, rx, headerId));
       // 发布转移：存储层校验位号数 39 ≠ qty 100（经实体 API，走发布触发器）
       const [header] = await firstValueFrom(
         BomHeader.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: headerId }] } })
@@ -796,12 +796,12 @@ export class BomDemoService {
   async formCycleInsert(): Promise<BomDemoOutcome> {
     return this.#run(async () => {
       if (!this.demoHeaderId) throw new Error('演示头未就绪');
-      if (!this.rxdb || !this.adapter) throw new Error('demo 未就绪');
-      const rxdb = this.rxdb;
+      if (!this.rx || !this.adapter) throw new Error('demo 未就绪');
+      const rx = this.rx;
       const headerId = this.demoHeaderId;
       try {
         await this.adapter.transaction(async executor => {
-          const create = executorCreate(executor, rxdb);
+          const create = executorCreate(executor, rx);
           const line = await create(BomLine, { headerId, lineNo: await nextDemoLineNo(executor, headerId) });
           await create(BomLineOccurrence, {
             lineId: line.id,
@@ -821,16 +821,16 @@ export class BomDemoService {
   /** 影响面（US-515 AC#1 / US-525 AC#11）：整机与命中路径。 */
   async ecnImpact(ecnId: string): Promise<EcnImpactResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      return this.rxdb.bom.ecnImpact(ecnId);
+      if (!this.rx) throw new Error('demo 未就绪');
+      return this.rx.bom.ecnImpact(ecnId);
     });
   }
 
   /** 差异（US-515 AC#2 / US-525 AC#11）：新增/删除/改量/改版四类。 */
   async ecnDiff(ecnId: string): Promise<EcnDiffResult> {
     return this.#run(async () => {
-      if (!this.rxdb) throw new Error('demo 未就绪');
-      return this.rxdb.bom.ecnDiff(ecnId);
+      if (!this.rx) throw new Error('demo 未就绪');
+      return this.rx.bom.ecnDiff(ecnId);
     });
   }
 
@@ -838,7 +838,7 @@ export class BomDemoService {
   async reviewChange(ecnId: string, context: BomWorkspaceContext): Promise<BomChangeReview> {
     const snapshotContext = structuredClone(context);
     return this.#run(async () => {
-      if (!this.adapter || !this.rxdb) throw new Error('demo 未就绪');
+      if (!this.adapter || !this.rx) throw new Error('demo 未就绪');
       const adapter = this.adapter;
       return adapter.transaction(async executor => {
         const ecns = await executor.getRepository(BomEcn).find({
@@ -854,7 +854,7 @@ export class BomDemoService {
         const afterDate = afterDay.toISOString().slice(0, 10);
         const scoped: Parameters<typeof explodeBom>[0] = {
           name: adapter.name,
-          rxdb: adapter.rxdb,
+          rx: adapter.rx,
           rawQuery: (sql, params) => executor.query(sql, params),
           transaction: <T extends TransactionFun>(work: T) => executor.run(work) as Promise<Awaited<ReturnType<T>>>
         };
@@ -915,8 +915,8 @@ export class BomDemoService {
    */
   async demoCreateAndReleaseEcn(): Promise<BomDemoOutcome<{ ecnId: string }>> {
     return this.#run(async () => {
-      if (!this.rxdb || !this.adapter) throw new Error('demo 未就绪');
-      const rxdb = this.rxdb;
+      if (!this.rx || !this.adapter) throw new Error('demo 未就绪');
+      const rx = this.rx;
       // 生效日 = 宿主 UTC 当日 + 1 天（未生效：发布与取消都在生效前窗口内）
       const tomorrow = new Date();
       tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
@@ -924,7 +924,7 @@ export class BomDemoService {
       let ecnId: string;
       try {
         ecnId = await this.adapter.transaction(executor =>
-          this.#writeLiveEcn(executor, rxdb, `ECN-LIVE-${Math.random().toString(36).slice(2, 8)}`, effectiveFrom)
+          this.#writeLiveEcn(executor, rx, `ECN-LIVE-${Math.random().toString(36).slice(2, 8)}`, effectiveFrom)
         );
       } catch (error) {
         return rejected(error);
@@ -999,22 +999,22 @@ export class BomDemoService {
     });
   }
 
-  async #activateDatabase(name: string, database: RxDB, adapter: RxDBAdapterWaSqlite): Promise<void> {
-    const previous = { name: this.databaseName(), rxdb: this.rxdb, adapter: this.adapter };
+  async #activateDatabase(name: string, database: AiaoRx, adapter: AiaoRxAdapterWaSqlite): Promise<void> {
+    const previous = { name: this.databaseName(), rx: this.rx, adapter: this.adapter };
     this.dataEpoch.update(value => value + 1);
     this.ready.set(false);
-    this.rxdb = database;
+    this.rx = database;
     this.adapter = adapter;
     try {
       await this.#hydrate();
     } catch (error) {
-      this.rxdb = previous.rxdb;
+      this.rx = previous.rx;
       this.adapter = previous.adapter;
       await database.disconnectAll();
       await this.#hydrate();
       throw error;
     }
-    await previous.rxdb?.disconnectAll();
+    await previous.rx?.disconnectAll();
     window.localStorage.setItem(`${this.databaseKey}:previous`, previous.name);
     window.localStorage.setItem(this.databaseKey, name);
     this.databaseName.set(name);
@@ -1026,10 +1026,10 @@ export class BomDemoService {
   async #resetAndSeed(): Promise<void> {
     await Promise.allSettled([...this.#operations]);
     await this.connectPromise?.catch(() => undefined);
-    const database = this.rxdb ?? createBomDatabase(this.databaseName());
+    const database = this.rx ?? createBomDatabase(this.databaseName());
     const adapter = this.adapter ?? (await database.getAdapter('wa-sqlite'));
     await database.disconnectAll();
-    this.rxdb = undefined;
+    this.rx = undefined;
     this.adapter = undefined;
     this.resetStatus.set('正在清空当前库并重新装载演示数据…');
     await adapter.dropStorage();
@@ -1049,7 +1049,7 @@ export class BomDemoService {
     itemKey: string,
     edit: (current: Record<string, unknown>) => Record<string, unknown>
   ): Promise<BomDemoOutcome> {
-    if (!this.rxdb) throw new Error('demo 未就绪');
+    if (!this.rx) throw new Error('demo 未就绪');
     const [item] = await firstValueFrom(
       BomItem.find({
         where: { combinator: 'and', rules: [{ field: 'itemNo', operator: '=', value: itemKey }] }
@@ -1069,7 +1069,7 @@ export class BomDemoService {
   }
 
   /** 演示 draft 头下的 managed 行 qty=100 + 39 个位号；已建过就不再写。 */
-  async #ensureDesignatorDraft(executor: TransactionExecutor, rxdb: RxDB, headerId: string): Promise<void> {
+  async #ensureDesignatorDraft(executor: TransactionExecutor, rx: AiaoRx, headerId: string): Promise<void> {
     const existing = await executor.getRepository(BomLine).find({
       where: {
         combinator: 'and',
@@ -1080,7 +1080,7 @@ export class BomDemoService {
       }
     });
     if (existing.length > 0) return;
-    const create = executorCreate(executor, rxdb);
+    const create = executorCreate(executor, rx);
     const line = await create(BomLine, { headerId, lineNo: DESIGNATOR_DEMO_LINE_NO });
     const occurrence = await create(BomLineOccurrence, {
       lineId: line.id,
@@ -1095,8 +1095,8 @@ export class BomDemoService {
     }
   }
 
-  async #writeSubstituteDemo(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
-    const create = executorCreate(executor, rxdb);
+  async #writeSubstituteDemo(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
+    const create = executorCreate(executor, rx);
     // 演示头挂 COVER-ASSY 的新建 draft 修订（种子已发布头占着唯一键；成员行不构成自环）
     const revision = await create(BomItemRevision, { revisionNo: 'E', itemId: goldenItemId('COVER-ASSY') });
     const header = await create(BomHeader, { parentRevisionId: revision.id, bomType: 'ebom', orgId: 'org-x' });
@@ -1125,8 +1125,8 @@ export class BomDemoService {
   }
 
   /** 现场 ECN 的全部写入走同一执行器；种子固定行必须恰好命中一行。 */
-  async #writeLiveEcn(executor: TransactionExecutor, rxdb: RxDB, ecnNo: string, effectiveFrom: Date): Promise<string> {
-    const create = executorCreate(executor, rxdb);
+  async #writeLiveEcn(executor: TransactionExecutor, rx: AiaoRx, ecnNo: string, effectiveFrom: Date): Promise<string> {
+    const create = executorCreate(executor, rx);
     const ecn = await create(BomEcn, { ecnNo, effectiveDate: effectiveFrom });
     const closeSeed = async (seed: string): Promise<void> => {
       const { rowsAffected } = await executor.query(
@@ -1165,7 +1165,7 @@ export class BomDemoService {
   }
 
   async #connect(): Promise<void> {
-    if (this.rxdb) return;
+    if (this.rx) return;
     if (this.connectPromise) return this.connectPromise;
     this.connectPromise = this.#doConnect()
       .then(() => this.#hydrate())
@@ -1177,11 +1177,11 @@ export class BomDemoService {
   }
 
   async #doConnect(): Promise<void> {
-    const rxdb = createBomDatabase(this.databaseName());
-    const adapter = await rxdb.getAdapter('wa-sqlite');
-    await rxdb.connect('wa-sqlite');
-    connectDevTools(rxdb);
-    this.rxdb = rxdb;
+    const rx = createBomDatabase(this.databaseName());
+    const adapter = await rx.getAdapter('wa-sqlite');
+    await rx.connect('wa-sqlite');
+    connectDevTools(rx);
+    this.rx = rx;
     this.adapter = adapter;
   }
 
@@ -1205,8 +1205,8 @@ export class BomDemoService {
   }
 
   async #loadInstanceRoots(): Promise<void> {
-    if (!this.rxdb) throw new Error('demo 未就绪');
-    const result = await this.rxdb.bom.whereUsedInstance({ itemRevisionId: deterministicId('revision:SC-100:A') });
+    if (!this.rx) throw new Error('demo 未就绪');
+    const result = await this.rx.bom.whereUsedInstance({ itemRevisionId: deterministicId('revision:SC-100:A') });
     this.instanceRoots.set(
       result.matches
         .filter(match => match.node.parentInstanceId === null)
@@ -1329,7 +1329,7 @@ export class BomDemoService {
   /** 建演示 draft 头（挂在 PCBA 的演示 draft 修订下）供环演示边使用；重开时复用已有。 */
   async #ensureDemoHeader(): Promise<void> {
     const adapter = this.adapter;
-    const database = this.rxdb;
+    const database = this.rx;
     if (!adapter || !database) throw new Error('工作区未连接');
     await adapter.transaction(async executor => {
       const revisions = executor.getRepository(BomItemRevision);

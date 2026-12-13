@@ -1,4 +1,4 @@
-import { EntityType, getEntityMetadata, isRxDBBackupError, RxDBBackupManifest, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBackupManifest, EntityType, getEntityMetadata, isAiaoRxBackupError, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata } from '@aiao/rx-adapter-sqlite-core';
 
 // e2e 失败现场归档（US-909 阶段 B）的纯函数部分：页内测试 API 与导入页共用，契约见
@@ -12,7 +12,7 @@ export type FailureArchiveStage = 'connect' | 'inspect' | 'backup';
  */
 export interface FailureArchiveReason {
   readonly stage: FailureArchiveStage | 'page' | 'transfer';
-  /** `RxDBBackupError.code` / `timeout` / `context_unavailable` / `error`。 */
+  /** `AiaoRxBackupError.code` / `timeout` / `context_unavailable` / `error`。 */
   readonly code: string;
   readonly message: string;
 }
@@ -40,9 +40,9 @@ export function toFailureArchiveReason(
   return { stage, ...classifyError(error) };
 }
 
-// `RxDBBackupError` 取其 code，message 拼上 cause；其他抛出值归为 `error`
+// `AiaoRxBackupError` 取其 code，message 拼上 cause；其他抛出值归为 `error`
 function classifyError(error: unknown): { code: string; message: string } {
-  if (isRxDBBackupError(error)) {
+  if (isAiaoRxBackupError(error)) {
     const cause = error.cause === undefined ? '' : ` (${describeError(error.cause)})`;
     return { code: error.code, message: `${error.message}${cause}` };
   }
@@ -56,7 +56,7 @@ export class UnsupportedArchiveError extends Error {
   override readonly name = 'UnsupportedArchiveError';
 }
 
-/** 导入页的失败：`code` 为 `RxDBBackupError.code` / `unsupported_archive` / `error`。 */
+/** 导入页的失败：`code` 为 `AiaoRxBackupError.code` / `unsupported_archive` / `error`。 */
 export interface FailureArchiveImportFailure {
   readonly code: string;
   readonly message: string;
@@ -162,7 +162,7 @@ export function fromBase64(base64: string): Uint8Array<ArrayBuffer> {
  * @returns 原始库名
  * @throws UnsupportedArchiveError 没有加密认证域，或认证域不是 `<库名>@<后缀>` 的形状
  */
-export function dbNameFromManifest(manifest: Pick<RxDBBackupManifest, 'encryption'>): string {
+export function dbNameFromManifest(manifest: Pick<AiaoRxBackupManifest, 'encryption'>): string {
   const authDomain = manifest.encryption?.authDomain;
   if (authDomain === undefined)
     throw new UnsupportedArchiveError('Archive has no encryption.authDomain; cannot tell its database name');

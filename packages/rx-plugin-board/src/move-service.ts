@@ -1,4 +1,4 @@
-import { type RxDB, type UUID } from '@aiao/rx';
+import { type AiaoRx, type UUID } from '@aiao/rx';
 
 import type { CardDropTarget } from './drop-resolution.js';
 import { Column } from './entities/column.entity.js';
@@ -20,7 +20,7 @@ import { BoardWriteNotifier, describeBoardFailure } from './write-notifier.js';
  */
 export class BoardMoveService {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext,
     private readonly notifier: BoardWriteNotifier
   ) {}
@@ -29,7 +29,7 @@ export class BoardMoveService {
   async moveTask(taskId: UUID, target: CardDropTarget): Promise<void> {
     assertBoardWritable(this.ctx());
     const boardId = requireBoardId(this.ctx());
-    const repository = this.rxdb.entityManager.getRepository(Task);
+    const repository = this.rx.entityManager.getRepository(Task);
     try {
       // 源任务经所属列推导属于当前板；目标列存在且同板
       const tasks = await readFirst(repository.find({ where: whereEq('id', taskId) }));
@@ -57,7 +57,7 @@ export class BoardMoveService {
   ): Promise<void> {
     assertBoardWritable(this.ctx());
     const boardId = requireBoardId(this.ctx());
-    const repository = this.rxdb.entityManager.getRepository(Column);
+    const repository = this.rx.entityManager.getRepository(Column);
     try {
       await this.requireColumnInBoard(columnId, boardId);
       await this.requireNeighborColumnsInBoard(target);
@@ -77,7 +77,7 @@ export class BoardMoveService {
     const neighborIds = [target.prevId, target.nextId].filter((id): id is UUID => id !== null);
     if (neighborIds.length === 0) return;
     const neighbors = await readFirst(
-      this.rxdb.entityManager.getRepository(Task).find({
+      this.rx.entityManager.getRepository(Task).find({
         where: { combinator: 'and', rules: [inRule('id', neighborIds)] }
       })
     );
@@ -99,7 +99,7 @@ export class BoardMoveService {
     const neighborIds = [target.prevId, target.nextId].filter((id): id is UUID => id !== null);
     if (neighborIds.length === 0) return;
     const neighbors = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).find({
+      this.rx.entityManager.getRepository(Column).find({
         where: { combinator: 'and', rules: [inRule('id', neighborIds)] }
       })
     );
@@ -115,9 +115,7 @@ export class BoardMoveService {
   }
 
   private async requireColumnInBoard(columnId: UUID, boardId: UUID): Promise<InstanceType<typeof Column>> {
-    const found = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).find({ where: whereEq('id', columnId) })
-    );
+    const found = await readFirst(this.rx.entityManager.getRepository(Column).find({ where: whereEq('id', columnId) }));
     if (found.length === 0) throw new BoardDomainError('column_not_found', `列不存在：${columnId}`);
     if (found[0].boardId !== boardId) {
       throw new BoardDomainError('cross_board', '目标列不属于当前看板');

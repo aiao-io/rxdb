@@ -36,10 +36,10 @@ export const schemaFingerprintInput = (entities: readonly EntityType[]): Record<
  *
  * @example
  * ```typescript
- * const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
+ * const fingerprint = computeAiaoRxSchemaFingerprint([Todo, Tag]);
  * ```
  */
-export const computeRxDBSchemaFingerprint = (entities: readonly EntityType[]): string =>
+export const computeAiaoRxSchemaFingerprint = (entities: readonly EntityType[]): string =>
   fingerprintSchemaInput(schemaFingerprintInput(entities));
 
 /** 一个实体的存储约束：漂移检查比对的同一组确定性约束名（各自排序，与声明顺序无关）。 */
@@ -54,7 +54,7 @@ const constraintNamesOf = (metadata: EntityMetadata) => ({
  * 计算实体级存储约束的指纹：每个非系统实体的 CHECK（`ck_`）、条件唯一索引（`uq_`）与区间排他（`ex_`）约束名。
  *
  * @remarks
- * 不并进 {@link computeRxDBSchemaFingerprint}：那份的键已被已有归档钉死，往里加键会让已有备份全部失配。
+ * 不并进 {@link computeAiaoRxSchemaFingerprint}：那份的键已被已有归档钉死，往里加键会让已有备份全部失配。
  * 约束名本身就是规范化定义的哈希，覆盖继承来的约束与属性级语法糖；恢复前比它，与恢复后 `connect()`
  * 的约束漂移检查是同一口径。
  *
@@ -62,7 +62,7 @@ const constraintNamesOf = (metadata: EntityMetadata) => ({
  * @returns 64 位十六进制 SHA-256；与声明顺序无关
  * @internal
  */
-export const computeRxDBConstraintFingerprint = (entities: readonly EntityType[]): string =>
+export const computeAiaoRxConstraintFingerprint = (entities: readonly EntityType[]): string =>
   fingerprintSchemaInput(
     entities
       .filter(entity => !isSystemEntity(entity))

@@ -464,7 +464,7 @@ async function fixHtmlEntities(dirPath, packageNames, mediaPackageNames, relDir 
       // 匹配常见集合/异步类型，如 Observable<Map<string, string>>
       content = wrapGenericTypeLines(content, 'Observable|Promise|Map|Set|Array|Record');
 
-      // 修复类似 "Omit<RxDBChange, 'id'>[]" 这样的类型（如 Supabase 中的情况）
+      // 修复类似 "Omit<AiaoRxChange, 'id'>[]" 这样的类型（如 Supabase 中的情况）
       content = wrapGenericTypeLines(
         content,
         'Omit|Pick|Partial|Required|Readonly|Extract|Exclude|ReturnType|InstanceType'

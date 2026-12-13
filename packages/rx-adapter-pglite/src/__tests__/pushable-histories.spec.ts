@@ -7,20 +7,20 @@
  * 上次打开时没推的修改在清单里（本次会话的 `histories$` 里没有它们）。
  */
 import {
+  AiaoRx,
   Entity,
   ENTITY_STATIC_TYPES,
   EntityBase,
   type HistoryItem,
   PropertyType,
-  RxDB,
   SyncType,
   type UUID
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
   applied,
   newScript,
@@ -43,7 +43,7 @@ class Us317Draft extends EntityBase {
   declare text: string;
 }
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
@@ -51,18 +51,18 @@ afterEach(async () => {
 });
 
 /** `store` 不传时落在 `idb://<dbName>`：同名再开一次就是同一个库 */
-const createDatabase = async (script: RemoteScript, dbName: string, store?: 'memory'): Promise<RxDB> => {
-  const database = new RxDB({
+const createDatabase = async (script: RemoteScript, dbName: string, store?: 'memory'): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     context: { userId: 'us317' },
     entities: [Us317Note, Us317Draft],
     sync: { type: SyncType.Full, local: { adapter: 'pglite' }, remote: { adapter: SCRIPTED_REMOTE_ADAPTER } },
     syncOverrides: [{ entity: Us317Draft, sync: { type: SyncType.None, local: { adapter: 'pglite' } } }]
   });
-  database.adapter('pglite', async db => new RxDBAdapterPGlite(db, store ? { store } : {}));
+  database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, store ? { store } : {}));
   database.adapter(SCRIPTED_REMOTE_ADAPTER, async db => new ScriptedRemote(db, script));
-  database.use(rxDBPluginSync);
-  database.use(rxDBPluginHistory);
+  database.use(aiaoRxPluginSync);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('pglite');
   await database.connect(SCRIPTED_REMOTE_ADAPTER);
@@ -81,7 +81,7 @@ const track = <T>(stream$: Observable<T>): { readonly latest: () => T | undefine
 };
 
 /** 清单与待推数在同一刻相等，且等于期望值 */
-const expectInStep = async (database: RxDB, expected: number) => {
+const expectInStep = async (database: AiaoRx, expected: number) => {
   const list = track(database.versionManager.pushableHistories$);
   const count = track(database.versionManager.pushableCount$);
   await vi.waitFor(() => {

@@ -4,7 +4,7 @@
  * @remarks
  * 拉取游标是远端 change id，只在同一个远端库里单调。远端重建或变更日志清空重新计数之后，
  * 旧客户端的游标会越过新库的全部 id：拉取静默拉空，推送照常把本地变更写进一个没有它们前情的库。
- * 远端身份（`RxDBAdapterRemoteBase.backendId()`）因此与游标存在同一行（`RxDBSync.remoteBackendId`），
+ * 远端身份（`AiaoRxAdapterRemoteBase.backendId()`）因此与游标存在同一行（`AiaoRxSync.remoteBackendId`），
  * 与远端交换数据之前先比对：
  *
  * - 有记录绑在别的身份上：停止同步，抛 {@link RemoteBackendMismatchError} 并写进 `SyncState.lastError`，
@@ -18,9 +18,15 @@
  *
  * 不自动改绑：远端地址配错到另一个项目时，自动改绑会把别人的数据拉进来、把本地待推变更推过去。
  */
-import { RxDBError, RxDBIdentityMismatchError, RxDBSync, type IRepository, type RxDBAdapterRemoteBase } from '@aiao/rx';
+import {
+  AiaoRxError,
+  AiaoRxIdentityMismatchError,
+  AiaoRxSync,
+  type AiaoRxAdapterRemoteBase,
+  type IRepository
+} from '@aiao/rx';
 import { removeBucketScopeInTransaction, type BucketScope } from './bucketed-scope-cleanup.js';
-import { RxDBSyncBucketProgress, RxDBSyncIdentityBinding } from './scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress, AiaoRxSyncIdentityBinding } from './scoped-sync.entity.js';
 import {
   IdentityMismatchError,
   identityFingerprint,
@@ -36,7 +42,7 @@ import type { SyncManager } from './SyncManager.js';
  * 远端被重建、变更日志被清空，或远端地址被改到另一个库时出现。同步停在原地，本地数据不动；
  * 确认新远端就是要同步的那一个之后调 `syncManager.rebindRemoteBackend()`，下一次拉取从头全量拉。
  */
-export class RemoteBackendMismatchError extends RxDBError {
+export class RemoteBackendMismatchError extends AiaoRxError {
   constructor(
     /** 远端此刻报告的身份 */
     readonly backendId: string,
@@ -67,17 +73,17 @@ export interface RebindRemoteBackendResult {
 
 interface RemoteBackendCheck {
   backendId: string;
-  repository: IRepository<typeof RxDBSync>;
-  records: RxDBSync[];
+  repository: IRepository<typeof AiaoRxSync>;
+  records: AiaoRxSync[];
 }
 
 const ALL_RECORDS = { where: { combinator: 'and' as const, rules: [] } };
 
-type ScopedIdentityRemoteAdapter = RxDBAdapterRemoteBase & {
+type ScopedIdentityRemoteAdapter = AiaoRxAdapterRemoteBase & {
   syncIdentity(): Promise<ScopedSyncIdentity>;
 };
 
-const isScopedIdentityRemoteAdapter = (adapter: RxDBAdapterRemoteBase): adapter is ScopedIdentityRemoteAdapter =>
+const isScopedIdentityRemoteAdapter = (adapter: AiaoRxAdapterRemoteBase): adapter is ScopedIdentityRemoteAdapter =>
   typeof (adapter as unknown as { syncIdentity?: unknown }).syncIdentity === 'function';
 
 const IDENTITY_BINDING_ID = 'singleton';
@@ -95,7 +101,7 @@ const reportingIdentityMismatch = async (sm: SyncManager, step: () => Promise<vo
   try {
     await step();
   } catch (error) {
-    if (error instanceof RxDBIdentityMismatchError) sm.rxdb.syncState.reportError(error);
+    if (error instanceof AiaoRxIdentityMismatchError) sm.rx.syncState.reportError(error);
     throw error;
   }
 };
@@ -106,13 +112,13 @@ const reportingIdentityMismatch = async (sm: SyncManager, step: () => Promise<vo
  * @remarks
  * 没声明身份时核心的 `assertCallerIdentity` 什么都不做，也不问远端。
  */
-const assertRemoteIdentity = (sm: SyncManager, remote: RxDBAdapterRemoteBase): Promise<void> =>
-  reportingIdentityMismatch(sm, () => sm.rxdb.assertCallerIdentity(remote));
+const assertRemoteIdentity = (sm: SyncManager, remote: AiaoRxAdapterRemoteBase): Promise<void> =>
+  reportingIdentityMismatch(sm, () => sm.rx.assertCallerIdentity(remote));
 
 /** 本地库已经绑定了身份：与当前会话对不上时先写进 `SyncState.lastError` 再抛 */
 const assertBoundIdentity = (
   sm: SyncManager,
-  binding: RxDBSyncIdentityBinding,
+  binding: AiaoRxSyncIdentityBinding,
   identity: ScopedSyncIdentity,
   fingerprint: string
 ): void => {
@@ -123,7 +129,7 @@ const assertBoundIdentity = (
     binding.identityFingerprint,
     fingerprint
   );
-  sm.rxdb.syncState.reportError(error);
+  sm.rx.syncState.reportError(error);
   throw error;
 };
 
@@ -131,10 +137,10 @@ const assertBoundIdentity = (
  * 在读取远端 backend id 之前绑定并核对本地数据库身份
  *
  * @remarks
- * 声明了 `RxDBOptions.identity` 时先核对会话就是声明的身份，通过之后才写绑定：登错号的会话不能先把
+ * 声明了 `AiaoRxOptions.identity` 时先核对会话就是声明的身份，通过之后才写绑定：登错号的会话不能先把
  * 自己的指纹写进本地库——没有改绑，写错一次，换回正确的会话也再同步不了。
  *
- * 第一次绑定时先在同一个事务里写下核心的身份水位（`RxDB.bindIdentity`），再写本插件的绑定行。
+ * 第一次绑定时先在同一个事务里写下核心的身份水位（`AiaoRx.bindIdentity`），再写本插件的绑定行。
  * 没声明身份时只写本插件这一行的话，应用之后改为声明身份打开同一个库，核心的打开守卫看不到绑定，
  * 会把装着这个会话数据的库就地绑给打开它的那个身份（RV-01a2118227d9715ab33e8ef2556bb4b6）。
  * 库已绑定别的身份（曾以别的身份声明打开）时核心抛身份不匹配，两行都不写。已有本插件绑定时只核对、不回填核心水位。
@@ -147,17 +153,17 @@ export async function bindScopedIdentity(sm: SyncManager): Promise<void> {
   const identity = await remoteAdapter.syncIdentity();
   const fingerprint = identityFingerprint(identity);
   const { adapter: localAdapter } = await sm.getLocalRepositories();
-  const repository = localAdapter.getRepository(RxDBSyncIdentityBinding);
+  const repository = localAdapter.getRepository(AiaoRxSyncIdentityBinding);
   const existing = (await repository.find(IDENTITY_BINDING))[0];
   if (existing) return assertBoundIdentity(sm, existing, identity, fingerprint);
 
   await localAdapter.transaction(async executor => {
-    const txRepository = executor.getRepository(RxDBSyncIdentityBinding);
+    const txRepository = executor.getRepository(AiaoRxSyncIdentityBinding);
     const current = (await txRepository.find(IDENTITY_BINDING))[0];
     if (current) return assertBoundIdentity(sm, current, identity, fingerprint);
 
-    await reportingIdentityMismatch(sm, () => sm.rxdb.bindIdentity(executor, identity));
-    const binding = Object.assign(sm.rxdb.entityManager.instantiate(RxDBSyncIdentityBinding), {
+    await reportingIdentityMismatch(sm, () => sm.rx.bindIdentity(executor, identity));
+    const binding = Object.assign(sm.rx.entityManager.instantiate(AiaoRxSyncIdentityBinding), {
       id: IDENTITY_BINDING_ID,
       identityKind: scopedIdentityKind(identity),
       identityFingerprint: fingerprint,
@@ -174,12 +180,12 @@ const readRemoteBackend = async (sm: SyncManager): Promise<RemoteBackendCheck> =
   await assertRemoteIdentity(sm, remoteAdapter);
   const backendId = await remoteAdapter.backendId();
   const { adapter: localAdapter } = await sm.getLocalRepositories();
-  const repository = localAdapter.getRepository(RxDBSync);
+  const repository = localAdapter.getRepository(AiaoRxSync);
   return { backendId, repository, records: await repository.find(ALL_RECORDS) };
 };
 
 /** 记录上与 `backendId` 不同的已绑定身份（去重） */
-const foreignBackendIds = (records: readonly RxDBSync[], backendId: string): string[] => [
+const foreignBackendIds = (records: readonly AiaoRxSync[], backendId: string): string[] => [
   ...new Set(
     records.flatMap(record =>
       record.remoteBackendId && record.remoteBackendId !== backendId ? [record.remoteBackendId] : []
@@ -190,7 +196,7 @@ const foreignBackendIds = (records: readonly RxDBSync[], backendId: string): str
 /** 停止同步：错误先写进 `SyncState.lastError` 再抛，面板上看得见 */
 const stopOnMismatch = (sm: SyncManager, backendId: string, boundBackendIds: readonly string[]): never => {
   const error = new RemoteBackendMismatchError(backendId, boundBackendIds);
-  sm.rxdb.syncState.reportError(error);
+  sm.rx.syncState.reportError(error);
   throw error;
 };
 
@@ -226,7 +232,7 @@ export async function assertRemoteBackend(sm: SyncManager): Promise<RemoteBacken
  */
 export async function assertRemoteBackendIs(
   sm: SyncManager,
-  remote: RxDBAdapterRemoteBase,
+  remote: AiaoRxAdapterRemoteBase,
   expected: string
 ): Promise<void> {
   await assertRemoteIdentity(sm, remote);
@@ -268,10 +274,10 @@ export async function rebindRemoteBackend(sm: SyncManager): Promise<RebindRemote
   const backendId = await remoteAdapter.backendId();
   const { adapter: localAdapter } = await sm.getLocalRepositories();
   const result = await localAdapter.transaction(async executor => {
-    const repository = executor.getRepository(RxDBSync);
+    const repository = executor.getRepository(AiaoRxSync);
     const allRecords = await repository.find(ALL_RECORDS);
     const records = allRecords.filter(record => record.remoteBackendId !== backendId);
-    const progressRepository = executor.getRepository(RxDBSyncBucketProgress);
+    const progressRepository = executor.getRepository(AiaoRxSyncBucketProgress);
     const progresses = (await progressRepository.find(ALL_RECORDS)).filter(
       progress =>
         typeof progress.namespace === 'string' &&
@@ -294,7 +300,7 @@ export async function rebindRemoteBackend(sm: SyncManager): Promise<RebindRemote
       await repository.update(record, { remoteBackendId: backendId, lastPullRemoteChangeId: null, updatedAt });
     }
     for (const progress of progresses) {
-      const EntityType = sm.rxdb.schemaManager.getEntityType(progress.entity, progress.namespace);
+      const EntityType = sm.rx.schemaManager.getEntityType(progress.entity, progress.namespace);
       const repoSync =
         allRecords.find(
           record =>
@@ -302,7 +308,7 @@ export async function rebindRemoteBackend(sm: SyncManager): Promise<RebindRemote
             record.entity === progress.entity &&
             record.branchId === progress.branchId
         ) ??
-        Object.assign(sm.rxdb.entityManager.instantiate(RxDBSync), {
+        Object.assign(sm.rx.entityManager.instantiate(AiaoRxSync), {
           namespace: progress.namespace,
           entity: progress.entity,
           branchId: progress.branchId,
@@ -316,11 +322,11 @@ export async function rebindRemoteBackend(sm: SyncManager): Promise<RebindRemote
         filterFingerprint: progress.filterFingerprint
       };
       // 还被本地别的行引用的行留下，连同这个作用域的旧进度行：之后的拉取认出它属于旧远端，再清一次
-      await removeBucketScopeInTransaction(executor, sm.rxdb.config.entities, EntityType, repoSync, scope, progress);
+      await removeBucketScopeInTransaction(executor, sm.rx.config.entities, EntityType, repoSync, scope, progress);
     }
     return { backendId, previousBackendIds, rebound: records.length };
   });
-  const { syncState } = sm.rxdb;
+  const { syncState } = sm.rx;
   if (syncState.snapshot.lastError instanceof RemoteBackendMismatchError) syncState.reportSuccess();
   return result;
 }
@@ -336,5 +342,5 @@ export async function rebindRemoteBackend(sm: SyncManager): Promise<RebindRemote
  *
  * @internal
  */
-export const instantiateSyncRecord = (sm: SyncManager): RxDBSync =>
-  Object.assign(sm.rxdb.entityManager.instantiate(RxDBSync), { remoteBackendId: sm.remoteBackendId });
+export const instantiateSyncRecord = (sm: SyncManager): AiaoRxSync =>
+  Object.assign(sm.rx.entityManager.instantiate(AiaoRxSync), { remoteBackendId: sm.remoteBackendId });

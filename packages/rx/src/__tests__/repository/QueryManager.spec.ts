@@ -1,11 +1,11 @@
 import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { QueryManager, type MergeQueryTaskCreateFn } from '../../repository/QueryManager.js';
 import { ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT, ENTITY_LOCAL_UPDATE_EVENT } from '../../rx-events.js';
 import { getEntityMetadata } from '../../rx-utils.js';
 import { METADATA } from '../../rx.private.js';
-import type { RxDB } from '../../RxDB.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 class TestEntity {
@@ -49,7 +49,7 @@ Object.assign(RelatedEntity, {
 
 type CapturedEventListener = (event: unknown) => void;
 
-const createMockRxDB = (eventListeners: Map<string, CapturedEventListener>) => ({
+const createMockAiaoRx = (eventListeners: Map<string, CapturedEventListener>) => ({
   addEventListener: vi.fn((event: string, handler: CapturedEventListener) => {
     eventListeners.set(event, handler);
   }),
@@ -78,7 +78,7 @@ const createMockRxDB = (eventListeners: Map<string, CapturedEventListener>) => (
   options: {}
 });
 
-type MockRxDB = ReturnType<typeof createMockRxDB>;
+type MockAiaoRx = ReturnType<typeof createMockAiaoRx>;
 
 // 创建有效查询选项的辅助函数。
 const createFindOptions = (overrides = {}) => ({
@@ -95,22 +95,22 @@ const createFindOptions = (overrides = {}) => ({
 // 注意：当前未使用；需要时在调用处保留最小辅助逻辑。
 
 describe('QueryManager', () => {
-  let mockRxDB: MockRxDB;
+  let mockAiaoRx: MockAiaoRx;
   let queryManager: QueryManager<typeof TestEntity>;
   let eventListeners: Map<string, CapturedEventListener>;
 
   beforeEach(() => {
     eventListeners = new Map();
 
-    mockRxDB = createMockRxDB(eventListeners);
+    mockAiaoRx = createMockAiaoRx(eventListeners);
 
-    queryManager = new QueryManager(mockRxDB as unknown as RxDB, TestEntity);
+    queryManager = new QueryManager(mockAiaoRx as unknown as AiaoRx, TestEntity);
   });
 
   describe('构造函数', () => {
     it('应使用 rxdb、EntityType 和 repository 初始化', () => {
       expect(queryManager).toBeDefined();
-      expect(mockRxDB.addEventListener).toHaveBeenCalled();
+      expect(mockAiaoRx.addEventListener).toHaveBeenCalled();
     });
 
     it('应为实体变更注册事件监听器', () => {
@@ -361,7 +361,7 @@ describe('QueryManager', () => {
       });
 
       createHandler!(insertOn('in-checkout', 'wt_x'));
-      mockRxDB.worktreeTableSet = WorktreeTableSet.of('wt_x', [TestEntity]);
+      mockAiaoRx.worktreeTableSet = WorktreeTableSet.of('wt_x', [TestEntity]);
       createHandler!(insertOn('on-main'));
       createHandler!(insertOn('in-mounted-checkout', 'wt_x'));
 
@@ -412,8 +412,8 @@ describe('QueryManager', () => {
       });
 
       await vi.waitFor(() => expect(mergeCreate).toHaveBeenCalledTimes(1));
-      expect(mockRxDB.entityManager.createEntityRef).toHaveBeenCalledTimes(1);
-      const created = mockRxDB.entityManager.createEntityRef.mock.calls[0]?.[1] as unknown as Record<string, unknown>;
+      expect(mockAiaoRx.entityManager.createEntityRef).toHaveBeenCalledTimes(1);
+      const created = mockAiaoRx.entityManager.createEntityRef.mock.calls[0]?.[1] as unknown as Record<string, unknown>;
       expect(created['id']).toBe(1n);
       expect(created['value']).toBe(9_007_199_254_740_993n);
       expect(created['payload']).toEqual(new Uint8Array([0, 255]));
@@ -639,11 +639,11 @@ describe('QueryManager', () => {
 
       // query_task_map 为空时不应处理事件。
       expect(() => createHandler!(event)).not.toThrow();
-      expect(mockRxDB.entityManager.createEntityRef).not.toHaveBeenCalled();
+      expect(mockAiaoRx.entityManager.createEntityRef).not.toHaveBeenCalled();
     });
 
     it('应忽略不相关实体类型的事件', () => {
-      mockRxDB.schemaManager.getEntityType.mockReturnValue(null);
+      mockAiaoRx.schemaManager.getEntityType.mockReturnValue(null);
 
       const createHandler = eventListeners.get(ENTITY_LOCAL_CREATE_EVENT);
 

@@ -16,15 +16,20 @@
  * @module conformance/rust-adapter-factory
  */
 
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DesktopSqliteClient, RxDBAdapterTauri, TAURI_ADAPTER_NAME, type DesktopHostTransport } from '../src/index.js';
+import {
+  AiaoRxAdapterTauri,
+  DesktopSqliteClient,
+  TAURI_ADAPTER_NAME,
+  type DesktopHostTransport
+} from '../src/index.js';
 import { createRustHostTransport, rustDatabasePath, type RustHostProcess } from './rust-host-transport.js';
 
 interface RustTestHost {
@@ -95,7 +100,7 @@ const uniqueDbName = (): string => `tauri-test-${Date.now()}-${Math.random().toS
  * **适配器**层而不是宿主层：宿主还会看到系统 schema 初始化这些
  * 与被测行为无关的往返。
  */
-class QueryCountingRustAdapter extends RxDBAdapterTauri {
+class QueryCountingRustAdapter extends AiaoRxAdapterTauri {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
@@ -119,7 +124,7 @@ async function createRustAdapter(options?: Record<string, unknown>): Promise<Que
   };
   const entities = rawOptions.entities?.slice() ?? [];
   const plugins = rawOptions.plugins ?? [];
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: uniqueDbName(),
     context: { userId: 'userId' },
     entities,
@@ -133,26 +138,26 @@ async function createRustAdapter(options?: Record<string, unknown>): Promise<Que
   let adapter: QueryCountingRustAdapter | undefined;
   // 重连的套件会再次调用本工厂函数：`dbName` 不变 ⇒ 落到同一个物理文件，
   // 桌面适配器没有「非持久化」档位，`persistent` 选项因此不需要分支。
-  rxdb.adapter(TAURI_ADAPTER_NAME, async db => {
+  rx.adapter(TAURI_ADAPTER_NAME, async db => {
     adapter = new QueryCountingRustAdapter(db, { transport: ensureHost().transport });
     return adapter;
   });
 
-  // 加密契约套件（历史 / 撤销重做 / 分支）直接读 `adapter.rxdb.versionManager`，
+  // 加密契约套件（历史 / 撤销重做 / 分支）直接读 `adapter.rx.versionManager`，
   // 而历史子系统自 US-025 阶段 C 起住在插件里。`EncryptedAdapterFactory` 的契约把
   // 「装好插件」算成工厂的职责，所以登记在这里，且必须早于下面的 `connect()`
   // —— `connect()` 内部就会调 `init()`，届时插件才装上。
-  rxdb.use(rxDBPluginHistory);
+  rx.use(aiaoRxPluginHistory);
 
   // 其余插件**由调用点传进来**，不在这里无条件装：本工厂被共享套件反复复用，
   // 无条件装上树 / 工作树插件等于给每一个都多建一堆系统表。默认空数组 ⇒ 既有调用方零变化。
   //
   // 两者都必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
   // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-  for (const plugin of plugins) rxdb.use(plugin);
+  for (const plugin of plugins) rx.use(plugin);
 
-  await rxdb.getAdapter(TAURI_ADAPTER_NAME);
-  await rxdb.connect(TAURI_ADAPTER_NAME);
+  await rx.getAdapter(TAURI_ADAPTER_NAME);
+  await rx.connect(TAURI_ADAPTER_NAME);
   if (!adapter) throw new Error('rust adapter factory did not create an adapter');
   return adapter;
 }
@@ -200,7 +205,7 @@ export const rustEncryptedAdapterFactory: EncryptedAdapterFactory = {
  * @returns 主库文件与 `-wal`（若存在）拼接后的字节
  */
 export async function readRustDatabaseFile(adapter: unknown): Promise<Uint8Array> {
-  const { databaseName } = adapter as RxDBAdapterTauri;
+  const { databaseName } = adapter as AiaoRxAdapterTauri;
   const filePath = rustDatabasePath(ensureHost().workspace, databaseName);
   const chunks = [filePath, `${filePath}-wal`].filter(existsSync).map(path => readFileSync(path));
   return new Uint8Array(Buffer.concat(chunks));

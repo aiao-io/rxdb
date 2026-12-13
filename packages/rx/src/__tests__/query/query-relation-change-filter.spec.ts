@@ -9,15 +9,15 @@
  */
 import type { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rx-events.js';
-import { RxDB } from '../../RxDB.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { Post, Tag, TEST_ENTITIES, User } from '../fixtures/test-entities.js';
 
-let database: RxDB;
+let database: AiaoRx;
 let adapter: MockLocalAdapter;
 const subscriptions: Subscription[] = [];
 const tick = (): Promise<void> => new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -28,7 +28,7 @@ beforeEach(async () => {
     callback({ didTimeout: false, timeRemaining: () => 50 } as IdleDeadline);
     return 1;
   });
-  database = new RxDB({
+  database = new AiaoRx({
     dbName: `query-relation-change-filter-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: TEST_ENTITIES,
     multiInstance: false,

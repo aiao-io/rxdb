@@ -1,4 +1,5 @@
 import {
+  AiaoRxBranch,
   cloneEntityClasses,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
@@ -9,19 +10,18 @@ import {
   getEntityPermissionRule,
   isNetworkError,
   PropertyType,
-  RxDBBranch,
   SyncType,
+  type AiaoRx,
+  type AiaoRxIdentity,
+  type AiaoRxMutationsMap,
+  type AiaoRxOptions,
   type EntityPermissionOptions,
-  type EntityType,
-  type RxDB,
-  type RxDBIdentity,
-  type RxDBMutationsMap,
-  type RxDBOptions
+  type EntityType
 } from '@aiao/rx';
-import { RxDBAdapterSupabase, SupabaseDataError } from '@aiao/rx-adapter-supabase';
+import { AiaoRxAdapterSupabase, SupabaseDataError } from '@aiao/rx-adapter-supabase';
 import type { VersionManager } from '@aiao/rx-plugin-history';
 import {
-  rxDBPluginWorkingTree,
+  aiaoRxPluginWorkingTree,
   type CommitExchangeRecord,
   type CommitExportOptions,
   type CommitExportPage,
@@ -57,7 +57,7 @@ export interface TeamScope {
 }
 
 /**
- * 应用提供的团队库工厂（ADMIN-US-221）：按作用域返回一个**尚未初始化**（没有调用过 `init()` / `connect()`）的 RxDB。
+ * 应用提供的团队库工厂（ADMIN-US-221）：按作用域返回一个**尚未初始化**（没有调用过 `init()` / `connect()`）的 AiaoRx。
  *
  * @param scope - 用户 × 团队 × 应用
  * @param identity - 本机库的身份（ADMIN-US-222）：后端标识取自全局会话，主体就是 `scope.userId`
@@ -65,13 +65,13 @@ export interface TeamScope {
  *
  * @remarks
  * 约定（三端应用的实现逐条相同）：配置一律用 {@link teamDatabaseOptions} 生成——
- * `new RxDB(teamDatabaseOptions(前缀, scope, identity, 业务实体, 本地适配器名))`，再装 history 插件、登记本地适配器。
+ * `new AiaoRx(teamDatabaseOptions(前缀, scope, identity, 业务实体, 本地适配器名))`，再装 history 插件、登记本地适配器。
  * 它生成的配置逐条满足：
  * - 库名用 {@link teamDatabaseName}，前缀由应用给出（例如它的本机库名），作用域的三项经散列进库名；
- * - `identity` 原样交给 `RxDBOptions.identity`：库记下它属于谁，换了身份就打不开（平台 US-035）；
+ * - `identity` 原样交给 `AiaoRxOptions.identity`：库记下它属于谁，换了身份就打不开（平台 US-035）；
  * - `context.userId` 是 `scope.userId`：团队任务里新建、修改记录的审计字段与提交的作者都是这个真实用户；
  * - 库级作用域是这个团队应用（`access.scope` 为 `teamAccessScope(scope)`，平台 US-039，ADMIN-US-224）；
- * - 实体是应用业务实体经 `cloneEntityClasses()` 克隆出的新类：同一个实体类不能注册到两个 RxDB 实例，匿名工作台已注册了原类，
+ * - 实体是应用业务实体经 `cloneEntityClasses()` 克隆出的新类：同一个实体类不能注册到两个 AiaoRx 实例，匿名工作台已注册了原类，
  *   每次调用都要克隆一份新的（切换团队时旧库关闭、新库打开）。克隆体取库级作用域、增删改要 `edit`，原类照旧没有规则；
  * - 库级同步为 `SyncType.None`，本地适配器与匿名工作台相同（三端都是 sqlite-wasm 的 `vfs: 'idb'`），
  *   远端是授权来源 {@link TEAM_GRANTS_ADAPTER}；每个实体经 `syncOverrides` 显式只存本地（继承「None + 两端」会被判成全量同步，
@@ -82,11 +82,15 @@ export interface TeamScope {
  * working-tree 插件与授权来源的适配器由协作包在连接前装上（{@link openTeamDatabase}），工厂不要装，也不要调用 `init()`：
  * 带系统贡献的插件必须在 `init()` 之前登记，而 `enable()` 是库级、不可逆的开关，因此团队库与匿名工作台分库。
  */
-export type TeamDatabaseFactory = (scope: TeamScope, identity: RxDBIdentity, options?: TeamDatabaseOpenOptions) => RxDB;
+export type TeamDatabaseFactory = (
+  scope: TeamScope,
+  identity: AiaoRxIdentity,
+  options?: TeamDatabaseOpenOptions
+) => AiaoRx;
 
 /**
  * 团队库的授权来源适配器名（ADMIN-US-224）：{@link teamDatabaseOptions} 把它配成实例的远端，
- * {@link openTeamDatabase} 以全局会话的 Supabase 客户端登记 `RxDBAdapterSupabase`。
+ * {@link openTeamDatabase} 以全局会话的 Supabase 客户端登记 `AiaoRxAdapterSupabase`。
  */
 export const TEAM_GRANTS_ADAPTER = 'supabase';
 
@@ -98,18 +102,18 @@ const teamWriteRules = {
 } as const satisfies EntityPermissionOptions;
 
 /**
- * 工作台副本的打开选项（ADMIN-US-246）：原样交给 `RxDBOptions`。
+ * 工作台副本的打开选项（ADMIN-US-246）：原样交给 `AiaoRxOptions`。
  */
 export interface TeamDatabaseOpenOptions {
   /** 先从本机打开副本与授权快照，联网授权由后续的 `refreshGrants()` 更新。 */
   readonly localFirst?: boolean;
   /**
-   * 以只读实例打开（`RxDBOptions.readOnly`）：应用的数据模式比工作台新时用它，三端 EntityList 按 `rxdb.readOnly` 关掉新增、编辑与
+   * 以只读实例打开（`AiaoRxOptions.readOnly`）：应用的数据模式比工作台新时用它，三端 EntityList 按 `rx.readOnly` 关掉新增、编辑与
    * 删除；导入、切分支与挂可写检出位照常（`read-only-copy.spec.ts` 核对）。工作台升级之后以可写方式重开。
    */
   readonly readOnly?: boolean;
-  /** 接入方迁移（`RxDBOptions.migrations`）：给已有工作台实体加字段时用；本轮不支持这类变更，清单门禁拦下，留给平台加列能力验证之后。 */
-  readonly migrations?: RxDBOptions['migrations'];
+  /** 接入方迁移（`AiaoRxOptions.migrations`）：给已有工作台实体加字段时用；本轮不支持这类变更，清单门禁拦下，留给平台加列能力验证之后。 */
+  readonly migrations?: AiaoRxOptions['migrations'];
   /**
    * 为 false 时工厂不装全文搜索插件（ADMIN-US-247 AC#6）：带搜索打开时搜索的安装失败，{@link openTeamDatabase} 以它不带搜索重开。
    * 不给时工厂照常装搜索。只给工厂读，{@link teamDatabaseOptions} 不读它。
@@ -164,7 +168,7 @@ export class TeamSearchIndexing {
 export const teamSearchIndexing = new TeamSearchIndexing();
 
 /**
- * 团队库的 RxDB 配置（ADMIN-US-224）：三端应用的工厂与协作包的测试共用这一份，约定逐条见 {@link TeamDatabaseFactory}。
+ * 团队库的 AiaoRx 配置（ADMIN-US-224）：三端应用的工厂与协作包的测试共用这一份，约定逐条见 {@link TeamDatabaseFactory}。
  *
  * @param prefix - 库名前缀，通常是应用的本机库名（见 {@link teamDatabaseName}）
  * @param scope - 用户 × 团队 × 应用
@@ -172,24 +176,24 @@ export const teamSearchIndexing = new TeamSearchIndexing();
  * @param entities - 应用的业务实体（原类）；每次调用都克隆一份新的
  * @param localAdapter - 本地适配器名，与匿名工作台相同
  * @param options - 只读开关与迁移脚本（ADMIN-US-246），见 {@link TeamDatabaseOpenOptions}；不给时可写、没有迁移
- * @returns 尚未构造实例的配置：`new RxDB(...)` 之后装 history 插件、登记本地适配器
+ * @returns 尚未构造实例的配置：`new AiaoRx(...)` 之后装 history 插件、登记本地适配器
  *
  * @example
  * ```typescript
  * const createTeamDatabase: TeamDatabaseFactory = (scope, identity) =>
- *   new RxDB(teamDatabaseOptions('admin-workbench', scope, identity, ENTITIES, 'sqlite-wasm'))
- *     .use(rxDBPluginHistory)
- *     .adapter('sqlite-wasm', db => new RxDBAdapterSqliteWasm(db, { vfs: 'idb' }));
+ *   new AiaoRx(teamDatabaseOptions('admin-workbench', scope, identity, ENTITIES, 'sqlite-wasm'))
+ *     .use(aiaoRxPluginHistory)
+ *     .adapter('sqlite-wasm', db => new AiaoRxAdapterSqliteWasm(db, { vfs: 'idb' }));
  * ```
  */
 export function teamDatabaseOptions(
   prefix: string,
   scope: TeamScope,
-  identity: RxDBIdentity,
+  identity: AiaoRxIdentity,
   entities: readonly EntityType[],
   localAdapter: string,
   options: TeamDatabaseOpenOptions = {}
-): RxDBOptions {
+): AiaoRxOptions {
   const local = { adapter: localAdapter };
   const clones = cloneEntityClasses([...entities], { access: { scope: 'database' }, permissions: teamWriteRules });
   return {
@@ -209,14 +213,14 @@ export function teamDatabaseOptions(
  * 团队库连授权来源用的会话（ADMIN-US-224）：全局登录会话（{@link AuthSession}）的 Supabase 客户端与在线状态。
  *
  * @remarks
- * 团队库以同一个客户端连 `RxDBAdapterSupabase`，请求带的是当前登录用户的令牌。只在身份经过联网确认时问授权来源：
+ * 团队库以同一个客户端连 `AiaoRxAdapterSupabase`，请求带的是当前登录用户的令牌。只在身份经过联网确认时问授权来源：
  * 离线冷启动沿用的会话令牌可能已经过期，supabase-js 那时交出的是公开 key，核对出来的身份是匿名，对不上库绑定的身份。
  */
 export type TeamGrantsSession = Pick<AuthSession, 'auth' | 'online'>;
 
 /**
  * 团队库名的长度上限（UTF-8 字节数）。sqlite-wasm 的 IndexedDB 文件系统（wa-sqlite 的 `FacadeVFS`）的 `mxPathname` 是 64：
- * 打开的文件是 `<库名>@0_1.sqlite.db`（RxDB 给库名加 `@0_1`，适配器加 `.sqlite`，IndexedDB 存储再加 `.db`），
+ * 打开的文件是 `<库名>@0_1.sqlite.db`（AiaoRx 给库名加 `@0_1`，适配器加 `.sqlite`，IndexedDB 存储再加 `.db`），
  * 回滚日志再加 `-journal`；日志路径超过上限时 `sqlite3_open_v2` 直接失败（浏览器实测：日志路径 62 字节可以、65 字节不行），
  * 所以库名至多 41 个字节，日志路径不超过 63 字节。限制按路径的字节数算，非 ASCII 前缀一个字符占多个字节。
  */
@@ -354,13 +358,13 @@ export interface LocalWrite {
 
 /**
  * 协作对团队库的全部依赖：working-tree 的提交与工作树、history 的分支、按标识读与按变更写入、本地写入的通知与授权快照。
- * 生产里由 {@link openTeamDatabase} 包装真实的 RxDB，单测里换成内存桩（`team.testing.ts`）。
+ * 生产里由 {@link openTeamDatabase} 包装真实的 AiaoRx，单测里换成内存桩（`team.testing.ts`）。
  */
 export interface TeamDatabase {
   /** 作用域。 */
   readonly scope: TeamScope;
-  /** 交给应用渲染编辑界面的 RxDB 实例（已连接、已启用 working-tree）。 */
-  readonly rxdb: RxDB;
+  /** 交给应用渲染编辑界面的 AiaoRx 实例（已连接、已启用 working-tree）。 */
+  readonly rx: AiaoRx;
   /** working-tree 的提交与工作树。 */
   readonly tree: TeamWorkingTree;
   /** 全文搜索可不可用（ADMIN-US-247）：搜索的安装失败后不带搜索重开时为暂不可用。 */
@@ -385,7 +389,7 @@ export interface TeamDatabase {
   readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records>;
   /**
    * 按变更写入当前分支（ADMIN-US-229 技术笔记「重放用的写入口」，ADMIN-US-273 首个交付）：新增、按字段修改与删除在同一个事务里
-   * 写完，经 RxDB 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
+   * 写完，经 AiaoRx 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
    * `order` 里时按请求不合法拒绝（`invalid`），要改或要删的记录不在当前分支上时按记录不存在拒绝（`missing`），都是一条都不写。
    * 带 `expected` 时按 {@link WriteExpectation} 在落库事务里核对预期分支，对不上整笔拒绝（ADMIN-US-250）。
    */
@@ -420,7 +424,7 @@ export interface TeamDatabase {
  * 没取库级作用域或增删改不要求 `edit`、没装 history 插件）、或库里已有不在任何提交里的内容（`not_empty`）时抛出 `configuration`，
  * 并关闭已打开的连接。库里绑定的是别的身份时，连接按平台 US-035 报身份不匹配，本地数据不动。
  *
- * 授权来源是 `RxDBAdapterSupabase`（平台 US-238 的只接身份与授权：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道），
+ * 授权来源是 `AiaoRxAdapterSupabase`（平台 US-238 的只接身份与授权：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道），
  * 用全局会话的同一个客户端；首次在线打开时连不上它、或授权函数这次答不上来（服务端回错误）都不挡打开，沿用库里的快照
  * （平台 US-029），快照还没有时写入口全关，下一次刷新再连。授权函数没部署这类配置错误让打开失败。
  * @param identity 本机库的身份（ADMIN-US-222），主体必须是 `scope.userId`。
@@ -430,7 +434,7 @@ export interface TeamDatabase {
 export async function openTeamDatabase(
   factory: TeamDatabaseFactory,
   scope: TeamScope,
-  identity: RxDBIdentity,
+  identity: AiaoRxIdentity,
   session: TeamGrantsSession,
   options: TeamDatabaseOpenOptions = {}
 ): Promise<TeamDatabase> {
@@ -469,52 +473,52 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 async function openOnce(
   factory: TeamDatabaseFactory,
   scope: TeamScope,
-  identity: RxDBIdentity,
+  identity: AiaoRxIdentity,
   session: TeamGrantsSession,
   client: NonNullable<TeamGrantsSession['auth']>,
   options: TeamDatabaseOpenOptions,
   searchFailed: string | null
 ): Promise<TeamDatabase> {
   const search = searchFailed === null;
-  const rxdb = factory(scope, identity, search ? options : { ...options, search: false });
-  const adapter = assertTeamContract(rxdb, scope, identity);
-  rxdb.use(rxDBPluginWorkingTree);
-  rxdb.adapter(TEAM_GRANTS_ADAPTER, db => new RxDBAdapterSupabase(db, { client }));
+  const rx = factory(scope, identity, search ? options : { ...options, search: false });
+  const adapter = assertTeamContract(rx, scope, identity);
+  rx.use(aiaoRxPluginWorkingTree);
+  rx.adapter(TEAM_GRANTS_ADAPTER, db => new AiaoRxAdapterSupabase(db, { client }));
   const remoteConnected = session.online && !options.localFirst;
-  const searching = search && rxdb.getPlugins('search').length > 0;
+  const searching = search && rx.getPlugins('search').length > 0;
   try {
-    await connectLocal(rxdb, adapter, searching);
+    await connectLocal(rx, adapter, searching);
     // history 插件在连接纪元内挂载 versionManager；没装时读到的是 undefined（核心不做兜底）
-    const versions: VersionManager | undefined = rxdb.versionManager;
+    const versions: VersionManager | undefined = rx.versionManager;
     demand(versions, 'configuration', '工作台副本配置不正确');
-    const enabled = await rxdb.workingTree.enableIfEmpty();
+    const enabled = await rx.workingTree.enableIfEmpty();
     demand(enabled.kind !== 'not_empty', 'configuration', '工作台副本配置不正确');
-    const connected = remoteConnected && (await connectGrants(rxdb));
+    const connected = remoteConnected && (await connectGrants(rx));
     const status: TeamSearchStatus = searching ? { state: 'ready' } : { state: 'unavailable', reason: searchFailed };
     // 测试注入点：浏览器用例把表单的保存停在落库边界（ADMIN-US-250 AC#8）；生产页面不动
-    offerSaveBoundary(rxdb.entityManager);
-    return rxdbTeamDatabase(rxdb, scope, session, connected, status);
+    offerSaveBoundary(rx.entityManager);
+    return rxTeamDatabase(rx, scope, session, connected, status);
   } catch (error) {
-    await rxdb.destroy();
+    await rx.destroy();
     throw error;
   }
 }
 
 /**
- * 连上本地适配器。带搜索插件时搜索的安装与存量回填在连接之内完成（`RxDB.connect()` 等全部插件装完）：期间
+ * 连上本地适配器。带搜索插件时搜索的安装与存量回填在连接之内完成（`AiaoRx.connect()` 等全部插件装完）：期间
  * {@link teamSearchIndexing} 为 true；连接失败包成 {@link SearchInstallAttempt}，由 {@link openTeamDatabase} 不带搜索重开。
  * 撞上另一条连接的写锁照原样抛出，交给 {@link retryBusy} 整体重来。
  */
-async function connectLocal(rxdb: RxDB, adapter: string, searching: boolean): Promise<void> {
+async function connectLocal(rx: AiaoRx, adapter: string, searching: boolean): Promise<void> {
   if (!searching) {
-    await rxdb.connect(adapter);
+    await rx.connect(adapter);
     return;
   }
   teamSearchIndexing.set(true);
   try {
     // 测试注入点（浏览器用例停住以观察建立索引期间的页面，或抛错以注入索引建立失败）；生产页面即刻继续
     await reachTestPoint('search-install');
-    await rxdb.connect(adapter);
+    await rx.connect(adapter);
   } catch (error) {
     throw isBusy(error) ? error : new SearchInstallAttempt(error);
   } finally {
@@ -528,9 +532,9 @@ async function connectLocal(rxdb: RxDB, adapter: string, searching: boolean): Pr
  * 没部署授权函数（`SupabaseConfigError`）与身份不匹配照常抛出。
  * @returns 是否连上了
  */
-async function connectGrants(rxdb: RxDB): Promise<boolean> {
+async function connectGrants(rx: AiaoRx): Promise<boolean> {
   try {
-    await rxdb.connect(TEAM_GRANTS_ADAPTER);
+    await rx.connect(TEAM_GRANTS_ADAPTER);
     return true;
   } catch (error) {
     if (error instanceof SupabaseDataError) return false;
@@ -542,12 +546,12 @@ async function connectGrants(rxdb: RxDB): Promise<boolean> {
  * 工厂交回的库合不合约定（见 {@link TeamDatabaseFactory}），不合约定抛出 `configuration`。
  * @returns 本地适配器名。
  */
-function assertTeamContract(rxdb: RxDB, scope: TeamScope, identity: RxDBIdentity): string {
-  const { config } = rxdb;
+function assertTeamContract(rx: AiaoRx, scope: TeamScope, identity: AiaoRxIdentity): string {
+  const { config } = rx;
   const bound = config.identity;
   const local = config.sync.local?.adapter;
   demand(
-    !rxdb.initialized &&
+    !rx.initialized &&
       bound?.scope === identity.scope &&
       bound.subject === identity.subject &&
       config.context?.userId === scope.userId &&
@@ -555,7 +559,7 @@ function assertTeamContract(rxdb: RxDB, scope: TeamScope, identity: RxDBIdentity
       config.sync.type === SyncType.None &&
       config.sync.remote?.adapter === TEAM_GRANTS_ADAPTER &&
       local !== undefined &&
-      config.entities.every(entity => isTeamEntity(rxdb, entity)),
+      config.entities.every(entity => isTeamEntity(rx, entity)),
     'configuration',
     '工作台副本配置不正确'
   );
@@ -563,10 +567,10 @@ function assertTeamContract(rxdb: RxDB, scope: TeamScope, identity: RxDBIdentity
 }
 
 /** 团队实体：显式只存本地、取库级作用域、增删改都要 `edit`（{@link teamDatabaseOptions} 克隆出的样子）。 */
-function isTeamEntity(rxdb: RxDB, entity: EntityType): boolean {
+function isTeamEntity(rx: AiaoRx, entity: EntityType): boolean {
   const metadata = getEntityMetadata(entity);
   return (
-    rxdb.entitySync.resolveType(entity) === 'local' &&
+    rx.entitySync.resolveType(entity) === 'local' &&
     getEntityAccessScope(metadata)?.kind === 'database' &&
     ENTITY_OPERATIONS.every(operation => getEntityPermissionRule(metadata, operation)?.requires === 'edit')
   );
@@ -591,11 +595,11 @@ async function commitGraphPoint(
 /**
  * 交给内核的工作树：存版本、放弃与导出版本之前先走版本图损坏的测试注入点（{@link commitGraphPoint}），其余原样是平台的工作树。
  *
- * @param rxdb - 工作台副本
+ * @param rx - 工作台副本
  * @returns 工作树
  */
-function guardedTree(rxdb: RxDB): TeamWorkingTree {
-  const tree = rxdb.workingTree;
+function guardedTree(rx: AiaoRx): TeamWorkingTree {
+  const tree = rx.workingTree;
   const current = async () => (await tree.status()).branchId;
   return {
     status: () => tree.status(),
@@ -620,11 +624,11 @@ function guardedTree(rxdb: RxDB): TeamWorkingTree {
 }
 
 /**
- * 已连接、已启用 working-tree 的 RxDB 包装成 {@link TeamDatabase}。
+ * 已连接、已启用 working-tree 的 AiaoRx 包装成 {@link TeamDatabase}。
  * @param remoteConnected 打开时是否已连上授权来源；没连上时第一次在线刷新先连上它。
  */
-function rxdbTeamDatabase(
-  rxdb: RxDB,
+function rxTeamDatabase(
+  rx: AiaoRx,
   scope: TeamScope,
   session: TeamGrantsSession,
   remoteConnected: boolean,
@@ -637,42 +641,41 @@ function rxdbTeamDatabase(
   const refresh = async () => {
     if (!session.online) return;
     if (!connected) {
-      connected = await connectGrants(rxdb);
+      connected = await connectGrants(rx);
       return;
     }
     try {
-      await rxdb.grants.refresh();
+      await rx.grants.refresh();
     } catch (error) {
       if (!isNetworkError(error)) throw error;
     }
   };
   return {
     scope,
-    rxdb,
-    tree: guardedTree(rxdb),
+    rx,
+    tree: guardedTree(rx),
     search,
     // 位置读库里的真实值（工作树摘要），不读本连接的分支缓存：另一个标签页切走之后，这条连接缓存的当前分支可能还是旧值
     // （ADMIN-US-250 AC#2，V3 的补充观测）
-    currentBranch: async () => (await rxdb.workingTree.status()).branchId,
+    currentBranch: async () => (await rx.workingTree.status()).branchId,
     switchBranch: branchId =>
       retryBusy(async () => {
         // 缓存过期时平台按旧值判断「目标就是当前分支」而原地不动：先切到库里的真实位置把缓存对齐（切换事务里按现场重算增量，
         // 见平台的 switch-actions-freshness），再切到目标
         await commitGraphPoint('switch', async () => branchId);
-        const actual = (await rxdb.workingTree.status()).branchId;
-        if ((await rxdb.versionManager.getCurrentBranch())?.id !== actual)
-          await rxdb.versionManager.switchBranch(actual);
-        await rxdb.versionManager.switchBranch(branchId);
+        const actual = (await rx.workingTree.status()).branchId;
+        if ((await rx.versionManager.getCurrentBranch())?.id !== actual) await rx.versionManager.switchBranch(actual);
+        await rx.versionManager.switchBranch(branchId);
       }),
-    removeBranch: branchId => retryBusy(() => rxdb.versionManager.removeBranch(branchId)),
+    removeBranch: branchId => retryBusy(() => rx.versionManager.removeBranch(branchId)),
     async branchIds() {
       const all = { where: { combinator: 'and' as const, rules: [] } };
-      const branches = await firstValueFrom(rxdb.entityManager.getRepository(RxDBBranch).findAll(all));
+      const branches = await firstValueFrom(rx.entityManager.getRepository(AiaoRxBranch).findAll(all));
       return branches.map(branch => String(branch.id));
     },
-    resetSessionState: () => rxdb.versionManager.resetSessionState(),
+    resetSessionState: () => rx.versionManager.resetSessionState(),
     async readRecords(entity, ids, fields) {
-      return asRecords(entity, await findByIds(rxdb, entityType(rxdb, entity), ids), fields);
+      return asRecords(entity, await findByIds(rx, entityType(rx, entity), ids), fields);
     },
     async writeChanges(changes, order, expected) {
       demand(
@@ -680,15 +683,14 @@ function rxdbTeamDatabase(
         'invalid',
         '实体不受支持'
       );
-      const batch: RxDBMutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
+      const batch: AiaoRxMutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
       for (const entity of order) {
         const own = changes.filter(change => change.entity === entity);
-        if (own.length) await stageChanges(rxdb, batch, entityType(rxdb, entity), own);
+        if (own.length) await stageChanges(rx, batch, entityType(rx, entity), own);
       }
       // 删除按写入顺序的相反顺序：引用方先删，被引用的记录后删
       batch.remove = new Map([...batch.remove].reverse());
-      if (changes.length)
-        await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
+      if (changes.length) await rx.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
     },
     onWrite(listener) {
       const relay = (event: { readonly entities: readonly { entity: string; id: unknown; origin?: string }[] }) => {
@@ -701,24 +703,24 @@ function rxdbTeamDatabase(
           }
         );
       };
-      for (const type of writeEvents) rxdb.addEventListener(type, relay);
+      for (const type of writeEvents) rx.addEventListener(type, relay);
       return () => {
-        for (const type of writeEvents) rxdb.removeEventListener(type, relay);
+        for (const type of writeEvents) rx.removeEventListener(type, relay);
       };
     },
-    permits: permission => rxdb.grants.snapshot.has(accessScope, permission),
-    grantsStatus: () => rxdb.grants.snapshot.status,
+    permits: permission => rx.grants.snapshot.has(accessScope, permission),
+    grantsStatus: () => rx.grants.snapshot.status,
     refreshGrants() {
       pendingGrants = pendingGrants.then(refresh, refresh);
       return pendingGrants;
     },
-    close: () => rxdb.destroy()
+    close: () => rx.destroy()
   };
 }
 
 /** 团队库里按实体名找实体类（应用注册的克隆）；找不到说明记录不属于这个应用，按请求不合法拒绝。 */
-function entityType(rxdb: RxDB, entity: string): EntityType {
-  const found = rxdb.config.entities.find(type => getEntityMetadata(type).name === entity);
+function entityType(rx: AiaoRx, entity: string): EntityType {
+  const found = rx.config.entities.find(type => getEntityMetadata(type).name === entity);
   demand(found, 'invalid', '实体不受支持');
   return found;
 }
@@ -727,12 +729,12 @@ function entityType(rxdb: RxDB, entity: string): EntityType {
 const idsPerRead = 500;
 
 /** 按标识读出一个实体的记录（实体实例上的取值），标识按批读；不在当前分支上的不出现。 */
-async function findByIds(rxdb: RxDB, type: EntityType, ids: readonly string[]): Promise<Record<string, unknown>[]> {
+async function findByIds(rx: AiaoRx, type: EntityType, ids: readonly string[]): Promise<Record<string, unknown>[]> {
   const found: Record<string, unknown>[] = [];
   for (let start = 0; start < ids.length; start += idsPerRead) {
     const rules = [{ field: 'id', operator: 'in' as const, value: ids.slice(start, start + idsPerRead) }];
     const rows = await firstValueFrom(
-      rxdb.entityManager.getRepository(type).findAll({ where: { combinator: 'and', rules } } as never)
+      rx.entityManager.getRepository(type).findAll({ where: { combinator: 'and', rules } } as never)
     );
     found.push(...rows.map(row => row as unknown as Record<string, unknown>));
   }
@@ -775,20 +777,20 @@ function entityValues(type: EntityType, fields: Readonly<Record<string, Value>>)
  * 把一个实体的变更放进批次：新增按给定字段建实体，修改与删除先读出当前分支上的实体（一个都不能少），修改只改给定的字段。
  */
 async function stageChanges(
-  rxdb: RxDB,
-  batch: RxDBMutationsMap,
+  rx: AiaoRx,
+  batch: AiaoRxMutationsMap,
   type: EntityType,
   changes: readonly RecordChange[]
 ): Promise<void> {
   const existing = changes.filter(change => change.operation !== 'insert').map(change => change.id);
   const found = new Map(
-    (await findByIds(rxdb, type, existing)).map(instance => [String(instance['id']), instance] as const)
+    (await findByIds(rx, type, existing)).map(instance => [String(instance['id']), instance] as const)
   );
   demand(found.size === existing.length, 'missing', '记录不存在');
   const staged = { create: new Set<object>(), update: new Set<object>(), remove: new Set<object>() };
   for (const change of changes) {
     if (change.operation === 'insert')
-      staged.create.add(rxdb.entityManager.instantiate(type, { ...entityValues(type, change.fields), id: change.id }));
+      staged.create.add(rx.entityManager.instantiate(type, { ...entityValues(type, change.fields), id: change.id }));
     else if (change.operation === 'update')
       staged.update.add(Object.assign(found.get(change.id)!, entityValues(type, change.fields)));
     else staged.remove.add(found.get(change.id)!);
@@ -825,9 +827,9 @@ export async function retryBusy<T>(
 
 /**
  * 另一条连接持有写锁时的报错：SQLite 的「database is locked」，或连接开头系统表迁移拿不到独占锁（核心的
- * `RxDBSystemMigrationLockError`，核心按设计不重试，由打开工作台库的这一层稍后重来）。
+ * `AiaoRxSystemMigrationLockError`，核心按设计不重试，由打开工作台库的这一层稍后重来）。
  */
 function isBusy(error: unknown): boolean {
-  if (error instanceof Error && error.name === 'RxDBSystemMigrationLockError') return true;
+  if (error instanceof Error && error.name === 'AiaoRxSystemMigrationLockError') return true;
   return /database is locked|SQLITE_BUSY/i.test(error instanceof Error ? error.message : String(error));
 }

@@ -1,8 +1,8 @@
 /**
  * @fileoverview 分支分叉点（`rxdb_branch.fromChangeId`）的本地 / 远端 id 空间翻译
  *
- * `RxDBChange.id` 是**每端各自**的自增主键：同一条变更在本地是 17、在远端可能是 9042。
- * 两者的对应关系只由 `RxDBChange.remoteId` 记录（push 成功后回填，pull 落库时写入）——
+ * `AiaoRxChange.id` 是**每端各自**的自增主键：同一条变更在本地是 17、在远端可能是 9042。
+ * 两者的对应关系只由 `AiaoRxChange.remoteId` 记录（push 成功后回填，pull 落库时写入）——
  * `lastPushedChangeId` / `lastPullRemoteChangeId` 分列两个字段也正是因为这一点。
  *
  * `fromChangeId` 是一个 change id，因此跨端传输时**必须翻译**。原样透传的后果是静默的：
@@ -10,15 +10,15 @@
  * 当本端 id 消费，分叉点变成一个碰巧存在的无关变更，切换与合并应用错误的变更区间。
  */
 
-import { type IRepository, RxDBChange, RxDBError } from '@aiao/rx';
+import { type IRepository, AiaoRxChange, AiaoRxError } from '@aiao/rx';
 /** 本模块只依赖 change 仓库的 `find`，用最小接口收窄，便于在事务 executor 上复用。 */
-type ChangeFinder = Pick<IRepository<typeof RxDBChange>, 'find'>;
+type ChangeFinder = Pick<IRepository<typeof AiaoRxChange>, 'find'>;
 
 const findOneChange = async (
   repository: ChangeFinder,
   field: 'id' | 'remoteId',
   value: number
-): Promise<InstanceType<typeof RxDBChange> | undefined> => {
+): Promise<InstanceType<typeof AiaoRxChange> | undefined> => {
   const rows = await repository.find({
     where: { combinator: 'and', rules: [{ field, operator: '=', value }] },
     limit: 1
@@ -29,10 +29,10 @@ const findOneChange = async (
 /**
  * 本地分叉点 → 远端 change id。
  *
- * @param repository - 本地 `RxDBChange` 仓库
+ * @param repository - 本地 `AiaoRxChange` 仓库
  * @param localFromChangeId - 本地分支的 `fromChangeId`
  * @returns 远端 id；分叉点尚未推送（`remoteId` 为空）时返回 `null`
- * @throws RxDBError 本地压根不存在这条变更 —— 这是分支表与变更表已经不一致，不能猜
+ * @throws AiaoRxError 本地压根不存在这条变更 —— 这是分支表与变更表已经不一致，不能猜
  *
  * @remarks
  * 返回 `null` 表示「远端此刻确实不知道这个分叉点」，而不是「分叉点在根」。调用方要据此
@@ -44,7 +44,7 @@ export const toRemoteFromChangeId = async (
 ): Promise<number | null> => {
   const change = await findOneChange(repository, 'id', localFromChangeId);
   if (!change) {
-    throw new RxDBError(`分支分叉点翻译失败：本地不存在 RxDBChange id=${localFromChangeId}，分支表与变更表已不一致`);
+    throw new AiaoRxError(`分支分叉点翻译失败：本地不存在 RxDBChange id=${localFromChangeId}，分支表与变更表已不一致`);
   }
   return change.remoteId ?? null;
 };
@@ -52,7 +52,7 @@ export const toRemoteFromChangeId = async (
 /**
  * 远端分叉点 → 本地 change id。
  *
- * @param repository - 本地 `RxDBChange` 仓库（事务内请传 executor 作用域的那一份）
+ * @param repository - 本地 `AiaoRxChange` 仓库（事务内请传 executor 作用域的那一份）
  * @param remoteFromChangeId - 远端分支行上的 `fromChangeId`
  * @returns 本地 id；对应的变更尚未拉到本地时返回 `null`
  *

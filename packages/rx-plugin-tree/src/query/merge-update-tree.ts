@@ -1,10 +1,10 @@
 import {
+  AiaoRxEntityId,
+  AiaoRxEntityLocalUpdatedEventData,
   applyExternalEntityUpdate,
   EntityType,
   getEntityId,
   QueryTask,
-  RxDBEntityId,
-  RxDBEntityLocalUpdatedEventData,
   UpdateClassification,
   UpdateDataCache
 } from '@aiao/rx';
@@ -44,17 +44,17 @@ type DescendantVerdict = 'keep' | 'drop' | 'refresh';
  */
 export const handleFindDescendantsUpdate = <T extends EntityType>(
   task: QueryTask<T>,
-  data: RxDBEntityLocalUpdatedEventData<T>[],
+  data: AiaoRxEntityLocalUpdatedEventData<T>[],
   classification: UpdateClassification,
   cache: UpdateDataCache<T>
 ) => {
   const options = task.options as FindTreeOptions<T>;
-  const targetEntityId = options.entityId as RxDBEntityId | null | undefined; // 目标实体ID (查询谁的后代)
+  const targetEntityId = options.entityId as AiaoRxEntityId | null | undefined; // 目标实体ID (查询谁的后代)
   const level = options.level; // 层级限制 (undefined 表示无限制)
 
   // 构建旧结果集的映射，用于快速查找
   const oldResult = Array.from(task.resultEntitySet.values());
-  const oldResultMap = new Map<RxDBEntityId, InstanceType<T>>();
+  const oldResultMap = new Map<AiaoRxEntityId, InstanceType<T>>();
   oldResult.forEach(existing => {
     const existingId = getEntityId(existing);
     if (existingId !== undefined) {
@@ -70,7 +70,7 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
   let hasChanges = false; // 标记是否有变化，避免不必要的更新
   // 记录本批被摘出结果的非锚点（改父移出子树 / where 由匹配翻为不匹配），供孤儿复查使用：
   // 递归 CTE 在递归成员上过 where，两种摘除都会把它名下整棵子树一起截断（RV-046）
-  const cutFromScope = new Set<RxDBEntityId>();
+  const cutFromScope = new Set<AiaoRxEntityId>();
 
   /**
    * 该实体是否是递归 CTE 的**基准成员**行。
@@ -81,7 +81,7 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
    * 无论 where 命中怎么翻转、自身 parentId 怎么改，SQL 重跑都照样返回它。
    * 增量合并必须同口径，否则本地会摘掉一行 SQL 一定会给的记录。
    */
-  const isTreeAnchor = (entityId: RxDBEntityId, current: InstanceType<T>): boolean =>
+  const isTreeAnchor = (entityId: AiaoRxEntityId, current: InstanceType<T>): boolean =>
     targetEntityId === null || targetEntityId === undefined ?
       get_tree_parent_id(current) === null
     : entityId === targetEntityId;
@@ -93,7 +93,7 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
    * 以及让「序列化缺失」能表达成 {@link DescendantVerdict} 的 `refresh`
    * —— `filter` 回调只能回布尔值，当初正是这个限制逼出了用裸 patch 合成假实体的兜底。
    */
-  const verdictForExisting = (entityId: RxDBEntityId, entity: InstanceType<T>): DescendantVerdict => {
+  const verdictForExisting = (entityId: AiaoRxEntityId, entity: InstanceType<T>): DescendantVerdict => {
     if (!classification.updatedIds.has(entityId)) return 'keep';
 
     // 情况0: 基准成员恒在结果中 —— where 翻转与自身改父都不能把它摘掉。
@@ -166,12 +166,12 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
   // 父链无法解析（缺失/循环）时一律保留，避免误删合法节点。
   let updatedEntities = afterFieldUpdate;
   if (cutFromScope.size > 0) {
-    const survivingMap = new Map<RxDBEntityId, InstanceType<T>>();
+    const survivingMap = new Map<AiaoRxEntityId, InstanceType<T>>();
     afterFieldUpdate.forEach(entity => {
       const id = getEntityId(entity);
       if (id !== undefined) survivingMap.set(id, entity);
     });
-    const resolveParent = (id: RxDBEntityId): InstanceType<T> | undefined =>
+    const resolveParent = (id: AiaoRxEntityId): InstanceType<T> | undefined =>
       cache.getSerializedUpdate(id) ?? survivingMap.get(id) ?? oldResultMap.get(id);
 
     // 批级记忆：兄弟节点共享同一条父链，逐节点从头回溯是 O(n·depth)（拖拽流程每次都触发）。
@@ -179,16 +179,16 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
     // 走链时把"结论未知"的节点收进 `chain` —— 它们都是同一个断点/终点的后代，
     // 共享同一个结论，循环结束后统一回填，整批摊平成 O(n)。
     // 与 `merge_remove.ts` 的级联判定同构。
-    const orphanMemo = new Map<RxDBEntityId, boolean>();
+    const orphanMemo = new Map<AiaoRxEntityId, boolean>();
     const isOrphaned = (entity: InstanceType<T>): boolean => {
       const entityId = getEntityId(entity);
       const cached = entityId === undefined ? undefined : orphanMemo.get(entityId);
       if (cached !== undefined) return cached;
 
-      const chain: RxDBEntityId[] = entityId === undefined ? [] : [entityId];
+      const chain: AiaoRxEntityId[] = entityId === undefined ? [] : [entityId];
       let orphaned = false;
-      let currentParentId = get_tree_parent_id<RxDBEntityId>(entity);
-      const visited = new Set<RxDBEntityId>();
+      let currentParentId = get_tree_parent_id<AiaoRxEntityId>(entity);
+      const visited = new Set<AiaoRxEntityId>();
       while (currentParentId !== null && !visited.has(currentParentId)) {
         const known = orphanMemo.get(currentParentId);
         if (known !== undefined) {
@@ -204,7 +204,7 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
         chain.push(currentParentId);
         const parent = resolveParent(currentParentId);
         if (!parent) break; // 链路缺失，保守保留
-        currentParentId = get_tree_parent_id<RxDBEntityId>(parent);
+        currentParentId = get_tree_parent_id<AiaoRxEntityId>(parent);
       }
 
       // `chain` 里只有"既没被移出、也不是 target"的节点：它们各自的父链就是本次走过的
@@ -234,13 +234,13 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
   // 父链走不通（未知父节点）时 `isEntityDescendant` 在全树模式下仍判真 —— 这里只拿它
   // 当「可能进入 scope」的保守信号去 refresh，而不是据此把实体直接拼进结果。
   const entitiesToCheck = data.filter(d => {
-    const entityId = d.id as RxDBEntityId;
+    const entityId = d.id as AiaoRxEntityId;
     if (!classification.matchNowIds.has(entityId) || oldResultIds.has(entityId)) return false;
     return classification.newlyMatchedIds.has(entityId) || hasTreeParentChanged(d);
   });
 
   for (const event of entitiesToCheck) {
-    const serialized = cache.getSerializedUpdate(event.id as RxDBEntityId);
+    const serialized = cache.getSerializedUpdate(event.id as AiaoRxEntityId);
     if (!serialized) continue;
 
     const { isDescendant, level: entityLevel } = helper.isEntityDescendant(serialized, targetEntityId);
@@ -276,17 +276,17 @@ export const handleFindDescendantsUpdate = <T extends EntityType>(
  */
 export const handleFindAncestorsUpdate = <T extends EntityType>(
   task: QueryTask<T>,
-  data: RxDBEntityLocalUpdatedEventData<T>[],
+  data: AiaoRxEntityLocalUpdatedEventData<T>[],
   classification: UpdateClassification,
   cache: UpdateDataCache<T>
 ) => {
   const options = task.options as FindTreeOptions<T>;
-  const targetEntityId = options.entityId as RxDBEntityId | null | undefined; // 目标实体ID (查询谁的祖先)
+  const targetEntityId = options.entityId as AiaoRxEntityId | null | undefined; // 目标实体ID (查询谁的祖先)
   const level = options.level; // 层级上限 (undefined 表示无限制)
 
   // 构建旧结果集的映射
   const oldResult = Array.from(task.resultEntitySet.values());
-  const oldResultMap = new Map<RxDBEntityId, InstanceType<T>>();
+  const oldResultMap = new Map<AiaoRxEntityId, InstanceType<T>>();
   oldResult.forEach(existing => {
     const existingId = getEntityId(existing);
     if (existingId !== undefined) {
@@ -335,7 +335,7 @@ export const handleFindAncestorsUpdate = <T extends EntityType>(
   // 节点不在本批事件里，本地只能摘/补这一个节点，与 SQL 重查分叉（RV-046）。目标自己
   // 是基准成员，不过 where，翻转不影响结果。
   const targetNow = getTargetEntity();
-  const flipsOnChain = (id: RxDBEntityId): boolean => {
+  const flipsOnChain = (id: AiaoRxEntityId): boolean => {
     if (id === targetEntityId) return false;
     if (oldResultIds.has(id)) return true;
     const serialized = cache.getSerializedUpdate(id);
@@ -400,15 +400,15 @@ export const handleFindAncestorsUpdate = <T extends EntityType>(
  */
 export const handleCountDescendantsUpdate = <T extends EntityType>(
   task: QueryTask<T>,
-  data: RxDBEntityLocalUpdatedEventData<T>[],
+  data: AiaoRxEntityLocalUpdatedEventData<T>[],
   classification: UpdateClassification,
   cache: UpdateDataCache<T>
 ) => {
   const options = task.options as FindTreeOptions<T>;
-  const targetEntityId = options.entityId as RxDBEntityId | null | undefined; // 目标实体ID
+  const targetEntityId = options.entityId as AiaoRxEntityId | null | undefined; // 目标实体ID
   const { level } = options; // 层级上限，口径同 FindTreeOptions.level（含当前节点）
 
-  const oldResultMap = new Map<RxDBEntityId, InstanceType<T>>();
+  const oldResultMap = new Map<AiaoRxEntityId, InstanceType<T>>();
   const helper = new TreeHelper(cache, oldResultMap);
 
   // 只在给了 level 时才按深度过滤：没给 level 就是「不限层级」，
@@ -437,7 +437,7 @@ export const handleCountDescendantsUpdate = <T extends EntityType>(
   // （RV-046，及 review 描述的「count 只加减 1」）。所以本处理器只做一件事：判断本批
   // 有没有碰到 scope 的结构性变化，有就交回 SQL，没有就什么都不用发。
   const needsRefresh = data.some(updateData => {
-    const entityId = updateData.id as RxDBEntityId;
+    const entityId = updateData.id as AiaoRxEntityId;
     // where 判定必须基于"完整实体"，而 `classification` 正是拿
     // `getSerializedBefore` / `getSerializedUpdate` 出来的完整实体跑同一个
     // `isEntityMatchWhere` 算出来的（见 `classifyUpdates`）。直接读它的结论，
@@ -485,12 +485,12 @@ export const handleCountDescendantsUpdate = <T extends EntityType>(
  */
 export const handleCountAncestorsUpdate = <T extends EntityType>(
   task: QueryTask<T>,
-  data: RxDBEntityLocalUpdatedEventData<T>[],
+  data: AiaoRxEntityLocalUpdatedEventData<T>[],
   classification: UpdateClassification,
   cache: UpdateDataCache<T>
 ) => {
   const options = task.options as FindTreeOptions<T>;
-  const targetEntityId = options.entityId as RxDBEntityId | null | undefined; // 目标实体ID
+  const targetEntityId = options.entityId as AiaoRxEntityId | null | undefined; // 目标实体ID
   const { level } = options; // 层级上限，口径同 FindTreeOptions.level
 
   if (targetEntityId === null || targetEntityId === undefined) {
@@ -507,12 +507,12 @@ export const handleCountAncestorsUpdate = <T extends EntityType>(
     return;
   }
 
-  const oldResultMap = new Map<RxDBEntityId, InstanceType<T>>();
+  const oldResultMap = new Map<AiaoRxEntityId, InstanceType<T>>();
   const helper = new TreeHelper(cache, oldResultMap);
 
   // 获取目标实体更新前后的状态
-  const targetBefore = cache.getSerializedBefore(targetUpdate.id as RxDBEntityId);
-  const targetAfter = cache.getSerializedUpdate(targetUpdate.id as RxDBEntityId);
+  const targetBefore = cache.getSerializedBefore(targetUpdate.id as AiaoRxEntityId);
+  const targetAfter = cache.getSerializedUpdate(targetUpdate.id as AiaoRxEntityId);
 
   if (!targetBefore || !targetAfter) {
     task.refresh();
@@ -540,7 +540,7 @@ export const handleCountAncestorsUpdate = <T extends EntityType>(
   // 「count 只加减 1」）。链外节点的变化碰不到这条链。所以只判断本批有没有碰到链，
   // 有就交回 SQL，没有就什么都不用发。
   const needsRefresh = data.some(updateData => {
-    const entityId = updateData.id as RxDBEntityId;
+    const entityId = updateData.id as AiaoRxEntityId;
     // 目标实体是基准成员（不是自己的祖先），它的 parentId 变化上面已处理
     if (entityId === targetEntityId) return false;
 

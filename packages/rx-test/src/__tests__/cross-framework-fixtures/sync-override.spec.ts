@@ -1,7 +1,7 @@
 /**
  * US-026 AC#12 三端夹具的自检：夹具本身必须经真实 core 路由，否则三端断言测的是夹具。
  */
-import { getEntityMetadata, RxDBMissingPluginError } from '@aiao/rx';
+import { AiaoRxMissingPluginError, getEntityMetadata } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -45,15 +45,15 @@ describe('sync-override 三端夹具', () => {
     const harness = await open();
 
     expect(getEntityMetadata(harness.Note).sync).toEqual(SYNC_OVERRIDE_DECLARED);
-    expect(harness.rxdb.entitySync.resolve(harness.Note)).toEqual(SYNC_OVERRIDE_EFFECTIVE);
-    expect(harness.rxdb.entitySync.resolveType(harness.Note)).toBe('local');
+    expect(harness.rx.entitySync.resolve(harness.Note)).toEqual(SYNC_OVERRIDE_EFFECTIVE);
+    expect(harness.rx.entitySync.resolveType(harness.Note)).toBe('local');
   });
 
   it('种子与写入都落在本地适配器，远端工厂一次都没被调用', async () => {
     const harness = await open();
 
     await new harness.Note({ title: SYNC_OVERRIDE_WRITE_TITLE }).save();
-    const repository = harness.rxdb.entityManager.getRepository(harness.Note);
+    const repository = harness.rx.entityManager.getRepository(harness.Note);
     const rows = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }));
 
     expect(harness.localWriteTitles()).toEqual([...SYNC_OVERRIDE_SEED_TITLES, SYNC_OVERRIDE_WRITE_TITLE]);
@@ -63,7 +63,7 @@ describe('sync-override 三端夹具', () => {
 
   it('单条更新与删除经本地仓储落地，计数随之变化', async () => {
     const harness = await open();
-    const repository = harness.rxdb.entityManager.getRepository(harness.Note);
+    const repository = harness.rx.entityManager.getRepository(harness.Note);
     const note = await new harness.Note({ title: SYNC_OVERRIDE_WRITE_TITLE }).save();
 
     note.title = '改写';
@@ -71,21 +71,21 @@ describe('sync-override 三端夹具', () => {
     expect(harness.localWriteTitles()).toEqual([...SYNC_OVERRIDE_SEED_TITLES, SYNC_OVERRIDE_WRITE_TITLE, '改写']);
     expect(await firstValueFrom(repository.count(ALL))).toBe(SYNC_OVERRIDE_SEED_TITLES.length + 1);
 
-    await harness.rxdb.entityManager.remove(note);
+    await harness.rx.entityManager.remove(note);
     expect(await firstValueFrom(repository.count(ALL))).toBe(SYNC_OVERRIDE_SEED_TITLES.length);
     expect(harness.remoteFactoryCalls()).toBe(0);
   });
 
   it('批量保存与批量删除走本地适配器的 mutations', async () => {
     const harness = await open();
-    const repository = harness.rxdb.entityManager.getRepository(harness.Note);
+    const repository = harness.rx.entityManager.getRepository(harness.Note);
     const batch = [new harness.Note({ title: '批量 1' }), new harness.Note({ title: '批量 2' })];
 
-    await harness.rxdb.entityManager.saveMany(batch);
+    await harness.rx.entityManager.saveMany(batch);
     expect(harness.localWriteTitles()).toEqual([...SYNC_OVERRIDE_SEED_TITLES, '批量 1', '批量 2']);
     expect(await firstValueFrom(repository.count(ALL))).toBe(SYNC_OVERRIDE_SEED_TITLES.length + 2);
 
-    await harness.rxdb.entityManager.removeMany(batch);
+    await harness.rx.entityManager.removeMany(batch);
     expect(await firstValueFrom(repository.count(ALL))).toBe(SYNC_OVERRIDE_SEED_TITLES.length);
     expect(harness.remoteFactoryCalls()).toBe(0);
   });
@@ -93,7 +93,7 @@ describe('sync-override 三端夹具', () => {
   it('没有覆盖的对照组：connect() 以缺 QueryCache 插件拒绝并点名实体', async () => {
     const failure = connectWithoutSyncOverride();
 
-    await expect(failure).rejects.toBeInstanceOf(RxDBMissingPluginError);
+    await expect(failure).rejects.toBeInstanceOf(AiaoRxMissingPluginError);
     await expect(failure).rejects.toThrow(SYNC_OVERRIDE_CONTROL_ERROR_PATTERN);
   });
 

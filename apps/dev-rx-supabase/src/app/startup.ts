@@ -4,7 +4,7 @@ import { getErrorMessage } from './error-message';
 export interface StartupSteps {
   /** 远端模式（配置了 Supabase）才有：读出浏览器里保存的会话。本地模式不传，根本不碰会话 */
   readonly prepareSession?: () => Promise<void>;
-  /** 启动应用：创建 RxDB、挂上根组件 */
+  /** 启动应用：创建 AiaoRx、挂上根组件 */
   readonly bootstrap: () => Promise<unknown>;
   /** 把失败告诉用户：`message` 是给用户看的一句话，`cause` 是原始错误，留给控制台 */
   readonly report: (message: string, cause: unknown) => void;
@@ -17,7 +17,7 @@ export interface StartupSteps {
  * 配置了 Supabase 时，本地库按会话身份命名，启动前要读出浏览器里保存的会话：没有会话就是访客，
  * 不需要联网，也不会替用户登录。本地模式直接打开默认库，没有读会话这一步。
  *
- * 两步各报各的：读不到会话是「无法读取 Supabase 会话」，应用自己起不来（RxDB 初始化等）是「应用启动失败」。
+ * 两步各报各的：读不到会话是「无法读取 Supabase 会话」，应用自己起不来（AiaoRx 初始化等）是「应用启动失败」。
  * 把后者说成前者会把人引去查一个根本没读过的会话，本地模式尤其如此。
  * 返回的 Promise 不会 reject：失败都交给 `report`。
  */

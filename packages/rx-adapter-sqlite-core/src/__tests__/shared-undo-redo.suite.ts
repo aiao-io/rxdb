@@ -1,15 +1,15 @@
 import { Todo, TypeDemo } from '@aiao/rx-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { SUITE_DEADLINE_MS, cleanup_db, expect_observable_sequence } from './test-utils.js';
 
 const createHistoryReadyFactory = (baseFactory: AdapterFactory): AdapterFactory => ({
   name: baseFactory.name,
   async createAdapter<T = unknown>(options?: Record<string, unknown>): Promise<T> {
-    const adapter = await baseFactory.createAdapter<RxDBAdapterSqliteBase>(options);
-    await firstValueFrom(adapter.rxdb.versionManager.history().undoHistories$);
+    const adapter = await baseFactory.createAdapter<AiaoRxAdapterSqliteBase>(options);
+    await firstValueFrom(adapter.rx.versionManager.history().undoHistories$);
     return adapter as T;
   },
   async createClient<T = unknown>(dbName: string, options?: Record<string, unknown>): Promise<T> {
@@ -25,15 +25,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 1. undo-redo-single — 单个 save 操作
     // ================================================================
     describe('单个 save', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -47,12 +47,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('test-todo');
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo();
+        await adapter.rx.versionManager.history().redo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
@@ -64,15 +64,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 2. undo-redo-single-step — 撤销一步
     // ================================================================
     describe('撤销一步', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -86,7 +86,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
 
-        await adapter.rxdb.versionManager.history().undo(1);
+        await adapter.rx.versionManager.history().undo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
@@ -98,15 +98,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 3. undo-redo-batch — 批量创建
     // ================================================================
     describe('批量创建', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeEach(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterEach(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -123,12 +123,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(savedTodos.length).toBe(3);
         expect(savedTodos.map(t => t.title).sort()).toEqual(['batch-1', 'batch-2', 'batch-3']);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(3);
+        await adapter.rx.versionManager.history().redo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(3);
@@ -137,12 +137,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
       it('saveMany 批量保存撤销后只保留 redo 入口', async () => {
         const todoRepository = adapter.getRepository(Todo);
-        const history = adapter.rxdb.versionManager.history(Todo);
+        const history = adapter.rx.versionManager.history(Todo);
         const batchTodos = Array.from({ length: 3 }, (_, index) =>
           Object.assign(new Todo(), { title: `batch-save-many-${index}` })
         );
 
-        await adapter.rxdb.entityManager.saveMany(batchTodos);
+        await adapter.rx.entityManager.saveMany(batchTodos);
 
         await expect(firstValueFrom(history.undoCount$.pipe(filter(count => count === 1)))).resolves.toBe(1);
 
@@ -159,15 +159,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 4. undo-redo-multi-step — 撤销多步
     // ================================================================
     describe('撤销多步', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -181,7 +181,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(5);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
@@ -189,12 +189,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        await adapter.rxdb.versionManager.history().undo(2);
+        await adapter.rx.versionManager.history().undo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(2);
+        await adapter.rx.versionManager.history().redo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
@@ -206,15 +206,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 5. undo-redo-redo-multi — 重做多步
     // ================================================================
     describe('重做多步', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -225,17 +225,17 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           await Object.assign(new Todo(), { title: `todo-${i}` }).save();
         }
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         let todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(2);
+        await adapter.rx.versionManager.history().redo(2);
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
         expect(todos.map(t => t.title).sort()).toEqual(['todo-2', 'todo-3']);
 
-        await adapter.rxdb.versionManager.history().redo(1);
+        await adapter.rx.versionManager.history().redo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
@@ -247,15 +247,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 6. undo-redo-update — UPDATE 操作
     // ================================================================
     describe('UPDATE 操作', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -273,13 +273,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('v2');
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('v1');
 
-        await adapter.rxdb.versionManager.history().redo();
+        await adapter.rx.versionManager.history().redo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
@@ -300,15 +300,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 本套件此前对 `updatedAt` **零断言**，所以旧行为不是被锁定的契约。
     // ================================================================
     describe('updatedAt 单调性（P1-011）', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -327,11 +327,11 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         await todo.save();
         const afterUpdate = await readUpdatedAt();
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
         const afterUndo = await readUpdatedAt();
         expect(afterUndo).toBeGreaterThan(afterUpdate);
 
-        await adapter.rxdb.versionManager.history().redo();
+        await adapter.rx.versionManager.history().redo();
         const afterRedo = await readUpdatedAt();
         expect(afterRedo).toBeGreaterThan(afterUndo);
       });
@@ -341,15 +341,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 7. undo-redo-update-multi — CREATE + UPDATE 多步
     // ================================================================
     describe('CREATE + UPDATE 多步', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -367,12 +367,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('v2');
 
-        await adapter.rxdb.versionManager.history().undo(2);
+        await adapter.rx.versionManager.history().undo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(2);
+        await adapter.rx.versionManager.history().redo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
@@ -384,15 +384,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 8. undo-redo-update-batch — 批量 UPDATE
     // ================================================================
     describe('批量 UPDATE', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -416,13 +416,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(savedTodos.length).toBe(3);
         expect(savedTodos.map(t => t.title).sort()).toEqual(['updated-1', 'updated-2', 'updated-3']);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(3);
         expect(savedTodos.map(t => t.title).sort()).toEqual(['todo-1', 'todo-2', 'todo-3']);
 
-        await adapter.rxdb.versionManager.history().redo(3);
+        await adapter.rx.versionManager.history().redo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(3);
@@ -434,15 +434,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 9. undo-redo-delete — DELETE 操作
     // ================================================================
     describe('DELETE 操作', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -462,13 +462,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('test-todo');
 
-        await adapter.rxdb.versionManager.history().redo();
+        await adapter.rx.versionManager.history().redo();
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
@@ -479,15 +479,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 10. undo-redo-delete-multi — CREATE + DELETE 多步
     // ================================================================
     describe('CREATE + DELETE 多步', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -503,17 +503,17 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().undo(2);
+        await adapter.rx.versionManager.history().undo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(1);
+        await adapter.rx.versionManager.history().redo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(1);
+        await adapter.rx.versionManager.history().redo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
@@ -525,15 +525,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 11. undo-redo-delete-batch — 批量 DELETE
     // ================================================================
     describe('批量 DELETE', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -554,13 +554,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(3);
         expect(savedTodos.map(t => t.title).sort()).toEqual(['todo-1', 'todo-2', 'todo-3']);
 
-        await adapter.rxdb.versionManager.history().redo(3);
+        await adapter.rx.versionManager.history().redo(3);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(0);
@@ -571,15 +571,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 12. undo-redo-mixed — 混合操作
     // ================================================================
     describe('混合操作', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -598,13 +598,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(4);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('single-1');
 
-        await adapter.rxdb.versionManager.history().redo(2);
+        await adapter.rx.versionManager.history().redo(2);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
@@ -616,15 +616,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 13. undo-redo-mixed-crud — 混合 CRUD
     // ================================================================
     describe('混合 CRUD', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -650,7 +650,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().undo(3);
+        await adapter.rx.versionManager.history().undo(3);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(0);
@@ -661,15 +661,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 14. undo-redo-mixed-crud-batch — 批量混合 CRUD
     // ================================================================
     describe('批量混合 CRUD', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -693,12 +693,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(savedTodos.length).toBe(1);
         expect(savedTodos[0].title).toBe('b-updated');
 
-        await adapter.rxdb.versionManager.history().undo(7);
+        await adapter.rx.versionManager.history().undo(7);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().redo(7);
+        await adapter.rx.versionManager.history().redo(7);
 
         savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(savedTodos.length).toBe(1);
@@ -710,15 +710,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 15. undo-redo-mixed-crud-complex — 复杂混合 CRUD
     // ================================================================
     describe('复杂混合 CRUD', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -739,13 +739,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         expect(todos.length).toBe(1);
         expect(todos[0].title).toBe('updated-2');
 
-        await adapter.rxdb.versionManager.history().undo(1);
+        await adapter.rx.versionManager.history().undo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
         expect(todos.map(t => t.title).sort()).toEqual(['updated-1', 'updated-2']);
 
-        await adapter.rxdb.versionManager.history().redo(1);
+        await adapter.rx.versionManager.history().redo(1);
 
         todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(1);
@@ -757,15 +757,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 16. undo-redo-savemany —— saveMany。
     // ================================================================
     describe('saveMany', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -788,18 +788,18 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
             todo.title = `batch-todo-${i}`;
             batchTodos.push(todo);
           }
-          await adapter.rxdb.entityManager.saveMany(batchTodos);
+          await adapter.rx.entityManager.saveMany(batchTodos);
 
           todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
           expect(todos.length).toBe(11);
 
-          await adapter.rxdb.versionManager.history().undo();
+          await adapter.rx.versionManager.history().undo();
 
           todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
           expect(todos.length).toBe(1);
           expect(todos[0].title).toBe('single-todo');
 
-          await adapter.rxdb.versionManager.history().redo();
+          await adapter.rx.versionManager.history().redo();
 
           todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
           expect(todos.length).toBe(11);
@@ -813,15 +813,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 17. undo-redo-json-types — JSON 类型字段
     // ================================================================
     describe('JSON 类型字段 (stringArray, numberArray, json, keyValue)', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [TypeDemo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [TypeDemo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -853,7 +853,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         });
         expect(rows[0].stringArray).toEqual(['cherry']);
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
@@ -880,7 +880,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         demo.numberArray = [99];
         await demo.save();
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         const rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
@@ -907,7 +907,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         demo.json = { updated: true };
         await demo.save();
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
 
         const rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
@@ -936,13 +936,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         demo.stringArray = ['v1', 'v2', 'v3'];
         await demo.save();
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
         let rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
         });
         expect(rows[0].stringArray).toEqual(['v1', 'v2']);
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
         rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
         });
@@ -967,13 +967,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         demo.stringArray = ['c', 'd', 'e'];
         await demo.save();
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
         let rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
         });
         expect(rows[0].stringArray).toEqual(['a', 'b']);
 
-        await adapter.rxdb.versionManager.history().redo();
+        await adapter.rx.versionManager.history().redo();
         rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demo.id }] }
         });
@@ -1002,7 +1002,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         });
         expect(rows.length).toBe(0);
 
-        await adapter.rxdb.versionManager.history().undo();
+        await adapter.rx.versionManager.history().undo();
         rows = await repo.find({
           where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: demoId }] }
         });
@@ -1016,20 +1016,20 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 18. undo-redo-invalidate-1 — redo 栈失效 (创建新数据)
     // ================================================================
     describe('redo 栈失效 - 创建新数据', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('undo 后创建新数据，之前 undo 的数据不可 redo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const repo = adapter.getRepository(Todo);
 
         const todoA = new Todo();
@@ -1047,12 +1047,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let todos = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
 
-        await rxdb.versionManager.history().undo(1);
+        await rx.versionManager.history().undo(1);
 
         todos = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(2);
 
-        let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(1);
 
         const todoD = new Todo();
@@ -1061,13 +1061,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(0);
 
         todos = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
 
-        await rxdb.versionManager.history().redo(1);
+        await rx.versionManager.history().redo(1);
 
         todos = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(todos.length).toBe(3);
@@ -1078,20 +1078,20 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 19. undo-redo-invalidate-2 — redo 栈失效 (多次 undo)
     // ================================================================
     describe('redo 栈失效 - 多次 undo 后创建新数据', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('undo 多次后创建新数据，所有 undo 的数据都不可 redo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const repo = adapter.getRepository(Todo);
 
         const titles = ['A', 'B', 'C', 'D'];
@@ -1104,12 +1104,12 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         let result = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(result.length).toBe(4);
 
-        await rxdb.versionManager.history().undo(2);
+        await rx.versionManager.history().undo(2);
 
         result = await repo.find({ where: { combinator: 'and', rules: [] } });
         expect(result.length).toBe(2);
 
-        let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(2);
 
         const todoE = new Todo();
@@ -1118,7 +1118,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(0);
 
         result = await repo.find({ where: { combinator: 'and', rules: [] } });
@@ -1130,28 +1130,28 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 20. undo-redo-invalidate-3 — redo 栈失效 (更新数据)
     // ================================================================
     describe('redo 栈失效 - undo 后更新数据', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('undo 后更新数据，redo 栈失效', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
 
         const todoA = new Todo();
         todoA.title = 'Todo A';
         await todoA.save();
 
-        await rxdb.versionManager.history().undo(1);
+        await rx.versionManager.history().undo(1);
 
-        let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(1);
 
         const todoB = new Todo();
@@ -1160,7 +1160,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(0);
       });
     });
@@ -1169,20 +1169,20 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 21. undo-redo-invalidate-4 — redo 栈失效 (删除数据)
     // ================================================================
     describe('redo 栈失效 - undo 后删除数据', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('undo 后删除数据，redo 栈失效', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const repo = adapter.getRepository(Todo);
 
         const todoA = new Todo();
@@ -1193,9 +1193,9 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         todoB.title = 'Todo B';
         await todoB.save();
 
-        await rxdb.versionManager.history().undo(1);
+        await rx.versionManager.history().undo(1);
 
-        let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(1);
 
         const todos = await repo.find({ where: { combinator: 'and', rules: [] } });
@@ -1203,7 +1203,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+        redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
         expect(redoHistories.length).toBe(0);
       });
     });
@@ -1212,21 +1212,21 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 22. undo-redo-observable — Observable 增量计算观察
     // ================================================================
     describe('Observable 增量计算观察', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeEach(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterEach(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('观察 completed 状态变化：创建 → 标记完成 → undo', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         const initialTodo = new Todo();
         initialTodo.title = 'Todo 1';
@@ -1243,7 +1243,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.length).toBe(1);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1256,8 +1256,8 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察完成计数：多次操作 → 多次 undo', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         const todo1 = new Todo();
         todo1.title = 'Todo 1';
@@ -1279,7 +1279,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.length).toBe(2);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1287,7 +1287,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.length).toBe(1);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1300,8 +1300,8 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察总数变化：创建 → undo → redo', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         await adapter.getRepository(Todo).find({ where: { combinator: 'and', rules: [] } });
 
@@ -1326,7 +1326,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.length).toBe(1);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1335,7 +1335,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
               },
               run: async () => {
                 await new Promise(resolve => setTimeout(resolve, 100));
-                await rxdb.versionManager.history().redo();
+                await rx.versionManager.history().redo();
               }
             },
             {
@@ -1348,8 +1348,8 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察 title 值变化：更新 → undo → redo', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         const todo = new Todo();
         todo.title = 'Version 1';
@@ -1375,7 +1375,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.map(t => t.title).sort()).toEqual(['Version 2']);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1384,7 +1384,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
               },
               run: async () => {
                 await new Promise(resolve => setTimeout(resolve, 100));
-                await rxdb.versionManager.history().redo();
+                await rx.versionManager.history().redo();
               }
             },
             {
@@ -1397,8 +1397,8 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察删除操作：创建 → 删除 → undo 恢复', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         const todo = new Todo();
         todo.title = 'To be deleted';
@@ -1423,7 +1423,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.length).toBe(0);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1440,15 +1440,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 23. undo-redo-observable-completed — Observable 观察 completed 状态
     // ================================================================
     describe('Observable 观察 completed 状态', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1457,7 +1457,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察 completed 状态变化：创建 → 标记完成 → undo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
 
         const initialTodo = new Todo();
         initialTodo.title = 'Todo 1';
@@ -1469,7 +1469,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           {
             completedCount: 1,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
             }
           },
           {
@@ -1519,15 +1519,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 24. undo-redo-observable-count —— Observable 计数。
     // ================================================================
     describe('Undo/Redo Observable Count', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1536,7 +1536,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察总数变化：创建 → undo → redo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
 
         let index = 0;
         const actions = [
@@ -1552,14 +1552,14 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           {
             totalCount: 1,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
             }
           },
           {
             totalCount: 0,
             run: async () => {
               await new Promise(resolve => setTimeout(resolve, 100));
-              await rxdb.versionManager.history().redo();
+              await rx.versionManager.history().redo();
             }
           },
           {
@@ -1603,15 +1603,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 25. undo-redo-observable-delete — Observable 观察删除操作
     // ================================================================
     describe('Observable 观察删除操作', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1620,7 +1620,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察删除操作：创建 → 删除 → undo 恢复', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
 
         await adapter.getRepository(Todo).find({ where: { combinator: 'and', rules: [] } });
 
@@ -1645,7 +1645,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           {
             totalCount: 0,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
             }
           },
           {
@@ -1689,15 +1689,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 26. undo-redo-observable-multi — Observable 观察多次操作
     // ================================================================
     describe('Observable 观察多次操作', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1706,7 +1706,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('观察完成计数:多次操作 → 多次 undo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
 
         const todo1 = new Todo();
         todo1.title = 'Todo 1';
@@ -1723,13 +1723,13 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           {
             completedCount: 2,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
             }
           },
           {
             completedCount: 1,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
             }
           },
           {
@@ -1773,21 +1773,21 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 27. undo-redo-observable-title — Observable 观察 title 变化
     // ================================================================
     describe('Observable 观察 title 变化', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeEach(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterEach(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       it('观察 title 值变化：更新 → undo → redo', async () => {
-        const rxdb = adapter.rxdb;
-        const repository = adapter.rxdb.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
+        const rx = adapter.rx;
+        const repository = adapter.rx.entityManager.getRepository(Todo) as Pick<typeof Todo, 'findAll'>;
 
         const todo = new Todo();
         todo.title = 'Version 1';
@@ -1813,7 +1813,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
                 expect(data.map(t => t.title).sort()).toEqual(['Version 2']);
               },
               run: async () => {
-                await rxdb.versionManager.history().undo();
+                await rx.versionManager.history().undo();
               }
             },
             {
@@ -1822,7 +1822,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
               },
               run: async () => {
                 await new Promise(resolve => setTimeout(resolve, 100));
-                await rxdb.versionManager.history().redo();
+                await rx.versionManager.history().redo();
               }
             },
             {
@@ -1839,15 +1839,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 28. undo-redo-toggle-completed-2 — 来回切换 completed 状态 测试 2
     // ================================================================
     describe('来回切换 completed 状态 - Test 2', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1856,7 +1856,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('应该通过 Observable 正确观察 completed 状态的变化', { timeout: SUITE_DEADLINE_MS }, async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const wait = () => new Promise(resolve => setTimeout(resolve, 50));
 
         const todo = new Todo();
@@ -1889,28 +1889,28 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           {
             expectedCompleted: false,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
               await wait();
             }
           },
           {
             expectedCompleted: true,
             run: async () => {
-              await rxdb.versionManager.history().undo();
+              await rx.versionManager.history().undo();
               await wait();
             }
           },
           {
             expectedCompleted: false,
             run: async () => {
-              await rxdb.versionManager.history().redo();
+              await rx.versionManager.history().redo();
               await wait();
             }
           },
           {
             expectedCompleted: true,
             run: async () => {
-              await rxdb.versionManager.history().redo();
+              await rx.versionManager.history().redo();
               await wait();
             }
           },
@@ -1967,15 +1967,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 29. undo-redo-toggle-completed-3 — 来回切换 completed 状态 测试 3
     // ================================================================
     describe('来回切换 completed 状态 - Test 3', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -1984,7 +1984,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('应该正确处理多个 todo 的 completed 状态切换', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const wait = () => new Promise(resolve => setTimeout(resolve, 50));
 
         const todo1 = new Todo({ title: 'Todo 1', completed: false });
@@ -2009,7 +2009,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(2);
 
-        await rxdb.versionManager.history().undo();
+        await rx.versionManager.history().undo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2018,7 +2018,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(1);
 
-        await rxdb.versionManager.history().undo();
+        await rx.versionManager.history().undo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2027,7 +2027,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(0);
 
-        await rxdb.versionManager.history().redo();
+        await rx.versionManager.history().redo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2036,7 +2036,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(1);
 
-        await rxdb.versionManager.history().redo();
+        await rx.versionManager.history().redo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2057,15 +2057,15 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
     // 30. undo-redo-toggle-completed-4 — 来回切换 completed 状态 测试 4
     // ================================================================
     describe('来回切换 completed 状态 - Test 4', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
@@ -2074,7 +2074,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
       });
 
       it('应该在批量更新 completed 后正确 undo/redo', async () => {
-        const rxdb = adapter.rxdb;
+        const rx = adapter.rx;
         const wait = () => new Promise(resolve => setTimeout(resolve, 50));
 
         const todos: Todo[] = [];
@@ -2082,11 +2082,11 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
           const todo = new Todo({ title: `Todo ${i}`, completed: false });
           todos.push(todo);
         }
-        await rxdb.entityManager.saveMany(todos);
+        await rx.entityManager.saveMany(todos);
         await wait();
 
         todos.forEach(t => (t.completed = true));
-        await rxdb.entityManager.saveMany(todos);
+        await rx.entityManager.saveMany(todos);
         await wait();
 
         let completedCount = await firstValueFrom(
@@ -2096,7 +2096,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(5);
 
-        await rxdb.versionManager.history().undo();
+        await rx.versionManager.history().undo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2105,7 +2105,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(0);
 
-        await rxdb.versionManager.history().redo();
+        await rx.versionManager.history().redo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({
@@ -2114,7 +2114,7 @@ export function undoRedoSuite(baseFactory: AdapterFactory) {
         );
         expect(completedCount).toBe(5);
 
-        await rxdb.versionManager.history().undo();
+        await rx.versionManager.history().undo();
         await wait();
         completedCount = await firstValueFrom(
           Todo.count({

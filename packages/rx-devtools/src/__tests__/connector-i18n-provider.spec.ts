@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createConnectorProviders } from '../connector-providers.js';
 import type { DevToolsI18nPort } from '../i18n-port.js';
-import { createMockRxDB } from './fixtures/mock-rx.js';
+import { createMockAiaoRx } from './fixtures/mock-rx.js';
 
 const snapshot = { locale: 'en', availableLocales: ['en'], messages: [], missingMessages: [] };
 const setup = (canClearI18nMissing = true) => {
@@ -13,11 +13,15 @@ const setup = (canClearI18nMissing = true) => {
     clearMissingMessages: vi.fn(async () => undefined)
   };
   const emitEvent = vi.fn();
-  const database = createMockRxDB();
+  const database = createMockAiaoRx();
   const providers = createConnectorProviders({
     i18n,
     canClearI18nMissing,
-    database: { getRxDB: () => database, getEntityMetadata: () => ({ name: 'Entity', namespace: 'public' }), emitEvent }
+    database: {
+      getAiaoRx: () => database,
+      getEntityMetadata: () => ({ name: 'Entity', namespace: 'public' }),
+      emitEvent
+    }
   });
   return { providers, i18n, inspection$, emitEvent };
 };

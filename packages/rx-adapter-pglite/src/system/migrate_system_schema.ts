@@ -1,32 +1,32 @@
 import type { EntityMetadata, EntityType } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxMigration,
+  AiaoRxSync,
+  AiaoRxSystemMigrationLockError,
   AmbiguousActiveBranchError,
-  assertSupportedRxDBSystemVersions,
+  assertSupportedAiaoRxSystemVersions,
+  getAiaoRxSystemVersionState,
   getEntityMetadata,
-  getRxDBSystemVersionState,
-  isCurrentRxDBSystemVersion,
+  isCurrentAiaoRxSystemVersion,
   MAIN_BRANCH_ID,
   RX_CHANGE_CODEC_WATERMARK,
   RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_WATERMARK,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBBranch,
-  RxDBChange,
-  RxDBMigration,
-  RxDBSync,
-  RxDBSystemMigrationLockError,
   WorktreeBranchHeldError,
   WorktreeTableSet
 } from '@aiao/rx';
 import { AsyncQueueExecutor } from '@aiao/utils';
 import {
+  AiaoRxAdapterPGliteError,
+  aiaoRxColumnTypeToPGliteType,
+  aiaoRxColumnTypeToPGliteTypeIndexName,
   type EncryptionContext,
   getTableColumnIndexName,
-  quoteIdentifier,
-  RxdbAdapterPGliteError,
-  rxDBColumnTypeToPGliteType,
-  rxDBColumnTypeToPGliteTypeIndexName
+  quoteIdentifier
 } from '../pglite.utils.js';
 import type { IPGliteClient } from '../PGliteClient.js';
 import { getSchemaName, getTableNameByMetadata } from '../table-name-resolver.js';
@@ -64,7 +64,7 @@ const ensureAdditionalColumns = async (
   for (const propertyName of propertyNames) {
     const property = metadata.properties.find(candidate => candidate.name === propertyName);
     if (!property) {
-      throw new RxdbAdapterPGliteError(`${metadata.name} metadata is missing the "${propertyName}" property.`);
+      throw new AiaoRxAdapterPGliteError(`${metadata.name} metadata is missing the "${propertyName}" property.`);
     }
     const columnResult = await tx.query<{ column_name: string }>(
       `SELECT column_name FROM information_schema.columns
@@ -73,7 +73,7 @@ const ensureAdditionalColumns = async (
     );
     if (columnResult.rows.length > 0) continue;
     await tx.query(
-      `ALTER TABLE ${table} ADD COLUMN ${quoteIdentifier(property.columnName)} ${rxDBColumnTypeToPGliteType(property)}`
+      `ALTER TABLE ${table} ADD COLUMN ${quoteIdentifier(property.columnName)} ${aiaoRxColumnTypeToPGliteType(property)}`
     );
   }
 };
@@ -82,7 +82,7 @@ const ensureAdditionalColumns = async (
  * 在既有库上补出 `rxdb_branch.activeKey` 与它那条唯一索引，并把基数收敛到「至多一个 active」。
  *
  * @param tx - 迁移那个事务
- * @param branchMetadata - `RxDBBranch` 的元数据
+ * @param branchMetadata - `AiaoRxBranch` 的元数据
  * @param existingTables - 库里现有的 `namespace\0tableName` 集合
  * @throws {@link AmbiguousActiveBranchError} 库里有多行 `activated` 时；一行都不改，由调用方回滚整条迁移
  * @throws {@link WorktreeBranchHeldError} 主检出位要持有的那一行（停着的分支，零 active 时是 `main`）
@@ -111,7 +111,7 @@ const ensureAdditionalColumns = async (
  * 两条语句都必须在库态已经正确时**一行都不写**。本步骤不只跑在旧库上：水位线是
  * `migrateSystemSchema()` 最后才写的，所以新库第一次 connect() 同样会走完这里。
  * `rxdb_branch` 挂着 `pg_notify` 触发器，把同一个值原样写回去一样会 NOTIFY，异步派发成一条
- * `inversePatch: {}` 的裸 `RxDBBranch` UPDATE 事件混进调用方的事件流——而且没有任何东西会报错。
+ * `inversePatch: {}` 的裸 `AiaoRxBranch` UPDATE 事件混进调用方的事件流——而且没有任何东西会报错。
  *
  * **零 active 且库里连 `main` 行都没有时，这里什么都不建。** 迁移 0004 的不变量是「新库与
  * 升级库逐字段相同」——一个分支行必须连带 `rxdb_commit_branch_ref` 与 `rxdb_working_tree_state`
@@ -129,7 +129,7 @@ const ensureAdditionalColumns = async (
  * 顺延记录见 `requirements/roadmap.md` 的「epic-006 评审顺延的架构项」。
  *
  * 在那之前，改动**必须两端同改**：这一步是 `activeKey` 唯一约束在既有库上的唯一来源
- * （口径见 `packages/rx/src/system/branch.ts` 的 `RxDBBranch` @remarks），一端漏改就意味着
+ * （口径见 `packages/rx/src/system/branch.ts` 的 `AiaoRxBranch` @remarks），一端漏改就意味着
  * 换个后端打开同一个库，「至多一条激活分支」不再成立。
  */
 const ensureBranchActiveKey = async (
@@ -142,7 +142,7 @@ const ensureBranchActiveKey = async (
 
   const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
   if (!activeKeyProperty) {
-    throw new RxdbAdapterPGliteError('RxDBBranch metadata is missing the "activeKey" property.');
+    throw new AiaoRxAdapterPGliteError('RxDBBranch metadata is missing the "activeKey" property.');
   }
   const branchTable = getTableNameByMetadata(branchMetadata, WorktreeTableSet.MAIN);
   const activeKeyColumn = quoteIdentifier(activeKeyProperty.columnName);
@@ -156,7 +156,7 @@ const ensureBranchActiveKey = async (
     // 列类型走与建表同一个 helper：新库与升级库的形状必须逐字节一致，各写一份字面量
     // 不会有编译错误，只会让两条路径悄悄分叉。
     await tx.query(
-      `ALTER TABLE ${branchTable} ADD COLUMN ${activeKeyColumn} ${rxDBColumnTypeToPGliteType(activeKeyProperty)}`
+      `ALTER TABLE ${branchTable} ADD COLUMN ${activeKeyColumn} ${aiaoRxColumnTypeToPGliteType(activeKeyProperty)}`
     );
   }
 
@@ -180,7 +180,7 @@ const ensureBranchActiveKey = async (
   await tx.query(
     `CREATE UNIQUE INDEX IF NOT EXISTS ${quoteIdentifier(
       getTableColumnIndexName(branchMetadata, activeKeyProperty)
-    )} ON ${branchTable}(${activeKeyColumn} ${rxDBColumnTypeToPGliteTypeIndexName(activeKeyProperty)})`
+    )} ON ${branchTable}(${activeKeyColumn} ${aiaoRxColumnTypeToPGliteTypeIndexName(activeKeyProperty)})`
   );
 
   // 两条 UPDATE 都带着「已经对了就别碰」的谓词。清空那条顺便把目标行排除在外——它本来就要被
@@ -214,9 +214,9 @@ const ensureBranchActiveKey = async (
  *
  * @param tx - 迁移那个事务
  * @param host - 实体清单与加密上下文
- * @param branchMetadata - `RxDBBranch` 的元数据
+ * @param branchMetadata - `AiaoRxBranch` 的元数据
  * @param existingTables - 库里现有的 `schema\0tableName` 集合
- * @throws {@link RxdbAdapterPGliteError} 分支表上有认不出的持有键时；一行都不改，由调用方回滚整条迁移
+ * @throws {@link AiaoRxAdapterPGliteError} 分支表上有认不出的持有键时；一行都不改，由调用方回滚整条迁移
  *
  * @remarks
  * 主表集的触发器在前面按主检出位的分支重建；影子表集的触发器同样是旧形状，要按各自的持有分支重建。
@@ -226,7 +226,7 @@ const ensureBranchActiveKey = async (
  * 成员按物理表认：建出来的成员表才重建，建到一半就中断的表集不会在这里撞「表不存在」。
  * 排在 {@link ensureBranchActiveKey} 之后：持有键所在的列是它补出来的。
  *
- * 与 sqlite 侧 `RxDBAdapterSqliteBase.ts` 的同名步骤逐语义对齐，改动两端同改。
+ * 与 sqlite 侧 `AiaoRxAdapterSqliteBase.ts` 的同名步骤逐语义对齐，改动两端同改。
  */
 const rebuildWorktreeTableSetTriggers = async (
   tx: Pick<IPGliteClient, 'query'>,
@@ -245,7 +245,7 @@ const rebuildWorktreeTableSetTriggers = async (
   for (const { id: branchId, activeKey } of holderResult.rows) {
     const suffix = WorktreeTableSet.suffixOfHolderKey(activeKey);
     if (suffix === null) {
-      throw new RxdbAdapterPGliteError(`分支 ${branchId} 上的持有键 ${activeKey} 认不出是哪一套表`);
+      throw new AiaoRxAdapterPGliteError(`分支 ${branchId} 上的持有键 ${activeKey} 认不出是哪一套表`);
     }
     const candidates = WorktreeTableSet.of(suffix, host.entities);
     const members = host.entities.filter(EntityType => {
@@ -276,7 +276,7 @@ const rebuildWorktreeTableSetTriggers = async (
 /**
  * 把系统表升级到当前水位线。
  *
- * `storage-peer` 在事务回调之后抛 {@link RxDBSystemMigrationLockError}：
+ * `storage-peer` 在事务回调之后抛 {@link AiaoRxSystemMigrationLockError}：
  * 对端持有同一份持久化存储时不能在本进程改 schema。
  */
 export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Promise<void> {
@@ -299,13 +299,13 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
           }
         }
 
-        const migrationMetadata = getEntityMetadata(RxDBMigration);
+        const migrationMetadata = getEntityMetadata(AiaoRxMigration);
         if (
           !existingTables.has(
             `${getSchemaName(migrationMetadata, WorktreeTableSet.MAIN)}\u0000${migrationMetadata.tableName}`
           )
         ) {
-          throw new RxdbAdapterPGliteError('AiaoRX system migration table is missing.');
+          throw new AiaoRxAdapterPGliteError('AiaoRX system migration table is missing.');
         }
 
         const migrationTable = getTableNameByMetadata(migrationMetadata, WorktreeTableSet.MAIN);
@@ -319,9 +319,9 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
             RX_CHANGE_CODEC_WATERMARK_PREFIX
           ]
         );
-        const state = getRxDBSystemVersionState(watermarkResult.rows.map(row => row.name));
-        assertSupportedRxDBSystemVersions(state);
-        if (isCurrentRxDBSystemVersion(state)) return 'current';
+        const state = getAiaoRxSystemVersionState(watermarkResult.rows.map(row => row.name));
+        assertSupportedAiaoRxSystemVersions(state);
+        if (isCurrentAiaoRxSystemVersion(state)) return 'current';
 
         if (client.hasStoragePeer?.() === true) return 'storage-peer';
 
@@ -330,13 +330,18 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
             `LOCK TABLE ${existingMetadata.map(metadata => getTableNameByMetadata(metadata, WorktreeTableSet.MAIN)).join(', ')} IN ACCESS EXCLUSIVE MODE NOWAIT`
           );
         } catch (cause) {
-          throw new RxDBSystemMigrationLockError(cause);
+          throw new AiaoRxSystemMigrationLockError(cause);
         }
 
-        const changeMetadata = getEntityMetadata(RxDBChange);
+        const changeMetadata = getEntityMetadata(AiaoRxChange);
         await ensureAdditionalColumns(tx, changeMetadata, CHANGE_ADDITIONAL_PROPERTY_NAMES, existingTables);
-        await ensureAdditionalColumns(tx, getEntityMetadata(RxDBSync), SYNC_ADDITIONAL_PROPERTY_NAMES, existingTables);
-        const branchMetadata = getEntityMetadata(RxDBBranch);
+        await ensureAdditionalColumns(
+          tx,
+          getEntityMetadata(AiaoRxSync),
+          SYNC_ADDITIONAL_PROPERTY_NAMES,
+          existingTables
+        );
+        const branchMetadata = getEntityMetadata(AiaoRxBranch);
         let activeBranchId: string = MAIN_BRANCH_ID;
         if (
           existingTables.has(`${getSchemaName(branchMetadata, WorktreeTableSet.MAIN)}\u0000${branchMetadata.tableName}`)
@@ -364,11 +369,11 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         );
         const entityIdType = columnResult.rows[0]?.data_type;
         if (!entityIdType) {
-          throw new RxdbAdapterPGliteError('RxDBChange.entityId column is missing.');
+          throw new AiaoRxAdapterPGliteError('RxDBChange.entityId column is missing.');
         }
         if (entityIdType !== 'text') {
           if (entityIdType !== 'uuid' && entityIdType !== 'character varying') {
-            throw new RxdbAdapterPGliteError(`Unsupported legacy RxDBChange.entityId column type: ${entityIdType}`);
+            throw new AiaoRxAdapterPGliteError(`Unsupported legacy RxDBChange.entityId column type: ${entityIdType}`);
           }
           const changeTable = getTableNameByMetadata(changeMetadata, WorktreeTableSet.MAIN);
           await tx.query(`ALTER TABLE ${changeTable} ALTER COLUMN "entityId" TYPE text USING "entityId"::text`);
@@ -390,7 +395,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         // 并把整个升级卡死。保留最小 id 的那条：它是最先落库的，`executedAt` 也最接近真实执行时刻。
         const nameProperty = migrationMetadata.properties.find(property => property.name === 'name');
         if (!nameProperty) {
-          throw new RxdbAdapterPGliteError('RxDBMigration metadata is missing the "name" property.');
+          throw new AiaoRxAdapterPGliteError('RxDBMigration metadata is missing the "name" property.');
         }
         await tx.query(
           `DELETE FROM ${migrationTable}
@@ -399,7 +404,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         await tx.query(
           `CREATE UNIQUE INDEX IF NOT EXISTS ${quoteIdentifier(
             getTableColumnIndexName(migrationMetadata, nameProperty)
-          )} ON ${migrationTable}("name" ${rxDBColumnTypeToPGliteTypeIndexName(nameProperty)})`
+          )} ON ${migrationTable}("name" ${aiaoRxColumnTypeToPGliteTypeIndexName(nameProperty)})`
         );
 
         await ensureBranchActiveKey(tx, branchMetadata, existingTables);
@@ -416,7 +421,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         return 'migrated';
       });
       if (outcome === 'storage-peer') {
-        throw new RxDBSystemMigrationLockError(new Error('Another PGlite client owns the same persistent storage.'));
+        throw new AiaoRxSystemMigrationLockError(new Error('Another PGlite client owns the same persistent storage.'));
       }
     });
   } finally {

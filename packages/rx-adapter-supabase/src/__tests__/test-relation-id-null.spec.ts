@@ -3,22 +3,22 @@
  * 测试当设置 entity.xxxId = null 时的行为
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
 describe('关系外键设置为 null (Supabase)', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let tablesExist = false;
   let userRepo: SupabaseRepository<typeof User>;
   let idCardRepo: SupabaseRepository<typeof IdCard>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `relation-null-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -28,16 +28,16 @@ describe('关系外键设置为 null (Supabase)', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     userRepo = adapter.getRepository(User) as unknown as SupabaseRepository<typeof User>;

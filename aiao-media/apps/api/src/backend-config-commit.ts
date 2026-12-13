@@ -3,7 +3,7 @@ import type {
   MediaConfigCommitOperation,
   MediaConfigCommitStatus
 } from '@aiao-media/domain';
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 export interface BackendConfigCommitRemote {
@@ -11,15 +11,15 @@ export interface BackendConfigCommitRemote {
   readChanges(commitId: string): Promise<readonly unknown[]>;
 }
 
-/** 后台节点读取投影所需的最小 RxDB 面。 */
+/** 后台节点读取投影所需的最小 AiaoRx 面。 */
 export interface BackendConfigCommitDatabase {
-  readonly entityManager: Pick<RxDB['entityManager'], 'getRepository'>;
+  readonly entityManager: Pick<AiaoRx['entityManager'], 'getRepository'>;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
- * 经后台 RxDB 节点的查询缓存读取提交投影：每次读取都按远端 `updatedAt` 新鲜度回源，
+ * 经后台 AiaoRx 节点的查询缓存读取提交投影：每次读取都按远端 `updatedAt` 新鲜度回源，
  * 因此服务端 RPC 推进的状态与补写的变更行都能被看到。
  */
 export function createBackendConfigCommitRemote(db: BackendConfigCommitDatabase): BackendConfigCommitRemote {

@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { HOME_SPOT } from './maps-places';
@@ -8,8 +8,8 @@ import { MapPlace } from './maps.entities';
 export const MAPS_SEED: DataSeed = {
   domain: 'maps',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const places = executor.getRepository(MapPlace);
-    await places.create(rxdb.entityManager.instantiate(MapPlace, HOME_SPOT));
+    await places.create(rx.entityManager.instantiate(MapPlace, HOME_SPOT));
   }
 };

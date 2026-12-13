@@ -6,7 +6,7 @@
  * 所以不能 `deleteDatabase`——那会把别的库一起删掉。这里照上游 `jDelete` 的键范围按路径删记录。
  */
 
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 
 /** 一个 VFS 的库里，一个路径在各个 store 里占的键范围。 */
 type PathRanges = (path: string) => readonly { readonly store: string; readonly key: IDBValidKey | IDBKeyRange }[];
@@ -42,7 +42,7 @@ const openExisting = (name: string): Promise<IDBDatabase | null> =>
  *
  * @param vfs - VFS 名，即共用 IndexedDB 库的库名
  * @param paths - 文件路径（以 `/` 开头，与 VFS 规范化后的一致）
- * @throws {@link RxDBAdapterSqliteError} 删除事务失败
+ * @throws {@link AiaoRxAdapterSqliteError} 删除事务失败
  */
 export const deleteIdbVfsFiles = async (
   vfs: 'IDBBatchAtomicVFS' | 'IDBMirrorVFS',
@@ -57,8 +57,8 @@ export const deleteIdbVfsFiles = async (
       const tx = db.transaction([...new Set(deletes.map(({ store }) => store))], 'readwrite');
       for (const { store, key } of deletes) tx.objectStore(store).delete(key);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(new RxDBAdapterSqliteError(`IndexedDB VFS ${vfs} 删除记录失败`, { cause: tx.error }));
-      tx.onabort = () => reject(new RxDBAdapterSqliteError(`IndexedDB VFS ${vfs} 删除被中止`, { cause: tx.error }));
+      tx.onerror = () => reject(new AiaoRxAdapterSqliteError(`IndexedDB VFS ${vfs} 删除记录失败`, { cause: tx.error }));
+      tx.onabort = () => reject(new AiaoRxAdapterSqliteError(`IndexedDB VFS ${vfs} 删除被中止`, { cause: tx.error }));
     });
   } finally {
     db.close();

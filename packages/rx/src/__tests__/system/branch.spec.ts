@@ -10,17 +10,17 @@
 import { describe, expect, it } from 'vitest';
 import { PropertyType, RelationKind } from '../../entity/metadata-options.interface.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 
 describe('RxDBBranch', () => {
   describe('实体元数据', () => {
     it('应当定义正确的实体名称', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       expect(meta.name).toBe('RxDBBranch');
     });
 
     it('应当禁用日志', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       expect(meta.log).toBe(false);
     });
 
@@ -31,7 +31,7 @@ describe('RxDBBranch', () => {
       // 「按段读 fromChangeId」。正确走法是四处手写的 parentId 遍历
       // （getPathToRoot / collectBranchChain / sync_branches / remove_branch）。
       // 这条用例锁死它不会被重新挂上 @TreeEntity。
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       expect(meta.repository).toBe('Repository');
       expect(meta.features?.tree).toBeUndefined();
     });
@@ -39,7 +39,7 @@ describe('RxDBBranch', () => {
 
   describe('属性定义', () => {
     it('应当有 id 主键属性', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const idProp = meta.properties.find(p => p.name === 'id');
       expect(idProp).toBeDefined();
       expect((idProp as { primary?: boolean } | undefined)?.primary).toBe(true);
@@ -47,7 +47,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 activated 属性', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const activatedProp = meta.properties.find(p => p.name === 'activated');
       expect(activatedProp).toBeDefined();
       expect(activatedProp?.type).toBe(PropertyType.boolean);
@@ -55,7 +55,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 fromChangeId 属性', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const fromChangeIdProp = meta.properties.find(p => p.name === 'fromChangeId');
       expect(fromChangeIdProp).toBeDefined();
       expect(fromChangeIdProp?.type).toBe(PropertyType.number);
@@ -63,7 +63,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 local 属性', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const localProp = meta.properties.find(p => p.name === 'local');
       expect(localProp).toBeDefined();
       expect(localProp?.type).toBe(PropertyType.boolean);
@@ -71,7 +71,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 remote 属性', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const remoteProp = meta.properties.find(p => p.name === 'remote');
       expect(remoteProp).toBeDefined();
       expect(remoteProp?.type).toBe(PropertyType.boolean);
@@ -79,7 +79,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 createdAt 和 updatedAt 时间戳', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const createdAtProp = meta.properties.find(p => p.name === 'createdAt');
       const updatedAtProp = meta.properties.find(p => p.name === 'updatedAt');
 
@@ -95,7 +95,7 @@ describe('RxDBBranch', () => {
 
   describe('关系定义', () => {
     it('应当有 changes 一对多关系', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const changesRelation = meta.relations.find(r => r.name === 'changes');
       expect(changesRelation).toBeDefined();
       expect(changesRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
@@ -103,7 +103,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 syncs 一对多关系', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const syncsRelation = meta.relations.find(r => r.name === 'syncs');
       expect(syncsRelation).toBeDefined();
       expect(syncsRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
@@ -111,7 +111,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 children 一对多自引用关系', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const childrenRelation = meta.relations.find(r => r.name === 'children');
       expect(childrenRelation).toBeDefined();
       expect(childrenRelation?.kind).toBe(RelationKind.ONE_TO_MANY);
@@ -119,7 +119,7 @@ describe('RxDBBranch', () => {
     });
 
     it('应当有 parent 多对一自引用关系', () => {
-      const meta = getEntityMetadata(RxDBBranch);
+      const meta = getEntityMetadata(AiaoRxBranch);
       const parentRelation = meta.relations.find(r => r.name === 'parent');
       expect(parentRelation).toBeDefined();
       expect(parentRelation?.kind).toBe(RelationKind.MANY_TO_ONE);

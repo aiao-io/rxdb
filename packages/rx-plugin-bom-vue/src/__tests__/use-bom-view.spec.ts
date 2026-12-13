@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { createBomView, type BomViewHandle } from '@aiao/rx-plugin-bom';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -12,8 +12,8 @@ vi.mock('@aiao/rx-plugin-bom', async importOriginal => ({
   createBomView: vi.fn()
 }));
 
-const db = new RxDB({ dbName: 'vue-bom-binding', entities: [], sync: { type: SyncType.None } });
-const otherDb = new RxDB({ dbName: 'vue-bom-binding-other', entities: [], sync: { type: SyncType.None } });
+const db = new AiaoRx({ dbName: 'vue-bom-binding', entities: [], sync: { type: SyncType.None } });
+const otherDb = new AiaoRx({ dbName: 'vue-bom-binding-other', entities: [], sync: { type: SyncType.None } });
 const input: BomViewInput = {
   context: { bomType: 'ebom', orgId: 'X', asOfDate: new Date('2099-01-01T00:00:00Z') },
   target: { parentItemId: 'root' },

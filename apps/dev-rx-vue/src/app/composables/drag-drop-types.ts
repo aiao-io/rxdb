@@ -1,10 +1,10 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 
 export type DropMode = 'before' | 'after' | 'into';
 
 export interface DragDropState {
-  draggedItemId: RxDBEntityId | null;
-  targetItemId: RxDBEntityId | null;
+  draggedItemId: AiaoRxEntityId | null;
+  targetItemId: AiaoRxEntityId | null;
   dropMode: DropMode | null;
   isValidTarget: boolean;
   dragStartTime?: number;

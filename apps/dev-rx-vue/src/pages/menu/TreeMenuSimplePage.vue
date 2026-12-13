@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
-import { useFindAll, useRxDB } from '@aiao/rx-vue';
+import { useFindAll, useAiaoRx } from '@aiao/rx-vue';
 import { useObservable } from '@vueuse/rxjs';
 import {
   ChevronDown,
@@ -26,7 +26,7 @@ import { useDragDrop } from '../../app/composables/useDragDrop';
 import { useTreeMenuStore } from '../../app/composables/useTreeMenuStore';
 import { useShowHistory } from '../../app/composables/useShowHistory';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const { showHistory } = useShowHistory();
 const newTitle = ref('');
@@ -39,12 +39,12 @@ const { value: menus } = toRefs(
   })
 );
 
-const history = computed(() => rxdb.versionManager.history(SortableMenuSimple));
+const history = computed(() => rx.versionManager.history(SortableMenuSimple));
 const histories = useObservable(history.value.histories$, { initialValue: [] });
 const undoCount = useObservable(history.value.undoCount$, { initialValue: 0 });
 const redoCount = useObservable(history.value.redoCount$, { initialValue: 0 });
 
-const store = useTreeMenuStore(menus, rxdb);
+const store = useTreeMenuStore(menus, rx);
 
 const focusMenuTitleInput = () => {
   window.document.getElementById('menu-title-input')?.focus();
@@ -52,7 +52,7 @@ const focusMenuTitleInput = () => {
 
 // Drag and drop
 const dragDrop = useDragDrop<SortableMenuSimple>(menus, {
-  repository: rxdb.entityManager.getRepository(SortableMenuSimple),
+  repository: rx.entityManager.getRepository(SortableMenuSimple),
   guardWrite: store.guardWrite
 });
 

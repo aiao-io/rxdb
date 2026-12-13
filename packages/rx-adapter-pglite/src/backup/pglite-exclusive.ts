@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 import type { EmscriptenFS } from './pglite-data-dir.js';
 
 /**
@@ -18,7 +18,7 @@ export interface PGliteExclusiveInternals {
  *
  * @param runtime - PGlite 实例
  * @returns 带内部件类型的同一实例
- * @throws RxDBBackupError `unsupported_combination` 当前 PGlite 版本缺少所需内部件
+ * @throws AiaoRxBackupError `unsupported_combination` 当前 PGlite 版本缺少所需内部件
  */
 export const requirePGliteExclusiveInternals = <T extends object>(runtime: T): T & PGliteExclusiveInternals => {
   const candidate = runtime as Partial<Record<keyof PGliteExclusiveInternals, unknown>>;
@@ -29,7 +29,7 @@ export const requirePGliteExclusiveInternals = <T extends object>(runtime: T): T
     module?.FS ? undefined : 'Module.FS'
   ].filter((name): name is string => name !== undefined);
   if (missing.length === 0) return runtime as T & PGliteExclusiveInternals;
-  throw new RxDBBackupError(
+  throw new AiaoRxBackupError(
     'unsupported_combination',
     `PGlite backup needs runtime internals this PGlite release lacks`,
     {

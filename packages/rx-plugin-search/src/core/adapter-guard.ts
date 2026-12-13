@@ -31,7 +31,7 @@ export const SUPPORTED_SEARCH_ADAPTERS: ReadonlySet<string> = new Set(
 /**
  * 断言 adapter 能解析到一个可用的搜索后端。
  *
- * @param adapter - `rxdb.config.sync.local.adapter` 读出的 adapter key
+ * @param adapter - `rx.config.sync.local.adapter` 读出的 adapter key
  * @throws {SearchUnsupportedAdapterError} adapter 未配置、未登记或登记为待实测
  */
 export const assertSupportedAdapter = (adapter: string | undefined): void => {

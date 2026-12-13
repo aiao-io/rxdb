@@ -6,7 +6,7 @@
  * `nextSeq` 就知道在途那批落没落。所以这里专门有一条「重复 `seq` 被拒时会话行也不动」。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { afterEach, describe, expect, it } from 'vitest';
 import { eventBytes } from '../markers.js';
@@ -126,7 +126,7 @@ describe('ReplayStore：会话与事件', () => {
 
     expect(await store.getSession(drop)).toBeNull();
     await expect(store.readEvents(drop)).rejects.toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'session_not_found' })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'session_not_found' })
     );
     expect(await store.usage()).toEqual({ bytes: eventBytes(event(0)), sessionCount: 1 });
   });
@@ -209,7 +209,7 @@ describe('ReplayStore：录制库生命周期', () => {
     });
 
     await expect(store.listSessions()).rejects.toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'recording_db_unavailable', cause: boom })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'recording_db_unavailable', cause: boom })
     );
     expect(await store.listSessions()).toEqual([]);
     expect(created).toHaveLength(1);
@@ -218,7 +218,7 @@ describe('ReplayStore：录制库生命周期', () => {
   it('工厂返回的库连不上（没注册适配器）→ recording_db_unavailable', async () => {
     const { factory } = createRecordingDbFactory();
     const store = createStore(entities => {
-      const db: RxDB = factory(entities);
+      const db: AiaoRx = factory(entities);
       db.adapter('pglite', () => Promise.reject(new Error('no storage')));
       return db;
     });
@@ -245,8 +245,8 @@ describe('ReplayStore：两个写入者共用一个录制库', () => {
   /** 两个标签页 = 两个 `ReplayStore`，录制库是同一个（工厂两次都给同一个库）。 */
   const sharedStores = (limits = LIMITS) => {
     const { factory, created } = createRecordingDbFactory();
-    let shared: RxDB | undefined;
-    const createRecordingDb = (entities: Parameters<typeof factory>[0]): RxDB => (shared ??= factory(entities));
+    let shared: AiaoRx | undefined;
+    const createRecordingDb = (entities: Parameters<typeof factory>[0]): AiaoRx => (shared ??= factory(entities));
     const open = () => {
       const store = new ReplayStore({ createRecordingDb, limits });
       stores.push(store);

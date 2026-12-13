@@ -83,15 +83,15 @@ test('核心新增导出是 Commit* / WorkingTree* 前缀时放行', () => {
 });
 
 test('三个 RxDBBranch* 扩展点类型是**逐名登记**的例外，不是放宽前缀', () => {
-  // 例外列成名单而不是加一条 `RxDBBranch` 前缀：加前缀之后，第四个同前缀的名字会静默通过，
-  // 而这三个是插件系统扩展点（与既有 `RxDBBranchCreationContext` 同族），不是工作树契约。
-  const added = ['RxDBBranchSwitchContext', 'RxDBBranchSwitchPreconditions', 'RxDBBranchRemovalContext'];
+  // 例外列成名单而不是加一条 `AiaoRxBranch` 前缀：加前缀之后，第四个同前缀的名字会静默通过，
+  // 而这三个是插件系统扩展点（与既有 `AiaoRxBranchCreationContext` 同族），不是工作树契约。
+  const added = ['AiaoRxBranchSwitchContext', 'AiaoRxBranchSwitchPreconditions', 'AiaoRxBranchRemovalContext'];
   assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);
 
   const problems = auditNaming({
     pkg: 'rx',
-    currentNames: ['RxDBBranchMergeContext'],
-    addedNames: ['RxDBBranchMergeContext']
+    currentNames: ['AiaoRxBranchMergeContext'],
+    addedNames: ['AiaoRxBranchMergeContext']
   });
   assert.equal(problems.length, 1);
 });
@@ -115,7 +115,7 @@ test('US-217 备份契约的核心导出全部逐名登记——基线与导出�
   );
   const added = baseline.entries['.']
     .map(entry => entry.name)
-    .filter(name => /backup|^RxDBRestore|SchemaFingerprint$|^createSha256$|^Sha256Hasher$/i.test(name));
+    .filter(name => /backup|^AiaoRxRestore|SchemaFingerprint$|^createSha256$|^Sha256Hasher$/i.test(name));
 
   assert.equal(added.length, 34);
   assert.deepEqual(auditNaming({ pkg: 'rx', currentNames: added, addedNames: added }), []);

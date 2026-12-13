@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { MEMO_SEED_DATA } from './voice-memos-data';
@@ -8,11 +8,11 @@ import { VoiceMemo } from './voice-memos.entities';
 export const VOICE_MEMOS_SEED: DataSeed = {
   domain: 'voice',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const memos = executor.getRepository(VoiceMemo);
     for (const [position, memo] of MEMO_SEED_DATA.entries())
       await memos.create(
-        rxdb.entityManager.instantiate(VoiceMemo, {
+        rx.entityManager.instantiate(VoiceMemo, {
           title: memo.title,
           recordedLabel: memo.recorded,
           duration: memo.duration,

@@ -2,7 +2,7 @@
 import { getEntityStatus } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { Todo } from '@aiao/rx-test/entities';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { formatErrorMessage, useToast } from '../app/composables/useToast';
 import {
   CheckboxEditorModule,
@@ -47,7 +47,7 @@ ModuleRegistry.registerModules([
   CheckboxEditorModule
 ]);
 
-const rxdb = injectRxDB();
+const rx = injectAiaoRx();
 const { locale, t } = useI18n();
 const { currentThemeIsDark } = useTheme();
 
@@ -76,8 +76,8 @@ const defaultColDef = ref<ColDef<Todo>>({
 const gridOptions = ref<GridOptions<Todo>>({
   onCellValueChanged: event => {
     const updatedData = event.data as Todo;
-    // 保存修改（RxDB 会自动检测变化并更新数据库）
-    rxdb?.entityManager.save(updatedData).catch(err => {
+    // 保存修改（AiaoRx 会自动检测变化并更新数据库）
+    rx?.entityManager.save(updatedData).catch(err => {
       useToast().error(formatErrorMessage('保存 Todo 失败', err));
     });
   }

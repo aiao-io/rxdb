@@ -1,4 +1,4 @@
-import type { RxDBEvent, RxDBEventMap } from '@aiao/rx';
+import type { AiaoRxEvent, AiaoRxEventMap } from '@aiao/rx';
 
 import { EventBuffer } from './buffer.js';
 import {
@@ -28,7 +28,12 @@ import {
 } from './connector-runtime.js';
 import { subscribeOnce, type Subscription } from './connector-subscribe-once.js';
 import { createWindowConnectorTransport, type DevToolsConnectorTransport } from './connector-transport.js';
-import type { DevToolsOptions, DevToolsRxDB, DevToolsVersionManager, GetEntityMetadataFn } from './connector-types.js';
+import type {
+  DevToolsAiaoRx,
+  DevToolsOptions,
+  DevToolsVersionManager,
+  GetEntityMetadataFn
+} from './connector-types.js';
 import { isRecord } from './internal/guards.js';
 import { SequenceGenerator } from './sequence.js';
 import { serialize, serializeDevToolsValue } from './serializer.js';
@@ -52,10 +57,10 @@ import { createDevToolsConnectorEndpoint } from './v2/endpoint.js';
 import type { DevToolsConnectorNegotiationMessage } from './v2/negotiation-connector.js';
 
 export type {
+  DevToolsAiaoRx,
   DevToolsEntityMetadata,
   DevToolsOptions,
   DevToolsProviderOptions,
-  DevToolsRxDB,
   DevToolsVersionManager,
   GetEntityMetadataFn
 } from './connector-types.js';
@@ -99,7 +104,7 @@ const OPAQUE_ORIGIN = 'null' as const;
  * @remarks
  * 只有 `PING` —— 它是「你还在吗」的探活，不读也不改任何东西，而对端在拿到端口之前
  * 只能靠它确认页面已经装了连接器。其余命令一律只认私有端口，从 `window` 来的直接丢弃
- * 并给一次诊断（见 {@link RxDBDevToolsConnector.#warnWindowBusCommand}）。
+ * 并给一次诊断（见 {@link AiaoRxDevToolsConnector.#warnWindowBusCommand}）。
  */
 const WINDOW_BUS_ALLOWED_COMMAND = 'PING' as const satisfies DevToolsCommandMessage['type'];
 
@@ -126,15 +131,15 @@ const BRANCH_ENTITY_NAME = 'RxDBBranch' as const;
 /**
  * AiaoRX DevTools 连接器。
  *
- * 当前协议只支持一个 RxDB 实例；同实例重复初始化是幂等操作。
+ * 当前协议只支持一个 AiaoRx 实例；同实例重复初始化是幂等操作。
  */
 export class DevToolsConnector {
   #options: Required<Omit<DevToolsOptions, 'transport' | 'i18n'>> & Pick<DevToolsOptions, 'transport' | 'i18n'>;
   #connected = false;
   #buffer: EventBuffer;
   #sequence: SequenceGenerator;
-  #rxdbInstance: DevToolsRxDB | null = null;
-  #eventListeners: Map<keyof RxDBEventMap, (event: RxDBEvent) => void> = new Map();
+  #rxInstance: DevToolsAiaoRx | null = null;
+  #eventListeners: Map<keyof AiaoRxEventMap, (event: AiaoRxEvent) => void> = new Map();
   #transport: DevToolsConnectorTransport;
   /** 传输层的入站退订；`null` 表示还没 {@link init}（或已 {@link disconnect}）。 */
   #unsubscribe: (() => void) | null = null;
@@ -206,14 +211,14 @@ export class DevToolsConnector {
   }
 
   /**
-   * 初始化连接器并注册唯一的 RxDB 实例。
+   * 初始化连接器并注册唯一的 AiaoRx 实例。
    *
-   * @param rxdb - 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言
+   * @param rx - 要观测的 AiaoRx 实例；`@aiao/rx` 的 `AiaoRx` 可直接传入，无需断言
    * @param getEntityMetadata - 实体元数据读取函数（通常是 `@aiao/rx` 的
    *   `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、
    *   `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文）
    * @param options - 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。
-   * @throws Error 当已注册了另一个 RxDB 实例时；同实例重复调用是幂等的
+   * @throws Error 当已注册了另一个 AiaoRx 实例时；同实例重复调用是幂等的
    * @throws 由 `getEntityMetadata` 透传 —— 上游 `getEntityMetadata` 对未装饰的类 fail-fast
    *
    * @remarks
@@ -226,40 +231,40 @@ export class DevToolsConnector {
    * 全部由 {@link disconnect} 撤销。
    */
   init(
-    rxdb: DevToolsRxDB,
+    rx: DevToolsAiaoRx,
     getEntityMetadata?: GetEntityMetadataFn,
     options?: Pick<DevToolsOptions, 'i18n' | 'mutationPolicy'>
   ): void {
     if (!this.#options.enabled || typeof window === 'undefined') return;
     if (!this.#assertUsableOrigin()) return;
-    if (this.#rxdbInstance && this.#rxdbInstance !== rxdb) {
+    if (this.#rxInstance && this.#rxInstance !== rx) {
       throw new Error('DevToolsConnector supports a single AiaoRX instance');
     }
     const changed =
       options !== undefined &&
       ((Object.hasOwn(options, 'i18n') && options.i18n !== this.#options.i18n) ||
         (options.mutationPolicy !== undefined && options.mutationPolicy !== this.#options.mutationPolicy));
-    if (this.#rxdbInstance === rxdb && !changed) return;
-    if (this.#rxdbInstance === rxdb) this.disconnect();
+    if (this.#rxInstance === rx && !changed) return;
+    if (this.#rxInstance === rx) this.disconnect();
     if (options) this.#options = { ...this.#options, ...options };
 
-    this.#rxdbInstance = rxdb;
+    this.#rxInstance = rx;
     this.#getEntityMetadata = getEntityMetadata ?? null;
-    this.#entityRegistry = getEntityMetadata ? createEntityRegistry(rxdb, getEntityMetadata) : null;
+    this.#entityRegistry = getEntityMetadata ? createEntityRegistry(rx, getEntityMetadata) : null;
     // 立刻收集一次：`getEntityMetadata` 对未装饰的类抛错，这里让它在 init 上抛，
     // 而不是推迟到第一条事件——那时候异常会淹没在事件转发链里。
     this.#syncEntities();
     this.#setupMessageListener();
     this.#startNegotiation();
     this.#syncGlobalHelper();
-    this.#subscribeToEvents(rxdb);
+    this.#subscribeToEvents(rx);
   }
 
   /**
    * 断开 connector 通信并清理本地监听。
    *
    * @remarks
-   * **不会**调用 `RxDB.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
+   * **不会**调用 `AiaoRx.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
    * 本方法只撤销 {@link init} 的副作用：发一条 `DISCONNECT`、摘掉 message 监听与
    * 全部事件监听、取消在途查询订阅、删掉全局 helper、清空 buffer 并把 sequence 归零。
    * 调用后可以再次 {@link init}（sequence 从 0 重新开始，属于新会话）。
@@ -274,14 +279,14 @@ export class DevToolsConnector {
     this.#transport.closeSessionPort();
     this.#unsubscribe?.();
     this.#unsubscribe = null;
-    if (this.#rxdbInstance) this.#unsubscribeFromEvents(this.#rxdbInstance);
+    if (this.#rxInstance) this.#unsubscribeFromEvents(this.#rxInstance);
     this.#endpoint?.dispose();
     this.#endpoint = null;
     // 端点拆了不等于订阅拆了：v2 的 database provider 自己在实例上挂着监听。
     this.#providers?.dispose();
     this.#providers = null;
 
-    this.#rxdbInstance = null;
+    this.#rxInstance = null;
     this.#getEntityMetadata = null;
     this.#clearEntityInfo();
     this.#clearPendingSubscriptions();
@@ -327,7 +332,7 @@ export class DevToolsConnector {
    * 加密实体在遮罩表里永远缺席 → 字段集算成空 → 密文列原样发上页面消息总线。
    */
   #syncEntities(): EntityIndex {
-    if (!this.#rxdbInstance || !this.#entityRegistry) return EMPTY_ENTITY_INDEX;
+    if (!this.#rxInstance || !this.#entityRegistry) return EMPTY_ENTITY_INDEX;
     return this.#entityRegistry.sync();
   }
 
@@ -406,7 +411,7 @@ export class DevToolsConnector {
     this.#endpoint = null;
     // 端点拆了不等于订阅拆了：v2 的 database provider 自己在实例上挂着监听（与
     // disconnect() 同一条理由）。旧 registry 不 dispose 的话，每次开关 devtools 窗口
-    // 都累积一组 RxDB 监听与一个未释放的快照仓库。
+    // 都累积一组 AiaoRx 监听与一个未释放的快照仓库。
     this.#providers?.dispose();
     this.#providers = null;
     this.#startNegotiation();
@@ -501,7 +506,7 @@ export class DevToolsConnector {
         this.#connected = false;
         break;
       case 'DISCONNECT_RXDB':
-        void this.#handleDisconnectRxdb(message.payload);
+        void this.#handleDisconnectAiaoRx(message.payload);
         break;
       case 'INSPECT_DB':
         this.#handleInspectDb();
@@ -524,8 +529,8 @@ export class DevToolsConnector {
     }
   }
 
-  async #handleDisconnectRxdb(payload: { requestId: string }): Promise<void> {
-    const result = await this.#disconnectRxdbInstance();
+  async #handleDisconnectAiaoRx(payload: { requestId: string }): Promise<void> {
+    const result = await this.#disconnectAiaoRxInstance();
     this.#postMessage(
       createMessage(
         'DISCONNECT_RX_RESULT',
@@ -542,7 +547,7 @@ export class DevToolsConnector {
   }
 
   /**
-   * 断开被观测的 RxDB 实例。
+   * 断开被观测的 AiaoRx 实例。
    *
    * @remarks
    * 并发调用会**合流到同一次断开**：`DISCONNECT_RXDB` 命令、全局 helper 和
@@ -553,7 +558,7 @@ export class DevToolsConnector {
    * 失败（`status === 'failed'`）时清掉闩锁：此时实例与监听按约定被保留，
    * 调用方可以显式重试；成功路径上实例已置空，后续调用走 `not-connected` 快路径。
    */
-  #disconnectRxdbInstance(timeoutMs = 3000): Promise<DisconnectResult> {
+  #disconnectAiaoRxInstance(timeoutMs = 3000): Promise<DisconnectResult> {
     this.#disconnectInFlight ??= this.#runDisconnect(timeoutMs).finally(() => {
       this.#disconnectInFlight = null;
     });
@@ -561,50 +566,50 @@ export class DevToolsConnector {
   }
 
   async #runDisconnect(timeoutMs: number): Promise<DisconnectResult> {
-    const rxdb = this.#rxdbInstance;
-    if (!rxdb) return { success: true, error: null, status: 'not-connected' };
+    const rx = this.#rxInstance;
+    if (!rx) return { success: true, error: null, status: 'not-connected' };
 
-    const result = await this.#disconnectSingleRxdb(rxdb, timeoutMs);
+    const result = await this.#disconnectSingleAiaoRx(rx, timeoutMs);
     if (result.status === 'failed') return result;
 
-    this.#unsubscribeFromEvents(rxdb);
-    if (this.#rxdbInstance === rxdb) this.#rxdbInstance = null;
+    this.#unsubscribeFromEvents(rx);
+    if (this.#rxInstance === rx) this.#rxInstance = null;
     this.#clearEntityInfo();
     this.#clearPendingSubscriptions();
     this.#syncGlobalHelper();
     return result;
   }
 
-  async #disconnectSingleRxdb(rxdb: DevToolsRxDB, timeoutMs: number): Promise<DisconnectResult> {
-    const gracefulError = await this.#tryGracefulDisconnect(rxdb, timeoutMs);
+  async #disconnectSingleAiaoRx(rx: DevToolsAiaoRx, timeoutMs: number): Promise<DisconnectResult> {
+    const gracefulError = await this.#tryGracefulDisconnect(rx, timeoutMs);
     if (gracefulError === null) return { success: true, error: null, status: 'graceful' };
 
-    const forced = await this.#forceReleaseLocalAdapter(rxdb);
+    const forced = await this.#forceReleaseLocalAdapter(rx);
     if (forced.success) return { success: true, error: null, status: 'forced' };
 
     const forceError = forced.error ? `; ${forced.error}` : '';
     return { success: false, error: `${gracefulError}${forceError}`, status: 'failed' };
   }
 
-  async #tryGracefulDisconnect(rxdb: DevToolsRxDB, timeoutMs: number): Promise<string | null> {
-    return tryGracefulDisconnect(() => rxdb.disconnectAll(), timeoutMs);
+  async #tryGracefulDisconnect(rx: DevToolsAiaoRx, timeoutMs: number): Promise<string | null> {
+    return tryGracefulDisconnect(() => rx.disconnectAll(), timeoutMs);
   }
 
   /**
    * 优雅断开失败后的兜底：直接掐掉本地 adapter 持有的 worker 句柄。
    *
    * @remarks
-   * `IRxDBAdapter` 接口本身没有 `options` —— worker 句柄是各 SQLite 适配器
+   * `IAiaoRxAdapter` 接口本身没有 `options` —— worker 句柄是各 SQLite 适配器
    * 私有配置里的可选字段（`rx-adapter-sqlite` / `-sqlite-wasm` 的
    * `workerInstance` / `sharedWorkerInstance`）。因此这里只能在运行时结构性探测，
    * 探不到就如实回 `{ success: false }`，由调用方合成 `status: 'failed'`。
    * 不做任何"假装成功"的兜底：DevTools 报了断开成功而 worker 还活着，
    * 比报失败更糟。
    */
-  async #forceReleaseLocalAdapter(rxdb: DevToolsRxDB): Promise<ForceReleaseResult> {
-    const localAdapterName = rxdb.config.sync.local?.adapter;
+  async #forceReleaseLocalAdapter(rx: DevToolsAiaoRx): Promise<ForceReleaseResult> {
+    const localAdapterName = rx.config.sync.local?.adapter;
     if (!localAdapterName) return { success: false, error: null };
-    return forceReleaseLocalAdapter(() => rxdb.getAdapter(localAdapterName));
+    return forceReleaseLocalAdapter(() => rx.getAdapter(localAdapterName));
   }
 
   #syncGlobalHelper(): void {
@@ -612,17 +617,17 @@ export class DevToolsConnector {
 
     type DevtoolsWindow = Window & {
       [DEVTOOLS_GLOBAL_KEY]?: {
-        disconnectRxdb: (timeoutMs?: number) => Promise<DisconnectResult>;
+        disconnectAiaoRx: (timeoutMs?: number) => Promise<DisconnectResult>;
       };
     };
 
     const devtoolsWindow = window as DevtoolsWindow;
-    if (!this.#rxdbInstance) {
+    if (!this.#rxInstance) {
       delete devtoolsWindow[DEVTOOLS_GLOBAL_KEY];
       return;
     }
     devtoolsWindow[DEVTOOLS_GLOBAL_KEY] = {
-      disconnectRxdb: (timeoutMs?: number) => this.#disconnectRxdbInstance(timeoutMs)
+      disconnectAiaoRx: (timeoutMs?: number) => this.#disconnectAiaoRxInstance(timeoutMs)
     };
   }
 
@@ -732,7 +737,7 @@ export class DevToolsConnector {
     if (getEntityMetadata === null) return {};
     return {
       database: {
-        getRxDB: () => this.#rxdbInstance ?? undefined,
+        getAiaoRx: () => this.#rxInstance ?? undefined,
         getEntityMetadata,
         emitEvent: (eventType, data) => this.#endpoint?.emitEvent(eventType, data)
       }
@@ -745,8 +750,8 @@ export class DevToolsConnector {
   }
 
   #handleInspectDb(): void {
-    const rxdb = this.#rxdbInstance;
-    if (!rxdb || !this.#entityRegistry) {
+    const rx = this.#rxInstance;
+    if (!rx || !this.#entityRegistry) {
       this.#postMessage(createMessage('DB_INFO', 'page-to-devtools', null, this.#sequence.next()));
       this.#postMessage(createMessage('DB_MODEL_INFO', 'page-to-devtools', null, this.#sequence.next()));
       return;
@@ -754,8 +759,8 @@ export class DevToolsConnector {
 
     const entityIndex = this.#syncEntities();
     const dbInfo = {
-      version: rxdb.version,
-      dbName: rxdb.config.dbName,
+      version: rx.version,
+      dbName: rx.config.dbName,
       capabilities: this.#options.capabilities,
       entities: entityIndex.entityInfo.map(info => ({
         name: info.name,
@@ -798,10 +803,10 @@ export class DevToolsConnector {
   }
 
   #handleQueryEntity(payload: QueryEntityPayload): void {
-    const rxdb = this.#rxdbInstance;
-    // 只判「有没有 init 过」。`entityManager` 在真实 `RxDB` 上是构造期就赋值的必填成员，
-    // 再加一层 `!rxdb.entityManager` 是给鸭子类型留的兜底 —— 而 init 的入参现在就是真类型。
-    if (!rxdb) {
+    const rx = this.#rxInstance;
+    // 只判「有没有 init 过」。`entityManager` 在真实 `AiaoRx` 上是构造期就赋值的必填成员，
+    // 再加一层 `!rx.entityManager` 是给鸭子类型留的兜底 —— 而 init 的入参现在就是真类型。
+    if (!rx) {
       this.#replyEntityData(
         payload.entityName,
         'AiaoRX 未初始化',
@@ -842,7 +847,7 @@ export class DevToolsConnector {
       // 必须是 `find` 不是 `findAll`：`findAll` 的选项类型里根本没有 limit，
       // 传进去会被静默忽略 —— DevTools 请求 10 条，整张表被拉进内存并序列化。
       // `find` 会把 limit 归一化后带进查询指纹，真正下发到适配器。
-      const observable = rxdb.entityManager.getRepository(entityType).find({
+      const observable = rx.entityManager.getRepository(entityType).find({
         where: { combinator: 'and', rules: [] },
         orderBy: [{ field: 'id', sort: 'desc' }],
         limit: payload.limit ?? DEFAULT_QUERY_LIMIT
@@ -885,18 +890,18 @@ export class DevToolsConnector {
   }
 
   #queryBranches(): void {
-    const rxdb = this.#rxdbInstance;
+    const rx = this.#rxInstance;
     const { entityInfo, entityTypeMap } = this.#syncEntities();
     const branchKey = resolveEntityKey(entityInfo, BRANCH_ENTITY_NAME).key;
     const branchEntityType = branchKey ? entityTypeMap.get(branchKey) : undefined;
-    if (!rxdb || !branchEntityType) {
+    if (!rx || !branchEntityType) {
       this.#branchQueryInFlight = false;
       this.#postMessage(createMessage('BRANCHES', 'page-to-devtools', [], this.#sequence.next()));
       return;
     }
 
     try {
-      const observable = rxdb.entityManager.getRepository(branchEntityType).find({
+      const observable = rx.entityManager.getRepository(branchEntityType).find({
         where: { combinator: 'and', rules: [] },
         orderBy: [{ field: 'id', sort: 'desc' }],
         limit: BRANCH_QUERY_LIMIT
@@ -947,7 +952,7 @@ export class DevToolsConnector {
    *
    * @remarks
    * 接回调而不是 `versionManager[opName](arg)` 索引式调用：三个方法的返回类型
-   * 并不一致（`createBranch` 回 `Promise<RxDBBranch>`，另两个回 `Promise<void>`），
+   * 并不一致（`createBranch` 回 `Promise<AiaoRxBranch>`，另两个回 `Promise<void>`），
    * 联合索引签名会把它们塌成 `never` 参数。
    *
    * 两个前置失败态都据实报错、都照样刷一次分支列表（面板据此回到真相）：
@@ -955,14 +960,14 @@ export class DevToolsConnector {
    * 后者自 US-025 阶段 C 起是常态而非异常，分支能力本就随插件走。
    */
   #runBranchOp(run: (versionManager: DevToolsVersionManager) => Promise<unknown>, logLabel: string): void {
-    const rxdb = this.#rxdbInstance;
-    if (!rxdb) {
+    const rx = this.#rxInstance;
+    if (!rx) {
       console.error('[AiaoRX DevTools Connector] AiaoRX 未初始化');
       this.#handleGetBranches();
       return;
     }
 
-    const versionManager = rxdb.versionManager;
+    const versionManager = rx.versionManager;
     if (!versionManager) {
       console.error(`[AiaoRX DevTools Connector] ${logLabel} 不可用：宿主未安装 @aiao/rx-plugin-history`);
       this.#handleGetBranches();
@@ -995,33 +1000,33 @@ export class DevToolsConnector {
   }
 
   /**
-   * 订阅 RxDB 事件。
+   * 订阅 AiaoRx 事件。
    *
    * @remarks
    * `none` 档直接返回：该档位的要求不是「拒绝入站命令」而是**零泄漏**——不建订阅、
    * 不写 buffer、不发任何业务数据。只在出站处拦截的话，事件仍会进 buffer，
    * 一条 `HANDSHAKE_ACK` 就能把它们整批冲出去。
    *
-   * @param rxdb - 已注册的实例。
+   * @param rx - 已注册的实例。
    */
-  #subscribeToEvents(rxdb: DevToolsRxDB): void {
+  #subscribeToEvents(rx: DevToolsAiaoRx): void {
     if (this.#options.capabilities === 'none') return;
 
     for (const eventType of RX_EVENT_TYPES) {
-      const listener = (event: RxDBEvent): void => this.#onRxDBEvent(event);
-      rxdb.addEventListener(eventType, listener);
+      const listener = (event: AiaoRxEvent): void => this.#onAiaoRxEvent(event);
+      rx.addEventListener(eventType, listener);
       this.#eventListeners.set(eventType, listener);
     }
   }
 
-  #unsubscribeFromEvents(rxdb: DevToolsRxDB): void {
+  #unsubscribeFromEvents(rx: DevToolsAiaoRx): void {
     for (const [eventType, listener] of this.#eventListeners) {
-      rxdb.removeEventListener(eventType, listener);
+      rx.removeEventListener(eventType, listener);
     }
     this.#eventListeners.clear();
   }
 
-  #onRxDBEvent(event: RxDBEvent): void {
+  #onAiaoRxEvent(event: AiaoRxEvent): void {
     const record = toEventRecord(event);
     const serialized = serialize(maskEncryptedEvent(this.#maskContext(), record), this.#sequence.next());
     if (this.#connected) this.#sendEvent(serialized);
@@ -1038,10 +1043,10 @@ export class DevToolsConnector {
    * 于是任意业务实体的每一次删除都触发一次全表分支查询 ——
    * 批量删 500 条业务数据 = 500 次与分支毫不相干的查询。
    *
-   * 身份判定走 {@link resolveEntityKey} 而不是硬编码 `namespace === 'rxdb'`：
-   * 分支实体的注册身份来自 `rxdb.config.entities` 里那份元数据，
+   * 身份判定走 {@link resolveEntityKey} 而不是硬编码 `namespace === 'rx'`：
+   * 分支实体的注册身份来自 `rx.config.entities` 里那份元数据，
    * 上游改 namespace 时这里自动跟随；同时也支持事件不带 namespace 的场景
-   * （只有一个 `RxDBBranch` 时可无歧义解析）。
+   * （只有一个 `AiaoRxBranch` 时可无歧义解析）。
    */
   #shouldRefreshBranches(event: EventRecord): boolean {
     if (event.type === 'SWITCH_BRANCH_COMMIT') return true;

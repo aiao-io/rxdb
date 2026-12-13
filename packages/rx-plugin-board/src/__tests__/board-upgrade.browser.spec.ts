@@ -1,7 +1,7 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { PropertyType } from '@aiao/rx';
 import { sqliteWasmFactory } from '@aiao/rx-adapter-sqlite-wasm/testing';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -38,14 +38,14 @@ class Note extends EntityBase {
 describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
   it('对照组：同一组实体两次断开重开，每一段的写入都保留', async () => {
     const name = `board-same-${Math.random().toString(36).slice(2)}`;
-    const first = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const first = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note],
       persistent: true,
       dbName: name
     });
     adapters.push(first);
-    await first.rxdb.entityManager.getRepository(Note).create(
-      first.rxdb.entityManager.instantiate(Note, {
+    await first.rx.entityManager.getRepository(Note).create(
+      first.rx.entityManager.instantiate(Note, {
         id: 'd0000000-0000-4000-8000-000000000002',
         title: '对照组笔记',
         sortOrder: 'a0'
@@ -53,19 +53,19 @@ describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
     );
     await first.disconnect();
 
-    const second = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const second = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note],
       persistent: true,
       dbName: name
     });
     adapters.push(second);
     const notes = await firstValueFrom(
-      second.rxdb.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
+      second.rx.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
     );
 
     // 第二段再写一条、断开后第三段读：首段写入与重开后的写入都要跨断开保留
-    await second.rxdb.entityManager.getRepository(Note).create(
-      second.rxdb.entityManager.instantiate(Note, {
+    await second.rx.entityManager.getRepository(Note).create(
+      second.rx.entityManager.instantiate(Note, {
         id: 'd0000000-0000-4000-8000-000000000003',
         title: '第二阶段笔记',
         sortOrder: 'a1'
@@ -73,21 +73,21 @@ describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
     );
     await second.disconnect();
 
-    const third = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const third = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note],
       persistent: true,
       dbName: name
     });
     adapters.push(third);
     const notes3 = await firstValueFrom(
-      third.rxdb.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
+      third.rx.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
     );
     expect(notes.map(note => note.title)).toEqual(['对照组笔记']);
     expect(notes3.map(note => note.title)).toEqual(['对照组笔记', '第二阶段笔记']);
   });
 
   const DB_NAME = `board-upgrade-${Math.random().toString(36).slice(2)}`;
-  const adapters: { disconnect(): Promise<void>; rxdb: RxDB }[] = [];
+  const adapters: { disconnect(): Promise<void>; rx: AiaoRx }[] = [];
 
   afterEach(async () => {
     for (const adapter of adapters.splice(0)) {
@@ -97,15 +97,15 @@ describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
 
   it('旧实体先建库写入，断开后装看板实体重开：旧数据原样、种子可装载、再重开不丢', async () => {
     // 第一段：只有旧实体的库
-    const legacy = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const legacy = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note],
       persistent: true,
       dbName: DB_NAME
     });
     adapters.push(legacy);
-    const legacyRepo = legacy.rxdb.entityManager.getRepository(Note);
+    const legacyRepo = legacy.rx.entityManager.getRepository(Note);
     await legacyRepo.create(
-      legacy.rxdb.entityManager.instantiate(Note, {
+      legacy.rx.entityManager.instantiate(Note, {
         id: 'd0000000-0000-4000-8000-000000000001',
         title: '升级前的旧笔记',
         sortOrder: 'a0'
@@ -114,25 +114,25 @@ describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
     await legacy.disconnect();
 
     // 第二段：装上看板实体与插件重开同一库
-    const upgraded = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const upgraded = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note, Board, Column, Task, BoardLabel, TaskLabel],
-      plugins: [rxDBPluginSearch],
+      plugins: [aiaoRxPluginSearch],
       persistent: true,
       dbName: DB_NAME
     });
     adapters.push(upgraded);
-    const rxdb = upgraded.rxdb;
+    const rx = upgraded.rx;
 
     // 旧数据不受影响
     const notes = await firstValueFrom(
-      rxdb.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
+      rx.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
     );
     expect(notes.map(note => note.title)).toEqual(['升级前的旧笔记']);
 
     // 新实体可用：装载种子
-    await seedReleaseBoardDataset(rxdb);
+    await seedReleaseBoardDataset(rx);
     const columns = await firstValueFrom(
-      rxdb.entityManager
+      rx.entityManager
         .getRepository(Column)
         .find({ where: { combinator: 'and', rules: [{ field: 'boardId', operator: '=', value: RELEASE_BOARD_ID }] } })
     );
@@ -140,21 +140,21 @@ describe('既有库升级重开（US-534 AC#8 / US-540 AC#7）', () => {
 
     // 重开后实体、顺序与旧数据原样
     await upgraded.disconnect();
-    const reopened = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const reopened = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Note, Board, Column, Task, BoardLabel, TaskLabel],
-      plugins: [rxDBPluginSearch],
+      plugins: [aiaoRxPluginSearch],
       persistent: true,
       dbName: DB_NAME
     });
     adapters.push(reopened);
     const columnsAfter = await firstValueFrom(
-      reopened.rxdb.entityManager
+      reopened.rx.entityManager
         .getRepository(Column)
         .find({ where: { combinator: 'and', rules: [{ field: 'boardId', operator: '=', value: RELEASE_BOARD_ID }] } })
     );
     expect(columnsAfter.map(column => column.title)).toEqual(['To do', 'Doing', 'Done', 'Ideas']);
     const notesAfter = await firstValueFrom(
-      reopened.rxdb.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
+      reopened.rx.entityManager.getRepository(Note).find({ where: { combinator: 'and', rules: [] } })
     );
     expect(notesAfter.map(note => note.title)).toEqual(['升级前的旧笔记']);
   });

@@ -3,32 +3,32 @@
  * `@aiao/rx-plugin-history` —— 历史、撤销重做与分支。
  *
  * @remarks
- * 核心 `@aiao/rx` 只保留**原语**：三张系统表（{@link RxDBBranch} / `RxDBChange` /
- * `RxDBSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
- * 变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的
+ * 核心 `@aiao/rx` 只保留**原语**：三张系统表（{@link AiaoRxBranch} / `AiaoRxChange` /
+ * `AiaoRxSync`）、变更编解码、冲突模型与同步资格判定。原因是这些东西并不属于历史子系统 ——
+ * 变更日志触发器直接写 `branchId`，`AiaoRxChange.branch` 会生成真实的
  * `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。
  *
  * 搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
  *
  * 推拉同步的调度**不在这里**。US-025 阶段 D 之后它住在 `@aiao/rx-plugin-sync`：
- * `rxdb.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，
+ * `rx.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，
  * 反向则没有依赖——本包不认识同步包。
  *
  * @example
  * ```ts
- * import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+ * import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
  *
- * rxdb.use(rxDBPluginHistory);
- * await rxdb.connect();
+ * rx.use(aiaoRxPluginHistory);
+ * await rx.connect();
  *
  * // 撤销重做走作用域 API：无参 = 整库，传实体类 = 该仓储，传实例 = 该行
- * await rxdb.versionManager.history().undo();
+ * await rx.versionManager.history().undo();
  * ```
  */
 export * from './plugin.js';
 // 作用域 undo/redo 撞上跨作用域事务时抛给调用方的结构化错误。
 // 选择谓词（isChangeInScope 等）是 HistoryManager 的内部实现，不进公开 API。
-export { RxDBCrossScopeTransactionError } from './scope-selection.js';
+export { AiaoRxCrossScopeTransactionError } from './scope-selection.js';
 // 切分支事务开始之前一直有写入落进来、重来几次仍对不上现场时抛给调用方：分支未切、零写入，可直接重试
 export { BranchSwitchInterruptedError, MAX_SWITCH_ACTION_ATTEMPTS } from './switch-actions-freshness.js';
 // 实例由插件装配，用户不自己 new，因此只转类型不转类。

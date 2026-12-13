@@ -1,19 +1,19 @@
-import { RxDB, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { push } from '../push.js';
 import { SyncManager } from '../SyncManager.js';
 
 describe('push', () => {
   it('should handle string repositoryFilter (backward compatibility)', async () => {
-    const mockRxDB = {
+    const mockAiaoRx = {
       config: { sync: { remote: { adapter: 'mock-adapter' } } },
       worktreeTableSet: WorktreeTableSet.MAIN,
       dispatchEvent: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     const mockBulkSync = vi.fn().mockResolvedValue({ results: [] });
     const mockVm = {
-      rxdb: mockRxDB,
+      rx: mockAiaoRx,
       bulkSyncInSession: mockBulkSync,
       getCurrentBranch: vi.fn().mockResolvedValue({ id: 'main', activated: true }),
       historyManager: {
@@ -35,15 +35,15 @@ describe('push', () => {
   });
 
   it('should handle RepositoryIdentifier repositoryFilter', async () => {
-    const mockRxDB = {
+    const mockAiaoRx = {
       config: { sync: { remote: { adapter: 'mock-adapter' } } },
       worktreeTableSet: WorktreeTableSet.MAIN,
       dispatchEvent: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     const mockBulkSync = vi.fn().mockResolvedValue({ results: [] });
     const mockVm = {
-      rxdb: mockRxDB,
+      rx: mockAiaoRx,
       bulkSyncInSession: mockBulkSync,
       getCurrentBranch: vi.fn().mockResolvedValue({ id: 'main', activated: true }),
       historyManager: {
@@ -70,15 +70,15 @@ describe('push', () => {
   });
 
   it('should handle mixed repositoryFilter', async () => {
-    const mockRxDB = {
+    const mockAiaoRx = {
       config: { sync: { remote: { adapter: 'mock-adapter' } } },
       worktreeTableSet: WorktreeTableSet.MAIN,
       dispatchEvent: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     const mockBulkSync = vi.fn().mockResolvedValue({ results: [] });
     const mockVm = {
-      rxdb: mockRxDB,
+      rx: mockAiaoRx,
       bulkSyncInSession: mockBulkSync,
       getCurrentBranch: vi.fn().mockResolvedValue({ id: 'main', activated: true }),
       historyManager: {

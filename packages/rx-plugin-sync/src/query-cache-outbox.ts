@@ -9,18 +9,18 @@
  *
  * **为什么不复用 `pushRepository`**：那条路的提交出口是 `remoteAdapter.mergeChanges()`，
  * 而 QueryCache 的远端契约是纯 REST（`create` / `update` / `delete` / `findByIds` /
- * `fetchMetadata`），根本没有 changelog 端点 —— `RxDBAdapterHttp.mergeChanges()` 直接抛
+ * `fetchMetadata`），根本没有 changelog 端点 —— `AiaoRxAdapterHttp.mergeChanges()` 直接抛
  * `HttpChangelogUnsupportedError`。能力矩阵里 `querycache` 的 `push` 保持 `false`、
  * `offlineWrite` 取 `true`，正是为了让调度侧能把这两件事分开派发
  * （见 `sync-type-utils.ts` 的 `SYNC_CAPABILITY_MATRIX`）。
  *
  * 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rxdb_change`，水位线就是
- * `RxDBSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。
+ * `AiaoRxSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。
  * 不同的只有提交动作。
  *
  * **为什么在 sync 插件里**（US-025 阶段 D）：正因为共用那条水位线，它是 changelog 的
  * 第二个消费者，与 push / pull 是同一类东西。按本次拆分的规则「搬走的是消费者，不是
- * 原语」，`rxdb_change` / `RxDBSync` 两张表与它们的解析函数留在核心，读它们的这三个
+ * 原语」，`rxdb_change` / `AiaoRxSync` 两张表与它们的解析函数留在核心，读它们的这三个
  * 入口随本包走。核心侧只剩 `QueryCacheOutboxProvider` 那一个接口 —— `Repository` 建
  * QueryCache 会话时要问一次「谁还占着 id」，由 {@link pendingQueryCacheWriteIds} 应答。
  *
@@ -30,16 +30,21 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxChange,
+  type AiaoRxChangeRuleGroup,
+  AiaoRxError,
+  AiaoRxSync,
   buildOfflineWriteRepositoryRules,
   compactChanges,
   type ConflictResolver,
   type EntityType,
   findCurrentSyncRecord,
+  getAiaoRxChangeKey,
   getCurrentBranch,
   getEntityMetadata,
   getLocalSystemRepositories,
   getOrCreateSyncRecord,
-  getRxDBChangeKey,
   getSyncType,
   type IRepository,
   isNetworkError,
@@ -47,11 +52,6 @@ import {
   LWWConflictResolver,
   type QueryCacheEntity,
   type QueryCacheRemoteAdapter,
-  type RxDB,
-  RxDBChange,
-  type RxDBChangeRuleGroup,
-  RxDBError,
-  RxDBSync,
   type SwitchVersionActions,
   type SwitchVersionChange,
   SYNC_DISABLED_REASON,
@@ -137,7 +137,7 @@ interface OutboxEntry {
    * 冲突的本地侧取**最后一条**而非压缩结果：LWW 比的是 `createdAt`，而压缩结果是一个
    * 合成对象、没有时间戳。取最后一条与拉取路径的 `resolveConflictsAndBuildActions` 一致。
    */
-  lastChange: RxDBChange;
+  lastChange: AiaoRxChange;
   /**
    * 该实体**最早**一条原始变更行的 id。
    *
@@ -199,51 +199,51 @@ const REPLAY_PHASES: readonly ReadonlySet<OutboxKind>[] = [
 ];
 
 /**
- * 正在进行中的 flush，按 `RxDB` 实例 + 仓库分组。
+ * 正在进行中的 flush，按 `AiaoRx` 实例 + 仓库分组。
  *
  * @remarks
  * 恢复连接往往连着来好几个信号（`navigator` 的 `online` 事件、退避探测的第一次成功、
  * 用户手动重试），每个都起一轮 flush 会让同一批变更被并发重放两次 —— 第二轮读到的还是
- * 第一轮尚未推进的水位线。用 `WeakMap` 挂在 `RxDB` 实例上，多实例互不串门，
+ * 第一轮尚未推进的水位线。用 `WeakMap` 挂在 `AiaoRx` 实例上，多实例互不串门，
  * 实例回收时这张表跟着走。
  */
-const inflight = new WeakMap<RxDB, Map<string, Promise<QueryCacheOutboxResult>>>();
+const inflight = new WeakMap<AiaoRx, Map<string, Promise<QueryCacheOutboxResult>>>();
 
 /**
  * 把某个 QueryCache 仓库积压的离线改动重放回远端。
  *
- * @param rxdb - RxDB 实例，用来取分支、本地/远端适配器与实体配置
+ * @param rx - AiaoRx 实例，用来取分支、本地/远端适配器与实体配置
  * @param namespace - 实体命名空间
  * @param entity - 实体名
  * @param options - 可选的冲突解决器；默认 {@link LWWConflictResolver}
  * @returns 本轮的重放结果
- * @throws {@link RxDBError} 该仓库不存在，或它的 `syncType` 不是 `'querycache'`
+ * @throws {@link AiaoRxError} 该仓库不存在，或它的 `syncType` 不是 `'querycache'`
  *
  * @remarks
  * 同一仓库上的并发调用会复用同一个在飞的 Promise（见 {@link inflight}）。
  *
  * **失败即整轮中止、水位线不推进**：REST 没有批级原子性，也没有 per-change 的确认回执。
  * 已经成功发出去的那几条因此会在下一轮被重发 —— 这与 `pushRepository` 在批次中途失败时
- * 的暴露面相同。用一个哨兵值去写 `RxDBChange.remoteId` 能消除重发，但那个字段的语义是
+ * 的暴露面相同。用一个哨兵值去写 `AiaoRxChange.remoteId` 能消除重发，但那个字段的语义是
  * 「本地变更对应的远端 changelog 行」，REST 路径根本没有这个 id，写进去会让
  * `pull-conflict-utils` 与待推计数读到一个不存在的引用。
  *
  * @example
  * ```ts
- * const result = await flushQueryCacheOutbox(rxdb, 'public', 'Recipe');
+ * const result = await flushQueryCacheOutbox(rx, 'public', 'Recipe');
  * if (result.failures.length === 0) {
  *   console.log(`replayed ${result.replayed}, watermark → ${result.watermark}`);
  * }
  * ```
  */
 export function flushQueryCacheOutbox(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string,
   options?: { conflictResolver?: ConflictResolver }
 ): Promise<QueryCacheOutboxResult> {
-  const byRepository = inflight.get(rxdb) ?? new Map<string, Promise<QueryCacheOutboxResult>>();
-  inflight.set(rxdb, byRepository);
+  const byRepository = inflight.get(rx) ?? new Map<string, Promise<QueryCacheOutboxResult>>();
+  inflight.set(rx, byRepository);
 
   const key = `${namespace}:${entity}`;
   const running = byRepository.get(key);
@@ -251,14 +251,11 @@ export function flushQueryCacheOutbox(
     return running;
   }
 
-  const started = runOutboxFlush(
-    rxdb,
-    namespace,
-    entity,
-    options?.conflictResolver ?? new LWWConflictResolver()
-  ).finally(() => {
-    byRepository.delete(key);
-  });
+  const started = runOutboxFlush(rx, namespace, entity, options?.conflictResolver ?? new LWWConflictResolver()).finally(
+    () => {
+      byRepository.delete(key);
+    }
+  );
   byRepository.set(key, started);
   return started;
 }
@@ -277,27 +274,27 @@ const emptyResult = (namespace: string, entity: string): QueryCacheOutboxResult 
 });
 
 async function runOutboxFlush(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string,
   conflictResolver: ConflictResolver
 ): Promise<QueryCacheOutboxResult> {
-  const syncType = resolveQueryCacheSyncType(rxdb, namespace, entity);
+  const syncType = resolveQueryCacheSyncType(rx, namespace, entity);
 
-  const branch = await getCurrentBranch(rxdb, WorktreeTableSet.MAIN);
-  const { adapter } = await getLocalSystemRepositories(rxdb);
+  const branch = await getCurrentBranch(rx, WorktreeTableSet.MAIN);
+  const { adapter } = await getLocalSystemRepositories(rx);
   const localAdapter = adapter as unknown as OutboxLocalAdapter;
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
 
   const repoSync = await getOrCreateSyncRecord(repoSyncRepo, { namespace, entity, branchId: branch.id, syncType }, () =>
-    rxdb.entityManager.instantiate(RxDBSync)
+    rx.entityManager.instantiate(AiaoRxSync)
   );
 
   if (!isRepositorySyncEnabled(repoSync)) {
     return { ...emptyResult(namespace, entity), skipped: SYNC_DISABLED_REASON };
   }
 
-  const changeRepo = localAdapter.getRepository(RxDBChange);
+  const changeRepo = localAdapter.getRepository(AiaoRxChange);
   const pending = await queryOutboxChanges(changeRepo, namespace, entity, branch.id, repoSync.lastPushedChangeId);
   if (pending.length === 0) {
     return emptyResult(namespace, entity);
@@ -317,17 +314,17 @@ async function runOutboxFlush(
   }
 
   // 取适配器走 `remoteAdapter$` 而不是 `getRemoteSystemRepositories()`：后者除了给适配器，
-  // 还会**急切**地建一对 changelog 仓储（`RxDBBranch` / `RxDBChange`），而这正是 QueryCache
-  // 的远端明确不实现的东西 —— `RxDBAdapterHttp.getRepository()` 无条件抛。绕这一道会让
+  // 还会**急切**地建一对 changelog 仓储（`AiaoRxBranch` / `AiaoRxChange`），而这正是 QueryCache
+  // 的远端明确不实现的东西 —— `AiaoRxAdapterHttp.getRepository()` 无条件抛。绕这一道会让
   // 整轮回推在发出第一个请求之前就死掉，本模块开头写明的「不复用 changelog 那条路」
   // 也就名存实亡。
-  const remote = await firstValueFrom(rxdb.remoteAdapter$);
+  const remote = await firstValueFrom(rx.remoteAdapter$);
   const remoteAdapter = remote as unknown as QueryCacheRemoteAdapter;
   // 声明了身份的实例：离线时在某个身份下排进队里的写，不能在换了主人的会话下被重放出去（US-035）。
   // 对不上就在第一个远端请求之前整轮停下，队里的变更与水位线都留在原处，等原来的身份回来再推。
   // 只在整轮开头核对一次：逐条核对抛出时，已经结算的那一段水位来不及落库，下一轮会把它们重放一遍；
   // 而且身份不匹配不是网络问题，不进 `run.failures`，也不上报可达性。
-  await rxdb.assertCallerIdentity(remote);
+  await rx.assertCallerIdentity(remote);
   const run: RunState = {
     ...base,
     compacted: pending.length - entries.length,
@@ -337,11 +334,11 @@ async function runOutboxFlush(
   };
 
   // 远端资源与本地缓存表按 QueryCache 的实体标识定位（非 public 为 `namespace:entity`），与在线读写是同一个；
-  // 本地系统表（`rxdb_change` / `RxDBSync`）的条件仍按独立的 namespace / entity 两列查，不用它。
+  // 本地系统表（`rxdb_change` / `AiaoRxSync`）的条件仍按独立的 namespace / entity 两列查，不用它。
   const identifier = queryCacheEntityIdentifier(namespace, entity);
-  const metadata = await probeRemoteMetadata(remoteAdapter, identifier, entries, rxdb, run);
+  const metadata = await probeRemoteMetadata(remoteAdapter, identifier, entries, rx, run);
   if (metadata) {
-    await replayPhases(entries, metadata, { rxdb, identifier, remoteAdapter, conflictResolver, run });
+    await replayPhases(entries, metadata, { rx, identifier, remoteAdapter, conflictResolver, run });
   }
   await repairLocalCache(localAdapter, remoteAdapter, identifier, run, {
     changeRepo,
@@ -409,7 +406,7 @@ const toResult = (run: RunState): QueryCacheOutboxResult => ({
 /**
  * 数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @returns 待重放的变更行数；没有这类仓库时为 0
  *
  * @remarks
@@ -420,16 +417,16 @@ const toResult = (run: RunState): QueryCacheOutboxResult => ({
  * 与 `HistoryManager.pushableCount$` **不重叠**：那一侧按 `capability.push` 取仓库，
  * 这一侧取它的补集，因此 {@link SyncStateHub} 把两个数直接相加是安全的。
  */
-export async function countQueryCacheOutbox(rxdb: RxDB): Promise<number> {
-  const branch = await getCurrentBranch(rxdb, WorktreeTableSet.MAIN);
-  const { adapter } = await getLocalSystemRepositories(rxdb);
+export async function countQueryCacheOutbox(rx: AiaoRx): Promise<number> {
+  const branch = await getCurrentBranch(rx, WorktreeTableSet.MAIN);
+  const { adapter } = await getLocalSystemRepositories(rx);
   const localAdapter = adapter as unknown as OutboxLocalAdapter;
 
-  const repoSyncs = await localAdapter.getRepository(RxDBSync).find({
+  const repoSyncs = await localAdapter.getRepository(AiaoRxSync).find({
     where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch.id }] }
   });
 
-  const repoRules = buildOfflineWriteRepositoryRules(rxdb.config.entities, rxdb.entitySync, repoSyncs);
+  const repoRules = buildOfflineWriteRepositoryRules(rx.config.entities, rx.entitySync, repoSyncs);
   if (repoRules.length === 0) {
     return 0;
   }
@@ -438,7 +435,7 @@ export async function countQueryCacheOutbox(rxdb: RxDB): Promise<number> {
   // 这一条与 `updatePushableCount` 数的是同一批行、用的是同一套 repoRules 类型，
   // 换一个入口就得给规则加一层断言 —— 那是把两个计数口径的同源关系藏进 cast 里。
   return firstValueFrom(
-    rxdb.entityManager.getRepository(RxDBChange).count({
+    rx.entityManager.getRepository(AiaoRxChange).count({
       where: {
         combinator: 'and',
         rules: [
@@ -458,7 +455,7 @@ export async function countQueryCacheOutbox(rxdb: RxDB): Promise<number> {
 /**
  * 取出某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 命名空间
  * @param entity - 实体名
  * @returns 队列里还没推回远端的那些实体 id；队列为空时是空集
@@ -468,24 +465,24 @@ export async function countQueryCacheOutbox(rxdb: RxDB): Promise<number> {
  * `revertChangeId = null`、水位线之后），因为「谁归队列管」和「谁会被重放」必须是
  * 同一个集合 —— 两边各写一份过滤条件，漂移的那一刻就是数据被误删的那一刻。
  *
- * **不**看 `RxDBSync.enabled`：仓库关掉同步时队列永远不会 flush，那些行于是永远留在本地。
+ * **不**看 `AiaoRxSync.enabled`：仓库关掉同步时队列永远不会 flush，那些行于是永远留在本地。
  * 它们仍然是只有本地有的用户数据，按「远端没返回 = 孤儿」删掉就再也找不回来了。
  *
- * 没有 `RxDBSync` 记录时按「没有水位线」读全量，不新建记录：这是一次纯读，
+ * 没有 `AiaoRxSync` 记录时按「没有水位线」读全量，不新建记录：这是一次纯读，
  * 给一个还没同步过的仓库建记录会凭空多出一条水位线为 0 的同步状态。
  */
 export async function pendingQueryCacheWriteIds(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string
 ): Promise<ReadonlySet<string>> {
-  const branch = await getCurrentBranch(rxdb, WorktreeTableSet.MAIN);
-  const { adapter } = await getLocalSystemRepositories(rxdb);
+  const branch = await getCurrentBranch(rx, WorktreeTableSet.MAIN);
+  const { adapter } = await getLocalSystemRepositories(rx);
   const localAdapter = adapter as unknown as OutboxLocalAdapter;
 
-  const repoSync = await findCurrentSyncRecord(rxdb, namespace, entity, WorktreeTableSet.MAIN);
+  const repoSync = await findCurrentSyncRecord(rx, namespace, entity, WorktreeTableSet.MAIN);
   const pending = await queryOutboxChanges(
-    localAdapter.getRepository(RxDBChange),
+    localAdapter.getRepository(AiaoRxChange),
     namespace,
     entity,
     branch.id,
@@ -498,25 +495,25 @@ export async function pendingQueryCacheWriteIds(
 /**
  * 确认这个仓库确实走 QueryCache，并返回它的 syncType。
  *
- * @throws {@link RxDBError} 实体未注册，或它的 syncType 不是 `'querycache'`
+ * @throws {@link AiaoRxError} 实体未注册，或它的 syncType 不是 `'querycache'`
  *
  * @remarks
  * 拦在最前面而不是让它安静地返回空结果：喂错仓库时，这里的每一步（读 `rxdb_change`、
- * 推进 `RxDBSync` 水位线）都会动到那个仓库**真正的**推送状态 —— 一次 Full 同步仓库的
+ * 推进 `AiaoRxSync` 水位线）都会动到那个仓库**真正的**推送状态 —— 一次 Full 同步仓库的
  * 水位线被 REST 路径推过去，等于把它没推的变更全部标成已推。
  */
-function resolveQueryCacheSyncType(rxdb: RxDB, namespace: string, entity: string): 'querycache' {
-  const EntityType = rxdb.config.entities.find(candidate => {
+function resolveQueryCacheSyncType(rx: AiaoRx, namespace: string, entity: string): 'querycache' {
+  const EntityType = rx.config.entities.find(candidate => {
     const meta = getEntityMetadata(candidate);
     return meta.namespace === namespace && meta.name === entity;
   });
   if (!EntityType) {
-    throw new RxDBError(`Entity not found for QueryCache outbox flush: ${namespace}/${entity}`);
+    throw new AiaoRxError(`Entity not found for QueryCache outbox flush: ${namespace}/${entity}`);
   }
 
-  const syncType = getSyncType(getEntityMetadata(EntityType), rxdb.entitySync);
+  const syncType = getSyncType(getEntityMetadata(EntityType), rx.entitySync);
   if (syncType !== 'querycache') {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `flushQueryCacheOutbox only handles syncType 'querycache'; ${namespace}/${entity} is '${syncType}'. ` +
         `Repositories with a changelog endpoint push through syncManager.push().`
     );
@@ -536,13 +533,13 @@ function resolveQueryCacheSyncType(rxdb: RxDB, namespace: string, entity: string
  * 于是「从未推送过」的仓库永远推不出第一批。
  */
 async function queryOutboxChanges(
-  changeRepo: IRepository<typeof RxDBChange>,
+  changeRepo: IRepository<typeof AiaoRxChange>,
   namespace: string,
   entity: string,
   branchId: string,
   lastPushedChangeId: number | null
-): Promise<RxDBChange[]> {
-  const rules: RxDBChangeRuleGroup['rules'] = [
+): Promise<AiaoRxChange[]> {
+  const rules: AiaoRxChangeRuleGroup['rules'] = [
     { field: 'namespace', operator: '=', value: namespace },
     { field: 'entity', operator: '=', value: entity },
     { field: 'branchId', operator: '=', value: branchId },
@@ -570,10 +567,10 @@ async function queryOutboxChanges(
  * 同一行在离线期间可能被改了很多次，中间态既没人看见过，逐条重放还会把那串往返全部压在
  * 恢复连接的那一瞬间。压缩规则（含「本地新建后删除完全抵消」）复用 `compactChanges`。
  */
-function buildOutboxEntries(pending: RxDBChange[]): OutboxEntry[] {
-  const changesByKey = new Map<string, RxDBChange[]>();
+function buildOutboxEntries(pending: AiaoRxChange[]): OutboxEntry[] {
+  const changesByKey = new Map<string, AiaoRxChange[]>();
   for (const change of pending) {
-    const key = getRxDBChangeKey(change);
+    const key = getAiaoRxChangeKey(change);
     const group = changesByKey.get(key) ?? [];
     group.push(change);
     changesByKey.set(key, group);
@@ -586,7 +583,7 @@ function buildOutboxEntries(pending: RxDBChange[]): OutboxEntry[] {
     for (const [key, action] of map) {
       const group = changesByKey.get(key);
       if (!group?.length) {
-        throw new RxDBError(`Missing source changes for compacted QueryCache action: ${key}`);
+        throw new AiaoRxError(`Missing source changes for compacted QueryCache action: ${key}`);
       }
       const lastChange = group[group.length - 1];
       const minChangeId = group.reduce((min, change) => (change.id < min ? change.id : min), group[0].id);
@@ -637,7 +634,7 @@ async function probeRemoteMetadata(
   remoteAdapter: QueryCacheRemoteAdapter,
   identifier: string,
   entries: OutboxEntry[],
-  rxdb: RxDB,
+  rx: AiaoRx,
   run: RunState
 ): Promise<Map<string, string> | null> {
   const ids = entries.map(entry => entry.entityId);
@@ -652,17 +649,17 @@ async function probeRemoteMetadata(
       );
       for (const row of metadata) found.set(row.id, row.updatedAt);
     } catch (error) {
-      rxdb.reachability.report(error);
+      rx.reachability.report(error);
       run.failures.push({ entityId: null, error: error instanceof Error ? error : new Error(String(error)) });
       return null;
     }
   }
-  rxdb.reachability.report(null);
+  rx.reachability.report(null);
   return found;
 }
 
 interface ReplayContext {
-  rxdb: RxDB;
+  rx: AiaoRx;
   /** 远端资源的实体标识，见 {@link queryCacheEntityIdentifier} */
   identifier: string;
   remoteAdapter: QueryCacheRemoteAdapter;
@@ -702,7 +699,7 @@ async function replayPhases(
  *
  * 残留的一段：同一批里 A、B 两个实体的变更行交错（A₁ B₁ A₂），B 没结算而 A 结算了，
  * 下界被 B₁ 钉住，A₂ 下一轮照样要重判一次。彻底消掉它需要**逐行**的已推标记，而
- * `RxDBChange.remoteId` 的语义是「这条变更是从远端同步过来的」，不是「这条已经推上去了」，
+ * `AiaoRxChange.remoteId` 的语义是「这条变更是从远端同步过来的」，不是「这条已经推上去了」，
  * 借用它会污染拉取侧的判据。真正的出路是加一个属于出站的持久标记 —— 那是一次 schema
  * 变更，不在本次修复的范围里。
  */
@@ -738,7 +735,7 @@ async function settleEntry(
   if (disposition.kind === 'unresolved') {
     run.failures.push({
       entityId: entry.entityId,
-      error: new RxDBError(
+      error: new AiaoRxError(
         `Unsupported conflict resolution '${disposition.resolution}' during QueryCache outbox replay for ` +
           `${entry.key}. Only KEEP_LOCAL and KEEP_REMOTE can be applied over REST verbs.`
       )
@@ -786,16 +783,16 @@ async function decide(
 }
 
 /**
- * 用远端元数据合成一条 `IRxDBChange`，充当冲突的远端侧。
+ * 用远端元数据合成一条 `IAiaoRxChange`，充当冲突的远端侧。
  *
  * @remarks
- * `Conflict` 两侧都要 `IRxDBChange`，而 REST 远端只给得出 `{ id, updatedAt }`。
+ * `Conflict` 两侧都要 `IAiaoRxChange`，而 REST 远端只给得出 `{ id, updatedAt }`。
  * `createdAt` 取远端的 `updatedAt` —— 那是远端这行最后一次被写的时刻，正是 LWW 要比的量。
  * `clientId` 留空：REST 不带写方身份，缺它意味着时间戳打平时 LWW 退回本地优先，
  * 这是解决器已文档化的既有约定（`LWWConflictResolver.resolve`）。
  * `id` 取 0：REST 没有远端变更 id，而本模块不走 `markLocalChangesSuperseded`，没人读它。
  */
-function synthesizeRemoteChange(entry: OutboxEntry, remoteUpdatedAt: string): RxDBChange {
+function synthesizeRemoteChange(entry: OutboxEntry, remoteUpdatedAt: string): AiaoRxChange {
   const timestamp = new Date(remoteUpdatedAt);
   return {
     id: 0,
@@ -808,28 +805,28 @@ function synthesizeRemoteChange(entry: OutboxEntry, remoteUpdatedAt: string): Rx
     inversePatch: null,
     createdAt: timestamp,
     updatedAt: timestamp
-  } as RxDBChange;
+  } as AiaoRxChange;
 }
 
 /** 发一次远端写，并把结果上报给可达性监视器 */
 async function replayEntry(entry: OutboxEntry, verb: RemoteWriteVerb, context: ReplayContext): Promise<void> {
-  const { identifier, remoteAdapter, run, rxdb } = context;
+  const { identifier, remoteAdapter, run, rx } = context;
 
   const write = remoteWrite(remoteAdapter, identifier, entry, verb);
   if (!write) {
     run.failures.push({
       entityId: entry.entityId,
-      error: new RxDBError(`Remote adapter does not support ${verb} operation for ${identifier}`)
+      error: new AiaoRxError(`Remote adapter does not support ${verb} operation for ${identifier}`)
     });
     return;
   }
 
   try {
     await firstValueFrom(write);
-    rxdb.reachability.report(null);
+    rx.reachability.report(null);
     run.replayed += 1;
   } catch (error) {
-    rxdb.reachability.report(error);
+    rx.reachability.report(error);
     run.failures.push({ entityId: entry.entityId, error: error instanceof Error ? error : new Error(String(error)) });
   }
 }
@@ -867,7 +864,7 @@ function remoteWrite(
 
 /** {@link repairLocalCache} 判定「这批 id 里谁被新写盖过」所需的快照上下文 */
 interface RepairSnapshot {
-  changeRepo: IRepository<typeof RxDBChange>;
+  changeRepo: IRepository<typeof AiaoRxChange>;
   /** 本地系统表的条件按独立的 namespace / entity 两列查，不用远端那个实体标识 */
   namespace: string;
   entity: string;
@@ -885,7 +882,7 @@ interface RepairSnapshot {
  * RV-055：`repairLocalCache` 要把 KEEP_REMOTE 判负的那些行覆盖回远端取到的投影，但判负
  * 是对着 `runOutboxFlush` 开头那份 `pending` 快照做的 —— 决定做完、`findByIds` 响应还在
  * 网络上滞留的这段时间里，用户完全可能在同一个实体上又写了一笔离线改动。那次新写有
- * 它自己的 `RxDBChange` 行，而触发器写入的变更 id 是自增的，必然大于本轮快照的
+ * 它自己的 `AiaoRxChange` 行，而触发器写入的变更 id 是自增的，必然大于本轮快照的
  * `maxChangeId`——不用比时间戳（铁律：不用计时式修复），只用这一条单调递增的序号就能
  * 确定「是不是本轮判过负之后才出现的」。命中的那些 id 对应的修复必须跳过：旧判决覆盖
  * 的是「本轮快照里的状态」，而本地此刻的真实状态已经是那笔新写，拿旧判决去盖，等于让

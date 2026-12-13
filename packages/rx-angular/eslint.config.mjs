@@ -38,7 +38,7 @@ export default [
         'error',
         {
           type: 'attribute',
-          prefix: 'rxdb',
+          prefix: 'rx',
           style: 'camelCase'
         }
       ],
@@ -46,7 +46,7 @@ export default [
         'error',
         {
           type: 'element',
-          prefix: 'rxdb',
+          prefix: 'rx',
           style: 'kebab-case'
         }
       ]

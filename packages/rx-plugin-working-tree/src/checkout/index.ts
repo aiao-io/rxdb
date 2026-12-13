@@ -22,7 +22,7 @@ export type {
   WorktreeTransactionRunner,
   WorktreeView
 } from './worktree-manager.js';
-export type { RxDBPluginWorkingTreeOptions, WorktreeAdapterFactory, WorktreeOptions } from './worktree-options.js';
+export type { AiaoRxPluginWorkingTreeOptions, WorktreeAdapterFactory, WorktreeOptions } from './worktree-options.js';
 export { isWorktreeCommitTarget } from './worktree-target.js';
 export type { WorktreeBranchTarget, WorktreeCommitTarget, WorktreeTarget } from './worktree-target.js';
 export { Worktree } from './worktree.entity.js';

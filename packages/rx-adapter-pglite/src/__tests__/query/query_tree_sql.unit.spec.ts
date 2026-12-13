@@ -1,7 +1,8 @@
-import { getEntityMetadata, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rx';
-import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
+import { AiaoRx, AiaoRxError, getEntityMetadata, PropertyType, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree, TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 import { MenuLarge, MenuSimple } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import {
   generate_entity_count_ancestors_sql,
   generate_entity_count_descendants_sql,
@@ -9,7 +10,6 @@ import {
   generate_entity_find_descendants_sql,
   generate_tree_sql
 } from '../../query/query_tree_sql.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 @TreeEntity({
   name: 'PglEncryptedTree',
@@ -18,15 +18,15 @@ import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 })
 class PglEncryptedTree extends TreeAdjacencyListEntityBase {}
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: `tree-sql-${Date.now()}`,
   entities: [MenuSimple, MenuLarge, PglEncryptedTree],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-rxdb.use(rxDBPluginTree);
-rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
-const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+rx.use(aiaoRxPluginTree);
+rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' })).init();
+const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 
 describe('query_tree_sql unit edges', () => {
   const metadata = getEntityMetadata(MenuSimple);
@@ -108,9 +108,9 @@ describe('query_tree_sql unit edges', () => {
   it('level 非法时抛错，绝不把原值拼进 SQL', () => {
     const injection = '1; DROP TABLE menu_simple --' as unknown as number;
 
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: injection })).toThrow(RxDBError);
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: -1 })).toThrow(RxDBError);
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: 1.5 })).toThrow(RxDBError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: injection })).toThrow(AiaoRxError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: -1 })).toThrow(AiaoRxError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: 1.5 })).toThrow(AiaoRxError);
   });
 
   it('defaults parent column when parent relation missing', () => {

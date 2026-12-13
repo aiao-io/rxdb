@@ -50,17 +50,17 @@
 import type { BranchMaterializationPagePayload, EntityManager, TransactionExecutor } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxError,
   branchMaterializationPageFingerprint,
-  RxDB,
-  RxDBBranch,
-  RxDBError,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { Commit } from '../../commit/commit.entity.js';
-import { RxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   appendBranchMaterializationPage,
   beginBranchMaterializationStage,
@@ -106,14 +106,14 @@ const PAGE_COUNT = 3;
 const FROZEN_WATERMARK = { changeId: 100 } as const;
 
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
-function createDatabase(): { database: RxDB; plugin: RxDBPluginWorkingTree } {
-  const database = new RxDB({
+function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
+  const database = new AiaoRx({
     dbName: `rxdb-metadata-only-switch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  const plugin = new RxDBPluginWorkingTree(database);
+  const plugin = new AiaoRxPluginWorkingTree(database);
   database.use(() => plugin);
   database.init();
   return { database, plugin };
@@ -144,8 +144,8 @@ interface BranchSpec {
  * 远端分支那一支的字段取值逐字照抄 `rx-plugin-sync/src/sync-branches.ts` 里
  * `branchRepository.create(...)` 的那七个键——本文件不 import 那个包，理由见 fileoverview。
  */
-function createBranchRow(entityManager: EntityManager, spec: BranchSpec): RxDBBranch {
-  const branch = entityManager.instantiate(RxDBBranch);
+function createBranchRow(entityManager: EntityManager, spec: BranchSpec): AiaoRxBranch {
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = spec.id;
   branch.activated = spec.activated ?? false;
   branch.activeKey = spec.activated === true ? ACTIVE_BRANCH_KEY : null;
@@ -329,7 +329,7 @@ function createScene(
   const probe = createCommitGraphProbe({ rowsAffected: 1 });
 
   probe.seed(
-    RxDBBranch,
+    AiaoRxBranch,
     specs.map(spec => createBranchRow(entityManager, spec))
   );
   probe.seed(
@@ -407,7 +407,7 @@ function createScene(
     refOf: branchId => rowsOf<CommitBranchRef>(CommitBranchRef).find(row => row.id === branchId),
     stateOf: branchId => rowsOf<WorkingTreeState>(WorkingTreeState).find(row => row.id === branchId),
     activeBranchIds: () =>
-      rowsOf<RxDBBranch>(RxDBBranch)
+      rowsOf<AiaoRxBranch>(AiaoRxBranch)
         .filter(row => row.activated)
         .map(row => row.id)
   };
@@ -416,7 +416,7 @@ function createScene(
 
 /** 九张表各自还剩几行；一次读出来才好整份比对，逐张断言会漏掉刚加的第十张表。 */
 const footprintOf = (scene: Scene) => ({
-  branches: scene.probe.rowsOf(RxDBBranch).length,
+  branches: scene.probe.rowsOf(AiaoRxBranch).length,
   refs: scene.probe.rowsOf(CommitBranchRef).length,
   states: scene.probe.rowsOf(WorkingTreeState).length,
   entries: scene.probe.rowsOf(WorkingTreeEntry).length,
@@ -471,7 +471,7 @@ describe('「没有 ref」不等于空历史，也不等于损坏（FR-049）', 
 
     // 把两种成因合流到「都当 metadata-only」上，损坏就此无声：切过去会去拉一份远端 payload，
     // 而这条分支的完整状态本来就在本机。
-    await expect(scene.classify('feature-1')).rejects.toBeInstanceOf(RxDBError);
+    await expect(scene.classify('feature-1')).rejects.toBeInstanceOf(AiaoRxError);
   });
 
   it('本地分支的 ref HEAD 为空时**不**判 metadata-only', async () => {

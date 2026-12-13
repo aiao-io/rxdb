@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { WorktreeTableSet } from '@aiao/rx';
-import type { RxDBBranch } from '@aiao/rx';
+import type { AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { ChevronDown, GitBranch, Pencil, Plus, Trash2 } from '@lucide/vue';
 import DialogShell from './DialogShell.vue';
@@ -13,7 +13,7 @@ const props = defineProps<{
   rows: readonly Worktree[];
   mounted: WorktreeTableSet;
   activeBranch: string;
-  branches: readonly RxDBBranch[];
+  branches: readonly AiaoRxBranch[];
   busy?: boolean;
   createWorktree: (request: { name: string; branchId: string | null }) => Promise<void>;
   renameWorktree: (request: { id: string; name: string }) => Promise<void>;

@@ -125,7 +125,7 @@ vi.mock('@aiao/rx-plugin-working-tree-vue', () => ({
   })
 }));
 vi.mock('@aiao/rx-vue', () => ({
-  useRxDB: () => harness.database,
+  useAiaoRx: () => harness.database,
   useFindAll: () => ({
     value: [
       { id: 'main', activated: true, activeKey: '*active*' },

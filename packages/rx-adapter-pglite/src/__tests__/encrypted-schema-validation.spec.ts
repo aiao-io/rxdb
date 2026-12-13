@@ -1,6 +1,6 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 @Entity({
   name: 'InvalidPGliteEncryptedPrimary',
@@ -8,9 +8,9 @@ import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 })
 class InvalidPGliteEncryptedPrimary extends EntityBase {}
 
-describe('RxDBAdapterPGlite encrypted schema validation', () => {
+describe('AiaoRxAdapterPGlite encrypted schema validation', () => {
   it('rejects an encrypted primary key during connect', async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       context: { userId: 'userId' },
       dbName: `db-invalid-encrypted-${Date.now()}`,
       entities: [InvalidPGliteEncryptedPrimary],
@@ -19,7 +19,7 @@ describe('RxDBAdapterPGlite encrypted schema validation', () => {
         type: SyncType.None
       }
     });
-    const adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    const adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
 
     try {
       await expect(adapter.connect()).rejects.toMatchObject({ code: 'encrypted_pk_forbidden' });

@@ -1,7 +1,7 @@
 import { createSha256, type Sha256Hasher } from '../system/sha256.js';
-import { RxDBBackupError, type RxDBBackupErrorCode } from './backup-error.js';
-import { parseRxDBBackupManifest } from './backup-manifest.js';
-import type { RxDBBackupManifest, RxDBBackupTrailer } from './backup.interface.js';
+import { AiaoRxBackupError, type AiaoRxBackupErrorCode } from './backup-error.js';
+import { parseAiaoRxBackupManifest } from './backup-manifest.js';
+import type { AiaoRxBackupManifest, AiaoRxBackupTrailer } from './backup.interface.js';
 
 /**
  * 单个数据帧的最大载荷（64 KiB）。
@@ -29,7 +29,7 @@ const HEX_64 = /^[0-9a-f]{64}$/;
 /**
  * 归档内一个条目的头。
  */
-export interface RxDBBackupEntryHeader {
+export interface AiaoRxBackupEntryHeader {
   /** 相对引擎数据目录的 POSIX 路径；不以 `/` 开头，不含空段、`.`、`..`、反斜杠或 NUL。 */
   readonly path: string;
   readonly kind: 'file' | 'directory';
@@ -38,25 +38,29 @@ export interface RxDBBackupEntryHeader {
 }
 
 /**
- * {@link RxDBBackupArchiveReader.next} 的产出。
+ * {@link AiaoRxBackupArchiveReader.next} 的产出。
  *
  * @remarks
  * 文件条目之后紧跟若干 `data`，字节数之和等于头里声明的 `size`；`end` 只在结束标记与摘要都校验
  * 通过、且其后再无字节时产出。
  */
-export type RxDBBackupArchiveItem =
-  | { readonly type: 'entry'; readonly header: RxDBBackupEntryHeader }
+export type AiaoRxBackupArchiveItem =
+  | { readonly type: 'entry'; readonly header: AiaoRxBackupEntryHeader }
   | { readonly type: 'data'; readonly bytes: Uint8Array }
-  | { readonly type: 'end'; readonly trailer: RxDBBackupTrailer };
+  | { readonly type: 'end'; readonly trailer: AiaoRxBackupTrailer };
 
 /** 抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let encoder: TextEncoder | undefined;
 let decoder: TextDecoder | undefined;
 
-const backupError = (code: RxDBBackupErrorCode, message: string, field?: string, cause?: unknown): RxDBBackupError =>
-  new RxDBBackupError(code, message, { details: field === undefined ? {} : { field }, cause });
+const backupError = (
+  code: AiaoRxBackupErrorCode,
+  message: string,
+  field?: string,
+  cause?: unknown
+): AiaoRxBackupError => new AiaoRxBackupError(code, message, { details: field === undefined ? {} : { field }, cause });
 
-const corrupt = (field: string, message: string): RxDBBackupError => backupError('corrupt_archive', message, field);
+const corrupt = (field: string, message: string): AiaoRxBackupError => backupError('corrupt_archive', message, field);
 
 const isSafeArchivePath = (path: string): boolean =>
   path.length > 0 &&
@@ -100,8 +104,8 @@ const raceAbort = <T>(promise: Promise<T>, signal: AbortSignal | undefined): Pro
  * @param message - 人读说明
  * @returns 分类后的错误
  */
-export const classifyBackupIoError = (error: unknown, message: string): RxDBBackupError => {
-  if (error instanceof RxDBBackupError) return error;
+export const classifyBackupIoError = (error: unknown, message: string): AiaoRxBackupError => {
+  if (error instanceof AiaoRxBackupError) return error;
   const failure = error as { readonly name?: unknown; readonly code?: unknown } | null | undefined;
   const full = failure?.name === 'QuotaExceededError' || failure?.code === 'ENOSPC' || failure?.code === 'EDQUOT';
   return backupError(full ? 'storage_full' : 'io_error', message, undefined, error);
@@ -126,14 +130,14 @@ const encodeFrame = (type: number, payload: Uint8Array): Uint8Array => {
  *
  * @example
  * ```typescript
- * const writer = new RxDBBackupArchiveWriter(sink.getWriter(), signal);
+ * const writer = new AiaoRxBackupArchiveWriter(sink.getWriter(), signal);
  * await writer.writeManifest(manifest);
  * await writer.beginEntry({ path: 'PG_VERSION', kind: 'file', size: bytes.length });
  * await writer.writeData(bytes);
  * const trailer = await writer.finish();
  * ```
  */
-export class RxDBBackupArchiveWriter {
+export class AiaoRxBackupArchiveWriter {
   readonly #sink: WritableStreamDefaultWriter<Uint8Array>;
   readonly #signal: AbortSignal | undefined;
   readonly #hash: Sha256Hasher = createSha256();
@@ -153,7 +157,7 @@ export class RxDBBackupArchiveWriter {
    *
    * @param manifest - 归档元数据
    */
-  writeManifest(manifest: RxDBBackupManifest): Promise<void> {
+  writeManifest(manifest: AiaoRxBackupManifest): Promise<void> {
     return this.#guard('initial', async () => {
       const frame = encodeFrame(FRAME_MANIFEST, this.#json(manifest));
       const chunk = new Uint8Array(MAGIC.length + frame.length);
@@ -168,7 +172,7 @@ export class RxDBBackupArchiveWriter {
    *
    * @param header - 条目头
    */
-  beginEntry(header: RxDBBackupEntryHeader): Promise<void> {
+  beginEntry(header: AiaoRxBackupEntryHeader): Promise<void> {
     return this.#guard('open', async () => {
       if (this.#remaining > 0) throw this.#misuse('previous file entry is incomplete');
       if (!isSafeArchivePath(header.path)) throw this.#misuse(`unsafe archive path ${JSON.stringify(header.path)}`);
@@ -207,10 +211,14 @@ export class RxDBBackupArchiveWriter {
    *
    * @returns 结束标记内容
    */
-  finish(): Promise<RxDBBackupTrailer> {
+  finish(): Promise<AiaoRxBackupTrailer> {
     return this.#guard('open', async () => {
       if (this.#remaining > 0) throw this.#misuse('last file entry is incomplete');
-      const trailer: RxDBBackupTrailer = { entries: this.#entries, bytes: this.#bytes, sha256: this.#hash.digestHex() };
+      const trailer: AiaoRxBackupTrailer = {
+        entries: this.#entries,
+        bytes: this.#bytes,
+        sha256: this.#hash.digestHex()
+      };
       await this.#emit(encodeFrame(FRAME_TRAILER, this.#json(trailer)), false);
       this.#state = 'finished';
       return trailer;
@@ -245,7 +253,7 @@ export class RxDBBackupArchiveWriter {
     return bytes;
   }
 
-  #misuse(message: string): RxDBBackupError {
+  #misuse(message: string): AiaoRxBackupError {
     return backupError('invalid_state', `Backup archive writer: ${message}`);
   }
 }
@@ -263,7 +271,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-const parseEntryHeader = (payload: Uint8Array): RxDBBackupEntryHeader => {
+const parseEntryHeader = (payload: Uint8Array): AiaoRxBackupEntryHeader => {
   const value = parseJsonFrame(payload, 'entry');
   if (!isRecord(value) || typeof value['path'] !== 'string')
     throw corrupt('entry', 'Backup archive entry header is malformed');
@@ -274,7 +282,7 @@ const parseEntryHeader = (payload: Uint8Array): RxDBBackupEntryHeader => {
   return { path, kind, size };
 };
 
-const parseTrailer = (payload: Uint8Array): RxDBBackupTrailer => {
+const parseTrailer = (payload: Uint8Array): AiaoRxBackupTrailer => {
   const value = parseJsonFrame(payload, 'trailer');
   const valid =
     isRecord(value) &&
@@ -304,7 +312,7 @@ const frameLimit = (type: number): number => {
  * 摘要只有读到结尾才知道，所以 manifest 和数据在校验摘要**之前**就已产出——调用方必须把它们
  * 写进可丢弃的暂存区，等到 `end` 之后才能提交。读取器不取消底层流，由调用方处置。
  */
-export class RxDBBackupArchiveReader {
+export class AiaoRxBackupArchiveReader {
   readonly #source: ReadableStreamDefaultReader<Uint8Array>;
   readonly #signal: AbortSignal | undefined;
   readonly #hash: Sha256Hasher = createSha256();
@@ -313,7 +321,7 @@ export class RxDBBackupArchiveReader {
   #buffered = 0;
   #exhausted = false;
   #state: 'initial' | 'body' | 'ended' | 'failed' = 'initial';
-  #current: { kind: RxDBBackupEntryHeader['kind']; remaining: number } | null = null;
+  #current: { kind: AiaoRxBackupEntryHeader['kind']; remaining: number } | null = null;
   #entries = 0;
   #bytes = 0;
 
@@ -327,7 +335,7 @@ export class RxDBBackupArchiveReader {
    *
    * @returns 结构合格的 manifest
    */
-  readManifest(): Promise<RxDBBackupManifest> {
+  readManifest(): Promise<AiaoRxBackupManifest> {
     return this.#guard('initial', async () => {
       const magic = await this.#readExact(MAGIC.length);
       this.#hash.update(magic);
@@ -335,7 +343,7 @@ export class RxDBBackupArchiveReader {
         throw corrupt('magic', 'Input is not an AiaoRX backup archive');
       const { type, payload } = await this.#readFrame();
       if (type !== FRAME_MANIFEST) throw corrupt('frame', 'Backup archive does not start with a manifest');
-      const manifest = parseRxDBBackupManifest(parseJsonFrame(payload, 'manifest'));
+      const manifest = parseAiaoRxBackupManifest(parseJsonFrame(payload, 'manifest'));
       this.#state = 'body';
       return manifest;
     });
@@ -346,7 +354,7 @@ export class RxDBBackupArchiveReader {
    *
    * @returns 条目头、数据片段或结束
    */
-  next(): Promise<RxDBBackupArchiveItem> {
+  next(): Promise<AiaoRxBackupArchiveItem> {
     return this.#guard('body', async () => {
       const { type, payload } = await this.#readFrame();
       if (type === FRAME_ENTRY) return this.#onEntry(payload);
@@ -356,7 +364,7 @@ export class RxDBBackupArchiveReader {
     });
   }
 
-  #onEntry(payload: Uint8Array): RxDBBackupArchiveItem {
+  #onEntry(payload: Uint8Array): AiaoRxBackupArchiveItem {
     this.#assertCurrentComplete();
     const header = parseEntryHeader(payload);
     if (this.#paths.has(header.path)) throw corrupt('path', `Backup archive contains duplicate path ${header.path}`);
@@ -366,7 +374,7 @@ export class RxDBBackupArchiveReader {
     return { type: 'entry', header };
   }
 
-  #onData(payload: Uint8Array): RxDBBackupArchiveItem {
+  #onData(payload: Uint8Array): AiaoRxBackupArchiveItem {
     if (this.#current?.kind !== 'file') throw corrupt('frame', 'Backup archive data frame outside a file entry');
     if (payload.length > this.#current.remaining)
       throw corrupt('size', 'Backup archive file has more data than declared');
@@ -375,7 +383,7 @@ export class RxDBBackupArchiveReader {
     return { type: 'data', bytes: payload };
   }
 
-  async #onTrailer(payload: Uint8Array): Promise<RxDBBackupArchiveItem> {
+  async #onTrailer(payload: Uint8Array): Promise<AiaoRxBackupArchiveItem> {
     this.#assertCurrentComplete();
     const trailer = parseTrailer(payload);
     if (trailer.sha256 !== this.#hash.digestHex()) throw corrupt('sha256', 'Backup archive checksum mismatch');

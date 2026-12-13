@@ -7,7 +7,7 @@
  * snapshot 场景、VFS 强制——全部由 Rust 侧的 env 面控制，这里剩下的每个值因此都是
  * AC#2 / AC#6 判据的**固定前提**，不做成可配置：
  *
- * 1. **descriptors 镜像真实档**（database: rxdb / files: native-files / settings: sqlite，
+ * 1. **descriptors 镜像真实档**（database: rx / files: native-files / settings: sqlite，
  *    runtime: tauri，限额同 `DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT`）：五类操作在 fake 上走查，
  *    面板看到的能力面与真实档一致，差别只在行为注入。
  * 2. **`database.inspect` 注入平台失败**（rust `NotConnected` → `provider_unavailable`）：

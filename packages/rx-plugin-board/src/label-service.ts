@@ -1,10 +1,10 @@
-import { assertEntityOperationAllowed, type RxDB, type UUID } from '@aiao/rx';
+import { assertEntityOperationAllowed, type AiaoRx, type UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';
 import { TaskLabel } from './entities/task-label.entity.js';
 import { BoardDomainError } from './errors.js';
-import { assertBoardWritable, type BoardHostContext, requireBoardId } from './host-context.js';
+import { assertBoardWritable, requireBoardId, type BoardHostContext } from './host-context.js';
 import { isHexColor } from './label-text-color.js';
 import { readFirst, whereEq } from './query.js';
 import { normalizeBoardTitle } from './title.js';
@@ -30,7 +30,7 @@ export interface LabelDeletePlan {
 /** 板级标签服务：创建 / 改名 / 改色与「确认在事务外、复核在事务内」的删除（见文件头）。 */
 export class BoardLabelService {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext
   ) {}
 
@@ -40,9 +40,9 @@ export class BoardLabelService {
     const name = this.requireLabelName(input.name);
     const color = this.requireLabelColor(input.color);
     await this.assertNameFree(boardId, name);
-    const repository = this.rxdb.entityManager.getRepository(BoardLabel);
+    const repository = this.rx.entityManager.getRepository(BoardLabel);
     try {
-      return await repository.create(this.rxdb.entityManager.instantiate(BoardLabel, { boardId, name, color }));
+      return await repository.create(this.rx.entityManager.instantiate(BoardLabel, { boardId, name, color }));
     } catch (error) {
       // 并发竞态兜底：唯一约束已拒绝，翻查确认后给可判别错误码
       await this.assertNameFree(boardId, name);
@@ -55,14 +55,14 @@ export class BoardLabelService {
     const label = await this.requireLabelInBoard(labelId);
     const next = this.requireLabelName(name);
     await this.assertNameFree(label.boardId, next, labelId);
-    return this.rxdb.entityManager.getRepository(BoardLabel).update(label, { name: next });
+    return this.rx.entityManager.getRepository(BoardLabel).update(label, { name: next });
   }
 
   async recolorLabel(labelId: UUID, color: string): Promise<InstanceType<typeof BoardLabel>> {
     assertBoardWritable(this.ctx());
     const label = await this.requireLabelInBoard(labelId);
     const normalized = this.requireLabelColor(color);
-    return this.rxdb.entityManager.getRepository(BoardLabel).update(label, { color: normalized });
+    return this.rx.entityManager.getRepository(BoardLabel).update(label, { color: normalized });
   }
 
   /** 删除清单：标签与全部关联行（事务外读取）。 */
@@ -70,7 +70,7 @@ export class BoardLabelService {
     assertBoardWritable(this.ctx());
     const label = await this.requireLabelInBoard(labelId);
     const links = await readFirst(
-      this.rxdb.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('labelId', labelId) })
+      this.rx.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('labelId', labelId) })
     );
     return { labelId, labelName: label.name, taskLabelIds: links.map(link => link.id) };
   }
@@ -80,7 +80,7 @@ export class BoardLabelService {
     assertBoardWritable(this.ctx());
     assertEntityOperationAllowed(TaskLabel, 'delete');
     assertEntityOperationAllowed(BoardLabel, 'delete');
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     await adapter.transaction(async executor => {
       const labels = await executor.getRepository(BoardLabel).find({ where: whereEq('id', plan.labelId) });
       if (labels.length === 0) throw new BoardDomainError('confirm_stale', '标签已被删除，清单已过期');
@@ -100,7 +100,7 @@ export class BoardLabelService {
   async listLabels(): Promise<InstanceType<typeof BoardLabel>[]> {
     const boardId = requireBoardId(this.ctx());
     return readFirst(
-      this.rxdb.entityManager.getRepository(BoardLabel).findAll({
+      this.rx.entityManager.getRepository(BoardLabel).findAll({
         where: whereEq('boardId', boardId),
         orderBy: [
           { field: 'createdAt', sort: 'asc' },
@@ -113,7 +113,7 @@ export class BoardLabelService {
   private async requireLabelInBoard(labelId: UUID): Promise<InstanceType<typeof BoardLabel>> {
     const boardId = requireBoardId(this.ctx());
     const found = await readFirst(
-      this.rxdb.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('id', labelId) })
+      this.rx.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('id', labelId) })
     );
     if (found.length === 0) throw new BoardDomainError('label_not_found', `标签不存在：${labelId}`);
     if (found[0].boardId !== boardId) throw new BoardDomainError('cross_board', '标签不属于当前看板');
@@ -122,7 +122,7 @@ export class BoardLabelService {
 
   private async assertNameFree(boardId: UUID, name: string, excludeId?: string): Promise<void> {
     const existing = await readFirst(
-      this.rxdb.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('boardId', boardId) })
+      this.rx.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('boardId', boardId) })
     );
     if (existing.some(label => label.name === name && label.id !== excludeId)) {
       throw new BoardDomainError('duplicate_label', '同板已存在同名标签');

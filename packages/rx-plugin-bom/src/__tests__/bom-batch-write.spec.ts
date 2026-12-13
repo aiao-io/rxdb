@@ -47,7 +47,7 @@ const readColumn = async (adapter: BomTestAdapter, table: string, column: string
 
 /** 一个组织下的颜色特征、红色取值与「颜色 = 红」条件（经单条保存，走完整保存期校验）。 */
 const conditionOf = async (adapter: BomTestAdapter, orgId: string): Promise<BomConfigCondition> => {
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   const char = em.instantiate(BomConfigChar, { orgId, code: '颜色', required: false });
   await char.save();
   await em.instantiate(BomConfigCharValue, { charId: char.id, value: '红' }).save();
@@ -62,7 +62,7 @@ const conditionOf = async (adapter: BomTestAdapter, orgId: string): Promise<BomC
 
 /** 组织 orgId 下一张草稿头（父件、修订与头都经单条保存）。 */
 const draftHeaderOf = async (adapter: BomTestAdapter, orgId: string): Promise<BomHeader> => {
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   const parent = em.instantiate(BomItem, { itemNo: `batch-parent-${rand()}` });
   await parent.save();
   const revision = em.instantiate(BomItemRevision, { itemId: parent.id, revisionNo: 'A' });
@@ -88,7 +88,7 @@ for (const backend of BACKENDS) {
       'saveMany 缺必填扩展属性整批拒绝且一行不落库；合法批次照常提交并规范化 ext',
       () =>
         withAdapter(backend, async adapter => {
-          const em = adapter.rxdb.entityManager;
+          const em = adapter.rx.entityManager;
           await em
             .instantiate(BomAttrDef, {
               code: 'rohs',
@@ -119,7 +119,7 @@ for (const backend of BACKENDS) {
       '同批新建的逻辑行与挂选择条件的发生项互相可见；条件属他组织时整批拒绝',
       () =>
         withAdapter(backend, async adapter => {
-          const em = adapter.rxdb.entityManager;
+          const em = adapter.rx.entityManager;
           const own = await conditionOf(adapter, 'org-batch');
           const foreign = await conditionOf(adapter, 'org-other');
           const header = await draftHeaderOf(adapter, 'org-batch');

@@ -6,7 +6,7 @@
  * 命名与 React / Vue 绑定层一致。
  *
  * @remarks
- * 这四个函数依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)`。
+ * 这四个函数依赖插件注册的 `TreeRepository`，应用必须先 `rx.use(aiaoRxPluginTree)`。
  *
  * @packageDocumentation
  */

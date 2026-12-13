@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDB } from '../../RxDB.js';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import {
@@ -16,11 +16,11 @@ import {
 } from '../../entity/entity.utils.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../../entity/metadata.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('entity.utils', () => {
   @Entity({
@@ -100,9 +100,9 @@ describe('entity.utils', () => {
   }
 
   beforeAll(async () => {
-    // 初始化 RxDB 用于注册实体
-    const rxdb = trackSharedRxDB(
-      new RxDB({
+    // 初始化 AiaoRx 用于注册实体
+    const rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'entity-utils-test',
         entities: [TestEntity, TimestampSentinelEntity, ReentrantChildEntity, ReentrantParentEntity],
         sync: {
@@ -113,7 +113,7 @@ describe('entity.utils', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -142,9 +142,9 @@ describe('entity.utils', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   describe('isEntityInternalName', () => {
@@ -368,7 +368,7 @@ describe('entity.utils', () => {
       // SQLite 建表器译成 strftime。把这个字符串填进 date 属性，等于让一个 Date 列在内存里
       // 装着字符串 'CURRENT_TIMESTAMP'，然后原样送进 INSERT：
       //   - PGlite 直接报 22007 invalid input syntax for type timestamp with time zone，
-      //     `RxDB.connect()` 在建表阶段就炸，整个后端不可用；
+      //     `AiaoRx.connect()` 在建表阶段就炸，整个后端不可用；
       //   - SQLite 是动态类型，照单收下这段文本，读回来 `new Date('CURRENT_TIMESTAMP')`
       //     是 Invalid Date → null，一声不响地丢掉时间戳。
       // 后者才是更坏的一种，所以这条规则必须钉在这一层，而不是让六个适配器各自去认哨兵。

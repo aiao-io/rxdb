@@ -163,7 +163,7 @@ export function runTamperSuite(options: EncryptedSuiteOptions): void {
     });
 
     afterAll(async () => {
-      if (adapter) await adapter.rxdb.disconnectAll();
+      if (adapter) await adapter.rx.disconnectAll();
     });
 
     /**
@@ -221,12 +221,12 @@ export function runTamperSuite(options: EncryptedSuiteOptions): void {
       await seeded.save();
 
       await adapter.query(`UPDATE ${table} SET id = ? WHERE id = ?`, [sharedId, seeded.id]);
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
 
       const moved = await firstValueFrom(entity.get(asUuid(sharedId)));
       moved.creditCardInfo = 'rig-control-plaintext';
       await moved.save();
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
 
       const reread = await firstValueFrom(entity.get(asUuid(sharedId)));
       expect(reread.creditCardInfo).toBe('rig-control-plaintext');
@@ -239,7 +239,7 @@ export function runTamperSuite(options: EncryptedSuiteOptions): void {
       await seedSwapRowSharingId(EncryptedTamperTableSwap, tableSwapTable, rowA.id);
 
       await overwriteCell(adapter, tableSwapTable, 'creditCardInfo', rowA.id, envA);
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
 
       await expectEncryptedRejection(
         () => firstValueFrom(EncryptedTamperTableSwap.get(asUuid(rowA.id))),
@@ -255,7 +255,7 @@ export function runTamperSuite(options: EncryptedSuiteOptions): void {
 
       const donorEnvelope = await readCell(adapter, tableSwapTable, 'creditCardInfo', donorId);
       await overwriteCell(adapter, namespaceSwapTable, 'creditCardInfo', donorId, donorEnvelope);
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
 
       await expectEncryptedRejection(
         () => firstValueFrom(EncryptedTamperNamespaceSwap.get(asUuid(donorId))),

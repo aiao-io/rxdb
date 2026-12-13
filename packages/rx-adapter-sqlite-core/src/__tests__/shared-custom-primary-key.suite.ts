@@ -1,23 +1,23 @@
 import {
+  AiaoRxChange,
   Entity,
   EntityBase,
   PropertyType,
   RelationKind,
-  RxDBChange,
   uuid,
+  type AiaoRx,
+  type AiaoRxEntityId,
   type FindOptions,
   type RelationEntitiesObservable,
   type RelationEntityObservable,
   type RelationExistsRules,
   type RelationStringRules,
   type RuleGroupBase,
-  type RxDB,
-  type RxDBEntityId,
   type StringRules
 } from '@aiao/rx';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db } from './test-utils.js';
 
@@ -39,7 +39,7 @@ const CUSTOM_ID = {
 
 /**
  * 内联测试实体拿不到 `@aiao/rx-client-generator` 的产物，`StringKey<T>` 只认类上真实声明的键，
- * 关系路径（`book.title`）与 EXISTS 字段会被类型挡在门外。这里按 rxdb 系统实体
+ * 关系路径（`book.title`）与 EXISTS 字段会被类型挡在门外。这里按 rx 系统实体
  * （`packages/rx/src/system/types.ts`）的手写惯例，只补本套件用到的那几条规则。
  */
 type CpkTagRuleGroup = RuleGroupBase<typeof CpkTag, 'label', StringRules<CpkTag, 'label'>>;
@@ -83,7 +83,7 @@ class CpkBook extends EntityBase {
   declare notes$: RelationEntitiesObservable<typeof CpkNote>;
   declare static find: {
     (options: FindOptions<typeof CpkBook, CpkBookRuleGroup>): Observable<CpkBook[]>;
-    <T extends EntityBase<RxDBEntityId>>(this: new () => T, options: FindOptions<new () => T>): Observable<T[]>;
+    <T extends EntityBase<AiaoRxEntityId>>(this: new () => T, options: FindOptions<new () => T>): Observable<T[]>;
   };
 }
 
@@ -103,7 +103,7 @@ class CpkNote extends EntityBase {
   declare tags$: RelationEntitiesObservable<typeof CpkTag>;
   declare static find: {
     (options: FindOptions<typeof CpkNote, CpkNoteRuleGroup>): Observable<CpkNote[]>;
-    <T extends EntityBase<RxDBEntityId>>(this: new () => T, options: FindOptions<new () => T>): Observable<T[]>;
+    <T extends EntityBase<AiaoRxEntityId>>(this: new () => T, options: FindOptions<new () => T>): Observable<T[]>;
   };
 }
 
@@ -133,12 +133,12 @@ class CpkSecret extends EntityBase {
 /** 自定义主键列测试：非默认主键列的建表、写入与查询。 */
 export function customPrimaryKeySuite(factory: AdapterFactory) {
   describe.sequential(`自定义主键列 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
-    let rxdb: RxDB;
+    let adapter: AiaoRxAdapterSqliteBase;
+    let rx: AiaoRx;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [CpkBook, CpkNote, CpkTag] });
-      rxdb = adapter.rxdb;
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [CpkBook, CpkNote, CpkTag] });
+      rx = adapter.rx;
     });
 
     beforeEach(async () => await cleanup_db(adapter));
@@ -146,7 +146,7 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
     afterAll(async () => {
       if (adapter) {
         await cleanup_db(adapter);
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -187,10 +187,10 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
 
       first.title = 'cpk-b1x';
       second.title = 'cpk-b2x';
-      await rxdb.entityManager.saveMany([first, second]);
+      await rx.entityManager.saveMany([first, second]);
       expect(await allBookTitles()).toEqual(['cpk-b1x', 'cpk-b2x']);
 
-      await rxdb.entityManager.removeMany([first, second]);
+      await rx.entityManager.removeMany([first, second]);
       expect(await allBookTitles()).toEqual([]);
     });
 
@@ -264,7 +264,7 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
     it('事件：change 表按自定义主键列记录 entityId', async () => {
       const book = await createBook('cpk-d');
       const changes = await firstValueFrom(
-        RxDBChange.find({
+        AiaoRxChange.find({
           where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: 'CpkBook' }] }
         })
       );
@@ -273,14 +273,14 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
 
     it('版本切换：切回旧分支时按自定义主键列回滚', async () => {
       const book = await createBook('cpk-e');
-      await rxdb.versionManager.createBranch('cpk_branch');
-      await rxdb.versionManager.switchBranch('cpk_branch');
+      await rx.versionManager.createBranch('cpk_branch');
+      await rx.versionManager.switchBranch('cpk_branch');
 
       book.title = 'cpk-e-on-branch';
       await book.save();
       const onBranch = await createBook('cpk-e-branch-only');
 
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
       expect((await firstValueFrom(CpkBook.get(book.id))).title).toBe('cpk-e');
       expect(await allBookTitles()).toEqual(['cpk-e']);
@@ -289,12 +289,12 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
   });
 
   describe.sequential(`自定义主键列 + 加密列 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
-    let rxdb: RxDB;
+    let adapter: AiaoRxAdapterSqliteBase;
+    let rx: AiaoRx;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [CpkSecret] });
-      rxdb = adapter.rxdb;
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [CpkSecret] });
+      rx = adapter.rx;
       await adapter.encryption.unlock({ keyBytes: new Uint8Array(32).fill(7) });
     });
 
@@ -303,7 +303,7 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
     afterAll(async () => {
       if (adapter) {
         await cleanup_db(adapter);
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -316,7 +316,7 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
 
     /** 清掉实体缓存再从库里读：缓存里的实例还带着写入时的明文 */
     const readSecrets = async (): Promise<Array<{ id: string; secret: string | null }>> => {
-      rxdb.entityManager.cleanAllCache();
+      rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const rows = await firstValueFrom(
         CpkSecret.find({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'label', sort: 'asc' }] })
@@ -334,7 +334,7 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
     it('批量创建：每行都读回解得开', async () => {
       const first = createSecret('b1', 'secret-b1');
       const second = createSecret('b2', 'secret-b2');
-      await rxdb.entityManager.saveMany([first, second]);
+      await rx.entityManager.saveMany([first, second]);
 
       expect(await readSecrets()).toEqual([
         { id: first.id, secret: 'secret-b1' },
@@ -345,12 +345,12 @@ export function customPrimaryKeySuite(factory: AdapterFactory) {
     it('版本切换重新插回的行：读回解得开', async () => {
       const row = createSecret('c', 'secret-c');
       await row.save();
-      await rxdb.versionManager.createBranch('cpk_secret_branch');
-      await rxdb.versionManager.switchBranch('cpk_secret_branch');
+      await rx.versionManager.createBranch('cpk_secret_branch');
+      await rx.versionManager.switchBranch('cpk_secret_branch');
       await row.remove();
       expect(await readSecrets()).toEqual([]);
 
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
       expect(await readSecrets()).toEqual([{ id: row.id, secret: 'secret-c' }]);
     });

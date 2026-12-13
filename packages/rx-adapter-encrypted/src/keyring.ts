@@ -4,7 +4,7 @@
  * `encrypt` / `decrypt` API。
  */
 
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 import { fromBase64Url, toBase64Url } from './base64url.js';
@@ -96,7 +96,7 @@ export interface EncryptArgs {
   entityNamespace: string;
   tableName: string;
   columnName: string;
-  primaryKey: RxDBEntityId;
+  primaryKey: AiaoRxEntityId;
 }
 
 /**
@@ -107,7 +107,7 @@ export interface DecryptArgs {
   entityNamespace: string;
   tableName: string;
   columnName: string;
-  primaryKey: RxDBEntityId;
+  primaryKey: AiaoRxEntityId;
 }
 
 interface CreateKeyringOptions {

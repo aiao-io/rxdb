@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   CREDENTIALS,
   createWorkingTreeHookStubs,
@@ -6,7 +6,7 @@ import {
   diffWith,
   statusWith
 } from '@aiao/rx-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { act, cleanup, renderHook, type RenderHookOptions } from '@testing-library/react';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,13 +14,13 @@ import { useWorkingTree } from '../use-working-tree.js';
 
 afterEach(cleanup);
 
-const renderSwitchable = (initial: RxDB, options?: Pick<RenderHookOptions<unknown>, 'reactStrictMode'>) => {
+const renderSwitchable = (initial: AiaoRx, options?: Pick<RenderHookOptions<unknown>, 'reactStrictMode'>) => {
   let database = initial;
   const rendered = renderHook(() => useWorkingTree(), {
     ...options,
-    wrapper: ({ children }: PropsWithChildren) => createElement(RxDBProvider, { db: database }, children)
+    wrapper: ({ children }: PropsWithChildren) => createElement(AiaoRxProvider, { db: database }, children)
   });
-  const replace = (next: RxDB): void => {
+  const replace = (next: AiaoRx): void => {
     database = next;
     rendered.rerender();
   };
@@ -32,11 +32,11 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
     first.workingTree.status.mockResolvedValue(statusWith(7));
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
     await act(async () => void (await rendered.result.current.status()));
     expect(rendered.result.current.statusState).toEqual({ phase: 'success', value: statusWith(7) });
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
 
     expect(rendered.result.current.statusState).toEqual({ phase: 'idle' });
     expect(second.workingTree.status).not.toHaveBeenCalled();
@@ -48,11 +48,11 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const pending = deferred<boolean>();
     first.workingTree.isEnabled.mockReturnValue(pending.promise);
     second.workingTree.isEnabled.mockResolvedValue(false);
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
     let running!: Promise<boolean>;
     act(() => void (running = rendered.result.current.isEnabled()));
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
     await act(async () => void (await rendered.result.current.isEnabled()));
     expect(rendered.result.current.isEnabledState).toEqual({ phase: 'success', value: false });
     await act(async () => {
@@ -68,11 +68,11 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
     first.workingTree.diff.mockResolvedValue(diffWith(5));
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
     await act(async () => void (await rendered.result.current.diff()));
     expect(rendered.result.current.diffState).toEqual({ phase: 'success', value: diffWith(5) });
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
 
     expect(rendered.result.current.diffState).toEqual({ phase: 'idle' });
     expect(second.workingTree.diff).not.toHaveBeenCalled();
@@ -86,14 +86,14 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const pendingCommit = deferred<Awaited<ReturnType<typeof first.workingTree.commit>>>();
     first.workingTree.commit.mockReturnValue(pendingCommit.promise);
     second.workingTree.commit.mockResolvedValue({ ok: true, commitId: 'commit-2', changeSetCount: 1, headRevision: 5 });
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
 
     let running!: ReturnType<typeof rendered.result.current.commit>;
     act(() => {
       running = rendered.result.current.commit('旧库提交', { ...CREDENTIALS, authorId: 'alice', operationId: 'op-1' });
     });
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
     expect(rendered.result.current.commitState).toEqual({ phase: 'idle' });
 
     await act(async () => {
@@ -123,11 +123,11 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
     first.workingTree.status.mockResolvedValue(statusWith(4));
-    const rendered = renderSwitchable(first.rxdb, { reactStrictMode: true });
+    const rendered = renderSwitchable(first.rx, { reactStrictMode: true });
     await act(async () => void (await rendered.result.current.status()));
     expect(rendered.result.current.statusState).toEqual({ phase: 'success', value: statusWith(4) });
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
 
     expect(rendered.result.current.statusState).toEqual({ phase: 'idle' });
     expect(second.workingTree.status).not.toHaveBeenCalled();
@@ -138,9 +138,9 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
   it('一次命令都没发起过就换库，不触发多余的状态写入', () => {
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
 
-    rendered.replace(second.rxdb);
+    rendered.replace(second.rx);
 
     expect(rendered.result.current.statusState).toEqual({ phase: 'idle' });
     expect(second.workingTree.status).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const staleStatus = deferred<ReturnType<typeof statusWith>>();
     first.workingTree.isEnabled.mockReturnValueOnce(staleEnabled.promise).mockResolvedValue(false);
     first.workingTree.status.mockReturnValueOnce(staleStatus.promise).mockResolvedValue(statusWith(1));
-    const rendered = renderSwitchable(first.rxdb);
+    const rendered = renderSwitchable(first.rx);
     let enabledRunning!: Promise<boolean>;
     let statusRunning!: Promise<unknown>;
     act(() => {
@@ -163,8 +163,8 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
       statusRunning = rendered.result.current.status();
     });
 
-    rendered.replace(second.rxdb);
-    rendered.replace(first.rxdb);
+    rendered.replace(second.rx);
+    rendered.replace(first.rx);
     await act(async () => {
       await rendered.result.current.isEnabled();
       await rendered.result.current.status();
@@ -188,12 +188,12 @@ describe('切换 provider 后工作树状态归属当前库（RV-069 回归）',
     const second = createWorkingTreeHookStubs();
     const stale = deferred<boolean>();
     first.workingTree.isEnabled.mockReturnValueOnce(stale.promise).mockResolvedValue(false);
-    const rendered = renderSwitchable(first.rxdb, { reactStrictMode: true });
+    const rendered = renderSwitchable(first.rx, { reactStrictMode: true });
     let running!: Promise<boolean>;
     act(() => void (running = rendered.result.current.isEnabled()));
 
-    rendered.replace(second.rxdb);
-    rendered.replace(first.rxdb);
+    rendered.replace(second.rx);
+    rendered.replace(first.rx);
     await act(async () => void (await rendered.result.current.isEnabled()));
     await act(async () => {
       stale.resolve(true);

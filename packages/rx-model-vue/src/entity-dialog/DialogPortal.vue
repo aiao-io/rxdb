@@ -50,7 +50,7 @@ const onOpenChange = (open: boolean): void => {
     :open="true"
     @open-change="onOpenChange"
   >
-    <DialogBackdrop class="rxdb-dialog-overlay" />
+    <DialogBackdrop class="rx-dialog-overlay" />
     <DialogContent
       :aria-labelledby="titleId"
       initial-focus="content"
@@ -64,7 +64,7 @@ const onOpenChange = (open: boolean): void => {
 </template>
 
 <style scoped>
-.rxdb-dialog-overlay {
+.rx-dialog-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;

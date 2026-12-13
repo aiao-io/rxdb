@@ -29,11 +29,11 @@ import { QueryDragDropHandler, QueryGroup, type UIRuleGroup } from '../query-gro
 const EMPTY_FIELDS: FieldMetadata[] = [];
 
 /**
- * RxDB 查询输出格式。
+ * AiaoRx 查询输出格式。
  */
-export interface RxDBQueryOutput<T> {
+export interface AiaoRxQueryOutput<T> {
   combinator: 'and' | 'or';
-  rules: Array<RxDBQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
+  rules: Array<AiaoRxQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
 }
 
 /** {@link QueryBuilder} 的 props。 */
@@ -43,7 +43,7 @@ export interface QueryBuilderProps<T extends object = Record<string, unknown>> {
   /** 字段列表（直接传入，优先于 schema）。 */
   fields?: FieldMetadata[];
   /** 初始查询条件（可选）。 */
-  initialQuery?: RxDBQueryOutput<T>;
+  initialQuery?: AiaoRxQueryOutput<T>;
   /** 最大嵌套层级，缺省 `5`。 */
   maxDepth?: number;
   /** 内容区域最大高度（超出后滚动），支持任意 CSS 长度值，如 `'400px'`、`'50vh'`，缺省 `'80vh'`。 */
@@ -53,7 +53,7 @@ export interface QueryBuilderProps<T extends object = Record<string, unknown>> {
   /** 是否开启分组展开/收起功能，缺省 `true`。 */
   enableCollapse?: boolean;
   /** 查询条件变更事件。 */
-  onQueryChange?: (query: RxDBQueryOutput<T>) => void;
+  onQueryChange?: (query: AiaoRxQueryOutput<T>) => void;
   /** 验证状态变更事件。 */
   onValidationChange?: (result: ValidationResult) => void;
 }
@@ -63,7 +63,7 @@ export interface QueryBuilderProps<T extends object = Record<string, unknown>> {
  * 都没有时为空查询。
  */
 function serviceStartingPoint<T>(
-  replacedQuery: RxDBQueryOutput<T> | undefined,
+  replacedQuery: AiaoRxQueryOutput<T> | undefined,
   snapshot: QueryBuilderRuleGroup<T> | undefined
 ): Pick<QueryBuilderServiceOptions<T>, 'initialQuery' | 'initialState'> {
   if (replacedQuery !== undefined) return { initialQuery: replacedQuery as unknown as RuleGroup<T> };
@@ -144,7 +144,7 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
       if (group === rootGroupRef.current) return;
       rootGroupRef.current = group;
       setRootGroup(group as unknown as UIRuleGroup);
-      onQueryChangeRef.current?.(service.toRxDBQuery() as unknown as RxDBQueryOutput<T>);
+      onQueryChangeRef.current?.(service.toAiaoRxQuery() as unknown as AiaoRxQueryOutput<T>);
     });
     const validationSubscription = service.validation$.subscribe(result => {
       setValidation(result);
@@ -175,7 +175,7 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
     if (!service) return;
     if (initialQuery !== undefined && initialQuery !== lastAppliedInitialQueryRef.current) {
       lastAppliedInitialQueryRef.current = initialQuery;
-      service.fromRxDBQuery(initialQuery as unknown as RuleGroup<T>);
+      service.fromAiaoRxQuery(initialQuery as unknown as RuleGroup<T>);
     }
   }, [initialQuery]);
 

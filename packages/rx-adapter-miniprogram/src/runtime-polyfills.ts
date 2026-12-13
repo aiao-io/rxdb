@@ -220,7 +220,7 @@ function installPolyfills(target: MiniProgramRuntimeGlobal): void {
   }
 }
 
-/** 在加载 RxDB 主包前引导微信小程序运行时；等价于 `prepareMiniProgramHostRuntime(createWechatMiniProgramHost(wx))`。 */
+/** 在加载 AiaoRx 主包前引导微信小程序运行时；等价于 `prepareMiniProgramHostRuntime(createWechatMiniProgramHost(wx))`。 */
 export function prepareMiniProgramRuntime(
   wechat: MiniProgramWechatApi,
   options: PrepareMiniProgramRuntimeOptions = {}
@@ -229,7 +229,7 @@ export function prepareMiniProgramRuntime(
 }
 
 /**
- * 在加载 RxDB 主包前按宿主引导小程序运行时。
+ * 在加载 AiaoRx 主包前按宿主引导小程序运行时。
  *
  * 先调宿主的 `prepareRuntime` 钩子，再装通用 polyfill；缺原生 `crypto.getRandomValues` 时用宿主随机源装一个同步安全随机池；
  * 宿主拿不出随机数就 reject，绝不降级到 `Math.random`。未知平台 id 在申请随机数前失败。

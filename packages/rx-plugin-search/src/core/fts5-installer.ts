@@ -2,8 +2,8 @@
  * FTS5 安装器（pure-logic 模块）
  *
  * 本模块只暴露**纯函数**：从 entity metadata 抽取可搜索字段、计算 schema 签名、
- * 生成迁移记录名。**不涉及任何 SQL 执行 / RxDB adapter 调用**——这些副作用
- * 由后续 `installFtsForEntity()` 层（依赖 RxDB runtime）封装，便于单元化测试与替换。
+ * 生成迁移记录名。**不涉及任何 SQL 执行 / AiaoRx adapter 调用**——这些副作用
+ * 由后续 `installFtsForEntity()` 层（依赖 AiaoRx runtime）封装，便于单元化测试与替换。
  *
  * @packageDocumentation
  */
@@ -96,8 +96,8 @@ export const extractFtsPlanFromMetadata = (metadata: EntityMetadata): FtsInstall
  * @remarks
  * `-v3`：CJK 索引同时写入 unigram 与 bigram，单字查询不再依赖 bigram 首字符；并继续在
  * CJK 段与紧邻的拉丁/数字之间补空格（SQLC-013）。
- * 不 bump 的话，`rxdb搜索` 在存量索引里仍是**一个** token，而查询侧照旧编译成
- * `("rxdb" OR "rxdb"*) AND "搜索"` —— 漂移检测放行，混排内容却永久零召回。
+ * 不 bump 的话，`rx搜索` 在存量索引里仍是**一个** token，而查询侧照旧编译成
+ * `("rx" OR "rx"*) AND "搜索"` —— 漂移检测放行，混排内容却永久零召回。
  */
 const FTS_TOKENIZATION = 'unicode61+cjk-unigram-bigram-v3' as const;
 

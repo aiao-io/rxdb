@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   database: { config: { entities: [] as EntityType[] } }
 }));
 
-vi.mock('@aiao/rx-react', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-react', () => ({ useAiaoRx: () => mocks.database }));
 vi.mock('@aiao/rx-model-react', () => ({
   EntityList: ({ namespace, name }: { namespace: string; name: string }) => (
     <div data-testid='entity-list' data-namespace={namespace} data-name={name} />

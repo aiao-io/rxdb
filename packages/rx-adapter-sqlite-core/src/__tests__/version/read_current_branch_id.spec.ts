@@ -1,6 +1,6 @@
-import { getEntityMetadata, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBranch, getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterSqliteError } from '../../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../../sqlite-core.utils.js';
 import {
   readCurrentBranchId,
   resolveBranchColumns,
@@ -8,7 +8,7 @@ import {
   type SqliteBranchRowReader
 } from '../../version/read_current_branch_id.js';
 
-const { idColumnName } = resolveBranchColumns(getEntityMetadata(RxDBBranch));
+const { idColumnName } = resolveBranchColumns(getEntityMetadata(AiaoRxBranch));
 
 /** 按调用顺序依次作答的最小 reader 替身：第一次调用对应 activated 查询，第二次对应 main 回退查询。 */
 const createSequencedReader = (...responses: BranchQueryResult[]): SqliteBranchRowReader => {
@@ -24,7 +24,7 @@ describe('readCurrentBranchId', () => {
   it('有行但结果集不含 id 列时应抛错，而不是静默退第 0 列', async () => {
     const reader = createSequencedReader({ columns: ['activated'], rows: [['SENTINEL-NOT-AN-ID']] });
 
-    await expect(readCurrentBranchId(reader, WorktreeTableSet.MAIN)).rejects.toThrow(RxDBAdapterSqliteError);
+    await expect(readCurrentBranchId(reader, WorktreeTableSet.MAIN)).rejects.toThrow(AiaoRxAdapterSqliteError);
   });
 
   // 回归：部分驱动在「没有行」时连 columns 都给空数组（见 with_triggers_disabled.ts 的适配层）。

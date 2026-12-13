@@ -1,19 +1,19 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 /**
  * 撤销多步操作的测试
  */
 describe('undoDatabase/redoDatabase - 撤销多步', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -24,25 +24,25 @@ describe('undoDatabase/redoDatabase - 撤销多步', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
   it('连续撤销多次操作', async () => {
     const todoRepository = adapter.getRepository(Todo);
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
 
     for (let i = 1; i <= 5; i++) {
       await Object.assign(new Todo(), { title: `todo-${i}` }).save();

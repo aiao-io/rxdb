@@ -1,21 +1,21 @@
 import {
+  AiaoRxChange,
+  AiaoRxSync,
   declareTrustedWrite,
-  getRxDBEntityIdentityKey,
-  parseRxDBEntityIdentityKey,
+  getAiaoRxEntityIdentityKey,
+  parseAiaoRxEntityIdentityKey,
   repositoryKey,
-  RxDBChange,
-  RxDBSync,
   TrustedWriteIntent,
+  type AiaoRxAdapterLocalBase,
+  type AiaoRxEntityId,
   type EntityType,
   type IRepository,
-  type RxDBAdapterLocalBase,
-  type RxDBEntityId,
   type TransactionExecutor
 } from '@aiao/rx';
-import { RxDBBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
+import { AiaoRxBucketCleanupBlockedError } from './bucket-cleanup-blocked-error.js';
 import { blockingForeignKeysTo, findBlockingReferences, type CleanupCandidate } from './bucket-cleanup-references.js';
 import { createEmptyActions, queryPendingLocalChanges } from './pull-conflict-utils.js';
-import { RxDBSyncBucketProgress, RxDBSyncBucketRow } from './scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow } from './scoped-sync.entity.js';
 import { assertSyncOnMainCheckout } from './sync-manager.utils.js';
 
 export interface BucketScope {
@@ -31,16 +31,16 @@ export interface BucketScopeRemoval {
   /** 从本机删掉的业务行数：事务提交了，本地数据就真的改了，撤销边界要跟着作废 */
   readonly removed: number;
   /** 还被本地别的行引用、这次删不掉的行；全部清掉时为 `undefined` */
-  readonly blocked: RxDBBucketCleanupBlockedError | undefined;
+  readonly blocked: AiaoRxBucketCleanupBlockedError | undefined;
 }
 
 export async function removeBucketScope(
-  localAdapter: RxDBAdapterLocalBase,
+  localAdapter: AiaoRxAdapterLocalBase,
   entities: readonly EntityType[],
   EntityType: EntityType,
-  repoSync: RxDBSync,
+  repoSync: AiaoRxSync,
   scope: BucketScope,
-  progress: RxDBSyncBucketProgress
+  progress: AiaoRxSyncBucketProgress
 ): Promise<BucketScopeRemoval> {
   return localAdapter.transaction(executor =>
     removeBucketScopeInTransaction(executor, entities, EntityType, repoSync, scope, progress)
@@ -60,19 +60,19 @@ export async function removeBucketScope(
  *
  * @remarks
  * 删不掉的行连同它们在这个作用域的映射与进度行一起留着：进度行还在，下一次拉取会再清一次，
- * 引用它们的行没了就删得掉（见 {@link RxDBBucketCleanupBlockedError}）。有行留下不代表这一事务一行都没删。
+ * 引用它们的行没了就删得掉（见 {@link AiaoRxBucketCleanupBlockedError}）。有行留下不代表这一事务一行都没删。
  */
 export async function removeBucketScopeInTransaction(
   executor: TransactionExecutor,
   entities: readonly EntityType[],
   EntityType: EntityType | undefined,
-  repoSync: RxDBSync,
+  repoSync: AiaoRxSync,
   scope: BucketScope,
-  progress: RxDBSyncBucketProgress
+  progress: AiaoRxSyncBucketProgress
 ): Promise<BucketScopeRemoval> {
   // 要删业务行：同步跑到一半换挂到可写检出位时，本事务落在那套表上就一行都不动（US-314 B1.4）
   assertSyncOnMainCheckout(executor.tableSet, 'removeBucketScope');
-  const rowRepository = executor.getRepository(RxDBSyncBucketRow);
+  const rowRepository = executor.getRepository(AiaoRxSyncBucketRow);
   const rows = await findBucketRows(rowRepository, scope);
   const plan =
     EntityType ?
@@ -99,7 +99,7 @@ export async function removeBucketScopeInTransaction(
     });
     await executor.mergeChanges(actions, undefined, true);
   }
-  if (!plan.blocked) await executor.getRepository(RxDBSyncBucketProgress).remove(progress);
+  if (!plan.blocked) await executor.getRepository(AiaoRxSyncBucketProgress).remove(progress);
   return { removed: plan.deletable.length, blocked: plan.blocked };
 }
 
@@ -110,7 +110,7 @@ export interface RowCleanupPlan {
   /** 还被本地别的行引用、这次留下的行 */
   readonly retained: ReadonlySet<string>;
   /** 留下的原因；没有留下的行时为 `undefined` */
-  readonly blocked: RxDBBucketCleanupBlockedError | undefined;
+  readonly blocked: AiaoRxBucketCleanupBlockedError | undefined;
 }
 
 const EMPTY_CLEANUP_PLAN: RowCleanupPlan = { deletable: [], retained: new Set(), blocked: undefined };
@@ -139,9 +139,9 @@ export async function planRowCleanup(
   lastPushedChangeId: number | null
 ): Promise<RowCleanupPlan> {
   const candidates = await findRowsWithoutMappings(
-    executor.getRepository(RxDBSyncBucketRow),
+    executor.getRepository(AiaoRxSyncBucketRow),
     executor.getRepository(EntityType),
-    executor.getRepository(RxDBChange),
+    executor.getRepository(AiaoRxChange),
     scope,
     entityIds,
     lastPushedChangeId
@@ -161,12 +161,12 @@ export async function planRowCleanup(
   return {
     deletable: candidates.map(candidate => candidate.entityId).filter(entityId => !retained.has(entityId)),
     retained,
-    blocked: new RxDBBucketCleanupBlockedError(
+    blocked: new AiaoRxBucketCleanupBlockedError(
       target,
       scope.bucket,
       candidates
         .filter(candidate => retained.has(candidate.entityId))
-        .map(candidate => Reflect.get(candidate.entity, 'id') as RxDBEntityId),
+        .map(candidate => Reflect.get(candidate.entity, 'id') as AiaoRxEntityId),
       referencedBy
     )
   };
@@ -179,9 +179,9 @@ export async function planRowCleanup(
  * `scope` 自己的映射不算：调用方此时还没删它们，删不删取决于这里的结果与引用检查。
  */
 export async function findRowsWithoutMappings(
-  rowRepository: IRepository<typeof RxDBSyncBucketRow>,
+  rowRepository: IRepository<typeof AiaoRxSyncBucketRow>,
   entityRepository: IRepository<EntityType>,
-  changeRepository: IRepository<typeof RxDBChange>,
+  changeRepository: IRepository<typeof AiaoRxChange>,
   scope: BucketScope,
   entityIds: Iterable<string>,
   lastPushedChangeId: number | null
@@ -207,7 +207,7 @@ export async function findRowsWithoutMappings(
 }
 
 /** 映射行属于这个作用域（同一分区、同一规则指纹） */
-function isInScope(row: RxDBSyncBucketRow, scope: BucketScope): boolean {
+function isInScope(row: AiaoRxSyncBucketRow, scope: BucketScope): boolean {
   return row.bucket === scope.bucket && row.filterFingerprint === scope.filterFingerprint;
 }
 
@@ -224,8 +224,8 @@ async function findLocalEntity(
   return null;
 }
 
-export function localIdCandidates(entityId: RxDBEntityId): RxDBEntityId[] {
-  const result: RxDBEntityId[] = [entityId];
+export function localIdCandidates(entityId: AiaoRxEntityId): AiaoRxEntityId[] {
+  const result: AiaoRxEntityId[] = [entityId];
   if (typeof entityId === 'string' && /^-?(?:0|[1-9]\d*)$/.test(entityId)) {
     const number = Number(entityId);
     if (Number.isSafeInteger(number)) result.push(number);
@@ -233,8 +233,8 @@ export function localIdCandidates(entityId: RxDBEntityId): RxDBEntityId[] {
   return result;
 }
 
-export function localIdCandidatesFromStoredIdentity(entityIdentity: string): RxDBEntityId[] {
-  const parsed = entityIdentity.startsWith('rxid1:') ? parseRxDBEntityIdentityKey(entityIdentity) : entityIdentity;
+export function localIdCandidatesFromStoredIdentity(entityIdentity: string): AiaoRxEntityId[] {
+  const parsed = entityIdentity.startsWith('rxid1:') ? parseAiaoRxEntityIdentityKey(entityIdentity) : entityIdentity;
   return localIdCandidates(parsed);
 }
 
@@ -243,9 +243,9 @@ export function scopedEntityKey(scope: BucketScope, entityIdentity: string): str
 }
 
 export async function findBucketRows(
-  repository: IRepository<typeof RxDBSyncBucketRow>,
+  repository: IRepository<typeof AiaoRxSyncBucketRow>,
   scope: BucketScope
-): Promise<RxDBSyncBucketRow[]> {
+): Promise<AiaoRxSyncBucketRow[]> {
   return repository.find({
     where: {
       combinator: 'and',
@@ -262,10 +262,10 @@ export async function findBucketRows(
 }
 
 async function findRowsByEntityId(
-  repository: IRepository<typeof RxDBSyncBucketRow>,
+  repository: IRepository<typeof AiaoRxSyncBucketRow>,
   scope: BucketScope,
   entityId: string
-): Promise<RxDBSyncBucketRow[]> {
+): Promise<AiaoRxSyncBucketRow[]> {
   return repository.find({
     where: {
       combinator: 'and',
@@ -279,6 +279,6 @@ async function findRowsByEntityId(
   });
 }
 
-export function entityIdentityKey(entityId: RxDBEntityId): string {
-  return getRxDBEntityIdentityKey(entityId);
+export function entityIdentityKey(entityId: AiaoRxEntityId): string {
+  return getAiaoRxEntityIdentityKey(entityId);
 }

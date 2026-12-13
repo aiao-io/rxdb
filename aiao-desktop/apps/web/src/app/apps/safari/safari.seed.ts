@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { resolveUrl } from './safari-url';
@@ -38,17 +38,17 @@ const bookmarkAddress = (url: string): string => resolveUrl(url).replace(/\/$/, 
 export const SAFARI_SEED: DataSeed = {
   domain: 'safari',
   version: 2,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const bookmarks = executor.getRepository(SafariBookmark);
     for (const [position, bookmark] of BOOKMARK_SEEDS.entries()) {
-      await bookmarks.create(rxdb.entityManager.instantiate(SafariBookmark, { ...bookmark, position }));
+      await bookmarks.create(rx.entityManager.instantiate(SafariBookmark, { ...bookmark, position }));
     }
     const reading = executor.getRepository(SafariReadingItem);
     for (const [position, item] of READING_SEEDS.entries()) {
-      await reading.create(rxdb.entityManager.instantiate(SafariReadingItem, { ...item, position }));
+      await reading.create(rx.entityManager.instantiate(SafariReadingItem, { ...item, position }));
     }
   },
-  async migrate(executor: TransactionExecutor, fromVersion: number, rxdb: RxDB): Promise<void> {
+  async migrate(executor: TransactionExecutor, fromVersion: number, rx: AiaoRx): Promise<void> {
     if (fromVersion !== 1) return;
     const bookmarks = executor.getRepository(SafariBookmark);
     const existing = await bookmarks.find({
@@ -63,7 +63,7 @@ export const SAFARI_SEED: DataSeed = {
     for (const [position, bookmark] of BOOKMARK_SEEDS.entries()) {
       const saved = [...personal].find(row => bookmarkAddress(row.url) === bookmarkAddress(bookmark.url));
       if (!saved) {
-        await bookmarks.create(rxdb.entityManager.instantiate(SafariBookmark, { ...bookmark, position }));
+        await bookmarks.create(rx.entityManager.instantiate(SafariBookmark, { ...bookmark, position }));
         continue;
       }
       personal.delete(saved);

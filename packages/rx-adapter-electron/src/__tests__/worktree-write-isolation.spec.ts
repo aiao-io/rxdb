@@ -1,18 +1,18 @@
-import { cloneEntityClasses, getEntityMetadata, RxDB, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, cloneEntityClasses, getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata } from '@aiao/rx-adapter-sqlite-core';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterElectron } from '../AiaoRxAdapterElectron.js';
 import { ADAPTER_NAME } from '../electron-adapter.interface.js';
-import type { RxDBAdapterElectron } from '../RxDBAdapterElectron.js';
 import {
   createElectronWorktreeAdapter,
   electronAdapterFactory,
   stopElectronTestHost
 } from './electron-adapter-factory.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 afterEach(async () => {
   for (const database of opened.splice(0)) {
     await database.workingTree.checkouts.mountMain();
@@ -25,11 +25,11 @@ afterEach(async () => {
 afterAll(() => stopElectronTestHost());
 
 const create = async (mount = true) => {
-  const adapter = await electronAdapterFactory.createAdapter<RxDBAdapterElectron>({
+  const adapter = await electronAdapterFactory.createAdapter<AiaoRxAdapterElectron>({
     entities: [Todo],
-    plugins: [rxDBPluginWorkingTree]
+    plugins: [aiaoRxPluginWorkingTree]
   });
-  const database = adapter.rxdb;
+  const database = adapter.rx;
   opened.push(database);
   await database.workingTree.enable();
   await database.versionManager.createBranch('feature');
@@ -44,14 +44,14 @@ const create = async (mount = true) => {
 describe('检出位写入隔离', () => {
   it('同库另一实例新建的影子表在当前实例的 raw 门禁内', async () => {
     const { adapter, database } = await create(false);
-    const other = new RxDB({
+    const other = new AiaoRx({
       ...database.config,
       dbName: database.config.dbName.slice(0, database.config.dbName.lastIndexOf('@')),
       entities: cloneEntityClasses([Todo])
     });
     other.adapter(adapter.name, createElectronWorktreeAdapter);
-    other.use(rxDBPluginHistory);
-    other.use(rxDBPluginWorkingTree);
+    other.use(aiaoRxPluginHistory);
+    other.use(aiaoRxPluginWorkingTree);
     expect(other.config.dbName).toBe(database.config.dbName);
     const otherAdapter = await other.connect(ADAPTER_NAME);
     opened.push(other);

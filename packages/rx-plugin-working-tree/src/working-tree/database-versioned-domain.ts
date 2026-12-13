@@ -10,22 +10,22 @@
  * 而不是自己再建一份。
  */
 
-import type { EntitySyncResolver, EntityType, RxDBAdapterLocalBase, SyncOptions } from '@aiao/rx';
-import { getEntityMetadata, getEntitySync, isSystemEntity, RxDBError } from '@aiao/rx';
+import type { AiaoRxAdapterLocalBase, EntitySyncResolver, EntityType, SyncOptions } from '@aiao/rx';
+import { AiaoRxError, getEntityMetadata, getEntitySync, isSystemEntity } from '@aiao/rx';
 import { buildVersionedDomain, type VersionedDomain, type VersionedDomainEntityInput } from './versioned-domain.js';
 
 /**
  * 建域时唯一要向适配器问的那件事：这张表在它发出的 SQL 里叫什么
  *
  * @remarks
- * 收窄到一个成员而不是整个 `RxDBAdapterLocalBase`，是因为建域只读这一项——收整个适配器会让
+ * 收窄到一个成员而不是整个 `AiaoRxAdapterLocalBase`，是因为建域只读这一项——收整个适配器会让
  * 「建域还依赖适配器的什么」变成要逐行读实现才能回答的问题。
  *
  * 不收一个裸的 `(metadata) => string[]`：那样任何一处都能就地塞一份自己拼的规则进来，
  * 而这次改动的全部意义正是让规则只有一份、且归写表的那一方所有。要求**有这个方法的对象**，
  * 生产路径上就只有适配器本身能交得出。
  */
-export type PhysicalTableNameSource = Pick<RxDBAdapterLocalBase, 'physicalTableNames'>;
+export type PhysicalTableNameSource = Pick<AiaoRxAdapterLocalBase, 'physicalTableNames'>;
 
 /**
  * 把一个实体类折成域的登记项
@@ -33,7 +33,7 @@ export type PhysicalTableNameSource = Pick<RxDBAdapterLocalBase, 'physicalTableN
  * @param adapter - 物理表名的唯一出处
  * @param databaseSync - 实例解析器或库级同步配置，见 {@link buildDatabaseVersionedDomain}
  * @returns 可直接喂给 `Array.prototype.map` 的折叠函数
- * @throws RxDBError 实体解析不出生效的同步配置时
+ * @throws AiaoRxError 实体解析不出生效的同步配置时
  *
  * @remarks
  * 表名问适配器而不是读 `metadata.tableName`：后者是**逻辑**名，而 SQLite 家族真正建出来的是
@@ -42,7 +42,7 @@ export type PhysicalTableNameSource = Pick<RxDBAdapterLocalBase, 'physicalTableN
  *
  * 同步策略走 {@link getEntitySync} 而不是直接读 `metadata.sync`：「实体优先、否则继承库级」
  * 这条规则已经有一份实现，在这里重写一遍就等于给 `QueryCache` 的判定开了第二个入口。
- * 解析不出同步配置时抛而不是当作 `Full`：`RxDBConfig.sync` 是必填的，这个分支在正常构造下走不到；
+ * 解析不出同步配置时抛而不是当作 `Full`：`AiaoRxConfig.sync` 是必填的，这个分支在正常构造下走不到；
  * 真走到了说明配置形状已经不是这里以为的样子，此时按「不是 QueryCache」继续只会把一张缓存表静默地纳入版本化。
  */
 const toVersionedDomainEntityInput =
@@ -50,7 +50,7 @@ const toVersionedDomainEntityInput =
   (EntityType: EntityType): VersionedDomainEntityInput => {
     const metadata = getEntityMetadata(EntityType);
     const sync = getEntitySync(EntityType, databaseSync);
-    if (!sync) throw new RxDBError(`实体 ${metadata.name} 解析不出生效的同步配置，无法判定它是否版本化。`);
+    if (!sync) throw new AiaoRxError(`实体 ${metadata.name} 解析不出生效的同步配置，无法判定它是否版本化。`);
     return {
       entityName: metadata.name,
       namespace: metadata.namespace,
@@ -61,13 +61,13 @@ const toVersionedDomainEntityInput =
   };
 
 /**
- * 这个库注册的业务实体：`rxdb.config.entities` 去掉系统表。
+ * 这个库注册的业务实体：`rx.config.entities` 去掉系统表。
  *
- * @param entities - `rxdb.config.entities`
+ * @param entities - `rx.config.entities`
  * @returns 业务实体，顺序照旧
  *
  * @remarks
- * `rxdb.config.entities` 已经被 `SchemaManager.init()` 补过系统表，照单全收会让 `rxdb_branch` / `rxdb_change`
+ * `rx.config.entities` 已经被 `SchemaManager.init()` 补过系统表，照单全收会让 `rxdb_branch` / `rxdb_change`
  * 这些表落进版本化域。导入判「这条分支是不是空的」时逐张数业务表，也要的是这一份。
  */
 export const businessEntitiesOf = (entities: readonly EntityType[]): EntityType[] =>
@@ -77,10 +77,10 @@ export const businessEntitiesOf = (entities: readonly EntityType[]): EntityType[
  * 按一个库的实体登记建出它的版本化域。
  *
  * @param adapter - 本纪元的本地适配器；只问它物理表名
- * @param entities - 这个库注册的全部实体（`rxdb.config.entities`）
- * @param databaseSync - 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析
+ * @param entities - 这个库注册的全部实体（`rx.config.entities`）
+ * @param databaseSync - 实例解析器 `rx.entitySync`（含实例覆盖）；传库级 `rx.config.sync` 时只按「实体优先、否则继承库级」解析
  * @returns 只含业务实体的版本化域
- * @throws RxDBError 某个实体解析不出生效的同步配置时
+ * @throws AiaoRxError 某个实体解析不出生效的同步配置时
  *
  * @remarks
  * **系统表先摘出去再建域**（{@link businessEntitiesOf}）：留着它们，raw 写四步门禁的判定域整个错位——

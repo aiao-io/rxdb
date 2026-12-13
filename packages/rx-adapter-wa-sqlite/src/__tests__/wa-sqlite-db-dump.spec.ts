@@ -20,7 +20,7 @@ describe('wa-sqlite physical database dump', () => {
 
       const adapter = {
         query: (sql: string) => client.execute(sql),
-        rxdb: { config: { dbName } }
+        rx: { config: { dbName } }
       };
       const bytes = await readWaSqliteDatabaseFile(adapter);
       const text = new TextDecoder().decode(bytes);

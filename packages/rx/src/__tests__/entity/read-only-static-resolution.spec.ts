@@ -2,19 +2,19 @@
  * @fileoverview 只读实例不跟可写实例抢共用类的静态解析（US-313）。
  *
  * @remarks
- * 核心系统实体（`RxDBBranch` 等）是模块级的类，每个实例都会登记。只读检出位一打开，主实例上
- * `RxDBBranch.find()` 这类静态调用——三端查询 hook 走的都是它——就撞上「多实例」报错，
+ * 核心系统实体（`AiaoRxBranch` 等）是模块级的类，每个实例都会登记。只读检出位一打开，主实例上
+ * `AiaoRxBranch.find()` 这类静态调用——三端查询 hook 走的都是它——就撞上「多实例」报错，
  * 分支列表在检出位开着的时候刷新一下就挂。只读实例是可写实例旁边的视图：同一个类同时挂在两者上时，
  * 静态调用指的是可写的那个。两个可写实例共用一个类照旧报错，那是真的有歧义。
  */
 
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 @Entity({
@@ -25,14 +25,14 @@ class SharedAcrossInstances extends EntityBase {
   name!: string;
 }
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 let sequence = 0;
 
 /** 造一个只登记了 {@link SharedAcrossInstances} 的实例，`init()` 之后交回它与它的替身仓库。 */
 const createInstance = (readOnly: boolean) => {
   sequence += 1;
-  const instance = trackRxDB(
-    new RxDB({
+  const instance = trackAiaoRx(
+    new AiaoRx({
       dbName: `read-only-static-resolution-${sequence}`,
       entities: [SharedAcrossInstances] as EntityType[],
       readOnly,

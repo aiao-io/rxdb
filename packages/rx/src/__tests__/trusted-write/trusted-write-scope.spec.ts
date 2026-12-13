@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { TrustedWriteIntent } from '../../trusted-write/trusted-write-intent.js';
 import type { TrustedWriteDeclaration } from '../../trusted-write/trusted-write-scope.js';
 import { declareTrustedWrite, takeDeclaredWrite } from '../../trusted-write/trusted-write-scope.js';
@@ -52,14 +52,14 @@ describe('declareTrustedWrite：未登记身份一律拒', () => {
         symbol: 'switchBranch',
         intent: TrustedWriteIntent.branch_materialization
       })
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 
   it('文件与符号都对、只有意图换了一个，同样抛错', () => {
     // 三段是一个整体的键。只比对其中两段的话，改一行的意图就能静悄悄换掉它的入口分类。
     expect(() =>
       declareTrustedWrite(createScope(), { ...BRANCH_MATERIALIZATION, intent: TrustedWriteIntent.undo_redo })
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 
   it('错误信息点名三段身份与补救动作', () => {
@@ -72,7 +72,7 @@ describe('declareTrustedWrite：未登记身份一律拒', () => {
   it('被拒的声明不会留在作用域上', () => {
     const scope = createScope();
 
-    expect(() => declareTrustedWrite(scope, { ...BRANCH_MATERIALIZATION, file: 'forged.ts' })).toThrow(RxDBError);
+    expect(() => declareTrustedWrite(scope, { ...BRANCH_MATERIALIZATION, file: 'forged.ts' })).toThrow(AiaoRxError);
 
     expect(takeDeclaredWrite(scope)).toBeUndefined();
   });

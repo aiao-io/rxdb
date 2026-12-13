@@ -1,7 +1,7 @@
 /**
  * @fileoverview 多对多关系中间表实体的自动生成器
  *
- * RxDB 不强制中间表必须是"实体" —— 多对多也可以拆成两次 `MANY_TO_ONE`。
+ * AiaoRx 不强制中间表必须是"实体" —— 多对多也可以拆成两次 `MANY_TO_ONE`。
  * 但当业务想直接在中间表上挂字段（如 `joinedAt` / `role`）时，必须有一张
  * 真实存在的实体表。这个生成器把 `User × Role` 这样的关系声明翻译成
  * `Role_User` 实体的元数据，注册到 SchemaManager 后跟普通实体一样落库。
@@ -16,8 +16,8 @@
  */
 
 import { v5 as uuidV5 } from 'uuid';
-import { RxDBError } from '../RxDBError.js';
-import type { RxDBEntityId, UUID } from './entity.interface.js';
+import { AiaoRxError } from '../AiaoRxError.js';
+import type { AiaoRxEntityId, UUID } from './entity.interface.js';
 import {
   EntityMetadataOptions,
   EntityRelationManyToManyMetadata,
@@ -46,7 +46,7 @@ export interface JunctionEndpointKey {
   /** 中间表上指向这一端的外键属性名，如 `categoriesId` */
   readonly foreignKey: string;
   /** 这一端实体的主键 */
-  readonly id: RxDBEntityId;
+  readonly id: AiaoRxEntityId;
   /** 这一端的主键是不是 uuid：是的话统一转小写再参与派生 */
   readonly uuid: boolean;
 }
@@ -58,7 +58,7 @@ export interface JunctionEndpointKey {
  * @param endpoints - 两端的外键与主键，顺序无关
  * @returns uuid v5：名字是 `rxdb-junction:v1:<namespace>.<中间表名>|<外键>=<主键>|<外键>=<主键>`，外键按属性名排序，
  *   主键里的 `%` 与 `|` 先转义成 `%25`、`%7C`
- * @throws {RxDBError} 任一端没有主键，或两端的外键同名
+ * @throws {AiaoRxError} 任一端没有主键，或两端的外键同名
  *
  * @remarks
  * 同一对数据不管从哪一端关联、在哪个客户端关联、取消之后重新关联，都得到同一个 id：
@@ -82,7 +82,7 @@ export function junctionEntityId(
 ): UUID {
   const [first, second] = [...endpoints].sort((a, b) => (a.foreignKey < b.foreignKey ? -1 : 1));
   if (first.foreignKey === second.foreignKey) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `中间表 ${junction.namespace}.${junction.name} 的两端外键同名（${first.foreignKey}），派生不出关联行 id`
     );
   }
@@ -95,9 +95,9 @@ export function junctionEntityId(
 
 /** 一端主键参与派生的文本：uuid 转小写，数字与 bigint 取十进制文本；`%` 与 `|` 转义，名字里的 `|` 只剩分隔符 */
 function endpointIdText(junction: JunctionName, endpoint: JunctionEndpointKey): string {
-  const { id } = endpoint as { id: RxDBEntityId | null | undefined };
+  const { id } = endpoint as { id: AiaoRxEntityId | null | undefined };
   if (id === null || id === undefined || id === '') {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `中间表 ${junction.namespace}.${junction.name} 的 ${endpoint.foreignKey} 一端没有主键：先给两端实体定好 id 再关联`
     );
   }

@@ -1,16 +1,16 @@
 import {
+  AiaoRxChange,
   Entity,
   EntityBase,
   getEntityMetadata,
   getEntityStatus,
   OnDeleteAction,
   PropertyType,
-  RelationKind,
-  RxDBChange
+  RelationKind
 } from '@aiao/rx';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
 const NAMESPACE = 'bigint-entity-contract';
@@ -140,10 +140,10 @@ const emptyWhere = { combinator: 'and', rules: [] } as const;
 /** bigint/binary 实体契约测试：通过实体 CRUD 验证 64 位整数与二进制往返。 */
 export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
   describe.sequential(`bigint/binary entity contract [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [
           BigIntEntityContractParent,
           BigIntEntityContractChild,
@@ -151,11 +151,11 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
           BigIntEntityContractTag
         ]
       });
-      await firstValueFrom(adapter.rxdb.versionManager.history().undoHistories$);
+      await firstValueFrom(adapter.rx.versionManager.history().undoHistories$);
     });
 
     afterAll(async () => {
-      if (adapter) await adapter.rxdb.disconnectAll();
+      if (adapter) await adapter.rx.disconnectAll();
     });
 
     it('round-trips entity values and paginates bigint ids without gaps', async () => {
@@ -170,9 +170,9 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
         return record;
       });
 
-      await adapter.rxdb.entityManager.saveMany(records);
+      await adapter.rx.entityManager.saveMany(records);
       source.fill(7);
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
 
       const orderBy = [
@@ -222,7 +222,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
           [directId, 1000, directId, new Uint8Array([5]), new Uint8Array([1, 2]), new Uint8Array([3, 4]), now, now]
         )
       );
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const direct = await firstValueFrom(BigIntEntityContractParent.get(directId));
       expect(direct.fixed).toBe(7n);
@@ -247,7 +247,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
         parent.payload = new Uint8Array([index + 1]);
         return parent;
       });
-      await adapter.rxdb.entityManager.saveMany(parents);
+      await adapter.rx.entityManager.saveMany(parents);
 
       const children = parentIds.map((parentId, index) => {
         const child = new BigIntEntityContractChild();
@@ -255,12 +255,12 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
         child.parentId = parentId;
         return child;
       });
-      await adapter.rxdb.entityManager.saveMany(children);
+      await adapter.rx.entityManager.saveMany(children);
       // 批量写入的回查回填同样按父主键类型解码外键，不能把安全范围的值回填成 number
       expect(children.map(child => child.parentId)).toEqual(parentIds);
       expect(children.every(child => typeof child.parentId === 'bigint')).toBe(true);
 
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const restored = await Promise.all(
         children.map(child => firstValueFrom(BigIntEntityContractChild.get(child.id)))
@@ -268,7 +268,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       expect(restored.map(child => child.parentId)).toEqual(parentIds);
       expect(restored.every(child => typeof child.parentId === 'bigint')).toBe(true);
 
-      await adapter.rxdb.entityManager.removeMany(parents);
+      await adapter.rx.entityManager.removeMany(parents);
       const remaining = await firstValueFrom(BigIntEntityContractChild.findAll({ where: emptyWhere }));
       const childIds = new Set(children.map(child => child.id));
       expect(remaining.some(record => childIds.has(record.id))).toBe(false);
@@ -285,7 +285,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
         parent.payload = new Uint8Array([index]);
         return parent;
       });
-      await adapter.rxdb.entityManager.saveMany(parents);
+      await adapter.rx.entityManager.saveMany(parents);
 
       const child = new BigIntEntityContractChild();
       child.label = 'change-codec-child';
@@ -294,7 +294,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       child.parentId = safeParentId;
       await child.save();
 
-      const changes = await adapter.getRepository(RxDBChange).find({
+      const changes = await adapter.getRepository(AiaoRxChange).find({
         where: {
           combinator: 'and',
           rules: [{ field: 'entity', operator: '=', value: 'BigIntEntityContractChild' }]
@@ -308,7 +308,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       expect(updated?.inversePatch?.['parentId']).toBe(unsafeParentId);
       expect(updated?.patch?.['parentId']).toBe(safeParentId);
 
-      const history = adapter.rxdb.versionManager.history(child);
+      const history = adapter.rx.versionManager.history(child);
       await firstValueFrom(history.undoHistories$);
       await history.undo();
       expect((await adapter.getRepository(BigIntEntityContractChild).get(child.id)).parentId).toBe(unsafeParentId);
@@ -340,7 +340,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       tags$.add(tag);
       await parent.save();
 
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const restoredProfile = await firstValueFrom(BigIntEntityContractProfile.get(profile.id));
       const owner$ = Reflect.get(restoredProfile, 'owner$') as import('rxjs').Observable<
@@ -375,7 +375,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
 
     it('records typed INSERT/UPDATE/DELETE changes through SQLite JSON1', async () => {
       const entityId = 9_007_199_254_740_993n;
-      const repository = adapter.getRepository(RxDBChange);
+      const repository = adapter.getRepository(AiaoRxChange);
       const findChanges = () =>
         repository.find({
           where: {
@@ -423,7 +423,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       await record.save();
       next.fill(8);
 
-      const changes = await adapter.getRepository(RxDBChange).find({
+      const changes = await adapter.getRepository(AiaoRxChange).find({
         where: {
           combinator: 'and',
           rules: [{ field: 'entity', operator: '=', value: 'BigIntEntityContractParent' }]
@@ -437,7 +437,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       expect(updated?.patch?.['payload']).toEqual(new Uint8Array([3, 4]));
       expect(updated?.inversePatch?.['payload']).toEqual(new Uint8Array([1, 2]));
 
-      const history = adapter.rxdb.versionManager.history(record);
+      const history = adapter.rx.versionManager.history(record);
       await firstValueFrom(
         history.undoHistories$.pipe(
           filter(histories =>
@@ -448,7 +448,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
         )
       );
       await history.undo();
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const undone = await firstValueFrom(BigIntEntityContractParent.get(entityId));
       expect(undone.amount).toBe(101n);
@@ -466,7 +466,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       await record.save();
 
       const findEntityChanges = async () => {
-        const changes = await adapter.getRepository(RxDBChange).find({
+        const changes = await adapter.getRepository(AiaoRxChange).find({
           where: {
             combinator: 'and',
             rules: [{ field: 'entity', operator: '=', value: 'BigIntEntityContractParent' }]
@@ -492,10 +492,10 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       expect(updated?.patch?.['payload']).toEqual(new Uint8Array([7, 6]));
       expect(updated?.inversePatch?.['payload']).toEqual(new Uint8Array([5, 6]));
 
-      const history = adapter.rxdb.versionManager.history(record);
+      const history = adapter.rx.versionManager.history(record);
       await firstValueFrom(history.undoHistories$);
       await history.undo();
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const undone = await firstValueFrom(BigIntEntityContractParent.get(entityId));
       expect(undone.payload).toEqual(new Uint8Array([5, 6]));
@@ -511,9 +511,9 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       record.payload = new Uint8Array([1, 2]);
       await record.save();
 
-      await adapter.rxdb.versionManager.createBranch(branchId);
-      await adapter.rxdb.versionManager.switchBranch(branchId);
-      adapter.rxdb.entityManager.cleanAllCache();
+      await adapter.rx.versionManager.createBranch(branchId);
+      await adapter.rx.versionManager.switchBranch(branchId);
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const featureRecord = await firstValueFrom(BigIntEntityContractParent.get(entityId));
       featureRecord.amount = 9_007_199_254_741_105n;
@@ -521,7 +521,7 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       await featureRecord.save();
 
       const findEntityChanges = async () => {
-        const changes = await adapter.getRepository(RxDBChange).find({
+        const changes = await adapter.getRepository(AiaoRxChange).find({
           where: {
             combinator: 'and',
             rules: [{ field: 'entity', operator: '=', value: 'BigIntEntityContractParent' }]
@@ -540,16 +540,16 @@ export function bigintBinaryEntitySuite(factory: AdapterFactory): void {
       expect(featureChange?.inversePatch?.['amount']).toBe(9_007_199_254_741_104n);
       expect(featureChange?.inversePatch?.['payload']).toEqual(new Uint8Array([1, 2]));
 
-      await adapter.rxdb.versionManager.switchBranch('main');
-      adapter.rxdb.entityManager.cleanAllCache();
+      await adapter.rx.versionManager.switchBranch('main');
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const mainBeforeMerge = await firstValueFrom(BigIntEntityContractParent.get(entityId));
       expect(mainBeforeMerge.amount).toBe(9_007_199_254_741_104n);
       expect(mainBeforeMerge.payload).toEqual(new Uint8Array([1, 2]));
 
-      const result = await adapter.rxdb.versionManager.mergeBranch(branchId);
+      const result = await adapter.rx.versionManager.mergeBranch(branchId);
       expect(result.merged).toBe(1);
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
       const merged = await firstValueFrom(BigIntEntityContractParent.get(entityId));
       expect(merged.id).toBe(entityId);

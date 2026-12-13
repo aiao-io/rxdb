@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { RxDBAdapters } from '../../index.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import type { AiaoRxAdapters } from '../../index.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 /**
  * RXD-039 残留项：**包入口导出的类型名，指向的不是运行时真正的东西**。
@@ -15,9 +15,9 @@ import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
  *
  * 1. `EntityBase.reset` 声明 `() => void`，运行时返回的是 `Promise<void>`
  *    （`EntityManager.reset` 是 `async`）。
- * 2. `RxDBAdapters` 带 `[name: string]: IRxDBAdapter` 索引签名，
+ * 2. `AiaoRxAdapters` 带 `[name: string]: IAiaoRxAdapter` 索引签名，
  *    5 个适配器包的 `declare module` 合并因此**完全失效** ——
- *    `keyof RxDBAdapters` 恒为 `string`，`getAdapter('sqlite')` 永远只能拿到基类型。
+ *    `keyof AiaoRxAdapters` 恒为 `string`，`getAdapter('sqlite')` 永远只能拿到基类型。
  *
  * 本文件的 2 是**编译期**红线：vitest 不做类型检查，
  * 它只会在 `tsc -p tsconfig.spec.json --noEmit` 这道单独的门禁里转红。
@@ -27,7 +27,7 @@ import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
  * 核心侧漂移的那份同时删除，于是同一条判据改由
  * `packages/rx-plugin-history/src/__tests__/contracts/entry-type-honesty.spec.ts` 守。
  */
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
   @Entity({
@@ -38,11 +38,11 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
     title!: string;
   }
 
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'entry-type-honesty',
         entities: [EntryTypeHonestyEntity],
         sync: {
@@ -51,7 +51,7 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -66,9 +66,9 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
             update: async () => undefined,
             remove: async () => undefined
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    await rxdb.init();
+    await rx.init();
   });
 
   describe('EntityBase.reset', () => {
@@ -82,19 +82,19 @@ describe('RXD-039 · 包入口导出的类型必须与运行时一致', () => {
     });
   });
 
-  describe('RxDBAdapters', () => {
+  describe('AiaoRxAdapters', () => {
     /**
-     * 索引签名在的时候 `string extends keyof RxDBAdapters` 恒成立，
+     * 索引签名在的时候 `string extends keyof AiaoRxAdapters` 恒成立，
      * 这个常量就只能是 `true`，赋给 `false` 编译不过 —— 这就是红线。
      */
     it('不能带 [name: string] 索引签名，否则适配器包的 declare module 合并全废（编译期断言）', () => {
-      type IsStringKeyed = string extends keyof RxDBAdapters ? true : false;
+      type IsStringKeyed = string extends keyof AiaoRxAdapters ? true : false;
       const isStringKeyed: IsStringKeyed = false;
       expect(isStringKeyed).toBe(false);
     });
 
     it('未注册的适配器名仍然可以传入并在运行时报错，不是编译期拒绝', async () => {
-      await expect(rxdb.getAdapter('never-registered')).rejects.toThrow(/not found/);
+      await expect(rx.getAdapter('never-registered')).rejects.toThrow(/not found/);
     });
   });
 });

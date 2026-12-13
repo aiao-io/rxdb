@@ -11,15 +11,15 @@
  * 实体配 `syncStaleTime: 0` 关掉 D13 的同步记忆 —— 每次 `find` 都完整跑一遍同步，
  * 本用例断言的正是那条完整链路，而记忆本身已在核心包按 AC#23 单测过。
  */
-import type { IRxDBAdapter, QueryCacheEntityMetadata, RemoteChange, RemoteMergeResult, RuleGroup } from '@aiao/rx';
-import { Entity, EntityBase, getEntityStatus, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import type { IAiaoRxAdapter, QueryCacheEntityMetadata, RemoteChange, RemoteMergeResult, RuleGroup } from '@aiao/rx';
+import { AiaoRx, AiaoRxAdapterRemoteBase, Entity, EntityBase, getEntityStatus, PropertyType, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
 @Entity({
   name: 'CachedArticle',
@@ -83,19 +83,19 @@ const toRow = (data: Record<string, unknown>, fallback?: ArticleRow): ArticleRow
  * 不该被调用 —— 库级 `SyncType.None` 加实体级 QueryCache，两条路都不走 changelog。
  * 因此它们 reject 而不是返回空值：真被调到了就是接线出了问题，不能让它静默通过。
  */
-class MemoryRemoteAdapter extends RxDBAdapterRemoteBase implements IRxDBAdapter {
+class MemoryRemoteAdapter extends AiaoRxAdapterRemoteBase implements IAiaoRxAdapter {
   readonly name = 'memory-remote';
   readonly rows = new Map<string, ArticleRow>();
   fetchMetadataCalls = 0;
 
-  constructor(rxdb: RxDB, seed: ArticleRow[]) {
-    super(rxdb);
+  constructor(rx: AiaoRx, seed: ArticleRow[]) {
+    super(rx);
     for (const row of seed) {
       this.rows.set(row.id, row);
     }
   }
 
-  connect(): Promise<IRxDBAdapter> {
+  connect(): Promise<IAiaoRxAdapter> {
     return Promise.resolve(this);
   }
 
@@ -178,7 +178,7 @@ class MemoryRemoteAdapter extends RxDBAdapterRemoteBase implements IRxDBAdapter 
 }
 
 const createDatabase = async (seed: ArticleRow[]) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `qc-identity-${Math.random().toString(36).slice(2, 10)}`,
     context: { userId: 'userId' },
     entities: [CachedArticle],
@@ -192,32 +192,32 @@ const createDatabase = async (seed: ArticleRow[]) => {
 
   // 读引擎在 `@aiao/rx-plugin-querycache`（US-025 阶段 B）；本地这一侧仍是真 sqlite-wasm，
   // 断言的「find 原样交出本地 IRepository 的实例」一字未改。
-  rxdb.use(rxDBPluginQueryCache);
+  rx.use(aiaoRxPluginQueryCache);
   // 读引擎只是一半：对账要拿「哪些 id 还被离线写占着」把「远端没返回」和「本地写过」分开，
   // 那个出站队列自 US-025 阶段 D 起归 `@aiao/rx-plugin-sync`。核心对这一槽不兜底——
   // 当空集等于把每条离线写当孤儿删掉，所以缺席时 `connect()` 直接抛。
   // 历史插件是被同步插件 `inject` 进来的，本用例自己一行都没用到它。
-  rxdb.use(rxDBPluginHistory);
-  rxdb.use(rxDBPluginSync);
+  rx.use(aiaoRxPluginHistory);
+  rx.use(aiaoRxPluginSync);
 
   let remote!: MemoryRemoteAdapter;
-  rxdb.adapter(
+  rx.adapter(
     'sqlite-wasm',
-    db => new RxDBAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl })
+    db => new AiaoRxAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl })
   );
-  rxdb.adapter('memory-remote', db => {
+  rx.adapter('memory-remote', db => {
     remote = new MemoryRemoteAdapter(db, seed);
     return remote;
   });
 
-  await rxdb.connect('sqlite-wasm');
-  await rxdb.connect('memory-remote');
+  await rx.connect('sqlite-wasm');
+  await rx.connect('memory-remote');
 
-  const repository = rxdb.entityManager.getRepository(CachedArticle);
+  const repository = rx.entityManager.getRepository(CachedArticle);
   const find = async () => firstValueFrom(repository.find({ where: ALL }));
   const byId = (rows: CachedArticle[], id: string) => rows.find(row => row.id === id);
 
-  return { rxdb, remote, repository, find, byId };
+  return { rx, remote, repository, find, byId };
 };
 
 describe('US-020 AC#21：QueryCache 读出口接真实 sqlite 适配器', () => {
@@ -231,7 +231,7 @@ describe('US-020 AC#21：QueryCache 读出口接真实 sqlite 适配器', () => 
   });
 
   afterEach(async () => {
-    await ctx.rxdb.disconnectAll();
+    await ctx.rx.disconnectAll();
   });
 
   it('AC#21 find 交出的是带状态机的实体实例，而不是裸行', async () => {

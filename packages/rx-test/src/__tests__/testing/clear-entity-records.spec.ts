@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { clearEntityRecords } from '../../testing/clear-entity-records.js';
@@ -17,7 +17,7 @@ describe('clearEntityRecords', () => {
         getRepository: vi.fn(() => ({ findAll })),
         removeMany
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     await clearEntityRecords(db, entityType);
 
@@ -32,7 +32,7 @@ describe('clearEntityRecords', () => {
         getRepository: () => ({ findAll: () => of([]) }),
         removeMany
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     await clearEntityRecords(db, entityType);
 

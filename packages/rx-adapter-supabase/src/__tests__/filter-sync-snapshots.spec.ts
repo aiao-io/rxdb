@@ -1,11 +1,11 @@
-import { RxDB, SyncType, type IRxDBChange, type SwitchVersionActions } from '@aiao/rx';
+import { AiaoRx, SyncType, type IAiaoRxChange, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
 describe('Supabase filter sync snapshots', () => {
-  let adapter: RxDBAdapterSupabase;
+  let adapter: AiaoRxAdapterSupabase;
   const entityIds: string[] = [];
   const incompleteFilter = {
     combinator: 'and' as const,
@@ -13,14 +13,14 @@ describe('Supabase filter sync snapshots', () => {
   };
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `filter-sync-snapshots-${Date.now()}`,
       entities: [Todo],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
   });
 
@@ -96,7 +96,7 @@ describe('Supabase filter sync snapshots', () => {
       deletes: new Map()
     };
     const now = new Date();
-    const changes: IRxDBChange[] = [
+    const changes: IAiaoRxChange[] = [
       {
         id: 1,
         namespace: 'public',

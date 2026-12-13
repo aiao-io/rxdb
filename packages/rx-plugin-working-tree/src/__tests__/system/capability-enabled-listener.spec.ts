@@ -14,26 +14,26 @@
  * 几条容易写错的地方，各对应下面一条用例：
  *
  * 1. **监听器最容易挂在 `bootstrapExisting()` 里**——那里手边就有 adapter，看着最顺。
- *    但它**只在既有库上调**（见 `RxDBSystemContribution.bootstrapExisting` 的 @remarks）：
+ *    但它**只在既有库上调**（见 `AiaoRxSystemContribution.bootstrapExisting` 的 @remarks）：
  *    建库的那个 tab 一次都不会走到，于是「A 建库、B 连上、B 启用」这条排列下 A 永远收不到。
  *    所以监听器只能挂在 `install()`——每条连接都会走到它。
- * 2. **装钩子最容易写成 `await firstValueFrom(rxdb.localAdapter$)`**。让出一个微任务看着无害，
+ * 2. **装钩子最容易写成 `await firstValueFrom(rx.localAdapter$)`**。让出一个微任务看着无害，
  *    可那个缝隙里的写入照样不留痕迹，而这条通道存在的全部意义就是「下一次写之前装上」。
  * 3. **能力名最容易不比对**。本库将来不止一个能力贡献方，收到谁的通知都装工作树捕获，
  *    等于把一个别人的启用事件变成本能力的接通。
  * 4. **未连接的实例上最容易抛**。事件什么时候来不由接收方决定，一条在断连期间飘到的通知
- *    不该变成异常——那正是 `RxDB.localAdapterIfConnected` 不抛的理由。
+ *    不该变成异常——那正是 `AiaoRx.localAdapterIfConnected` 不抛的理由。
  * 5. **摘监听器最容易漏**。它登记在连接纪元的作用域里，断连即退场；漏摘的话，下一纪元
  *    会有两个监听器，各自指着自己那一代的适配器。
  */
 
-import { CapabilityEnabledEvent, RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, CapabilityEnabledEvent, SyncType, type EntityType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WORKING_TREE_CAPABILITY } from '../../capability-identity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseSequence = 0;
 
 afterEach(async () => {
@@ -60,7 +60,7 @@ const stubRepositories = (adapter: MockLocalAdapter, rows: ReadonlyMap<EntityTyp
 };
 
 interface Scene {
-  readonly database: RxDB;
+  readonly database: AiaoRx;
   readonly adapter: MockLocalAdapter;
 }
 
@@ -74,16 +74,16 @@ interface Scene {
  */
 const createScene = async (): Promise<Scene> => {
   databaseSequence += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rx-plugin-capability-listener-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   const adapter = createMockAdapter(database);
   vi.mocked(adapter.isTableExisted).mockResolvedValue(true);
-  stubRepositories(adapter, new Map<EntityType, object[]>([[RxDBBranch, []]]));
+  stubRepositories(adapter, new Map<EntityType, object[]>([[AiaoRxBranch, []]]));
   database.adapter('local', () => adapter);
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   databases.add(database);
   await database.connect('local');
@@ -132,14 +132,14 @@ describe('另一条连接启用能力后，本连接在下一次写之前接通�
 
   it('尚未连接的实例上收到通知既不抛也不装', () => {
     databaseSequence += 1;
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `rx-plugin-capability-listener-${databaseSequence}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
     });
     const adapter = createMockAdapter(database);
     database.adapter('local', () => adapter);
-    database.use(rxDBPluginWorkingTree);
+    database.use(aiaoRxPluginWorkingTree);
     database.init();
     databases.add(database);
 

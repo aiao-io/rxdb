@@ -1,14 +1,14 @@
 import {
-  decodeRxDBChangeEntityId,
-  decodeRxDBChangePatch,
+  AiaoRxChange,
+  decodeAiaoRxChangeEntityId,
+  decodeAiaoRxChangePatch,
   EntityStaticType,
   EntityType,
   getEntityMetadata,
   getEntityStatus,
-  getEntityStorageMetadata,
-  RxDBChange
+  getEntityStorageMetadata
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from './sqlite-core.interface.js';
 import {
   get_primary_key_column,
@@ -17,13 +17,13 @@ import {
   transformValueSqliteToJs
 } from './sqlite-core.utils.js';
 
-const decodeChangeResult = <T extends object>(adapter: RxDBAdapterSqliteBase, data: T): T => {
+const decodeChangeResult = <T extends object>(adapter: AiaoRxAdapterSqliteBase, data: T): T => {
   const change = data as Record<string, unknown>;
   const namespace = change['namespace'];
   const entity = change['entity'];
   const metadata =
     typeof namespace === 'string' && typeof entity === 'string' ?
-      adapter.rxdb.schemaManager.getEntityMetadata(entity, namespace)
+      adapter.rx.schemaManager.getEntityMetadata(entity, namespace)
     : undefined;
   if (!metadata && typeof namespace === 'string' && typeof entity === 'string') {
     console.warn(`Entity metadata not found for ${namespace}.${entity}`);
@@ -31,7 +31,7 @@ const decodeChangeResult = <T extends object>(adapter: RxDBAdapterSqliteBase, da
   const decodePatch = (patch: unknown): Record<string, unknown> | null | undefined => {
     if (patch == null || !metadata) return patch as Record<string, unknown> | null | undefined;
     if (typeof patch !== 'object' || Array.isArray(patch)) throw new TypeError('Invalid AiaoRX change patch');
-    const decoded = decodeRxDBChangePatch(
+    const decoded = decodeAiaoRxChangePatch(
       metadata,
       patch as Readonly<Record<string, unknown>>,
       adapter.encryptionContext.resolveEntityMetadata
@@ -46,7 +46,7 @@ const decodeChangeResult = <T extends object>(adapter: RxDBAdapterSqliteBase, da
   };
   return {
     ...change,
-    entityId: decodeRxDBChangeEntityId(change['entityId']),
+    entityId: decodeAiaoRxChangeEntityId(change['entityId']),
     inversePatch: decodePatch(change['inversePatch']),
     patch: decodePatch(change['patch'])
   } as T;
@@ -94,7 +94,7 @@ const settle_cached_entity = <T extends EntityType>(
  * @returns
  */
 export const transaction_sqlite_result = async <T extends EntityType>(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: T,
   sqliteSuccessResult: SqliteSuccessResult,
   forcedUpdate = false,
@@ -103,9 +103,9 @@ export const transaction_sqlite_result = async <T extends EntityType>(
   submissions?: SqliteWriteSubmissions<T> | ((data: Partial<InstanceType<T>>) => void)
 ): Promise<InstanceType<T>[]> => {
   const result: InstanceType<T>[] = [];
-  const metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
-  const isRxDBChange = metadata === getEntityMetadata(RxDBChange);
-  const em = adapter.rxdb.entityManager;
+  const metadata = getEntityStorageMetadata(adapter.rx, EntityType);
+  const isAiaoRxChange = metadata === getEntityMetadata(AiaoRxChange);
+  const em = adapter.rx.entityManager;
   // 结果集里的列名是物理列名，主键列可被 columnName 改写（SQLC-014）
   const primaryKeyColumn = get_primary_key_column(metadata);
   for (const { columns, rows } of sqliteSuccessResult.results) {
@@ -125,7 +125,8 @@ export const transaction_sqlite_result = async <T extends EntityType>(
           row,
           adapter.encryptionContext
         );
-        const entityObjectData = isRxDBChange ? decodeChangeResult(adapter, rawEntityObjectData) : rawEntityObjectData;
+        const entityObjectData =
+          isAiaoRxChange ? decodeChangeResult(adapter, rawEntityObjectData) : rawEntityObjectData;
 
         // 始终更新计算属性（如 hasChildren），因为它们是从数据库动态计算的
         metadata.computedPropertyMap.forEach((prop, propName) => {
@@ -141,7 +142,7 @@ export const transaction_sqlite_result = async <T extends EntityType>(
           row,
           adapter.encryptionContext
         );
-        const data = isRxDBChange ? decodeChangeResult(adapter, rawData) : rawData;
+        const data = isAiaoRxChange ? decodeChangeResult(adapter, rawData) : rawData;
         // 同 `rx_adapter_mutations`：`EntityInstanceType<T>` 与本文件通用的 `InstanceType<T>`
         // 对具体 `T` 同解，泛型体内是两个延迟条件类型，这里桥接一次。
         entity = em.createEntityRef(EntityType, data) as InstanceType<T>;
@@ -175,7 +176,7 @@ export const transaction_sqlite_result = async <T extends EntityType>(
  * @param sqliteSuccessResult
  */
 export const update_entity_from_sqlite_result = async <T extends EntityType>(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: T,
   sqliteSuccessResult: SqliteSuccessResult
 ): Promise<void> => {
@@ -189,12 +190,12 @@ export const update_entity_from_sqlite_result = async <T extends EntityType>(
  * @param ids
  */
 export const remove_entity_ids_from_cache = <T extends EntityType>(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: T,
   ids: EntityStaticType<T, 'idType'>[]
 ) => {
   // 从缓存里拿保证每个 id 是唯一实体
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   ids.forEach(id => {
     const entity = em.getEntityRef(EntityType, id);
     if (!entity) return;

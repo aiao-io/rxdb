@@ -1,13 +1,13 @@
 /**
- * @fileoverview `rxdb.workingTree.checkouts`（US-313）：三笔主库事务的编排与登记行的生命周期。
+ * @fileoverview `rx.workingTree.checkouts`（US-313）：三笔主库事务的编排与登记行的生命周期。
  *
  * @remarks
  * 建快照的各步换成替身，这里只验编排：先登记再建库、建完转 `ready`、失败时撤销登记并断开快照实例、
  * 视图的关闭与刷新。真后端上的端到端语义由 `worktreeConformanceSuite` 验。
  */
 
-import type { EntityType, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rx';
-import { Entity, EntityBase, RxDB, RxDBBranch, RxDBError, SyncType } from '@aiao/rx';
+import type { AiaoRx as AiaoRxInstance, EntityType, LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, AiaoRxError, Entity, EntityBase, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { planCommitView } from '../../checkout/worktree-commit-view.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';
@@ -21,7 +21,7 @@ import {
   sealSnapshot
 } from '../../checkout/worktree-snapshot.js';
 import { Worktree } from '../../checkout/worktree.entity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { classifyBranchMaterialization } from '../../working-tree/branch-materialization.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
@@ -50,21 +50,21 @@ type Row = Record<string, unknown>;
 const matches = (row: Row, where: { rules: { field: string; value: unknown }[] }): boolean =>
   where.rules.every(rule => row[rule.field] === rule.value);
 
-const databases: RxDBInstance[] = [];
+const databases: AiaoRxInstance[] = [];
 let rows: Worktree[];
 /** 每次连上的快照适配器替身，按连接顺序。 */
-let snapshotAdapters: LocalRxDBAdapter[];
+let snapshotAdapters: LocalAiaoRxAdapter[];
 let runEnabled: WorktreeTransactionRunner;
 
 /** 主实例：装了工作树插件（登记表因此在实体清单里），不连接。 */
-const createMain = (): RxDBInstance => {
-  const database = new RxDB({
+const createMain = (): AiaoRxInstance => {
+  const database = new AiaoRx({
     dbName: `checkout-manager-${Math.random().toString(36).slice(2)}`,
     entities: [ManagedNote],
     sync: { local: { adapter: 'mock' }, type: SyncType.None }
   });
   database.adapter('mock', db => createMockAdapter(db));
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   databases.push(database);
   return database;
@@ -75,7 +75,7 @@ const fakeSnapshot = () =>
   ({
     disconnectAll: vi.fn(async () => undefined),
     schemaManager: { getEntityType: vi.fn(() => ManagedNote) }
-  }) as unknown as RxDBInstance & { disconnectAll: ReturnType<typeof vi.fn> };
+  }) as unknown as AiaoRxInstance & { disconnectAll: ReturnType<typeof vi.fn> };
 
 beforeEach(() => {
   rows = [];
@@ -87,7 +87,7 @@ beforeEach(() => {
       return entities;
     }),
     getRepository: (EntityClass: EntityType) => {
-      if (EntityClass === RxDBBranch) {
+      if (EntityClass === AiaoRxBranch) {
         return { find: async ({ where }: { where: never }) => branches.filter(row => matches(row, where)) };
       }
       return {
@@ -100,13 +100,13 @@ beforeEach(() => {
       };
     }
   } as unknown as TransactionExecutor;
-  // 提交视图要拿适配器造编解码上下文：它只在调用时才读 `rxdb` 上的两样
-  runEnabled = run => run(executor, { rxdb: { entityManager: {}, schemaManager: {} } } as unknown as LocalRxDBAdapter);
+  // 提交视图要拿适配器造编解码上下文：它只在调用时才读 `rx` 上的两样
+  runEnabled = run => run(executor, { rx: { entityManager: {}, schemaManager: {} } } as unknown as LocalAiaoRxAdapter);
   vi.mocked(classifyBranchMaterialization).mockResolvedValue({ kind: 'materialized', ref: {} as never });
   vi.mocked(planCommitView).mockResolvedValue({ branchId: 'main', path: [] });
   vi.mocked(createSnapshotDatabase).mockImplementation(() => fakeSnapshot());
   vi.mocked(connectSnapshotDatabase).mockImplementation(async () => {
-    const adapter = { dropStorage: vi.fn(async () => undefined) } as unknown as LocalRxDBAdapter;
+    const adapter = { dropStorage: vi.fn(async () => undefined) } as unknown as LocalAiaoRxAdapter;
     snapshotAdapters.push(adapter);
     return adapter;
   });
@@ -125,7 +125,7 @@ const managerOf = (configured = true): WorktreeManager =>
   new WorktreeManager(
     createMain(),
     run => runEnabled(run),
-    configured ? { adapter: () => ({}) as LocalRxDBAdapter } : undefined
+    configured ? { adapter: () => ({}) as LocalAiaoRxAdapter } : undefined
   );
 
 const reasonOf = async (promise: Promise<unknown>): Promise<string> => {
@@ -172,7 +172,7 @@ describe('WorktreeManager.open', () => {
     ]);
     // wa-sqlite 的库名上限与 Electron 宿主的字符集都容得下
     expect(rows[0].dbName).toMatch(/^wt-[0-9a-f]{24}$/);
-    expect(view.rxdb).toBe(snapshot);
+    expect(view.rx).toBe(snapshot);
     expect(view.entityOf(ManagedNote)).toBe(ManagedNote);
     // 哨兵写在封印之前：封印之后快照库就写不进了
     expect(markSnapshotComplete).toHaveBeenCalledWith(snapshot, snapshotAdapters[0]);
@@ -242,7 +242,7 @@ describe('WorktreeManager.open', () => {
       return { sourceBranchId: 'main', sourceChangeId: null, targetChangeId: null };
     });
 
-    await expect(managerOf().open({ branchId: 'feature' })).rejects.toBeInstanceOf(RxDBError);
+    await expect(managerOf().open({ branchId: 'feature' })).rejects.toBeInstanceOf(AiaoRxError);
     expect(rows).toEqual([]);
   });
 });

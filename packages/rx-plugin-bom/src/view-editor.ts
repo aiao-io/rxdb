@@ -1,13 +1,13 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { BomEcn, BomHeader, BomLine, BomLineOccurrence } from './entities.js';
 import { BomWriteProtocolError } from './types.js';
 import type { BomLineEditorValue, BomOccurrencePatch } from './view-types.js';
 
-const readOccurrence = (db: RxDB, id: string): Promise<BomLineOccurrence> =>
+const readOccurrence = (db: AiaoRx, id: string): Promise<BomLineOccurrence> =>
   firstValueFrom(db.entityManager.getRepository(BomLineOccurrence).get(id as UUID));
 
-const editorValue = async (db: RxDB, occurrence: BomLineOccurrence): Promise<BomLineEditorValue> => {
+const editorValue = async (db: AiaoRx, occurrence: BomLineOccurrence): Promise<BomLineEditorValue> => {
   const line = await firstValueFrom(db.entityManager.getRepository(BomLine).get(occurrence.lineId as UUID));
   const header = await firstValueFrom(db.entityManager.getRepository(BomHeader).get(line.headerId as UUID));
   const ecn =
@@ -27,11 +27,11 @@ const editorValue = async (db: RxDB, occurrence: BomLineOccurrence): Promise<Bom
   };
 };
 
-export const loadViewOccurrence = async (db: RxDB, id: string): Promise<BomLineEditorValue> =>
+export const loadViewOccurrence = async (db: AiaoRx, id: string): Promise<BomLineEditorValue> =>
   editorValue(db, await readOccurrence(db, id));
 
 export const saveViewOccurrence = async (
-  db: RxDB,
+  db: AiaoRx,
   id: string,
   patch: BomOccurrencePatch
 ): Promise<BomLineEditorValue> => {

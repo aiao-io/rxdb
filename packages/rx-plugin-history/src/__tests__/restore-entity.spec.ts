@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { restore_entity } from '../restore-entity.js';
 import type { VersionManager } from '../VersionManager.js';
@@ -74,7 +74,7 @@ describe('restore_entity', () => {
   it('changeId 对应的 RxDBChange 不存在时抛错', async () => {
     mockChangeRepository.find.mockResolvedValue([]);
 
-    await expect(restore_entity(mockVersion, userStub(), { changeId: '7' })).rejects.toThrow(RxDBError);
+    await expect(restore_entity(mockVersion, userStub(), { changeId: '7' })).rejects.toThrow(AiaoRxError);
   });
 
   // ============================================
@@ -87,7 +87,7 @@ describe('restore_entity', () => {
     // switch_transaction_id() 跑一遍，给这次写的 change 行盖上共享的 transactionId，
     // `history-item-builder.ts` 的 `type = transactionId ? 'TRANSACTION' : first_change.type`
     // 就会把这条恢复显示成 `'TRANSACTION'`，而不是它自己的类型（INSERT）——与本函数 TSDoc
-    // 承诺的「恢复操作本身会生成新的 RxDBChange 记录」矛盾（那份承诺说的是一条**普通**的
+    // 承诺的「恢复操作本身会生成新的 AiaoRxChange 记录」矛盾（那份承诺说的是一条**普通**的
     // change 记录）。这条用例锁的是调用契约本身：真实 transactionId 是否落空、HistoryItem
     // 是否被折叠，由 `rx-adapter-pglite` 的集成用例验证（该包才有真实适配器；本包没有
     // `@aiao/rx-adapter-*` devDependency，见 package.json）。

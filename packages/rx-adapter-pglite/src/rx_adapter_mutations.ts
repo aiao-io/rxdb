@@ -1,33 +1,33 @@
 /**
  * T033-T042: 批量修改实体（创建/更新/删除）
  *
- * 从 RxDBAdapterPGlite.mutations() 提取的独立函数
+ * 从 AiaoRxAdapterPGlite.mutations() 提取的独立函数
  * 优化：
  * 1. 使用参数化查询
  * 2. 支持自定义 IMutationContext
  */
 
 import {
+  AiaoRxMutationsMap,
   EntityStaticType,
   EntityType,
   getEntityStatus,
   getEntityStorageMetadata,
   planMutationWrites,
-  RxDBMutationsMap,
   toStorageConstraintViolationError
 } from '@aiao/rx';
+import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 import generate_entity_deletes_sql from './entity/deletes_sql.js';
 import generate_entity_inserts_sql from './entity/inserts_sql.js';
 import generate_entity_update_sql from './entity/update_sql.js';
 import {
+  AiaoRxAdapterPGliteError,
   getEntityObjectFromResult,
   getMonotonicUpdatedAt,
-  normalizeUpdateEntity,
-  RxdbAdapterPGliteError
+  normalizeUpdateEntity
 } from './pglite.utils.js';
 import { generate_find_sql } from './query/query_sql.js';
 import { PGliteRepository } from './repository/PGliteRepository.js';
-import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 import { dispatchUnloggedRemovals } from './unlogged-removal-events.js';
 
 /** 每个实体这次的提交记录（提交值 + 提交时的编辑序号）：回查回填按它收尾，执行期间的新输入留作未保存改动 */
@@ -45,7 +45,7 @@ const updateCachedEntity = <T extends EntityType>(
   const rawId = data['id'];
   const validNumber = typeof rawId === 'number' && Number.isFinite(rawId);
   if (typeof rawId !== 'string' && typeof rawId !== 'bigint' && !validNumber) {
-    throw new RxdbAdapterPGliteError('Database row returned an invalid entity id', 'invalid_entity_id');
+    throw new AiaoRxAdapterPGliteError('Database row returned an invalid entity id', 'invalid_entity_id');
   }
 
   const id = rawId as EntityStaticType<T, 'idType'>;
@@ -66,7 +66,7 @@ const updateCachedEntity = <T extends EntityType>(
 /**
  * 批量修改实体（创建/更新/删除）
  *
- * 这个函数从 `RxDBAdapterPGlite.mutations()` 提取出来，提供独立的批量操作实现。
+ * 这个函数从 `AiaoRxAdapterPGlite.mutations()` 提取出来，提供独立的批量操作实现。
  *
  * ## 优化策略
  *
@@ -113,11 +113,11 @@ const updateCachedEntity = <T extends EntityType>(
  * console.log(result.length);  // 3 (newUser, existingUser, deletedUser)
  * ```
  *
- * @see {@link RxDBAdapterPGlite.mutations}
+ * @see {@link AiaoRxAdapterPGlite.mutations}
  */
 export default async <T extends EntityType = EntityType>(
-  adapter: RxDBAdapterPGlite,
-  mutations: RxDBMutationsMap<T>
+  adapter: AiaoRxAdapterPGlite,
+  mutations: AiaoRxMutationsMap<T>
 ): Promise<InstanceType<T>[]> => {
   const all_entities = new Set<InstanceType<T>>();
   const now = new Date();
@@ -126,7 +126,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 CREATE 操作 ==========
   const applyCreates = async (EntityType: T, entities: InstanceType<T>[]) => {
     entities.forEach(e => all_entities.add(e));
-    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    const meta = getEntityStorageMetadata(adapter.rx, EntityType);
 
     // 生成 INSERT SQL；生成器读的就是这一刻的字段值。多对多中间表的行 id 由两端派生（US-228）：
     // 库里已有同一对（关联过、只是没加载进内存）时保留那一行，下面按 id 读回来交给这个实例
@@ -135,9 +135,9 @@ export default async <T extends EntityType = EntityType>(
       meta,
       adapter.tableSet,
       entities,
-      adapter.rxdb.context,
+      adapter.rx.context,
       adapter.encryptionContext,
-      adapter.rxdb.schemaManager.isJunctionEntity(meta) ? 'ignore' : 'error'
+      adapter.rx.schemaManager.isJunctionEntity(meta) ? 'ignore' : 'error'
     );
     try {
       await adapter.query(insertSql);
@@ -169,7 +169,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 UPDATE 操作（按 patch 分组优化）==========
   const applyUpdates = async (EntityType: T, entities: InstanceType<T>[]) => {
     entities.forEach(e => all_entities.add(e));
-    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    const meta = getEntityStorageMetadata(adapter.rx, EntityType);
 
     const repo = adapter.getRepository<typeof EntityType, PGliteRepository<typeof EntityType>>(EntityType);
 
@@ -181,7 +181,7 @@ export default async <T extends EntityType = EntityType>(
       rememberSubmission(submissions, entity, patch);
       if (Object.keys(normalizeUpdateEntity(meta, patch)).length === 0) continue;
       const { sql, params } = await generate_entity_update_sql(meta, adapter.tableSet, entity, patch, {
-        ...adapter.rxdb.context,
+        ...adapter.rx.context,
         returning: false,
         updatedAt: getMonotonicUpdatedAt(entity, now),
         encryption: adapter.encryptionContext
@@ -210,7 +210,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 DELETE 操作 ==========
   const applyRemoves = async (EntityType: T, entities: InstanceType<T>[]) => {
     if (entities.length === 0) return;
-    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    const meta = getEntityStorageMetadata(adapter.rx, EntityType);
 
     // 生成 DELETE SQL
     for (const statement of generate_entity_deletes_sql(meta, adapter.tableSet, entities)) {

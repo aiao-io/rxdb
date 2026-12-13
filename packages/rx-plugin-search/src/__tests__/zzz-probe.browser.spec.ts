@@ -1,27 +1,27 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch } from '../plugin.js';
 import type { SearchHandle, SearchResult, SearchState } from '../types.js';
 import { Article } from './fixtures/article.entity.js';
 import { Comment } from './fixtures/comment.entity.js';
 import { disposeScopes, installScoped } from './scoped-install.js';
 
 const mk = async (titles: string[]) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `probe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     entities: [Article, Comment],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  rxdb.adapter('sqlite-wasm', db => new RxDBAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1 }));
-  rxdb.init();
-  const adapter = (await rxdb.connect('sqlite-wasm')) as RxDBAdapterSqlite;
-  const repo = rxdb.entityManager.getRepository(Article);
+  rx.adapter('sqlite-wasm', db => new AiaoRxAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1 }));
+  rx.init();
+  const adapter = (await rx.connect('sqlite-wasm')) as AiaoRxAdapterSqlite;
+  const repo = rx.entityManager.getRepository(Article);
   for (const t of titles) {
     await repo.create(
-      rxdb.entityManager.instantiate(Article, {
+      rx.entityManager.instantiate(Article, {
         title: t,
         body: t,
         category: 'tech' as const,
@@ -31,16 +31,16 @@ const mk = async (titles: string[]) => {
       })
     );
   }
-  const plugin = rxDBPluginSearch(rxdb, { debounce: 0, pageSize: 10 }) as RxDBPluginSearch;
+  const plugin = aiaoRxPluginSearch(rx, { debounce: 0, pageSize: 10 }) as AiaoRxPluginSearch;
   const { scope } = installScoped(plugin);
   await plugin.ready;
   return {
-    rxdb,
+    rx,
     adapter,
     async cleanup() {
       // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
       await scope.dispose();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   };
 };
@@ -80,14 +80,14 @@ describe('probe', () => {
     // 场景 A：只有 token 中段文档存在 → 兜底路径找到它。
     const a = await mk(['全局搜索测试']);
     cleanups.push(() => a.cleanup());
-    const ha = observe(a.rxdb.searchCollection('Article', '搜索'));
+    const ha = observe(a.rx.searchCollection('Article', '搜索'));
     const ra = await ha.wait();
     ha.stop();
 
     // case B: add an unrelated doc whose token STARTS with 搜索 -> FTS hits, fallback skipped
     const b = await mk(['全局搜索测试', '搜索引擎优化']);
     cleanups.push(() => b.cleanup());
-    const hb = observe(b.rxdb.searchCollection('Article', '搜索'));
+    const hb = observe(b.rx.searchCollection('Article', '搜索'));
     const rb = await hb.wait();
     hb.stop();
 
@@ -106,7 +106,7 @@ describe('probe', () => {
       if (sql.includes('MATCH') && params) limits.push({ limit: params[2], offset: params[3] });
       return orig(sql, params);
     };
-    const handle = h.rxdb.search('alpha', { pageSize: 2 });
+    const handle = h.rx.search('alpha', { pageSize: 2 });
     const o = observe(handle);
     await o.wait();
     for (let i = 0; i < 5; i++) {
@@ -121,7 +121,7 @@ describe('probe', () => {
     const titles = Array.from({ length: 25 }, (_, i) => `alpha boundary document ${i}`);
     const h = await mk(titles);
     cleanups.push(() => h.cleanup());
-    const handle = h.rxdb.search('alpha', { pageSize: 2 });
+    const handle = h.rx.search('alpha', { pageSize: 2 });
     const observer = observe(handle);
     await observer.wait();
 

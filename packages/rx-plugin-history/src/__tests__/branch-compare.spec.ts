@@ -6,7 +6,7 @@
  * 预览按覆盖的四类逐个场景断言，`merged` 与条目再和合并自己的压缩口径对照。
  */
 
-import { ENTITY_BOOKKEEPING_FIELDS, RxDBError } from '@aiao/rx';
+import { AiaoRxError, ENTITY_BOOKKEEPING_FIELDS } from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
 import { describe, expect, it } from 'vitest';
 import { compare_branches, preview_merge, type BranchDiffEntry } from '../branch-compare.js';
@@ -233,9 +233,9 @@ describe('compare_branches', () => {
     expect(scoped.entries).toEqual(expectedDiff(members(history.stateOf('main')), members(history.stateOf('feature'))));
   });
 
-  it('分支不存在：抛 RxDBError，与合并同一句报错', async () => {
+  it('分支不存在：抛 AiaoRxError，与合并同一句报错', async () => {
     const history = seeded();
-    await expect(compare_branches(history.readers(), 'main', 'nope')).rejects.toThrow(RxDBError);
+    await expect(compare_branches(history.readers(), 'main', 'nope')).rejects.toThrow(AiaoRxError);
     await expect(compare_branches(history.readers(), 'nope', 'main')).rejects.toThrow("Branch 'nope' not found");
   });
 });

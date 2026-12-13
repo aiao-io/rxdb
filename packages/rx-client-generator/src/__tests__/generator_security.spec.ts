@@ -5,7 +5,7 @@ import {
   type EntityMetadataOptions
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
 const createEntityOptions = (overrides: Partial<EntityMetadataOptions> = {}): EntityMetadataOptions => ({
@@ -107,21 +107,21 @@ describe('generator security boundaries', () => {
         })
     ]
   ])('rejects unsafe %s before registration', (_label, createOptions) => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
 
     expect(() => generator.addEntity(createOptions())).toThrow(/invalid/i);
     expect(generator.metadataSet.size).toBe(0);
   });
 
   it('rejects duplicate class names across namespaces', () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity(createEntityOptions());
 
     expect(() => generator.addEntity(createEntityOptions({ namespace: 'auth' }))).toThrow(/duplicate.*User/i);
   });
 
   it('revalidates metadata inserted directly before creating source files', () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     const unsafeMetadata = createEntityMetadata(createEntityOptions({ name: '../Escaped' }));
     generator.metadataSet.add(unsafeMetadata);
 
@@ -130,7 +130,7 @@ describe('generator security boundaries', () => {
   });
 
   it('quotes a safe hyphenated namespace in module augmentation', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity(createEntityOptions({ namespace: 'tenant-west' }));
     generator.addEntity(createEntityOptions({ name: 'Role', namespace: 'tenant-west', displayName: 'Role' }));
 
@@ -143,8 +143,8 @@ describe('generator security boundaries', () => {
         generator.getSourceFiles(),
         [
           "import './generated/index.js';",
-          "import type { RxDB } from '@aiao/rx';",
-          'declare const db: RxDB;',
+          "import type { AiaoRx } from '@aiao/rx';",
+          'declare const db: AiaoRx;',
           'db["tenant-west"].User;',
           'db["tenant-west"].Role;'
         ].join('\n')

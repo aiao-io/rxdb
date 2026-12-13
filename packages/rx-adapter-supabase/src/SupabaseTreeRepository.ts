@@ -3,12 +3,12 @@
  * 提供树形结构的查询功能（邻接表模型）
  */
 
-import { assertOptionalNonNegativeSafeInteger, type EntityType, type RuleGroup, type RxDBEntityId } from '@aiao/rx';
+import { assertOptionalNonNegativeSafeInteger, type AiaoRxEntityId, type EntityType, type RuleGroup } from '@aiao/rx';
 import type { FindTreeOptions, ITreeRepository } from '@aiao/rx-plugin-tree';
+import type { AiaoRxAdapterSupabase } from './AiaoRxAdapterSupabase.js';
 import { chunk_values, select_all_pages, SUPABASE_PAGE_SIZE } from './pagination.js';
 import { assert_postgrest_ok } from './postgrest-error.js';
 import { apply_rule_group } from './rule_group_builder.js';
-import type { RxDBAdapterSupabase } from './RxDBAdapterSupabase.js';
 import { resolve_supabase_schema } from './schema.utils.js';
 import { SupabaseRepository } from './SupabaseRepository.js';
 import { transform_row_to_entity } from './transform.js';
@@ -34,7 +34,7 @@ interface ChildRowsResponse {
  * 此处此前的注释写的是「使用 PostgreSQL 的递归 CTE」，与实现不符（SUPA-023）。
  */
 export class SupabaseTreeRepository<T extends EntityType> extends SupabaseRepository<T> implements ITreeRepository<T> {
-  constructor(adapter: RxDBAdapterSupabase, EntityType: T) {
+  constructor(adapter: AiaoRxAdapterSupabase, EntityType: T) {
     super(adapter, EntityType);
   }
 
@@ -105,7 +105,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
     const loadRoots = async (): Promise<Record<string, unknown>[]> => {
       if (entityId != null) {
         const { data, error, status } = await tableClient.select('*').eq(primaryKeyColumn, entityId).limit(1);
-        assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to find descendants');
+        assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to find descendants');
         return (data ?? []) as Record<string, unknown>[];
       }
 
@@ -124,7 +124,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
 
       for (const chunk of chunk_values(parentIds)) {
         const page = await select_all_pages<Record<string, unknown>>(
-          this.rxdb.reachability,
+          this.rx.reachability,
           (rangeFrom, rangeTo) =>
             this.applyWhere(tableClient.select('*').in(parentColumnName, chunk), where)
               .order(primaryKeyColumn, { ascending: true })
@@ -227,7 +227,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
     const rows =
       entityId == null ?
         await this.selectRootRows('Failed to find ancestors')
-      : await this.selectAncestorChain(entityId as RxDBEntityId, where, level);
+      : await this.selectAncestorChain(entityId as AiaoRxEntityId, where, level);
 
     if (rows.length === 0) return [];
 
@@ -272,7 +272,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
    * 树的深度天然有界，代价可控。
    */
   private async selectAncestorChain(
-    entityId: RxDBEntityId,
+    entityId: AiaoRxEntityId,
     where: FindTreeOptions<T>['where'],
     level: number | undefined
   ): Promise<Record<string, unknown>[]> {
@@ -281,7 +281,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
     const rows: Record<string, unknown>[] = [];
     // 环检测按字符串归一：PostgREST 回来的 parentId 可能是 number 也可能是 string
     const seen = new Set<string>();
-    let currentId: RxDBEntityId | null = entityId;
+    let currentId: AiaoRxEntityId | null = entityId;
     let currentLevel = 0;
 
     // `!= null` 而非 truthy：`parentId: 0` 指向的是 id 为 0 的真实父节点，不是根
@@ -296,12 +296,12 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
       // 与 findDescendants 及 sqlite-core 的 children_where 同一套语义。
       const hopQuery = this.table_client().select('*').eq(primaryKeyColumn, currentId);
       const { data, error, status } = await (currentLevel === 0 ? hopQuery : this.applyWhere(hopQuery, where)).limit(1);
-      assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to find ancestors');
+      assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to find ancestors');
       const node = data?.[0] as Record<string, unknown> | undefined;
       if (!node) break;
 
       rows.push(node);
-      currentId = (node[parentColumnName] as RxDBEntityId | null | undefined) ?? null;
+      currentId = (node[parentColumnName] as AiaoRxEntityId | null | undefined) ?? null;
       currentLevel++;
     }
 
@@ -322,7 +322,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
     const parentColumnName = this.parent_column_name();
 
     return select_all_pages<Record<string, unknown>>(
-      this.rxdb.reachability,
+      this.rx.reachability,
       (rangeFrom, rangeTo) =>
         tableClient
           .select('*')
@@ -358,7 +358,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
       return query;
     }
 
-    return apply_rule_group(query, where as RuleGroup<InstanceType<T>>, this.metadata, this.adapter.rxdb.schemaManager);
+    return apply_rule_group(query, where as RuleGroup<InstanceType<T>>, this.metadata, this.adapter.rx.schemaManager);
   }
 
   /**
@@ -382,7 +382,7 @@ export class SupabaseTreeRepository<T extends EntityType> extends SupabaseReposi
 
       for (let offset = 0; pending.size > 0; offset += SUPABASE_PAGE_SIZE) {
         const { data, error, status } = await build_page(chunk, offset, offset + SUPABASE_PAGE_SIZE - 1);
-        assert_postgrest_ok(this.rxdb.reachability, { error, status }, errorMessage);
+        assert_postgrest_ok(this.rx.reachability, { error, status }, errorMessage);
 
         const page = data ?? [];
         this.collectParents(page, parents, pending);

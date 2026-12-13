@@ -119,12 +119,12 @@ describe('serializer', () => {
       expect(serialized['stack']).toEqual(expect.stringContaining('boom'));
     });
 
-    // `new Date('x').toISOString()` 抛 RangeError，而序列化跑在 RxDB 的 event listener 里 ——
+    // `new Date('x').toISOString()` 抛 RangeError，而序列化跑在 AiaoRx 的 event listener 里 ——
     // 一个坏时间戳会打断整条事件派发，面板收不到的不只是这个字段，是整个事件。
     it('MUST encode an invalid Date as a versioned marker instead of throwing', () => {
       const result = serialize({ type: 'TEST', when: new Date('not-a-date'), ok: 1 }, 1);
 
-      expect(result.data['when']).toEqual({ $rxdb: 1, type: 'invalid-date' });
+      expect(result.data['when']).toEqual({ $rx: 1, type: 'invalid-date' });
       expect(result.data['ok']).toBe(1);
     });
 
@@ -133,12 +133,12 @@ describe('serializer', () => {
       ['数组里', (bad: Date) => ({ items: [bad] }), 'items']
     ])('MUST encode an invalid Date nested %s', (_label, build, key) => {
       const result = serialize({ type: 'TEST', ...build(new Date(Number.NaN)) }, 1);
-      const marker = { $rxdb: 1, type: 'invalid-date' };
+      const marker = { $rx: 1, type: 'invalid-date' };
 
       expect(result.data[key]).toEqual(key === 'items' ? [marker] : { when: marker });
     });
 
-    // 适配器把底层驱动异常包成 RxDBError 时，最接近根因的诊断全在 cause 链上；
+    // 适配器把底层驱动异常包成 AiaoRxError 时，最接近根因的诊断全在 cause 链上；
     // 丢掉 cause 等于把「为什么失败」这一条最关键的信息留在页面里。
     it('MUST preserve the Error cause chain', () => {
       const root = new Error('disk full');
@@ -180,7 +180,7 @@ describe('serializer', () => {
       const result = serialize({ type: 'TEST', error }, 1);
       const cause = (result.data['error'] as Record<string, unknown>)['cause'];
 
-      expect(cause).toEqual({ code: 'SQLITE_BUSY', at: { $rxdb: 1, type: 'invalid-date' } });
+      expect(cause).toEqual({ code: 'SQLITE_BUSY', at: { $rx: 1, type: 'invalid-date' } });
     });
 
     it('MUST preserve Map and Set contents', () => {
@@ -282,9 +282,9 @@ describe('serializer', () => {
         },
         1
       );
-      expect(result.data['big']).toEqual({ $rxdb: 1, type: 'bigint', value: '9007199254740993' });
+      expect(result.data['big']).toEqual({ $rx: 1, type: 'bigint', value: '9007199254740993' });
       expect(result.data['nested']).toEqual({
-        big: { $rxdb: 1, type: 'bigint', value: '-9223372036854775808' },
+        big: { $rx: 1, type: 'bigint', value: '-9223372036854775808' },
         ok: 1
       });
     });
@@ -297,7 +297,7 @@ describe('serializer', () => {
       const result = serialize({ type: 'TEST', binary: view }, 1);
 
       expect(result.data['binary']).toEqual({
-        $rxdb: 1,
+        $rx: 1,
         type: 'binary',
         encoding: 'base64url',
         value: 'AP8',
@@ -317,9 +317,9 @@ describe('serializer', () => {
         conflicts: [{ local: { patch: { value: 4n, binary } }, remote: { patch: { value: 5n, binary } } }]
       };
       const result = serializeDevToolsValue(payload);
-      const bigintValue = (value: string) => ({ $rxdb: 1, type: 'bigint', value });
+      const bigintValue = (value: string) => ({ $rx: 1, type: 'bigint', value });
       const binaryValue = {
-        $rxdb: 1,
+        $rx: 1,
         type: 'binary',
         encoding: 'base64url',
         value: 'AP8',

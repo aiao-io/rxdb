@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generate_find_sql } from '../../query/query_sql.js';
 
 @Entity({
@@ -24,14 +24,14 @@ class PGliteEncryptedOwner extends EntityBase {}
 
 describe('PGlite encrypted relation query validation', () => {
   it('rejects a related encrypted field before SQL generation', () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       context: {},
       dbName: 'pglite-encrypted-query-validation',
       entities: [PGliteEncryptedOwner, PGliteEncryptedProfile],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    rx.schemaManager.init();
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 
     expect(() =>
       generate_find_sql(adapter, getEntityMetadata(PGliteEncryptedOwner), {

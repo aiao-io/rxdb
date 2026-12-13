@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableFileNode } from '@aiao/rx-test/entities';
-import { useFindAll, useRxDB } from '@aiao/rx-vue';
+import { useFindAll, useAiaoRx } from '@aiao/rx-vue';
 import { useObservable } from '@vueuse/rxjs';
 import {
   ChevronDown,
@@ -36,7 +36,7 @@ import { useFileManagerStore } from '../../app/composables/useFileManagerStore';
 import { getFileIcon } from '../../app/utils/file-icons';
 import { useShowHistory } from '../../app/composables/useShowHistory';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const { showHistory } = useShowHistory();
 const newName = ref('');
@@ -51,16 +51,16 @@ const { value: files } = toRefs(
   })
 );
 
-const history = computed(() => rxdb.versionManager.history(SortableFileNode));
+const history = computed(() => rx.versionManager.history(SortableFileNode));
 const histories = useObservable(history.value.histories$, { initialValue: [] });
 const undoCount = useObservable(history.value.undoCount$, { initialValue: 0 });
 const redoCount = useObservable(history.value.redoCount$, { initialValue: 0 });
 
-const store = useFileManagerStore(files, rxdb);
+const store = useFileManagerStore(files, rx);
 
 // Drag and drop
 const dragDrop = useDragDrop<SortableFileNode>(files, {
-  repository: rxdb.entityManager.getRepository(SortableFileNode),
+  repository: rx.entityManager.getRepository(SortableFileNode),
   guardWrite: store.guardWrite,
   isFolder: node => node.type === 'folder',
   sortMode: store.sortMode

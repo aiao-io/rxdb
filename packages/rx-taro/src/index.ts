@@ -92,7 +92,7 @@ function viteCompilerOptions(compiler: TaroRunnerOptions['compiler']): TaroCompi
  * @param ctx - Taro 注入的插件上下文
  * @experimental
  */
-export default function rxdbTaroPlugin(ctx: TaroPluginContext): void {
+export default function rxTaroPlugin(ctx: TaroPluginContext): void {
   ctx.modifyRunnerOpts(({ opts }) => {
     const platform = process.env.TARO_ENV;
     assertTaroPluginPlatform(platform);

@@ -1,20 +1,20 @@
 import {
-  encodeRxDBChangeEntityId,
-  encodeRxDBChangePatch,
+  AiaoRx,
+  AiaoRxChange,
+  encodeAiaoRxChangeEntityId,
+  encodeAiaoRxChangePatch,
   Entity,
   EntityBase,
   type EntityUpdateData,
   getEntityMetadata,
   getEntityStatus,
   PropertyType,
-  RxDB,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../sqlite-core.interface.js';
 import {
   remove_entity_ids_from_cache,
@@ -23,7 +23,7 @@ import {
 } from '../transaction_sqlite_result.js';
 import { Todo } from './fixtures/Todo.js';
 
-class ResultTestAdapter extends RxDBAdapterSqliteBase {
+class ResultTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-result-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -51,8 +51,8 @@ class ResultTypedRecord extends EntityBase<bigint> {
   data!: Record<string, unknown>;
 }
 
-const createRxdb = (dbName: string): RxDB => {
-  const rxdb = new RxDB({
+const createAiaoRx = (dbName: string): AiaoRx => {
+  const rx = new AiaoRx({
     dbName,
     entities: [Todo, MenuLarge, ResultTypedRecord],
     sync: { local: { adapter: 'noop' }, type: SyncType.None },
@@ -60,11 +60,11 @@ const createRxdb = (dbName: string): RxDB => {
     multiInstance: false
   });
   // MenuLarge 是树实体，`TreeRepository` 由插件注册；而 `use()` 在 `init()` 之前只是登记，
-  // 真正安装发生在 `rxdb.init()` 里。所以这里不能再手点两个管理器的 `init()` —— 那条路
+  // 真正安装发生在 `rx.init()` 里。所以这里不能再手点两个管理器的 `init()` —— 那条路
   // 绕开了插件安装，`entityManager.init()` 会找不到 `TreeRepository` 当场抛。
-  rxdb.use(rxDBPluginTree);
-  rxdb.init();
-  return rxdb;
+  rx.use(aiaoRxPluginTree);
+  rx.init();
+  return rx;
 };
 
 const ISO_CREATED = '2026-01-01T00:00:00.000Z';
@@ -85,8 +85,8 @@ const todoResult = (rows: (string | number)[][], withRowId = true): SqliteSucces
   ]
 });
 
-const createTodoRef = (rxdb: RxDB, id: string, title: string) =>
-  rxdb.entityManager.createEntityRef(
+const createTodoRef = (rx: AiaoRx, id: string, title: string) =>
+  rx.entityManager.createEntityRef(
     Todo,
     {
       id,
@@ -100,8 +100,8 @@ const createTodoRef = (rxdb: RxDB, id: string, title: string) =>
 
 describe('transaction_sqlite_result', () => {
   it('未缓存实体时创建新实体并写入 rowid 缓存', async () => {
-    const rxdb = createRxdb('sqlite-core-result-create');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-create');
+    const adapter = new ResultTestAdapter(rx);
 
     const entities = await transaction_sqlite_result(
       adapter,
@@ -118,12 +118,12 @@ describe('transaction_sqlite_result', () => {
     expect(getEntityStatus(entities[0])).toMatchObject({ local: true, modified: false });
     expect(adapter.getEntityByRowId(1n, Todo)).toBe(entities[0]);
     expect(adapter.getRowIdByEntity(entities[1])).toBe(2n);
-    expect(rxdb.entityManager.getEntityRef(Todo, 'todo-1')).toBe(entities[0]);
+    expect(rx.entityManager.getEntityRef(Todo, 'todo-1')).toBe(entities[0]);
   });
 
   it('结果集缺少 id 列时跳过整个结果集', async () => {
-    const rxdb = createRxdb('sqlite-core-result-no-id');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-no-id');
+    const adapter = new ResultTestAdapter(rx);
 
     const entities = await transaction_sqlite_result(adapter, Todo, {
       sql: 'SELECT',
@@ -136,8 +136,8 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('skipCreate 时未缓存的行被跳过', async () => {
-    const rxdb = createRxdb('sqlite-core-result-skip-create');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-skip-create');
+    const adapter = new ResultTestAdapter(rx);
 
     const entities = await transaction_sqlite_result(
       adapter,
@@ -148,13 +148,13 @@ describe('transaction_sqlite_result', () => {
     );
 
     expect(entities).toEqual([]);
-    expect(rxdb.entityManager.getEntityRef(Todo, 'todo-miss')).toBeUndefined();
+    expect(rx.entityManager.getEntityRef(Todo, 'todo-miss')).toBeUndefined();
   });
 
   it('缓存命中且非强制更新时保留原有属性', async () => {
-    const rxdb = createRxdb('sqlite-core-result-cached');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = createTodoRef(rxdb, 'todo-cached', 'origin-title');
+    const rx = createAiaoRx('sqlite-core-result-cached');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = createTodoRef(rx, 'todo-cached', 'origin-title');
 
     const entities = await transaction_sqlite_result(
       adapter,
@@ -168,9 +168,9 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('缓存命中时清除 removed 标志（结果行存在即代表数据库中未被删除）', async () => {
-    const rxdb = createRxdb('sqlite-core-result-revive');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = createTodoRef(rxdb, 'todo-revived', 'origin-title');
+    const rx = createAiaoRx('sqlite-core-result-revive');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = createTodoRef(rx, 'todo-revived', 'origin-title');
     getEntityStatus(cached).removed = true;
 
     const entities = await transaction_sqlite_result(
@@ -184,9 +184,9 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('forcedUpdate 时覆盖实体属性并刷新 origin', async () => {
-    const rxdb = createRxdb('sqlite-core-result-forced');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = createTodoRef(rxdb, 'todo-forced', 'origin-title');
+    const rx = createAiaoRx('sqlite-core-result-forced');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = createTodoRef(rx, 'todo-forced', 'origin-title');
 
     const entities = await transaction_sqlite_result(
       adapter,
@@ -204,7 +204,7 @@ describe('transaction_sqlite_result', () => {
   });
 
   it.each([false, true])('回滚不保留数据库回填值，并恢复等待期间的编辑（edit=%s）', async edited => {
-    const database = createRxdb(`sqlite-core-result-rollback-${edited}`);
+    const database = createAiaoRx(`sqlite-core-result-rollback-${edited}`);
     const adapter = new ResultTestAdapter(database);
     const entity = createTodoRef(database, 'rollback', 'original');
     const status = getEntityStatus(entity);
@@ -227,9 +227,9 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('forcedUpdate 时 binary origin 与实体引用隔离', async () => {
-    const rxdb = createRxdb('sqlite-core-result-binary-origin');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = rxdb.entityManager.createEntityRef(
+    const rx = createAiaoRx('sqlite-core-result-binary-origin');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = rx.entityManager.createEntityRef(
       ResultTypedRecord,
       { id: 1n, amount: 5n, payload: new Uint8Array([1, 2]) } as EntityUpdateData<typeof ResultTypedRecord>,
       { local: true, modified: false }
@@ -257,9 +257,9 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('计算属性 hasChildren 在非强制更新时也会刷新', async () => {
-    const rxdb = createRxdb('sqlite-core-result-computed');
-    const adapter = new ResultTestAdapter(rxdb);
-    const menu = rxdb.entityManager.createEntityRef(
+    const rx = createAiaoRx('sqlite-core-result-computed');
+    const adapter = new ResultTestAdapter(rx);
+    const menu = rx.entityManager.createEntityRef(
       MenuLarge,
       {
         id: 'menu-1',
@@ -288,8 +288,8 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('结果没有 __rowid 列时不写 rowid 缓存', async () => {
-    const rxdb = createRxdb('sqlite-core-result-no-rowid');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-no-rowid');
+    const adapter = new ResultTestAdapter(rx);
 
     const entities = await transaction_sqlite_result(
       adapter,
@@ -302,9 +302,9 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('update_entity_from_sqlite_result 只强制更新已缓存实体', async () => {
-    const rxdb = createRxdb('sqlite-core-result-update-only');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = createTodoRef(rxdb, 'todo-known', 'before');
+    const rx = createAiaoRx('sqlite-core-result-update-only');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = createTodoRef(rx, 'todo-known', 'before');
 
     await update_entity_from_sqlite_result(
       adapter,
@@ -316,13 +316,13 @@ describe('transaction_sqlite_result', () => {
     );
 
     expect(cached.title).toBe('after');
-    expect(rxdb.entityManager.getEntityRef(Todo, 'todo-unknown')).toBeUndefined();
+    expect(rx.entityManager.getEntityRef(Todo, 'todo-unknown')).toBeUndefined();
   });
 
   it('remove_entity_ids_from_cache 标记已缓存实体为 removed 并跳过未知 id', () => {
-    const rxdb = createRxdb('sqlite-core-result-remove-cache');
-    const adapter = new ResultTestAdapter(rxdb);
-    const cached = createTodoRef(rxdb, 'todo-remove', 'to-remove');
+    const rx = createAiaoRx('sqlite-core-result-remove-cache');
+    const adapter = new ResultTestAdapter(rx);
+    const cached = createTodoRef(rx, 'todo-remove', 'to-remove');
 
     remove_entity_ids_from_cache(adapter, Todo, ['todo-remove', 'todo-not-exist']);
 
@@ -336,8 +336,8 @@ describe('transaction_sqlite_result', () => {
   // 长生命周期增删场景内存单调增长；且 SQLite 会复用 rowid，
   // 陈旧映射会让新行按 rowid 查到那个已删除的旧实体
   it('remove_entity_ids_from_cache 回收 rowid 双向映射', async () => {
-    const rxdb = createRxdb('sqlite-core-result-remove-rowid');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-remove-rowid');
+    const adapter = new ResultTestAdapter(rx);
     const [cached] = await transaction_sqlite_result(
       adapter,
       Todo,
@@ -352,8 +352,8 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('回收后按同一 rowid 重新水合能重建映射（undo 恢复 INSERT 的路径）', async () => {
-    const rxdb = createRxdb('sqlite-core-result-remove-rowid-restore');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-remove-rowid-restore');
+    const adapter = new ResultTestAdapter(rx);
     const [cached] = await transaction_sqlite_result(
       adapter,
       Todo,
@@ -376,8 +376,8 @@ describe('transaction_sqlite_result', () => {
   });
 
   it('RxDBChange 在进入缓存前恢复 typed entityId 与 bigint/binary patch', async () => {
-    const rxdb = createRxdb('sqlite-core-result-change-codec');
-    const adapter = new ResultTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-result-change-codec');
+    const adapter = new ResultTestAdapter(rx);
     const entityId = 9_007_199_254_740_993n;
     const source = new Uint8Array([9, 1, 2, 8]);
     const lookalike = {
@@ -385,7 +385,7 @@ describe('transaction_sqlite_result', () => {
     };
     const secretAmount = '{"v":1,"ciphertext":"amount"}';
     const secretPayload = '{"v":1,"ciphertext":"payload"}';
-    const encodedPatch = encodeRxDBChangePatch(getEntityMetadata(ResultTypedRecord), {
+    const encodedPatch = encodeAiaoRxChangePatch(getEntityMetadata(ResultTypedRecord), {
       amount: entityId,
       payload: source.subarray(1, 3),
       secretAmount,
@@ -394,7 +394,7 @@ describe('transaction_sqlite_result', () => {
     });
     source[1] = 7;
 
-    const [change] = await transaction_sqlite_result(adapter, RxDBChange, {
+    const [change] = await transaction_sqlite_result(adapter, AiaoRxChange, {
       sql: 'SELECT',
       rowsAffected: 0,
       elapsed: 0,
@@ -419,7 +419,7 @@ describe('transaction_sqlite_result', () => {
               'INSERT',
               'public',
               'ResultTypedRecord',
-              encodeRxDBChangeEntityId(entityId),
+              encodeAiaoRxChangeEntityId(entityId),
               null,
               JSON.stringify(encodedPatch),
               ISO_CREATED,

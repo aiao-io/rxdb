@@ -7,7 +7,7 @@ import { PanelI18nService } from '../services/panel-i18n.service';
 
 /**
  * Events 页面
- * 实时显示 RxDB 事件流
+ * 实时显示 AiaoRx 事件流
  */
 @Component({
   selector: 'app-events-page',

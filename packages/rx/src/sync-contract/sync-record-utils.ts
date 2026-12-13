@@ -3,9 +3,9 @@
  * 同步记录工具模块
  * 提供同步记录的创建和获取功能
  */
+import type { AiaoRx } from '../AiaoRx.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import type { RxDB } from '../RxDB.js';
-import { RxDBSync } from '../system/sync.js';
+import { AiaoRxSync } from '../system/sync.js';
 import { getCurrentBranch, getLocalSystemRepositories } from '../system/system-repositories.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { pullIneligibility, pushIneligibility } from './cascade-contract.js';
@@ -20,9 +20,9 @@ export interface GetOrCreateSyncRecordParams {
 
 /** 按主键读一条同步记录 */
 const findSyncRecord = async (
-  repoSyncRepo: IRepository<typeof RxDBSync>,
+  repoSyncRepo: IRepository<typeof AiaoRxSync>,
   syncId: string
-): Promise<RxDBSync | undefined> =>
+): Promise<AiaoRxSync | undefined> =>
   (
     await repoSyncRepo.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: syncId }] },
@@ -33,7 +33,7 @@ const findSyncRecord = async (
 /**
  * 读取某个 repository 在**当前分支**上的同步记录（只读，不创建）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 命名空间
  * @param entity - 实体名
  * @param tableSet - 按哪一套表持有的分支找记录，缺省是本实例挂的那套；QueryCache 出站队列传主表集
@@ -48,20 +48,20 @@ const findSyncRecord = async (
  * @internal
  */
 export async function findCurrentSyncRecord(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string,
-  tableSet: WorktreeTableSet = rxdb.worktreeTableSet
-): Promise<RxDBSync | undefined> {
-  const { adapter } = await getLocalSystemRepositories(rxdb);
-  const branch = await getCurrentBranch(rxdb, tableSet);
-  return findSyncRecord(adapter.getRepository(RxDBSync), `${namespace}:${entity}:${branch.id}`);
+  tableSet: WorktreeTableSet = rx.worktreeTableSet
+): Promise<AiaoRxSync | undefined> {
+  const { adapter } = await getLocalSystemRepositories(rx);
+  const branch = await getCurrentBranch(rx, tableSet);
+  return findSyncRecord(adapter.getRepository(AiaoRxSync), `${namespace}:${entity}:${branch.id}`);
 }
 
 /**
- * 判定某个 repository 当前能否拉取（syncType + `RxDBSync.enabled` 两道）
+ * 判定某个 repository 当前能否拉取（syncType + `AiaoRxSync.enabled` 两道）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 命名空间
  * @param entity - 实体名
  * @param syncType - 已解析的同步类型
@@ -74,20 +74,20 @@ export async function findCurrentSyncRecord(
  * @internal
  */
 export async function resolvePullIneligibility(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string,
   syncType: RepositorySyncType
 ): Promise<string | undefined> {
   const bySyncType = pullIneligibility(syncType);
   if (bySyncType) return bySyncType;
-  return pullIneligibility(syncType, await findCurrentSyncRecord(rxdb, namespace, entity));
+  return pullIneligibility(syncType, await findCurrentSyncRecord(rx, namespace, entity));
 }
 
 /**
- * 判定某个 repository 当前能否推送（syncType + `RxDBSync.enabled` 两道）
+ * 判定某个 repository 当前能否推送（syncType + `AiaoRxSync.enabled` 两道）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 命名空间
  * @param entity - 实体名
  * @param syncType - 已解析的同步类型
@@ -99,14 +99,14 @@ export async function resolvePullIneligibility(
  * @internal
  */
 export async function resolvePushIneligibility(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string,
   syncType: RepositorySyncType
 ): Promise<string | undefined> {
   const bySyncType = pushIneligibility(syncType);
   if (bySyncType) return bySyncType;
-  return pushIneligibility(syncType, await findCurrentSyncRecord(rxdb, namespace, entity));
+  return pushIneligibility(syncType, await findCurrentSyncRecord(rx, namespace, entity));
 }
 
 /**
@@ -122,10 +122,10 @@ export async function resolvePushIneligibility(
  * 记录已经在了就复用（说明是竞态），否则原样抛出（说明是真的写失败）。
  */
 export async function getOrCreateSyncRecord(
-  repoSyncRepo: IRepository<typeof RxDBSync>,
+  repoSyncRepo: IRepository<typeof AiaoRxSync>,
   params: GetOrCreateSyncRecordParams,
-  instantiate: () => RxDBSync
-): Promise<RxDBSync> {
+  instantiate: () => AiaoRxSync
+): Promise<AiaoRxSync> {
   const { namespace, entity, branchId, syncType } = params;
   const syncId = `${namespace}:${entity}:${branchId}`;
 

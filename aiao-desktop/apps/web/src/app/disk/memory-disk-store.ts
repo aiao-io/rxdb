@@ -20,7 +20,7 @@ type MemoryNode = MemoryFile | MemoryDirectory;
 const directory = (): MemoryDirectory => ({ kind: 'directory', children: new Map() });
 
 /**
- * 内存里的磁盘，单测用；行为与生产的 `RxdbDiskStore` 一致：路径查找精确，创建与改名按库的唯一索引判重
+ * 内存里的磁盘，单测用；行为与生产的 `AiaoRxDiskStore` 一致：路径查找精确，创建与改名按库的唯一索引判重
  * （同级只差大小写的名字抛 `EEXIST`）。列目录按名字排序，便于断言。
  */
 export class MemoryDiskStore implements DiskStore {

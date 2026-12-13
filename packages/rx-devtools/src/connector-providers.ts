@@ -11,7 +11,7 @@
  *
  * - `files` — OPFS（US-904 阶段 C2），或 `native-files`（阶段 D，给 `nativeFiles` 端口时）。
  * - `settings` — 恒定拒绝的 `export`；缺省浏览器 `opfs`，可用 `settings` 端口换成 Electron `sqlite`。
- * - `database` — RxDB（US-904 阶段 D AC#46）；要求**同时**拿到实例入口与实体元数据，见
+ * - `database` — AiaoRx（US-904 阶段 D AC#46）；要求**同时**拿到实例入口与实体元数据，见
  *   {@link ConnectorProviderPorts.database}。
  *
  * @module @aiao/rx-devtools/connector-providers
@@ -20,7 +20,7 @@
 import type { DevToolsOpfsFilesProvider } from './browser/opfs-files-provider.js';
 import { createDevToolsOpfsFilesProvider } from './browser/opfs-files-provider.js';
 import { createDevToolsBrowserSettingsProvider } from './browser/settings-provider.js';
-import type { DevToolsRxDB, GetEntityMetadataFn } from './connector-types.js';
+import type { DevToolsAiaoRx, GetEntityMetadataFn } from './connector-types.js';
 import { withI18nSettings, type DevToolsI18nPort } from './i18n-port.js';
 import {
   createDevToolsNativeFilesProvider,
@@ -33,8 +33,8 @@ import type {
   DevToolsProviderRuntime
 } from './provider/descriptor.js';
 import type { DevToolsProvider } from './provider/types.js';
-import type { DevToolsRxdbDatabaseProvider } from './rx/database-provider.js';
-import { createDevToolsRxdbDatabaseProvider } from './rx/database-provider.js';
+import type { DevToolsAiaoRxDatabaseProvider } from './rx/database-provider.js';
+import { createDevToolsAiaoRxDatabaseProvider } from './rx/database-provider.js';
 import type { DevToolsMutationPolicy } from './v2/authorization.js';
 import { DEVTOOLS_BROWSER_OPFS_MAX_TRANSFER_BYTES } from './v2/constants.js';
 import type { DevToolsProviderRegistry } from './v2/endpoint.js';
@@ -94,7 +94,7 @@ export interface ConnectorProviderPorts {
   getRootDirectory?: () => Promise<FileSystemDirectoryHandle>;
   /** 把一个文件交给页面自己的保存路径；见 OPFS provider 模块头第 2 条。 */
   saveToDisk?: (file: File, name: string) => Promise<void>;
-  /** RxDB 接入口；省略即不宣告 `database` 领域。 */
+  /** AiaoRx 接入口；省略即不宣告 `database` 领域。 */
   database?: ConnectorDatabasePorts;
   /**
    * 原生文件后端端口；给定时 `files` 走 `native-files` 而不是 OPFS。
@@ -139,11 +139,11 @@ export interface ConnectorProviderPorts {
  * 两种情况都必须表现为「不宣告这个领域」，而不是「宣告之后少做一件事」。
  */
 export interface ConnectorDatabasePorts {
-  /** 取当前 RxDB 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。 */
-  getRxDB: () => DevToolsRxDB | undefined;
+  /** 取当前 AiaoRx 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。 */
+  getAiaoRx: () => DevToolsAiaoRx | undefined;
   /** 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。 */
   getEntityMetadata: GetEntityMetadataFn;
-  /** 把一条已遮罩的 RxDB 事件推给对端；通常接 v2 端点的 `emitEvent`。 */
+  /** 把一条已遮罩的 AiaoRx 事件推给对端；通常接 v2 端点的 `emitEvent`。 */
   emitEvent: (eventType: string, data: unknown) => void;
 }
 
@@ -151,7 +151,7 @@ export interface ConnectorDatabasePorts {
  * 页内装配出来的 registry。
  *
  * @remarks
- * 比 {@link DevToolsProviderRegistry} 多一个 {@link dispose}：`database` provider 会在 RxDB 实例上
+ * 比 {@link DevToolsProviderRegistry} 多一个 {@link dispose}：`database` provider 会在 AiaoRx 实例上
  * 挂 25 个事件监听，只拆端点不拆订阅的话，被替换掉的实例会因为监听器还在而无法回收。
  */
 export interface ConnectorProviderRegistry extends DevToolsProviderRegistry {
@@ -193,10 +193,10 @@ export function createConnectorProviders(ports: ConnectorProviderPorts = {}): Co
     ports.canClearI18nMissing === true &&
     settings.descriptor.kind !== 'unavailable' &&
     settings.descriptor.operations.includes('clear');
-  const database: DevToolsRxdbDatabaseProvider | undefined =
+  const database: DevToolsAiaoRxDatabaseProvider | undefined =
     ports.database === undefined ?
       undefined
-    : createDevToolsRxdbDatabaseProvider({ ...ports.database, runtime, i18n: ports.i18n, canClearI18nMissing });
+    : createDevToolsAiaoRxDatabaseProvider({ ...ports.database, runtime, i18n: ports.i18n, canClearI18nMissing });
 
   const providers = new Map<DevToolsProviderDomain, DevToolsProvider>([['settings', settings]]);
   if (files !== undefined) providers.set('files', files);

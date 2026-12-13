@@ -4,12 +4,12 @@
  * 判断当有实体更新时,哪些查询结果需要刷新
  */
 import { isEqual, once } from '@aiao/utils';
-import { EntityStaticType, EntityType, RxDBEntityId } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, EntityStaticType, EntityType } from '../entity/entity.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
 import { CountOptions, FindOptions, OrderBy } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalUpdatedEventData } from '../rx-events.js';
 import { tryGetEntityMetadata } from '../rx-utils.js';
 // 门控按库里的值判定：与增量合并、SQL 活查询同一口径（见 persistedState）
 import { persistedState, UpdateDataCache } from './merge-update.utils.js';
@@ -43,7 +43,7 @@ const hasFields = (entity: object, fields: Iterable<string>): boolean => {
  * 报错或日志。
  *
  * 空 `inversePatch` 不是异常数据，是两条正常路径的既有产物：
- * - 适配器对系统表（`RxDBChange` / `RxDBSync` / …）的 UPDATE —— sqlite 的 update 钩子
+ * - 适配器对系统表（`AiaoRxChange` / `AiaoRxSync` / …）的 UPDATE —— sqlite 的 update 钩子
  *   只给 rowid，拿不到旧值，只能发「patch = 整行新值 + inversePatch = `{}`」；
  * - `EntityManager.notifyExternalUpdate()` —— 调用方绕过 ORM 直接写库，同样没有旧值。
  *
@@ -53,7 +53,7 @@ const hasFields = (entity: object, fields: Iterable<string>): boolean => {
  * @param events 本任务实体类型的更新事件
  * @returns 是否存在还原不出更新前态的事件
  */
-const hasUnknownBefore = <T extends EntityType>(events: RxDBEntityLocalUpdatedEventData<T>[]): boolean =>
+const hasUnknownBefore = <T extends EntityType>(events: AiaoRxEntityLocalUpdatedEventData<T>[]): boolean =>
   events.some(event => hasKeys(event.patch) && !hasKeys(event.inversePatch));
 
 /**
@@ -98,7 +98,7 @@ const groupPropertiesOf = <T extends EntityType>(
  * 只认值真的变了的属性：有的写入路径会把没变的属性一起带上（树节点只改名时 patch 里仍可能有
  * `parentId`）。一侧缺这个键按「变了」算。
  */
-const touchesProperties = (event: RxDBEntityLocalUpdatedEventData, properties: ReadonlySet<string>): boolean => {
+const touchesProperties = (event: AiaoRxEntityLocalUpdatedEventData, properties: ReadonlySet<string>): boolean => {
   const patch = event.patch as Record<string, unknown>;
   const inversePatch = event.inversePatch as Record<string, unknown>;
   for (const property of properties) {
@@ -110,9 +110,9 @@ const touchesProperties = (event: RxDBEntityLocalUpdatedEventData, properties: R
 
 /** 一个实体在本批更新前后的样子，交给门控与规则层判定。 */
 interface ResolvedUpdate<T extends EntityType> {
-  id: RxDBEntityId;
+  id: AiaoRxEntityId;
   /** 本批对它的更新，同 id 多条已合并 */
-  event: RxDBEntityLocalUpdatedEventData<T>;
+  event: AiaoRxEntityLocalUpdatedEventData<T>;
   /** 更新后态 */
   patch: object;
   /** 更新前态：更新后态叠加 `inversePatch` */
@@ -127,7 +127,7 @@ interface ResolvedUpdate<T extends EntityType> {
  * 留下的残缺实体。够不够判定由门控按任务读取的列检查。序列化顺带把补丁合进身份缓存，
  * 所以每个实体都要走一遍，不能被门控的早退跳过。
  */
-const resolveUpdate = <T extends EntityType>(cache: UpdateDataCache<T>, id: RxDBEntityId): ResolvedUpdate<T> => {
+const resolveUpdate = <T extends EntityType>(cache: UpdateDataCache<T>, id: AiaoRxEntityId): ResolvedUpdate<T> => {
   const event = cache.getData(id)!;
   const after = persistedState(cache.getSerializedUpdate(id)!);
   return { id, event, patch: after, inversePatch: { ...after, ...event.inversePatch, id } };
@@ -145,7 +145,7 @@ const resolveUpdate = <T extends EntityType>(cache: UpdateDataCache<T>, id: RxDB
  */
 export const query_need_refresh_update = <T extends EntityType>(
   task: QueryTask<T>,
-  changes: RxDBEntityLocalUpdatedEventData<T>[],
+  changes: AiaoRxEntityLocalUpdatedEventData<T>[],
   refresh_rules: RefreshMatchRules,
   recalculate_rules: RefreshMatchRules,
   readFields: Iterable<string> = []
@@ -166,9 +166,9 @@ export const query_need_refresh_update = <T extends EntityType>(
   // 门控回 SQL。返回值里的 current_entities/relation_entities 仍是原始事件，保持公开契约不变。
   // 缓存只收本任务实体类型的事件：关系实体与它同 id 时会互相顶替（整数主键最常见）。
   const cache = new UpdateDataCache(current_entities, event => task.serialize(event));
-  const resolvedById = new Map<RxDBEntityId, ResolvedUpdate<T>>();
+  const resolvedById = new Map<AiaoRxEntityId, ResolvedUpdate<T>>();
   for (const event of current_entities) {
-    const id = event.id as RxDBEntityId;
+    const id = event.id as AiaoRxEntityId;
     if (!resolvedById.has(id)) resolvedById.set(id, resolveUpdate(cache, id));
   }
   const resolvedCurrentEntities = Array.from(resolvedById.values());

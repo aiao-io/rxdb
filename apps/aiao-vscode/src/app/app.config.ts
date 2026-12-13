@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   isDevMode,
@@ -7,14 +7,14 @@ import {
   type ApplicationConfig
 } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { setupRxDB } from './rx-config';
+import { setupAiaoRx } from './rx-config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideHttpClient(withFetch()),
-    provideRxDB(setupRxDB),
+    provideAiaoRx(setupAiaoRx),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'

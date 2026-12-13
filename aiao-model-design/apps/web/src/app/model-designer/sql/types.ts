@@ -51,7 +51,7 @@ export interface GenerateSqlResult {
   escapedIdentifiers: string[];
 }
 
-/** design → schema 的输入快照（与 RxDB 实体字段对齐的最小集） */
+/** design → schema 的输入快照（与 AiaoRx 实体字段对齐的最小集） */
 export interface DesignSqlInputEntity {
   id: string;
   name: string;

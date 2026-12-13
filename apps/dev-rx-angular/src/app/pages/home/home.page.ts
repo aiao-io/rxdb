@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -14,7 +14,7 @@ import { I18nPipe } from '../../pipes/i18n.pipe';
 })
 export default class HomePage implements OnInit {
   readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  rxdb = inject(RxDB);
+  rx = inject(AiaoRx);
 
   ngOnInit() {
     if (!this.isBrowser) return;

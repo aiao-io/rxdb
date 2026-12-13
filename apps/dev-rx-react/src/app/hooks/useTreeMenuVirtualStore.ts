@@ -1,4 +1,4 @@
-import type { RxDB, RxDBEntityId } from '@aiao/rx';
+import type { AiaoRx, AiaoRxEntityId } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useCallback, useMemo, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
@@ -15,16 +15,16 @@ export interface VirtualTreeNode {
 }
 
 /** 库里某节点的直接子节点是否存在。删除对话框的取舍以库为准，不看页面已加载的节点。 */
-const hasChildrenInDb = async (parentId: RxDBEntityId): Promise<boolean> => {
+const hasChildrenInDb = async (parentId: AiaoRxEntityId): Promise<boolean> => {
   const rows = await firstValueFrom(SortableMenuLarge.find({ where: byParent(parentId), limit: 1 }));
   return rows.length > 0;
 };
 
 /** 库里某节点的全部直接子节点（保持原有相对顺序）。 */
-const fetchChildrenInDb = (parentId: RxDBEntityId): Promise<SortableMenuLarge[]> =>
+const fetchChildrenInDb = (parentId: AiaoRxEntityId): Promise<SortableMenuLarge[]> =>
   firstValueFrom(SortableMenuLarge.findAll({ where: byParent(parentId) }));
 
-export function useTreeMenuVirtualStore(menus: SortableMenuLarge[], rxdb: RxDB) {
+export function useTreeMenuVirtualStore(menus: SortableMenuLarge[], rx: AiaoRx) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
@@ -167,11 +167,11 @@ export function useTreeMenuVirtualStore(menus: SortableMenuLarge[], rxdb: RxDB) 
     // 子节点取自库（页面可能没加载全），与被删节点同一事务提交
     await runWrite('删除并提升子节点', async () => {
       const children = await fetchChildrenInDb(selected.id);
-      await promoteChildrenAndRemove(rxdb, selected, children);
+      await promoteChildrenAndRemove(rx, selected, children);
     });
     // 成败都关闭对话框：失败时页内提示不被模态框挡住（三端同一行为）
     setMenuToDelete(null);
-  }, [menuToDelete, rxdb, runWrite]);
+  }, [menuToDelete, rx, runWrite]);
 
   // 统计信息
   const expandedCount = expandedIds.size;

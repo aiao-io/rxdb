@@ -4,7 +4,7 @@
  */
 
 import type { EntityMetadata, EntityMetadataOptions } from '@aiao/rx';
-import type { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import type { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import type {
   AddedInterface,
   MethodDeclarationStructure,
@@ -24,8 +24,8 @@ export interface GeneratorContext {
   classProperties: OptionalKind<PropertyDeclarationStructure>[];
   /** 类方法声明数组 */
   classMethods: OptionalKind<MethodDeclarationStructure>[];
-  /** rxdb 命名导入集合 */
-  rxdbNamedImports: Set<string>;
+  /** rx 命名导入集合 */
+  rxNamedImports: Set<string>;
   /** Repository 插件按模块登记的额外命名导入。 */
   namedImportsByModule: Map<string, Set<string>>;
   /**
@@ -37,7 +37,7 @@ export interface GeneratorContext {
    */
   siblingNamedImports: Map<string, Set<string>>;
   /** 生成器实例 */
-  generator: RxDBClientGenerator;
+  generator: AiaoRxClientGenerator;
   /** 源文件 */
   file: SourceFile;
   /** 静态类型接口 */
@@ -118,7 +118,7 @@ export interface RepositoryGeneratorSymbols {
  * }
  *
  * // 注册到生成器
- * const generator = new RxDBClientGenerator();
+ * const generator = new AiaoRxClientGenerator();
  * generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
  * ```
  */

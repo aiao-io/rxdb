@@ -1,8 +1,8 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import type { eventWithTime } from '@rrweb/types';
 import type { BehaviorSubject, Subscription } from 'rxjs';
-import { RxDBReplayError } from './errors.js';
+import { AiaoRxReplayError } from './errors.js';
 import { createReplayMarkerEvent, parseReplayMarker, REPLAY_MARKER_TAGS } from './markers.js';
 import type { ResolvedReplayOptions } from './options.js';
 import { ReplayRecorder, type ReplayRecorderEnd, type ReplayRecordFn } from './recorder.js';
@@ -30,7 +30,7 @@ export const loadRrwebRecord = async (): Promise<ReplayRecordFn> => (await impor
 
 /** {@link ReplayRuntime} 的构造参数。 */
 export interface ReplayRuntimeOptions {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly options: ResolvedReplayOptions;
   /** 门面持有的状态流；运行时只往里推值，完成它是门面的事。 */
   readonly state: BehaviorSubject<ReplayState>;
@@ -59,14 +59,14 @@ const pageStorage = (): Storage | null => {
 };
 
 /**
- * 一个连接纪元里的 `rxdb.replay`：录制库、录制器、刷新续录与页面生命周期都挂在这里。
+ * 一个连接纪元里的 `rx.replay`：录制库、录制器、刷新续录与页面生命周期都挂在这里。
  *
  * @remarks
  * 纪元释放时由作用域的拆卸调用 {@link ReplayRuntime.release}：停录制 → 冲刷 → 销毁录制库。
  * 下一个纪元新建一个运行时，旧的不复用——录制库与录制器都跟着纪元走。
  */
 export class ReplayRuntime {
-  readonly #rxdb: RxDB;
+  readonly #rx: AiaoRx;
   readonly #options: ResolvedReplayOptions;
   readonly #state: BehaviorSubject<ReplayState>;
   readonly #store: ReplayStore;
@@ -82,14 +82,14 @@ export class ReplayRuntime {
   #released = false;
 
   constructor(options: ReplayRuntimeOptions) {
-    this.#rxdb = options.rxdb;
+    this.#rx = options.rx;
     this.#options = options.options;
     this.#state = options.state;
     this.#store = new ReplayStore({
       createRecordingDb: options.options.createRecordingDb,
       limits: options.options.limits
     });
-    this.#stashKey = replayStashKey(options.rxdb.config.dbName);
+    this.#stashKey = replayStashKey(options.rx.config.dbName);
   }
 
   /**
@@ -113,17 +113,17 @@ export class ReplayRuntime {
   /**
    * 开始录一个新会话。
    *
-   * @throws `RxDBReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`、`not_installed`
+   * @throws `AiaoRxReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`、`not_installed`
    */
   async start(): Promise<string> {
     if (typeof document === 'undefined') {
-      throw new RxDBReplayError('no_dom', 'recording needs a DOM; there is no `document` here');
+      throw new AiaoRxReplayError('no_dom', 'recording needs a DOM; there is no `document` here');
     }
     this.#assertLive();
     await this.#resuming;
     this.#assertLive();
     if (this.#recorder !== null || this.#starting !== null) {
-      throw new RxDBReplayError('already_recording', 'a session is already being recorded');
+      throw new AiaoRxReplayError('already_recording', 'a session is already being recorded');
     }
     const starting = this.#startSession();
     this.#starting = starting;
@@ -167,7 +167,7 @@ export class ReplayRuntime {
   async exportSession(sessionId: string): Promise<ReplaySessionExport> {
     const session = await this.#store.getSession(sessionId);
     if (session === null) {
-      throw new RxDBReplayError('session_not_found', `session "${sessionId}" does not exist`);
+      throw new AiaoRxReplayError('session_not_found', `session "${sessionId}" does not exist`);
     }
     const events = await this.#store.readEvents(sessionId);
     return { format: 'aiao-rx-replay-session', version: 1, session: toInfo(session), events };
@@ -175,7 +175,7 @@ export class ReplayRuntime {
 
   async deleteSession(sessionId: string): Promise<void> {
     if (this.#recorder?.sessionId === sessionId) {
-      throw new RxDBReplayError('session_recording', `session "${sessionId}" is being recorded; stop() it first`);
+      throw new AiaoRxReplayError('session_recording', `session "${sessionId}" is being recorded; stop() it first`);
     }
     await this.#store.deleteSession(sessionId);
   }
@@ -185,7 +185,7 @@ export class ReplayRuntime {
   }
 
   restoreToCommit(commitId: string): Promise<ReplayRestoreResult> {
-    return restoreToCommit(this.#rxdb, commitId);
+    return restoreToCommit(this.#rx, commitId);
   }
 
   /**
@@ -225,8 +225,8 @@ export class ReplayRuntime {
     });
     recorder.start();
     this.#recorder = recorder;
-    if (hasWorkingTree(this.#rxdb)) {
-      this.#commits = this.#rxdb.workingTree.commits$.subscribe(event => recorder.addCommitMarker(event));
+    if (hasWorkingTree(this.#rx)) {
+      this.#commits = this.#rx.workingTree.commits$.subscribe(event => recorder.addCommitMarker(event));
     }
     this.#state.next({ kind: 'recording', sessionId });
   }
@@ -332,6 +332,6 @@ export class ReplayRuntime {
 
   #assertLive(): void {
     if (!this.#released) return;
-    throw new RxDBReplayError('not_installed', 'the connection epoch that installed it was released');
+    throw new AiaoRxReplayError('not_installed', 'the connection epoch that installed it was released');
   }
 }

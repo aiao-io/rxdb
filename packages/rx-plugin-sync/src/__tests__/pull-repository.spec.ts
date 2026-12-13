@@ -1,26 +1,26 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxDependencyFailedError,
+  AiaoRxError,
+  type AiaoRxEvent,
+  AiaoRxIdentityMismatchError,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   type ConflictResolver,
   createEntitySyncResolver,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   Entity,
   EntityBase,
   type EntityMetadata,
   type EntityType,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   PropertyType,
   RelationKind,
   type RemoteChange,
   RepositorySyncErrorEvent,
   type RuleGroup,
-  RxDBBranch,
-  RxDBChange,
-  RxDBDependencyFailedError,
-  RxDBError,
-  type RxDBEvent,
-  RxDBIdentityMismatchError,
-  RxDBPartialSyncError,
-  RxDBSync,
   type SwitchVersionActions,
   type SyncOptions,
   SyncType,
@@ -29,7 +29,7 @@ import {
 } from '@aiao/rx';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBForeignKeyCycleError } from '../foreign-key-cycle-error.js';
+import { AiaoRxForeignKeyCycleError } from '../foreign-key-cycle-error.js';
 import { pullBatch } from '../pull-batch.js';
 import { pullRepository, type PullRepositoryResult } from '../pull-repository.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
@@ -158,11 +158,11 @@ interface HarnessOptions {
   entities?: EntityType[];
   sync?: SyncOptions;
 
-  /** 实例覆盖，以元数据为键传入，与 `RxDB` 构造时同口径 */
+  /** 实例覆盖，以元数据为键传入，与 `AiaoRx` 构造时同口径 */
   overrides?: ReadonlyMap<EntityMetadata, SyncOptions>;
   remoteChanges?: RemoteChange[];
-  syncRecords?: RxDBSync[];
-  localChanges?: RxDBChange[];
+  syncRecords?: AiaoRxSync[];
+  localChanges?: AiaoRxChange[];
   pullChanges?: PullChangesImplementation;
   mergeChanges?: MergeChangesImplementation;
   clientId?: string;
@@ -194,8 +194,8 @@ function readRuleValue(options: unknown, field: string): unknown {
 }
 
 // 同步记录按分支存：id 是 `${ns}:${entity}:${branchId}`，切分支就是换一条记录
-function createSyncRecord(entity: string, lastPullRemoteChangeId: number | null = null, branchId = 'main'): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(entity: string, lastPullRemoteChangeId: number | null = null, branchId = 'main'): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   record.id = `public:${entity}:${branchId}`;
   record.namespace = 'public';
   record.entity = entity;
@@ -231,8 +231,8 @@ function createRemoteChange(
   };
 }
 
-function createLocalChange(entityId: string): RxDBChange {
-  const change = Object.create(RxDBChange.prototype) as RxDBChange;
+function createLocalChange(entityId: string): AiaoRxChange {
+  const change = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
   change.id = 1;
   change.namespace = 'public';
   change.entity = 'PullSliceItem';
@@ -258,15 +258,15 @@ function createHarness(options: HarnessOptions = {}) {
     : entities.map(EntityType => createSyncRecord(getEntityMetadata(EntityType).name));
   const localChanges = [...(options.localChanges ?? [])];
 
-  const syncFind = vi.fn(async (query: unknown): Promise<RxDBSync[]> => {
+  const syncFind = vi.fn(async (query: unknown): Promise<AiaoRxSync[]> => {
     const id = readRuleValue(query, 'id');
     return typeof id === 'string' ? syncRecords.filter(record => record.id === id) : [];
   });
-  const syncCreate = vi.fn(async (record: RxDBSync): Promise<RxDBSync> => {
+  const syncCreate = vi.fn(async (record: AiaoRxSync): Promise<AiaoRxSync> => {
     syncRecords.push(record);
     return record;
   });
-  const syncUpdate = vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>): Promise<RxDBSync> => {
+  const syncUpdate = vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>): Promise<AiaoRxSync> => {
     Object.assign(record, patch);
     return record;
   });
@@ -275,20 +275,20 @@ function createHarness(options: HarnessOptions = {}) {
     count: vi.fn(async (): Promise<number> => syncRecords.length),
     create: syncCreate,
     update: syncUpdate,
-    remove: vi.fn(async (record: RxDBSync): Promise<RxDBSync> => record)
+    remove: vi.fn(async (record: AiaoRxSync): Promise<AiaoRxSync> => record)
   };
 
-  const changeFind = vi.fn<(query: unknown) => Promise<RxDBChange[]>>(async () => [...localChanges]);
-  const changeUpdate = vi.fn(async (change: RxDBChange, patch: Partial<RxDBChange>): Promise<RxDBChange> => {
+  const changeFind = vi.fn<(query: unknown) => Promise<AiaoRxChange[]>>(async () => [...localChanges]);
+  const changeUpdate = vi.fn(async (change: AiaoRxChange, patch: Partial<AiaoRxChange>): Promise<AiaoRxChange> => {
     Object.assign(change, patch);
     return change;
   });
   const changeRepository = {
     find: changeFind,
     count: vi.fn(async (): Promise<number> => localChanges.length),
-    create: vi.fn(async (change: RxDBChange): Promise<RxDBChange> => change),
+    create: vi.fn(async (change: AiaoRxChange): Promise<AiaoRxChange> => change),
     update: changeUpdate,
-    remove: vi.fn(async (change: RxDBChange): Promise<RxDBChange> => change)
+    remove: vi.fn(async (change: AiaoRxChange): Promise<AiaoRxChange> => change)
   };
 
   const mergeChanges = vi.fn(
@@ -305,24 +305,24 @@ function createHarness(options: HarnessOptions = {}) {
   // `getAncestorBranchIds` 沿 parentId 逐级向上查，非 main 分支才会走到这里
   const branchParents = options.branchParents ?? {};
   // 两种查询打在同一个 `find` 上：`activated = true` 是 `getCurrentBranch()` 的热路径
-  //（阶段 C 后拉取资格判定经核心的 `resolvePullIneligibility(rxdb, …)` 走到这儿），
+  //（阶段 C 后拉取资格判定经核心的 `resolvePullIneligibility(rx, …)` 走到这儿），
   // `id = X` 才是 `getAncestorBranchIds()` 的逐级上溯。热路径答不出来就会掉进冷路径去开事务建 main。
-  const branchFind = vi.fn(async (query: unknown): Promise<RxDBBranch[]> => {
+  const branchFind = vi.fn(async (query: unknown): Promise<AiaoRxBranch[]> => {
     if (readRuleValue(query, 'activated') === true) {
       const id = options.currentBranchId ?? 'main';
-      return [{ id, parentId: branchParents[id] ?? null } as RxDBBranch];
+      return [{ id, parentId: branchParents[id] ?? null } as AiaoRxBranch];
     }
 
     const id = readRuleValue(query, 'id');
     if (typeof id !== 'string') return [];
-    return [{ id, parentId: branchParents[id] ?? null } as RxDBBranch];
+    return [{ id, parentId: branchParents[id] ?? null } as AiaoRxBranch];
   });
   const branchRepository = { find: branchFind };
 
   const getRepository = vi.fn((EntityClass: unknown) => {
-    if (EntityClass === RxDBSync) return syncRepository;
-    if (EntityClass === RxDBChange) return changeRepository;
-    if (EntityClass === RxDBBranch) return branchRepository;
+    if (EntityClass === AiaoRxSync) return syncRepository;
+    if (EntityClass === AiaoRxChange) return changeRepository;
+    if (EntityClass === AiaoRxBranch) return branchRepository;
     throw new Error('Unexpected local repository request');
   });
   const localAdapter = {
@@ -353,12 +353,12 @@ function createHarness(options: HarnessOptions = {}) {
     }
   );
   const remoteAdapter = { pullChanges };
-  const dispatchEvent = vi.fn<(event: RxDBEvent) => void>();
+  const dispatchEvent = vi.fn<(event: AiaoRxEvent) => void>();
   // 每一轮落库之前的远端身份核对；按记录比对的本体在 remote-backend.spec.ts
   const verifyRemoteBackend = vi.fn<() => Promise<void>>(async () => undefined);
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver(sync, options.overrides),
       config: { entities, sync },
       context: { clientId: options.clientId ?? 'local-client' },
@@ -457,9 +457,9 @@ describe('pullRepository', () => {
         fetchAll: true
       }).catch((rejection: unknown) => rejection);
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
-      expect((error as RxDBPartialSyncError<PullRepositoryResult>).cause).toBe(mismatch);
-      expect((error as RxDBPartialSyncError<PullRepositoryResult>).result).toMatchObject({
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+      expect((error as AiaoRxPartialSyncError<PullRepositoryResult>).cause).toBe(mismatch);
+      expect((error as AiaoRxPartialSyncError<PullRepositoryResult>).result).toMatchObject({
         applied: 2,
         persistedProgress: true
       });
@@ -475,7 +475,7 @@ describe('pullRepository', () => {
         syncRecords: [syncRecord],
         remoteChanges: [createRemoteChange(5), createRemoteChange(9), createRemoteChange(12)]
       });
-      const mismatch = new RxDBIdentityMismatchError('remote', 'key-a', ['key-b']);
+      const mismatch = new AiaoRxIdentityMismatchError('remote', 'key-a', ['key-b']);
       harness.verifyRemoteBackend.mockResolvedValueOnce(undefined).mockRejectedValueOnce(mismatch);
 
       const error = await pullRepository(harness.vm, 'public', 'PullSliceItem', {
@@ -484,8 +484,8 @@ describe('pullRepository', () => {
         fetchAll: true
       }).catch((rejection: unknown) => rejection);
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
-      expect((error as RxDBPartialSyncError<PullRepositoryResult>).cause).toBe(mismatch);
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+      expect((error as AiaoRxPartialSyncError<PullRepositoryResult>).cause).toBe(mismatch);
       expect(syncRecord.lastPullRemoteChangeId).toBe(9);
       expect(harness.mergeChanges).toHaveBeenCalledTimes(1);
     });
@@ -550,7 +550,7 @@ describe('pullRepository', () => {
 
     expect(result).toMatchObject({ pulled: 2, compacted: 1, applied: 1, hasMore: false });
     expect(actions?.updates.size).toBe(1);
-    expect(actions?.updates.get(getRxDBChangeKey(remoteChanges[1]!))?.patch).toEqual({ value: 'remote-2' });
+    expect(actions?.updates.get(getAiaoRxChangeKey(remoteChanges[1]!))?.patch).toEqual({ value: 'remote-2' });
     expect(harness.mergeChanges.mock.calls[0]?.[2]).toBe(true);
     expect(syncRecord.lastPullRemoteChangeId).toBe(2);
   });
@@ -637,7 +637,7 @@ describe('pullRepository', () => {
     expect(resolver.resolve).toHaveBeenCalledTimes(1);
     expect(readRuleValue(harness.changeFind.mock.calls[0]?.[0], 'entityId')).toEqual([
       entityId,
-      encodeRxDBChangeEntityId(entityId)
+      encodeAiaoRxChangeEntityId(entityId)
     ]);
     expect(harness.mergeChanges).not.toHaveBeenCalled();
     expect(harness.syncUpdate).not.toHaveBeenCalled();
@@ -661,10 +661,10 @@ describe('pullRepository', () => {
       () => {
         throw new Error('expected pullRepository to reject');
       },
-      (error: unknown) => error as RxDBPartialSyncError<PullRepositoryResult>
+      (error: unknown) => error as AiaoRxPartialSyncError<PullRepositoryResult>
     );
 
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
     expect(thrown.cause).toBe(dependencyError);
     expect(harness.pullChanges.mock.calls.map(call => call[2]?.[0])).toEqual(['public:PullSliceParent']);
 
@@ -676,7 +676,7 @@ describe('pullRepository', () => {
       pulled: 0,
       applied: 0
     });
-    expect(result.error).toMatchObject({ name: 'RxDBDependencyFailedError', cause: dependencyError });
+    expect(result.error).toMatchObject({ name: 'AiaoRxDependencyFailedError', cause: dependencyError });
     expect(result.relatedResults).toHaveLength(1);
     expect(result.relatedResults?.[0]).toMatchObject({
       repository: { namespace: 'public', entity: 'PullSliceParent' },
@@ -755,7 +755,7 @@ describe('pullRepository', () => {
     expect(result.persistedProgress).toBe(true);
   });
 
-  // RXD-030：级联中途失败时，失败仓自己已提交的进度（RxDBPartialSyncError.result）
+  // RXD-030：级联中途失败时，失败仓自己已提交的进度（AiaoRxPartialSyncError.result）
   // 被 catch 分支写死成 0；目标仓的 relatedResults 因此谎报「什么都没落库」。
   it('级联中依赖仓部分提交后失败，进度不能被抹成 0', async () => {
     const roundError = new Error('parent round 2 failed');
@@ -779,7 +779,7 @@ describe('pullRepository', () => {
     });
 
     // RXD-030：依赖失败 → 目标仓没同步 → reject。父仓已提交的进度必须随
-    // `RxDBPartialSyncError.result` 一起交出去，不能因为裸抛而丢失。
+    // `AiaoRxPartialSyncError.result` 一起交出去，不能因为裸抛而丢失。
     const thrown = await pullRepository(harness.vm, 'public', 'PullSliceChild', {
       includeRelated: true,
       limit: 2,
@@ -788,10 +788,10 @@ describe('pullRepository', () => {
       () => {
         throw new Error('expected pullRepository to reject');
       },
-      (error: unknown) => error as RxDBPartialSyncError<PullRepositoryResult>
+      (error: unknown) => error as AiaoRxPartialSyncError<PullRepositoryResult>
     );
 
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
     expect(thrown.cause).toBe(roundError);
 
     const result = thrown.result;
@@ -825,7 +825,7 @@ describe('pullRepository', () => {
 
   // RXD-031 D：跨多轮 fetchAll 时第一轮已真实落库（事务已提交），第二轮失败不能裸抛，
   // 否则调用方（SyncManager.pullRepository）以为「什么都没发生」而清除 undo 边界
-  it('fetchAll 多轮拉取中第二轮失败时，抛出携带已提交轮次进度的 RxDBPartialSyncError', async () => {
+  it('fetchAll 多轮拉取中第二轮失败时，抛出携带已提交轮次进度的 AiaoRxPartialSyncError', async () => {
     const syncRecord = createSyncRecord('PullSliceItem');
     let mergeCallCount = 0;
     const roundError = new Error('round 2 merge failed');
@@ -846,9 +846,9 @@ describe('pullRepository', () => {
       fetchAll: true
     }).catch(error => error);
 
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
-    expect((thrown as RxDBPartialSyncError).cause).toBe(roundError);
-    expect((thrown as RxDBPartialSyncError).result).toMatchObject({
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
+    expect((thrown as AiaoRxPartialSyncError).cause).toBe(roundError);
+    expect((thrown as AiaoRxPartialSyncError).result).toMatchObject({
       repository: { namespace: 'public', entity: 'PullSliceItem' },
       applied: 2
     });
@@ -908,9 +908,9 @@ describe('pullRepository 级联调度契约（RXD-030）', () => {
       (reason: unknown) => reason
     );
 
-    expect(error).toBeInstanceOf(RxDBPartialSyncError);
+    expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
     // 根因必须是依赖仓的原始错误，而不是「级联被阻断」这层合成错误
-    expect((error as RxDBPartialSyncError).cause).toBe(dependencyError);
+    expect((error as AiaoRxPartialSyncError).cause).toBe(dependencyError);
   });
 
   it('被依赖阻断时结构化上报全部失败仓库，且指明是哪个依赖', async () => {
@@ -926,14 +926,14 @@ describe('pullRepository 级联调度契约（RXD-030）', () => {
     const error = (await pullRepository(harness.vm, 'public', 'PullSliceChild', { includeRelated: true }).then(
       result => result,
       (reason: unknown) => reason
-    )) as RxDBPartialSyncError<PullRepositoryResult>;
+    )) as AiaoRxPartialSyncError<PullRepositoryResult>;
 
     const result = error.result;
     expect(result.failures).toEqual([
       { repository: { namespace: 'public', entity: 'PullSliceParent' }, error: dependencyError },
       {
         repository: { namespace: 'public', entity: 'PullSliceChild' },
-        error: expect.objectContaining({ name: 'RxDBDependencyFailedError' })
+        error: expect.objectContaining({ name: 'AiaoRxDependencyFailedError' })
       }
     ]);
     expect(result.failures[1]?.error).toMatchObject({
@@ -969,7 +969,7 @@ describe('pullRepository 级联调度契约（RXD-030）', () => {
   });
 });
 
-// RXD-029：`RxDBSync.enabled` 此前只被状态展示读取，没有任何一条调度路径看过它 ——
+// RXD-029：`AiaoRxSync.enabled` 此前只被状态展示读取，没有任何一条调度路径看过它 ——
 // 用户在 UI 上把某个仓库的同步关掉，下一次 pull 照拉不误。
 // RV-01a21194e6b6742e98c9d90c0a3e6270：分页靠「这一页不满就是最后一页」收尾，limit 不是正整数时这条判据成立不了，
 // 按区快照会原地空转、反复打远端
@@ -980,7 +980,7 @@ describe('pullRepository 的 limit 必须是正整数', () => {
 
     await expect(
       pullRepository(harness.vm, 'public', 'PullSliceItem', { includeRelated: false, limit })
-    ).rejects.toBeInstanceOf(RxDBError);
+    ).rejects.toBeInstanceOf(AiaoRxError);
 
     expect(harness.pullChanges).not.toHaveBeenCalled();
     expect(harness.dispatchEvent).not.toHaveBeenCalled();
@@ -1148,8 +1148,8 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
   const reasonsOf = (result: PullRepositoryResult) =>
     result.failures.map(failure => {
       const error = failure.error;
-      if (error instanceof RxDBForeignKeyCycleError) return [failure.repository?.entity, error.reason];
-      if (error instanceof RxDBDependencyFailedError) return [failure.repository?.entity, 'dependency-failed'];
+      if (error instanceof AiaoRxForeignKeyCycleError) return [failure.repository?.entity, error.reason];
+      if (error instanceof AiaoRxDependencyFailedError) return [failure.repository?.entity, 'dependency-failed'];
       return [failure.repository?.entity, error?.message];
     });
 
@@ -1189,9 +1189,9 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleOwner').catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBPartialSyncError);
-    const partial = error as RxDBPartialSyncError<PullRepositoryResult>;
-    expect(partial.cause).toBeInstanceOf(RxDBForeignKeyCycleError);
+    expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
+    const partial = error as AiaoRxPartialSyncError<PullRepositoryResult>;
+    expect(partial.cause).toBeInstanceOf(AiaoRxForeignKeyCycleError);
     expect(reasonsOf(partial.result)).toEqual([
       ['CascadeCycleOwner', 'pull-unsupported-member'],
       ['CascadeCycleCard', 'pull-unsupported-member']
@@ -1209,11 +1209,11 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleCard').catch((caught: unknown) => caught);
 
-    expect(reasonsOf((error as RxDBPartialSyncError<PullRepositoryResult>).result)).toEqual([
+    expect(reasonsOf((error as AiaoRxPartialSyncError<PullRepositoryResult>).result)).toEqual([
       ['CascadeCycleOwner', 'pull-unsupported-member'],
       ['CascadeCycleCard', 'pull-unsupported-member']
     ]);
-    expect(String((error as RxDBPartialSyncError<PullRepositoryResult>).cause)).toContain(
+    expect(String((error as AiaoRxPartialSyncError<PullRepositoryResult>).cause)).toContain(
       'public:CascadeCycleOwner is synced by filter or by bucket'
     );
     expect(pullBatch).not.toHaveBeenCalled();
@@ -1230,7 +1230,7 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleOwner').catch((caught: unknown) => caught);
 
-    const partial = error as RxDBPartialSyncError<PullRepositoryResult>;
+    const partial = error as AiaoRxPartialSyncError<PullRepositoryResult>;
     expect(reasonsOf(partial.result)).toEqual([
       ['CascadeCycleOwner', 'pull-unsupported-member'],
       ['CascadeCycleCard', 'pull-unsupported-member']
@@ -1253,15 +1253,15 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleOwner').catch((caught: unknown) => caught);
 
-    const partial = error as RxDBPartialSyncError<PullRepositoryResult>;
-    expect(partial).toBeInstanceOf(RxDBPartialSyncError);
+    const partial = error as AiaoRxPartialSyncError<PullRepositoryResult>;
+    expect(partial).toBeInstanceOf(AiaoRxPartialSyncError);
     expect(partial.cause).toBe(boom);
     expect(reasonsOf(partial.result)).toEqual([
       ['CascadeCycleIssuer', 'issuer unavailable'],
       ['CascadeCycleOwner', 'dependency-failed'],
       ['CascadeCycleCard', 'dependency-failed']
     ]);
-    const blocked = partial.result.failures[1].error as RxDBDependencyFailedError;
+    const blocked = partial.result.failures[1].error as AiaoRxDependencyFailedError;
     expect(blocked.dependency).toEqual({ namespace: 'public', entity: 'CascadeCycleIssuer' });
     expect(pullBatch).not.toHaveBeenCalled();
   });
@@ -1269,14 +1269,14 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
   // 分支深度评审 #2：fetchAll 多轮拉取后一轮失败时，前几轮已经落库、水位线已推进。进度铺成空的，SyncManager 就判定历史
   // 没有失效、不推进撤销边界，用户还能撤销到「合并前」的内容，与已落库的远端数据分叉（参照 pullCascadeNode 的写法）
   it('批量拉取中途失败：已提交的进度照样记在目标仓库上，历史按它判定失效', async () => {
-    vi.mocked(pullBatch).mockRejectedValue(new RxDBPartialSyncError(batchProgress(), new Error('round 2 failed')));
+    vi.mocked(pullBatch).mockRejectedValue(new AiaoRxPartialSyncError(batchProgress(), new Error('round 2 failed')));
     const { vm } = createHarness({ entities: CYCLE_ENTITIES });
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleOwner', { fetchAll: true }).catch(
       (caught: unknown) => caught
     );
 
-    const partial = error as RxDBPartialSyncError<PullRepositoryResult>;
+    const partial = error as AiaoRxPartialSyncError<PullRepositoryResult>;
     expect(partial.result).toMatchObject({
       pulled: 2,
       applied: 2,
@@ -1291,12 +1291,12 @@ describe('pullRepository 的级联把外键环当一个单元拉（US-038）', (
 
   it('批量拉取抛错：环上每个成员都记这个错误（部分提交的进度取它的根因）', async () => {
     const boom = new Error('remote down');
-    vi.mocked(pullBatch).mockRejectedValue(new RxDBPartialSyncError(batchProgress(), boom));
+    vi.mocked(pullBatch).mockRejectedValue(new AiaoRxPartialSyncError(batchProgress(), boom));
     const { vm } = createHarness({ entities: CYCLE_ENTITIES });
 
     const error = await pullRepository(vm, 'public', 'CascadeCycleOwner').catch((caught: unknown) => caught);
 
-    const partial = error as RxDBPartialSyncError<PullRepositoryResult>;
+    const partial = error as AiaoRxPartialSyncError<PullRepositoryResult>;
     expect(partial.cause).toBe(boom);
     expect(partial.result.failures.map(failure => [failure.repository?.entity, failure.error])).toEqual([
       ['CascadeCycleOwner', boom],

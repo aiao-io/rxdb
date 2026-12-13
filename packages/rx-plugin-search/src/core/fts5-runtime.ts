@@ -7,7 +7,7 @@
  *  2. 一次性下发「清空索引 + 回填存量 + 建 `_ai/_ad/_au` trigger」
  *     （{@link buildResetFtsSql} / {@link buildBackfillSql} / {@link buildFtsTriggersSql}）；
  *     trigger 建在回填之后且与之同批，理由见 {@link installFtsForEntity} 内的注释
- *  3. 写入 `RxDBMigration` 记录，**签名编码在迁移名中**，用作幂等 + 漂移检测
+ *  3. 写入 `AiaoRxMigration` 记录，**签名编码在迁移名中**，用作幂等 + 漂移检测
  *
  * 签名编码到 migration name 的设计：
  *  - `fts5__<table>__v1__install__<signature>`  表创建 + trigger
@@ -17,7 +17,7 @@
  *
  * 本模块的 SQL 执行通过 {@link RuntimeSqlExecutor} 依赖注入，迁移读写通过
  * {@link MigrationRecordStore} 抽象，便于 Node vitest 用 mock 驱动完整分支覆盖；
- * 真实 `rawQuery` / RxDB entity repo 装配在 `plugin.ts` 中完成。
+ * 真实 `rawQuery` / AiaoRx entity repo 装配在 `plugin.ts` 中完成。
  *
  * @packageDocumentation
  */
@@ -35,7 +35,7 @@ import { ftsMigrationName, type FtsInstallPlan } from './fts5-installer.js';
 
 /**
  * 原子 SQL 执行接口。与 `@aiao/rx-adapter-sqlite-core` 的
- * `RxDBAdapterSqliteBase.rawQuery` 形状一致。
+ * `AiaoRxAdapterSqliteBase.rawQuery` 形状一致。
  *
  * @public
  */
@@ -51,7 +51,7 @@ export interface RuntimeSqlExecutor {
 }
 
 /**
- * 迁移记录访问抽象。插件不直接依赖 `RxDBMigration` entity，方便单测与复用。
+ * 迁移记录访问抽象。插件不直接依赖 `AiaoRxMigration` entity，方便单测与复用。
  *
  * @public
  */

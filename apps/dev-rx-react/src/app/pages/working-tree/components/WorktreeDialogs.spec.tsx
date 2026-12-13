@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rx';
+import type { AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import { WorkingTreeDeleteDialog, WorkingTreeNewDialog, WorkingTreeRenameDialog 
 const branches = [
   { id: 'main', activeKey: '*active*' },
   { id: 'feature', activeKey: null }
-] as unknown as RxDBBranch[];
+] as unknown as AiaoRxBranch[];
 const worktree = { id: 'wt-feature', name: 'Feature', branchId: 'feature' } as Worktree;
 
 describe('Worktree dialogs', () => {

@@ -1,8 +1,8 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 
-/** 适配器工厂的清理目标：暴露 RxDB 实例供工厂释放资源。 */
+/** 适配器工厂的清理目标：暴露 AiaoRx 实例供工厂释放资源。 */
 export interface AdapterCleanupTarget {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
 }
 
 /**
@@ -10,7 +10,7 @@ export interface AdapterCleanupTarget {
  *
  * @remarks
  * 与 `testing.ts` 里的同名契约一致：`createAdapter()` 交出的实例必须已装
- * `@aiao/rx-plugin-history`，共享套件会直接读 `adapter.rxdb.versionManager`。
+ * `@aiao/rx-plugin-history`，共享套件会直接读 `adapter.rx.versionManager`。
  */
 export interface AdapterFactory {
   /** 工厂显示名称（例如 'wa-sqlite'、'sqliteai'）。 */

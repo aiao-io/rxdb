@@ -5,7 +5,7 @@
 import type { AdapterFactory, Plugin } from '@aiao/rx';
 
 /**
- * 给快照实例造本地适配器：形状与 `rxdb.adapter()` 的工厂相同。
+ * 给快照实例造本地适配器：形状与 `rx.adapter()` 的工厂相同。
  *
  * @remarks
  * 存储位置按入参 `db.config.dbName` 定，每个检出位一个库名；造出来的必须与主库是同一种后端。
@@ -30,8 +30,8 @@ export interface WorktreeOptions {
   readonly plugins?: readonly Plugin[];
 }
 
-/** {@link rxDBPluginWorkingTree} 的选项。 */
-export interface RxDBPluginWorkingTreeOptions {
+/** {@link aiaoRxPluginWorkingTree} 的选项。 */
+export interface AiaoRxPluginWorkingTreeOptions {
   /** 只读检出位；不给就打不开（`not_configured`） */
   readonly worktrees?: WorktreeOptions;
 }

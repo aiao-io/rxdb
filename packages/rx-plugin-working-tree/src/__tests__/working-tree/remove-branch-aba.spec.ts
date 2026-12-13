@@ -15,7 +15,7 @@
  * **没有**指向 `rxdb_branch` 的关系（它只有一个普通的 `targetBranchId` 列加一条索引），级联对它
  * 天然无效；而剩下五张表即使配了 `ON DELETE CASCADE`，那条保证也摊在六个后端各自的
  * `PRAGMA foreign_keys` 与建表路径上。一半靠约束、一半靠代码的清理等于两套要互相盯着的机制，
- * 而 `remove_branch` 早已给出过答案——它对 `RxDBChange` 就是显式删的，尽管那张表同样挂着级联。
+ * 而 `remove_branch` 早已给出过答案——它对 `AiaoRxChange` 就是显式删的，尽管那张表同样挂着级联。
  *
  * 四组断言各自防一种不会编译报错、也不会立刻出错的退化：
  *
@@ -34,13 +34,13 @@
  */
 
 import type { EntityManager, TransactionExecutor } from '@aiao/rx';
-import { ACTIVE_BRANCH_KEY, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, AiaoRx, AiaoRxBranch, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { deriveCommitOperationId, findCommitByOperationId } from '../../commit/commit-idempotency.js';
 import { Commit } from '../../commit/commit.entity.js';
-import { RxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
   WorkingTreeActivationState
@@ -91,22 +91,22 @@ const LEGACY_OPERATION_ID = deriveCommitOperationId({
 });
 
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
-function createDatabase(): { database: RxDB; plugin: RxDBPluginWorkingTree } {
-  const database = new RxDB({
+function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
+  const database = new AiaoRx({
     dbName: `rxdb-remove-branch-aba-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  const plugin = new RxDBPluginWorkingTree(database);
+  const plugin = new AiaoRxPluginWorkingTree(database);
   database.use(() => plugin);
   database.init();
   return { database, plugin };
 }
 
 /** 造一条分支行；`remove_branch` 在调贡献之前已经校验过它，贡献方不该再动它。 */
-function createBranchRow(entityManager: EntityManager, branchId: string, activated: boolean): RxDBBranch {
-  const branch = entityManager.instantiate(RxDBBranch);
+function createBranchRow(entityManager: EntityManager, branchId: string, activated: boolean): AiaoRxBranch {
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = branchId;
   branch.activated = activated;
   branch.activeKey = activated ? ACTIVE_BRANCH_KEY : null;
@@ -270,7 +270,7 @@ function createScene(): Scene {
     onQuery: runBranchGenerationSql
   });
 
-  probe.seed(RxDBBranch, [
+  probe.seed(AiaoRxBranch, [
     createBranchRow(entityManager, KEPT_BRANCH_ID, true),
     createBranchRow(entityManager, REMOVED_BRANCH_ID, false)
   ]);
@@ -412,7 +412,7 @@ describe('removeBranch() 原子删除该分支全部可变状态（FR-044）', (
 
     // `remove_branch` 的「查子分支 → 查 change → 删」是一段有顺序的校验，分支行由它最后删。
     // 贡献方抢在前面删掉，那段校验读到的就是一个已经不存在的分支。
-    expect((scene.probe.rowsOf(RxDBBranch) as RxDBBranch[]).map(row => row.id).sort()).toEqual(
+    expect((scene.probe.rowsOf(AiaoRxBranch) as AiaoRxBranch[]).map(row => row.id).sort()).toEqual(
       [KEPT_BRANCH_ID, REMOVED_BRANCH_ID].sort()
     );
   });

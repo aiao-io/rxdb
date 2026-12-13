@@ -1,12 +1,12 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import WorktreeMenu from './WorktreeMenu.vue';
 
 const shadow = WorktreeTableSet.of('wt_123', []);
-const branch = (id: string, activeKey: string | null): RxDBBranch =>
-  ({ id, activeKey, activated: activeKey === WorktreeTableSet.MAIN.holderKey }) as RxDBBranch;
+const branch = (id: string, activeKey: string | null): AiaoRxBranch =>
+  ({ id, activeKey, activated: activeKey === WorktreeTableSet.MAIN.holderKey }) as AiaoRxBranch;
 const row = (overrides: Partial<Worktree> = {}): Worktree =>
   ({
     id: 'w1',

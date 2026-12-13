@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { Check, ChevronDown, ChevronRight, GitBranch, GitMerge, MoreVertical, Plus, Search } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -36,7 +36,7 @@ const { t } = useI18n();
  * 带 `aria-current="true"`。Escape 关闭在输入法组字期间让给输入法（见 `isImeComposing`）。
  */
 const props = defineProps<{
-  branches: readonly RxDBBranch[];
+  branches: readonly AiaoRxBranch[];
   activeBranch?: string;
   popupWidth: number;
 }>();
@@ -60,7 +60,7 @@ const menuOpen = defineModel<boolean>('menuOpen', { default: false });
 const emit = defineEmits<{
   (e: 'switchBranch', branchId: string): void;
   /** 行上右键；页面按条目拼菜单（复制分支名 / 删除）。 */
-  (e: 'menuRequest', request: { target: RxDBBranch; event: MouseEvent }): void;
+  (e: 'menuRequest', request: { target: AiaoRxBranch; event: MouseEvent }): void;
   /** 下拉底部「Choose a branch to merge into 当前分支」：页面打开合并对话框，在里面挑来源 */
   (e: 'mergeRequest'): void;
   /** 「New branch」：页面打开「Create a branch」对话框 */
@@ -128,12 +128,12 @@ function closeAll(): void {
 }
 
 /** 分支的展示时间：优先 updatedAt，没有就 createdAt。 */
-function branchTime(branch: RxDBBranch): Date {
+function branchTime(branch: AiaoRxBranch): Date {
   return branch.updatedAt ?? branch.createdAt ?? new Date(0);
 }
 
 /** 点行：非当前分支立即切换（GitHub Desktop 同款），当前分支只收起菜单。 */
-function onRowClick(branch: RxDBBranch): void {
+function onRowClick(branch: AiaoRxBranch): void {
   if (branch.id === props.activeBranch) {
     closeAll();
     return;

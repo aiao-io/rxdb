@@ -1,5 +1,5 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { EntityType, IAiaoRxAdapterOptions, IEntity, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
 /** 微信小程序同步文件系统的最小契约。 */
 export interface MiniProgramFileSystemManager {
@@ -103,7 +103,7 @@ export interface MiniProgramHost {
    * @remarks
    * 抖音页面模块的包装函数把 `globalThis` 遮蔽成 `undefined`，`global` 也只是不带内置对象的空壳，
    * 只有非严格函数的 `this` 才是真实全局对象。adapter 是严格模式模块拿不到它，
-   * 要由调用方在非严格代码里取到后注入。补丁装在这里，RxDB 与 wa-sqlite 才能经自由变量读到。
+   * 要由调用方在非严格代码里取到后注入。补丁装在这里，AiaoRx 与 wa-sqlite 才能经自由变量读到。
    * 不是当前 realm 的全局对象时直接拒绝，不回退到环境。
    */
   readonly runtimeGlobal?: MiniProgramRuntimeGlobal;
@@ -197,12 +197,12 @@ type AnyEntityType = EntityType & (new (...args: never[]) => IEntity);
 
 /** 小程序 adapter 可替换的仓库构造器。 */
 export type WaSqliteMiniProgramRepositoryConstructor<T extends RepositoryBase<AnyEntityType>> = new (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: EntityType
 ) => T;
 
 /** 与宿主注入方式无关的 adapter 配置。 */
-export interface WaSqliteMiniProgramBaseOptions extends IRxDBAdapterOptions {
+export interface WaSqliteMiniProgramBaseOptions extends IAiaoRxAdapterOptions {
   /** 同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。 */
   moduleFactory: WaSqliteModuleFactory;
   /** 小程序 WASM 运行时，微信为全局 `WXWebAssembly`，抖音为 `TTWebAssembly`。 */

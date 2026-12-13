@@ -6,7 +6,7 @@
  * （恰好一个 primary / priority 不并列 / proportional 合计恒 1，定点整数比较）。
  */
 
-import { RxDBCheckViolationError } from '@aiao/rx';
+import { AiaoRxCheckViolationError } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BomHeader, BomItem, BomLine, BomLineOccurrence, BomSubstituteGroup } from '../entities.js';
 import { BomCostError, rollupCost } from '../quantity/cost.js';
@@ -111,7 +111,7 @@ for (const backend of BACKENDS) {
         () => null,
         (error: unknown) => error
       );
-      expect(rejected).toBeInstanceOf(RxDBCheckViolationError);
+      expect(rejected).toBeInstanceOf(AiaoRxCheckViolationError);
       // 合法组合照常
       await expect(makeGroup(header, { strategy: 'priority', allowMix: false })).resolves.toBeDefined();
       await expect(makeGroup(header, { strategy: 'manual', allowMix: false })).resolves.toBeDefined();

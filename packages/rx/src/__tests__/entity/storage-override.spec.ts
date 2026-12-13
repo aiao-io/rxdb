@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { compileAdvancedIndex } from '../../entity/advanced-index.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
@@ -8,8 +9,7 @@ import { PropertyType } from '../../entity/property-types.interface.js';
 import { getEntityStorageMetadata, type EntityStorageOverride } from '../../entity/storage-override.js';
 import { SyncType } from '../../entity/sync-options.interface.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxChange } from '../../system/change.js';
 
 @Entity({
   name: 'StorageProfileRow',
@@ -97,12 +97,12 @@ const declarations = (): EntityStorageOverride[] => [
   }
 ];
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 const create = (
   entityStorage?: readonly EntityStorageOverride[],
   entities: EntityType[] = [StorageProfileRow]
-): RxDB => {
-  const db = new RxDB({
+): AiaoRx => {
+  const db = new AiaoRx({
     dbName: `s-${crypto.randomUUID()}`,
     entities,
     sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } },
@@ -112,7 +112,7 @@ const create = (
   return db;
 };
 
-const createUnchecked = (entityStorage: unknown): RxDB => create(entityStorage as readonly EntityStorageOverride[]);
+const createUnchecked = (entityStorage: unknown): AiaoRx => create(entityStorage as readonly EntityStorageOverride[]);
 
 afterEach(async () => {
   await Promise.all(databases.splice(0).map(db => db.destroy()));
@@ -161,7 +161,7 @@ describe('实例级只读存储声明', () => {
 
   it('未注册目标、系统实体、重复实体声明在构造期拒绝', () => {
     expect(() => create([{ ...declarations()[0], entity: UnregisteredStorageRow }])).toThrow(/注册|目标/);
-    expect(() => create([{ ...declarations()[0], entity: RxDBChange }], [StorageProfileRow, RxDBChange])).toThrow(
+    expect(() => create([{ ...declarations()[0], entity: AiaoRxChange }], [StorageProfileRow, AiaoRxChange])).toThrow(
       /系统/
     );
     expect(() => create([...declarations(), ...declarations()])).toThrow(/重复/);

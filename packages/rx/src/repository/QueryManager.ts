@@ -1,24 +1,24 @@
 import { isEqual, performChunk } from '@aiao/utils';
 import { Observable } from 'rxjs';
-import type { EntityType, EntityUpdateData, RxDBEntityId } from '../entity/entity.interface.js';
+import type { AiaoRx } from '../AiaoRx.js';
+import type { AiaoRxEntityId, EntityType, EntityUpdateData } from '../entity/entity.interface.js';
 import merge_create from '../query/merge_create.js';
 import merge_remove from '../query/merge_remove.js';
 import merge_update from '../query/merge_update.js';
 import { isStaleEventPayload, readUpdatedAtTime } from '../query/stale-event.utils.js';
 import {
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
-  EntityLocalUpdatedEvent,
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData
+  EntityLocalUpdatedEvent
 } from '../rx-events.js';
 import { deterministicStringify, getEntityStatus, tryGetEntityMetadata } from '../rx-utils.js';
-import type { RxDB } from '../RxDB.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { restoreEventDates } from './event-date-payload.utils.js';
 import { Fingerprint } from './fingerprint.utils.js';
@@ -44,7 +44,7 @@ const hasVisibleChange = (entity: object, payload: object): boolean => {
  * 纯属无谓刷新。但反过来，只要查询自己读了 `updatedAt` —— `where` 按时间窗过滤，
  * 或者 `orderBy` 按时间戳排序 —— 就必须收下它，否则永远看不到只 bump 时间戳的变更。
  */
-const isUpdatedAtOnlyPatch = (entity: RxDBEntityLocalEventData): boolean => {
+const isUpdatedAtOnlyPatch = (entity: AiaoRxEntityLocalEventData): boolean => {
   const patch = (entity as { patch?: Record<string, unknown> }).patch;
   if (!patch) return false;
   const keys = Object.keys(patch);
@@ -117,17 +117,17 @@ const orderByReadsUpdatedAt = (orderBy: unknown): boolean =>
 
 export type MergeQueryTaskCreateFn<T extends EntityType = EntityType> = (
   task: QueryTask<T>,
-  entities: RxDBEntityLocalCreatedEventData<T>[]
+  entities: AiaoRxEntityLocalCreatedEventData<T>[]
 ) => void;
 
 export type MergeQueryTaskUpdateFn<T extends EntityType = EntityType> = (
   task: QueryTask<T>,
-  entities: RxDBEntityLocalUpdatedEventData<T>[]
+  entities: AiaoRxEntityLocalUpdatedEventData<T>[]
 ) => void;
 
 export type MergeQueryTaskRemoveFn<T extends EntityType = EntityType> = (
   task: QueryTask<T>,
-  entities: RxDBEntityLocalRemovedEventData<T>[]
+  entities: AiaoRxEntityLocalRemovedEventData<T>[]
 ) => void;
 
 interface CreateTaskOptions<T extends EntityType, RT> {
@@ -189,18 +189,18 @@ export class QueryManager<T extends EntityType> {
    * 见过不早于 CREATE 负载的版本，说明这条 CREATE 已经过期，交回 SQL 重算——判多只是多查一次，
    * 判漏是结果里多一行库里没有的数据。迟到窗口是毫秒级，只留最近 {@link QueryManager.#MAX_SEEN_VERSIONS} 行。
    */
-  readonly #seen_versions = new Map<RxDBEntityId, number>();
+  readonly #seen_versions = new Map<AiaoRxEntityId, number>();
 
   static readonly #MAX_SEEN_VERSIONS = 1024;
 
   /**
    * 构造函数
    *
-   * @param rxdb RxDB 实例，用于访问数据库和事件系统
+   * @param rx AiaoRx 实例，用于访问数据库和事件系统
    * @param EntityType 实体类型，用于标识当前管理的实体
    */
   constructor(
-    protected readonly rxdb: RxDB,
+    protected readonly rx: AiaoRx,
     protected readonly EntityType: T
   ) {
     // 初始化数据库变更监听
@@ -209,9 +209,9 @@ export class QueryManager<T extends EntityType> {
   }
 
   destroy() {
-    this.rxdb.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, this.#need_change_handler);
-    this.rxdb.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, this.#need_change_handler);
-    this.rxdb.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, this.#need_change_handler);
+    this.rx.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, this.#need_change_handler);
+    this.rx.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, this.#need_change_handler);
+    this.rx.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, this.#need_change_handler);
     // 逐个 clean 再 clear：只 clear() 的话 destroy$ 永不触发 —— 查询管道继续跑、
     // 观察者永远等不到 complete、依赖计数也不会归还。clean() 会回调 #on_clean 删表项，
     // 因此先快照再遍历。
@@ -338,7 +338,7 @@ export class QueryManager<T extends EntityType> {
       cacheKey,
       ...options,
       entityType: this.EntityType,
-      rxdb: this.rxdb,
+      rx: this.rx,
       depEntityTypeMap: this.#dep_entity_type_map,
       serialize: this.#serialize,
       onClean: this.#detach_task,
@@ -358,10 +358,10 @@ export class QueryManager<T extends EntityType> {
     if (this.#query_task_map.get(key) === task) this.#query_task_map.delete(key);
   };
 
-  #serialize = (data: RxDBEntityLocalEventData<T>): InstanceType<T> => {
-    const entityType = data.entityType || this.rxdb.schemaManager.getEntityType(data.entity, data.namespace)!;
+  #serialize = (data: AiaoRxEntityLocalEventData<T>): InstanceType<T> => {
+    const entityType = data.entityType || this.rx.schemaManager.getEntityType(data.entity, data.namespace)!;
     // 按负载形态取值，不按负载里的 `type`：CREATE / UPDATE 的 `patch` 非空，DELETE 的 `patch` 为 `null`、
-    // 字段在 `inversePatch` 里（见各事件载荷的契约）。`RxDBChange` 元事件的 `type` 写的是那条变更行记录的
+    // 字段在 `inversePatch` 里（见各事件载荷的契约）。`AiaoRxChange` 元事件的 `type` 写的是那条变更行记录的
     // 业务操作——记录一次删除的变更行，CREATE 元事件的 `type` 是 `'DELETE'`、整行却在 `patch` 里，
     // 按 `type` 取值会合出一个只有 id 的实体
     const payload = { id: data.id, ...(data.patch ?? data.inversePatch) };
@@ -375,7 +375,7 @@ export class QueryManager<T extends EntityType> {
     // 重设为新 target、`_modified` 归零。事件迟到时这会把用户尚未保存的编辑连同 origin
     // 一起打回旧值；用户再编辑成同一个值会被 proxy 的 `isEqual` 判成「没变」→ patch 为空
     // → `save()` **静默 no-op**。即写丢了且全程无错误。
-    const cached = this.rxdb.entityManager.getEntityRef(entityType, data.id);
+    const cached = this.rx.entityManager.getEntityRef(entityType, data.id);
     if (cached && isStaleEventPayload(cached, entityData)) return cached as InstanceType<T>;
 
     // 外部事件的 patch 不保证带 `updatedAt`（`notifyExternalUpdate` 允许只发业务字段，
@@ -389,7 +389,7 @@ export class QueryManager<T extends EntityType> {
     //
     // 本地 UPDATE 走到这里时缓存实体早已是新值（用户经 Proxy 改的），diff 为空、不会多发一次。
     const contentChanged = cached ? hasVisibleChange(cached, entityData) : false;
-    const entity = this.rxdb.entityManager.createEntityRef(entityType, entityData, { modified: false, local: true });
+    const entity = this.rx.entityManager.createEntityRef(entityType, entityData, { modified: false, local: true });
     if (contentChanged) getEntityStatus(entity).markContentChanged();
     // `createEntityRef` 现在如实返回 `EntityInstanceType<T>`，而查询管线（`QueryTask.serialize`
     // 及其下游 merge_*）整条还写着 `InstanceType<T>` —— 后者因 `EntityType` 的构造签名是
@@ -461,7 +461,7 @@ export class QueryManager<T extends EntityType> {
   #merge_event_into_task(
     task: QueryTask<T>,
     event: EntityLocalCreatedEvent | EntityLocalUpdatedEvent | EntityLocalRemovedEvent,
-    entities: RxDBEntityLocalEventData[]
+    entities: AiaoRxEntityLocalEventData[]
   ): void {
     try {
       // 「只有 updatedAt」的 patch 是否无意义，取决于查询本身读不读 updatedAt：
@@ -491,17 +491,17 @@ export class QueryManager<T extends EntityType> {
             return;
           }
           const merge_create_fn = this.#query_task_merge_create_map.get(task.type) || merge_create;
-          merge_create_fn(task, target_entities as RxDBEntityLocalCreatedEventData<T>[]);
+          merge_create_fn(task, target_entities as AiaoRxEntityLocalCreatedEventData<T>[]);
           return;
         }
         case ENTITY_LOCAL_UPDATE_EVENT: {
           const merge_update_fn = this.#query_task_merge_update_map.get(task.type) || merge_update;
-          merge_update_fn(task, target_entities as RxDBEntityLocalUpdatedEventData<T>[]);
+          merge_update_fn(task, target_entities as AiaoRxEntityLocalUpdatedEventData<T>[]);
           return;
         }
         case ENTITY_LOCAL_REMOVE_EVENT: {
           const merge_remove_fn = this.#query_task_merge_remove_map.get(task.type) || merge_remove;
-          merge_remove_fn(task, target_entities as RxDBEntityLocalRemovedEventData<T>[]);
+          merge_remove_fn(task, target_entities as AiaoRxEntityLocalRemovedEventData<T>[]);
           return;
         }
       }
@@ -512,8 +512,8 @@ export class QueryManager<T extends EntityType> {
   }
 
   /** 这条负载是不是本管理器的实体类型。 */
-  #is_own_entity(data: RxDBEntityLocalEventData): boolean {
-    return this.rxdb.schemaManager.getEntityType(data.entity, data.namespace) === this.EntityType;
+  #is_own_entity(data: AiaoRxEntityLocalEventData): boolean {
+    return this.rx.schemaManager.getEntityType(data.entity, data.namespace) === this.EntityType;
   }
 
   /**
@@ -531,7 +531,7 @@ export class QueryManager<T extends EntityType> {
       if (!this.#is_own_entity(data)) continue;
       const at = readUpdatedAtTime(event.type === ENTITY_LOCAL_REMOVE_EVENT ? data.inversePatch : data.patch);
       if (at === undefined) continue;
-      const id = data.id as RxDBEntityId;
+      const id = data.id as AiaoRxEntityId;
       if ((this.#seen_versions.get(id) ?? -Infinity) >= at) continue;
       this.#seen_versions.delete(id);
       this.#seen_versions.set(id, at);
@@ -551,9 +551,9 @@ export class QueryManager<T extends EntityType> {
    * 与被删那一版同时间戳也算过期：删除发生在那一版之后。撤销 / 重做写出的是单调递增的新时间戳，
    * 删除之后的重建因此不会被误判。CREATE 负载缺 `updatedAt` 时证明不了它更新，同样按过期处理。
    */
-  #is_superseded_create(data: RxDBEntityLocalEventData): boolean {
+  #is_superseded_create(data: AiaoRxEntityLocalEventData): boolean {
     if (!this.#is_own_entity(data)) return false;
-    const seen = this.#seen_versions.get(data.id as RxDBEntityId);
+    const seen = this.#seen_versions.get(data.id as AiaoRxEntityId);
     if (seen === undefined) return false;
     return (readUpdatedAtTime(data.patch) ?? -Infinity) <= seen;
   }
@@ -573,7 +573,7 @@ export class QueryManager<T extends EntityType> {
    *
    * 主键 `id` 由事件自带，不算缺；关系名与跨关系路径（`author.name`）不是主实体的列，不看。
    */
-  #lacks_query_columns(task: QueryTask<T>, data: RxDBEntityLocalEventData): boolean {
+  #lacks_query_columns(task: QueryTask<T>, data: AiaoRxEntityLocalEventData): boolean {
     const metadata = tryGetEntityMetadata(this.EntityType);
     if (!metadata) return false;
     const { where, orderBy } = task.options as { where?: unknown; orderBy?: unknown };
@@ -597,13 +597,13 @@ export class QueryManager<T extends EntityType> {
   #relevant_entities(
     event: EntityLocalCreatedEvent | EntityLocalUpdatedEvent | EntityLocalRemovedEvent,
     tableSet: WorktreeTableSet
-  ): RxDBEntityLocalEventData[] {
+  ): AiaoRxEntityLocalEventData[] {
     return event.entities.filter(d => {
-      const entityType = this.rxdb.schemaManager.getEntityType<T>(d.entity, d.namespace);
+      const entityType = this.rx.schemaManager.getEntityType<T>(d.entity, d.namespace);
       return (
         entityType &&
         this.#dep_entity_type_map.has(entityType) &&
-        tableSet.accepts(this.rxdb.schemaManager.getEntityMetadata(d.entity, d.namespace), d.tableSetSuffix)
+        tableSet.accepts(this.rx.schemaManager.getEntityMetadata(d.entity, d.namespace), d.tableSetSuffix)
       );
     });
   }
@@ -626,12 +626,12 @@ export class QueryManager<T extends EntityType> {
    */
   #queued_merge(
     event: EntityLocalCreatedEvent | EntityLocalUpdatedEvent | EntityLocalRemovedEvent,
-    received: { readonly tableSet: WorktreeTableSet; readonly entities: RxDBEntityLocalEventData[] }
+    received: { readonly tableSet: WorktreeTableSet; readonly entities: AiaoRxEntityLocalEventData[] }
   ): (task: QueryTask<T>) => void {
     let { tableSet, entities } = received;
     return task => {
       if (this.#query_task_map.get(task.cacheKey) !== task) return;
-      const current = this.rxdb.worktreeTableSet;
+      const current = this.rx.worktreeTableSet;
       if (current !== tableSet) {
         tableSet = current;
         entities = this.#relevant_entities(event, current);
@@ -663,7 +663,7 @@ export class QueryManager<T extends EntityType> {
         return;
       }
 
-      const tableSet = this.rxdb.worktreeTableSet;
+      const tableSet = this.rx.worktreeTableSet;
       const entities = this.#relevant_entities(event, tableSet);
 
       // 如果有相关的实体变更，执行增量缓存更新
@@ -688,8 +688,8 @@ export class QueryManager<T extends EntityType> {
     this.#need_change_handler = _need_change;
 
     // 注册各种实体变更事件的监听器
-    this.rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, _need_change);
-    this.rxdb.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, _need_change);
-    this.rxdb.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, _need_change);
+    this.rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, _need_change);
+    this.rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, _need_change);
+    this.rx.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, _need_change);
   }
 }

@@ -1,6 +1,6 @@
 import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rx';
 
-// 字段一律用 `declare`：读写由 RxDB 的实体代理接管，写成 `name!: string` 在 `useDefineForClassFields` 下会
+// 字段一律用 `declare`：读写由 AiaoRx 的实体代理接管，写成 `name!: string` 在 `useDefineForClassFields` 下会
 // 真的定义一个值为 `undefined` 的自有属性，把代理的取值器盖掉。
 
 /** 仅保留旧版样例元数据。真实录音是桌面 Music 目录里的音频文件。 */

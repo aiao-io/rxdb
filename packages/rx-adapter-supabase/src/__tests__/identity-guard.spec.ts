@@ -6,23 +6,23 @@
  * 默认用内存 VFS；要「关掉之后以同一个库名重开」的用例改用 IndexedDB 持久化（`persistent`）。
  */
 import {
-  getRxDBIdentityDatabaseName,
+  AiaoRx,
+  AiaoRxError,
+  AiaoRxIdentityMismatchError,
+  AiaoRxMigration,
+  AiaoRxSync,
+  getAiaoRxIdentityDatabaseName,
   RX_ANONYMOUS_SUBJECT,
-  RxDB,
-  RxDBError,
-  RxDBIdentityMismatchError,
-  RxDBMigration,
-  RxDBSync,
   SyncType
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { identityFingerprint, rxDBPluginSync, RxDBSyncIdentityBinding } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync, AiaoRxSyncIdentityBinding, identityFingerprint } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import {
   createAuthenticatedTestClient,
   getSupabaseServiceRoleClient,
@@ -39,9 +39,9 @@ const OTHER_USER_ID = '00000000-0000-4000-8000-0000000000b2';
 const UNREACHABLE_URL = 'http://127.0.0.1:9';
 
 interface SyncClient {
-  rxdb: RxDB;
-  local: RxDBAdapterWaSqlite;
-  remote: RxDBAdapterSupabase;
+  rx: AiaoRx;
+  local: AiaoRxAdapterWaSqlite;
+  remote: AiaoRxAdapterSupabase;
 }
 
 interface ClientOptions {
@@ -52,8 +52,8 @@ interface ClientOptions {
 }
 
 /** 在限定时间内读本地 Todo：读到行是 `{ rows }`，报错是 `{ error }`，到点还在等就是 `'still-waiting'` */
-function readTodosWithin(rxdb: RxDB, milliseconds: number): Promise<{ rows: Todo[] } | { error: unknown } | string> {
-  const find = firstValueFrom(rxdb.entityManager.getRepository(Todo).find({ where: { combinator: 'and', rules: [] } }));
+function readTodosWithin(rx: AiaoRx, milliseconds: number): Promise<{ rows: Todo[] } | { error: unknown } | string> {
+  const find = firstValueFrom(rx.entityManager.getRepository(Todo).find({ where: { combinator: 'and', rules: [] } }));
   return Promise.race([
     find.then(
       rows => ({ rows }),
@@ -65,42 +65,42 @@ function readTodosWithin(rxdb: RxDB, milliseconds: number): Promise<{ rows: Todo
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () => {
   const runId = crypto.randomUUID().replaceAll('-', '');
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const todoIds: string[] = [];
 
   /**
    * 建实例、登记适配器，不连接
    *
    * @param name - 本地库名（加上本轮的前缀）
-   * @param declared - 库声明的身份（`RxDBOptions.identity.subject`）；`null` 表示不声明身份
+   * @param declared - 库声明的身份（`AiaoRxOptions.identity.subject`）；`null` 表示不声明身份
    * @param session - 适配器的会话令牌实际属于谁
    */
-  function openDatabase(name: string, declared: string | null, session: string, options: ClientOptions = {}): RxDB {
-    const rxdb = new RxDB({
+  function openDatabase(name: string, declared: string | null, session: string, options: ClientOptions = {}): AiaoRx {
+    const rx = new AiaoRx({
       dbName: `id-${runId.slice(0, 8)}-${name}`,
       context: { userId: crypto.randomUUID() },
       ...(declared === null ? {} : { identity: { scope: SUPABASE_URL, subject: declared } }),
       entities: [Todo],
       sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: options.persistent ? 'IDBBatchAtomicVFS' : 'MemoryAsyncVFS',
           async: true,
           worker: false,
           wasmPath: asyncWasmPath
         })
     );
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
-      db => new RxDBAdapterSupabase(db, { client: options.supabase ?? createAuthenticatedTestClient(session) })
+      db => new AiaoRxAdapterSupabase(db, { client: options.supabase ?? createAuthenticatedTestClient(session) })
     );
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    return rxdb;
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    return rx;
   }
 
   /** 建实例并连上本地库（参数同 {@link openDatabase}） */
@@ -110,17 +110,17 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     session: string,
     options: ClientOptions = {}
   ): Promise<SyncClient> {
-    const rxdb = openDatabase(name, declared, session, options);
-    await rxdb.connect('wa-sqlite');
+    const rx = openDatabase(name, declared, session, options);
+    await rx.connect('wa-sqlite');
     return {
-      rxdb,
-      local: (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite,
-      remote: (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase
+      rx,
+      local: (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite,
+      remote: (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase
     };
   }
 
   async function saveTodo(client: SyncClient, title: string): Promise<Todo> {
-    const todo = client.rxdb.entityManager.instantiate(Todo, { title, completed: false });
+    const todo = client.rx.entityManager.instantiate(Todo, { title, completed: false });
     await todo.save();
     todoIds.push(todo.id);
     return todo;
@@ -165,8 +165,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     const client = await createClient('match', TEST_USER_ID, TEST_USER_ID);
     const todo = await saveTodo(client, `${runId}-match`);
 
-    await expect(client.rxdb.syncManager.pushRepository('public', 'Todo')).resolves.toBeDefined();
-    await expect(client.rxdb.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
+    await expect(client.rx.syncManager.pushRepository('public', 'Todo')).resolves.toBeDefined();
+    await expect(client.rx.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
 
     expect(await remoteHasTodo(todo.id)).toBe(true);
   });
@@ -177,15 +177,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     const pullChangesBatch = vi.spyOn(client.remote, 'pullChangesBatch');
     const backendId = vi.spyOn(client.remote, 'backendId');
 
-    await expect(client.rxdb.syncManager.pullRepository('public', 'Todo')).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+    await expect(client.rx.syncManager.pullRepository('public', 'Todo')).rejects.toBeInstanceOf(
+      AiaoRxIdentityMismatchError
     );
-    await expect(client.rxdb.syncManager.pull()).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(client.rx.syncManager.pull()).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
 
     expect(pullChanges).not.toHaveBeenCalled();
     expect(pullChangesBatch).not.toHaveBeenCalled();
     expect(backendId).not.toHaveBeenCalled();
-    expect(client.rxdb.syncState.snapshot.lastError).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(client.rx.syncState.snapshot.lastError).toBeInstanceOf(AiaoRxIdentityMismatchError);
   });
 
   it('推送：报身份不匹配，远端没有这一行，待推变更留在原处', async () => {
@@ -193,8 +193,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     const todo = await saveTodo(client, `${runId}-push`);
     const mergeChanges = vi.spyOn(client.remote, 'mergeChanges');
 
-    await expect(client.rxdb.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+    await expect(client.rx.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
+      AiaoRxIdentityMismatchError
     );
 
     expect(mergeChanges).not.toHaveBeenCalled();
@@ -209,22 +209,22 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     const supabase = createSupabaseClient(SUPABASE_URL, SUPABASE_KEY, { accessToken: async () => token });
     const client = await createClient('refresh', TEST_USER_ID, TEST_USER_ID, { supabase });
     const before = await saveTodo(client, `${runId}-refresh-before`);
-    await client.rxdb.syncManager.pushRepository('public', 'Todo');
+    await client.rx.syncManager.pushRepository('public', 'Todo');
 
     const refreshed = await signRefreshedTestAccessToken(TEST_USER_ID);
     expect(refreshed).not.toBe(token);
     token = refreshed;
     const after = await saveTodo(client, `${runId}-refresh-after`);
-    await client.rxdb.syncManager.pushRepository('public', 'Todo');
-    await expect(client.rxdb.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
+    await client.rx.syncManager.pushRepository('public', 'Todo');
+    await expect(client.rx.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
 
     expect(await remoteHasTodo(before.id)).toBe(true);
     expect(await remoteHasTodo(after.id)).toBe(true);
     const fingerprint = identityFingerprint({ scope: SUPABASE_URL, subject: TEST_USER_ID });
     const everything = { where: { combinator: 'and' as const, rules: [] } };
-    const bindings = await client.local.getRepository(RxDBSyncIdentityBinding).find(everything);
+    const bindings = await client.local.getRepository(AiaoRxSyncIdentityBinding).find(everything);
     expect(bindings.map(binding => binding.identityFingerprint)).toEqual([fingerprint]);
-    const migrations = await client.local.getRepository(RxDBMigration).find(everything);
+    const migrations = await client.local.getRepository(AiaoRxMigration).find(everything);
     expect(migrations.filter(migration => migration.name.endsWith(fingerprint))).toHaveLength(1);
   });
 
@@ -233,7 +233,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
   it('库已绑定 A、以 B 的身份打开：在线与离线都拒绝连接，读不到 A 的行，本地数据不动', async () => {
     const a = await createClient('bound-a', TEST_USER_ID, TEST_USER_ID, { persistent: true });
     const todo = await saveTodo(a, `${runId}-bound-a`);
-    await a.rxdb.destroy();
+    await a.rx.destroy();
 
     const offline = createSupabaseClient(UNREACHABLE_URL, SUPABASE_KEY, {
       accessToken: () => signTestAccessToken(OTHER_USER_ID)
@@ -245,11 +245,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     for (const [mode, supabase] of sessions) {
       const b = openDatabase('bound-a', OTHER_USER_ID, OTHER_USER_ID, { persistent: true, supabase });
       if (mode === 'online') {
-        const remote = (await b.connect('supabase')) as RxDBAdapterSupabase;
+        const remote = (await b.connect('supabase')) as AiaoRxAdapterSupabase;
         await expect(remote.callerIdentity()).resolves.toEqual({ scope: SUPABASE_URL, subject: OTHER_USER_ID });
       }
 
-      await expect(b.connect('wa-sqlite'), mode).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+      await expect(b.connect('wa-sqlite'), mode).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
       expect(await readTodosWithin(b, 500), mode).not.toHaveProperty('rows');
       await b.destroy();
     }
@@ -257,7 +257,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
     const reopened = await createClient('bound-a', TEST_USER_ID, TEST_USER_ID, { persistent: true });
     expect(await hasLocalTodo(reopened, todo.id)).toBe(true);
     // 对照：身份对得上时，同一个读在时限内拿到 A 的行，上面的「读不到」不是读得慢
-    const control = await readTodosWithin(reopened.rxdb, 500);
+    const control = await readTodosWithin(reopened.rx, 500);
     expect(control).toHaveProperty('rows');
     expect((control as { rows: Todo[] }).rows.map(row => row.id)).toContain(todo.id);
   });
@@ -268,18 +268,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
   it('没声明身份时以 A 同步过的库：之后以 B 声明打开被拒，以 A 声明打开照常同步', async () => {
     const undeclared = await createClient('undeclared-a', null, TEST_USER_ID, { persistent: true });
     const synced = await saveTodo(undeclared, `${runId}-undeclared-synced`);
-    await undeclared.rxdb.syncManager.pushRepository('public', 'Todo');
+    await undeclared.rx.syncManager.pushRepository('public', 'Todo');
     const pending = await saveTodo(undeclared, `${runId}-undeclared-pending`);
-    await undeclared.rxdb.destroy();
+    await undeclared.rx.destroy();
 
     const b = openDatabase('undeclared-a', OTHER_USER_ID, OTHER_USER_ID, { persistent: true });
-    await expect(b.connect('wa-sqlite')).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(b.connect('wa-sqlite')).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(await readTodosWithin(b, 500)).not.toHaveProperty('rows');
     await b.destroy();
 
     const a = await createClient('undeclared-a', TEST_USER_ID, TEST_USER_ID, { persistent: true });
     expect(await hasLocalTodo(a, pending.id)).toBe(true);
-    await a.rxdb.syncManager.pushRepository('public', 'Todo');
+    await a.rx.syncManager.pushRepository('public', 'Todo');
     expect(await remoteHasTodo(synced.id)).toBe(true);
     expect(await remoteHasTodo(pending.id)).toBe(true);
   });
@@ -288,8 +288,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
   it('库已绑定 anon、登录后仍用这个库：拒绝连接；改用该用户自己的库照常同步', async () => {
     const anonymous = { scope: SUPABASE_URL, subject: RX_ANONYMOUS_SUBJECT };
     const signedIn = { scope: SUPABASE_URL, subject: TEST_USER_ID };
-    const visitorLibrary = getRxDBIdentityDatabaseName('visitor', anonymous);
-    const ownLibrary = getRxDBIdentityDatabaseName('visitor', signedIn);
+    const visitorLibrary = getAiaoRxIdentityDatabaseName('visitor', anonymous);
+    const ownLibrary = getAiaoRxIdentityDatabaseName('visitor', signedIn);
     expect(ownLibrary).not.toBe(visitorLibrary);
 
     const visitor = await createClient(visitorLibrary, RX_ANONYMOUS_SUBJECT, RX_ANONYMOUS_SUBJECT, {
@@ -297,16 +297,16 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
       supabase: createSupabaseClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
     });
     await expect(visitor.remote.callerIdentity()).resolves.toEqual(anonymous);
-    await visitor.rxdb.destroy();
+    await visitor.rx.destroy();
 
     const stale = openDatabase(visitorLibrary, TEST_USER_ID, TEST_USER_ID, { persistent: true });
-    await expect(stale.connect('wa-sqlite')).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(stale.connect('wa-sqlite')).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     await stale.destroy();
 
     const own = await createClient(ownLibrary, TEST_USER_ID, TEST_USER_ID, { persistent: true });
     const todo = await saveTodo(own, `${runId}-signed-in`);
-    await own.rxdb.syncManager.pushRepository('public', 'Todo');
-    await expect(own.rxdb.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
+    await own.rx.syncManager.pushRepository('public', 'Todo');
+    await expect(own.rx.syncManager.pullRepository('public', 'Todo')).resolves.toBeDefined();
     expect(await remoteHasTodo(todo.id)).toBe(true);
   });
 
@@ -314,7 +314,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
   it('A 的拉取在途时销毁实例、换 B 的库：旧响应不落进任何一个库，A 的进度不动', async () => {
     const writer = await createClient('inflight-writer', TEST_USER_ID, TEST_USER_ID);
     const todo = await saveTodo(writer, `${runId}-inflight`);
-    await writer.rxdb.syncManager.pushRepository('public', 'Todo');
+    await writer.rx.syncManager.pushRepository('public', 'Todo');
 
     const a = await createClient('inflight-a', TEST_USER_ID, TEST_USER_ID, { persistent: true });
     let release!: () => void;
@@ -329,22 +329,22 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
       await gate;
       return changes;
     });
-    const pending = a.rxdb.syncManager.pullRepository('public', 'Todo').then(
+    const pending = a.rx.syncManager.pullRepository('public', 'Todo').then(
       () => 'pulled' as const,
       (error: unknown) => error
     );
     await vi.waitFor(() => expect(fetched).toContain(todo.id), { timeout: 15_000, interval: 50 });
 
-    await a.rxdb.destroy();
+    await a.rx.destroy();
     const b = await createClient('inflight-b', OTHER_USER_ID, OTHER_USER_ID);
     release();
 
     // 旧实例的拉取以错误收场，不悬着：它所属的连接已经结束
-    expect(await pending).toBeInstanceOf(RxDBError);
+    expect(await pending).toBeInstanceOf(AiaoRxError);
     expect(await hasLocalTodo(b, todo.id)).toBe(false);
     const reopened = await createClient('inflight-a', TEST_USER_ID, TEST_USER_ID, { persistent: true });
     expect(await hasLocalTodo(reopened, todo.id)).toBe(false);
-    const records = await reopened.local.getRepository(RxDBSync).find({
+    const records = await reopened.local.getRepository(AiaoRxSync).find({
       where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: 'Todo' }] }
     });
     expect(records.map(record => record.lastPullRemoteChangeId ?? null)).not.toContainEqual(expect.any(Number));
@@ -353,12 +353,12 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端会话换了主人', () =
   it('会话换回声明的身份之后：之前被拦下的推送照常发出', async () => {
     const client = await createClient('recover', TEST_USER_ID, OTHER_USER_ID);
     const todo = await saveTodo(client, `${runId}-recover`);
-    await expect(client.rxdb.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+    await expect(client.rx.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
+      AiaoRxIdentityMismatchError
     );
 
     vi.spyOn(client.remote, 'callerIdentity').mockResolvedValue({ scope: SUPABASE_URL, subject: TEST_USER_ID });
-    await client.rxdb.syncManager.pushRepository('public', 'Todo');
+    await client.rx.syncManager.pushRepository('public', 'Todo');
 
     expect(await remoteHasTodo(todo.id)).toBe(true);
   });

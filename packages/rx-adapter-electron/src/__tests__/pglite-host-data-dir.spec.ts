@@ -6,7 +6,7 @@
  * 数据块必须各自独占恰好大小的 `ArrayBuffer`——结构化克隆搬的是整个 backing buffer（AC#9、AC#21）。
  */
 
-import { RxDBAdapterDesktopError, type DesktopPgliteDataDirItem } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError, type DesktopPgliteDataDirItem } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import {
   existsSync,
   mkdirSync,
@@ -63,8 +63,8 @@ const desktopCode = async (promise: Promise<unknown>): Promise<string> => {
     () => undefined,
     (reason: unknown) => reason
   );
-  expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-  return (error as RxDBAdapterDesktopError).code;
+  expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+  return (error as AiaoRxAdapterDesktopError).code;
 };
 
 const patterned = (size: number): Uint8Array => Uint8Array.from({ length: size }, (_, index) => index % 251);
@@ -242,7 +242,7 @@ describe('toHostIoError', () => {
   });
 
   it('已经是桌面错误的原样透传', () => {
-    const original = new RxDBAdapterDesktopError('database_busy', 'held');
+    const original = new AiaoRxAdapterDesktopError('database_busy', 'held');
 
     expect(toHostIoError(original, 'outer')).toBe(original);
   });

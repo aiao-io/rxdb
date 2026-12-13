@@ -15,19 +15,19 @@ vi.mock('../pglite.utils.js', async importOriginal => {
   };
 });
 
-import { EntityType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, EntityType, SyncType } from '@aiao/rx';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import mutations from '../rx_adapter_mutations.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 describe('rx_adapter_mutations unit edges', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
 
   afterEach(async () => {
     getEntityObjectFromResultMock.mockReset();
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const setup = async () => {
@@ -36,17 +36,17 @@ describe('rx_adapter_mutations unit edges', () => {
       actual.getEntityObjectFromResult(...args)
     );
 
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `mutations-unit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   };
 
   it('throws invalid_entity_id when select row has no usable id', async () => {
@@ -64,8 +64,8 @@ describe('rx_adapter_mutations unit edges', () => {
         remove: new Map()
       })
     ).rejects.toSatisfy((error: unknown) => {
-      expect(error).toBeInstanceOf(RxdbAdapterPGliteError);
-      expect((error as RxdbAdapterPGliteError).code).toBe('invalid_entity_id');
+      expect(error).toBeInstanceOf(AiaoRxAdapterPGliteError);
+      expect((error as AiaoRxAdapterPGliteError).code).toBe('invalid_entity_id');
       expect(String(error)).toMatch(/invalid entity id/i);
       return true;
     });

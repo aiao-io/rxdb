@@ -5,6 +5,9 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxError,
+  AiaoRxPartialSyncError,
   findCurrentSyncRecord,
   getEntityMetadata,
   getSyncCapability,
@@ -17,9 +20,6 @@ import {
   RepositorySyncCompleteEvent,
   RepositorySyncErrorEvent,
   resolvePushIneligibility,
-  type RxDB,
-  RxDBError,
-  RxDBPartialSyncError,
   type SyncRejection
 } from '@aiao/rx';
 import type { RepositoryIdentifier } from './dependency-graph.js';
@@ -129,9 +129,9 @@ type BulkPushItem =
 /**
  * 获取需要同步的仓库列表
  *
- * 如果 options.repositories 有值则使用该值；否则从 rxdb.config.entities 中挑出**真正能同步**的仓库。
+ * 如果 options.repositories 有值则使用该值；否则从 rx.config.entities 中挑出**真正能同步**的仓库。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param options - 批量同步选项
  * @returns 需要同步的仓库列表
  *
@@ -142,12 +142,12 @@ type BulkPushItem =
  * - 能力矩阵：两个方向都不可同步的（`none` / `local`）没有理由进队列。此前只跳
  *   `none`，`local` 会一路走到 `syncRepository` 才被 `shouldPull` / `shouldPush`
  *   双双判负，凭空多出一条「同步了 0 条」的结果。
- * - `RxDBSync.enabled`：被用户关掉的仓库跳过。留着它只会在 `pullRepository` /
+ * - `AiaoRxSync.enabled`：被用户关掉的仓库跳过。留着它只会在 `pullRepository` /
  *   `pushRepository` 里抛错，把「我关的」变成一条同步失败。
  *
  * @internal
  */
-export async function getRepositoriesToSync(rxdb: RxDB, options: BulkSyncOptions): Promise<RepositoryIdentifier[]> {
+export async function getRepositoriesToSync(rx: AiaoRx, options: BulkSyncOptions): Promise<RepositoryIdentifier[]> {
   // 如果明确指定了 repositories，则直接使用：调用方点名要同步谁，
   // 资格判定交给 syncRepository 去抛错，这里不替他做主
   if (options.repositories && options.repositories.length > 0) {
@@ -156,16 +156,16 @@ export async function getRepositoriesToSync(rxdb: RxDB, options: BulkSyncOptions
 
   const repositories: RepositoryIdentifier[] = [];
 
-  for (const EntityClass of rxdb.config.entities.filter(Entity => !isSystemEntity(Entity))) {
+  for (const EntityClass of rx.config.entities.filter(Entity => !isSystemEntity(Entity))) {
     const metadata = getEntityMetadata(EntityClass);
 
     // 检查 syncType（支持全局配置回退）
-    const capability = getSyncCapability(getSyncType(metadata, rxdb.entitySync));
+    const capability = getSyncCapability(getSyncType(metadata, rx.entitySync));
     if (!capability.pull && !capability.push) {
       continue;
     }
 
-    const repoSync = await findCurrentSyncRecord(rxdb, metadata.namespace, metadata.name);
+    const repoSync = await findCurrentSyncRecord(rx, metadata.namespace, metadata.name);
     if (!isRepositorySyncEnabled(repoSync)) {
       continue;
     }
@@ -208,8 +208,8 @@ async function syncSingleRepository(
       repository: repo,
       success: false,
       // 失败前已提交的部分进度同时挂到 `result` 上：只留 `error` 的话，调用方要想知道
-      // 「这个仓库其实已经落了多少数据」就得自己去拆 RxDBPartialSyncError
-      result: normalized instanceof RxDBPartialSyncError ? (normalized.result as SyncRepositoryResult) : undefined,
+      // 「这个仓库其实已经落了多少数据」就得自己去拆 AiaoRxPartialSyncError
+      result: normalized instanceof AiaoRxPartialSyncError ? (normalized.result as SyncRepositoryResult) : undefined,
       error: normalized
     };
   }
@@ -296,7 +296,7 @@ async function executePush(
   const requested = [...new Map(repositories.map(repo => [repositoryKey(repo), repo])).values()];
   const includeRelated = pushOptions?.includeRelated ?? true;
   for (const repo of requested) {
-    sm.rxdb.dispatchEvent(new RepositorySyncBeginEvent('push', repo.namespace, repo.entity, includeRelated));
+    sm.rx.dispatchEvent(new RepositorySyncBeginEvent('push', repo.namespace, repo.entity, includeRelated));
   }
 
   const ineligible = new Map<string, BulkPushItem>();
@@ -313,7 +313,7 @@ async function executePush(
   const requestedItems = requested.map(repo => {
     const key = repositoryKey(repo);
     const item = ineligible.get(key) ?? pushedByKey.get(key);
-    if (!item) throw new RxDBError(`Internal error: push result missing for ${key}`);
+    if (!item) throw new AiaoRxError(`Internal error: push result missing for ${key}`);
     return item;
   });
   for (const item of requestedItems) dispatchPushSettled(sm, item);
@@ -333,21 +333,21 @@ async function executePush(
  *
  * @remarks
  * 与 `syncRepository`（方向 `'push'`）→ `pushRepository` 逐条同口径：实体不存在、`syncType` 为 `none`、
- * `RxDBSync.enabled` 关着都记失败；没有推送能力的（只读的 `remote`、只走 REST 的 `querycache`）记成推了 0 条的成功。
+ * `AiaoRxSync.enabled` 关着都记失败；没有推送能力的（只读的 `remote`、只走 REST 的 `querycache`）记成推了 0 条的成功。
  */
 async function settlePushIneligible(sm: SyncManager, repo: RepositoryIdentifier): Promise<BulkPushItem | undefined> {
   const key = repositoryKey(repo);
-  const EntityType = sm.rxdb.config.entities.find(EntityClass => {
+  const EntityType = sm.rx.config.entities.find(EntityClass => {
     const metadata = getEntityMetadata(EntityClass);
     return metadata.namespace === repo.namespace && metadata.name === repo.entity;
   });
-  if (!EntityType) return failedItem(repo, new RxDBError(`Entity not found: ${key}`));
+  if (!EntityType) return failedItem(repo, new AiaoRxError(`Entity not found: ${key}`));
 
-  const syncType = getSyncType(getEntityMetadata(EntityType), sm.rxdb.entitySync);
+  const syncType = getSyncType(getEntityMetadata(EntityType), sm.rx.entitySync);
   if (syncType === 'none') {
     return failedItem(
       repo,
-      new RxDBError(
+      new AiaoRxError(
         `Cannot sync repository ${key}: syncType is 'none'. ` +
           `This entity is not configured for remote synchronization.`
       )
@@ -357,8 +357,8 @@ async function settlePushIneligible(sm: SyncManager, repo: RepositoryIdentifier)
     return pushItem(emptyPushResult(repo.namespace, repo.entity));
   }
 
-  const ineligible = await resolvePushIneligibility(sm.rxdb, repo.namespace, repo.entity, syncType);
-  return ineligible ? failedItem(repo, new RxDBError(`Cannot push repository ${key}: ${ineligible}.`)) : undefined;
+  const ineligible = await resolvePushIneligibility(sm.rx, repo.namespace, repo.entity, syncType);
+  return ineligible ? failedItem(repo, new AiaoRxError(`Cannot push repository ${key}: ${ineligible}.`)) : undefined;
 }
 
 /**
@@ -392,7 +392,7 @@ function failedItem(repository: RepositoryIdentifier, error: Error): BulkPushIte
  *
  * @remarks
  * 失败也带上 `result`：计数（含没推上去的 `failed`）照样进汇总。错误的形状与 `syncRepository`
- * 的推送失败一致：一条都没推上去时是原始错误，推上去了一部分时包成 {@link RxDBPartialSyncError}，
+ * 的推送失败一致：一条都没推上去时是原始错误，推上去了一部分时包成 {@link AiaoRxPartialSyncError}，
  * 进度挂在它的 `result` 上。
  */
 function pushItem(pushResult: PushRepositoryResult): BulkPushItem {
@@ -407,8 +407,8 @@ function pushItem(pushResult: PushRepositoryResult): BulkPushItem {
 
   const cause = pushResult.error;
   // `success: false` 必然带 error，见 push-repository 的 throwPushFailure
-  if (!cause) throw new RxDBError(`Internal error: repository ${repositoryKey(repository)} failed without an error`);
-  const error = pushResult.pushed > 0 ? new RxDBPartialSyncError<SyncRepositoryResult>(result, cause) : cause;
+  if (!cause) throw new AiaoRxError(`Internal error: repository ${repositoryKey(repository)} failed without an error`);
+  const error = pushResult.pushed > 0 ? new AiaoRxPartialSyncError<SyncRepositoryResult>(result, cause) : cause;
   return { repository, success: false, result, error };
 }
 
@@ -416,11 +416,11 @@ function pushItem(pushResult: PushRepositoryResult): BulkPushItem {
 function dispatchPushSettled(sm: SyncManager, item: BulkPushItem): void {
   const { namespace, entity } = item.repository;
   if (!item.success) {
-    sm.rxdb.dispatchEvent(new RepositorySyncErrorEvent('push', namespace, entity, item.error));
+    sm.rx.dispatchEvent(new RepositorySyncErrorEvent('push', namespace, entity, item.error));
     return;
   }
   const { pushed, compacted, failed } = item.result.pushResult;
-  sm.rxdb.dispatchEvent(new RepositorySyncCompleteEvent('push', namespace, entity, { pushed, compacted, failed }));
+  sm.rx.dispatchEvent(new RepositorySyncCompleteEvent('push', namespace, entity, { pushed, compacted, failed }));
 }
 
 /**
@@ -430,17 +430,17 @@ function dispatchPushSettled(sm: SyncManager, item: BulkPushItem): void {
  * 在顺序模式下，仓库将被逐个同步。
  * 在并发模式下，可以同时并发同步多个仓库。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param options - 批量同步选项
  * @returns 带有成功/失败计数的批量同步结果
  *
  * @example
  * ```typescript
  * // 顺序同步所有启用的仓库
- * const result = await bulkSync(rxdb);
+ * const result = await bulkSync(rx);
  *
  * // 同步指定仓库
- * const result = await bulkSync(rxdb, {
+ * const result = await bulkSync(rx, {
  *   repositories: [
  *     { namespace: 'public', entity: 'Todo' },
  *     { namespace: 'public', entity: 'User' }
@@ -448,22 +448,22 @@ function dispatchPushSettled(sm: SyncManager, item: BulkPushItem): void {
  * });
  *
  * // 并发同步并限制并发数
- * const result = await bulkSync(rxdb, {
+ * const result = await bulkSync(rx, {
  *   concurrent: true,
  *   concurrency: 3
  * });
  * ```
  */
-export async function bulkSync(rxdb: RxDB, options: BulkSyncOptions = {}): Promise<BulkSyncResult> {
+export async function bulkSync(rx: AiaoRx, options: BulkSyncOptions = {}): Promise<BulkSyncResult> {
   const startTime = Date.now();
 
-  // 槽位只在入口解析这一次。`rxdb.syncManager` 由插件作用域挂着，批处理跑到一半时
+  // 槽位只在入口解析这一次。`rx.syncManager` 由插件作用域挂着，批处理跑到一半时
   // 最后一个适配器断开就会把它删掉；逐轮重解析会让剩余仓库全部解引用 `undefined`，
   // 被逐仓库的 try/catch 收成一串 TypeError，崩溃于是伪装成「同步失败」。
-  const sm = rxdb.syncManager;
+  const sm = rx.syncManager;
 
   // 1. 获取需要同步的仓库
-  const repositories = await getRepositoriesToSync(rxdb, options);
+  const repositories = await getRepositoriesToSync(rx, options);
 
   // 2. 构建同步选项
   const syncOptions: SyncRepositoryOptions = {
@@ -478,7 +478,7 @@ export async function bulkSync(rxdb: RxDB, options: BulkSyncOptions = {}): Promi
   // 非正或非整的并发度会让 `executeSyncConcurrently` 的 `i += concurrency` 永不前进，
   // 公开 Promise 永久 pending。挂死比报错难排查得多，入口就地 fail-fast
   if (concurrent && (!Number.isSafeInteger(concurrency) || concurrency < 1)) {
-    throw new RxDBError(`bulkSync: concurrency 必须是不小于 1 的安全整数，收到 ${String(concurrency)}`);
+    throw new AiaoRxError(`bulkSync: concurrency 必须是不小于 1 的安全整数，收到 ${String(concurrency)}`);
   }
 
   // 本轮各仓已落库的被拒汇总后只报一次：`reportRejections` 整体替换，逐仓报会互相覆盖。

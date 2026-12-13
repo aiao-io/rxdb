@@ -1,7 +1,7 @@
 /**
  * @fileoverview 并发追加用例的事务屏障（US-028）。
  */
-import type { LocalRxDBAdapter } from '@aiao/rx';
+import type { LocalAiaoRxAdapter } from '@aiao/rx';
 
 /**
  * 让两次写入都已请求事务、谁也还没开始读锚点时才放行，读写交错固定为最坏情形。
@@ -14,7 +14,7 @@ import type { LocalRxDBAdapter } from '@aiao/rx';
  * 能保证不撞键的只剩适配器事务自身的串行化。
  */
 export const withTransactionBarrier = async (
-  adapter: LocalRxDBAdapter,
+  adapter: LocalAiaoRxAdapter,
   run: () => Promise<unknown>
 ): Promise<number> => {
   const transaction = adapter.transaction.bind(adapter);

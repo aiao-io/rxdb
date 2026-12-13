@@ -12,6 +12,7 @@
  * 都不在范围（AC#16）。
  */
 
+import { AiaoRxConstraintDriftError } from '../AiaoRxError.js';
 import { advancedIndexesOf } from '../entity/advanced-index.js';
 import { CHECK_NAME_PREFIX, compileCheckConstraint } from '../entity/check-constraint.js';
 import {
@@ -21,7 +22,6 @@ import {
 } from '../entity/conditional-unique-index.js';
 import { compileExclusionConstraint, EXCLUSION_NAME_PREFIX } from '../entity/exclusion-constraint.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { RxDBConstraintDriftError } from '../RxDBError.js';
 
 /**
  * 一张实体表的漂移比对输入。
@@ -96,7 +96,7 @@ export const declaresStorageConstraints = (metadata: EntityMetadata): boolean =>
  * 断言一张实体表没有约束漂移。
  *
  * @param report - 比对输入，见 {@link EntityConstraintDriftReport}
- * @throws {@link RxDBConstraintDriftError} 表缺失、或有缺失 / 多余的约束名时
+ * @throws {@link AiaoRxConstraintDriftError} 表缺失、或有缺失 / 多余的约束名时
  *
  * @remarks
  * 只读判定、不自动补建：补建由用户写进 `migrations`，它恰好排在漂移检查之前执行。
@@ -105,7 +105,7 @@ export const declaresStorageConstraints = (metadata: EntityMetadata): boolean =>
  */
 export const assertNoEntityConstraintDrift = (report: EntityConstraintDriftReport): void => {
   if (report.tableMissing) {
-    throw new RxDBConstraintDriftError(report.entity, report.tableName, [...report.expected].sort(), [], true);
+    throw new AiaoRxConstraintDriftError(report.entity, report.tableName, [...report.expected].sort(), [], true);
   }
   const expected = new Set(report.expected);
   const actual = new Set(report.actual);
@@ -117,6 +117,6 @@ export const assertNoEntityConstraintDrift = (report: EntityConstraintDriftRepor
     .sort();
   const changed = [...new Set(report.changed)].sort();
   if (missing.length > 0 || extra.length > 0 || changed.length > 0) {
-    throw new RxDBConstraintDriftError(report.entity, report.tableName, missing, extra, false, changed);
+    throw new AiaoRxConstraintDriftError(report.entity, report.tableName, missing, extra, false, changed);
   }
 };

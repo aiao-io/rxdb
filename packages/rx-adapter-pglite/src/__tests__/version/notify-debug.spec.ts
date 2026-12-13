@@ -1,15 +1,15 @@
-import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxChange, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 describe('notify trigger debug', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -20,18 +20,18 @@ describe('notify trigger debug', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
@@ -51,7 +51,7 @@ describe('notify trigger debug', () => {
 
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const changes = await adapter.getRepository(RxDBChange).find({
+    const changes = await adapter.getRepository(AiaoRxChange).find({
       where: { combinator: 'and', rules: [] }
     });
 

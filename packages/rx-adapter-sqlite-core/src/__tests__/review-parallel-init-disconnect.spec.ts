@@ -1,15 +1,15 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 
-class DelayedAdapter extends RxDBAdapterSqliteBase {
+class DelayedAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'review-parallel-delayed';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly factory: () => Promise<SqliteClientLike>
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   protected createClient(): Promise<SqliteClientLike> {
@@ -28,8 +28,8 @@ describe('并行评审：关闭必须覆盖在途客户端构造', () => {
       version: async () => 'review',
       execute: async sql => ({ sql, results: [], rowsAffected: 0, elapsed: 0 })
     };
-    const rxdb = { config: { entities: [], dbName: 'review-parallel-lifecycle' }, context: {} } as unknown as RxDB;
-    const adapter = new DelayedAdapter(rxdb, () => {
+    const rx = { config: { entities: [], dbName: 'review-parallel-lifecycle' }, context: {} } as unknown as AiaoRx;
+    const adapter = new DelayedAdapter(rx, () => {
       started.resolve();
       return gate.promise;
     });

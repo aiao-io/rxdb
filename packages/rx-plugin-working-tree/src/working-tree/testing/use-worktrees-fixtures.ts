@@ -6,7 +6,7 @@
  * 不会有一端的桩少一个方法、而那一端的用例照样绿。
  */
 
-import { WorktreeTableSet, type RxDB } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRx } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import type { Mock } from 'vitest';
 import { vi } from 'vitest';
@@ -14,7 +14,7 @@ import type { WorktreeAddOptions, WorktreeOpenOptions, WorktreeView } from '../.
 import type { WorktreeTarget } from '../../checkout/worktree-target.js';
 import type { Worktree } from '../../checkout/worktree.entity.js';
 
-/** `RxDB.workingTree.checkouts` 这一层的桩：只读检出位的四个方法与可写检出位的六个。 */
+/** `AiaoRx.workingTree.checkouts` 这一层的桩：只读检出位的四个方法与可写检出位的六个。 */
 export interface WorktreeManagerStub {
   /** 登记着的检出位；预置成一行都没有 */
   readonly list: Mock<() => Promise<readonly Worktree[]>>;
@@ -38,24 +38,24 @@ export interface WorktreeManagerStub {
   readonly rename: Mock<(id: string, name: string) => Promise<Worktree>>;
 }
 
-/** 一套 `useWorktrees` 入口所需的桩，外加把它们装好的 `RxDB`。 */
+/** 一套 `useWorktrees` 入口所需的桩，外加把它们装好的 `AiaoRx`。 */
 export interface WorktreeHookStubs {
-  /** `RxDB.workingTree.checkouts` 这一层的桩 */
+  /** `AiaoRx.workingTree.checkouts` 这一层的桩 */
   readonly checkouts: WorktreeManagerStub;
-  /** `RxDB.worktreeTableSet$` 的源：推一个新值就是一次换挂；`observed` 看入口退没退订 */
+  /** `AiaoRx.worktreeTableSet$` 的源：推一个新值就是一次换挂；`observed` 看入口退没退订 */
   readonly tableSet$: BehaviorSubject<WorktreeTableSet>;
   /** 装好桩、可以直接喂给各端 provider 的库 */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
 }
 
 /**
- * 建一套桩并装成一个可以喂给 provider 的 `RxDB`。
+ * 建一套桩并装成一个可以喂给 provider 的 `AiaoRx`。
  *
- * @returns 检出位命令的桩、挂载流的源，以及装着它们的 {@link WorktreeHookStubs.rxdb}
+ * @returns 检出位命令的桩、挂载流的源，以及装着它们的 {@link WorktreeHookStubs.rx}
  *
  * @remarks
  * 挂载流初值是主表集，与刚连上的实例一样。`as unknown as` 是故意的：桩只桩到入口用得到的那几样，
- * 不实现 `RxDB` 的其余部分。
+ * 不实现 `AiaoRx` 的其余部分。
  */
 export const createWorktreeHookStubs = (): WorktreeHookStubs => {
   const checkouts: WorktreeManagerStub = {
@@ -72,6 +72,6 @@ export const createWorktreeHookStubs = (): WorktreeHookStubs => {
   };
   checkouts.list.mockResolvedValue([]);
   const tableSet$ = new BehaviorSubject<WorktreeTableSet>(WorktreeTableSet.MAIN);
-  const rxdb = { workingTree: { checkouts }, worktreeTableSet$: tableSet$.asObservable() } as unknown as RxDB;
-  return { checkouts, tableSet$, rxdb };
+  const rx = { workingTree: { checkouts }, worktreeTableSet$: tableSet$.asObservable() } as unknown as AiaoRx;
+  return { checkouts, tableSet$, rx };
 };

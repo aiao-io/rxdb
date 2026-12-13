@@ -1,11 +1,11 @@
 import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
-describe('RxDBClientGenerator - KeyValue Type Generation', () => {
+describe('AiaoRxClientGenerator - KeyValue Type Generation', () => {
   it('should generate JS file with keyValue metadata', () => {
-    const generator = new RxDBClientGenerator({
+    const generator = new AiaoRxClientGenerator({
       relationQueryDeep: 1
     });
 
@@ -58,7 +58,7 @@ describe('RxDBClientGenerator - KeyValue Type Generation', () => {
 
   it('escapes entity, property, and nested keyValue JSDoc', async () => {
     const unsafeDisplayName = 'safe*/\nexport declare const injected: true;';
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'SecureConfig',
       namespace: 'public',
@@ -108,7 +108,7 @@ describe('RxDBClientGenerator - KeyValue Type Generation', () => {
   it.each(['Post$', '文章'] as const)(
     'imports sibling keyValue interfaces of entity %s in split mode',
     async postName => {
-      const generator = new RxDBClientGenerator({ splitFiles: true, relationQueryDeep: 2 });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true, relationQueryDeep: 2 });
       generator.addEntity({
         name: 'Author',
         namespace: 'public',
@@ -153,7 +153,7 @@ describe('RxDBClientGenerator - KeyValue Type Generation', () => {
   it.each([false, true])(
     'declares an empty keyValue schema with the imported KeyValue type (splitFiles=%s)',
     async splitFiles => {
-      const generator = new RxDBClientGenerator({ splitFiles, relationQueryDeep: 2 });
+      const generator = new AiaoRxClientGenerator({ splitFiles, relationQueryDeep: 2 });
       generator.addEntity({
         name: 'Owner',
         namespace: 'public',
@@ -202,7 +202,7 @@ describe('RxDBClientGenerator - KeyValue Type Generation', () => {
   // split 模式下每个实体各占一个文件，该接口若不随 sibling 一起导入就是 TS2304；
   // 单文件模式因所有接口同处一处而侥幸正确，所以只有 split 会炸。
   it('imports sibling keyValue interfaces referenced by relation rules in split mode', async () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true, relationQueryDeep: 2 });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true, relationQueryDeep: 2 });
     generator.addEntity({
       name: 'User',
       namespace: 'public',

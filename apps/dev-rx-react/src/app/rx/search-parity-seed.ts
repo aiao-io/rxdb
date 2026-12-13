@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
@@ -39,7 +39,7 @@ async function createSeedRecord(id: string | undefined, existingIds: Set<string>
   }
 }
 
-async function runSeed(db: RxDB): Promise<void> {
+async function runSeed(db: AiaoRx): Promise<void> {
   const articleRepo = db.entityManager.getRepository(Article);
   const commentRepo = db.entityManager.getRepository(Comment);
   const [existingArticleIds, existingCommentIds] = await Promise.all([
@@ -60,7 +60,7 @@ async function runSeed(db: RxDB): Promise<void> {
   }
 }
 
-export async function seedSearchParityData(db: RxDB): Promise<void> {
+export async function seedSearchParityData(db: AiaoRx): Promise<void> {
   seedQueue = seedQueue.catch(() => undefined).then(() => runSeed(db));
   await seedQueue;
 }

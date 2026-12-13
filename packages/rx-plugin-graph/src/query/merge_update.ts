@@ -1,9 +1,9 @@
 import {
+  AiaoRxEntityLocalUpdatedEventData,
   EntityType,
   queryNeedRefreshUpdate,
   QueryTask,
-  RefreshMatchRules,
-  RxDBEntityLocalUpdatedEventData
+  RefreshMatchRules
 } from '@aiao/rx';
 import { GRAPH_QUERY_TYPES } from '../constants.js';
 import { touchesEdgeTable, touchesNodeTable, usesPlainObjectWhere } from './touches_edge_table.js';
@@ -20,7 +20,7 @@ const REFRESH_RULES: RefreshMatchRules = [
 
 export const merge_update = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalUpdatedEventData<T>[]
+  entities: AiaoRxEntityLocalUpdatedEventData<T>[]
 ) => {
   if (!GRAPH_QUERY_TYPES.has(task.type)) return;
   // 边表变更一律全量刷新：规则引擎按节点级 where 匹配边实体恒 false，

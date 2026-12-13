@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { workbenchPath } from '@rx-admin-template/collaboration/auth';
 import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import { visibleEntityEntries } from '../entities/entity-registry';
@@ -11,9 +11,9 @@ import { visibleEntityEntries } from '../entities/entity-registry';
  */
 export default function EntityShell() {
   const { t } = useI18n();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const location = useLocation();
-  const entries = visibleEntityEntries(rxdb.config.entities);
+  const entries = visibleEntityEntries(rx.config.entities);
   const { namespace, name } = useParams();
 
   if (namespace === undefined || name === undefined) {

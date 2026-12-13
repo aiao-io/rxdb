@@ -15,6 +15,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { SYSTEM_ENTITY_PERMISSIONS } from '../../entity/entity-permissions.js';
 import { Entity } from '../../entity/entity.decorator.js';
@@ -27,15 +28,14 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../../entity/metadata.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
+import type { AiaoRxSystemContribution } from '../../rx-plugin-system.js';
 import type { Plugin } from '../../rx-plugin.js';
 import { getEntityMetadata } from '../../rx-utils.js';
 import type { MigrationType } from '../../rx.interface.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 import { capabilityWatermarkName } from '../../system/capability-watermark.js';
-import { RxDBMigration } from '../../system/migration.js';
+import { AiaoRxMigration } from '../../system/migration.js';
 
 interface CreateTablesCall {
   entityTypes: EntityType[];
@@ -72,7 +72,7 @@ class SchemaRegistrationProbeState extends EntityBase {
 const PROBE_PACKAGE = '@example/rx-plugin-schema-registration-probe';
 const PROBE_MIGRATION_NAME = '0001-schema-registration-probe';
 
-const probeContribution: RxDBSystemContribution = {
+const probeContribution: AiaoRxSystemContribution = {
   capability: 'schemaRegistrationProbe',
   version: 1,
   packageSpecifier: PROBE_PACKAGE,
@@ -109,7 +109,7 @@ const probePlugin: Plugin = () => ({
  */
 const PROBE_CLAIM_ROW = capabilityWatermarkName(probeContribution);
 
-class TestLocalAdapter implements IRxDBAdapter {
+class TestLocalAdapter implements IAiaoRxAdapter {
   readonly #connectErrors: Error[];
   readonly name = 'schema-manager-registration';
   readonly checkedTables: EntityType[] = [];
@@ -129,7 +129,7 @@ class TestLocalAdapter implements IRxDBAdapter {
    * 它被注册成 `sync.local` 的适配器，因此必须能跑完 `connect()` 的本地引导。
    *
    * @remarks
-   * 两个方法都照 {@link RxDBAdapterLocalBase} 的默认实现取 no-op：不持久化系统 schema、
+   * 两个方法都照 {@link AiaoRxAdapterLocalBase} 的默认实现取 no-op：不持久化系统 schema、
    * 没有引导窗的适配器就是这个口径。从前 `connect()` 用 `?.()` 调它们，缺着也能跑绿 ——
    * 那条静默路径已经换成 `assertLocalAdapterCapabilities` 的显式判定。
    */
@@ -142,7 +142,7 @@ class TestLocalAdapter implements IRxDBAdapter {
     // no-op：这个测试替身没有引导窗
   }
 
-  async connect(): Promise<IRxDBAdapter> {
+  async connect(): Promise<IAiaoRxAdapter> {
     this.connectCalls += 1;
     const error = this.#connectErrors.shift();
     if (error) throw error;
@@ -214,12 +214,12 @@ class TestLocalAdapter implements IRxDBAdapter {
   }
 }
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseIndex = 0;
 
-const createDatabase = (entities: EntityType[], migrations?: MigrationType[]): RxDB => {
+const createDatabase = (entities: EntityType[], migrations?: MigrationType[]): AiaoRx => {
   databaseIndex += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `schema-manager-registration-${databaseIndex}`,
     entities,
     migrations,
@@ -279,7 +279,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
     // 这里只钉住「一次写完、该在的都在」，次序与各行字段归
     // `__tests__/RxDB.migration-watermark.spec.ts`。
     const [firstEntity] = adapter.createTablesCalls[0].entities;
-    expect(firstEntity).toBeInstanceOf(RxDBBranch);
+    expect(firstEntity).toBeInstanceOf(AiaoRxBranch);
     expect(firstEntity).toMatchObject({ activated: true, id: 'main' });
     // 贡献方拿到的是**建表那一刻确实存在**的分支集合，不是一个空上下文：新库上恰好是 main。
     expect(
@@ -287,7 +287,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
     ).toEqual([expect.objectContaining({ branchId: 'main' })]);
     expect(
       adapter.createTablesCalls[0].entities
-        .filter((entity): entity is RxDBMigration => entity instanceof RxDBMigration)
+        .filter((entity): entity is AiaoRxMigration => entity instanceof AiaoRxMigration)
         .map(record => record.name)
     ).toEqual([PROBE_MIGRATION_NAME, PROBE_CLAIM_ROW, expect.stringMatching(/^__rxdb_bootstrap__/)]);
   });
@@ -306,7 +306,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
 
     await database.connect(adapter.name);
 
-    expect(adapter.checkedTables[0]).toBe(RxDBMigration);
+    expect(adapter.checkedTables[0]).toBe(AiaoRxMigration);
     expect(adapter.transactionCalls).toBe(0);
     expect(adapter.createTablesCalls).toEqual([{ entityTypes: [AddedTable], entities: [] }]);
   });
@@ -321,7 +321,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
     await expect(database.connect(adapter.name)).resolves.toBe(adapter);
 
     expect(adapter.connectCalls).toBe(2);
-    expect(database.config.entities.filter(EntityType => EntityType === RxDBBranch)).toHaveLength(1);
+    expect(database.config.entities.filter(EntityType => EntityType === AiaoRxBranch)).toHaveLength(1);
 
     const entityCount = database.config.entities.length;
     database.init();
@@ -490,8 +490,8 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
     expect(database.schemaManager.getEntityMetadataByTableName('GeneratedRecord', 'audit')).toBeUndefined();
 
     expect(catalogScope).toMatchObject({ Article, GeneratorSource, Tag, retained: true });
-    expect((database as RxDB & { audit: Record<string, unknown> }).audit.GeneratedRecord).toBe(GeneratedRecord);
-    expect((database as RxDB & { Account: typeof Account }).Account).toBe(Account);
+    expect((database as AiaoRx & { audit: Record<string, unknown> }).audit.GeneratedRecord).toBe(GeneratedRecord);
+    expect((database as AiaoRx & { Account: typeof Account }).Account).toBe(Account);
 
     expect(articleTags.junctionEntityType).toBe(tagArticles.junctionEntityType);
     expect(database.config.entities).toContain(articleTags.junctionEntityType);

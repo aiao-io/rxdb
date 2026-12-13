@@ -1,4 +1,4 @@
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import { pgDialect } from '../sql_dialect.js';
 import { qualifyFtsTable } from './qualify.js';
 import { DEFAULT_FTS_ARRAY_KIND, DEFAULT_FTS_REGCONFIG, FTS_COLUMN, type FtsField, type FtsOptions } from './types.js';
@@ -16,7 +16,7 @@ const REGCONFIG_PATTERN = /^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)?$
  *
  * @param regconfig - 文本搜索配置名
  * @returns 原值（校验通过）
- * @throws {RxdbAdapterPGliteError} 不是合法的配置名标识符时
+ * @throws {AiaoRxAdapterPGliteError} 不是合法的配置名标识符时
  *
  * @remarks
  * `regconfig` 来自 `buildCreateFtsTableSql(..., { regconfig })` 这一**公开选项**，
@@ -26,7 +26,7 @@ const REGCONFIG_PATTERN = /^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)?$
  */
 const assertRegconfig = (regconfig: string): string => {
   if (!REGCONFIG_PATTERN.test(regconfig)) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `Invalid FTS regconfig ${JSON.stringify(regconfig)}: expected a text search configuration identifier ` +
         `such as "english" or "pg_catalog.english".`
     );

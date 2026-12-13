@@ -1,4 +1,6 @@
 import { needArray } from '@aiao/utils';
+import { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { EntityType } from '../entity/entity.interface.js';
@@ -13,8 +15,6 @@ import {
 } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError } from '../RxDBError.js';
 
 /**
  * 获取实体缓存 key
@@ -74,7 +74,7 @@ export class SchemaManager {
   #junctions = new Set<EntityType>();
   /** 中间表 key → 它的两端，按 `namespace:name` 排序（US-228） */
   #junction_endpoints = new Map<string, readonly [EntityMetadata, EntityMetadata]>();
-  /** 构造期就在实例上的 RxDB 字段（{@link SchemaManager} 在 RxDB 构造函数里创建，此时没有接入方代码跑过） */
+  /** 构造期就在实例上的 AiaoRx 字段（{@link SchemaManager} 在 AiaoRx 构造函数里创建，此时没有接入方代码跑过） */
   readonly #instance_fields: ReadonlySet<PropertyKey>;
 
   /**
@@ -88,8 +88,8 @@ export class SchemaManager {
     return [...this.#generated];
   }
 
-  constructor(protected readonly rxdb: RxDB) {
-    this.#instance_fields = new Set(Reflect.ownKeys(rxdb));
+  constructor(protected readonly rx: AiaoRx) {
+    this.#instance_fields = new Set(Reflect.ownKeys(rx));
   }
 
   /**
@@ -97,26 +97,26 @@ export class SchemaManager {
    *
    * @remarks
    * 补表是**逐张判定**的，不拿任何一张当「注入过了」的哨兵。
-   * 此前这里写的是 `if (!entities.includes(RxDBBranch)) entities.push(...SYSTEM_ENTITIES)`，
-   * 而 `RxDBBranch` / `RxDBChange` / `RxDBMigration` / `RxDBSync` 四张表都从 `src/index.ts`
-   * 公开导出 —— 接入方只要在自己的 `entities` 里写了其中的 `RxDBBranch`（要给它加关系、
+   * 此前这里写的是 `if (!entities.includes(AiaoRxBranch)) entities.push(...SYSTEM_ENTITIES)`，
+   * 而 `AiaoRxBranch` / `AiaoRxChange` / `AiaoRxMigration` / `AiaoRxSync` 四张表都从 `src/index.ts`
+   * 公开导出 —— 接入方只要在自己的 `entities` 里写了其中的 `AiaoRxBranch`（要给它加关系、
    * 要在 devtools 里单独注册，都会这么写），整批系统表就一张都不会补进来。
    *
-   * 在 epic-006 之前这个后果还藏得住：会写 `RxDBBranch` 的人通常四张一起写，缺的那部分
+   * 在 epic-006 之前这个后果还藏得住：会写 `AiaoRxBranch` 的人通常四张一起写，缺的那部分
    * 恰好是空集。现在装了 `@aiao/rx-plugin-working-tree` 的库有 14 张，其中 10 张**不对外
    * 导出**，接入方没有任何写法能把它们列全，于是必然缺表 —— 症状是首次 `commit()` 时
-   * `entityManager.instantiate(CommitBranchRef)` 抛 `need init rxdb`，一条读不出主语的错。
+   * `entityManager.instantiate(CommitBranchRef)` 抛 `need init rx`，一条读不出主语的错。
    *
    * 逐张判定同时保住了原来那个哨兵真正在解决的问题：`entities` 是 `config` 上那个**可变
    * 数组本身**，`init()` 在 disconnect → reconnect 时会重跑，无条件 push 会让它无限增长。
    *
-   * 清单取自 {@link RxDB.systemEntities}（核心五张 + **本实例** `use()` 过的贡献），
+   * 清单取自 {@link AiaoRx.systemEntities}（核心五张 + **本实例** `use()` 过的贡献），
    * 不是模块级的 `SYSTEM_ENTITIES`。后者是判定用的活视图、只增不减：拿它来注入，进程里
    * 只要有任何一个库装了某个贡献方，没装的库也会被建出那些表、吃它们的迁移。
    */
   init() {
-    const { entities } = this.rxdb.config;
-    for (const EntityClass of this.rxdb.systemEntities) {
+    const { entities } = this.rx.config;
+    for (const EntityClass of this.rx.systemEntities) {
       if (!entities.includes(EntityClass)) entities.push(EntityClass);
     }
     // 计算缓存所有实体定义
@@ -129,12 +129,12 @@ export class SchemaManager {
       // 否则 Map.set 会静默覆盖，调用方后续通过 name 查到的会是「碰巧后注册」的那一个实体
       const existingEntity = this.#entity_map.get(key);
       if (existingEntity && existingEntity !== entity) {
-        throw new RxDBError(`实体命名冲突：namespace '${namespace}' 下已存在名为 '${name}' 的实体，不能重复注册`);
+        throw new AiaoRxError(`实体命名冲突：namespace '${namespace}' 下已存在名为 '${name}' 的实体，不能重复注册`);
       }
       this.#metadata_map.set(key, metadata);
       this.#entity_map.set(key, entity);
 
-      const config = this.rxdb.getRepositoryConfig(metadata.repository);
+      const config = this.rx.getRepositoryConfig(metadata.repository);
       if (config?.entityGenerator) {
         const RepositoryClass = config.entityGenerator(metadata);
         needArray(RepositoryClass).forEach(generated => this.#register_generated(generated, key, entities));
@@ -155,7 +155,7 @@ export class SchemaManager {
 
           const mapped = this.findMappedRelation(metadata, relationManyToMany);
           if (!mapped) {
-            throw new RxDBError(
+            throw new AiaoRxError(
               `多对多关系 '${metadata.name}.${relationManyToMany.name}' 找不到反向关系：` +
                 `期望实体 '${relationManyToMany.mappedNamespace}.${relationManyToMany.mappedEntity}' 上存在属性 ` +
                 `'${relationManyToMany.mappedProperty}' 且其 mappedEntity 指回 '${metadata.name}'。` +
@@ -185,7 +185,7 @@ export class SchemaManager {
             existingRelationPair &&
             !(existingRelationPair.has(relationManyToMany) && existingRelationPair.has(mapped.relation))
           ) {
-            throw new RxDBError(
+            throw new AiaoRxError(
               `中间表命名冲突：namespace '${metadataOptions.namespace}' 下已存在名为 '${metadataOptions.name}' 的多对多中间表，关系 '${metadata.name}.${relationManyToMany.name}' 不能复用同一张表`
             );
           }
@@ -195,7 +195,7 @@ export class SchemaManager {
           // 不是中间表：没有两端外键，拿它当 junctionEntityType 会让多对多查询与写入落到不兼容的表上
           const existingJunction = this.#entity_map.get(key);
           if (existingJunction !== undefined && !this.#junctions.has(existingJunction)) {
-            throw new RxDBError(
+            throw new AiaoRxError(
               `中间表命名冲突：namespace '${metadataOptions.namespace}' 下已有名为 '${metadataOptions.name}' 的实体，关系 '${metadata.name}.${relationManyToMany.name}' 的多对多中间表不能复用它`
             );
           }
@@ -211,7 +211,7 @@ export class SchemaManager {
           }
           const junctionEntityType = this.#entity_map.get(key);
           if (!junctionEntityType) {
-            throw new RxDBError(`多对多中间表 '${key}' 注册后仍未取到实体类`);
+            throw new AiaoRxError(`多对多中间表 '${key}' 注册后仍未取到实体类`);
           }
           this.#junction_endpoints.set(key, sort_endpoints(metadata, mapped.metadata));
           // 两端都要赋值：反向端的 relation 是它自己 relationMap 里的克隆，
@@ -225,7 +225,7 @@ export class SchemaManager {
     // 先核对全部命名空间与 public 实体名，再往实例上挂：中途抛错不能留下挂了一半、不可删除的属性
     this.#metadata_map.forEach((metadata, key) => this.#assert_mountable(metadata, this.#entity_map.get(key)!));
 
-    // 构建 tableName 反向索引 + 将实体引用添加到 rxdb
+    // 构建 tableName 反向索引 + 将实体引用添加到 rx
     this.#metadata_map.forEach((metadata, key) => {
       const { name, namespace, tableName } = metadata;
       const entityForKey = this.#entity_map.get(key)!;
@@ -236,7 +236,7 @@ export class SchemaManager {
       // 是完全可能发生的真实场景，Map.set 静默覆盖会让 getEntityTypeByTableName 返回错误的实体
       const existingTableEntity = this.#tableName_entity_map.get(tableKey);
       if (existingTableEntity && existingTableEntity !== entityForKey) {
-        throw new RxDBError(
+        throw new AiaoRxError(
           `表名冲突：namespace '${namespace}' 下已存在使用表名 '${tableName}' 的实体，实体 '${name}' 不能注册同一个表名`
         );
       }
@@ -289,7 +289,7 @@ export class SchemaManager {
    * @param field 查询条件的字段
    */
   getFieldRelations(metadata: EntityMetadata, field: string): GetFieldRelationsResult {
-    if (!field.includes('.')) throw new RxDBError(`field '${field}' 必须是关联属性查询`);
+    if (!field.includes('.')) throw new AiaoRxError(`field '${field}' 必须是关联属性查询`);
     const relations: { metadata: EntityMetadata; relation: EntityRelationMetadata }[] = [];
     const properties = field.split('.');
     const lastIndex = properties.length - 1;
@@ -306,11 +306,11 @@ export class SchemaManager {
       const prop = properties[index];
       if (index === lastIndex) {
         const found = meta.propertyMap.get(prop);
-        if (!found) throw new RxDBError(`property '${prop}' not found`);
+        if (!found) throw new AiaoRxError(`property '${prop}' not found`);
         property = found;
       } else {
         const relation = meta.relationMap.get(prop);
-        if (!relation) throw new RxDBError(`relation '${prop}' not found`);
+        if (!relation) throw new AiaoRxError(`relation '${prop}' not found`);
         relations.push({ relation, metadata: meta });
         meta = this.getEntityMetadata(relation.mappedEntity, relation.mappedNamespace)!;
       }
@@ -441,55 +441,55 @@ export class SchemaManager {
       return;
     }
     if (existing === generated || this.#generated_source.get(key) === sourceKey) return;
-    throw new RxDBError(
+    throw new AiaoRxError(
       `实体命名冲突：仓储生成的实体与 namespace '${metadata.namespace}' 下已注册的 '${metadata.name}' 同名，不能复用`
     );
   }
 
   /**
-   * 键是不是 RxDB 自己的成员：原型链上的方法与访问器（含 `Object.prototype` 的 `__proto__` /
+   * 键是不是 AiaoRx 自己的成员：原型链上的方法与访问器（含 `Object.prototype` 的 `__proto__` /
    * `constructor`）、构造期就在实例上的字段，以及实例上已有的函数 / 原始值。
    *
    * @remarks
    * 实例上已有的**对象**不算成员，照旧当容器复用：本实例早先建的命名空间容器、接入方事先挂好的容器，
-   * 以及插件安装时挂上的同名服务——`rx-plugin-storage` 的 `rxdb.storage` 与 `storage` 命名空间、
-   * `rx-plugin-replay` 的 `rxdb.replay` 与 `replay` 命名空间都是这个约定，实体挂在服务对象上
-   * （`rxdb.storage.StorageFileMeta`）。函数与原始值当不了容器，要挂实体只能把它们换掉。
+   * 以及插件安装时挂上的同名服务——`rx-plugin-storage` 的 `rx.storage` 与 `storage` 命名空间、
+   * `rx-plugin-replay` 的 `rx.replay` 与 `replay` 命名空间都是这个约定，实体挂在服务对象上
+   * （`rx.storage.StorageFileMeta`）。函数与原始值当不了容器，要挂实体只能把它们换掉。
    */
   #is_instance_member(key: string): boolean {
     if (this.#instance_fields.has(key)) return true;
-    if (!Object.hasOwn(this.rxdb, key)) return key in this.rxdb;
-    const value: unknown = Reflect.get(this.rxdb, key);
+    if (!Object.hasOwn(this.rx, key)) return key in this.rx;
+    const value: unknown = Reflect.get(this.rx, key);
     return typeof value !== 'object' || value === null;
   }
 
   /**
-   * 命名空间与 public 实体名都直接成为实例上的键，不能占用 RxDB 自己的成员。
+   * 命名空间与 public 实体名都直接成为实例上的键，不能占用 AiaoRx 自己的成员。
    *
    * @remarks
    * 占用的后果都不可逆（{@link setSafeObjectKey} 定义的是不可删除的属性）：命名空间叫 `destroy` 会用对象盖掉
-   * 销毁方法；叫 `__proto__` 会把实体挂进所有实例共享的 `RxDB.prototype`；叫 `context` 会把实体类写进
+   * 销毁方法；叫 `__proto__` 会把实体挂进所有实例共享的 `AiaoRx.prototype`；叫 `context` 会把实体类写进
    * 实例上下文。public 实体与成员同名同样会盖掉成员；重入时实例上已是同一个实体类，不算占用。
    *
-   * @throws {@link RxDBError} 命名空间或 public 实体名与实例成员同名时
+   * @throws {@link AiaoRxError} 命名空间或 public 实体名与实例成员同名时
    */
   #assert_mountable({ name, namespace }: EntityMetadata, entity: EntityType): void {
     if (namespace !== 'public') {
       if (!this.#is_instance_member(namespace)) return;
-      throw new RxDBError(
+      throw new AiaoRxError(
         `命名空间 '${namespace}' 与 AiaoRX 实例成员同名：实体按命名空间挂在实例上，会覆盖该成员或写进共享原型`
       );
     }
-    if (!(name in this.rxdb) || Reflect.get(this.rxdb, name) === entity) return;
-    throw new RxDBError(`实体名 '${name}' 与 AiaoRX 实例成员同名：public 实体直接挂在实例上，会覆盖该成员`);
+    if (!(name in this.rx) || Reflect.get(this.rx, name) === entity) return;
+    throw new AiaoRxError(`实体名 '${name}' 与 AiaoRX 实例成员同名：public 实体直接挂在实例上，会覆盖该成员`);
   }
 
   /** 命名空间容器：public 是实例本身，其余是实例上同名的对象（含插件挂的服务），没有就新建。 */
   #namespace_scope(namespace: string): object {
-    if (namespace === 'public') return this.rxdb;
-    if (Object.hasOwn(this.rxdb, namespace)) return Reflect.get(this.rxdb, namespace) as object;
+    if (namespace === 'public') return this.rx;
+    if (Object.hasOwn(this.rx, namespace)) return Reflect.get(this.rx, namespace) as object;
     const scope = {};
-    setSafeObjectKey(this.rxdb, namespace, scope);
+    setSafeObjectKey(this.rx, namespace, scope);
     return scope;
   }
 }

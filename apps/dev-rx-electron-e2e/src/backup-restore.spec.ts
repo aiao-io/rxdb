@@ -102,7 +102,7 @@ async function readLaunchCount(page: Page, adapter: string): Promise<string> {
   if (await failure.count()) throw new Error(`本地适配器连接失败：${await failure.textContent()}`);
   await expect(status).toHaveText(/已连接/);
   await expect(page.getByTestId('rx-backend')).toHaveText(adapter);
-  return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
+  return (await page.getByTestId('rx-launch-count').textContent()) ?? '';
 }
 
 /** 等探针挂出后调用它的一个方法；探针缺席会在这里超时，而不是报一句 `undefined is not a function`。 */

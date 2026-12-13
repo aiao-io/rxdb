@@ -14,8 +14,10 @@
  * 替身只在**远端**一侧：本地事务、触发器、外键与 `executor.mergeChanges` 全是真的——
  * 这几个问题都出在本地提交上，mock 掉本地就测不到。
  */
-import type { EntityType, IRxDBChange, RemoteChangeResult } from '@aiao/rx';
+import type { EntityType, IAiaoRxChange, RemoteChangeResult } from '@aiao/rx';
 import {
+  AiaoRx,
+  AiaoRxChange,
   Entity,
   EntityBase,
   OnDeleteAction,
@@ -24,15 +26,13 @@ import {
   REPOSITORY_SYNC_BEGIN_EVENT,
   REPOSITORY_SYNC_COMPLETE_EVENT,
   REPOSITORY_SYNC_ERROR_EVENT,
-  RxDB,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
   applied,
   newScript,
@@ -107,24 +107,24 @@ class CascadeChild extends EntityBase {
 
 // ==================== 装配 ====================
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
   for (const database of pending) await database.disconnectAll();
 });
 
-const createDatabase = async (entities: EntityType[], script: RemoteScript): Promise<RxDB> => {
-  const database = new RxDB({
+const createDatabase = async (entities: EntityType[], script: RemoteScript): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName: `sync-push-integrity-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     context: { userId: 'push-integrity' },
     entities,
     sync: { type: SyncType.Full, local: { adapter: 'pglite' }, remote: { adapter: REMOTE_ADAPTER } }
   });
-  database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+  database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
   database.adapter(REMOTE_ADAPTER, async db => new ScriptedRemote(db, script));
-  database.use(rxDBPluginSync);
-  database.use(rxDBPluginHistory);
+  database.use(aiaoRxPluginSync);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('pglite');
   await database.connect(REMOTE_ADAPTER);
@@ -132,14 +132,14 @@ const createDatabase = async (entities: EntityType[], script: RemoteScript): Pro
   return database;
 };
 
-const localRows = async <T extends EntityType>(database: RxDB, EntityClass: T): Promise<InstanceType<T>[]> => {
+const localRows = async <T extends EntityType>(database: AiaoRx, EntityClass: T): Promise<InstanceType<T>[]> => {
   const adapter = await database.getAdapter('pglite');
   return adapter.getRepository(EntityClass).find({ where: { combinator: 'and', rules: [] } });
 };
 
-const localChanges = async (database: RxDB): Promise<RxDBChange[]> => {
+const localChanges = async (database: AiaoRx): Promise<AiaoRxChange[]> => {
   const adapter = await database.getAdapter('pglite');
-  return adapter.getRepository(RxDBChange).find({ where: { combinator: 'and', rules: [] } });
+  return adapter.getRepository(AiaoRxChange).find({ where: { combinator: 'and', rules: [] } });
 };
 
 /** 远端行：取本地实体的可枚举字段，模拟远端整行返回 */
@@ -151,7 +151,7 @@ const remoteRowOf = (entity: EntityBase, overrides: Record<string, unknown> = {}
 // ==================== R4 ====================
 
 describe('一次推送内多仓被拒清单汇总', () => {
-  const seedTwoRejected = async (): Promise<RxDB> => {
+  const seedTwoRejected = async (): Promise<AiaoRx> => {
     const database = await createDatabase(
       [IntegrityAlpha, IntegrityBeta],
       newScript(change => rejected(change))
@@ -215,7 +215,7 @@ describe('远端往返期间切换分支', () => {
    * main 上一行 `base` 已推送；feature 从那里分叉并改成 `feature-private-edit`；
    * 回到 main 改成 `main-denied-edit`，这条待推、远端会拒。
    */
-  const seedDivergedBranches = async (script: RemoteScript): Promise<{ database: RxDB; item: IntegrityItem }> => {
+  const seedDivergedBranches = async (script: RemoteScript): Promise<{ database: AiaoRx; item: IntegrityItem }> => {
     const database = await createDatabase([IntegrityItem], script);
     const item = new IntegrityItem();
     item.title = 'base';
@@ -235,7 +235,7 @@ describe('远端往返期间切换分支', () => {
     return { database, item };
   };
 
-  const mainDeniedChange = async (database: RxDB): Promise<RxDBChange> => {
+  const mainDeniedChange = async (database: AiaoRx): Promise<AiaoRxChange> => {
     const changes = await localChanges(database);
     const change = changes.find(c => c.branchId === 'main' && c.patch?.['title'] === 'main-denied-edit');
     if (!change) throw new Error('main 上的待拒变更缺失');
@@ -311,7 +311,7 @@ describe('级联被拒的本地对齐', () => {
 
   const parentChildReceipt =
     (parentName: string) =>
-    (change: IRxDBChange): RemoteChangeResult =>
+    (change: IAiaoRxChange): RemoteChangeResult =>
       rejected(change, change.entity === parentName ? 'denied' : 'dependency');
 
   it.each(pairs)(
@@ -392,13 +392,13 @@ interface ForeignKeyEdge {
  */
 const foreignKeyReceipt = (edges: readonly ForeignKeyEdge[], remote = new Map<string, Record<string, unknown>>()) => {
   const rowKey = (entity: string, id: unknown): string => `${entity}:${String(id)}`;
-  const referenced = (change: IRxDBChange): boolean =>
+  const referenced = (change: IAiaoRxChange): boolean =>
     edges.every(edge => {
       if (edge.child !== change.entity) return true;
       const parentId = change.patch?.[edge.column];
       return parentId == null || remote.has(rowKey(edge.parent, parentId));
     });
-  const unreferenced = (change: IRxDBChange): boolean =>
+  const unreferenced = (change: IAiaoRxChange): boolean =>
     edges.every(
       edge =>
         edge.parent !== change.entity ||
@@ -407,7 +407,7 @@ const foreignKeyReceipt = (edges: readonly ForeignKeyEdge[], remote = new Map<st
 
   return {
     remote,
-    receipt: (change: IRxDBChange): RemoteChangeResult => {
+    receipt: (change: IAiaoRxChange): RemoteChangeResult => {
       const key = rowKey(change.entity, change.entityId);
       if (change.type === 'DELETE') {
         if (!unreferenced(change)) return rejected(change, 'dependency');

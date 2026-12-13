@@ -1,13 +1,13 @@
-import { type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
+import { type AiaoRxEntityId, type ReorderTarget } from '@aiao/rx';
 import { ITreeEntity } from '@aiao/rx-plugin-tree';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { DragDropState, DropMode } from './drag-drop-types';
 import { isTargetInMovedSubtree, resolveTreeDrop, treeDropPosition } from './useDragDropService';
 import type { UseTreeWriteError } from './useTreeWriteError';
 
-/** 拖放用到的仓库能力：只有 `reorder`（`rxdb.entityManager.getRepository(Entity)` 的结果满足它）。 */
+/** 拖放用到的仓库能力：只有 `reorder`（`rx.entityManager.getRepository(Entity)` 的结果满足它）。 */
 export interface TreeReorderRepository {
-  reorder(id: RxDBEntityId, target: ReorderTarget<RxDBEntityId>): Promise<unknown>;
+  reorder(id: AiaoRxEntityId, target: ReorderTarget<AiaoRxEntityId>): Promise<unknown>;
 }
 
 export interface DragDropOptions<T> {
@@ -39,7 +39,7 @@ export interface DragDropOptions<T> {
    * 一次性加载全集的页面不需要提供（`visibleItems` 本身就是全集，查询已按手动顺序排好）；
    * 懒加载页面提供 store 里该组已整组加载的 id 序列。拖进节点不用它。
    */
-  getGroupIds?: (parentId: RxDBEntityId | null) => readonly RxDBEntityId[];
+  getGroupIds?: (parentId: AiaoRxEntityId | null) => readonly AiaoRxEntityId[];
 }
 
 /**
@@ -71,13 +71,13 @@ export function useDragDrop<T extends ITreeEntity>(visibleItems: T[], options: D
   // 两次调用读到的都是同一 render 闭包里的 `dragDropState`，state 守卫拦不住同 tick 的重入——
   // 后果是写入执行两遍、`onExpandFolder` 的 toggle 展开又折叠（拖进文件夹后目标保持折叠）。
   // ref 不受闭包快照影响，在第一个 await 之前同步落记，第二次调用直接短路。
-  const dropHandledRef = useRef<RxDBEntityId | null>(null);
+  const dropHandledRef = useRef<AiaoRxEntityId | null>(null);
 
   // Get all descendants of a node
   const getDescendants = useCallback(
-    (itemId: RxDBEntityId): Set<RxDBEntityId> => {
-      const descendants = new Set<RxDBEntityId>();
-      const queue: RxDBEntityId[] = [itemId];
+    (itemId: AiaoRxEntityId): Set<AiaoRxEntityId> => {
+      const descendants = new Set<AiaoRxEntityId>();
+      const queue: AiaoRxEntityId[] = [itemId];
 
       while (queue.length > 0) {
         const currentId = queue.shift()!;
@@ -95,7 +95,7 @@ export function useDragDrop<T extends ITreeEntity>(visibleItems: T[], options: D
 
   // 目标所在组的完整手动序列：懒加载页由 store 提供，一次性加载的页面取自全集（查询顺序即手动顺序）
   const groupIdsOf = useCallback(
-    (parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+    (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
       getGroupIds ?
         getGroupIds(parentId)
       : visibleItems.filter(item => (item.parentId ?? null) === parentId).map(item => item.id),
@@ -106,7 +106,7 @@ export function useDragDrop<T extends ITreeEntity>(visibleItems: T[], options: D
   const decide = useCallback(
     (draggedItem: T, targetItem: T, position: DropMode) => {
       const targetParentId = targetItem.parentId ?? null;
-      return resolveTreeDrop<RxDBEntityId>({
+      return resolveTreeDrop<AiaoRxEntityId>({
         movedId: draggedItem.id,
         target: { id: targetItem.id, parentId: targetParentId, isFolder: isFolder ? isFolder(targetItem) : true },
         position,
@@ -130,7 +130,7 @@ export function useDragDrop<T extends ITreeEntity>(visibleItems: T[], options: D
   );
 
   const highlightedMenuIds = useMemo(() => {
-    if (!dragDropState.draggedItemId) return new Set<RxDBEntityId>();
+    if (!dragDropState.draggedItemId) return new Set<AiaoRxEntityId>();
     return getDescendants(dragDropState.draggedItemId);
   }, [dragDropState.draggedItemId, getDescendants]);
 
@@ -143,7 +143,7 @@ export function useDragDrop<T extends ITreeEntity>(visibleItems: T[], options: D
     });
   }, []);
 
-  const onDragStart = useCallback((itemId: RxDBEntityId) => {
+  const onDragStart = useCallback((itemId: AiaoRxEntityId) => {
     // 新一次拖动开始：作废上一次 drop 的防重入标记（同一行连续拖两次，id 相同）
     dropHandledRef.current = null;
     setDragDropState({

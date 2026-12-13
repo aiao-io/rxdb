@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isCliEntryModuleId, rxdbClientGeneratorCliShebangPlugin, stripCliShebang } from '../../plugins/cli-shebang.js';
+import { isCliEntryModuleId, rxClientGeneratorCliShebangPlugin, stripCliShebang } from '../../plugins/cli-shebang.js';
 
 const SHEBANG = '#!/usr/bin/env node\n';
 const BODY = 'export const main = async () => undefined;\n';
 const SOURCE = `${SHEBANG}\n${BODY}`;
 
 const transform = async (id: string, code = SOURCE): Promise<string | null> => {
-  const plugin = rxdbClientGeneratorCliShebangPlugin();
+  const plugin = rxClientGeneratorCliShebangPlugin();
   const hook = plugin.transform;
   if (typeof hook !== 'function') {
     throw new Error('Expected transform hook');
@@ -51,7 +51,7 @@ describe('rxdbClientGeneratorCliShebangPlugin', () => {
   });
 
   it('keeps a shebang on the emitted cli.js chunk', () => {
-    const plugin = rxdbClientGeneratorCliShebangPlugin();
+    const plugin = rxClientGeneratorCliShebangPlugin();
     const hook = plugin.renderChunk;
     if (typeof hook !== 'function') {
       throw new Error('Expected renderChunk hook');

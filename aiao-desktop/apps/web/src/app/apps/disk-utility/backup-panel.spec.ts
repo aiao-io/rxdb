@@ -2,7 +2,7 @@
 
 import '@angular/compiler';
 
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { I18N } from '@aiao/rx-i18n-angular';
 import { StorageBackendError } from '@aiao/rx-plugin-storage';
@@ -94,7 +94,7 @@ it.each([
 });
 
 it.each([
-  new RxDBBackupError('storage_full', 'SQLite rejected "COMMIT;"'),
+  new AiaoRxBackupError('storage_full', 'SQLite rejected "COMMIT;"'),
   new StorageBackendError('disk_full', 'ENOSPC: filesystem write failed')
 ])('备份导入因磁盘写满失败时提示释放空间并允许重试：$name', async error => {
   const { root, restore, confirm } = await attemptRestore(error);

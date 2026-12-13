@@ -100,7 +100,7 @@ const attachRamDisk = (): SmallVolume => {
     if (!/^\s*Virtual:\s+Yes\s*$/m.test(run('diskutil', ['info', device]))) {
       throw new Error(`refusing to format ${device}: it is not a virtual device`);
     }
-    // 卷名前缀固定为 rxdb：本地放行规则按它收窄（.claude/settings.local.json）。
+    // 卷名前缀固定为 rx：本地放行规则按它收窄（.claude/settings.local.json）。
     const name = `rxdbfull${String(process.pid)}`;
     run('diskutil', ['eraseVolume', 'HFS+', name, device]);
     return { mountPoint: join('/Volumes', name), release };

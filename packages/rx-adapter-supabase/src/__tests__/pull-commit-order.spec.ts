@@ -5,10 +5,10 @@
  * 先拿到 id 却晚提交的事务，曾被已经越过它的拉取方永久漏掉，而且不报错。
  * 本套件走真实链路：慢事务是直写业务表（同步触发器记日志），快事务是另一个客户端的推送（rxdb_mutations）。
  */
-import { RxDB, SyncType, type SwitchVersionActions } from '@aiao/rx';
+import { AiaoRx, SyncType, type SwitchVersionActions } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
 const TEST_USER_ID = '00000000-0000-0000-0000-000000000091';
@@ -26,8 +26,8 @@ const insertTodoActions = (id: string, title: string): SwitchVersionActions => (
   deletes: new Map()
 });
 
-describe('RxDBAdapterSupabase 拉取游标与日志提交顺序', () => {
-  let adapter: RxDBAdapterSupabase;
+describe('AiaoRxAdapterSupabase 拉取游标与日志提交顺序', () => {
+  let adapter: AiaoRxAdapterSupabase;
   const createdTodoIds: string[] = [];
 
   const changeIdSeqLastValue = async (): Promise<number> => {
@@ -58,15 +58,15 @@ describe('RxDBAdapterSupabase 拉取游标与日志提交顺序', () => {
     });
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       context: { userId: TEST_USER_ID },
       dbName: 'test-pull-commit-order',
       entities: [Todo],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
   });
 

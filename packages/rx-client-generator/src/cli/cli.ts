@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * @fileoverview RxDB Client Generator CLI
+ * @fileoverview AiaoRx Client Generator CLI
  * 命令行工具入口，读取配置文件并执行代码生成
  *
  * @module rx-client-generator/cli
@@ -12,11 +12,11 @@ import { existsSync, realpathSync } from 'node:fs';
 import { dirname, normalize, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import buildClientLibrary from './build-client-lib.js';
-import type { RxDBClientCLIentGeneratorOptions } from './cli.interface.js';
+import type { AiaoRxClientCLIentGeneratorOptions } from './cli.interface.js';
 import { validateUniqueConfigOutDirs } from './out-dir.js';
 import { resolveRepositoryGeneratorSpec } from './repository-generators.js';
 
-export type { RxDBClientCLIentGeneratorOptions } from './cli.interface.js';
+export type { AiaoRxClientCLIentGeneratorOptions } from './cli.interface.js';
 
 const jiti = createJiti(import.meta.url, {
   fsCache: false,
@@ -25,7 +25,11 @@ const jiti = createJiti(import.meta.url, {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-const normalizeConfig = (value: unknown, configDir: string, configIndex: number): RxDBClientCLIentGeneratorOptions => {
+const normalizeConfig = (
+  value: unknown,
+  configDir: string,
+  configIndex: number
+): AiaoRxClientCLIentGeneratorOptions => {
   if (!isRecord(value)) {
     throw new Error(`Config entry ${configIndex} must be an object`);
   }
@@ -68,7 +72,7 @@ const normalizeConfig = (value: unknown, configDir: string, configIndex: number)
 };
 
 /** 加载可执行的 CLI 配置，并将其路径解析为相对于配置文件的路径。 */
-export async function loadConfig(configPath: string): Promise<RxDBClientCLIentGeneratorOptions[]> {
+export async function loadConfig(configPath: string): Promise<AiaoRxClientCLIentGeneratorOptions[]> {
   if (!existsSync(configPath)) {
     throw new Error(`Config file not found: ${configPath}`);
   }
@@ -76,8 +80,7 @@ export async function loadConfig(configPath: string): Promise<RxDBClientCLIentGe
   const absoluteConfigPath = resolve(configPath);
   const configDir = dirname(absoluteConfigPath);
   const configModule = (await jiti.import(absoluteConfigPath)) as Record<string, unknown>;
-  const config =
-    configModule.default ?? configModule.config ?? configModule.rxdbConfig ?? Object.values(configModule)[0];
+  const config = configModule.default ?? configModule.config ?? configModule.rxConfig ?? Object.values(configModule)[0];
 
   if (config === undefined || config === null) {
     throw new Error('No valid config export found');

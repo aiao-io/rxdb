@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type RawQueryResult } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type RawQueryResult } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -11,15 +11,15 @@ import { Board, BoardLabel, Column, Task, TaskLabel } from '../entities/index.js
  * 板内列序、删标签按 `labelId` 反查关联都要有前缀匹配的索引，否则任务量上来后退化成全表扫。
  */
 describe('看板表索引', () => {
-  let rxdb: RxDB | null = null;
+  let rx: AiaoRx | null = null;
 
   afterEach(async () => {
-    await rxdb?.disconnectAll().catch(() => undefined);
-    rxdb = null;
+    await rx?.disconnectAll().catch(() => undefined);
+    rx = null;
   });
 
   /** 每张表的索引列序列（按索引名排序，列名保持索引内顺序）。 */
-  const indexColumns = async (db: RxDB): Promise<Map<string, string[][]>> => {
+  const indexColumns = async (db: AiaoRx): Promise<Map<string, string[][]>> => {
     const adapter = (await firstValueFrom(db.localAdapter$)) as unknown as {
       rawQuery(sql: string): Promise<RawQueryResult>;
     };
@@ -42,16 +42,16 @@ describe('看板表索引', () => {
   };
 
   it('任务按列 + 排序键、列按板 + 排序键、关联按标签都有索引', async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-indexes-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
 
-    const indexes = await indexColumns(rxdb);
+    const indexes = await indexColumns(rx);
     expect(indexes.get('task')).toContainEqual(['column_id', 'sortOrder']);
     expect(indexes.get('column')).toContainEqual(['board_id', 'sortOrder']);
     expect(indexes.get('task_label')).toContainEqual(['label_id']);

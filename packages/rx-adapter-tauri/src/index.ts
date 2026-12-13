@@ -15,7 +15,7 @@
  * @module @aiao/rx-adapter-tauri
  */
 
-export { RxDBAdapterTauri } from './RxDBAdapterTauri.js';
+export { AiaoRxAdapterTauri } from './AiaoRxAdapterTauri.js';
 export { ADAPTER_NAME as TAURI_ADAPTER_NAME } from './tauri-adapter.interface.js';
 export type { TauriOptions } from './tauri-options.interface.js';
 
@@ -33,7 +33,10 @@ export {
   type DesktopOptions
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
-export { RxDBAdapterDesktopError, type RxDBAdapterDesktopErrorCode } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+export {
+  AiaoRxAdapterDesktopError,
+  type AiaoRxAdapterDesktopErrorCode
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 /**
  * 转出只为与 `@aiao/rx-adapter-electron` 的导出面对称。

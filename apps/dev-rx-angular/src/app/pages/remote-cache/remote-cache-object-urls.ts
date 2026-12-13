@@ -1,4 +1,4 @@
-/** 预览地址的来源：列出缓存文件、按 id 分配与回收 object URL（对应 `rxdb.storage` 的同名方法）。 */
+/** 预览地址的来源：列出缓存文件、按 id 分配与回收 object URL（对应 `rx.storage` 的同名方法）。 */
 export interface ObjectUrlSource<M extends { id: string }> {
   list(): Promise<M[]>;
   createObjectUrl(id: string): Promise<string>;

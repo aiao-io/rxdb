@@ -1,6 +1,6 @@
-import { RxDBMigration } from '@aiao/rx';
-import { restorePGliteDatabase, RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxMigration } from '@aiao/rx';
+import { AiaoRxAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { describe, expect, it } from 'vitest';
 import { createBomTestAdapter, disposeBomTestAdapter, type BomTestAdapter } from '../src/__tests__/test-utils.js';
 import { BOM_ENTITIES, BomHeader, BomItem, BomItemRevision, BomLine, BomLineOccurrence } from '../src/entities.js';
@@ -24,7 +24,7 @@ const readMigrationNames = (adapter: BomTestAdapter) =>
     const dialect = bomSqlDialectFor(adapter.name);
     return (
       await executor.query(
-        `SELECT "name" FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${dialect.placeholder(0)}`,
+        `SELECT "name" FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${dialect.placeholder(0)}`,
         ['0001-bom-reach']
       )
     ).rows;
@@ -68,16 +68,16 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             controller.close();
           }
         });
-        if (target instanceof RxDBAdapterWaSqlite) await target.restore(stream);
-        else await restorePGliteDatabase(stream, { rxdb: target.rxdb, options: { store: 'idb' } });
-        await target.rxdb.connect(backend);
+        if (target instanceof AiaoRxAdapterWaSqlite) await target.restore(stream);
+        else await restorePGliteDatabase(stream, { rx: target.rx, options: { store: 'idb' } });
+        await target.rx.connect(backend);
         expect(await readMasterRows(target)).toEqual(masterBefore);
         await expectReachMatches(target);
         const originalPairs = await readReachPairs(target);
         expect(originalPairs).toHaveLength(3);
         expect(await readMigrationNames(target)).toEqual([['0001-bom-reach']]);
 
-        const db = target.rxdb;
+        const db = target.rx;
         const child = db.entityManager.instantiate(BomItem, { itemNo: 'UPGRADE-D' });
         await child.save();
         await db.bom.loadHistory({
@@ -123,9 +123,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
 
         const reachBeforeReconnect = await readReachRows(target);
         await disposeBomTestAdapter(target);
-        await target.rxdb.connect(backend);
+        await target.rx.connect(backend);
         const current = db.localAdapterSync;
-        if (!(current instanceof RxDBAdapterWaSqlite || current instanceof RxDBAdapterPGlite)) {
+        if (!(current instanceof AiaoRxAdapterWaSqlite || current instanceof AiaoRxAdapterPGlite)) {
           throw new Error('重连未建立 BOM 测试后端');
         }
         target = current;

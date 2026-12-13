@@ -6,14 +6,14 @@
  * 所以这里要的是「每次真写进新 commit 恰好一个标记，`commitId` 与 `listCommits()` 对得上」，替身给不出这个保证。
  */
 
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree, type CommitResult } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree, type CommitResult } from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { randomUUID } from 'node:crypto';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPLAY_MARKER_TAGS } from '../markers.js';
-import { rxDBPluginReplay } from '../plugin.js';
+import { aiaoRxPluginReplay } from '../plugin.js';
 import { createAppDb, createPgliteDb, createRecordingDbFactory } from './fixtures/dbs.js';
 import { fakeRrweb, stubPage } from './fixtures/page.js';
 
@@ -26,7 +26,7 @@ vi.mock('rrweb', () => ({
 
 const FLUSH = { intervalMs: 60_000, maxEvents: 1_000 };
 
-let app: RxDB | undefined;
+let app: AiaoRx | undefined;
 
 beforeEach(() => {
   rrweb.current = fakeRrweb();
@@ -40,17 +40,17 @@ afterEach(async () => {
 });
 
 /** 装了工作树（已启用）与录制插件的应用库。工作树贡献系统表，必须排在 `connect()` 之前 `use()`。 */
-const connectWorkingTreeApp = async (): Promise<RxDB> => {
+const connectWorkingTreeApp = async (): Promise<AiaoRx> => {
   app = createPgliteDb(`replay-wt-${randomUUID()}`, [ConformanceNote]);
-  app.use(rxDBPluginWorkingTree);
-  app.use(rxDBPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
+  app.use(aiaoRxPluginWorkingTree);
+  app.use(aiaoRxPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
   await app.connect('pglite');
   await app.workingTree.enable();
   return app;
 };
 
 /** 改一行业务数据（让工作树变脏），再拿刚读到的凭据提交一次。 */
-const editAndCommit = async (db: RxDB, title: string): Promise<CommitResult & { ok: true }> => {
+const editAndCommit = async (db: AiaoRx, title: string): Promise<CommitResult & { ok: true }> => {
   const adapter = await firstValueFrom(db.localAdapter$);
   const note = new ConformanceNote();
   note.title = title;
@@ -127,7 +127,7 @@ describe('录制中提交 → commit 标记', () => {
 describe('没装工作树插件', () => {
   it('录制照常，listCommitMarkers 为空', async () => {
     app = createAppDb();
-    app.use(rxDBPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
+    app.use(aiaoRxPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
     await app.connect('pglite');
 
     const sessionId = await app.replay.start();
@@ -139,11 +139,11 @@ describe('没装工作树插件', () => {
 
   it('listCommitMarkers 对不存在的会话 → session_not_found', async () => {
     app = createAppDb();
-    app.use(rxDBPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
+    app.use(aiaoRxPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH });
     await app.connect('pglite');
 
     await expect(app.replay.listCommitMarkers('missing')).rejects.toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'session_not_found' })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'session_not_found' })
     );
   });
 });

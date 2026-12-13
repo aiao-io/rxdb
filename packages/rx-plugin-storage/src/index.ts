@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB Storage 插件
+ * @fileoverview AiaoRx Storage 插件
  * 文件存储插件，基于 Origin Private File System (OPFS) 提供文件存储能力
  *
  * 主要功能：

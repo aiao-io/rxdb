@@ -9,7 +9,7 @@ import {
   type PropertyType,
   type RelationKind
 } from '@aiao/rx';
-import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { zipSync } from 'fflate';
@@ -106,7 +106,7 @@ export class CodeGeneratorService {
   /** 根据元数据选项生成 TypeScript 源码文件 */
   generate(metadataOptions: EntityMetadataOptions[]): GenerateResult {
     try {
-      const generator = new RxDBClientGenerator();
+      const generator = new AiaoRxClientGenerator();
       for (const options of metadataOptions) {
         generator.addEntity(options);
       }

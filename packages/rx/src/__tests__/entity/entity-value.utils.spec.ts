@@ -274,7 +274,7 @@ describe('parseEntityRecordValues', () => {
     expect(Reflect.ownKeys(decoded)).toEqual(['title']);
     expect('marker' in decoded).toBe(false);
 
-    // 实体构造要已 init 的 RxDB；这里只验「盖到实例上」这一步，直接按实体原型建对象
+    // 实体构造要已 init 的 AiaoRx；这里只验「盖到实例上」这一步，直接按实体原型建对象
     const target = Object.create(DecodeProbe.prototype) as DecodeProbe;
     Object.assign(target, decoded);
     expect(Object.getPrototypeOf(target)).toBe(DecodeProbe.prototype);

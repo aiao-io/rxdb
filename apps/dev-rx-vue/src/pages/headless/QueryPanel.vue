@@ -16,7 +16,7 @@ const errors = computed(() => snapshot.value.validation.errors ?? []);
 
 const clear = (): void => {
   controller.clear();
-  emit('apply', controller.toRxDBQuery());
+  emit('apply', controller.toAiaoRxQuery());
 };
 </script>
 
@@ -49,7 +49,7 @@ const clear = (): void => {
       <button
         type="button"
         :disabled="!snapshot.valid"
-        @click="emit('apply', controller.toRxDBQuery())"
+        @click="emit('apply', controller.toAiaoRxQuery())"
       >
         {{ t('page.headless.applyFilter') }}
       </button>

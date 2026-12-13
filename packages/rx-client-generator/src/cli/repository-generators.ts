@@ -8,7 +8,7 @@
 import { createJiti } from 'jiti';
 import { normalize, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import type { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import type { IRepositoryGenerator } from '../generators/RepositoryGenerator.interface.js';
 
 const SPEC_SEPARATOR = '#';
@@ -141,16 +141,16 @@ export const loadRepositoryGenerators = async (
  * 把装载好的生成器按顺序注册到生成器实例上。
  *
  * @remarks
- * 重名拒绝由 `RxDBClientGenerator.registerRepositoryGenerator` 自己保证，这里不再重复
- * check-then-register：两处各写一份时，直接 `new RxDBClientGenerator()` 手动注册的编程调用方
+ * 重名拒绝由 `AiaoRxClientGenerator.registerRepositoryGenerator` 自己保证，这里不再重复
+ * check-then-register：两处各写一份时，直接 `new AiaoRxClientGenerator()` 手动注册的编程调用方
  * 走不到 CLI 这一层，「重名会被拒绝」对那条路径不成立。检查只留一处，这里只按配置顺序转发。
  *
  * @param target 生成器实例
  * @param generators 已装载的生成器
- * @throws {Error} 与已注册生成器重名时抛出（见 `RxDBClientGenerator.registerRepositoryGenerator`）
+ * @throws {Error} 与已注册生成器重名时抛出（见 `AiaoRxClientGenerator.registerRepositoryGenerator`）
  */
 export const registerRepositoryGenerators = (
-  target: RxDBClientGenerator,
+  target: AiaoRxClientGenerator,
   generators: readonly IRepositoryGenerator[]
 ): void => {
   generators.forEach(generator => target.registerRepositoryGenerator(generator));

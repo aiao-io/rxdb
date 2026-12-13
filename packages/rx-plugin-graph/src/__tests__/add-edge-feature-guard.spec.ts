@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -68,22 +68,22 @@ class FullLink extends GraphEntityBase {
 }
 
 describe('addEdge 特性守卫（GRAPH-004）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let plainRepo: SqliteGraphRepository<typeof PlainLink>;
   let taggedRepo: SqliteGraphRepository<typeof TaggedLink>;
   let weightedRepo: SqliteGraphRepository<typeof WeightedLink>;
   let fullRepo: SqliteGraphRepository<typeof FullLink>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_edge_guard_' + Math.random().toString(36).substring(7),
       entities: [PlainLink, TaggedLink, WeightedLink, FullLink],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     plainRepo = adapter.getRepository(PlainLink);
     taggedRepo = adapter.getRepository(TaggedLink);
     weightedRepo = adapter.getRepository(WeightedLink);
@@ -97,7 +97,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('图未启用 weight 时传 weight 应抛错，而不是静默丢弃', async () => {
     const a = new PlainLink({ label: 'A' });
     const b = new PlainLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     await expect(plainRepo.addEdge(a, b, 5)).rejects.toThrow(/weight/);
   });
@@ -105,7 +105,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('图未定义 properties 时传 properties 应抛错', async () => {
     const a = new PlainLink({ label: 'A' });
     const b = new PlainLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     await expect(plainRepo.addEdge(a, b, undefined, { tag: 'x' } as never)).rejects.toThrow(/properties/);
   });
@@ -113,7 +113,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('properties-only 图上把属性对象误传进 weight 槽应抛错（生成器签名错位的实际触发路径）', async () => {
     const a = new TaggedLink({ label: 'A' });
     const b = new TaggedLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     // 生成的 `addEdge(from, to, properties?)` 让调用方写出这一行
     await expect(taggedRepo.addEdge(a, b, { tag: 'x' } as never)).rejects.toThrow(/weight/);
@@ -122,7 +122,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('properties-only 图按真实 ABI 传第四参时应正常落库', async () => {
     const a = new TaggedLink({ label: 'A' });
     const b = new TaggedLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     await taggedRepo.addEdge(a, b, undefined, { tag: 'x' });
 
@@ -137,7 +137,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('不传可选参数时应正常落库', async () => {
     const a = new PlainLink({ label: 'A' });
     const b = new PlainLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     await plainRepo.addEdge(a, b);
 
@@ -152,7 +152,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
     const [taggedA, taggedB] = ['A', 'B'].map(label => new TaggedLink({ label }));
     const [weightedA, weightedB] = ['A', 'B'].map(label => new WeightedLink({ label }));
     const [fullA, fullB] = ['A', 'B'].map(label => new FullLink({ label }));
-    await rxdb.entityManager.saveMany([plainA, plainB, taggedA, taggedB, weightedA, weightedB, fullA, fullB]);
+    await rx.entityManager.saveMany([plainA, plainB, taggedA, taggedB, weightedA, weightedB, fullA, fullB]);
 
     await plainRepo.addEdge(plainA, plainB);
     await taggedRepo.addEdge(taggedA, taggedB);
@@ -177,7 +177,7 @@ describe('addEdge 特性守卫（GRAPH-004）', () => {
   it('UPSERT 省略字段时保留旧值，显式 null 时清空', async () => {
     const a = new FullLink({ label: 'A' });
     const b = new FullLink({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     await fullRepo.addEdge(a, b, 7, { tag: 'old' });
     await fullRepo.addEdge(a, b);

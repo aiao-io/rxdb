@@ -12,7 +12,7 @@
  *
  * **判据取自刚写进去的那一行 `rxdb_branch`，不另开一条上下文通道。** `create_branch` 在调贡献
  * 之前就把 `parentId` / `fromChangeId` 写进了同一个事务，再把同样两个值顺着
- * {@link RxDBBranchCreationContext} 传一遍，等于让同一件事有两份可以互相漂移的真相。
+ * {@link AiaoRxBranchCreationContext} 传一遍，等于让同一件事有两份可以互相漂移的真相。
  * 分叉点等于源分支 tip（两边都没有变更时同样算相等）就是「当前物化状态」，否则就是历史点——
  * 这个判据不问调用方用的是哪个重载，只问库里那两个值，于是
  * `createBranch(branchId, 源分支tip的id)` 与 `createBranch(branchId)` 不会得到两种答案。
@@ -34,13 +34,13 @@
  */
 
 import type { EntityManager } from '@aiao/rx';
-import { ACTIVE_BRANCH_KEY, getEntityMetadata, RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, AiaoRx, AiaoRxBranch, AiaoRxChange, getEntityMetadata, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { Commit } from '../../commit/commit.entity.js';
 import { SYSTEM_COMMIT_MESSAGES } from '../../commit/write-commit.js';
-import { RxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
   WorkingTreeActivationState
@@ -93,14 +93,14 @@ const EXPECTED_GENERATION = BRANCH_GENERATION_SEQ + 1;
 const REF_TABLE = getEntityMetadata(CommitBranchRef).tableName;
 
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
-function createDatabase(): { database: RxDB; plugin: RxDBPluginWorkingTree } {
-  const database = new RxDB({
+function createDatabase(): { database: AiaoRx; plugin: AiaoRxPluginWorkingTree } {
+  const database = new AiaoRx({
     dbName: `rxdb-switch-branch-working-tree-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  const plugin = new RxDBPluginWorkingTree(database);
+  const plugin = new AiaoRxPluginWorkingTree(database);
   database.use(() => plugin);
   database.init();
   return { database, plugin };
@@ -175,7 +175,7 @@ function createScene(options: SceneOptions = {}): Scene {
   const headCommitId = options.headCommitId === undefined ? SOURCE_HEAD_COMMIT_ID : options.headCommitId;
   const entryCount = options.entryCount ?? 2;
 
-  const sourceBranch = entityManager.instantiate(RxDBBranch);
+  const sourceBranch = entityManager.instantiate(AiaoRxBranch);
   sourceBranch.id = SOURCE_BRANCH_ID;
   sourceBranch.activated = true;
   sourceBranch.activeKey = ACTIVE_BRANCH_KEY;
@@ -184,7 +184,7 @@ function createScene(options: SceneOptions = {}): Scene {
   sourceBranch.parentId = null;
   sourceBranch.fromChangeId = null;
 
-  const newBranch = entityManager.instantiate(RxDBBranch);
+  const newBranch = entityManager.instantiate(AiaoRxBranch);
   newBranch.id = NEW_BRANCH_ID;
   newBranch.activated = false;
   newBranch.activeKey = null;
@@ -192,10 +192,10 @@ function createScene(options: SceneOptions = {}): Scene {
   newBranch.remote = false;
   newBranch.parentId = SOURCE_BRANCH_ID;
   newBranch.fromChangeId = fromChangeId;
-  probe.seed(RxDBBranch, [sourceBranch, newBranch]);
+  probe.seed(AiaoRxBranch, [sourceBranch, newBranch]);
 
   const changes = SOURCE_CHANGE_IDS.map(id => {
-    const change = entityManager.instantiate(RxDBChange);
+    const change = entityManager.instantiate(AiaoRxChange);
     change.id = id;
     change.branchId = SOURCE_BRANCH_ID;
     change.type = 'UPDATE';
@@ -204,7 +204,7 @@ function createScene(options: SceneOptions = {}): Scene {
     change.revertChangeId = null;
     return change;
   });
-  probe.seed(RxDBChange, changes);
+  probe.seed(AiaoRxChange, changes);
 
   const sourceRef = entityManager.instantiate(CommitBranchRef);
   sourceRef.id = SOURCE_BRANCH_ID;

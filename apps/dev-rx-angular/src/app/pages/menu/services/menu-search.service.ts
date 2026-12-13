@@ -1,10 +1,10 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { Injectable } from '@angular/core';
 
 interface SearchableMenu {
-  id: RxDBEntityId;
+  id: AiaoRxEntityId;
   title: string;
-  parentId?: RxDBEntityId | null;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /**
@@ -21,11 +21,11 @@ export class MenuSearchService {
    * @param keyword 搜索关键词
    * @returns 匹配的菜单ID集合
    */
-  filterTreeNodes<T extends SearchableMenu>(menus: readonly T[], keyword: string): Set<RxDBEntityId> {
+  filterTreeNodes<T extends SearchableMenu>(menus: readonly T[], keyword: string): Set<AiaoRxEntityId> {
     const trimmedKeyword = keyword.trim().toLowerCase();
     if (!trimmedKeyword) return new Set();
 
-    const matchedIds = new Set<RxDBEntityId>();
+    const matchedIds = new Set<AiaoRxEntityId>();
 
     menus.forEach(menu => {
       if (menu.title.toLowerCase().includes(trimmedKeyword)) {
@@ -44,13 +44,13 @@ export class MenuSearchService {
    */
   expandMatchedAncestors<T extends SearchableMenu>(
     menus: readonly T[],
-    matchedIds: Set<RxDBEntityId>
-  ): Set<RxDBEntityId> {
-    const menuById = new Map<RxDBEntityId, T>(menus.map(menu => [menu.id, menu]));
-    const toExpand = new Set<RxDBEntityId>();
+    matchedIds: Set<AiaoRxEntityId>
+  ): Set<AiaoRxEntityId> {
+    const menuById = new Map<AiaoRxEntityId, T>(menus.map(menu => [menu.id, menu]));
+    const toExpand = new Set<AiaoRxEntityId>();
 
     matchedIds.forEach(menuId => {
-      const visited = new Set<RxDBEntityId>([menuId]);
+      const visited = new Set<AiaoRxEntityId>([menuId]);
       let current = menuById.get(menuId);
 
       while (current?.parentId != null && !visited.has(current.parentId)) {
@@ -73,21 +73,21 @@ export class MenuSearchService {
    * @returns 是否应该显示该菜单
    */
   shouldShowMenu<T extends SearchableMenu>(
-    menuId: RxDBEntityId,
+    menuId: AiaoRxEntityId,
     menus: readonly T[],
-    matchedIds: Set<RxDBEntityId>
+    matchedIds: Set<AiaoRxEntityId>
   ): boolean {
     if (matchedIds.has(menuId)) return true;
 
-    const childrenByParentId = new Map<RxDBEntityId | null, T[]>();
+    const childrenByParentId = new Map<AiaoRxEntityId | null, T[]>();
     menus.forEach(menu => {
       const parentId = menu.parentId ?? null;
       const siblings = childrenByParentId.get(parentId) ?? [];
       siblings.push(menu);
       childrenByParentId.set(parentId, siblings);
     });
-    const visited = new Set<RxDBEntityId>();
-    const hasMatchedDescendant = (id: RxDBEntityId): boolean => {
+    const visited = new Set<AiaoRxEntityId>();
+    const hasMatchedDescendant = (id: AiaoRxEntityId): boolean => {
       if (visited.has(id)) return false;
       visited.add(id);
       return (childrenByParentId.get(id) ?? []).some(

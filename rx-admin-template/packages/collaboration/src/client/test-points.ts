@@ -106,7 +106,7 @@ const testPointsOffered = (): boolean => {
  * `save()` 先走到注入点 `save-boundary` 并等它结束，再带原参数进落库事务。用例可以在点保存之前才放上 `save-boundary` 函数，
  * 让这一次保存停住、另一个标签页在此期间拉取或切换，再放行；没放这个函数时保存即刻照常进行。生产页面没有挂那个对象，什么都不动。
  *
- * @param manager - 工作台副本的实体管理器（`rxdb.entityManager`）
+ * @param manager - 工作台副本的实体管理器（`rx.entityManager`）
  *
  * @remarks
  * 停在事务之外：表单的预期分支在打开时已记下（`EntityWriteGuard`），放行之后的核对在落库事务里进行，停多久都不影响判定。

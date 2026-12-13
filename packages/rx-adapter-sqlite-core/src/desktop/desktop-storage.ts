@@ -4,7 +4,7 @@
  * @module desktop-storage
  */
 
-import { RxDBAdapterDesktopError } from './desktop-error.js';
+import { AiaoRxAdapterDesktopError } from './desktop-error.js';
 
 /**
  * SQLite 单文件桌面存储。
@@ -42,8 +42,8 @@ export type DesktopStorage = DesktopSqliteFileStorage | DesktopPgliteDirectorySt
  * 逻辑数据库名允许的字符：不含任何路径分隔符，因此天然无法做目录穿越。
  *
  * @remarks
- * `@` 必须在集合内：RxDB 的本地库名恒为 `<dbName>@<RX_DB_NAME_SUFFIX>`，那个后缀被永久冻结，
- * 适配器从 `rxdb.config.dbName` 推导出的名字因此一定带 `@`。它既不是路径分隔符，
+ * `@` 必须在集合内：AiaoRx 的本地库名恒为 `<dbName>@<RX_DB_NAME_SUFFIX>`，那个后缀被永久冻结，
+ * 适配器从 `rx.config.dbName` 推导出的名字因此一定带 `@`。它既不是路径分隔符，
  * 也不在 Windows 的保留字符集里，加进来不削弱上面那条性质。
  */
 const DATABASE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._@-]*$/;
@@ -74,26 +74,26 @@ const WINDOWS_RESERVED_DEVICE_NAME_PATTERN = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1
  * 那类名字合法却不指向文件。
  *
  * @param databaseName - 待校验的逻辑名
- * @throws 非法时抛 {@link RxDBAdapterDesktopError}，code 为 `invalid_database_name`
+ * @throws 非法时抛 {@link AiaoRxAdapterDesktopError}，code 为 `invalid_database_name`
  */
 export function assertValidDesktopDatabaseName(databaseName: string): void {
   if (typeof databaseName !== 'string') {
-    throw new RxDBAdapterDesktopError('invalid_database_name', `database name must be a string`);
+    throw new AiaoRxAdapterDesktopError('invalid_database_name', `database name must be a string`);
   }
   if (databaseName.length > DATABASE_NAME_MAX_LENGTH) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'invalid_database_name',
       `database name exceeds ${DATABASE_NAME_MAX_LENGTH} characters`
     );
   }
   if (!DATABASE_NAME_PATTERN.test(databaseName)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'invalid_database_name',
       `database name must match ${String(DATABASE_NAME_PATTERN)}; it is an app-scoped logical name, not a path`
     );
   }
   if (WINDOWS_RESERVED_DEVICE_NAME_PATTERN.test(databaseName)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'invalid_database_name',
       `database name ${JSON.stringify(databaseName)} is a reserved Windows device name; ` +
         `it would open a character device instead of a file`
@@ -149,14 +149,14 @@ export function assertDesktopSqliteStorage(storage: DesktopStorage): asserts sto
     return;
   }
   if (isDesktopPgliteDirectoryStorage(storage)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'unsupported_runtime_engine',
       'a PGlite data directory cannot be opened over the desktop SQLite protocol; ' +
         'electron support is tracked by US-208 as a separate adapter, and tauri will never have it ' +
         'because there is no Node main process to serve PGlite synchronous filesystem contract'
     );
   }
-  throw new RxDBAdapterDesktopError(
+  throw new AiaoRxAdapterDesktopError(
     'unsupported_runtime_engine',
     `unknown desktop storage engine ${String((storage as { engine?: unknown }).engine)}`
   );

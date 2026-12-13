@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import rxdbTaroPlugin, { type TaroPluginContext, type TaroRunnerOptions } from '../index.js';
+import rxTaroPlugin, { type TaroPluginContext, type TaroRunnerOptions } from '../index.js';
 import { FAKE_WASM, createFakeApp } from './fake-app.js';
 
 const APP_ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -23,7 +23,7 @@ function fakeContext(appPath = APP_ROOT) {
 function build(platform: string | undefined, opts: TaroRunnerOptions, appPath?: string): TaroRunnerOptions {
   vi.stubEnv('TARO_ENV', platform);
   const { ctx, runnerOptsHooks } = fakeContext(appPath);
-  rxdbTaroPlugin(ctx);
+  rxTaroPlugin(ctx);
   for (const hook of runnerOptsHooks) hook({ opts });
   return opts;
 }
@@ -43,7 +43,7 @@ describe('rxdbTaroPlugin 的钩子注册', () => {
     vi.stubEnv('TARO_ENV', 'h5');
     const { ctx, runnerOptsHooks, unsafeHooks } = fakeContext();
 
-    rxdbTaroPlugin(ctx);
+    rxTaroPlugin(ctx);
 
     expect(runnerOptsHooks).toHaveLength(1);
     expect(unsafeHooks.modifyViteConfig).not.toHaveBeenCalled();

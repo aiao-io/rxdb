@@ -19,12 +19,12 @@
  * （{@link GrantSnapshotSource.databaseScope}），三个操作都按它判，不读前像。
  */
 
-import type { RxDBGrantSnapshot } from '../grants/grant-snapshot.js';
+import type { AiaoRxGrantSnapshot } from '../grants/grant-snapshot.js';
 import type { FindOptions } from '../repository/query-options.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
-import { getRxDBEntityIdentityKey } from '../system/change-codec.js';
+import { getAiaoRxEntityIdentityKey } from '../system/change-codec.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import type { EntityOperation, EntityOperationRule } from './entity-options.interface.js';
 import {
@@ -36,15 +36,15 @@ import {
   type PermissionRuleViolation,
   type PermissionRuleViolationReason
 } from './entity-permissions.js';
-import type { EntityType, RxDBEntityId } from './entity.interface.js';
+import type { AiaoRxEntityId, EntityType } from './entity.interface.js';
 import type { EntityMetadata } from './metadata.interface.js';
 import { collectMutationEntityTypes } from './primary-adapter.js';
 
 /** 判定时读的授权：在全部前像读完之后才取 `snapshot`，读前像期间设入的新快照也算数 */
 export interface GrantSnapshotSource {
-  readonly snapshot: RxDBGrantSnapshot;
+  readonly snapshot: AiaoRxGrantSnapshot;
   /**
-   * 本库所属的作用域键（`rxdb.grants.databaseScope`，US-039）：取库级作用域的实体按它判
+   * 本库所属的作用域键（`rx.grants.databaseScope`，US-039）：取库级作用域的实体按它判
    *
    * @remarks
    * 没有时这类实体的写按「作用域没有值」拒绝；注册期校验已要求声明了库级作用域的实例给出它。
@@ -54,7 +54,7 @@ export interface GrantSnapshotSource {
 
 /** 一次调用按同一份授权判定：快照与本库的作用域键 */
 interface Judgement {
-  readonly snapshot: RxDBGrantSnapshot;
+  readonly snapshot: AiaoRxGrantSnapshot;
   readonly databaseScope: string | undefined;
 }
 
@@ -132,7 +132,7 @@ const rowScopesOf = (
 };
 
 const reasonOf = (
-  snapshot: RxDBGrantSnapshot,
+  snapshot: AiaoRxGrantSnapshot,
   scope: string | null,
   requires: string
 ): PermissionRuleViolationReason | undefined => {
@@ -144,7 +144,7 @@ const reasonOf = (
 /** 一行在它涉及的每个作用域上各判一次：update 改了作用域时前像与写后是两个作用域 */
 const violationsOfRow = (
   target: RuleTarget,
-  id: RxDBEntityId,
+  id: AiaoRxEntityId,
   values: readonly unknown[],
   judgement: Judgement
 ): PermissionRuleViolation[] => {
@@ -183,7 +183,7 @@ const updateViolations = (plan: EntityPlan, preImages: PreImages, judgement: Jud
   const property = scopePropertyOf(target);
   return plan.updates.flatMap(({ entity, patch }) => {
     if (property === undefined) return violationsOfRow(target, entity.id, [], judgement);
-    const before = preImages.get(getRxDBEntityIdentityKey(entity.id));
+    const before = preImages.get(getAiaoRxEntityIdentityKey(entity.id));
     if (!before) return [];
     const after = afterValueOf(target, property, before, patch ?? (getEntityStatus(entity).patch as Row));
     return violationsOfRow(target, entity.id, [before[property], after], judgement);
@@ -196,20 +196,20 @@ const deleteViolations = (plan: EntityPlan, preImages: PreImages, judgement: Jud
   const property = scopePropertyOf(target);
   return plan.removes.flatMap(entity => {
     if (property === undefined) return violationsOfRow(target, entity.id, [], judgement);
-    const before = preImages.get(getRxDBEntityIdentityKey(entity.id));
+    const before = preImages.get(getAiaoRxEntityIdentityKey(entity.id));
     return before ? violationsOfRow(target, entity.id, [before[property]], judgement) : [];
   });
 };
 
 /** 要读前像的 id：按属性取作用域的 update 与 delete，去重；库级作用域不读前像 */
-const preImageIdsOf = (plan: EntityPlan): RxDBEntityId[] => {
+const preImageIdsOf = (plan: EntityPlan): AiaoRxEntityId[] => {
   const readsPreImage = (target: RuleTarget | undefined) =>
     target !== undefined && scopePropertyOf(target) !== undefined;
   const ids = [
     ...(readsPreImage(plan.update) ? plan.updates.map(write => write.entity.id) : []),
     ...(readsPreImage(plan.remove) ? plan.removes.map(entity => entity.id) : [])
   ];
-  return [...new Map(ids.map(id => [getRxDBEntityIdentityKey(id), id])).values()];
+  return [...new Map(ids.map(id => [getAiaoRxEntityIdentityKey(id), id])).values()];
 };
 
 /**
@@ -218,14 +218,17 @@ const preImageIdsOf = (plan: EntityPlan): RxDBEntityId[] => {
  * @remarks
  * 显式给 `limit`：仓储的 `find` 不给就按 100 截断，批量超过 100 行时后面的行会读不到前像、被当成「库里没有」放过。
  */
-const readPreImages = async (repository: IRepository<EntityType>, ids: readonly RxDBEntityId[]): Promise<PreImages> => {
+const readPreImages = async (
+  repository: IRepository<EntityType>,
+  ids: readonly AiaoRxEntityId[]
+): Promise<PreImages> => {
   if (ids.length === 0) return new Map();
   const options = {
     where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [...ids] }] },
     limit: ids.length
   } as FindOptions;
   const rows = await repository.find(options);
-  return new Map(rows.map(row => [getRxDBEntityIdentityKey(row.id), getEntityStatus(row).origin as Row]));
+  return new Map(rows.map(row => [getAiaoRxEntityIdentityKey(row.id), getEntityStatus(row).origin as Row]));
 };
 
 const byOperation = (a: PermissionRuleViolation, b: PermissionRuleViolation): number =>
@@ -269,7 +272,7 @@ const planOf = (
   return plan.create || plan.update || plan.remove ? plan : undefined;
 };
 
-const mutationPlansOf = (options: RxDBMutationsMap): EntityPlan[] =>
+const mutationPlansOf = (options: AiaoRxMutationsMap): EntityPlan[] =>
   collectMutationEntityTypes(options).flatMap(EntityType => {
     const plan = planOf(EntityType, {
       creates: [...(options.create.get(EntityType) ?? [])],
@@ -285,7 +288,7 @@ const mutationPlansOf = (options: RxDBMutationsMap): EntityPlan[] =>
  * @param options - `mutations()` 的入参
  * @returns 某个非空的组里有实体在对应操作上是规则形式时为 `true`；为 `false` 时写路径与没有本功能时一致
  */
-export const hasRuleWrites = (options: RxDBMutationsMap): boolean => mutationPlansOf(options).length > 0;
+export const hasRuleWrites = (options: AiaoRxMutationsMap): boolean => mutationPlansOf(options).length > 0;
 
 /**
  * 批量写的规则判定：在调用方的事务里按实体一次读前像，判定整批
@@ -297,7 +300,7 @@ export const hasRuleWrites = (options: RxDBMutationsMap): boolean => mutationPla
  */
 export const assertMutationRules = (
   executor: TransactionExecutor,
-  options: RxDBMutationsMap,
+  options: AiaoRxMutationsMap,
   grants: GrantSnapshotSource
 ): Promise<void> => judge(mutationPlansOf(options), EntityType => executor.getRepository(EntityType), grants);
 

@@ -1,5 +1,5 @@
 /**
- * RxDB Model 无展示依赖入口。
+ * AiaoRx Model 无展示依赖入口。
  *
  * 该入口只导出状态、动作、校验与转换契约，不加载 VTable、编辑器或任何 DOM API。
  * @module @aiao/rx-model/headless

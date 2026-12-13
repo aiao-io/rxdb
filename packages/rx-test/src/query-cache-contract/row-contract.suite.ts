@@ -20,7 +20,7 @@
  *   name: 'pglite',
  *   requiredQueryCacheColumns,
  *   assertQueryCacheRowContract,
- *   ErrorClass: RxDBQueryCacheRowContractError
+ *   ErrorClass: AiaoRxQueryCacheRowContractError
  * });
  * ```
  */
@@ -168,7 +168,7 @@ export function runQueryCacheRowContractSuite(impl: QueryCacheRowContractImpl): 
           assertQueryCacheRowContract('QcContractRecipe', [row], metadata);
           expect.unreachable('应当抛出契约错误');
         } catch (error) {
-          expect((error as Error).name).toBe('RxDBQueryCacheRowContractError');
+          expect((error as Error).name).toBe('AiaoRxQueryCacheRowContractError');
         }
       });
 

@@ -1,12 +1,12 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   getEntityMetadata,
   HistoryItem,
   HistoryScope,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SyncType,
   UUID,
   WorktreeTableSet
@@ -63,7 +63,7 @@ describe('HistoryManager - Pure Functions', () => {
         {
           type: 'INSERT',
           entity: 'User'
-        } as RxDBChange
+        } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('创建 User');
     });
@@ -73,7 +73,7 @@ describe('HistoryManager - Pure Functions', () => {
         {
           type: 'UPDATE',
           entity: 'Todo'
-        } as RxDBChange
+        } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('更新 Todo');
     });
@@ -83,55 +83,55 @@ describe('HistoryManager - Pure Functions', () => {
         {
           type: 'DELETE',
           entity: 'Post'
-        } as RxDBChange
+        } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('删除 Post');
     });
 
     it('should generate transaction description for multiple changes', () => {
       const changes = [
-        { type: 'INSERT', entity: 'User' } as RxDBChange,
-        { type: 'INSERT', entity: 'Post' } as RxDBChange,
-        { type: 'UPDATE', entity: 'User' } as RxDBChange,
-        { type: 'UPDATE', entity: 'Post' } as RxDBChange,
-        { type: 'UPDATE', entity: 'Comment' } as RxDBChange,
-        { type: 'DELETE', entity: 'Tag' } as RxDBChange
+        { type: 'INSERT', entity: 'User' } as AiaoRxChange,
+        { type: 'INSERT', entity: 'Post' } as AiaoRxChange,
+        { type: 'UPDATE', entity: 'User' } as AiaoRxChange,
+        { type: 'UPDATE', entity: 'Post' } as AiaoRxChange,
+        { type: 'UPDATE', entity: 'Comment' } as AiaoRxChange,
+        { type: 'DELETE', entity: 'Tag' } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('事务: 创建2条, 更新3条, 删除1条');
     });
 
     it('should handle transaction with only inserts', () => {
       const changes = [
-        { type: 'INSERT', entity: 'User' } as RxDBChange,
-        { type: 'INSERT', entity: 'Post' } as RxDBChange
+        { type: 'INSERT', entity: 'User' } as AiaoRxChange,
+        { type: 'INSERT', entity: 'Post' } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('事务: 创建2条');
     });
 
     it('should handle transaction with only updates', () => {
       const changes = [
-        { type: 'UPDATE', entity: 'User' } as RxDBChange,
-        { type: 'UPDATE', entity: 'Post' } as RxDBChange,
-        { type: 'UPDATE', entity: 'Comment' } as RxDBChange
+        { type: 'UPDATE', entity: 'User' } as AiaoRxChange,
+        { type: 'UPDATE', entity: 'Post' } as AiaoRxChange,
+        { type: 'UPDATE', entity: 'Comment' } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('事务: 更新3条');
     });
 
     it('should handle transaction with only deletes', () => {
       const changes = [
-        { type: 'DELETE', entity: 'User' } as RxDBChange,
-        { type: 'DELETE', entity: 'Post' } as RxDBChange
+        { type: 'DELETE', entity: 'User' } as AiaoRxChange,
+        { type: 'DELETE', entity: 'Post' } as AiaoRxChange
       ];
       expect(generateHistoryDescription(changes)).toBe('事务: 删除2条');
     });
   });
 
   describe('filterUndoableHistories', () => {
-    const createHistoryWithChanges = (changes: Partial<RxDBChange>[]): HistoryItem => ({
+    const createHistoryWithChanges = (changes: Partial<AiaoRxChange>[]): HistoryItem => ({
       transactionId: null,
       changeId: 1,
       fingerprint: 'test',
-      changes: changes.map(change => ({ namespace: 'public', ...change }) as RxDBChange),
+      changes: changes.map(change => ({ namespace: 'public', ...change }) as AiaoRxChange),
       type: 'INSERT',
       count: changes.length,
       createdAt: new Date(),
@@ -197,11 +197,11 @@ describe('HistoryManager - Pure Functions', () => {
   });
 
   describe('filterHistoriesByScope', () => {
-    const createMockHistory = (changes: Partial<RxDBChange>[]): HistoryItem => ({
+    const createMockHistory = (changes: Partial<AiaoRxChange>[]): HistoryItem => ({
       transactionId: null,
       changeId: 1,
       fingerprint: 'test',
-      changes: changes as RxDBChange[],
+      changes: changes as AiaoRxChange[],
       type: 'INSERT',
       count: changes.length,
       createdAt: new Date(),
@@ -298,7 +298,7 @@ describe('HistoryManager - Pure Functions', () => {
 });
 
 describe('HistoryManager - Class Methods', () => {
-  let mockRxDB: RxDB;
+  let mockAiaoRx: AiaoRx;
   let mockBranchRepository: {
     findOne: ReturnType<typeof vi.fn>;
     find: ReturnType<typeof vi.fn>;
@@ -330,7 +330,7 @@ describe('HistoryManager - Class Methods', () => {
     mockSyncFind = vi.fn().mockResolvedValue([]);
     mockSwitchBranch = vi.fn().mockResolvedValue(undefined);
 
-    mockRxDB = {
+    mockAiaoRx = {
       // RXD-034：pushableCount 的仓库集合来自 config.entities × syncType；
       // 缺了它 `#updatePushableCount` 会一路走进 catch，本文件关心的 undo/redo 路径
       // 虽然照样通过，但控制台会被降级日志刷屏，也掩盖了计数其实从未算过。
@@ -345,7 +345,7 @@ describe('HistoryManager - Class Methods', () => {
       firstConnectedAt: new Date('2026-07-10T07:00:00.000Z'),
       localAdapter$: of({
         getRepository: vi.fn(entity => {
-          if (entity === RxDBSync) {
+          if (entity === AiaoRxSync) {
             return { find: mockSyncFind };
           }
           return null;
@@ -354,8 +354,8 @@ describe('HistoryManager - Class Methods', () => {
       }),
       entityManager: {
         getRepository: vi.fn(entity => {
-          if (entity === RxDBBranch) return mockBranchRepository;
-          if (entity === RxDBChange) return mockChangeRepository;
+          if (entity === AiaoRxBranch) return mockBranchRepository;
+          if (entity === AiaoRxChange) return mockChangeRepository;
           return null;
         })
       },
@@ -364,7 +364,7 @@ describe('HistoryManager - Class Methods', () => {
           branchRepository: mockBranchRepository,
           changeRepository: mockChangeRepository,
           adapter: {
-            getRxDBChangeSequence: vi.fn().mockResolvedValue(100),
+            getAiaoRxChangeSequence: vi.fn().mockResolvedValue(100),
             switchBranch: mockSwitchBranch
           }
         }),
@@ -374,12 +374,12 @@ describe('HistoryManager - Class Methods', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    historyManager = new HistoryManager(mockRxDB);
+    historyManager = new HistoryManager(mockAiaoRx);
   });
 
-  // 活跃分支流会因为 `RxDB.connect()` 失败而 error —— 活查询在就绪门上等的正是那个 promise。
+  // 活跃分支流会因为 `AiaoRx.connect()` 失败而 error —— 活查询在就绪门上等的正是那个 promise。
   // HistoryManager 的两条内部订阅没有调用方可以把错误交回去，缺了 `error` 回调就会走 RxJS 的
   // `reportUnhandledError`：浏览器里是 window.onerror，Electron 里是一次未捕获异常，能把宿主打崩。
   describe('活跃分支流 error 时', () => {
@@ -396,7 +396,7 @@ describe('HistoryManager - Class Methods', () => {
       // 断言写在 try 里：`mockRestore` 会连着清掉调用记录，搬到 finally 之后就没得断言了。
       // 断言失败照样先走 finally 恢复现场，不会把 mock 漏给后面的用例。
       try {
-        const manager = new HistoryManager(mockRxDB);
+        const manager = new HistoryManager(mockAiaoRx);
         // reportUnhandledError 走 setTimeout，必须让出一次宏任务才看得到
         await new Promise(resolve => setTimeout(resolve, 0));
         manager.destroy();
@@ -419,7 +419,7 @@ describe('HistoryManager - Class Methods', () => {
       // beforeEach 里那个已连接的实例已经查过一次，与本用例无关。
       mockBranchRepository.findOne.mockClear();
       const connected$ = new BehaviorSubject(false);
-      const manager = new HistoryManager({ ...mockRxDB, connected$ } as unknown as RxDB);
+      const manager = new HistoryManager({ ...mockAiaoRx, connected$ } as unknown as AiaoRx);
       try {
         await Promise.resolve();
         expect(mockBranchRepository.findOne).not.toHaveBeenCalled();
@@ -441,24 +441,24 @@ describe('HistoryManager - Class Methods', () => {
       historyManager.destroy();
       mockChangeRepository.count.mockClear();
       const sync = { type: SyncType.None, local: { adapter: 'local' } } as const;
-      mockRxDB = {
-        ...mockRxDB,
-        config: { ...mockRxDB.config, entities: [User], sync },
+      mockAiaoRx = {
+        ...mockAiaoRx,
+        config: { ...mockAiaoRx.config, entities: [User], sync },
         entitySync: createEntitySyncResolver(sync)
-      } as unknown as RxDB;
-      historyManager = new HistoryManager(mockRxDB);
+      } as unknown as AiaoRx;
+      historyManager = new HistoryManager(mockAiaoRx);
       expect(mockChangeRepository.count).not.toHaveBeenCalled();
     });
 
     it('有可推送仓库时保留触发查询，并排除已被拒绝的变更', () => {
       historyManager.destroy();
       mockChangeRepository.count.mockClear();
-      mockRxDB = {
-        ...mockRxDB,
-        config: { ...mockRxDB.config, entities: [User] },
-        entitySync: createEntitySyncResolver(mockRxDB.config.sync)
-      } as unknown as RxDB;
-      historyManager = new HistoryManager(mockRxDB);
+      mockAiaoRx = {
+        ...mockAiaoRx,
+        config: { ...mockAiaoRx.config, entities: [User] },
+        entitySync: createEntitySyncResolver(mockAiaoRx.config.sync)
+      } as unknown as AiaoRx;
+      historyManager = new HistoryManager(mockAiaoRx);
       const callOptions = mockChangeRepository.count.mock.calls[0]?.[0] as { where: { rules: unknown[] } };
       expect(callOptions.where.rules).toContainEqual({ field: 'rejectedAt', operator: '=', value: null });
     });
@@ -467,9 +467,9 @@ describe('HistoryManager - Class Methods', () => {
       historyManager.destroy();
       mockChangeRepository.count.mockClear();
       const sync = { type: SyncType.None, local: { adapter: 'local' } } as const;
-      mockRxDB = {
-        ...mockRxDB,
-        config: { ...mockRxDB.config, entities: [User], sync },
+      mockAiaoRx = {
+        ...mockAiaoRx,
+        config: { ...mockAiaoRx.config, entities: [User], sync },
         entitySync: createEntitySyncResolver(
           sync,
           new Map([
@@ -479,14 +479,14 @@ describe('HistoryManager - Class Methods', () => {
             ]
           ])
         )
-      } as unknown as RxDB;
-      historyManager = new HistoryManager(mockRxDB);
+      } as unknown as AiaoRx;
+      historyManager = new HistoryManager(mockAiaoRx);
       expect(mockChangeRepository.count).toHaveBeenCalled();
     });
   });
 
   describe('undo() 入口规则', () => {
-    const createChange = (overrides: Partial<RxDBChange> = {}): RxDBChange =>
+    const createChange = (overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
       ({
         id: 50,
         namespace: 'public',
@@ -503,12 +503,12 @@ describe('HistoryManager - Class Methods', () => {
         createdAt: new Date('2026-07-10T08:00:00.000Z'),
         updatedAt: new Date('2026-07-10T08:00:00.000Z'),
         ...overrides
-      }) as unknown as RxDBChange;
+      }) as unknown as AiaoRxChange;
 
     it('不应撤销当前 session 连接前的历史', async () => {
       const firstConnectedAt = new Date('2026-07-10T09:00:00.000Z');
       const oldChange = createChange({ createdAt: new Date('2026-07-10T08:00:00.000Z') });
-      Object.defineProperty(mockRxDB, 'firstConnectedAt', { value: firstConnectedAt });
+      Object.defineProperty(mockAiaoRx, 'firstConnectedAt', { value: firstConnectedAt });
       mockChangeRepository.find.mockImplementation(
         async (query: { where: { rules: Array<{ field: string; value: unknown }> } }) => {
           const cutoff = query.where.rules.find(rule => rule.field === 'createdAt')?.value;
@@ -522,7 +522,7 @@ describe('HistoryManager - Class Methods', () => {
     });
 
     // Node 环境没有 navigator.locks，gateway 的 leader 选举走 BroadcastChannel 降级路径，
-    // 500ms 宽限期内 rxdb.firstConnectedAt 一直是 undefined（multiInstance=false 时永远是）。
+    // 500ms 宽限期内 rx.firstConnectedAt 一直是 undefined（multiInstance=false 时永远是）。
     // 此前的回退是「首次取用时刻的 new Date()」——首次取用若发生在 undo 里，
     // 本会话所有已落库的变更都早于该水位，undo 静默变成 no-op。
     it('firstConnectedAt 未就绪时，水位回退到构造时刻而非首次取用时刻', async () => {
@@ -530,8 +530,8 @@ describe('HistoryManager - Class Methods', () => {
       try {
         const constructedAt = new Date('2026-07-10T09:00:00.000Z');
         vi.setSystemTime(constructedAt);
-        Object.defineProperty(mockRxDB, 'firstConnectedAt', { value: undefined, configurable: true });
-        const manager = new HistoryManager(mockRxDB);
+        Object.defineProperty(mockAiaoRx, 'firstConnectedAt', { value: undefined, configurable: true });
+        const manager = new HistoryManager(mockAiaoRx);
 
         // 连接后立即写入的变更：晚于构造时刻，早于 undo 时刻
         const change = createChange({ createdAt: new Date('2026-07-10T09:00:00.100Z') });
@@ -614,14 +614,14 @@ describe('HistoryManager - Class Methods', () => {
 
     it('查询历史期间发生 clear 时不应应用查询到的旧历史', async () => {
       let resolveQueryStarted!: () => void;
-      let resolveChanges!: (changes: RxDBChange[]) => void;
+      let resolveChanges!: (changes: AiaoRxChange[]) => void;
       const queryStarted = new Promise<void>(resolve => {
         resolveQueryStarted = resolve;
       });
 
       mockChangeRepository.find.mockImplementation(
         () =>
-          new Promise<RxDBChange[]>(resolve => {
+          new Promise<AiaoRxChange[]>(resolve => {
             resolveChanges = resolve;
             resolveQueryStarted();
           })
@@ -667,22 +667,22 @@ describe('HistoryManager - Class Methods', () => {
           set: vi.fn(),
           remove: vi.fn()
         })
-      } satisfies RxDBChange;
-      const cachedChanges$ = new BehaviorSubject<RxDBChange[]>([change]);
+      } satisfies AiaoRxChange;
+      const cachedChanges$ = new BehaviorSubject<AiaoRxChange[]>([change]);
       mockChangeRepository.findAll.mockReturnValue(cachedChanges$);
       mockChangeRepository.find.mockResolvedValue([change]);
 
       const adapter = {
-        getRxDBChangeSequence: vi.fn().mockResolvedValue(1),
+        getAiaoRxChangeSequence: vi.fn().mockResolvedValue(1),
         switchBranch: vi.fn().mockResolvedValue(undefined)
       };
-      mockRxDB.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
+      mockAiaoRx.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
         branchRepository: mockBranchRepository,
         changeRepository: mockChangeRepository,
         adapter
       });
 
-      const manager = new HistoryManager(mockRxDB);
+      const manager = new HistoryManager(mockAiaoRx);
       const history = manager.history();
 
       await expect(firstValueFrom(history.undoCount$.pipe(filter(count => count === 1)))).resolves.toBe(1);
@@ -733,22 +733,22 @@ describe('HistoryManager - Class Methods', () => {
           set: vi.fn(),
           remove: vi.fn()
         })
-      } satisfies RxDBChange;
-      const cachedChanges$ = new BehaviorSubject<RxDBChange[]>([change]);
+      } satisfies AiaoRxChange;
+      const cachedChanges$ = new BehaviorSubject<AiaoRxChange[]>([change]);
       mockChangeRepository.findAll.mockReturnValue(cachedChanges$);
       mockChangeRepository.find.mockResolvedValue([change]);
 
       const adapter = {
-        getRxDBChangeSequence: vi.fn().mockResolvedValue(1),
+        getAiaoRxChangeSequence: vi.fn().mockResolvedValue(1),
         switchBranch: vi.fn().mockResolvedValue(undefined)
       };
-      mockRxDB.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
+      mockAiaoRx.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
         branchRepository: mockBranchRepository,
         changeRepository: mockChangeRepository,
         adapter
       });
 
-      const manager = new HistoryManager(mockRxDB);
+      const manager = new HistoryManager(mockAiaoRx);
       const history = manager.history();
       let reverted = false;
       const subscription = history.histories$.subscribe(histories => {
@@ -955,7 +955,7 @@ describe('HistoryManager - Class Methods', () => {
       expect(await firstValueFrom(historyManager.redoHistories$)).toHaveLength(0);
     });
 
-    // 回归：invalidateRedoStack 是 detached 任务（VersionManager 在 RxDBChange 创建事件上
+    // 回归：invalidateRedoStack 是 detached 任务（VersionManager 在 AiaoRxChange 创建事件上
     // fire-and-forget 触发），变更通知本身还会被 16ms 批处理和 Tauri stdio 宿主跨进程延迟。
     // 旧实现先 `getCurrentBranch()` 取 id 再传给 `switchBranch({branchId})`：两次 await 之间
     // 若发生真正的分支切换，这条迟到的调用会把 activated 和全部触发器倒回旧分支，之后的写入
@@ -973,7 +973,7 @@ describe('HistoryManager - Class Methods', () => {
               entity: 'User',
               entityId: 'user-1' as UUID,
               type: 'INSERT'
-            } as unknown as RxDBChange
+            } as unknown as AiaoRxChange
           ],
           type: 'INSERT',
           count: 1,
@@ -1007,7 +1007,7 @@ describe('HistoryManager - Class Methods', () => {
               entity: 'User',
               entityId: 'user-1' as UUID,
               type: 'INSERT'
-            } as unknown as RxDBChange
+            } as unknown as AiaoRxChange
           ],
           type: 'INSERT',
           count: 1,
@@ -1023,10 +1023,10 @@ describe('HistoryManager - Class Methods', () => {
 
       // 模拟 switchBranch 失败
       const mockAdapter = {
-        getRxDBChangeSequence: vi.fn().mockResolvedValue(100),
+        getAiaoRxChangeSequence: vi.fn().mockResolvedValue(100),
         switchBranch: vi.fn().mockRejectedValue(new Error('Switch failed'))
       };
-      mockRxDB.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
+      mockAiaoRx.versionManager.getLocalRepositories = vi.fn().mockResolvedValue({
         branchRepository: mockBranchRepository,
         changeRepository: mockChangeRepository,
         adapter: mockAdapter
@@ -1054,7 +1054,7 @@ describe('HistoryManager - Class Methods', () => {
     /** 可观测订阅与退订的 changeRepository.findAll 桩 */
     const trackFindAll = () => {
       const state = { subscribeCount: 0, teardownCount: 0 };
-      const source = new Observable<RxDBChange[]>(subscriber => {
+      const source = new Observable<AiaoRxChange[]>(subscriber => {
         state.subscribeCount++;
         subscriber.next([]);
         return () => {
@@ -1067,7 +1067,7 @@ describe('HistoryManager - Class Methods', () => {
 
     it('destroy() 必须断开上游 RxDBChange 活查询', () => {
       const tracked = trackFindAll();
-      const manager = new HistoryManager(mockRxDB);
+      const manager = new HistoryManager(mockAiaoRx);
       const sub = manager.histories$.subscribe();
 
       expect(tracked.subscribeCount).toBe(1);
@@ -1081,7 +1081,7 @@ describe('HistoryManager - Class Methods', () => {
 
     it('订阅者归零后释放上游，而不是把首个查询永久钉在缓冲里', () => {
       const tracked = trackFindAll();
-      const manager = new HistoryManager(mockRxDB);
+      const manager = new HistoryManager(mockAiaoRx);
 
       const first = manager.histories$.subscribe();
       expect(tracked.subscribeCount).toBe(1);
@@ -1093,7 +1093,7 @@ describe('HistoryManager - Class Methods', () => {
 
     it('destroy() 之后再订阅不得复活上游查询', () => {
       const tracked = trackFindAll();
-      const manager = new HistoryManager(mockRxDB);
+      const manager = new HistoryManager(mockAiaoRx);
 
       manager.histories$.subscribe().unsubscribe();
       manager.destroy();

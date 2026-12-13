@@ -12,7 +12,7 @@ import type { DevToolsV2Envelope, DevToolsV2MessageType } from '../v2/wire.js';
 import { createDevToolsV2Message, isDevToolsV2Message } from '../v2/wire.js';
 import type { FakeOpfsRoot } from './browser/fake-opfs.js';
 import { createFakeOpfsRoot } from './browser/fake-opfs.js';
-import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rx.js';
+import { createMockAiaoRx, listenerCount, type MockAiaoRx } from './fixtures/mock-rx.js';
 import { createFakeNativeFilesystem } from './native/fake-native-filesystem.js';
 
 const TIMESTAMP = 1_700_000_000_000;
@@ -87,7 +87,7 @@ describe('DevToolsConnector v2 negotiation', () => {
   function init(capability: 'none' | 'readonly' | 'full' = 'readonly'): void {
     connector = new DevToolsConnector({ capabilities: capability });
     const addEventSpy = vi.spyOn(window, 'addEventListener');
-    connector.init(createMockRxDB());
+    connector.init(createMockAiaoRx());
     const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
     if (registered === undefined) throw new Error('connector never registered a message listener');
     handler = registered[1] as (event: MessageEvent) => void;
@@ -193,8 +193,8 @@ describe('DevToolsConnector v2 negotiation', () => {
 
     connector = new DevToolsConnector({ capabilities: 'readonly' });
     const addEventSpy = vi.spyOn(window, 'addEventListener');
-    const rxdb = createMockRxDB();
-    connector.init(rxdb);
+    const rx = createMockAiaoRx();
+    connector.init(rx);
     const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
     if (registered === undefined) throw new Error('connector never registered a message listener');
     handler = registered[1] as (event: MessageEvent) => void;
@@ -203,7 +203,7 @@ describe('DevToolsConnector v2 negotiation', () => {
     if (remotePort === null) throw new Error('connector never handed over a session port');
     (remotePort as MessagePort).onmessage = (event: MessageEvent) => void received.push(event.data);
 
-    rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
+    rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
     expect(received).toHaveLength(0);
 
     connect();
@@ -226,7 +226,7 @@ describe('DevToolsConnector v2 negotiation', () => {
     const first = framesOf('HANDSHAKE')[0]?.payload.sessionId;
 
     connector.disconnect();
-    connector.init(createMockRxDB());
+    connector.init(createMockAiaoRx());
     deliver(hello(2));
     const offers = framesOf('HANDSHAKE');
 
@@ -287,17 +287,17 @@ describe('DevToolsConnector v2 negotiation', () => {
 
   describe('database 领域（阶段 D AC#46）', () => {
     /** 带元数据的 init：`database` 三个入口齐全才宣告，见 `createConnectorProviders`。 */
-    function initWithDatabase(): MockRxDB {
+    function initWithDatabase(): MockAiaoRx {
       connector = new DevToolsConnector({ capabilities: 'readonly' });
       const addEventSpy = vi.spyOn(window, 'addEventListener');
-      const rxdb = createMockRxDB();
+      const rx = createMockAiaoRx();
       // 夹具没有实体，读取函数因此恒为 undefined——`database` 的宣告取决于「有没有这个
       // 函数」，而不是它此刻返回什么。
-      connector.init(rxdb, () => undefined);
+      connector.init(rx, () => undefined);
       const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
       if (registered === undefined) throw new Error('connector never registered a message listener');
       handler = registered[1] as (event: MessageEvent) => void;
-      return rxdb;
+      return rx;
     }
 
     it('MUST declare the database domain and answer its requests', async () => {
@@ -335,20 +335,20 @@ describe('DevToolsConnector v2 negotiation', () => {
     });
 
     it('MUST push AiaoRX events out as v2 EVENT frames', async () => {
-      const rxdb = initWithDatabase();
+      const rx = initWithDatabase();
       connect();
       await new Promise(resolve => setTimeout(resolve, 0));
 
-      rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
+      rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
 
       // 事件是**推**的：`database.events` 只建订阅，此后每条事件自己成帧。
       expect(framesOf('EVENT')[0]?.payload).toMatchObject({ eventType: 'ENTITY_LOCAL_CREATE' });
     });
 
     it('MUST dispose the previous registry when a session close restarts negotiation', async () => {
-      const rxdb = initWithDatabase();
+      const rx = initWithDatabase();
       connect();
-      // 触发 database.events：database provider 此刻才在 RxDB 实例上挂监听。
+      // 触发 database.events：database provider 此刻才在 AiaoRx 实例上挂监听。
       deliver(
         createDevToolsV2Message(
           'REQUEST',
@@ -356,11 +356,11 @@ describe('DevToolsConnector v2 negotiation', () => {
           { sessionId: sessionId(), sequence: 3, timestamp: TIMESTAMP, direction: 'panel-to-connector' }
         )
       );
-      await until(() => listenerCount(rxdb) > 0);
-      const before = listenerCount(rxdb);
+      await until(() => listenerCount(rx) > 0);
+      const before = listenerCount(rx);
 
       // 会话关闭 → #restartNegotiation 换新端点与新 registry：旧 registry 的 dispose 不
-      // 调用的话，每次开关 devtools 窗口都累积一组 RxDB 监听与一个未释放的快照仓库。
+      // 调用的话，每次开关 devtools 窗口都累积一组 AiaoRx 监听与一个未释放的快照仓库。
       // v1 事件流与 v2 会话无关、也不该被拆，所以断言的是**差值**而不是总数归零。
       deliver(
         createDevToolsV2Message('DISCONNECT', null, {
@@ -371,20 +371,20 @@ describe('DevToolsConnector v2 negotiation', () => {
         })
       );
 
-      expect(listenerCount(rxdb)).toBeLessThan(before);
+      expect(listenerCount(rx)).toBeLessThan(before);
     });
 
     it('MUST stop pushing events after disconnect', async () => {
-      const rxdb = initWithDatabase();
+      const rx = initWithDatabase();
       connect();
       await new Promise(resolve => setTimeout(resolve, 0));
       connector.disconnect();
 
-      rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
+      rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
 
-      // 拆了端点却留着 RxDB 监听，实例就再也回收不掉。
+      // 拆了端点却留着 AiaoRx 监听，实例就再也回收不掉。
       expect(framesOf('EVENT')).toHaveLength(0);
-      expect(listenerCount(rxdb)).toBe(0);
+      expect(listenerCount(rx)).toBe(0);
     });
   });
 
@@ -401,7 +401,7 @@ describe('DevToolsConnector v2 negotiation', () => {
       const addEventSpy = vi.spyOn(window, 'addEventListener');
       // 不给读取函数：自动装配路径会因此不宣告 `database`，注入路径却照样有——
       // 恰好证明 descriptors 来自 registry，而不是任何一条装配逻辑。
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
       const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
       if (registered === undefined) throw new Error('connector never registered a message listener');
       handler = registered[1] as (event: MessageEvent) => void;
@@ -481,7 +481,7 @@ describe('DevToolsConnector v2 negotiation', () => {
         providers: { providerRegistry: new ClassBasedRegistry() }
       });
       const addEventSpy = vi.spyOn(window, 'addEventListener');
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
       const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
       if (registered === undefined) throw new Error('connector never registered a message listener');
       handler = registered[1] as (event: MessageEvent) => void;
@@ -515,7 +515,7 @@ describe('DevToolsConnector v2 negotiation', () => {
       });
       connector = new DevToolsConnector({ capabilities: 'full', ...options });
       const addEventSpy = vi.spyOn(window, 'addEventListener');
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
       const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
       if (registered === undefined) throw new Error('connector never registered a message listener');
       handler = registered[1] as (event: MessageEvent) => void;
@@ -585,7 +585,7 @@ describe('DevToolsConnector v2 negotiation', () => {
     });
     const addEventSpy = vi.spyOn(window, 'addEventListener');
     // 传了读取函数（即便恒回 undefined），`database` 就会宣告——这里一并断言它的 runtime 换掉了。
-    connector.init(createMockRxDB(), () => undefined);
+    connector.init(createMockAiaoRx(), () => undefined);
     const registered = addEventSpy.mock.calls.find(call => call[0] === 'message');
     if (registered === undefined) throw new Error('connector never registered a message listener');
     handler = registered[1] as (event: MessageEvent) => void;

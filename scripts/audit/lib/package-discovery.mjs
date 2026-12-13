@@ -20,7 +20,7 @@ function packageName({ source, manifest }) {
 }
 
 /**
- * rxdb → rx 品牌改名（2026-12-04，requirements/2026-12-04-rxdb-to-rx-rename-plan.md）：
+ * rx → rx 品牌改名（2026-12-04，requirements/2026-12-04-rxdb-to-rx-rename-plan.md）：
  * 发布标签树里的旧包名按此表映射到现名后再做 baseline 对比，否则改名会被误读为
  * 「optional peer 被删 / 发布包未登记」。每完成一族改名追加一族，改名全部落地后此表封闭。
  */

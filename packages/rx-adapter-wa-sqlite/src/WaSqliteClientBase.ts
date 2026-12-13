@@ -5,6 +5,7 @@ import type {
   SqliteResult
 } from '@aiao/rx-adapter-sqlite-core';
 import {
+  AiaoRxAdapterSqliteError,
   type ChangeRecordEvent,
   DEFAULT_BATCH_TIMEOUT,
   describeSqliteDatabase,
@@ -12,7 +13,6 @@ import {
   get_cached_regexp,
   indexTextForFts,
   MAX_BATCH_WAIT_MS,
-  RxDBAdapterSqliteError,
   SQLiteChangeType,
   WATCH_TABLES
 } from '@aiao/rx-adapter-sqlite-core';
@@ -497,7 +497,7 @@ function assertSameIdentity(current: ClientIdentity, requested: ClientIdentity, 
   const fields = new Set([...Object.keys(current), ...Object.keys(requested)]);
   const conflicts = [...fields].filter(field => current[field] !== requested[field]);
   if (conflicts.length === 0) return;
-  throw new RxDBAdapterSqliteError(`${clientName} conflicting initialization: ${conflicts.join(', ')}`);
+  throw new AiaoRxAdapterSqliteError(`${clientName} conflicting initialization: ${conflicts.join(', ')}`);
 }
 
 function registerCustomFunctions(sqlite: SQLiteAPI, db: number): void {

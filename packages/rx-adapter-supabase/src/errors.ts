@@ -68,7 +68,7 @@ export class SupabaseNetworkError extends SupabaseSyncError {
 export interface SupabaseDataErrorOptions {
   /** 数据库 / PostgREST 返回的错误码，例如 SQLSTATE `42501`、`RX001`，或 PostgREST 的 `PGRST202` */
   readonly code?: string;
-  /** 数据库错误的 `DETAIL`；rxdb 自己抛的错误（如 `RX001`）在这里放 JSON 形式的定位信息 */
+  /** 数据库错误的 `DETAIL`；rx 自己抛的错误（如 `RX001`）在这里放 JSON 形式的定位信息 */
   readonly details?: string;
 }
 

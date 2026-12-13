@@ -91,7 +91,7 @@ describe('US-031 可排序树实体', () => {
     ['SortableFileNode', SortableFileNode, FileNode],
     ['SortableFileLarge', SortableFileLarge, FileLarge]
   ])('%s 的计算属性与旧实体逐字相同', (_name, Sortable, Legacy) => {
-    // 走 `Object.create` 而不是 `new`：实体构造函数要求 RxDB 已初始化，getter 只读字段（同 `published-entity-behavior.spec.ts`）
+    // 走 `Object.create` 而不是 `new`：实体构造函数要求 AiaoRx 已初始化，getter 只读字段（同 `published-entity-behavior.spec.ts`）
     const cases = [
       { name: 'report', type: 'file', extension: '.pdf', size: 2048 },
       { name: 'docs', type: 'folder', extension: null, size: null },

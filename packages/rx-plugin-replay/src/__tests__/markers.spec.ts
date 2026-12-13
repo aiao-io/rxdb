@@ -9,7 +9,7 @@
 
 import { EventType, type eventWithTime } from '@rrweb/types';
 import { describe, expect, it } from 'vitest';
-import { RxDBReplayError } from '../errors.js';
+import { AiaoRxReplayError } from '../errors.js';
 import {
   createReplayMarkerEvent,
   eventBytes,
@@ -66,12 +66,12 @@ describe('parseReplayMarker', () => {
     ['payload 是 null', REPLAY_MARKER_TAGS.commit, null]
   ])('tag 对、payload 错（%s）→ 抛 invalid_marker', (_label, tag, payload) => {
     expect(() => parseReplayMarker(custom(tag, payload))).toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'invalid_marker' })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'invalid_marker' })
     );
   });
 
-  it('抛出的是 RxDBReplayError 实例', () => {
-    expect(() => parseReplayMarker(custom(REPLAY_MARKER_TAGS.gap, {}))).toThrow(RxDBReplayError);
+  it('抛出的是 AiaoRxReplayError 实例', () => {
+    expect(() => parseReplayMarker(custom(REPLAY_MARKER_TAGS.gap, {}))).toThrow(AiaoRxReplayError);
   });
 });
 

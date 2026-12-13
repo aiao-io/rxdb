@@ -4,13 +4,13 @@
  * @module local-database.service
  */
 
-import { RxDBBackupError, type RxDB } from '@aiao/rx';
+import { AiaoRxBackupError, type AiaoRx } from '@aiao/rx';
 import { assertI18nRuntimeSmoke } from '@aiao/rx-i18n/testing';
 import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { backupProbeMode, installBackupProbe, type BackupProbeArchiveOps } from '../backup-probe';
 import { DesktopLaunch } from '../desktop-launch.entity';
-import { connectLocalAdapter, type RxDBConnectionStatus } from '../rx-connection';
+import { connectLocalAdapter, type AiaoRxConnectionStatus } from '../rx-connection';
 import { ELECTRON_ADAPTER_NAME, ELECTRON_PGLITE_ADAPTER_NAME, localDatabase, resolveLocalBackend } from '../setup_rx';
 
 /**
@@ -23,7 +23,7 @@ import { ELECTRON_ADAPTER_NAME, ELECTRON_PGLITE_ADAPTER_NAME, localDatabase, res
 const loadArchiveOps = async (adapter: string): Promise<BackupProbeArchiveOps> => {
   if (adapter === ELECTRON_ADAPTER_NAME) return (await import('../setup_rx_desktop')).archiveOps;
   if (adapter === ELECTRON_PGLITE_ADAPTER_NAME) return (await import('../setup_rx_desktop_pglite')).archiveOps;
-  throw new RxDBBackupError('unsupported_combination', `the ${adapter} backend has no backup probe in this demo`, {
+  throw new AiaoRxBackupError('unsupported_combination', `the ${adapter} backend has no backup probe in this demo`, {
     details: { field: 'adapter', actual: adapter }
   });
 };
@@ -33,13 +33,13 @@ const loadArchiveOps = async (adapter: string): Promise<BackupProbeArchiveOps> =
  * 三件事发布成信号。
  *
  * @remarks
- * US-207 E8：这里原先是两个服务对着两个 RxDB 实例（wa-sqlite 一个、桌面一个），
+ * US-207 E8：这里原先是两个服务对着两个 AiaoRx 实例（wa-sqlite 一个、桌面一个），
  * 首页因此有两张状态卡。合并成一张之后，「本地数据库」只有一个，跑在哪个后端由
  * `selectLocalBackend` 判定 —— 页面读到的后端名与实际连接的适配器名同源，
  * 不会再出现「卡片写着 wa-sqlite、数据却落在别处」这种自相矛盾的显示。
  *
  * 服务由 `app.config.ts` 的 `provideAppInitializer` 拉起，而不是等首页注入。
- * 惰性单例没人注入就永远不构造 —— 与 ELEC-11 在 `provideRxDB` 上踩过的是同一个坑，
+ * 惰性单例没人注入就永远不构造 —— 与 ELEC-11 在 `provideAiaoRx` 上踩过的是同一个坑，
  * 表现同样是状态卡永久停在「连接中…」，且没有任何报错。
  */
 @Injectable({ providedIn: 'root' })
@@ -47,7 +47,7 @@ export class LocalDatabaseService {
   readonly #backend = resolveLocalBackend(globalThis);
   readonly #error = signal<unknown>(undefined);
   readonly #launchCount = signal<number | null>(null);
-  readonly #status = signal<RxDBConnectionStatus>('connecting');
+  readonly #status = signal<AiaoRxConnectionStatus>('connecting');
 
   /**
    * 本次运行选中的适配器名（US-207 E9：后端身份可观测）。
@@ -79,22 +79,22 @@ export class LocalDatabaseService {
    * @remarks
    * 三步必须在**同一个** initializer 里：Angular 的 app initializer 是 `Promise.all`
    * 并发跑的，拆成两个不保证先后。建库那一步 await 的是 `localDatabase()` 记住的
-   * 同一个 Promise —— 与 `provideRxDB` 等的是同一条链，因此不必猜谁先谁后。
+   * 同一个 Promise —— 与 `provideAiaoRx` 等的是同一条链，因此不必猜谁先谁后。
    *
    * `connected` **压到启动次数读回之后**才对外发布。适配器一连上就置「已连接」的话，
    * 卡片会有一段自称已连接、次数却还是空白的窗口期 —— 观察者据此读到的是空字符串，
    * 而「重启后 +1」这条 e2e 唯一能依据的就是它。失败方向本来就是这个口径
    * （连上了却写不进去照样落 `failed`），成功方向跟着对齐而已。
    *
-   * 拆卸不在这里：source 是工厂，实例归 `provideRxDB` 所有，注入器销毁时它会
+   * 拆卸不在这里：source 是工厂，实例归 `provideAiaoRx` 所有，注入器销毁时它会
    * `disconnectAll()`。服务再补一刀只会变成两次断开。
    */
   async start(): Promise<void> {
-    let database: RxDB;
+    let database: AiaoRx;
     try {
       database = await localDatabase();
     } catch (error) {
-      // 建库就失败时 `inject(RxDB)` 之后也会抛同一个错，但那要等到有人去注入；
+      // 建库就失败时 `inject(AiaoRx)` 之后也会抛同一个错，但那要等到有人去注入；
       // 卡片得在页面渲染出来的那一刻就说明白。
       this.#status.set('failed');
       this.#error.set(error);
@@ -155,7 +155,7 @@ export class LocalDatabaseService {
    * 必须排在连接之前：`restore` 模式的恢复目标要求实例尚未连接，所以这里 await 的是探针的连接闸门——
    * e2e 调一次成功的 `restore()` 才放行。`backup` 模式立即放行，照常连接。
    */
-  async #armBackupProbe(database: RxDB): Promise<void> {
+  async #armBackupProbe(database: AiaoRx): Promise<void> {
     const mode = backupProbeMode(globalThis);
     if (mode === undefined) return;
     await installBackupProbe(globalThis, mode, database, await loadArchiveOps(this.#backend.adapter));

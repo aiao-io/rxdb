@@ -2,7 +2,7 @@
  * @fileoverview SQLite family 漂移检查的单元测试（US-030 AC#10 / #11 / #16）。
  *
  * 用 mock client 喂 `sqlite_master` 的建表 SQL 文本与索引 / 触发器行，覆盖：
- * - AC#10：声明了 CHECK / 条件唯一索引 / 区间排他而库里没有 → 抛 RxDBConstraintDriftError 列出缺失与多余；
+ * - AC#10：声明了 CHECK / 条件唯一索引 / 区间排他而库里没有 → 抛 AiaoRxConstraintDriftError 列出缺失与多余；
  * - AC#11：只改表达式不改 name → 约束名换哈希 → 旧名判「多余」、新名判「缺失」；
  * - AC#12：区间排他只剩插入触发器（UPDATE 能静默造出重叠）→ 判缺失 `_u`；
  * - AC#16：外键约束 / 匿名 CHECK / 系统触发器 / idx_ 索引都不在比对范围；
@@ -10,6 +10,7 @@
  */
 
 import {
+  AiaoRxConstraintDriftError,
   compileCheckConstraint,
   compileConditionalUniqueIndex,
   compileExclusionConstraint,
@@ -17,13 +18,12 @@ import {
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDBConstraintDriftError,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createRealSqliteDatabase } from '../__tests__/fixtures/real-sqlite.js';
-import { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteClientLike, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { check_entity_constraints_sqlite } from '../table/check-entity-constraints.js';
 
@@ -104,15 +104,15 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('AC#10：库里缺一条 CHECK → 抛 RxDBConstraintDriftError 列出缺失，不自动补建', async () => {
+  it('AC#10：库里缺一条 CHECK → 抛 AiaoRxConstraintDriftError 列出缺失，不自动补建', async () => {
     const [qtyName, noteName] = expectedNames();
     const q = querier({ public$Checked: createSqlWith([`CONSTRAINT "${qtyName}" CHECK ("qty" > 0)`]) });
     try {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Checked]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-      const drift = error as RxDBConstraintDriftError;
+      expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.entity).toBe('Checked');
       expect(drift.tableName).toBe('Checked');
       expect(drift.missing).toEqual([noteName]);
@@ -138,7 +138,7 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Checked]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      const drift = error as RxDBConstraintDriftError;
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual([]);
       expect(drift.extra).toEqual(['ck_Checked_removed_1a2b3c4d']);
     }
@@ -157,7 +157,7 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Checked]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      const drift = error as RxDBConstraintDriftError;
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual([qtyName]);
       expect(drift.extra).toEqual(['ck_Checked_qty_positive_deadbeef']);
     }
@@ -254,7 +254,7 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
       ])
     });
     await expect(check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Checked])).rejects.toThrow(
-      RxDBConstraintDriftError
+      AiaoRxConstraintDriftError
     );
   });
 
@@ -304,8 +304,8 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Checked]);
       expect.unreachable('表缺失应当报漂移');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-      const drift = error as RxDBConstraintDriftError;
+      expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.tableMissing).toBe(true);
       expect(drift.missing).toEqual([noteName, qtyName]);
       expect(drift.message).toContain('missing from the database catalog');
@@ -335,7 +335,7 @@ describe('check_entity_constraints_sqlite（AC#10 / #11 / #16）', () => {
       );
       expect.unreachable('残留 ck_ 约束应当判多余');
     } catch (error) {
-      expect((error as RxDBConstraintDriftError).extra).toEqual(['ck_Plain_stale_0badc0de']);
+      expect((error as AiaoRxConstraintDriftError).extra).toEqual(['ck_Plain_stale_0badc0de']);
     }
   });
 });
@@ -395,7 +395,7 @@ describe('条件唯一索引与区间排他的漂移（阶段 B / C）', () => {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Ranged]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      const drift = error as RxDBConstraintDriftError;
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual([unique]);
       expect(drift.extra).toEqual(['uq_Ranged_released_line_deadbeef']);
     }
@@ -411,7 +411,7 @@ describe('条件唯一索引与区间排他的漂移（阶段 B / C）', () => {
       await check_entity_constraints_sqlite(q as never, WorktreeTableSet.MAIN, [Ranged]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      const drift = error as RxDBConstraintDriftError;
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual([updateTrigger]);
       expect(drift.extra).toEqual([]);
     }
@@ -419,7 +419,7 @@ describe('条件唯一索引与区间排他的漂移（阶段 B / C）', () => {
 });
 
 describe('adapter.checkEntityConstraints 完整路径（bootstrapTransaction 内执行）', () => {
-  /** 与 RxDBAdapterSqliteBase.spec.ts 同一口径的事务序幕替身：分支读必须答话。 */
+  /** 与 AiaoRxAdapterSqliteBase.spec.ts 同一口径的事务序幕替身：分支读必须答话。 */
   const BRANCH_TABLE_PATTERN = /^SELECT [^;]*FROM "rxdb\$rxdb_branch"/;
   const branchRow = (sql: string) => ({
     sql,
@@ -428,20 +428,20 @@ describe('adapter.checkEntityConstraints 完整路径（bootstrapTransaction 内
     results: [{ columns: ['__rowid', 'id', 'activated'], rows: [[1, 'main', 1]] }]
   });
 
-  class TestAdapter extends RxDBAdapterSqliteBase {
+  class TestAdapter extends AiaoRxAdapterSqliteBase {
     readonly name = 'test-sqlite';
     constructor(
-      rxdb: Parameters<RxDBAdapterSqliteBase['constructor']>[0],
+      rx: Parameters<AiaoRxAdapterSqliteBase['constructor']>[0],
       private readonly clientFactory: () => SqliteClientLike
     ) {
-      super(rxdb);
+      super(rx);
     }
     protected override async createClient(): Promise<SqliteClientLike> {
       return this.clientFactory();
     }
   }
 
-  const rxdbMock = (entities: EntityType[]) =>
+  const rxMock = (entities: EntityType[]) =>
     ({
       config: { entities, dbName: 'drift-adapter-mock' },
       context: {},
@@ -465,14 +465,14 @@ describe('adapter.checkEntityConstraints 完整路径（bootstrapTransaction 内
       version: vi.fn().mockResolvedValue('3.53.0'),
       addEventListener: vi.fn()
     };
-    const adapter = new TestAdapter(rxdbMock([Checked]), () => client);
+    const adapter = new TestAdapter(rxMock([Checked]), () => client);
     await adapter.connect();
     try {
       await adapter.checkEntityConstraints([Checked]);
       expect.unreachable('漂移应当抛错');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-      const drift = error as RxDBConstraintDriftError;
+      expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual([noteName, qtyName]);
       expect(drift.extra).toEqual(['ck_Checked_qty_positive_deadbeef']);
     }

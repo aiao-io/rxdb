@@ -2,7 +2,7 @@ import {
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
-  type RxDB,
+  type AiaoRx,
   type UUID
 } from '@aiao/rx';
 import {
@@ -78,7 +78,7 @@ const waitUpstreamSettled = async (handle: SearchHandle): Promise<void> => {
  */
 export class BoardSearchSource implements SearchSourceLike {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext,
     private readonly upstream: BoardSearchUpstream,
     private readonly options: BoardSearchSourceOptions = {}
@@ -136,18 +136,18 @@ export class BoardSearchSource implements SearchSourceLike {
   }
 
   private async countAllTasks(): Promise<number> {
-    return firstValueFrom(this.rxdb.entityManager.getRepository(Task).count({ where: matchAll() }));
+    return firstValueFrom(this.rx.entityManager.getRepository(Task).count({ where: matchAll() }));
   }
 
   /** 当前板全部任务 id（板由列推导，命中 id 与视图已加载的任务求交）。 */
   private async currentBoardTaskIds(boardId: UUID): Promise<readonly string[]> {
     const columns = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) })
+      this.rx.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) })
     );
     const columnIds = columns.map(column => column.id);
     if (columnIds.length === 0) return [];
     const tasks = await readFirst(
-      this.rxdb.entityManager
+      this.rx.entityManager
         .getRepository(Task)
         .findAll({ where: { combinator: 'and', rules: [{ field: 'columnId', operator: 'in', value: columnIds }] } })
     );
@@ -165,13 +165,13 @@ export class BoardSearchSource implements SearchSourceLike {
       );
       if (relevant) onChange();
     };
-    this.rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
-    this.rxdb.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
-    this.rxdb.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, listener);
+    this.rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
+    this.rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+    this.rx.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, listener);
     return () => {
-      this.rxdb.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
-      this.rxdb.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
-      this.rxdb.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, listener);
+      this.rx.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
+      this.rx.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+      this.rx.removeEventListener(ENTITY_LOCAL_REMOVE_EVENT, listener);
     };
   }
 }

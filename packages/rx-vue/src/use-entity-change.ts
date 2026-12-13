@@ -66,7 +66,7 @@ export interface EntityChangeResource<T> {
  * @param entity - 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅
  * @param options - 见 {@link EntityChangeOptions}
  * @returns 见 {@link EntityChangeResource}
- * @throws RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
+ * @throws AiaoRxError 传入的不是已挂载的 AiaoRx 实体实例时，由 `getEntityStatus` 抛出
  *
  * @example
  * ```vue
@@ -92,7 +92,7 @@ export interface EntityChangeResource<T> {
  *
  * 订阅随作用域销毁自动清理；实体或时间窗变化时先退订旧订阅再重建。
  *
- * 三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+ * 三端等价实现：Angular 的 `AiaoRxEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
  * React 的 `useEntityChange`（快照 + revision）。时间窗判定共用
  * `@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。
  *

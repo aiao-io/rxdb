@@ -1,5 +1,5 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterElectron, ELECTRON_ADAPTER_NAME } from '@aiao/rx-adapter-electron';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import type { DevToolsCapability, DevToolsMutationPolicy } from '@aiao/rx-devtools';
 import {
@@ -10,16 +10,16 @@ import {
   getDevToolsConnector,
   type DevToolsSnapshotSource
 } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 import { createDevToolsDesktopFilesystem } from '@aiao/rx-plugin-storage/devtools-desktop';
 import {
   createDevToolsStorageSnapshotPorts,
   type DevToolsStorageSnapshotPorts
 } from '@aiao/rx-plugin-storage/devtools-desktop-snapshot';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_DEMO_DB_NAME } from './db-names';
@@ -67,7 +67,7 @@ export interface DesktopDevToolsProvidersOptions {
    * 取文件存储服务；**延迟调用**。
    *
    * @remarks
-   * 传函数而不是实例：`rxdb.storage` 要等 `connect()` 才挂上，而 connector 在 `init()` 时
+   * 传函数而不是实例：`rx.storage` 要等 `connect()` 才挂上，而 connector 在 `init()` 时
    * 就已经装配好了。这里先读一次存起来的话，快照拿到的是一个还没连上的 storage。
    */
   readonly getStorage: () => DevToolsStorageSnapshotPorts['storage'];
@@ -98,8 +98,8 @@ export interface DesktopDevToolsProvidersOptions {
  * 一次都不会跑，每刷一次泄一条 host 文件会话：连同它的挂起写入与它持有的路径锁，
  * 而一把没放掉的独占锁会让后来者的 `lockAcquire` 永远等下去。`dispose()` 幂等。
  *
- * 单独导出是为了可测：装配点在 `default` 里要先建一个真 RxDB 才够得着，而这里要验的
- * 「刷新时释放会话」与 RxDB 无关。
+ * 单独导出是为了可测：装配点在 `default` 里要先建一个真 AiaoRx 才够得着，而这里要验的
+ * 「刷新时释放会话」与 AiaoRx 无关。
  */
 export const createDesktopDevToolsProviders = (options: DesktopDevToolsProvidersOptions) => {
   const filesystem = createDevToolsDesktopFilesystem({
@@ -108,7 +108,7 @@ export const createDesktopDevToolsProviders = (options: DesktopDevToolsProviders
     ...(options.transport === undefined ? {} : { transport: options.transport })
   });
 
-  // AC#48：诊断快照物化来源。`rxdb.storage`（`RxdbFileStorage`）要等 `connect()` 才挂上，
+  // AC#48：诊断快照物化来源。`rx.storage`（`AiaoRxFileStorage`）要等 `connect()` 才挂上，
   // 而 connector 在 `init()` 时就已经装配——所以来源**延迟到 capture 那一刻**才读 storage，
   // 并复用它自己的 `runExclusive`（storage 全局独占锁）+ `listAllMetas` + `changeEpoch`，
   // 保证 metadata 与已提交文件两半落在同一个时点。
@@ -133,8 +133,8 @@ export const createDesktopDevToolsProviders = (options: DesktopDevToolsProviders
 };
 
 /** 已注册的 Electron SQLite 适配器；备份时是已连接的那个，恢复时是尚未连接的那个。 */
-const electronAdapterOf = async (rxdb: RxDB): Promise<RxDBAdapterElectron> =>
-  (await rxdb.getAdapter(ELECTRON_ADAPTER_NAME)) as unknown as RxDBAdapterElectron;
+const electronAdapterOf = async (rx: AiaoRx): Promise<AiaoRxAdapterElectron> =>
+  (await rx.getAdapter(ELECTRON_ADAPTER_NAME)) as unknown as AiaoRxAdapterElectron;
 
 /**
  * 本后端的备份与恢复（US-217 AC#18：打包 smoke 的探针经它走真实的 host 快照与流传输）。
@@ -144,14 +144,14 @@ const electronAdapterOf = async (rxdb: RxDB): Promise<RxDBAdapterElectron> =>
  * 探针在 `restore` 模式下正是把连接压到恢复成功之后。
  */
 export const archiveOps: BackupProbeArchiveOps = {
-  backup: async (rxdb, sink) => (await electronAdapterOf(rxdb)).backup(sink),
-  restore: async (rxdb, source) => (await electronAdapterOf(rxdb)).restore(source)
+  backup: async (rx, sink) => (await electronAdapterOf(rx)).backup(sink),
+  restore: async (rx, source) => (await electronAdapterOf(rx)).restore(source)
 };
 
 /**
- * 构建本 app 的 RxDB 单例（主进程持有的应用作用域 SQLite 文件，无远端同步）。
+ * 构建本 app 的 AiaoRx 单例（主进程持有的应用作用域 SQLite 文件，无远端同步）。
  *
- * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例；连接由 `LocalDatabaseService` 负责
+ * @returns 已 `init()` 但**尚未 `connect()`** 的 AiaoRx 实例；连接由 `LocalDatabaseService` 负责
  *
  * @remarks
  * US-207：与 `setup_rx_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
@@ -163,13 +163,13 @@ export const archiveOps: BackupProbeArchiveOps = {
  *
  * **本模块不调用 `inject()`。** 它经由动态 `import()` 加载（US-207 E11），调用点已经在
  * 至少一个 `await` 之后 —— 注入上下文那时已经离开，`inject()` 会以 NG0203 失败。
- * 浏览器运行时这道闸因此上移到 `app.config.ts` 的 `provideRxDB` 工厂里，在 `await` 之前执行。
+ * 浏览器运行时这道闸因此上移到 `app.config.ts` 的 `provideAiaoRx` 工厂里，在 `await` 之前执行。
  *
  * 模块级单例也一并去掉了：唯一的调用点是 `setup_rx.ts` 的 `localDatabase()`，
  * 那里已经把建库 Promise 记住了。两层缓存等于两个「哪个才是本 app 的实例」的答案。
  */
 export default () => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: DESKTOP_DEMO_DB_NAME,
     context: { userId: 'userId' },
     // `DesktopLaunch` 两个后端都要注册：AC#1 的判据是跨进程累计计数，而计数只有在
@@ -194,19 +194,18 @@ export default () => {
   // 那条错误码沿用现成的，不新造。
   //
   // 不传 transport：桌面后端与适配器共用 preload 暴露的那一条通道，不新增 preload 方法。
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginStorage, {
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginStorage, {
       rootDir: DESKTOP_STORAGE_ROOT_DIR,
       filesystem: createDesktopStorageFilesystem()
     })
     // 同样不传 transport：适配器自己去全局键上找 preload 暴露的桥接，
     // 渲染进程因此拿不到、也不需要知道库文件的物理路径（AC#3）。
-    .adapter(ELECTRON_ADAPTER_NAME, async db => new RxDBAdapterElectron(db));
+    .adapter(ELECTRON_ADAPTER_NAME, async db => new AiaoRxAdapterElectron(db));
 
-  rxdb.init();
+  rx.init();
 
   const devtools = getDevToolsConnector({
     // 本次运行的授权配置由主进程经启动参数带进来（见 `ipc-contract.ts` 的
@@ -216,9 +215,9 @@ export default () => {
     ...devToolsRuntimeConfig(),
     // US-904 阶段 D：把页内 connector 接到原生后端。`files` 走桌面 host（native-files），
     // `settings` 是 Electron `sqlite` 语义，`database` 的 descriptor 显示为 `electron`。
-    providers: createDesktopDevToolsProviders({ getStorage: () => rxdb.storage })
+    providers: createDesktopDevToolsProviders({ getStorage: () => rx.storage })
   });
-  devtools.init(rxdb, getEntityMetadata);
+  devtools.init(rx, getEntityMetadata);
 
-  return rxdb;
+  return rx;
 };

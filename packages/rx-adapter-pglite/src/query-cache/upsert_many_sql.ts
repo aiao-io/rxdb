@@ -1,9 +1,9 @@
 import type { EntityMetadata } from '@aiao/rx';
 import { fillEncryptedDefaults } from '../entity/encrypted-defaults.js';
 import {
+  AiaoRxAdapterPGliteError,
   chunkByPgParamLimit,
   quoteIdentifier,
-  RxdbAdapterPGliteError,
   transformEntityValueToSql,
   type EncryptionContext
 } from '../pglite.utils.js';
@@ -45,8 +45,8 @@ export interface QueryCacheStatement {
  * @param rows - 远端行（键名可以是 JS 属性名，也可以是物理列名）
  * @param encryption - 加密上下文；实体声明了加密列时必须提供已解锁的 keyring
  * @returns 待执行的参数化语句列表；无可写列时返回空数组
- * @throws {RxDBQueryCacheRowContractError} 存在缺必填列的行
- * @throws {RxdbAdapterPGliteError} 存在不属于该实体的键，或同一个物理列被两种写法同时占用
+ * @throws {AiaoRxQueryCacheRowContractError} 存在缺必填列的行
+ * @throws {AiaoRxAdapterPGliteError} 存在不属于该实体的键，或同一个物理列被两种写法同时占用
  */
 export const buildQueryCacheUpsertStatements = async (
   target: QueryCacheTarget,
@@ -244,7 +244,7 @@ const resolveColumn = (metadata: EntityMetadata, foreignKeyColumns: ReadonlyMap<
  * @param metadata - 实体元数据
  * @param foreignKeyColumns - 写法 → 物理列名（{@link queryCacheForeignKeyColumns}）
  * @param row - 远端行（未归一）
- * @throws {RxdbAdapterPGliteError} 同一个物理列被两种写法同时占用
+ * @throws {AiaoRxAdapterPGliteError} 同一个物理列被两种写法同时占用
  */
 const assertSingleSpellingPerColumn = (
   entityName: string,
@@ -257,7 +257,7 @@ const assertSingleSpellingPerColumn = (
     const column = resolveColumn(metadata, foreignKeyColumns, key);
     const claimer = claimedBy.get(column);
     if (claimer !== undefined) {
-      throw new RxdbAdapterPGliteError(
+      throw new AiaoRxAdapterPGliteError(
         `QueryCache: entity "${entityName}" row gives column "${column}" twice, as "${claimer}" and "${key}"; use exactly one spelling per column`
       );
     }
@@ -270,7 +270,7 @@ const assertSingleSpellingPerColumn = (
  *
  * @remarks
  * 接受 JS 属性名与物理列名两种写法 —— 远端行的形态由远端适配器决定
- * （`RxDBAdapterSupabase.findByIds` 走 `select('*')`），两种都可能出现，
+ * （`AiaoRxAdapterSupabase.findByIds` 走 `select('*')`），两种都可能出现，
  * `transformEntityValueToSql` 本身也是双向识别的。外键的第三种写法（关系名 / 别名）
  * 在 {@link withForeignKeyColumns} 里已经归一成物理列名，到这里只剩物理列名一种，
  * 因此**不再**单独判 `foreignKeyNames`。
@@ -281,12 +281,12 @@ const assertSingleSpellingPerColumn = (
  * @param entityName - 实体名，用于诊断消息
  * @param metadata - 实体元数据
  * @param row - 已归一外键键名的行
- * @throws {RxdbAdapterPGliteError} 存在不属于该实体的键
+ * @throws {AiaoRxAdapterPGliteError} 存在不属于该实体的键
  */
 const assertKnownKeys = (entityName: string, metadata: EntityMetadata, row: object): void => {
   const unknownKeys = Object.keys(row).filter(key => !isKnownKey(metadata, key));
   if (unknownKeys.length === 0) return;
-  throw new RxdbAdapterPGliteError(
+  throw new AiaoRxAdapterPGliteError(
     `QueryCache: entity "${entityName}" has no property or column named ${unknownKeys.map(key => `"${key}"`).join(', ')}`
   );
 };

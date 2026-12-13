@@ -11,6 +11,7 @@
 
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { PermissionDeniedError } from '../../entity/entity-permissions.js';
 import { Entity } from '../../entity/entity.decorator.js';
@@ -20,7 +21,6 @@ import type { EntityPropertyMetadataOptions } from '../../entity/property-types.
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import {
   byCodePoint,
@@ -65,7 +65,7 @@ class PlainNote extends EntityBase {
 }
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   cleanup: () => Promise<void>;
 }
@@ -81,14 +81,14 @@ const installMemory = (ctx: Context, rows: Sortable[] = []): MemoryRepository =>
 
 /** 已落库的行 */
 const stored = <T extends EntityType>(ctx: Context, EntityType: T, id: string, sortOrder: string): Sortable =>
-  ctx.rxdb.entityManager.createEntityRef(EntityType, { id, title: id, sortOrder } as never, {
+  ctx.rx.entityManager.createEntityRef(EntityType, { id, title: id, sortOrder } as never, {
     local: true,
     modified: false
   }) as Sortable;
 
 /** 还没落库的新实体；不给键即缺键创建 */
 const fresh = <T extends EntityType>(ctx: Context, EntityType: T, sortOrder?: unknown): Sortable => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as Sortable;
+  const entity = ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as Sortable;
   entity.title = 'fresh';
   if (sortOrder !== undefined) entity.sortOrder = sortOrder as string;
   return entity;
@@ -120,7 +120,7 @@ describe('US-028 AC#1 读归一化：未给 orderBy 时补默认排序', () => {
     await ctx.cleanup();
   });
 
-  const facade = () => ctx.rxdb.entityManager.getRepository(SortCategory);
+  const facade = () => ctx.rx.entityManager.getRepository(SortCategory);
 
   it.each([
     ['findAll', () => firstValueFrom(facade().findAll({ where: WHERE }))],
@@ -153,7 +153,7 @@ describe('US-028 AC#1 读归一化：未给 orderBy 时补默认排序', () => {
 
   it('AC#10 未声明 manualOrder 的实体不补排序', async () => {
     const plain = ctx.adapter.stubEntityRepository(PlainNote, [stored(ctx, PlainNote, 'p', 'a0') as never]);
-    await firstValueFrom(ctx.rxdb.entityManager.getRepository(PlainNote).findAll({ where: WHERE }));
+    await firstValueFrom(ctx.rx.entityManager.getRepository(PlainNote).findAll({ where: WHERE }));
     expect(plain.find).toHaveBeenCalledWith({ where: WHERE });
   });
 });
@@ -171,7 +171,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
 
   it('空表：门面 create 取 a0，且在主适配器事务内写入', async () => {
     const repository = installMemory(ctx);
-    const created = await ctx.rxdb.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory) as never);
+    const created = await ctx.rx.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory) as never);
     expect((created as Sortable).sortOrder).toBe('a0');
     expect(ctx.adapter.transaction).toHaveBeenCalledTimes(1);
     expect(repository.create).toHaveBeenCalledTimes(1);
@@ -180,7 +180,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
   it('非空表：键排在现有尾键之后', async () => {
     const repository = installMemory(ctx, [stored(ctx, SortCategory, 'x', 'a0'), stored(ctx, SortCategory, 'y', 'a5')]);
     const entity = fresh(ctx, SortCategory);
-    await ctx.rxdb.entityManager.save(entity as never);
+    await ctx.rx.entityManager.save(entity as never);
     expect(entity.sortOrder! > 'a5').toBe(true);
     expect(orderOf(repository)).toEqual(['x', 'y', entity.id]);
   });
@@ -195,7 +195,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
   it('批量：同批 n 条缺键创建一次读尾键、键互不相同且按批内顺序递增', async () => {
     const repository = installMemory(ctx, [stored(ctx, SortCategory, 'x', 'a0')]);
     const entities = [fresh(ctx, SortCategory), fresh(ctx, SortCategory), fresh(ctx, SortCategory)];
-    await ctx.rxdb.entityManager.saveMany(entities as never[]);
+    await ctx.rx.entityManager.saveMany(entities as never[]);
     const keys = entities.map(entity => entity.sortOrder!);
     expect(new Set(keys).size).toBe(3);
     expect(['a0', ...keys]).toEqual(['a0', ...keys].sort(byCodePoint));
@@ -208,7 +208,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
     installMemory(ctx, [stored(ctx, SortCategory, 'x', 'a0')]);
     const explicit = fresh(ctx, SortCategory, 'Zz');
     const missing = fresh(ctx, SortCategory);
-    await ctx.rxdb.entityManager.saveMany([explicit, missing] as never[]);
+    await ctx.rx.entityManager.saveMany([explicit, missing] as never[]);
     expect(explicit.sortOrder).toBe('Zz');
     expect(missing.sortOrder).toBe('a1');
   });
@@ -219,7 +219,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
     const missing = fresh(ctx, SortCategory);
     const moved = repository.rows[0];
     moved.sortOrder = 'a9';
-    await ctx.rxdb.entityManager.saveMany([explicitOther, missing, moved] as never[]);
+    await ctx.rx.entityManager.saveMany([explicitOther, missing, moved] as never[]);
     expect(explicitOther.sortOrder).toBe('a7');
     // 内存替身与实体共享实例，读尾键时已看到改后的 a9；真库在事务内读到的是 a0——两者都只要求排在尾键之后
     expect(missing.sortOrder! > 'a0').toBe(true);
@@ -230,7 +230,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
 
   it('显式合法键：不开事务，走原路径', async () => {
     const repository = installMemory(ctx);
-    await ctx.rxdb.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory, 'a3') as never);
+    await ctx.rx.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory, 'a3') as never);
     expect(ctx.adapter.transaction).not.toHaveBeenCalled();
     expect(repository.create).toHaveBeenCalledTimes(1);
   });
@@ -238,7 +238,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
   it('尾键已损坏：corruptAnchor，一条不写', async () => {
     const repository = installMemory(ctx, [stored(ctx, SortCategory, 'x', 'zz')]);
     await expectSortOrderError(
-      ctx.rxdb.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory) as never),
+      ctx.rx.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory) as never),
       'corruptAnchor'
     );
     expect(repository.create).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe('US-028 AC#2 缺键创建追加到末尾', () => {
 
   it('AC#10 未声明 manualOrder 的实体缺 sortOrder 照常创建，不开事务', async () => {
     const repository = installMemory(ctx);
-    const created = await ctx.rxdb.entityManager.getRepository(PlainNote).create(fresh(ctx, PlainNote) as never);
+    const created = await ctx.rx.entityManager.getRepository(PlainNote).create(fresh(ctx, PlainNote) as never);
     expect((created as Sortable).sortOrder ?? null).toBeNull();
     expect(ctx.adapter.transaction).not.toHaveBeenCalled();
     expect(repository.create).toHaveBeenCalledTimes(1);
@@ -268,7 +268,7 @@ describe('US-028 AC#2 显式键先校验，非法整批拒绝', () => {
 
   it.each(['', 'a', 'a0 ', 'b0', 42])('门面 create 拒绝 %j', async key => {
     await expectSortOrderError(
-      ctx.rxdb.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory, key) as never),
+      ctx.rx.entityManager.getRepository(SortCategory).create(fresh(ctx, SortCategory, key) as never),
       'invalidKey'
     );
     expect(repository.create).not.toHaveBeenCalled();
@@ -277,7 +277,7 @@ describe('US-028 AC#2 显式键先校验，非法整批拒绝', () => {
   it('门面 update 的 patch 改到非法键被拒', async () => {
     const row = repository.rows[0];
     await expectSortOrderError(
-      ctx.rxdb.entityManager.getRepository(SortCategory).update(row as never, { sortOrder: 'bad key' } as never),
+      ctx.rx.entityManager.getRepository(SortCategory).update(row as never, { sortOrder: 'bad key' } as never),
       'invalidKey'
     );
     expect(repository.update).not.toHaveBeenCalled();
@@ -285,7 +285,7 @@ describe('US-028 AC#2 显式键先校验，非法整批拒绝', () => {
 
   it('门面 update 不碰 sortOrder 时不校验', async () => {
     const row = repository.rows[0];
-    await ctx.rxdb.entityManager.getRepository(SortCategory).update(row as never, { title: 't' } as never);
+    await ctx.rx.entityManager.getRepository(SortCategory).update(row as never, { title: 't' } as never);
     expect(repository.update).toHaveBeenCalledTimes(1);
   });
 
@@ -293,7 +293,7 @@ describe('US-028 AC#2 显式键先校验，非法整批拒绝', () => {
     const edited = repository.rows[0];
     edited.sortOrder = 'not a key';
     await expectSortOrderError(
-      ctx.rxdb.entityManager.saveMany([fresh(ctx, SortCategory), edited] as never[]),
+      ctx.rx.entityManager.saveMany([fresh(ctx, SortCategory), edited] as never[]),
       'invalidKey'
     );
     expect(ctx.adapter.mutations).not.toHaveBeenCalled();
@@ -321,7 +321,7 @@ describe('US-028 AC#3 reorder()', () => {
 
   const reorder = (id: string, target: Parameters<ReturnType<typeof facade>['reorder']>[1]) =>
     facade().reorder(id as UUID, target);
-  const facade = () => ctx.rxdb.entityManager.getRepository(SortCategory);
+  const facade = () => ctx.rx.entityManager.getRepository(SortCategory);
 
   it('移到首部：只改 sortOrder 一个字段，事务恰一次', async () => {
     await reorder('D', { prevId: null, nextId: 'A' as UUID });
@@ -392,15 +392,13 @@ describe('US-028 AC#3 reorder()', () => {
 
   it('未声明 manualOrder 的实体：notManualOrder', async () => {
     await expectSortOrderError(
-      ctx.rxdb.entityManager.getRepository(PlainNote).reorder('A' as UUID, { group: {} }),
+      ctx.rx.entityManager.getRepository(PlainNote).reorder('A' as UUID, { group: {} }),
       'notManualOrder'
     );
   });
 
   it('update 只许系统写：开事务前抛 PermissionDeniedError', async () => {
-    const error = await rejectionOf(
-      ctx.rxdb.entityManager.getRepository(SortLocked).reorder('A' as UUID, { group: {} })
-    );
+    const error = await rejectionOf(ctx.rx.entityManager.getRepository(SortLocked).reorder('A' as UUID, { group: {} }));
     expect(error).toBeInstanceOf(PermissionDeniedError);
     expect(ctx.adapter.transaction).not.toHaveBeenCalled();
   });

@@ -1,10 +1,10 @@
 import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
-const generateEntity = (): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const generateEntity = (): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.addEntity({
     name: 'Task',
     namespace: 'public',

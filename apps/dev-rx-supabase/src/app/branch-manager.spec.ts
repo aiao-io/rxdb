@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -55,12 +55,12 @@ function renderBranchManager(
 ) {
   const createBranch = vi.fn(options.createBranch ?? (() => Promise.resolve()));
   const switchBranch = vi.fn(options.switchBranch ?? (() => Promise.resolve()));
-  angularMocks.useFindAll.mockReturnValue(createResource([{ activated: true, id: 'main' }] as RxDBBranch[]));
+  angularMocks.useFindAll.mockReturnValue(createResource([{ activated: true, id: 'main' }] as AiaoRxBranch[]));
   TestBed.configureTestingModule({
     imports: [BranchManager],
     providers: [
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: { versionManager: { createBranch, switchBranch } }
       }
     ]

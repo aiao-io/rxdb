@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { I18nPipe } from '../../pipes/i18n.pipe';
@@ -7,7 +7,7 @@ import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, ty
 /**
  * 授权快照演示面板（US-029）：出在演示实体 `TenantNote` 的列表上方
  *
- * 状态文字随 `rxdb.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
+ * 状态文字随 `rx.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
  */
 @Component({
   selector: 'app-grant-demo-panel',
@@ -41,8 +41,8 @@ import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, ty
   `
 })
 export class GrantDemoPanelComponent {
-  readonly #rxdb = inject(RxDB);
-  readonly #snapshot = toSignal(this.#rxdb.grants.snapshot$, { initialValue: this.#rxdb.grants.snapshot });
+  readonly #rx = inject(AiaoRx);
+  readonly #snapshot = toSignal(this.#rx.grants.snapshot$, { initialValue: this.#rx.grants.snapshot });
 
   /** 声明了 `access.scope` 的实体与它的作用域 */
   readonly target = input.required<GrantDemoTarget>();
@@ -52,11 +52,11 @@ export class GrantDemoPanelComponent {
 
   /** 经本地适配器落 a、b 各一行（系统写） */
   seed(): Promise<void> {
-    return seedScopedRows(this.#rxdb, this.target());
+    return seedScopedRows(this.#rx, this.target());
   }
 
   /** 设入一组演示授权 */
   apply(preset: GrantPreset): Promise<void> {
-    return this.#rxdb.grants.set(grantPreset(preset, this.target().scope));
+    return this.#rx.grants.set(grantPreset(preset, this.target().scope));
   }
 }

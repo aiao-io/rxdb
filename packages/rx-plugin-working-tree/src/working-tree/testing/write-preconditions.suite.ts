@@ -18,13 +18,13 @@
  */
 
 import type {
-  LocalRxDBAdapter,
-  RxDB,
+  AiaoRx,
+  LocalAiaoRxAdapter,
   SwitchBranchOptions,
   TransactionExecutor,
   WorkingTreeCaptureHook
 } from '@aiao/rx';
-import { getEntityMutations, getEntityStatus, RxDBChange, RxDBCheckViolationError, uuid } from '@aiao/rx';
+import { AiaoRxChange, AiaoRxCheckViolationError, getEntityMutations, getEntityStatus, uuid } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -44,8 +44,8 @@ const byId = (id: string) => ({
 
 const ALL = { combinator: 'and' as const, rules: [] };
 
-const credentialsOf = async (rxdb: RxDB) => {
-  const { branchId, activationRevision, headRevision, workingTreeRevision } = await rxdb.workingTree.status();
+const credentialsOf = async (rx: AiaoRx) => {
+  const { branchId, activationRevision, headRevision, workingTreeRevision } = await rx.workingTree.status();
   return {
     expectedBranch: { branchId, activationRevision },
     expectedHeadRevision: headRevision,
@@ -53,7 +53,7 @@ const credentialsOf = async (rxdb: RxDB) => {
   };
 };
 
-const commitSource = async (source: RxDB, message: string): Promise<string> => {
+const commitSource = async (source: AiaoRx, message: string): Promise<string> => {
   const result = await source.workingTree.commit(message, {
     ...(await credentialsOf(source)),
     authorId: 'write-preconditions-conformance',
@@ -77,13 +77,13 @@ const rejectionOf = (write: Promise<unknown>): Promise<unknown> =>
  */
 export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTreeConformanceSuiteContext): void => {
   describe(`[${context.name}] 写入前置条件：预期分支与记录基线`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
 
     beforeEach(async () => {
       database = await context.createDatabase();
     });
 
-    const localAdapter = (): Promise<LocalRxDBAdapter> => firstValueFrom(database.localAdapter$);
+    const localAdapter = (): Promise<LocalAiaoRxAdapter> => firstValueFrom(database.localAdapter$);
 
     const withTransaction = async <T>(run: (executor: TransactionExecutor) => Promise<T>): Promise<T> =>
       (await localAdapter()).transaction(async executor => run(executor));
@@ -121,11 +121,11 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
       });
 
     const changeCount = (): Promise<number> =>
-      withTransaction(executor => executor.getRepository(RxDBChange).count({ where: ALL }));
+      withTransaction(executor => executor.getRepository(AiaoRxChange).count({ where: ALL }));
 
     const lastChangeId = (): Promise<number> =>
       withTransaction(async executor => {
-        const [last] = await executor.getRepository(RxDBChange).find({
+        const [last] = await executor.getRepository(AiaoRxChange).find({
           where: ALL,
           orderBy: [{ field: 'id', sort: 'desc' }],
           limit: 1
@@ -226,7 +226,7 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         const original = adapter.switchBranch;
         const before = database.entityManager.instantiate(ConformanceNote, { title: '排在切换之前', body: null });
         let saved: Promise<unknown> = Promise.resolve();
-        adapter.switchBranch = async function (this: LocalRxDBAdapter, options: SwitchBranchOptions) {
+        adapter.switchBranch = async function (this: LocalAiaoRxAdapter, options: SwitchBranchOptions) {
           adapter.switchBranch = original;
           saved = database.entityManager.save(before, { expectedBranch: expected });
           await saved;
@@ -357,7 +357,7 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         note.title = '重复内容';
         const error = await rejectionOf(database.entityManager.save(note, { baselines: new Map([[note, baseline]]) }));
 
-        expect(error).toBeInstanceOf(RxDBCheckViolationError);
+        expect(error).toBeInstanceOf(AiaoRxCheckViolationError);
         expect(await rowOf(note.id)).toEqual({ title: '标题', body: '重复内容' });
         expect(note.title).toBe('重复内容');
         expect(await snapshot()).toEqual(before);
@@ -467,7 +467,7 @@ export const workingTreeWritePreconditionsConformanceSuite = (context: WorkingTr
         expect(await titleOf(kept.id)).toBe('批里改的');
         expect(await titleOf(doomed.id)).toBeUndefined();
         const written = await withTransaction(executor =>
-          executor.getRepository(RxDBChange).find({
+          executor.getRepository(AiaoRxChange).find({
             where: { combinator: 'and', rules: [{ field: 'id', operator: '>', value: before.lastChangeId }] },
             limit: 100
           })

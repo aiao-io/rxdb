@@ -88,7 +88,7 @@ export const MERGE_BRANCH_COMMIT = 'MERGE_BRANCH_COMMIT' as const;
  * @remarks
  * **失败不等于回滚。** `merge_branch` 的 `normal` 策略逐条调用 `adapter.mergeChanges`，
  * 每次调用各自是一个事务，但整个循环没有边界：第 k 条失败时前 k-1 条已落库，
- * 且触发器已在目标分支生成对应的 `RxDBChange`。收到本事件只能推断「合并没走完」，
+ * 且触发器已在目标分支生成对应的 `AiaoRxChange`。收到本事件只能推断「合并没走完」，
  * 不能推断「数据回到了合并前」。
  */
 export const MERGE_BRANCH_FAILED = 'MERGE_BRANCH_FAILED' as const;
@@ -118,7 +118,7 @@ export const SYNC_ERROR_EVENT = 'SYNC_ERROR' as const;
 /**
  * 远端有变更待拉取
  *
- * @deprecated 保留仅为不破坏导出面：它既不在 {@link RxDBEventMap} 里，全仓也没有任何派发点，
+ * @deprecated 保留仅为不破坏导出面：它既不在 {@link AiaoRxEventMap} 里，全仓也没有任何派发点，
  * 订阅它永远收不到东西。要感知远端变化请用 {@link REMOTE_ENTITY_INVALIDATED_EVENT}。
  */
 export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
@@ -140,10 +140,10 @@ export const CONFLICT_PENDING_EVENT = 'CONFLICT_PENDING' as const;
  *
  * @remarks
  * 由宿主在收到自己的推送通道（WebSocket / SSE / 轮询）时经
- * {@link RxDB.invalidateRemoteEntity} 上报。粒度是**整个实体**而不是单行：
+ * {@link AiaoRx.invalidateRemoteEntity} 上报。粒度是**整个实体**而不是单行：
  * `QueryCache` 的失效面由查询的 `where` 决定，行级信息在这一层没有用武之地。
  *
- * 与 {@link REMOTE_CHANGES_PENDING_EVENT} 无关 —— 后者不在 {@link RxDBEventMap} 里，
+ * 与 {@link REMOTE_CHANGES_PENDING_EVENT} 无关 —— 后者不在 {@link AiaoRxEventMap} 里，
  * 全仓没有派发点。
  */
 export const REMOTE_ENTITY_INVALIDATED_EVENT = 'REMOTE_ENTITY_INVALIDATED' as const;
@@ -158,9 +158,9 @@ export const REMOTE_ENTITY_INVALIDATED_EVENT = 'REMOTE_ENTITY_INVALIDATED' as co
  * 载荷只有能力名，没有适配器、没有执行器、没有任何句柄：接通要用的东西只有本连接自己知道，
  * 跨连接送过来的那一份指向的是**别人**的纪元。
  *
- * 不进 {@link RxDBEntityEventMap}：它不带 `entities`，{@link isCrossTabEvent} 对它恒为 `false`，
+ * 不进 {@link AiaoRxEntityEventMap}：它不带 `entities`，{@link isCrossTabEvent} 对它恒为 `false`，
  * 一旦被网关的实体转发路径捎带出去就会在两端之间无限回声（每次回声换一个 `messageId`，
- * 去重窗口拦不住）。它的跨连接投递由 {@link RxDBTabsGateway.broadcastCapabilityEnabled}
+ * 去重窗口拦不住）。它的跨连接投递由 {@link AiaoRxTabsGateway.broadcastCapabilityEnabled}
  * 显式单向完成。
  */
 export const CAPABILITY_ENABLED_EVENT = 'CAPABILITY_ENABLED' as const;
@@ -194,9 +194,9 @@ export const REPOSITORY_SYNC_ERROR_EVENT = 'REPOSITORY_SYNC_ERROR' as const;
 export type EventOrigin = 'cross-tab';
 
 /**
- * RxDB 实体事件数据基础接口
+ * AiaoRx 实体事件数据基础接口
  */
-interface RxDBEntityLocalEventDataBase<T extends EntityType = EntityType> {
+interface AiaoRxEntityLocalEventDataBase<T extends EntityType = EntityType> {
   type: 'INSERT' | 'UPDATE' | 'DELETE' | 'NEW';
   /** 命名空间 */
   namespace: string;
@@ -229,9 +229,9 @@ interface RxDBEntityLocalEventDataBase<T extends EntityType = EntityType> {
  * `patch` 是 `Partial`：`new` 出来的实体只有调用方显式赋过的字段，默认值与数据库回填都还没发生。
  * `inversePatch` 恒为 `null`——还没有任何已落库的状态可回退到。
  */
-export interface RxDBEntityLocalNewEventData<
+export interface AiaoRxEntityLocalNewEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   patch: Readonly<Partial<InstanceType<T>>>;
   inversePatch: null;
 }
@@ -243,9 +243,9 @@ export interface RxDBEntityLocalNewEventData<
  * `patch` 是**完整实体**（非 `Partial`）：行刚插入，所有字段都已确定，包括数据库回填的那些。
  * `inversePatch` 恒为 `null`——插入的逆操作是删除，由 id 本身表达，不需要补丁。
  */
-export interface RxDBEntityLocalCreatedEventData<
+export interface AiaoRxEntityLocalCreatedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   patch: Readonly<InstanceType<T>>;
   inversePatch: null;
 }
@@ -257,9 +257,9 @@ export interface RxDBEntityLocalCreatedEventData<
  * 唯一两个补丁都非 `null` 的形态：`patch` 是改后值、`inversePatch` 是改前值，
  * **只含发生变化的字段**。undo/redo 与冲突合并都据此工作，所以两者的键集必须一致。
  */
-export interface RxDBEntityLocalUpdatedEventData<
+export interface AiaoRxEntityLocalUpdatedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   patch: Readonly<Partial<InstanceType<T>>>;
   inversePatch: Readonly<Partial<InstanceType<T>>>;
 }
@@ -271,19 +271,19 @@ export interface RxDBEntityLocalUpdatedEventData<
  * 与创建正好相反：`patch` 恒为 `null`，`inversePatch` 带着删除前的字段，
  * 恢复（见 `RestoreEntityOptions`）重放的就是它。
  */
-export interface RxDBEntityLocalRemovedEventData<
+export interface AiaoRxEntityLocalRemovedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   patch: null;
   inversePatch: Readonly<Partial<InstanceType<T>>>;
 }
 
-/** RxDB 实体本地事件数据联合类型 */
-export type RxDBEntityLocalEventData<T extends EntityType = EntityType> =
-  | RxDBEntityLocalNewEventData<T>
-  | RxDBEntityLocalCreatedEventData<T>
-  | RxDBEntityLocalUpdatedEventData<T>
-  | RxDBEntityLocalRemovedEventData<T>;
+/** AiaoRx 实体本地事件数据联合类型 */
+export type AiaoRxEntityLocalEventData<T extends EntityType = EntityType> =
+  | AiaoRxEntityLocalNewEventData<T>
+  | AiaoRxEntityLocalCreatedEventData<T>
+  | AiaoRxEntityLocalUpdatedEventData<T>
+  | AiaoRxEntityLocalRemovedEventData<T>;
 
 /**
  * {@link ENTITY_REMOTE_CREATE_EVENT} 的载荷
@@ -294,33 +294,33 @@ export type RxDBEntityLocalEventData<T extends EntityType = EntityType> =
  * 三者形状目前完全相同，分成三个类型是为了让消费方能按事件类型收窄，
  * 也给日后各自演进留出位置。
  */
-export interface RxDBEntityRemoteCreatedEventData<
+export interface AiaoRxEntityRemoteCreatedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   data: Readonly<Partial<InstanceType<T>>>;
 }
 
 /**
  * {@link ENTITY_REMOTE_UPDATE_EVENT} 的载荷；`data` 是远端给得出的改后字段，可能只有 `id`
  */
-export interface RxDBEntityRemoteUpdatedEventData<
+export interface AiaoRxEntityRemoteUpdatedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   data: Readonly<Partial<InstanceType<T>>>;
 }
 
 /**
  * {@link ENTITY_REMOTE_REMOVE_EVENT} 的载荷；`data` 是远端给得出的删除前字段，可能只有 `id`
  */
-export interface RxDBEntityRemoteRemovedEventData<
+export interface AiaoRxEntityRemoteRemovedEventData<
   T extends EntityType = EntityType
-> extends RxDBEntityLocalEventDataBase<T> {
+> extends AiaoRxEntityLocalEventDataBase<T> {
   data: Readonly<Partial<InstanceType<T>>>;
 }
 
-/** RxDB 实体远程事件数据联合类型 */
-export type RxDBEntityRemoteEventData<T extends EntityType = EntityType> =
-  RxDBEntityRemoteCreatedEventData<T> | RxDBEntityRemoteUpdatedEventData<T> | RxDBEntityRemoteRemovedEventData<T>;
+/** AiaoRx 实体远程事件数据联合类型 */
+export type AiaoRxEntityRemoteEventData<T extends EntityType = EntityType> =
+  AiaoRxEntityRemoteCreatedEventData<T> | AiaoRxEntityRemoteUpdatedEventData<T> | AiaoRxEntityRemoteRemovedEventData<T>;
 
 /**
  * 本地实体初始化事件
@@ -330,7 +330,7 @@ export type RxDBEntityRemoteEventData<T extends EntityType = EntityType> =
  */
 export class EntityLocalNewEvent {
   type = ENTITY_LOCAL_NEW_EVENT;
-  constructor(public readonly entities: RxDBEntityLocalNewEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityLocalNewEventData[]) {}
 }
 
 /**
@@ -340,7 +340,7 @@ export class EntityLocalNewEvent {
  */
 export class EntityLocalCreatedEvent {
   type = ENTITY_LOCAL_CREATE_EVENT;
-  constructor(public readonly entities: RxDBEntityLocalCreatedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityLocalCreatedEventData[]) {}
 }
 
 /**
@@ -350,7 +350,7 @@ export class EntityLocalCreatedEvent {
  */
 export class EntityLocalUpdatedEvent {
   type = ENTITY_LOCAL_UPDATE_EVENT;
-  constructor(public readonly entities: RxDBEntityLocalUpdatedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityLocalUpdatedEventData[]) {}
 }
 
 /**
@@ -360,25 +360,25 @@ export class EntityLocalUpdatedEvent {
  */
 export class EntityLocalRemovedEvent {
   type = ENTITY_LOCAL_REMOVE_EVENT;
-  constructor(public readonly entities: RxDBEntityLocalRemovedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityLocalRemovedEventData[]) {}
 }
 
 /** 远程实体创建事件 */
 export class EntityRemoteCreatedEvent {
   type = ENTITY_REMOTE_CREATE_EVENT;
-  constructor(public readonly entities: RxDBEntityRemoteCreatedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityRemoteCreatedEventData[]) {}
 }
 
 /** 远程实体更新事件 */
 export class EntityRemoteUpdatedEvent {
   type = ENTITY_REMOTE_UPDATE_EVENT;
-  constructor(public readonly entities: RxDBEntityRemoteUpdatedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityRemoteUpdatedEventData[]) {}
 }
 
 /** 远程实体删除事件 */
 export class EntityRemoteRemovedEvent {
   type = ENTITY_REMOTE_REMOVE_EVENT;
-  constructor(public readonly entities: RxDBEntityRemoteRemovedEventData[]) {}
+  constructor(public readonly entities: AiaoRxEntityRemoteRemovedEventData[]) {}
 }
 
 /** 事务开始事件 */
@@ -417,7 +417,7 @@ export class TransactionRollbackEvent {
  *
  * @remarks
  * 不带 `type`，因此它本身不是可派发的事件——`type` 由三个子类各自钉死，
- * {@link RxDBEventMap} 的键靠的就是那个字面量类型。
+ * {@link AiaoRxEventMap} 的键靠的就是那个字面量类型。
  */
 export class SwitchBranchEventBase {
   constructor(
@@ -662,13 +662,13 @@ export class CapabilityEnabledEvent {
   readonly type = CAPABILITY_ENABLED_EVENT;
 
   constructor(
-    /** 能力名，与 `RxDBSystemContribution.capability` 同值 */
+    /** 能力名，与 `AiaoRxSystemContribution.capability` 同值 */
     public readonly capability: string
   ) {}
 }
 
-/** RxDB 实体事件映射接口 */
-export interface RxDBEntityEventMap {
+/** AiaoRx 实体事件映射接口 */
+export interface AiaoRxEntityEventMap {
   [ENTITY_LOCAL_NEW_EVENT]: EntityLocalNewEvent;
   [ENTITY_LOCAL_CREATE_EVENT]: EntityLocalCreatedEvent;
   [ENTITY_LOCAL_UPDATE_EVENT]: EntityLocalUpdatedEvent;
@@ -678,8 +678,8 @@ export interface RxDBEntityEventMap {
   [ENTITY_REMOTE_REMOVE_EVENT]: EntityRemoteRemovedEvent;
 }
 
-/** RxDB 完整事件映射接口 */
-export interface RxDBEventMap extends RxDBEntityEventMap {
+/** AiaoRx 完整事件映射接口 */
+export interface AiaoRxEventMap extends AiaoRxEntityEventMap {
   [TRANSACTION_BEGIN]: TransactionBeginEvent;
   [TRANSACTION_COMMIT]: TransactionCommitEvent;
   [TRANSACTION_ROLLBACK]: TransactionRollbackEvent;
@@ -701,21 +701,21 @@ export interface RxDBEventMap extends RxDBEntityEventMap {
   [CAPABILITY_ENABLED_EVENT]: CapabilityEnabledEvent;
 }
 
-/** RxDB 实体事件联合类型 */
-export type RxDBEntityEvent = RxDBEntityEventMap[keyof RxDBEntityEventMap];
+/** AiaoRx 实体事件联合类型 */
+export type AiaoRxEntityEvent = AiaoRxEntityEventMap[keyof AiaoRxEntityEventMap];
 
-/** RxDB 事件联合类型 */
+/** AiaoRx 事件联合类型 */
 /**
- * RxDB 事件联合类型。
+ * AiaoRx 事件联合类型。
  *
  * @remarks
  * **判别方式的契约：只能用 `event.type`，不能用 `instanceof`。**
  * 跨 tab 事件经 BroadcastChannel 结构化克隆后 `constructor` 是 `Object`，网关按 `type` 字段
- * 展开重建（见 `RxDBTabsGateway.#markEventAsCrossTab`），不调用原始事件类的构造函数。
+ * 展开重建（见 `AiaoRxTabsGateway.#markEventAsCrossTab`），不调用原始事件类的构造函数。
  * 因此同一逻辑事件在本 tab 与跨 tab 下的原型不同，`instanceof EntityLocalCreatedEvent`
  * 会在跨 tab 路径上返回 `false`。`type` 是唯一在两条路径上都稳定的判别依据。
  */
-export type RxDBEvent = RxDBEventMap[keyof RxDBEventMap];
+export type AiaoRxEvent = AiaoRxEventMap[keyof AiaoRxEventMap];
 
 /**
  * 判定事件是否来自其他 tab。
@@ -730,9 +730,9 @@ export type RxDBEvent = RxDBEventMap[keyof RxDBEventMap];
  *
  * 两个消费方：
  * - 网关：跨 tab 事件不再二次广播，防回声成环；
- * - {@link RxDB} 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。
+ * - {@link AiaoRx} 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。
  */
-export const isCrossTabEvent = (event: RxDBEvent): boolean => {
+export const isCrossTabEvent = (event: AiaoRxEvent): boolean => {
   if (!('entities' in event) || !Array.isArray(event.entities)) return false;
   const entities: readonly { origin?: unknown }[] = event.entities;
   return entities.some(entity => entity.origin === 'cross-tab');

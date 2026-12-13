@@ -1,13 +1,13 @@
 import { Observable } from 'rxjs';
-import { EntityType, RxDBEntityId, UUID } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, EntityType, UUID } from '../entity/entity.interface.js';
 import type { RuleGroup } from '../repository/query.interface.js';
-import { RxDBChange } from '../system/change.js';
+import { AiaoRxChange } from '../system/change.js';
 import { ConflictResolver } from './conflict.js';
 
 /**
  * 同步进度信号
  *
- * 中断的同步（`RxDBPartialSyncError`）与「跑完但什么都没做」的同步，
+ * 中断的同步（`AiaoRxPartialSyncError`）与「跑完但什么都没做」的同步，
  * 光看 `pulled` / `applied` 这些计数区分不出来：
  * - 只回填了自己推送变更的 `remoteId`、只推进了水位线的轮次，`applied` 也是 0，
  *   但写已经提交了，重试必须从新水位线继续；
@@ -42,7 +42,7 @@ export interface SyncFailure {
   repository?: RepositoryIdentifier;
 
   /**
-   * 失败的根因（嵌套的 `RxDBPartialSyncError` 已解包）
+   * 失败的根因（嵌套的 `AiaoRxPartialSyncError` 已解包）
    */
   error: Error;
 }
@@ -154,7 +154,7 @@ export interface SyncResult {
  */
 export interface PullOptions {
   /**
-   * 单次拉取的最大数量；必须是正整数，否则拉取入口直接抛 `RxDBError`，一个请求都不发
+   * 单次拉取的最大数量；必须是正整数，否则拉取入口直接抛 `AiaoRxError`，一个请求都不发
    * @default 1000
    */
   limit?: number;
@@ -231,7 +231,7 @@ export type HistoryScope =
   | { type: 'database' }
   | { type: 'repository'; namespace: string; entity: string }
   | { type: 'repositories'; repositories: readonly RepositoryIdentifier[] }
-  | { type: 'entity'; namespace: string; entity: string; entityId: RxDBEntityId };
+  | { type: 'entity'; namespace: string; entity: string; entityId: AiaoRxEntityId };
 
 /**
  * 历史记录作用域 API
@@ -318,7 +318,7 @@ export interface HistoryItem {
   /**
    * 该历史项包含的所有变更
    */
-  changes: RxDBChange[];
+  changes: AiaoRxChange[];
 
   /**
    * 变更数量
@@ -371,10 +371,10 @@ export interface SwitchVersionActions<T extends EntityType = EntityType> {
   inserts: Map<string, SwitchVersionChange<T>>;
 
   /**
-   * 更新 RxDBChange 序列号
+   * 更新 AiaoRxChange 序列号
    * local only, 不会同步到远程
    */
-  updateRxDBChangeSequence?: number;
+  updateAiaoRxChangeSequence?: number;
 }
 
 /**
@@ -400,7 +400,7 @@ export interface RepositoryIdentifier {
  */
 export interface PullRepositoryOptions {
   /**
-   * 单次请求拉取的最大变更数；必须是正整数，否则 `pullRepository` 直接抛 `RxDBError`，一个请求都不发
+   * 单次请求拉取的最大变更数；必须是正整数，否则 `pullRepository` 直接抛 `AiaoRxError`，一个请求都不发
    * @default 1000
    */
   limit?: number;
@@ -433,7 +433,7 @@ export interface PullRepositoryOptions {
   /**
    * 行级过滤条件（用于 SyncType.Filter）
    *
-   * 设置后只拉取满足条件的实体对应的变更；条件作用在实体表而非 RxDBChange 表。
+   * 设置后只拉取满足条件的实体对应的变更；条件作用在实体表而非 AiaoRxChange 表。
    *
    * @example
    * ```ts

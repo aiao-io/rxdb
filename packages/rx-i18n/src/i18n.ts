@@ -1,4 +1,4 @@
-import { EntityLocalCreatedEvent, getEntityMetadata, type RxDB } from '@aiao/rx';
+import { EntityLocalCreatedEvent, getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import { IntlMessageFormat, type PrimitiveType } from 'intl-messageformat';
 import { BehaviorSubject, combineLatest, merge, Subject, type Subscription } from 'rxjs';
 import {
@@ -17,7 +17,7 @@ import { observeRemoteMessages } from './remote-source.js';
 /** 客户端国际化运行时选项。 */
 export interface I18nOptions {
   /** 可选本地数据库；省略时使用纯静态目录。 */
-  readonly rxdb?: RxDB;
+  readonly rx?: AiaoRx;
   /** 默认语言，缺省 zh-Hans。 */
   readonly defaultLocale?: string;
   /** 宿主语言，缺省 navigator.language。 */
@@ -60,14 +60,14 @@ const valuesFor = (params: Record<string, unknown>): Record<string, PrimitiveTyp
   );
 
 /**
- * 以 RxDB 语言偏好及目录为数据源的国际化运行时。
+ * 以 AiaoRx 语言偏好及目录为数据源的国际化运行时。
  *
  * @remarks
  * 静态模式构造后即可使用；持久模式在首屏渲染前 await init()。
- * 同源跨 Tab 通知由 RxDBTabsGateway 承担，multiInstance:false 不接收其他实例的写入。
+ * 同源跨 Tab 通知由 AiaoRxTabsGateway 承担，multiInstance:false 不接收其他实例的写入。
  */
 export class I18n {
-  readonly #db?: RxDB;
+  readonly #db?: AiaoRx;
   readonly #namespace: string;
   readonly #bundle = new Map<string, StoredMessage>();
   #messages = new Map<string, StoredMessage>();
@@ -111,9 +111,9 @@ export class I18n {
    * @throws 语言、ICU 或目录身份非法，以及缺少实体注册时抛错。
    */
   constructor(options: I18nOptions = {}) {
-    this.#db = options.rxdb;
+    this.#db = options.rx;
     if (this.#db && i18nEntities().some(entity => !this.#db?.config.entities.includes(entity))) {
-      throw new Error('Register i18nEntities() in config.entities before RxDB.init()');
+      throw new Error('Register i18nEntities() in config.entities before AiaoRx.init()');
     }
     const defaultLocale = canonicalizeLocale(options.defaultLocale ?? 'zh-Hans');
     const deviceLocale = canonicalizeLocale(options.deviceLocale ?? globalThis.navigator?.language ?? defaultLocale);
@@ -368,7 +368,7 @@ export class I18n {
       const metadata = getEntityMetadata(Entity);
       if (this.#db.schemaManager.getEntityType(metadata.name, metadata.namespace) !== Entity) {
         throw new Error(
-          'Register i18nEntities() before RxDB.init(); adding config.entities afterwards does not register schemas'
+          'Register i18nEntities() before AiaoRx.init(); adding config.entities afterwards does not register schemas'
         );
       }
     }
@@ -560,7 +560,7 @@ export class I18n {
       });
   }
 
-  #requireDb(): RxDB {
+  #requireDb(): AiaoRx {
     this.#assertActive();
     if (!this.#db) throw new Error('This operation requires an AiaoRX instance');
     return this.#db;

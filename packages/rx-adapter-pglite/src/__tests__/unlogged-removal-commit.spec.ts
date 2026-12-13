@@ -1,6 +1,6 @@
-import { Entity, ENTITY_LOCAL_REMOVE_EVENT, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, ENTITY_LOCAL_REMOVE_EVENT, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';
 
 /**
@@ -35,26 +35,26 @@ class CommitNoteRef extends EntityBase {
 }
 
 describe('无日志实体的删除通知随事务提交（INC-002）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let removedIds: string[];
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [CommitNote, CommitNoteRef],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = (await rxdb.connect('pglite')) as RxDBAdapterPGlite;
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = (await rx.connect('pglite')) as AiaoRxAdapterPGlite;
     removedIds = [];
-    rxdb.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, event => {
+    rx.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, event => {
       removedIds.push(...event.entities.map(entity => String(entity.id)));
     });
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const saveNote = async (): Promise<CommitNote> => {

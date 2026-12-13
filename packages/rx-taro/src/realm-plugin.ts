@@ -70,7 +70,7 @@ const isStrictCode = (code: string): boolean => scanDirectivePrologue(code).dire
 
 /**
  * 抖音与支付宝模拟器的模块里 `globalThis` 是 `undefined`（US-211 实测），第三方库照样在模块顶层读它
- * （comlink 的 `'FinalizationRegistry' in globalThis`），RxDB 核心运行时也读，`host.runtimeGlobal` 只管得到 adapter。
+ * （comlink 的 `'FinalizationRegistry' in globalThis`），AiaoRx 核心运行时也读，`host.runtimeGlobal` 只管得到 adapter。
  *
  * 所以这两个平台的产物里所有自由的 `globalThis` 构建期改名为 {@link REALM_BINDING}：入口 `app.js` 在最前面按
  * {@link realmCaptureSource} 拿到真实全局对象、登记进 {@link REALM_MODULE}，其余 chunk 开头从那里取。

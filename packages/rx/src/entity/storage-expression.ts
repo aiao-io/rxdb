@@ -1,4 +1,4 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { quoteSqlIdentifier, sqlStringLiteral } from '../system/sql-literal.js';
 import type { EntityMetadata } from './metadata.interface.js';
 import { PropertyType, type EntityPropertyMetadata } from './property-types.interface.js';
@@ -40,28 +40,28 @@ export interface CompiledStorageExpression {
 
 const expressionOf = (value: unknown): StorageExpression => {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new RxDBError('存储表达式必须是白名单 JSON 声明，不接受 SQL 字符串或回调');
+    throw new AiaoRxError('存储表达式必须是白名单 JSON 声明，不接受 SQL 字符串或回调');
   }
   const expression = value as Record<string, unknown>;
   if (expression['kind'] !== 'jsonScalar' && expression['kind'] !== 'jsonDocument') {
-    throw new RxDBError('存储表达式只支持 jsonScalar / jsonDocument');
+    throw new AiaoRxError('存储表达式只支持 jsonScalar / jsonDocument');
   }
   const allowed =
     expression['kind'] === 'jsonScalar' ?
       ['kind', 'property', 'key', 'dataType', 'jsonText']
     : ['kind', 'property', 'jsonText'];
   if (Object.keys(expression).some(key => !allowed.includes(key))) {
-    throw new RxDBError('存储表达式包含白名单以外的字段');
+    throw new AiaoRxError('存储表达式包含白名单以外的字段');
   }
   if (
     typeof expression['property'] !== 'string' ||
     expression['property'].length === 0 ||
     expression['property'].includes('.')
   ) {
-    throw new RxDBError('存储表达式来源必须是同实体的直接属性，不能是关系路径');
+    throw new AiaoRxError('存储表达式来源必须是同实体的直接属性，不能是关系路径');
   }
   if (expression['jsonText'] !== undefined && expression['jsonText'] !== true) {
-    throw new RxDBError('JSON 文本来源只接受 jsonText: true');
+    throw new AiaoRxError('JSON 文本来源只接受 jsonText: true');
   }
   if (expression['kind'] === 'jsonScalar') return scalarExpressionOf(expression);
   return expression as unknown as JsonDocumentStorageExpression;
@@ -69,24 +69,25 @@ const expressionOf = (value: unknown): StorageExpression => {
 
 const scalarExpressionOf = (expression: Record<string, unknown>): JsonScalarStorageExpression => {
   if (typeof expression['key'] !== 'string' || expression['key'].includes('\u0000')) {
-    throw new RxDBError('JSON 标量表达式的 key 必须是不含 NUL 的字面字符串');
+    throw new AiaoRxError('JSON 标量表达式的 key 必须是不含 NUL 的字面字符串');
   }
   if (typeof expression['dataType'] !== 'string' || !['string', 'number', 'boolean'].includes(expression['dataType'])) {
-    throw new RxDBError('JSON 标量表达式只支持 string / number / boolean，不支持日期或复合值提升');
+    throw new AiaoRxError('JSON 标量表达式只支持 string / number / boolean，不支持日期或复合值提升');
   }
   return expression as unknown as JsonScalarStorageExpression;
 };
 
 const sourceOf = (metadata: EntityMetadata, expression: StorageExpression): EntityPropertyMetadata => {
   const source = metadata.propertyMap.get(expression.property);
-  if (source === undefined) throw new RxDBError(`存储表达式来源字段不存在：${expression.property}`);
-  if (source.encrypted === true) throw new RxDBError(`存储表达式不能引用加密来源：${expression.property}`);
+  if (source === undefined) throw new AiaoRxError(`存储表达式来源字段不存在：${expression.property}`);
+  if (source.encrypted === true) throw new AiaoRxError(`存储表达式不能引用加密来源：${expression.property}`);
   if (source.type === PropertyType.string && expression.jsonText === true) return source;
   if (source.type === PropertyType.json || source.type === PropertyType.keyValue) {
-    if (expression.jsonText === true) throw new RxDBError(`原生 JSON 来源 ${expression.property} 不能标记为 JSON 文本`);
+    if (expression.jsonText === true)
+      throw new AiaoRxError(`原生 JSON 来源 ${expression.property} 不能标记为 JSON 文本`);
     return source;
   }
-  throw new RxDBError(`存储表达式来源 ${expression.property} 必须是 JSON 属性或显式 jsonText: true 的字符串列`);
+  throw new AiaoRxError(`存储表达式来源 ${expression.property} 必须是 JSON 属性或显式 jsonText: true 的字符串列`);
 };
 
 const sqliteScalarSql = (column: string, expression: JsonScalarStorageExpression): string => {
@@ -113,7 +114,7 @@ export const compileStorageExpression = (
   expression: StorageExpression,
   dialect: StorageDialect
 ): CompiledStorageExpression => {
-  if (dialect !== 'sqlite' && dialect !== 'postgres') throw new RxDBError(`不支持的存储方言：${String(dialect)}`);
+  if (dialect !== 'sqlite' && dialect !== 'postgres') throw new AiaoRxError(`不支持的存储方言：${String(dialect)}`);
   const declaration = expressionOf(expression);
   const source = sourceOf(metadata, declaration);
   const column = quoteSqlIdentifier(source.columnName);

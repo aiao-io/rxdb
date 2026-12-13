@@ -29,7 +29,7 @@ export class Preferences {
   private readonly errors = inject(ErrorHandler);
   private readonly rows = signal<ReadonlyMap<string, SystemPreference>>(new Map());
   private readonly external = new Subject<readonly string[]>();
-  /** 每个键最近一次与库对过的值（JSON 文本）。不能拿 `rows` 里的实体比：RxDB 会按别的标签页的事件就地改它们。 */
+  /** 每个键最近一次与库对过的值（JSON 文本）。不能拿 `rows` 里的实体比：AiaoRx 会按别的标签页的事件就地改它们。 */
   private known = new Map<string, string>();
   private queue: Promise<unknown> = Promise.resolve();
 

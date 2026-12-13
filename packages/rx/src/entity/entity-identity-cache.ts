@@ -5,7 +5,7 @@
  * 与普通 Map 的唯一区别：持有的是 {@link WeakRef}，缓存本身不构成保活理由。
  */
 
-import { RxDBEntityId } from './entity.interface.js';
+import { AiaoRxEntityId } from './entity.interface.js';
 
 /**
  * 触发死槽扫描的最小槽位数
@@ -37,7 +37,7 @@ export const ENTITY_IDENTITY_CACHE_SWEEP_FLOOR = 512;
  * 槽位总数翻倍时扫一遍（阈值随存活规模上浮，摊还 O(1)）。
  */
 export class EntityIdentityCache<V extends object> {
-  readonly #refs = new Map<RxDBEntityId, WeakRef<V>>();
+  readonly #refs = new Map<AiaoRxEntityId, WeakRef<V>>();
 
   #sweepAt = ENTITY_IDENTITY_CACHE_SWEEP_FLOOR;
 
@@ -65,7 +65,7 @@ export class EntityIdentityCache<V extends object> {
    * @param id - 实体 id
    * @returns 实例；已被回收或从未缓存时返回 `undefined`
    */
-  get(id: RxDBEntityId): V | undefined {
+  get(id: AiaoRxEntityId): V | undefined {
     const entity = this.#refs.get(id)?.deref();
     // 读到死槽就顺手删掉：反正已经付了一次查找的钱
     if (entity === undefined) this.#refs.delete(id);
@@ -77,7 +77,7 @@ export class EntityIdentityCache<V extends object> {
    *
    * @param id - 实体 id
    */
-  has(id: RxDBEntityId): boolean {
+  has(id: AiaoRxEntityId): boolean {
     return this.get(id) !== undefined;
   }
 
@@ -87,7 +87,7 @@ export class EntityIdentityCache<V extends object> {
    * @param id - 实体 id
    * @param entity - 实体实例
    */
-  set(id: RxDBEntityId, entity: V): void {
+  set(id: AiaoRxEntityId, entity: V): void {
     this.#refs.set(id, new WeakRef(entity));
     this.#sweep_if_needed();
   }
@@ -97,7 +97,7 @@ export class EntityIdentityCache<V extends object> {
    *
    * @param id - 实体 id
    */
-  delete(id: RxDBEntityId): void {
+  delete(id: AiaoRxEntityId): void {
     this.#refs.delete(id);
   }
 

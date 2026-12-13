@@ -16,7 +16,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
   describe(`BOM ECN可达性 [${backend}]`, () => {
     it('draft新增立即入并集；发布和改期零DML；取消实际删除才退出', async () => {
       await withReachFixture(backend, async fixture => {
-        const db = fixture.adapter.rxdb;
+        const db = fixture.adapter.rx;
         const original = await fixture.add('A', 'B');
         await fixture.add('C', 'D');
         const line = await firstValueFrom(db.entityManager.getRepository(BomLine).get(original.lineId as UUID));
@@ -88,7 +88,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
 
     it('draft ECN反向边在发布前即拒绝，撤回已接受发生项同步退出并集', async () => {
       await withReachFixture(backend, async fixture => {
-        const db = fixture.adapter.rxdb;
+        const db = fixture.adapter.rx;
         const original = await fixture.add('A', 'B');
         const line = await firstValueFrom(db.entityManager.getRepository(BomLine).get(original.lineId as UUID));
         const header = await firstValueFrom(db.entityManager.getRepository(BomHeader).get(line.headerId as UUID));

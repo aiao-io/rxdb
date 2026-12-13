@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { CdkPortal } from '@angular/cdk/portal';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, viewChild } from '@angular/core';
@@ -112,7 +112,7 @@ import { bucketLabel } from './catalog-view';
                 裁决，客户端改不了；同步规则只在这些区里挑行。
               </p>
               <p class="text-base-content/60 text-xs" data-testid="catalog-grants-note">
-                角色来自引擎的授权快照 <code>rxdb.grants</code>：Supabase 适配器读服务端
+                角色来自引擎的授权快照 <code>rx.grants</code>：Supabase 适配器读服务端
                 <code>rxdb_caller_grants()</code>，连接时与每轮同步时刷新，存进本地库，离线沿用上次的快照。
                 管理员能改本租户的商品、调整成员权限，员工只能同步与浏览。
               </p>
@@ -153,7 +153,7 @@ export default class CatalogPage implements OnInit {
   constructor() {
     const writes = inject(CatalogLocalWrites);
     // 撤销、重做只作用于商品，不会撤到 Todo 与订单（US-034）；访客与不在租户里的身份没有写入口，原因交给顶栏
-    const history = inject(RxDB).versionManager.history(CatalogItem);
+    const history = inject(AiaoRx).versionManager.history(CatalogItem);
     registerPageWorkbench({
       title: '商品目录',
       scopeLabel: '本页：商品',

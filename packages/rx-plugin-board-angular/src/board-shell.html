@@ -73,8 +73,8 @@
           @if (s.error; as message) {
             <p class="rxb-shell-error" data-testid="app-error" role="alert">{{ message }}</p>
           }
-          @if (s.rxdb; as db) {
-            <board-view [exportBackup]="downloadBackup" [rxdb]="db" />
+          @if (s.rx; as db) {
+            <board-view [exportBackup]="downloadBackup" [rx]="db" />
           }
         </div>
       }

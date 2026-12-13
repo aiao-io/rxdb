@@ -1,9 +1,9 @@
 import { AsyncQueueExecutor, EventDispatcher, get } from '@aiao/utils';
+import type { SqliteClientLike } from './AiaoRxAdapterSqliteBase.js';
 import { describeSqliteDatabase } from './backup/sqlite-blank-database.js';
 import { executeOo1Helper } from './execute_oo1_helper.js';
 import { FTS_BIGRAM_SQL_FUNCTION, indexTextForFts } from './fts5/cjk-bigram.js';
 import type { Oo1Database, Oo1Static } from './oo1-types.js';
-import type { SqliteClientLike } from './RxDBAdapterSqliteBase.js';
 import { SQLiteChangeType } from './sqlite-backend.interface.js';
 import {
   type ChangeRecordEvent,
@@ -18,7 +18,7 @@ import {
 } from './sqlite-client.utils.js';
 import type { SqliteChangeEvent, SQLiteCompatibleType, SqliteResult } from './sqlite-core.interface.js';
 import type { SqliteBlankDatabase } from './sqlite-core.types.js';
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /**
  * `Oo1ClientBase` 派发的事件签名表，供 EventDispatcher 类型推断。
@@ -223,14 +223,14 @@ export abstract class Oo1ClientBase<TLoadOptions extends Oo1ClientLoadOptions = 
    * @param sql - SQL 语句
    * @param bindings - 绑定参数
    * @returns 执行结果
-   * @throws {RxDBAdapterSqliteError} 客户端已断开，或尚未 `init` 完成
+   * @throws {AiaoRxAdapterSqliteError} 客户端已断开，或尚未 `init` 完成
    */
   async execute(sql: string, bindings?: SQLiteCompatibleType[]): Promise<SqliteResult> {
     if (this.#state === 'disconnected') {
-      throw new RxDBAdapterSqliteError(`${this.clientName} client has been disconnected`);
+      throw new AiaoRxAdapterSqliteError(`${this.clientName} client has been disconnected`);
     }
     if (this.#state !== 'ready') {
-      throw new RxDBAdapterSqliteError(
+      throw new AiaoRxAdapterSqliteError(
         `${this.clientName} client has not been initialized; call init(dbName) and await it before execute()`
       );
     }
@@ -259,7 +259,7 @@ export abstract class Oo1ClientBase<TLoadOptions extends Oo1ClientLoadOptions = 
   #enqueue(sql: string, bindings?: SQLiteCompatibleType[]): Promise<SqliteResult> {
     const queue = this.#queue;
     if (!queue) {
-      throw new RxDBAdapterSqliteError(`${this.clientName} client task queue is unavailable`);
+      throw new AiaoRxAdapterSqliteError(`${this.clientName} client task queue is unavailable`);
     }
     return queue.addTask(() => executeOo1Helper(this.clientName, this.db, sql, bindings));
   }
@@ -271,7 +271,9 @@ export abstract class Oo1ClientBase<TLoadOptions extends Oo1ClientLoadOptions = 
       try {
         const OpfsDb = this.sqlite3.oo1.OpfsDb;
         if (!OpfsDb) {
-          throw new RxDBAdapterSqliteError(`${this.clientName} runtime does not provide an OPFS database constructor`);
+          throw new AiaoRxAdapterSqliteError(
+            `${this.clientName} runtime does not provide an OPFS database constructor`
+          );
         }
         this.db = new OpfsDb(get_persistent_db_file_name(dbName));
       } catch (e) {

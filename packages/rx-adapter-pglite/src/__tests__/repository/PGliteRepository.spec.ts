@@ -1,17 +1,17 @@
-import { getEntityStatus, RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxChange, getEntityStatus, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../index.js';
-import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
+import { AiaoRxAdapterPGlite } from '../../index.js';
+import { AiaoRxAdapterPGliteError } from '../../pglite.utils.js';
 import type { PGliteRepository } from '../../repository/PGliteRepository.js';
 
 describe.sequential('PGliteRepository', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `module-test-repo-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [Todo],
@@ -23,13 +23,13 @@ describe.sequential('PGliteRepository', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('RxDBChange should be created', async () => {
@@ -43,7 +43,7 @@ describe.sequential('PGliteRepository', () => {
     // 删除。
     await todo.remove();
     const result = await firstValueFrom(
-      rxdb.entityManager.getRepository(RxDBChange).findAll({
+      rx.entityManager.getRepository(AiaoRxChange).findAll({
         where: {
           combinator: 'and',
           rules: []
@@ -56,7 +56,7 @@ describe.sequential('PGliteRepository', () => {
   it('get throws when the entity id is missing', async () => {
     const repo = adapter.getRepository<typeof Todo, PGliteRepository<typeof Todo>>(Todo);
     const missingId = '00000000-0000-0000-0000-000000000001';
-    await expect(repo.get(missingId)).rejects.toBeInstanceOf(RxdbAdapterPGliteError);
+    await expect(repo.get(missingId)).rejects.toBeInstanceOf(AiaoRxAdapterPGliteError);
     await expect(repo.get(missingId)).rejects.toThrow(/not found/);
   });
 
@@ -78,7 +78,7 @@ describe.sequential('PGliteRepository', () => {
     todo.title = 'unsaved';
     getEntityStatus(todo).local = false;
 
-    await expect(repo.remove(todo)).rejects.toBeInstanceOf(RxdbAdapterPGliteError);
+    await expect(repo.remove(todo)).rejects.toBeInstanceOf(AiaoRxAdapterPGliteError);
     await expect(repo.remove(todo)).rejects.toThrow(/not saved local/);
   });
 

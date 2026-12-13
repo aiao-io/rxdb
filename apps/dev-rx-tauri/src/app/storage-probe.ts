@@ -35,10 +35,10 @@ export interface StorageProbeMeta {
 }
 
 /**
- * {@link probeStorage} 用得到的那一小块 `rxdb.storage` 表面。
+ * {@link probeStorage} 用得到的那一小块 `rx.storage` 表面。
  *
  * @remarks
- * 写成窄接口而不是 `RxdbFileStorage`，与 `LaunchRecordDatabase` 同一个尺度：
+ * 写成窄接口而不是 `AiaoRxFileStorage`，与 `LaunchRecordDatabase` 同一个尺度：
  * 单测里造一份内存替身就够，不必为了跑一条探针把整个存储插件连同后端一起立起来。
  */
 export interface StorageProbeSurface {
@@ -96,7 +96,7 @@ export const sha256Hex = async (bytes: Uint8Array<ArrayBuffer>): Promise<string>
 /**
  * 幂等地过一遍文件存储：不存在就写一份，然后读回来校验并算摘要。
  *
- * @param storage - 已连接的 `rxdb.storage`
+ * @param storage - 已连接的 `rx.storage`
  * @returns 摘要、字节数，以及本次启动之前文件是否已存在
  * @throws 读回的内容与写下去的对不上时抛出；调用方（`startLocalDatabase`）把它落成
  *   自检报告里的失败原因

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableMenuLarge, SortableMenuSimple } from '@aiao/rx-test/entities';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,11 +65,11 @@ const asMenuLarge = (menu: TestMenu): SortableMenuLarge =>
   Object.assign({ hasChildren: false } as SortableMenuLarge, menu);
 
 /** 在组件作用域里创建懒加载 store（onMounted 订阅根节点），返回 store 与卸载函数。 */
-const mountLazyStore = (rxdb: RxDB, dataSource?: Parameters<typeof useTreeMenuLazyStore>[1]) => {
+const mountLazyStore = (rx: AiaoRx, dataSource?: Parameters<typeof useTreeMenuLazyStore>[1]) => {
   const stores: Array<ReturnType<typeof useTreeMenuLazyStore>> = [];
   const app = createApp({
     setup() {
-      stores.push(useTreeMenuLazyStore(rxdb, dataSource));
+      stores.push(useTreeMenuLazyStore(rx, dataSource));
       return () => null;
     }
   });
@@ -88,8 +88,8 @@ describe('tree menu contracts', () => {
   });
 
   it('keeps simple and virtual stores on the same search contract', () => {
-    const simple = useTreeMenuStore(ref(menus.map(asMenuSimple)), {} as RxDB);
-    const virtual = useTreeMenuVirtualStore(ref(menus.map(asMenuLarge)), {} as RxDB);
+    const simple = useTreeMenuStore(ref(menus.map(asMenuSimple)), {} as AiaoRx);
+    const virtual = useTreeMenuVirtualStore(ref(menus.map(asMenuLarge)), {} as AiaoRx);
 
     simple.setSearchKeyword('target');
     virtual.setSearchKeyword('target');
@@ -104,7 +104,7 @@ describe('tree menu contracts', () => {
       observeChildMenus: () => of([]),
       observeRootMenus: () => of([])
     };
-    const { store, unmount } = mountLazyStore({} as RxDB, dataSource);
+    const { store, unmount } = mountLazyStore({} as AiaoRx, dataSource);
 
     store.setSearchKeyword('target');
 
@@ -127,7 +127,7 @@ describe('tree menu contracts', () => {
         observeChildMenus: () => of([]),
         observeRootMenus: () => of([P, X])
       };
-      const mounted = mountLazyStore({} as RxDB, dataSource);
+      const mounted = mountLazyStore({} as AiaoRx, dataSource);
       const reorder = vi.fn(async () => undefined);
       const dragDrop = useDragDrop<SortableMenuLarge>(mounted.store.dragNodes, {
         repository: { reorder },
@@ -205,7 +205,7 @@ describe('树菜单显示顺序 = 查询顺序', () => {
     };
     const a = asMenuLarge({ id: ROOT_ID, parentId: null, sortOrder: 'a', title: 'A' });
     const b = asMenuLarge({ id: OTHER_ID, parentId: null, sortOrder: 'b', title: 'B' });
-    const { store, unmount } = mountLazyStore({} as RxDB, dataSource);
+    const { store, unmount } = mountLazyStore({} as AiaoRx, dataSource);
 
     roots$.next([a, b]);
     expect(store.treeNodes.value.map(node => node.menu.title)).toEqual(['A', 'B']);
@@ -224,7 +224,7 @@ describe('树菜单显示顺序 = 查询顺序', () => {
     });
     findAll.mockReturnValueOnce(of([parent]));
 
-    const { store, unmount } = mountLazyStore({} as RxDB);
+    const { store, unmount } = mountLazyStore({} as AiaoRx);
     store.toggleExpand(ROOT_ID);
 
     // 根查询 + 子节点查询

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { RxDBBranch, type MergeStrategy } from '@aiao/rx';
+import { AiaoRxBranch, type MergeStrategy } from '@aiao/rx';
 import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
   CommitLogEntry,
@@ -14,7 +14,7 @@ import type {
 import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
 import { useWorkingTree, useWorktrees } from '@aiao/rx-plugin-working-tree-vue';
 import { useI18n } from '@aiao/rx-i18n-vue';
-import { useFindAll, useRxDB } from '@aiao/rx-vue';
+import { useFindAll, useAiaoRx } from '@aiao/rx-vue';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -83,13 +83,13 @@ const COMMIT_REJECTION_TEXT: Record<CommitValidationReason, string> = {
  * `useWorkingTree` 的 TSDoc），每次命令后仍要手动重读；本页发起的写之后都由
  * `refreshStatus()` 兜这一下。
  */
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const tree = useWorkingTree();
 /** 检出位：挂着哪一套（`mounted`）决定当前分支，下拉与对话框经它开、挂、删（US-314 C2） */
 const worktrees = useWorktrees();
 
-const branches = useFindAll(RxDBBranch, {
+const branches = useFindAll(AiaoRxBranch, {
   where: { combinator: 'and', rules: [] },
   orderBy: [{ field: 'createdAt', sort: 'asc' }]
 });
@@ -305,7 +305,7 @@ async function runFetch(): Promise<void> {
   }
 }
 
-/** 切换工作树后重读工作树面板；换挂只更新 RxDB 实例，查询入口不会自行重读。 */
+/** 切换工作树后重读工作树面板；换挂只更新 AiaoRx 实例，查询入口不会自行重读。 */
 async function mountWorktree(id: string): Promise<void> {
   if (pendingWrites.value > 0 || worktreeBusy.value) return;
   worktreeBusy.value = true;
@@ -350,7 +350,7 @@ async function addWorktree(request: { name: string; branchId: string | null }): 
   worktreeBusy.value = true;
   try {
     await worktreeCreation.run(request, {
-      createBranch: branchId => rxdb.versionManager.createBranch(branchId),
+      createBranch: branchId => rx.versionManager.createBranch(branchId),
       add: (branchId, options) => worktrees.add(branchId, options),
       mount: id => worktrees.mount(id)
     });
@@ -428,7 +428,7 @@ function openChangesContextMenu(request: WorkingTreeContextMenuRequest<WorkingTr
  * 点行本身就是切换；合并在分支下拉底部，对比在 History 顶部。被持有的分支（当前分支、主检出位或别的检出位检出着的）删不掉，
  * 没有删除项。
  */
-function openBranchContextMenu(request: { target: RxDBBranch; event: MouseEvent }): void {
+function openBranchContextMenu(request: { target: AiaoRxBranch; event: MouseEvent }): void {
   request.event.preventDefault();
   const branch = request.target;
   const items: WorkingTreeContextMenuItem[] = [
@@ -767,7 +767,7 @@ function selectCommit(entry: CommitLogEntry): void {
  */
 async function openNewBranch(): Promise<void> {
   try {
-    const { entries } = await rxdb.workingTree.listCommits({ limit: 1 });
+    const { entries } = await rx.workingTree.listCommits({ limit: 1 });
     const head = entries[0];
     if (head === undefined) {
       showToast('error', `${activeBranch.value} has no commits to base a branch on yet.`);
@@ -905,7 +905,7 @@ async function removeBranch(branchId: string): Promise<void> {
   pendingWrites.value++;
   try {
     try {
-      await rxdb.versionManager.removeBranch(branchId);
+      await rx.versionManager.removeBranch(branchId);
       branchMenuOpen.value = false;
       // 删的正是 History 里在对比的那条：对比没有对象了，回到历史
       if (historyCompare.value?.branchId === branchId) clearCompare();
@@ -935,7 +935,7 @@ async function handleConfirmRequest(): Promise<void> {
 function loadMergePreview(sourceBranchId: string, strategy: MergeStrategy): void {
   const request = ++mergePreviewRequest;
   mergePreview.value = { phase: 'loading' };
-  void rxdb.versionManager.previewMerge(sourceBranchId, { strategy }).then(
+  void rx.versionManager.previewMerge(sourceBranchId, { strategy }).then(
     value => {
       if (request === mergePreviewRequest) mergePreview.value = { phase: 'success', value };
     },
@@ -1000,7 +1000,7 @@ async function executeMerge(): Promise<void> {
     if (!dialog || dialog.sourceBranchId === null) return;
     mergeError.value = null;
     try {
-      const result = await rxdb.versionManager.mergeBranch(dialog.sourceBranchId, {
+      const result = await rx.versionManager.mergeBranch(dialog.sourceBranchId, {
         strategy: dialog.strategy,
         deleteSource: dialog.deleteSource
       });
@@ -1027,7 +1027,7 @@ async function executeMerge(): Promise<void> {
 function compareWith(branchId: string): void {
   const request = ++compareRequest;
   historyCompare.value = { branchId, comparison: { phase: 'loading' } };
-  void rxdb.versionManager.compareBranches(activeBranch.value, branchId).then(
+  void rx.versionManager.compareBranches(activeBranch.value, branchId).then(
     value => {
       if (request === compareRequest) historyCompare.value = { branchId, comparison: { phase: 'success', value } };
     },
@@ -1159,7 +1159,7 @@ function clampAsideWidth(width: number): number {
                 @click="closeRepoMenu"
                 to="/home"
               >
-                Back to RxDB Demo
+                Back to AiaoRX Demo
               </RouterLink>
             </div>
           </template>

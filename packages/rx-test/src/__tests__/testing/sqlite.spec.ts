@@ -16,7 +16,7 @@ describe('cleanupSqliteTestAdapter', () => {
 
     await cleanupSqliteTestAdapter(
       {
-        rxdb: { entityManager },
+        rx: { entityManager },
         cleanAllCache,
         transaction: async callback =>
           callback({
@@ -212,7 +212,7 @@ describe('cleanupSqliteTestAdapter', () => {
     await expect(
       cleanupSqliteTestAdapter(
         {
-          rxdb: {
+          rx: {
             entityManager: {
               cleanAllCache: async () => {
                 events.push('entity-cache');
@@ -305,7 +305,7 @@ type TxWithSaveMany = {
 };
 
 describe('cleanupSqliteTestAdapter 初始行回放', () => {
-  // 清库要回到的是**新库形态**，而新库形态由 `RxDB.createTables()` 定义：main 分支行
+  // 清库要回到的是**新库形态**，而新库形态由 `AiaoRx.createTables()` 定义：main 分支行
   // **加上**每个系统能力贡献的初始行。逐表 DELETE 把后半截一并清掉了，补回来的时机
   // 卡得很死，两头都不能挪：
   //

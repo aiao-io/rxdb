@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
   Attribute,
   AttributeValue,
@@ -14,15 +14,15 @@ import {
 } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 
 describe('Shop Entity PGlite Adapter Tests', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   const dbName = `shop-${Date.now()}`;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...ENTITIES],
@@ -34,18 +34,18 @@ describe('Shop Entity PGlite Adapter Tests', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
     // 清理资源
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 

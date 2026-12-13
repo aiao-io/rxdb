@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   storageExpressionIdentity,
   storageGeneratedExpressions,
@@ -44,7 +44,7 @@ describe('托管存储目录的语义比对', () => {
     `CASE WHEN "ext" = 'x' THEN 'y' ELSE NULL`,
     `"ext"; DROP TABLE "item"`
   ])('目录中的未知或残缺表达式拒绝验真：%s', sql => {
-    expect(() => storageExpressionIdentity(sql)).toThrow(RxDBError);
+    expect(() => storageExpressionIdentity(sql)).toThrow(AiaoRxError);
   });
 
   it('索引列清单不被 JSON 字面键中的逗号或嵌套函数拆开', () => {
@@ -71,11 +71,11 @@ describe('托管存储目录的语义比对', () => {
     `CREATE TABLE "item" ("gc_hot" TEXT GENERATED ALWAYS AS (json_extract("ext", '$.x'))`,
     `CREATE TABLE "item" ("gc_hot" TEXT GENERATED ALWAYS AS 'not-expression')`
   ])('不完整的生成列表定义明确拒绝：%s', sql => {
-    expect(() => storageGeneratedExpressions(sql)).toThrow(RxDBError);
+    expect(() => storageGeneratedExpressions(sql)).toThrow(AiaoRxError);
   });
 
   it.each(['CREATE INDEX broken', 'CREATE INDEX "sx_x" ON "item" ("id"'])('不完整索引目录明确拒绝：%s', sql => {
-    expect(() => storageIndexExpressions(sql)).toThrow(RxDBError);
+    expect(() => storageIndexExpressions(sql)).toThrow(AiaoRxError);
   });
 
   it('DDL 使用两端生成模式与托管索引范围，旧普通索引不混入高级索引', () => {

@@ -1,16 +1,16 @@
 import { PropertyType, RelationKind, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rx';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { generateEntityRules } from '../generators/entity-rules.js';
 import { buildRules } from '../generators/RepositoryGeneratorBase.js';
 
-const requireMetadata = (generator: RxDBClientGenerator, entityName: string, namespace: string): EntityMetadata => {
+const requireMetadata = (generator: AiaoRxClientGenerator, entityName: string, namespace: string): EntityMetadata => {
   const metadata = generator.getMetadata(entityName, namespace);
   if (!metadata) throw new Error(`${namespace}.${entityName} metadata not found`);
   return metadata;
 };
 
-const addEntity = (generator: RxDBClientGenerator, options: EntityMetadataOptions): EntityMetadata => {
+const addEntity = (generator: AiaoRxClientGenerator, options: EntityMetadataOptions): EntityMetadata => {
   generator.addEntity(options);
   return requireMetadata(generator, options.name, options.namespace ?? 'public');
 };
@@ -20,11 +20,11 @@ describe('generator_entity_rules - EXISTS Rules', () => {
     process.setMaxListeners(0);
   });
 
-  let generator: RxDBClientGenerator;
+  let generator: AiaoRxClientGenerator;
   let menuMetadata: EntityMetadata;
 
   beforeEach(() => {
-    generator = new RxDBClientGenerator({ relationQueryDeep: 2 });
+    generator = new AiaoRxClientGenerator({ relationQueryDeep: 2 });
     menuMetadata = addEntity(generator, {
       name: 'Menu',
       namespace: 'test',
@@ -90,10 +90,10 @@ describe('generator_entity_rules - EXISTS Rules', () => {
 });
 
 describe('generator_entity_rules - 多种关系类型的 EXISTS 规则', () => {
-  let generator: RxDBClientGenerator;
+  let generator: AiaoRxClientGenerator;
 
   beforeEach(() => {
-    generator = new RxDBClientGenerator({ relationQueryDeep: 2 });
+    generator = new AiaoRxClientGenerator({ relationQueryDeep: 2 });
   });
 
   it('应该为 MANY_TO_ONE 关系生成 EXISTS 规则', () => {
@@ -290,10 +290,10 @@ describe('build_rules - EXISTS 规则类型生成', () => {
 });
 
 describe('generator_entity_rules - 边界场景和循环引用', () => {
-  let generator: RxDBClientGenerator;
+  let generator: AiaoRxClientGenerator;
 
   beforeEach(() => {
-    generator = new RxDBClientGenerator({ relationQueryDeep: 2 });
+    generator = new AiaoRxClientGenerator({ relationQueryDeep: 2 });
   });
 
   it('应该处理自引用关系（循环引用）', () => {
@@ -337,7 +337,7 @@ describe('generator_entity_rules - 边界场景和循环引用', () => {
   });
 
   it('应该在达到 relationQueryDeep 限制时停止递归', () => {
-    generator = new RxDBClientGenerator({ relationQueryDeep: 1 });
+    generator = new AiaoRxClientGenerator({ relationQueryDeep: 1 });
     const menuMetadata = addEntity(generator, {
       name: 'Menu',
       namespace: 'test',
@@ -454,7 +454,7 @@ describe('generator_entity_rules - 边界场景和循环引用', () => {
 
 describe('generator_entity_rules - nested foreign keys', () => {
   it('prefixes nested foreign keys and supplies their related id value type', () => {
-    const generator = new RxDBClientGenerator({ relationQueryDeep: 2 });
+    const generator = new AiaoRxClientGenerator({ relationQueryDeep: 2 });
     addEntity(generator, {
       name: 'Company',
       namespace: 'public',

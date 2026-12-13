@@ -1,11 +1,11 @@
 import {
   advancedIndexesOf,
+  AiaoRxConstraintDriftError,
   compileAdvancedIndex,
   compileGeneratedColumn,
   generatedColumnsOf,
   getEntityMetadata,
   getEntityStorageMetadata,
-  RxDBConstraintDriftError,
   type EntityStorageOverride,
   type MigrationType,
   type TransactionExecutor
@@ -187,7 +187,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       }
       await expect(
         createBomTestAdapter(backend, BOM_ENTITIES, { dbName, persistent: true, entityStorage: declarations })
-      ).rejects.toBeInstanceOf(RxDBConstraintDriftError);
+      ).rejects.toBeInstanceOf(AiaoRxConstraintDriftError);
       const migration = measureMigration(
         createBomExtStorageMigration('023-audited-storage', dialect, declarations),
         backend
@@ -351,8 +351,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           },
           (cause: unknown) => cause
         );
-        expect(failure).toBeInstanceOf(RxDBConstraintDriftError);
-        const drift = failure as RxDBConstraintDriftError;
+        expect(failure).toBeInstanceOf(AiaoRxConstraintDriftError);
+        const drift = failure as AiaoRxConstraintDriftError;
         expect({ missing: drift.missing, extra: drift.extra, changed: drift.changed }).toEqual({
           missing: [],
           extra: [],

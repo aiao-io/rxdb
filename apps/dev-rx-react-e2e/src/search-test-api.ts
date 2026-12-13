@@ -48,7 +48,7 @@ export interface SearchPageReadyOptions {
  * | `search.a11y` | 再加 `search-seed-count` 含 `文章` |
  *
  * **顺带查出一件比重复更严重的事**：那句 `header p` 含 `articles` 等的是
- * `"Seeded articles and comments from the current RxDB only."` ——
+ * `"Seeded articles and comments from the current AiaoRx only."` ——
  * **一句写死在初始渲染里的静态文案**。它看着像"等种子数据就位"，实际**什么都没等**。
  * 真正的种子信号是 `search-seed-count`（从"加载中…"变成"文章 N"）。
  *

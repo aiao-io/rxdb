@@ -5,8 +5,8 @@
  * 与 React / Vue 的同名测试逐条对齐：同名方法、同名状态字段、同一组相位、同一个 `mounted`。
  * 只有容器形态不同 —— Angular 是 `Signal`。桩取自核心包的 `createWorktreeHookStubs()`。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rx-angular';
+import { WorktreeTableSet, type AiaoRx } from '@aiao/rx';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rx-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rx-plugin-working-tree/testing';
 import {
@@ -20,10 +20,10 @@ import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useWorktrees } from '../use-worktrees';
 
-const createFixture = (rxdb?: RxDB) => {
+const createFixture = (rx?: AiaoRx) => {
   const stubs = createWorktreeHookStubs();
   TestBed.configureTestingModule({
-    providers: [provideZonelessChangeDetection(), provideRxDB(rxdb ?? stubs.rxdb)]
+    providers: [provideZonelessChangeDetection(), provideAiaoRx(rx ?? stubs.rx)]
   });
   return { ...stubs, worktrees: () => TestBed.runInInjectionContext(() => useWorktrees()) };
 };
@@ -124,12 +124,12 @@ describe('useWorktrees', () => {
     const { worktrees } = createFixture({
       workingTree: { checkouts },
       worktreeTableSet$: new Subject()
-    } as unknown as RxDB);
+    } as unknown as AiaoRx);
     expect(() => worktrees()).toThrow(/worktreeTableSet\$/);
   });
 
   it('库没装工作树插件：抛错', () => {
-    const { worktrees } = createFixture({} as RxDB);
+    const { worktrees } = createFixture({} as AiaoRx);
     expect(() => worktrees()).toThrow(/workingTree\.checkouts/);
   });
 });

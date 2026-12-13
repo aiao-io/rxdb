@@ -9,6 +9,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { cloneEntityClasses } from '../../entity/clone-entity-classes.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
@@ -19,7 +20,6 @@ import {
   type EntityRelationManyToManyMetadata
 } from '../../entity/metadata-options.interface.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
 
 @Entity({
   name: 'CloneM2MArticle',
@@ -37,10 +37,10 @@ class CloneM2MArticle extends EntityBase {}
 })
 class CloneM2MTag extends EntityBase {}
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
-const initDatabase = (dbName: string, entities: EntityType[]): RxDB => {
-  const database = new RxDB({ dbName, entities, sync: { local: { adapter: 'clone-m2m' }, type: SyncType.None } });
+const initDatabase = (dbName: string, entities: EntityType[]): AiaoRx => {
+  const database = new AiaoRx({ dbName, entities, sync: { local: { adapter: 'clone-m2m' }, type: SyncType.None } });
   databases.push(database);
   database.init();
   database.schemaManager.init();

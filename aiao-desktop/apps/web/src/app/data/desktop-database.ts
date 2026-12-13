@@ -1,7 +1,7 @@
-import { getEntityMetadata, RxDB, SyncType, type IRxDBAdapter } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type IAiaoRxAdapter } from '@aiao/rx';
 import type { SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
-import { createOpfsStorageFilesystem, rxDBPluginStorage, type StorageFilesystem } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginStorage, createOpfsStorageFilesystem, type StorageFilesystem } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 import { USER_PROFILE } from '../shared/user-profile';
@@ -69,10 +69,10 @@ async function prepareBrowserSqliteOptions(baseHref: string): Promise<SqliteOpti
   return { ...options, wasmUrl };
 }
 
-const GUARDS = new WeakMap<RxDB, SchemaGuard>();
-const TABS = new WeakMap<RxDB, TabSync>();
-const LOCATIONS = new WeakMap<RxDB, DesktopLocationGuard>();
-const BACKENDS = new WeakMap<RxDB, DesktopNativeBackend>();
+const GUARDS = new WeakMap<AiaoRx, SchemaGuard>();
+const TABS = new WeakMap<AiaoRx, TabSync>();
+const LOCATIONS = new WeakMap<AiaoRx, DesktopLocationGuard>();
+const BACKENDS = new WeakMap<AiaoRx, DesktopNativeBackend>();
 
 const BROWSER_BACKEND = {
   kind: 'browser',
@@ -86,7 +86,7 @@ export interface DesktopNativeBackend {
   readonly name: 'sqlite-tauri';
   readonly selectionStorage: WorkspaceSelectionStorage;
   readonly startupProblem?: DataProblem;
-  adapter(database: RxDB, schema: SchemaGuard, location: DesktopLocationGuard): Promise<IRxDBAdapter>;
+  adapter(database: AiaoRx, schema: SchemaGuard, location: DesktopLocationGuard): Promise<IAiaoRxAdapter>;
   filesystem(root: string): StorageFilesystem;
   workspacePath(): Promise<string>;
   saveBackup(archive: Blob): Promise<boolean>;
@@ -94,13 +94,13 @@ export interface DesktopNativeBackend {
   erase(): Promise<void>;
 }
 
-export function desktopBackendOf(rxdb: RxDB): DesktopNativeBackend | typeof BROWSER_BACKEND {
-  return BACKENDS.get(rxdb) ?? BROWSER_BACKEND;
+export function desktopBackendOf(rx: AiaoRx): DesktopNativeBackend | typeof BROWSER_BACKEND {
+  return BACKENDS.get(rx) ?? BROWSER_BACKEND;
 }
 
-export function locationGuardOf(rxdb: RxDB): DesktopLocationGuard {
-  const guard = LOCATIONS.get(rxdb);
-  if (!guard) throw new Error('这个 RxDB 实例不是 createDesktopDatabase 建的，没有活动存储守卫');
+export function locationGuardOf(rx: AiaoRx): DesktopLocationGuard {
+  const guard = LOCATIONS.get(rx);
+  if (!guard) throw new Error('这个 AiaoRx 实例不是 createDesktopDatabase 建的，没有活动存储守卫');
   return guard;
 }
 
@@ -113,9 +113,9 @@ export interface DesktopDatabaseOptions {
 }
 
 /** 桌面库的写前守卫；只有 {@link createDesktopDatabase} 建出来的库才有。 */
-export function schemaGuardOf(rxdb: RxDB): SchemaGuard {
-  const guard = GUARDS.get(rxdb);
-  if (!guard) throw new Error('这个 RxDB 实例不是 createDesktopDatabase 建的，没有写前守卫');
+export function schemaGuardOf(rx: AiaoRx): SchemaGuard {
+  const guard = GUARDS.get(rx);
+  if (!guard) throw new Error('这个 AiaoRx 实例不是 createDesktopDatabase 建的，没有写前守卫');
   return guard;
 }
 
@@ -123,9 +123,9 @@ export function schemaGuardOf(rxdb: RxDB): SchemaGuard {
  * 桌面库的跨标签页协调（ADESK-US-105）：独占锁与变更广播。同一个来源的多个标签页各持一条到同一个 OPFS 库文件的连接，
  * 写之前的「读了再写」靠它排队，写完靠它通知别的标签页。只有 {@link createDesktopDatabase} 建出来的库才有。
  */
-export function tabSyncOf(rxdb: RxDB): TabSync {
-  const tabs = TABS.get(rxdb);
-  if (!tabs) throw new Error('这个 RxDB 实例不是 createDesktopDatabase 建的，没有跨标签页协调');
+export function tabSyncOf(rx: AiaoRx): TabSync {
+  const tabs = TABS.get(rx);
+  if (!tabs) throw new Error('这个 AiaoRx 实例不是 createDesktopDatabase 建的，没有跨标签页协调');
   return tabs;
 }
 
@@ -133,49 +133,49 @@ export function tabSyncOf(rxdb: RxDB): TabSync {
  * 桌面的本地库：系统设置、磁盘目录树与各内置应用的数据都在这里；文件体交给同一运行时的 storage 后端。
  * 返回已 `init()`、尚未连接的实例，由 {@link DesktopData} 连接并写入初始数据。
  */
-export function createDesktopDatabase(baseHref: string, options: DesktopDatabaseOptions = {}): RxDB {
+export function createDesktopDatabase(baseHref: string, options: DesktopDatabaseOptions = {}): AiaoRx {
   const guard = new SchemaGuard();
   const location = new DesktopLocationGuard(options.selectionStorage, options.location);
   const backend = options.native ?? BROWSER_BACKEND;
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: location.location.databaseName,
     context: { userId: USER_PROFILE.shortName },
     entities: [...DESKTOP_ENTITIES],
     sync: { local: { adapter: backend.name }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginTree).use(rxDBPluginStorage, {
+  rx.use(aiaoRxPluginTree).use(aiaoRxPluginStorage, {
     rootDir: location.location.filesRoot,
     ...(backend.kind === 'tauri' ? { filesystem: backend.filesystem } : {})
   });
   if (backend.kind === 'tauri') {
-    BACKENDS.set(rxdb, backend);
-    rxdb.adapter(backend.name, db => backend.adapter(db, guard, location));
+    BACKENDS.set(rx, backend);
+    rx.adapter(backend.name, db => backend.adapter(db, guard, location));
   } else {
-    rxdb.adapter(backend.name, async db => {
+    rx.adapter(backend.name, async db => {
       const [{ DesktopSqliteAdapter }, sqliteOptions] = await (options.browserSqlite ??
         Promise.all([loadDesktopSqlite(), localOptions(baseHref, options)]));
       return new DesktopSqliteAdapter(db, sqliteOptions, guard, location);
     });
   }
-  GUARDS.set(rxdb, guard);
-  LOCATIONS.set(rxdb, location);
-  TABS.set(rxdb, new TabSync());
-  rxdb.init();
+  GUARDS.set(rx, guard);
+  LOCATIONS.set(rx, location);
+  TABS.set(rx, new TabSync());
+  rx.init();
   if (import.meta.env.DEV) {
     void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
-      getDevToolsConnector().init(rxdb, getEntityMetadata);
+      getDevToolsConnector().init(rx, getEntityMetadata);
     });
   }
-  return rxdb;
+  return rx;
 }
 
-let desktopDatabase: RxDB | undefined;
+let desktopDatabase: AiaoRx | undefined;
 
 /**
- * 页面级单例：provideRxDB 与 provideI18n 的工厂都要拿同一个库实例（i18n 实体必须与桌面实体一起
- * 在 RxDB.init 前注册，两份工厂各自建库会造成实体清单不一致）。首次调用建库，之后原样返回。
+ * 页面级单例：provideAiaoRx 与 provideI18n 的工厂都要拿同一个库实例（i18n 实体必须与桌面实体一起
+ * 在 AiaoRx.init 前注册，两份工厂各自建库会造成实体清单不一致）。首次调用建库，之后原样返回。
  */
-export function getDesktopDatabase(baseHref: string, options: DesktopDatabaseOptions = {}): RxDB {
+export function getDesktopDatabase(baseHref: string, options: DesktopDatabaseOptions = {}): AiaoRx {
   desktopDatabase ??= createDesktopDatabase(baseHref, options);
   return desktopDatabase;
 }

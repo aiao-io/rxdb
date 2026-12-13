@@ -1,13 +1,13 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  type AiaoRxBranchCreationContext,
+  AiaoRxError,
+  type AiaoRxSystemContribution,
   type EntityManager,
   type EntityType,
   InvalidBranchIdError,
-  type LocalRxDBChangeRepository,
-  RxDB,
-  RxDBBranch,
-  type RxDBBranchCreationContext,
-  RxDBError,
-  type RxDBSystemContribution,
+  type LocalAiaoRxChangeRepository,
   SyncType,
   type TransactionExecutor,
   WorktreeTableSet
@@ -31,7 +31,7 @@ type SyncConfigStub = { remote?: { adapter: string } };
 interface BranchRowsCall {
   readonly branchId: string;
   /** 本次调用拿到的执行器**是不是** `create_branch` 那个事务的执行器。 */
-  readonly executor: RxDBBranchCreationContext['executor'];
+  readonly executor: AiaoRxBranchCreationContext['executor'];
   /** 调用发生时，本次事务已经写过多少行——用来判定「排在分支行之后」。 */
   readonly branchRowsWrittenBefore: number;
   /** 上下文里点名的源提交 */
@@ -59,7 +59,7 @@ function createRecordingContribution(
   calls: BranchRowsCall[],
   countCreatedBranches: () => number,
   impl?: () => Promise<void>
-): RxDBSystemContribution {
+): AiaoRxSystemContribution {
   return {
     capability,
     version: 1,
@@ -88,7 +88,7 @@ function createRecordingContribution(
 }
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-create-branch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -107,7 +107,7 @@ describe('create_branch', () => {
   let syncConfig: SyncConfigStub;
   let getRemoteRepositoriesMock: ReturnType<typeof vi.fn>;
   let branchRowsCalls: BranchRowsCall[];
-  let systemContributions: RxDBSystemContribution[];
+  let systemContributions: AiaoRxSystemContribution[];
   let transactionExecutor: TransactionExecutor;
 
   beforeEach(() => {
@@ -134,7 +134,7 @@ describe('create_branch', () => {
     // **按引用**断言贡献方拿到的就是这一个（见下方「执行器同一性」那条）。自己造一份留住它。
     transactionExecutor = createTransactionExecutorStub({
       getRepository: (EntityType: EntityType) => {
-        if ((EntityType as unknown) === RxDBBranch) return mockBranchRepository;
+        if ((EntityType as unknown) === AiaoRxBranch) return mockBranchRepository;
         return mockChangeRepository;
       },
       saveMany: (entities: never[]) => {
@@ -147,7 +147,7 @@ describe('create_branch', () => {
 
     mockVersion = {
       // 没换挂过的实例挂的是主表集：不点名来源时，父分支按它读（US-314 B1.4）
-      rxdb: {
+      rx: {
         config: { sync: syncConfig },
         adapterConnected$: () => of(true),
         entityManager,
@@ -175,7 +175,7 @@ describe('create_branch', () => {
     const existingBranch = { id: 'existing-branch' };
     mockBranchRepository.find.mockResolvedValue([existingBranch]);
 
-    await expect(create_branch(mockVersion, 'existing-branch')).rejects.toThrow(RxDBError);
+    await expect(create_branch(mockVersion, 'existing-branch')).rejects.toThrow(AiaoRxError);
     await expect(create_branch(mockVersion, 'existing-branch')).rejects.toThrow(
       'Branch id (existing-branch) already exists'
     );
@@ -187,7 +187,7 @@ describe('create_branch', () => {
     syncConfig.remote = { adapter: 'supabase' };
     getRemoteRepositoriesMock.mockResolvedValue({ adapter: mockRemoteAdapter });
 
-    await expect(create_branch(mockVersion, 'remote-branch')).rejects.toThrow(RxDBError);
+    await expect(create_branch(mockVersion, 'remote-branch')).rejects.toThrow(AiaoRxError);
     await expect(create_branch(mockVersion, 'remote-branch')).rejects.toThrow(
       'Branch id (remote-branch) already exists on remote'
     );
@@ -213,7 +213,7 @@ describe('create_branch', () => {
     mockBranchRepository.find.mockResolvedValue([]);
     mockChangeRepository.find.mockResolvedValue([{ id: 500, branchId: 'gone' }]);
 
-    await expect(create_branch(mockVersion, 'new-branch', 500)).rejects.toThrow(RxDBError);
+    await expect(create_branch(mockVersion, 'new-branch', 500)).rejects.toThrow(AiaoRxError);
     await expect(create_branch(mockVersion, 'new-branch', 500)).rejects.toThrow('Source branch not found');
   });
 
@@ -221,13 +221,13 @@ describe('create_branch', () => {
     mockBranchRepository.find.mockResolvedValue([]);
     mockChangeRepository.find.mockResolvedValue([]);
 
-    await expect(create_branch(mockVersion, 'feature', 999)).rejects.toThrow(RxDBError);
+    await expect(create_branch(mockVersion, 'feature', 999)).rejects.toThrow(AiaoRxError);
     await expect(create_branch(mockVersion, 'feature', 999)).rejects.toThrow('Change ID (999) not found');
   });
 
   /** 让 create_branch 走到「真的建出分支」那一步：源分支是已激活的 main。 */
   function seedSourceBranch(): void {
-    const main = entityManager.instantiate(RxDBBranch);
+    const main = entityManager.instantiate(AiaoRxBranch);
     main.id = 'main';
     main.activated = true;
     main.local = true;
@@ -320,7 +320,7 @@ describe('create_branch', () => {
 });
 
 describe('write_new_branch', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let branchRepository: { create: ReturnType<typeof vi.fn> };
   let executor: TransactionExecutor;
   let calls: BranchRowsCall[];
@@ -329,18 +329,18 @@ describe('write_new_branch', () => {
     calls = [];
     branchRepository = { create: vi.fn(async (entity: object) => entity) };
     executor = createTransactionExecutorStub({ getRepository: () => branchRepository });
-    rxdb = {
+    rx = {
       entityManager: createEntityManager(),
       systemContributions: [
         createRecordingContribution('alpha', calls, () => branchRepository.create.mock.calls.length)
       ]
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
   });
 
   // 从提交建分支（US-314）的分叉点由调用方按那个提交记下的位置给出，`(feature, null)` 这种
   // 「停在 feature 自己的分叉点上」的位置 `createBranch(id, fromChangeId)` 表达不了，所以这里收显式的两个值
   it('分支行按给定的父分支与分叉点写下，点名的提交原样交给贡献方', async () => {
-    const branch = await write_new_branch(rxdb, executor, {
+    const branch = await write_new_branch(rx, executor, {
       branchId: 'from-commit',
       parentId: 'feature',
       fromChangeId: null,
@@ -384,7 +384,7 @@ describe('assert_branch_id_free_on_remote', () => {
   ) => {
     const getRemoteRepositories = vi.fn().mockResolvedValue({ adapter: branchExists ? { branchExists } : {} });
     const version = {
-      rxdb: { config: { sync: { remote } }, adapterConnected$: () => of(connected) },
+      rx: { config: { sync: { remote } }, adapterConnected$: () => of(connected) },
       getRemoteRepositories
     } as unknown as VersionManager;
     return { version, getRemoteRepositories };
@@ -420,13 +420,13 @@ describe('assert_branch_id_free_on_remote', () => {
 describe('get_current_branch_last_change', () => {
   let mockChangeRepository: FindRepositoryMock;
   /** 改签名后它只收仓库：属于哪个事务由调用方决定，它自己不再去 `getLocalRepositories()`。 */
-  let changeRepository: LocalRxDBChangeRepository;
+  let changeRepository: LocalAiaoRxChangeRepository;
 
   beforeEach(() => {
     mockChangeRepository = {
       find: vi.fn()
     };
-    changeRepository = mockChangeRepository as unknown as LocalRxDBChangeRepository;
+    changeRepository = mockChangeRepository as unknown as LocalAiaoRxChangeRepository;
   });
 
   it('should get last change from specific branch', async () => {

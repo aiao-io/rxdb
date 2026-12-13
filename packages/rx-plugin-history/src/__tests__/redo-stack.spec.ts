@@ -1,4 +1,4 @@
-import type { HistoryItem, RxDBChange, UUID } from '@aiao/rx';
+import type { AiaoRxChange, HistoryItem, UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { createHistoryItem } from '../history-item-builder.js';
 import { RedoStack } from '../redo-stack.js';
@@ -41,7 +41,7 @@ describe('RedoStack', () => {
 
   it('同实体同毫秒的两次 UPDATE 先后撤销：redo 一步只出栈实际重做的那一项', () => {
     const createdAt = new Date('2026-07-10T00:00:00.000Z');
-    const update = (id: number, value: number): RxDBChange =>
+    const update = (id: number, value: number): AiaoRxChange =>
       ({
         id,
         namespace: 'public',
@@ -57,7 +57,7 @@ describe('RedoStack', () => {
         redoInvalidatedAt: null,
         createdAt,
         updatedAt: createdAt
-      }) as unknown as RxDBChange;
+      }) as unknown as AiaoRxChange;
     const firstUpdate = createHistoryItem([update(1, 1)]);
     const secondUpdate = createHistoryItem([update(2, 2)]);
     const stack = new RedoStack();

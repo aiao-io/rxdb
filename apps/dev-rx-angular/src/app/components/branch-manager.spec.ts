@@ -1,4 +1,4 @@
-import { RxDB, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, WorktreeTableSet } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +43,7 @@ beforeEach(async () => {
   mocks.mounted = signal<WorktreeTableSet>(shadow);
   await TestBed.configureTestingModule({
     imports: [BranchManager],
-    providers: [{ provide: RxDB, useValue: { versionManager: { switchBranch: vi.fn(), createBranch: vi.fn() } } }]
+    providers: [{ provide: AiaoRx, useValue: { versionManager: { switchBranch: vi.fn(), createBranch: vi.fn() } } }]
   }).compileComponents();
 });
 
@@ -95,7 +95,7 @@ describe('BranchManager：切换分支', () => {
   }
 
   it('切换失败后选择器回到真实分支，并显示失败原因', async () => {
-    const switchBranch = vi.mocked(TestBed.inject(RxDB).versionManager.switchBranch);
+    const switchBranch = vi.mocked(TestBed.inject(AiaoRx).versionManager.switchBranch);
     switchBranch.mockRejectedValue(new Error('switch failed'));
     const { choose, host, select } = await renderOnMain();
 
@@ -107,7 +107,7 @@ describe('BranchManager：切换分支', () => {
   });
 
   it('切换成功后等分支数据回传再改选中项，并清掉上一次的失败原因', async () => {
-    const switchBranch = vi.mocked(TestBed.inject(RxDB).versionManager.switchBranch);
+    const switchBranch = vi.mocked(TestBed.inject(AiaoRx).versionManager.switchBranch);
     switchBranch.mockRejectedValueOnce(new Error('switch failed')).mockResolvedValueOnce(undefined);
     const { choose, fixture, host, select } = await renderOnMain();
     await choose('feature');

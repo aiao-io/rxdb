@@ -1,6 +1,6 @@
 /**
  * @fileoverview Supabase Realtime 变更通知处理器
- * 监听未分区旧日志频道 {@link RX_CHANGES_TOPIC} 与按 bucket 生成的分区频道广播，转换为 RxDB Remote 事件。
+ * 监听未分区旧日志频道 {@link RX_CHANGES_TOPIC} 与按 bucket 生成的分区频道广播，转换为 AiaoRx Remote 事件。
  *
  * @remarks
  * 通知由参考 SQL 的 `rxdb_change_broadcast` 触发器在日志落库后经 `realtime.send` 发出，只带日志行的元数据，
@@ -10,8 +10,8 @@
  */
 
 import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rx';
+import type { AiaoRxAdapterSupabase } from './AiaoRxAdapterSupabase.js';
 import { isConfiguredEntityScope } from './entity_scope.js';
-import type { RxDBAdapterSupabase } from './RxDBAdapterSupabase.js';
 
 /** 未分区旧日志使用的私有频道，与参考 SQL 里 `realtime.send` 的 topic 一致 */
 export const RX_CHANGES_TOPIC = 'rxdb:changes';
@@ -20,7 +20,7 @@ export const RX_CHANGES_TOPIC = 'rxdb:changes';
 export const RX_CHANGES_BUCKET_TOPIC_PREFIX = `${RX_CHANGES_TOPIC}:bucket:`;
 
 /** 根据已授权 bucket 生成分区日志频道名 */
-export function rxdbChangesTopicForBucket(bucket: string): string {
+export function rxChangesTopicForBucket(bucket: string): string {
   return `${RX_CHANGES_BUCKET_TOPIC_PREFIX}${bucket}`;
 }
 
@@ -71,15 +71,15 @@ function readNotices(payload: unknown): ChangeNotice[] {
 }
 
 /** 本端推送的、未配置实体的、缺主键或类型未知的条目都跳过 */
-function toRemoteChange(adapter: RxDBAdapterSupabase, notice: ChangeNotice): RemoteChange | undefined {
+function toRemoteChange(adapter: AiaoRxAdapterSupabase, notice: ChangeNotice): RemoteChange | undefined {
   const entity = optionalString(notice.entity);
   const id = optionalString(notice.entityId);
   if (!entity || !id || !isChangeType(notice.type)) return undefined;
 
   const namespace = optionalString(notice.namespace) ?? 'public';
-  if (!isConfiguredEntityScope(adapter.rxdb, namespace, entity)) return undefined;
+  if (!isConfiguredEntityScope(adapter.rx, namespace, entity)) return undefined;
 
-  const myClientId = adapter.rxdb.context.clientId;
+  const myClientId = adapter.rx.context.clientId;
   if (myClientId && notice.clientId === myClientId) return undefined;
 
   const createdAt = optionalString(notice.createdAt);
@@ -93,9 +93,9 @@ function toRemoteChange(adapter: RxDBAdapterSupabase, notice: ChangeNotice): Rem
   };
 }
 
-function dispatchRun(adapter: RxDBAdapterSupabase, run: RemoteChange[]): void {
+function dispatchRun(adapter: AiaoRxAdapterSupabase, run: RemoteChange[]): void {
   const EventClass = EVENT_CLASS[run[0].type];
-  adapter.rxdb.dispatchEvent(
+  adapter.rx.dispatchEvent(
     new EventClass(
       run.map(change => ({
         type: change.type,
@@ -116,7 +116,7 @@ function dispatchRun(adapter: RxDBAdapterSupabase, run: RemoteChange[]): void {
  * @param adapter - 收到通知的适配器
  * @param payload - 广播载荷 `{ changes: ChangeNotice[] }`
  */
-export function handleSupabaseChanges(adapter: RxDBAdapterSupabase, payload: unknown): void {
+export function handleSupabaseChanges(adapter: AiaoRxAdapterSupabase, payload: unknown): void {
   let run: RemoteChange[] = [];
   for (const notice of readNotices(payload)) {
     const change = toRemoteChange(adapter, notice);

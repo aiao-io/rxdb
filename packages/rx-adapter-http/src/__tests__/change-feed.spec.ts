@@ -1,9 +1,9 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   isNetworkError,
   PropertyType,
-  RxDB,
   SyncType,
   SYSTEM_ENTITIES,
   type EntityType,
@@ -12,6 +12,7 @@ import {
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterHttp } from '../AiaoRxAdapterHttp.js';
 import { HttpConfigError, HttpDisconnectedError, HttpUnsupportedOperationError } from '../errors.js';
 import type {
   HttpAdapterOptions,
@@ -20,7 +21,6 @@ import type {
   HttpChangeFeedUnavailableReport,
   HttpHandlers
 } from '../http.interface.js';
-import { RxDBAdapterHttp } from '../RxDBAdapterHttp.js';
 
 /**
  * US-023 阶段 B：HTTP 适配器的变更通知通道（AC#12～#18）。
@@ -159,24 +159,24 @@ const handlers: HttpHandlers = {
   }
 };
 
-const createRxdb = (entities: EntityType[] = [FeedRecipe, FeedTag, FeedLocalNote]): RxDB =>
-  new RxDB({ dbName: 'rx-adapter-http-change-feed-spec', entities, sync: HTTP_REMOTE });
+const createAiaoRx = (entities: EntityType[] = [FeedRecipe, FeedTag, FeedLocalNote]): AiaoRx =>
+  new AiaoRx({ dbName: 'rx-adapter-http-change-feed-spec', entities, sync: HTTP_REMOTE });
 
 const createAdapter = (
   options: Partial<HttpAdapterOptions> = {},
-  rxdb: RxDB = createRxdb()
-): { adapter: RxDBAdapterHttp; rxdb: RxDB } => ({
-  adapter: new RxDBAdapterHttp(rxdb, { baseUrl: BASE_URL, handlers, ...options }),
-  rxdb
+  rx: AiaoRx = createAiaoRx()
+): { adapter: AiaoRxAdapterHttp; rx: AiaoRx } => ({
+  adapter: new AiaoRxAdapterHttp(rx, { baseUrl: BASE_URL, handlers, ...options }),
+  rx
 });
 
 /** 开着通知通道的适配器，并把失效上报口换成 spy */
 const createConnectedFeed = async (
   options: Partial<HttpAdapterOptions['changeFeed']> = {},
-  rxdb: RxDB = createRxdb()
+  rx: AiaoRx = createAiaoRx()
 ): Promise<{
-  adapter: RxDBAdapterHttp;
-  rxdb: RxDB;
+  adapter: AiaoRxAdapterHttp;
+  rx: AiaoRx;
   invalidate: ReturnType<typeof vi.fn>;
   reports: HttpChangeFeedUnavailableReport[];
   notifications: HttpChangeFeedNotificationReport[];
@@ -195,12 +195,12 @@ const createConnectedFeed = async (
         ...options
       }
     },
-    rxdb
+    rx
   );
   const invalidate = vi.fn();
-  vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(invalidate);
+  vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(invalidate);
   await adapter.connect();
-  return { adapter, rxdb, invalidate, reports, notifications, opens };
+  return { adapter, rx, invalidate, reports, notifications, opens };
 };
 
 beforeEach(() => {
@@ -232,8 +232,8 @@ describe('缺省关闭（AC#12）', () => {
   });
 
   it('不配 changeFeed 时不上报任何失效', async () => {
-    const { adapter, rxdb } = createAdapter();
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const { adapter, rx } = createAdapter();
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
     expect(invalidate).not.toHaveBeenCalled();
   });
@@ -391,26 +391,26 @@ describe('推送 → 失效上报（AC#14 / AC#15）', () => {
   });
 
   it('clientId 等于本机时不上报（自回声抑制，D6）', async () => {
-    const { rxdb, invalidate } = await createConnectedFeed();
-    rxdb.context = { clientId: 'me' };
+    const { rx, invalidate } = await createConnectedFeed();
+    rx.context = { clientId: 'me' };
     invalidate.mockClear();
     lastSource().push({ entity: 'FeedRecipe', clientId: 'me' });
     expect(invalidate).not.toHaveBeenCalled();
   });
 
   it('clientId 不同时照常上报', async () => {
-    const { rxdb, invalidate } = await createConnectedFeed();
-    rxdb.context = { clientId: 'me' };
+    const { rx, invalidate } = await createConnectedFeed();
+    rx.context = { clientId: 'me' };
     invalidate.mockClear();
     lastSource().push({ entity: 'FeedRecipe', clientId: 'someone-else' });
     expect(invalidate).toHaveBeenCalledWith('FeedRecipe', 'public');
   });
 
   it('本机没有 clientId 时，不把「两边都没有」当成自回声', async () => {
-    // context.clientId 由 RxDB.init() 生成，直接 new 出来的实例上是 undefined。
+    // context.clientId 由 AiaoRx.init() 生成，直接 new 出来的实例上是 undefined。
     // 拿 undefined === undefined 当命中，会让没跑过 init() 的场景一条通知都收不到
-    const { rxdb, invalidate } = await createConnectedFeed();
-    expect(rxdb.context.clientId).toBeUndefined();
+    const { rx, invalidate } = await createConnectedFeed();
+    expect(rx.context.clientId).toBeUndefined();
     invalidate.mockClear();
     lastSource().push({ entity: 'FeedRecipe' });
     expect(invalidate).toHaveBeenCalledTimes(1);
@@ -453,8 +453,8 @@ describe('失效之后的读不合流到失效之前的在飞条件请求', () =
       'fetch',
       vi.fn(() => new Promise<Response>(respond => calls.push({ respond })))
     );
-    const { adapter, rxdb } = createAdapter({ conditionalRequests: true, changeFeed: { url: 'changes' } });
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const { adapter, rx } = createAdapter({ conditionalRequests: true, changeFeed: { url: 'changes' } });
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
     const stale = { id: 'a', updatedAt: '2026-08-27T10:00:00.000Z' };
     const fresh = { id: 'a', updatedAt: '2026-08-27T11:00:00.000Z' };
@@ -485,8 +485,8 @@ describe('通知诊断出口（AC#24 / D8）', () => {
   it('自回声被抑制时诊断口照样拿得到，标 suppressed=true', async () => {
     // 抑制发生在包内，包外只能从这个出口看见「收到了但没上报」——
     // 拿「后端广播条数 - core 失效条数」去倒推会把断线期间丢的通知也算成抑制
-    const { rxdb, invalidate, notifications } = await createConnectedFeed();
-    rxdb.context = { clientId: 'me' };
+    const { rx, invalidate, notifications } = await createConnectedFeed();
+    rx.context = { clientId: 'me' };
     invalidate.mockClear();
     notifications.length = 0;
     lastSource().push({ entity: 'FeedRecipe', clientId: 'me' });
@@ -525,8 +525,8 @@ describe('通知诊断出口（AC#24 / D8）', () => {
   });
 
   it('不配 onNotification 时收通知照常上报失效，不抛', async () => {
-    const { adapter, rxdb } = createAdapter({ changeFeed: { url: 'changes' } });
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const { adapter, rx } = createAdapter({ changeFeed: { url: 'changes' } });
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
     invalidate.mockClear();
     expect(() => lastSource().push({ entity: 'FeedRecipe' })).not.toThrow();
@@ -534,7 +534,7 @@ describe('通知诊断出口（AC#24 / D8）', () => {
   });
 
   it('onNotification 抛错不影响失效上报', async () => {
-    const { adapter, rxdb } = createAdapter({
+    const { adapter, rx } = createAdapter({
       changeFeed: {
         url: 'changes',
         onNotification: () => {
@@ -542,7 +542,7 @@ describe('通知诊断出口（AC#24 / D8）', () => {
         }
       }
     });
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
     invalidate.mockClear();
     expect(() => lastSource().push({ entity: 'FeedRecipe' })).not.toThrow();
@@ -588,8 +588,8 @@ describe('接通诊断出口（onOpen）', () => {
 
   it('报在本次连接的全量失效（D7）之后：回调被调用时每个已订阅实体都已失效过', async () => {
     const order: string[] = [];
-    const { adapter, rxdb } = createAdapter({ changeFeed: { url: 'changes', onOpen: () => order.push('open') } });
-    vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(entity => {
+    const { adapter, rx } = createAdapter({ changeFeed: { url: 'changes', onOpen: () => order.push('open') } });
+    vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(entity => {
       order.push(`invalidate:${entity}`);
     });
     await adapter.connect();
@@ -602,7 +602,7 @@ describe('接通诊断出口（onOpen）', () => {
   it('回调抛错被丢弃：不影响全量失效、后续通知与下一次接通', async () => {
     vi.useFakeTimers();
     let calls = 0;
-    const { adapter, rxdb } = createAdapter({
+    const { adapter, rx } = createAdapter({
       changeFeed: {
         url: 'changes',
         reconnectBaseDelayMs: 1000,
@@ -612,7 +612,7 @@ describe('接通诊断出口（onOpen）', () => {
         }
       }
     });
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
 
     expect(() => lastSource().open()).not.toThrow();
@@ -687,8 +687,8 @@ describe('接通诊断出口（onOpen）', () => {
   });
 
   it('不配 onOpen 时接通照常全量失效，不抛', async () => {
-    const { adapter, rxdb } = createAdapter({ changeFeed: { url: 'changes' } });
-    const invalidate = vi.spyOn(rxdb, 'invalidateRemoteEntity').mockImplementation(() => undefined);
+    const { adapter, rx } = createAdapter({ changeFeed: { url: 'changes' } });
+    const invalidate = vi.spyOn(rx, 'invalidateRemoteEntity').mockImplementation(() => undefined);
     await adapter.connect();
 
     expect(() => lastSource().open()).not.toThrow();
@@ -743,8 +743,8 @@ describe('连接成功即全量失效（AC#16 / D7）', () => {
   // 一起被算成了「已订阅实体」。后果不是崩，是每次连接把 D7 放大到五倍，
   // 而多出来的四次上报没有任何查询在等它们。
   it('SchemaManager 注入的系统表不在内', async () => {
-    const rxdb = createRxdb([FeedRecipe, FeedTag, FeedLocalNote, ...SYSTEM_ENTITIES]);
-    const { invalidate } = await createConnectedFeed({}, rxdb);
+    const rx = createAiaoRx([FeedRecipe, FeedTag, FeedLocalNote, ...SYSTEM_ENTITIES]);
+    const { invalidate } = await createConnectedFeed({}, rx);
     invalidate.mockClear();
     lastSource().open();
     expect(invalidate.mock.calls).toEqual([
@@ -757,12 +757,12 @@ describe('连接成功即全量失效（AC#16 / D7）', () => {
   // （dev-rx-http demo 就是这个形状）。此时系统表继承出来的是 `full`，
   // 而本适配器压根不实现 changelog 那条路——被它服务的只有 QueryCache 实体。
   it('库级 type 为 None 时，跟随全局的实体判成 full，同样不在内', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'rx-adapter-http-change-feed-spec-none',
       entities: [InheritedFull, EntityLevelCache, ...SYSTEM_ENTITIES],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });
-    const { invalidate } = await createConnectedFeed({}, rxdb);
+    const { invalidate } = await createConnectedFeed({}, rx);
     invalidate.mockClear();
     lastSource().open();
     expect(invalidate.mock.calls).toEqual([['EntityLevelCache', 'public']]);

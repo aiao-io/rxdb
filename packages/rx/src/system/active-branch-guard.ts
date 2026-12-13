@@ -6,7 +6,7 @@
  *
  * - **至多一个**只有 schema 拦得住。运行期守卫再严，也只能在两行都写进去**之后**发现，
  *   而那时数据库已经处在它本该阻止的状态里——两个 Tab 各自 `switchBranch` 的竞态就是
- *   这么产生的。这一半由 `RxDBBranch.activeKey` 的可空唯一列承担（`system/branch.ts`）：
+ *   这么产生的。这一半由 `AiaoRxBranch.activeKey` 的可空唯一列承担（`system/branch.ts`）：
  *   `NULL` 不参与唯一比较，于是「至多一行非 NULL」在 PostgreSQL 与全部 SQLite 绑定上
  *   语义一致，不需要各后端写方言化的部分索引。
  * - **至少一个**只有运行期拦得住。「没有 active 分支」是一张**空表**也满足的条件，
@@ -33,10 +33,10 @@
  * 一个检出位持有，见 {@link WorktreeBranchHeldError}。
  */
 
+import { AiaoRxError } from '../AiaoRxError.js';
 import type { EntityManager } from '../entity/entity-manager.js';
-import { RxDBError } from '../RxDBError.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
-import { RxDBBranch } from './branch.js';
+import { AiaoRxBranch } from './branch.js';
 
 /**
  * 写进 active 分支 `activeKey` 列的哨兵值。
@@ -76,10 +76,10 @@ const RESERVED_BRANCH_ID_CHAR = '*';
  * 分支 id 不可用时抛出。
  *
  * @remarks
- * 独立错误类型而不是裸 {@link RxDBError}：调用方要能把「这个名字不能用」与
+ * 独立错误类型而不是裸 {@link AiaoRxError}：调用方要能把「这个名字不能用」与
  * 「这个名字已经被占了」分开处理——前者改名就行，后者得先问清楚占用它的是谁。
  */
-export class InvalidBranchIdError extends RxDBError {
+export class InvalidBranchIdError extends AiaoRxError {
   constructor(
     /** 被拒的分支 id，原样带上 */
     readonly branchId: string,
@@ -87,7 +87,7 @@ export class InvalidBranchIdError extends RxDBError {
   ) {
     super(`Branch id (${branchId}) is not usable: ${reason}`);
     this.name = 'InvalidBranchIdError';
-    // `RxDBError` 的构造器把原型钉回 `RxDBError.prototype`，子类必须在自己这边钉回来，
+    // `AiaoRxError` 的构造器把原型钉回 `AiaoRxError.prototype`，子类必须在自己这边钉回来，
     // 否则 `instanceof InvalidBranchIdError` 恒为 false。同文件另两个错误类同此手法。
     Object.setPrototypeOf(this, InvalidBranchIdError.prototype);
   }
@@ -138,17 +138,17 @@ export const MAIN_BRANCH_ID = 'main';
  * {@link resolveSingleActiveBranch} 建 `main` 时需要的最小能力。
  *
  * @remarks
- * 收窄成结构类型而不是直接收 `RxDB`，是为了让首次启用迁移能调它——迁移手里只有
- * `EntityManager`（见 `commit/enable-migration.ts` 的入参），没有 `RxDB` 实例。
- * `RxDB` 结构上满足本接口，两处调用方共用同一份实现。
+ * 收窄成结构类型而不是直接收 `AiaoRx`，是为了让首次启用迁移能调它——迁移手里只有
+ * `EntityManager`（见 `commit/enable-migration.ts` 的入参），没有 `AiaoRx` 实例。
+ * `AiaoRx` 结构上满足本接口，两处调用方共用同一份实现。
  */
 export interface ActiveBranchEntityHost {
-  /** 用来 `instantiate(RxDBBranch)` */
+  /** 用来 `instantiate(AiaoRxBranch)` */
   readonly entityManager: EntityManager;
 }
 
 /**
- * `RxDBBranch.activated` 有多行为真。
+ * `AiaoRxBranch.activated` 有多行为真。
  *
  * @remarks
  * 首次启用迁移命中即**整条迁移回滚**（FR-048）。守卫自己**不**「挑一个留下」：
@@ -157,7 +157,7 @@ export interface ActiveBranchEntityHost {
  *
  * 携带的只有分支 id——诊断要回答的是「哪两条打架」，不是它们里面有什么。
  */
-export class AmbiguousActiveBranchError extends RxDBError {
+export class AmbiguousActiveBranchError extends AiaoRxError {
   /**
    * 稳定错误码，恒为 `'ambiguous_active_branch'`
    *
@@ -189,7 +189,7 @@ export class AmbiguousActiveBranchError extends RxDBError {
  * **不**顺手激活 `main`。见本模块 fileoverview：静默挪分支比失败难排查得多，
  * 因为它不产生任何错误，只产生一个看起来正常、内容却对不上的界面。
  */
-export class NoActiveBranchError extends RxDBError {
+export class NoActiveBranchError extends AiaoRxError {
   /** 稳定错误码，恒为 `'no_active_branch'`；字面量的理由见 {@link AmbiguousActiveBranchError.code} */
   readonly code = 'no_active_branch';
 
@@ -205,7 +205,7 @@ export class NoActiveBranchError extends RxDBError {
  *
  * @remarks
  * 「一条分支至多被一个检出位持有」（US-314 设计指点 2，对应 git 的 `already used by worktree`）。
- * `RxDBBranch.activeKey` 因此有三种值：`NULL` 是没人持有，{@link ACTIVE_BRANCH_KEY} 是主检出位持有，
+ * `AiaoRxBranch.activeKey` 因此有三种值：`NULL` 是没人持有，{@link ACTIVE_BRANCH_KEY} 是主检出位持有，
  * 其余都是某个可写检出位的持有键。持有键的形状归打开检出位的那一方定，这里只认「不是前两种」。
  *
  * 唯一索引兜不住这一条：主检出位点亮一条分支时写的是哨兵，正好把持有键**覆盖**掉，索引里自始至终
@@ -215,7 +215,7 @@ export class NoActiveBranchError extends RxDBError {
  *
  * 只拒，不抢也不换：抢了，那个检出位还以为分支是自己的；换一条分支点亮，是替用户切分支。
  */
-export class WorktreeBranchHeldError extends RxDBError {
+export class WorktreeBranchHeldError extends AiaoRxError {
   /** 稳定错误码，恒为 `'worktree_branch_held'`；字面量的理由见 {@link AmbiguousActiveBranchError.code} */
   readonly code = 'worktree_branch_held';
 
@@ -280,8 +280,8 @@ export class WorktreeBranchHeldError extends RxDBError {
  * **刻意不带 `limit`**，理由见本模块 fileoverview。也不带 `orderBy`：调用方要的是基数，
  * 而需要顺序的地方（错误里的 id 列表）自己排，不依赖后端的默认顺序。
  */
-const readActiveBranches = async (executor: TransactionExecutor): Promise<RxDBBranch[]> =>
-  executor.getRepository(RxDBBranch).find({
+const readActiveBranches = async (executor: TransactionExecutor): Promise<AiaoRxBranch[]> =>
+  executor.getRepository(AiaoRxBranch).find({
     where: { combinator: 'and', rules: [{ field: 'activated', operator: '=', value: true }] }
   });
 
@@ -296,7 +296,7 @@ const readActiveBranches = async (executor: TransactionExecutor): Promise<RxDBBr
  * 两个入口对「多行」的处理完全一致，对「零行」才分道扬镳，所以分歧点留给调用方，
  * 共识部分收在这里——否则「多行怎么办」会有两份答案，而它们必须永远相同。
  */
-const singleActiveOf = (branches: readonly RxDBBranch[]): RxDBBranch | null => {
+const singleActiveOf = (branches: readonly AiaoRxBranch[]): AiaoRxBranch | null => {
   if (branches.length === 1) return branches[0];
   if (branches.length === 0) return null;
   throw new AmbiguousActiveBranchError(branches.map(branch => branch.id).sort());
@@ -315,8 +315,11 @@ const singleActiveOf = (branches: readonly RxDBBranch[]): RxDBBranch | null => {
  * （`Commit.firstParentId` 的 TSDoc 原话）：漏写一处，那一行就绕过了唯一约束，
  * 而 schema 那一半的保护正好是在这种漏写上失效的。
  */
-const activateMainBranch = async (executor: TransactionExecutor, host: ActiveBranchEntityHost): Promise<RxDBBranch> => {
-  const repository = executor.getRepository(RxDBBranch);
+const activateMainBranch = async (
+  executor: TransactionExecutor,
+  host: ActiveBranchEntityHost
+): Promise<AiaoRxBranch> => {
+  const repository = executor.getRepository(AiaoRxBranch);
   const existing = await repository.find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: MAIN_BRANCH_ID }] }
   });
@@ -324,7 +327,7 @@ const activateMainBranch = async (executor: TransactionExecutor, host: ActiveBra
     WorktreeBranchHeldError.throwIfHeld(MAIN_BRANCH_ID, existing[0].activeKey);
     return repository.update(existing[0], { activated: true, activeKey: ACTIVE_BRANCH_KEY });
   }
-  const branch = host.entityManager.instantiate(RxDBBranch);
+  const branch = host.entityManager.instantiate(AiaoRxBranch);
   branch.id = MAIN_BRANCH_ID;
   branch.activated = true;
   branch.activeKey = ACTIVE_BRANCH_KEY;
@@ -351,7 +354,7 @@ const activateMainBranch = async (executor: TransactionExecutor, host: ActiveBra
 export const resolveSingleActiveBranch = async (
   executor: TransactionExecutor,
   host: ActiveBranchEntityHost
-): Promise<RxDBBranch> => {
+): Promise<AiaoRxBranch> => {
   const active = singleActiveOf(await readActiveBranches(executor));
   if (active) return active;
   return activateMainBranch(executor, host);
@@ -369,7 +372,7 @@ export const resolveSingleActiveBranch = async (
  * 签名里没有建分支的手段，是有意为之：它**拿不到** `instantiate`，于是「顺手激活 `main`」
  * 这条捷径在类型层面就走不通。
  */
-export const assertSingleActiveBranch = async (executor: TransactionExecutor): Promise<RxDBBranch> => {
+export const assertSingleActiveBranch = async (executor: TransactionExecutor): Promise<AiaoRxBranch> => {
   const active = singleActiveOf(await readActiveBranches(executor));
   if (!active) throw new NoActiveBranchError();
   return active;

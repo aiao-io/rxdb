@@ -11,19 +11,19 @@
  */
 
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type OrderBy,
   type RuleGroup
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { buildRuleGroupPG, generate_find_sql } from '../../query/query_sql.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 @Entity({
   name: 'CollateCategory',
@@ -112,8 +112,8 @@ const where = (operator: string, value: unknown, field = 'sortOrder'): RuleGroup
 const ruleSql = (EntityType: typeof CollateCategory, rule: RuleGroup): string =>
   buildRuleGroupPG(rule, [], new Map(), getEntityMetadata(EntityType));
 
-const createAdapter = (): RxDBAdapterPGlite => {
-  const rxdb = new RxDB({
+const createAdapter = (): AiaoRxAdapterPGlite => {
+  const rx = new AiaoRx({
     dbName: 'manual-order-collate',
     entities: [
       CollateCategory,
@@ -125,8 +125,8 @@ const createAdapter = (): RxDBAdapterPGlite => {
     ],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  rx.schemaManager.init();
+  return new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 };
 
 const orderSql = (EntityType: typeof CollateCategory, orderBy: OrderBy[]): string =>

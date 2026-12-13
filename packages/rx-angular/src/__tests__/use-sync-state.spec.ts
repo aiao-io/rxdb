@@ -11,13 +11,13 @@
  * 是不是库当前的同步状态」，断言方法被调用过只能证明有人喊了一声。`state$` 外面再包一层
  * 是为了让「退订」这件事可断言 —— hub 自己没有暴露订阅数。
  */
-import { RxDB, SyncStateHub, type SyncState } from '@aiao/rx';
+import { AiaoRx, SyncStateHub, type SyncState } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { provideRxDB } from '../rx.provider';
+import { provideAiaoRx } from '../rx.provider';
 import { useSyncState } from '../use-sync-state';
 
 const createFixture = () => {
@@ -30,16 +30,16 @@ const createFixture = () => {
       inner.unsubscribe();
     };
   });
-  const rxdb = {
+  const rx = {
     syncState: {
       state$,
       get snapshot(): SyncState {
         return hub.snapshot;
       }
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRxDB(rxdb)] });
+  TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideAiaoRx(rx)] });
   return { hub, teardown };
 };
 

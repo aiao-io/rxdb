@@ -35,7 +35,7 @@ function instantiateWithoutDatabase<T extends object>(EntityType: EntityConstruc
 }
 
 describe('media configuration domain contracts', () => {
-  it('exposes RxDB entities with the shared workspace and revision fields', () => {
+  it('exposes AiaoRx entities with the shared workspace and revision fields', () => {
     expect(getEntityMetadata(MediaPromptTemplate).properties.map(property => property.name)).toContain('workspaceId');
     expect(getEntityMetadata(MediaProviderPolicy).properties.map(property => property.name)).toContain('providers');
     expect(getEntityMetadata(MediaPlatformModel).properties.map(property => property.name)).toContain('modelId');
@@ -313,7 +313,7 @@ describe('media configuration domain contracts', () => {
     expect(await createMediaConfigCommitFingerprint({ ...input, message: '内容变化' })).not.toBe(prepared);
   });
 
-  it('accepts the UUID v7 identities that RxDB and the working tree generate', () => {
+  it('accepts the UUID v7 identities that AiaoRx and the working tree generate', () => {
     const v7 = '01a1e4ab-2eb4-74ac-8053-9f223ad0bf50';
     expect(() =>
       assertValidMediaConfigCommit({

@@ -9,8 +9,8 @@ import {
   restoreChannelStub,
   sendToConnector
 } from './fixtures/devtools-channel.js';
-import type { MockRxDBShape } from './fixtures/mock-rx.js';
-import { createMockRxDB, listenerCount, MOCK_DB_NAME, MOCK_VERSION } from './fixtures/mock-rx.js';
+import type { MockAiaoRxShape } from './fixtures/mock-rx.js';
+import { createMockAiaoRx, listenerCount, MOCK_DB_NAME, MOCK_VERSION } from './fixtures/mock-rx.js';
 
 type GetEntityMetadata = NonNullable<Parameters<DevToolsConnector['init']>[1]>;
 
@@ -18,17 +18,17 @@ type GetEntityMetadata = NonNullable<Parameters<DevToolsConnector['init']>[1]>;
  * 造一个只会同步抛错的 repository。
  *
  * @remarks
- * 走 `MockRxDBShape['entityManager']` 而不是内联对象字面量：`find` 的返回类型在
+ * 走 `MockAiaoRxShape['entityManager']` 而不是内联对象字面量：`find` 的返回类型在
  * 夹具形状里是订阅句柄，抛错分支根本走不到返回值，只能靠一次显式转换让 TS 收下。
  */
-function throwingEntityManager(error: unknown): MockRxDBShape['entityManager'] {
+function throwingEntityManager(error: unknown): MockAiaoRxShape['entityManager'] {
   return {
     getRepository: () => ({
       find: () => {
         throw error;
       }
     })
-  } as unknown as MockRxDBShape['entityManager'];
+  } as unknown as MockAiaoRxShape['entityManager'];
 }
 
 describe('DevToolsConnector', () => {
@@ -89,14 +89,14 @@ describe('DevToolsConnector', () => {
       throw error;
     });
 
-    expect(() => connector.init(createMockRxDB())).not.toThrow();
+    expect(() => connector.init(createMockAiaoRx())).not.toThrow();
     expect(warnSpy).toHaveBeenCalledWith(`[${RX_DEVTOOLS_MESSAGE}] Failed to post message:`, error);
   });
 
   describe('init', () => {
     it('MUST send HANDSHAKE message', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       expect(postMessageSpy).toHaveBeenCalled();
       const msg = postMessageSpy.mock.calls[0][0];
@@ -107,32 +107,32 @@ describe('DevToolsConnector', () => {
     });
 
     it('MUST subscribe to AiaoRX events', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
-      expect(rxdb._listeners.size).toBeGreaterThan(0);
+      expect(rx._listeners.size).toBeGreaterThan(0);
     });
 
     it('MUST not init when enabled=false', () => {
       const c = new DevToolsConnector({ enabled: false });
-      const rxdb = createMockRxDB();
-      c.init(rxdb);
+      const rx = createMockAiaoRx();
+      c.init(rx);
 
       expect(postMessageSpy).not.toHaveBeenCalled();
     });
 
     it('MUST not init same instance twice', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       const callCount = postMessageSpy.mock.calls.length;
 
-      connector.init(rxdb);
+      connector.init(rx);
       expect(postMessageSpy.mock.calls.length).toBe(callCount);
     });
 
     it('MUST set up message listener on window', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       expect(addEventSpy).toHaveBeenCalledWith('message', expect.any(Function));
     });
@@ -140,8 +140,8 @@ describe('DevToolsConnector', () => {
 
   describe('disconnect', () => {
     it('MUST send DISCONNECT message', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       connector.disconnect();
@@ -151,18 +151,18 @@ describe('DevToolsConnector', () => {
       expect(msg.type).toBe('DISCONNECT');
     });
 
-    it('MUST unsubscribe from RxDB events', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+    it('MUST unsubscribe from AiaoRx events', () => {
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       connector.disconnect();
 
-      expect(listenerCount(rxdb)).toBe(0);
+      expect(listenerCount(rx)).toBe(0);
     });
 
     it('MUST set connected to false', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       // 模拟握手确认。
       dispatchMessage('HANDSHAKE_ACK');
@@ -175,8 +175,8 @@ describe('DevToolsConnector', () => {
 
   describe('message handling', () => {
     beforeEach(() => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
     });
 
     function sendDevToolsMessage(type: string, payload: unknown = null) {
@@ -215,8 +215,8 @@ describe('DevToolsConnector', () => {
       vi.spyOn(window, 'postMessage').mockImplementation(postMessageSpy as unknown as typeof window.postMessage);
       connector = new DevToolsConnector();
 
-      const rxdb = createMockRxDB({ disconnectAll });
-      connector.init(rxdb);
+      const rx = createMockAiaoRx({ disconnectAll });
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       sendDevToolsMessage('DISCONNECT_RXDB', { requestId: 'req-1' });
@@ -313,11 +313,11 @@ describe('DevToolsConnector', () => {
 
   describe('event buffering', () => {
     it('MUST buffer events when not connected', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       postMessageSpy.mockClear();
-      rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
+      rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
 
       // 断开连接时不应发送 EVENT 消息。
       const eventMsgs = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'EVENT');
@@ -325,11 +325,11 @@ describe('DevToolsConnector', () => {
     });
 
     it('MUST flush buffer on HANDSHAKE_ACK', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       // 在断开连接时发出事件。
-      rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
+      rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entityId: 'e1' });
 
       postMessageSpy.mockClear();
 
@@ -341,14 +341,14 @@ describe('DevToolsConnector', () => {
     });
 
     it('MUST send events directly when connected', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
 
       // 建立连接。
       dispatchMessage('HANDSHAKE_ACK');
 
       postMessageSpy.mockClear();
-      rxdb.emit('SYNC_BEGIN', { type: 'SYNC_BEGIN' });
+      rx.emit('SYNC_BEGIN', { type: 'SYNC_BEGIN' });
 
       const eventMsgs = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'EVENT');
       expect(eventMsgs).toHaveLength(1);
@@ -357,8 +357,8 @@ describe('DevToolsConnector', () => {
 
   describe('INSPECT_DB handling', () => {
     it('MUST send DB_INFO with null when no metadata available', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       dispatchMessage('INSPECT_DB');
@@ -372,9 +372,9 @@ describe('DevToolsConnector', () => {
       const getMetadata: GetEntityMetadata = entity =>
         entity === UserEntity ? { name: 'User', namespace: 'public' } : undefined;
 
-      const rxdb = createMockRxDB({ config: { entities: [UserEntity] } });
+      const rx = createMockAiaoRx({ config: { entities: [UserEntity] } });
 
-      connector.init(rxdb, getMetadata);
+      connector.init(rx, getMetadata);
       postMessageSpy.mockClear();
 
       dispatchMessage('INSPECT_DB');
@@ -404,9 +404,9 @@ describe('DevToolsConnector', () => {
           }
         : undefined;
 
-      const rxdb = createMockRxDB({ config: { entities: [SecretEntity] } });
+      const rx = createMockAiaoRx({ config: { entities: [SecretEntity] } });
 
-      connector.init(rxdb, getMetadata);
+      connector.init(rx, getMetadata);
       postMessageSpy.mockClear();
 
       dispatchMessage('INSPECT_DB');
@@ -419,8 +419,8 @@ describe('DevToolsConnector', () => {
 
   describe('QUERY_ENTITY handling', () => {
     it('MUST send error when the entity is not registered', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       dispatchMessage('QUERY_ENTITY', { entityName: 'User' });
@@ -437,14 +437,14 @@ describe('DevToolsConnector', () => {
     });
 
     it('MUST report AiaoRX 未初始化 once the observed instance has been detached', async () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       const send = (type: string, payload: unknown): void => {
         dispatchMessage(type, payload);
       };
 
       // 断开被观测实例后 message 监听仍在（DevTools 通道没断），
-      // 于是「命令到达时 #rxdbInstance 为 null」是真实可达状态，不是假想分支。
+      // 于是「命令到达时 #rxInstance 为 null」是真实可达状态，不是假想分支。
       send('DISCONNECT_RXDB', { requestId: 'req-detach' });
       await vi.waitFor(() => {
         const results = postMessageSpy.mock.calls.filter(c => c[0]?.type === 'DISCONNECT_RX_RESULT');
@@ -481,7 +481,7 @@ describe('DevToolsConnector', () => {
         return sub;
       };
 
-      const rxdb = createMockRxDB({
+      const rx = createMockAiaoRx({
         config: { entities: [SecretEntity] },
         entityManager: {
           getRepository: () => ({
@@ -490,7 +490,7 @@ describe('DevToolsConnector', () => {
         }
       });
 
-      connector.init(rxdb, getMetadata);
+      connector.init(rx, getMetadata);
 
       postMessageSpy.mockClear();
 
@@ -518,12 +518,12 @@ describe('DevToolsConnector', () => {
       const lockedError = new Error('keyring is locked while reading encrypted column');
       lockedError.name = 'EncryptedLockedError';
 
-      const rxdb = createMockRxDB({
+      const rx = createMockAiaoRx({
         config: { entities: [SecretEntity] },
         entityManager: throwingEntityManager(lockedError)
       });
 
-      connector.init(rxdb, getMetadata);
+      connector.init(rx, getMetadata);
 
       postMessageSpy.mockClear();
 
@@ -539,14 +539,14 @@ describe('DevToolsConnector', () => {
     it('MUST return asynchronous Observable errors', () => {
       class UserEntity {}
       vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      const rxdb = createMockRxDB({
+      const rx = createMockAiaoRx({
         config: { entities: [UserEntity] },
         entityManager: {
           getRepository: () => ({ find: () => throwError(() => new Error('query failed')) })
         }
       });
 
-      connector.init(rxdb, entity => (entity === UserEntity ? { name: 'User', namespace: 'public' } : undefined));
+      connector.init(rx, entity => (entity === UserEntity ? { name: 'User', namespace: 'public' } : undefined));
       postMessageSpy.mockClear();
 
       dispatchMessage('QUERY_ENTITY', { entityName: 'User' });
@@ -558,8 +558,8 @@ describe('DevToolsConnector', () => {
 
   describe('GET_BRANCHES handling', () => {
     it('MUST send empty branches when no branch entity is registered', () => {
-      const rxdb = createMockRxDB();
-      connector.init(rxdb);
+      const rx = createMockAiaoRx();
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       dispatchMessage('GET_BRANCHES');
@@ -572,16 +572,16 @@ describe('DevToolsConnector', () => {
 
   describe('实体注册表跟随 config.entities（不是 init 时的快照）', () => {
     class Late {}
-    class RxDBBranch {}
+    class AiaoRxBranch {}
 
     const registryMetadata: GetEntityMetadata = entity => {
       if (entity === Late) return { name: 'Late', namespace: 'plugin' };
-      if (entity === RxDBBranch) return { name: 'RxDBBranch', namespace: 'rxdb' };
+      if (entity === AiaoRxBranch) return { name: 'RxDBBranch', namespace: 'rxdb' };
       return undefined;
     };
 
     /** 一个总是返回同一行数据的 entityManager，用来验证查询确实落到了仓库上。 */
-    function rowEntityManager(row: unknown): MockRxDBShape['entityManager'] {
+    function rowEntityManager(row: unknown): MockAiaoRxShape['entityManager'] {
       return {
         getRepository: () => ({
           find: () => ({
@@ -591,14 +591,14 @@ describe('DevToolsConnector', () => {
             }
           })
         })
-      } as unknown as MockRxDBShape['entityManager'];
+      } as unknown as MockAiaoRxShape['entityManager'];
     }
 
     it('INSPECT_DB 必须列出 init 之后才 push 进来的实体', () => {
-      const rxdb = createMockRxDB({ config: { entities: [] } });
-      connector.init(rxdb, registryMetadata);
+      const rx = createMockAiaoRx({ config: { entities: [] } });
+      connector.init(rx, registryMetadata);
 
-      rxdb.config.entities.push(Late);
+      rx.config.entities.push(Late);
       postMessageSpy.mockClear();
       dispatchMessage('INSPECT_DB');
 
@@ -607,10 +607,10 @@ describe('DevToolsConnector', () => {
     });
 
     it('QUERY_ENTITY 必须能查到 init 之后才 push 进来的实体', () => {
-      const rxdb = createMockRxDB({ config: { entities: [] }, entityManager: rowEntityManager({ id: 'late-1' }) });
-      connector.init(rxdb, registryMetadata);
+      const rx = createMockAiaoRx({ config: { entities: [] }, entityManager: rowEntityManager({ id: 'late-1' }) });
+      connector.init(rx, registryMetadata);
 
-      rxdb.config.entities.push(Late);
+      rx.config.entities.push(Late);
       postMessageSpy.mockClear();
       dispatchMessage('QUERY_ENTITY', { entityName: 'Late', namespace: 'plugin' });
 
@@ -620,10 +620,10 @@ describe('DevToolsConnector', () => {
     });
 
     it('QUERY_ENTITY 对已被 splice 掉的实体必须回不存在', () => {
-      const rxdb = createMockRxDB({ config: { entities: [Late] }, entityManager: rowEntityManager({}) });
-      connector.init(rxdb, registryMetadata);
+      const rx = createMockAiaoRx({ config: { entities: [Late] }, entityManager: rowEntityManager({}) });
+      connector.init(rx, registryMetadata);
 
-      rxdb.config.entities.splice(0, 1);
+      rx.config.entities.splice(0, 1);
       postMessageSpy.mockClear();
       dispatchMessage('QUERY_ENTITY', { entityName: 'Late', namespace: 'plugin' });
 
@@ -631,16 +631,16 @@ describe('DevToolsConnector', () => {
       expect(dataMsgs[0][0].payload._meta).toEqual({ errorCode: 'ENTITY_NOT_FOUND' });
     });
 
-    // 「先 devtools.init() 后 rxdb.init()」的应用（dev-rx-http / dev-rx-supabase）
+    // 「先 devtools.init() 后 rx.init()」的应用（dev-rx-http / dev-rx-supabase）
     // 连系统实体都是 init 之后才进 config.entities 的，分支面板因此整个是空的。
     it('GET_BRANCHES 必须能看到 init 之后才注册的 RxDBBranch', () => {
-      const rxdb = createMockRxDB({
+      const rx = createMockAiaoRx({
         config: { entities: [] },
         entityManager: rowEntityManager({ id: 'b1', activated: true })
       });
-      connector.init(rxdb, registryMetadata);
+      connector.init(rx, registryMetadata);
 
-      rxdb.config.entities.push(RxDBBranch);
+      rx.config.entities.push(AiaoRxBranch);
       postMessageSpy.mockClear();
       dispatchMessage('GET_BRANCHES');
 
@@ -663,15 +663,15 @@ describe('DevToolsConnector', () => {
 
     it.each(BRANCH_COMMANDS)('MUST forward %s to versionManager.%s', (type, method, payload) => {
       const spy = vi.fn().mockResolvedValue(undefined);
-      const rxdb = createMockRxDB({
+      const rx = createMockAiaoRx({
         versionManager: {
           switchBranch: () => Promise.resolve(),
           createBranch: () => Promise.resolve(),
           removeBranch: () => Promise.resolve(),
           [method]: spy
-        } as unknown as MockRxDBShape['versionManager']
+        } as unknown as MockAiaoRxShape['versionManager']
       });
-      connector.init(rxdb);
+      connector.init(rx);
 
       sendCommand(type, payload);
 
@@ -683,8 +683,8 @@ describe('DevToolsConnector', () => {
     // 更不能静默吞掉 —— 面板那边一条永远等不到回应的命令，比一条明确的错误难查得多。
     it.each(BRANCH_COMMANDS)('MUST report %s as unsupported when the history plugin is absent', (type, _, payload) => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn());
-      const rxdb = createMockRxDB({ versionManager: undefined });
-      connector.init(rxdb);
+      const rx = createMockAiaoRx({ versionManager: undefined });
+      connector.init(rx);
       postMessageSpy.mockClear();
 
       sendCommand(type, payload);
@@ -698,8 +698,8 @@ describe('DevToolsConnector', () => {
       'MUST log an error for %s once the instance has been detached',
       async (type, _, payload) => {
         const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn());
-        const rxdb = createMockRxDB();
-        connector.init(rxdb);
+        const rx = createMockAiaoRx();
+        connector.init(rx);
 
         sendCommand('DISCONNECT_RXDB', { requestId: 'req-detach' });
         await vi.waitFor(() => {
@@ -715,14 +715,14 @@ describe('DevToolsConnector', () => {
 
   describe('private channel', () => {
     it('MUST transfer a MessagePort with the handshake', () => {
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
 
       const handshake = postMessageSpy.mock.calls.find(call => call[0]?.type === 'HANDSHAKE');
       expect(handshake?.[2]).toHaveLength(1);
     });
 
     it('MUST route post-handshake traffic off the window bus', () => {
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
       postMessageSpy.mockClear();
 
       dispatchMessage('INSPECT_DB');
@@ -734,7 +734,7 @@ describe('DevToolsConnector', () => {
     });
 
     it('MUST stop serving commands on the old port after a re-handshake', () => {
-      connector.init(createMockRxDB());
+      connector.init(createMockAiaoRx());
       // 抓住旧端口再触发一次握手：PING 会换一对新端口，旧的应当被 close()。
       const stalePort = captureRemotePort();
       dispatchMessage('PING');

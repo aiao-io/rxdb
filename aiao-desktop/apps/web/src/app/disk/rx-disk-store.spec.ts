@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FakeDesktopData, enforceDesktopFileIndex } from '../testing/fake-desktop-data';
 import { DesktopFile } from './desktop-file.entity';
 import { DiskError } from './disk-store';
-import { BLOB_DIR, RxdbDiskDependencies, RxdbDiskStore } from './rx-disk-store';
+import { AiaoRxDiskDependencies, AiaoRxDiskStore, BLOB_DIR } from './rx-disk-store';
 
 interface FileRow {
   id?: string;
@@ -22,14 +22,14 @@ const decode = (value: Uint8Array): string => new TextDecoder().decode(value);
 function setup(fixedNow?: number) {
   const data = new FakeDesktopData();
   const files = data.table<FileRow>(DesktopFile);
-  const writeEntries = vi.fn<RxdbDiskDependencies['writeEntries']>(task =>
+  const writeEntries = vi.fn<AiaoRxDiskDependencies['writeEntries']>(task =>
     task(row => data.table<DesktopFile>(DesktopFile).create(row))
   );
   let clock = 1000;
   /** 库的 data_version：别的连接提交过写入就变；测试里用 `foreignCommit()` 模拟。 */
   let version = 1;
   const newStore = () =>
-    new RxdbDiskStore({
+    new AiaoRxDiskStore({
       repository: () => data.repository(DesktopFile) as never,
       writeEntries,
       instantiate: fields => data.instantiate(DesktopFile, fields) as never,
@@ -51,10 +51,10 @@ function setup(fixedNow?: number) {
   };
 }
 
-const names = async (store: RxdbDiskStore, dir: string[]): Promise<string[]> =>
+const names = async (store: AiaoRxDiskStore, dir: string[]): Promise<string[]> =>
   (await store.list(dir)).map(entry => entry.name).sort();
 
-describe('RxdbDiskStore 批量建目录', () => {
+describe('AiaoRxDiskStore 批量建目录', () => {
   it('一次事务补建目录，共用已有父级并保持原有文件', async () => {
     const { store, files, writeEntries } = setup();
     await store.write(['Applications', 'notes.txt'], text('keep'));
@@ -97,7 +97,7 @@ describe('RxdbDiskStore 批量建目录', () => {
   });
 });
 
-describe('RxdbDiskStore 初始化文件批次', () => {
+describe('AiaoRxDiskStore 初始化文件批次', () => {
   it('父级已经存在时一次提交元数据，保留文件体且禁止重复目标', async () => {
     const { store, storage, writeEntries } = setup();
     await store.mkdir(['Applications']);
@@ -147,7 +147,7 @@ describe('RxdbDiskStore 初始化文件批次', () => {
   });
 });
 
-describe('RxdbDiskStore 写入与读取', () => {
+describe('AiaoRxDiskStore 写入与读取', () => {
   it('写文件时补齐父目录，文件体交给 storage 插件，元数据落在文件行上', async () => {
     const { store, files, storage } = setup();
     await store.write(['Users', 'me', 'note.txt'], text('hello'));
@@ -176,7 +176,7 @@ describe('RxdbDiskStore 写入与读取', () => {
     expect(await names(store, [])).toEqual(['a.md']);
   });
 
-  it('覆盖写入后留下的是新文件体：RxDB 的 update 就地改实体，不能把刚上传的新文件体当成旧的删掉', async () => {
+  it('覆盖写入后留下的是新文件体：AiaoRx 的 update 就地改实体，不能把刚上传的新文件体当成旧的删掉', async () => {
     const { store, files, storage } = setup();
     await store.write(['a.md'], text('v1'));
     const oldBlob = files.rows.find(item => item.name === 'a.md')?.contentId;
@@ -242,7 +242,7 @@ describe('RxdbDiskStore 写入与读取', () => {
   });
 });
 
-describe('RxdbDiskStore 目录', () => {
+describe('AiaoRxDiskStore 目录', () => {
   it('kindOf：卷根是目录，不存在的路径为 null', async () => {
     const { store } = setup();
     await store.write(['Docs', 'a.txt'], text('a'));
@@ -283,7 +283,7 @@ describe('RxdbDiskStore 目录', () => {
   });
 });
 
-describe('RxdbDiskStore 移动与改名', () => {
+describe('AiaoRxDiskStore 移动与改名', () => {
   it('改名保留内容与修改时间，文件体不动', async () => {
     const { store, storage } = setup();
     await store.write(['a.txt'], text('a'));
@@ -323,7 +323,7 @@ describe('RxdbDiskStore 移动与改名', () => {
   });
 });
 
-describe('RxdbDiskStore 覆盖已有文件（保存已打开的文件）', () => {
+describe('AiaoRxDiskStore 覆盖已有文件（保存已打开的文件）', () => {
   it('replace 替换内容与修改时间，释放旧文件体，行 id 不变', async () => {
     const { store, files, storage } = setup();
     await store.write(['a.txt'], text('v1'));
@@ -370,7 +370,7 @@ describe('RxdbDiskStore 覆盖已有文件（保存已打开的文件）', () =>
   });
 });
 
-describe('RxdbDiskStore 多标签页（索引随别的标签页的写入失效）', () => {
+describe('AiaoRxDiskStore 多标签页（索引随别的标签页的写入失效）', () => {
   it('refresh：data_version 没变，索引原样保留；变了就丢掉索引，别的标签页新建的文件才看得见', async () => {
     const { store, otherTab, files, foreignCommit } = setup();
     await store.write(['a.txt'], text('a'));
@@ -492,7 +492,7 @@ describe('RxdbDiskStore 多标签页（索引随别的标签页的写入失效�
   });
 });
 
-describe('RxdbDiskStore 内存索引', () => {
+describe('AiaoRxDiskStore 内存索引', () => {
   it('第一次用到时整表读一次，之后都走索引', async () => {
     const { store, files } = setup();
     await store.write(['a.txt'], text('a'));
@@ -523,7 +523,7 @@ describe('RxdbDiskStore 内存索引', () => {
   });
 });
 
-describe('RxdbDiskStore 大小写变体（库的唯一索引不区分大小写）', () => {
+describe('AiaoRxDiskStore 大小写变体（库的唯一索引不区分大小写）', () => {
   /** 与生产一致：替身表装上 `desktop_file_parent_name`，撞了名就抛 SQLite 的约束错误。 */
   function setupIndexed() {
     const context = setup();

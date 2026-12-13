@@ -4,12 +4,12 @@
  *
  * 副本按 `teamDatabaseOptions()` 建、经 `openTeamDatabase()` 打开，与三端应用的工作台副本同一份配置，只是本地适配器换成 Node 里
  * 能跑的 PGlite、库落在临时目录（关闭之后同一作用域重开读到同一份数据，模拟升级前后的同一台设备）。升级前只注册资产三个实体，
- * 升级后多注册 planning 两个实体（项目、里程碑）：连接时平台补建缺的实体表（`RxDB.#ensureEntityTables`）。
+ * 升级后多注册 planning 两个实体（项目、里程碑）：连接时平台补建缺的实体表（`AiaoRx.#ensureEntityTables`）。
  * sqlite-wasm 只在浏览器里跑，平台在那边的补建与写入由 `rx-adapter-sqlite-wasm` 的 `existing-db-new-entity.spec.ts` 覆盖。
  */
-import { RxDB, type EntityType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -50,9 +50,9 @@ afterEach(async () => {
 /** 工作台副本工厂：前缀固定、库落在 `directory` 下，同一作用域在升级前后打开的是同一个库。 */
 function factory(entities: readonly EntityType[], prefix: string): TeamDatabaseFactory {
   return (scope, identity) => {
-    const database = new RxDB(teamDatabaseOptions(prefix, scope, identity, entities, 'pglite'));
+    const database = new AiaoRx(teamDatabaseOptions(prefix, scope, identity, entities, 'pglite'));
     const dataDir = join(directory, database.config.dbName);
-    return database.use(rxDBPluginHistory).adapter('pglite', async db => new RxDBAdapterPGlite(db, { dataDir }));
+    return database.use(aiaoRxPluginHistory).adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { dataDir }));
   };
 }
 
@@ -222,7 +222,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     const at = device('upg5');
     const { database, category, base } = await seeded(at);
     expect(await database.tree.createBranchFromCommit('wt', base)).toMatchObject({ ok: true });
-    const checkouts = database.rxdb.workingTree.checkouts;
+    const checkouts = database.rx.workingTree.checkouts;
     const worktree = await checkouts.add('wt');
     await checkouts.mount(worktree.id);
     const asset = row('Asset', { name: '工作树里的资产', status: null, categoryId: category });
@@ -233,7 +233,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     await at.close(database);
 
     const upgraded = await at.open(after);
-    const again = upgraded.rxdb.workingTree.checkouts;
+    const again = upgraded.rx.workingTree.checkouts;
     const [listed] = (await again.list()).filter(item => item.id === worktree.id);
     expect(listed.schemaFingerprint).toBe(worktree.schemaFingerprint);
     await again.mount(worktree.id);

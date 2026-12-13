@@ -9,7 +9,7 @@
  *
  * **本文件钉的是契约与机制，不是行为回归**，这一点必须说在前面。
  * FR-018 字面上要求「既有行为逐条不变」，逐条复跑它的最诚实做法是真的 `save()` 一遍、
- * 让 `RxDBChange` 落库、再 undo / redo / `restoreEntity` 走一圈。但这一层做不到：
+ * 让 `AiaoRxChange` 落库、再 undo / redo / `restoreEntity` 走一圈。但这一层做不到：
  * `fixtures/test-db-setup.ts` 的 `MockLocalAdapter`「只保留形状，不保留存储」，
  * 该文件的 TSDoc 还明写了「不要把 unit 层的 mock 测试改为真集成测试」。
  * 真实读写语义归各适配器包的集成用例与 `workingTreeCommitConformanceSuite`（T042/T043），
@@ -21,10 +21,10 @@
  *
  * 1. **「给 change 打个标记」是最省事也最贵的做法**。要把 commit 和既有变更关联起来，
  *    给 `rxdb_change` 加一列 `commitId` 是一行的事，commit 侧全部用例照绿。
- *    但 `RxDBChange` 是**同步表**：push/pull 的列投影、远端 schema、既有迁移阶梯
+ *    但 `AiaoRxChange` 是**同步表**：push/pull 的列投影、远端 schema、既有迁移阶梯
  *    全都跟着动，而这些地方一个 commit 用例也覆盖不到。所以这张表的列集按绝对值钉死，
  *    不用 `arrayContaining`——对它而言「只是加一列」本身就是破坏性变更。
- * 2. **`RxDBBranch` 的方向相反：只准加，不准改**。T027 要给它追加 `activeKey`，
+ * 2. **`AiaoRxBranch` 的方向相反：只准加，不准改**。T027 要给它追加 `activeKey`，
  *    所以这里只能钉「既有 7 列一列不少、类型不变」。尤其是 `activated`——
  *    `switchBranch` 与分支解析读的就是它，语义一改，两处会在零编译错误的情况下改行为。
  * 3. **复用 `rxdb_change` 存 commit 会被既有清理逻辑悄悄删掉历史**。
@@ -45,12 +45,12 @@
 
 import type { EntityManager, EntityPropertyMetadata, EntityType } from '@aiao/rx';
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   getEntityMetadata,
   PropertyType,
   RX_CHANGE_CODEC_VERSION,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
@@ -69,7 +69,7 @@ import type { CommitWriteContext } from '../../commit/commit-context.js';
 import { Commit } from '../../commit/commit.entity.js';
 import type { WriteCommitInput } from '../../commit/write-commit.js';
 import { writeCommit } from '../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import { createCommitGraphProbe, normalizeSql, seedRootBranch } from './fixtures/commit-graph-probe.js';
 import { plainCommitWriteContext } from './fixtures/commit-write-context.js';
@@ -85,7 +85,7 @@ const columnsOf = (EntityClass: EntityType): [string, ColumnType][] =>
 const columnNamesOf = (EntityClass: EntityType): string[] => columnsOf(EntityClass).map(([name]) => name);
 
 /**
- * `RxDBChange` 的既定列集，按声明顺序。
+ * `AiaoRxChange` 的既定列集，按声明顺序。
  *
  * @remarks
  * `rejectedAt` / `rejection` 是系统模式 7（US-218 阶段 B，推送被拒的标记）加的，不是 commit 能力加的：
@@ -113,7 +113,7 @@ const LEGACY_CHANGE_COLUMNS: [string, ColumnType][] = [
   ['redoInvalidatedAt', PropertyType.date]
 ];
 
-/** `RxDBBranch` 在 commit 能力落地前的列集；T027 允许在其后**追加**。 */
+/** `AiaoRxBranch` 在 commit 能力落地前的列集；T027 允许在其后**追加**。 */
 const LEGACY_BRANCH_COLUMNS: [string, ColumnType][] = [
   ['id', PropertyType.string],
   ['activated', PropertyType.boolean],
@@ -125,15 +125,15 @@ const LEGACY_BRANCH_COLUMNS: [string, ColumnType][] = [
 ];
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-legacy-compat-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -212,11 +212,11 @@ describe('RxDBChange 的形状不因 commit 能力而改（FR-018）', () => {
   it('列集与类型逐列对齐启用前的样子——这张表只准原样不动', () => {
     // 绝对值而非 arrayContaining：`rxdb_change` 走同步，加一列就动到远端 schema、
     // push/pull 列投影与既有迁移阶梯，而那些地方 commit 侧一个用例也覆盖不到。
-    expect(columnsOf(RxDBChange)).toEqual(LEGACY_CHANGE_COLUMNS);
+    expect(columnsOf(AiaoRxChange)).toEqual(LEGACY_CHANGE_COLUMNS);
   });
 
   it('表名与 log 开关不变', () => {
-    const metadata = getEntityMetadata(RxDBChange);
+    const metadata = getEntityMetadata(AiaoRxChange);
     expect({ tableName: metadata.tableName, log: metadata.log, namespace: metadata.namespace }).toEqual({
       tableName: 'rxdb_change',
       log: false,
@@ -225,15 +225,15 @@ describe('RxDBChange 的形状不因 commit 能力而改（FR-018）', () => {
   });
 
   it('真跑一次启用之后，列集仍是同一份', async () => {
-    const before = columnsOf(RxDBChange);
+    const before = columnsOf(AiaoRxChange);
     const scene = createScene();
 
     await enableCommitCapability(scene.probe.executor);
 
     // 启用若在运行时往既有元数据上补列（「顺便把 commitId 挂上去」），
     // 只有在启用之后再看一眼才发现得了。
-    expect(columnsOf(RxDBChange)).toEqual(before);
-    expect(columnsOf(RxDBChange)).toEqual(LEGACY_CHANGE_COLUMNS);
+    expect(columnsOf(AiaoRxChange)).toEqual(before);
+    expect(columnsOf(AiaoRxChange)).toEqual(LEGACY_CHANGE_COLUMNS);
   });
 });
 
@@ -241,18 +241,18 @@ describe('RxDBBranch 既有列一列不少（FR-018）', () => {
   it('7 个既有列与类型全在——允许追加，不允许改写', () => {
     // T027 要给这张表追加 `activeKey`，所以这里不能钉绝对集；
     // 但既有列少一个、或类型变一个，分支解析与 switchBranch 会当场改行为。
-    expect(columnsOf(RxDBBranch)).toEqual(expect.arrayContaining(LEGACY_BRANCH_COLUMNS));
+    expect(columnsOf(AiaoRxBranch)).toEqual(expect.arrayContaining(LEGACY_BRANCH_COLUMNS));
   });
 
   it('activated 仍是布尔标记，不是「当前分支 id」之类的新语义', () => {
     // 把它改成字符串或时间戳同样能表达「哪个是当前分支」，编译也过，
     // 但 switchBranch / resolve_current_branch 读到的含义就变了。
-    const activated = getEntityMetadata(RxDBBranch).propertyMap.get('activated');
+    const activated = getEntityMetadata(AiaoRxBranch).propertyMap.get('activated');
     expect(activated?.type).toBe(PropertyType.boolean);
   });
 
   it('表名与 log 开关不变', () => {
-    const metadata = getEntityMetadata(RxDBBranch);
+    const metadata = getEntityMetadata(AiaoRxBranch);
     expect({ tableName: metadata.tableName, log: metadata.log }).toEqual({ tableName: 'rxdb_branch', log: false });
   });
 });
@@ -266,8 +266,8 @@ describe('commit 不写 RxDBChange（FR-018）', () => {
     expect(outcome.status).toBe('committed');
     // 复用 change 表存 commit 的那天，`compactChanges` / `cleanupExpired`
     // 会按「change 可回收」把历史删掉，而且不报任何错。
-    expect(scene.probe.rowsOf(RxDBChange)).toEqual([]);
-    expect(scene.probe.saved.some(entity => entity instanceof RxDBChange)).toBe(false);
+    expect(scene.probe.rowsOf(AiaoRxChange)).toEqual([]);
+    expect(scene.probe.saved.some(entity => entity instanceof AiaoRxChange)).toBe(false);
   });
 
   it('commit 落的是自己的表——反向对照，证明上一条不是空跑', async () => {
@@ -306,6 +306,6 @@ describe('durable commit 历史与会话级 redo 栈正交（FR-019）', () => {
       expect(columnNamesOf(EntityClass)).toEqual(expect.not.arrayContaining(redoInvalidationColumns));
     }
     // 反向对照：这三列必须仍在 change 表上，否则上一段是在空集合上空跑。
-    expect(columnNamesOf(RxDBChange)).toEqual(expect.arrayContaining(redoInvalidationColumns));
+    expect(columnNamesOf(AiaoRxChange)).toEqual(expect.arrayContaining(redoInvalidationColumns));
   });
 });

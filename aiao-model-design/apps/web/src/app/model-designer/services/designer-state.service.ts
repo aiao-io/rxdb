@@ -1,4 +1,4 @@
-import { RxDB, UUID } from '@aiao/rx';
+import { AiaoRx, UUID } from '@aiao/rx';
 import { computed, inject, Injectable, linkedSignal, signal, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { PropertyType } from '../constants/options';
@@ -58,7 +58,7 @@ export class DesignerStateService {
   readonly validator = inject(ModelValidatorService);
   readonly aiGuard = inject(AiOperationGuardService);
 
-  readonly history = inject(RxDB).versionManager.history();
+  readonly history = inject(AiaoRx).versionManager.history();
   readonly undoCount = toSignal(this.history.undoCount$, { initialValue: 0 });
   readonly redoCount = toSignal(this.history.redoCount$, { initialValue: 0 });
 

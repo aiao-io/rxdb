@@ -13,13 +13,13 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxBranch,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RX_CHANGE_CODEC_VERSION,
-  RxDB,
-  RxDBBranch,
   SyncType
 } from '@aiao/rx';
 import type { CommitChangeUnit } from '../../../commit/change-unit.js';
@@ -36,7 +36,7 @@ import type { CommitWriteContext } from '../../../commit/commit-context.js';
 import { createCommitWriteContext } from '../../../commit/commit-context.js';
 import { Commit } from '../../../commit/commit.entity.js';
 import { buildCommitRows } from '../../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../../plugin.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
   WorkingTreeActivationState
@@ -176,7 +176,7 @@ export interface WorkingTreeEntrySeed {
 
 /** 一个装好种子的库 + 它的探针。 */
 export interface WorkingTreeScene {
-  readonly database: RxDB;
+  readonly database: AiaoRx;
   readonly adapter: MockLocalAdapter;
   readonly manager: WorkingTreeManager;
   readonly probe: ReturnType<typeof createCommitGraphProbe>;
@@ -217,9 +217,9 @@ const entrySeedDefaults = (index: number): WorkingTreeEntrySeed => ({
 /** 只应答固定来源统计语句，其余原始语句仍交给调用方布景。 */
 const originCountsOf = (
   sql: string,
-  rowsOf: (EntityClass: typeof RxDBBranch | typeof WorkingTreeEntry) => object[]
+  rowsOf: (EntityClass: typeof AiaoRxBranch | typeof WorkingTreeEntry) => object[]
 ): unknown[][] | undefined => {
-  const branches = rowsOf(RxDBBranch) as RxDBBranch[];
+  const branches = rowsOf(AiaoRxBranch) as AiaoRxBranch[];
   const branch = branches.find(row => sql === buildWorkingTreeOriginCountsSql(fakeTableRef(WorkingTreeEntry), row.id));
   if (branch === undefined) return undefined;
   const entries = (rowsOf(WorkingTreeEntry) as WorkingTreeEntry[]).filter(row => row.branchId === branch.id);
@@ -235,7 +235,7 @@ const originCountsOf = (
  * @returns 装好种子的场景
  */
 export function createWorkingTreeScene(options: WorkingTreeSceneOptions = {}): WorkingTreeScene {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-working-tree-scene-${Math.random().toString(36).slice(2)}`,
     entities: [SceneNote, SceneSecret],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -244,11 +244,11 @@ export function createWorkingTreeScene(options: WorkingTreeSceneOptions = {}): W
   database.adapter('local', () => adapter);
   // 本插件的系统表随 `@aiao/rx-plugin-working-tree` 走，核心的 `SYSTEM_ENTITIES` 里没有它们；
   // `use()` 时核心才读插件的系统贡献并把这批实体登记进去。这一行漏了的话，下面
-  // `entityManager.instantiate(CommitCapabilityState)` 抛的是「need init rxdb」——
+  // `entityManager.instantiate(CommitCapabilityState)` 抛的是「need init rx」——
   // 一条读不出主语的错，而九个用例文件全都经过这里。
   //
   // 必须在 `init()` **之前**：带系统贡献的插件晚于 `init()` 注册会被核心当场拒掉。
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
 
   const probe = createCommitGraphProbe({
@@ -267,14 +267,14 @@ export function createWorkingTreeScene(options: WorkingTreeSceneOptions = {}): W
   capability.enabledAt = new Date('2026-01-01T00:00:00.000Z');
   probe.seed(CommitCapabilityState, [capability]);
 
-  const branch = entityManager.instantiate(RxDBBranch);
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = SCENE_BRANCH_ID;
   branch.activated = true;
   branch.local = true;
   branch.remote = false;
   branch.parentId = null;
   branch.fromChangeId = null;
-  probe.seed(RxDBBranch, [branch]);
+  probe.seed(AiaoRxBranch, [branch]);
 
   const ref = entityManager.instantiate(CommitBranchRef);
   ref.id = SCENE_BRANCH_ID;

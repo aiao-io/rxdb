@@ -12,7 +12,7 @@
  * - `tag` : base64url 编码的 16 字节认证标签
  */
 
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 
 import { fromBase64Url, toBase64Url } from './base64url.js';
 import { EncryptedDecryptError } from './errors.js';
@@ -61,7 +61,7 @@ function concatBytes(...parts: ReadonlyArray<Uint8Array>): Uint8Array {
   return result;
 }
 
-function encodeLegacyPrimaryKeyForAAD(primaryKey: RxDBEntityId): Uint8Array {
+function encodeLegacyPrimaryKeyForAAD(primaryKey: AiaoRxEntityId): Uint8Array {
   const encoder = new TextEncoder();
   if (typeof primaryKey === 'string') return encoder.encode(primaryKey);
   if (typeof primaryKey === 'bigint') {
@@ -73,7 +73,7 @@ function encodeLegacyPrimaryKeyForAAD(primaryKey: RxDBEntityId): Uint8Array {
   return concatBytes(new Uint8Array([NON_STRING_ID_MARKER, NUMBER_ID_TAG]), encoder.encode(String(primaryKey)));
 }
 
-function encodePrimaryKeyForAAD(primaryKey: RxDBEntityId): Uint8Array {
+function encodePrimaryKeyForAAD(primaryKey: AiaoRxEntityId): Uint8Array {
   const encoder = new TextEncoder();
   if (typeof primaryKey === 'string') {
     return concatBytes(new Uint8Array([STRING_ID_TAG]), encoder.encode(primaryKey));
@@ -192,7 +192,7 @@ export function buildAAD(parts: {
   entityNamespace: string;
   tableName: string;
   columnName: string;
-  primaryKey: RxDBEntityId;
+  primaryKey: AiaoRxEntityId;
   kid: string;
 }): Uint8Array {
   const encoder = new TextEncoder();
@@ -212,7 +212,7 @@ export function buildLegacyAAD(parts: {
   namespace: string;
   tableName: string;
   columnName: string;
-  primaryKey: RxDBEntityId;
+  primaryKey: AiaoRxEntityId;
   kid: string;
 }): Uint8Array {
   const encoder = new TextEncoder();

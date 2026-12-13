@@ -1,16 +1,16 @@
-import { RxDB, RxDBBranch, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, AiaoRxBranch, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('removeBranch', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('removeBranch', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -36,26 +36,26 @@ describe('removeBranch', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('should throw error when trying to remove non-existent branch', async () => {
-    await expect(rxdb.versionManager.removeBranch('non-existent-branch')).rejects.toThrow(
+    await expect(rx.versionManager.removeBranch('non-existent-branch')).rejects.toThrow(
       "Branch 'non-existent-branch' not found"
     );
   });
 
   it('should throw error when trying to remove main branch', async () => {
-    await expect(rxdb.versionManager.removeBranch('main')).rejects.toThrow('Cannot remove main branch');
+    await expect(rx.versionManager.removeBranch('main')).rejects.toThrow('Cannot remove main branch');
   });
 
   it('should remove branch successfully', async () => {
     const todo = new Todo();
     todo.title = '1';
     await todo.save();
-    await rxdb.versionManager.createBranch('branch_01');
-    await rxdb.versionManager.removeBranch('branch_01');
-    const branches = await adapter.getRepository(RxDBBranch).find({
+    await rx.versionManager.createBranch('branch_01');
+    await rx.versionManager.removeBranch('branch_01');
+    const branches = await adapter.getRepository(AiaoRxBranch).find({
       where: {
         combinator: 'and',
         rules: [{ field: 'id', operator: '=', value: 'branch_01' }]

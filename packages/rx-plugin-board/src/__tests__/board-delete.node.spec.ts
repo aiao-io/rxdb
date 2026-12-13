@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -14,33 +14,33 @@ import { matchAll, readFirst, whereEq } from '../query.js';
  * 带标签的级联扩展随 US-536 验收（schema 自首版就含标签表，本套用例已含关联行）。
  */
 describe('BoardDeleteService 删除级联与撤销（US-534）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let deletes: BoardDeleteService;
   let ctx: { boardId: UUID | null; restoring: boolean };
 
-  const boardRepo = () => rxdb.entityManager.getRepository(Board);
-  const columnRepo = () => rxdb.entityManager.getRepository(Column);
-  const taskRepo = () => rxdb.entityManager.getRepository(Task);
-  const labelRepo = () => rxdb.entityManager.getRepository(BoardLabel);
-  const taskLabelRepo = () => rxdb.entityManager.getRepository(TaskLabel);
+  const boardRepo = () => rx.entityManager.getRepository(Board);
+  const columnRepo = () => rx.entityManager.getRepository(Column);
+  const taskRepo = () => rx.entityManager.getRepository(Task);
+  const labelRepo = () => rx.entityManager.getRepository(BoardLabel);
+  const taskLabelRepo = () => rx.entityManager.getRepository(TaskLabel);
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-delete-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
-    deletes = new BoardDeleteService(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
+    deletes = new BoardDeleteService(rx, () => ctx);
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   /** 建板 + 两列 + 各 2 任务 + 1 标签挂在首任务上；返回各 id。 */
@@ -54,10 +54,10 @@ describe('BoardDeleteService 删除级联与撤销（US-534）', () => {
     const t3 = await domain.createTask({ columnId: c2.id, title: '任务 3' });
     const t4 = await domain.createTask({ columnId: c2.id, title: '任务 4' });
     const label = await labelRepo().create(
-      rxdb.entityManager.instantiate(BoardLabel, { boardId: board.id, name: '核心', color: '#e11d48' })
+      rx.entityManager.instantiate(BoardLabel, { boardId: board.id, name: '核心', color: '#e11d48' })
     );
     const link = await taskLabelRepo().create(
-      rxdb.entityManager.instantiate(TaskLabel, { taskId: t1.id, labelId: label.id })
+      rx.entityManager.instantiate(TaskLabel, { taskId: t1.id, labelId: label.id })
     );
     return { board, c1, c2, t1, t2, t3, t4, label, link };
   };
@@ -132,7 +132,7 @@ describe('BoardDeleteService 删除级联与撤销（US-534）', () => {
     await deletes.executeDelete(plan);
     expect(await readFirst(taskRepo().find({ where: whereEq('columnId', c1.id) }))).toHaveLength(0);
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     await history.undo();
 
     const restored = await readFirst(columnRepo().find({ where: whereEq('id', c1.id) }));
@@ -149,7 +149,7 @@ describe('BoardDeleteService 删除级联与撤销（US-534）', () => {
     const plan = await deletes.planBoardDelete(board.id);
 
     // 同一事务内按服务同款顺序执行删除（先清关联、再任务、再列），中途抛错 → 整批回滚
-    const local = await firstValueFrom(rxdb.localAdapter$);
+    const local = await firstValueFrom(rx.localAdapter$);
     await expect(
       local.transaction(async executor => {
         const links = await executor.getRepository(TaskLabel).find({ where: matchAll() });
@@ -179,7 +179,7 @@ describe('BoardDeleteService 删除级联与撤销（US-534）', () => {
     expect(await readFirst(taskLabelRepo().find({ where: matchAll() }))).toHaveLength(0);
     expect(await readFirst(taskRepo().find({ where: whereEq('id', t2.id) }))).toHaveLength(1);
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     expect(await readFirst(taskRepo().find({ where: whereEq('id', t1.id) }))).toHaveLength(1);
     expect(await readFirst(taskLabelRepo().find({ where: matchAll() }))).toHaveLength(1);
   });

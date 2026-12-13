@@ -1,4 +1,4 @@
-import type { RxDB, RxDBEntityId } from '@aiao/rx';
+import type { AiaoRx, AiaoRxEntityId } from '@aiao/rx';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
@@ -20,16 +20,16 @@ const collectParentIds = (menus: SortableMenuSimple[]): Set<string> =>
   new Set(menus.filter(menu => menus.some(child => child.parentId === menu.id)).map(menu => menu.id));
 
 /** 库里某节点的直接子节点是否存在。删除对话框的取舍以库为准，不看页面已加载的节点。 */
-const hasChildrenInDb = async (parentId: RxDBEntityId): Promise<boolean> => {
+const hasChildrenInDb = async (parentId: AiaoRxEntityId): Promise<boolean> => {
   const rows = await firstValueFrom(SortableMenuSimple.find({ where: byParent(parentId), limit: 1 }));
   return rows.length > 0;
 };
 
 /** 库里某节点的全部直接子节点（保持原有相对顺序）。 */
-const fetchChildrenInDb = (parentId: RxDBEntityId): Promise<SortableMenuSimple[]> =>
+const fetchChildrenInDb = (parentId: AiaoRxEntityId): Promise<SortableMenuSimple[]> =>
   firstValueFrom(SortableMenuSimple.findAll({ where: byParent(parentId) }));
 
-export function useTreeMenuStore(menus: SortableMenuSimple[], rxdb: RxDB) {
+export function useTreeMenuStore(menus: SortableMenuSimple[], rx: AiaoRx) {
   // P1-2：**不能用 useState 初始化器展开父节点**。
   // 数据来自 `useFindAll` 的异步订阅，首渲染 `menus` 恒为 `[]`，初始化器算出来永远是空集，
   // 真正的数据到达时已经没有第二次机会 —— 整棵树默认全折叠，和"初始化时展开所有父节点"的注释相反。
@@ -205,11 +205,11 @@ export function useTreeMenuStore(menus: SortableMenuSimple[], rxdb: RxDB) {
     // 子节点取自库（页面可能没加载全），与被删节点同一事务提交
     await runWrite('删除并提升子节点', async () => {
       const children = await fetchChildrenInDb(selected.id);
-      await promoteChildrenAndRemove(rxdb, selected, children);
+      await promoteChildrenAndRemove(rx, selected, children);
     });
     // 成败都关闭对话框：失败时页内提示不被模态框挡住（三端同一行为）
     setMenuToDelete(null);
-  }, [menuToDelete, rxdb, runWrite]);
+  }, [menuToDelete, rx, runWrite]);
 
   const clearPathConflict = useCallback(() => {
     setPathConflict(null);

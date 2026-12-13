@@ -1,5 +1,5 @@
-import { RxDB, type Plugin, type RxDBIdentity } from '@aiao/rx';
-import { RxDBPluginSearch, rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { AiaoRx, type AiaoRxIdentity, type Plugin } from '@aiao/rx';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   openTeamDatabase,
@@ -27,7 +27,7 @@ afterEach(async () => {
 vi.setConfig({ testTimeout: 90000 });
 
 /** 安装一定失败的搜索插件（同名 `search`）：模拟存量回填失败。 */
-class FailingSearch extends RxDBPluginSearch {
+class FailingSearch extends AiaoRxPluginSearch {
   override install(): Promise<void> {
     return Promise.reject(new Error('backfill failed'));
   }
@@ -35,10 +35,10 @@ class FailingSearch extends RxDBPluginSearch {
 const failingSearch: Plugin<never> = db => new FailingSearch(db);
 
 /** 在 PGlite 工厂上按打开选项装（或不装）搜索插件，记下每次调用收到的选项。 */
-function searchFactory(plugin: Plugin<never> | typeof rxDBPluginSearch | null) {
+function searchFactory(plugin: Plugin<never> | typeof aiaoRxPluginSearch | null) {
   const base = pgliteTeamFactory(assetEntities);
   const calls: (TeamDatabaseOpenOptions | undefined)[] = [];
-  const create = (given: TeamScope, bound: RxDBIdentity, options?: TeamDatabaseOpenOptions): RxDB => {
+  const create = (given: TeamScope, bound: AiaoRxIdentity, options?: TeamDatabaseOpenOptions): AiaoRx => {
     calls.push(options);
     const database = base(given, bound);
     if (plugin && options?.search !== false) database.use(plugin as Plugin<never>);
@@ -55,11 +55,11 @@ async function open(create: ReturnType<typeof searchFactory>['create']): Promise
 
 describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
   it('工厂装了搜索插件：打开之后搜索可用，第一次打开不带「不装搜索」的选项', async () => {
-    const { create, calls } = searchFactory(rxDBPluginSearch);
+    const { create, calls } = searchFactory(aiaoRxPluginSearch);
     const database = await open(create);
     expect(database.search).toEqual({ state: 'ready' });
     expect(calls).toEqual([{}]);
-    expect(database.rxdb.getPlugins('search')).toHaveLength(1);
+    expect(database.rx.getPlugins('search')).toHaveLength(1);
   });
 
   it('AC#6 搜索的安装失败：不带搜索重开，副本照常可用（分支、工作树），写明搜索暂不可用与原因', async () => {
@@ -67,7 +67,7 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
     const database = await open(create);
     expect(calls).toEqual([{}, { search: false }]);
     expect(database.search).toEqual({ state: 'unavailable', reason: 'backfill failed' });
-    expect(database.rxdb.getPlugins('search')).toHaveLength(0);
+    expect(database.rx.getPlugins('search')).toHaveLength(0);
     expect(await database.currentBranch()).toBe('main');
     expect(await database.tree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
   });
@@ -78,7 +78,7 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
     });
     Reflect.set(globalThis, testPointsKey, { 'search-install': hook });
     try {
-      const { create, calls } = searchFactory(rxDBPluginSearch);
+      const { create, calls } = searchFactory(aiaoRxPluginSearch);
       const database = await open(create);
       expect(hook).toHaveBeenCalledOnce();
       expect(calls).toEqual([{}, { search: false }]);
@@ -91,8 +91,8 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
   it('不带搜索重开也失败：抛出原来的错误，不吞掉', async () => {
     const { create, calls } = searchFactory(failingSearch);
     // 第一次（带搜索）走真实的连接，失败在搜索的安装；第二次（不带搜索）让连接本身失败
-    const real = RxDB.prototype.connect;
-    const spy = vi.spyOn(RxDB.prototype, 'connect').mockImplementation(function (this: RxDB, ...args) {
+    const real = AiaoRx.prototype.connect;
+    const spy = vi.spyOn(AiaoRx.prototype, 'connect').mockImplementation(function (this: AiaoRx, ...args) {
       if (this.getPlugins('search').length === 0) return Promise.reject(new Error('disk full'));
       return real.apply(this, args);
     });
@@ -118,7 +118,7 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
     const unsubscribe = teamSearchIndexing.subscribe(() => seen.push(teamSearchIndexing.value));
     try {
       expect(teamSearchIndexing.value).toBe(false);
-      await open(searchFactory(rxDBPluginSearch).create);
+      await open(searchFactory(aiaoRxPluginSearch).create);
       expect(teamSearchIndexing.value).toBe(false);
       await open(searchFactory(failingSearch).create);
       expect(teamSearchIndexing.value).toBe(false);

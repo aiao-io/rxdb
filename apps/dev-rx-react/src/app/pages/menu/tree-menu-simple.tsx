@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useFindAll } from '@aiao/rx-react';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import {
   ChevronDown,
@@ -34,8 +34,8 @@ const MIN_LOADING_MS = 500;
 const keepLoadingVisible = () => new Promise<void>(resolve => setTimeout(resolve, MIN_LOADING_MS));
 
 export function TreeMenuSimplePage() {
-  const rxdb = useRxDB();
-  const menuRepository = useMemo(() => rxdb.entityManager.getRepository(SortableMenuSimple), [rxdb]);
+  const rx = useAiaoRx();
+  const menuRepository = useMemo(() => rx.entityManager.getRepository(SortableMenuSimple), [rx]);
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useShowHistory();
   const [newTitle, setNewTitle] = useState('');
@@ -47,12 +47,12 @@ export function TreeMenuSimplePage() {
     where: { combinator: 'and', rules: [] }
   });
 
-  const history = useMemo(() => rxdb.versionManager.history(SortableMenuSimple), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(SortableMenuSimple), [rx]);
   const histories = useObservable(history.histories$, []);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
 
-  const store = useTreeMenuStore(menus, rxdb);
+  const store = useTreeMenuStore(menus, rx);
   const { runWrite } = store;
   const {
     pathConflict: renamePathConflict,
@@ -70,7 +70,7 @@ export function TreeMenuSimplePage() {
       setLoadingActions(prev => new Set(prev).add(actionKey));
     });
     try {
-      await runWrite('删除全部', () => Promise.all([rxdb.entityManager.removeMany(menus), keepLoadingVisible()]));
+      await runWrite('删除全部', () => Promise.all([rx.entityManager.removeMany(menus), keepLoadingVisible()]));
     } finally {
       setLoadingActions(prev => {
         const next = new Set(prev);
@@ -78,7 +78,7 @@ export function TreeMenuSimplePage() {
         return next;
       });
     }
-  }, [rxdb, menus, runWrite]);
+  }, [rx, menus, runWrite]);
 
   // 批量添加菜单（带随机层级）
   const handleAddMany = useCallback(
@@ -89,10 +89,7 @@ export function TreeMenuSimplePage() {
       try {
         // 整批一次 saveMany，生成器不写 sortOrder：排序键由引擎追加到各父节点组末尾
         await runWrite('批量添加', () =>
-          Promise.all([
-            rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuSimple)),
-            keepLoadingVisible()
-          ])
+          Promise.all([rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuSimple)), keepLoadingVisible()])
         );
       } finally {
         setLoadingActions(prev => {
@@ -102,7 +99,7 @@ export function TreeMenuSimplePage() {
         });
       }
     },
-    [rxdb, runWrite]
+    [rx, runWrite]
   );
 
   // 保存编辑

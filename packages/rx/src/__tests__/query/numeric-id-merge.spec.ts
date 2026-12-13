@@ -1,7 +1,7 @@
 /**
  * @fileoverview 数值主键实体的查询缓存合并回归（RXD-069）
  *
- * `RxDBEntityId = string | number | bigint`，数值主键是**公开契约支持**的用法，
+ * `AiaoRxEntityId = string | number | bigint`，数值主键是**公开契约支持**的用法，
  * 但缓存合并链路（INSERT / UPDATE / DELETE）此前只有字符串 ID 的用例，
  * 唯一一条数值用例还是靠 `0 as unknown as string` 塞进字符串 ID 实体里 ——
  * 那只能证明内部函数能处理非法运行时对象，证明不了用户能以类型安全的方式走到这里。
@@ -23,9 +23,9 @@ import query_merge_remove_cache_impl from '../../query/merge_remove.js';
 import query_merge_update_cache_impl from '../../query/merge_update.js';
 import { QueryTask } from '../../repository/QueryTask.js';
 import type {
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData
 } from '../../rx-events.js';
 import { createHarnessQueryTask, type HarnessTaskOptions } from '../../testing/query-task-harness.js';
 
@@ -42,9 +42,9 @@ describe('数值主键实体的查询缓存合并（RXD-069）', () => {
 
   type NumericEntityType = typeof NumericEntity;
   type NumericEntityData = InstanceType<NumericEntityType>;
-  type CreatedEvent = RxDBEntityLocalCreatedEventData<NumericEntityType>;
-  type UpdatedEvent = RxDBEntityLocalUpdatedEventData<NumericEntityType>;
-  type RemovedEvent = RxDBEntityLocalRemovedEventData<NumericEntityType>;
+  type CreatedEvent = AiaoRxEntityLocalCreatedEventData<NumericEntityType>;
+  type UpdatedEvent = AiaoRxEntityLocalUpdatedEventData<NumericEntityType>;
+  type RemovedEvent = AiaoRxEntityLocalRemovedEventData<NumericEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(

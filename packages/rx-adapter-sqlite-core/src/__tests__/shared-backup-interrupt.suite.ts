@@ -19,7 +19,7 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   persistentTargetState,
   PLAIN_ENTITIES,
   readNotes,
@@ -29,7 +29,7 @@ import {
   seedNotes,
   storageLockNameOf,
   uniqueDbName,
-  type BackupRxDB
+  type BackupAiaoRx
 } from './backup/sqlite-backup-fixture.js';
 
 const MARKER_ONLY = { objects: ['table:rxdb$restore_in_progress'], marker: true };
@@ -50,7 +50,7 @@ export const backupInterruptSuite = (harness: SqliteBackupHarness): void => {
     : `${harness.adapterName} restore survives being killed mid-way (AC#11) — not applicable: ${interruptWorker.unsupported}`;
 
   describe.skipIf(!spawnWorker || coverageWorkerUnsupported)(title, () => {
-    const opened: BackupRxDB[] = [];
+    const opened: BackupAiaoRx[] = [];
     const workers: RestoreInterruptWorker[] = [];
 
     afterEach(async () => {
@@ -58,17 +58,17 @@ export const backupInterruptSuite = (harness: SqliteBackupHarness): void => {
       await Promise.all(opened.splice(0).map(db => db.close()));
     });
 
-    const open = (dbName: string): BackupRxDB => {
-      const db = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent');
+    const open = (dbName: string): BackupAiaoRx => {
+      const db = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent');
       opened.push(db);
       return db;
     };
 
-    let seeded: Promise<{ source: BackupRxDB; archive: Uint8Array }> | undefined;
+    let seeded: Promise<{ source: BackupAiaoRx; archive: Uint8Array }> | undefined;
 
     const seededArchive = async (): Promise<Uint8Array> => {
       seeded ??= (async () => {
-        const source = createBackupRxDB(
+        const source = createBackupAiaoRx(
           harness,
           uniqueDbName('backup-int-src'),
           PLAIN_ENTITIES,

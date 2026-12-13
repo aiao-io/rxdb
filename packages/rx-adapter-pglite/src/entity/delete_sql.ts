@@ -1,4 +1,4 @@
-import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRxEntityId, EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { primaryKeyColumnSql } from '../primary-key-column.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
@@ -8,7 +8,7 @@ import { getTableNameByMetadata } from '../table-name-resolver.js';
  * @param entity - 要删除的实体实例
  * @returns PostgreSQL 的 SQL 查询和参数
  */
-export default (metadata: EntityMetadata, tableSet: WorktreeTableSet, entity: { id: RxDBEntityId }) => {
+export default (metadata: EntityMetadata, tableSet: WorktreeTableSet, entity: { id: AiaoRxEntityId }) => {
   const tableName = getTableNameByMetadata(metadata, tableSet);
   const params = [entity.id];
   return {

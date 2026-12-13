@@ -6,7 +6,7 @@
  * 「另一个进程」；进程被强杀后锁随之释放的那一半由 fork 用例（`backup/electron-pglite-backup.spec.ts`）覆盖。
  */
 
-import { RxDBAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,8 +27,8 @@ const desktopCode = (run: () => unknown): string => {
   try {
     run();
   } catch (error) {
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-    return (error as RxDBAdapterDesktopError).code;
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    return (error as AiaoRxAdapterDesktopError).code;
   }
   throw new Error('expected the call to throw');
 };

@@ -5,7 +5,7 @@
  * @remarks
  * 物化协议有两端：工作树插件持有 durable staging 与提交屏障，同步插件知道远端快照从哪来、
  * 一页怎么变成投影。两个插件互不依赖，所以两端相遇的那张接口、登记它的那一格
- * （{@link RxDB.branchMaterializationSource}），以及两端都要算出同一个值的分页指纹，
+ * （{@link AiaoRx.branchMaterializationSource}），以及两端都要算出同一个值的分页指纹，
  * 只能放在它们共同的依赖——核心——里。
  */
 import { sha256Hex } from '../system/sha256.js';
@@ -104,7 +104,7 @@ export interface BranchMaterializationProjectionContext extends BranchMaterializ
  * 工作树不认识）、**物化之后同步水位落在哪**。除此之外的一切——页序、指纹复核、续用判定、
  * 屏障里的写入与切换——都在工作树里，来源方碰不到。
  *
- * 由官方同步插件在装配时经 {@link RxDB.branchMaterializationSource} 登记，一条连接**至多一个**：
+ * 由官方同步插件在装配时经 {@link AiaoRx.branchMaterializationSource} 登记，一条连接**至多一个**：
  * 两个来源意味着同一条分支可以被两份互不相识的快照各物化一次，而第二次看到的现场
  * 已经是第一次的结果。
  */
@@ -205,7 +205,7 @@ export const canonicalMaterializationJson = (value: unknown): string => {
  * 与工作树的意图指纹前缀分开：两者算的是同一条链路上的两样东西（一份意图、一页内容），
  * 共用前缀的话，一份恰好等于 scope 清单的 payload 会与那份清单算出同一个指纹。
  */
-const MATERIALIZATION_PAGE_FINGERPRINT_DOMAIN = 'rxdb.working-tree.materialization.page.v1';
+const MATERIALIZATION_PAGE_FINGERPRINT_DOMAIN = 'rx.working-tree.materialization.page.v1';
 
 /**
  * 算一页快照 payload 的指纹——**这是分页指纹的公开口径**（FR-044）。

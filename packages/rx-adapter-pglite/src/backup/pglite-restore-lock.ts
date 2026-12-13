@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 
 /**
  * 恢复与正常连接之间的跨上下文互斥：Web Locks 管「此刻谁在用」，IndexedDB 标记管「上次恢复没做完」。
@@ -30,11 +30,11 @@ export const pgliteStorageLockName = (storageKey: string): string => `rxdb-pglit
  *
  * @param storageKey - 规范化后的 `dataDir`
  * @returns 持有者数量
- * @throws RxDBBackupError `unsupported_combination` 环境不提供 `navigator.locks.query()`
+ * @throws AiaoRxBackupError `unsupported_combination` 环境不提供 `navigator.locks.query()`
  */
 export const countPGliteStorageHolders = async (storageKey: string): Promise<number> => {
   if (typeof navigator === 'undefined' || typeof navigator.locks?.query !== 'function') {
-    throw new RxDBBackupError('unsupported_combination', 'PGlite backup of IndexedDB storage requires Web Locks', {
+    throw new AiaoRxBackupError('unsupported_combination', 'PGlite backup of IndexedDB storage requires Web Locks', {
       details: { field: 'navigator.locks.query' }
     });
   }

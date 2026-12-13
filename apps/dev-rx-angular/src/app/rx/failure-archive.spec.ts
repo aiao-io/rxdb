@@ -3,7 +3,7 @@
  *
  * 纯函数只用 Web Streams，不碰 DOM；happy-dom 自带的 `WritableStream` 缺 `getWriter()`，换成 Node 的实现。
  */
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
 import {
@@ -29,7 +29,7 @@ async function writeAll(stream: WritableStream<Uint8Array>, chunks: Uint8Array[]
 describe('toFailureArchiveReason', () => {
   it('截止已到时一律归为 timeout，不看错误本身', () => {
     const signal = AbortSignal.abort(new DOMException('deadline', 'TimeoutError'));
-    const error = new RxDBBackupError('aborted', 'Backup aborted');
+    const error = new AiaoRxBackupError('aborted', 'Backup aborted');
 
     expect(toFailureArchiveReason('backup', error, signal)).toEqual({
       stage: 'backup',
@@ -40,14 +40,14 @@ describe('toFailureArchiveReason', () => {
 
   it('截止之外的中止不算超时', () => {
     const signal = AbortSignal.abort(new Error('cancelled'));
-    const error = new RxDBBackupError('aborted', 'Backup aborted');
+    const error = new AiaoRxBackupError('aborted', 'Backup aborted');
 
     expect(toFailureArchiveReason('backup', error, signal).code).toBe('aborted');
   });
 
-  it('RxDBBackupError 取其 code，message 拼上 cause', () => {
+  it('AiaoRxBackupError 取其 code，message 拼上 cause', () => {
     const cause = new RangeError('failure archive exceeds maxBytes 1');
-    const error = new RxDBBackupError('io_error', 'Backup sink write failed', { cause });
+    const error = new AiaoRxBackupError('io_error', 'Backup sink write failed', { cause });
 
     expect(toFailureArchiveReason('backup', error, liveSignal())).toEqual({
       stage: 'backup',
@@ -135,9 +135,11 @@ describe('dbNameFromManifest', () => {
 });
 
 describe('toImportFailure', () => {
-  it('RxDBBackupError 取其 code，message 拼上 cause', () => {
+  it('AiaoRxBackupError 取其 code，message 拼上 cause', () => {
     const cause = new TypeError('quota');
-    const error = new RxDBBackupError('target_not_empty', 'SQLite storage "x" already contains a database', { cause });
+    const error = new AiaoRxBackupError('target_not_empty', 'SQLite storage "x" already contains a database', {
+      cause
+    });
 
     expect(toImportFailure(error)).toEqual({
       code: 'target_not_empty',

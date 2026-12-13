@@ -3,29 +3,29 @@ import {
   createEntitySyncResolver,
   Entity,
   EntityBase,
+  getAiaoRxEntityIdentityKey,
   getEntityMetadata,
-  getRxDBEntityIdentityKey,
   PropertyType,
   SyncStateHub,
   SyncType,
+  type AiaoRx,
+  type AiaoRxMutationsMap,
   type EntityMetadata,
   type EntityPropertyMetadata,
   type EntityType,
-  type IRxDBChange,
-  type RuleGroup,
-  type RxDB,
-  type RxDBMutationsMap
+  type IAiaoRxChange,
+  type RuleGroup
 } from '@aiao/rx';
 import type { FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { Todo, TypeDemo } from '@aiao/rx-test/entities';
 import { Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
 import { handleSupabaseChanges, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
 import { SUPABASE_PAGE_SIZE } from '../pagination.js';
 import { apply_rule_group } from '../rule_group_builder.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import type { SupabaseAdapterOptions } from '../supabase.interface.js';
 import type { MergeChangesPayload, MergeChangesUpsertPayload } from '../supabase.merge-changes.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
@@ -77,7 +77,7 @@ class KeyedRecord extends EntityBase {}
 const property = (name: string, type: PropertyType): EntityPropertyMetadata =>
   ({ name, columnName: name, type }) as EntityPropertyMetadata;
 
-function createRxdb(entities: EntityType[] = []): RxDB {
+function createAiaoRx(entities: EntityType[] = []): AiaoRx {
   const metadata = entities.map(entity => getEntityMetadata(entity));
   return {
     context: { userId: 'test-user', clientId: 'local-client' },
@@ -105,7 +105,7 @@ function createRxdb(entities: EntityType[] = []): RxDB {
     // 而「请求到底有没有送到已绑定的执行者」正是那两条用例要验的 —— 桩会把它验没。
     // 这里不 `use()` 插件：用例自己 `bindPullableRefresh()` 一个 spy 当执行者。
     syncState: new SyncStateHub({ online$: of(true) })
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
 const AUTHENTICATED_TOKEN = SIGNED_IN_TOKEN;
@@ -145,9 +145,9 @@ function createAdapter(
     typeof configuredAccessToken === 'function' ? (configuredAccessToken as () => Promise<string | null>) : undefined;
   const realtime = clientOverrides.realtime ?? createRealtimeAuth(AUTHENTICATED_TOKEN, accessTokenProvider);
   const client = { realtime, ...clientOverrides };
-  const rxdb = createRxdb(entities);
+  const rx = createAiaoRx(entities);
 
-  return new RxDBAdapterSupabase(rxdb, {
+  return new AiaoRxAdapterSupabase(rx, {
     client: client as never,
     supabaseUrl: 'https://project-a.supabase.co',
     ...options
@@ -234,12 +234,12 @@ function pagedResponse<T>(result: T): { order: () => { range: () => Promise<T> }
   return { order: () => ({ range: async () => result }) };
 }
 
-function buildTreeRepository(adapter: RxDBAdapterSupabase, metadataOverrides: Record<string, unknown> = {}) {
+function buildTreeRepository(adapter: AiaoRxAdapterSupabase, metadataOverrides: Record<string, unknown> = {}) {
   const repository = Object.create(SupabaseTreeRepository.prototype) as SupabaseTreeRepository<typeof FakeTreeEntity>;
   Object.assign(repository, {
     adapter,
-    // 真构造函数走的是 `super(adapter.rxdb, …)`；这里绕开了构造函数，得自己补上同一份引用
-    rxdb: adapter.rxdb,
+    // 真构造函数走的是 `super(adapter.rx, …)`；这里绕开了构造函数，得自己补上同一份引用
+    rx: adapter.rx,
     EntityType: FakeTreeEntity,
     metadata: {
       name: 'MenuLarge',
@@ -349,14 +349,14 @@ describe('supabase review regressions', () => {
   });
 
   it('requires a non-empty URL and key when no client is supplied', () => {
-    const rxdb = createRxdb();
+    const rx = createAiaoRx();
 
-    expect(() => new RxDBAdapterSupabase(rxdb, {})).toThrow(SupabaseConfigError);
-    expect(() => new RxDBAdapterSupabase(rxdb, { supabaseUrl: '  ', supabaseKey: 'test-key' })).toThrow(
+    expect(() => new AiaoRxAdapterSupabase(rx, {})).toThrow(SupabaseConfigError);
+    expect(() => new AiaoRxAdapterSupabase(rx, { supabaseUrl: '  ', supabaseKey: 'test-key' })).toThrow(
       SupabaseConfigError
     );
     expect(
-      () => new RxDBAdapterSupabase(rxdb, { supabaseUrl: 'https://example.supabase.co', supabaseKey: '  ' })
+      () => new AiaoRxAdapterSupabase(rx, { supabaseUrl: 'https://example.supabase.co', supabaseKey: '  ' })
     ).toThrow(SupabaseConfigError);
   });
 
@@ -815,7 +815,7 @@ describe('supabase review regressions', () => {
     const insertId = '11111111-1111-4111-8111-111111111111';
     const updateId = '22222222-2222-4222-8222-222222222222';
     const deleteId = '33333333-3333-4333-8333-333333333333';
-    const key = (id: string) => `public:Todo:${getRxDBEntityIdentityKey(id)}`;
+    const key = (id: string) => `public:Todo:${getAiaoRxEntityIdentityKey(id)}`;
 
     await adapter.mergeChanges({
       inserts: new Map([[key(insertId), { patch: { title: 'inserted' }, inversePatch: null }]]),
@@ -869,7 +869,7 @@ describe('supabase review regressions', () => {
     ];
     const change = (
       id: number,
-      type: IRxDBChange['type'],
+      type: IAiaoRxChange['type'],
       entityId: string,
       inversePatch: Record<string, unknown> | null
     ) =>
@@ -883,7 +883,7 @@ describe('supabase review regressions', () => {
         patch: type === 'DELETE' ? null : { title: `v${id}` },
         inversePatch,
         createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, id))
-      }) as IRxDBChange;
+      }) as IAiaoRxChange;
     const changes = [
       change(1, 'UPDATE', x, { title: 'remote-x' }),
       change(2, 'INSERT', y, null),
@@ -926,7 +926,7 @@ describe('supabase review regressions', () => {
       error: null
     }));
     const adapter = createAdapter({ rpc }, {}, [Todo]);
-    const key = (id: string) => `public:Todo:${getRxDBEntityIdentityKey(id)}`;
+    const key = (id: string) => `public:Todo:${getAiaoRxEntityIdentityKey(id)}`;
 
     await adapter.mergeChanges(
       {
@@ -1141,8 +1141,8 @@ describe('supabase review regressions', () => {
 
   it('ignores realtime events outside the configured entity scope', () => {
     const adapter = createAdapter({}, {}, [ShopScopedRecord]);
-    const adapterRxdb = (adapter as unknown as { rxdb: RxDB }).rxdb;
-    const dispatchEvent = vi.mocked(adapterRxdb.dispatchEvent);
+    const adapterAiaoRx = (adapter as unknown as { rx: AiaoRx }).rx;
+    const dispatchEvent = vi.mocked(adapterAiaoRx.dispatchEvent);
     const payload = {
       changes: [
         {
@@ -1302,7 +1302,7 @@ describe('supabase review regressions', () => {
       create: new Map(),
       update: new Map(),
       remove: new Map()
-    } as unknown as RxDBMutationsMap<typeof FakeTreeEntity>);
+    } as unknown as AiaoRxMutationsMap<typeof FakeTreeEntity>);
 
     expect(result).toEqual([]);
     expect(rpc).not.toHaveBeenCalled();
@@ -1738,7 +1738,7 @@ describe('supabase review regressions', () => {
       status: 200
     }));
     const adapter = createAdapter({ auth, realtime, channel, removeChannel, rpc }, { rlsCheck: false }, [Todo]);
-    const dispatchEvent = vi.mocked(adapter.rxdb.dispatchEvent);
+    const dispatchEvent = vi.mocked(adapter.rx.dispatchEvent);
     const notice = {
       changes: [
         {
@@ -2087,7 +2087,7 @@ describe('supabase review regressions', () => {
       const bucketed = createBucketRealtime(granted('public', 'user:test-user'));
       const { adapter } = bucketed;
       const recounts: Promise<string[]>[] = [];
-      adapter.rxdb.syncState.bindPullableRefresh(() => {
+      adapter.rx.syncState.bindPullableRefresh(() => {
         // 回归成「重建与重算互相触发」会在微任务里没完没了，把页面卡死：远超预期就不再重算，让断言报出来
         if (recounts.length < 20) recounts.push(adapter.getCallerBuckets());
       });
@@ -2256,7 +2256,7 @@ describe('supabase review regressions', () => {
       }
     );
     const refresh = vi.fn();
-    adapter.rxdb.syncState.bindPullableRefresh(refresh);
+    adapter.rx.syncState.bindPullableRefresh(refresh);
 
     await adapter.connect();
     handlers[0]('SUBSCRIBED');
@@ -2288,7 +2288,7 @@ describe('supabase review regressions', () => {
       const removeChannel = vi.fn(async () => undefined);
       const adapter = createAdapter({ channel, rpc, removeChannel }, { rlsCheck: false }, [Todo]);
       const refresh = vi.fn();
-      adapter.rxdb.syncState.bindPullableRefresh(refresh);
+      adapter.rx.syncState.bindPullableRefresh(refresh);
       return { adapter, handlers, refresh };
     }
 
@@ -2376,7 +2376,7 @@ describe('supabase review regressions', () => {
       }
     );
     const refresh = vi.fn(() => void new Promise<void>(() => undefined));
-    adapter.rxdb.syncState.bindPullableRefresh(refresh);
+    adapter.rx.syncState.bindPullableRefresh(refresh);
 
     await adapter.connect();
     handlers[0]('SUBSCRIBED');
@@ -2427,12 +2427,12 @@ describe('supabase review regressions', () => {
     const adapter = createAdapter(client as Record<string, unknown>);
     const now = new Date();
 
-    // create/update 的返回值要经 transform_row_to_entity 实例化，而 Todo 的构造函数需要 RxDB
+    // create/update 的返回值要经 transform_row_to_entity 实例化，而 Todo 的构造函数需要 AiaoRx
     // 上下文；FakeTreeEntity 无此依赖，本用例只关心写入侧的审计字段注入。
     const repository = Object.create(SupabaseRepository.prototype) as SupabaseRepository<typeof FakeTreeEntity>;
     Object.assign(repository, {
       adapter,
-      rxdb: adapter.rxdb,
+      rx: adapter.rx,
       EntityType: FakeTreeEntity,
       metadata: {
         name: 'FakeTreeEntity',
@@ -2496,11 +2496,11 @@ describe('supabase review regressions', () => {
 
     const from = vi.fn(() => ({ insert, update }));
     const adapter = createAdapter({ from, schema: vi.fn(() => ({ from })) });
-    // FakeTreeEntity 的构造函数不依赖 RxDB 上下文，可以真的被 transform_row_to_entity new 出来
+    // FakeTreeEntity 的构造函数不依赖 AiaoRx 上下文，可以真的被 transform_row_to_entity new 出来
     const repository = Object.create(SupabaseRepository.prototype) as SupabaseRepository<typeof FakeTreeEntity>;
     Object.assign(repository, {
       adapter,
-      rxdb: adapter.rxdb,
+      rx: adapter.rx,
       EntityType: FakeTreeEntity,
       metadata: {
         name: 'FakeTreeEntity',
@@ -2581,14 +2581,14 @@ describe('supabase review regressions', () => {
     const repository = Object.create(SupabaseTreeRepository.prototype) as SupabaseTreeRepository<
       typeof FakeTreeEntity
     > & {
-      adapter: RxDBAdapterSupabase;
+      adapter: AiaoRxAdapterSupabase;
       EntityType: typeof FakeTreeEntity;
     };
 
     const repositoryInternals = {
       adapter,
-      // 真构造函数走的是 `super(adapter.rxdb, …)`；这里绕开了构造函数，得自己补上同一份引用
-      rxdb: adapter.rxdb,
+      // 真构造函数走的是 `super(adapter.rx, …)`；这里绕开了构造函数，得自己补上同一份引用
+      rx: adapter.rx,
       EntityType: FakeTreeEntity,
       metadata: {
         name: 'MenuLarge',
@@ -2604,7 +2604,7 @@ describe('supabase review regressions', () => {
         }
       }
     } satisfies {
-      adapter: RxDBAdapterSupabase;
+      adapter: AiaoRxAdapterSupabase;
       EntityType: typeof FakeTreeEntity;
       metadata: Pick<EntityMetadata, 'name' | 'propertyMap' | 'features'>;
     };
@@ -3126,7 +3126,7 @@ describe('supabase column-name contract', () => {
     const repository = Object.create(SupabaseRepository.prototype) as SupabaseRepository<typeof FakeTreeEntity>;
     Object.assign(repository, {
       adapter,
-      rxdb: adapter.rxdb,
+      rx: adapter.rx,
       EntityType: FakeTreeEntity,
       metadata: {
         name: 'FakeTreeEntity',
@@ -3213,7 +3213,7 @@ describe('supabase column-name contract', () => {
     async kind => {
       const rpc = vi.fn(async () => ({ data: { upserted: [] }, error: null }));
       const adapter = createAdapter({ rpc }, {}, [KeyedRecord]);
-      const options: RxDBMutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
+      const options: AiaoRxMutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
       options[kind].set(KeyedRecord, new Set([keyedRecord('k1')]));
 
       await expect(adapter.mutations(options)).rejects.toThrow(SupabaseConfigError);
@@ -3230,7 +3230,7 @@ describe('supabase column-name contract', () => {
     }));
     const adapter = createAdapter({ rpc }, {}, [KeyedRecord]);
     const id = '11111111-1111-4111-8111-111111111111';
-    const key = `public:KeyedRecord:${getRxDBEntityIdentityKey(id)}`;
+    const key = `public:KeyedRecord:${getAiaoRxEntityIdentityKey(id)}`;
 
     await adapter.mergeChanges({
       inserts: new Map([[key, { patch: { title: 'x' }, inversePatch: null }]]),

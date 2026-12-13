@@ -1,7 +1,7 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import { ENTITY_MANAGER } from '../rx.private.js';
-import { EntityData, EntityType, RxDBEntityId } from './entity.interface.js';
+import { AiaoRxEntityId, EntityData, EntityType } from './entity.interface.js';
 import { junctionEntityId } from './many-to-many-entity.js';
 import { EntityRelationMetadata, PropertyType, RelationKind } from './metadata-options.interface.js';
 
@@ -14,7 +14,7 @@ import { EntityRelationMetadata, PropertyType, RelationKind } from './metadata-o
  */
 export interface RelationObservableEntry {
   readonly observable: object;
-  readonly syncForeignKeyId?: (id: RxDBEntityId | null) => void;
+  readonly syncForeignKeyId?: (id: AiaoRxEntityId | null) => void;
 }
 
 /**
@@ -36,14 +36,14 @@ const hasUuidPrimaryKey = (entity: InstanceType<EntityType>): boolean =>
 /**
  * 把一个实体类解析成**当前实例的 schema 里注册的那一个**。
  *
- * 多个 RxDB 实例可以各自注册同名实体（不同库、测试并行、HMR 重载），
+ * 多个 AiaoRx 实例可以各自注册同名实体（不同库、测试并行、HMR 重载），
  * 类对象因此不是全局唯一的身份。中间表读写必须落到本实例注册的那个类上。
  *
  * @param entity - 提供归属实例的实体
  * @param EntityType - 待解析的实体类，通常来自关系元数据
  * @returns 本实例 schema 中注册的同名实体类
  *
- * @throws RxDBError 实体没有归属的 EntityManager，或该类未在本实例注册时抛出。
+ * @throws AiaoRxError 实体没有归属的 EntityManager，或该类未在本实例注册时抛出。
  *
  * @remarks
  * 两处都不再回退到传入的 `EntityType`：回退看着无害，实际是拿另一个库的类去读写
@@ -56,7 +56,7 @@ const hasUuidPrimaryKey = (entity: InstanceType<EntityType>): boolean =>
  * @param relation - 多对多关系元数据
  * @returns 中间表实体类
  *
- * @throws RxDBError `junctionEntityType` 未生成时抛出。
+ * @throws AiaoRxError `junctionEntityType` 未生成时抛出。
  *
  * @remarks
  * 此前两处写 `relation.junctionEntityType!`，元数据没生成中间表时会把 `undefined`
@@ -69,21 +69,21 @@ const hasUuidPrimaryKey = (entity: InstanceType<EntityType>): boolean =>
 const junctionTypeOf = (relation: { name: string; junctionEntityType?: EntityType }): EntityType => {
   const { junctionEntityType } = relation;
   if (!junctionEntityType) {
-    throw new RxDBError(`多对多关系 '${relation.name}' 没有生成中间表实体（junctionEntityType 缺失）`);
+    throw new AiaoRxError(`多对多关系 '${relation.name}' 没有生成中间表实体（junctionEntityType 缺失）`);
   }
   return junctionEntityType;
 };
 
 /** 关系缓存用到的那部分 EntityManager：解析本实例注册的类、按 id 读身份缓存 */
 interface RelationCacheManager {
-  rxdb: { schemaManager: { getEntityType: (name: string, namespace?: string) => EntityType | undefined } };
-  getEntityRef(EntityType: EntityType, id: RxDBEntityId): InstanceType<EntityType> | undefined;
+  rx: { schemaManager: { getEntityType: (name: string, namespace?: string) => EntityType | undefined } };
+  getEntityRef(EntityType: EntityType, id: AiaoRxEntityId): InstanceType<EntityType> | undefined;
 }
 
 const managerOf = (entity: InstanceType<EntityType>, metadata: { namespace: string; name: string }) => {
   const manager = (entity as unknown as { [ENTITY_MANAGER]?: RelationCacheManager })[ENTITY_MANAGER];
   if (!manager) {
-    throw new RxDBError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：实体未绑定 EntityManager`);
+    throw new AiaoRxError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：实体未绑定 EntityManager`);
   }
   return manager;
 };
@@ -91,9 +91,9 @@ const managerOf = (entity: InstanceType<EntityType>, metadata: { namespace: stri
 const getScopedEntityType = (entity: InstanceType<EntityType>, EntityType: EntityType): EntityType => {
   const metadata = getEntityMetadata(EntityType);
   const manager = managerOf(entity, metadata);
-  const scoped = manager.rxdb.schemaManager.getEntityType(metadata.name, metadata.namespace);
+  const scoped = manager.rx.schemaManager.getEntityType(metadata.name, metadata.namespace);
   if (!scoped) {
-    throw new RxDBError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：该实体未注册到本 AiaoRX 实例`);
+    throw new AiaoRxError(`关系缓存无法解析 ${metadata.namespace}:${metadata.name}：该实体未注册到本 AiaoRX 实例`);
   }
   return scoped;
 };
@@ -351,7 +351,7 @@ export class EntityRelationCache {
     if (this.#observable_map.size === 0) return;
     for (const [relation, entry] of this.#observable_map) {
       entry.syncForeignKeyId?.(
-        (getRelationValue(this.getTarget(), relation.name + 'Id') ?? null) as RxDBEntityId | null
+        (getRelationValue(this.getTarget(), relation.name + 'Id') ?? null) as AiaoRxEntityId | null
       );
     }
   }

@@ -40,7 +40,7 @@ import type {
   EntityManager,
   EntityMetadata,
   EntityType,
-  IRxDBChange,
+  IAiaoRxChange,
   MergeChangesNext,
   RawWritePrimitives,
   SwitchBranchOptions,
@@ -53,16 +53,16 @@ import type {
 } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   declareTrustedWrite,
   Entity,
   EntityBase,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   PropertyType,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   SKIP_BRANCH_SWITCH_PREPARE,
   SyncType,
   TrustedWriteIntent,
@@ -70,7 +70,7 @@ import {
 } from '@aiao/rx';
 import { EMPTY, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createWorkingTreeCaptureRuntime, WorkingTreeCaptureRuntime } from '../../working-tree/capture-hook.js';
 import { buildVersionedDomain } from '../../working-tree/versioned-domain.js';
 import {
@@ -87,15 +87,15 @@ const BRANCH_ID = 'branch-main';
 
 /** 只为拿一个真的 {@link EntityManager}——单元行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-capture-runtime-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -174,7 +174,7 @@ function createMountTarget(host: WorkingTreeWriteHost): WorkingTreeCaptureMountT
  */
 function scene(newUnitId: () => string = () => 'unit-fixed', tableSet?: WorktreeTableSet): CaptureScene {
   const probe = createCommitGraphProbe({ tableSet });
-  probe.seed(RxDBBranch, [
+  probe.seed(AiaoRxBranch, [
     { id: BRANCH_ID, local: true, remote: false, activated: true, activeKey: ACTIVE_BRANCH_KEY }
   ]);
   probe.seed(WorkingTreeActivationState, [
@@ -212,7 +212,7 @@ function scene(newUnitId: () => string = () => 'unit-fixed', tableSet?: Worktree
       newUnitId
     }),
     appendChange(seed) {
-      probe.seed(RxDBChange, [
+      probe.seed(AiaoRxChange, [
         {
           type: 'UPDATE',
           namespace: 'app',
@@ -249,7 +249,7 @@ const transactionNext = (
  *
  * @remarks
  * 默认布景的 `host.runInTransaction` 把探针 executor 直接交给回调，于是「捕获自己开的事务会不会
- * 再落回挂载点 1」这条命题在替身上根本不会发生。真链路有两跳：`RxDBAdapter.runInTransaction()`
+ * 再落回挂载点 1」这条命题在替身上根本不会发生。真链路有两跳：`AiaoRxAdapter.runInTransaction()`
  * 转调 `this.transaction()`，而安装层把 `transaction` 改写在**实例**上——第二跳就是挂载点 1。
  * 少了这个替身，双重捕获在本包一条用例都碰不到，红要等六个适配器的一致性套件才出现。
  */
@@ -298,11 +298,11 @@ const titleChange = (): SwitchVersionChange =>
  *
  * @remarks
  * 本文件别处的键是 `'app:Post:p1'` 这种手写裸 id，读起来直观，但它在**这一条**命题上是个陷阱：
- * 真键的第三段是 `getRxDBChangeKey()` 拼的 `rxid1:<hex>` 身份键，自带冒号。按冒号切第三片的
+ * 真键的第三段是 `getAiaoRxChangeKey()` 拼的 `rxid1:<hex>` 身份键，自带冒号。按冒号切第三片的
  * 实现对裸 id 恰好答对，对真键则永远交出字面量 `'rxid1'`。所以要证「拆键拆对了」只能用它。
  */
 const productionKeyOf = (namespace: string, entity: string, entityId: string): string =>
-  getRxDBChangeKey({ namespace, entity, entityId } as IRxDBChange);
+  getAiaoRxChangeKey({ namespace, entity, entityId } as IAiaoRxChange);
 
 /** 登记表 #7：事务内的远端拉取；入口 `remote_entity_apply`，来源 `remote_sync`。 */
 const PULL_BATCH = {
@@ -436,7 +436,7 @@ describe('挂载点 1：挂在可写检出位上', () => {
   /** 主检出位停在 {@link BRANCH_ID}；本事务落在可写检出位那套表上，它持有 {@link HELD} */
   const heldScene = (): CaptureScene => {
     const stage = scene(undefined, TABLE_SET);
-    stage.probe.seed(RxDBBranch, [
+    stage.probe.seed(AiaoRxBranch, [
       { id: HELD, local: true, remote: false, activated: false, activeKey: TABLE_SET.holderKey }
     ]);
     stage.probe.seed(WorkingTreeState, [
@@ -525,7 +525,7 @@ describe('挂载点 2：本地 mergeChanges —— 捕获源是 actions', () => 
 
     expect(result).toBe(1);
     // 变更日志全程是空的：照抄挂载点 1 的「读增量」实现在这里拿到 0 条。
-    expect(stage.probe.rowsOf(RxDBChange)).toHaveLength(0);
+    expect(stage.probe.rowsOf(AiaoRxChange)).toHaveLength(0);
     expect(stage.entries().map(entry => entry.origin)).toEqual(['remote_sync']);
   });
 
@@ -966,7 +966,7 @@ describe('createWorkingTreeCaptureRuntime —— 按实体登记造域', () => {
   });
 
   it('解析不出生效的同步配置时抛，不按「不是 QueryCache」继续', () => {
-    // 正常构造下走不到：`RxDBConfig.sync` 是必填的。真走到了说明配置形状已经不是这里以为的样子，
+    // 正常构造下走不到：`AiaoRxConfig.sync` 是必填的。真走到了说明配置形状已经不是这里以为的样子，
     // 此时静默按 Full 继续，只会把一张缓存表悄悄纳入版本化。
     expect(() =>
       createWorkingTreeCaptureRuntime(
@@ -975,7 +975,7 @@ describe('createWorkingTreeCaptureRuntime —— 按实体登记造域', () => {
         [CaptureRuntimePost],
         undefined as unknown as SyncOptions
       )
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 });
 
@@ -984,7 +984,7 @@ describe('createWorkingTreeCaptureRuntime —— 按实体登记造域', () => {
  *
  * @remarks
  * `Commit` / `WorkingTreeState` 这类名字在接入方的领域模型里完全合法——系统表把它们占住的是
- * `rxdb` 这个命名空间，不是这个词。按裸名判定的话，接入方一建 `public:Commit`，它的写就整批
+ * `rx` 这个命名空间，不是这个词。按裸名判定的话，接入方一建 `public:Commit`，它的写就整批
  * 被判成 `system` 而**静默绕过捕获**：改动不进工作树、不进提交，且没有任何报错形态。
  */
 @Entity({

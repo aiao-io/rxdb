@@ -1,10 +1,10 @@
 /**
  * @packageDocumentation
- * RxDB 版本信息
+ * AiaoRx 版本信息
  */
 
 /**
- * RxDB 运行时版本号，`rxdb.version` 的返回值。
+ * AiaoRx 运行时版本号，`rx.version` 的返回值。
  *
  * @remarks
  * 必须与 `package.json` 的 `version` 保持一致，由 `__tests__/version.spec.ts` 断言防漂移。

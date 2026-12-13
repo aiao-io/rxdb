@@ -4,26 +4,26 @@ import {
   EntityLocalUpdatedEvent,
   getEntityType,
   toStorageConstraintViolationError,
+  type AiaoRxChange,
+  type AiaoRxEntityId,
+  type AiaoRxEntityLocalCreatedEventData,
+  type AiaoRxEntityLocalRemovedEventData,
+  type AiaoRxEntityLocalUpdatedEventData,
   type EntityData,
   type EntityType,
-  type RxDBChange,
-  type RxDBEntityId,
-  type RxDBEntityLocalCreatedEventData,
-  type RxDBEntityLocalRemovedEventData,
-  type RxDBEntityLocalUpdatedEventData,
   type WorktreeTableSet
 } from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getEntityObjectFromResult } from '../pglite.utils.js';
 import { remove_entity_ids_from_cache, transaction_pglite_result } from '../transaction_pglite_result.js';
 import { executeSwitchStatements } from './execute_switch_statements.js';
 import { SwitchVersionSqlItem, SwitchVersionSqlResult } from './switch-result.interface.js';
 import { withTriggersDisabled } from './with_triggers_disabled.js';
 
-type EntityId = RxDBEntityId;
+type EntityId = AiaoRxEntityId;
 type SwitchEntity = EntityData & { id: EntityId; createdAt?: Date; updatedAt?: Date };
 type SwitchEntityType = EntityType<object, SwitchEntity>;
 type SwitchChange = SwitchVersionSqlItem['changes'] extends Map<EntityId, infer Change> ? Change : never;
@@ -47,7 +47,7 @@ const requirePatch = (patch: EntityData | null, label: string): EntityData => {
  * 同步拉取遇本地约束拒绝远端行时，归一后的错误（CHECK / 区间排他）不被吞，消息点名实体与
  * 约束名（US-030「与既有写入路径的交互」）。冲突值取自本项的 patch。
  */
-const applySwitchWrite = async (sink: RxDBAdapterPGlite, action: SwitchVersionSqlItem): Promise<void> => {
+const applySwitchWrite = async (sink: AiaoRxAdapterPGlite, action: SwitchVersionSqlItem): Promise<void> => {
   try {
     action.successResults = await executeSwitchStatements(sink, action.sql);
   } catch (error) {
@@ -70,7 +70,10 @@ const applySwitchWrite = async (sink: RxDBAdapterPGlite, action: SwitchVersionSq
  * 一起重放时，先插新行就会经过重叠的中间态（US-030 AC#14，见核心 `exclusion-write-order`）。
  * undo / redo / 同步拉取与切分支（`switch_branch`）共用这一份，顺序只写一次。
  */
-export async function applySwitchActions(sink: RxDBAdapterPGlite, switchAction: SwitchVersionSqlResult): Promise<void> {
+export async function applySwitchActions(
+  sink: AiaoRxAdapterPGlite,
+  switchAction: SwitchVersionSqlResult
+): Promise<void> {
   for (const deleteAction of switchAction.deletes) {
     deleteAction.successResults = await executeSwitchStatements(sink, deleteAction.sql, deleteAction.params);
   }
@@ -86,9 +89,9 @@ export async function applySwitchActions(sink: RxDBAdapterPGlite, switchAction: 
 }
 
 export async function execute_switch_actions(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   switchAction: SwitchVersionSqlResult,
-  localChanges?: Omit<RxDBChange, 'id'>[],
+  localChanges?: Omit<AiaoRxChange, 'id'>[],
   disableTriggers = false
 ): Promise<void> {
   void localChanges;
@@ -117,7 +120,7 @@ export async function execute_switch_actions(
  * @param tableSet - 这批写落在哪套表上，缺省是派发时本实例挂的那套；事件按它打上表集标记（US-314 B2.3）
  */
 export async function dispatch_switch_events(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   switchAction: SwitchVersionSqlResult,
   tableSet: WorktreeTableSet = adapter.tableSet
 ): Promise<void> {
@@ -138,7 +141,7 @@ export async function dispatch_switch_events(
           : [];
       })
     );
-    const events: RxDBEntityLocalRemovedEventData<SwitchEntityType>[] = ids.map(id => {
+    const events: AiaoRxEntityLocalRemovedEventData<SwitchEntityType>[] = ids.map(id => {
       const change = requireChange(deleteAction, id);
       // 删除事件的 inversePatch 用 RETURNING 读回的删除时行，而不是历史的陈旧折叠快照：
       // switch 重写不回写历史（getSwitchUpdatedAt），历史 updatedAt 可能早于实际行，
@@ -155,7 +158,7 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalRemovedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(events));
   }
 
   for (const insertAction of switchAction.inserts) {
@@ -166,7 +169,7 @@ export async function dispatch_switch_events(
     const result = await transaction_pglite_result(adapter, entityType, pgliteResult, true, true);
     const metadata = insertAction.metadata;
 
-    const events: RxDBEntityLocalCreatedEventData<SwitchEntityType>[] = result.map(entity => {
+    const events: AiaoRxEntityLocalCreatedEventData<SwitchEntityType>[] = result.map(entity => {
       const change = requireChange(insertAction, entity.id);
       return {
         namespace: metadata.namespace,
@@ -179,7 +182,7 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(events));
   }
 
   for (const updateAction of switchAction.updates) {
@@ -189,7 +192,7 @@ export async function dispatch_switch_events(
     const result = await transaction_pglite_result(adapter, entityType, pgliteResult, true, true);
     const metadata = updateAction.metadata;
 
-    const events: RxDBEntityLocalUpdatedEventData<SwitchEntityType>[] = result.map(entity => {
+    const events: AiaoRxEntityLocalUpdatedEventData<SwitchEntityType>[] = result.map(entity => {
       const change = requireChange(updateAction, entity.id);
       return {
         namespace: metadata.namespace,
@@ -202,7 +205,7 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(events));
   }
 }
 

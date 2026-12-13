@@ -1,21 +1,21 @@
 import { normalize, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import buildClientLibrary from '../cli/build-client-lib.js';
-import type { RxDBClientCLIentGeneratorOptions } from '../cli/cli.interface.js';
+import type { AiaoRxClientCLIentGeneratorOptions } from '../cli/cli.interface.js';
 import findFiles, { getGlobWatchRoot } from '../cli/find-files.js';
 import { resolvePhysicalPath, validateUniqueConfigOutDirs } from '../cli/out-dir.js';
 
 /**
  * Vite 插件配置。传入数组时每项必须拥有独立的物理 `outDir`。
  */
-export type RxDBClientGeneratorVitePluginOptions =
-  RxDBClientCLIentGeneratorOptions | RxDBClientCLIentGeneratorOptions[];
+export type AiaoRxClientGeneratorVitePluginOptions =
+  AiaoRxClientCLIentGeneratorOptions | AiaoRxClientCLIentGeneratorOptions[];
 
 const WATCH_EVENTS = new Set(['add', 'change', 'unlink']);
 
 const getWatchRoot = (pattern: string): string => resolvePhysicalPath(getGlobWatchRoot(normalize(resolve(pattern))));
 
-const resolveEntityFiles = async (config: RxDBClientCLIentGeneratorOptions): Promise<Set<string>> =>
+const resolveEntityFiles = async (config: AiaoRxClientCLIentGeneratorOptions): Promise<Set<string>> =>
   new Set((await findFiles(config.entities, { allowEmpty: true })).map(file => resolvePhysicalPath(file)));
 
 const toViteError = (error: unknown) => {
@@ -28,7 +28,7 @@ const toViteError = (error: unknown) => {
 };
 
 /**
- * 创建 RxDB 客户端生成 Vite 插件。
+ * 创建 AiaoRx 客户端生成 Vite 插件。
  *
  * build 在模块解析前生成；dev server 启动时先生成，并在实体文件增删改后串行重建、触发 full reload。
  * 重复或软链别名 `outDir` 会在插件创建时 fail-fast。
@@ -38,13 +38,13 @@ const toViteError = (error: unknown) => {
  * @throws {Error} 配置数组存在重复物理输出目录时抛出
  * @example
  * ```typescript
- * rxdbClientGeneratorVitePlugin({
+ * rxClientGeneratorVitePlugin({
  *   entities: ['./src/entities/*.ts'],
  *   outDir: './src/generated'
  * });
  * ```
  */
-export function rxdbClientGeneratorVitePlugin(options: RxDBClientGeneratorVitePluginOptions): Plugin {
+export function rxClientGeneratorVitePlugin(options: AiaoRxClientGeneratorVitePluginOptions): Plugin {
   const configs = Array.isArray(options) ? options : [options];
   validateUniqueConfigOutDirs(configs);
   // Vite 没有配置文件这层概念，repositoryGenerators 里的裸包/子路径/相对路径统一按

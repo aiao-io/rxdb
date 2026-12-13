@@ -3,7 +3,7 @@
  *
  * search demo 页面挂载时的自动 seed 与 Playwright `reset()` 的显式重播 seed
  * 写的是同一批固定 ID 记录；两者若并发执行会交错触发 UNIQUE constraint 冲突。
- * 用同一个 key（通常是 RxDB 实例）把二者串行化即可消除该竞态。
+ * 用同一个 key（通常是 AiaoRx 实例）把二者串行化即可消除该竞态。
  *
  * @module @aiao/rx-test/testing/seed-lock
  */

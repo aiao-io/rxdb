@@ -24,7 +24,7 @@
  *    `requireClean` / `expectedActivationRevision` 的落点是第一段那笔只读事务与屏障——
  *    漏掉之后两个选项在这条路上什么都不做，而调用方拿到的是一次「成功」的切换。
  *
- * 来源经 `rxdb.branchMaterializationSource()` 登记，与生产上同步插件的登记走同一个槽位；
+ * 来源经 `rx.branchMaterializationSource()` 登记，与生产上同步插件的登记走同一个槽位；
  * 屏障经适配器 `switchBranch()` 的 `prepare` 跑，替身的 `switchBranch` 因此照真适配器的次序
  * 在一笔事务里 await 它。
  *
@@ -33,16 +33,16 @@
  */
 
 import type {
+  AiaoRx,
+  AiaoRxBranchSwitchTakeoverContext,
+  AiaoRxSystemContribution,
   BranchMaterializationIntent,
   BranchMaterializationPagePayload,
   BranchMaterializationPageRequest,
   BranchMaterializationSource,
-  RxDB,
-  RxDBBranchSwitchTakeoverContext,
-  RxDBSystemContribution,
   SwitchVersionActions
 } from '@aiao/rx';
-import { branchMaterializationPageFingerprint, RxDBBranch, RxDBError, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxError, branchMaterializationPageFingerprint, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { WORKING_TREE_CAPABILITY } from '../../capability-identity.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';
@@ -243,7 +243,7 @@ function createTakeoverScene(tableSet?: WorktreeTableSet): WorkingTreeScene {
   const scene = createWorkingTreeScene({ onQuery: runBranchGenerationSql, tableSet });
   const { entityManager } = scene.database;
 
-  const target = entityManager.instantiate(RxDBBranch);
+  const target = entityManager.instantiate(AiaoRxBranch);
   target.id = TARGET_BRANCH_ID;
   target.activated = false;
   target.local = false;
@@ -251,14 +251,14 @@ function createTakeoverScene(tableSet?: WorktreeTableSet): WorkingTreeScene {
   target.parentId = null;
   target.fromChangeId = null;
 
-  const sibling = entityManager.instantiate(RxDBBranch);
+  const sibling = entityManager.instantiate(AiaoRxBranch);
   sibling.id = MATERIALIZED_BRANCH_ID;
   sibling.activated = false;
   sibling.local = true;
   sibling.remote = false;
   sibling.parentId = SCENE_BRANCH_ID;
   sibling.fromChangeId = null;
-  scene.probe.seed(RxDBBranch, [target, sibling]);
+  scene.probe.seed(AiaoRxBranch, [target, sibling]);
 
   const siblingRef = entityManager.instantiate(CommitBranchRef);
   siblingRef.id = MATERIALIZED_BRANCH_ID;
@@ -282,8 +282,8 @@ function createTakeoverScene(tableSet?: WorktreeTableSet): WorkingTreeScene {
 /** 造一次接管现场；`preconditions` 不给就是调用方什么都没提。 */
 const contextOf = (
   targetBranchId: string = TARGET_BRANCH_ID,
-  preconditions?: RxDBBranchSwitchTakeoverContext['preconditions']
-): RxDBBranchSwitchTakeoverContext => ({
+  preconditions?: AiaoRxBranchSwitchTakeoverContext['preconditions']
+): AiaoRxBranchSwitchTakeoverContext => ({
   currentBranchId: SCENE_BRANCH_ID,
   targetBranchId,
   preconditions
@@ -293,12 +293,12 @@ const contextOf = (
  * 跑一次接管；`source` 为 `null` 时这条连接上没有登记来源。
  *
  * @remarks
- * 登记走 `rxdb.branchMaterializationSource()`——生产上同步插件在 `install()` 里调的就是它。
+ * 登记走 `rx.branchMaterializationSource()`——生产上同步插件在 `install()` 里调的就是它。
  */
 const takeOver = (
   scene: WorkingTreeScene,
   source: BranchMaterializationSource | null,
-  context: RxDBBranchSwitchTakeoverContext = contextOf()
+  context: AiaoRxBranchSwitchTakeoverContext = contextOf()
 ) => {
   if (source) scene.database.branchMaterializationSource(source);
   return takeOverBranchSwitchWithMaterialization(scene.database, context);
@@ -512,7 +512,7 @@ describe('六段流水线各自的事务边界（FR-044）', () => {
     const error = await captureRejection(takeOver(scene, createSource(scene)));
 
     // 这是一条适配器违约，事后已经补救不了（切换事务已经提交），能做的只有把它大声报出来。
-    expect(error).toBeInstanceOf(RxDBError);
+    expect(error).toBeInstanceOf(AiaoRxError);
     expect((error as Error).message).toContain('options.prepare');
   });
 
@@ -683,7 +683,7 @@ describe('续用一份意图相同的旧 staging（FR-044）', () => {
 
 describe('这条路径接在哪两个钩子上（plugin.ts）', () => {
   /** 取本插件登记进宿主的那份系统贡献。 */
-  const contributionOf = (scene: WorkingTreeScene): RxDBSystemContribution => {
+  const contributionOf = (scene: WorkingTreeScene): AiaoRxSystemContribution => {
     const contribution = scene.database.systemContributions.find(entry => entry.capability === WORKING_TREE_CAPABILITY);
     if (!contribution) throw new Error('本插件的系统贡献没进宿主');
     return contribution;
@@ -692,7 +692,7 @@ describe('这条路径接在哪两个钩子上（plugin.ts）', () => {
   /** 让 `localAdapterIfConnected` 答某个值；断连就是 `undefined`。 */
   const pretendConnected = (scene: WorkingTreeScene, adapter: unknown): void => {
     vi.spyOn(scene.database, 'localAdapterIfConnected', 'get').mockReturnValue(
-      adapter as RxDB['localAdapterIfConnected']
+      adapter as AiaoRx['localAdapterIfConnected']
     );
   };
 

@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type UUID } from '@aiao/rx';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { getSupabaseServiceRoleClient } from './test-utils.js';
 
 const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || '';
@@ -51,19 +51,19 @@ async function signUpRandomUser(): Promise<AuthenticatedUser> {
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('US-223 mutations() 的 UPDATE 与 RLS 语义', () => {
   const fixtureRows: Array<{ table: FixtureTable; id: UUID }> = [];
-  const rxdbInstances: RxDB[] = [];
+  const rxInstances: AiaoRx[] = [];
 
-  async function createAdapter(user: AuthenticatedUser): Promise<RxDBAdapterSupabase> {
-    const rxdb = new RxDB({
+  async function createAdapter(user: AuthenticatedUser): Promise<AiaoRxAdapterSupabase> {
+    const rx = new AiaoRx({
       dbName: `mutations-update-${crypto.randomUUID()}`,
       context: { userId: user.userId },
       entities: [RlsMutationsOwner, RlsMutationsShared],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
-    rxdbInstances.push(rxdb);
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: user.client }));
-    rxdb.init();
-    return (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rxInstances.push(rx);
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: user.client }));
+    rx.init();
+    return (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
   }
 
   async function seedRow(user: AuthenticatedUser, table: FixtureTable): Promise<UUID> {
@@ -87,7 +87,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('US-223 mutations() 的 UPDATE �
   }
 
   afterEach(async () => {
-    for (const rxdb of rxdbInstances.splice(0)) await rxdb.destroy();
+    for (const rx of rxInstances.splice(0)) await rx.destroy();
   });
 
   afterAll(async () => {

@@ -6,8 +6,8 @@
  * 公式一旦变了，已经落库、已经推上远端的关联行就再也对不上，这里把它钉死。
  */
 import { describe, expect, it } from 'vitest';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { JUNCTION_ID_NAMESPACE, junctionEntityId } from '../../entity/many-to-many-entity.js';
-import { RxDBError } from '../../RxDBError.js';
 
 const CATEGORY = '0195b3e2-8a11-7c3d-9f00-000000000001';
 const ORDER_ITEM = '0195b3e2-8a11-7c3d-9f00-000000000002';
@@ -106,8 +106,8 @@ describe('junctionEntityId（US-228）', () => {
     for (const id of [undefined, null, '']) {
       expect(() =>
         junctionEntityId(SHOP_JUNCTION, [category, { foreignKey: 'orderItemsId', id: id as never, uuid: true }])
-      ).toThrow(RxDBError);
+      ).toThrow(AiaoRxError);
     }
-    expect(() => junctionEntityId(SHOP_JUNCTION, [category, { ...category }])).toThrow(RxDBError);
+    expect(() => junctionEntityId(SHOP_JUNCTION, [category, { ...category }])).toThrow(AiaoRxError);
   });
 });

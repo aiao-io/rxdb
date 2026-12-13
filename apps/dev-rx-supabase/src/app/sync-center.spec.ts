@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB, type RxDBChange } from '@aiao/rx';
+import { AiaoRx, type AiaoRxChange, type HistoryItem } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
@@ -14,10 +14,10 @@ vi.mock('@aiao/rx-angular', async importOriginal => {
   return { ...actual, useFindAll: angularMocks.useFindAll, useSyncState: angularMocks.useSyncState };
 });
 
-const change = (id: number, type: RxDBChange['type'], entity: string, patch: Record<string, unknown>) =>
-  ({ id, type, entity, namespace: 'public', patch, inversePatch: null }) as unknown as RxDBChange;
+const change = (id: number, type: AiaoRxChange['type'], entity: string, patch: Record<string, unknown>) =>
+  ({ id, type, entity, namespace: 'public', patch, inversePatch: null }) as unknown as AiaoRxChange;
 
-const item = (fingerprint: string, ...changes: RxDBChange[]) =>
+const item = (fingerprint: string, ...changes: AiaoRxChange[]) =>
   ({ fingerprint, changes, createdAt: new Date('2026-11-26T08:00:00Z') }) as HistoryItem;
 
 const status = (namespace: string, entity: string, pushableCount: number, pullableCount: number) => ({
@@ -43,7 +43,7 @@ function render(
     imports: [SyncCenter],
     providers: [
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: {
           syncManager: { getAllRepositorySyncStatus },
           versionManager: {

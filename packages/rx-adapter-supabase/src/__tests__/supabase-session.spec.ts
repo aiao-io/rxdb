@@ -5,10 +5,10 @@
  * 全部用替身，不连真栈：supabase-js 客户端、本机存储、跨标签页通道与在线状态都由测试注入。两个会话对象共用同一份存储与
  * 同一个通道集线器，就是同一个浏览器里的两个标签页；supabase-js 自己的跨标签页广播由测试在另一个标签页的认证替身上重放。
  */
-import { getRxDBIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, RxDBError, type RxDB } from '@aiao/rx';
+import { AiaoRxError, getAiaoRxIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, type AiaoRx } from '@aiao/rx';
 import type { Session } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import {
   SupabaseSession,
   SupabaseSessionError,
@@ -182,18 +182,18 @@ describe('身份与适配器的 callerIdentity() 同一口径（AC#3）', () => 
       online: true,
       identity: { scope: SCOPE, subject: ALICE }
     });
-    expect(session.databaseName('todo')).toBe(getRxDBIdentityDatabaseName('todo', { scope: SCOPE, subject: ALICE }));
+    expect(session.databaseName('todo')).toBe(getAiaoRxIdentityDatabaseName('todo', { scope: SCOPE, subject: ALICE }));
   });
 
   it('适配器用会话层的客户端：它报告的调用者身份与会话层给出的逐字相同（登录与访客两种）', async () => {
     const signedIn = tab(browser(), fakeSupabase(sessionOf(ALICE)));
     await signedIn.session.start();
-    const adapter = new RxDBAdapterSupabase({} as RxDB, { client: signedIn.session.client as never });
+    const adapter = new AiaoRxAdapterSupabase({} as AiaoRx, { client: signedIn.session.client as never });
     await expect(adapter.callerIdentity()).resolves.toEqual(signedIn.session.snapshot.identity);
 
     const visitor = tab(browser(), fakeSupabase(), { visitor: true });
     await visitor.session.start();
-    const anon = new RxDBAdapterSupabase({} as RxDB, { client: visitor.session.client as never });
+    const anon = new AiaoRxAdapterSupabase({} as AiaoRx, { client: visitor.session.client as never });
     expect(visitor.session.snapshot.identity).toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
     await expect(anon.callerIdentity()).resolves.toEqual(visitor.session.snapshot.identity);
   });
@@ -205,7 +205,7 @@ describe('没有会话时', () => {
     await visitor.session.start();
     expect(visitor.session.snapshot).toMatchObject({ status: 'visitor', user: null });
     expect(visitor.session.databaseName('todo')).toBe(
-      getRxDBIdentityDatabaseName('todo', { scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT })
+      getAiaoRxIdentityDatabaseName('todo', { scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT })
     );
 
     const signedOut = tab(browser(), fakeSupabase());
@@ -482,7 +482,7 @@ describe('跨标签页（AC#6）', () => {
     await first.session.signOut();
     expect(second.changes.slice(started).map(change => change.identity?.subject)).toEqual([RX_ANONYMOUS_SUBJECT]);
     expect(second.session.snapshot.status).toBe('visitor');
-    expect(aliceDatabase).toBe(getRxDBIdentityDatabaseName('todo', { scope: SCOPE, subject: ALICE }));
+    expect(aliceDatabase).toBe(getAiaoRxIdentityDatabaseName('todo', { scope: SCOPE, subject: ALICE }));
   });
 
   it('一个标签页退出：其他标签页也注销自己的 supabase-js 会话，按标签页隔离的会话存储里随后的令牌刷新不会把账号确认回来', async () => {
@@ -547,7 +547,7 @@ describe('库名上限（AC#8）', () => {
     const { session } = tab(browser(), fakeSupabase(sessionOf(ALICE)));
     await session.start();
     expect(session.databaseName('a'.repeat(28), { maxBytes: 49 })).toMatch(/^a{28}-[0-9a-f]{16}$/);
-    expect(() => session.databaseName('a'.repeat(29), { maxBytes: 49 })).toThrow(RxDBError);
+    expect(() => session.databaseName('a'.repeat(29), { maxBytes: 49 })).toThrow(AiaoRxError);
     expect(() => session.databaseName('a'.repeat(29), { maxBytes: 49 })).toThrow(/50 bytes.*at most 49 bytes/);
   });
 });

@@ -1,28 +1,28 @@
 import {
+  AiaoRx,
+  AiaoRxChange,
+  AiaoRxMigration,
+  AiaoRxSystemMigrationLockError,
   RX_CHANGE_CODEC_WATERMARK,
   RX_SYSTEM_SCHEMA_VERSION,
   RX_SYSTEM_SCHEMA_WATERMARK,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDB,
-  RxDBChange,
-  RxDBMigration,
-  RxDBSystemMigrationLockError,
-  UnsupportedRxDBSystemVersionError,
+  UnsupportedAiaoRxSystemVersionError,
   type EntityType
 } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import { Todo } from './fixtures/Todo.js';
 
-class MigrationTestAdapter extends RxDBAdapterSqliteBase {
+class MigrationTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'migration-test-sqlite';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly client: SqliteClientLike
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -119,14 +119,14 @@ const createMigrationClient = (
   };
 };
 
-const createRxdb = (entities: EntityType[] = [Todo]): RxDB =>
+const createAiaoRx = (entities: EntityType[] = [Todo]): AiaoRx =>
   ({
     config: { dbName: 'migration-test', entities },
     context: {},
     connect: vi.fn(async () => undefined),
     dispatchEvent: vi.fn(),
     schemaManager: { getEntityMetadata: vi.fn(), getEntityTypeByTableName: vi.fn() }
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 const adapters = new Set<MigrationTestAdapter>();
 
@@ -144,7 +144,7 @@ afterEach(async () => {
 describe('SQLite system schema migration', () => {
   it('全 log:false 实体升级时不执行空 trigger SQL', async () => {
     const { client } = createMigrationClient();
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb([RxDBChange, RxDBMigration]), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx([AiaoRxChange, AiaoRxMigration]), client));
     await adapter.connect();
 
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
@@ -152,7 +152,7 @@ describe('SQLite system schema migration', () => {
 
   it('升级 legacy schema、重建业务 trigger，并且重复执行不改写历史', async () => {
     const { client, state } = createMigrationClient();
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await adapter.migrateSystemSchema();
@@ -174,10 +174,10 @@ describe('SQLite system schema migration', () => {
     const { client, state } = createMigrationClient([
       `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION + 1}`
     ]);
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
-    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedRxDBSystemVersionError);
+    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedAiaoRxSystemVersionError);
 
     expect(state.sql).toContain('ROLLBACK;');
     expect(state.sql.some(sql => sql.includes('CREATE TRIGGER') || sql.includes('INSERT INTO'))).toBe(false);
@@ -186,7 +186,7 @@ describe('SQLite system schema migration', () => {
   it('watermark DML 失败时回滚，下一次可完整重试', async () => {
     const { client, state } = createMigrationClient();
     state.failCodecWatermarkOnce = true;
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await expect(adapter.migrateSystemSchema()).rejects.toThrow('injected watermark failure');
@@ -200,23 +200,23 @@ describe('SQLite system schema migration', () => {
   it('独占锁失败时中止，业务 trigger 不启动', async () => {
     const { client, state } = createMigrationClient();
     state.failLock = true;
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
-    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(RxDBSystemMigrationLockError);
+    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(AiaoRxSystemMigrationLockError);
 
     expect(state.sql.at(-1)).toContain('BEGIN EXCLUSIVE');
     expect(state.sql.some(sql => sql.includes('CREATE TRIGGER') || sql.includes(RX_SYSTEM_SCHEMA_WATERMARK))).toBe(
       false
     );
   });
-  // US-218 FR-021：模式 7 给 RxDBChange 加 rejectedAt / rejection 两列（可空、无默认值，旧行自然为 NULL）。
+  // US-218 FR-021：模式 7 给 AiaoRxChange 加 rejectedAt / rejection 两列（可空、无默认值，旧行自然为 NULL）。
   it('模式 6 的库升级后给 RxDBChange 补上可空的 rejectedAt、rejection', async () => {
     const { client, state } = createMigrationClient([
       `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
       RX_CHANGE_CODEC_WATERMARK
     ]);
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await adapter.migrateSystemSchema();
@@ -234,7 +234,7 @@ describe('SQLite system schema migration', () => {
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}7`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
     );
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
     await adapter.migrateSystemSchema();
 
@@ -254,7 +254,7 @@ describe('SQLite system schema migration', () => {
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}8`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection', 'rxdb$rxdb_change.tableSetSuffix']
     );
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await adapter.migrateSystemSchema();
@@ -276,7 +276,7 @@ describe('SQLite system schema migration', () => {
         'rxdb$rxdb_sync.remoteBackendId'
       ]
     );
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();
@@ -292,7 +292,7 @@ describe('SQLite system schema migration', () => {
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`, RX_CHANGE_CODEC_WATERMARK],
       ['rxdb$rxdb_change.rejectedAt', 'rxdb$rxdb_change.rejection']
     );
-    const adapter = trackAdapter(new MigrationTestAdapter(createRxdb(), client));
+    const adapter = trackAdapter(new MigrationTestAdapter(createAiaoRx(), client));
     await adapter.connect();
 
     await expect(adapter.migrateSystemSchema()).resolves.toBeUndefined();

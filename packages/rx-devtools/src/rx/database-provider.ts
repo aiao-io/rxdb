@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB 实例的 `database` provider：检视、查询、事件与分支。
+ * @fileoverview AiaoRx 实例的 `database` provider：检视、查询、事件与分支。
  *
  * @remarks
  * 这是 US-904 阶段 D AC#46 的本体，同时补上了阶段 C2 留下的缺口——
@@ -8,31 +8,31 @@
  *
  * 三件必须先说清楚的事：
  *
- * 1. **它不是 Electron 专属的。** 输入只有「一个 RxDB 实例」，Electron / 浏览器 / Tauri
+ * 1. **它不是 Electron 专属的。** 输入只有「一个 AiaoRx 实例」，Electron / 浏览器 / Tauri
  *    拿到的是同一份实现，`runtime` 只进 descriptor 的显示字段。桌面档位真正不同的是
  *    **底下的 adapter**（US-207 的 SQLite host），而那一层对本模块不可见——
  *    这正是「不得为某一端建私有 kind / 私有错误码」这条约束的落法。
  *
- * 2. **事件是推的，不是拉的。** `events` 操作只负责**建立**订阅，随后每条 RxDB 事件
- *    经 {@link DevToolsRxdbDatabaseProviderPorts.emitEvent} 走 v2 的 `EVENT` 帧出去。
+ * 2. **事件是推的，不是拉的。** `events` 操作只负责**建立**订阅，随后每条 AiaoRx 事件
+ *    经 {@link DevToolsAiaoRxDatabaseProviderPorts.emitEvent} 走 v2 的 `EVENT` 帧出去。
  *    把事件塞进 `invoke` 的返回值等于把推送退化成轮询，26 类事件里的时序信息会全部丢失。
  *
  * 3. **平台来源固定为 `dom`，不做嗅探。** 本 provider 永远跑在文档上下文里（页内 connector），
  *    因此 IndexedDB 的 `QuotaExceededError`、OPFS 的 `NotFoundError` 能被正确归类；
- *    RxDB 自己抛的普通 `Error` 落到共享映射的 `operation_failed`。
+ *    AiaoRx 自己抛的普通 `Error` 落到共享映射的 `operation_failed`。
  *    错误 **message 一律不转发**，查询失败的原文里带着 SQL 与 bind 值。
  *
  * @module @aiao/rx-devtools/rx/database-provider
  */
 
-import type { EntityType, RxDBEvent, RxDBEventMap } from '@aiao/rx';
+import type { AiaoRxEvent, AiaoRxEventMap, EntityType } from '@aiao/rx';
 import { createEntityRegistry, resolveEntityKey, type EntityRegistry } from '../connector-entity-info.js';
 import { RX_EVENT_TYPES, toEventRecord } from '../connector-events.js';
 import { maskEncryptedDocument, maskEncryptedEvent, type ConnectorMaskContext } from '../connector-mask.js';
 import { serializeDocument } from '../connector-runtime.js';
 import type { Subscription } from '../connector-subscribe-once.js';
 import { subscribeOnce, type Subscribable } from '../connector-subscribe-once.js';
-import type { DevToolsRxDB, DevToolsVersionManager, GetEntityMetadataFn } from '../connector-types.js';
+import type { DevToolsAiaoRx, DevToolsVersionManager, GetEntityMetadataFn } from '../connector-types.js';
 import type { DevToolsI18nPort, DevToolsI18nSnapshot } from '../i18n-port.js';
 import {
   DEVTOOLS_PROVIDER_OPERATIONS,
@@ -51,13 +51,13 @@ const QUERY_TIMEOUT_MS = 10_000;
 /** `limit` 缺省值，同时也是允许的上限。 */
 const MAX_QUERY_LIMIT = 1000;
 
-/** 分支实体的注册名；身份仍由 `rxdb.config.entities` 里的元数据解析，不硬编码 namespace。 */
+/** 分支实体的注册名；身份仍由 `rx.config.entities` 里的元数据解析，不硬编码 namespace。 */
 const BRANCH_ENTITY_NAME = 'RxDBBranch';
 
 /** `database` provider 的构造端口。 */
-export interface DevToolsRxdbDatabaseProviderPorts {
+export interface DevToolsAiaoRxDatabaseProviderPorts {
   /**
-   * 取当前 RxDB 实例。
+   * 取当前 AiaoRx 实例。
    *
    * @remarks
    * 返回 `undefined` 表示尚未 init：所有操作回 `provider_unavailable`（可重试），
@@ -71,7 +71,7 @@ export interface DevToolsRxdbDatabaseProviderPorts {
    * 要立刻接上的宿主在换实例后调用一次任意操作即可。
    * 同一个实例必须按身份原样返回：每次都包一层新对象会被当成一直在换实例。
    */
-  getRxDB(): DevToolsRxDB | undefined;
+  getAiaoRx(): DevToolsAiaoRx | undefined;
 
   /** 实体元数据读取函数；异常按上游语义透传（不遮罩等于明文泄漏）。 */
   getEntityMetadata: GetEntityMetadataFn;
@@ -80,9 +80,9 @@ export interface DevToolsRxdbDatabaseProviderPorts {
   readonly runtime: DevToolsProviderRuntime;
 
   /**
-   * 把一条已遮罩、已序列化的 RxDB 事件推给对端。
+   * 把一条已遮罩、已序列化的 AiaoRx 事件推给对端。
    *
-   * @param eventType - `RxDBEventMap` 的键。
+   * @param eventType - `AiaoRxEventMap` 的键。
    * @param data - 事件载荷；调用方不再持有它。
    */
   emitEvent(eventType: string, data: unknown): void;
@@ -93,20 +93,20 @@ export interface DevToolsRxdbDatabaseProviderPorts {
 }
 
 /** `database` provider；额外暴露订阅回收入口。 */
-export interface DevToolsRxdbDatabaseProvider extends DevToolsProvider {
+export interface DevToolsAiaoRxDatabaseProvider extends DevToolsProvider {
   /**
-   * 摘掉全部 RxDB 事件监听，并关闭事件转发（之后要再收事件须重新调用 `events`）。
+   * 摘掉全部 AiaoRx 事件监听，并关闭事件转发（之后要再收事件须重新调用 `events`）。
    *
    * @remarks
    * 幂等。session 结束与连接器 `disconnect()` 都会调用它；
    * 不回收的话，实例会因为监听器还在而无法回收。
    * 运行期换实例不必调用它：旧实例上的监听在换绑时就已摘掉，见
-   * {@link DevToolsRxdbDatabaseProviderPorts.getRxDB}。
+   * {@link DevToolsAiaoRxDatabaseProviderPorts.getAiaoRx}。
    */
   dispose(): void;
 }
 
-type Handler = (rxdb: DevToolsRxDB, params: Record<string, unknown>) => Promise<DevToolsProviderResult>;
+type Handler = (rx: DevToolsAiaoRx, params: Record<string, unknown>) => Promise<DevToolsProviderResult>;
 
 /** DevTools 只用到 repository 的这一个能力。 */
 interface QueryableRepository {
@@ -156,14 +156,14 @@ function toBranch(value: unknown): { id: string; activated: boolean } {
 }
 
 /**
- * 建一个 RxDB `database` provider。
+ * 建一个 AiaoRx `database` provider。
  *
- * @param ports - RxDB 实例入口、元数据读取函数、显示用 runtime 与事件推送口。
+ * @param ports - AiaoRx 实例入口、元数据读取函数、显示用 runtime 与事件推送口。
  * @returns 可直接装进 `DevToolsProviderRegistry` 的 provider。
  */
-export function createDevToolsRxdbDatabaseProvider(
-  ports: DevToolsRxdbDatabaseProviderPorts
-): DevToolsRxdbDatabaseProvider {
+export function createDevToolsAiaoRxDatabaseProvider(
+  ports: DevToolsAiaoRxDatabaseProviderPorts
+): DevToolsAiaoRxDatabaseProvider {
   const descriptor: DevToolsProviderDescriptor = {
     domain: 'database',
     version: 1,
@@ -174,11 +174,11 @@ export function createDevToolsRxdbDatabaseProvider(
     limits: { maxTransferBytes: 0 }
   };
 
-  let cachedRegistry: { instance: DevToolsRxDB; registry: EntityRegistry } | undefined;
+  let cachedRegistry: { instance: DevToolsAiaoRx; registry: EntityRegistry } | undefined;
   /** `events` 打开、`dispose()` 关闭；换实例时据此决定要不要在新实例上重建订阅。 */
   let eventsEnabled = false;
-  let subscribedTo: DevToolsRxDB | undefined;
-  const listeners = new Map<keyof RxDBEventMap, (event: RxDBEvent) => void>();
+  let subscribedTo: DevToolsAiaoRx | undefined;
+  const listeners = new Map<keyof AiaoRxEventMap, (event: AiaoRxEvent) => void>();
   let i18nSubscription: Subscription | undefined;
   let inspectionGeneration = 0;
 
@@ -203,54 +203,54 @@ export function createDevToolsRxdbDatabaseProvider(
   }
 
   /** 实体索引跟着实例走：实例被换掉时整份重建，不复用上一份的加密字段表。 */
-  function registryFor(rxdb: DevToolsRxDB): EntityRegistry {
-    if (cachedRegistry?.instance !== rxdb) {
-      cachedRegistry = { instance: rxdb, registry: createEntityRegistry(rxdb, ports.getEntityMetadata) };
+  function registryFor(rx: DevToolsAiaoRx): EntityRegistry {
+    if (cachedRegistry?.instance !== rx) {
+      cachedRegistry = { instance: rx, registry: createEntityRegistry(rx, ports.getEntityMetadata) };
     }
     return cachedRegistry.registry;
   }
 
-  function repositoryOf(rxdb: DevToolsRxDB, entityType: EntityType): QueryableRepository {
-    return rxdb.entityManager.getRepository(entityType) as unknown as QueryableRepository;
+  function repositoryOf(rx: DevToolsAiaoRx, entityType: EntityType): QueryableRepository {
+    return rx.entityManager.getRepository(entityType) as unknown as QueryableRepository;
   }
 
   function unsubscribe(): void {
     inspectionGeneration++;
     i18nSubscription?.unsubscribe();
     i18nSubscription = undefined;
-    const rxdb = subscribedTo;
-    if (rxdb === undefined) return;
-    for (const [eventType, listener] of listeners) rxdb.removeEventListener(eventType, listener);
+    const rx = subscribedTo;
+    if (rx === undefined) return;
+    for (const [eventType, listener] of listeners) rx.removeEventListener(eventType, listener);
     listeners.clear();
     subscribedTo = undefined;
   }
 
-  function subscribe(rxdb: DevToolsRxDB): void {
-    subscribedTo = rxdb;
+  function subscribe(rx: DevToolsAiaoRx): void {
+    subscribedTo = rx;
     for (const eventType of RX_EVENT_TYPES) {
-      const listener = (event: RxDBEvent): void => onRxDBEvent(rxdb, event);
-      rxdb.addEventListener(eventType, listener);
+      const listener = (event: AiaoRxEvent): void => onAiaoRxEvent(rx, event);
+      rx.addEventListener(eventType, listener);
       listeners.set(eventType, listener);
     }
     i18nSubscription = ports.i18n?.inspection$.subscribe(publishI18n);
   }
 
   /**
-   * 换绑入口：实体索引与事件订阅只认 `ports.getRxDB()` 的当前值。
+   * 换绑入口：实体索引与事件订阅只认 `ports.getAiaoRx()` 的当前值。
    *
    * @remarks
    * 操作入口与事件转发边界都经这里，订阅只在这一处建立与换掉。实例换了（或变回未就绪）就作废
    * 实体索引、摘掉旧实例的全部监听——留着的话旧库事件继续混进面板，旧实例也因为监听器与索引
    * 还引用着它而无法回收；开启过事件时再在当前实例上重建订阅，否则新库的事件无人转发。
    */
-  function bindTo(current: DevToolsRxDB | undefined): void {
+  function bindTo(current: DevToolsAiaoRx | undefined): void {
     if (cachedRegistry?.instance !== current) cachedRegistry = undefined;
     if (subscribedTo !== current) unsubscribe();
     if (eventsEnabled && current !== undefined && subscribedTo === undefined) subscribe(current);
   }
 
-  function onRxDBEvent(source: DevToolsRxDB, event: RxDBEvent): void {
-    const current = ports.getRxDB();
+  function onAiaoRxEvent(source: DevToolsAiaoRx, event: AiaoRxEvent): void {
+    const current = ports.getAiaoRx();
     // 换实例之后、下一次操作之前，旧库仍可能发事件：它已不是检查对象，丢弃并就地换绑
     if (current !== source) {
       bindTo(current);
@@ -261,12 +261,12 @@ export function createDevToolsRxdbDatabaseProvider(
     ports.emitEvent(record.type, serializeDevToolsValue(maskEncryptedEvent(context, record)));
   }
 
-  const inspect: Handler = async rxdb => {
-    const { entityInfo, modelMap } = registryFor(rxdb).sync();
+  const inspect: Handler = async rx => {
+    const { entityInfo, modelMap } = registryFor(rx).sync();
     const i18n = await inspectI18n();
     return ok({
-      version: rxdb.version,
-      dbName: rxdb.config.dbName,
+      version: rx.version,
+      dbName: rx.config.dbName,
       entities: entityInfo.map(info => ({
         name: info.name,
         namespace: info.namespace,
@@ -281,13 +281,13 @@ export function createDevToolsRxdbDatabaseProvider(
     });
   };
 
-  const query: Handler = async (rxdb, params) => {
+  const query: Handler = async (rx, params) => {
     const entityName = readIdentifier(params, 'entityName');
     if (entityName === undefined) return failure('invalid_path');
     const rawLimit = params['limit'];
     if (rawLimit !== undefined && !isSafeIntegerInRange(rawLimit, 1, MAX_QUERY_LIMIT)) return failure('invalid_path');
 
-    const index = registryFor(rxdb).sync();
+    const index = registryFor(rx).sync();
     const resolved = resolveEntityKey(index.entityInfo, entityName, readIdentifier(params, 'namespace'));
     if (resolved.ambiguous === true) return failure('resource_conflict');
     const key = resolved.key;
@@ -295,7 +295,7 @@ export function createDevToolsRxdbDatabaseProvider(
     if (key === undefined || entityType === undefined) return failure('resource_not_found');
 
     const encryptedFields = [...(index.encryptedFieldsMap.get(key) ?? [])];
-    const documents = await queryOnce(repositoryOf(rxdb, entityType), rawLimit ?? MAX_QUERY_LIMIT);
+    const documents = await queryOnce(repositoryOf(rx, entityType), rawLimit ?? MAX_QUERY_LIMIT);
     return ok({
       entityName,
       // 回**解析后**的 namespace，而不是请求里那个可选字段：面板据此定位下一次查询，
@@ -308,20 +308,20 @@ export function createDevToolsRxdbDatabaseProvider(
     });
   };
 
-  const events: Handler = rxdb => {
+  const events: Handler = rx => {
     eventsEnabled = true;
-    bindTo(rxdb);
+    bindTo(rx);
     return Promise.resolve(ok({ eventTypes: listeners.size }));
   };
 
-  const getBranches: Handler = async rxdb => {
-    const { entityInfo, entityTypeMap } = registryFor(rxdb).sync();
+  const getBranches: Handler = async rx => {
+    const { entityInfo, entityTypeMap } = registryFor(rx).sync();
     const key = resolveEntityKey(entityInfo, BRANCH_ENTITY_NAME).key;
     const entityType = key === undefined ? undefined : entityTypeMap.get(key);
     // 没装版本插件时回空数组，等于把「不支持分支」谎报成「一个分支都没有」。
     if (entityType === undefined) return failure('resource_not_found');
 
-    const rows = await queryOnce(repositoryOf(rxdb, entityType), MAX_QUERY_LIMIT);
+    const rows = await queryOnce(repositoryOf(rx, entityType), MAX_QUERY_LIMIT);
     return ok({ branches: rows.map(toBranch) });
   };
 
@@ -336,10 +336,10 @@ export function createDevToolsRxdbDatabaseProvider(
    */
   const branchOperation =
     (run: (versionManager: DevToolsVersionManager, id: string) => Promise<unknown>): Handler =>
-    async (rxdb, params) => {
+    async (rx, params) => {
       const id = readIdentifier(params, 'id');
       if (id === undefined) return failure('invalid_path');
-      const versionManager = rxdb.versionManager;
+      const versionManager = rx.versionManager;
       if (versionManager === undefined) return failure('provider_unsupported');
       await run(versionManager, id);
       return ok({ id });
@@ -361,11 +361,11 @@ export function createDevToolsRxdbDatabaseProvider(
     async invoke(operation, params) {
       const handler = Object.hasOwn(handlers, operation) ? handlers[operation] : undefined;
       if (handler === undefined) return failure('provider_unsupported');
-      const rxdb = ports.getRxDB();
-      bindTo(rxdb);
-      if (rxdb === undefined) return failure('provider_unavailable');
+      const rx = ports.getAiaoRx();
+      bindTo(rx);
+      if (rx === undefined) return failure('provider_unavailable');
       try {
-        return await handler(rxdb, isRecord(params) ? params : {});
+        return await handler(rx, isRecord(params) ? params : {});
       } catch (error) {
         return { outcome: 'failed', error: mapPlatformError('dom', error) };
       }

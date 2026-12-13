@@ -6,11 +6,11 @@
  * 结构化克隆。数据目录从一次 initdb 得到的模板复制，省掉每个用例一次 initdb。
  */
 
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 import type { PGliteDataDirItem } from '@aiao/rx-adapter-pglite';
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_EXCLUDED_FILES,
-  RxDBAdapterDesktopError,
   type DesktopHostTransport,
   type DesktopPgliteResponse
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
@@ -227,7 +227,7 @@ describe('DesktopPGliteClient.snapshotDataDir', () => {
 
     const error = await client.snapshotDataDir(collect).catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
     expect(error).toMatchObject({ code: 'host_internal_error' });
   });
 
@@ -342,13 +342,13 @@ describe('DesktopPGliteClient.init against a restore target', () => {
 
     const error = await client.init('todo', {}).catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBBackupError);
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
     expect(error).toMatchObject({
       code: 'restore_incomplete',
       details: { field: 'dataDirectoryName', actual: NAME }
     });
-    expect((error as RxDBBackupError).message).toContain('cleanupIncompleteElectronPGliteRestore');
-    expect((error as RxDBBackupError).cause).toBeInstanceOf(RxDBAdapterDesktopError);
+    expect((error as AiaoRxBackupError).message).toContain('cleanupIncompleteElectronPGliteRestore');
+    expect((error as AiaoRxBackupError).cause).toBeInstanceOf(AiaoRxAdapterDesktopError);
     expect(host.openSessionCount).toBe(0);
   });
 
@@ -362,7 +362,7 @@ describe('DesktopPGliteClient.init against a restore target', () => {
 
     const error = await client.init('todo', {}).catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBBackupError);
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
     expect(error).toMatchObject({
       code: 'restore_in_progress',
       details: { field: 'dataDirectoryName', actual: NAME }
@@ -381,7 +381,7 @@ describe('DesktopPGliteClient.init against a restore target', () => {
 
     const error = await client.init('todo', {}).catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
     expect(error).toMatchObject({ code: 'open_failed' });
   });
 });

@@ -1,6 +1,6 @@
 import { Chat } from '@ai-sdk/angular';
 import { describeChanges, diffSnapshots, hasModelOps, type ModelSnapshot } from '@aiao-model-design/model-ops';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { computed, effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
 import type { ChatSessionPersistedState } from '@trigger.dev/sdk/chat';
 import type { UIMessage } from 'ai';
@@ -29,10 +29,10 @@ export type AgentBranchControl = Pick<
   'forkAiBranch' | 'mergeAiBranch' | 'discardAiBranch' | 'activeAiBranchId'
 >;
 
-/** 分支控制注入令牌，默认绑定 RxDB 的版本管理器插件。 */
+/** 分支控制注入令牌，默认绑定 AiaoRx 的版本管理器插件。 */
 export const AGENT_BRANCH_CONTROL = new InjectionToken<AgentBranchControl>('AGENT_BRANCH_CONTROL', {
   providedIn: 'root',
-  factory: () => new AiBranchService(inject(RxDB).versionManager)
+  factory: () => new AiBranchService(inject(AiaoRx).versionManager)
 });
 
 /** AI 入口的可用状态。 */

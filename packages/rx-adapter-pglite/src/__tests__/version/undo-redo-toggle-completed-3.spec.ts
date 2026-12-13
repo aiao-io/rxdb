@@ -1,17 +1,17 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -22,13 +22,13 @@ describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -37,7 +37,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('应该正确处理多个 todo 的 completed 状态切换', async () => {
@@ -77,7 +77,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
     expect(completedCount).toBe(2);
 
     // Undo todo2 的完成
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     completedCount = await firstValueFrom(
       Todo.count({
         where: { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: true }] }
@@ -86,7 +86,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
     expect(completedCount).toBe(1);
 
     // Undo todo1 的完成
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     completedCount = await firstValueFrom(
       Todo.count({
         where: { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: true }] }
@@ -95,8 +95,8 @@ describe('undo/redo - 来回切换 completed 状态 - Test 3', () => {
     expect(completedCount).toBe(0);
 
     // Redo 两次恢复完成状态
-    await rxdb.versionManager.history().redo();
-    await rxdb.versionManager.history().redo();
+    await rx.versionManager.history().redo();
+    await rx.versionManager.history().redo();
 
     // 等待数据库更新完成（通过查询直到结果正确或超时）
     let completedCount2 = 0;

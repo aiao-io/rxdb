@@ -18,7 +18,7 @@
  * 错误类按 `name` 认：本包只以类型引用能力插件（可选 peer），不在运行时依赖它。
  */
 
-import { getEntityStatus, type RxDB, type WorkingTreeExpectedBranch, type WorkingTreeRecordBaseline } from '@aiao/rx';
+import { getEntityStatus, type AiaoRx, type WorkingTreeExpectedBranch, type WorkingTreeRecordBaseline } from '@aiao/rx';
 import type {
   StaleActiveBranchError,
   WorkingTreeRecordBaselineChangedError,
@@ -139,8 +139,8 @@ const baselineOf = (entity: object): WorkingTreeRecordBaseline =>
   structuredClone({ ...(getEntityStatus(entity).origin as Record<string, unknown>) });
 
 /** 此刻的预期分支 */
-const readExpectedBranch = async (rxdb: RxDB): Promise<WorkingTreeExpectedBranch> => {
-  const status = await rxdb.workingTree.status();
+const readExpectedBranch = async (rx: AiaoRx): Promise<WorkingTreeExpectedBranch> => {
+  const status = await rx.workingTree.status();
   return { branchId: status.branchId, activationRevision: status.activationRevision };
 };
 
@@ -150,12 +150,12 @@ interface SavableEntity {
 }
 
 /** 每个库上打开着的守卫（弱引用：表单关掉、守卫被回收之后自然消失），供 {@link renewEntityWriteExpectations} 逐个重新记下预期分支 */
-const openGuards = new WeakMap<RxDB, Set<WeakRef<EntityWriteGuard>>>();
+const openGuards = new WeakMap<AiaoRx, Set<WeakRef<EntityWriteGuard>>>();
 
 /**
  * 用户明确切回表单打开时的那条分支之后，重新记下打开着的表单的预期分支
  *
- * @param rxdb - 表单所在的库
+ * @param rx - 表单所在的库
  *
  * @remarks
  * 另一个标签页切走、本页有未保存的输入时，宿主给出「切回原分支」的出路（ADMIN-US-250 AC#2）。切回本身是一次激活，激活次数随之变了，
@@ -173,19 +173,19 @@ const openGuards = new WeakMap<RxDB, Set<WeakRef<EntityWriteGuard>>>();
  * @example
  * ```ts
  * await tasks.resume(context); // 宿主切回原分支
- * await renewEntityWriteExpectations(rxdb, { anyBranch: true });
+ * await renewEntityWriteExpectations(rx, { anyBranch: true });
  * ```
  *
  * @public
  */
 export async function renewEntityWriteExpectations(
-  rxdb: RxDB,
+  rx: AiaoRx,
   options: { readonly anyBranch?: boolean } = {}
 ): Promise<void> {
-  const guards = openGuards.get(rxdb);
+  const guards = openGuards.get(rx);
   const alive = [...(guards ?? [])].flatMap(ref => ref.deref() ?? []);
   if (!alive.length) return;
-  const position = await readExpectedBranch(rxdb);
+  const position = await readExpectedBranch(rx);
   await Promise.all(alive.map(guard => guard.renewExpectedBranch(position, options.anyBranch)));
 }
 
@@ -198,7 +198,7 @@ export async function renewEntityWriteExpectations(
  *
  * @example
  * ```ts
- * const guard = new EntityWriteGuard(rxdb, instance, 'edit');
+ * const guard = new EntityWriteGuard(rx, instance, 'edit');
  * const outcome = await guard.save();
  * if (outcome.kind === 'conflict') render(guard.view(fields, i18n));
  * ```
@@ -206,7 +206,7 @@ export async function renewEntityWriteExpectations(
  * @public
  */
 export class EntityWriteGuard {
-  readonly #rxdb: RxDB;
+  readonly #rx: AiaoRx;
   readonly #entity: object;
   /** 打开时的预期分支；库没启用提交能力时为 `undefined`，保存走实体自带的 `save()`，与没有本功能时一致 */
   #expected: Promise<WorkingTreeExpectedBranch> | undefined;
@@ -227,21 +227,21 @@ export class EntityWriteGuard {
   }
 
   /**
-   * @param rxdb - 实体所在的库
+   * @param rx - 实体所在的库
    * @param entity - 表单编辑的实体（草稿或已加载的实例）
    * @param mode - `edit` 拍下基线；`create` 只核对预期分支
    */
-  constructor(rxdb: RxDB, entity: object, mode: 'create' | 'edit') {
-    this.#rxdb = rxdb;
+  constructor(rx: AiaoRx, entity: object, mode: 'create' | 'edit') {
+    this.#rx = rx;
     this.#entity = entity;
-    const capability = rxdb.workingTreeCaptureHook !== undefined;
-    this.#expected = capability ? readExpectedBranch(rxdb) : undefined;
+    const capability = rx.workingTreeCaptureHook !== undefined;
+    this.#expected = capability ? readExpectedBranch(rx) : undefined;
     this.#baseline = mode === 'edit' && capability ? baselineOf(entity) : undefined;
     if (!capability) return;
-    const guards = openGuards.get(rxdb) ?? new Set<WeakRef<EntityWriteGuard>>();
+    const guards = openGuards.get(rx) ?? new Set<WeakRef<EntityWriteGuard>>();
     for (const ref of guards) if (!ref.deref()) guards.delete(ref);
     guards.add(new WeakRef(this));
-    openGuards.set(rxdb, guards);
+    openGuards.set(rx, guards);
   }
 
   /**
@@ -358,7 +358,7 @@ export class EntityWriteGuard {
     const expected = this.#expected;
     if (!expected) return false;
     const openBranch = (await expected).branchId;
-    const position = await readExpectedBranch(this.#rxdb);
+    const position = await readExpectedBranch(this.#rx);
     if (position.branchId !== openBranch) return false;
     this.#expected = Promise.resolve(position);
     return true;
@@ -385,7 +385,7 @@ export class EntityWriteGuard {
     const expected = this.#expected;
     if (!expected) return (this.#entity as SavableEntity).save();
     return expected.then(expectedBranch =>
-      this.#rxdb.entityManager.save(this.#entity as never, {
+      this.#rx.entityManager.save(this.#entity as never, {
         expectedBranch,
         baselines: this.#baseline ? new Map([[this.#entity, this.#baseline]]) : undefined
       })

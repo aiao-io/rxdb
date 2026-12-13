@@ -1,18 +1,18 @@
 /**
  * 冲突裁决的时间语义（requirements/livestore-research.md「P0：核实现行冲突裁决的时间语义」）
  *
- * 连真实 Supabase，A、B 是两个独立的 RxDB 实例（各自一份内存 wa-sqlite）：
+ * 连真实 Supabase，A、B 是两个独立的 AiaoRx 实例（各自一份内存 wa-sqlite）：
  * A 离线编辑、稍后推送，B 在两者之间编辑同一条 todo 且未推送，B 再拉取。
  *
  * 实体经各自实例的 `entityManager` 读写：`new Todo()` 绑定全局实例，两个实例并存时会写错库。
  */
-import { getRxDBChangeEntityIdQueryValues, RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, getAiaoRxChangeEntityIdQueryValues, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -20,22 +20,22 @@ const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || '';
 const SUPABASE_KEY = import.meta.env['VITE_SUPABASE_KEY'] || '';
 
 interface SyncClient {
-  rxdb: RxDB;
-  local: RxDBAdapterWaSqlite;
-  remote: RxDBAdapterSupabase;
+  rx: AiaoRx;
+  local: AiaoRxAdapterWaSqlite;
+  remote: AiaoRxAdapterSupabase;
 }
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（双客户端）', () => {
   const runId = crypto.randomUUID().replaceAll('-', '');
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const todoIds: string[] = [];
   let clientA: SyncClient;
   let clientB: SyncClient;
 
   async function createClient(name: string): Promise<SyncClient> {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `lww-${runId}-${name}`,
       context: { userId: crypto.randomUUID() },
       entities: [Todo],
@@ -45,19 +45,20 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
         remote: { adapter: 'supabase' }
       }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
     return {
-      rxdb,
-      local: (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite,
-      remote: (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase
+      rx,
+      local: (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite,
+      remote: (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase
     };
   }
 
@@ -66,20 +67,20 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] },
       limit: 1
     });
-    if (!todo) throw new Error(`todo ${id} 不在 ${client.rxdb.config.dbName}`);
+    if (!todo) throw new Error(`todo ${id} 不在 ${client.rx.config.dbName}`);
     return todo;
   }
 
-  async function lastLocalChange(client: SyncClient, entityId: string): Promise<RxDBChange> {
-    const changes = await client.local.getRepository(RxDBChange).find({
+  async function lastLocalChange(client: SyncClient, entityId: string): Promise<AiaoRxChange> {
+    const changes = await client.local.getRepository(AiaoRxChange).find({
       where: {
         combinator: 'and',
-        rules: [{ field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues([entityId]) }]
+        rules: [{ field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues([entityId]) }]
       },
       orderBy: [{ field: 'id', sort: 'asc' }]
     });
     const last = changes.at(-1);
-    if (!last) throw new Error(`${client.rxdb.config.dbName} 没有 ${entityId} 的本地变更`);
+    if (!last) throw new Error(`${client.rx.config.dbName} 没有 ${entityId} 的本地变更`);
     return last;
   }
 
@@ -103,11 +104,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
   });
 
   it('A 离线编辑后晚推送，B 在两者之间的未推送编辑更新，两端收敛到 B', async () => {
-    const todo = clientA.rxdb.entityManager.instantiate(Todo, { title: `${runId}-original`, completed: false });
+    const todo = clientA.rx.entityManager.instantiate(Todo, { title: `${runId}-original`, completed: false });
     await todo.save();
     todoIds.push(todo.id);
-    await clientA.rxdb.syncManager.pushRepository('public', 'Todo');
-    await clientB.rxdb.syncManager.pullRepository('public', 'Todo');
+    await clientA.rx.syncManager.pushRepository('public', 'Todo');
+    await clientB.rx.syncManager.pullRepository('public', 'Todo');
     expect((await findTodo(clientB, todo.id)).title).toBe(`${runId}-original`);
 
     todo.title = `${runId}-edited-by-a-offline`;
@@ -123,7 +124,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
     await wait(50);
 
     const aPushStartedAt = Date.now();
-    await clientA.rxdb.syncManager.pushRepository('public', 'Todo');
+    await clientA.rx.syncManager.pushRepository('public', 'Todo');
 
     const { data: remoteUpdates, error } = await clientA.remote.client
       .from('rxdb_change')
@@ -135,13 +136,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('冲突裁决的时间语义（�
     expect(new Date(remoteUpdates[0].createdAt).getTime()).toBe(aEdit.createdAt.getTime());
     expect(new Date(remoteUpdates[0].updatedAt).getTime()).toBeGreaterThanOrEqual(aPushStartedAt);
 
-    const pullB = await clientB.rxdb.syncManager.pullRepository('public', 'Todo');
+    const pullB = await clientB.rx.syncManager.pullRepository('public', 'Todo');
     expect(pullB.conflictsResolved).toBe(1);
     expect((await findTodo(clientB, todo.id)).title).toBe(`${runId}-edited-by-b-later`);
 
-    const pushB = await clientB.rxdb.syncManager.pushRepository('public', 'Todo');
+    const pushB = await clientB.rx.syncManager.pushRepository('public', 'Todo');
     expect(pushB).toMatchObject({ pushed: 1, failed: 0 });
-    await clientA.rxdb.syncManager.pullRepository('public', 'Todo');
+    await clientA.rx.syncManager.pullRepository('public', 'Todo');
     expect((await findTodo(clientA, todo.id)).title).toBe(`${runId}-edited-by-b-later`);
 
     const { data: remoteRows, error: rowError } = await clientA.remote.client

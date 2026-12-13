@@ -692,7 +692,7 @@ describe('批量写扫描器：认得出，也不误报', () => {
       " * adapter.upsertMany('Product', [product1, product2]).subscribe();",
       " * adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();",
       ' */',
-      'export abstract class RxDBAdapter {}',
+      'export abstract class AiaoRxAdapter {}',
       ''
     ].join('\n');
     expect(bulkWriteCallsites([{ path: 'rx-adapter.ts', source: docExample }])).toEqual([]);

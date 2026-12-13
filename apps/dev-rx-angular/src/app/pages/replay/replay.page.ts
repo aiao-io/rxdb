@@ -11,7 +11,7 @@ type PagePhase = 'disabled' | 'loading' | 'ready' | 'error';
  * 录制回放演示页（US-909 阶段 C，research D11）。
  *
  * @remarks
- * 开关写 `localStorage` 后整页重载：录制插件只在加载时按开关装上（见 `rxdb/replay-toggle`）。开关打开时本页同样经
+ * 开关写 `localStorage` 后整页重载：录制插件只在加载时按开关装上（见 `rx/replay-toggle`）。开关打开时本页同样经
  * `import()` 拿录制模块，等 `replayDemoReady` 兑现后显示录制状态、会话列表（状态 / 事件数 / 体积）、删除与 `<ao-replayer>`。
  * `data-phase`：`disabled` / `loading` / `ready` / `error`；回放组件自己的四态见 contracts/replayer-component.md §2。
  */

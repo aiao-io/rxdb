@@ -11,7 +11,7 @@
  */
 
 import { DESKTOP_HOST_TRANSPORT_KEY } from '@aiao/rx-adapter-electron';
-import { RxDBAdapterDesktopError, type DesktopHostResponse } from '@aiao/rx-adapter-electron/host';
+import { AiaoRxAdapterDesktopError, type DesktopHostResponse } from '@aiao/rx-adapter-electron/host';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -55,7 +55,7 @@ describe('createDatabasePathResolver', () => {
   // 漏一个 `../` 进 join()，写入位置就由调用方而不是应用决定了。
   it('拒绝越出应用作用域的库名，且不为它建任何目录', () => {
     const resolvePath = createDatabasePathResolver(workspace);
-    expect(() => resolvePath('../../escape.sqlite3')).toThrowError(RxDBAdapterDesktopError);
+    expect(() => resolvePath('../../escape.sqlite3')).toThrowError(AiaoRxAdapterDesktopError);
     expect(existsSync(join(workspace, DESKTOP_DATABASE_DIRECTORY))).toBe(false);
   });
 

@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 
 /**
  * US-217 SQLite 归档的入口校验。
@@ -111,8 +111,8 @@ export interface SqliteBackupSummary {
 /** 结构语句的对象类型。 */
 export type SqliteSchemaSqlType = 'table' | 'index' | 'view' | 'trigger';
 
-const corrupt = (message: string, field?: string, actual?: unknown): RxDBBackupError =>
-  new RxDBBackupError('corrupt_archive', message, field === undefined ? {} : { details: { field, actual } });
+const corrupt = (message: string, field?: string, actual?: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError('corrupt_archive', message, field === undefined ? {} : { details: { field, actual } });
 
 // ─── 行字面量 ────────────────────────────────────────────────────────────────
 
@@ -202,7 +202,7 @@ const scanRow = (text: string, at: number, arity: number): number => {
  * @param text - 条目文本
  * @param arity - 每行的列数，至少为 1
  * @returns 行数
- * @throws RxDBBackupError `corrupt_archive`
+ * @throws AiaoRxBackupError `corrupt_archive`
  */
 export const countSqliteRowLiterals = (text: string, arity: number): number => {
   let rows = 0;
@@ -316,7 +316,7 @@ const isSingleTrigger = (stripped: string): boolean => {
  *
  * @param sql - `sqlite_schema.sql` 原文
  * @param type - 期望的对象类型
- * @throws RxDBBackupError `corrupt_archive`
+ * @throws AiaoRxBackupError `corrupt_archive`
  */
 export const assertSqliteSchemaSql = (sql: string, type: SqliteSchemaSqlType): void => {
   const stripped = sql.includes(QUOTED_MARK) ? null : stripSqlNoise(sql);
@@ -471,7 +471,7 @@ const assertUniqueNames = (names: readonly string[]): void => {
  *
  * @param value - `JSON.parse` 的结果
  * @returns 结构合格的 schema
- * @throws RxDBBackupError `corrupt_archive`
+ * @throws AiaoRxBackupError `corrupt_archive`
  */
 export const parseSqliteBackupSchema = (value: unknown): SqliteBackupSchema => {
   const root = objectOf(value, 'schema');
@@ -501,7 +501,7 @@ export const parseSqliteBackupSchema = (value: unknown): SqliteBackupSchema => {
  * @param value - `JSON.parse` 的结果
  * @param tableCount - schema 里的表数
  * @returns 每张表的行数
- * @throws RxDBBackupError `corrupt_archive`
+ * @throws AiaoRxBackupError `corrupt_archive`
  */
 export const parseSqliteBackupSummary = (value: unknown, tableCount: number): SqliteBackupSummary => {
   const rows = isObject(value) ? value['rows'] : undefined;

@@ -1,19 +1,19 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
 describe('Todo 实体 Supabase 适配器', () => {
   let testTodo: Todo;
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterSupabase;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterSupabase;
   let repository: SupabaseRepository<typeof Todo>;
 
   beforeAll(async () => {
     // 创建新的数据库实例
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `test-todo-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [Todo],
@@ -26,16 +26,16 @@ describe('Todo 实体 Supabase 适配器', () => {
     });
 
     // 配置 Supabase 适配器
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
     repository = adapter.getRepository(Todo) as unknown as SupabaseRepository<typeof Todo>;
 

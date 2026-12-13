@@ -1,10 +1,10 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { getDevToolsConnector, resolveBrowserOpfsRoot } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage, type RxDBStoragePluginOptions } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage, type AiaoRxStoragePluginOptions } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { createWaSqliteDevToolsPorts } from '../devtools/tauri-vfs-providers';
@@ -15,10 +15,10 @@ import { isTauriRuntime } from './services/tauri-environment';
 import { resolveWaSqliteBackend, resolveWaSqliteIdbTransport, type WaSqliteBackend } from './wa-sqlite-backend';
 
 /**
- * 构建本 app 的 RxDB 单例（纯本地 wa-sqlite，无远端同步）。
+ * 构建本 app 的 AiaoRx 单例（纯本地 wa-sqlite，无远端同步）。
  *
  * @param forced - US-905 AC#6 的 VFS 强制档；`undefined` 时按运行时能力探测
- * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例；连接由 `connectRxDB` 负责
+ * @returns 已 `init()` 但**尚未 `connect()`** 的 AiaoRx 实例；连接由 `connectAiaoRx` 负责
  *
  * @remarks
  * 这条分支只在**非** Tauri 运行时被选中 —— 也就是 `nx serve dev-rx-tauri` 直接开浏览器
@@ -30,7 +30,7 @@ import { resolveWaSqliteBackend, resolveWaSqliteIdbTransport, type WaSqliteBacke
  *
  * **本模块不调用 `inject()`。** 它经由动态 `import()` 加载（US-207 E11），调用点已经在
  * 至少一个 `await` 之后 —— 注入上下文那时已经离开，`inject()` 会以 NG0203 失败。
- * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideRxDB` 工厂里，在 `await` 之前执行。
+ * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideAiaoRx` 工厂里，在 `await` 之前执行。
  *
  * wasm 路径随之从 `APP_BASE_HREF` 改为相对 `document.baseURI` 解析（与 Electron demo 同一
  * 写法）：解析结果是绝对 URL，而 worker 里的相对路径本来是按 **worker 脚本**的位置解析的 ——
@@ -49,7 +49,7 @@ export default async (forced?: DevToolsForcedVfs) => {
   const resolveBackend = (): Promise<WaSqliteBackend> =>
     (backendOnce ??= resolveWaSqliteBackend(forced, checkOPFSAvailable, typeof SharedWorker === 'function'));
 
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: WEB_PREVIEW_DB_NAME,
     context: { userId: 'userId' },
     // `DesktopLaunch` 两个后端都注册，理由见 `setup_rx_desktop.ts` 同一处。
@@ -66,7 +66,7 @@ export default async (forced?: DevToolsForcedVfs) => {
     }
   });
   // US-505：浏览器预览下 storage 落回插件默认的 OPFS 后端（根目录同为 `files`）。
-  // 不装的话 `/storage` 页在 `nx serve` 里会直接炸在 `rxdb.storage` 上 —— 而这个 demo
+  // 不装的话 `/storage` 页在 `nx serve` 里会直接炸在 `rx.storage` 上 —— 而这个 demo
   // 想让人看见的恰恰是「同一个页面、同一套 API，换掉的只是文件落在哪」。
   // 这里刻意不显式写 rootDir：桌面路径那个常量是给 Rust 侧的物理布局用的，
   // 搬到这条 OPFS 路径上只会多出一处需要同步、却没有任何东西去核对的配置。
@@ -80,7 +80,7 @@ export default async (forced?: DevToolsForcedVfs) => {
   // 桌面 filesystem 在这里用不了：AC#9 的守卫会拒绝 wa-sqlite 适配器配原生文件后端
   // （`adapter_mismatch`），那正是「metadata 在浏览器、文件在原生目录」的错配。
   // 经**动态** import 接入：静态 import 会把 worker 装配拖进浏览器预览 bundle（US-207 E11）。
-  let storageOptions: RxDBStoragePluginOptions | undefined;
+  let storageOptions: AiaoRxStoragePluginOptions | undefined;
   if (isTauriRuntime(globalThis)) {
     const { createOpfsWorkerFilesystem } = await import('./opfs-worker-filesystem');
     storageOptions = {
@@ -92,11 +92,10 @@ export default async (forced?: DevToolsForcedVfs) => {
     };
   }
 
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginStorage, storageOptions)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginStorage, storageOptions)
     .adapter('wa-sqlite', async db => {
       let options: WaSqliteOptions;
       const backend = await resolveBackend();
@@ -154,13 +153,13 @@ export default async (forced?: DevToolsForcedVfs) => {
       } else {
         throw new Error('wa-sqlite requires OPFS or SharedWorker support');
       }
-      return new RxDBAdapterWaSqlite(db, options);
+      return new AiaoRxAdapterWaSqlite(db, options);
     });
 
-  rxdb.init();
+  rx.init();
 
   // US-905 AC#6：按**运行时真实选中**的 VFS 宣告三领域能力。装配必须等后端判定落定，
-  // 所以这里不像桌面那条路能紧接 `init()` 同步接上；`rxdb` 本身在 `init()` 后已可交给
+  // 所以这里不像桌面那条路能紧接 `init()` 同步接上；`rx` 本身在 `init()` 后已可交给
   // connector，晚一个微任务接上只影响面板何时看见这个会话，不影响它看见什么。
   //
   // 判定失败不在这里兜底：同一个 Promise 也是适配器工厂 await 的那个，建库会带着同一个
@@ -179,7 +178,7 @@ export default async (forced?: DevToolsForcedVfs) => {
       // 后端不可用时本地库根本开不起来，没有可调试的对象，不建 connector。
       if (ports === undefined) return;
       if (!isTauri) {
-        getDevToolsConnector({ providers: ports }).init(rxdb, getEntityMetadata);
+        getDevToolsConnector({ providers: ports }).init(rx, getEntityMetadata);
         return;
       }
       // Tauri 宿主下 connector 必须挂上中继传输，否则面板窗口发来的 HELLO 到不了这里，
@@ -187,11 +186,11 @@ export default async (forced?: DevToolsForcedVfs) => {
       // 会把 Tauri connector 客户端拖进浏览器预览 bundle（US-207 E11）。
       const { createTauriConnectorTransport } = await import('../devtools/tauri-connector-transport');
       getDevToolsConnector({ providers: ports, transport: createTauriConnectorTransport() }).init(
-        rxdb,
+        rx,
         getEntityMetadata
       );
     })
     .catch((error: unknown) => console.error('wa-sqlite devtools attach failed', error));
 
-  return rxdb;
+  return rx;
 };

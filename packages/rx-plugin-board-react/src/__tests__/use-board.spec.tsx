@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { act, render, renderHook, waitFor as waitForUpdate, type RenderHookResult } from '@testing-library/react';
 import { useEffect, type ReactNode } from 'react';
 import { Subject } from 'rxjs';
@@ -13,7 +13,7 @@ import { LAST_BOARD_KEY, useBoard, type UseBoardActions, type UseBoardReturn } f
  * useBoard 桥接（React）：真实 PGlite + 历史插件，与 Angular / Vue 同组验收语义。
  */
 describe('useBoard（React 桥接）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let rendered: RenderHookResult<UseBoardReturn, unknown>;
 
   const waitFor = async (probe: () => boolean, label: string, timeoutMs = 5000): Promise<void> => {
@@ -21,18 +21,18 @@ describe('useBoard（React 桥接）', () => {
   };
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-react-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
 
     rendered = renderHook(() =>
-      useBoard(rxdb, {
+      useBoard(rx, {
         storage: { get: () => null, set: () => undefined },
         search: { upstream: { searchCollection: vi.fn() } }
       })
@@ -52,7 +52,7 @@ describe('useBoard（React 桥接）', () => {
 
   afterEach(async () => {
     rendered.unmount();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('删除当前板重新选中有效板，清空后重建仍自动打开', async () => {
@@ -81,7 +81,7 @@ describe('useBoard（React 桥接）', () => {
     const storage = { get: vi.fn(() => null), set: vi.fn() };
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: blockedStorage });
     try {
-      rendered = renderHook(() => useBoard(rxdb, { storage }));
+      rendered = renderHook(() => useBoard(rx, { storage }));
       const created = await run(() => board().actions.createBoard({ title: '自定义存储板' }));
       await waitFor(() => board().currentBoardId === created.id, '自动选中板');
       act(() => board().selectBoard(created.id));
@@ -102,7 +102,7 @@ describe('useBoard（React 桥接）', () => {
       return null;
     };
     const Parent = (): ReactNode => {
-      const value = useBoard(rxdb, { storage: { get: () => null, set: () => undefined } });
+      const value = useBoard(rx, { storage: { get: () => null, set: () => undefined } });
       frames.push(value);
       return <Child actions={value.actions} />;
     };
@@ -119,7 +119,7 @@ describe('useBoard（React 桥接）', () => {
     const upstream = { searchCollection: vi.fn() };
     const hook = renderHook(
       ({ withSearch }: { readonly withSearch: boolean }) =>
-        useBoard(rxdb, {
+        useBoard(rx, {
           storage: { get: () => null, set: () => undefined },
           ...(withSearch ? { search: { upstream } } : { searchUnavailableReason: 'plugin_not_installed' as const })
         }),
@@ -145,10 +145,10 @@ describe('useBoard（React 桥接）', () => {
     await waitFor(() => board().columns.length === 1, '列就绪');
     rendered.unmount();
     const delayed = new Subject<InstanceType<typeof Task>[]>();
-    const repo = rxdb.entityManager.getRepository(Task);
+    const repo = rx.entityManager.getRepository(Task);
     const limited = vi.spyOn(repo, 'find').mockReturnValue(delayed);
     const complete = vi.spyOn(repo, 'findAll').mockReturnValue(delayed);
-    rendered = renderHook(() => useBoard(rxdb, { storage: { get: () => null, set: () => undefined } }));
+    rendered = renderHook(() => useBoard(rx, { storage: { get: () => null, set: () => undefined } }));
     try {
       await waitFor(() => rendered.result.current.currentBoard !== null, '板已就绪');
       expect(rendered.result.current.loading).toBe(true);
@@ -263,7 +263,7 @@ describe('useBoard（React 桥接）', () => {
 
     // 已显示中的刷新失败：活查询先给出数据再报错
     const live = new Subject<Column[]>();
-    const failing = vi.spyOn(rxdb.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
+    const failing = vi.spyOn(rx.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
     act(() => board().retryReads());
     act(() => live.next([column]));
     await waitFor(() => board().columns.length === 1 && !board().loading, '刷新出数据');

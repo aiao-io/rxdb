@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   joinDirectoryAndFileName,
   normalizeDirectoryPath,
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastState } from '../types';
 import type { StorageBrowserItem } from '../utils/storage-utils';
 
-export type StorageBrowserService = Pick<RxDB['storage'], 'clear' | 'delete' | 'list' | 'listEntries'>;
+export type StorageBrowserService = Pick<AiaoRx['storage'], 'clear' | 'delete' | 'list' | 'listEntries'>;
 
 export interface StorageBrowserDatabase {
   storage: StorageBrowserService;
@@ -48,7 +48,7 @@ export function mapStorageEntry(entry: StorageBrowserEntry): StorageBrowserItem 
 }
 
 export function useStorageBrowser(
-  rxdb: StorageBrowserDatabase,
+  rx: StorageBrowserDatabase,
   showToast: (message: FileMessage, type?: ToastState['type']) => void
 ) {
   const [allFiles, setAllFiles] = useState<StorageFileMeta[]>([]);
@@ -74,12 +74,12 @@ export function useStorageBrowser(
         setLoading(true);
 
         try {
-          const listedFiles = await rxdb.storage.list();
+          const listedFiles = await rx.storage.list();
           const sortedFiles = [...listedFiles].sort((a, b) => a.opfsPath.localeCompare(b.opfsPath));
           setAllFiles(sortedFiles);
           allFilesRef.current = sortedFiles;
 
-          const listedEntries = await rxdb.storage.listEntries({ path: targetPath });
+          const listedEntries = await rx.storage.listEntries({ path: targetPath });
           const mappedEntries = listedEntries.map(mapStorageEntry).sort((left, right) => {
             if (left.kind !== right.kind) {
               return left.kind === 'directory' ? -1 : 1;
@@ -105,7 +105,7 @@ export function useStorageBrowser(
 
       await run(path);
     },
-    [rxdb, showToast]
+    [rx, showToast]
   );
 
   useEffect(() => {
@@ -146,9 +146,9 @@ export function useStorageBrowser(
     async (entry: StorageBrowserItem, shouldRefresh = true): Promise<boolean> => {
       try {
         if (entry.kind === 'file' && entry.meta) {
-          await rxdb.storage.delete(entry.meta.id);
+          await rx.storage.delete(entry.meta.id);
         } else {
-          await rxdb.storage.clear(entry.path);
+          await rx.storage.clear(entry.path);
         }
 
         if (shouldRefresh) await refresh(currentPathRef.current);
@@ -157,7 +157,7 @@ export function useStorageBrowser(
         return false;
       }
     },
-    [refresh, rxdb]
+    [refresh, rx]
   );
 
   return {

@@ -10,7 +10,7 @@ describe('generator_entity_properties', () => {
   it('should generate properties for entity with basic types', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const metadata = createEntityMetadata({
@@ -41,21 +41,21 @@ describe('generator_entity_properties', () => {
       ]
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
     const content = file.getText();
     expect(content).toContain('interface UserInitData');
     expect(content).toContain('ID');
     expect(content).toContain('Email Address');
     expect(content).toContain('Age');
-    expect(rxdbNamedImports.has('UUID')).toBe(true);
+    expect(rxNamedImports.has('UUID')).toBe(true);
     expect(classProperties.length).toBe(3);
   });
 
   it('should handle property with default value', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const metadata = createEntityMetadata({
@@ -73,7 +73,7 @@ describe('generator_entity_properties', () => {
       ]
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
     const content = file.getText();
     expect(content).toContain('@default');
@@ -82,7 +82,7 @@ describe('generator_entity_properties', () => {
   it('should handle nullable properties', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const metadata = createEntityMetadata({
@@ -99,7 +99,7 @@ describe('generator_entity_properties', () => {
       ]
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
     const content = file.getText();
     expect(content).toContain('PostInitData');
@@ -109,7 +109,7 @@ describe('generator_entity_properties', () => {
   it('should not include initializer in class properties', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const metadata = createEntityMetadata({
@@ -127,7 +127,7 @@ describe('generator_entity_properties', () => {
       ]
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
     // 类属性不应有初始化器，只有接口需要它。
     expect(classProperties[0].hasExclamationToken).toBe(false);
@@ -136,7 +136,7 @@ describe('generator_entity_properties', () => {
   it('Tree 开启 hasChildren 会生成属性', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const hasChildrenProperty = {
@@ -158,7 +158,7 @@ describe('generator_entity_properties', () => {
       }
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
     expect(classProperties[0]).toEqual({
       type: 'boolean | null',
       name: 'hasChildren',
@@ -172,7 +172,7 @@ describe('generator_entity_properties', () => {
   it('Tree 不开启 hasChildren 不会生成属性', () => {
     const project = new Project();
     const file: SourceFile = project.createSourceFile('test.ts');
-    const rxdbNamedImports = new Set<string>();
+    const rxNamedImports = new Set<string>();
     const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
     const hasChildrenProperty = {
@@ -189,7 +189,7 @@ describe('generator_entity_properties', () => {
       computedProperties: [hasChildrenProperty]
     });
 
-    generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+    generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
     expect(classProperties.length).toEqual(0);
   });
 
@@ -197,7 +197,7 @@ describe('generator_entity_properties', () => {
     it('属性类型应该为 enum 类型名称', () => {
       const project = new Project();
       const file: SourceFile = project.createSourceFile('test.ts');
-      const rxdbNamedImports = new Set<string>();
+      const rxNamedImports = new Set<string>();
       const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
       const metadata = createEntityMetadata({
@@ -213,7 +213,7 @@ describe('generator_entity_properties', () => {
         ]
       });
 
-      generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+      generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
       expect(classProperties[0].type).toBe('"active" | "inactive"');
     });
@@ -221,7 +221,7 @@ describe('generator_entity_properties', () => {
     it('有默认值的 enum 应该生成 EnumType.member 形式', () => {
       const project = new Project();
       const file: SourceFile = project.createSourceFile('test.ts');
-      const rxdbNamedImports = new Set<string>();
+      const rxNamedImports = new Set<string>();
       const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
       const metadata = createEntityMetadata({
@@ -238,7 +238,7 @@ describe('generator_entity_properties', () => {
         ]
       });
 
-      generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+      generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
       const content = file.getText();
       expect(content).toContain("@default 'pending'");
@@ -247,7 +247,7 @@ describe('generator_entity_properties', () => {
     it('nullable enum 应该包含 null', () => {
       const project = new Project();
       const file: SourceFile = project.createSourceFile('test.ts');
-      const rxdbNamedImports = new Set<string>();
+      const rxNamedImports = new Set<string>();
       const classProperties: OptionalKind<PropertyDeclarationStructure>[] = [];
 
       const metadata = createEntityMetadata({
@@ -263,7 +263,7 @@ describe('generator_entity_properties', () => {
         ]
       });
 
-      generateEntityProperties({ metadata, file, classProperties, rxdbNamedImports });
+      generateEntityProperties({ metadata, file, classProperties, rxNamedImports });
 
       expect(classProperties[0].type).toBe('"low" | "medium" | "high" | null');
     });

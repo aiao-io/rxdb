@@ -4,10 +4,10 @@
  * `generateOnConflictClause` 只遍历 `propertyMap`，而外键物理列只存在于 `relationMap`。
  * 冲突行的 `DO UPDATE SET` 里没有 FK 列 → 普通字段被恢复，关联身份仍停在当前值。
  */
-import { Entity, EntityBase, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, Entity, EntityBase, PropertyType, RelationKind, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 @Entity({
@@ -39,23 +39,23 @@ class FkItem extends EntityBase {
 }
 
 describe('PGL-010 undo/redo 恢复外键', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [FkOwner, FkItem],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('改掉外键后 undo，外键必须回到原值', async () => {
@@ -79,7 +79,7 @@ describe('PGL-010 undo/redo 恢复外键', () => {
     item.title = 'item-moved';
     await item.save();
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     const items = await itemRepository.find({ where: { combinator: 'and', rules: [] } });
     expect(items).toHaveLength(1);

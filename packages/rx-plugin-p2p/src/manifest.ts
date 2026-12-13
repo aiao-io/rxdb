@@ -159,7 +159,7 @@ export const findP2PFileHolders = (
   return byNewest([...latest.values()]);
 };
 
-/** 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 RxDB repository。 */
+/** 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 AiaoRx repository。 */
 export class P2PManifestStore {
   readonly #records = new Map<string, P2PManifestRecord>();
   readonly #revokedAt = new Map<string, number>();

@@ -1,6 +1,6 @@
-import { getRxDBChangeKey, PropertyType, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
+import { getAiaoRxChangeKey, PropertyType, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';
 
 const makeMeta = (idType: PropertyType | 'missing', name = 'Ent') => {
@@ -38,7 +38,7 @@ describe('switch-result.utils residual id normalization', () => {
     const adapter = {
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: {},
-      rxdb: {
+      rx: {
         schemaManager: {
           getEntityMetadata: vi.fn((entityName: string) => {
             if (entityName === 'IntEnt') return intMeta;
@@ -52,7 +52,7 @@ describe('switch-result.utils residual id normalization', () => {
         },
         context: {}
       }
-    } as unknown as RxDBAdapterPGlite;
+    } as unknown as AiaoRxAdapterPGlite;
 
     const deleteActions: SwitchVersionActions = {
       deletes: new Map([
@@ -70,7 +70,10 @@ describe('switch-result.utils residual id normalization', () => {
     const bigintId = 9_007_199_254_740_993n;
     const bigintResult = await convertSwitchResultToSql(adapter, {
       deletes: new Map([
-        [getRxDBChangeKey({ namespace: 'public', entity: 'BigIntEnt', entityId: bigintId } as never), change(bigintId)]
+        [
+          getAiaoRxChangeKey({ namespace: 'public', entity: 'BigIntEnt', entityId: bigintId } as never),
+          change(bigintId)
+        ]
       ]),
       inserts: new Map(),
       updates: new Map()
@@ -117,7 +120,7 @@ describe('switch-result.utils residual id normalization', () => {
         inserts: new Map(),
         updates: new Map()
       })
-    ).rejects.toThrow(/Invalid (RxDB change|switch entity) key/);
+    ).rejects.toThrow(/Invalid (AiaoRx change|switch entity) key/);
 
     await expect(
       convertSwitchResultToSql(adapter, {

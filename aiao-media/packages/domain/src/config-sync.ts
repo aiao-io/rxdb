@@ -38,7 +38,7 @@ const MEDIA_CONFIG_PROJECTION_ENTITIES: readonly EntityType[] = Object.freeze([
  * 配置同步白名单：配置实体与领域提交投影。
  *
  * @remarks
- * RxDB 内部系统实体（含工作树的 `Commit` / `CommitChangeSet` / `WorkingTreeEntry`）不属于普通同步契约，
+ * AiaoRx 内部系统实体（含工作树的 `Commit` / `CommitChangeSet` / `WorkingTreeEntry`）不属于普通同步契约，
  * 永远不在这里；完整提交图需要单独的兼容协议（FR-017）。顺序即推送依赖顺序：提交先于变更。
  */
 export const MEDIA_CONFIG_SYNC_ENTITIES: readonly EntityType[] = Object.freeze([
@@ -64,7 +64,7 @@ export interface MediaConfigSyncPlanOptions {
   readonly entities?: readonly EntityType[];
 }
 
-/** 交给 `new RxDB({ sync, syncOverrides })` 的同步计划。 */
+/** 交给 `new AiaoRx({ sync, syncOverrides })` 的同步计划。 */
 export interface MediaConfigSyncPlan {
   /** 库级默认：注册两侧适配器；系统实体由同步插件自行排除。 */
   readonly sync: SyncOptions;
@@ -76,7 +76,7 @@ const WORKSPACE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0
 
 function entityIdentity(entity: EntityType): string {
   const metadata = tryGetEntityMetadata(entity);
-  if (!metadata) throw new Error(`${entity.name || '匿名类'} 不是 RxDB 实体，不能进入配置同步。`);
+  if (!metadata) throw new Error(`${entity.name || '匿名类'} 不是 AiaoRx 实体，不能进入配置同步。`);
   return `${metadata.namespace}:${metadata.name}`;
 }
 
@@ -86,7 +86,7 @@ const ALLOWED_IDENTITIES: ReadonlySet<string> = new Set(MEDIA_CONFIG_SYNC_ENTITI
  * 校验一组实体可以进入配置同步。
  *
  * @param entities - 待同步实体
- * @throws Error 含 RxDB 系统实体、白名单之外的实体、非实体类或重复项时
+ * @throws Error 含 AiaoRx 系统实体、白名单之外的实体、非实体类或重复项时
  *
  * @remarks
  * 先判系统实体再判白名单：同一个类既是系统表又不在白名单时，错误信息指向更具体的原因。
@@ -96,7 +96,7 @@ export function assertMediaConfigSyncEntities(entities: readonly EntityType[]): 
   const seen = new Set<string>();
   for (const entity of entities) {
     const identity = entityIdentity(entity);
-    if (isSystemEntity(entity)) throw new Error(`RxDB 系统实体 ${identity} 不能进入配置同步。`);
+    if (isSystemEntity(entity)) throw new Error(`AiaoRx 系统实体 ${identity} 不能进入配置同步。`);
     if (!ALLOWED_IDENTITIES.has(identity)) throw new Error(`实体 ${identity} 不在配置同步范围内。`);
     if (seen.has(identity)) throw new Error(`实体 ${identity} 在配置同步中重复出现。`);
     seen.add(identity);
@@ -124,7 +124,7 @@ function adapterName(value: string, side: 'local' | 'remote'): string {
  * @example
  * ```ts
  * const plan = createMediaConfigSyncOptions({ workspaceId, adapters: { local: 'pglite', remote: 'supabase' } });
- * const db = new RxDB({ dbName, entities: [...MEDIA_CONFIG_SYNC_ENTITIES], ...plan });
+ * const db = new AiaoRx({ dbName, entities: [...MEDIA_CONFIG_SYNC_ENTITIES], ...plan });
  * ```
  */
 export function createMediaConfigSyncOptions(options: MediaConfigSyncPlanOptions): MediaConfigSyncPlan {

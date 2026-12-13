@@ -1,8 +1,8 @@
 import { MediaPromptTemplate } from '@aiao-media/domain';
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { EntityListComponent, QueryTableComponent } from '@aiao/rx-model-angular';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
@@ -10,7 +10,7 @@ import { webcrypto } from 'node:crypto';
 import { firstValueFrom, Subject } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// VTable 依赖 canvas，jsdom 里画不出来：只替换渲染引擎，列表 → 查询表格 → 实体表格的组件链与 RxDB 都是真实的。
+// VTable 依赖 canvas，jsdom 里画不出来：只替换渲染引擎，列表 → 查询表格 → 实体表格的组件链与 AiaoRx 都是真实的。
 vi.mock('@visactor/vtable', () => {
   type Row = Record<string, unknown>;
   type Handler = (event: Row) => void;
@@ -129,9 +129,9 @@ const workspaceQuery = (workspaceId: UUID) => ({
 });
 
 describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
-  const repository = () => rxdb.entityManager.getRepository(MediaPromptTemplate);
+  const repository = () => rx.entityManager.getRepository(MediaPromptTemplate);
   const allTemplates = () => firstValueFrom(repository().findAll({ where: { combinator: 'and', rules: [] } }));
 
   async function seed(workspaceId: UUID, key: string, title = key): Promise<MediaPromptTemplate> {
@@ -186,36 +186,36 @@ describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格'
 
   const openCreateDialog = async (fixture: ComponentFixture<EntityListComponent>): Promise<HTMLElement> => {
     buttonIn(fixture.nativeElement as HTMLElement, '+ 新增')?.click();
-    await vi.waitFor(() => expect(document.querySelector('rxdb-entity-detail')).not.toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('rx-entity-detail')).not.toBeNull());
     await fixture.whenStable();
-    return document.querySelector<HTMLElement>('rxdb-entity-detail')!;
+    return document.querySelector<HTMLElement>('rx-entity-detail')!;
   };
 
   beforeAll(async () => {
-    // 后台 test-setup 在 jsdom 里装了只够摘要桩用的 crypto；RxDB 的 uuid v7 需要真实 getRandomValues。
+    // 后台 test-setup 在 jsdom 里装了只够摘要桩用的 crypto；AiaoRx 的 uuid v7 需要真实 getRandomValues。
     vi.stubGlobal('crypto', webcrypto);
     // PGlite 把数据目录打包成 File/Blob 再读 arrayBuffer()；jsdom 的 File/Blob 没有该方法。
     vi.stubGlobal('Blob', NodeBlob);
     vi.stubGlobal('File', NodeFile);
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `admin-config-entity-${Date.now()}`,
       context: { userId },
       entities: [MediaPromptTemplate],
       sync: { type: SyncType.None, local: { adapter: 'pglite' } }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
     TestBed.resetTestingModule();
-    await rxdb.destroy();
+    await rx.destroy();
     vi.unstubAllGlobals();
   });
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [EntityListComponent], providers: [{ provide: RxDB, useValue: rxdb }] });
+    TestBed.configureTestingModule({ imports: [EntityListComponent], providers: [{ provide: AiaoRx, useValue: rx }] });
   });
 
   afterEach(async () => {
@@ -294,7 +294,7 @@ describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格'
     await vi.waitFor(() => expect(fieldError(dialog, '标识')).toBeTruthy());
 
     expect(await allTemplates()).toEqual([]);
-    expect(document.querySelector('rxdb-entity-detail')).not.toBeNull();
+    expect(document.querySelector('rx-entity-detail')).not.toBeNull();
   });
 
   // 领域元数据声明了 key / title / prompt 为 required：表单在提交前拦截，不再把空值打到存储层。
@@ -323,7 +323,7 @@ describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格'
     expect(saved.workspaceId).toBe(workspaceA);
     expect(saved.title).toBe('海报');
     expect(saved.prompt).toBe('生成海报');
-    await vi.waitFor(() => expect(document.querySelector('rxdb-entity-detail')).toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('rx-entity-detail')).toBeNull());
     await vi.waitFor(() => expect(recordKeys(fixture)).toEqual(['hero']));
   });
 
@@ -359,10 +359,10 @@ describe('Admin 配置实体：真实 rx-entity-list / 详情 / 表单 / 表格'
     );
     const rows = await allTemplates();
     expect(rows.map(row => [row.key, row.title])).toEqual([['hero', '原标题']]);
-    expect(document.querySelector('rxdb-entity-detail')).not.toBeNull();
+    expect(document.querySelector('rx-entity-detail')).not.toBeNull();
   });
 
-  it('行内编辑经表格事件链写回真实 RxDB', async () => {
+  it('行内编辑经表格事件链写回真实 AiaoRx', async () => {
     const template = await seed(workspaceA, 'hero', '旧标题');
     const fixture = await renderList({ workspaceId: workspaceA });
     await vi.waitFor(() => expect(recordKeys(fixture)).toEqual(['hero']));

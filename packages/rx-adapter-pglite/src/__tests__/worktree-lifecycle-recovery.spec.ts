@@ -1,19 +1,19 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
   Entity,
   EntityBase,
   getEntityStatus,
   PropertyType,
-  RxDB,
-  RxDBBranch,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { PGliteClient } from '../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 @Entity({
   name: 'DeferredChild',
@@ -25,19 +25,19 @@ class DeferredChild extends EntityBase {
   declare parentId: string;
 }
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 const create = async (workingTree = false) => {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `lifecycle-recovery-${crypto.randomUUID()}`,
     multiInstance: false,
     entities: [Todo, DeferredChild],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
   databases.push(db);
-  db.adapter('pglite', source => new RxDBAdapterPGlite(source, { store: 'memory' }));
-  db.use(rxDBPluginHistory);
-  if (workingTree) db.use(rxDBPluginWorkingTree);
-  const adapter = (await db.connect('pglite')) as RxDBAdapterPGlite;
+  db.adapter('pglite', source => new AiaoRxAdapterPGlite(source, { store: 'memory' }));
+  db.use(aiaoRxPluginHistory);
+  if (workingTree) db.use(aiaoRxPluginWorkingTree);
+  const adapter = (await db.connect('pglite')) as AiaoRxAdapterPGlite;
   return { db, adapter };
 };
 afterEach(async () => {
@@ -62,7 +62,7 @@ it('换挂先入队时，切分支不能继续修改原来的主检出位', asyn
   await db.versionManager.createBranch('held');
   await db.versionManager.createBranch('target');
   await adapter.transaction(async tx => {
-    const branches = tx.getRepository(RxDBBranch);
+    const branches = tx.getRepository(AiaoRxBranch);
     const held = await branches.find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: 'held' }] }
     });

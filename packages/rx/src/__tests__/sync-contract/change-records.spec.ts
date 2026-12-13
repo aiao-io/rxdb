@@ -8,22 +8,22 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { CountOptions } from '../../repository/query-options.interface.js';
-import { countRxDBChangeRecords } from '../../sync-contract/change-records.js';
-import type { RxDBChange } from '../../system/change.js';
-import type { RxDBChangeRuleGroup } from '../../system/types.js';
+import { countAiaoRxChangeRecords } from '../../sync-contract/change-records.js';
+import type { AiaoRxChange } from '../../system/change.js';
+import type { AiaoRxChangeRuleGroup } from '../../system/types.js';
 
-type ChangeCountOptions = CountOptions<typeof RxDBChange, RxDBChangeRuleGroup>;
+type ChangeCountOptions = CountOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup>;
 
-const PENDING: RxDBChangeRuleGroup = {
+const PENDING: AiaoRxChangeRuleGroup = {
   combinator: 'and',
   rules: [{ field: 'remoteId', operator: '=', value: null }]
 };
 
-describe('countRxDBChangeRecords', () => {
+describe('countAiaoRxChangeRecords', () => {
   it('不在事务里的变更各算一条，事务内的变更按 transactionId 分组、一组算一条', async () => {
     const count = vi.fn(async (options: ChangeCountOptions) => (options.groupBy ? 2 : 3));
 
-    await expect(countRxDBChangeRecords(count, PENDING)).resolves.toBe(5);
+    await expect(countAiaoRxChangeRecords(count, PENDING)).resolves.toBe(5);
     expect(count).toHaveBeenCalledTimes(2);
     expect(count).toHaveBeenCalledWith({
       where: { combinator: 'and', rules: [PENDING, { field: 'transactionId', operator: '=', value: null }] }
@@ -37,7 +37,7 @@ describe('countRxDBChangeRecords', () => {
   it('一个事务里写了 10 条变更（saveMany 批量添加）只算 1 条记录', async () => {
     const count = vi.fn(async (options: ChangeCountOptions) => (options.groupBy ? 1 : 0));
 
-    await expect(countRxDBChangeRecords(count, PENDING)).resolves.toBe(1);
+    await expect(countAiaoRxChangeRecords(count, PENDING)).resolves.toBe(1);
   });
 
   it('计数失败原样抛出，不当成 0', async () => {
@@ -47,6 +47,6 @@ describe('countRxDBChangeRecords', () => {
       return 3;
     });
 
-    await expect(countRxDBChangeRecords(count, PENDING)).rejects.toBe(failure);
+    await expect(countAiaoRxChangeRecords(count, PENDING)).rejects.toBe(failure);
   });
 });

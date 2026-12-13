@@ -2,7 +2,7 @@
  * @fileoverview 检出位一致性套件（US-313）的业务实体。
  *
  * @remarks
- * 调用点把 {@link WORKTREE_CONFORMANCE_ENTITIES} 原样交给 `new RxDB({ entities })`。三张表各管一件事：
+ * 调用点把 {@link WORKTREE_CONFORMANCE_ENTITIES} 原样交给 `new AiaoRx({ entities })`。三张表各管一件事：
  * {@link WorktreeConformanceTask} 覆盖各种列类型的逐行比对（布尔、整数、可空时间、JSON），
  * 它与 {@link WorktreeConformanceLabel} 的多对多覆盖生成的中间表（快照实例自己再生成一份，数据按名字对上），
  * {@link WorktreeConformanceSecret} 覆盖加密列的信封直通。

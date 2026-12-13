@@ -1,8 +1,8 @@
-import { EntityType, RxDBEntityId } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, EntityType } from '../entity/entity.interface.js';
 import { FindAllOptions, OrderBy } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalUpdatedEventData } from '../rx-events.js';
 import { tryGetEntityStatus } from '../rx-utils.js';
 import { calculateOrderBy, isEntityMatchWhere } from './query-matching.utils.js';
 import { isStaleEventPayload } from './stale-event.utils.js';
@@ -10,7 +10,7 @@ import { isStaleEventPayload } from './stale-event.utils.js';
 /**
  * 获取实体 ID
  */
-export const getEntityId = (entity: Record<string, unknown> | null | undefined): RxDBEntityId | undefined => {
+export const getEntityId = (entity: Record<string, unknown> | null | undefined): AiaoRxEntityId | undefined => {
   if (!entity) return undefined;
   const id = entity['id'];
   return typeof id === 'string' || typeof id === 'number' || typeof id === 'bigint' ? id : undefined;
@@ -104,9 +104,9 @@ export const applyExternalEntityUpdate = <T extends EntityType>(
  * @returns 合并后的事件，其余字段取后一条
  */
 export const foldUpdate = <T extends EntityType>(
-  earlier: RxDBEntityLocalUpdatedEventData<T>,
-  later: RxDBEntityLocalUpdatedEventData<T>
-): RxDBEntityLocalUpdatedEventData<T> => ({
+  earlier: AiaoRxEntityLocalUpdatedEventData<T>,
+  later: AiaoRxEntityLocalUpdatedEventData<T>
+): AiaoRxEntityLocalUpdatedEventData<T> => ({
   ...later,
   patch: { ...earlier.patch, ...later.patch },
   inversePatch: { ...later.inversePatch, ...earlier.inversePatch }
@@ -121,16 +121,16 @@ export const foldUpdate = <T extends EntityType>(
  * `getSerializedBefore` 看到的都是合并后的那一条。
  */
 export class UpdateDataCache<T extends EntityType> {
-  private dataById = new Map<RxDBEntityId, RxDBEntityLocalUpdatedEventData<T>>();
-  private serializedUpdateCache = new Map<RxDBEntityId, InstanceType<T>>();
-  private serializedBeforeCache = new Map<RxDBEntityId, InstanceType<T>>();
+  private dataById = new Map<AiaoRxEntityId, AiaoRxEntityLocalUpdatedEventData<T>>();
+  private serializedUpdateCache = new Map<AiaoRxEntityId, InstanceType<T>>();
+  private serializedBeforeCache = new Map<AiaoRxEntityId, InstanceType<T>>();
 
   constructor(
-    data: RxDBEntityLocalUpdatedEventData<T>[],
-    private serialize: (event: RxDBEntityLocalUpdatedEventData<T>) => InstanceType<T>
+    data: AiaoRxEntityLocalUpdatedEventData<T>[],
+    private serialize: (event: AiaoRxEntityLocalUpdatedEventData<T>) => InstanceType<T>
   ) {
     for (const event of data) {
-      const id = event.id as RxDBEntityId;
+      const id = event.id as AiaoRxEntityId;
       const earlier = this.dataById.get(id);
       this.dataById.set(id, earlier ? foldUpdate(earlier, event) : event);
     }
@@ -139,7 +139,7 @@ export class UpdateDataCache<T extends EntityType> {
   /**
    * 获取序列化后的更新数据
    */
-  getSerializedUpdate(id: RxDBEntityId): InstanceType<T> | undefined {
+  getSerializedUpdate(id: AiaoRxEntityId): InstanceType<T> | undefined {
     if (this.serializedUpdateCache.has(id)) {
       return this.serializedUpdateCache.get(id);
     }
@@ -166,7 +166,7 @@ export class UpdateDataCache<T extends EntityType> {
    *
    * @param id - 实体 id
    */
-  getSerializedBefore(id: RxDBEntityId): InstanceType<T> | undefined {
+  getSerializedBefore(id: AiaoRxEntityId): InstanceType<T> | undefined {
     if (this.serializedBeforeCache.has(id)) {
       return this.serializedBeforeCache.get(id);
     }
@@ -180,7 +180,7 @@ export class UpdateDataCache<T extends EntityType> {
   /**
    * 获取原始更新数据
    */
-  getData(id: RxDBEntityId): RxDBEntityLocalUpdatedEventData<T> | undefined {
+  getData(id: AiaoRxEntityId): AiaoRxEntityLocalUpdatedEventData<T> | undefined {
     return this.dataById.get(id);
   }
 }
@@ -190,17 +190,17 @@ export class UpdateDataCache<T extends EntityType> {
  */
 export interface UpdateClassification {
   /** 更新的实体 ID 集合 */
-  updatedIds: Set<RxDBEntityId>;
+  updatedIds: Set<AiaoRxEntityId>;
   /** 当前匹配条件的实体 ID */
-  matchNowIds: Set<RxDBEntityId>;
+  matchNowIds: Set<AiaoRxEntityId>;
   /** 更新前匹配条件的实体 ID */
-  matchBeforeIds: Set<RxDBEntityId>;
+  matchBeforeIds: Set<AiaoRxEntityId>;
   /** 从 "不匹配" 变为 "匹配" 的实体 */
-  newlyMatchedIds: Set<RxDBEntityId>;
+  newlyMatchedIds: Set<AiaoRxEntityId>;
   /** 从 "匹配" 变为 "不匹配" 的实体 */
-  newlyUnmatchedIds: Set<RxDBEntityId>;
+  newlyUnmatchedIds: Set<AiaoRxEntityId>;
   /** 更新前后都匹配的实体 */
-  stillMatchedIds: Set<RxDBEntityId>;
+  stillMatchedIds: Set<AiaoRxEntityId>;
 }
 
 /**
@@ -217,17 +217,17 @@ export interface UpdateClassification {
  * 实体上未保存的编辑不改变它在查询里的成员资格。
  */
 export const classifyUpdates = <T extends EntityType>(
-  data: RxDBEntityLocalUpdatedEventData<T>[],
+  data: AiaoRxEntityLocalUpdatedEventData<T>[],
   where: RuleGroup<InstanceType<T>> | undefined | null,
   isEntityMatchWhere: (entity: InstanceType<T> | undefined, where: RuleGroup<InstanceType<T>>) => boolean,
   cache: UpdateDataCache<T>
 ): UpdateClassification => {
-  const updatedIds = new Set<RxDBEntityId>();
-  const matchNowIds = new Set<RxDBEntityId>();
-  const matchBeforeIds = new Set<RxDBEntityId>();
+  const updatedIds = new Set<AiaoRxEntityId>();
+  const matchNowIds = new Set<AiaoRxEntityId>();
+  const matchBeforeIds = new Set<AiaoRxEntityId>();
 
   for (const e of data) {
-    const id = e.id as RxDBEntityId;
+    const id = e.id as AiaoRxEntityId;
     updatedIds.add(id);
     // 先取更新后态：序列化顺带把补丁合进身份缓存，这一步不能省
     const after = cache.getSerializedUpdate(id);
@@ -238,9 +238,9 @@ export const classifyUpdates = <T extends EntityType>(
     if (!where || isEntityMatchWhere(beforeEntity, where)) matchBeforeIds.add(id);
   }
 
-  const newlyMatchedIds = new Set<RxDBEntityId>();
-  const newlyUnmatchedIds = new Set<RxDBEntityId>();
-  const stillMatchedIds = new Set<RxDBEntityId>();
+  const newlyMatchedIds = new Set<AiaoRxEntityId>();
+  const newlyUnmatchedIds = new Set<AiaoRxEntityId>();
+  const stillMatchedIds = new Set<AiaoRxEntityId>();
 
   for (const id of matchNowIds) {
     if (matchBeforeIds.has(id)) stillMatchedIds.add(id);
@@ -288,10 +288,10 @@ export interface IncrementalUpdateContext<T extends EntityType> {
  */
 export const prepareIncrementalUpdate = <T extends EntityType, RT = unknown>(
   task: QueryTask<T, RT>,
-  data: RxDBEntityLocalUpdatedEventData<T>[]
+  data: AiaoRxEntityLocalUpdatedEventData<T>[]
 ): IncrementalUpdateContext<T> => {
   const where = (task.options as FindAllOptions<T>).where;
-  const cache = new UpdateDataCache<T>(data, (event: RxDBEntityLocalUpdatedEventData<T>) => task.serialize(event));
+  const cache = new UpdateDataCache<T>(data, (event: AiaoRxEntityLocalUpdatedEventData<T>) => task.serialize(event));
   const classification = classifyUpdates<T>(data, where, isEntityMatchWhere, cache);
   return { cache, classification };
 };

@@ -7,15 +7,15 @@
  */
 
 import {
+  AiaoRx,
   getEntityMetadata,
-  RxDB,
   SyncType,
   type EntityType,
   type TransactionExecutor,
   type TransactionFun
 } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { describe, expect, it } from 'vitest';
 import { buildPgBomTriggerDdl, buildSqliteBomTriggerDdl } from '../backend/bom-trigger-ddl.js';
 import { installedBomDdl } from '../backend/installed-ddl.js';
@@ -28,7 +28,7 @@ import {
   BomLine,
   BomLineDesignator
 } from '../entities.js';
-import { rxDBPluginBom } from '../plugin.js';
+import { aiaoRxPluginBom } from '../plugin.js';
 import { buildReachInstallDdl } from '../reach/install.js';
 import { loadHistory } from '../resolve/history-loader.js';
 import { BomBackendCapabilityError, BomError } from '../types.js';
@@ -45,27 +45,27 @@ const settle = (promise: Promise<unknown>): Promise<unknown> =>
 
 /** 装了插件、但适配器 options 没有注册 BomRepository 的连接。 */
 const connectWithoutAdapterRepositories = async (backend: BomTestBackend): Promise<unknown> => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `bi-${crypto.randomUUID().slice(0, 8)}`,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: backend }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginBom);
-  rxdb.adapter(backend, db =>
+  rx.use(aiaoRxPluginBom);
+  rx.adapter(backend, db =>
     backend === 'wa-sqlite' ?
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         vfs: 'MemoryAsyncVFS',
         async: true,
         worker: false,
         wasmPath: asyncWasmPath,
         batchTimeout: 1
       })
-    : new RxDBAdapterPGlite(db, { store: 'memory' })
+    : new AiaoRxAdapterPGlite(db, { store: 'memory' })
   );
   try {
-    return await settle(rxdb.connect(backend));
+    return await settle(rx.connect(backend));
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 };
 
@@ -139,7 +139,7 @@ const connectPersistent = async (
   adapter.bootstrapTransaction = (<T extends TransactionFun>(fun: T, transactionLog?: boolean) =>
     original((executor => fun(recordingExecutor(executor, statements))) as T, transactionLog)) as typeof original;
   try {
-    await adapter.rxdb.connect(backend);
+    await adapter.rx.connect(backend);
   } catch (failure) {
     await disposeBomTestAdapter(adapter);
     throw failure;
@@ -208,9 +208,9 @@ for (const backend of BACKENDS) {
     it('依赖闭合的部分配置（物料 + 扩展属性定义 + 修订 + 历史批次）照常连接、写入、发布与读取', async () => {
       const adapter = await createBomTestAdapter(backend, [BomItem, BomAttrDef, BomItemRevision, BomHistoryBatch]);
       try {
-        const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `partial-${backend}` });
+        const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `partial-${backend}` });
         await item.save();
-        const revision = adapter.rxdb.entityManager.instantiate(BomItemRevision, {
+        const revision = adapter.rx.entityManager.instantiate(BomItemRevision, {
           itemId: item.id,
           revisionNo: 'A',
           effectiveFrom: new Date('2099-01-01T00:00:00.000Z')
@@ -249,7 +249,7 @@ for (const backend of BACKENDS) {
       adapter.bootstrapTransaction = (<T extends TransactionFun>(fun: T, transactionLog?: boolean) =>
         original((executor => fun(failingExecutor(executor, marker))) as T, transactionLog)) as typeof original;
       try {
-        const failure = await settle(adapter.rxdb.connect(backend));
+        const failure = await settle(adapter.rx.connect(backend));
         expect(String((failure as Error | null)?.message)).toContain('BOM 触发器 DDL 安装失败');
         adapter.bootstrapTransaction = original;
         expect(await existingTriggers(adapter, triggerNamesOf(backend, BomItemRevision))).toEqual([]);

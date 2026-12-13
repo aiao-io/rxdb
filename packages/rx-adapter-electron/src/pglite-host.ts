@@ -28,23 +28,23 @@ export {
 // 协议与错误类型原样转出，理由与 `./host` 入口一致：宿主作者只装一个包，
 // 就该拿全写一个 PGlite host 需要的全部东西。
 export {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS,
   DESKTOP_PGLITE_EXCLUDED_FILES,
   DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS,
   DESKTOP_PGLITE_MAX_DATA_CHUNK_BYTES,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
   // 宿主自己拼数据目录路径时要用：协议校验管的是「请求合法」，落盘前那次校验管的是
   // 「拼进 join() 的东西不会越出数据根」。不转出来，宿主就只能自己再写一份同样的规则。
   assertValidDesktopDatabaseName,
   isDesktopPgliteRequestKind,
   parseDesktopPgliteRequest,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopPgliteBackupItem,
   type DesktopPgliteDataDirItem,
   type DesktopPgliteEngineResult,
   type DesktopPgliteNotifyMessage,
   type DesktopPgliteQueryResult,
   type DesktopPgliteRequest,
-  type DesktopPgliteResponse,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopPgliteResponse
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';

@@ -14,7 +14,7 @@
  *
  * 两层不互相调用：冻结层的语义缺陷不能通过复用传染给描述层。
  */
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { formatConfigLiteralsOf, missingFormatConfigKeys } from './format-rules.js';
 import { firstArrayHole, isPlainRecord, walkJsonContainer, type JsonWalkPath } from './json-safe.js';
 import {
@@ -339,7 +339,7 @@ export interface EntityFieldsDescriptor {
  * 与注册期的 {@link EntityMetadataValidationError} 分开：那批规则在 `EntityManager.init()`
  * 聚合上报，本错误在生成字段描述时立即抛出，`details` 供调用方定位到具体字段。
  */
-export class EntityRelationResolutionError extends RxDBError {
+export class EntityRelationResolutionError extends AiaoRxError {
   constructor(
     message: string,
     readonly details: {
@@ -472,7 +472,7 @@ function resolveRelationValueType(
   const target = resolve(relation.mappedEntity, namespace);
   const location = `${metadata.namespace}/${metadata.name} 的关系 ${relation.name}`;
   if (!target) {
-    throw new RxDBError(`${location} 指向未注册实体 ${namespace}/${relation.mappedEntity}`);
+    throw new AiaoRxError(`${location} 指向未注册实体 ${namespace}/${relation.mappedEntity}`);
   }
 
   const details = { namespace: metadata.namespace, entity: metadata.name, field: relation.name };
@@ -551,7 +551,7 @@ function describeRelation(
  *   `propertyMap` → `computedPropertyMap` → `relationMap`，各组内保持 Map 插入顺序（INV-6）
  *
  * @throws {@link EntityRelationResolutionError} 关系目标缺主键或主键类型不受支持
- * @throws {@link RxDBError} 关系目标未注册
+ * @throws {@link AiaoRxError} 关系目标未注册
  */
 export function describeEntityFields(
   metadata: EntityMetadata,
@@ -624,8 +624,8 @@ const TO_MANY_FORBIDDEN_KEYS: readonly string[] = ['encrypted', 'nullable', 'req
 const FIELD_SOURCE_RANK: Record<FieldSource, number> = { property: 0, system: 0, computed: 1, relation: 2 };
 
 /** 构造解析失败错误。 */
-const parseError = (path: string, reason: string): RxDBError =>
-  new RxDBError(`实体字段描述解析失败：${path} ${reason}`);
+const parseError = (path: string, reason: string): AiaoRxError =>
+  new AiaoRxError(`实体字段描述解析失败：${path} ${reason}`);
 
 /**
  * 数组不能有空位（判据见 {@link firstArrayHole}）。
@@ -643,8 +643,8 @@ function assertDenseArray(value: readonly unknown[], path: string): void {
  *
  * @remarks
  * 循环引用也算不安全：不拦就是 `RangeError: Maximum call stack size exceeded`，
- * 会漏过调用方 `catch (e) { if (e instanceof RxDBError) }` 的分支，破坏本函数
- * 「解析失败抛 {@link RxDBError}」的契约。进出场纪律与 `entity-value.utils.ts`
+ * 会漏过调用方 `catch (e) { if (e instanceof AiaoRxError) }` 的分支，破坏本函数
+ * 「解析失败抛 {@link AiaoRxError}」的契约。进出场纪律与 `entity-value.utils.ts`
  * 的两个遍历器共用 {@link walkJsonContainer}。稀疏数组的空位同样不安全（{@link assertDenseArray}）。
  */
 function assertJsonSafe(value: unknown, path: string, walked: JsonWalkPath = new WeakSet()): void {
@@ -973,7 +973,7 @@ function assertFieldOrder(fields: readonly EntityFieldDescriptor[], path: string
  *
  * @returns 全新构造的描述对象；任意层级的未知键都不会出现在返回值里
  *
- * @throws {@link RxDBError} `dtoVersion` 不匹配、已知键缺失或类型错误、
+ * @throws {@link AiaoRxError} `dtoVersion` 不匹配、已知键缺失或类型错误、
  *   值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
  *
  * @remarks

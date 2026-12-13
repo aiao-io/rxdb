@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import type { DevToolsConnectorTransport } from './connector-transport.js';
 import type { DevToolsI18nPort } from './i18n-port.js';
 import type { DevToolsNativeFilesProviderPorts } from './native/native-files-provider.js';
@@ -9,10 +9,10 @@ import type { DevToolsMutationPolicy } from './v2/authorization.js';
 import type { DevToolsProviderRegistry } from './v2/endpoint.js';
 
 /**
- * DevTools 实际使用的 RxDB 能力子集。
+ * DevTools 实际使用的 AiaoRx 能力子集。
  *
  * @remarks
- * 从 `@aiao/rx` 的 `RxDB` 上 `Pick` 而不是本包再抄一份鸭子接口：
+ * 从 `@aiao/rx` 的 `AiaoRx` 上 `Pick` 而不是本包再抄一份鸭子接口：
  * 抄来的 `addEventListener(type: string, ...)` 和 callback-only 的 repository
  * 契约根本不等于真实泛型 API，于是三端 demo 全部被迫 `as any` 才能调 {@link DevToolsConnector.init}，
  * 而上游签名演进时本包不会有任何编译期信号。
@@ -20,8 +20,8 @@ import type { DevToolsProviderRegistry } from './v2/endpoint.js';
  * `@aiao/rx` 是 **peerDependency + type-only import**：类型在编译期擦除，
  * 不进运行时产物，也不给 devtools 的消费者增加安装拓扑负担。
  */
-export type DevToolsRxDB = Pick<
-  RxDB,
+export type DevToolsAiaoRx = Pick<
+  AiaoRx,
   'addEventListener' | 'removeEventListener' | 'disconnectAll' | 'getAdapter' | 'version' | 'config' | 'entityManager'
 > & {
   /**
@@ -47,7 +47,7 @@ export type DevToolsRxDB = Pick<
  * 那里把真实 `VersionManager` 赋给本类型，上游改签名即编译失败。
  *
  * 返回值一律收成 `Promise<unknown>`：三个方法的真实返回类型并不一致
- * （`createBranch` 回 `Promise<RxDBBranch>`，另两个回 `Promise<void>`），
+ * （`createBranch` 回 `Promise<AiaoRxBranch>`，另两个回 `Promise<void>`），
  * 而连接器只 `await`、不读返回值。
  */
 export interface DevToolsVersionManager {
@@ -98,7 +98,7 @@ export type GetEntityMetadataFn = (entity: EntityType) => DevToolsEntityMetadata
  * 页内 provider 装配中需要宿主显式注入的那一部分。
  *
  * @remarks
- * 浏览器能自动探测的那一半（OPFS、页面下载路径、RxDB 实例）原则上不在这里——那由连接器
+ * 浏览器能自动探测的那一半（OPFS、页面下载路径、AiaoRx 实例）原则上不在这里——那由连接器
  * 自己按环境装配。这里放的是浏览器探测不到的：原生文件后端、`settings` 的语义 kind 与
  * 显示用 runtime。各字段互相独立，缺省时连接器按浏览器形态装配。
  *
@@ -169,7 +169,7 @@ export interface DevToolsOptions {
    * @defaultValue true
    * @remarks
    * `false` 时 {@link DevToolsConnector.init} 直接返回：不注册 message 监听、
-   * 不订阅 RxDB 事件、不挂全局 helper。生产构建里关掉它即可完全消除
+   * 不订阅 AiaoRx 事件、不挂全局 helper。生产构建里关掉它即可完全消除
    * 「页面消息总线上出现实体数据」这条暴露面。
    */
   enabled?: boolean;

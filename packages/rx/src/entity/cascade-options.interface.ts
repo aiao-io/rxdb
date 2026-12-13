@@ -15,7 +15,7 @@
  * 标量类型
  * 定义可以直接存储的基本数据类型
  */
-export type RxDBScalar = boolean | number | string | bigint | Date | Uint8Array;
+export type AiaoRxScalar = boolean | number | string | bigint | Date | Uint8Array;
 
 /**
  * 单行纯文本。

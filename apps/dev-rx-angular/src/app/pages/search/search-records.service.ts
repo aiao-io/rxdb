@@ -1,4 +1,4 @@
-import { type EntityType, RxDB } from '@aiao/rx';
+import { type EntityType, AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { inject, Injectable, signal } from '@angular/core';
@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
  */
 @Injectable()
 export class SearchRecordsService {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly i18n = useI18n();
 
   readonly articleRecords = signal<readonly Article[]>([]);
@@ -32,7 +32,7 @@ export class SearchRecordsService {
   }
 
   async listEntities<T extends EntityType>(entityType: T): Promise<InstanceType<T>[]> {
-    const repo = this.rxdb.entityManager.getRepository(entityType);
+    const repo = this.rx.entityManager.getRepository(entityType);
     return firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
   }
 
@@ -61,7 +61,7 @@ export class SearchRecordsService {
         authorId: input.authorId,
         viewCount: input.viewCount
       });
-      await this.rxdb.entityManager.getRepository(Article).create(article);
+      await this.rx.entityManager.getRepository(Article).create(article);
       await this.refreshCounts();
       this.mutationMessage.set(this.i18n.t('page.search.createdArticle', { id: article.id }));
       return String(article.id);
@@ -75,7 +75,7 @@ export class SearchRecordsService {
         content: input.content,
         authorName: input.authorName
       });
-      await this.rxdb.entityManager.getRepository(Comment).create(comment);
+      await this.rx.entityManager.getRepository(Comment).create(comment);
       await this.refreshCounts();
       this.mutationMessage.set(this.i18n.t('page.search.createdComment', { id: comment.id }));
       return String(comment.id);

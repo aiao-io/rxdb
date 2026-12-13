@@ -1,5 +1,5 @@
 /**
- * RxDB Model React - React 平台的 RxDB 实体组件库
+ * AiaoRx Model React - React 平台的 AiaoRx 实体组件库
  * 提供实体详情、对话框、表单、列表、表格等 React 组件
  * @module @aiao/rx-model-react
  */

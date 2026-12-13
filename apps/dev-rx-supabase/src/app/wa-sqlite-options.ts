@@ -29,7 +29,7 @@ export const isSharedWorkerSupported = (): boolean => typeof SharedWorker !== 'u
  * 于是 else 分支必然命中并抛 `ReferenceError`：
  *
  * ```
- * provideAppInitializer(() => inject(RxDB).connect('wa-sqlite'))
+ * provideAppInitializer(() => inject(AiaoRx).connect('wa-sqlite'))
  *   → 适配器工厂抛 ReferenceError → initializer reject → bootstrap 失败
  *   → main.ts 只有 console.error → 用户看到的是**整页空白**
  * ```

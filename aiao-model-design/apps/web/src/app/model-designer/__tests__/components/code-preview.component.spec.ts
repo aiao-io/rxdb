@@ -34,14 +34,14 @@ describe('CodePreviewComponent client package commands', () => {
     fixture.componentInstance.archivePackage.subscribe(archive);
     fixture.componentRef.setInput('isOpen', true);
     fixture.componentRef.setInput('files', [{ path: 'index.js', content: 'export {}' }]);
-    fixture.componentRef.setInput('packageName', '@acme/blog-rxdb');
+    fixture.componentRef.setInput('packageName', '@acme/blog-rx');
     fixture.componentRef.setInput('canArchivePackage', true);
     fixture.detectChanges();
 
     const input = fixture.nativeElement.querySelector('[data-testid="client-package-name"]') as HTMLInputElement;
     const button = fixture.nativeElement.querySelector('[data-testid="client-package-archive"]') as HTMLButtonElement;
 
-    expect(input.value).toBe('@acme/blog-rxdb');
+    expect(input.value).toBe('@acme/blog-rx');
     button.click();
     expect(archive).toHaveBeenCalledOnce();
   });

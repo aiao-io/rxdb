@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { filter, firstValueFrom, ReplaySubject, timeout } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BomEcn, BomHeader, BomLineOccurrence, BomRouting } from '../entities.js';
@@ -10,11 +10,11 @@ import { createBomTestAdapter, disposeBomTestAdapter, type BomTestBackend } from
 
 const withFixture = async (
   backend: BomTestBackend,
-  run: (db: RxDB, fixture: BomViewFixture) => Promise<void>
+  run: (db: AiaoRx, fixture: BomViewFixture) => Promise<void>
 ): Promise<void> => {
   const adapter = await createBomTestAdapter(backend);
   try {
-    await run(adapter.rxdb, await loadBomViewFixture(adapter.rxdb));
+    await run(adapter.rx, await loadBomViewFixture(adapter.rx));
   } finally {
     vi.restoreAllMocks();
     await disposeBomTestAdapter(adapter);
@@ -34,17 +34,17 @@ const observe = (view: BomViewHandle) => {
   };
 };
 
-const readOccurrence = (db: RxDB, id: UUID) =>
+const readOccurrence = (db: AiaoRx, id: UUID) =>
   firstValueFrom(db.entityManager.getRepository(BomLineOccurrence).get(id));
 
-const ecns = (db: RxDB) =>
+const ecns = (db: AiaoRx) =>
   firstValueFrom(
     db.entityManager.getRepository(BomEcn).find({
       where: { combinator: 'and', rules: [] }
     })
   );
 
-const publishDraftHeader = async (db: RxDB, fixture: BomViewFixture): Promise<void> => {
+const publishDraftHeader = async (db: AiaoRx, fixture: BomViewFixture): Promise<void> => {
   const header = await firstValueFrom(db.entityManager.getRepository(BomHeader).get(fixture.ids.headers.draft));
   header.state = 'released';
   await header.save();
@@ -65,7 +65,7 @@ const deferred = () => {
 };
 
 /** 让发生项仓储的 update 停在落库之前，直到 release；reached 在保存读完旧值、即将写入时兑现。 */
-const holdOccurrenceUpdate = (db: RxDB) => {
+const holdOccurrenceUpdate = (db: AiaoRx) => {
   const repository = db.entityManager.getRepository(BomLineOccurrence);
   const update = repository.update.bind(repository);
   const reached = deferred();
@@ -375,7 +375,7 @@ describe('SQLite 持久库草稿编辑协议升级', () => {
   it('重连原子替换旧同名守卫，允许draft ECN新行改量并继续保护发布行和结构', async () => {
     const dbName = `ve-${crypto.randomUUID()}`;
     const first = await createBomTestAdapter('wa-sqlite', undefined, { dbName, persistent: true });
-    const fixture = await loadBomViewFixture(first.rxdb);
+    const fixture = await loadBomViewFixture(first.rx);
     const trigger = 'bom_line_occurrence_released_header_u';
     try {
       await first.transaction(async executor => {
@@ -386,7 +386,7 @@ describe('SQLite 持久库草稿编辑协议升级', () => {
             WHERE l."id" = NEW."lineId" AND h."state" = 'released')
           BEGIN SELECT RAISE(ABORT, 'legacy released occurrence guard'); END`);
       }, false);
-      const pending = await readOccurrence(first.rxdb, fixture.ids.occurrences.pending);
+      const pending = await readOccurrence(first.rx, fixture.ids.occurrences.pending);
       pending.qty = '7';
       await expect(pending.save()).rejects.toThrow('legacy released occurrence guard');
     } finally {
@@ -394,11 +394,11 @@ describe('SQLite 持久库草稿编辑协议升级', () => {
     }
     const reopened = await createBomTestAdapter('wa-sqlite', undefined, { dbName, persistent: true });
     try {
-      const pending = await readOccurrence(reopened.rxdb, fixture.ids.occurrences.pending);
+      const pending = await readOccurrence(reopened.rx, fixture.ids.occurrences.pending);
       pending.qty = '7';
       await pending.save();
-      expect((await readOccurrence(reopened.rxdb, pending.id)).qty).toBe('7');
-      const released = await readOccurrence(reopened.rxdb, fixture.ids.occurrences.repeat1);
+      expect((await readOccurrence(reopened.rx, pending.id)).qty).toBe('7');
+      const released = await readOccurrence(reopened.rx, fixture.ids.occurrences.repeat1);
       released.qty = '99';
       await expect(released.save()).rejects.toThrow();
       pending.childItemId = fixture.ids.items.blue;

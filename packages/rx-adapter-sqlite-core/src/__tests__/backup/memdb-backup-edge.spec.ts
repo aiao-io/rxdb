@@ -4,10 +4,10 @@
  */
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import { readSqliteBackupSchema } from '../../backup/sqlite-backup-schema.js';
 import { executeOo1Helper } from '../../execute_oo1_helper.js';
 import { assertOo1Static } from '../../oo1-types.js';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteClientLike } from '../../sqlite-core.types.js';
 import { memdbBackupHarness, memdbEngineBackupHarness } from './memdb-harness.js';
 import {
@@ -15,7 +15,7 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   interceptSql,
   persistentTargetState,
   PLAIN_ENTITIES,
@@ -26,11 +26,11 @@ import {
   seedNotes,
   uniqueDbName,
   withRawClient,
-  type BackupRxDB
+  type BackupAiaoRx
 } from './sqlite-backup-fixture.js';
 
 describe('memdb backup edge cases', () => {
-  const opened: BackupRxDB[] = [];
+  const opened: BackupAiaoRx[] = [];
 
   afterEach(async () => {
     await Promise.all(opened.splice(0).map(db => db.close()));
@@ -40,8 +40,8 @@ describe('memdb backup edge cases', () => {
     prefix: string,
     kind: 'memory' | 'persistent' = 'memory',
     dbName = uniqueDbName(prefix)
-  ): BackupRxDB => {
-    const db = createBackupRxDB(memdbBackupHarness, dbName, PLAIN_ENTITIES, kind);
+  ): BackupAiaoRx => {
+    const db = createBackupAiaoRx(memdbBackupHarness, dbName, PLAIN_ENTITIES, kind);
     opened.push(db);
     return db;
   };
@@ -57,14 +57,14 @@ describe('memdb backup edge cases', () => {
 
   /** 让 adapter 之后新开的连接经过 `patch` 改造。 */
   const patchClients = (
-    adapter: RxDBAdapterSqliteBase,
+    adapter: AiaoRxAdapterSqliteBase,
     patch: (client: SqliteClientLike) => SqliteClientLike
   ): void => {
     const createClient = adapter['createClient'].bind(adapter);
     adapter['createClient'] = async () => patch(await createClient());
   };
 
-  const failingOpen = (adapter: RxDBAdapterSqliteBase, cause: Error): void => {
+  const failingOpen = (adapter: AiaoRxAdapterSqliteBase, cause: Error): void => {
     adapter['createClient'] = () => Promise.reject(cause);
   };
 
@@ -209,7 +209,7 @@ describe('memdb backup edge cases', () => {
 
   describe('backends that cannot write shadow tables', () => {
     /** 已播种、并建了一张 FTS5 虚表的内存源库。 */
-    const searchSource = async (): Promise<RxDBAdapterSqliteBase> => {
+    const searchSource = async (): Promise<AiaoRxAdapterSqliteBase> => {
       const source = open('shadow-src');
       const adapter = await source.connect();
       await seedNotes(source.entities);
@@ -400,7 +400,7 @@ describe('memdb backup edge cases', () => {
             "INSERT INTO engine_settings (key, value) SELECT 'k' || i, 'v' FROM n"
         );
       });
-      const target = createBackupRxDB(memdbEngineBackupHarness, dbName, PLAIN_ENTITIES, 'persistent');
+      const target = createBackupAiaoRx(memdbEngineBackupHarness, dbName, PLAIN_ENTITIES, 'persistent');
       opened.push(target);
       const seen: string[] = [];
       interceptSql(await target.adapter(), sql => {

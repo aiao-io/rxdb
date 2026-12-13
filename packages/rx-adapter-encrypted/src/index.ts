@@ -1,5 +1,5 @@
 /**
- * @fileoverview `@aiao/rx-adapter-encrypted` —— RxDB 的本地字段级 AES-GCM-256 信封加密。
+ * @fileoverview `@aiao/rx-adapter-encrypted` —— AiaoRx 的本地字段级 AES-GCM-256 信封加密。
  * 接入 SQLite-core / PGlite adapter。
  *
  * import 时无副作用。第一次 `crypto.subtle` 访问发生在首次

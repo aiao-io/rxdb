@@ -10,8 +10,8 @@ import { ref, type Component } from 'vue';
 @Entity({ name: 'ShellOther', namespace: 'other' })
 class ShellOther extends EntityBase {}
 
-/** 每次用例可替换的 mock rxdb（壳页 / 列表页 / 详情页都注入它）。 */
-const rxdbHolder = vi.hoisted(() => ({ current: { config: { entities: [] as unknown[] } } }));
+/** 每次用例可替换的 mock rx（壳页 / 列表页 / 详情页都注入它）。 */
+const rxHolder = vi.hoisted(() => ({ current: { config: { entities: [] as unknown[] } } }));
 const push = vi.hoisted(() => vi.fn());
 const routeHolder = vi.hoisted(() => ({
   current: { fullPath: '/entities', params: {} as Record<string, string>, query: {} as Record<string, string> }
@@ -25,8 +25,8 @@ const stubs = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/rx-vue', () => ({
-  injectRxDB: () => rxdbHolder.current,
-  useRxDB: () => rxdbHolder.current,
+  injectAiaoRx: () => rxHolder.current,
+  useAiaoRx: () => rxHolder.current,
   useCount: () => ({
     value: ref(0),
     error: undefined,
@@ -81,7 +81,7 @@ import EntityDetailPage from './EntityDetailPage.vue';
 import EntityListPage from './EntityListPage.vue';
 import EntityShellPage from './EntityShellPage.vue';
 
-const makeRxdb = (entities: unknown[] = [Todo]) => ({ config: { entities } });
+const makeAiaoRx = (entities: unknown[] = [Todo]) => ({ config: { entities } });
 
 const setRoute = (fullPath: string, params: Record<string, string>, query: Record<string, string> = {}) => {
   routeHolder.current = { fullPath, params, query };
@@ -99,7 +99,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：public 实体平铺、其余按 namespace 分组，无路由参数时重定向到首个实体', async () => {
-    rxdbHolder.current = makeRxdb([ShellOther, Todo]);
+    rxHolder.current = makeAiaoRx([ShellOther, Todo]);
     setRoute('/entities', {});
 
     const wrapper: VueWrapper = mount(EntityShellPage);
@@ -114,7 +114,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：已有 namespace/name 路由参数时不重定向', async () => {
-    rxdbHolder.current = makeRxdb([ShellOther, Todo]);
+    rxHolder.current = makeAiaoRx([ShellOther, Todo]);
     setRoute('/entities/public/Todo', { namespace: 'public', name: 'Todo' });
 
     mount(EntityShellPage);
@@ -124,7 +124,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-list 页以 namespace/name 路由参数定位实体（查看由组件内置编辑对话框承载）', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
     setRoute('/entities/public/Todo', { namespace: 'public', name: 'Todo' });
 
     const wrapper: VueWrapper = mount(EntityListPage);
@@ -134,7 +134,7 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-list 页把 fixedQuery 查询参数（JSON）作为固定查询传给列表，缺省时不传', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
     const pinned = { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: false }] };
     setRoute('/entities/public/Task', { namespace: 'public', name: 'Task' }, { fixedQuery: JSON.stringify(pinned) });
 
@@ -151,7 +151,7 @@ describe('entity demo page construction contracts', () => {
 
   // 最终落到哪个地址由 entity-detail-navigation.spec.ts 用真实路由核对
   it('entity-detail 页按 namespace/name/entityId 路由参数定位实体，提交/取消后按命名路由回实体列表', async () => {
-    rxdbHolder.current = makeRxdb();
+    rxHolder.current = makeAiaoRx();
     setRoute('/entities/public/Todo/abc', { namespace: 'public', name: 'Todo', entityId: 'abc' });
     const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 

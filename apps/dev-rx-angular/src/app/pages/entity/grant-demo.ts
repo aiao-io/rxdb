@@ -2,7 +2,7 @@
  * @fileoverview 授权快照演示（US-029）：`TenantNote` 列表页上方演示面板用到的逻辑
  *
  * `TenantNote`（`@aiao/rx-test`）按 `tenant:` + `tenantId` 声明作用域，三个写操作都要 `edit`。
- * 没有远端时，授权快照只能由应用设入（`rxdb.grants.set()`）。面板给三个动作：
+ * 没有远端时，授权快照只能由应用设入（`rx.grants.set()`）。面板给三个动作：
  * 用系统写落 a、b 两行（相当于同步从服务端拉下来的数据），设「a 可编辑、b 只读」，再收回 a 的 edit；
  * 列表随快照即时收紧或放开，不用刷新。
  *
@@ -11,12 +11,12 @@
 import {
   getEntityAccessScope,
   getEntityMetadata,
+  type AiaoRx,
+  type AiaoRxGrant,
+  type AiaoRxGrantSnapshot,
   type EntityBase,
   type EntityPropertyAccessScope,
-  type EntityType,
-  type RxDB,
-  type RxDBGrant,
-  type RxDBGrantSnapshot
+  type EntityType
 } from '@aiao/rx';
 import type { EntitiesMessageKey } from '@modules/demo-i18n/entities';
 import { firstValueFrom } from 'rxjs';
@@ -43,7 +43,7 @@ export type GrantDemoStatus =
 /**
  * 列表页是不是演示实体 `TenantNote`；是的话取实例注册的那个类与它声明的作用域
  *
- * @param entities - 实例注册的实体（`rxdb.config.entities`）
+ * @param entities - 实例注册的实体（`rx.config.entities`）
  * @param namespace - 列表页路由里的 namespace
  * @param name - 列表页路由里的实体名
  * @returns 是演示实体、且它按属性声明了作用域时为演示目标；否则 `undefined`，页面不出面板
@@ -68,9 +68,9 @@ export const findGrantDemoTarget = (
  *
  * @param preset - `'a-editable'`：a 有 read 与 edit、b 只有 read；`'a-revoked'`：两者都只有 read
  * @param scope - 实体声明的作用域（取其中的前缀拼作用域键）
- * @returns 交给 `rxdb.grants.set()` 的授权
+ * @returns 交给 `rx.grants.set()` 的授权
  */
-export const grantPreset = (preset: GrantPreset, { prefix }: EntityPropertyAccessScope): RxDBGrant[] => [
+export const grantPreset = (preset: GrantPreset, { prefix }: EntityPropertyAccessScope): AiaoRxGrant[] => [
   { scope: `${prefix}a`, permissions: preset === 'a-editable' ? ['read', 'edit'] : ['read'] },
   { scope: `${prefix}b`, permissions: ['read'] }
 ];
@@ -78,15 +78,15 @@ export const grantPreset = (preset: GrantPreset, { prefix }: EntityPropertyAcces
 /**
  * 经本地适配器落 a、b 各一行便签（标题 `a-note` / `b-note`）
  *
- * @param rxdb - 演示用的 RxDB 实例
+ * @param rx - 演示用的 AiaoRx 实例
  * @param target - 演示目标
  *
  * @remarks
  * 适配器的 `mutations()` 是系统写，不经公开写入口的权限判定——快照还没取到时也落得下去，
  * 与同步拉取写进本地库的数据走同一条路。
  */
-export const seedScopedRows = async (rxdb: RxDB, { entity, scope }: GrantDemoTarget): Promise<void> => {
-  const adapter = await firstValueFrom(rxdb.localAdapter$);
+export const seedScopedRows = async (rx: AiaoRx, { entity, scope }: GrantDemoTarget): Promise<void> => {
+  const adapter = await firstValueFrom(rx.localAdapter$);
   const Row = entity as unknown as new (data: Record<string, unknown>) => EntityBase;
   const rows = DEMO_SCOPE_VALUES.map(value => new Row({ title: `${value}-note`, [scope.property]: value }));
   await adapter.mutations({
@@ -99,10 +99,10 @@ export const seedScopedRows = async (rxdb: RxDB, { entity, scope }: GrantDemoTar
 /**
  * 面板上的快照状态
  *
- * @param snapshot - 当前授权快照（`rxdb.grants.snapshot`）
+ * @param snapshot - 当前授权快照（`rx.grants.snapshot`）
  * @returns 未取到、已取到但为空时为文案键；否则形如 `tenant:a: edit, read; tenant:b: read`
  */
-export const describeSnapshot = (snapshot: RxDBGrantSnapshot): GrantDemoStatus => {
+export const describeSnapshot = (snapshot: AiaoRxGrantSnapshot): GrantDemoStatus => {
   if (snapshot.status === 'unknown') return { kind: 'message', key: 'page.entity.grantDemo.unknown' };
   if (snapshot.grants.length === 0) return { kind: 'message', key: 'page.entity.grantDemo.empty' };
   const text = snapshot.grants.map(grant => `${grant.scope}: ${grant.permissions.join(', ')}`).join('; ');

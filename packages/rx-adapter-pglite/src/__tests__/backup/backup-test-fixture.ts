@@ -6,24 +6,24 @@
  * {@link cloneEntityClasses} 的克隆；克隆保留元数据，两边算出的结构指纹一致。
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
-  isRxDBBackupError,
+  isAiaoRxBackupError,
   OnDeleteAction,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
-  type EntityType,
-  type RxDBIdentity
+  type AiaoRxIdentity,
+  type EntityType
 } from '@aiao/rx';
-import { resolvePGliteInitOptions } from '../../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { resolvePGliteBackupStorage } from '../../backup/pglite-backup-compat.js';
 import { pgliteIdbDatabaseName } from '../../backup/pglite-restore-fs.js';
 import { hasRestoreMarker, isIdbStorageEmpty } from '../../backup/pglite-restore-lock.js';
 import type { PGliteRestoredDatabase } from '../../backup/pglite-restored-database.js';
 import type { PGliteClientOptions } from '../../pglite.interface.js';
+import { resolvePGliteInitOptions } from '../../PGliteClient.js';
 import { cloneEntityClasses } from '../../testing.js';
 
 @Entity({
@@ -97,8 +97,8 @@ export const uniqueDbName = (prefix: string): string =>
   `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** 已注册 adapter、尚未连接的实例，连同它自己那份实体克隆。 */
-export interface BackupRxDB {
-  readonly rxdb: RxDB;
+export interface BackupAiaoRx {
+  readonly rx: AiaoRx;
   /** 恢复目标要用的同一份 adapter 选项。 */
   readonly options: PGliteClientOptions;
   readonly entities: EntityType[];
@@ -107,7 +107,7 @@ export interface BackupRxDB {
    *
    * @param restoredDatabase - 内存目标恢复出的句柄，由 adapter 领取
    */
-  connect(restoredDatabase?: PGliteRestoredDatabase): Promise<RxDBAdapterPGlite>;
+  connect(restoredDatabase?: PGliteRestoredDatabase): Promise<AiaoRxAdapterPGlite>;
 }
 
 /**
@@ -119,14 +119,14 @@ export interface BackupRxDB {
  * @param identity - 实例声明的身份（US-035）；不给时不启用身份绑定
  * @returns 实例、选项、克隆后的实体与连接入口
  */
-export const createBackupRxDB = (
+export const createBackupAiaoRx = (
   dbName: string,
   entities: EntityType[],
   options: PGliteClientOptions,
-  identity?: RxDBIdentity
-): BackupRxDB => {
+  identity?: AiaoRxIdentity
+): BackupAiaoRx => {
   const cloned = cloneEntityClasses(entities);
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     ...(identity ? { identity } : {}),
     context: { userId: 'backup-user' },
@@ -134,15 +134,15 @@ export const createBackupRxDB = (
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
   let restoredDatabase: PGliteRestoredDatabase | undefined;
-  rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { ...options, restoredDatabase }));
+  rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { ...options, restoredDatabase }));
   return {
-    rxdb,
+    rx,
     options,
     entities: cloned,
     async connect(database) {
       restoredDatabase = database;
-      const adapter = (await rxdb.getAdapter('pglite')) as RxDBAdapterPGlite;
-      await rxdb.connect('pglite');
+      const adapter = (await rx.getAdapter('pglite')) as AiaoRxAdapterPGlite;
+      await rx.connect('pglite');
       return adapter;
     }
   };
@@ -303,7 +303,7 @@ export const SEEDED_NOTES: readonly SeededNote[] = [
 /**
  * 写入种子数据。
  *
- * @param entities - {@link createBackupRxDB} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
+ * @param entities - {@link createBackupAiaoRx} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
  */
 export const seedNotes = async (entities: EntityType[]): Promise<void> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
@@ -350,7 +350,7 @@ export const makeNote = (entities: EntityType[], title: string): BackupNote => {
  * @param entities - 该实例的实体克隆
  * @returns 读回的笔记
  */
-export const readNotes = async (adapter: RxDBAdapterPGlite, entities: EntityType[]): Promise<SeededNote[]> => {
+export const readNotes = async (adapter: AiaoRxAdapterPGlite, entities: EntityType[]): Promise<SeededNote[]> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
   const authors = await adapter.getRepository(Author).find({ where: { combinator: 'and', rules: [] } });
   const authorNames = new Map<string, string>(authors.map(author => [author.id, author.name]));
@@ -381,7 +381,7 @@ export const backupErrorCode = async (promise: Promise<unknown>): Promise<unknow
     (error: unknown) => ({ error })
   );
   if (!('error' in outcome)) return outcome;
-  return isRxDBBackupError(outcome.error) ? outcome.error.code : outcome.error;
+  return isAiaoRxBackupError(outcome.error) ? outcome.error.code : outcome.error;
 };
 
 /** IndexedDB 目标在存储里留下了什么。 */
@@ -398,8 +398,8 @@ export interface IdbTargetState {
  * @param target - IndexedDB 目标
  * @returns `idb://` 之后的名字与规范化 `dataDir`
  */
-export const idbStorageOf = (target: BackupRxDB): { name: string; storageKey: string } => {
-  const dataDir = resolvePGliteInitOptions(target.rxdb.config.dbName, target.options).dataDir;
+export const idbStorageOf = (target: BackupAiaoRx): { name: string; storageKey: string } => {
+  const dataDir = resolvePGliteInitOptions(target.rx.config.dbName, target.options).dataDir;
   const storage = resolvePGliteBackupStorage(dataDir, 'test');
   if (storage.kind !== 'idb') throw new Error(`Not an IndexedDB target: ${dataDir}`);
   return storage;
@@ -411,7 +411,7 @@ export const idbStorageOf = (target: BackupRxDB): { name: string; storageKey: st
  * @param target - IndexedDB 目标
  * @returns 库名
  */
-export const idbDatabaseNameOf = (target: BackupRxDB): string => pgliteIdbDatabaseName(idbStorageOf(target).name);
+export const idbDatabaseNameOf = (target: BackupAiaoRx): string => pgliteIdbDatabaseName(idbStorageOf(target).name);
 
 /**
  * 探测 IndexedDB 目标的残留。
@@ -419,7 +419,7 @@ export const idbDatabaseNameOf = (target: BackupRxDB): string => pgliteIdbDataba
  * @param target - IndexedDB 目标
  * @returns 残留状态
  */
-export const idbTargetState = async (target: BackupRxDB): Promise<IdbTargetState> => ({
+export const idbTargetState = async (target: BackupAiaoRx): Promise<IdbTargetState> => ({
   empty: await isIdbStorageEmpty(idbDatabaseNameOf(target)),
   marker: await hasRestoreMarker(idbStorageOf(target).storageKey)
 });

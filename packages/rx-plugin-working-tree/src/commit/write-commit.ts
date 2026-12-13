@@ -23,7 +23,7 @@
  */
 
 import type { EntityManager, TransactionExecutor } from '@aiao/rx';
-import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral, uuid } from '@aiao/rx';
+import { AiaoRxError, getEntityMetadata, sqlIntegerLiteral, sqlStringLiteral, uuid } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { computeCommitContentFingerprint } from './change-unit.js';
@@ -82,7 +82,7 @@ export type CommitValidationReason =
  * （`JSON.stringify(error, Object.getOwnPropertyNames(error))`），带上 message / patch
  * 就等于把加密列的明文抄进日志（FR-038）。
  */
-export class CommitValidationError extends RxDBError {
+export class CommitValidationError extends AiaoRxError {
   /**
    * 只由本文件的 `assertValidCommitInput` 构造，且**早于**任何读写。
    *

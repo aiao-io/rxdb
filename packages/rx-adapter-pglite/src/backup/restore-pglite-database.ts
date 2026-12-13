@@ -1,17 +1,17 @@
-import type { RxDB, RxDBRestoreOptions, RxDBRestoreResult } from '@aiao/rx';
+import type { AiaoRx, AiaoRxRestoreOptions, AiaoRxRestoreResult } from '@aiao/rx';
 import {
-  assertRxDBBackupCompatible,
-  assertRxDBRestoreIdentity,
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupError,
+  assertAiaoRxBackupCompatible,
+  assertAiaoRxRestoreIdentity,
   classifyBackupIoError,
   getEntityStorageMetadata,
-  hasRxDBBackupWebLocks,
-  isRxDBBackupError,
-  RxDBBackupArchiveReader,
-  RxDBBackupError,
-  tryAcquireRxDBBackupLock,
-  type RxDBBackupHeldLock,
-  type RxDBBackupManifest,
-  type RxDBBackupTrailer
+  hasAiaoRxBackupWebLocks,
+  isAiaoRxBackupError,
+  tryAcquireAiaoRxBackupLock,
+  type AiaoRxBackupHeldLock,
+  type AiaoRxBackupManifest,
+  type AiaoRxBackupTrailer
 } from '@aiao/rx';
 import { PGlite } from '@electric-sql/pglite';
 import { firstValueFrom } from 'rxjs';
@@ -41,14 +41,14 @@ import {
 import { PGliteRestoredDatabase } from './pglite-restored-database.js';
 
 /**
- * 恢复目标：一个**尚未连接**的 RxDB 实例，加上它将来连接时使用的 adapter 选项。
+ * 恢复目标：一个**尚未连接**的 AiaoRx 实例，加上它将来连接时使用的 adapter 选项。
  *
  * @remarks
  * 兼容性（结构指纹、扩展、加密认证域）按目标自己的配置判定，所以必须和之后
- * `new RxDBAdapterPGlite(rxdb, options)` 传入的是同一份选项。
+ * `new AiaoRxAdapterPGlite(rx, options)` 传入的是同一份选项。
  */
 export interface PGliteRestoreTarget {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly options: PGliteClientOptions;
 }
 
@@ -65,7 +65,7 @@ export interface PGliteRestoreTarget {
 export type PGliteRestoreStage = 'marker-written' | 'files-written' | 'verified' | 'persisted';
 
 /** PGlite 恢复选项。 */
-export interface PGliteRestoreOptions extends RxDBRestoreOptions {
+export interface PGliteRestoreOptions extends AiaoRxRestoreOptions {
   /**
    * 阶段回调，会被 `await`。
    *
@@ -76,7 +76,7 @@ export interface PGliteRestoreOptions extends RxDBRestoreOptions {
 }
 
 /** PGlite 恢复结果。 */
-export interface PGliteRestoreResult extends RxDBRestoreResult {
+export interface PGliteRestoreResult extends AiaoRxRestoreResult {
   /**
    * 内存目标恢复出来的数据库，交给 {@link PGliteClientOptions.restoredDatabase} 领取；
    * IndexedDB 目标的数据已在存储里，此项为空。
@@ -87,18 +87,18 @@ export interface PGliteRestoreResult extends RxDBRestoreResult {
 type IdbStorage = Extract<PGliteBackupStorage, { kind: 'idb' }>;
 
 const targetStorage = (target: PGliteRestoreTarget, operation: string): PGliteBackupStorage =>
-  resolvePGliteBackupStorage(resolvePGliteInitOptions(target.rxdb.config.dbName, target.options).dataDir, operation);
+  resolvePGliteBackupStorage(resolvePGliteInitOptions(target.rx.config.dbName, target.options).dataDir, operation);
 
-const aborted = (signal: AbortSignal): RxDBBackupError =>
-  new RxDBBackupError('aborted', 'PGlite restore was aborted', { cause: signal.reason });
+const aborted = (signal: AbortSignal): AiaoRxBackupError =>
+  new AiaoRxBackupError('aborted', 'PGlite restore was aborted', { cause: signal.reason });
 
 const throwIfAborted = (signal: AbortSignal | undefined): void => {
   if (signal?.aborted) throw aborted(signal);
 };
 
 const requireWebLocks = (operation: string): void => {
-  if (hasRxDBBackupWebLocks()) return;
-  throw new RxDBBackupError('unsupported_combination', `PGlite ${operation} to IndexedDB requires Web Locks`, {
+  if (hasAiaoRxBackupWebLocks()) return;
+  throw new AiaoRxBackupError('unsupported_combination', `PGlite ${operation} to IndexedDB requires Web Locks`, {
     details: { field: 'navigator.locks' }
   });
 };
@@ -109,30 +109,30 @@ const requireWebLocks = (operation: string): void => {
  * @remarks
  * `connected$` 是 BehaviorSubject 派生流，订阅时同步给出当前值。
  */
-const assertTargetDisconnected = async (rxdb: RxDB): Promise<void> => {
-  if (!(await firstValueFrom(rxdb.connected$))) return;
-  throw new RxDBBackupError('target_busy', `AiaoRX "${rxdb.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rxdb.config.dbName }
+const assertTargetDisconnected = async (rx: AiaoRx): Promise<void> => {
+  if (!(await firstValueFrom(rx.connected$))) return;
+  throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
+    details: { field: 'rxdb', actual: rx.config.dbName }
   });
 };
 
-const acquireExclusive = async (storageKey: string): Promise<RxDBBackupHeldLock> => {
-  const lock = await tryAcquireRxDBBackupLock(pgliteStorageLockName(storageKey), 'exclusive');
+const acquireExclusive = async (storageKey: string): Promise<AiaoRxBackupHeldLock> => {
+  const lock = await tryAcquireAiaoRxBackupLock(pgliteStorageLockName(storageKey), 'exclusive');
   if (lock) return lock;
-  throw new RxDBBackupError('target_busy', `PGlite storage "${storageKey}" is in use`, {
+  throw new AiaoRxBackupError('target_busy', `PGlite storage "${storageKey}" is in use`, {
     details: { field: 'dataDir', actual: storageKey }
   });
 };
 
 /** 恢复运行时：归档写进数据目录，PostgreSQL 在其上启动。 */
 interface RestoreSession {
-  readonly reader: RxDBBackupArchiveReader;
-  readonly manifest: RxDBBackupManifest;
+  readonly reader: AiaoRxBackupArchiveReader;
+  readonly manifest: AiaoRxBackupManifest;
   readonly signal: AbortSignal | undefined;
 }
 
 const feedFrom = (session: RestoreSession) => {
-  const state: { trailer?: RxDBBackupTrailer; error?: unknown } = {};
+  const state: { trailer?: AiaoRxBackupTrailer; error?: unknown } = {};
   const feed: PGliteRestoreFeed = async FS => {
     try {
       state.trailer = await restoreDataDirEntries(FS, session.reader);
@@ -154,17 +154,17 @@ const feedFrom = (session: RestoreSession) => {
  */
 const startPostgres = async (
   pg: PGlite,
-  state: { trailer?: RxDBBackupTrailer; error?: unknown }
-): Promise<RxDBBackupTrailer> => {
+  state: { trailer?: AiaoRxBackupTrailer; error?: unknown }
+): Promise<AiaoRxBackupTrailer> => {
   try {
     await pg.waitReady;
   } catch (error) {
     if (state.error !== undefined) throw state.error;
-    throw new RxDBBackupError('corrupt_archive', 'PostgreSQL failed to start on the restored data directory', {
+    throw new AiaoRxBackupError('corrupt_archive', 'PostgreSQL failed to start on the restored data directory', {
       cause: error
     });
   }
-  if (!state.trailer) throw new RxDBBackupError('corrupt_archive', 'PGlite started without reading the archive');
+  if (!state.trailer) throw new AiaoRxBackupError('corrupt_archive', 'PGlite started without reading the archive');
   return state.trailer;
 };
 
@@ -179,17 +179,17 @@ const startPostgres = async (
  * @param db - 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口
  * @param manifest - 归档 manifest
  * @param target - 恢复目标的实例：按它声明的身份核对恢复出来的库
- * @throws RxDBBackupError `corrupt_archive`，`details.field` 指出不一致的字段；
+ * @throws AiaoRxBackupError `corrupt_archive`，`details.field` 指出不一致的字段；
  *   `incompatible_archive`（`details.field` 为 `identity`）：库里绑定的是别的身份
  */
 export const verifyPGliteRestored = async (
   db: PGliteQueryable,
-  manifest: RxDBBackupManifest,
-  target: RxDB
+  manifest: AiaoRxBackupManifest,
+  target: AiaoRx
 ): Promise<void> => {
   const engine = await readPGliteEngineInfo(db);
   if (engine.compatibility !== manifest.adapter.engineCompatibility) {
-    throw new RxDBBackupError('corrupt_archive', 'Restored database reports a different engine', {
+    throw new AiaoRxBackupError('corrupt_archive', 'Restored database reports a different engine', {
       details: {
         field: 'adapter.engineCompatibility',
         expected: manifest.adapter.engineCompatibility,
@@ -199,7 +199,7 @@ export const verifyPGliteRestored = async (
   }
   const state = await readPGliteSystemVersionState(db);
   if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
-    throw new RxDBBackupError('corrupt_archive', 'Restored database has a different system schema version', {
+    throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different system schema version', {
       details: {
         field: 'rxdb.systemSchemaVersion',
         expected: manifest.rxdb.systemSchemaVersion,
@@ -208,7 +208,7 @@ export const verifyPGliteRestored = async (
     });
   }
   if (state.codecVersion !== manifest.rxdb.changeCodecVersion) {
-    throw new RxDBBackupError('corrupt_archive', 'Restored database has a different change codec version', {
+    throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different change codec version', {
       details: {
         field: 'rxdb.changeCodecVersion',
         expected: manifest.rxdb.changeCodecVersion,
@@ -216,12 +216,12 @@ export const verifyPGliteRestored = async (
       }
     });
   }
-  assertRxDBRestoreIdentity(target, await readPGliteMigrationNames(db));
+  assertAiaoRxRestoreIdentity(target, await readPGliteMigrationNames(db));
 };
 
 const resultOf = (
-  trailer: RxDBBackupTrailer,
-  manifest: RxDBBackupManifest,
+  trailer: AiaoRxBackupTrailer,
+  manifest: AiaoRxBackupManifest,
   database?: PGliteRestoredDatabase
 ): PGliteRestoreResult => ({ ...trailer, manifest, scope: manifest.scope, database });
 
@@ -230,15 +230,15 @@ const restoreToMemory = async (
   target: PGliteRestoreTarget,
   options: PGliteRestoreOptions
 ): Promise<PGliteRestoreResult> => {
-  const dbName = target.rxdb.config.dbName;
+  const dbName = target.rx.config.dbName;
   const { state, feed } = feedFrom(session);
   const pg = new PGlite({
     // 与正常打开装同一组服务端扩展：领取后这就是那个库的运行时
     ...resolvePGliteInitOptions(
       dbName,
       target.options,
-      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities, entity =>
-        getEntityStorageMetadata(target.rxdb, entity)
+      pgliteServerExtensionRequirementsOf(target.rx.config.entities, entity =>
+        getEntityStorageMetadata(target.rx, entity)
       )
     ),
     dataDir: undefined,
@@ -248,13 +248,13 @@ const restoreToMemory = async (
     const trailer = await startPostgres(pg, state);
     await options.onStage?.('files-written');
     throwIfAborted(session.signal);
-    await verifyPGliteRestored(pg, session.manifest, target.rxdb);
+    await verifyPGliteRestored(pg, session.manifest, target.rx);
     await options.onStage?.('verified');
     throwIfAborted(session.signal);
     return resultOf(
       trailer,
       session.manifest,
-      new PGliteRestoredDatabase(pg, target.rxdb, pgliteBackupExtensions(target.options))
+      new PGliteRestoredDatabase(pg, target.rx, pgliteBackupExtensions(target.options))
     );
   } catch (error) {
     await pg.close().catch(() => undefined);
@@ -273,7 +273,7 @@ const discardIdbTarget = async (storageKey: string, name: string, cause: unknown
     await deleteIdbDatabase(pgliteIdbDatabaseName(name));
     await deleteRestoreMarker(storageKey);
   } catch (cleanupError) {
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'cleanup_pending',
       'PGlite restore failed and its partial data could not be removed; call cleanupIncompletePGliteRestore()',
       { cause: new AggregateError([cause, cleanupError], 'Restore and cleanup both failed') }
@@ -287,15 +287,15 @@ const writeIdbTarget = async (
   target: PGliteRestoreTarget,
   name: string,
   options: PGliteRestoreOptions
-): Promise<RxDBBackupTrailer> => {
+): Promise<AiaoRxBackupTrailer> => {
   const { state, feed } = feedFrom(session);
   const fs = new RestoreIdbFs(name, feed);
   const pg = new PGlite({
     ...resolvePGliteInitOptions(
-      target.rxdb.config.dbName,
+      target.rx.config.dbName,
       target.options,
-      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities, entity =>
-        getEntityStorageMetadata(target.rxdb, entity)
+      pgliteServerExtensionRequirementsOf(target.rx.config.entities, entity =>
+        getEntityStorageMetadata(target.rx, entity)
       )
     ),
     dataDir: undefined,
@@ -305,7 +305,7 @@ const writeIdbTarget = async (
     const trailer = await startPostgres(pg, state);
     await options.onStage?.('files-written');
     throwIfAborted(session.signal);
-    await verifyPGliteRestored(pg, session.manifest, target.rxdb);
+    await verifyPGliteRestored(pg, session.manifest, target.rx);
     await options.onStage?.('verified');
     throwIfAborted(session.signal);
     // 提交点：此前 RestoreIdbFs 不写 IndexedDB；close 在 PostgreSQL 正常关闭后等待完整落盘。
@@ -342,14 +342,14 @@ const restoreToIdb = async (
 
 const assertIdbTargetClean = async (storageKey: string, name: string): Promise<void> => {
   if (await hasRestoreMarker(storageKey)) {
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'restore_incomplete',
       `A previous restore into "${storageKey}" did not finish; call cleanupIncompletePGliteRestore()`,
       { details: { field: 'dataDir', actual: storageKey } }
     );
   }
   if (!(await isIdbStorageEmpty(pgliteIdbDatabaseName(name)))) {
-    throw new RxDBBackupError('target_not_empty', `PGlite storage "${storageKey}" already contains a database`, {
+    throw new AiaoRxBackupError('target_not_empty', `PGlite storage "${storageKey}" already contains a database`, {
       details: { field: 'dataDir', actual: storageKey }
     });
   }
@@ -360,11 +360,11 @@ const openSession = async (
   target: PGliteRestoreTarget,
   signal: AbortSignal | undefined
 ): Promise<RestoreSession> => {
-  const expected = await pgliteTargetCompatibility(target.rxdb, target.options);
+  const expected = await pgliteTargetCompatibility(target.rx, target.options);
   throwIfAborted(signal);
-  const reader = new RxDBBackupArchiveReader(source, signal);
+  const reader = new AiaoRxBackupArchiveReader(source, signal);
   const manifest = await reader.readManifest();
-  assertRxDBBackupCompatible(manifest, expected);
+  assertAiaoRxBackupCompatible(manifest, expected);
   return { reader, manifest, signal };
 };
 
@@ -396,7 +396,7 @@ const restoreIdbTarget = (
 };
 
 /**
- * 把 {@link RxDBAdapterPGlite.backup} 产出的归档恢复成一个新的 PGlite 数据库。
+ * 把 {@link AiaoRxAdapterPGlite.backup} 产出的归档恢复成一个新的 PGlite 数据库。
  *
  * @remarks
  * 只写入**空**目标，不做合并或覆盖。兼容性（引擎大版本、扩展、系统表 / 变更编码版本、实体结构指纹、
@@ -409,20 +409,20 @@ const restoreIdbTarget = (
  * - 内存目标：没有可以「之后再打开」的位置，恢复出的实例经 {@link PGliteRestoreResult.database}
  *   交给目标 adapter 领取。
  *
- * 目标 RxDB 实例会被 `init()`（计算实体集合），但不会被连接。输入流在失败时被取消，成功时只释放读锁。
+ * 目标 AiaoRx 实例会被 `init()`（计算实体集合），但不会被连接。输入流在失败时被取消，成功时只释放读锁。
  *
  * @param source - 归档字节流
  * @param target - 尚未连接的目标实例与其 adapter 选项
  * @param options - 取消信号与阶段回调
  * @returns 结束标记、manifest，以及内存目标的数据库句柄
- * @throws RxDBBackupError 见 {@link RxDBBackupErrorCode}；`cleanup_pending` 表示失败后连清理也没做完
+ * @throws AiaoRxBackupError 见 {@link AiaoRxBackupErrorCode}；`cleanup_pending` 表示失败后连清理也没做完
  *
  * @example
  * ```typescript
- * const target = { rxdb, options: { store: 'idb' } };
+ * const target = { rx, options: { store: 'idb' } };
  * await restorePGliteDatabase(file.stream(), target);
- * rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, target.options));
- * await rxdb.connect('pglite');
+ * rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, target.options));
+ * await rx.connect('pglite');
  * ```
  */
 export const restorePGliteDatabase = async (
@@ -434,7 +434,7 @@ export const restorePGliteDatabase = async (
   try {
     throwIfAborted(options.signal);
     const storage = targetStorage(target, 'restore');
-    await assertTargetDisconnected(target.rxdb);
+    await assertTargetDisconnected(target.rx);
     const result =
       storage.kind === 'memory' ?
         await restoreToMemory(await openSession(sourceReader, target, options.signal), target, options)
@@ -456,7 +456,7 @@ export const restorePGliteDatabase = async (
  *
  * @param target - 恢复时使用的同一个目标
  * @returns 确实清理了残留时为 `true`
- * @throws RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
+ * @throws AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
  */
 export const cleanupIncompletePGliteRestore = async (target: PGliteRestoreTarget): Promise<boolean> => {
   const storage = targetStorage(target, 'restore cleanup');
@@ -470,8 +470,8 @@ export const cleanupIncompletePGliteRestore = async (target: PGliteRestoreTarget
     await deleteRestoreMarker(storageKey);
     return true;
   } catch (error) {
-    if (isRxDBBackupError(error)) throw error;
-    throw new RxDBBackupError('cleanup_pending', `Failed to clean up the incomplete restore of "${storageKey}"`, {
+    if (isAiaoRxBackupError(error)) throw error;
+    throw new AiaoRxBackupError('cleanup_pending', `Failed to clean up the incomplete restore of "${storageKey}"`, {
       cause: error
     });
   } finally {

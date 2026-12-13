@@ -16,7 +16,7 @@
 import type { DesktopHostAdapterName } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 /**
- * 适配器在 `RxDBAdapters` 注册表中的名字。
+ * 适配器在 `AiaoRxAdapters` 注册表中的名字。
  *
  * @remarks
  * `satisfies` 把它钉在共享层的登记表上：这个名字改了而 `DESKTOP_HOST_ADAPTER_NAMES` 没跟上，

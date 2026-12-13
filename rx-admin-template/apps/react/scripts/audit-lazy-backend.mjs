@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 
 const workspace = fileURLToPath(new URL('../../../../', import.meta.url));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
-const engines = /(?:@subframe7536\/sqlite-wasm|rx-adapter-sqlite-wasm\/src\/(?:index|RxDBAdapterSqlite)\.)/;
+const engines = /(?:@subframe7536\/sqlite-wasm|rx-adapter-sqlite-wasm\/src\/(?:index|AiaoRxAdapterSqlite)\.)/;
 /** 同步工作台内核与顶栏同步组（ADMIN-US-227 AC#2）：外壳只经轻量入口的槽位按需导入它们，不得进首屏静态图。 */
 const syncWorkbench = /collaboration\/src\/client\/(?:sync-workbench|sync-group)\.ts$/;
 

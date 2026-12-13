@@ -1,14 +1,14 @@
 import { uuid } from '@aiao/rx';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import type { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 import { sqliteWasmFactory } from './sqlite-wasm-factory.js';
 
-const databases: RxDBAdapterSqlite[] = [];
+const databases: AiaoRxAdapterSqlite[] = [];
 const all = { where: { combinator: 'and' as const, rules: [] } };
 
-async function open(dbName: string): Promise<RxDBAdapterSqlite> {
-  const adapter = await sqliteWasmFactory.createAdapter<RxDBAdapterSqlite>({
+async function open(dbName: string): Promise<AiaoRxAdapterSqlite> {
+  const adapter = await sqliteWasmFactory.createAdapter<AiaoRxAdapterSqlite>({
     dbName,
     entities: [ConformanceNote],
     persistent: true
@@ -17,13 +17,13 @@ async function open(dbName: string): Promise<RxDBAdapterSqlite> {
   return adapter;
 }
 
-const insert = (adapter: RxDBAdapterSqlite, title: string) =>
+const insert = (adapter: AiaoRxAdapterSqlite, title: string) =>
   adapter.transaction(async executor => {
-    const entity = adapter.rxdb.entityManager.createEntityRef(ConformanceNote, { id: uuid(), title, body: null });
+    const entity = adapter.rx.entityManager.createEntityRef(ConformanceNote, { id: uuid(), title, body: null });
     await executor.getRepository(ConformanceNote).create(entity);
   });
 
-const titles = (adapter: RxDBAdapterSqlite) =>
+const titles = (adapter: AiaoRxAdapterSqlite) =>
   adapter.transaction(async executor => {
     const rows = await executor.getRepository(ConformanceNote).find(all);
     return rows.map(row => row.title).sort();
@@ -31,7 +31,7 @@ const titles = (adapter: RxDBAdapterSqlite) =>
 
 afterEach(async () => {
   const adapters = databases.splice(0);
-  for (const adapter of adapters) await adapter.rxdb.disconnectAll();
+  for (const adapter of adapters) await adapter.rx.disconnectAll();
   await adapters[0]?.dropStorage();
 });
 

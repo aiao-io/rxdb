@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { StorageBackendError, type StorageBrowserEntry } from '@aiao/rx-plugin-storage';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 
@@ -72,19 +72,19 @@ interface VerifyResult {
 })
 export default class StoragePage implements OnInit, OnDestroy {
   /**
-   * 本 app 唯一那个 RxDB 实例上的文件存储服务。
+   * 本 app 唯一那个 AiaoRx 实例上的文件存储服务。
    *
    * @remarks
-   * US-207 E8：这里原先注入的是「桌面专用」的第二个 RxDB 实例，于是本页面只在
+   * US-207 E8：这里原先注入的是「桌面专用」的第二个 AiaoRx 实例，于是本页面只在
    * Electron 窗口里有意义，`nx serve` 的浏览器预览一进来就炸。合并成单实例之后，
    * 内容后端跟着 `selectLocalBackend()` 的同一次判定走：桌面窗口里是主进程的原生文件，
    * 浏览器预览里是插件默认的 OPFS —— 页面代码一个字都不用变，这正是 US-504 想演示的。
    *
-   * 取 `.storage` 而不是留着 RxDB 引用：插件在 `use()` 时就把它 `defineProperty` 到实例上，
-   * 本页面构造时（bootstrap 早已结束）必然已经在；多存一个 RxDB 字段只会诱使别处
+   * 取 `.storage` 而不是留着 AiaoRx 引用：插件在 `use()` 时就把它 `defineProperty` 到实例上，
+   * 本页面构造时（bootstrap 早已结束）必然已经在；多存一个 AiaoRx 字段只会诱使别处
    * 绕过 storage 去动数据库。
    */
-  private readonly storage = inject(RxDB).storage;
+  private readonly storage = inject(AiaoRx).storage;
 
   /** 切换预览时先回收上一个，否则上一次的对象 URL 始终活着。 */
   private previewDispose: (() => void) | null = null;

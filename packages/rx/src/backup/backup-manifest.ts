@@ -1,9 +1,9 @@
-import { RxDBBackupError } from './backup-error.js';
+import { AiaoRxBackupError } from './backup-error.js';
 import {
   RX_BACKUP_FORMAT,
   RX_BACKUP_FORMAT_VERSION,
-  type RxDBBackupCompatibility,
-  type RxDBBackupManifest
+  type AiaoRxBackupCompatibility,
+  type AiaoRxBackupManifest
 } from './backup.interface.js';
 
 type Json = Record<string, unknown>;
@@ -11,8 +11,8 @@ type Json = Record<string, unknown>;
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 const HEX_64 = /^[0-9a-f]{64}$/;
 
-const invalid = (field: string, actual?: unknown): RxDBBackupError =>
-  new RxDBBackupError('incompatible_archive', `Backup manifest field "${field}" is missing or invalid`, {
+const invalid = (field: string, actual?: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError('incompatible_archive', `Backup manifest field "${field}" is missing or invalid`, {
     details: { field, actual }
   });
 
@@ -50,12 +50,12 @@ const stringListAt = (node: Json, key: string, field: string): string[] => {
 };
 
 /** 可选的约束指纹：旧归档没有这一项（不写进结果），出现了就按 64 位小写十六进制严格校验。 */
-const parseConstraintFingerprint = (root: Json): Pick<RxDBBackupManifest, 'constraintFingerprint'> =>
+const parseConstraintFingerprint = (root: Json): Pick<AiaoRxBackupManifest, 'constraintFingerprint'> =>
   'constraintFingerprint' in root ?
     { constraintFingerprint: stringAt(root, 'constraintFingerprint', 'constraintFingerprint', HEX_64) }
   : {};
 
-const parseEncryption = (root: Json): RxDBBackupManifest['encryption'] => {
+const parseEncryption = (root: Json): AiaoRxBackupManifest['encryption'] => {
   if (!('encryption' in root)) throw invalid('encryption');
   if (root['encryption'] === null) return null;
   const encryption = objectAt(root, 'encryption', 'encryption');
@@ -71,16 +71,16 @@ const parseEncryption = (root: Json): RxDBBackupManifest['encryption'] => {
  *
  * @param value - `JSON.parse` 的结果
  * @returns 结构合格的 manifest
- * @throws RxDBBackupError `incompatible_archive`
+ * @throws AiaoRxBackupError `incompatible_archive`
  */
-export const parseRxDBBackupManifest = (value: unknown): RxDBBackupManifest => {
+export const parseAiaoRxBackupManifest = (value: unknown): AiaoRxBackupManifest => {
   if (!isObject(value)) throw invalid('manifest', value);
   const format = literalAt(value, 'format', 'format', RX_BACKUP_FORMAT);
   const formatVersion = literalAt(value, 'formatVersion', 'formatVersion', RX_BACKUP_FORMAT_VERSION);
   const createdAt = stringAt(value, 'createdAt', 'createdAt', ISO_TIMESTAMP);
   const scope = objectAt(value, 'scope', 'scope');
   const adapter = objectAt(value, 'adapter', 'adapter');
-  const rxdb = objectAt(value, 'rxdb', 'rxdb');
+  const rx = objectAt(value, 'rxdb', 'rxdb');
   return {
     format,
     formatVersion,
@@ -98,9 +98,9 @@ export const parseRxDBBackupManifest = (value: unknown): RxDBBackupManifest => {
       storage: stringAt(adapter, 'storage', 'adapter.storage')
     },
     rxdb: {
-      version: stringAt(rxdb, 'version', 'rxdb.version'),
-      systemSchemaVersion: integerAt(rxdb, 'systemSchemaVersion', 'rxdb.systemSchemaVersion'),
-      changeCodecVersion: integerAt(rxdb, 'changeCodecVersion', 'rxdb.changeCodecVersion')
+      version: stringAt(rx, 'version', 'rxdb.version'),
+      systemSchemaVersion: integerAt(rx, 'systemSchemaVersion', 'rxdb.systemSchemaVersion'),
+      changeCodecVersion: integerAt(rx, 'changeCodecVersion', 'rxdb.changeCodecVersion')
     },
     schemaFingerprint: stringAt(value, 'schemaFingerprint', 'schemaFingerprint', HEX_64),
     ...parseConstraintFingerprint(value),
@@ -108,16 +108,16 @@ export const parseRxDBBackupManifest = (value: unknown): RxDBBackupManifest => {
   };
 };
 
-const mismatch = (field: string, expected: unknown, actual: unknown): RxDBBackupError =>
-  new RxDBBackupError('incompatible_archive', `Backup archive is incompatible with the target: ${field} differs`, {
+const mismatch = (field: string, expected: unknown, actual: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError('incompatible_archive', `Backup archive is incompatible with the target: ${field} differs`, {
     details: { field, expected, actual }
   });
 
-const assertEncryption = (manifest: RxDBBackupManifest, expected: RxDBBackupCompatibility): void => {
+const assertEncryption = (manifest: AiaoRxBackupManifest, expected: AiaoRxBackupCompatibility): void => {
   const actual = manifest.encryption?.authDomain ?? null;
   if (actual === expected.authDomain) return;
   if (actual === null || expected.authDomain === null) throw mismatch('encryption', expected.authDomain, actual);
-  throw new RxDBBackupError('auth_domain_mismatch', 'Encrypted backup belongs to a different authentication domain', {
+  throw new AiaoRxBackupError('auth_domain_mismatch', 'Encrypted backup belongs to a different authentication domain', {
     details: { field: 'encryption.authDomain', expected: expected.authDomain, actual }
   });
 };
@@ -128,14 +128,17 @@ const assertEncryption = (manifest: RxDBBackupManifest, expected: RxDBBackupComp
  * @remarks
  * 相等性检查：adapter 名、引擎、引擎数据兼容键、系统表结构版本、变更编码版本、实体结构指纹；
  * 归档带约束指纹时它也要相等（0.0.28 及更早的归档没有这一项，只比其余各项）。
- * 扩展只要求归档用到的全部由目标提供。RxDB 版本、引擎完整版本、源存储后端、创建时间只记录不比较。
+ * 扩展只要求归档用到的全部由目标提供。AiaoRx 版本、引擎完整版本、源存储后端、创建时间只记录不比较。
  * 加密归档要求目标认证域完全相同（`auth_domain_mismatch`），一边加密一边不加密报 `incompatible_archive`。
  *
- * @param manifest - {@link parseRxDBBackupManifest} 的结果
+ * @param manifest - {@link parseAiaoRxBackupManifest} 的结果
  * @param expected - 目标侧期望
- * @throws RxDBBackupError `incompatible_archive` / `auth_domain_mismatch`
+ * @throws AiaoRxBackupError `incompatible_archive` / `auth_domain_mismatch`
  */
-export const assertRxDBBackupCompatible = (manifest: RxDBBackupManifest, expected: RxDBBackupCompatibility): void => {
+export const assertAiaoRxBackupCompatible = (
+  manifest: AiaoRxBackupManifest,
+  expected: AiaoRxBackupCompatibility
+): void => {
   const pairs: ReadonlyArray<[string, unknown, unknown]> = [
     ['adapter.name', expected.adapterName, manifest.adapter.name],
     ['adapter.engine', expected.engine, manifest.adapter.engine],

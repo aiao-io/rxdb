@@ -10,11 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ connect: vi.fn(), findAll: vi.fn(), getRepository: vi.fn() }));
 
 vi.mock('@aiao/rx-vue', () => ({
-  injectRxDB: () => ({ connect: mocks.connect, entityManager: { getRepository: mocks.getRepository } })
+  injectAiaoRx: () => ({ connect: mocks.connect, entityManager: { getRepository: mocks.getRepository } })
 }));
 // 页面只把两个适配器包当类型用；桩掉免得测试加载 sqlite 适配器源码
 vi.mock('@aiao/rx-adapter-sqlite-core', () => ({ AdapterEncryptionFacade: class {} }));
-vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ RxDBAdapterSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ AiaoRxAdapterSqlite: class {} }));
 // 本 spec 只关心初始化生命周期，不关心文案；提供一个恒等 t 避免挂载需要 I18n provider。
 vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 

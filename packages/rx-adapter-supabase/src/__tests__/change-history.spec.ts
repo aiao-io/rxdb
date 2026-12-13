@@ -8,16 +8,16 @@
  *
  * 每轮自建两个租户与三个用户：租户、成员关系与种子行经 service_role 直写，结束时按 id 清理，不碰演示租户。
  */
-import { RxDB, SyncType, type RuleGroup } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType, type RuleGroup } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { getSupabaseServiceRoleClient, signTestAccessToken } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -37,7 +37,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
   const dave = crypto.randomUUID();
   const itemId = crypto.randomUUID();
   const service = getSupabaseServiceRoleClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   function client(user: string | null): SupabaseClient {
     return createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -52,7 +52,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
   });
 
   async function open(remote: SupabaseClient) {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `us229-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [CatalogItem],
@@ -68,21 +68,22 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
         }
       ]
     });
-    databases.push(rxdb);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    await rxdb.connect('wa-sqlite');
-    const adapter = (await rxdb.connect('supabase')) as RxDBAdapterSupabase;
-    return { rxdb, adapter };
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    await rx.connect('wa-sqlite');
+    const adapter = (await rx.connect('supabase')) as AiaoRxAdapterSupabase;
+    return { rx, adapter };
   }
 
   /** 这件商品的历史在调用者眼里是什么样：`来源:种类:当时的租户` */
-  async function visible(adapter: RxDBAdapterSupabase): Promise<string[]> {
+  async function visible(adapter: AiaoRxAdapterSupabase): Promise<string[]> {
     const history = await adapter.getEntityHistory(CatalogItem, itemId);
     return history.map(entry => {
       const row = entry.afterData ?? entry.beforeData;
@@ -106,7 +107,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
   });
 
   afterAll(async () => {
-    await Promise.all(databases.map(rxdb => rxdb.disconnectAll().catch(() => undefined)));
+    await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('id', itemId);
     expect(itemError).toBeNull();
     const { error: logError } = await service.from('rxdb_change').delete().eq('entityId', itemId);
@@ -136,11 +137,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
 
     // Alice 在本机改售价并推送（push），再直接把它收回为租户内部（trigger，换区）
     const member = await open(client(alice));
-    await member.rxdb.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
-    const item = await firstValueFrom(member.rxdb.entityManager.getRepository(CatalogItem).get(itemId));
+    await member.rx.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
+    const item = await firstValueFrom(member.rx.entityManager.getRepository(CatalogItem).get(itemId));
     item.price = 120;
     await item.save();
-    expect(await member.rxdb.syncManager.pushRepository('public', 'CatalogItem')).toMatchObject({ pushed: 1 });
+    expect(await member.rx.syncManager.pushRepository('public', 'CatalogItem')).toMatchObject({ pushed: 1 });
     const { error: moveError } = await member.adapter.client
       .from('catalog_items')
       .update({ visibility: 'tenant' })

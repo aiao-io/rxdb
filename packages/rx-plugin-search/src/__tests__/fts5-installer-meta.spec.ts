@@ -43,7 +43,7 @@ describe('extractFtsPlanFromMetadata', () => {
   });
 
   it('returns null when entity has no searchable property', () => {
-    // RxDBMigration 系统实体没有 searchable 字段
+    // AiaoRxMigration 系统实体没有 searchable 字段
     const meta = {
       tableName: 'no_search',
       properties: [

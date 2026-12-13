@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 describe('树结构增量算法测试 - Ancestors 与 Count', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [MenuLarge],
@@ -20,23 +20,23 @@ describe('树结构增量算法测试 - Ancestors 与 Count', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter('pglite', db => {
-      return new RxDBAdapterPGlite(db, {
+    rx.adapter('pglite', db => {
+      return new AiaoRxAdapterPGlite(db, {
         store: 'memory'
       });
     });
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   afterEach(async () => {
-    adapter.rxdb.entityManager.cleanAllCache();
+    adapter.rx.entityManager.cleanAllCache();
   });
 
   it('findAncestors 订阅：父级变更应触发增量更新（包含当前节点）', async () => {

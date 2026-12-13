@@ -5,7 +5,7 @@
  * @returns 原样透传的 `Error`，或包住 `String(cause)` 的新 `Error`
  *
  * @remarks
- * RAN-008：`InfiniteScrollingList.error` 与 {@link RxDBResource.error} 都声明为
+ * RAN-008：`InfiniteScrollingList.error` 与 {@link AiaoRxResource.error} 都声明为
  * `Error | undefined`，但 RxJS 的 error 通道实际是 `unknown` —— 仓库抛字符串时，
  * 未归一化的写入会让消费者按声明读 `.message` 得到 `undefined`。
  *

@@ -1,13 +1,13 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 describe('undo/redo - redo 栈失效 4', () => {
-  let dbToCleanup: RxDB | undefined;
+  let dbToCleanup: AiaoRx | undefined;
 
   afterEach(async () => {
     if (dbToCleanup) {
@@ -17,7 +17,7 @@ describe('undo/redo - redo 栈失效 4', () => {
   });
 
   it('undo 后删除数据，redo 栈失效', async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -29,13 +29,13 @@ describe('undo/redo - redo 栈失效 4', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    const rxdb = db;
+    const rx = db;
     const adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
     const repo = adapter.getRepository(Todo);
 
@@ -49,10 +49,10 @@ describe('undo/redo - redo 栈失效 4', () => {
     await todoB.save();
 
     // 2. 撤销 B。
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     // 验证：redo 栈有 1 条
-    let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+    let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
     expect(redoHistories.length).toBe(1);
 
     // 3. 删除 A
@@ -61,7 +61,7 @@ describe('undo/redo - redo 栈失效 4', () => {
 
     // 等待 invalidateRedoStack 完成（通过监听 redoHistories$ 变化确认）
     await new Promise<void>(resolve => {
-      const sub = rxdb.versionManager.history().redoHistories$.subscribe(histories => {
+      const sub = rx.versionManager.history().redoHistories$.subscribe(histories => {
         if (histories.length === 0) {
           sub.unsubscribe();
           resolve();
@@ -74,7 +74,7 @@ describe('undo/redo - redo 栈失效 4', () => {
     });
 
     // 验证：redo 栈已清空
-    redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+    redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
     expect(redoHistories.length).toBe(0);
   });
 });

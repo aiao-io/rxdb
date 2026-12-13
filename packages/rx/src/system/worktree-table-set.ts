@@ -5,6 +5,7 @@
  * 不分套。物理名怎么拼归各适配器的表名解析器（SQLite 系给表名加后缀，PGlite 换 schema），这里只给后缀与成员。
  */
 
+import { AiaoRxError } from '../AiaoRxError.js';
 import {
   FINGERPRINT_KEYS,
   fingerprintSchemaInput,
@@ -14,7 +15,6 @@ import type { EntityType } from '../entity/entity.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
 import type { EntityStorageOverride } from '../entity/storage-override.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import { RxDBError } from '../RxDBError.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
 import { ACTIVE_BRANCH_KEY } from './active-branch-guard.js';
 
@@ -66,8 +66,8 @@ const TABLE_SET_FINGERPRINT_KEYS = [...FINGERPRINT_KEYS, 'checks', 'exclusions',
  * {@link WorktreeTableSet.heldBranchWhere} 的形状：只有一条规则的条件组
  *
  * @remarks
- * 写成具体的字面量形状，不写成分支表的规则组类型：它要同时交给系统表仓储（`RxDBBranchRuleGroup`）与通用仓储
- * （`RuleGroup<RxDBBranch>`），这两个类型互不可赋值，具体形状对两边都可赋值。
+ * 写成具体的字面量形状，不写成分支表的规则组类型：它要同时交给系统表仓储（`AiaoRxBranchRuleGroup`）与通用仓储
+ * （`RuleGroup<AiaoRxBranch>`），这两个类型互不可赋值，具体形状对两边都可赋值。
  */
 export type WorktreeHeldBranchWhere =
   | { combinator: 'and'; rules: [{ field: 'activated'; operator: '='; value: true }] }
@@ -140,11 +140,11 @@ export class WorktreeTableSet {
    * @param suffix - 物理名后缀：`wt_` 加 1～12 位小写字母或数字
    * @param entities - 在这套表里有自己副本的实体
    * @returns 表集
-   * @throws {@link RxDBError} 后缀不合形状时
+   * @throws {@link AiaoRxError} 后缀不合形状时
    */
   static of(suffix: string, entities: Iterable<EntityType>): WorktreeTableSet {
     if (!SUFFIX_PATTERN.test(suffix)) {
-      throw new RxDBError(`表集后缀 '${suffix}' 非法：只允许 wt_ 加 1～12 位小写字母或数字`);
+      throw new AiaoRxError(`表集后缀 '${suffix}' 非法：只允许 wt_ 加 1～12 位小写字母或数字`);
     }
     const members = new Set<string>();
     for (const EntityType of entities) members.add(identityOf(getEntityMetadata(EntityType)));
@@ -179,11 +179,11 @@ export class WorktreeTableSet {
    * 并上成员的实例级存储声明。
    *
    * @param entities - 这套表的成员
-   * @param entityStorage - 实例级存储声明（`RxDBOptions.entityStorage`）；只看成员的那几条
+   * @param entityStorage - 实例级存储声明（`AiaoRxOptions.entityStorage`）；只看成员的那几条
    * @returns 64 位十六进制 SHA-256；与声明顺序无关
    *
    * @remarks
-   * 可写检出位开的时候记下它（并上插件钩子的指纹，见 `RxDB.worktreeTableSetFingerprint`），挂上时不符就整套重建。
+   * 可写检出位开的时候记下它（并上插件钩子的指纹，见 `AiaoRx.worktreeTableSetFingerprint`），挂上时不符就整套重建。
    *
    * 影子表与主表一样按实例生效的存储元数据建（`getEntityStorageMetadata`）：实例级声明的生成列、高级索引也在影子表上，
    * 只改它们同样要重建。这一项并在各成员的结构里，没有声明的成员值为 `undefined`、编码时丢掉，
@@ -265,7 +265,7 @@ export class WorktreeTableSet {
  * 照存的话它会写进另一套表：主检出位上新建的实体存进检出位的影子表，主表上读出的行拿主表上的值改影子表里同 id 的那一行。
  * 在挂着的那套表上重新读出来（或重新建）再存；挂回建出它的那套表也能存。
  */
-export class WorktreeTableSetMismatchError extends RxDBError {
+export class WorktreeTableSetMismatchError extends AiaoRxError {
   /** 稳定错误码，恒为 `'worktree_table_set_mismatch'` */
   readonly code = 'worktree_table_set_mismatch';
 

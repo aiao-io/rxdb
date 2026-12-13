@@ -1,8 +1,13 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxChange,
+  AiaoRxConstraintDriftError,
+  AiaoRxMigration,
+  AiaoRxSystemMigrationLockError,
   AmbiguousActiveBranchError,
   compileCheckConstraint,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   Entity,
   EntityBase,
   getEntityMetadata,
@@ -11,31 +16,26 @@ import {
   RX_SYSTEM_SCHEMA_VERSION,
   RX_SYSTEM_SCHEMA_WATERMARK,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDB,
-  RxDBChange,
-  RxDBConstraintDriftError,
-  RxDBMigration,
-  RxDBSystemMigrationLockError,
   SyncType,
-  UnsupportedRxDBSystemVersionError,
+  UnsupportedAiaoRxSystemVersionError,
   uuid,
   WorktreeBranchHeldError,
   WorktreeTableSet,
   type EntityType,
   type MigrationType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { PGliteRepository } from '../repository/PGliteRepository.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
 
-const adapters = new Set<RxDBAdapterPGlite>();
-const databases = new Set<RxDB>();
+const adapters = new Set<AiaoRxAdapterPGlite>();
+const databases = new Set<AiaoRx>();
 const temporaryDirectories = new Set<string>();
 let databaseIndex = 0;
 
@@ -76,24 +76,24 @@ const bootstrapFixture = async () => {
   temporaryDirectories.add(dataDir);
   const dbName = `bootstrap-schema-${++databaseIndex}`;
   return (entity: EntityType, migrations: MigrationType[] = []) => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName,
       entities: [entity],
       migrations,
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    database.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { dataDir }));
+    database.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { dataDir }));
     databases.add(database);
     return database;
   };
 };
 
-const createLegacyDatabase = async (): Promise<RxDBAdapterPGlite> => {
+const createLegacyDatabase = async (): Promise<AiaoRxAdapterPGlite> => {
   databaseIndex += 1;
-  const rxdb = {
+  const rx = {
     config: {
       dbName: `pglite-system-migration-${databaseIndex}`,
-      entities: [RxDBChange, RxDBMigration]
+      entities: [AiaoRxChange, AiaoRxMigration]
     },
     context: {},
     connect: vi.fn(async () => undefined),
@@ -102,8 +102,8 @@ const createLegacyDatabase = async (): Promise<RxDBAdapterPGlite> => {
       getEntityMetadata: vi.fn(),
       getEntityTypeByTableName: vi.fn()
     }
-  } as unknown as RxDB;
-  const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  } as unknown as AiaoRx;
+  const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   adapters.add(adapter);
   await adapter.connect();
   await adapter.internalQuery('CREATE SCHEMA IF NOT EXISTS "rxdb"');
@@ -126,7 +126,7 @@ const createLegacyDatabase = async (): Promise<RxDBAdapterPGlite> => {
   return adapter;
 };
 
-const getEntityIdColumnType = async (adapter: RxDBAdapterPGlite): Promise<string | undefined> => {
+const getEntityIdColumnType = async (adapter: AiaoRxAdapterPGlite): Promise<string | undefined> => {
   const result = await adapter.internalQuery<{ data_type: string }>(`
     SELECT data_type FROM information_schema.columns
     WHERE table_schema = 'rxdb' AND table_name = 'rxdb_change' AND column_name = 'entityId'
@@ -134,7 +134,7 @@ const getEntityIdColumnType = async (adapter: RxDBAdapterPGlite): Promise<string
   return result.rows[0]?.data_type;
 };
 
-const getWatermarks = async (adapter: RxDBAdapterPGlite): Promise<Array<{ id: number; name: string }>> => {
+const getWatermarks = async (adapter: AiaoRxAdapterPGlite): Promise<Array<{ id: number; name: string }>> => {
   const result = await adapter.internalQuery<{ id: number; name: string }>(`
     SELECT "id", "name" FROM "rxdb"."rxdb_migration"
     WHERE "name" LIKE '\\_\\_rxdb\\_%' ESCAPE '\\'
@@ -144,7 +144,7 @@ const getWatermarks = async (adapter: RxDBAdapterPGlite): Promise<Array<{ id: nu
 };
 
 const getChangeRejectionColumns = async (
-  adapter: RxDBAdapterPGlite
+  adapter: AiaoRxAdapterPGlite
 ): Promise<Array<{ column_name: string; is_nullable: string; column_default: string | null }>> => {
   const result = await adapter.internalQuery<{
     column_name: string;
@@ -163,7 +163,7 @@ const getChangeRejectionColumns = async (
  *
  * @param adapter - 目标适配器
  */
-const markSystemSchemaVersion6 = async (adapter: RxDBAdapterPGlite): Promise<void> => {
+const markSystemSchemaVersion6 = async (adapter: AiaoRxAdapterPGlite): Promise<void> => {
   await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_migration" ("name") VALUES ($1::text), ($2::text)`, [
     `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}6`,
     RX_CHANGE_CODEC_WATERMARK
@@ -181,7 +181,7 @@ const markSystemSchemaVersion6 = async (adapter: RxDBAdapterPGlite): Promise<voi
  * 步骤面对一张已经升级过的表，测什么都是绿的。
  */
 const createLegacyBranchTable = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   branches: ReadonlyArray<{ id: string; activated: boolean }>
 ): Promise<void> => {
   await adapter.internalQuery(`
@@ -203,7 +203,7 @@ const createLegacyBranchTable = async (
   }
 };
 
-const getBranchColumns = async (adapter: RxDBAdapterPGlite): Promise<string[]> => {
+const getBranchColumns = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> => {
   const result = await adapter.internalQuery<{ column_name: string }>(`
     SELECT column_name FROM information_schema.columns
     WHERE table_schema = 'rxdb' AND table_name = 'rxdb_branch'
@@ -212,7 +212,7 @@ const getBranchColumns = async (adapter: RxDBAdapterPGlite): Promise<string[]> =
   return result.rows.map(row => row.column_name);
 };
 
-const getBranchIndexes = async (adapter: RxDBAdapterPGlite): Promise<string[]> => {
+const getBranchIndexes = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> => {
   const result = await adapter.internalQuery<{ indexname: string }>(`
     SELECT indexname FROM pg_indexes
     WHERE schemaname = 'rxdb' AND tablename = 'rxdb_branch'
@@ -222,7 +222,7 @@ const getBranchIndexes = async (adapter: RxDBAdapterPGlite): Promise<string[]> =
 };
 
 const getBranchRows = async (
-  adapter: RxDBAdapterPGlite
+  adapter: AiaoRxAdapterPGlite
 ): Promise<Array<{ id: string; activated: boolean; activeKey: string | null }>> => {
   const result = await adapter.internalQuery<{ id: string; activated: boolean; activeKey: string | null }>(
     `SELECT "id", "activated", "activeKey" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
@@ -236,14 +236,14 @@ const getBranchRows = async (
  * @param adapter - 目标适配器
  * @returns 按 `id` 排序的 `id` → `xmin` 列表
  */
-const getBranchRowVersions = async (adapter: RxDBAdapterPGlite): Promise<Array<{ id: string; xmin: string }>> => {
+const getBranchRowVersions = async (adapter: AiaoRxAdapterPGlite): Promise<Array<{ id: string; xmin: string }>> => {
   const result = await adapter.internalQuery<{ id: string; xmin: string }>(
     `SELECT "id", "xmin"::text AS "xmin" FROM "rxdb"."rxdb_branch" ORDER BY "id"`
   );
   return result.rows;
 };
 
-const getBusinessChangeTriggers = async (adapter: RxDBAdapterPGlite): Promise<string[]> => {
+const getBusinessChangeTriggers = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> => {
   const result = await adapter.internalQuery<{ trigger_name: string }>(`
     SELECT DISTINCT trigger_name FROM information_schema.triggers
     WHERE trigger_schema = 'public' AND trigger_name LIKE '%_change_trigger'
@@ -253,7 +253,7 @@ const getBusinessChangeTriggers = async (adapter: RxDBAdapterPGlite): Promise<st
 };
 
 const getChangeTriggerFunctionDefinition = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   EntityType: typeof PGliteLegacyTodo
 ): Promise<string> => {
   const metadata = getEntityMetadata(EntityType);
@@ -267,11 +267,11 @@ const getChangeTriggerFunctionDefinition = async (
   return result.rows[0]?.definition ?? '';
 };
 
-const createDiskLegacyAdapter = async (dataDir: string, dbName: string): Promise<RxDBAdapterPGlite> => {
-  const rxdb = {
+const createDiskLegacyAdapter = async (dataDir: string, dbName: string): Promise<AiaoRxAdapterPGlite> => {
+  const rx = {
     config: {
       dbName,
-      entities: [RxDBChange, RxDBMigration, PGliteLegacyTodo]
+      entities: [AiaoRxChange, AiaoRxMigration, PGliteLegacyTodo]
     },
     context: {},
     connect: vi.fn(async () => undefined),
@@ -280,23 +280,23 @@ const createDiskLegacyAdapter = async (dataDir: string, dbName: string): Promise
       getEntityMetadata: vi.fn(),
       getEntityTypeByTableName: vi.fn()
     }
-  } as unknown as RxDB;
-  const adapter = new RxDBAdapterPGlite(rxdb, { dataDir });
+  } as unknown as AiaoRx;
+  const adapter = new AiaoRxAdapterPGlite(rx, { dataDir });
   adapters.add(adapter);
   await adapter.connect();
   return adapter;
 };
 
 /** 工作树插件后加的两张系统表：只读检出位的登记表（US-313）与提交的分叉点（US-314） */
-const laterWorkingTreeTables = (rxdb: RxDB) =>
-  rxdb.systemEntities.filter(EntityClass =>
+const laterWorkingTreeTables = (rx: AiaoRx) =>
+  rx.systemEntities.filter(EntityClass =>
     ['Worktree', 'CommitForkPoint'].includes(getEntityMetadata(EntityClass).name)
   );
 
 /** 提交工作树里的全部改动，交回提交 id。 */
-const commitAll = async (rxdb: RxDB, message: string): Promise<string> => {
-  const status = await rxdb.workingTree.status();
-  const result = await rxdb.workingTree.commit(message, {
+const commitAll = async (rx: AiaoRx, message: string): Promise<string> => {
+  const status = await rx.workingTree.status();
+  const result = await rx.workingTree.commit(message, {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
     expectedHeadRevision: status.headRevision,
     expectedWorkingTreeRevision: status.workingTreeRevision,
@@ -342,7 +342,7 @@ describe('PGlite system schema migration', () => {
     ]);
     await b.connect('pglite');
     await b.disconnectAll();
-    await expect(create(BootstrapVersionA).connect('pglite')).rejects.toBeInstanceOf(RxDBConstraintDriftError);
+    await expect(create(BootstrapVersionA).connect('pglite')).rejects.toBeInstanceOf(AiaoRxConstraintDriftError);
   });
 
   it('指纹命中仍补建磁盘库中丢失的业务表', async () => {
@@ -357,25 +357,25 @@ describe('PGlite system schema migration', () => {
     await expect(current.checkEntityConstraints([BootstrapVersionA])).resolves.toBeUndefined();
   });
 
-  it('RxDB.connect 自动升级磁盘旧库，旧 change 可切换分支并撤销', async () => {
+  it('AiaoRx.connect 自动升级磁盘旧库，旧 change 可切换分支并撤销', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'aiao-pglite-legacy-'));
     temporaryDirectories.add(dataDir);
     const dbName = `pglite-connect-migration-${++databaseIndex}`;
-    const createDatabase = async (): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite }> => {
-      const rxdb = new RxDB({
+    const createDatabase = async (): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite }> => {
+      const rx = new AiaoRx({
         dbName,
         entities: [PGliteLegacyTodo],
         sync: { local: { adapter: 'pglite' }, type: SyncType.None }
       });
-      rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { dataDir }));
-      rxdb.use(rxDBPluginHistory);
-      const adapter = await rxdb.connect('pglite');
-      databases.add(rxdb);
-      return { rxdb, adapter };
+      rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { dataDir }));
+      rx.use(aiaoRxPluginHistory);
+      const adapter = await rx.connect('pglite');
+      databases.add(rx);
+      return { rx, adapter };
     };
 
     const initial = await createDatabase();
-    const todo = initial.rxdb.entityManager.instantiate(PGliteLegacyTodo);
+    const todo = initial.rx.entityManager.instantiate(PGliteLegacyTodo);
     todo.title = 'legacy';
     await todo.save();
     const legacyCreatedAt = new Date(Date.now() + 60_000);
@@ -393,33 +393,33 @@ describe('PGlite system schema migration', () => {
        VALUES ($1, $2, $3, $4, $5::uuid, $6, $7, $8, $8)`,
       ['INSERT', 'public', 'PGliteLegacyTodo', 'main', todo.id, null, '{"title":"legacy"}', legacyCreatedAt]
     );
-    await initial.rxdb.disconnectAll();
-    databases.delete(initial.rxdb);
+    await initial.rx.disconnectAll();
+    databases.delete(initial.rx);
 
     const reopened = await createDatabase();
     expect(await getEntityIdColumnType(reopened.adapter)).toBe('text');
     const changes = await reopened.adapter
-      .getRepository<typeof RxDBChange, PGliteRepository<typeof RxDBChange>>(RxDBChange)
+      .getRepository<typeof AiaoRxChange, PGliteRepository<typeof AiaoRxChange>>(AiaoRxChange)
       .findAll({
         where: { combinator: 'and', rules: [{ field: 'entityId', operator: '=', value: todo.id }] }
       });
     expect(changes).toHaveLength(1);
     expect(changes[0].patch).toEqual({ title: 'legacy' });
 
-    await reopened.rxdb.versionManager.createBranch('legacy-history');
-    await reopened.rxdb.versionManager.switchBranch('legacy-history');
+    await reopened.rx.versionManager.createBranch('legacy-history');
+    await reopened.rx.versionManager.switchBranch('legacy-history');
     expect(
       await reopened.adapter.getRepository(PGliteLegacyTodo).find({ where: { combinator: 'and', rules: [] } })
     ).toHaveLength(1);
-    await reopened.rxdb.versionManager.switchBranch('main');
+    await reopened.rx.versionManager.switchBranch('main');
 
     // legacy-history 继承了这条旧 change：它在的时候撤销不了（US-315），删掉之后照常撤销
     const legacyTodos = () =>
       reopened.adapter.getRepository(PGliteLegacyTodo).find({ where: { combinator: 'and', rules: [] } });
-    await reopened.rxdb.versionManager.history(PGliteLegacyTodo).undo();
+    await reopened.rx.versionManager.history(PGliteLegacyTodo).undo();
     expect(await legacyTodos()).toHaveLength(1);
-    await reopened.rxdb.versionManager.removeBranch('legacy-history');
-    await reopened.rxdb.versionManager.history(PGliteLegacyTodo).undo();
+    await reopened.rx.versionManager.removeBranch('legacy-history');
+    await reopened.rx.versionManager.history(PGliteLegacyTodo).undo();
     expect(await legacyTodos()).toHaveLength(0);
   });
 
@@ -508,7 +508,7 @@ describe('PGlite system schema migration', () => {
     ]);
 
     try {
-      await expect(migrator.migrateSystemSchema()).rejects.toBeInstanceOf(RxDBSystemMigrationLockError);
+      await expect(migrator.migrateSystemSchema()).rejects.toBeInstanceOf(AiaoRxSystemMigrationLockError);
       expect(await getEntityIdColumnType(migrator)).toBe('uuid');
       expect(await getWatermarks(migrator)).toEqual([]);
       expect(await getBusinessChangeTriggers(migrator)).toEqual([]);
@@ -537,22 +537,22 @@ describe('PGlite system schema migration', () => {
     temporaryDirectories.add(dataDir);
     const dbName = `pglite-trigger-context-${++databaseIndex}`;
     const branchId = 'feature-before-trigger-migration';
-    const createDatabase = async (): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite }> => {
-      const rxdb = new RxDB({
+    const createDatabase = async (): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite }> => {
+      const rx = new AiaoRx({
         dbName,
         entities: [PGliteLegacyTodo],
         sync: { local: { adapter: 'pglite' }, type: SyncType.None }
       });
-      rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { dataDir }));
-      rxdb.use(rxDBPluginHistory);
-      const adapter = await rxdb.connect('pglite');
-      databases.add(rxdb);
-      return { rxdb, adapter };
+      rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { dataDir }));
+      rx.use(aiaoRxPluginHistory);
+      const adapter = await rx.connect('pglite');
+      databases.add(rx);
+      return { rx, adapter };
     };
 
     const initial = await createDatabase();
-    await initial.rxdb.versionManager.createBranch(branchId);
-    await initial.rxdb.versionManager.switchBranch(branchId);
+    await initial.rx.versionManager.createBranch(branchId);
+    await initial.rx.versionManager.switchBranch(branchId);
     const todoMetadata = getEntityMetadata(PGliteLegacyTodo);
     await initial.adapter.internalQuery(`
       CREATE OR REPLACE FUNCTION "${todoMetadata.namespace}"."${todoMetadata.tableName}_change_trigger_fn"()
@@ -570,15 +570,15 @@ describe('PGlite system schema migration', () => {
       `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ($1::text, now())`,
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
     );
-    await initial.rxdb.disconnectAll();
-    databases.delete(initial.rxdb);
+    await initial.rx.disconnectAll();
+    databases.delete(initial.rx);
 
     const reopened = await createDatabase();
     const definition = await getChangeTriggerFunctionDefinition(reopened.adapter, PGliteLegacyTodo);
     expect(definition).toMatch(/current_setting\('rxdb\.transaction_id'(?:::text)?, true\)/);
     expect(definition).toContain(`'${branchId}'`);
 
-    const todo = reopened.rxdb.entityManager.instantiate(PGliteLegacyTodo);
+    const todo = reopened.rx.entityManager.instantiate(PGliteLegacyTodo);
     todo.title = 'migrated trigger context';
     let transactionId = '';
     await reopened.adapter.transaction(async executor => {
@@ -587,7 +587,7 @@ describe('PGlite system schema migration', () => {
     });
     const change = await reopened.adapter.internalQuery<{ branchId: string; transactionId: string | null }>(
       `SELECT "branchId", "transactionId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
-      [encodeRxDBChangeEntityId(todo.id)]
+      [encodeAiaoRxChangeEntityId(todo.id)]
     );
     const matchingChange = change.rows.find(row => row.transactionId === transactionId);
     expect(matchingChange).toEqual({ branchId, transactionId });
@@ -656,7 +656,7 @@ describe('PGlite system schema migration', () => {
   // 这一步在**每一次** `migrateSystemSchema()` 上都会跑，新库也不例外：水位线是本方法最后
   // 才写的，所以第一次 connect() 同样走完整条升级路径。回填因此必须幂等到**一行都不写**，
   // 而不只是「写回同一个值」——`rxdb_branch` 挂着 NOTIFY 触发器，白写一遍就会异步派发出一条
-  // `inversePatch:{}` 的裸 RxDBBranch UPDATE 事件，落进调用方的事件流里（清库后的下一个用例、
+  // `inversePatch:{}` 的裸 AiaoRxBranch UPDATE 事件，落进调用方的事件流里（清库后的下一个用例、
   // 或者业务侧的 `ENTITY_LOCAL_UPDATE_EVENT` 订阅），且没有任何东西会报错。
   it('库已是目标形态时一行都不写', async () => {
     const adapter = await createLegacyDatabase();
@@ -696,7 +696,7 @@ describe('PGlite system schema migration', () => {
      * @param branches - 分支行与各自的 `activeKey`
      */
     const createCurrentBranchTable = async (
-      adapter: RxDBAdapterPGlite,
+      adapter: AiaoRxAdapterPGlite,
       branches: ReadonlyArray<{ id: string; activated: boolean; activeKey: string | null }>
     ): Promise<void> => {
       await createLegacyBranchTable(adapter, branches);
@@ -770,21 +770,21 @@ describe('PGlite system schema migration', () => {
   // 迁移跑在插件装好之前，读不到检出位登记表，靠的是持有键本身就是表集后缀。
   describe('可写检出位的表集（US-314 B1.3）', () => {
     /** 真库：带业务实体与历史插件，系统迁移能整条跑完 */
-    const createMemoryDatabase = async (): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite }> => {
-      const rxdb = new RxDB({
+    const createMemoryDatabase = async (): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite }> => {
+      const rx = new AiaoRx({
         dbName: `pglite-worktree-table-set-${++databaseIndex}`,
         entities: [PGliteLegacyTodo],
         sync: { local: { adapter: 'pglite' }, type: SyncType.None }
       });
-      rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-      rxdb.use(rxDBPluginHistory);
-      const adapter = await rxdb.connect('pglite');
-      databases.add(rxdb);
-      return { rxdb, adapter };
+      rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+      rx.use(aiaoRxPluginHistory);
+      const adapter = await rx.connect('pglite');
+      databases.add(rx);
+      return { rx, adapter };
     };
 
     /** 把系统模式水位退回上一版，让 migrateSystemSchema 整条重跑 */
-    const rewindSystemSchema = async (adapter: RxDBAdapterPGlite): Promise<void> => {
+    const rewindSystemSchema = async (adapter: AiaoRxAdapterPGlite): Promise<void> => {
       await adapter.internalQuery(`DELETE FROM "rxdb"."rxdb_migration" WHERE "name" = $1::text`, [
         RX_SYSTEM_SCHEMA_WATERMARK
       ]);
@@ -795,9 +795,9 @@ describe('PGlite system schema migration', () => {
     };
 
     it('给每一套现存的影子表集按持有分支重建触发器', async () => {
-      const { rxdb, adapter } = await createMemoryDatabase();
+      const { rx, adapter } = await createMemoryDatabase();
       const tableSet = WorktreeTableSet.of('wt_mig', [PGliteLegacyTodo]);
-      await rxdb.versionManager.createBranch('held');
+      await rx.versionManager.createBranch('held');
       await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = $1::text WHERE "id" = 'held'`, [
         tableSet.holderKey
       ]);
@@ -832,21 +832,21 @@ describe('PGlite system schema migration', () => {
       );
       const change = await adapter.internalQuery<{ branchId: string; tableSetSuffix: string | null }>(
         `SELECT "branchId", "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
-        [encodeRxDBChangeEntityId(id)]
+        [encodeAiaoRxChangeEntityId(id)]
       );
       expect(change.rows).toEqual([{ branchId: 'held', tableSetSuffix: tableSet.suffix }]);
       const main = new PGliteLegacyTodo({ title: 'main after migration' });
       await main.save();
       const mainChange = await adapter.internalQuery<{ tableSetSuffix: string | null }>(
         `SELECT "tableSetSuffix" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1::text`,
-        [encodeRxDBChangeEntityId(main.id)]
+        [encodeAiaoRxChangeEntityId(main.id)]
       );
       expect(mainChange.rows).toEqual([{ tableSetSuffix: null }]);
     });
 
     it('认不出的持有键整体回滚：不知道该重建哪一套表', async () => {
-      const { rxdb, adapter } = await createMemoryDatabase();
-      await rxdb.versionManager.createBranch('held');
+      const { rx, adapter } = await createMemoryDatabase();
+      await rx.versionManager.createBranch('held');
       await adapter.internalQuery(`UPDATE "rxdb"."rxdb_branch" SET "activeKey" = '*worktree:wt1*' WHERE "id" = 'held'`);
       await rewindSystemSchema(adapter);
 
@@ -856,7 +856,7 @@ describe('PGlite system schema migration', () => {
     });
   });
 
-  // US-218 FR-021：模式 7 给 RxDBChange 加 rejectedAt / rejection 两列。既有库按表粒度补建、从不看列，
+  // US-218 FR-021：模式 7 给 AiaoRxChange 加 rejectedAt / rejection 两列。既有库按表粒度补建、从不看列，
   // 不在迁移里补，那批库第一次收到拒绝回执时写本地就会因列不存在而失败。
   it('模式 7 升级后记录物理表集来源，旧日志为空，重复迁移保持不变', async () => {
     const adapter = await createLegacyDatabase();
@@ -957,51 +957,51 @@ describe('PGlite system schema migration', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'aiao-pglite-working-tree-reopen-'));
     temporaryDirectories.add(dataDir);
     const dbName = `pglite-working-tree-reopen-${++databaseIndex}`;
-    const open = async (): Promise<{ rxdb: RxDB; adapter: RxDBAdapterPGlite }> => {
-      const rxdb = new RxDB({
+    const open = async (): Promise<{ rx: AiaoRx; adapter: AiaoRxAdapterPGlite }> => {
+      const rx = new AiaoRx({
         dbName,
         entities: [PGliteLegacyTodo],
         sync: { local: { adapter: 'pglite' }, type: SyncType.None }
       });
-      rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { dataDir }));
-      rxdb.use(rxDBPluginHistory);
-      rxdb.use(rxDBPluginWorkingTree);
-      const adapter = await rxdb.connect('pglite');
-      databases.add(rxdb);
-      return { rxdb, adapter };
+      rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { dataDir }));
+      rx.use(aiaoRxPluginHistory);
+      rx.use(aiaoRxPluginWorkingTree);
+      const adapter = await rx.connect('pglite');
+      databases.add(rx);
+      return { rx, adapter };
     };
-    const saveTodo = async (rxdb: RxDB, title: string) => {
-      const todo = rxdb.entityManager.instantiate(PGliteLegacyTodo);
+    const saveTodo = async (rx: AiaoRx, title: string) => {
+      const todo = rx.entityManager.instantiate(PGliteLegacyTodo);
       todo.title = title;
       await todo.save();
     };
 
     const initial = await open();
-    await initial.rxdb.workingTree.enable();
-    await saveTodo(initial.rxdb, 'old');
-    const oldCommit = await commitAll(initial.rxdb, 'old');
+    await initial.rx.workingTree.enable();
+    await saveTodo(initial.rx, 'old');
+    const oldCommit = await commitAll(initial.rx, 'old');
     // 退回两张表出现之前的形状
     await initial.adapter.internalQuery(`DROP TABLE "rxdb"."rxdb_worktree"`);
     await initial.adapter.internalQuery(`DROP TABLE "rxdb"."rxdb_commit_fork_point"`);
-    await initial.rxdb.disconnectAll();
-    databases.delete(initial.rxdb);
+    await initial.rx.disconnectAll();
+    databases.delete(initial.rx);
 
     const reopened = await open();
-    for (const EntityClass of laterWorkingTreeTables(reopened.rxdb)) {
+    for (const EntityClass of laterWorkingTreeTables(reopened.rx)) {
       expect(await reopened.adapter.isTableExisted(EntityClass)).toBe(true);
     }
     expect(
       await reopened.adapter.getRepository(PGliteLegacyTodo).find({ where: { combinator: 'and', rules: [] } })
     ).toHaveLength(1);
-    expect((await reopened.rxdb.workingTree.listCommits()).entries.map(entry => entry.commitId)).toContain(oldCommit);
-    await expect(reopened.rxdb.workingTree.checkBranchFromCommit(oldCommit)).resolves.toEqual({
+    expect((await reopened.rx.workingTree.listCommits()).entries.map(entry => entry.commitId)).toContain(oldCommit);
+    await expect(reopened.rx.workingTree.checkBranchFromCommit(oldCommit)).resolves.toEqual({
       ok: false,
       reason: 'fork_point_unknown'
     });
 
-    await saveTodo(reopened.rxdb, 'new');
-    const newCommit = await commitAll(reopened.rxdb, 'new');
-    await expect(reopened.rxdb.workingTree.createBranchFromCommit('from-new', newCommit)).resolves.toMatchObject({
+    await saveTodo(reopened.rx, 'new');
+    const newCommit = await commitAll(reopened.rx, 'new');
+    await expect(reopened.rx.workingTree.createBranchFromCommit('from-new', newCommit)).resolves.toMatchObject({
       ok: true
     });
   });
@@ -1010,7 +1010,7 @@ describe('PGlite system schema migration', () => {
     const adapter = await createLegacyDatabase();
     await adapter.internalQuery(`INSERT INTO "rxdb"."rxdb_migration" ("name") VALUES ('__rxdb_change_codec__:2')`);
 
-    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedRxDBSystemVersionError);
+    await expect(adapter.migrateSystemSchema()).rejects.toBeInstanceOf(UnsupportedAiaoRxSystemVersionError);
 
     expect(await getEntityIdColumnType(adapter)).toBe('uuid');
     const changes = await adapter.internalQuery<{ entityId: string }>(`SELECT "entityId" FROM "rxdb"."rxdb_change"`);

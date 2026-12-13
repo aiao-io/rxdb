@@ -1,5 +1,5 @@
-export class RxDBPluginSync {
+export class AiaoRxPluginSync {
   name = 'sync';
-  readonly inject = ["plugin:history"] as const;
+  readonly inject = ['plugin:history'] as const;
 }
-export const rxDBPluginSync = () => new RxDBPluginSync();
+export const aiaoRxPluginSync = () => new AiaoRxPluginSync();

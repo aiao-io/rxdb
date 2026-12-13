@@ -1,5 +1,5 @@
 import type { ModelOp } from '@aiao-model-design/model-ops';
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { DesignEntity, DesignIndex, DesignProperty, DesignRelation } from '../models/index.js';
 import { calculateLayout } from './ai-model-layout';
@@ -49,7 +49,7 @@ class OpsBatch {
   readonly remove = new Map<DesignClass, Set<DesignRow>>(CLASSES.map(item => [item, new Set()]));
 
   constructor(
-    readonly rxdb: Pick<RxDB, 'entityManager'>,
+    readonly rx: Pick<AiaoRx, 'entityManager'>,
     readonly designId: string
   ) {}
 
@@ -88,18 +88,18 @@ class OpsBatch {
   async commit(): Promise<void> {
     const pick = (source: Map<DesignClass, Set<DesignRow>>) =>
       new Map<unknown, Set<unknown>>([...source].filter(([, rows]) => rows.size > 0));
-    await this.rxdb.entityManager.mutations({
+    await this.rx.entityManager.mutations({
       create: pick(this.create),
       update: pick(this.update),
       remove: pick(this.remove)
-    } as Parameters<RxDB['entityManager']['mutations']>[0]);
+    } as Parameters<AiaoRx['entityManager']['mutations']>[0]);
   }
 }
 
 const STEPS: { [K in ModelOp['op']]: Step<K> } = {
   addEntity: (batch, { entity }) => {
     const { x, y } = batch.nextPosition();
-    const row = batch.rxdb.entityManager.instantiate(DesignEntity, {
+    const row = batch.rx.entityManager.instantiate(DesignEntity, {
       ...entity,
       id: uuid(entity.id),
       modelDesignId: uuid(batch.designId),
@@ -117,7 +117,7 @@ const STEPS: { [K in ModelOp['op']]: Step<K> } = {
   },
   addProperty: async (batch, { entityId, property }) => {
     const sortOrder = await batch.nextSortOrder(`property:${entityId}`, () => children(DesignProperty, entityId));
-    const row = batch.rxdb.entityManager.instantiate(DesignProperty, {
+    const row = batch.rx.entityManager.instantiate(DesignProperty, {
       ...property,
       id: uuid(property.id),
       designEntityId: uuid(entityId),
@@ -133,7 +133,7 @@ const STEPS: { [K in ModelOp['op']]: Step<K> } = {
   },
   addRelation: async (batch, { entityId, relation }) => {
     const sortOrder = await batch.nextSortOrder(`relation:${entityId}`, () => children(DesignRelation, entityId));
-    const row = batch.rxdb.entityManager.instantiate(DesignRelation, {
+    const row = batch.rx.entityManager.instantiate(DesignRelation, {
       ...relation,
       id: uuid(relation.id),
       designEntityId: uuid(entityId),
@@ -146,7 +146,7 @@ const STEPS: { [K in ModelOp['op']]: Step<K> } = {
   },
   addIndex: async (batch, { entityId, index }) => {
     const sortOrder = await batch.nextSortOrder(`index:${entityId}`, () => children(DesignIndex, entityId));
-    const row = batch.rxdb.entityManager.instantiate(DesignIndex, {
+    const row = batch.rx.entityManager.instantiate(DesignIndex, {
       ...index,
       id: uuid(index.id),
       designEntityId: uuid(entityId),
@@ -170,11 +170,11 @@ function runStep<K extends ModelOp['op']>(batch: OpsBatch, op: OpOf<K>) {
  * 任何一条找不到目标时整批都不写入，并抛出说明是哪个对象。
  */
 export async function writeModelOps(
-  rxdb: Pick<RxDB, 'entityManager'>,
+  rx: Pick<AiaoRx, 'entityManager'>,
   designId: string,
   ops: readonly ModelOp[]
 ): Promise<void> {
-  const batch = new OpsBatch(rxdb, designId);
+  const batch = new OpsBatch(rx, designId);
   await batch.prepare(ops);
   for (const op of ops) await runStep(batch, op);
   await batch.commit();

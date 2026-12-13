@@ -5,8 +5,8 @@ import {
   getEntityStorageMetadata,
   type WorktreeTableSet
 } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { generate_entity_inserts_sql } from '../entity/inserts_sql.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { get_sql_with_params } from '../sqlite-core.utils.js';
 import { create_table_sql } from './create_table_sql.js';
 import { generate_table_trigger_sql } from './trigger_sql.js';
@@ -19,12 +19,12 @@ import { generate_table_trigger_sql } from './trigger_sql.js';
  * @param branchId 新表触发器要写入变更历史的分支 id——**必填**。本函数只负责拼 SQL 字符串，
  * 没有事务执行器可用于查询，也不该在这里自己猜：新库首次建表时 `rxdb_branch` 表往往还没有
  * 行（甚至还没建出来），「当前活动分支」这个概念此刻根本读不出来。调用方
- * （{@link RxDBAdapterSqliteBase.createTables}）手里有事务执行器，必须先读出真实值——哪怕
+ * （{@link AiaoRxAdapterSqliteBase.createTables}）手里有事务执行器，必须先读出真实值——哪怕
  * 结论就是 main——再传进来，而不是让本函数替它悄悄决定写哪条分支。
  * @param entities 可选，初始数据实体数组
  */
 export const create_tables_sql = async <T extends EntityType>(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tableSet: WorktreeTableSet,
   EntityTypes: T[],
   branchId: string,
@@ -33,7 +33,7 @@ export const create_tables_sql = async <T extends EntityType>(
   let sql = '';
   for (let i = 0; i < EntityTypes.length; i++) {
     const EntityType = EntityTypes[i];
-    const metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    const metadata = getEntityStorageMetadata(adapter.rx, EntityType);
     sql += '\n' + create_table_sql(adapter, metadata, tableSet);
     if (metadata.log !== false) {
       const trigger_sql = generate_table_trigger_sql(metadata, {
@@ -56,7 +56,7 @@ export const create_tables_sql = async <T extends EntityType>(
         metadata,
         tableSet,
         Array.from(need_init_map.get(metadata)!),
-        adapter.rxdb.context,
+        adapter.rx.context,
         adapter.encryptionContext
       );
       sql += '\n' + get_sql_with_params(insert_result.sql, insert_result.params);

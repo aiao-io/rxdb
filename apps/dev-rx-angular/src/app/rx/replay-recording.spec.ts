@@ -1,15 +1,15 @@
-import { type IRxDBAdapter, RxDB, SyncType } from '@aiao/rx';
-import { REPLAY_ENTITIES, RxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { type IAiaoRxAdapter, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxPluginReplay, REPLAY_ENTITIES } from '@aiao/rx-plugin-replay';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createReplayRecordingDb, installReplay, replayRecordingDbName } from './replay-recording';
 import { isReplayEnabled, REPLAY_ENABLED_KEY, setReplayEnabled, whenReplayEnabled } from './replay-toggle';
 
 const BASE_HREF = '/';
 // installReplay 不读 connect() 的返回值，占位即可
-const ADAPTER = { name: 'sqlite-wasm' } as IRxDBAdapter;
+const ADAPTER = { name: 'sqlite-wasm' } as IAiaoRxAdapter;
 
 const createAppDb = (dbName: string) =>
-  new RxDB({ dbName, entities: [], sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None } });
+  new AiaoRx({ dbName, entities: [], sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None } });
 
 afterEach(() => {
   window.localStorage.clear();
@@ -61,7 +61,7 @@ describe('录制库与插件安装', () => {
   it('createReplayRecordingDb：录制实体、主线程单实例、不装插件、未 init', () => {
     const db = createReplayRecordingDb('aiao-replay', BASE_HREF, REPLAY_ENTITIES);
 
-    // RxDB 会给库名追加版本后缀
+    // AiaoRx 会给库名追加版本后缀
     expect(db.config.dbName).toMatch(/^aiao-replay@/);
     expect(db.config.multiInstance).toBe(false);
     expect(db.config.entities).toEqual([...REPLAY_ENTITIES]);
@@ -79,14 +79,14 @@ describe('录制库与插件安装', () => {
     expect(replay).toBe(db.replay);
     expect(window.__rxdbReplay).toEqual({ replay, dbName: 'demo', recordingDbName: 'demo-replay' });
     const [plugin] = db.getPlugins('replay');
-    expect(plugin).toBeInstanceOf(RxDBPluginReplay);
-    const recordingDb = await (plugin as RxDBPluginReplay).options.createRecordingDb(REPLAY_ENTITIES);
+    expect(plugin).toBeInstanceOf(AiaoRxPluginReplay);
+    const recordingDb = await (plugin as AiaoRxPluginReplay).options.createRecordingDb(REPLAY_ENTITIES);
     expect(recordingDb.config.dbName).toMatch(/^demo-replay@/);
   });
 
   it('installReplay 等本地适配器 connect() 兑现（插件装进纪元）后才挂页内测试 API', async () => {
     const db = createAppDb('demo');
-    const connected = Promise.withResolvers<IRxDBAdapter>();
+    const connected = Promise.withResolvers<IAiaoRxAdapter>();
     const connect = vi.spyOn(db, 'connect').mockReturnValue(connected.promise);
 
     const installing = installReplay(db, { dbName: 'demo', baseHref: BASE_HREF });

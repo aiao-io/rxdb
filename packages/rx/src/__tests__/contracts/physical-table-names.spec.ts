@@ -1,5 +1,5 @@
 /**
- * @fileoverview `RxDBAdapterLocalBase.physicalTableNames()` —— 物理表名解析的默认口径。
+ * @fileoverview `AiaoRxAdapterLocalBase.physicalTableNames()` —— 物理表名解析的默认口径。
  *
  * @remarks
  * 这条能力存在的唯一理由是：**命名规则归写表的那个适配器所有**。在它之前，
@@ -19,7 +19,7 @@ import { getEntityMetadata } from '../../rx-utils.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post } from '../fixtures/test-entities.js';
 
-describe('RxDBAdapterLocalBase.physicalTableNames', () => {
+describe('AiaoRxAdapterLocalBase.physicalTableNames', () => {
   it('默认口径就是逻辑表名本身', async () => {
     const { adapter, cleanup } = await createTestDB();
     expect(adapter.physicalTableNames(getEntityMetadata(Post))).toEqual(['Post']);

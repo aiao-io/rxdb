@@ -1,10 +1,10 @@
 import {
-  type LocalRxDBBranchRepository,
-  type LocalRxDBChangeRepository,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
+  type LocalAiaoRxBranchRepository,
+  type LocalAiaoRxChangeRepository,
   MAIN_BRANCH_ID,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   WorktreeBranchHeldError
 } from '@aiao/rx';
 import { VersionManager } from './VersionManager.js';
@@ -26,15 +26,15 @@ export const remove_branch = async (version: VersionManager, branchId: string) =
   const { adapter } = await version.getLocalRepositories();
   // 检查是否为主分支
   if (branchId === MAIN_BRANCH_ID) {
-    throw new RxDBError(`Cannot remove main branch`);
+    throw new AiaoRxError(`Cannot remove main branch`);
   }
 
   // 校验失败**返回**而不是就地抛出：抛出会被适配器的事务包装层裹成适配器错误类型
-  // （`RxDBAdapterSqliteError` 等），调用方拿到的异常身份就跟着实现细节变了。
+  // （`AiaoRxAdapterSqliteError` 等），调用方拿到的异常身份就跟着实现细节变了。
   // 校验失败时本事务一行都没写，回不回滚无所谓，留到事务外抛更稳。
   const rejection = await adapter.transaction(async executor => {
-    const branchRepository = executor.getRepository(RxDBBranch) as unknown as LocalRxDBBranchRepository;
-    const changeRepository = executor.getRepository(RxDBChange) as unknown as LocalRxDBChangeRepository;
+    const branchRepository = executor.getRepository(AiaoRxBranch) as unknown as LocalAiaoRxBranchRepository;
+    const changeRepository = executor.getRepository(AiaoRxChange) as unknown as LocalAiaoRxChangeRepository;
 
     // 检查分支是否存在
     const branch = (
@@ -94,7 +94,7 @@ export const remove_branch = async (version: VersionManager, branchId: string) =
     //
     // 串行而非 `Promise.all`，与 `create_branch` 同理：`executor` 是一条并发度为 1 的队列，
     // 并行发起只会让删除顺序取决于各贡献方内部 await 的排布，出问题时复现不出来。
-    for (const contribution of version.rxdb.systemContributions) {
+    for (const contribution of version.rx.systemContributions) {
       await contribution.removeBranchRows({ executor, branchId });
     }
 
@@ -103,6 +103,6 @@ export const remove_branch = async (version: VersionManager, branchId: string) =
   });
 
   if (rejection) {
-    throw typeof rejection === 'string' ? new RxDBError(rejection) : rejection;
+    throw typeof rejection === 'string' ? new AiaoRxError(rejection) : rejection;
   }
 };

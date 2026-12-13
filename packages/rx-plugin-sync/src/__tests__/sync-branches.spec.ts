@@ -1,4 +1,4 @@
-import { RxDBChange } from '@aiao/rx';
+import { AiaoRxChange } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { syncBranches } from '../sync-branches.js';
 import { SyncManager } from '../SyncManager.js';
@@ -58,7 +58,8 @@ describe('syncBranches', () => {
         adapter: {
           transaction: (fun: (executor: unknown) => Promise<unknown>) =>
             fun({
-              getRepository: (entity: unknown) => (entity === RxDBChange ? mockChangeRepository : mockBranchRepository)
+              getRepository: (entity: unknown) =>
+                entity === AiaoRxChange ? mockChangeRepository : mockBranchRepository
             })
         }
       }),
@@ -101,7 +102,7 @@ describe('syncBranches', () => {
   });
 
   it('把远端 fromChangeId 翻译成本地 id 后才落库', async () => {
-    // 远端 change id 与本地是两条独立自增序列，只有 RxDBChange.remoteId 把它们对上。
+    // 远端 change id 与本地是两条独立自增序列，只有 AiaoRxChange.remoteId 把它们对上。
     // 原样写进本地分支行会让分叉点指向一条碰巧存在的无关变更，切分支时应用错误区间。
     pullBranchesMock.mockResolvedValue([{ id: 'feature-a', fromChangeId: 9042, parentId: 'main' }]);
     mockBranchRepository.find.mockResolvedValue([LOCAL_MAIN]);

@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableFileNode, SortableMenuLarge, SortableMenuSimple } from '@aiao/rx-test/entities';
@@ -25,16 +25,16 @@ import { HISTORY, TreeMenuLazyStore } from './menu/tree-menu-lazy/tree-menu-lazy
 import MenuTreeSimplePage from './menu/tree-menu-simple/tree-menu-simple.page';
 import MenuTreeVirtualPage from './menu/tree-menu-virtual/tree-menu-virtual.page';
 
-const makeRxdb = () => ({
+const makeAiaoRx = () => ({
   versionManager: { history: vi.fn(() => ({ undo: vi.fn(), redo: vi.fn() })) },
   entityManager: { saveMany: vi.fn(), removeMany: vi.fn() }
 });
 
-const configure = (rxdb: ReturnType<typeof makeRxdb>) => {
+const configure = (rx: ReturnType<typeof makeAiaoRx>) => {
   TestBed.configureTestingModule({
     providers: [
       provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs })),
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: PLATFORM_ID, useValue: 'browser' },
       MenuSearchService,
       MenuDragDropService,
@@ -56,8 +56,8 @@ describe('tree demo page construction contracts', () => {
   });
 
   it('simple/virtual 菜单页都复用统一的 store 基类契约', () => {
-    const rxdb = makeRxdb();
-    configure(rxdb);
+    const rx = makeAiaoRx();
+    configure(rx);
 
     const simple = TestBed.runInInjectionContext(() => new MenuTreeSimplePage());
     const virtual = TestBed.runInInjectionContext(() => new MenuTreeVirtualPage());
@@ -72,13 +72,13 @@ describe('tree demo page construction contracts', () => {
 
     expect(simple.trackByMenuId(0, { menu, level: 0, isExpanded: false, hasChildren: false })).toBe(menu.id);
     expect(virtual.itemSize).toBe(44);
-    expect(rxdb.versionManager.history).toHaveBeenCalledWith(SortableMenuSimple);
-    expect(rxdb.versionManager.history).toHaveBeenCalledWith(SortableMenuLarge);
+    expect(rx.versionManager.history).toHaveBeenCalledWith(SortableMenuSimple);
+    expect(rx.versionManager.history).toHaveBeenCalledWith(SortableMenuLarge);
   });
 
   it('提交入口按实时 selectedParentId 分流，不依赖模板渲染快照', async () => {
-    const rxdb = makeRxdb();
-    configure(rxdb);
+    const rx = makeAiaoRx();
+    configure(rx);
 
     const simple = TestBed.runInInjectionContext(() => new MenuTreeSimplePage());
     const addRootMenu = vi.spyOn(simple.store, 'addRootMenu').mockResolvedValue(true);
@@ -101,7 +101,7 @@ describe('tree demo page construction contracts', () => {
   });
 
   it('懒加载菜单页只通过懒 store 控制展开、错误与销毁', () => {
-    const rxdb = makeRxdb();
+    const rx = makeAiaoRx();
     const history = { undo: vi.fn(), redo: vi.fn() };
     const historyFactory = vi.fn(() => history);
     const expandedMenuIds = signal(new Set<string>());
@@ -145,7 +145,7 @@ describe('tree demo page construction contracts', () => {
     };
     TestBed.configureTestingModule({
       providers: [
-        { provide: RxDB, useValue: rxdb },
+        { provide: AiaoRx, useValue: rx },
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs })),
         MenuSearchService,
@@ -164,7 +164,7 @@ describe('tree demo page construction contracts', () => {
     expect(page.store).toBe(lazyStore);
     expect(page.history).toBe(history);
     expect(historyFactory).toHaveBeenCalledOnce();
-    expect(rxdb.versionManager.history).not.toHaveBeenCalled();
+    expect(rx.versionManager.history).not.toHaveBeenCalled();
     page.toggleExpand(menu);
     expect(lazyStore.expandNode).toHaveBeenCalledWith(menu.id);
     expect(page.isNodeLoading(menu.id)).toBe(true);
@@ -180,8 +180,8 @@ describe('tree demo page construction contracts', () => {
 
   it('simple/virtual 文件页覆盖显示名、模式切换和虚拟滚动初始化', () => {
     vi.useFakeTimers();
-    const rxdb = makeRxdb();
-    configure(rxdb);
+    const rx = makeAiaoRx();
+    configure(rx);
 
     const simple = TestBed.runInInjectionContext(() => new FileManagerSimplePage());
     const virtual = TestBed.runInInjectionContext(() => new FileManagerVirtualPage());

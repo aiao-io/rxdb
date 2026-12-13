@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { WeatherCity } from './weather.entities';
@@ -11,10 +11,10 @@ const ALL_CITIES = { combinator: 'and' as const, rules: [] };
 export const WEATHER_SEED: DataSeed = {
   domain: 'weather',
   version: 2,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const cities = executor.getRepository(WeatherCity);
     for (const [position, city] of CITY_SEEDS.entries()) {
-      await cities.create(rxdb.entityManager.instantiate(WeatherCity, { ...city, position }));
+      await cities.create(rx.entityManager.instantiate(WeatherCity, { ...city, position }));
     }
   },
   async migrate(executor: TransactionExecutor, fromVersion: number): Promise<void> {

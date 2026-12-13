@@ -1,7 +1,7 @@
 /**
  * @fileoverview 存储后端的文件系统接缝
  *
- * 把 {@link RxdbFileStorage} 与具体的文件系统实现解耦：服务层只依赖本文件的窄接口，
+ * 把 {@link AiaoRxFileStorage} 与具体的文件系统实现解耦：服务层只依赖本文件的窄接口，
  * 浏览器 OPFS 与桌面原生文件（US-504）各自提供实现。
  *
  * 边界约定：
@@ -59,7 +59,7 @@ export interface StorageFileWriter {
  * 存储插件依赖的最小文件系统能力集合。
  *
  * @remarks
- * 方法集由 {@link RxdbFileStorage} 的实际调用点反推得到，不多不少 ——
+ * 方法集由 {@link AiaoRxFileStorage} 的实际调用点反推得到，不多不少 ——
  * 多出来的方法没有测试覆盖，少一个则会把句柄细节重新漏回服务层。
  */
 export interface StorageFilesystem {
@@ -149,7 +149,7 @@ export interface StorageFilesystem {
  * 创建后端实例时可见的宿主信息。
  *
  * @remarks
- * 只带**后端选型需要判据的字段**，不传 RxDB 实例：接缝一旦能拿到整个实例，
+ * 只带**后端选型需要判据的字段**，不传 AiaoRx 实例：接缝一旦能拿到整个实例，
  * 后端就能绕过服务层直接读写库，两者的事务边界随即失去意义。
  */
 export interface StorageFilesystemContext {

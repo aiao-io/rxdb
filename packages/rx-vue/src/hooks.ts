@@ -66,7 +66,7 @@ const setQueryError = <T>(
  *
  * ### 生命周期
  *
- * - **Provider**：必须在调用 hook 的组件或其祖先上调用 `provideRxDB()`，否则抛错。
+ * - **Provider**：必须在调用 hook 的组件或其祖先上调用 `provideAiaoRx()`，否则抛错。
  * - **SSR**：服务端无 `window`，跳过订阅，资源停在 `isLoading: true` 的初始态；
  *   客户端 hydrate 是全新 setup，会正常发起查询。
  * - **清理**：订阅挂在当前 effect scope 上，scope 销毁（组件卸载）时自动退订，
@@ -74,7 +74,7 @@ const setQueryError = <T>(
  *
  * @typeParam T - 查询结果类型。
  */
-export interface RxDBResource<T> {
+export interface AiaoRxResource<T> {
   /**
    * 查询结果；订阅前与出错时是 hook 的 `defaultValue`，
    * 重查期间保留上一轮的值（配合 `hasValue` 判断是否可信）。
@@ -100,13 +100,13 @@ export interface RxDBResource<T> {
 }
 
 /**
- * RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
+ * AiaoRx 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
  *
  * @param EntityType 实体类。
  * @param method 仓库上的查询方法名。
  * @param defaultValue 订阅到首个值之前的占位值。
  * @param options 查询选项，可以是常量、getter、`Ref` 或 `ComputedRef`。
- * @returns 响应式资源，状态组合与生命周期契约见 {@link RxDBResource}。
+ * @returns 响应式资源，状态组合与生命周期契约见 {@link AiaoRxResource}。
  * @throws {TypeError} 选项含不可序列化的值时，在计算内容 key 的过程中抛出
  * （setup 阶段同步抛，见 {@link createQueryOptionsKey}）。
  *
@@ -126,7 +126,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
   method: string,
   defaultValue: RT,
   options: UseOptions<TOptions>
-): RxDBResource<RT> => {
+): AiaoRxResource<RT> => {
   // 状态管理
   const state = reactive({
     value: defaultValue as RT,
@@ -200,7 +200,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
             state.hasValue = true;
             state.error = undefined;
 
-            // 使用 markRaw 避免 Vue 响应式与 RxDB 代理的冲突
+            // 使用 markRaw 避免 Vue 响应式与 AiaoRx 代理的冲突
             let rawData: RT;
             if (Array.isArray(data)) {
               // 对数组，构造新数组并对每个元素应用 markRaw
@@ -254,7 +254,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
     }
   });
 
-  return state as RxDBResource<RT>;
+  return state as AiaoRxResource<RT>;
 };
 
 /*
@@ -271,7 +271,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
 export const useGet = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'getOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'getOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'get',
@@ -289,7 +289,7 @@ export const useGet = <T extends EntityType>(
 export const useFindOne = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOneOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOneOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'findOne',
@@ -307,7 +307,7 @@ export const useFindOne = <T extends EntityType>(
 export const useFindOneOrFail = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOneOrFailOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOneOrFailOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'findOneOrFail',
@@ -325,7 +325,7 @@ export const useFindOneOrFail = <T extends EntityType>(
 export const useFind = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOptions'>, InstanceType<T>[]>(EntityType, 'find', [], options);
 
 /**
@@ -338,7 +338,7 @@ export const useFind = <T extends EntityType>(
 export const useFindByCursor = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findByCursorOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findByCursorOptions'>, InstanceType<T>[]>(
     EntityType,
     'findByCursor',
@@ -356,7 +356,7 @@ export const useFindByCursor = <T extends EntityType>(
 export const useFindAll = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findAllOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findAllOptions'>, InstanceType<T>[]>(EntityType, 'findAll', [], options);
 
 /**
@@ -369,7 +369,7 @@ export const useFindAll = <T extends EntityType>(
 export const useCount = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'countOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'countOptions'>, number>(EntityType, 'count', 0, options);
 
 /*
@@ -385,7 +385,7 @@ export const useCount = <T extends EntityType>(
  *
  * @example
  * ```typescript
- * // 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
+ * // 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 AiaoRxResource）
  * const friends = useGraphNeighbors(User, {
  *   entityId: 'user-1',
  *   direction: 'out',
@@ -397,7 +397,7 @@ export const useCount = <T extends EntityType>(
 export const useGraphNeighbors = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findNeighborsOptions'>>
-): RxDBResource<GraphQueryResult<NeighborResult<T>>> =>
+): AiaoRxResource<GraphQueryResult<NeighborResult<T>>> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findNeighborsOptions'>, GraphQueryResult<NeighborResult<T>>>(
     EntityType,
     'findNeighbors$',
@@ -415,7 +415,7 @@ export const useGraphNeighbors = <T extends GraphEntityType>(
 export const useCountNeighbors = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findNeighborsOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findNeighborsOptions'>, number>(EntityType, 'countNeighbors$', 0, options);
 
 /**
@@ -427,7 +427,7 @@ export const useCountNeighbors = <T extends GraphEntityType>(
  *
  * @example
  * ```typescript
- * // 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
+ * // 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 AiaoRxResource）
  * const paths = useGraphPaths(User, {
  *   fromId: 'user-1',
  *   toId: 'user-2',
@@ -439,7 +439,7 @@ export const useCountNeighbors = <T extends GraphEntityType>(
 export const useGraphPaths = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findPathsOptions'>>
-): RxDBResource<GraphQueryResult<GraphPath<T>>> =>
+): AiaoRxResource<GraphQueryResult<GraphPath<T>>> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findPathsOptions'>, GraphQueryResult<GraphPath<T>>>(
     EntityType,
     'findPaths$',

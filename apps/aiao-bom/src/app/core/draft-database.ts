@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { firstValueFrom } from 'rxjs';
 import { parseImport } from './draft';
 import type { DraftCommit, DraftState } from './types';
@@ -16,18 +16,18 @@ class DraftDocument extends EntityBase {
 }
 
 export async function openDraftDatabase(datasetId: string) {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `aiao-bom-worktrees-${encodeURIComponent(datasetId)}`,
     entities: [DraftDocument],
     context: { userId: 'local-engineer' },
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  db.use(rxDBPluginHistory);
-  db.use(rxDBPluginWorkingTree);
+  db.use(aiaoRxPluginHistory);
+  db.use(aiaoRxPluginWorkingTree);
   db.adapter(
     'wa-sqlite',
     database =>
-      new RxDBAdapterWaSqlite(database, {
+      new AiaoRxAdapterWaSqlite(database, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         worker: false,

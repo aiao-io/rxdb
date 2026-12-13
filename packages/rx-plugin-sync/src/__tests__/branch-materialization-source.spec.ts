@@ -8,13 +8,13 @@
  */
 
 import {
+  AiaoRxSync,
   branchMaterializationPageFingerprint,
   createEntitySyncResolver,
   Entity,
   EntityBase,
   getEntityMetadata,
   RelationKind,
-  RxDBSync,
   SyncType,
   type BranchMaterializationIntent,
   type BranchMaterializationPage,
@@ -132,7 +132,7 @@ const createSource = (changes: RemoteChange[]) => {
   const verifyRemoteBackend = vi.fn(async () => undefined);
   const reportError = vi.fn();
   const sm = {
-    rxdb: {
+    rx: {
       config: { entities: [User, Tag], sync: { remote: { adapter: 'remote' } } },
       syncState: { reportError },
       ...noIdentityDeclared
@@ -185,21 +185,21 @@ const FULL_SYNC: SyncOptions = { type: SyncType.Full, local: { adapter: 'local' 
  * 同步记录表按 id 存取，`settle` 新建与更新的行都留在 `records` 里供断言。
  */
 const createFreezingSource = (remoteBackendId: string | null) => {
-  const records = new Map<string, RxDBSync>();
+  const records = new Map<string, AiaoRxSync>();
   const syncReader = {
     find: vi.fn(async (options: { where: { rules: Array<{ field: string; value: unknown }> } }) => {
       const id = options.where.rules.find(rule => rule.field === 'id')?.value;
       const record = typeof id === 'string' ? records.get(id) : undefined;
       return record ? [record] : [];
     }),
-    create: vi.fn(async (record: RxDBSync) => {
+    create: vi.fn(async (record: AiaoRxSync) => {
       records.set(record.id, record);
       return record;
     }),
-    update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(record, patch))
+    update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(record, patch))
   };
   const readers = {
-    getRepository: (EntityClass: unknown) => (EntityClass === RxDBSync ? syncReader : { find: async () => [] })
+    getRepository: (EntityClass: unknown) => (EntityClass === AiaoRxSync ? syncReader : { find: async () => [] })
   };
   const remote = {
     backendId: vi.fn(async (): Promise<string> => BACKEND),
@@ -207,10 +207,10 @@ const createFreezingSource = (remoteBackendId: string | null) => {
   };
   const sm = {
     remoteBackendId,
-    rxdb: {
+    rx: {
       config: { entities: [User, Tag], sync: FULL_SYNC },
       entitySync: createEntitySyncResolver(FULL_SYNC),
-      entityManager: { instantiate: () => Object.create(RxDBSync.prototype) as RxDBSync },
+      entityManager: { instantiate: () => Object.create(AiaoRxSync.prototype) as AiaoRxSync },
       ...noIdentityDeclared
     },
     verifyRemoteBackend: vi.fn(async () => undefined),
@@ -556,7 +556,7 @@ describe('同步插件的分支物化来源', () => {
       const reader = { find: async () => [] };
       const remote = { backendId: async () => BACKEND, getChangeCount: async () => ({ latestChangeId: 0 }) };
       const sm = {
-        rxdb: {
+        rx: {
           config: { entities: [User, Tag], sync: databaseSync },
           entitySync: createEntitySyncResolver(databaseSync, new Map([[getEntityMetadata(User), override]])),
           ...noIdentityDeclared
@@ -580,7 +580,7 @@ describe('同步插件的分支物化来源', () => {
       const reader = { find: async () => [] };
       const remote = { backendId: async () => BACKEND, getChangeCount: async () => ({ latestChangeId: 0 }) };
       const sm = {
-        rxdb: {
+        rx: {
           config: { entities: [MaterializeCard, Tag, MaterializeOwner], sync: FULL_SYNC },
           entitySync: createEntitySyncResolver(FULL_SYNC),
           ...noIdentityDeclared

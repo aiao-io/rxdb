@@ -1,10 +1,10 @@
 import {
+  AiaoRxError,
   compileCheckRuleGroup,
   conditionalUniqueIndexesOf,
   PropertyType,
   quoteSqlIdentifier,
   referencedCheckFields,
-  RxDBError,
   sqlBooleanLiteral,
   sqlStringLiteral,
   sqlTimestampLiteral,
@@ -25,7 +25,7 @@ const scalarOf = (value: unknown): string => {
   if (typeof value === 'string') return sqlStringLiteral(value);
   if (typeof value === 'boolean') return sqlBooleanLiteral(value);
   if (typeof value === 'bigint' || (typeof value === 'number' && Number.isFinite(value))) return String(value);
-  throw new RxDBError('条件唯一索引的谓词需要可比较的标量');
+  throw new AiaoRxError('条件唯一索引的谓词需要可比较的标量');
 };
 
 const sqlTypes = new Map<string, string>([
@@ -44,7 +44,7 @@ const readMatches = async (
   if (!rows.length) return [];
   const fields = referencedCheckFields({ name: 'conditional_unique', rule: predicate }).map(field => {
     const property = metadata.propertyMap.get(field);
-    if (!property) throw new RxDBError(`条件唯一索引引用了不存在的字段 ${field}`);
+    if (!property) throw new AiaoRxError(`条件唯一索引引用了不存在的字段 ${field}`);
     return { field, column: quoteSqlIdentifier(property.columnName), type: sqlTypes.get(property.type) ?? 'TEXT' };
   });
   const columns = fields.map(field => field.column);

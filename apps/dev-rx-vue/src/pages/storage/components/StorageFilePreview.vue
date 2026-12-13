@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { CodeEditor } from '@aiao/code-editor-vue';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { X } from '@lucide/vue';
 import { onUnmounted, ref, watch } from 'vue';
@@ -17,7 +17,7 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const loading = ref(false);
 const loadError = ref('');
 const content = ref<string | null>(null);
@@ -72,7 +72,7 @@ async function loadFileContent(entry: StorageBrowserItem) {
   fileType.value = 'unknown';
 
   try {
-    const blob = await rxdb.storage.read(entry.meta.id);
+    const blob = await rx.storage.read(entry.meta.id);
 
     if (currentEntryPath !== entryPath) {
       return;

@@ -25,9 +25,9 @@
  * `unenvelopePlaintextPatches` 都指向核心 / `@aiao/rx-adapter-encrypted` 的同一份实现，
  * 不是各写一遍。新增逻辑先问一句「这一格与方言有关吗」——无关的往那两处放。
  */
-import type { EntityData, EntityMetadata, RxDBEntityId, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
-import { orderExclusionUpdates, ordersWritesForExclusion, parseRxDBChangeKey } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxEntityId, EntityData, EntityMetadata, SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
+import { orderExclusionUpdates, ordersWritesForExclusion, parseAiaoRxChangeKey } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { generate_entity_insert_sql } from '../entity/insert_sql.js';
 import { update_sql } from '../entity/update_sql.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
@@ -44,7 +44,7 @@ import { unenvelopePlaintextPatches } from '../system/encrypt-patch.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 
 const decryptEntityDataForApply = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   entityData: EntityData
 ): Promise<EntityData> => {
@@ -55,7 +55,7 @@ const decryptEntityDataForApply = async (
   const { id, ...rest } = entityData;
   const plain = await unenvelopePlaintextPatches({
     entity: metadata,
-    primaryKeyString: id as RxDBEntityId,
+    primaryKeyString: id as AiaoRxEntityId,
     patch: rest,
     keyring
   });
@@ -83,11 +83,11 @@ export interface SwitchVersionChangeData {
  */
 export interface SwitchVersionSqlItem {
   metadata: EntityMetadata;
-  ids: Set<RxDBEntityId>;
+  ids: Set<AiaoRxEntityId>;
   statements: SqliteStatement[];
   selectStatements?: SqliteStatement[];
   successResults?: SqliteSuccessResult;
-  changes: Map<RxDBEntityId, SwitchVersionChangeData>;
+  changes: Map<AiaoRxEntityId, SwitchVersionChangeData>;
   /**
    * 更新项是否排在全部插入之前执行（声明了区间排他的实体，US-030 AC#14）。
    * 语句已按「收窄类在前」排好，见核心 `orderExclusionUpdates`。
@@ -104,7 +104,7 @@ export interface SwitchVersionSqlResult {
   updates: SwitchVersionSqlItem[];
 }
 
-type ChangesMap = Map<RxDBEntityId, SwitchVersionChangeData>;
+type ChangesMap = Map<AiaoRxEntityId, SwitchVersionChangeData>;
 
 const ensureChangesMap = (outer: Map<string, ChangesMap>, key: string): ChangesMap => {
   let changes = outer.get(key);
@@ -127,7 +127,7 @@ const placeholders = (count: number): string => Array.from({ length: count }, ()
 const buildSelectStatements = (
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet,
-  ids: Set<RxDBEntityId>
+  ids: Set<AiaoRxEntityId>
 ): SqliteStatement[] | undefined => {
   const tableName = quote_sql_identifier(get_table_name_by_metadata(metadata, tableSet));
   const statements = chunkBySqliteBindLimit(Array.from(ids)).map(params => ({
@@ -137,9 +137,9 @@ const buildSelectStatements = (
   return statements.length === 0 ? undefined : statements;
 };
 
-const getMetadata = (adapter: RxDBAdapterSqliteBase, key: string): EntityMetadata => {
+const getMetadata = (adapter: AiaoRxAdapterSqliteBase, key: string): EntityMetadata => {
   const [namespace, entityName] = key.split(':');
-  const metadata = adapter.rxdb.schemaManager.getEntityMetadata(entityName, namespace);
+  const metadata = adapter.rx.schemaManager.getEntityMetadata(entityName, namespace);
   if (!metadata) {
     throw new Error(`找不到 namespace=${namespace} entityName=${entityName} 对应的实体元数据`);
   }
@@ -179,7 +179,7 @@ export interface SwitchSqlOptions {
 }
 
 export const convertSwitchResultToSql = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   actions: SwitchVersionActions,
   options: SwitchSqlOptions = {}
 ): Promise<SwitchVersionSqlResult> => {
@@ -191,10 +191,10 @@ export const convertSwitchResultToSql = async (
     passthrough ? entityData : decryptEntityDataForApply(adapter, metadata, entityData);
   const result: SwitchVersionSqlResult = { deletes: [], inserts: [], updates: [] };
 
-  const deleteIdsByEntity = new Map<string, Set<RxDBEntityId>>();
+  const deleteIdsByEntity = new Map<string, Set<AiaoRxEntityId>>();
   const deleteChangesByEntity = new Map<string, ChangesMap>();
   for (const [entityKey, switchChange] of actions.deletes) {
-    const [namespace, entityName, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entityName, entityId] = parseAiaoRxChangeKey(entityKey);
     const key = `${namespace}:${entityName}`;
     const ids = deleteIdsByEntity.get(key);
     if (ids) ids.add(entityId);
@@ -227,7 +227,7 @@ export const convertSwitchResultToSql = async (
   const insertDataByEntity = new Map<string, EntityData[]>();
   const insertChangesByEntity = new Map<string, ChangesMap>();
   for (const [entityKey, switchChange] of actions.inserts) {
-    const [namespace, entityName, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entityName, entityId] = parseAiaoRxChangeKey(entityKey);
     const key = `${namespace}:${entityName}`;
     const entityData = { ...switchChange.patch, id: entityId };
     const entities = insertDataByEntity.get(key);
@@ -255,7 +255,7 @@ export const convertSwitchResultToSql = async (
       });
       statements.push(toSqliteStatement(statement));
     }
-    const ids = new Set(rawEntities.map(entity => entity['id'] as RxDBEntityId));
+    const ids = new Set(rawEntities.map(entity => entity['id'] as AiaoRxEntityId));
     const selectStatements = buildSelectStatements(metadata, tableSet, ids);
     result.inserts.push({
       metadata,
@@ -269,14 +269,14 @@ export const convertSwitchResultToSql = async (
   const updateDataByEntity = new Map<string, EntityData[]>();
   const updateChangesByEntity = new Map<string, ChangesMap>();
   for (const [entityKey, switchChange] of actions.updates) {
-    const [namespace, entityName, entityId] = parseRxDBChangeKey(entityKey);
+    const [namespace, entityName, entityId] = parseAiaoRxChangeKey(entityKey);
     const key = `${namespace}:${entityName}`;
     const entityData = { ...switchChange.patch, id: entityId };
     const entities = updateDataByEntity.get(key);
     if (entities) entities.push(entityData);
     else updateDataByEntity.set(key, [entityData]);
 
-    const metadata = adapter.rxdb.schemaManager.getEntityMetadata(entityName, namespace);
+    const metadata = adapter.rx.schemaManager.getEntityMetadata(entityName, namespace);
     const patch = copyChangeData(switchChange.patch);
     const inversePatch = copyChangeData(switchChange.inversePatch);
     if (metadata) {
@@ -302,10 +302,10 @@ export const convertSwitchResultToSql = async (
     const statements: SqliteStatement[] = [];
     // 只收真正写过的 id：被跳过的行没落过写，就不该被 SELECT 回来当成「更新过」再发事件、
     // 再回填身份缓存。changes 里多留的条目只是没人读，不影响 dispatch。
-    const ids = new Set<RxDBEntityId>();
+    const ids = new Set<AiaoRxEntityId>();
     // 声明了区间排他的实体：收窄类更新排最前，整组排到插入之前执行（US-030 AC#14）
     const orderedEntities = orderExclusionUpdates(metadata, rawEntities, entity =>
-      changes.get(entity['id'] as RxDBEntityId)
+      changes.get(entity['id'] as AiaoRxEntityId)
     );
     for (const rawEntity of orderedEntities) {
       const entityData = await prepareEntityData(metadata, rawEntity);
@@ -313,12 +313,12 @@ export const convertSwitchResultToSql = async (
       if (hasNoWritableColumn(metadata, patch)) continue;
       // 目标状态的 updatedAt（patch）与被替换状态的 updatedAt（inversePatch）都只是水位输入，
       // 真正写下去的是「此刻」——undo/redo 是新的写入，详见 getSwitchUpdatedAt。
-      const inversePatch = changes.get(id as RxDBEntityId)?.inversePatch;
+      const inversePatch = changes.get(id as AiaoRxEntityId)?.inversePatch;
       const updatedAt =
         metadata.propertyMap.has('updatedAt') ?
           getSwitchUpdatedAt([entityData['updatedAt'], inversePatch?.['updatedAt']])
         : undefined;
-      // **不要展开 adapter.rxdb.context。** update_sql 会读到的只有 userId，读到就把 updatedBy
+      // **不要展开 adapter.rx.context。** update_sql 会读到的只有 userId，读到就把 updatedBy
       // 盖成当前登录用户；而工作树的捕获早在这条 SQL 生成之前，就按调用方给的 patch 记好单元了。
       // 多盖的这一列是捕获侧永远看不见的净变化（updatedBy 属 tracked 列，不在
       // UNTRACKED_BOOKKEEPING_FIELDS 里），冷重放当场对不上。同文件的 INSERT 分支不展开，
@@ -331,7 +331,7 @@ export const convertSwitchResultToSql = async (
           })
         )
       );
-      ids.add(id as RxDBEntityId);
+      ids.add(id as AiaoRxEntityId);
     }
     if (statements.length === 0) continue;
     result.updates.push({

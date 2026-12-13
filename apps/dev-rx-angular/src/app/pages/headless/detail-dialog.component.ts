@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18nRuntime } from '@aiao/rx-i18n-angular';
 import { injectEntityDetail } from '@aiao/rx-model-angular/headless';
 import { type EntityDetailControllerOptions } from '@aiao/rx-model/headless';
@@ -97,7 +97,7 @@ import { FieldRowComponent } from './field-row.component';
 })
 export class DetailDialogComponent {
   readonly #i18n = useI18nRuntime();
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   /** 输入 signal 在组件实例化后才可读取：先用占位选项建立控制器，再由 effect 写入真实选项，控制器随之同步。 */
   readonly #options = signal<EntityDetailControllerOptions>({
     fields: [],
@@ -138,7 +138,7 @@ export class DetailDialogComponent {
             mode: 'create',
             tabs: detailTabs,
             i18n: this.#i18n,
-            data: createBlankArticle(this.#rxdb)
+            data: createBlankArticle(this.#rx)
           }
         : { fields: buildEditFields(this.#i18n), mode: 'edit', tabs: detailTabs, i18n: this.#i18n, entity: data.record }
       );

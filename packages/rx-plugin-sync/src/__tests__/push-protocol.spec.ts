@@ -1,11 +1,11 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
+  type IAiaoRxChange,
   type IRepository,
-  type IRxDBChange,
   type RemoteMergeResult,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SwitchVersionActions,
   SyncType,
   type TransactionExecutor,
@@ -28,7 +28,7 @@ type QueryOptions = {
 type LegacyMergeChanges = (
   actions: SwitchVersionActions,
   branchId?: string,
-  changes?: IRxDBChange[]
+  changes?: IAiaoRxChange[]
 ) => Promise<RemoteMergeResult>;
 interface RemoteAdapterStub {
   mergeChanges: LegacyMergeChanges;
@@ -36,16 +36,16 @@ interface RemoteAdapterStub {
 
 function createChange(
   id: number,
-  type: RxDBChange['type'],
-  patch: RxDBChange['patch'],
-  inversePatch: RxDBChange['inversePatch'],
+  type: AiaoRxChange['type'],
+  patch: AiaoRxChange['patch'],
+  inversePatch: AiaoRxChange['inversePatch'],
   entityId: string = '11111111-1111-1111-1111-111111111111'
-): RxDBChange {
-  const change = Object.create(RxDBChange.prototype) as RxDBChange;
+): AiaoRxChange {
+  const change = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
   change.id = id;
   change.namespace = 'public';
   change.entity = 'User';
-  change.entityId = entityId as RxDBChange['entityId'];
+  change.entityId = entityId as AiaoRxChange['entityId'];
   change.branchId = 'main';
   change.type = type;
   change.patch = patch;
@@ -58,8 +58,8 @@ function createChange(
   return change;
 }
 
-function createSyncRecord(): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   record.id = 'public:User:main';
   record.namespace = 'public';
   record.entity = 'User';
@@ -75,9 +75,9 @@ function createSyncRecord(): RxDBSync {
   return record;
 }
 
-function matchesRules(change: RxDBChange, rules: QueryRule[]): boolean {
+function matchesRules(change: AiaoRxChange, rules: QueryRule[]): boolean {
   return rules.every(rule => {
-    const value = change[rule.field as keyof RxDBChange];
+    const value = change[rule.field as keyof AiaoRxChange];
     if (rule.operator === '=') return value === rule.value;
     if (rule.operator === '>') return typeof value === 'number' && typeof rule.value === 'number' && value > rule.value;
     if (rule.operator === '<=')
@@ -87,16 +87,16 @@ function matchesRules(change: RxDBChange, rules: QueryRule[]): boolean {
   });
 }
 
-function createSyncManager(localChanges: RxDBChange[], remoteAdapter: RemoteAdapterStub) {
+function createSyncManager(localChanges: AiaoRxChange[], remoteAdapter: RemoteAdapterStub) {
   const syncRecord = createSyncRecord();
   const syncRepo = {
     find: vi.fn(async () => [syncRecord]),
-    create: vi.fn(async (record: RxDBSync) => record),
-    update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => {
+    create: vi.fn(async (record: AiaoRxSync) => record),
+    update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => {
       Object.assign(record, patch);
       return record;
     })
-  } as unknown as IRepository<typeof RxDBSync>;
+  } as unknown as IRepository<typeof AiaoRxSync>;
 
   const changeRepo = {
     find: vi.fn(async (options?: QueryOptions) => {
@@ -104,15 +104,15 @@ function createSyncManager(localChanges: RxDBChange[], remoteAdapter: RemoteAdap
       const result = localChanges.filter(change => matchesRules(change, rules));
       return options?.orderBy?.[0]?.sort === 'desc' ? [...result].reverse() : result;
     })
-  } as unknown as IRepository<typeof RxDBChange>;
+  } as unknown as IRepository<typeof AiaoRxChange>;
 
   const branchRepo = createBranchRepositoryStub();
-  const saveMany = vi.fn(async (changes: RxDBChange[]) => changes);
+  const saveMany = vi.fn(async (changes: AiaoRxChange[]) => changes);
   const localAdapter = {
     getRepository: vi.fn((entityType: unknown) => {
-      if (entityType === RxDBSync) return syncRepo;
-      if (entityType === RxDBChange) return changeRepo;
-      if (entityType === RxDBBranch) return branchRepo;
+      if (entityType === AiaoRxSync) return syncRepo;
+      if (entityType === AiaoRxChange) return changeRepo;
+      if (entityType === AiaoRxBranch) return branchRepo;
       throw new Error('Unexpected repository request');
     }),
     saveMany
@@ -128,7 +128,7 @@ function createSyncManager(localChanges: RxDBChange[], remoteAdapter: RemoteAdap
   Object.assign(localAdapter, { transaction });
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver({
         type: SyncType.Full,
         local: { adapter: 'local' },

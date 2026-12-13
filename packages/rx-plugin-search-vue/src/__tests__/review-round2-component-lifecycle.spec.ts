@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
+  AiaoRxPluginSearch,
   createSearchHandle,
-  RxDBPluginSearch,
   SearchExecutionError,
   SearchUnsupportedAdapterError,
   type SearchHandle,
@@ -333,7 +333,7 @@ describe('第二轮收尾：Vue 真实组件与搜索所有权', () => {
   });
 
   it('真实 AiaoRX 缺少插件或插件未连接时显式失败，不返回假空态', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: 'review-round2-search-vue-prerequisite',
       entities: [],
       multiInstance: false,
@@ -343,7 +343,7 @@ describe('第二轮收尾：Vue 真实组件与搜索所有权', () => {
     try {
       expect(database.search).toBeUndefined();
       expect(() => scope.run(() => useSearch(database))).toThrow(TypeError);
-      const plugin = new RxDBPluginSearch(database);
+      const plugin = new AiaoRxPluginSearch(database);
       expect(() => scope.run(() => useSearch(plugin))).toThrow(/not installed/);
     } finally {
       scope.stop();
@@ -352,14 +352,14 @@ describe('第二轮收尾：Vue 真实组件与搜索所有权', () => {
   });
 
   it('真实插件在不支持的 backend 上创建失败，早于组件 setup 与假句柄', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: 'review-round2-search-vue-unsupported',
       entities: [],
       multiInstance: false,
       sync: { type: SyncType.None, local: { adapter: 'http' } }
     });
     try {
-      expect(() => new RxDBPluginSearch(database)).toThrow(SearchUnsupportedAdapterError);
+      expect(() => new AiaoRxPluginSearch(database)).toThrow(SearchUnsupportedAdapterError);
       expect(database.search).toBeUndefined();
     } finally {
       await database.disconnectAll();

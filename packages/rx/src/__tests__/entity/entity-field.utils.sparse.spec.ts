@@ -5,6 +5,7 @@
  * `undefined` 的数组；`JSON.stringify` 又把空位写成 `null`，同一个解析器随后拒绝自己的序列化结果。
  */
 import { describe, expect, it } from 'vitest';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   describeEntityFields,
   ENTITY_FIELDS_DTO_VERSION,
@@ -15,7 +16,6 @@ import { validateFieldValue } from '../../entity/entity-value.utils.js';
 import { EntityMetadataOptions, PropertyType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import { RxDBError } from '../../RxDBError.js';
 import { ARTICLE_METADATA, FIELD_RESOLVER } from '../fixtures/field-descriptor-entities.js';
 
 interface LooseDto {
@@ -39,7 +39,7 @@ describe('parseEntityFieldsDescriptor：稀疏数组', () => {
   it('fields 只有空位时显式失败，点名空位下标', () => {
     const input = { dtoVersion: ENTITY_FIELDS_DTO_VERSION, entity: 'Test', namespace: 'public', fields: new Array(1) };
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
     expect(() => parseEntityFieldsDescriptor(input)).toThrow('$.fields[0]');
   });
 
@@ -63,8 +63,8 @@ describe('parseEntityFieldsDescriptor：稀疏数组', () => {
   it('显式 null / undefined 元素照旧失败，合法空数组与完整描述照旧通过', () => {
     const base = { dtoVersion: ENTITY_FIELDS_DTO_VERSION, entity: 'Test', namespace: 'public' };
 
-    expect(() => parseEntityFieldsDescriptor({ ...base, fields: [null] })).toThrow(RxDBError);
-    expect(() => parseEntityFieldsDescriptor({ ...base, fields: [undefined] })).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor({ ...base, fields: [null] })).toThrow(AiaoRxError);
+    expect(() => parseEntityFieldsDescriptor({ ...base, fields: [undefined] })).toThrow(AiaoRxError);
     expect(parseEntityFieldsDescriptor({ ...base, fields: [] }).fields).toEqual([]);
 
     const parsed = parseEntityFieldsDescriptor(wireOf());

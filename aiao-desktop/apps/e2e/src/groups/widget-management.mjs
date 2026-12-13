@@ -164,7 +164,7 @@ export const widgetManagement = {
     await expect(gallery).toHaveCount(0);
     checks.doneExitsEditMode = doneExited && escExited;
 
-    /* 刷新后可见性与顺序保留（RxDB 异步恢复，poll 到落定）。 */
+    /* 刷新后可见性与顺序保留（AiaoRx 异步恢复，poll 到落定）。 */
     await page.reload();
     await expect(page.locator('#desktop')).toBeVisible();
     await expect(slots).toHaveCount(3);

@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, type RxDBBranch, type RxDBChange } from '@aiao/rx';
+import { getAiaoRxEntityIdentityKey, type AiaoRxBranch, type AiaoRxChange } from '@aiao/rx';
 import type { SwitchBranchActionReaders } from '../../switch-branch-actions.js';
 
 /** 夹具里的实体都挂在这一个命名空间与实体名下。 */
@@ -187,7 +187,7 @@ export class MemoryBranchHistory {
         find: async options =>
           query(this.#branches, { ...options, limit: options.limit ?? 100 } as unknown as QueryOptions).map(row => ({
             ...row
-          })) as unknown as RxDBBranch[]
+          })) as unknown as AiaoRxBranch[]
       },
       changeRepository: {
         find: async options =>
@@ -195,14 +195,14 @@ export class MemoryBranchHistory {
             ...row,
             patch: row.patch && { ...row.patch },
             inversePatch: row.inversePatch && { ...row.inversePatch }
-          })) as unknown as RxDBChange[]
+          })) as unknown as AiaoRxChange[]
       }
     };
   }
 
-  /** 夹具实体在折叠结果里的键（与 `getRxDBChangeKey` 同形）。 */
+  /** 夹具实体在折叠结果里的键（与 `getAiaoRxChangeKey` 同形）。 */
   static keyOf(entityId: string): string {
-    return `${MEMORY_NAMESPACE}:${MEMORY_ENTITY}:${getRxDBEntityIdentityKey(entityId)}`;
+    return `${MEMORY_NAMESPACE}:${MEMORY_ENTITY}:${getAiaoRxEntityIdentityKey(entityId)}`;
   }
 
   #push(

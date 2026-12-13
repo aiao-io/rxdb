@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { GEO_ENTITY_BASE, GEO_REPOSITORY, GeoRepositoryGenerator } from './helpers/fixture-repository-generator.js';
 
-const createGenerator = (entityName: string): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const createGenerator = (entityName: string): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
   generator.addEntity({
     extends: [GEO_ENTITY_BASE],
@@ -15,7 +15,7 @@ const createGenerator = (entityName: string): RxDBClientGenerator => {
   return generator;
 };
 
-const getDeclarationText = (generator: RxDBClientGenerator): string =>
+const getDeclarationText = (generator: AiaoRxClientGenerator): string =>
   generator
     .getSourceFiles()
     .find(file => file.getFilePath().endsWith('.d.ts'))!

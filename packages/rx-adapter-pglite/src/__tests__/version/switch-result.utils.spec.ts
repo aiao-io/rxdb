@@ -1,8 +1,8 @@
-import { RxDB, type SwitchVersionActions, type SwitchVersionChange, SyncType } from '@aiao/rx';
+import { AiaoRx, type SwitchVersionActions, type SwitchVersionChange, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';
 
 /**
@@ -14,11 +14,11 @@ const change = (patch: object | null, inversePatch: object | null = null): Switc
 });
 
 describe('switch-result.utils', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       context: { userId: 'userId' },
       dbName: 'switch-test-db-pglite',
       entities: [Todo],
@@ -32,13 +32,13 @@ describe('switch-result.utils', () => {
     db.adapter(
       'pglite',
       async db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   describe('convertSwitchResultToSql', () => {
@@ -260,7 +260,7 @@ describe('switch-result.utils', () => {
       // 建库时 context.userId 是 'userId'。工作树在这条 SQL 生成之前就记下了调用方的 patch；
       // 适配器此刻再盖一列 updatedBy，业务行就多出一列捕获侧永远看不见的净变化 ——
       // updatedBy 是 tracked 列（不在 UNTRACKED_BOOKKEEPING_FIELDS 里），冷重放当场对不上。
-      // 这条钉的是「别往回加」：sqlite-core 的同名文件曾经展开过 rxdb.context，就是这个缺陷。
+      // 这条钉的是「别往回加」：sqlite-core 的同名文件曾经展开过 rx.context，就是这个缺陷。
       expect(result.updates[0].sql).not.toContain('updatedBy');
       expect(result.updates[0].sql).not.toContain("'userId'");
     });

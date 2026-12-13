@@ -1,4 +1,4 @@
-import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 import { describe, expect, it, vi } from 'vitest';
 import { GENERATOR_DEMOS, generateSourceState } from './generator-state';
 
@@ -34,7 +34,7 @@ describe('generateSourceState', () => {
   });
 
   it('exposes generator failures', () => {
-    vi.spyOn(RxDBClientGenerator.prototype, 'exec').mockImplementationOnce(() => {
+    vi.spyOn(AiaoRxClientGenerator.prototype, 'exec').mockImplementationOnce(() => {
       throw new Error('generation failed');
     });
 

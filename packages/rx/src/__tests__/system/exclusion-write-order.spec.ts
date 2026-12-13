@@ -7,9 +7,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { Entity, EntityBase, PropertyType, SyncType, type EntityType, type RxDBMutationsMap } from '../../index.js';
+import { AiaoRx } from '../../AiaoRx.js';
+import { Entity, EntityBase, PropertyType, SyncType, type AiaoRxMutationsMap, type EntityType } from '../../index.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
 import {
   isExclusionNarrowingUpdate,
   orderExclusionUpdates,
@@ -52,14 +52,14 @@ const occurrence = getEntityMetadata(WriteOrderOccurrence);
 const plain = getEntityMetadata(WriteOrderPlain);
 
 // 只借它的 entityManager 造带状态的实体，不连接
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'exclusion-write-order',
   entities: [WriteOrderOccurrence, WriteOrderPlain],
   sync: { local: { adapter: 'local' }, type: SyncType.None }
 });
-rxdb.init();
-const makeOccurrence = (): WriteOrderOccurrence => rxdb.entityManager.instantiate(WriteOrderOccurrence);
-const makePlain = (): WriteOrderPlain => rxdb.entityManager.instantiate(WriteOrderPlain);
+rx.init();
+const makeOccurrence = (): WriteOrderOccurrence => rx.entityManager.instantiate(WriteOrderOccurrence);
+const makePlain = (): WriteOrderPlain => rx.entityManager.instantiate(WriteOrderPlain);
 const day = (n: number): Date => new Date(Date.UTC(2026, 0, n));
 
 describe('isExclusionNarrowingUpdate', () => {
@@ -102,14 +102,14 @@ describe('orderExclusionUpdates', () => {
 });
 
 describe('planMutationWrites', () => {
-  const mutationsOf = (entries: Partial<Record<keyof RxDBMutationsMap, [EntityType, object[]][]>>) =>
+  const mutationsOf = (entries: Partial<Record<keyof AiaoRxMutationsMap, [EntityType, object[]][]>>) =>
     ({
       create: new Map((entries.create ?? []).map(([type, list]) => [type, new Set(list)])),
       update: new Map((entries.update ?? []).map(([type, list]) => [type, new Set(list)])),
       remove: new Map((entries.remove ?? []).map(([type, list]) => [type, new Set(list)]))
-    }) as unknown as RxDBMutationsMap;
+    }) as unknown as AiaoRxMutationsMap;
 
-  const describeSteps = (mutations: RxDBMutationsMap) =>
+  const describeSteps = (mutations: AiaoRxMutationsMap) =>
     planMutationWrites(mutations).map(step => `${step.kind}:${getEntityMetadata(step.EntityType).name}`);
 
   it('没有区间排他的实体：插入 → 更新 → 删除（原顺序）', () => {

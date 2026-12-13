@@ -1,9 +1,9 @@
-import type { HistoryItem, RxDBChange } from '@aiao/rx';
+import type { AiaoRxChange, HistoryItem } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { describeChange, describeHistoryItem, pageOfHistoryItem } from './history-describe';
 
-const change = (type: RxDBChange['type'], entity: string) => ({ type, entity }) as RxDBChange;
-const item = (...changes: RxDBChange[]) => ({ changes }) as HistoryItem;
+const change = (type: AiaoRxChange['type'], entity: string) => ({ type, entity }) as AiaoRxChange;
+const item = (...changes: AiaoRxChange[]) => ({ changes }) as HistoryItem;
 
 describe('describeChange / describeHistoryItem', () => {
   it('一条变更说成「操作 + 实体的中文叫法」', () => {

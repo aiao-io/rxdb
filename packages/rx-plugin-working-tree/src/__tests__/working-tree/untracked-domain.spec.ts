@@ -406,7 +406,7 @@ describe('命名空间限定 — 同名不同 namespace 的两个实体各判各
   });
 
   it('裸名不撞车时照常解析 —— 挂载点 4 只有实体名', () => {
-    // `upsertMany('ProductCache', …)` 这条路上没有命名空间可传（`RxDBAdapter` 的契约里就没有），
+    // `upsertMany('ProductCache', …)` 这条路上没有命名空间可传（`AiaoRxAdapter` 的契约里就没有），
     // 而全库只有一个 `ProductCache`。此时裸名必须解析得出来，否则缓存表的批量写会被当成业务写。
     const view = domain();
 

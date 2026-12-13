@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
 import {
@@ -100,7 +100,7 @@ import { getErrorMessage } from './error-message';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BranchManager {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
 
   // P2-4：这两个原先是 `model()`。`model()` 表示"这是一个可被父组件双向绑定的输入"，
   // 会在组件公共 API 上多出 `$switching` / `$switchingChange` 两个契约。
@@ -119,7 +119,7 @@ export class BranchManager {
   // 模板无法区分两者。用 `null` 显式表达"没有"，撞上仓库"无 fallback 兜底"的铁律。
   readonly activeBranch = computed(() => this.branches.value().find(b => b.activated)?.id ?? null);
 
-  readonly branches = useFindAll(RxDBBranch, {
+  readonly branches = useFindAll(AiaoRxBranch, {
     where: {
       combinator: 'and',
       rules: []
@@ -185,7 +185,7 @@ export class BranchManager {
     this.$creating.set(true);
     this.$branchError.set(null);
     try {
-      await this.#rxdb.versionManager.createBranch(normalizedName);
+      await this.#rx.versionManager.createBranch(normalizedName);
       this.$branchName.set('');
       this.closePopover();
     } catch (error) {
@@ -200,7 +200,7 @@ export class BranchManager {
     this.$switching.set(true);
     this.$branchError.set(null);
     try {
-      await this.#rxdb.versionManager.switchBranch(branch);
+      await this.#rx.versionManager.switchBranch(branch);
     } catch (error) {
       this.$branchError.set(`切换分支失败：${getErrorMessage(error, '未知错误')}`);
     } finally {

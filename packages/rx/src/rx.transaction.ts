@@ -1,8 +1,8 @@
 import {
+  AiaoRxEvent,
+  AiaoRxEventMap,
   isCrossTabEvent,
   REMOTE_ENTITY_INVALIDATED_EVENT,
-  RxDBEvent,
-  RxDBEventMap,
   type TransactionBeginEvent,
   type TransactionCommitEvent,
   type TransactionRollbackEvent
@@ -60,18 +60,18 @@ export function runIsolated<T>(items: Iterable<T>, fn: (item: T) => void): void 
  * 可能还开着，走 `dispatchEvent` 会把刚放行的事件重新塞进它的队列。
  *
  * 同一事件内的监听器**不做隔离**：第一个抛错就中断，后面的不再调用。这是普通事件的
- * 既定契约（见 `RxDB.spec.ts`「普通事件监听器抛错时应该保持 fail-fast」），与项目
+ * 既定契约（见 `AiaoRx.spec.ts`「普通事件监听器抛错时应该保持 fail-fast」），与项目
  * 「暴露问题而不是兜底」的原则一致 —— 继续调用后续监听器等于替出错方兜底。
  * 需要跨项隔离的只有「批量」语义：事务事件的监听器列表、以及提交/回滚排空队列时的
  * 事件之间，那两处由调用点自己包 {@link runIsolated}。
  */
 export function emitEvent(
-  event_map: Map<keyof RxDBEventMap, Set<EventListener<RxDBEvent>>>,
+  event_map: Map<keyof AiaoRxEventMap, Set<EventListener<AiaoRxEvent>>>,
   listenerThis: unknown,
-  event: RxDBEvent
+  event: AiaoRxEvent
 ): void {
   // 快照理由同 dispatchEvent
-  const listeners = event_map.get(event.type as keyof RxDBEventMap) ?? new Set<EventListener<RxDBEvent>>();
+  const listeners = event_map.get(event.type as keyof AiaoRxEventMap) ?? new Set<EventListener<AiaoRxEvent>>();
   Array.from(listeners).forEach(listener => listener.call(listenerThis, event));
 }
 
@@ -88,7 +88,7 @@ export function handleTransactionBegin(stack: TransactionContext[], event: Trans
 /** 事务结束，发送**本事务**期间记录的实体事件 */
 export function handleTransactionCommit(
   stack: TransactionContext[],
-  event_map: Map<keyof RxDBEventMap, Set<EventListener<RxDBEvent>>>,
+  event_map: Map<keyof AiaoRxEventMap, Set<EventListener<AiaoRxEvent>>>,
   listenerThis: unknown,
   event: TransactionCommitEvent
 ): void {
@@ -113,14 +113,14 @@ export function handleTransactionCommit(
  * 两个来源，同一个理由 —— 它们的因果不在本次事务里，回滚撤不掉已经发生的事实：
  * - 他 tab 的变更（{@link isCrossTabEvent}）：别处**已经成功提交**的写入；
  * - 远端实体失效（`REMOTE_ENTITY_INVALIDATED`）：宿主推送通道报来的后端变更。
- *   它由 `RxDB.invalidateRemoteEntity` 走 `dispatchEvent` 发出，事务期间同样被排队；
+ *   它由 `AiaoRx.invalidateRemoteEntity` 走 `dispatchEvent` 发出，事务期间同样被排队；
  *   随回滚丢掉的话 `QueryCache` 的同步记忆永远不会失效，表现是这台机器直到下次
  *   全量刷新都还显示旧值，而现场看起来与那次失败的本地写入毫无关系。
  *
  * 不并进 {@link isCrossTabEvent}：那个谓词还有第二个消费方（网关的防回声），把远端失效
  * 算成「来自其他 tab」会让它跟着被拦下二次广播 —— 而失效事件本来就不跨 tab 转发。
  */
-const survivesRollback = (event: RxDBEvent): boolean =>
+const survivesRollback = (event: AiaoRxEvent): boolean =>
   isCrossTabEvent(event) || event.type === REMOTE_ENTITY_INVALIDATED_EVENT;
 
 /**
@@ -132,7 +132,7 @@ const survivesRollback = (event: RxDBEvent): boolean =>
  */
 export function handleTransactionRollback(
   stack: TransactionContext[],
-  event_map: Map<keyof RxDBEventMap, Set<EventListener<RxDBEvent>>>,
+  event_map: Map<keyof AiaoRxEventMap, Set<EventListener<AiaoRxEvent>>>,
   listenerThis: unknown,
   event: TransactionRollbackEvent
 ): void {

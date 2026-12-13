@@ -10,11 +10,11 @@ import {
   takeUntil,
   tap
 } from 'rxjs';
+import { AiaoRx } from '../AiaoRx.js';
 import type { EntityStaticType, EntityType } from '../entity/entity.interface.js';
 import query_entity_type_dependencies from '../query/entity_type_dependencies.js';
 import { isRule, isRuleGroup } from '../query/query-matching.utils.js';
-import type { RxDBEntityLocalEventData } from '../rx-events.js';
-import { RxDB } from '../RxDB.js';
+import type { AiaoRxEntityLocalEventData } from '../rx-events.js';
 import { Fingerprint } from './fingerprint.utils.js';
 import type { RuleGroup } from './query.interface.js';
 import { QueryOptions } from './QueryManager.interface.js';
@@ -56,9 +56,9 @@ export interface QueryTaskOptions<T extends EntityType, RT> {
   entityType: T;
 
   /**
-   * RxDB 实例
+   * AiaoRx 实例
    */
-  rxdb: RxDB;
+  rx: AiaoRx;
 
   /**
    * 依赖的实体类型映射
@@ -78,7 +78,7 @@ export interface QueryTaskOptions<T extends EntityType, RT> {
   /**
    * 序列化函数
    */
-  serialize: (data: RxDBEntityLocalEventData<T>) => InstanceType<T>;
+  serialize: (data: AiaoRxEntityLocalEventData<T>) => InstanceType<T>;
 
   /**
    * 清理函数
@@ -176,10 +176,10 @@ export class QueryTask<T extends EntityType, RT = unknown> {
    * 是**两套还原语义**——本函数走的是 `createEntityRef`，认实体缓存，同一 id 还是同一个对象；
    * 手搓一份 `Object.assign` 出来的实例绕过缓存，于是同一行在不同查询里成了两个对象。
    */
-  readonly serialize!: (data: RxDBEntityLocalEventData<T>) => InstanceType<T>;
+  readonly serialize!: (data: AiaoRxEntityLocalEventData<T>) => InstanceType<T>;
   readonly cacheKey!: string;
   readonly entityType!: T;
-  readonly rxdb!: RxDB;
+  readonly rx!: AiaoRx;
   /**
    * 是否把查询结果按实体或实体数组自动缓存
    */
@@ -263,7 +263,7 @@ export class QueryTask<T extends EntityType, RT = unknown> {
     this.runner = opt.runner;
     this.cacheKey = opt.cacheKey;
     this.entityType = opt.entityType;
-    this.rxdb = opt.rxdb;
+    this.rx = opt.rx;
     this.depEntityTypeMap = opt.depEntityTypeMap;
     this.serialize = opt.serialize;
     this.onClean = opt.onClean;
@@ -324,7 +324,7 @@ export class QueryTask<T extends EntityType, RT = unknown> {
 
     // 分析查询依赖的实体类型
     if (isDeepRuleGroup<InstanceType<T>>(where)) {
-      query_entity_type_dependencies(this.rxdb, where, this.entityType, this.relationEntityTypes);
+      query_entity_type_dependencies(this.rx, where, this.entityType, this.relationEntityTypes);
     }
     // 插件可在首次订阅前追加不来自 where 的物理依赖（例如图边表）。无 where 时也必须计数。
     this.relationEntityTypes.forEach(EntityType => {

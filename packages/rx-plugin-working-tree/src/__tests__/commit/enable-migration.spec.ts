@@ -35,12 +35,12 @@
 import type { EntityManager } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   AmbiguousActiveBranchError,
   getEntityMetadata,
   getSystemEntityNames,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
@@ -51,7 +51,7 @@ import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import { Commit } from '../../commit/commit.entity.js';
 import { BranchNotMaterializableError, runEnableMigration } from '../../commit/enable-migration.js';
 import { SYSTEM_COMMIT_MESSAGES } from '../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
   WorkingTreeActivationState
@@ -66,15 +66,15 @@ const MIGRATION_OPERATION_ID = '00000000-0000-4000-8000-0000000000cc';
 const REF_TABLE = getEntityMetadata(CommitBranchRef).tableName;
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-enable-migration-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -93,8 +93,8 @@ interface Scene {
   readonly entityManager: EntityManager;
   /** `runEnableMigration()` 要的写上下文；baseline 不带变更单元，at-rest 断言在这条路径上恒为 no-op */
   readonly context: CommitWriteContext;
-  readonly branches: RxDBBranch[];
-  readonly changes: RxDBChange[];
+  readonly branches: AiaoRxBranch[];
+  readonly changes: AiaoRxChange[];
   refOf(branchId: string): CommitBranchRef;
 }
 
@@ -114,7 +114,7 @@ function createScene(branchSpecs: readonly BranchSpec[], changeIds: readonly num
   });
 
   const branches = branchSpecs.map(spec => {
-    const branch = entityManager.instantiate(RxDBBranch);
+    const branch = entityManager.instantiate(AiaoRxBranch);
     branch.id = spec.id;
     branch.activated = spec.activated ?? false;
     branch.activeKey = branch.activated ? ACTIVE_BRANCH_KEY : null;
@@ -124,16 +124,16 @@ function createScene(branchSpecs: readonly BranchSpec[], changeIds: readonly num
     branch.fromChangeId = spec.fromChangeId ?? null;
     return branch;
   });
-  probe.seed(RxDBBranch, branches);
+  probe.seed(AiaoRxBranch, branches);
 
   const changes = changeIds.map(id => {
-    const change = entityManager.instantiate(RxDBChange);
+    const change = entityManager.instantiate(AiaoRxChange);
     change.id = id;
     change.branchId = branchSpecs[0].id;
     change.type = 'UPDATE';
     return change;
   });
-  probe.seed(RxDBChange, changes);
+  probe.seed(AiaoRxChange, changes);
 
   const refs = branches.map((branch, index) => {
     const ref = entityManager.instantiate(CommitBranchRef);
@@ -277,7 +277,7 @@ describe('保留既有状态（FR-021）', () => {
     await run(scene);
 
     // undo/redo 与 restoreEntity 仍然靠它（FR-018/019）；删掉等于把既有能力换成新能力。
-    const after = (scene.probe.rowsOf(RxDBChange) as RxDBChange[]).map(change => ({
+    const after = (scene.probe.rowsOf(AiaoRxChange) as AiaoRxChange[]).map(change => ({
       id: change.id,
       type: change.type
     }));
@@ -434,7 +434,7 @@ describe('replay 起点由 active 基数决定，不猜（FR-048）', () => {
 
     await run(scene);
 
-    const created = (scene.probe.rowsOf(RxDBBranch) as RxDBBranch[]).find(branch => branch.id === 'main');
+    const created = (scene.probe.rowsOf(AiaoRxBranch) as AiaoRxBranch[]).find(branch => branch.id === 'main');
     // 恢复目标必须确定：挑现成的 feature-1 比建 main「聪明」，但那是替用户做一次分支切换。
     expect({ activated: created?.activated, activeKey: created?.activeKey, local: created?.local }).toEqual({
       activated: true,

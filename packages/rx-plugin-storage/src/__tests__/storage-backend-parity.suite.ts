@@ -16,7 +16,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StorageFilesystem } from '../filesystem/storage-filesystem.js';
 import { ObjectUrlRegistry } from '../object-url.js';
-import type { RxdbFileStorage, RxDBStoragePluginOptions } from '../storage.service.js';
+import type { AiaoRxFileStorage, AiaoRxStoragePluginOptions } from '../storage.service.js';
 import { createService, FakeStorageFileMeta } from './fixtures/memory-storage.js';
 
 /**
@@ -32,7 +32,7 @@ export interface ParityBackend {
   /** 该后端要求的 `sync.local.adapter`；桌面后端据此判定是否允许启用（AC#9）。 */
   readonly localAdapterName: string;
   /** 准备后端并返回插件选项。 */
-  setup(): Promise<RxDBStoragePluginOptions>;
+  setup(): Promise<AiaoRxStoragePluginOptions>;
   /** 回收后端占用的会话与临时目录。 */
   teardown(): Promise<void>;
   /** 另开一个独立的接缝实例，用于绕过 service 制造孤立文件。 */
@@ -68,13 +68,13 @@ const textFile = (name: string, content: string): File => new File([content], na
  */
 export function storageBackendParitySuite(backend: ParityBackend): void {
   describe(`storage 行为一致性（${backend.name} 后端）`, () => {
-    let options: RxDBStoragePluginOptions;
-    const started: RxdbFileStorage[] = [];
+    let options: AiaoRxStoragePluginOptions;
+    const started: AiaoRxFileStorage[] = [];
 
     /** 造一个接在当前后端上的 service，并登记到 afterEach 的回收表里。 */
     const makeService = (
       objectUrls: ObjectUrlRegistry = new ObjectUrlRegistry(() => 'blob:x', vi.fn())
-    ): { service: RxdbFileStorage } => {
+    ): { service: AiaoRxFileStorage } => {
       const built = createService(options, objectUrls, FakeStorageFileMeta, backend.localAdapterName);
       started.push(built.service);
       return built;
@@ -152,7 +152,7 @@ export function storageBackendParitySuite(backend: ParityBackend): void {
       await service.upload(textFile('b.txt', 'b'), { path: '/docs' });
       await service.upload(textFile('c.txt', 'c'), { path: '/docs/deep' });
 
-      const paths = async (listOptions?: Parameters<RxdbFileStorage['list']>[0]) =>
+      const paths = async (listOptions?: Parameters<AiaoRxFileStorage['list']>[0]) =>
         (await service.list(listOptions)).map(meta => meta.opfsPath);
 
       await expect(paths()).resolves.toEqual(['a.txt', 'docs/b.txt', 'docs/deep/c.txt']);

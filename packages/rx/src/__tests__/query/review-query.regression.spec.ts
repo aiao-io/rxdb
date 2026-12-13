@@ -6,12 +6,12 @@ import mergeRemove from '../../query/merge_remove.js';
 import mergeUpdate from '../../query/merge_update.js';
 import { QueryTask } from '../../repository/QueryTask.js';
 import type {
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData
 } from '../../rx-events.js';
 import { compactChanges } from '../../sync-contract/compact-changes.js';
-import type { IRxDBChange } from '../../system/system.interface.js';
+import type { IAiaoRxChange } from '../../system/system.interface.js';
 import { createHarnessQueryTask, type HarnessTaskOptions } from '../../testing/query-task-harness.js';
 
 class ReviewEntity {
@@ -24,7 +24,7 @@ const update = (
   id: string,
   patch: Record<string, unknown>,
   inversePatch: Record<string, unknown>
-): RxDBEntityLocalUpdatedEventData<typeof ReviewEntity> => ({
+): AiaoRxEntityLocalUpdatedEventData<typeof ReviewEntity> => ({
   type: 'UPDATE',
   namespace: 'review',
   entity: 'ReviewEntity',
@@ -34,7 +34,7 @@ const update = (
   patch: { id, ...patch },
   inversePatch: { id, ...inversePatch }
 });
-const remove = (id: string): RxDBEntityLocalRemovedEventData<typeof ReviewEntity> => ({
+const remove = (id: string): AiaoRxEntityLocalRemovedEventData<typeof ReviewEntity> => ({
   type: 'DELETE',
   namespace: 'review',
   entity: 'ReviewEntity',
@@ -45,7 +45,7 @@ const remove = (id: string): RxDBEntityLocalRemovedEventData<typeof ReviewEntity
   inversePatch: { id }
 });
 
-const create = (id: string): RxDBEntityLocalCreatedEventData<typeof ReviewEntity> => ({
+const create = (id: string): AiaoRxEntityLocalCreatedEventData<typeof ReviewEntity> => ({
   type: 'INSERT',
   namespace: 'review',
   entity: 'ReviewEntity',
@@ -260,7 +260,7 @@ describe('review query regression probes', () => {
       entityId: 'a',
       createdAt: new Date(0),
       updatedAt: new Date(0)
-    })) as IRxDBChange[];
+    })) as IAiaoRxChange[];
     const actions = compactChanges(changes);
     expect(actions.deletes.size).toBe(1);
   });

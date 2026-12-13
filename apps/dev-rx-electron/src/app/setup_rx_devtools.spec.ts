@@ -2,7 +2,7 @@
  * Electron 渲染进程侧 DevTools provider 装配（US-908 AC#2）。
  *
  * @remarks
- * 只验装配层的一件事：**主窗口刷新时 host 文件会话被释放**。它与 RxDB 无关，却只会以
+ * 只验装配层的一件事：**主窗口刷新时 host 文件会话被释放**。它与 AiaoRx 无关，却只会以
  * 「用过一阵子之后上传卡住」的形态暴露——泄掉的会话还攥着路径锁，而那把锁没有超时能解开。
  *
  * 判据取 host 侧的 `openSessionCount`，而不是「`dispose()` 被调用过」：后者在「调了但 host
@@ -86,7 +86,7 @@ describe('createDesktopDevToolsProviders', () => {
 
   beforeEach(async () => {
     workspace = mkdtempSync(join(tmpdir(), 'electron-devtools-providers-'));
-    // 真实运行里这层由 storage 插件建出来（`rootDir` 同一个常量）；这里没有 RxDB，自己补上，
+    // 真实运行里这层由 storage 插件建出来（`rootDir` 同一个常量）；这里没有 AiaoRx，自己补上，
     // 否则 `list([])` 会以 ENOENT 失败，测到的就不是会话生命周期了。
     mkdirSync(join(workspace, DESKTOP_STORAGE_DIRECTORY, DESKTOP_STORAGE_ROOT_DIR), { recursive: true });
     bridge = createDesktopFileBridge({ resolveStorageRoot: createStorageRootResolver(workspace) });
@@ -119,7 +119,7 @@ describe('createDesktopDevToolsProviders', () => {
   });
 
   it('装配时不读 storage：快照来源延迟到 capture 那一刻', () => {
-    // `rxdb.storage` 要等 `connect()` 才挂上。装配期就读的话，快照拿到的是一个还没连上的
+    // `rx.storage` 要等 `connect()` 才挂上。装配期就读的话，快照拿到的是一个还没连上的
     // storage——而那条错误只会在有人翻诊断快照时才出现。`neverCalledStorage` 一被调用就抛。
     expect(() => createDesktopDevToolsProviders({ transport, getStorage: neverCalledStorage })).not.toThrow();
   });

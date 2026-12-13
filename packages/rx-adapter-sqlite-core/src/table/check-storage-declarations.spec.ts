@@ -2,26 +2,26 @@
  * @fileoverview SQLite 生成列漂移的前缀契约：库里任何 `gc_` 列都归漂移检查管，不论是不是生成列。
  *
  * 用 mock 执行器喂建表 SQL 文本与 `PRAGMA table_xinfo` 行，走 `check_entity_constraints_sqlite` 的完整路径，
- * 断言最终的 {@link RxDBConstraintDriftError}：未声明的同前缀列算多余，声明了却是普通列的算定义不符。
+ * 断言最终的 {@link AiaoRxConstraintDriftError}：未声明的同前缀列算多余，声明了却是普通列的算定义不符。
  */
 
 import {
+  AiaoRx,
+  AiaoRxConstraintDriftError,
   compileGeneratedColumn,
   Entity,
   EntityBase,
   generatedColumnsOf,
   getEntityMetadata,
   PropertyType,
-  RxDB,
-  RxDBConstraintDriftError,
   SyncType,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
 import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { assertOo1Static, type Oo1Static } from '../oo1-types.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import { check_entity_constraints_sqlite } from './check-entity-constraints.js';
@@ -141,13 +141,13 @@ const generatedDefinition = (): string => {
 
 type CatalogExecutor = { execute(sql: string, bindings?: unknown[]): Promise<SqliteSuccessResult> };
 
-const driftOf = async (executor: CatalogExecutor, entity: EntityType): Promise<RxDBConstraintDriftError> => {
+const driftOf = async (executor: CatalogExecutor, entity: EntityType): Promise<AiaoRxConstraintDriftError> => {
   const error = await check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [entity]).then(
     () => undefined,
     (reason: unknown) => reason
   );
-  expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-  return error as RxDBConstraintDriftError;
+  expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+  return error as AiaoRxConstraintDriftError;
 };
 
 describe('SQLite 生成列漂移：gc_ 前缀列全部纳入比对', () => {
@@ -256,13 +256,13 @@ const openEngine = async (): Promise<CatalogEngine> => {
 describe('SQLite 生成列漂移：真实引擎目录', () => {
   it('主表与两个检出位各自建立高级索引，重复目录检查并隔离缺失及定义漂移', async () => {
     const engine = await openEngine();
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'storage-index-worktree',
       entities: [DriftIndexedRow],
       sync: { type: SyncType.None, local: { adapter: 'noop' } }
     });
-    rxdb.schemaManager.init();
-    const adapter = { rxdb } as unknown as RxDBAdapterSqliteBase;
+    rx.schemaManager.init();
+    const adapter = { rx } as unknown as AiaoRxAdapterSqliteBase;
     const metadata = getEntityMetadata(DriftIndexedRow);
     const tableSets = [
       WorktreeTableSet.MAIN,
@@ -299,7 +299,7 @@ describe('SQLite 生成列漂移：真实引擎目录', () => {
       });
     } finally {
       engine.close();
-      await rxdb.destroy();
+      await rx.destroy();
     }
   });
 

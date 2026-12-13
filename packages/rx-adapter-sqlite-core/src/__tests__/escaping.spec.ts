@@ -1,27 +1,27 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   type EntityType,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   transitionMetadata,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import { generate_entity_delete_sql } from '../entity/delete_sql.js';
 import { generate_entity_insert_sql } from '../entity/insert_sql.js';
 import { update_sql } from '../entity/update_sql.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 import { create_table_sql } from '../table/create_table_sql.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
 import { generate_table_trigger_sql } from '../table/trigger_sql.js';
 
-class EscapingTestAdapter extends RxDBAdapterSqliteBase {
+class EscapingTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-escaping-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -30,13 +30,13 @@ class EscapingTestAdapter extends RxDBAdapterSqliteBase {
 }
 
 const createAdapter = (entities: EntityType[]): EscapingTestAdapter => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'sqlite-core-escaping',
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new EscapingTestAdapter(rxdb);
+  rx.schemaManager.init();
+  return new EscapingTestAdapter(rx);
 };
 
 const identifierMetadata = transitionMetadata({

@@ -1,8 +1,8 @@
-import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, AiaoRxBranch, AiaoRxChange, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 /**
@@ -14,8 +14,8 @@ import { cleanup_db, generateDbName } from '../test-utils.js';
  * `mergeBranch()` 返回值与合并后的数据。
  */
 describe('分支对比与合并预览（US-312）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   const allTodos = () => adapter.getRepository(Todo).find({ where: { combinator: 'and', rules: [] } });
 
@@ -24,7 +24,7 @@ describe('分支对比与合并预览（US-312）', () => {
 
   const countChanges = async () =>
     (
-      await adapter.getRepository(RxDBChange).find({
+      await adapter.getRepository(AiaoRxChange).find({
         where: { combinator: 'and', rules: [] },
         limit: Number.MAX_SAFE_INTEGER
       })
@@ -32,7 +32,7 @@ describe('分支对比与合并预览（US-312）', () => {
 
   const activeBranch = async () =>
     (
-      await adapter.getRepository(RxDBBranch).find({
+      await adapter.getRepository(AiaoRxBranch).find({
         where: { combinator: 'and', rules: [{ field: 'activated', operator: '=', value: true }] },
         limit: 1
       })
@@ -46,38 +46,38 @@ describe('分支对比与合并预览（US-312）', () => {
   };
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterEach(async () => await cleanup_db(adapter));
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('compareBranches 不切换就给出两侧差异，与切到两边各读一次的数据一致；不写任何东西', async () => {
     const kept = await saveTodo('kept');
     const removed = await saveTodo('removed');
-    await rxdb.versionManager.createBranch('feature');
-    await rxdb.versionManager.switchBranch('feature');
+    await rx.versionManager.createBranch('feature');
+    await rx.versionManager.switchBranch('feature');
     kept.title = 'kept-on-feature';
     await kept.save();
     await removed.remove();
     const added = await saveTodo('added-on-feature');
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     kept.completed = true;
     await kept.save();
 
     const changesBefore = await countChanges();
-    const comparison = await rxdb.versionManager.compareBranches('main', 'feature');
+    const comparison = await rx.versionManager.compareBranches('main', 'feature');
     expect(await countChanges()).toBe(changesBefore);
     expect(await activeBranch()).toBe('main');
 
@@ -97,9 +97,9 @@ describe('分支对比与合并预览（US-312）', () => {
 
     // 判定基准：切到 feature 读到的数据
     const mainTitles = await titlesById();
-    await rxdb.versionManager.switchBranch('feature');
+    await rx.versionManager.switchBranch('feature');
     const featureTitles = await titlesById();
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     expect([...featureTitles.keys()].filter(id => !mainTitles.has(id))).toEqual([added.id]);
     expect([...mainTitles.keys()].filter(id => !featureTitles.has(id))).toEqual([removed.id]);
     expect(featureTitles.get(kept.id)).toBe('kept-on-feature');
@@ -109,8 +109,8 @@ describe('分支对比与合并预览（US-312）', () => {
     it(`previewMerge（${strategy}）的 merged 与条目和随后真合并的结果一致；预览本身不写任何东西`, async () => {
       const edited = await saveTodo('edited');
       const untouched = await saveTodo('untouched');
-      await rxdb.versionManager.createBranch('feature');
-      await rxdb.versionManager.switchBranch('feature');
+      await rx.versionManager.createBranch('feature');
+      await rx.versionManager.switchBranch('feature');
       edited.title = 'edited-on-feature';
       await edited.save();
       const fresh = await saveTodo('fresh');
@@ -118,12 +118,12 @@ describe('分支对比与合并预览（US-312）', () => {
       await fresh.save();
       const ghost = await saveTodo('ghost');
       await ghost.remove();
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
       untouched.title = 'main-only';
       await untouched.save();
 
       const changesBefore = await countChanges();
-      const preview = await rxdb.versionManager.previewMerge('feature', { strategy });
+      const preview = await rx.versionManager.previewMerge('feature', { strategy });
       expect(await countChanges()).toBe(changesBefore);
       expect(await activeBranch()).toBe('main');
 
@@ -137,7 +137,7 @@ describe('分支对比与合并预览（US-312）', () => {
         ])
       );
 
-      const result = await rxdb.versionManager.mergeBranch('feature', { strategy });
+      const result = await rx.versionManager.mergeBranch('feature', { strategy });
       expect(preview.merged).toBe(result.merged);
       const titles = await titlesById();
       for (const entry of preview.entries) {
@@ -152,8 +152,8 @@ describe('分支对比与合并预览（US-312）', () => {
     const deletedOnFeature = await saveTodo('deleted-on-feature');
     const deletedOnMain = await saveTodo('deleted-on-main');
     const statusOnly = await saveTodo('status-only');
-    await rxdb.versionManager.createBranch('feature');
-    await rxdb.versionManager.switchBranch('feature');
+    await rx.versionManager.createBranch('feature');
+    await rx.versionManager.switchBranch('feature');
     both.title = 'from-feature';
     await both.save();
     await deletedOnFeature.remove();
@@ -161,7 +161,7 @@ describe('分支对比与合并预览（US-312）', () => {
     await deletedOnMain.save();
     statusOnly.title = 'title-from-feature';
     await statusOnly.save();
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     both.title = 'from-main';
     await both.save();
     deletedOnFeature.title = 'edited-on-main';
@@ -170,7 +170,7 @@ describe('分支对比与合并预览（US-312）', () => {
     statusOnly.completed = true;
     await statusOnly.save();
 
-    const preview = await rxdb.versionManager.previewMerge('feature');
+    const preview = await rx.versionManager.previewMerge('feature');
     const conflicts = new Map(preview.entries.map(entry => [entry.entityId, entry.conflict]));
     expect(conflicts.get(both.id)).toEqual({ kind: 'overwrite', fields: ['title'] });
     expect(conflicts.get(deletedOnFeature.id)).toEqual({ kind: 'delete_edited', fields: ['title'] });
@@ -179,7 +179,7 @@ describe('分支对比与合并预览（US-312）', () => {
     expect(conflicts.get(statusOnly.id)).toBeNull();
     expect(preview.entries.find(entry => entry.entityId === both.id)?.inversePatch?.['title']).toBe('from-main');
 
-    await rxdb.versionManager.mergeBranch('feature');
+    await rx.versionManager.mergeBranch('feature');
     const titles = await titlesById();
     expect(titles.get(both.id)).toBe('from-feature');
     expect(titles.has(deletedOnFeature.id)).toBe(false);

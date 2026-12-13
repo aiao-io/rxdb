@@ -1,13 +1,13 @@
 /**
  * @fileoverview RWS-009：真实 Entity + 真实 IndexedDB + 真实 BroadcastChannel 的集成门禁
  *
- * 本包原有的两个 spec 把 `./workspace-store.js`、`idb-keyval` 与整个 RxDB/EntityManager
+ * 本包原有的两个 spec 把 `./workspace-store.js`、`idb-keyval` 与整个 AiaoRx/EntityManager
  * 全部 mock 掉，`newEventData()` 每次现造一个 patch 对象 —— 于是这几件事在测试里
  * **根本表达不出来**：实体 Proxy 的写穿透、`patch` 与缓存的对象身份、IndexedDB 的
  * 结构化克隆与 versionchange、BroadcastChannel 的真实跨 tab 克隆，以及
- * `RxDB.init()` 自己建的内建实体会不会被当成用户草稿。
+ * `AiaoRx.init()` 自己建的内建实体会不会被当成用户草稿。
  *
- * 这里用真实 `RxDB` + 真实 `@Entity` + 真浏览器 IndexedDB 建立集成层。
+ * 这里用真实 `AiaoRx` + 真实 `@Entity` + 真浏览器 IndexedDB 建立集成层。
  * 只跑在 `nx test-browser rx-plugin-workspace`（`VITEST_BROWSER=true`）里。
  *
  * 实体定义**故意写在 spec 内**：`package.json` 的 `files` 会发布 `src`，
@@ -15,11 +15,11 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxBranch,
   Entity,
   EntityBase,
   PropertyType,
-  RxDB,
-  RxDBBranch,
   SyncType,
   WorktreeTableSet,
   WorktreeTableSetMismatchError,
@@ -27,15 +27,15 @@ import {
   type TransactionExecutor,
   type UUID
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  RxDBPluginWorkspace,
-  rxDBPluginWorkspace,
+  AiaoRxPluginWorkspace,
+  aiaoRxPluginWorkspace,
   WorkspaceFlushError,
   type WorkspaceCacheEntry,
   type WorkspaceCacheId
-} from '../RxDBPluginWorkspace.js';
+} from '../AiaoRxPluginWorkspace.js';
 
 interface DraftMeta {
   labels: string[];
@@ -52,9 +52,9 @@ interface DraftLike {
 /**
  * 每套夹具一个**全新的实体类**。
  *
- * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `RxDB` 之后再 `new`
+ * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `AiaoRx` 之后再 `new`
  * 会直接抛 `Entity 'Draft' is registered with multiple AiaoRX instances` ——
- * 「刷新」「跨 tab」这类需要两套 RxDB 的用例只能各用各的类。
+ * 「刷新」「跨 tab」这类需要两套 AiaoRx 的用例只能各用各的类。
  * 元数据里的 `namespace:name` 保持一致，恢复路径的 `getEntityType()` 才认得出来。
  */
 const defineDraft = () => {
@@ -95,7 +95,7 @@ const defineNote = () => {
 /**
  * 每个用例一套全新的 dbName。
  *
- * 长度必须掐死：真正送进 `open_v2()` 的是 `${rxdb.config.dbName}.sqlite`，上限 **56 字符**
+ * 长度必须掐死：真正送进 `open_v2()` 的是 `${rx.config.dbName}.sqlite`，上限 **56 字符**
  * （SQLite 的 `nPathname + 8 > mxPathname` 检查，wa-sqlite 的 `mxPathname = 64`）。
  * 而 `config.dbName` 会被核心追加 `@<schema 版本>` 后缀，所以调用方能用的预算是
  * `49 - 后缀长度`。超出只抛不带任何信息的 `Error: sqlite3_open_v2`（见 TRIAGE「新增发现」）。
@@ -105,30 +105,30 @@ const nextDbName = (): string => `ws_it_${crypto.randomUUID().slice(0, 8)}`;
 interface Harness {
   Draft: ReturnType<typeof defineDraft>;
   Note: ReturnType<typeof defineNote>;
-  adapter: RxDBAdapterWaSqlite;
+  adapter: AiaoRxAdapterWaSqlite;
   /** 真正的 IndexedDB 库名 —— 带核心追加的版本后缀，不等于传进去的 dbName。 */
   idbName: string;
-  rxdb: RxDB;
-  workspace: RxDBPluginWorkspace;
+  rx: AiaoRx;
+  workspace: AiaoRxPluginWorkspace;
 }
 
-/** 建一套真实 RxDB：wa-sqlite 走纯内存 VFS，workspace 走真实 IndexedDB。 */
+/** 建一套真实 AiaoRx：wa-sqlite 走纯内存 VFS，workspace 走真实 IndexedDB。 */
 const createHarness = async (dbName: string, options?: { autoSave?: boolean }): Promise<Harness> => {
   const Draft = defineDraft();
   const Note = defineNote();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     entities: [Draft, Note],
     sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
   });
 
-  rxdb.use(rxDBPluginWorkspace, { autoSave: options?.autoSave ?? true });
-  rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
+  rx.use(aiaoRxPluginWorkspace, { autoSave: options?.autoSave ?? true });
+  rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
 
-  const adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-  rxdb.init();
+  const adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+  rx.init();
 
-  return { Draft, Note, adapter, idbName: rxdb.config.dbName, rxdb, workspace: rxdb.workspace };
+  return { Draft, Note, adapter, idbName: rx.config.dbName, rx, workspace: rx.workspace };
 };
 
 /** 直接读真实 IndexedDB，绕开插件自身的内存缓存 —— 断言「到底落盘了什么」。 */
@@ -199,8 +199,8 @@ const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0
 /** BroadcastChannel 的投递跨 agent，比 microtask 慢一档。 */
 const nextTick = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 20));
 
-/** 只看本用例自己的实体 —— `RxDB.init()` 会往同一个缓存里塞内建的 `rxdb:RxDBBranch:main`。 */
-const drafts = (workspace: RxDBPluginWorkspace): WorkspaceCacheEntry[] =>
+/** 只看本用例自己的实体 —— `AiaoRx.init()` 会往同一个缓存里塞内建的 `rxdb:RxDBBranch:main`。 */
+const drafts = (workspace: AiaoRxPluginWorkspace): WorkspaceCacheEntry[] =>
   workspace.list().filter(entry => entry.namespace === 'ws_it');
 
 const cacheIdOf = (draft: DraftLike): WorkspaceCacheId => `ws_it:Draft:${draft.id}`;
@@ -223,14 +223,14 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
    * 拆卸路径必须和真实断连完全一致。
    */
   const closeHarness = async (harness: Harness): Promise<void> => {
-    await harness.rxdb.disconnectAll();
+    await harness.rx.disconnectAll();
     const index = opened.indexOf(harness);
     if (index >= 0) opened.splice(index, 1);
   };
 
   afterEach(async () => {
     for (const harness of opened.splice(0)) {
-      await harness.rxdb.disconnectAll();
+      await harness.rx.disconnectAll();
       harness.adapter.cleanAllCache();
     }
     for (const idbName of createdDbs) await deleteDb(idbName);
@@ -360,7 +360,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await second.workspace.ready;
       expect(drafts(second.workspace)).toHaveLength(1);
 
-      const restored = second.rxdb.entityManager.getEntityRef(second.Draft, draftId) as DraftLike | undefined;
+      const restored = second.rx.entityManager.getEntityRef(second.Draft, draftId) as DraftLike | undefined;
       expect(restored).toBeTruthy();
 
       restored!.title = 'v2';
@@ -452,7 +452,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       expect(restored[0].data['dueAt']).toBeInstanceOf(Date);
       expect((restored[0].data['dueAt'] as Date).toISOString()).toBe(dueAt.toISOString());
       // 恢复不只是内存：实体引用也重建了，应用刷新后能直接拿到草稿
-      expect(second.rxdb.entityManager.getEntityRef(second.Draft, draft.id)).toBeTruthy();
+      expect(second.rx.entityManager.getEntityRef(second.Draft, draft.id)).toBeTruthy();
     });
 
     it('坏记录只登记不删除，同库的合法草稿照常恢复', async () => {
@@ -506,7 +506,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
   describe('跨 tab（真实 BroadcastChannel）', () => {
     it('合法 add / remove 会同步进缓存并落盘，非法消息一律丢弃', async () => {
       const dbName = nextDbName();
-      const { Draft, idbName, rxdb, workspace } = await open(dbName);
+      const { Draft, idbName, rx, workspace } = await open(dbName);
       await workspace.ready;
 
       const channel = new BroadcastChannel(`${idbName}_workspace_sync`);
@@ -539,7 +539,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await workspace.flush();
       expect((await readStore(idbName)).get(cacheId)?.['title']).toBe('另一个 tab 的第二次编辑');
       // 跨 tab 的 add 也建了实体引用
-      expect(rxdb.entityManager.getEntityRef(Draft, remoteId as UUID)).toBeTruthy();
+      expect(rx.entityManager.getEntityRef(Draft, remoteId as UUID)).toBeTruthy();
 
       // 形状非法：null / 缺 clientId / cacheId 段数不对 / 假 UUID / data.id 与 cacheId 不一致
       const bogusId = crypto.randomUUID();
@@ -686,7 +686,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
     });
 
     it('NEW 派发前赋上不可克隆字段时隔离广播失败', async () => {
-      const { Draft, rxdb, workspace } = await open(nextDbName(), { autoSave: false });
+      const { Draft, rx, workspace } = await open(nextDbName(), { autoSave: false });
       await workspace.ready;
 
       // `entity-manager.ts` 的 `nextMicroTask(...)` 返回值被丢弃，回调抛出 = 无人接管的
@@ -701,7 +701,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       try {
         // workspace 的监听器先注册，探针排在它后面 —— 用来观察派发链是否被截断。
         const probed: unknown[] = [];
-        rxdb.addEventListener('ENTITY_LOCAL_NEW', event => probed.push(event));
+        rx.addEventListener('ENTITY_LOCAL_NEW', event => probed.push(event));
 
         // 时序是关键：构造函数里 `EntityStatus` 会 `structuredClone({...target})` 建基线，
         // 所以「构造时就带函数」是同步 fail-fast，反而安全。而 proxy 的 set 拦截**不克隆**，
@@ -762,7 +762,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
      */
     const openCheckout = async (harness: Harness, tableSet: WorktreeTableSet): Promise<void> => {
       await harness.adapter.transaction(async (executor: TransactionExecutor) => {
-        const branch = harness.rxdb.entityManager.createEntityRef(RxDBBranch, {
+        const branch = harness.rx.entityManager.createEntityRef(AiaoRxBranch, {
           id: 'ws-feature',
           activated: false,
           activeKey: tableSet.holderKey,
@@ -770,7 +770,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
           local: true,
           remote: false
         } as never);
-        await executor.getRepository(RxDBBranch).create(branch);
+        await executor.getRepository(AiaoRxBranch).create(branch);
         await harness.adapter.createWorktreeTableSet(executor, tableSet, {
           branchId: 'ws-feature',
           actions: { inserts: new Map(), updates: new Map(), deletes: new Map() }
@@ -778,11 +778,11 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       }, false);
     };
 
-    const titles = (workspace: RxDBPluginWorkspace) => drafts(workspace).map(entry => entry.data['title']);
+    const titles = (workspace: AiaoRxPluginWorkspace) => drafts(workspace).map(entry => entry.data['title']);
 
     it('检出位上的草稿存在带后缀的键下；挂回主检出位看不到它，再挂上原样恢复', async () => {
       const harness = await open(nextDbName());
-      const { Draft, idbName, rxdb, workspace } = harness;
+      const { Draft, idbName, rx, workspace } = harness;
       await workspace.ready;
       const tableSet = WorktreeTableSet.of('wt_ws', [Draft]);
       await openCheckout(harness, tableSet);
@@ -791,7 +791,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await settle();
       await workspace.flush();
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       await workspace.ready;
       expect(titles(workspace)).toEqual([]);
 
@@ -804,18 +804,18 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       expect(stored.has(`wt_ws:${cacheIdOf(checkoutDraft)}`)).toBe(true);
       expect(stored.has(cacheIdOf(checkoutDraft))).toBe(false);
 
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       await workspace.ready;
       expect(titles(workspace)).toEqual(['主检出位上的']);
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       await workspace.ready;
       expect(titles(workspace)).toEqual(['检出位里的']);
     });
 
     it('换挂之前的实体对象存不进另一套表；在挂着的那套表上恢复出来的草稿照常存', async () => {
       const harness = await open(nextDbName());
-      const { Draft, rxdb, workspace } = harness;
+      const { Draft, rx, workspace } = harness;
       await workspace.ready;
       const tableSet = WorktreeTableSet.of('wt_ws', [Draft]);
       await openCheckout(harness, tableSet);
@@ -823,16 +823,16 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await settle();
       await workspace.flush();
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       await workspace.ready;
       await expect((stale as unknown as { save(): Promise<unknown> }).save()).rejects.toBeInstanceOf(
         WorktreeTableSetMismatchError
       );
 
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       await workspace.ready;
       const [restored] = drafts(workspace);
-      const draft = rxdb.entityManager.getEntityRef(Draft, restored.id) as unknown as { save(): Promise<unknown> };
+      const draft = rx.entityManager.getEntityRef(Draft, restored.id) as unknown as { save(): Promise<unknown> };
       await draft.save();
       // 草稿由适配器按变更行异步派出的 CREATE 收尾
       await expect.poll(() => titles(workspace)).toEqual([]);
@@ -842,14 +842,14 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
     // 两条草稿的公开主键相同，必须各落各的键，主表集那条挂回去还在。
     it('换挂 ready 之前在检出位上新建同 UUID 的草稿：两个分区各落各的键，挂回主检出位恢复主表集那条', async () => {
       const harness = await open(nextDbName(), { autoSave: false });
-      const { Draft, idbName, rxdb, workspace } = harness;
+      const { Draft, idbName, rx, workspace } = harness;
       await workspace.ready;
       const tableSet = WorktreeTableSet.of('wt_ws', [Draft]);
       await openCheckout(harness, tableSet);
       const mainDraft = new Draft({ title: '主检出位上没存的' });
       await settle();
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       new Draft({ id: mainDraft.id, title: '检出位上同 UUID 的' });
       await workspace.ready;
       await workspace.flush();
@@ -858,14 +858,14 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       expect(stored.get(cacheIdOf(mainDraft))?.['title']).toBe('主检出位上没存的');
       expect(stored.get(`wt_ws:${cacheIdOf(mainDraft)}`)?.['title']).toBe('检出位上同 UUID 的');
 
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       await workspace.ready;
       expect(titles(workspace)).toEqual(['主检出位上没存的']);
     });
 
     it('主检出位上排着删除、换挂 ready 之前在检出位上新建同 UUID：主表集那条照删，检出位那条照存', async () => {
       const harness = await open(nextDbName(), { autoSave: false });
-      const { Draft, idbName, rxdb, workspace } = harness;
+      const { Draft, idbName, rx, workspace } = harness;
       await workspace.ready;
       const tableSet = WorktreeTableSet.of('wt_ws', [Draft]);
       await openCheckout(harness, tableSet);
@@ -874,7 +874,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       await workspace.flush();
       expect(workspace.discard(cacheIdOf(mainDraft))).toBe(true);
 
-      await rxdb.mountWorktreeTableSet(tableSet);
+      await rx.mountWorktreeTableSet(tableSet);
       new Draft({ id: mainDraft.id, title: '检出位上同 UUID 的' });
       await workspace.ready;
       await workspace.flush();
@@ -883,7 +883,7 @@ describe('RWS-009 真实 Entity / IndexedDB / BroadcastChannel 集成', () => {
       expect(stored.has(cacheIdOf(mainDraft))).toBe(false);
       expect(stored.get(`wt_ws:${cacheIdOf(mainDraft)}`)?.['title']).toBe('检出位上同 UUID 的');
 
-      await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+      await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       await workspace.ready;
       expect(titles(workspace)).toEqual([]);
     });

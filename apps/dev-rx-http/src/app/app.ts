@@ -1,5 +1,5 @@
-import { REMOTE_ENTITY_INVALIDATED_EVENT, RxDB } from '@aiao/rx';
-import type { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { AiaoRx, REMOTE_ENTITY_INVALIDATED_EVENT } from '@aiao/rx';
+import type { AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
 import { useFind, useSyncState } from '@aiao/rx-angular';
 import { JsonPipe } from '@angular/common';
 import {
@@ -80,18 +80,18 @@ const TAB_KEY_MOVES: Record<string, ((index: number, count: number) => number) |
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #destroyRef = inject(DestroyRef);
 
   /**
    * HTTP 适配器实例，`ngOnInit` 里解析出来，是通知开关唯一的落点。
    *
    * @remarks
-   * 走 `rxdb.getAdapter('http')` 而不是从 `setup_rx_http.ts` 导出一个模块级单例：
-   * 那个文件已经有一份 `rxdb` 单例了，再加一份 adapter 单例，两者的生命周期迟早分叉。
+   * 走 `rx.getAdapter('http')` 而不是从 `setup_rx_http.ts` 导出一个模块级单例：
+   * 那个文件已经有一份 `rx` 单例了，再加一份 adapter 单例，两者的生命周期迟早分叉。
    * `getAdapter` 自带实例缓存，问多少次都是同一个。
    */
-  #httpAdapter: RxDBAdapterHttp | undefined;
+  #httpAdapter: AiaoRxAdapterHttp | undefined;
 
   /**
    * 列表查询完成过几轮 QueryCache 增量同步。
@@ -308,7 +308,7 @@ export class App implements OnInit {
    * @remarks
    * 初值取自 `?changefeed=`（见 `demo-config.ts`：**默认开**），但它只是初值——
    * 面板上的 checkbox 之后可以随时翻，不刷页。真正的状态在适配器那边
-   * （`RxDBAdapterHttp.changeFeedEnabled`），这个 signal 只是它给模板用的镜像，
+   * （`AiaoRxAdapterHttp.changeFeedEnabled`），这个 signal 只是它给模板用的镜像，
    * 每次翻转都从适配器回读，不自己算。连接本身通没通看 {@link $feedBadge}。
    */
   readonly $changeFeedOn = signal(resolveChangeFeedEnabled(typeof location === 'undefined' ? '' : location.search));
@@ -401,10 +401,8 @@ export class App implements OnInit {
     // 无条件挂：关掉通道时这个事件本来就一条都不会来，而「挂了监听但一条没来」
     // 正是 AC#23 那条对照用例要看到的现象。
     const countInvalidation = (): void => this.$invalidations.update(count => count + 1);
-    this.#rxdb.addEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, countInvalidation);
-    this.#destroyRef.onDestroy(() =>
-      this.#rxdb.removeEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, countInvalidation)
-    );
+    this.#rx.addEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, countInvalidation);
+    this.#destroyRef.onDestroy(() => this.#rx.removeEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, countInvalidation));
 
     void this.#resolveHttpAdapter();
     void this.refreshControl();
@@ -675,14 +673,14 @@ export class App implements OnInit {
   /**
    * 本机 `clientId`，用来标记「这次数据变更是我发起的」。
    *
-   * @returns `RxDB.init()` 之前是 `undefined`——那时也没人点得到那两个按钮
+   * @returns `AiaoRx.init()` 之前是 `undefined`——那时也没人点得到那两个按钮
    *
    * @remarks
    * 不为「万一没有」编一个假值：缺了这个头，后端只是广播一条不含 `clientId` 的通知，
    * 本页顶多多查一次。编一个假的反而会让别的页面把这次变更误判成自己发起的而丢弃它。
    */
   #clientId(): string | undefined {
-    const clientId = this.#rxdb.context.clientId;
+    const clientId = this.#rx.context.clientId;
     return typeof clientId === 'string' ? clientId : undefined;
   }
 
@@ -695,7 +693,7 @@ export class App implements OnInit {
    * 两处哪天分叉了，面板会当场显示错的那个，而不是安静地骗人。
    */
   async #resolveHttpAdapter(): Promise<void> {
-    const adapter = await this.#rxdb.getAdapter('http');
+    const adapter = await this.#rx.getAdapter('http');
     this.#httpAdapter = adapter;
     this.$changeFeedOn.set(adapter.changeFeedEnabled);
   }
@@ -704,7 +702,7 @@ export class App implements OnInit {
   async #refreshTotal(where: RecipeRuleGroup): Promise<void> {
     // `connect()` 是幂等的：适配器在 `provideAppInitializer` 里早就连上了，
     // 这里命中的是 `#connect_promise_map` 里那条已 resolve 的 Promise，不会重连。
-    const local = await this.#rxdb.connect('wa-sqlite');
+    const local = await this.#rx.connect('wa-sqlite');
     this.$cachedTotal.set(await local.getRepository(Recipe).count({ where }));
   }
 

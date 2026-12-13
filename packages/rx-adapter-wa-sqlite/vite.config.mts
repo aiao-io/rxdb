@@ -124,8 +124,8 @@ export default defineConfig(() => ({
         find: '@aiao/rx-adapter-sqlite-core',
         replacement: path.resolve(import.meta.dirname, '../rx-adapter-sqlite-core/src/index.ts')
       },
-      // 与 sqlite-core 同一理由：rx-test 的 dist 按 node 解析会装出第二份 rxdb，
-      // 套件与适配器两边的 RxDB 错误类身份对不上（`instanceof` 为假）。
+      // 与 sqlite-core 同一理由：rx-test 的 dist 按 node 解析会装出第二份 rx，
+      // 套件与适配器两边的 AiaoRx 错误类身份对不上（`instanceof` 为假）。
       {
         find: '@aiao/rx-test/check-constraint',
         replacement: path.resolve(import.meta.dirname, '../rx-test/src/check-constraint/index.ts')

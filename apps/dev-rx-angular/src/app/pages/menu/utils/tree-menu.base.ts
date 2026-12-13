@@ -1,5 +1,5 @@
 /* eslint-disable @angular-eslint/prefer-inject */
-import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId, HistoryScopeAPI } from '@aiao/rx';
 import { useAction } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { isPlatformBrowser } from '@angular/common';
@@ -177,7 +177,7 @@ export abstract class TreeMenuBase<C extends TreeMenuEntityConstructor> implemen
     });
   }
 
-  selectParent(menuId: RxDBEntityId): void {
+  selectParent(menuId: AiaoRxEntityId): void {
     this.store.selectParent(menuId);
   }
 
@@ -269,11 +269,11 @@ export abstract class TreeMenuBase<C extends TreeMenuEntityConstructor> implemen
     this.store.setSearchKeyword('');
   }
 
-  isMenuMatched(menuId: RxDBEntityId): boolean {
+  isMenuMatched(menuId: AiaoRxEntityId): boolean {
     return this.store.matchedMenuIds().has(menuId);
   }
 
-  trackByMenuId(_index: number, node: TreeNode<TreeMenuInstance<C>>): RxDBEntityId {
+  trackByMenuId(_index: number, node: TreeNode<TreeMenuInstance<C>>): AiaoRxEntityId {
     return node.menu.id;
   }
 

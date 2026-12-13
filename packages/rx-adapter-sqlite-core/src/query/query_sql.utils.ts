@@ -11,13 +11,13 @@ import {
   type EntityPropertyMetadata,
   type WorktreeTableSet
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import {
+  AiaoRxAdapterSqliteError,
   get_primary_key_column,
   get_sql_value,
   quote_sql_identifier,
-  RxDBAdapterSqliteError,
   transformValueJsToSqlite
 } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
@@ -156,7 +156,7 @@ const BINARY_QUERY_OPERATORS = new Set(['=', '!=', 'in', 'notIn', 'null', 'notNu
 export const resolve_query_property = (
   field: string,
   entityMetadata?: EntityMetadata,
-  adapter?: RxDBAdapterSqliteBase
+  adapter?: AiaoRxAdapterSqliteBase
 ): EntityPropertyMetadata | undefined => {
   if (!entityMetadata) return undefined;
   const directProperty = entityMetadata.propertyMap.get(field);
@@ -164,7 +164,7 @@ export const resolve_query_property = (
 
   const foreignKeyRelation = entityMetadata.foreignKeyRelationMap?.get(field);
   if (foreignKeyRelation && adapter) {
-    return adapter.rxdb.schemaManager
+    return adapter.rx.schemaManager
       .getEntityMetadata(
         foreignKeyRelation.mappedEntity,
         foreignKeyRelation.mappedNamespace ?? entityMetadata.namespace
@@ -174,7 +174,7 @@ export const resolve_query_property = (
 
   if (!field.includes('.') || !adapter) return undefined;
   try {
-    return adapter.rxdb.schemaManager.getFieldRelations(entityMetadata, field).property;
+    return adapter.rx.schemaManager.getFieldRelations(entityMetadata, field).property;
   } catch {
     return undefined;
   }
@@ -182,10 +182,14 @@ export const resolve_query_property = (
 
 const validate_typed_query_operator = (rule: QueryRule, property?: EntityPropertyMetadata): void => {
   if (property?.type === PropertyType.bigint && !BIGINT_QUERY_OPERATORS.has(rule.operator)) {
-    throw new RxDBAdapterSqliteError(`Unsupported bigint query operator "${rule.operator}" for field "${rule.field}"`);
+    throw new AiaoRxAdapterSqliteError(
+      `Unsupported bigint query operator "${rule.operator}" for field "${rule.field}"`
+    );
   }
   if (property?.type === PropertyType.binary && !BINARY_QUERY_OPERATORS.has(rule.operator)) {
-    throw new RxDBAdapterSqliteError(`Unsupported binary query operator "${rule.operator}" for field "${rule.field}"`);
+    throw new AiaoRxAdapterSqliteError(
+      `Unsupported binary query operator "${rule.operator}" for field "${rule.field}"`
+    );
   }
 };
 
@@ -207,7 +211,7 @@ const bind_typed_rule_value = (
   params?: SQLiteCompatibleType[]
 ): string => {
   if (!params) {
-    throw new RxDBAdapterSqliteError(`Query parameters are required for ${property.type} field "${rule.field}"`);
+    throw new AiaoRxAdapterSqliteError(`Query parameters are required for ${property.type} field "${rule.field}"`);
   }
 
   if (rule.operator === 'in' || rule.operator === 'notIn') {
@@ -345,7 +349,7 @@ export const get_rule_value = (rule: QueryRuleValue): string => {
 export const get_sql_operator = (operator: string): string => {
   const mapped = OPERATOR_MAP[operator];
   if (mapped === undefined) {
-    throw new RxDBAdapterSqliteError(`Unsupported query operator: ${operator}`);
+    throw new AiaoRxAdapterSqliteError(`Unsupported query operator: ${operator}`);
   }
   return mapped;
 };
@@ -442,7 +446,7 @@ const to_match_text = (value: unknown): string =>
  * @param operator 子串类操作符
  * @param value 规则值
  * @returns SQL 条件字符串
- * @throws {RxDBAdapterSqliteError} 操作符不属于子串类时
+ * @throws {AiaoRxAdapterSqliteError} 操作符不属于子串类时
  */
 export const build_substring_condition = (fieldSql: string, operator: string, value: unknown): string => {
   const text = to_match_text(value);
@@ -465,7 +469,7 @@ export const build_substring_condition = (fieldSql: string, operator: string, va
     case 'notEndsWith':
       return `${tail} <> ${literal}`;
     default:
-      throw new RxDBAdapterSqliteError(`Unsupported substring operator: ${operator}`);
+      throw new AiaoRxAdapterSqliteError(`Unsupported substring operator: ${operator}`);
   }
 };
 
@@ -584,7 +588,7 @@ export type BuildRuleGroupFn = (
   rg: RuleGroup,
   fam: Map<string, string>,
   em?: EntityMetadata,
-  ad?: RxDBAdapterSqliteBase,
+  ad?: AiaoRxAdapterSqliteBase,
   queryParams?: SQLiteCompatibleType[],
   scope?: RuleScope
 ) => string;
@@ -593,7 +597,7 @@ export type BuildRuleGroupFn = (
  * 编译 EXISTS 子查询的 where：字段绑到这一层分到的子查询别名，关系路径按子查询根实体重新规划 JOIN
  */
 const compile_exists_where = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   buildRuleGroupFn: BuildRuleGroupFn,
   params: SQLiteCompatibleType[] | undefined,
   ruleGroup: RuleGroup,
@@ -637,7 +641,7 @@ export const build_rule = (
   rule: QueryRule,
   fieldAliasMap: Map<string, string>,
   entityMetadata?: EntityMetadata,
-  adapter?: RxDBAdapterSqliteBase,
+  adapter?: AiaoRxAdapterSqliteBase,
   buildRuleGroupFn?: BuildRuleGroupFn,
   params?: SQLiteCompatibleType[],
   scope: RuleScope = MAIN_RULE_SCOPE
@@ -671,7 +675,7 @@ export const build_rule = (
   // 会双双被置空，最终输出退化成裸字段 `_."col"`，被 SQLite 当真值判断求值 ——
   // 一条非法比较就此静默变成「该列不为 0 且不为 NULL」（SQLC-027）
   if (isNull && rule.operator !== '=' && rule.operator !== '!=') {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `Operator '${rule.operator}' cannot be combined with a null value on field '${originalField}'; use '=' or '!=' for null comparisons`
     );
   }
@@ -792,18 +796,18 @@ const _build_one_to_one_exists = (
   entityMetadata: EntityMetadata,
   relation: EntityRelationOneToOneMetadata,
   relationMetadata: EntityMetadata,
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   scope: ExistsScope,
   subquery?: ExistsSubquery
 ): string => {
-  const mappedRelation = adapter.rxdb.schemaManager.findMappedRelation(entityMetadata, relation);
+  const mappedRelation = adapter.rx.schemaManager.findMappedRelation(entityMetadata, relation);
 
   if (mappedRelation?.relation) {
     const relatedTable = get_table_name_by_metadata(relationMetadata, adapter.tableSet);
     const childAlias = scope.alias;
     const foreignKeyColumn = mappedRelation.relation.columnName;
     if (!foreignKeyColumn) {
-      throw new RxDBAdapterSqliteError(`Mapped relation "${mappedRelation.relation.name}" has no columnName`);
+      throw new AiaoRxAdapterSqliteError(`Mapped relation "${mappedRelation.relation.name}" has no columnName`);
     }
 
     let sql = `EXISTS (SELECT 1 FROM ${quote_sql_identifier(relatedTable)} ${format_table_alias(childAlias)}`;
@@ -912,7 +916,7 @@ const _build_many_to_many_exists = (
 export const handle_exists = (
   rule: QueryRule,
   entityMetadata: EntityMetadata,
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   buildWhere?: (ruleGroup: RuleGroup, relationMetadata: EntityMetadata, existsScope: ExistsScope) => ExistsSubquery,
   scope: RuleScope = MAIN_RULE_SCOPE
 ): string | null => {
@@ -923,10 +927,7 @@ export const handle_exists = (
   const relation = entityMetadata.relationMap.get(rule.field);
   if (!relation) return null;
 
-  const relationMetadata = adapter.rxdb.schemaManager.getEntityMetadata(
-    relation.mappedEntity,
-    relation.mappedNamespace
-  );
+  const relationMetadata = adapter.rx.schemaManager.getEntityMetadata(relation.mappedEntity, relation.mappedNamespace);
 
   if (!relationMetadata) {
     throw new Error(`Cannot find metadata for entity: ${relation.mappedNamespace}.${relation.mappedEntity}`);

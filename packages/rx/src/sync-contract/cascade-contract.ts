@@ -10,9 +10,9 @@
  * - {@link pullIneligibility} / {@link pushIneligibility}：两条路径共用同一份口径，
  *   单仓路径拿它拼错误消息并抛出，级联路径拿它写 `skipped` 原因并跳过；
  * 两者的 `syncType` 口径统一从 `sync-type-utils` 的能力矩阵派生，
- *   并在同一处叠加 `RxDBSync.enabled` 开关 —— 此前 `enabled` 只被状态展示读取，
+ *   并在同一处叠加 `AiaoRxSync.enabled` 开关 —— 此前 `enabled` 只被状态展示读取，
  *   任何调度路径都没看过它，用户在界面上关掉同步等于什么都没关；
- * - {@link RxDBDependencyFailedError}：依赖失败导致某仓库没被同步时的结构化错误，
+ * - {@link AiaoRxDependencyFailedError}：依赖失败导致某仓库没被同步时的结构化错误，
  *   带上「是谁被阻断」「被哪个依赖阻断」「根因是什么」，取代原先那个自由文本
  *   `skipped: 'Dependency failed'`。
  *
@@ -22,7 +22,7 @@
  * 于是这条 `DependencyGraph` 依赖必须断在这里。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import {
   SYNC_DISABLED_REASON,
   getSyncCapability,
@@ -62,7 +62,7 @@ export function repositoryKey(repository: RepositoryIdentifier): string {
  * ```ts
  * pullIneligibility('full');                    // undefined
  * pullIneligibility('local');                   // "syncType is 'local' (no remote)"
- * pullIneligibility('full', { enabled: false }); // "sync is disabled (RxDBSync.enabled = false)"
+ * pullIneligibility('full', { enabled: false }); // "sync is disabled (AiaoRxSync.enabled = false)"
  * ```
  */
 export function pullIneligibility(
@@ -86,7 +86,7 @@ export function pullIneligibility(
  * adapter 都没有，推送本就无从执行，放行只会让私有本地数据进入推送队列。
  *
  * `'querycache'` 没有推送资格，但**这不代表它的本地改动回不去**：它的远端契约是纯 REST，
- * 没有 changelog 端点（`RxDBAdapterHttp.mergeChanges()` 直接抛
+ * 没有 changelog 端点（`AiaoRxAdapterHttp.mergeChanges()` 直接抛
  * `HttpChangelogUnsupportedError`），放行只会把它送进一条它的适配器不实现的管道。
  * 它的离线写走另一条路 —— `getSyncCapability(syncType).offlineWrite` 为 `true`，
  * 由 QueryCache 的出站重放按 REST 动词送回远端。
@@ -119,13 +119,13 @@ export function pushIneligibility(
  * try {
  *   await pullRepository(vm, 'public', 'Comment');
  * } catch (error) {
- *   if (error instanceof RxDBDependencyFailedError) {
+ *   if (error instanceof AiaoRxDependencyFailedError) {
  *     console.warn(`${repositoryKey(error.dependency)} 挂了，${repositoryKey(error.repository)} 没同步`, error.cause);
  *   }
  * }
  * ```
  */
-export class RxDBDependencyFailedError extends RxDBError {
+export class AiaoRxDependencyFailedError extends AiaoRxError {
   constructor(
     /** 因依赖失败而没有被同步的仓库 */
     readonly repository: RepositoryIdentifier,
@@ -137,7 +137,7 @@ export class RxDBDependencyFailedError extends RxDBError {
     super(
       `Repository ${repositoryKey(repository)} was not synced: dependency ${repositoryKey(dependency)} failed: ${cause.message}`
     );
-    this.name = 'RxDBDependencyFailedError';
-    Object.setPrototypeOf(this, RxDBDependencyFailedError.prototype);
+    this.name = 'AiaoRxDependencyFailedError';
+    Object.setPrototypeOf(this, AiaoRxDependencyFailedError.prototype);
   }
 }

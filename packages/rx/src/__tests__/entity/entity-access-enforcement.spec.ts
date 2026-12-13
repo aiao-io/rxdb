@@ -13,6 +13,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import {
   isPermissionRuleViolation,
@@ -24,12 +25,11 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/en
 import type { EntityPropertyMetadataOptions } from '../../entity/metadata-options.interface.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import { assertReorderRule } from '../../entity/permission-rules.js';
-import { RxDBGrantSnapshot } from '../../grants/grant-snapshot.js';
-import { RxDBGrantState } from '../../grants/grant-state.js';
+import { AiaoRxGrantSnapshot } from '../../grants/grant-snapshot.js';
+import { AiaoRxGrantState } from '../../grants/grant-state.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { RxDBMutationsMap } from '../../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../../rx-adapter.js';
 import { getEntityStatus, uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
 const PROPERTIES: EntityPropertyMetadataOptions[] = [
@@ -93,7 +93,7 @@ const GRANTS = [
 ];
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   /** 每个实体「库里」的行：仓储桩的 `find` 按 id 从这里交出 */
   stores: Map<EntityType, Scoped[]>;
@@ -110,8 +110,8 @@ const idsOf = (options: unknown): readonly unknown[] => {
 };
 
 const setup = async (): Promise<Context> => {
-  const { rxdb, adapter, cleanup } = await createTestDB({ entities: [...ENTITIES] });
-  adapter.stubEntityRepository(RxDBGrantState);
+  const { rx, adapter, cleanup } = await createTestDB({ entities: [...ENTITIES] });
+  adapter.stubEntityRepository(AiaoRxGrantState);
   const stores = new Map<EntityType, Scoped[]>();
   const repositories = new Map<EntityType, IRepository<EntityType>>();
   for (const EntityType of ENTITIES) {
@@ -123,14 +123,14 @@ const setup = async (): Promise<Context> => {
     stores.set(EntityType, store);
     repositories.set(EntityType, repository);
   }
-  return { rxdb, adapter, stores, repositories, cleanup };
+  return { rx, adapter, stores, repositories, cleanup };
 };
 
-const grant = (ctx: Context) => ctx.rxdb.grants.set(GRANTS);
+const grant = (ctx: Context) => ctx.rx.grants.set(GRANTS);
 
 /** 还没落库的新行，`save()` 会把它当 create */
 const fresh = <T extends ScopedType>(ctx: Context, EntityType: T, tenantId: string): InstanceType<T> => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as InstanceType<T>;
+  const entity = ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as InstanceType<T>;
   entity.title = 'fresh';
   entity.tenantId = tenantId;
   return entity;
@@ -138,11 +138,10 @@ const fresh = <T extends ScopedType>(ctx: Context, EntityType: T, tenantId: stri
 
 /** 已落库的行：仓储桩按 id 交出它 */
 const stored = <T extends ScopedType>(ctx: Context, EntityType: T, tenantId: string): InstanceType<T> => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(
-    EntityType,
-    { id: uuid(), title: 'stored', tenantId } as never,
-    { local: true, modified: false }
-  ) as InstanceType<T>;
+  const entity = ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored', tenantId } as never, {
+    local: true,
+    modified: false
+  }) as InstanceType<T>;
   ctx.stores.get(EntityType)?.push(entity);
   return entity;
 };
@@ -182,31 +181,25 @@ type Write = (ctx: Context, tenantId: string) => Promise<unknown>;
 type Entrance = readonly [label: string, write: Write];
 
 const CREATE_ENTRANCES: Entrance[] = [
-  [
-    '门面 Repository.create()',
-    (c, t) => c.rxdb.entityManager.getRepository(ScopedItem).create(fresh(c, ScopedItem, t))
-  ],
-  ['EntityManager.create()', (c, t) => c.rxdb.entityManager.create(fresh(c, ScopedItem, t))],
-  ['EntityManager.save()', (c, t) => c.rxdb.entityManager.save(fresh(c, ScopedItem, t))],
+  ['门面 Repository.create()', (c, t) => c.rx.entityManager.getRepository(ScopedItem).create(fresh(c, ScopedItem, t))],
+  ['EntityManager.create()', (c, t) => c.rx.entityManager.create(fresh(c, ScopedItem, t))],
+  ['EntityManager.save()', (c, t) => c.rx.entityManager.save(fresh(c, ScopedItem, t))],
   ['实体实例 save()', (c, t) => fresh(c, ScopedItem, t).save()]
 ];
 
 const UPDATE_ENTRANCES: Entrance[] = [
   [
     '门面 Repository.update()',
-    (c, t) => c.rxdb.entityManager.getRepository(ScopedItem).update(stored(c, ScopedItem, t), { title: 'x' })
+    (c, t) => c.rx.entityManager.getRepository(ScopedItem).update(stored(c, ScopedItem, t), { title: 'x' })
   ],
-  ['EntityManager.update()', (c, t) => c.rxdb.entityManager.update(edited(c, ScopedItem, t))],
-  ['EntityManager.save()', (c, t) => c.rxdb.entityManager.save(edited(c, ScopedItem, t))],
+  ['EntityManager.update()', (c, t) => c.rx.entityManager.update(edited(c, ScopedItem, t))],
+  ['EntityManager.save()', (c, t) => c.rx.entityManager.save(edited(c, ScopedItem, t))],
   ['实体实例 save()', (c, t) => edited(c, ScopedItem, t).save()]
 ];
 
 const DELETE_ENTRANCES: Entrance[] = [
-  [
-    '门面 Repository.remove()',
-    (c, t) => c.rxdb.entityManager.getRepository(ScopedItem).remove(stored(c, ScopedItem, t))
-  ],
-  ['EntityManager.remove()', (c, t) => c.rxdb.entityManager.remove(stored(c, ScopedItem, t))],
+  ['门面 Repository.remove()', (c, t) => c.rx.entityManager.getRepository(ScopedItem).remove(stored(c, ScopedItem, t))],
+  ['EntityManager.remove()', (c, t) => c.rx.entityManager.remove(stored(c, ScopedItem, t))],
   ['实体实例 remove()', (c, t) => stored(c, ScopedItem, t).remove()]
 ];
 
@@ -272,7 +265,7 @@ describe('US-029 规则形式的判定', () => {
     });
 
     it('只有 update 是规则：create / delete 不判定，update 照样按行判', async () => {
-      await ctx.rxdb.entityManager.save(fresh(ctx, ScopedDraft, 'b'));
+      await ctx.rx.entityManager.save(fresh(ctx, ScopedDraft, 'b'));
       await stored(ctx, ScopedDraft, 'b').remove();
 
       expect(ctx.repositories.get(ScopedDraft)?.create).toHaveBeenCalledTimes(1);
@@ -281,7 +274,7 @@ describe('US-029 规则形式的判定', () => {
     });
 
     it('作用域属性没有值：作用域记为 null，按缺权限拒绝', async () => {
-      const entity = ctx.rxdb.entityManager.createEntityRef(ScopedItem, { id: uuid() } as never);
+      const entity = ctx.rx.entityManager.createEntityRef(ScopedItem, { id: uuid() } as never);
       entity.title = 'no tenant';
 
       const error = await rejectionOf(entity.save());
@@ -311,14 +304,14 @@ describe('US-029 规则形式的判定', () => {
 
     it('门面 Repository.update() 的 patch 改作用域：同样两边都判', async () => {
       const error = await rejectionOf(
-        ctx.rxdb.entityManager.getRepository(ScopedItem).update(stored(ctx, ScopedItem, 'a'), { tenantId: 'b' })
+        ctx.rx.entityManager.getRepository(ScopedItem).update(stored(ctx, ScopedItem, 'a'), { tenantId: 'b' })
       );
 
       expect(ruleViolationsOf(error).map(violation => violation.scope)).toEqual(['tenant:b']);
     });
 
     it('两边都能改：放行', async () => {
-      await ctx.rxdb.grants.set([...GRANTS, { scope: 'tenant:c', permissions: ['edit'] }]);
+      await ctx.rx.grants.set([...GRANTS, { scope: 'tenant:c', permissions: ['edit'] }]);
       const entity = stored(ctx, ScopedItem, 'a');
       entity.tenantId = 'c';
 
@@ -337,7 +330,7 @@ describe('US-029 规则形式的判定', () => {
       const entity = stored(ctx, ScopedItem, 'b');
       entity.tenantId = 'a';
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.save(entity));
+      const error = await rejectionOf(ctx.rx.entityManager.save(entity));
 
       expect(ruleViolationsOf(error).map(violation => violation.scope)).toEqual(['tenant:b']);
     });
@@ -360,7 +353,7 @@ describe('US-029 规则形式的判定', () => {
     });
 
     it('前像读不到的行（库里已经没有）：不判定，交给存储层', async () => {
-      const entity = ctx.rxdb.entityManager.createEntityRef(
+      const entity = ctx.rx.entityManager.createEntityRef(
         ScopedItem,
         { id: uuid(), title: 'gone', tenantId: 'b' } as never,
         { local: true, modified: false }
@@ -381,7 +374,7 @@ describe('US-029 规则形式的判定', () => {
       const denied = edited(ctx, ScopedItem, 'b');
       const entities = [edited(ctx, ScopedItem, 'a'), fresh(ctx, ScopedItem, 'a'), denied];
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.saveMany(entities));
+      const error = await rejectionOf(ctx.rx.entityManager.saveMany(entities));
 
       expect(ruleViolationsOf(error).map(violation => violation.id)).toEqual([denied.id]);
       expectNothingWritten(ctx);
@@ -389,7 +382,7 @@ describe('US-029 规则形式的判定', () => {
 
     it('removeMany()：合规的那行也没被删', async () => {
       const error = await rejectionOf(
-        ctx.rxdb.entityManager.removeMany([stored(ctx, ScopedItem, 'a'), stored(ctx, ScopedItem, 'b')])
+        ctx.rx.entityManager.removeMany([stored(ctx, ScopedItem, 'a'), stored(ctx, ScopedItem, 'b')])
       );
 
       expect(ruleViolationsOf(error)).toEqual([expect.objectContaining({ operation: 'delete', scope: 'tenant:b' })]);
@@ -397,13 +390,13 @@ describe('US-029 规则形式的判定', () => {
     });
 
     it('mutations()：三组的违规一次列全，按 create / update / delete 排序', async () => {
-      const options: RxDBMutationsMap = {
+      const options: AiaoRxMutationsMap = {
         create: new Map<EntityType, Set<EntityBase>>([[ScopedItem, new Set([fresh(ctx, ScopedItem, 'b')])]]),
         update: new Map<EntityType, Set<EntityBase>>([[ScopedNote, new Set([edited(ctx, ScopedNote, 'b')])]]),
         remove: new Map<EntityType, Set<EntityBase>>([[ScopedItem, new Set([stored(ctx, ScopedItem, 'b')])]])
       };
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.mutations(options));
+      const error = await rejectionOf(ctx.rx.entityManager.mutations(options));
 
       expect(ruleViolationsOf(error).map(violation => `${violation.entity}:${violation.operation}`)).toEqual([
         'ScopedItem:create',
@@ -417,8 +410,8 @@ describe('US-029 规则形式的判定', () => {
       const items = Array.from({ length: count }, () => edited(ctx, ScopedItem, 'a'));
       const notes = Array.from({ length: count }, () => stored(ctx, ScopedNote, 'a'));
 
-      await ctx.rxdb.entityManager.saveMany(items);
-      await ctx.rxdb.entityManager.removeMany(notes);
+      await ctx.rx.entityManager.saveMany(items);
+      await ctx.rx.entityManager.removeMany(notes);
 
       expect(ctx.repositories.get(ScopedItem)?.find).toHaveBeenCalledTimes(1);
       expect(ctx.repositories.get(ScopedNote)?.find).toHaveBeenCalledTimes(1);
@@ -426,7 +419,7 @@ describe('US-029 规则形式的判定', () => {
     });
 
     it('同一批里的 update 与 delete 共用一次前像读取', async () => {
-      await ctx.rxdb.entityManager.mutations({
+      await ctx.rx.entityManager.mutations({
         create: new Map(),
         update: new Map<EntityType, Set<EntityBase>>([[ScopedItem, new Set([edited(ctx, ScopedItem, 'a')])]]),
         remove: new Map<EntityType, Set<EntityBase>>([[ScopedItem, new Set([stored(ctx, ScopedItem, 'a')])]])
@@ -438,7 +431,7 @@ describe('US-029 规则形式的判定', () => {
     it('批里没有规则实体：写路径与现状一致，不开额外的事务、不读前像', async () => {
       const transactions = ctx.adapter.transaction.mock.calls.length;
 
-      await ctx.rxdb.entityManager.saveMany([fresh(ctx, PlainItem, 'b'), fresh(ctx, PlainItem, 'b')]);
+      await ctx.rx.entityManager.saveMany([fresh(ctx, PlainItem, 'b'), fresh(ctx, PlainItem, 'b')]);
 
       expect(ctx.adapter.mutations).toHaveBeenCalledTimes(1);
       expect(ctx.adapter.transaction).toHaveBeenCalledTimes(transactions);
@@ -448,7 +441,7 @@ describe('US-029 规则形式的判定', () => {
 
   describe('AC#9 适配器 / 执行器层不判定', () => {
     beforeEach(async () => {
-      await ctx.rxdb.grants.set([{ scope: 'tenant:b', permissions: ['read'] }]);
+      await ctx.rx.grants.set([{ scope: 'tenant:b', permissions: ['read'] }]);
     });
 
     it('adapter.mutations() 直写只读作用域的行：照常写出', async () => {
@@ -478,7 +471,7 @@ describe('US-029 规则形式的判定', () => {
       await grant(ctx);
       await edited(ctx, ScopedItem, 'a').save();
 
-      await ctx.rxdb.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
+      await ctx.rx.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
       const error = await rejectionOf(edited(ctx, ScopedItem, 'a').save());
 
       expect(ruleViolationsOf(error)).toEqual([
@@ -489,7 +482,7 @@ describe('US-029 规则形式的判定', () => {
   });
 
   describe('重排按 update 判（落点由 reorderRow 在事务里算出，真库用例见 PGlite / SQLite）', () => {
-    const snapshot = RxDBGrantSnapshot.known(GRANTS, 'app', new Date(0));
+    const snapshot = AiaoRxGrantSnapshot.known(GRANTS, 'app', new Date(0));
     const reorderViolations = (moving: Scoped, placement: object | null): (string | null)[] => {
       try {
         assertReorderRule(ScopedItem, moving as ScopedItem, placement, { snapshot });
@@ -512,7 +505,7 @@ describe('US-029 规则形式的判定', () => {
     it('没有 update 规则的实体：不判', () => {
       expect(() =>
         assertReorderRule(PlainItem, stored(ctx, PlainItem, 'b') as PlainItem, null, {
-          snapshot: RxDBGrantSnapshot.UNKNOWN
+          snapshot: AiaoRxGrantSnapshot.UNKNOWN
         })
       ).not.toThrow();
     });

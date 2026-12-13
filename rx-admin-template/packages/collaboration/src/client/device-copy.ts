@@ -8,7 +8,7 @@
  * 取它的本地适配器删库；库还被别的连接占着时平台抛错，调用方什么都不清（AC#6「不出现记录已清而数据还在的状态」）。
  * 工作台留在此设备上的协作包自有存储登记在 {@link clearWorkbenchStorage} 里：后续故事新增按 身份 × 工作台 的存储时一并登记。
  */
-import type { RxDBIdentity } from '@aiao/rx';
+import type { AiaoRxIdentity } from '@aiao/rx';
 
 import { demand } from '../model.js';
 import { noticeReadsKey } from './access-change.js';
@@ -65,17 +65,17 @@ export function workbenchCopy(storage: LedgerStorage, userId: string): Workbench
 export async function dropWorkbenchCopy(
   factory: TeamDatabaseFactory,
   scope: SpaceScope,
-  identity: RxDBIdentity
+  identity: AiaoRxIdentity
 ): Promise<void> {
-  const rxdb = factory(scope, identity);
-  const local = rxdb.config.sync.local?.adapter;
+  const rx = factory(scope, identity);
+  const local = rx.config.sync.local?.adapter;
   demand(local, 'configuration', '工作台副本配置不正确');
-  const adapter: object = await rxdb.getAdapter(local);
+  const adapter: object = await rx.getAdapter(local);
   demand(droppable(adapter), 'configuration', '此设备的存储不支持移除工作台副本');
   await adapter.dropStorage();
 }
 
-/** 能删存储的本地适配器（平台 `RxDBAdapterLocalBase.dropStorage()`）。 */
+/** 能删存储的本地适配器（平台 `AiaoRxAdapterLocalBase.dropStorage()`）。 */
 interface DroppableAdapter {
   dropStorage(): Promise<void>;
 }

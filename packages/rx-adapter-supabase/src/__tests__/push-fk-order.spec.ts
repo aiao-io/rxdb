@@ -8,12 +8,12 @@
  * 读远端、做清理都用 authenticated 客户端：service_role 没有 shop schema 的权限。日志行只能由 service_role 删，
  * 且只删本文件写下的那几个实体 id，不碰共用栈上别的数据。
  */
-import { Entity, EntityBase, PropertyType, RelationKind, RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, Entity, EntityBase, PropertyType, RelationKind, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { afterAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -49,41 +49,42 @@ class ShopOrder extends EntityBase {
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖排序（US-037）', () => {
   const runId = crypto.randomUUID().slice(0, 8);
   const remote = createAuthenticatedTestClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const userIds: string[] = [];
   const orderIds: string[] = [];
   let sequence = 0;
 
   /** 子实体 `Order` 声明在父实体 `User` 前面 */
-  async function openClient(): Promise<RxDB> {
-    const rxdb = new RxDB({
+  async function openClient(): Promise<AiaoRx> {
+    const rx = new AiaoRx({
       dbName: `us037-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [ShopOrder, ShopUser],
       sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
-    return rxdb;
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
+    return rx;
   }
 
-  async function saveUser(rxdb: RxDB): Promise<ShopUser> {
-    const user = rxdb.entityManager.instantiate(ShopUser, { id: crypto.randomUUID(), name: `us037-${runId}` });
+  async function saveUser(rx: AiaoRx): Promise<ShopUser> {
+    const user = rx.entityManager.instantiate(ShopUser, { id: crypto.randomUUID(), name: `us037-${runId}` });
     userIds.push(user.id);
     await user.save();
     return user;
   }
 
-  async function saveOrder(rxdb: RxDB, owner: ShopUser): Promise<ShopOrder> {
+  async function saveOrder(rx: AiaoRx, owner: ShopUser): Promise<ShopOrder> {
     sequence += 1;
-    const order = rxdb.entityManager.instantiate(ShopOrder, {
+    const order = rx.entityManager.instantiate(ShopOrder, {
       id: crypto.randomUUID(),
       number: `us037-${runId}-${sequence}`,
       amount: sequence,
@@ -100,15 +101,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖�
     return (data as { id: string }[]).map(row => row.id).sort();
   }
 
-  async function localOrderIds(rxdb: RxDB): Promise<string[]> {
-    const adapter = await rxdb.getAdapter('wa-sqlite');
+  async function localOrderIds(rx: AiaoRx): Promise<string[]> {
+    const adapter = await rx.getAdapter('wa-sqlite');
     const rows = await adapter.getRepository(ShopOrder).find({ where: { combinator: 'and', rules: [] } });
     return rows.map(row => row.id).sort();
   }
 
-  async function orderInsert(rxdb: RxDB, orderId: string): Promise<RxDBChange | undefined> {
-    const adapter = await rxdb.getAdapter('wa-sqlite');
-    const changes = await adapter.getRepository(RxDBChange).find({ where: { combinator: 'and', rules: [] } });
+  async function orderInsert(rx: AiaoRx, orderId: string): Promise<AiaoRxChange | undefined> {
+    const adapter = await rx.getAdapter('wa-sqlite');
+    const changes = await adapter.getRepository(AiaoRxChange).find({ where: { combinator: 'and', rules: [] } });
     return changes.find(change => String(change.entityId) === orderId && change.type === 'INSERT');
   }
 
@@ -130,31 +131,31 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖�
   });
 
   it('AC#1：子实体声明在前，父子同批新建都到远端，本地订单保留并拿到 remoteId', async () => {
-    const rxdb = await openClient();
-    const user = await saveUser(rxdb);
-    const order = await saveOrder(rxdb, user);
+    const rx = await openClient();
+    const user = await saveUser(rx);
+    const order = await saveOrder(rx, user);
 
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result).toMatchObject({ pushed: 2, rejected: 0, failures: [] });
     expect(await remoteIds('user', [user.id])).toEqual([user.id]);
     expect(await remoteIds('order', [order.id])).toEqual([order.id]);
-    expect(await localOrderIds(rxdb)).toEqual([order.id]);
-    expect((await orderInsert(rxdb, order.id))?.remoteId).toEqual(expect.any(Number));
+    expect(await localOrderIds(rx)).toEqual([order.id]);
+    expect((await orderInsert(rx, order.id))?.remoteId).toEqual(expect.any(Number));
   });
 
   it('AC#3：删旧建新混在一批，远端只剩新的一对，四条变更都被接受', async () => {
-    const rxdb = await openClient();
-    const oldUser = await saveUser(rxdb);
-    const oldOrder = await saveOrder(rxdb, oldUser);
-    await rxdb.syncManager.push();
+    const rx = await openClient();
+    const oldUser = await saveUser(rx);
+    const oldOrder = await saveOrder(rx, oldUser);
+    await rx.syncManager.push();
 
     await oldOrder.remove();
     await oldUser.remove();
-    const newUser = await saveUser(rxdb);
-    const newOrder = await saveOrder(rxdb, newUser);
+    const newUser = await saveUser(rx);
+    const newOrder = await saveOrder(rx, newUser);
 
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result).toMatchObject({ pushed: 4, rejected: 0, failures: [] });
     expect(await remoteIds('user', [oldUser.id, newUser.id])).toEqual([newUser.id]);
@@ -162,11 +163,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖�
   });
 
   it('AC#5：只推子仓 pushRepository("shop", "Order")，用户一起推上去、订单被接受', async () => {
-    const rxdb = await openClient();
-    const user = await saveUser(rxdb);
-    const order = await saveOrder(rxdb, user);
+    const rx = await openClient();
+    const user = await saveUser(rx);
+    const order = await saveOrder(rx, user);
 
-    const result = await rxdb.syncManager.pushRepository('shop', 'Order');
+    const result = await rx.syncManager.pushRepository('shop', 'Order');
 
     expect(result).toMatchObject({ pushed: 1, rejected: 0, failures: [] });
     expect(result.relatedResults?.map(related => [related.repository.entity, related.pushed])).toEqual([['User', 1]]);
@@ -174,18 +175,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 推送按外键依赖�
   });
 
   it('AC#7：远端用户已被别的客户端删掉时，新订单仍以 dependency 被拒并在本地移除', async () => {
-    const rxdb = await openClient();
-    const user = await saveUser(rxdb);
-    await rxdb.syncManager.push();
+    const rx = await openClient();
+    const user = await saveUser(rx);
+    await rx.syncManager.push();
     const { error } = await remote.schema('shop').from('user').delete().eq('id', user.id);
     if (error) throw error;
-    const order = await saveOrder(rxdb, user);
+    const order = await saveOrder(rx, user);
 
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result).toMatchObject({ pushed: 0, rejected: 1 });
-    expect(await localOrderIds(rxdb)).toEqual([]);
-    expect(rxdb.syncState.snapshot.lastRejections).toEqual([
+    expect(await localOrderIds(rx)).toEqual([]);
+    expect(rx.syncState.snapshot.lastRejections).toEqual([
       expect.objectContaining({ entity: 'Order', entityId: order.id, code: '23503', reason: 'dependency' })
     ]);
   });

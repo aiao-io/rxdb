@@ -52,7 +52,7 @@ import type { SubqueryBuilderComponent } from '../subquery-builder/subquery-buil
  * - exists/notExists 操作符: 子查询构建器
  */
 @Component({
-  selector: 'rxdb-value-input',
+  selector: 'rx-value-input',
   standalone: true,
   imports: [
     CommonModule,
@@ -119,7 +119,7 @@ import type { SubqueryBuilderComponent } from '../subquery-builder/subquery-buil
         </button>
       }
       @case ('enum') {
-        <rxdb-popover-select
+        <rx-popover-select
           [options]="enumSelectOptions()"
           [placeholder]="t('text.aff46a5acc')"
           [selected]="$any(currentValue())?.toString() ?? ''"

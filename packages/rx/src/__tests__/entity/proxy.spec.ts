@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { RelationEntityObservable } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { createEntityProxy as createProxy } from '../../entity/proxy.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('proxy', () => {
   @Entity({
@@ -57,8 +57,8 @@ describe('proxy', () => {
     createProxy<typeof ProxyTestEntity>(entity) as unknown as ProxyTestEntity;
 
   beforeAll(async () => {
-    const rxdb = trackSharedRxDB(
-      new RxDB({
+    const rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'proxy-test',
         entities: [ProxyTestEntity, ProxyRelationOwner, ProxyRelationTarget],
         sync: {
@@ -69,7 +69,7 @@ describe('proxy', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -84,10 +84,10 @@ describe('proxy', () => {
             update: vi.fn(),
             remove: vi.fn()
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
 
-    rxdb.init();
+    rx.init();
   });
 
   describe('createProxy', () => {

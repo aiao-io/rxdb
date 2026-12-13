@@ -23,7 +23,7 @@
  *    `up()` 必须让错误穿出去——`runMigrations` 靠抛出来回滚整个引导事务，把认领记录
  *    一并撤掉。任何一句 try/catch 吞掉就等于库停在「已认领、没执行」的死状态：
  *    认领行还在，下次启动会跳过这条迁移，表永远不会建。
- * 3. **新库的初始行**（{@link RxDBSystemContribution.createInitialRows}）。新库**不跑** `up()`
+ * 3. **新库的初始行**（{@link AiaoRxSystemContribution.createInitialRows}）。新库**不跑** `up()`
  *    ——那条链的名字由宿主的 `createMigrationWatermarks()` 直接写成已执行水位，行则随
  *    `createTables()` 一次写入。于是「既有库升上来的库」与「新建出来的库」走的是两条**不同的
  *    代码路径**，只测其中一条，另一条缺行时没有任何东西会红：缺行的表与正常的空表在形态上
@@ -33,7 +33,7 @@
  */
 
 import type { EntityManager, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
-import { RxDB, RxDBBranch, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';
@@ -41,15 +41,15 @@ import {
   createWorkingTreeCommitsMigration,
   WORKING_TREE_COMMITS_MIGRATION_NAME
 } from '../../migrations/0004-working-tree-commits.js';
-import { RxDBPluginWorkingTree, rxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree, aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { WorkingTreeActivationState } from '../../working-tree/working-tree-activation-state.entity.js';
 import { WorkingTreeState } from '../../working-tree/working-tree-state.entity.js';
 import { fakeTableRef } from '../fixtures/fake-table-ref.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 /** 一个挂了 mock 适配器、尚未 `init()` 的宿主。 */
-function createDatabase(): RxDB {
-  const database = new RxDB({
+function createDatabase(): AiaoRx {
+  const database = new AiaoRx({
     dbName: `rxdb-working-tree-migration-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -62,8 +62,8 @@ function createDatabase(): RxDB {
 function createEntityManager(): EntityManager {
   const database = createDatabase();
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -74,13 +74,13 @@ interface ExecutorProbe {
 }
 
 /**
- * 最小 {@link TransactionExecutor} 替身：`RxDBBranch` 仓库返回给定分支，写入全部落进 `saved`。
+ * 最小 {@link TransactionExecutor} 替身：`AiaoRxBranch` 仓库返回给定分支，写入全部落进 `saved`。
  *
  * @param branches - 迁移应当看见的既有分支
  * @param saveManyImpl - 覆盖写入行为（用于「某个分支初始化失败」这一支）
  */
 function createExecutorProbe(
-  branches: RxDBBranch[],
+  branches: AiaoRxBranch[],
   saveManyImpl?: (entities: InstanceType<EntityType>[]) => Promise<InstanceType<EntityType>[]>
 ): ExecutorProbe {
   const saved: InstanceType<EntityType>[] = [];
@@ -114,9 +114,9 @@ function createExecutorProbe(
 }
 
 /** 造 `count` 个分支实例，id 为 `main` / `feature-1` / `feature-2` …… */
-function createBranches(entityManager: EntityManager, count: number): RxDBBranch[] {
+function createBranches(entityManager: EntityManager, count: number): AiaoRxBranch[] {
   return Array.from({ length: count }, (_, index) => {
-    const branch = entityManager.instantiate(RxDBBranch);
+    const branch = entityManager.instantiate(AiaoRxBranch);
     branch.id = index === 0 ? 'main' : `feature-${index}`;
     branch.activated = index === 0;
     return branch;
@@ -130,7 +130,7 @@ function pick<T>(saved: InstanceType<EntityType>[], EntityClass: new () => T): T
 describe('0004-working-tree-commits 迁移', () => {
   it('本插件贡献的迁移清单只含本条，且名字与文件名一致', () => {
     const entityManager = createEntityManager();
-    const migrations = new RxDBPluginWorkingTree(createDatabase()).system.createMigrations(entityManager);
+    const migrations = new AiaoRxPluginWorkingTree(createDatabase()).system.createMigrations(entityManager);
     expect(migrations.map(migration => migration.name)).toEqual([WORKING_TREE_COMMITS_MIGRATION_NAME]);
     // 名字既是迁移的主键，也是水位行的内容；与文件名分叉不会编译报错，
     // 只会让既有库认领一个名、下次启动按另一个名判「还没跑过」。
@@ -211,7 +211,7 @@ describe('0004-working-tree-commits 迁移', () => {
 describe('新库首装的初始行（createInitialRows）', () => {
   /** 走契约入口而不是直调 `createWorkingTreeCommitsInitialRows`：宿主拿到的就是这一个。 */
   const initialRowsFor = (entityManager: EntityManager, branchIds: readonly string[]): InstanceType<EntityType>[] => [
-    ...new RxDBPluginWorkingTree(createDatabase()).system.createInitialRows(entityManager, { branchIds })
+    ...new AiaoRxPluginWorkingTree(createDatabase()).system.createInitialRows(entityManager, { branchIds })
   ];
 
   it('单分支新库写满四行：branch ref、working tree state、激活状态、能力位', () => {

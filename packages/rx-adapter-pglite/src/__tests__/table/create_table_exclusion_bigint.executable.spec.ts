@@ -11,6 +11,9 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxConstraintDriftError,
+  AiaoRxExclusionViolationError,
   compileExclusionConstraint,
   Entity,
   EntityBase,
@@ -18,9 +21,6 @@ import {
   getEntityMetadata,
   hashConstraintDefinition,
   PropertyType,
-  RxDB,
-  RxDBConstraintDriftError,
-  RxDBExclusionViolationError,
   SyncType,
   transitionMetadata,
   WorktreeTableSet,
@@ -30,8 +30,8 @@ import {
   type TransactionExecutor
 } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { PGliteClient } from '../../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import create_table_sql from '../../table/create_table_sql.js';
 
 const MAX = 9223372036854775807n;
@@ -41,8 +41,8 @@ const MIN = -9223372036854775808n;
 type Span = readonly [bigint | null, bigint | null];
 
 const adapterStub = {
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterPGlite;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterPGlite;
 
 const clients = new Set<PGliteClient>();
 
@@ -240,18 +240,18 @@ const rebuildExclusionPG = async (executor: TransactionExecutor): Promise<void> 
 
 describe('bigint 区间排他换名的迁移（RV-01a1bbb3b74e）', () => {
   it('旧名约束报漂移；删旧约束、按新名重建后漂移消失，最大值可写，违约照常归一', async () => {
-    let adapter: RxDBAdapterPGlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterPGlite | undefined;
+    const rx = new AiaoRx({
       dbName: `pgl-exclusion-bigint-migration-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [SerialLedger],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async database => {
-      adapter = new RxDBAdapterPGlite(database, { store: 'memory' });
+    rx.adapter('pglite', async database => {
+      adapter = new AiaoRxAdapterPGlite(database, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
     try {
       if (!adapter) throw new Error('adapter not created');
       const metadata = getEntityMetadata(SerialLedger);
@@ -272,25 +272,25 @@ describe('bigint 区间排他换名的迁移（RV-01a1bbb3b74e）', () => {
       ).rejects.toMatchObject({ code: '22003' });
 
       const drift = await adapter.checkEntityConstraints([SerialLedger]).catch((error: unknown) => error);
-      expect(drift).toBeInstanceOf(RxDBConstraintDriftError);
-      expect((drift as RxDBConstraintDriftError).missing).toEqual([name]);
-      expect((drift as RxDBConstraintDriftError).extra).toEqual([LEGACY_NAME]);
+      expect(drift).toBeInstanceOf(AiaoRxConstraintDriftError);
+      expect((drift as AiaoRxConstraintDriftError).missing).toEqual([name]);
+      expect((drift as AiaoRxConstraintDriftError).extra).toEqual([LEGACY_NAME]);
 
       await adapter.transaction(rebuildExclusionPG);
       await expect(adapter.checkEntityConstraints([SerialLedger])).resolves.toBeUndefined();
 
-      await rxdb.entityManager.save(new SerialLedger({ lineId: 'L', serialFrom: 0n, serialTo: MAX }));
-      const error = await rxdb.entityManager
+      await rx.entityManager.save(new SerialLedger({ lineId: 'L', serialFrom: 0n, serialTo: MAX }));
+      const error = await rx.entityManager
         .save(new SerialLedger({ lineId: 'L', serialFrom: MAX, serialTo: MAX }))
         .catch((cause: unknown) => cause);
-      expect(error).toBeInstanceOf(RxDBExclusionViolationError);
-      expect((error as RxDBExclusionViolationError).constraint).toBe(name);
+      expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
+      expect((error as AiaoRxExclusionViolationError).constraint).toBe(name);
       // PG 冲突键里「上端点 = 最大值」与上方无界同形（同一组取值），这一端报 null
-      expect((error as RxDBExclusionViolationError).ranges).toEqual([
+      expect((error as AiaoRxExclusionViolationError).ranges).toEqual([
         { from: 'serialFrom', to: 'serialTo', bounds: '[]', incoming: [MAX, null], existing: [0n, null] }
       ]);
     } finally {
-      await rxdb.disconnectAll().catch(() => undefined);
+      await rx.disconnectAll().catch(() => undefined);
     }
   });
 });

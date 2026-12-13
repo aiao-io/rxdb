@@ -1,4 +1,7 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   ConflictDetectedEvent,
   ConflictPendingEvent,
   type ConflictResolver,
@@ -8,9 +11,6 @@ import {
   LWWConflictResolver,
   PropertyType,
   type RemoteChange,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
@@ -109,12 +109,12 @@ function createRepository<T extends { id: unknown }>(items: T[]) {
   };
 }
 
-function createLocalChange(entityId: string, createdAt: string): RxDBChange {
-  const change = Object.create(RxDBChange.prototype) as RxDBChange;
+function createLocalChange(entityId: string, createdAt: string): AiaoRxChange {
+  const change = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
   change.id = 1;
   change.namespace = 'public';
   change.entity = 'PullConflictUser';
-  change.entityId = entityId as RxDBChange['entityId'];
+  change.entityId = entityId as AiaoRxChange['entityId'];
   change.branchId = 'main';
   change.type = 'UPDATE';
   change.patch = { name: 'local' };
@@ -127,8 +127,8 @@ function createLocalChange(entityId: string, createdAt: string): RxDBChange {
   return change;
 }
 
-function createSyncRecord(): RxDBSync {
-  const syncRecord = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(): AiaoRxSync {
+  const syncRecord = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   syncRecord.id = 'public:PullConflictUser:main';
   syncRecord.namespace = 'public';
   syncRecord.entity = 'PullConflictUser';
@@ -159,8 +159,8 @@ function createRemoteChange(entityId: string, createdAt: string, id = 100): Remo
   };
 }
 
-function createSyncManager(remoteChanges: RemoteChange[], localChanges: RxDBChange[]) {
-  const syncRecords: RxDBSync[] = [createSyncRecord()];
+function createSyncManager(remoteChanges: RemoteChange[], localChanges: AiaoRxChange[]) {
+  const syncRecords: AiaoRxSync[] = [createSyncRecord()];
   const syncRepo = createRepository(syncRecords);
   const changeRepo = createRepository(localChanges);
   const mergeChanges = vi.fn(async () => undefined);
@@ -168,9 +168,9 @@ function createSyncManager(remoteChanges: RemoteChange[], localChanges: RxDBChan
 
   const branchRepo = createBranchRepositoryStub();
   const getRepository = vi.fn((entityClass: unknown) => {
-    if (entityClass === RxDBChange) return changeRepo;
-    if (entityClass === RxDBSync) return syncRepo;
-    if (entityClass === RxDBBranch) return branchRepo;
+    if (entityClass === AiaoRxChange) return changeRepo;
+    if (entityClass === AiaoRxSync) return syncRepo;
+    if (entityClass === AiaoRxBranch) return branchRepo;
     throw new Error('Unexpected repository request');
   });
   const localAdapter = {
@@ -200,7 +200,7 @@ function createSyncManager(remoteChanges: RemoteChange[], localChanges: RxDBChan
   };
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver({
         type: SyncType.Full,
         local: { adapter: 'sqlite' },
@@ -271,7 +271,7 @@ describe('pull conflict resolution', () => {
   });
 
   // RXD-057：LWW 的 clientId tie-breaker 只在单测里被手工构造的 Conflict 覆盖过。
-  // 生产链路上 `RxDBChange` 没有 clientId 列，`conflict.local.clientId` 恒为 undefined，
+  // 生产链路上 `AiaoRxChange` 没有 clientId 列，`conflict.local.clientId` 恒为 undefined，
   // tie-breaker 永不触发、永远退回 KEEP_LOCAL —— 正是它要防的永久分叉。
   // 本地未同步的 change 按定义就是本客户端产生的，构造 Conflict 时必须打上当前 clientId。
   it('pullRepository should stamp the local clientId so the LWW tie-breaker converges', async () => {

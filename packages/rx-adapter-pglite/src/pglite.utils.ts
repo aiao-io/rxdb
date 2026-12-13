@@ -12,7 +12,7 @@ import {
   PropertyType,
   quoteSqlIdentifier,
   sqlStringLiteral,
-  type RxDBEntityId
+  type AiaoRxEntityId
 } from '@aiao/rx';
 import {
   deserializeFromEnvelope,
@@ -33,7 +33,7 @@ export { normalizeCreateEntity, normalizeUpdateEntity } from '@aiao/rx';
  * 一组实体要求适配器装载的 PGlite 服务端扩展（见 `pglite-server-extensions.ts`）：
  * 有实体声明了区间排他（`exclusions`）即要 `btree_gist`。
  *
- * @param entities - 参与建库的实体（`rxdb.config.entities`）
+ * @param entities - 参与建库的实体（`rx.config.entities`）
  *
  * @remarks
  * 浏览器 / Node 下适配器据此自动装载；桌面端（Electron）的 PGlite 由宿主在主进程创建，
@@ -133,7 +133,7 @@ export const getSwitchUpdatedAt = (known: readonly unknown[]): Date => {
  * @remarks
  * 成因**只在调用方给的查询本身**——未知字段、非法算子、值形状不对、非法排序方向等。
  * 上层（如把适配器架在 HTTP 后面的服务端）据此把这一类判成 4xx，其余
- * {@link RxdbAdapterPGliteError} 一律按服务端故障处理：没有这个码，内部失败
+ * {@link AiaoRxAdapterPGliteError} 一律按服务端故障处理：没有这个码，内部失败
  * （`Unsupported repository type`、`DURABILITY_LOST` 等）会被整类误判成客户端错误。
  *
  * 不覆盖 bigint / binary 的查询值转换——那条路抛的是 `TypeError`，不是本类。
@@ -145,7 +145,7 @@ export const INVALID_QUERY_ERROR_CODE = 'INVALID_QUERY' as const;
  *
  * 扩展标准 Error，添加错误码和原始错误引用
  */
-export class RxdbAdapterPGliteError extends Error {
+export class AiaoRxAdapterPGliteError extends Error {
   /**
    * 错误代码（例如：{@link INVALID_QUERY_ERROR_CODE}、DUPLICATE_ENTITY、INVALID_SQL）
    */
@@ -163,10 +163,10 @@ export class RxdbAdapterPGliteError extends Error {
    */
   constructor(message: string, code?: string, originalError?: Error) {
     super(message, originalError ? { cause: originalError } : undefined);
-    this.name = 'RxdbAdapterPGliteError';
+    this.name = 'AiaoRxAdapterPGliteError';
     this.code = code;
     this.originalError = originalError;
-    Object.setPrototypeOf(this, RxdbAdapterPGliteError.prototype);
+    Object.setPrototypeOf(this, AiaoRxAdapterPGliteError.prototype);
   }
 }
 
@@ -176,7 +176,7 @@ export class RxdbAdapterPGliteError extends Error {
  * @param value - 标识符原文
  * @returns 双引号包裹、内部双引号已加倍的标识符
  *
- * @throws {@link RxDBError} 标识符为空或含 NUL 时
+ * @throws {@link AiaoRxError} 标识符为空或含 NUL 时
  *
  * @remarks
  * 直接复用核心的 {@link quoteSqlIdentifier}，不另写一份：两份转义规则一旦分叉，
@@ -191,7 +191,7 @@ export const quoteIdentifier = (value: string): string => quoteSqlIdentifier(val
  * @param value - 字符串原文
  * @returns 单引号包裹、内部单引号已加倍的字面量
  *
- * @throws {@link RxDBError} 值含 NUL 时
+ * @throws {@link AiaoRxError} 值含 NUL 时
  *
  * @remarks
  * 同 {@link quoteIdentifier}，复用核心的 {@link sqlStringLiteral} 以保证全仓只有一套
@@ -237,11 +237,11 @@ type PGliteDataType =
   | 'text';
 
 /**
- * 将 RxDB 属性类型转换为 PGlite 数据类型
+ * 将 AiaoRx 属性类型转换为 PGlite 数据类型
  *
  * 加密列无论声明的是哪种 `PropertyType`，实际都物化为 `text`——落盘的是不透明的信封字符串。
  */
-export const rxDBColumnTypeToPGliteType = (property: EntityPropertyMetadata): PGliteDataType => {
+export const aiaoRxColumnTypeToPGliteType = (property: EntityPropertyMetadata): PGliteDataType => {
   const propertyType = property.type as string;
   const storageType = (type: PGliteDataType): PGliteDataType => (property.encrypted === true ? 'text' : type);
 
@@ -274,14 +274,14 @@ export const rxDBColumnTypeToPGliteType = (property: EntityPropertyMetadata): PG
     case PropertyType.numberArray:
       return storageType('double precision[]');
   }
-  throw new RxdbAdapterPGliteError("rxDBColumnTypeToPGliteType: type '" + propertyType + "' not support");
+  throw new AiaoRxAdapterPGliteError("aiaoRxColumnTypeToPGliteType: type '" + propertyType + "' not support");
 };
 
 /**
  * 获取属性的索引操作符
  * http://www.postgres.cn/docs/current/indexes-opclass.html
  */
-export const rxDBColumnTypeToPGliteTypeIndexName = (property: EntityPropertyMetadata): string => {
+export const aiaoRxColumnTypeToPGliteTypeIndexName = (property: EntityPropertyMetadata): string => {
   switch (property.type) {
     case PropertyType.uuid:
       return 'uuid_ops';
@@ -300,7 +300,7 @@ export const rxDBColumnTypeToPGliteTypeIndexName = (property: EntityPropertyMeta
     case PropertyType.binary:
       return 'bytea_ops';
     default:
-      throw new RxdbAdapterPGliteError(`rxDBColumnTypeToPGliteTypeIndexName: type '${property.type}' not support`);
+      throw new AiaoRxAdapterPGliteError(`aiaoRxColumnTypeToPGliteTypeIndexName: type '${property.type}' not support`);
   }
 };
 
@@ -321,7 +321,7 @@ export const getTableColumnIndexName = (
  * @param value - 待写入的值
  * @param property - 目标属性元数据（用于错误信息定位）
  * @returns 有限的 JS number
- * @throws {RxdbAdapterPGliteError} 输入无法转成有限数（`NaN` / `Infinity`）时
+ * @throws {AiaoRxAdapterPGliteError} 输入无法转成有限数（`NaN` / `Infinity`）时
  *
  * @remarks
  * 裸 `Number(value)` 会把 `'abc'`、`undefined`、`{}` 静默变成 `NaN` 并落库 ——
@@ -335,7 +335,7 @@ export const getTableColumnIndexName = (
 const assertFiniteNumber = (value: unknown, property: EntityPropertyMetadata): number => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `Property "${property.name}" expects a finite number, received ${JSON.stringify(value)}.`
     );
   }
@@ -399,7 +399,7 @@ export const transformValueJsToPGlite = (value: unknown, property: EntityPropert
     case PropertyType.uuid:
       return String(value);
   }
-  throw new RxdbAdapterPGliteError(`transformValueJsToPGlite: type '${propertyType}' not support`);
+  throw new AiaoRxAdapterPGliteError(`transformValueJsToPGlite: type '${propertyType}' not support`);
 };
 
 export { deserializeFromEnvelope, serializeForEnvelope } from '@aiao/rx-adapter-encrypted';
@@ -420,7 +420,7 @@ const encryptedColumnValue = async (
   metadata: EntityMetadata,
   property: EntityPropertyMetadata,
   raw: unknown,
-  primaryKey: RxDBEntityId,
+  primaryKey: AiaoRxEntityId,
   opts: EncryptionContext | undefined
 ): Promise<unknown> => {
   if (raw === null || raw === undefined) return raw;
@@ -450,7 +450,7 @@ const encryptedColumnValue = async (
 export const transformEntityValueToSql = async (
   metadata: EntityMetadata,
   entity: object,
-  opts?: EncryptionContext & { primaryKey?: RxDBEntityId }
+  opts?: EncryptionContext & { primaryKey?: AiaoRxEntityId }
 ): Promise<Record<string, unknown>> => {
   const needSave: Record<string, unknown> = {};
   const keys = Object.keys(entity);
@@ -459,7 +459,7 @@ export const transformEntityValueToSql = async (
   // 入参两种键都收（属性名 / 物理列名），主键也得两种都认：创建路径交来的是 normalizeCreateEntity 按列名的产物，
   // 自定义主键列下只认 `id` 会让 AAD 落成空串，而读侧用真实主键解密，行写进去就再也读不出来
   const entityId = Reflect.get(entity, 'id') ?? Reflect.get(entity, metadata.propertyMap.get('id')?.columnName ?? 'id');
-  const primaryKeyValue = opts?.primaryKey ?? (entityId as RxDBEntityId | null | undefined) ?? '';
+  const primaryKeyValue = opts?.primaryKey ?? (entityId as AiaoRxEntityId | null | undefined) ?? '';
 
   // 兼容没有 foreignKeyNames 的情况
   const foreignKeyNames = metadata.foreignKeyNames || [];
@@ -590,7 +590,7 @@ export const getSqlWithParams = (sql: string, params: unknown[] = []): string =>
   return sql.replace(/\$(\d+)/g, (match, index) => {
     const paramIndex = parseInt(index, 10) - 1; // $1 对应 params[0]
     if (paramIndex < 0 || paramIndex >= params.length) {
-      throw new RxdbAdapterPGliteError(`Parameter index ${index} out of range (have ${params.length} params)`);
+      throw new AiaoRxAdapterPGliteError(`Parameter index ${index} out of range (have ${params.length} params)`);
     }
     return getSqlValue(params[paramIndex]);
   });
@@ -757,7 +757,7 @@ export const getEntityObjectFromResult = async (
 
   if (decryptJobs.length === 0) return obj;
 
-  const primaryKeyValue = (obj['id'] as RxDBEntityId | null | undefined) ?? '';
+  const primaryKeyValue = (obj['id'] as AiaoRxEntityId | null | undefined) ?? '';
   const keyring = opts!.keyring!;
   const results = await Promise.allSettled(
     decryptJobs.map(async job => {
@@ -844,7 +844,7 @@ export const transformValuePGliteToJs = (value: unknown, property: ValueProperty
 
 /**
  * 将实体对象中的所有值从 PGlite 格式转换为 JS 类型
- * 主要用于 RxDBChange 表的 patch/inversePatch 字段
+ * 主要用于 AiaoRxChange 表的 patch/inversePatch 字段
  *
  * @param metadata - 实体元数据
  * @param entity - 实体对象

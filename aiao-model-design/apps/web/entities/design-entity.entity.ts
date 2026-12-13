@@ -3,7 +3,7 @@ import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind } from '
 /**
  * 设计实体
  *
- * RxDB 实体类，代表 ER 图中的一个表/实体。
+ * AiaoRx 实体类，代表 ER 图中的一个表/实体。
  * 包含实体的基本信息（名称、表名、命名空间等）和画布布局信息（节点位置、宽度）。
  */
 @Entity({

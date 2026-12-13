@@ -1,4 +1,4 @@
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it } from 'vitest';
 import {
   checkVFSConfig,
@@ -142,7 +142,7 @@ describe('sqlite-load.utils', () => {
       const options = {
         vfs: 'NonExistentVFS'
       } as unknown as LoadModuleOptions;
-      expect(() => checkVFSConfig(options)).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig(options)).toThrow(AiaoRxAdapterSqliteError);
       expect(() => checkVFSConfig(options)).toThrow('vfs NonExistentVFS not found');
     });
 
@@ -151,7 +151,7 @@ describe('sqlite-load.utils', () => {
         vfs: 'MemoryAsyncVFS', // sync: false
         async: false
       };
-      expect(() => checkVFSConfig(options)).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig(options)).toThrow(AiaoRxAdapterSqliteError);
       expect(() => checkVFSConfig(options)).toThrow('vfs MemoryAsyncVFS not support async: false');
     });
 
@@ -182,7 +182,7 @@ describe('sqlite-load.utils', () => {
         vfs: 'OPFSAdaptiveVFS',
         worker: false
       };
-      expect(() => checkVFSConfig(options)).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig(options)).toThrow(AiaoRxAdapterSqliteError);
       expect(() => checkVFSConfig(options)).toThrow('vfs OPFSAdaptiveVFS only support worker');
     });
 
@@ -203,7 +203,7 @@ describe('sqlite-load.utils', () => {
         vfs: 'OPFSAdaptiveVFS',
         sharedWorker: true
       };
-      expect(() => checkVFSConfig(options)).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig(options)).toThrow(AiaoRxAdapterSqliteError);
       expect(() => checkVFSConfig(options)).toThrow('vfs OPFSAdaptiveVFS not support sharedWorker');
     });
 
@@ -318,7 +318,7 @@ describe('sqlite-load.utils', () => {
       const options = {
         vfs: 'NonExistentVFS'
       } as unknown as LoadModuleOptions;
-      await expect(waSqliteLoad(options)).rejects.toThrow(RxDBAdapterSqliteError);
+      await expect(waSqliteLoad(options)).rejects.toThrow(AiaoRxAdapterSqliteError);
     });
 
     it('应该正确加载不同的内存 VFS', async () => {

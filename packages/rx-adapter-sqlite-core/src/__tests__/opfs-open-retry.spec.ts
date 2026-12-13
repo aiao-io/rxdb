@@ -5,7 +5,7 @@ import {
   OPFS_OPEN_RETRY_DELAYS_MS,
   releaseOpfsCoopSyncHandles
 } from '../opfs-open-retry.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 /**
  * @fileoverview US-221：OPFS 库打开时等「同步访问句柄仍被占用」退去的退避逻辑。
@@ -32,7 +32,7 @@ describe('openOpfsWithRetry', () => {
   });
 
   it('VFS 等待句柄超时后，探针确认释放才重新打开', async () => {
-    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const held = new AiaoRxAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
     const open = vi.fn().mockRejectedValueOnce(held).mockResolvedValue('db');
     const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
     const isAccessHandleBusy = vi.fn<() => Promise<boolean>>().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
@@ -46,7 +46,7 @@ describe('openOpfsWithRetry', () => {
   });
 
   it('VFS 等待句柄超时且句柄始终被占用：保留已分类的错误，不重复启动 VFS 的等待', async () => {
-    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const held = new AiaoRxAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
     const open = vi.fn().mockRejectedValue(held);
     const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
     const isAccessHandleBusy = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
@@ -61,7 +61,7 @@ describe('openOpfsWithRetry', () => {
   });
 
   it('探针确认释放后重新打开再次失败：抛出新错误，不重置重试窗口', async () => {
-    const held = new RxDBAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
+    const held = new AiaoRxAdapterSqliteError('a.sqlite is held by another context', { cause: cantOpen() });
     const later = cantOpen();
     const open = vi.fn().mockRejectedValueOnce(held).mockRejectedValue(later);
 
@@ -105,8 +105,8 @@ describe('openOpfsWithRetry', () => {
   });
 
   it.each([
-    new RxDBAdapterSqliteError('adapter disconnected', { code: 'adapter_disconnected', cause: cantOpen() }),
-    new RxDBAdapterSqliteError('file is not a database', { cause: { code: 26 } })
+    new AiaoRxAdapterSqliteError('adapter disconnected', { code: 'adapter_disconnected', cause: cantOpen() }),
+    new AiaoRxAdapterSqliteError('file is not a database', { cause: { code: 26 } })
   ])('其它适配器错误原样抛出：$message', async failure => {
     const open = vi.fn().mockRejectedValue(failure);
     const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
@@ -131,7 +131,7 @@ describe('openOpfsWithRetry', () => {
       isAccessHandleBusy: () => Promise.resolve(true)
     }).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(RxDBAdapterSqliteError);
+    expect(error).toBeInstanceOf(AiaoRxAdapterSqliteError);
     expect((error as Error).message).toMatch(/held\.sqlite.*held by another context/);
     expect((error as Error).cause).toBe(last);
     expect(open).toHaveBeenCalledTimes(3);
@@ -151,10 +151,10 @@ describe('openOpfsWithRetry', () => {
       isAccessHandleBusy: () => Promise.reject(probeFailure)
     }).catch((thrown: unknown) => thrown);
 
-    expect(error).toBeInstanceOf(RxDBAdapterSqliteError);
-    expect((error as RxDBAdapterSqliteError).cause).toBe(last);
-    expect((error as RxDBAdapterSqliteError).message).toContain('a.sqlite');
-    expect((error as RxDBAdapterSqliteError).message).toContain('createSyncAccessHandle is unavailable here');
+    expect(error).toBeInstanceOf(AiaoRxAdapterSqliteError);
+    expect((error as AiaoRxAdapterSqliteError).cause).toBe(last);
+    expect((error as AiaoRxAdapterSqliteError).message).toContain('a.sqlite');
+    expect((error as AiaoRxAdapterSqliteError).message).toContain('createSyncAccessHandle is unavailable here');
   });
 
   it('重试用尽、句柄没被占用：不是这类问题，原样抛出最后一次的错误', async () => {
@@ -216,9 +216,11 @@ describe('releaseOpfsCoopSyncHandles', () => {
 
   it('实例上缺 persistentFiles、unboundAccessHandles 或 releaser：上游实现变了，报错而不是默默跳过', () => {
     const { persistentFiles, unboundAccessHandles, releaser } = fakeVfs(new Map());
-    expect(() => releaseOpfsCoopSyncHandles({})).toThrow(RxDBAdapterSqliteError);
-    expect(() => releaseOpfsCoopSyncHandles({ persistentFiles, releaser })).toThrow(RxDBAdapterSqliteError);
-    expect(() => releaseOpfsCoopSyncHandles({ persistentFiles, unboundAccessHandles })).toThrow(RxDBAdapterSqliteError);
+    expect(() => releaseOpfsCoopSyncHandles({})).toThrow(AiaoRxAdapterSqliteError);
+    expect(() => releaseOpfsCoopSyncHandles({ persistentFiles, releaser })).toThrow(AiaoRxAdapterSqliteError);
+    expect(() => releaseOpfsCoopSyncHandles({ persistentFiles, unboundAccessHandles })).toThrow(
+      AiaoRxAdapterSqliteError
+    );
   });
 });
 

@@ -7,12 +7,12 @@
  * 每个路径留一条永不关闭的连接兜住数据。代价是页面一关全都没了，所以强杀恢复用例在这里整组跳过，
  * 由四个真实 adapter 的持久化存储负责。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
-import { Oo1ClientBase, type Oo1ClientLoadOptions } from '../../Oo1ClientBase.js';
-import { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SqliteBackupStorage } from '../../backup/sqlite-backup.interface.js';
 import { assertOo1Static, type Oo1Database, type Oo1Static } from '../../oo1-types.js';
+import { Oo1ClientBase, type Oo1ClientLoadOptions } from '../../Oo1ClientBase.js';
 import type { SqliteClientLike } from '../../sqlite-core.types.js';
 import type { SqliteBackupEngineObjects, SqliteBackupHarness, SqliteBackupStorageKind } from '../../testing.js';
 
@@ -88,16 +88,16 @@ interface MemdbAdapterOptions extends Oo1ClientLoadOptions {
 export type MemdbRestoreCapability = 'setChangeEventsMuted' | 'describeBlankDatabase';
 
 /** 与官方 sqlite adapter 同构的最小 adapter：`opfs` 决定内存库还是 memdb 持久化库。 */
-class MemdbAdapter extends RxDBAdapterSqliteBase {
+class MemdbAdapter extends AiaoRxAdapterSqliteBase {
   readonly #dbName: string;
   override readonly name: string = 'memdb';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     readonly options: MemdbAdapterOptions
   ) {
-    super(rxdb);
-    this.#dbName = rxdb.config.dbName;
+    super(rx);
+    this.#dbName = rx.config.dbName;
   }
 
   protected override backupStorage(): SqliteBackupStorage {
@@ -119,11 +119,11 @@ const createMemdbHarness = (engine: boolean): SqliteBackupHarness => ({
   persistentLabel: 'memdb',
   storageKinds: ['memory', 'persistent'],
   // 基类的 `repository_map` 以 `this` 为泛型参数，Map 不变让任何子类都不能直接当基类用，只能经 unknown 上转。
-  createAdapter: (rxdb: RxDB, kind: SqliteBackupStorageKind) =>
-    new MemdbAdapter(rxdb, { opfs: kind === 'persistent', engine }) as unknown as RxDBAdapterSqliteBase,
+  createAdapter: (rx: AiaoRx, kind: SqliteBackupStorageKind) =>
+    new MemdbAdapter(rx, { opfs: kind === 'persistent', engine }) as unknown as AiaoRxAdapterSqliteBase,
   unsupportedConfiguration: {
-    createAdapter: (rxdb: RxDB) =>
-      new MemdbAdapter(rxdb, { opfs: true, opfsFallback: 'memory', engine }) as unknown as RxDBAdapterSqliteBase,
+    createAdapter: (rx: AiaoRx) =>
+      new MemdbAdapter(rx, { opfs: true, opfsFallback: 'memory', engine }) as unknown as AiaoRxAdapterSqliteBase,
     field: 'opfsFallback'
   },
   fts5: true,
@@ -148,6 +148,6 @@ export const memdbEngineBackupHarness: SqliteBackupHarness = createMemdbHarness(
  */
 export const memdbHarnessWithout = (missing: MemdbRestoreCapability): SqliteBackupHarness => ({
   ...memdbBackupHarness,
-  createAdapter: (rxdb: RxDB, kind: SqliteBackupStorageKind) =>
-    new MemdbAdapter(rxdb, { opfs: kind === 'persistent', missing }) as unknown as RxDBAdapterSqliteBase
+  createAdapter: (rx: AiaoRx, kind: SqliteBackupStorageKind) =>
+    new MemdbAdapter(rx, { opfs: kind === 'persistent', missing }) as unknown as AiaoRxAdapterSqliteBase
 });

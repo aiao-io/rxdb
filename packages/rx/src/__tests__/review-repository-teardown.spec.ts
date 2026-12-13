@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../AiaoRx.js';
 import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
 import { Repository } from '../repository/Repository.js';
-import { RxDB } from '../RxDB.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 function createFixture() {
@@ -23,7 +23,7 @@ function createFixture() {
   }
 
   const createDatabase = () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: `review-repository-teardown-${crypto.randomUUID()}`,
       entities: [ReviewEntity],
       multiInstance: false,

@@ -1,5 +1,5 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { EntityType, IAiaoRxAdapterOptions, IEntity, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
 type RepositoryEntityType = EntityType<object, IEntity>;
 
@@ -14,7 +14,7 @@ type RepositoryEntityType = EntityType<object, IEntity>;
  */
 export type SupportVFS = 'memory' | 'idb' | 'idb-memory' | 'opfs' | 'fs-handle';
 
-interface SqliteOptionsBase extends IRxDBAdapterOptions {
+interface SqliteOptionsBase extends IAiaoRxAdapterOptions {
   /**
    * 存储预设。默认 `idb`
    */
@@ -72,7 +72,7 @@ interface SqliteOptionsBase extends IRxDBAdapterOptions {
  */
 export type SqliteRepositoryConstructor<
   T extends RepositoryBase<RepositoryEntityType> = RepositoryBase<RepositoryEntityType>
-> = new (adapter: RxDBAdapterSqliteBase, EntityType: EntityType) => T;
+> = new (adapter: AiaoRxAdapterSqliteBase, EntityType: EntityType) => T;
 
 /**
  * SQLite 适配器配置接口

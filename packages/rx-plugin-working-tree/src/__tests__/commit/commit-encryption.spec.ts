@@ -35,7 +35,7 @@
  */
 
 import type { EntityManager, EntityMetadata } from '@aiao/rx';
-import { getEntityMetadata, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';
@@ -45,7 +45,7 @@ import type { CommitWriteContext } from '../../commit/commit-context.js';
 import { Commit } from '../../commit/commit.entity.js';
 import type { WriteCommitInput } from '../../commit/write-commit.js';
 import { writeCommit } from '../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import type { WorkingTreePatchCodecContext } from '../../working-tree/working-tree-patch-codec.js';
 import { encodeWorkingTreePatch } from '../../working-tree/working-tree-patch-codec.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
@@ -81,7 +81,7 @@ const secretMetadata = {
  * 本文件那个替身后端的 at-rest 判定器：落库形态就是{@link CIPHERTEXT}那样的裸字节。
  *
  * @remarks
- * 判定器由**适配器**给（`RxDBAdapter.isEncryptedAtRest`），核心不规定落库形态长什么样。
+ * 判定器由**适配器**给（`AiaoRxAdapter.isEncryptedAtRest`），核心不规定落库形态长什么样。
  * `@aiao/rx-adapter-encrypted` 那两族后端的形态是一段信封串，`commit-codec.spec.ts` 与
  * `commit.suite.ts` 的 FR-038 组各自钉着那一端；本文件要钉的是**写入路径拿到已落库形态之后
  * 还会不会再动它**，而「再动一下」这件事只有字节能表达——一段 `Uint8Array` 被 JSON 化成
@@ -117,15 +117,15 @@ const dumpOf = (rows: readonly unknown[]): string =>
   });
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-commit-encryption-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }

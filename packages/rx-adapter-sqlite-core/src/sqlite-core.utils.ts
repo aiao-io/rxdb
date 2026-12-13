@@ -7,7 +7,7 @@ import {
   KeyValuePropertyMetadata,
   PropertyType,
   quoteSqlIdentifier,
-  type RxDBEntityId
+  type AiaoRxEntityId
 } from '@aiao/rx';
 import { EncryptedDecryptError, EncryptedLockedError, isEnvelope, type Keyring } from '@aiao/rx-adapter-encrypted';
 import { isNil, isString } from '@aiao/utils';
@@ -124,9 +124,9 @@ export const chunkBySqliteBindLimit = <T>(items: readonly T[], variablesPerItem 
 };
 
 /**
- * 将 RxDB 属性类型转换为 SQLite 数据类型
+ * 将 AiaoRx 属性类型转换为 SQLite 数据类型
  */
-export const rxDBColumnTypeToSqliteType = (property: {
+export const aiaoRxColumnTypeToSqliteType = (property: {
   readonly type: string;
   readonly encrypted?: boolean;
 }): SqliteDataType => {
@@ -154,7 +154,7 @@ export const rxDBColumnTypeToSqliteType = (property: {
       type = 'BLOB';
       break;
     default:
-      throw new RxDBAdapterSqliteError(`Unsupported property type: ${String(property.type)}`);
+      throw new AiaoRxAdapterSqliteError(`Unsupported property type: ${String(property.type)}`);
   }
   return property.encrypted === true ? 'TEXT' : type;
 };
@@ -308,17 +308,17 @@ export const get_primary_key_column = (metadata: EntityMetadata): string =>
   metadata.propertyMap?.get('id')?.columnName ?? 'id';
 
 /**
- * RxDB SQLite 适配器错误类
+ * AiaoRx SQLite 适配器错误类
  */
-export class RxDBAdapterSqliteError extends Error {
+export class AiaoRxAdapterSqliteError extends Error {
   /** 适配器已断开，或独立连接尚未取得写锁便超过等待上限。 */
   readonly code?: 'adapter_disconnected' | 'lock_timeout';
 
-  constructor(message: string, options?: ErrorOptions & { code?: RxDBAdapterSqliteError['code'] }) {
+  constructor(message: string, options?: ErrorOptions & { code?: AiaoRxAdapterSqliteError['code'] }) {
     super(message, options);
-    this.name = 'RxDBAdapterSqliteError';
+    this.name = 'AiaoRxAdapterSqliteError';
     this.code = options?.code;
-    Object.setPrototypeOf(this, RxDBAdapterSqliteError.prototype);
+    Object.setPrototypeOf(this, AiaoRxAdapterSqliteError.prototype);
   }
 }
 
@@ -340,7 +340,7 @@ const encryptedColumnValue = async (
   metadata: EntityMetadata,
   property: EntityPropertyMetadata,
   raw: unknown,
-  primaryKey: RxDBEntityId,
+  primaryKey: AiaoRxEntityId,
   opts: EncryptionContext | undefined
 ): Promise<SQLiteCompatibleType | undefined> => {
   if (raw === null || raw === undefined) return raw;
@@ -377,7 +377,7 @@ const encryptedColumnValue = async (
 export const transformEntityValueToSql = async (
   metadata: EntityMetadata,
   entity: EntityData,
-  opts?: EncryptionContext & { primaryKey?: RxDBEntityId }
+  opts?: EncryptionContext & { primaryKey?: AiaoRxEntityId }
 ): Promise<SQLiteEntityData> => {
   const needSave: SQLiteEntityData = {};
   const keys = Object.keys(entity);
@@ -391,7 +391,7 @@ export const transformEntityValueToSql = async (
   // 自定义主键列下只认 `id` 会让 AAD 落成空串，而读侧用真实主键解密，行写进去就再也读不出来
   const primaryKeyValue =
     opts?.primaryKey ??
-    ((entity['id'] ?? entity[get_primary_key_column(metadata)]) as RxDBEntityId | null | undefined) ??
+    ((entity['id'] ?? entity[get_primary_key_column(metadata)]) as AiaoRxEntityId | null | undefined) ??
     '';
   const transformForeignKey = (foreignKeyName: string, value: unknown): SQLiteCompatibleType | undefined => {
     const relation = metadata.foreignKeyRelationMap?.get(foreignKeyName);
@@ -519,7 +519,7 @@ export const getSwitchUpdatedAt = (known: readonly unknown[]): Date => {
  * @param name - 标识符字符串
  * @returns 双引号引用的 SQL 标识符
  *
- * @throws {@link RxDBError} 标识符为空或含 NUL 时
+ * @throws {@link AiaoRxError} 标识符为空或含 NUL 时
  *
  * @remarks
  * 直接复用核心的 {@link quoteSqlIdentifier}，不另写一份：两份转义规则一旦分叉，
@@ -751,7 +751,7 @@ export const getEntityObjectFromResult = async <T extends object = EntityData>(
 
   if (decryptJobs.length === 0) return obj as T;
 
-  const primaryKeyValue = (obj['id'] as RxDBEntityId | null | undefined) ?? '';
+  const primaryKeyValue = (obj['id'] as AiaoRxEntityId | null | undefined) ?? '';
   const keyring = opts?.keyring;
   if (!keyring) {
     throw new EncryptedLockedError({ message: `keyring is locked while reading ${metadata.tableName}` });

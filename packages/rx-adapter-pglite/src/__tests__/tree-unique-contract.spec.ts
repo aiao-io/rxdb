@@ -1,7 +1,7 @@
-import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, getEntityMetadata, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { runTreeSiblingUniqueSuite, type TreeUniqueSuiteFactory } from '@aiao/rx-test/tree-unique';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /**
@@ -16,23 +16,23 @@ const ADAPTER_NAME = 'pglite';
 const factory: TreeUniqueSuiteFactory = {
   name: ADAPTER_NAME,
   createDatabase: async ({ dbName, entities }) => {
-    let adapter: RxDBAdapterPGlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterPGlite | undefined;
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
-    rxdb.adapter(ADAPTER_NAME, async database => {
-      adapter = new RxDBAdapterPGlite(database, { store: 'memory' });
+    rx.use(aiaoRxPluginTree);
+    rx.adapter(ADAPTER_NAME, async database => {
+      adapter = new AiaoRxAdapterPGlite(database, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect(ADAPTER_NAME);
+    await rx.connect(ADAPTER_NAME);
 
     return {
-      rxdb,
+      rx,
       countRows: async entity => {
         if (!adapter) throw new Error('adapter is not created yet');
         const table = getTableNameByMetadata(getEntityMetadata(entity), WorktreeTableSet.MAIN);
@@ -42,7 +42,7 @@ const factory: TreeUniqueSuiteFactory = {
         return result.rows[0].count;
       },
       dispose: async () => {
-        await rxdb.disconnectAll().catch(() => undefined);
+        await rx.disconnectAll().catch(() => undefined);
       }
     };
   }

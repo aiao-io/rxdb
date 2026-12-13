@@ -12,10 +12,10 @@ import { dirname, resolve } from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createDesktopStorageFilesystem, type DesktopStorageFilesystemOptions } from '../desktop.js';
 import {
+  aiaoRxPluginStorage,
   createOpfsStorageFilesystem,
   isStorageNotFoundError,
   OpfsStorageFilesystem,
-  rxDBPluginStorage,
   StorageBackendError,
   type StorageFilesystem,
   type StorageFilesystemContext,
@@ -46,7 +46,7 @@ const collectSpecifiers = (entry: string, seen = new Set<string>(), specifiers =
 
 describe('主入口', () => {
   it('导出插件、后端接缝与错误载体', () => {
-    expect(typeof rxDBPluginStorage).toBe('function');
+    expect(typeof aiaoRxPluginStorage).toBe('function');
     expect(typeof createOpfsStorageFilesystem).toBe('function');
     expect(typeof OpfsStorageFilesystem).toBe('function');
     expect(typeof isStorageNotFoundError).toBe('function');

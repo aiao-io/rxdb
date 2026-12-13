@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, IdCard, Order, OrderItem, User, type UserStaticTypes } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -13,12 +13,12 @@ const SHOP_ENTITIES = ENTITIES;
  * ⚠️ 前置条件：需要在 Supabase 中手动创建 Shop 相关表
  */
 describe('Supabase EXISTS 操作符测试', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let tablesExist = false;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `exists-test-${Date.now()}`,
       context: { userId: 'exists-test-user' },
       entities: SHOP_ENTITIES,
@@ -30,16 +30,16 @@ describe('Supabase EXISTS 操作符测试', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     // 检查表是否存在

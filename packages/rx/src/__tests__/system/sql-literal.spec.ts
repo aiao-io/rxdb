@@ -15,7 +15,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   quoteSqlIdentifier,
   sqlBooleanLiteral,
@@ -48,11 +48,11 @@ describe('quoteSqlIdentifier', () => {
 
   it('空标识符抛错，而不是拼出一对空引号', () => {
     // `""` 在两边都是语法合法的定界标识符，落库之后才发现它指向一个不存在的列。
-    expect(() => quoteSqlIdentifier('')).toThrow(RxDBError);
+    expect(() => quoteSqlIdentifier('')).toThrow(AiaoRxError);
   });
 
   it('含 NUL 的标识符抛错', () => {
-    expect(() => quoteSqlIdentifier(`tab${NUL}le`)).toThrow(RxDBError);
+    expect(() => quoteSqlIdentifier(`tab${NUL}le`)).toThrow(AiaoRxError);
   });
 });
 
@@ -70,7 +70,7 @@ describe('sqlStringLiteral', () => {
   });
 
   it('含 NUL 抛错', () => {
-    expect(() => sqlStringLiteral(`a${NUL}b`)).toThrow(RxDBError);
+    expect(() => sqlStringLiteral(`a${NUL}b`)).toThrow(AiaoRxError);
   });
 });
 
@@ -89,7 +89,7 @@ describe('sqlIntegerLiteral', () => {
     ['小数', 1.5],
     ['超出安全整数', Number.MAX_SAFE_INTEGER + 2]
   ])('%s 抛错——它们都能通过语法检查，然后比较出错误的结果', (_label, value) => {
-    expect(() => sqlIntegerLiteral(value)).toThrow(RxDBError);
+    expect(() => sqlIntegerLiteral(value)).toThrow(AiaoRxError);
   });
 });
 
@@ -109,6 +109,6 @@ describe('sqlTimestampLiteral', () => {
   });
 
   it('Invalid Date 抛错，而不是拼出 `Invalid Date` 这个字符串', () => {
-    expect(() => sqlTimestampLiteral(new Date('不是日期'))).toThrow(RxDBError);
+    expect(() => sqlTimestampLiteral(new Date('不是日期'))).toThrow(AiaoRxError);
   });
 });

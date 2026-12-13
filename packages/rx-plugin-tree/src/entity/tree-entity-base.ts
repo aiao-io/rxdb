@@ -3,7 +3,7 @@
  * 提供基于邻接表模型的树形结构实体基类
  */
 
-import { Entity, EntityBase, RxDBEntityId, UUID } from '@aiao/rx';
+import { AiaoRxEntityId, Entity, EntityBase, UUID } from '@aiao/rx';
 import { Observable } from 'rxjs';
 import { TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS } from '../constants.js';
 import type { FindTreeOptions } from '../repository/tree-repository.interface.js';
@@ -43,7 +43,7 @@ import { ITreeEntity } from './tree-entity.interface.js';
  * }
  * ```
  */
-export abstract class TreeAdjacencyListEntityBase<Id extends RxDBEntityId = UUID>
+export abstract class TreeAdjacencyListEntityBase<Id extends AiaoRxEntityId = UUID>
   extends EntityBase<Id>
   implements ITreeEntity
 {
@@ -63,7 +63,7 @@ export abstract class TreeAdjacencyListEntityBase<Id extends RxDBEntityId = UUID
    * @param options - 查询选项，包含实体ID和层级深度
    * @returns Observable 包装的子孙节点数组
    */
-  declare static findDescendants: <T extends TreeAdjacencyListEntityBase<RxDBEntityId>>(
+  declare static findDescendants: <T extends TreeAdjacencyListEntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindTreeOptions<new () => T>
   ) => Observable<T[]>;
@@ -73,7 +73,7 @@ export abstract class TreeAdjacencyListEntityBase<Id extends RxDBEntityId = UUID
    * @param options - 查询选项，包含实体ID和层级深度
    * @returns Observable 包装的子孙节点数量
    */
-  declare static countDescendants: <T extends TreeAdjacencyListEntityBase<RxDBEntityId>>(
+  declare static countDescendants: <T extends TreeAdjacencyListEntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindTreeOptions<new () => T>
   ) => Observable<number>;
@@ -83,7 +83,7 @@ export abstract class TreeAdjacencyListEntityBase<Id extends RxDBEntityId = UUID
    * @param options - 查询选项，包含实体ID和层级深度
    * @returns Observable 包装的祖先节点数组
    */
-  declare static findAncestors: <T extends TreeAdjacencyListEntityBase<RxDBEntityId>>(
+  declare static findAncestors: <T extends TreeAdjacencyListEntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindTreeOptions<new () => T>
   ) => Observable<T[]>;
@@ -93,7 +93,7 @@ export abstract class TreeAdjacencyListEntityBase<Id extends RxDBEntityId = UUID
    * @param options - 查询选项，包含实体ID和层级深度
    * @returns Observable 包装的祖先节点数量
    */
-  declare static countAncestors: <T extends TreeAdjacencyListEntityBase<RxDBEntityId>>(
+  declare static countAncestors: <T extends TreeAdjacencyListEntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindTreeOptions<new () => T>
   ) => Observable<number>;

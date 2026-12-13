@@ -29,9 +29,9 @@ export {
 } from './desktop/desktop-adapter-name.js';
 
 export {
-  RxDBAdapterDesktopError,
-  isRxDBAdapterDesktopErrorCode,
-  type RxDBAdapterDesktopErrorCode
+  AiaoRxAdapterDesktopError,
+  isAiaoRxAdapterDesktopErrorCode,
+  type AiaoRxAdapterDesktopErrorCode
 } from './desktop/desktop-error.js';
 
 export {

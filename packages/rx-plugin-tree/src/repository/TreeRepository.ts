@@ -1,4 +1,4 @@
-import { EntityType, getFingerprintByEntities, getFingerprintPrimitive, Repository, RxDB } from '@aiao/rx';
+import { AiaoRx, EntityType, getFingerprintByEntities, getFingerprintPrimitive, Repository } from '@aiao/rx';
 import { Observable, switchMap, tap } from 'rxjs';
 import { TREE_QUERY_TYPE_LIST, TREE_QUERY_TYPES } from '../constants.js';
 import { ITreeEntity } from '../entity/tree-entity.interface.js';
@@ -47,8 +47,8 @@ export class TreeRepository<
   // 各写一份时漏掉这里 = 实体上根本没有这个查询方法。
   protected static override _STATIC_METHODS = [...super._STATIC_METHODS, ...TREE_QUERY_TYPE_LIST];
 
-  constructor(rxdb: RxDB, EntityType: T) {
-    super(rxdb, EntityType);
+  constructor(rx: AiaoRx, EntityType: T) {
+    super(rx, EntityType);
     // 四个树 task 类型各自登记增量 merge。核心的默认 merge 已不认识树类型，
     // 这三行是树查询拿到增量行为的唯一入口；未登记的类型（findAll / count 等）
     // 仍走核心默认实现。

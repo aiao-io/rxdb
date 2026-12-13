@@ -1,15 +1,15 @@
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import type { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { describe, expect, it } from 'vitest';
 import { useSearch, type UseSearchReturn } from '../index.js';
 
-async function startSearch(database: RxDB): Promise<void> {
-  database.use(rxDBPluginSearch, { debounce: 200, pageSize: 20 });
+async function startSearch(database: AiaoRx): Promise<void> {
+  database.use(aiaoRxPluginSearch, { debounce: 200, pageSize: 20 });
   await database.connect('sqlite-wasm');
   await database.searchPlugin.ready;
 }
 
-function SearchPage({ database }: { readonly database: RxDB }) {
+function SearchPage({ database }: { readonly database: AiaoRx }) {
   const search: UseSearchReturn = useSearch(database, {
     collections: ['Article'],
     initialQuery: ''

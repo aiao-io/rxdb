@@ -1,10 +1,10 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { Injectable } from '@angular/core';
 
 export interface PathMenu {
-  id: RxDBEntityId;
+  id: AiaoRxEntityId;
   title: string;
-  parentId?: RxDBEntityId | null;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /**
@@ -42,9 +42,9 @@ export class PathValidatorService {
    */
   checkPathConflict(
     title: string,
-    parentId: RxDBEntityId | null,
+    parentId: AiaoRxEntityId | null,
     allMenus: readonly PathMenu[],
-    excludeId?: RxDBEntityId
+    excludeId?: AiaoRxEntityId
   ): PathConflict {
     // 查找同级同名节点
     const siblings = allMenus.filter(m => {
@@ -79,7 +79,7 @@ export class PathValidatorService {
   getFullPath(menu: PathMenu, allMenus: readonly PathMenu[]): string {
     const pathSegments: string[] = [];
     let currentMenu: PathMenu | undefined = menu;
-    const visited = new Set<RxDBEntityId>();
+    const visited = new Set<AiaoRxEntityId>();
 
     // 递归查找祖先节点
     while (currentMenu) {
@@ -90,7 +90,7 @@ export class PathValidatorService {
       visited.add(currentMenu.id);
 
       pathSegments.unshift(currentMenu.title);
-      const parentId: RxDBEntityId | null | undefined = currentMenu.parentId;
+      const parentId: AiaoRxEntityId | null | undefined = currentMenu.parentId;
 
       if (parentId == null) break;
 
@@ -107,7 +107,7 @@ export class PathValidatorService {
    * @param allMenus - 所有菜单列表
    * @returns 同级节点数组
    */
-  getSiblings(parentId: RxDBEntityId | null, allMenus: readonly PathMenu[]): PathMenu[] {
+  getSiblings(parentId: AiaoRxEntityId | null, allMenus: readonly PathMenu[]): PathMenu[] {
     return allMenus.filter(m => (m.parentId ?? null) === parentId);
   }
 

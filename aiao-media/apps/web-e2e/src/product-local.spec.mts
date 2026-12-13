@@ -169,7 +169,7 @@ test('有效会话在同步预览期间恢复焦点，确认范围仍保留且�
   }
 });
 
-test('两台独立设备通过原生 RxDB 同步草稿，登录/退出与 A→B→A 保留独立副本', async ({ page, browser, baseURL }) => {
+test('两台独立设备通过原生 AiaoRx 同步草稿，登录/退出与 A→B→A 保留独立副本', async ({ page, browser, baseURL }) => {
   const user = await account(),
     other = await account();
   await page.goto('/images');

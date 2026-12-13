@@ -1,11 +1,11 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { getE2eDbName } from '@aiao/rx-test';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
@@ -14,13 +14,13 @@ import { checkOPFSAvailable } from '@aiao/utils';
 import waSqliteAsync from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 import waSqlite from 'wa-sqlite/dist/wa-sqlite.wasm?url';
 
-let rxdb: RxDB | null | undefined;
+let rx: AiaoRx | null | undefined;
 const DEFAULT_DB_NAME = 'test_6';
 
 export default () => {
-  if (rxdb) return rxdb;
+  if (rx) return rx;
   const dbName = getE2eDbName(DEFAULT_DB_NAME);
-  rxdb = new RxDB({
+  rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities: [...ENTITIES, ...shop_entities, EncryptedUser],
@@ -31,12 +31,11 @@ export default () => {
       type: SyncType.None
     }
   });
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginStorage)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginWorkspace)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginStorage)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginWorkspace)
     .adapter('wa-sqlite', async db => {
       let options: WaSqliteOptions;
       const available = await checkOPFSAvailable();
@@ -66,13 +65,13 @@ export default () => {
           wasmPath: waSqliteAsync
         };
       }
-      return new RxDBAdapterWaSqlite(db, options);
+      return new AiaoRxAdapterWaSqlite(db, options);
     });
 
-  rxdb.init();
+  rx.init();
 
   const devtools = getDevToolsConnector();
-  devtools.init(rxdb, getEntityMetadata);
+  devtools.init(rx, getEntityMetadata);
 
-  return rxdb;
+  return rx;
 };

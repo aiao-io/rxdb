@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, type EntityType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, type EntityType } from '@aiao/rx';
 import type { EntityFormData } from '@aiao/rx-model';
 import { DialogRef } from '@angular/cdk/dialog';
 import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
@@ -6,7 +6,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { EMPTY, firstValueFrom, Subject, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityDetailComponent } from '../../entity-detail/entity-detail';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 
 // 模板经 EntityListComponent 引入实体表格 → VTable，引擎打桩与其余表格 spec 同口径
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -57,12 +57,12 @@ function deferredSave<T>(entity: T): { promise: Promise<T>; resolve: () => void;
  * 目标（实体类型 / id / 表单模式）一变，旧实例立即作废：新目标就绪前拦截提交（表单内部动作隐藏，
  * 只留取消），加载失败原因进错误面板，旧查询与旧保存迟到的结果都不影响当前视图。
  * Angular 的数据库经 DI 注入、组件生命周期内不变，换库场景只在 React / Vue 端存在。
- * 数据库走 createInMemoryRxdb 的真实 entityManager → Repository → 内存适配器链路，
+ * 数据库走 createInMemoryAiaoRx 的真实 entityManager → Repository → 内存适配器链路，
  * 只把需要挂起或失败的查询换成手动控制的结果流。
  * create 草稿的保存同理：取消或换了草稿之后，旧草稿迟到的保存结果不再清草稿、关闭对话框或写错误面板。
  */
 describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   beforeEach(() => {
     vi.stubGlobal(
@@ -92,26 +92,26 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   async function createDatabase() {
-    const rxdb = createInMemoryRxdb([SwitchItem, SwitchOther] as unknown as EntityType[]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
-    databases.push(rxdb);
-    const adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter;
-    return { rxdb, adapter };
+    const rx = createInMemoryAiaoRx([SwitchItem, SwitchOther] as unknown as EntityType[]);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
+    databases.push(rx);
+    const adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
+    return { rx, adapter };
   }
 
   async function saved<T extends typeof SwitchItem | typeof SwitchOther>(
-    rxdb: RxDB,
+    rx: AiaoRx,
     cls: T,
     title: string
   ): Promise<InstanceType<T>> {
-    const entity = rxdb.entityManager.instantiate(cls, { title } as Partial<InstanceType<T>>);
+    const entity = rx.entityManager.instantiate(cls, { title } as Partial<InstanceType<T>>);
     await entity.save();
     return entity;
   }
 
   /** 把指定 id 的查询换成手动控制的结果流，其余 id 照常查库。 */
-  function holdLoads(rxdb: RxDB, cls: EntityType, held: Record<string, Observable<unknown>>): void {
-    const repository = rxdb.entityManager.getRepository(cls);
+  function holdLoads(rx: AiaoRx, cls: EntityType, held: Record<string, Observable<unknown>>): void {
+    const repository = rx.entityManager.getRepository(cls);
     const load = repository.get.bind(repository);
     vi.spyOn(repository, 'get').mockImplementation(
       id => (held[String(id)] ?? load(id)) as ReturnType<typeof repository.get>
@@ -119,13 +119,13 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   }
 
   /** 路由输入用法（详情路由复用同一个组件实例）+ 对话框语境，观察关闭结果。 */
-  function renderDetail(rxdb: RxDB, inputs: Record<string, unknown>) {
+  function renderDetail(rx: AiaoRx, inputs: Record<string, unknown>) {
     const close = vi.fn<(result?: unknown) => void>();
     const handleError = vi.fn<(error: unknown) => void>();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        { provide: RxDB, useValue: rxdb },
+        { provide: AiaoRx, useValue: rx },
         { provide: DialogRef, useValue: { close } },
         { provide: ErrorHandler, useValue: { handleError } }
       ]
@@ -195,18 +195,18 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
       .click();
   }
 
-  const titleOf = (adapter: InMemoryRxDBAdapter, cls: EntityType, id: string): unknown =>
+  const titleOf = (adapter: InMemoryAiaoRxAdapter, cls: EntityType, id: string): unknown =>
     adapter.tableFor(cls).get(id)?.['title'];
 
-  const updatesOf = (adapter: InMemoryRxDBAdapter, id: string): number =>
+  const updatesOf = (adapter: InMemoryAiaoRxAdapter, id: string): number =>
     adapter.changes.filter(change => change.type === 'UPDATE' && change.entityId === id).length;
 
   it('首次加载等待期间：表单内部动作隐藏、只留取消，回车提交既不透传也不落库', async () => {
-    const { rxdb, adapter } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
+    const { rx, adapter } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
     const loadA = new Subject<SwitchItem>();
-    holdLoads(rxdb, SwitchItem as unknown as EntityType, { [a.id]: loadA });
-    const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+    holdLoads(rx, SwitchItem as unknown as EntityType, { [a.id]: loadA });
+    const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
     await render(fixture);
 
     expect(formSaveButton(fixture)).toBeNull();
@@ -225,12 +225,12 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   it('A 已加载→切到 B 等待期间：旧实例立即作废、提交被拦截且 A 零写入；B 到达后只写 B', async () => {
-    const { rxdb, adapter } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const b = await saved(rxdb, SwitchItem, '记录 B');
+    const { rx, adapter } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const b = await saved(rx, SwitchItem, '记录 B');
     const loadB = new Subject<SwitchItem>();
-    holdLoads(rxdb, SwitchItem as unknown as EntityType, { [b.id]: loadB });
-    const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+    holdLoads(rx, SwitchItem as unknown as EntityType, { [b.id]: loadB });
+    const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
 
     await switchTo(fixture, { entityId: b.id });
@@ -258,14 +258,14 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   it('A→B→C 反序到达：C 先到、B 迟到，视图与保存只认 C，B 的查询已退订', async () => {
-    const { rxdb, adapter } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const b = await saved(rxdb, SwitchItem, '记录 B');
-    const c = await saved(rxdb, SwitchItem, '记录 C');
+    const { rx, adapter } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const b = await saved(rx, SwitchItem, '记录 B');
+    const c = await saved(rx, SwitchItem, '记录 C');
     const loadB = new Subject<SwitchItem>();
     const loadC = new Subject<SwitchItem>();
-    holdLoads(rxdb, SwitchItem as unknown as EntityType, { [b.id]: loadB, [c.id]: loadC });
-    const { fixture, component, close } = renderDetail(rxdb, { entityId: a.id });
+    holdLoads(rx, SwitchItem as unknown as EntityType, { [b.id]: loadB, [c.id]: loadC });
+    const { fixture, component, close } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
 
     await switchTo(fixture, { entityId: b.id });
@@ -285,12 +285,12 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   it('切换实体类型：新类型记录到达前不写旧实体，到达后只写新实体', async () => {
-    const { rxdb, adapter } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const other = await saved(rxdb, SwitchOther, '另一类记录');
+    const { rx, adapter } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const other = await saved(rx, SwitchOther, '另一类记录');
     const loadOther = new Subject<SwitchOther>();
-    holdLoads(rxdb, SwitchOther as unknown as EntityType, { [other.id]: loadOther });
-    const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+    holdLoads(rx, SwitchOther as unknown as EntityType, { [other.id]: loadOther });
+    const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
 
     await switchTo(fixture, { name: 'SwitchOther', entityId: other.id });
@@ -321,10 +321,10 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   ] as const)(
     '$switching A→B→A 后旧保存迟到$outcome：不关闭对话框、不发事件、不写错误面板',
     async ({ switching, outcome }) => {
-      const { rxdb } = await createDatabase();
-      const a = await saved(rxdb, SwitchItem, '记录 A');
-      const b = await saved(rxdb, SwitchItem, '记录 B');
-      const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+      const { rx } = await createDatabase();
+      const a = await saved(rx, SwitchItem, '记录 A');
+      const b = await saved(rx, SwitchItem, '记录 B');
+      const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
       await showing(fixture, '记录 A');
       const saving = deferredSave(a);
       const save = vi.spyOn(a, 'save').mockReturnValueOnce(saving.promise);
@@ -358,13 +358,13 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   it.each(['查询报错', '记录不存在'] as const)(
     '%s：错误面板给出加载失败原因，只留取消且可离开，旧记录不被写',
     async failure => {
-      const { rxdb, adapter } = await createDatabase();
-      const a = await saved(rxdb, SwitchItem, '记录 A');
-      const b = await saved(rxdb, SwitchItem, '记录 B');
-      holdLoads(rxdb, SwitchItem as unknown as EntityType, {
+      const { rx, adapter } = await createDatabase();
+      const a = await saved(rx, SwitchItem, '记录 A');
+      const b = await saved(rx, SwitchItem, '记录 B');
+      holdLoads(rx, SwitchItem as unknown as EntityType, {
         [b.id]: throwError(() => new Error('B 查询失败'))
       });
-      const { fixture, component, close, handleError, submitted, cancelled } = renderDetail(rxdb, {
+      const { fixture, component, close, handleError, submitted, cancelled } = renderDetail(rx, {
         entityId: a.id
       });
       await showing(fixture, '记录 A');
@@ -389,11 +389,11 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   );
 
   it('B 的查询不发射就结束：保持未就绪，只留取消，提交不落库', async () => {
-    const { rxdb, adapter } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const b = await saved(rxdb, SwitchItem, '记录 B');
-    holdLoads(rxdb, SwitchItem as unknown as EntityType, { [b.id]: EMPTY });
-    const { fixture, component, submitted } = renderDetail(rxdb, { entityId: a.id });
+    const { rx, adapter } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const b = await saved(rx, SwitchItem, '记录 B');
+    holdLoads(rx, SwitchItem as unknown as EntityType, { [b.id]: EMPTY });
+    const { fixture, component, submitted } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
 
     await switchTo(fixture, { entityId: b.id });
@@ -413,9 +413,9 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   it.each(['成功', '失败'] as const)(
     '保存进行中卸载：迟到的保存%s不再关闭对话框、发事件或写错误面板',
     async outcome => {
-      const { rxdb } = await createDatabase();
-      const a = await saved(rxdb, SwitchItem, '记录 A');
-      const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+      const { rx } = await createDatabase();
+      const a = await saved(rx, SwitchItem, '记录 A');
+      const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
       await showing(fixture, '记录 A');
       const saving = deferredSave(a);
       vi.spyOn(a, 'save').mockReturnValueOnce(saving.promise);
@@ -433,11 +433,11 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   );
 
   it('加载进行中卸载：查询随之退订，迟到结果不写入已卸载组件', async () => {
-    const { rxdb } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
+    const { rx } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
     const late = new Subject<SwitchItem>();
-    holdLoads(rxdb, SwitchItem as unknown as EntityType, { [a.id]: late });
-    const { fixture, component } = renderDetail(rxdb, { entityId: a.id });
+    holdLoads(rx, SwitchItem as unknown as EntityType, { [a.id]: late });
+    const { fixture, component } = renderDetail(rx, { entityId: a.id });
     await render(fixture);
     expect(late.observed).toBe(true);
 
@@ -448,9 +448,9 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   it('保存进行中取消：迟到的保存成功不再按已保存关闭，也不发 formSubmitted', async () => {
-    const { rxdb } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const { fixture, close, submitted, cancelled } = renderDetail(rxdb, { entityId: a.id });
+    const { rx } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const { fixture, close, submitted, cancelled } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
     const saving = deferredSave(a);
     vi.spyOn(a, 'save').mockReturnValueOnce(saving.promise);
@@ -468,9 +468,9 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   it('目标未变时保存失败：原因照常进错误面板，对话框不关闭、不发事件', async () => {
-    const { rxdb } = await createDatabase();
-    const a = await saved(rxdb, SwitchItem, '记录 A');
-    const { fixture, component, close, submitted } = renderDetail(rxdb, { entityId: a.id });
+    const { rx } = await createDatabase();
+    const a = await saved(rx, SwitchItem, '记录 A');
+    const { fixture, component, close, submitted } = renderDetail(rx, { entityId: a.id });
     await showing(fixture, '记录 A');
     vi.spyOn(a, 'save').mockRejectedValueOnce(new Error('写入被拒绝'));
 
@@ -484,8 +484,8 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   });
 
   /** create 草稿用法：草稿只认 metadata 对应的实体类，字段随路由输入推导。 */
-  async function renderDraft(rxdb: RxDB) {
-    const rendered = renderDetail(rxdb, { metadata: getEntityMetadata(SwitchItem), formMode: 'create' });
+  async function renderDraft(rx: AiaoRx) {
+    const rendered = renderDetail(rx, { metadata: getEntityMetadata(SwitchItem), formMode: 'create' });
     await render(rendered.fixture);
     return rendered;
   }
@@ -504,8 +504,8 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   it.each(['成功', '失败'] as const)(
     'create 草稿保存进行中取消：迟到的保存%s不再按已保存关闭、不发事件、不写错误面板',
     async outcome => {
-      const { rxdb } = await createDatabase();
-      const { fixture, component, close, submitted, cancelled } = await renderDraft(rxdb);
+      const { rx } = await createDatabase();
+      const { fixture, component, close, submitted, cancelled } = await renderDraft(rx);
       const saving = saveDraftDeferred(fixture, '取消前保存的草稿');
 
       clickFooter(fixture, '取消');
@@ -525,8 +525,8 @@ describe('EntityDetailComponent 编辑目标切换（真实组件）', () => {
   it.each(['成功', '失败'] as const)(
     'create 取消后换实体重建草稿：旧草稿迟到的保存%s不清掉新草稿、不关闭对话框、不写错误面板，新草稿照常落库',
     async outcome => {
-      const { rxdb, adapter } = await createDatabase();
-      const { fixture, component, close, submitted } = await renderDraft(rxdb);
+      const { rx, adapter } = await createDatabase();
+      const { fixture, component, close, submitted } = await renderDraft(rx);
       const saving = saveDraftDeferred(fixture, '旧草稿保存中的内容');
       clickFooter(fixture, '取消');
 

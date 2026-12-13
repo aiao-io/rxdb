@@ -2,31 +2,31 @@
  * 桌面 PGlite 备份 / 恢复的错误归一（US-217 阶段 C）。
  *
  * @remarks
- * 备份与恢复的公共契约只认 {@link RxDBBackupError} 的 `code`。桌面错误码是 host 线协议的一部分，
+ * 备份与恢复的公共契约只认 {@link AiaoRxBackupError} 的 `code`。桌面错误码是 host 线协议的一部分，
  * 原样漏到调用方手里，`switch (error.code)` 就会静默落进 default。这里逐码钉住映射：
  * 新增桌面错误码而忘了在映射表里安排，`it.each` 的完整性断言会先红。
  */
 
-import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rx';
+import { AiaoRxBackupError, type AiaoRxBackupErrorCode, type AiaoRxBackupErrorDetails } from '@aiao/rx';
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
-  isRxDBAdapterDesktopErrorCode,
-  type RxDBAdapterDesktopErrorCode
+  isAiaoRxAdapterDesktopErrorCode,
+  type AiaoRxAdapterDesktopErrorCode
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { describe, expect, it } from 'vitest';
 import { toElectronPGliteBackupError } from '../pglite/electron-pglite-backup-error.js';
 
 const NAME = 'todo-pgdata';
 
-const directory: RxDBBackupErrorDetails = { field: 'dataDirectoryName', actual: NAME };
-const protocol: RxDBBackupErrorDetails = { field: 'protocolVersion', expected: DESKTOP_PGLITE_PROTOCOL_VERSION };
+const directory: AiaoRxBackupErrorDetails = { field: 'dataDirectoryName', actual: NAME };
+const protocol: AiaoRxBackupErrorDetails = { field: 'protocolVersion', expected: DESKTOP_PGLITE_PROTOCOL_VERSION };
 
 type Expectation = readonly [
-  desktop: RxDBAdapterDesktopErrorCode,
-  backup: RxDBBackupErrorCode,
-  restore: RxDBBackupErrorCode,
-  details: RxDBBackupErrorDetails
+  desktop: AiaoRxAdapterDesktopErrorCode,
+  backup: AiaoRxBackupErrorCode,
+  restore: AiaoRxBackupErrorCode,
+  details: AiaoRxBackupErrorDetails
 ];
 
 const EXPECTATIONS: readonly Expectation[] = [
@@ -60,19 +60,19 @@ describe('toElectronPGliteBackupError', () => {
   it('covers every desktop error code exactly once', () => {
     const codes = EXPECTATIONS.map(([code]) => code);
     expect(new Set(codes).size).toBe(codes.length);
-    expect(codes.every(isRxDBAdapterDesktopErrorCode)).toBe(true);
+    expect(codes.every(isAiaoRxAdapterDesktopErrorCode)).toBe(true);
     // 桌面错误码是只追加的契约；表比 22 个少，说明有新码没安排映射。
     expect(codes).toHaveLength(22);
   });
 
   it.each(EXPECTATIONS)('maps %s during backup and restore', (desktop, backup, restore, details) => {
-    const cause = new RxDBAdapterDesktopError(desktop, 'from the host');
+    const cause = new AiaoRxAdapterDesktopError(desktop, 'from the host');
     for (const [operation, code] of [
       ['backup', backup],
       ['restore', restore]
     ] as const) {
       const mapped = toElectronPGliteBackupError(cause, NAME, operation);
-      expect(mapped).toBeInstanceOf(RxDBBackupError);
+      expect(mapped).toBeInstanceOf(AiaoRxBackupError);
       expect(mapped.code).toBe(code);
       expect(mapped.details).toEqual(details);
       // 原始桌面错误必须留在 cause 上：host 侧的 detail 是排障唯一的线索。
@@ -81,13 +81,17 @@ describe('toElectronPGliteBackupError', () => {
   });
 
   it('names the data directory in messages about the target', () => {
-    const mapped = toElectronPGliteBackupError(new RxDBAdapterDesktopError('restore_incomplete', 'x'), NAME, 'restore');
+    const mapped = toElectronPGliteBackupError(
+      new AiaoRxAdapterDesktopError('restore_incomplete', 'x'),
+      NAME,
+      'restore'
+    );
     expect(mapped.message).toContain(NAME);
     expect(mapped.message).toContain('cleanupIncompleteElectronPGliteRestore');
   });
 
   it('passes a backup error through untouched', () => {
-    const original = new RxDBBackupError('aborted', 'stopped', { details: { field: 'signal' } });
+    const original = new AiaoRxBackupError('aborted', 'stopped', { details: { field: 'signal' } });
     expect(toElectronPGliteBackupError(original, NAME, 'backup')).toBe(original);
     expect(toElectronPGliteBackupError(original, NAME, 'restore')).toBe(original);
   });

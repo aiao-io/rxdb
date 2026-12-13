@@ -3,7 +3,7 @@
  *
  * 三端 demo 各一份、内容相同（与 `grant-demo.ts` 一起改）。
  */
-import { RxDBGrantSnapshot, type EntityType, type RxDB } from '@aiao/rx';
+import { AiaoRxGrantSnapshot, type AiaoRx, type EntityType } from '@aiao/rx';
 import { TenantNote, Todo } from '@aiao/rx-test/entities';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -44,9 +44,9 @@ describe('授权快照演示（US-029）', () => {
         Object.assign(this, data);
       }
     }
-    const rxdb = { localAdapter$: of({ mutations }) } as unknown as RxDB;
+    const rx = { localAdapter$: of({ mutations }) } as unknown as AiaoRx;
 
-    await seedScopedRows(rxdb, { entity: Row as unknown as EntityType, scope: SCOPE });
+    await seedScopedRows(rx, { entity: Row as unknown as EntityType, scope: SCOPE });
 
     const [batch] = mutations.mock.calls[0];
     expect([...(batch.create.get(Row) ?? [])].map(row => [row['tenantId'], row['title']])).toEqual([
@@ -57,10 +57,10 @@ describe('授权快照演示（US-029）', () => {
   });
 
   it('状态：未取到、已取到但为空给文案键，有作用域时逐个列出权限', () => {
-    const known = (grants: Parameters<typeof RxDBGrantSnapshot.known>[0]) =>
-      RxDBGrantSnapshot.known(grants, 'app', new Date(0));
+    const known = (grants: Parameters<typeof AiaoRxGrantSnapshot.known>[0]) =>
+      AiaoRxGrantSnapshot.known(grants, 'app', new Date(0));
 
-    expect(describeSnapshot(RxDBGrantSnapshot.UNKNOWN)).toEqual({
+    expect(describeSnapshot(AiaoRxGrantSnapshot.UNKNOWN)).toEqual({
       kind: 'message',
       key: 'page.entity.grantDemo.unknown'
     });

@@ -1,4 +1,4 @@
-import { SortOrderError, type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
+import { SortOrderError, type AiaoRxEntityId, type ReorderTarget } from '@aiao/rx';
 import type { ISortableTreeEntity } from '@aiao/rx-plugin-tree';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -51,7 +51,7 @@ const AFTER = 85;
 const setup = (
   items: TestNode[],
   options: Partial<Pick<DragDropOptions<TestNode>, 'groupIds' | 'sortMode'>> = {},
-  reorder: (id: RxDBEntityId, target: ReorderTarget<RxDBEntityId>) => Promise<unknown> = async () => undefined
+  reorder: (id: AiaoRxEntityId, target: ReorderTarget<AiaoRxEntityId>) => Promise<unknown> = async () => undefined
 ) => {
   const reorderSpy = vi.fn(reorder);
   const { writeError, clearWriteError, guardWrite } = useTreeWriteError();
@@ -65,7 +65,7 @@ const setup = (
     dragged: TestNode,
     target: TestNode,
     offsetY: number,
-    onComplete?: (id: RxDBEntityId) => void
+    onComplete?: (id: AiaoRxEntityId) => void
   ) => {
     dragDrop.onDragStart(dragged.id);
     dragDrop.onDragOver(target, offsetY, ROW);
@@ -85,7 +85,7 @@ describe('useDragDrop', () => {
   it('拖进折叠且子节点未加载的节点：目标为 { group }，不读子节点', async () => {
     const dragged = node('a');
     const collapsed = node('b');
-    const groupIds = vi.fn((): readonly RxDBEntityId[] => []);
+    const groupIds = vi.fn((): readonly AiaoRxEntityId[] => []);
     const { reorderSpy, dropOn } = setup([dragged, collapsed], { groupIds });
 
     await dropOn(dragged, collapsed, INTO);
@@ -108,7 +108,7 @@ describe('useDragDrop', () => {
     const dragged = node('x');
     const child1 = node('c1', 'p');
     const child2 = node('c2', 'p');
-    const groupIds = vi.fn((parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+    const groupIds = vi.fn((parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
       parentId === 'p' ? ['c1', 'c2'] : []
     );
     const { reorderSpy, dropOn } = setup([dragged, node('p'), child1, child2], { groupIds });

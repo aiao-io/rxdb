@@ -1,8 +1,8 @@
-import { type FindByCursorOptions, RxDB, SyncType } from '@aiao/rx';
+import { type FindByCursorOptions, AiaoRx, SyncType } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 /**
@@ -13,26 +13,26 @@ import { generateDbName } from './test-utils.js';
 describe('findByCursor 跨过 NULL 键', () => {
   type CursorOrderBy = FindByCursorOptions<typeof TypeDemo>['orderBy'];
   const where = { combinator: 'and', rules: [] } as FindByCursorOptions<typeof TypeDemo>['where'];
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [TypeDemo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     const rows = ['s1', 's2', null, null].map(value => {
       const row = new TypeDemo();
       row.string = value as string;
       return row;
     });
-    await rxdb.entityManager.saveMany(rows);
+    await rx.entityManager.saveMany(rows);
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   // limit 1 逐行翻页，游标必然逐一落在每一行（含两条 NULL 行）上

@@ -1,14 +1,14 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 describe('菜单实体 PGlite 树测试', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeAll(() => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `menu-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [MenuLarge],
@@ -20,18 +20,16 @@ describe('菜单实体 PGlite 树测试', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb
-      .adapter('pglite', async db => {
-        return new RxDBAdapterPGlite(db, { store: 'memory' });
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
+    }).init();
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 

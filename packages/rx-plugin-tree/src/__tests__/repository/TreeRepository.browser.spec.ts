@@ -1,4 +1,4 @@
-import { createEntitySyncResolver, ENTITY_STATIC_TYPES, RxDBError, SyncType, type RxDB, type UUID } from '@aiao/rx';
+import { AiaoRxError, createEntitySyncResolver, ENTITY_STATIC_TYPES, SyncType, type AiaoRx, type UUID } from '@aiao/rx';
 import { METADATA } from '@aiao/rx/testing';
 import { BehaviorSubject, firstValueFrom, NEVER, Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,7 @@ const createMockQueryManager = () => ({
 type MockQueryManager = ReturnType<typeof createMockQueryManager>;
 
 describe('TreeRepository', () => {
-  let mockRxDB: RxDB;
+  let mockAiaoRx: AiaoRx;
   let mockQueryManager: MockQueryManager;
   let mockLocal: MockLocal;
   let repository: TreeRepository<typeof TestTreeEntity>;
@@ -64,7 +64,7 @@ describe('TreeRepository', () => {
       getRepository: vi.fn(() => mockLocal)
     };
 
-    mockRxDB = {
+    mockAiaoRx = {
       localAdapter$: of(localAdapter),
       remoteAdapter$: NEVER,
       entitySync: createEntitySyncResolver(undefined),
@@ -88,9 +88,9 @@ describe('TreeRepository', () => {
       },
       getAdapter: vi.fn(async () => localAdapter),
       addEventListener: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    repository = new TreeRepository(mockRxDB, TestTreeEntity);
+    repository = new TreeRepository(mockAiaoRx, TestTreeEntity);
     Object.assign(repository, { queryManager: mockQueryManager, local$: localSubject, _setLocals: vi.fn() });
   });
 
@@ -340,7 +340,7 @@ describe('TreeRepository', () => {
     it('负的 level 值同步抛错，不裁剪', () => {
       mockLocal.countDescendants.mockReturnValue(of(0));
 
-      expect(() => repository.countDescendants({ entityId: 'test-1', level: -5 })).toThrow(RxDBError);
+      expect(() => repository.countDescendants({ entityId: 'test-1', level: -5 })).toThrow(AiaoRxError);
       expect(mockLocal.countDescendants).not.toHaveBeenCalled();
     });
   });

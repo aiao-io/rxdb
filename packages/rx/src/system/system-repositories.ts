@@ -2,10 +2,10 @@
  * @packageDocumentation
  * 系统表仓库解析。
  *
- * 三张系统表（{@link RxDBBranch} / {@link RxDBChange} / {@link RxDBSync}）的仓库解析与
+ * 三张系统表（{@link AiaoRxBranch} / {@link AiaoRxChange} / {@link AiaoRxSync}）的仓库解析与
  * 「当前分支」解析都在这里。它们是**核心原语**而不是历史子系统的行为：
  * 变更日志触发器直接写 `branchId`（`rx-adapter-sqlite-core` 的 `table/trigger_sql.ts`），
- * 而 `RxDBChange.branch` 这条 `MANY_TO_ONE` 关系会生成真实的
+ * 而 `AiaoRxChange.branch` 这条 `MANY_TO_ONE` 关系会生成真实的
  * `REFERENCES rxdb$rxdb_branch(id)` 外键（`table/create_table_sql.ts`）——
  * 没有分支表就建不出变更表，没有变更表整条响应式增量链路（触发器 →
  * `handle_rxdb_change` → `QueryManager`）就断。
@@ -14,26 +14,26 @@
  * `@aiao/rx-plugin-history`，把这三张表与本文件的解析函数留在核心。
  */
 import { firstValueFrom, takeUntil, type Observable } from 'rxjs';
-import type { RxDB } from '../RxDB.js';
-import { RxDBError } from '../RxDBError.js';
+import type { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID, WorktreeBranchHeldError } from './active-branch-guard.js';
-import { RxDBBranch } from './branch.js';
-import { RxDBChange } from './change.js';
-import type { LocalRxDBBranchRepository, LocalRxDBChangeRepository } from './types.local.js';
-import type { RemoteRxDBBranchRepository, RemoteRxDBChangeRepository } from './types.remote.js';
+import { AiaoRxBranch } from './branch.js';
+import { AiaoRxChange } from './change.js';
+import type { LocalAiaoRxBranchRepository, LocalAiaoRxChangeRepository } from './types.local.js';
+import type { RemoteAiaoRxBranchRepository, RemoteAiaoRxChangeRepository } from './types.remote.js';
 import type { WorktreeTableSet } from './worktree-table-set.js';
 
 /** 影子表集读不到持有分支：检出位已经关掉，不替它挑别的分支 */
-const heldBranchMissingError = (tableSet: WorktreeTableSet): RxDBError =>
-  new RxDBError(`表集 ${tableSet.suffix} 持有的分支不见了：可写检出位可能已经关掉`);
+const heldBranchMissingError = (tableSet: WorktreeTableSet): AiaoRxError =>
+  new AiaoRxError(`表集 ${tableSet.suffix} 持有的分支不见了：可写检出位可能已经关掉`);
 
 /**
  * 解析「当前分支」：本实例挂的那套表持有的分支；主表集没有激活分支时激活 `main`，`main` 也不存在则建一个。
  *
  * @param branchRepository - 分支仓库
- * @param rxdb - RxDB 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate`
+ * @param rx - AiaoRx 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate`
  * @param tableSet - 读哪一套表持有的分支，缺省是本实例挂的那套；只在主表集的实体（QueryCache）传主表集
- * @throws {@link RxDBError} 挂在可写检出位上、而那套表持有的分支已经不见了时
+ * @throws {@link AiaoRxError} 挂在可写检出位上、而那套表持有的分支已经不见了时
  * @throws {@link WorktreeBranchHeldError} 主表集没有激活分支、而 `main` 在可写检出位手里时
  *
  * @remarks
@@ -46,10 +46,10 @@ const heldBranchMissingError = (tableSet: WorktreeTableSet): RxDBError =>
  * 在事务里建分支取到的父分支是那套表持有的分支，不是主检出位激活的那一条。
  */
 export const resolve_current_branch = async (
-  branchRepository: LocalRxDBBranchRepository,
-  rxdb: RxDB,
-  tableSet: WorktreeTableSet = rxdb.worktreeTableSet
-): Promise<InstanceType<typeof RxDBBranch>> => {
+  branchRepository: LocalAiaoRxBranchRepository,
+  rx: AiaoRx,
+  tableSet: WorktreeTableSet = rx.worktreeTableSet
+): Promise<InstanceType<typeof AiaoRxBranch>> => {
   const activeBranch = (await branchRepository.find({ where: tableSet.heldBranchWhere, limit: 1 }))[0];
 
   if (activeBranch) {
@@ -79,7 +79,7 @@ export const resolve_current_branch = async (
     return mainBranch;
   }
 
-  const branch = rxdb.entityManager.instantiate(RxDBBranch);
+  const branch = rx.entityManager.instantiate(AiaoRxBranch);
   branch.id = MAIN_BRANCH_ID;
   branch.activated = true;
   branch.activeKey = ACTIVE_BRANCH_KEY;
@@ -90,7 +90,7 @@ export const resolve_current_branch = async (
 };
 
 /**
- * 等适配器可用。给了 `until` 时，它先发出就以 {@link RxDBError} 结束，不再等下去。
+ * 等适配器可用。给了 `until` 时，它先发出就以 {@link AiaoRxError} 结束，不再等下去。
  *
  * @remarks
  * 断连之后适配器流按设计「像还没连上一样」一直等，重连时交出新连接。调用方所属的连接纪元已经结束时
@@ -100,7 +100,7 @@ const firstAdapter = async <T>(adapter$: Observable<T>, until: Observable<unknow
   if (until === undefined) return firstValueFrom(adapter$);
   const adapter = await firstValueFrom(adapter$.pipe(takeUntil(until)), { defaultValue: undefined });
   if (adapter === undefined) {
-    throw new RxDBError('The connection ended before the adapter became available; the operation was abandoned.');
+    throw new AiaoRxError('The connection ended before the adapter became available; the operation was abandoned.');
   }
   return adapter;
 };
@@ -108,36 +108,36 @@ const firstAdapter = async <T>(adapter$: Observable<T>, until: Observable<unknow
 /**
  * 取本地适配器上的系统表仓库。
  *
- * @param rxdb - RxDB 实例
- * @param until - 可选：发出时放弃等待并抛 {@link RxDBError}（例如调用方的连接纪元已经结束）
+ * @param rx - AiaoRx 实例
+ * @param until - 可选：发出时放弃等待并抛 {@link AiaoRxError}（例如调用方的连接纪元已经结束）
  */
-export const getLocalSystemRepositories = async (rxdb: RxDB, until?: Observable<unknown>) => {
-  const adapter = await firstAdapter(rxdb.localAdapter$, until);
-  const branchRepository = adapter.getRepository<typeof RxDBBranch, LocalRxDBBranchRepository>(RxDBBranch);
-  const changeRepository = adapter.getRepository<typeof RxDBChange, LocalRxDBChangeRepository>(RxDBChange);
+export const getLocalSystemRepositories = async (rx: AiaoRx, until?: Observable<unknown>) => {
+  const adapter = await firstAdapter(rx.localAdapter$, until);
+  const branchRepository = adapter.getRepository<typeof AiaoRxBranch, LocalAiaoRxBranchRepository>(AiaoRxBranch);
+  const changeRepository = adapter.getRepository<typeof AiaoRxChange, LocalAiaoRxChangeRepository>(AiaoRxChange);
   return { branchRepository, changeRepository, adapter };
 };
 
 /**
  * 取远端适配器上的系统表仓库。
  *
- * @param rxdb - RxDB 实例
- * @param until - 可选：发出时放弃等待并抛 {@link RxDBError}（例如调用方的连接纪元已经结束）
+ * @param rx - AiaoRx 实例
+ * @param until - 可选：发出时放弃等待并抛 {@link AiaoRxError}（例如调用方的连接纪元已经结束）
  */
-export const getRemoteSystemRepositories = async (rxdb: RxDB, until?: Observable<unknown>) => {
-  const adapter = await firstAdapter(rxdb.remoteAdapter$, until);
-  const branchRepository = adapter.getRepository<typeof RxDBBranch, RemoteRxDBBranchRepository>(RxDBBranch);
-  const changeRepository = adapter.getRepository<typeof RxDBChange, RemoteRxDBChangeRepository>(RxDBChange);
+export const getRemoteSystemRepositories = async (rx: AiaoRx, until?: Observable<unknown>) => {
+  const adapter = await firstAdapter(rx.remoteAdapter$, until);
+  const branchRepository = adapter.getRepository<typeof AiaoRxBranch, RemoteAiaoRxBranchRepository>(AiaoRxBranch);
+  const changeRepository = adapter.getRepository<typeof AiaoRxChange, RemoteAiaoRxChangeRepository>(AiaoRxChange);
   return { branchRepository, changeRepository, adapter };
 };
 
 /**
  * 取当前分支：本实例挂的那套表持有的分支；主表集没有激活分支时激活（或新建）`main`。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param tableSet - 读哪一套表持有的分支，缺省是本实例挂的那套。QueryCache 同步的实体只在主表集，
  *   它的变更记在主检出位的分支名下：出站队列挂在可写检出位上也按主表集读（US-314 B2.1）
- * @throws {@link RxDBError} 挂在可写检出位上、而那套表持有的分支已经不见了时
+ * @throws {@link AiaoRxError} 挂在可写检出位上、而那套表持有的分支已经不见了时
  *
  * @remarks
  * 查法取 `WorktreeTableSet.heldBranchWhere`（US-314 B1.4）：主表集照旧按 `activated` 查。
@@ -152,10 +152,10 @@ export const getRemoteSystemRepositories = async (rxdb: RxDB, until?: Observable
  *   否则两个并发调用会双双走到 `create`，第二个撞主键报错。
  */
 export const getCurrentBranch = async (
-  rxdb: RxDB,
-  tableSet: WorktreeTableSet = rxdb.worktreeTableSet
-): Promise<InstanceType<typeof RxDBBranch>> => {
-  const { branchRepository, adapter } = await getLocalSystemRepositories(rxdb);
+  rx: AiaoRx,
+  tableSet: WorktreeTableSet = rx.worktreeTableSet
+): Promise<InstanceType<typeof AiaoRxBranch>> => {
+  const { branchRepository, adapter } = await getLocalSystemRepositories(rx);
   const activeBranch = (await branchRepository.find({ where: tableSet.heldBranchWhere, limit: 1 }))[0];
 
   if (activeBranch) {
@@ -164,6 +164,6 @@ export const getCurrentBranch = async (
   if (!tableSet.isMain) throw heldBranchMissingError(tableSet);
 
   return adapter.transaction(async executor =>
-    resolve_current_branch(executor.getRepository(RxDBBranch) as unknown as LocalRxDBBranchRepository, rxdb, tableSet)
+    resolve_current_branch(executor.getRepository(AiaoRxBranch) as unknown as LocalAiaoRxBranchRepository, rx, tableSet)
   );
 };

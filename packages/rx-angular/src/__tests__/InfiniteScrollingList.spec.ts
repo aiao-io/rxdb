@@ -1,4 +1,4 @@
-import { EntityType, RxDB, type FindByCursorOptions } from '@aiao/rx';
+import { AiaoRx, EntityType, type FindByCursorOptions } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rx-test';
 import { effect, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -34,19 +34,19 @@ const cursorOptions = (
 });
 
 // `_mockGetRepository` 单独暴露：RAN-004 需要让仓库查找本身同步抛出
-type MockRxDB = RxDB & {
+type MockAiaoRx = AiaoRx & {
   _mockFindByCursor: ReturnType<typeof vi.fn>;
   _mockGetRepository: ReturnType<typeof vi.fn>;
 };
 
-const createMockRxDB = (): MockRxDB => {
+const createMockAiaoRx = (): MockAiaoRx => {
   const mockFindByCursor = vi.fn();
   const mockGetRepository = vi.fn(() => ({ findByCursor: mockFindByCursor }));
   return {
     entityManager: { getRepository: mockGetRepository },
     _mockFindByCursor: mockFindByCursor,
     _mockGetRepository: mockGetRepository
-  } as unknown as MockRxDB;
+  } as unknown as MockAiaoRx;
 };
 
 /**
@@ -76,12 +76,12 @@ const SHARED_STATE_SEQUENCE = [
 ];
 
 describe('InfiniteScrollingList', () => {
-  let mockRxDB: MockRxDB;
+  let mockAiaoRx: MockAiaoRx;
 
   beforeEach(() => {
-    mockRxDB = createMockRxDB();
+    mockAiaoRx = createMockAiaoRx();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: mockRxDB }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: mockAiaoRx }]
     });
     vi.clearAllMocks();
   });
@@ -95,7 +95,7 @@ describe('InfiniteScrollingList', () => {
   describe('initialization', () => {
     it('should create instance with default state', () => {
       TestBed.runInInjectionContext(() => {
-        const list = new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }));
+        const list = new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }));
 
         expect(list.value()).toEqual([]);
         expect(list.isLoading()).toBe(false);
@@ -108,7 +108,7 @@ describe('InfiniteScrollingList', () => {
     it('should support signal options for reactive queries', () => {
       TestBed.runInInjectionContext(() => {
         const optionsSignal = signal(cursorOptions({ limit: 10 }));
-        const list = new InfiniteScrollingList(mockRxDB, TestEntity, optionsSignal);
+        const list = new InfiniteScrollingList(mockAiaoRx, TestEntity, optionsSignal);
 
         expect(list).toBeDefined();
       });
@@ -121,30 +121,30 @@ describe('InfiniteScrollingList', () => {
         { id: '1', name: 'Item 1' },
         { id: '2', name: 'Item 2' }
       ];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(mockData));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(mockData));
 
       TestBed.runInInjectionContext(() => {
-        new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }));
+        new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }));
       });
 
       // effect 会自动触发 loadMore。
       TestBed.flushEffects();
       await settle();
 
-      expect(mockRxDB.entityManager.getRepository).toHaveBeenCalledWith(MockEntity);
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalled();
+      expect(mockAiaoRx.entityManager.getRepository).toHaveBeenCalledWith(MockEntity);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalled();
     });
 
     it('uses 100 as the default page limit', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       TestBed.runInInjectionContext(() => {
-        new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions());
+        new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions());
       });
       TestBed.flushEffects();
       await settle();
 
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledWith(expect.objectContaining({ limit: 100 }));
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledWith(expect.objectContaining({ limit: 100 }));
     });
 
     it('should append data to list on subsequent loadMore', async () => {
@@ -156,13 +156,13 @@ describe('InfiniteScrollingList', () => {
       ];
 
       let callCount = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         return of(callCount === 1 ? page1 : page2);
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -172,7 +172,7 @@ describe('InfiniteScrollingList', () => {
       list.loadMore();
       await settle();
 
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(2);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(2);
       // 两页数据都应在列表中（append 而非覆盖）
       expect(list.value().length).toBe(12);
       expect(list.value()[10].id).toBe('11');
@@ -180,10 +180,10 @@ describe('InfiniteScrollingList', () => {
 
     it('should not loadMore when isLoading is true', async () => {
       const subject = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor.mockReturnValue(subject.asObservable());
+      mockAiaoRx._mockFindByCursor.mockReturnValue(subject.asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -195,7 +195,7 @@ describe('InfiniteScrollingList', () => {
       // 第二次调用应忽略。
       list.loadMore();
 
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(1);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(1);
 
       subject.next([]);
       subject.complete();
@@ -204,10 +204,10 @@ describe('InfiniteScrollingList', () => {
     it('should not loadMore when hasMore is false', async () => {
       // 返回少于 limit 的条目，表示数据结束。
       const lastPage = [{ id: '1', name: 'Last Item' }];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(lastPage));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(lastPage));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -219,7 +219,7 @@ describe('InfiniteScrollingList', () => {
       list.loadMore();
 
       // 只应发生初始调用。
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(1);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(1);
     });
 
     // RRE-006（三框架同款）：`hasMore.set(result.length >= limit)` 在 `limit: 0` 时
@@ -227,10 +227,10 @@ describe('InfiniteScrollingList', () => {
     // 核心已冻结契约：`limit: 0` 是合法值、语义是「返回空集」
     // （`packages/rx/src/repository/Repository.ts:173,230`）。
     it('should treat an explicit zero limit as no further pages', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 0 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 0 }))
       );
 
       TestBed.flushEffects();
@@ -245,10 +245,10 @@ describe('InfiniteScrollingList', () => {
         { id: '1', name: 'Item 1' },
         { id: '2', name: 'Item 2' }
       ];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(partialPage));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(partialPage));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -257,15 +257,15 @@ describe('InfiniteScrollingList', () => {
       expect(list.hasMore()).toBe(false);
     });
 
-    // RxDB 是活查询：同一页的订阅在数据变化时会重新 emit。只有单向置 false 的分支时，
+    // AiaoRx 是活查询：同一页的订阅在数据变化时会重新 emit。只有单向置 false 的分支时，
     // 首屏不满页关掉 hasMore 后即使该页被补满，loadMore() 也会被 `!hasMore()` 直接挡掉，
     // 用户再也翻不动页。React / Vue 都是 `hasMore = result.length >= limit` 的双向赋值。
     it('should restore hasMore to true when a live re-emit fills the page', async () => {
       const subject = new Subject<unknown[]>();
-      mockRxDB._mockFindByCursor.mockReturnValue(subject.asObservable());
+      mockAiaoRx._mockFindByCursor.mockReturnValue(subject.asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 3 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 3 }))
       );
 
       TestBed.flushEffects();
@@ -287,10 +287,10 @@ describe('InfiniteScrollingList', () => {
       await settle();
       expect(list.hasMore()).toBe(true);
 
-      const callsBefore = mockRxDB._mockFindByCursor.mock.calls.length;
+      const callsBefore = mockAiaoRx._mockFindByCursor.mock.calls.length;
       list.loadMore();
       await settle();
-      expect(mockRxDB._mockFindByCursor.mock.calls.length).toBe(callsBefore + 1);
+      expect(mockAiaoRx._mockFindByCursor.mock.calls.length).toBe(callsBefore + 1);
     });
 
     it('should keep hasMore true when a full page completes, and allow next loadMore', async () => {
@@ -299,14 +299,14 @@ describe('InfiniteScrollingList', () => {
       const page2 = [{ id: '11', name: 'Item 11' }];
 
       let callCount = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         // of() 会在 next 之后立即 complete，正好复现 bug 场景
         return of(callCount === 1 ? fullPage : page2);
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -318,8 +318,8 @@ describe('InfiniteScrollingList', () => {
       list.loadMore();
       await settle();
 
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(2);
-      const calls = mockRxDB._mockFindByCursor.mock.calls;
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(2);
+      const calls = mockAiaoRx._mockFindByCursor.mock.calls;
       expect(calls[1][0].after).toBeDefined();
       expect(calls[1][0].after.id).toBe('10');
     });
@@ -327,12 +327,12 @@ describe('InfiniteScrollingList', () => {
     it('keeps loaded page subscriptions active while loading later pages', async () => {
       const firstPage = new Subject<MockEntity[]>();
       const secondPage = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor
+      mockAiaoRx._mockFindByCursor
         .mockReturnValueOnce(firstPage.asObservable())
         .mockReturnValueOnce(secondPage.asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 2 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 2 }))
       );
 
       TestBed.flushEffects();
@@ -356,12 +356,12 @@ describe('InfiniteScrollingList', () => {
     it('keeps the current page loading when an earlier page completes', async () => {
       const firstPage = new Subject<MockEntity[]>();
       const secondPage = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor
+      mockAiaoRx._mockFindByCursor
         .mockReturnValueOnce(firstPage.asObservable())
         .mockReturnValueOnce(secondPage.asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 1 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 1 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -378,12 +378,12 @@ describe('InfiniteScrollingList', () => {
     it('keeps the current page loading when an earlier page errors', async () => {
       const firstPage = new Subject<MockEntity[]>();
       const secondPage = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor
+      mockAiaoRx._mockFindByCursor
         .mockReturnValueOnce(firstPage.asObservable())
         .mockReturnValueOnce(secondPage.asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 1 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 1 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -415,13 +415,13 @@ describe('InfiniteScrollingList', () => {
       const page2 = [{ id: '11', name: 'Item 11' }];
 
       let callCount = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         return of(callCount === 1 ? page1 : page2);
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -430,7 +430,7 @@ describe('InfiniteScrollingList', () => {
       list.loadMore();
       await settle();
 
-      const calls = mockRxDB._mockFindByCursor.mock.calls;
+      const calls = mockAiaoRx._mockFindByCursor.mock.calls;
       expect(calls[1][0].after).toBeDefined();
       expect(calls[1][0].after.id).toBe('10');
     });
@@ -482,7 +482,7 @@ describe('InfiniteScrollingList', () => {
      */
     const createLiveDataset = (initial: Row[]) => {
       const rows$ = new BehaviorSubject<Row[]>(initial);
-      mockRxDB._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) =>
+      mockAiaoRx._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) =>
         rows$.pipe(map(rows => sqlPage(rows, options.after as Row | undefined, options.limit)))
       );
       return rows$;
@@ -499,7 +499,7 @@ describe('InfiniteScrollingList', () => {
     const createMergingDataset = (initial: Row[]) => {
       let rows = initial;
       const opened: { cursor: Row | undefined; limit: number; page$: BehaviorSubject<Row[]> }[] = [];
-      mockRxDB._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) => {
+      mockAiaoRx._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) => {
         const { limit } = options;
         if (limit === undefined) throw new Error('本用例组的游标查询必须显式带 limit');
         const cursor = options.after as Row | undefined;
@@ -520,7 +520,7 @@ describe('InfiniteScrollingList', () => {
     /** 载入两页：`[a,b]` 与 after-b 的 `[c,d]`。 */
     const openTwoPages = async () => {
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 2 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 2 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -563,7 +563,7 @@ describe('InfiniteScrollingList', () => {
       expect(list.value().map(entity => entity.id)).toEqual(['x', 'a', 'b', 'c', 'd']);
       // 尾没动就不该重开下一页的查询。内容断言看不出这一条 —— 重锚会用同一个游标重查，
       // 拿回一模一样的 [c,d]，只有调用次数能把这次白白的退订 / 重订暴露出来。
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(2);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(2);
     });
 
     it('does not repeat an entity when a deletion pulls the next page into the first', async () => {
@@ -603,10 +603,10 @@ describe('InfiniteScrollingList', () => {
   describe('error handling', () => {
     it('should set error on fetch failure', async () => {
       const mockError = new Error('Network error');
-      mockRxDB._mockFindByCursor.mockReturnValue(throwError(() => mockError));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(throwError(() => mockError));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -620,7 +620,7 @@ describe('InfiniteScrollingList', () => {
       const mockError = new Error('Network error');
       let callCount = 0;
 
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         if (callCount === 1) {
           return throwError(() => mockError);
@@ -629,7 +629,7 @@ describe('InfiniteScrollingList', () => {
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -652,7 +652,7 @@ describe('InfiniteScrollingList', () => {
   describe('synchronous failure boundary (RAN-004)', () => {
     const newList = () =>
       TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
     const expectSettledFailure = (list: InfiniteScrollingList<typeof TestEntity>, message: string): void => {
@@ -662,7 +662,7 @@ describe('InfiniteScrollingList', () => {
     };
 
     it('getRepository 同步抛出：自动首屏不产生逃逸异常，失败可见于 error', async () => {
-      mockRxDB._mockGetRepository.mockImplementation(() => {
+      mockAiaoRx._mockGetRepository.mockImplementation(() => {
         throw new Error('setup failed');
       });
 
@@ -674,7 +674,7 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('findByCursor 同步抛出：loadMore 不向调用方抛出', async () => {
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         throw new Error('query failed');
       });
 
@@ -687,7 +687,7 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('subscribe 同步抛出：loadMore 不向调用方抛出', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue({
+      mockAiaoRx._mockFindByCursor.mockReturnValue({
         subscribe: () => {
           throw new Error('subscribe failed');
         }
@@ -706,9 +706,9 @@ describe('InfiniteScrollingList', () => {
   // 声明为 `Error | undefined` 的 signal —— 仓库抛字符串时，消费者按声明读 `.message` 得到 undefined。
   describe('error normalization (RAN-008)', () => {
     const loadWithError = async (payload: unknown) => {
-      mockRxDB._mockFindByCursor.mockReturnValue(throwError(() => payload));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(throwError(() => payload));
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -740,12 +740,12 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('同步抛出的非 Error 载荷同样归一化', async () => {
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         throw 'sync string failure';
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -760,10 +760,10 @@ describe('InfiniteScrollingList', () => {
   // 消费者得到 {isLoading:false, isEmpty:true, hasMore:true}，自动触底会用同一游标无限重发。
   describe('complete without next (RAN-007)', () => {
     it('无首值完成时收敛 hasMore', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(EMPTY);
+      mockAiaoRx._mockFindByCursor.mockReturnValue(EMPTY);
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -774,27 +774,27 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('无首值完成后 loadMore 不再重发同一游标', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(EMPTY);
+      mockAiaoRx._mockFindByCursor.mockReturnValue(EMPTY);
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
-      const callsAfterInitialLoad = mockRxDB._mockFindByCursor.mock.calls.length;
+      const callsAfterInitialLoad = mockAiaoRx._mockFindByCursor.mock.calls.length;
 
       list.loadMore();
       await settle();
 
-      expect(mockRxDB._mockFindByCursor.mock.calls.length).toBe(callsAfterInitialLoad);
+      expect(mockAiaoRx._mockFindByCursor.mock.calls.length).toBe(callsAfterInitialLoad);
     });
 
     it('emit 过满页再 complete 时 hasMore 保持 true', async () => {
       const fullPage = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), name: `Item ${i + 1}` }));
-      mockRxDB._mockFindByCursor.mockReturnValue(of(fullPage));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(fullPage));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -809,10 +809,10 @@ describe('InfiniteScrollingList', () => {
         { id: '1', name: 'Item 1' },
         { id: '2', name: 'Item 2' }
       ];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(page1));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(page1));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -831,14 +831,14 @@ describe('InfiniteScrollingList', () => {
       const freshData = [{ id: 'new', name: 'Fresh Item' }];
 
       let callCount = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         // 第一个请求返回一个永不自动 emit 的 Subject（模拟慢请求）
         return callCount === 1 ? staleSubject.asObservable() : of(freshData);
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -864,13 +864,13 @@ describe('InfiniteScrollingList', () => {
       const refreshedData = [{ id: '2', name: 'New Item' }];
 
       let callCount = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => {
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => {
         callCount++;
         return of(callCount === 1 ? initialData : refreshedData);
       });
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -879,7 +879,7 @@ describe('InfiniteScrollingList', () => {
       list.refresh();
       await settle();
 
-      const calls = mockRxDB._mockFindByCursor.mock.calls;
+      const calls = mockAiaoRx._mockFindByCursor.mock.calls;
       // 第二次调用（刷新）不应包含 'after' 游标。
       expect(calls[1][0].after).toBeUndefined();
     });
@@ -896,14 +896,14 @@ describe('InfiniteScrollingList', () => {
     // 在真实 consumer effect 里驱动命令方法，返回该 effect 的实际重跑次数与新增查询次数
     const driveFromEffect = async (command: (list: InfiniteScrollingList<typeof TestEntity>) => void) => {
       let served = 0;
-      mockRxDB._mockFindByCursor.mockImplementation(() => of(fullPage(++served * 10)));
+      mockAiaoRx._mockFindByCursor.mockImplementation(() => of(fullPage(++served * 10)));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
-      const callsBefore = mockRxDB._mockFindByCursor.mock.calls.length;
+      const callsBefore = mockAiaoRx._mockFindByCursor.mock.calls.length;
 
       const trigger = signal(0);
       let runs = 0;
@@ -922,7 +922,7 @@ describe('InfiniteScrollingList', () => {
       TestBed.flushEffects();
       await settle();
 
-      return { runs, newCalls: mockRxDB._mockFindByCursor.mock.calls.length - callsBefore };
+      return { runs, newCalls: mockAiaoRx._mockFindByCursor.mock.calls.length - callsBefore };
     };
 
     it('loadMore 不把内部状态登记进调用方 effect 的依赖', async () => {
@@ -946,10 +946,10 @@ describe('InfiniteScrollingList', () => {
         { id: '1', name: 'Item 1' },
         { id: '2', name: 'Item 2' }
       ];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(page1));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(page1));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -962,10 +962,10 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('should compute hasValue based on value length', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -975,10 +975,10 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('should compute isEmpty correctly', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -990,10 +990,10 @@ describe('InfiniteScrollingList', () => {
     // 错误态下 isLoading=false、hasValue=false，缺 error 判定就会把「网络/存储错误」
     // 渲染成「暂无数据」，用户失去重试入口。React / Vue 都显式排除了错误态。
     it('should not report isEmpty while an error is set', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(throwError(() => new Error('boom')));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(throwError(() => new Error('boom')));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       TestBed.flushEffects();
@@ -1004,10 +1004,10 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('should not report isEmpty before the first load settles', () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(new Subject().asObservable());
+      mockAiaoRx._mockFindByCursor.mockReturnValue(new Subject().asObservable());
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
 
       // #isInitialized 若是普通字段而非 signal，computed 不会因它翻转而失效
@@ -1018,7 +1018,7 @@ describe('InfiniteScrollingList', () => {
   describe('options reactivity', () => {
     it('should reset when signal options change', async () => {
       const data = [{ id: '1', name: 'Item 1' }];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(data));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(data));
 
       const optionsSignal = signal(
         cursorOptions({
@@ -1030,7 +1030,7 @@ describe('InfiniteScrollingList', () => {
         })
       );
       TestBed.runInInjectionContext(() => {
-        new InfiniteScrollingList(mockRxDB, TestEntity, () => optionsSignal());
+        new InfiniteScrollingList(mockAiaoRx, TestEntity, () => optionsSignal());
       });
 
       TestBed.flushEffects();
@@ -1050,7 +1050,7 @@ describe('InfiniteScrollingList', () => {
       await settle();
 
       // 应调用 findByCursor 两次（初始调用 + 选项变更后调用）。
-      expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(2);
+      expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1063,10 +1063,10 @@ describe('InfiniteScrollingList', () => {
     type ExposesWriteApi<S> = S extends { set: unknown } ? true : false;
 
     it('状态机对外只读，消费者无法越过 loadMore/refresh 改写', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -1088,27 +1088,27 @@ describe('InfiniteScrollingList', () => {
 
   describe('cleanup', () => {
     it('does not start the deferred initial load after destruction', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       TestBed.resetTestingModule();
       await settle();
 
-      expect(mockRxDB.entityManager.getRepository).not.toHaveBeenCalled();
+      expect(mockAiaoRx.entityManager.getRepository).not.toHaveBeenCalled();
       list.loadMore();
-      expect(mockRxDB.entityManager.getRepository).not.toHaveBeenCalled();
+      expect(mockAiaoRx.entityManager.getRepository).not.toHaveBeenCalled();
     });
 
     it('should cancel in-flight subscription when the injector is destroyed', async () => {
       // DestroyRef 走 __NG_ENV_ID__ 特殊解析，无法用 provider mock；改为行为验证
       const subject = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor.mockReturnValue(subject.asObservable());
+      mockAiaoRx._mockFindByCursor.mockReturnValue(subject.asObservable());
 
       TestBed.runInInjectionContext(() => {
-        new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }));
+        new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }));
       });
 
       TestBed.flushEffects();
@@ -1133,10 +1133,10 @@ describe('InfiniteScrollingList', () => {
         { id: '1', name: 'Item 1' },
         { id: '2', name: 'Item 2' }
       ];
-      mockRxDB._mockFindByCursor.mockReturnValue(of(page));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of(page));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -1151,20 +1151,20 @@ describe('InfiniteScrollingList', () => {
     });
 
     it('注入器销毁后 refresh 不重新发起查询', async () => {
-      mockRxDB._mockFindByCursor.mockReturnValue(of([{ id: '1', name: 'Item 1' }]));
+      mockAiaoRx._mockFindByCursor.mockReturnValue(of([{ id: '1', name: 'Item 1' }]));
 
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
       );
       TestBed.flushEffects();
       await settle();
-      mockRxDB._mockFindByCursor.mockClear();
+      mockAiaoRx._mockFindByCursor.mockClear();
 
       TestBed.resetTestingModule();
       list.refresh();
       await settle();
 
-      expect(mockRxDB._mockFindByCursor).not.toHaveBeenCalled();
+      expect(mockAiaoRx._mockFindByCursor).not.toHaveBeenCalled();
     });
   });
 
@@ -1176,14 +1176,14 @@ describe('InfiniteScrollingList', () => {
   describe('三端共享状态序列（RAN-013）', () => {
     it('初始加载 → 下一页失败 → refresh 恢复：结算态与 React/Vue 逐帧一致', async () => {
       const firstPage = [new MockEntity({ id: 'a', name: 'A' }), new MockEntity({ id: 'b', name: 'B' })];
-      mockRxDB._mockFindByCursor
+      mockAiaoRx._mockFindByCursor
         .mockReturnValueOnce(of(firstPage))
         .mockReturnValueOnce(throwError(() => new Error('page 2 unavailable')))
         .mockReturnValueOnce(of(firstPage));
 
       let list!: InfiniteScrollingList<typeof TestEntity>;
       TestBed.runInInjectionContext(() => {
-        list = new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 2 }));
+        list = new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 2 }));
       });
       TestBed.flushEffects();
       await settle();
@@ -1219,14 +1219,14 @@ describe('InfiniteScrollingList', () => {
       const stalled$ = new Subject<MockEntity[]>();
       const replacement$ = new Subject<MockEntity[]>();
       const third$ = new Subject<MockEntity[]>();
-      mockRxDB._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) => {
+      mockAiaoRx._mockFindByCursor.mockImplementation((options: FindByCursorOptions<typeof TestEntity>) => {
         const after = options.after as MockEntity | undefined;
         if (after === undefined) return first$;
         if (after.id === 'b') return stalled$;
         return after.id === 'a' ? replacement$ : third$;
       });
       const list = TestBed.runInInjectionContext(
-        () => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 2 }))
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 2 }))
       );
       TestBed.flushEffects();
       await settle();
@@ -1302,16 +1302,20 @@ describe('InfiniteScrollingList injection context requirement (RAN-012)', () => 
   });
 
   it('在注入上下文之外构造时 fail-fast 抛 NG0203', () => {
-    const mockRxDB = createMockRxDB();
+    const mockAiaoRx = createMockAiaoRx();
 
-    expect(() => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 }))).toThrowError(/NG0203/);
+    expect(() => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))).toThrowError(
+      /NG0203/
+    );
   });
 
   it('在注入上下文之内构造正常', () => {
-    const mockRxDB = createMockRxDB();
+    const mockAiaoRx = createMockAiaoRx();
 
     expect(() =>
-      TestBed.runInInjectionContext(() => new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 10 })))
+      TestBed.runInInjectionContext(
+        () => new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 10 }))
+      )
     ).not.toThrow();
   });
 });
@@ -1321,10 +1325,10 @@ describe('useInfiniteScroll', () => {
     TestBed.resetTestingModule();
   });
 
-  it('creates a list from the injected RxDB instance', () => {
-    const mockRxDB = createMockRxDB();
+  it('creates a list from the injected AiaoRx instance', () => {
+    const mockAiaoRx = createMockAiaoRx();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: mockRxDB }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: mockAiaoRx }]
     });
 
     TestBed.runInInjectionContext(() => {

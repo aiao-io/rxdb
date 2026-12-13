@@ -176,7 +176,7 @@ const createEntityManager = (
     entityType === OwnerTarget && junctionRepository ? junctionRepository : mappedRepository
   );
   const em = {
-    rxdb: { schemaManager: { getEntityType } },
+    rx: { schemaManager: { getEntityType } },
     getRepository
   } as unknown as EntityManager;
 

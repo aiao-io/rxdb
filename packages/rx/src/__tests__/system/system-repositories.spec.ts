@@ -19,18 +19,18 @@
 
 import { NEVER, of, ReplaySubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
+import type { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { ACTIVE_BRANCH_KEY } from '../../system/active-branch-guard.js';
-import { RxDBBranch } from '../../system/branch.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxBranch } from '../../system/branch.js';
+import { AiaoRxChange } from '../../system/change.js';
 import {
   getCurrentBranch,
   getLocalSystemRepositories,
   getRemoteSystemRepositories,
   resolve_current_branch
 } from '../../system/system-repositories.js';
-import type { LocalRxDBBranchRepository } from '../../system/types.local.js';
+import type { LocalAiaoRxBranchRepository } from '../../system/types.local.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 type BranchRow = { id: string; activated: boolean; local?: boolean; remote?: boolean };
@@ -50,7 +50,7 @@ const branchRepositoryStub = (rows: BranchRow[][]) => {
   };
 };
 
-const rxdbStub = (options: {
+const rxStub = (options: {
   branchRepository: unknown;
   changeRepository?: unknown;
   /**
@@ -65,10 +65,10 @@ const rxdbStub = (options: {
   tableSet?: WorktreeTableSet;
 }) => {
   const getRepository = vi.fn((EntityType: unknown) =>
-    EntityType === RxDBBranch ? options.branchRepository : (options.changeRepository ?? {})
+    EntityType === AiaoRxBranch ? options.branchRepository : (options.changeRepository ?? {})
   );
   const txGetRepository = vi.fn((EntityType: unknown) =>
-    EntityType === RxDBBranch ?
+    EntityType === AiaoRxBranch ?
       (options.txBranchRepository ?? options.branchRepository)
     : (options.changeRepository ?? {})
   );
@@ -77,80 +77,80 @@ const rxdbStub = (options: {
     transaction: vi.fn(async (fun: (executor: unknown) => Promise<unknown>) => fun({ getRepository: txGetRepository }))
   };
   const adapter$ = of(adapter);
-  const rxdb = {
+  const rx = {
     localAdapter$: options.remote ? of(undefined) : adapter$,
     remoteAdapter$: options.remote ? adapter$ : of(undefined),
     worktreeTableSet: options.tableSet ?? WorktreeTableSet.MAIN,
     entityManager: {
       instantiate: vi.fn(() => ({ id: '', activated: false, local: false, remote: true }) as BranchRow)
     }
-  } as unknown as RxDB;
-  return { rxdb, adapter, getRepository, txGetRepository };
+  } as unknown as AiaoRx;
+  return { rx, adapter, getRepository, txGetRepository };
 };
 
 describe('getLocalSystemRepositories / getRemoteSystemRepositories', () => {
   it('从 localAdapter$ 上按实体类取分支与变更两张系统表的仓库', async () => {
     const branchRepository = branchRepositoryStub([[]]);
     const changeRepository = { find: vi.fn() };
-    const { rxdb, adapter, getRepository } = rxdbStub({ branchRepository, changeRepository });
+    const { rx, adapter, getRepository } = rxStub({ branchRepository, changeRepository });
 
-    const repositories = await getLocalSystemRepositories(rxdb);
+    const repositories = await getLocalSystemRepositories(rx);
 
     expect(repositories.branchRepository).toBe(branchRepository);
     expect(repositories.changeRepository).toBe(changeRepository);
     // 适配器本身也一并交出去：调用方（出站重放、getCurrentBranch 冷路径）要在同一个
     // 适配器上开事务，重新去 `localAdapter$` 取一次就可能取到另一个纪元的实例。
     expect(repositories.adapter).toBe(adapter);
-    expect(getRepository).toHaveBeenCalledWith(RxDBBranch);
-    expect(getRepository).toHaveBeenCalledWith(RxDBChange);
+    expect(getRepository).toHaveBeenCalledWith(AiaoRxBranch);
+    expect(getRepository).toHaveBeenCalledWith(AiaoRxChange);
   });
 
   it('远端版本走 remoteAdapter$', async () => {
     const branchRepository = branchRepositoryStub([[]]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository, remote: true });
+    const { rx, adapter } = rxStub({ branchRepository, remote: true });
 
-    const repositories = await getRemoteSystemRepositories(rxdb);
+    const repositories = await getRemoteSystemRepositories(rx);
 
     expect(repositories.adapter).toBe(adapter);
     expect(repositories.branchRepository).toBe(branchRepository);
   });
 
   // 断连之后适配器流一直等到重连；调用方的连接纪元已经结束时，until 让这次等待以错误收场
-  it('还没等到适配器，until 先发出：以 RxDBError 结束，不再悬着', async () => {
+  it('还没等到适配器，until 先发出：以 AiaoRxError 结束，不再悬着', async () => {
     const until = new Subject<void>();
-    const rxdb = { localAdapter$: NEVER, remoteAdapter$: NEVER } as unknown as RxDB;
+    const rx = { localAdapter$: NEVER, remoteAdapter$: NEVER } as unknown as AiaoRx;
 
-    const local = getLocalSystemRepositories(rxdb, until);
-    const remote = getRemoteSystemRepositories(rxdb, until);
+    const local = getLocalSystemRepositories(rx, until);
+    const remote = getRemoteSystemRepositories(rx, until);
     until.next();
 
-    await expect(local).rejects.toBeInstanceOf(RxDBError);
-    await expect(remote).rejects.toBeInstanceOf(RxDBError);
+    await expect(local).rejects.toBeInstanceOf(AiaoRxError);
+    await expect(remote).rejects.toBeInstanceOf(AiaoRxError);
   });
 
-  it('until 在开始等之前就已经发出过（重放）：立刻以 RxDBError 结束', async () => {
+  it('until 在开始等之前就已经发出过（重放）：立刻以 AiaoRxError 结束', async () => {
     const ended = new ReplaySubject<void>(1);
     ended.next();
     ended.complete();
-    const rxdb = { localAdapter$: NEVER } as unknown as RxDB;
+    const rx = { localAdapter$: NEVER } as unknown as AiaoRx;
 
-    await expect(getLocalSystemRepositories(rxdb, ended)).rejects.toBeInstanceOf(RxDBError);
+    await expect(getLocalSystemRepositories(rx, ended)).rejects.toBeInstanceOf(AiaoRxError);
   });
 
   it('适配器先就绪：until 不影响结果', async () => {
     const branchRepository = branchRepositoryStub([[]]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository });
+    const { rx, adapter } = rxStub({ branchRepository });
 
-    await expect(getLocalSystemRepositories(rxdb, new Subject<void>())).resolves.toMatchObject({ adapter });
+    await expect(getLocalSystemRepositories(rx, new Subject<void>())).resolves.toMatchObject({ adapter });
   });
 });
 
 describe('resolve_current_branch', () => {
   it('有激活分支时直接返回，不写任何东西', async () => {
     const branchRepository = branchRepositoryStub([[{ id: 'feature', activated: true }]]);
-    const { rxdb } = rxdbStub({ branchRepository });
+    const { rx } = rxStub({ branchRepository });
 
-    const branch = await resolve_current_branch(branchRepository as unknown as LocalRxDBBranchRepository, rxdb);
+    const branch = await resolve_current_branch(branchRepository as unknown as LocalAiaoRxBranchRepository, rx);
 
     expect(branch.id).toBe('feature');
     expect(branchRepository.update).not.toHaveBeenCalled();
@@ -160,9 +160,9 @@ describe('resolve_current_branch', () => {
   it('没有激活分支但 main 存在时激活 main，不新建', async () => {
     const main: BranchRow = { id: 'main', activated: false };
     const branchRepository = branchRepositoryStub([[], [main]]);
-    const { rxdb } = rxdbStub({ branchRepository });
+    const { rx } = rxStub({ branchRepository });
 
-    const branch = await resolve_current_branch(branchRepository as unknown as LocalRxDBBranchRepository, rxdb);
+    const branch = await resolve_current_branch(branchRepository as unknown as LocalAiaoRxBranchRepository, rx);
 
     expect(branch).toBe(main);
     // 实例上与库里都要置位：调用方拿到的就是这个对象，只写库会让它带着 false 回去。
@@ -178,9 +178,9 @@ describe('resolve_current_branch', () => {
 
   it('两张都查不到时新建一条本地 main', async () => {
     const branchRepository = branchRepositoryStub([[], []]);
-    const { rxdb } = rxdbStub({ branchRepository });
+    const { rx } = rxStub({ branchRepository });
 
-    const branch = await resolve_current_branch(branchRepository as unknown as LocalRxDBBranchRepository, rxdb);
+    const branch = await resolve_current_branch(branchRepository as unknown as LocalAiaoRxBranchRepository, rx);
 
     expect(branch.id).toBe('main');
     expect(branch.activated).toBe(true);
@@ -195,9 +195,9 @@ describe('resolve_current_branch', () => {
   it('挂在可写检出位上按持有键查，不写任何东西', async () => {
     const tableSet = WorktreeTableSet.of('wt_a1', []);
     const branchRepository = branchRepositoryStub([[{ id: 'held', activated: false }]]);
-    const { rxdb } = rxdbStub({ branchRepository, tableSet });
+    const { rx } = rxStub({ branchRepository, tableSet });
 
-    const branch = await resolve_current_branch(branchRepository as unknown as LocalRxDBBranchRepository, rxdb);
+    const branch = await resolve_current_branch(branchRepository as unknown as LocalAiaoRxBranchRepository, rx);
 
     expect(branch.id).toBe('held');
     expect(branchRepository.find).toHaveBeenCalledWith({ where: tableSet.heldBranchWhere, limit: 1 });
@@ -208,10 +208,10 @@ describe('resolve_current_branch', () => {
   // 影子表集没有「恢复」一说：持有分支不见了就是检出位已经关掉，激活 main 等于把写入挪到 main 名下
   it('挂在可写检出位上而持有分支不见了：抛错，不激活也不新建 main', async () => {
     const branchRepository = branchRepositoryStub([[], [{ id: 'main', activated: false }]]);
-    const { rxdb } = rxdbStub({ branchRepository, tableSet: WorktreeTableSet.of('wt_a1', []) });
+    const { rx } = rxStub({ branchRepository, tableSet: WorktreeTableSet.of('wt_a1', []) });
 
     await expect(
-      resolve_current_branch(branchRepository as unknown as LocalRxDBBranchRepository, rxdb)
+      resolve_current_branch(branchRepository as unknown as LocalAiaoRxBranchRepository, rx)
     ).rejects.toThrow(/持有的分支不见了/);
     expect(branchRepository.update).not.toHaveBeenCalled();
     expect(branchRepository.create).not.toHaveBeenCalled();
@@ -221,9 +221,9 @@ describe('resolve_current_branch', () => {
 describe('getCurrentBranch', () => {
   it('热路径（已有激活分支）不开事务', async () => {
     const branchRepository = branchRepositoryStub([[{ id: 'main', activated: true }]]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository });
+    const { rx, adapter } = rxStub({ branchRepository });
 
-    const branch = await getCurrentBranch(rxdb);
+    const branch = await getCurrentBranch(rx);
 
     expect(branch.id).toBe('main');
     // 同步链路每条远端事件都调它。开一次事务就是去抢并发度 1 的写队列槽位，
@@ -236,9 +236,9 @@ describe('getCurrentBranch', () => {
     // 适配器上那个只答第一次（事务外）的空；事务内的两次 find 走 executor 的那份。
     const branchRepository = branchRepositoryStub([[]]);
     const txBranchRepository = branchRepositoryStub([[], []]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository, txBranchRepository });
+    const { rx, adapter } = rxStub({ branchRepository, txBranchRepository });
 
-    const branch = await getCurrentBranch(rxdb);
+    const branch = await getCurrentBranch(rx);
 
     expect(adapter.transaction).toHaveBeenCalledTimes(1);
     expect(branch.id).toBe('main');
@@ -255,9 +255,9 @@ describe('getCurrentBranch', () => {
     // 事务外答空（冷路径），事务内答一条已激活 —— 正是「另一个调用抢先建好了」的局面。
     const branchRepository = branchRepositoryStub([[]]);
     const txBranchRepository = branchRepositoryStub([[{ id: 'main', activated: true }]]);
-    const { rxdb } = rxdbStub({ branchRepository, txBranchRepository });
+    const { rx } = rxStub({ branchRepository, txBranchRepository });
 
-    const branch = await getCurrentBranch(rxdb);
+    const branch = await getCurrentBranch(rx);
 
     expect(branch.id).toBe('main');
     // 少了这次重查，两个并发调用会双双走到 create，第二个撞主键报错。
@@ -269,9 +269,9 @@ describe('getCurrentBranch', () => {
   it('挂在可写检出位上按持有键查当前分支', async () => {
     const tableSet = WorktreeTableSet.of('wt_a1', []);
     const branchRepository = branchRepositoryStub([[{ id: 'held', activated: false }]]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository, tableSet });
+    const { rx, adapter } = rxStub({ branchRepository, tableSet });
 
-    const branch = await getCurrentBranch(rxdb);
+    const branch = await getCurrentBranch(rx);
 
     expect(branch.id).toBe('held');
     expect(branchRepository.find).toHaveBeenCalledWith({ where: tableSet.heldBranchWhere, limit: 1 });
@@ -281,9 +281,9 @@ describe('getCurrentBranch', () => {
   // 影子表集没有「恢复」一说：持有分支不见了就是检出位已经关掉，激活 main 等于把写入挪到 main 名下
   it('挂在可写检出位上而持有分支不见了：抛错，不开事务、不激活 main', async () => {
     const branchRepository = branchRepositoryStub([[]]);
-    const { rxdb, adapter } = rxdbStub({ branchRepository, tableSet: WorktreeTableSet.of('wt_a1', []) });
+    const { rx, adapter } = rxStub({ branchRepository, tableSet: WorktreeTableSet.of('wt_a1', []) });
 
-    await expect(getCurrentBranch(rxdb)).rejects.toThrow(/持有的分支不见了/);
+    await expect(getCurrentBranch(rx)).rejects.toThrow(/持有的分支不见了/);
     expect(adapter.transaction).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
-import { BOM_ENTITIES, bomErrorText, rxDBPluginBom, type BomViewInput } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { BOM_ENTITIES, bomErrorText, aiaoRxPluginBom, type BomViewInput } from '@aiao/rx-plugin-bom';
 import { BomLineEditor, BomTree, useBomView, type BomViewBinding } from '@aiao/rx-plugin-bom-vue';
 import {
   BOM_VIEW_FIXTURE_DATES,
@@ -48,7 +48,7 @@ const initialRoot = (): BomViewFixtureRoot => {
 };
 const target = ref<BomViewFixtureRoot>(initialRoot());
 
-let database: RxDB | null = null;
+let database: AiaoRx | null = null;
 let fixture: BomViewFixture | null = null;
 let scope: EffectScope | null = null;
 let disposed = false;
@@ -73,7 +73,7 @@ const requireBinding = (): BomViewBinding => {
   return binding.value;
 };
 
-const requireDatabase = (): RxDB => {
+const requireDatabase = (): AiaoRx => {
   if (!database) throw new Error('BOM 数据库尚未连接');
   return database;
 };
@@ -154,17 +154,17 @@ const exportBom = async (): Promise<void> => {
 };
 
 const initialize = async (): Promise<void> => {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `bom-v-${crypto.randomUUID()}`,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
   database = db;
-  db.use(rxDBPluginBom);
+  db.use(aiaoRxPluginBom);
   db.adapter(
     'wa-sqlite',
     owner =>
-      new RxDBAdapterWaSqlite(owner, {
+      new AiaoRxAdapterWaSqlite(owner, {
         vfs: 'MemoryAsyncVFS',
         async: true,
         worker: false,

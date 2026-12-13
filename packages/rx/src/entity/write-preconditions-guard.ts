@@ -6,16 +6,16 @@
  * 算成 {@link WorkingTreePreconditionedWrite}、在业务写所在的事务里转交给捕获钩子。判据一个字都不在这里。
  */
 
+import type { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import type {
   WorkingTreePreconditionedWrite,
   WorkingTreeWriteOperation,
   WorkingTreeWritePreconditionCheck,
   WorkingTreeWritePreconditions
 } from '../capture/write-preconditions.js';
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityStatus } from '../rx-utils.js';
-import type { RxDB } from '../RxDB.js';
-import { RxDBError } from '../RxDBError.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import type { EntityType } from './entity.interface.js';
 
@@ -54,7 +54,7 @@ export const preconditionedWriteOf = (
 });
 
 /** 批量写里某一桶的全部实体 */
-const entitiesOf = (bucket: RxDBMutationsMap['create']): object[] => [...bucket.values()].flatMap(set => [...set]);
+const entitiesOf = (bucket: AiaoRxMutationsMap['create']): object[] => [...bucket.values()].flatMap(set => [...set]);
 
 /**
  * 批量写 → 交给插件核对的行，按创建、更新、删除的顺序
@@ -66,7 +66,7 @@ const entitiesOf = (bucket: RxDBMutationsMap['create']): object[] => [...bucket.
  * 更新的 `values` 取此刻的 patch：事务里的读会把落库值并进实体，到那时再取，与落库值相同的修改已经不在 patch 里。
  */
 export const preconditionedWritesOfMutations = (
-  options: RxDBMutationsMap,
+  options: AiaoRxMutationsMap,
   preconditions: WorkingTreeWritePreconditions
 ): WorkingTreePreconditionedWrite[] => [
   ...entitiesOf(options.create).map(entity => preconditionedWriteOf('create', entity, { ...entity }, preconditions)),
@@ -97,24 +97,24 @@ export const planWritePreconditions = (
 /**
  * 在业务写所在的事务里核对前置条件
  *
- * @param rxdb - 发起写入的实例
+ * @param rx - 发起写入的实例
  * @param executor - 业务写所在的事务
  * @param check - {@link planWritePreconditions} 定格的核对；`undefined` 时什么都不做
- * @throws {@link RxDBError} 提出了前置条件但这个库没有启用提交能力
+ * @throws {@link AiaoRxError} 提出了前置条件但这个库没有启用提交能力
  * @throws 能力插件的预期分支不符 / 记录基线已变错误；抛出即整笔回滚
  *
  * @remarks
  * 没启用提交能力时抛，不静默放行：调用方明确要求「只落在预期分支上」，放行等于假装核对过。
  */
 export const assertWritePreconditionsIn = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   executor: TransactionExecutor,
   check: WorkingTreeWritePreconditionCheck | undefined
 ): Promise<void> => {
   if (!check) return;
-  const hook = rxdb.workingTreeCaptureHook;
+  const hook = rx.workingTreeCaptureHook;
   if (!hook) {
-    throw new RxDBError('写入前置条件需要启用提交能力：这个库没有工作树，预期分支与记录基线无从核对。');
+    throw new AiaoRxError('写入前置条件需要启用提交能力：这个库没有工作树，预期分支与记录基线无从核对。');
   }
   await hook.assertWritePreconditions(executor, check);
 };

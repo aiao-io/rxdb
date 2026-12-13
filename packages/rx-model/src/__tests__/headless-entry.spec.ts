@@ -45,7 +45,7 @@ describe('@aiao/rx-model/headless entry', () => {
     const builder = headless.createQueryBuilderController({ fields });
     builder.addRule(null, { field: 'title', operator: 'contains', value: 'headless' });
     expect(builder.snapshot.valid).toBe(true);
-    expect(builder.toRxDBQuery()).toEqual({
+    expect(builder.toAiaoRxQuery()).toEqual({
       combinator: 'and',
       rules: [{ field: 'title', operator: 'contains', value: 'headless' }]
     });

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -114,9 +114,9 @@ const createWorld = () => {
 
 type World = ReturnType<typeof createWorld>;
 
-const createRxdbIn =
+const createAiaoRxIn =
   (world: World) =>
-  (dbName: string): RxDB => {
+  (dbName: string): AiaoRx => {
     const adapter: BoardBackupAdapter = {
       backup: async sink => {
         const writer = sink.getWriter();
@@ -154,17 +154,17 @@ const createRxdbIn =
           find: () => of([])
         })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
   };
 
 const seedIn = (world: World) =>
-  vi.fn(async (rxdb: RxDB) => {
-    world.dbs.get(rxdb.config.dbName.split('@')[0])!.boards = 2;
+  vi.fn(async (rx: AiaoRx) => {
+    world.dbs.get(rx.config.dbName.split('@')[0])!.boards = 2;
   });
 
 const createShell = (world: World, overrides: Partial<BoardShellOptions> = {}): BoardShellController =>
   new BoardShellController({
-    createRxdb: createRxdbIn(world),
+    createAiaoRx: createAiaoRxIn(world),
     adapterName: 'sqlite-wasm',
     seed: seedIn(world),
     runtime: world.runtime,
@@ -204,7 +204,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     const seeded = createShell(createWorld());
     await seeded.start();
     await seeded.startSeed();
-    expect(seeded.state.rxdb?.config.dbName).toBe('rxdb-board-restore-0@0_1');
+    expect(seeded.state.rx?.config.dbName).toBe('rxdb-board-restore-0@0_1');
   });
 
   it('有活动位置：启动直接打开活动库；活动位置被别的页面改写时本页重载', async () => {
@@ -238,12 +238,12 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
 
   it('只在活动看板激活后通知宿主，恢复临时库不触发回调', async () => {
     const world = createWorld();
-    const activated: RxDB[] = [];
-    const shell = createShell(world, { onRxdbActivated: db => activated.push(db) });
+    const activated: AiaoRx[] = [];
+    const shell = createShell(world, { onAiaoRxActivated: db => activated.push(db) });
     await shell.start();
     await shell.startSeed();
 
-    expect(activated).toEqual([shell.state.rxdb]);
+    expect(activated).toEqual([shell.state.rx]);
 
     const restoring = shell.restoreFromFile(archiveOf('archive:3'));
     await settled();
@@ -259,14 +259,14 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     const shell = createShell(world);
     await shell.start();
     await shell.startSeed();
-    const first = shell.state.rxdb!;
+    const first = shell.state.rx!;
 
     const cancelled = shell.resetDemo();
     await settled();
     expect(shell.state.confirm?.title).toBe('重置为演示数据');
     shell.settleConfirm(false);
     await cancelled;
-    expect(shell.state.rxdb).toBe(first);
+    expect(shell.state.rx).toBe(first);
     expect(world.dbs.size).toBe(1);
 
     const confirmed = shell.resetDemo();
@@ -538,7 +538,7 @@ describe('BoardShellController（US-537 宿主编排 / US-539 AC#4 / #5）', () 
     const shell = createShell(world);
     await shell.start();
     await shell.startEmpty();
-    const db = shell.state.rxdb!;
+    const db = shell.state.rx!;
     const pending = shell.resetDemo();
     await settled();
     expect(world.listenerCount()).toBe(1);

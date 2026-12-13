@@ -1,4 +1,4 @@
-import { EntityLocalCreatedEvent, EntityLocalRemovedEvent, EntityLocalUpdatedEvent, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, EntityLocalCreatedEvent, EntityLocalRemovedEvent, EntityLocalUpdatedEvent, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createChangeBroadcaster } from '../change-broadcaster.ts';
 import type { ChangeSubscribers } from '../change-subscribers.ts';
@@ -26,7 +26,7 @@ function setup() {
     broadcast,
     closeAll: () => undefined
   };
-  const database = new RxDB({ dbName: 'change-broadcaster-test', entities: [], sync: { type: SyncType.None } });
+  const database = new AiaoRx({ dbName: 'change-broadcaster-test', entities: [], sync: { type: SyncType.None } });
   const broadcaster = createChangeBroadcaster(subscribers);
   broadcaster.attach(database);
   return { database, broadcaster, broadcast };

@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { type ManualOrderSuiteFactory, runManualOrderSuite } from '@aiao/rx-test/sortable';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 /**
  * 手动排序契约（US-028 阶段 A）的 PGlite runner。
@@ -14,18 +14,18 @@ const ADAPTER_NAME = 'pglite';
 const factory: ManualOrderSuiteFactory = {
   name: ADAPTER_NAME,
   createDatabase: async ({ dbName, entities }) => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
     });
-    rxdb.adapter(ADAPTER_NAME, async database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-    await rxdb.connect(ADAPTER_NAME);
+    rx.adapter(ADAPTER_NAME, async database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+    await rx.connect(ADAPTER_NAME);
     return {
-      rxdb,
+      rx,
       dispose: async () => {
-        await rxdb.disconnectAll().catch(() => undefined);
+        await rx.disconnectAll().catch(() => undefined);
       }
     };
   }

@@ -24,7 +24,7 @@ import { resolveOptionsWithKey, toError, type UseOptions } from './query-options
  *
  * @typeParam T 查询结果类型。
  */
-export interface RxDBResource<T> {
+export interface AiaoRxResource<T> {
   /** 当前值；查询失败时保留最后一次成功值。 */
   readonly value: T;
   /** 最近一次查询错误。 */
@@ -37,7 +37,7 @@ export interface RxDBResource<T> {
   readonly hasValue: boolean;
 }
 
-type ResourceState<T> = RxDBResource<T>;
+type ResourceState<T> = AiaoRxResource<T>;
 
 const createResourceState = <T>(value: T): ResourceState<T> => ({
   value,
@@ -56,7 +56,7 @@ const isEmptyValue = (value: unknown): boolean => (Array.isArray(value) ? value.
  * @param method 静态仓库查询方法名。
  * @param defaultValue 首次订阅前以及实体类型变化时使用的占位值。
  * @param options 查询选项常量或幂等 factory。
- * @returns 当前 render 的查询资源快照，状态组合见 {@link RxDBResource}。
+ * @returns 当前 render 的查询资源快照，状态组合见 {@link AiaoRxResource}。
  * @throws {TypeError} 选项不可序列化，或 factory 在同一 render 返回不同结构时同步抛出。
  *
  * @remarks
@@ -73,7 +73,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, TResult>(
   method: string,
   defaultValue: TResult,
   options: UseOptions<TOptions>
-): RxDBResource<TResult> => {
+): AiaoRxResource<TResult> => {
   const [state, setState] = useState<ResourceState<TResult>>(() => createResourceState(defaultValue));
   const requestIdRef = useRef(0);
   const { value: resolvedOptions, key: optionsKey } = resolveOptionsWithKey(options);
@@ -168,7 +168,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, TResult>(
 export const useGet = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'getOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'getOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'get',
@@ -186,7 +186,7 @@ export const useGet = <T extends EntityType>(
 export const useFindOne = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOneOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOneOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'findOne',
@@ -204,7 +204,7 @@ export const useFindOne = <T extends EntityType>(
 export const useFindOneOrFail = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOneOrFailOptions'>>
-): RxDBResource<InstanceType<T> | undefined> =>
+): AiaoRxResource<InstanceType<T> | undefined> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOneOrFailOptions'>, InstanceType<T> | undefined>(
     EntityType,
     'findOneOrFail',
@@ -222,7 +222,7 @@ export const useFindOneOrFail = <T extends EntityType>(
 export const useFind = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findOptions'>, InstanceType<T>[]>(EntityType, 'find', [], options);
 
 /**
@@ -235,7 +235,7 @@ export const useFind = <T extends EntityType>(
 export const useFindByCursor = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findByCursorOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findByCursorOptions'>, InstanceType<T>[]>(
     EntityType,
     'findByCursor',
@@ -253,7 +253,7 @@ export const useFindByCursor = <T extends EntityType>(
 export const useFindAll = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findAllOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findAllOptions'>, InstanceType<T>[]>(EntityType, 'findAll', [], options);
 
 /**
@@ -266,7 +266,7 @@ export const useFindAll = <T extends EntityType>(
 export const useCount = <T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'countOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'countOptions'>, number>(EntityType, 'count', 0, options);
 
 /**
@@ -279,7 +279,7 @@ export const useCount = <T extends EntityType>(
 export const useGraphNeighbors = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findNeighborsOptions'>>
-): RxDBResource<GraphQueryResult<NeighborResult<T>>> =>
+): AiaoRxResource<GraphQueryResult<NeighborResult<T>>> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findNeighborsOptions'>, GraphQueryResult<NeighborResult<T>>>(
     EntityType,
     'findNeighbors$',
@@ -297,7 +297,7 @@ export const useGraphNeighbors = <T extends GraphEntityType>(
 export const useCountNeighbors = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findNeighborsOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findNeighborsOptions'>, number>(EntityType, 'countNeighbors$', 0, options);
 
 /**
@@ -310,7 +310,7 @@ export const useCountNeighbors = <T extends GraphEntityType>(
 export const useGraphPaths = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findPathsOptions'>>
-): RxDBResource<GraphQueryResult<GraphPath<T>>> =>
+): AiaoRxResource<GraphQueryResult<GraphPath<T>>> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findPathsOptions'>, GraphQueryResult<GraphPath<T>>>(
     EntityType,
     'findPaths$',

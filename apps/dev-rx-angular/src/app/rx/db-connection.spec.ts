@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectLocalAdapter, dbConnectionError } from './db-connection';
 
@@ -11,7 +11,7 @@ const fakeDb = (connect: () => Promise<unknown>, adapter: string | null = 'sqlit
   ({
     config: { sync: { local: adapter === null ? undefined : { adapter } } },
     connect: vi.fn(connect)
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 describe('connectLocalAdapter', () => {
   beforeEach(() => {

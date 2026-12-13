@@ -177,7 +177,7 @@ test.describe('Headless 实体：自有控件与样式的真实应用消费', ()
     await expect(info).toContainText('共 4 条');
     await expectTitles(page, ['hl-delta', 'hl-charlie', 'hl-bravo']);
 
-    // 查询构建器：增加规则，值为空时校验拒绝，补全后输出等价的 RxDB 查询
+    // 查询构建器：增加规则，值为空时校验拒绝，补全后输出等价的 AiaoRx 查询
     const builder = page.getByTestId('headless-query');
     await builder.getByRole('button', { name: '添加规则' }).click();
     const rule = builder.getByTestId('qb-rule').first();

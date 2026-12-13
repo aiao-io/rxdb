@@ -1,7 +1,7 @@
-import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { REPLAY_ENTITIES, ReplayEventRecord, ReplaySessionRecord } from './entities.js';
-import { RxDBReplayError } from './errors.js';
+import { AiaoRxReplayError } from './errors.js';
 import {
   createReplayMarkerEvent,
   eventBytes,
@@ -35,8 +35,8 @@ export interface ReplayStoreOptions {
 }
 
 interface OpenRecordingDb {
-  readonly db: RxDB;
-  readonly adapter: LocalRxDBAdapter;
+  readonly db: AiaoRx;
+  readonly adapter: LocalAiaoRxAdapter;
 }
 
 const ALL = { combinator: 'and', rules: [] } as const;
@@ -65,7 +65,7 @@ const findSessionRow = async (executor: TransactionExecutor, sessionId: string) 
 
 const requireSessionRow = async (executor: TransactionExecutor, sessionId: string) => {
   const row = await findSessionRow(executor, sessionId);
-  if (row === null) throw new RxDBReplayError('session_not_found', `session "${sessionId}" does not exist`);
+  if (row === null) throw new AiaoRxReplayError('session_not_found', `session "${sessionId}" does not exist`);
   return row;
 };
 
@@ -98,13 +98,13 @@ export class ReplayStore {
   /**
    * 建一个 `recording` 会话。
    *
-   * @throws `RxDBReplayError('store_limit')`：已落库总量 ≥ `limits.storeBytes`
+   * @throws `AiaoRxReplayError('store_limit')`：已落库总量 ≥ `limits.storeBytes`
    */
   async createSession(startedAt: Date): Promise<string> {
     return this.#transaction(async (executor, db) => {
       const total = await totalBytes(executor);
       if (total >= this.#limits.storeBytes) {
-        throw new RxDBReplayError(
+        throw new AiaoRxReplayError(
           'store_limit',
           `recording store holds ${total} bytes, limit is ${this.#limits.storeBytes}; delete sessions to free space`
         );
@@ -128,7 +128,7 @@ export class ReplayStore {
    *
    * @param entries - `seq` 严格递增、不早于会话 `nextSeq` 的事件；重复 `seq` 被主键拒绝，整批回滚
    * @returns 写入后的 `nextSeq`；超限时整批不写，只在首个 `seq` 上落 `truncated` 标记并把会话置为终态
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   async appendBatch(sessionId: string, entries: readonly ReplayEventEntry[]): Promise<ReplayAppendResult> {
     return this.#transaction(async (executor, db) => {
@@ -189,7 +189,7 @@ export class ReplayStore {
   /**
    * 读一个会话的事件，`seq` 升序；给了区间则只读 `timestamp` 落在闭区间内的。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   async readEvents(sessionId: string, range?: ReplayEventRange): Promise<eventWithTime[]> {
     return this.#transaction(async executor => {
@@ -212,7 +212,7 @@ export class ReplayStore {
   /**
    * 读一个会话里的 rrweb `Custom` 事件（带 `seq`，升序）；commit 标记从这里解析。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   async readCustomEntries(sessionId: string): Promise<ReplayEventEntry[]> {
     return this.#transaction(async executor => {
@@ -231,7 +231,7 @@ export class ReplayStore {
   /**
    * 删除会话及其全部事件（同一事务，先事件后会话）。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   async deleteSession(sessionId: string): Promise<void> {
     await this.#transaction(async executor => {
@@ -263,14 +263,14 @@ export class ReplayStore {
     if (opened !== null) await opened.db.destroy();
   }
 
-  async #transaction<T>(fun: (executor: TransactionExecutor, db: RxDB) => Promise<T>): Promise<T> {
+  async #transaction<T>(fun: (executor: TransactionExecutor, db: AiaoRx) => Promise<T>): Promise<T> {
     const { db, adapter } = await this.#ensureOpen();
     return adapter.transaction(executor => fun(executor, db), false);
   }
 
   #ensureOpen(): Promise<OpenRecordingDb> {
     if (this.#destroyed) {
-      return Promise.reject(new RxDBReplayError('not_installed', 'recording store is destroyed'));
+      return Promise.reject(new AiaoRxReplayError('not_installed', 'recording store is destroyed'));
     }
     if (this.#opening === null) {
       const opening = this.#open();
@@ -283,11 +283,11 @@ export class ReplayStore {
   }
 
   async #open(): Promise<OpenRecordingDb> {
-    let db: RxDB;
+    let db: AiaoRx;
     try {
       db = await this.#createRecordingDb(REPLAY_ENTITIES);
     } catch (error) {
-      throw new RxDBReplayError('recording_db_unavailable', 'createRecordingDb threw', { cause: error });
+      throw new AiaoRxReplayError('recording_db_unavailable', 'createRecordingDb threw', { cause: error });
     }
     try {
       const adapterName = db.config.sync.local?.adapter;
@@ -297,11 +297,11 @@ export class ReplayStore {
     } catch (error) {
       // 报的是连接失败本身；销毁只是收拾半开的库，它再失败也不该盖住原因。
       await db.destroy().catch(() => undefined);
-      throw new RxDBReplayError('recording_db_unavailable', 'recording db failed to connect', { cause: error });
+      throw new AiaoRxReplayError('recording_db_unavailable', 'recording db failed to connect', { cause: error });
     }
   }
 
-  #eventRow(db: RxDB, sessionId: string, entry: ReplayEventEntry): ReplayEventRecord {
+  #eventRow(db: AiaoRx, sessionId: string, entry: ReplayEventEntry): ReplayEventRecord {
     const row = db.entityManager.instantiate(ReplayEventRecord);
     row.id = `${sessionId}:${entry.seq}`;
     row.sessionId = sessionId;
@@ -329,7 +329,7 @@ export class ReplayStore {
 
   async #truncate(
     executor: TransactionExecutor,
-    db: RxDB,
+    db: AiaoRx,
     session: ReplaySessionRecord,
     first: ReplayEventEntry,
     exceeded: { code: ReplayTruncatedCode; limitBytes: number }

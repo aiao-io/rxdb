@@ -7,19 +7,19 @@
  * 两对静默合并成一对。这里在真实 PGlite 上把两对都关联上，读回中间表核对两行与各自的两端。
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   junctionEntityId,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type EntityType,
   type RelationEntitiesObservable
 } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 @Entity({
@@ -50,23 +50,23 @@ interface JunctionRow {
 }
 
 describe('多对多关联行 id：字符串主键里带分隔符', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [KeyedNote, KeyedTag],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const junctionOf = (): EntityType => {

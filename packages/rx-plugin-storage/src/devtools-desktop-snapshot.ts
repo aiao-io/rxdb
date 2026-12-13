@@ -32,7 +32,7 @@ import type { StorageFileMeta } from './file-meta.entity.js';
  * 快照端口需要 storage 服务提供的最小面。
  *
  * @remarks
- * 收窄成三个成员而不是整个 {@link @aiao/rx-plugin-storage!RxdbFileStorage}：快照只读
+ * 收窄成三个成员而不是整个 {@link @aiao/rx-plugin-storage!AiaoRxFileStorage}：快照只读
  * epoch、全部 metadata 与独占锁，其它能力都与它无关，收窄也让装配层不用背整份服务的类型。
  */
 export interface DevToolsStorageSnapshotHost {

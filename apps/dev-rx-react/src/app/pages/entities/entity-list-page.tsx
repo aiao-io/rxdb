@@ -1,5 +1,5 @@
 import { EntityList } from '@aiao/rx-model-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { findGrantDemoTarget } from './grant-demo';
@@ -21,8 +21,8 @@ type FixedQuery = { combinator: 'and' | 'or'; rules: unknown[] };
  * 演示实体 `TenantNote`（声明了 `access.scope`）的列表上方出授权快照演示面板（US-029）。
  */
 export default function EntityListPage(): React.JSX.Element {
-  // 注入 RxDB 以初始化本地数据库（首次查询经适配器 ready() 自动 connect）
-  const rxdb = useRxDB();
+  // 注入 AiaoRx 以初始化本地数据库（首次查询经适配器 ready() 自动 connect）
+  const rx = useAiaoRx();
 
   const { namespace = '', name = '' } = useParams();
   const rawFixedQuery = useSearchParams()[0].get('fixedQuery');
@@ -30,7 +30,7 @@ export default function EntityListPage(): React.JSX.Element {
     () => (rawFixedQuery === null ? undefined : (JSON.parse(rawFixedQuery) as FixedQuery)),
     [rawFixedQuery]
   );
-  const grantDemo = useMemo(() => findGrantDemoTarget(rxdb.config.entities, namespace, name), [rxdb, namespace, name]);
+  const grantDemo = useMemo(() => findGrantDemoTarget(rx.config.entities, namespace, name), [rx, namespace, name]);
 
   return (
     <div className='page-host bg-base-100 flex h-full flex-col'>

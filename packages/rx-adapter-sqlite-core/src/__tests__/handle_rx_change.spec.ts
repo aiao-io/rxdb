@@ -1,4 +1,7 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   Entity,
   EntityBase,
   EntityLocalCreatedEvent,
@@ -9,15 +12,12 @@ import {
   getEntityStatus,
   type IRepository,
   PropertyType,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SyncType
 } from '@aiao/rx';
 import type { Keyring } from '@aiao/rx-adapter-encrypted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import { handle_rxdb_change } from '../handle_rx_change.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type {
   SqliteChangeErrorEvent,
@@ -25,21 +25,21 @@ import type {
   SQLiteCompatibleType,
   SqliteSuccessResult
 } from '../sqlite-core.interface.js';
-import { type EncryptionContext, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, type EncryptionContext } from '../sqlite-core.utils.js';
 import { Todo } from './fixtures/Todo.js';
 
 type QueryHandler = (sql: string, params?: SQLiteCompatibleType[]) => Promise<SqliteSuccessResult>;
 
-class ChangeTestAdapter extends RxDBAdapterSqliteBase {
+class ChangeTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-change-test';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly queryHandler: QueryHandler = async () => {
       throw new Error('query should not be called');
     }
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   /** 事件映射单测不创建连接，仓库直接绑定查询桩；事务边界由真实适配器套件验证。 */
@@ -56,15 +56,15 @@ class ChangeTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const createRxdb = (dbName: string, entities: EntityType[] = [Todo]): RxDB => {
-  const rxdb = new RxDB({
+const createAiaoRx = (dbName: string, entities: EntityType[] = [Todo]): AiaoRx => {
+  const rx = new AiaoRx({
     dbName,
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  rxdb.entityManager.init();
-  return rxdb;
+  rx.schemaManager.init();
+  rx.entityManager.init();
+  return rx;
 };
 
 const ISO = '2026-01-01T00:00:00.000Z';
@@ -77,8 +77,8 @@ const changeEvent = (tableName: string, type: SQLiteChangeType, rowIds: bigint[]
   recordAt: new Date(ISO)
 });
 
-const createTodoRef = (rxdb: RxDB, id: string, title: string, withCreatedAt = true) =>
-  rxdb.entityManager.createEntityRef(
+const createTodoRef = (rx: AiaoRx, id: string, title: string, withCreatedAt = true) =>
+  rx.entityManager.createEntityRef(
     Todo,
     {
       id,
@@ -90,7 +90,7 @@ const createTodoRef = (rxdb: RxDB, id: string, title: string, withCreatedAt = tr
     { local: true, modified: false }
   );
 
-interface RxDBChangeSeed {
+interface AiaoRxChangeSeed {
   id: number;
   type: 'INSERT' | 'UPDATE' | 'DELETE';
   entity?: string;
@@ -100,9 +100,9 @@ interface RxDBChangeSeed {
   tableSetSuffix?: string | null;
 }
 
-const createChangeRef = (rxdb: RxDB, seed: RxDBChangeSeed) =>
-  rxdb.entityManager.createEntityRef(
-    RxDBChange,
+const createChangeRef = (rx: AiaoRx, seed: AiaoRxChangeSeed) =>
+  rx.entityManager.createEntityRef(
+    AiaoRxChange,
     {
       id: seed.id,
       type: seed.type,
@@ -115,7 +115,7 @@ const createChangeRef = (rxdb: RxDB, seed: RxDBChangeSeed) =>
       tableSetSuffix: seed.tableSetSuffix ?? null,
       createdAt: new Date(ISO),
       updatedAt: new Date(ISO)
-    } as unknown as EntityUpdateData<typeof RxDBChange>,
+    } as unknown as EntityUpdateData<typeof AiaoRxChange>,
     { local: true, modified: false }
   );
 
@@ -125,9 +125,9 @@ describe('handle_rxdb_change', () => {
   });
 
   it('未知表的变更事件直接忽略', async () => {
-    const rxdb = createRxdb('sqlite-core-change-unknown-table');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const rx = createAiaoRx('sqlite-core-change-unknown-table');
+    const adapter = new ChangeTestAdapter(rx);
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
     const repositorySpy = vi.spyOn(adapter, 'getRepository');
 
     handle_rxdb_change(adapter, changeEvent('nope$unknown_table', SQLiteChangeType.SQLITE_INSERT, [1n]));
@@ -138,11 +138,11 @@ describe('handle_rxdb_change', () => {
   });
 
   it('业务表 INSERT 事件派发 EntityLocalCreatedEvent', async () => {
-    const rxdb = createRxdb('sqlite-core-change-insert');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const entity = createTodoRef(rxdb, 'todo-1', 'created');
+    const rx = createAiaoRx('sqlite-core-change-insert');
+    const adapter = new ChangeTestAdapter(rx);
+    const entity = createTodoRef(rx, 'todo-1', 'created');
     adapter.cacheRowIdEntity(1n, entity);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_INSERT, [1n]));
 
@@ -160,7 +160,7 @@ describe('handle_rxdb_change', () => {
   });
 
   it('业务表 UPDATE 事件强制回库并用新值刷新缓存后派发', async () => {
-    const rxdb = createRxdb('sqlite-core-change-update');
+    const rx = createAiaoRx('sqlite-core-change-update');
     const queryHandler = vi.fn(async (sql: string): Promise<SqliteSuccessResult> => ({
       sql,
       rowsAffected: 0,
@@ -172,10 +172,10 @@ describe('handle_rxdb_change', () => {
         }
       ]
     }));
-    const adapter = new ChangeTestAdapter(rxdb, queryHandler);
-    const entity = createTodoRef(rxdb, 'todo-2', 'stale');
+    const adapter = new ChangeTestAdapter(rx, queryHandler);
+    const entity = createTodoRef(rx, 'todo-2', 'stale');
     adapter.cacheRowIdEntity(2n, entity);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_UPDATE, [2n]));
 
@@ -193,7 +193,7 @@ describe('handle_rxdb_change', () => {
   });
 
   it('业务表 UPDATE 事件保留未保存字段且只派发数据库快照', async () => {
-    const rxdb = createRxdb('sqlite-core-change-update-dirty');
+    const rx = createAiaoRx('sqlite-core-change-update-dirty');
     const queryHandler = vi.fn(async (sql: string): Promise<SqliteSuccessResult> => ({
       sql,
       rowsAffected: 0,
@@ -205,11 +205,11 @@ describe('handle_rxdb_change', () => {
         }
       ]
     }));
-    const adapter = new ChangeTestAdapter(rxdb, queryHandler);
-    const entity = createTodoRef(rxdb, 'todo-2', 'persisted');
+    const adapter = new ChangeTestAdapter(rx, queryHandler);
+    const entity = createTodoRef(rx, 'todo-2', 'persisted');
     adapter.cacheRowIdEntity(2n, entity);
     entity.title = 'draft';
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_UPDATE, [2n]));
 
@@ -222,11 +222,11 @@ describe('handle_rxdb_change', () => {
   });
 
   it('业务表 DELETE 事件派发 EntityLocalRemovedEvent，缺失 createdAt 时回退当前时间', async () => {
-    const rxdb = createRxdb('sqlite-core-change-delete');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const entity = createTodoRef(rxdb, 'todo-3', 'removed', false);
+    const rx = createAiaoRx('sqlite-core-change-delete');
+    const adapter = new ChangeTestAdapter(rx);
+    const entity = createTodoRef(rx, 'todo-3', 'removed', false);
     adapter.cacheRowIdEntity(3n, entity);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_DELETE, [3n]));
 
@@ -239,18 +239,18 @@ describe('handle_rxdb_change', () => {
   });
 
   it('关掉变更日志的表 DELETE 事件不回查、不派发：删除由删行路径直接派（US-222）', async () => {
-    const rxdb = createRxdb('sqlite-core-change-unlogged-delete');
-    const adapter = new ChangeTestAdapter(rxdb);
+    const rx = createAiaoRx('sqlite-core-change-unlogged-delete');
+    const adapter = new ChangeTestAdapter(rx);
     // 裸 SQL 清库删掉的行不标 removed：回查会命中这个旧实体，按它的 id 派出一条过期的删除
-    const branch = rxdb.entityManager.createEntityRef(
-      RxDBBranch,
+    const branch = rx.entityManager.createEntityRef(
+      AiaoRxBranch,
       { id: 'main', activated: true, createdAt: new Date(ISO), updatedAt: new Date(ISO) } as EntityUpdateData<
-        typeof RxDBBranch
+        typeof AiaoRxBranch
       >,
       { local: true, modified: false }
     );
     adapter.cacheRowIdEntity(7n, branch);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
     const repositorySpy = vi.spyOn(adapter, 'getRepository');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_branch', SQLiteChangeType.SQLITE_DELETE, [7n]));
@@ -261,21 +261,21 @@ describe('handle_rxdb_change', () => {
   });
 
   it('rxdb_change 表 INSERT 按变更类型分组派发事件并追加元事件', async () => {
-    const rxdb = createRxdb('sqlite-core-change-log-insert');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const insertChange = createChangeRef(rxdb, {
+    const rx = createAiaoRx('sqlite-core-change-log-insert');
+    const adapter = new ChangeTestAdapter(rx);
+    const insertChange = createChangeRef(rx, {
       id: 1,
       type: 'INSERT',
       patch: { title: 'a', completed: true },
       inversePatch: null
     });
-    const updateChange = createChangeRef(rxdb, {
+    const updateChange = createChangeRef(rx, {
       id: 2,
       type: 'UPDATE',
       patch: { completed: true },
       inversePatch: { completed: false }
     });
-    const deleteChange = createChangeRef(rxdb, {
+    const deleteChange = createChangeRef(rx, {
       id: 3,
       type: 'DELETE',
       patch: null,
@@ -284,7 +284,7 @@ describe('handle_rxdb_change', () => {
     adapter.cacheRowIdEntity(1n, insertChange);
     adapter.cacheRowIdEntity(2n, updateChange);
     adapter.cacheRowIdEntity(3n, deleteChange);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [1n, 2n, 3n]));
 
@@ -307,9 +307,9 @@ describe('handle_rxdb_change', () => {
   });
 
   it('rxdb_change 表变更实体元数据缺失时告警并保留原值', async () => {
-    const rxdb = createRxdb('sqlite-core-change-log-missing-meta');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const change = createChangeRef(rxdb, {
+    const rx = createAiaoRx('sqlite-core-change-log-missing-meta');
+    const adapter = new ChangeTestAdapter(rx);
+    const change = createChangeRef(rx, {
       id: 4,
       type: 'INSERT',
       entity: 'NotRegistered',
@@ -318,7 +318,7 @@ describe('handle_rxdb_change', () => {
     });
     adapter.cacheRowIdEntity(4n, change);
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [4n]));
 
@@ -329,7 +329,7 @@ describe('handle_rxdb_change', () => {
   });
 
   it('rxdb_change 表 UPDATE 事件派发跨 Tab 同步更新事件', async () => {
-    const rxdb = createRxdb('sqlite-core-change-log-update');
+    const rx = createAiaoRx('sqlite-core-change-log-update');
     const queryHandler = vi.fn(async (sql: string): Promise<SqliteSuccessResult> => ({
       sql,
       rowsAffected: 0,
@@ -367,10 +367,10 @@ describe('handle_rxdb_change', () => {
         }
       ]
     }));
-    const adapter = new ChangeTestAdapter(rxdb, queryHandler);
-    const change = createChangeRef(rxdb, { id: 5, type: 'INSERT', patch: { title: 'x' }, inversePatch: null });
+    const adapter = new ChangeTestAdapter(rx, queryHandler);
+    const change = createChangeRef(rx, { id: 5, type: 'INSERT', patch: { title: 'x' }, inversePatch: null });
     adapter.cacheRowIdEntity(5n, change);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_UPDATE, [5n]));
 
@@ -384,11 +384,11 @@ describe('handle_rxdb_change', () => {
   });
 
   it('rxdb_change 表 DELETE 事件不派发任何事件', async () => {
-    const rxdb = createRxdb('sqlite-core-change-log-delete');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const change = createChangeRef(rxdb, { id: 6, type: 'DELETE', patch: null, inversePatch: { title: 'y' } });
+    const rx = createAiaoRx('sqlite-core-change-log-delete');
+    const adapter = new ChangeTestAdapter(rx);
+    const change = createChangeRef(rx, { id: 6, type: 'DELETE', patch: null, inversePatch: { title: 'y' } });
     adapter.cacheRowIdEntity(6n, change);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_DELETE, [6n]));
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -397,8 +397,8 @@ describe('handle_rxdb_change', () => {
   });
 
   it('查询失败时通过 console.error 报告且不抛出', async () => {
-    const rxdb = createRxdb('sqlite-core-change-query-error');
-    const adapter = new ChangeTestAdapter(rxdb, async () => {
+    const rx = createAiaoRx('sqlite-core-change-query-error');
+    const adapter = new ChangeTestAdapter(rx, async () => {
       throw new Error('query boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -411,29 +411,29 @@ describe('handle_rxdb_change', () => {
   });
 
   it('断开期间取消的查询不记录错误', async () => {
-    const rxdb = createRxdb('sqlite-core-change-disconnect');
+    const rx = createAiaoRx('sqlite-core-change-disconnect');
     let rejectQuery!: (reason: unknown) => void;
     const query = new Promise<SqliteSuccessResult>((_, reject) => {
       rejectQuery = reject;
     });
-    const adapter = new ChangeTestAdapter(rxdb, () => query);
+    const adapter = new ChangeTestAdapter(rx, () => query);
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_INSERT, [405n]));
     await adapter.disconnect();
-    rejectQuery(new RxDBAdapterSqliteError('Adapter is disconnected', { code: 'adapter_disconnected' }));
+    rejectQuery(new AiaoRxAdapterSqliteError('Adapter is disconnected', { code: 'adapter_disconnected' }));
     await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it('断开期间仍报告非生命周期查询错误', async () => {
-    const rxdb = createRxdb('sqlite-core-change-disconnect-query-error');
+    const rx = createAiaoRx('sqlite-core-change-disconnect-query-error');
     let rejectQuery!: (reason: unknown) => void;
     const query = new Promise<SqliteSuccessResult>((_, reject) => {
       rejectQuery = reject;
     });
-    const adapter = new ChangeTestAdapter(rxdb, () => query);
+    const adapter = new ChangeTestAdapter(rx, () => query);
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_INSERT, [406n]));
@@ -446,11 +446,11 @@ describe('handle_rxdb_change', () => {
   });
 
   it('事件处理阶段异常时通过 console.error 报告且不抛出', async () => {
-    const rxdb = createRxdb('sqlite-core-change-process-error');
-    const adapter = new ChangeTestAdapter(rxdb);
-    const entity = createTodoRef(rxdb, 'todo-9', 'boom');
+    const rx = createAiaoRx('sqlite-core-change-process-error');
+    const adapter = new ChangeTestAdapter(rx);
+    const entity = createTodoRef(rx, 'todo-9', 'boom');
     adapter.cacheRowIdEntity(9n, entity);
-    vi.spyOn(rxdb, 'dispatchEvent').mockImplementation(() => {
+    vi.spyOn(rx, 'dispatchEvent').mockImplementation(() => {
       throw new Error('dispatch boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -509,13 +509,13 @@ class EncryptedChangeTestAdapter extends ChangeTestAdapter {
     return { keyring: this.#keyring, namespace: 'sqlite-core-change-encrypted' };
   }
 
-  constructor(rxdb: RxDB, keyring: Keyring | null) {
-    super(rxdb);
+  constructor(rx: AiaoRx, keyring: Keyring | null) {
+    super(rx);
     this.#keyring = keyring;
   }
 }
 
-const secretChangeRef = (rxdb: RxDB, seed: RxDBChangeSeed) => createChangeRef(rxdb, { ...seed, entity: 'SecretTodo' });
+const secretChangeRef = (rx: AiaoRx, seed: AiaoRxChangeSeed) => createChangeRef(rx, { ...seed, entity: 'SecretTodo' });
 
 describe('SQLC-011 加密列的变更事件必须解回明文', () => {
   afterEach(() => {
@@ -523,17 +523,17 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
   });
 
   it('patch / inversePatch 里的信封在派发前解密', async () => {
-    const rxdb = createRxdb('sqlite-core-change-encrypted', [Todo, SecretTodo]);
+    const rx = createAiaoRx('sqlite-core-change-encrypted', [Todo, SecretTodo]);
     const { keyring, calls } = createFakeKeyring();
-    const adapter = new EncryptedChangeTestAdapter(rxdb, keyring);
-    const change = secretChangeRef(rxdb, {
+    const adapter = new EncryptedChangeTestAdapter(rx, keyring);
+    const change = secretChangeRef(rx, {
       id: 20,
       type: 'UPDATE',
       patch: { title: 'plain', secretFlag: '2|AGCM256|flag-true', secretNote: '2|AGCM256|note' },
       inversePatch: { secretFlag: '2|AGCM256|flag-false' }
     });
     adapter.cacheRowIdEntity(20n, change);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [20n]));
 
@@ -548,15 +548,15 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
   });
 
   it('未解锁（无 keyring）时原样派发，不阻断变更流', async () => {
-    const rxdb = createRxdb('sqlite-core-change-encrypted-locked', [Todo, SecretTodo]);
-    const adapter = new EncryptedChangeTestAdapter(rxdb, null);
-    const change = secretChangeRef(rxdb, {
+    const rx = createAiaoRx('sqlite-core-change-encrypted-locked', [Todo, SecretTodo]);
+    const adapter = new EncryptedChangeTestAdapter(rx, null);
+    const change = secretChangeRef(rx, {
       id: 21,
       type: 'INSERT',
       patch: { title: 'plain', secretNote: '2|AGCM256|note' }
     });
     adapter.cacheRowIdEntity(21n, change);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [21n]));
 
@@ -566,12 +566,12 @@ describe('SQLC-011 加密列的变更事件必须解回明文', () => {
   });
 
   it('SQLC-011 修复前写下的加密 boolean 历史行（数字 0/1）原样透传', async () => {
-    const rxdb = createRxdb('sqlite-core-change-encrypted-legacy', [Todo, SecretTodo]);
+    const rx = createAiaoRx('sqlite-core-change-encrypted-legacy', [Todo, SecretTodo]);
     const { keyring, calls } = createFakeKeyring();
-    const adapter = new EncryptedChangeTestAdapter(rxdb, keyring);
-    const change = secretChangeRef(rxdb, { id: 22, type: 'INSERT', patch: { secretFlag: 0 } });
+    const adapter = new EncryptedChangeTestAdapter(rx, keyring);
+    const change = secretChangeRef(rx, { id: 22, type: 'INSERT', patch: { secretFlag: 0 } });
     adapter.cacheRowIdEntity(22n, change);
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [22n]));
 
@@ -590,8 +590,8 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
   });
 
   it('回读失败派发 phase=query 的 change-error，并由监听器接管默认降级', async () => {
-    const rxdb = createRxdb('sqlite-core-change-error-query');
-    const adapter = new ChangeTestAdapter(rxdb, async () => {
+    const rx = createAiaoRx('sqlite-core-change-error-query');
+    const adapter = new ChangeTestAdapter(rx, async () => {
       throw new Error('query boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -607,10 +607,10 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
   });
 
   it('处理阶段失败派发 phase=process 的 change-error', async () => {
-    const rxdb = createRxdb('sqlite-core-change-error-process');
-    const adapter = new ChangeTestAdapter(rxdb);
-    adapter.cacheRowIdEntity(502n, createTodoRef(rxdb, 'todo-502', 'boom'));
-    vi.spyOn(rxdb, 'dispatchEvent').mockImplementation(() => {
+    const rx = createAiaoRx('sqlite-core-change-error-process');
+    const adapter = new ChangeTestAdapter(rx);
+    adapter.cacheRowIdEntity(502n, createTodoRef(rx, 'todo-502', 'boom'));
+    vi.spyOn(rx, 'dispatchEvent').mockImplementation(() => {
       throw new Error('dispatch boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -625,32 +625,32 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
   });
 
   it('断开期间取消的查询不派发 change-error', async () => {
-    const rxdb = createRxdb('sqlite-core-change-error-disconnect');
+    const rx = createAiaoRx('sqlite-core-change-error-disconnect');
     let rejectQuery!: (reason: unknown) => void;
     const query = new Promise<SqliteSuccessResult>((_, reject) => {
       rejectQuery = reject;
     });
-    const adapter = new ChangeTestAdapter(rxdb, () => query);
+    const adapter = new ChangeTestAdapter(rx, () => query);
     const events: SqliteChangeErrorEvent[] = [];
     adapter.addChangeErrorListener(event => events.push(event));
 
     handle_rxdb_change(adapter, changeEvent('public$todos', SQLiteChangeType.SQLITE_INSERT, [503n]));
     await adapter.disconnect();
-    rejectQuery(new RxDBAdapterSqliteError('Adapter is disconnected', { code: 'adapter_disconnected' }));
+    rejectQuery(new AiaoRxAdapterSqliteError('Adapter is disconnected', { code: 'adapter_disconnected' }));
     await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(events).toHaveLength(0);
   });
 
   it('迟到的影子表变更沿用持久化来源，不回查已释放的分支持有者', async () => {
-    const rxdb = createRxdb('sqlite-core-change-source');
+    const rx = createAiaoRx('sqlite-core-change-source');
     const query = vi.fn(async (): Promise<SqliteSuccessResult> => {
       throw new Error('事件来源不应依赖分支查询');
     });
-    const adapter = new ChangeTestAdapter(rxdb, query);
+    const adapter = new ChangeTestAdapter(rx, query);
     adapter.cacheRowIdEntity(
       11n,
-      createChangeRef(rxdb, {
+      createChangeRef(rx, {
         id: 11,
         type: 'INSERT',
         patch: { title: 'shadow' },
@@ -659,7 +659,7 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
         tableSetSuffix: 'wt_source'
       })
     );
-    const dispatchSpy = vi.spyOn(rxdb, 'dispatchEvent');
+    const dispatchSpy = vi.spyOn(rx, 'dispatchEvent');
 
     await handle_rxdb_change(adapter, changeEvent('rxdb$rxdb_change', SQLiteChangeType.SQLITE_INSERT, [11n]));
 
@@ -672,8 +672,8 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
   });
 
   it('监听器抛出不影响其余监听器，且被单独报告', async () => {
-    const rxdb = createRxdb('sqlite-core-change-error-listener-throw');
-    const adapter = new ChangeTestAdapter(rxdb, async () => {
+    const rx = createAiaoRx('sqlite-core-change-error-listener-throw');
+    const adapter = new ChangeTestAdapter(rx, async () => {
       throw new Error('query boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -690,8 +690,8 @@ describe('SQLC-012 变更处理失败必须有公开错误通道', () => {
   });
 
   it('移除监听器后回落到 console.error', async () => {
-    const rxdb = createRxdb('sqlite-core-change-error-removed');
-    const adapter = new ChangeTestAdapter(rxdb, async () => {
+    const rx = createAiaoRx('sqlite-core-change-error-removed');
+    const adapter = new ChangeTestAdapter(rx, async () => {
       throw new Error('query boom');
     });
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);

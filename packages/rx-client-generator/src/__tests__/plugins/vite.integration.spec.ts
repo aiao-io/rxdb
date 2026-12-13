@@ -4,9 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, createServer, type ViteDevServer } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { rxdbClientGeneratorVitePlugin } from '../../plugins/vite.js';
+import { rxClientGeneratorVitePlugin } from '../../plugins/vite.js';
 
-const rxdbEntry = fileURLToPath(new URL('../../../../rx/src/index.ts', import.meta.url));
+const rxEntry = fileURLToPath(new URL('../../../../rx/src/index.ts', import.meta.url));
 
 const pathExists = async (filePath: string): Promise<boolean> => {
   try {
@@ -88,9 +88,9 @@ describe('rxdbClientGeneratorVitePlugin integration', () => {
       configFile: false,
       root: fixture.root,
       logLevel: 'silent',
-      resolve: { alias: { '@aiao/rx': rxdbEntry } },
+      resolve: { alias: { '@aiao/rx': rxEntry } },
       plugins: [
-        rxdbClientGeneratorVitePlugin({
+        rxClientGeneratorVitePlugin({
           entities: [fixture.entityFile],
           outDir: path.join(fixture.root, 'src/generated')
         })
@@ -109,9 +109,9 @@ describe('rxdbClientGeneratorVitePlugin integration', () => {
       configFile: false,
       root: fixture.root,
       logLevel: 'silent',
-      resolve: { alias: { '@aiao/rx': rxdbEntry } },
+      resolve: { alias: { '@aiao/rx': rxEntry } },
       plugins: [
-        rxdbClientGeneratorVitePlugin({
+        rxClientGeneratorVitePlugin({
           entities: [fixture.entityFile],
           outDir: path.join(fixture.root, 'src/generated')
         })
@@ -149,7 +149,7 @@ describe('rxdbClientGeneratorVitePlugin integration', () => {
         root: fixture.root,
         logLevel: 'silent',
         plugins: [
-          rxdbClientGeneratorVitePlugin({
+          rxClientGeneratorVitePlugin({
             entities: [fixture.entityFile],
             outDir: path.join(fixture.root, 'src/generated')
           })

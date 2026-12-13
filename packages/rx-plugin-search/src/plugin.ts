@@ -1,18 +1,18 @@
 import {
+  AiaoRx,
+  AiaoRxMigration,
+  AiaoRxPluginBase,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
   getEntityMetadata,
-  RxDB,
-  RxDBMigration,
-  RxDBPluginBase,
   WorktreeTableSet,
   type EntityLocalCreatedEvent,
   type EntityLocalRemovedEvent,
   type EntityLocalUpdatedEvent,
   type EntityMetadata,
+  type IAiaoRxPlugin,
   type IRepository,
-  type IRxDBPlugin,
   type Plugin,
   type TransactionExecutor,
   type WorktreeTableSetHooks
@@ -110,7 +110,7 @@ interface HandleRegistration {
 }
 
 /**
- * {@link RxDBPluginSearch.ready} 背后的一格 deferred，一个连接纪元一格。
+ * {@link AiaoRxPluginSearch.ready} 背后的一格 deferred，一个连接纪元一格。
  *
  * @remarks
  * `resolve` / `reject` 幂等：迟到的旧纪元结算不会覆盖已经落定的结果。
@@ -170,15 +170,15 @@ const destroyedError = (): SearchError =>
  * 职责：
  *  - `createRxDatabase` 阶段校验 adapter（fail-fast）
  *  - `install()` 阶段安装 FTS5 + backfill + 缓存 searchable 索引（时机由宿主按
- *    {@link RxDBPluginSearch.inject} 决定，插件自己不等依赖）
- *  - 在 {@link RxDB} 上挂载 `search` / `searchCollection` 入口
+ *    {@link AiaoRxPluginSearch.inject} 决定，插件自己不等依赖）
+ *  - 在 {@link AiaoRx} 上挂载 `search` / `searchCollection` 入口
  *  - 订阅 `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` 向注册的 handle 派发静默重查
  *  - 可写检出位的影子表各有一份全文索引（US-314 B2.5）：建表集时在同一笔事务里建，挂上一套还没有的表时补建；
  *    查询按本实例挂着的那套表解析表名，换挂之后已注册的 handle 重查
  *
  * @public
  */
-export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
+export class AiaoRxPluginSearch extends AiaoRxPluginBase implements IAiaoRxPlugin {
   #installFailure?: { readonly error: unknown };
   #readyDeferred: ReadyDeferred = createReadyDeferred();
   /**
@@ -216,11 +216,11 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
    * 本地适配器就绪之后才安装。
    *
    * @remarks
-   * 声明之前这段等待写在插件自己身上：`#runInstall()` 先 `rxdb.connect(localAdapterName)`
-   * 再 `firstValueFrom(adapterConnected$)`，而 `RxDB.connect()` 又在等插件安装完成——
+   * 声明之前这段等待写在插件自己身上：`#runInstall()` 先 `rx.connect(localAdapterName)`
+   * 再 `firstValueFrom(adapterConnected$)`，而 `AiaoRx.connect()` 又在等插件安装完成——
    * 两边互等，只靠「`adapterConnected$` 必须早于插件安装置位」这条时序约定绕开死锁。
    * 交给宿主之后，`install()` 被调用即代表引导链（迁移、建表、索引）已经跑完，
-   * 直接 {@link RxDB.localAdapterSync} 取实例即可。
+   * 直接 {@link AiaoRx.localAdapterSync} 取实例即可。
    */
   readonly inject = ['adapter:local'] as const;
   /**
@@ -289,14 +289,14 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     return this.#readyDeferred.promise;
   }
 
-  constructor(rxdb: RxDB, options?: SearchPluginOptions) {
+  constructor(rx: AiaoRx, options?: SearchPluginOptions) {
     // 插件级默认值在这里挡一次：非法值往下传会直接进 SQL 的 LIMIT / snippet 长度（SRCH-006）
-    assertSearchNumericOptions('rxDBPluginSearch options', options);
-    super(rxdb);
+    assertSearchNumericOptions('aiaoRxPluginSearch options', options);
+    super(rx);
     this.options = options ?? {};
     // Fail-fast：在 createRxDatabase 阶段即把 adapter 解析成后端；
     // 解析不出来直接 throw，不挂载 `.search`，不返回降级 handle
-    this.#backend = resolveSearchBackend(rxdb?.config?.sync?.local?.adapter);
+    this.#backend = resolveSearchBackend(rx?.config?.sync?.local?.adapter);
   }
 
   install(scope: LifecycleScope): Promise<void> {
@@ -368,7 +368,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
    * 限定单个 collection（按实体名或表名）的搜索入口。
    *
    * 若给定 collection 未被索引（无 `searchable` 字段）或被 `excludedCollections` 排除，抛错；
-   * 宿主应在调用前通过 {@link RxDBPluginSearch.ready} 确认安装完成。
+   * 宿主应在调用前通过 {@link AiaoRxPluginSearch.ready} 确认安装完成。
    *
    * @throws 插件未安装（`db.connect()` 之前）或作用域已释放时抛错——与 {@link search} 对称。
    * 该守卫先于「不可搜索」判断，避免把「插件没装」误报成「这个 collection 不可搜索」。
@@ -460,11 +460,11 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
       const engine = this.#engine;
       if (!engine) {
         throw new Error(
-          '[rx-plugin-search] search engine is not ready. await `(db.plugins.get("search") as RxDBPluginSearch).ready` before issuing queries.'
+          '[rx-plugin-search] search engine is not ready. await `(db.plugins.get("search") as AiaoRxPluginSearch).ready` before issuing queries.'
         );
       }
       // 每次查询都按本实例此刻挂着的那套表解析表名（US-314 B2.5）：换挂之后，同一个 handle 查的就是新那套表
-      const tableSet = this.rxdb.worktreeTableSet;
+      const tableSet = this.rx.worktreeTableSet;
       const entries = await this.#entriesOf(tableSet);
       signal?.throwIfAborted();
       const scopedEntries = scope.map(table => entries.get(table)).filter((e): e is SearchableEntry => !!e);
@@ -535,7 +535,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
    * 实例（重连之后工厂会新建一个），而调度器的纪元绑的是当下这一个。
    */
   async #runInstall(scope: LifecycleScope): Promise<void> {
-    const adapter = this.rxdb.localAdapterSync;
+    const adapter = this.rx.localAdapterSync;
     if (!adapter.rawQuery) {
       throw new Error(
         '[rx-plugin-search] active adapter does not implement rawQuery; search requires a SQLite-compatible adapter'
@@ -546,16 +546,16 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     const callRaw = (sql: string, params?: readonly unknown[]) => rawQuery(sql, params ? [...params] : undefined);
 
     // FTS DDL / 迁移仓必须走 bootstrapTransaction：此时适配器已就绪，
-    // 但 RxDB.connect() 还卡在 #await_plugin_installs。adapter.rawQuery / repo.find
+    // 但 AiaoRx.connect() 还卡在 #await_plugin_installs。adapter.rawQuery / repo.find
     // 都会 ready() → 再等 connect()，等于等自己。
     //
     // 第二个参数 false 关掉事务日志：这里全是 DDL 和迁移水位线，不是用户变更。
     // 开着的话每个事务都会白白读一次分支号、重建一遍所有受日志实体的触发器。
     //
     // 每个实体**各自**一个事务，不合并成一个大事务：合并后任意一个实体撞上
-    // RxDBMigrationClaimConflictError（另一个 tab 正在装同一张表），会把已经装好的
+    // AiaoRxMigrationClaimConflictError（另一个 tab 正在装同一张表），会把已经装好的
     // 其它实体一起回滚。逐个提交时冲突只影响它自己。
-    const adapterName = this.rxdb.config?.sync?.local?.adapter ?? 'unknown';
+    const adapterName = this.rx.config?.sync?.local?.adapter ?? 'unknown';
     // 判定的第二层只跑一次，且**搭在第一个实体的事务里**，不另开一个：构造期按 adapter
     // 名字解析出的后端只回答了「属于哪个引擎家族」，回答不了「这个 SQLite 构建到底编没编进
     // FTS5」「这个 PGlite 构建裁没裁掉文本搜索配置」。探测必须早于第一条 DDL——否则缺能力
@@ -579,7 +579,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
           await this.#backend.assertCapabilities(executor, adapterName);
           capabilitiesAsserted = true;
         }
-        await this.#backend.install(plan, executor, this.#createMigrationStore(tx.getRepository(RxDBMigration)));
+        await this.#backend.install(plan, executor, this.#createMigrationStore(tx.getRepository(AiaoRxMigration)));
       }, false);
     }
 
@@ -614,7 +614,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
 
     const excludedSrc = this.options.excludedCollections;
     const excluded = excludedSrc?.length ? new Set(excludedSrc) : null;
-    const allMetadata = this.rxdb.config.entities.map(EntityType => getEntityMetadata(EntityType));
+    const allMetadata = this.rx.config.entities.map(EntityType => getEntityMetadata(EntityType));
     // Fail-fast：扫描所有标注 `searchable: true` 的字段，类型不在白名单（string/enum/stringArray）则抛错。
     // 否则非法字段会被 extractFtsPlanFromMetadata 静默过滤，开发者难以察觉。
     assertSearchableSchemaValid(allMetadata);
@@ -694,7 +694,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
   async #locate(tableSet: WorktreeTableSet): Promise<ReadonlyMap<string, SearchableEntry>> {
     const bound = await this.#bindPlans(tableSet);
     if (!tableSet.isMain) {
-      await this.rxdb.localAdapterSync.transaction(executor => this.#installMembers(executor, tableSet, bound), false);
+      await this.rx.localAdapterSync.transaction(executor => this.#installMembers(executor, tableSet, bound), false);
     }
     return new Map(bound.map(entry => [entry.plan.tableName, searchableEntryOf(entry)]));
   }
@@ -770,7 +770,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
    * handle 时就被闭包冻结，后续 `install()` 完成也**不会自愈**。即「搜不到」与「插件没装」
    * 无法区分，且永久静默。这违反「无 fallback 兜底」，故在入口处硬失败。
    *
-   * 触发窗口真实存在：`RxDB#use()` 在注册时就把 `.search` 挂到实例上，而 `install()`
+   * 触发窗口真实存在：`AiaoRx#use()` 在注册时就把 `.search` 挂到实例上，而 `install()`
    * 要等到本地适配器就绪才跑。
    *
    * 判据是作用域的 `active` 而不是「安装完了没有」：安装中允许 `search()`（entity 事件
@@ -798,10 +798,10 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     const dispatch = (event: EntityChangeEvent) => {
       if (this.#handleRegistrations.size === 0) return;
       // 只认本实例挂着那套表读得到的写（US-314 B2.3）：别的可写检出位写的行不在这套表里，重查也查不到
-      const tableSet = this.rxdb.worktreeTableSet;
+      const tableSet = this.rx.worktreeTableSet;
       const changedTables = new Set<string>();
       for (const e of event.entities) {
-        if (!tableSet.accepts(this.rxdb.schemaManager.getEntityMetadata(e.entity, e.namespace), e.tableSetSuffix)) {
+        if (!tableSet.accepts(this.rx.schemaManager.getEntityMetadata(e.entity, e.namespace), e.tableSetSuffix)) {
           continue;
         }
         const table = this.#entityNameToTable.get(e.entity);
@@ -822,8 +822,8 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     };
     for (const type of ENTITY_EVENT_TYPES) {
       scope.acquire(() => {
-        this.rxdb.addEventListener(type, dispatch as never);
-        return () => this.rxdb.removeEventListener(type as never, dispatch as never);
+        this.rx.addEventListener(type, dispatch as never);
+        return () => this.rx.removeEventListener(type as never, dispatch as never);
       }, `search:entityEvents:${type}`);
     }
   }
@@ -838,12 +838,12 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
    */
   #bindWorktreeTableSetMounts(scope: LifecycleScope): void {
     scope.acquire(() => {
-      const subscription = this.rxdb.worktreeTableSet$.pipe(skip(1)).subscribe(() => this.#refreshRegisteredHandles());
+      const subscription = this.rx.worktreeTableSet$.pipe(skip(1)).subscribe(() => this.#refreshRegisteredHandles());
       return () => subscription.unsubscribe();
     }, 'search:worktreeTableSet');
   }
 
-  #createMigrationStore(repo: Pick<IRepository<typeof RxDBMigration>, 'find' | 'create'>): MigrationRecordStore {
+  #createMigrationStore(repo: Pick<IRepository<typeof AiaoRxMigration>, 'find' | 'create'>): MigrationRecordStore {
     // 先取出来：下面两个方法是 `async` 简写，`this` 指向对象字面量本身，读不到私有字段。
     const backend = this.#backend;
     return {
@@ -862,7 +862,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
         return records.filter(r => r.name.startsWith(prefix)).map(r => ({ name: r.name }));
       },
       async recordMigration(name: string) {
-        const record = Object.create(RxDBMigration.prototype) as RxDBMigration;
+        const record = Object.create(AiaoRxMigration.prototype) as AiaoRxMigration;
         record.name = name;
         record.executedAt = new Date();
         await repo.create(record);
@@ -872,15 +872,15 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
 }
 
 /**
- * 通过模块增广把 `search` / `searchCollection` 挂到 {@link RxDB} 实例。
+ * 通过模块增广把 `search` / `searchCollection` 挂到 {@link AiaoRx} 实例。
  *
- * 与 `rxDBPluginTrigger` 的做法一致：通过 factory 在插件实例化时绑定方法，
+ * 与 `aiaoRxPluginTrigger` 的做法一致：通过 factory 在插件实例化时绑定方法，
  * 并用 `declare module` 在类型层告知消费方。
  */
 declare module '@aiao/rx' {
-  interface RxDB {
+  interface AiaoRx {
     /** 已安装的搜索插件实例；用其 `ready` 等待 FTS 初始化。 */
-    readonly searchPlugin: RxDBPluginSearch;
+    readonly searchPlugin: AiaoRxPluginSearch;
     /** 跨 collection 聚合搜索（由 `@aiao/rx-plugin-search` 挂载） */
     search(query: string | Observable<string>, options?: SearchOptions): SearchHandle;
     /** 单 collection 搜索（按实体名或表名） */
@@ -889,11 +889,11 @@ declare module '@aiao/rx' {
 }
 
 /**
- * 插件工厂；与 `rxDBPluginTrigger` 等同形态。
+ * 插件工厂；与 `aiaoRxPluginTrigger` 等同形态。
  *
  * @example
  * ```ts
- * db.use(rxDBPluginSearch, { debounce: 200 });
+ * db.use(aiaoRxPluginSearch, { debounce: 200 });
  * await db.connect('sqlite-wasm');
  * await db.searchPlugin.ready;
  * const handle = db.search('foo bar');
@@ -901,21 +901,21 @@ declare module '@aiao/rx' {
  *
  * @public
  */
-export const rxDBPluginSearch: Plugin<SearchPluginOptions> = (db, options) => {
+export const aiaoRxPluginSearch: Plugin<SearchPluginOptions> = (db, options) => {
   // 自检问宿主的插件索引，不问 `db` 上的 `searchPlugin` 自有属性：那个属性是给使用者的门面，
   // 拿它当探测口意味着门面一改名自检就探空，于是同一个库上会装出第二个插件实例。
   const [installed] = db.getPlugins('search');
   if (installed !== undefined) {
-    if (installed instanceof RxDBPluginSearch) return installed;
+    if (installed instanceof AiaoRxPluginSearch) return installed;
     throw new Error('search plugin is already installed with an incompatible instance');
   }
-  const plugin = new RxDBPluginSearch(db, options);
-  type PatchedRxDB = RxDB & {
-    readonly searchPlugin: RxDBPluginSearch;
-    search: RxDBPluginSearch['search'];
-    searchCollection: RxDBPluginSearch['searchCollection'];
+  const plugin = new AiaoRxPluginSearch(db, options);
+  type PatchedAiaoRx = AiaoRx & {
+    readonly searchPlugin: AiaoRxPluginSearch;
+    search: AiaoRxPluginSearch['search'];
+    searchCollection: AiaoRxPluginSearch['searchCollection'];
   };
-  const patched = db as PatchedRxDB;
+  const patched = db as PatchedAiaoRx;
   Object.defineProperty(patched, 'searchPlugin', {
     value: plugin,
     enumerable: false,

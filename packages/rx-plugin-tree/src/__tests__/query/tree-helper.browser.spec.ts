@@ -1,4 +1,4 @@
-import { UpdateDataCache, type RxDBEntityLocalUpdatedEventData } from '@aiao/rx';
+import { UpdateDataCache, type AiaoRxEntityLocalUpdatedEventData } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { resolveAncestorForCount, TreeHelper } from '../../query/tree-helper.js';
 
@@ -24,7 +24,7 @@ const createNode = (id?: string, parentId: string | null = null): TreeNode => {
   return node;
 };
 
-const createUpdate = (id: string, parentId: string | null): RxDBEntityLocalUpdatedEventData<typeof TreeNode> => ({
+const createUpdate = (id: string, parentId: string | null): AiaoRxEntityLocalUpdatedEventData<typeof TreeNode> => ({
   type: 'UPDATE',
   namespace: 'public',
   entity: 'TreeNode',

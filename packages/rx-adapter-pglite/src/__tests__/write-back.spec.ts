@@ -5,6 +5,8 @@
  * 与用户在保存等待期间继续输入是同一时序。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
   Entity,
   EntityBase,
   getEntityMetadata,
@@ -13,15 +15,13 @@ import {
   type RelationEntitiesObservable,
   type RelationEntityObservable,
   RelationKind,
-  RxDB,
-  RxDBChange,
   SyncType,
   type TransactionFun
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { PGliteRepository } from '../repository/PGliteRepository.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';
 import { generateDbName } from './test-utils.js';
@@ -68,7 +68,7 @@ class WriteBackChild extends EntityBase {
 }
 
 /** 在下一条命中 `pattern` 的语句执行完、结果交回之前调一次 `onStatement` */
-const interceptStatements = (adapter: RxDBAdapterPGlite, pattern: RegExp, onStatement: (sql: string) => void) => {
+const interceptStatements = (adapter: AiaoRxAdapterPGlite, pattern: RegExp, onStatement: (sql: string) => void) => {
   const realTransaction = adapter.transaction.bind(adapter);
   adapter.transaction = (<T extends TransactionFun>(transactionFun: T, transactionLog?: boolean) =>
     realTransaction(
@@ -90,34 +90,34 @@ const interceptStatements = (adapter: RxDBAdapterPGlite, pattern: RegExp, onStat
 };
 
 describe('PGlite 写入回填', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let rowTable: string;
 
   const storedRow = async (id: string) =>
     (await adapter.query<{ title: string; updatedAt: Date }>(`SELECT * FROM ${rowTable} WHERE id = $1`, [id])).rows[0];
 
   const changeCount = async () => {
-    const table = getTableNameByMetadata(getEntityMetadata(RxDBChange), adapter.tableSet);
+    const table = getTableNameByMetadata(getEntityMetadata(AiaoRxChange), adapter.tableSet);
     const result = await adapter.query<{ count: string | number }>(`SELECT count(*) AS count FROM ${table}`);
     return Number(result.rows[0].count);
   };
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [WriteBackRow, WriteBackDisabledRow, WriteBackParent, WriteBackChild],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       syncOverrides: [{ entity: WriteBackDisabledRow, sync: { type: SyncType.None } }],
       multiInstance: false
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.connect('pglite');
     rowTable = getTableNameByMetadata(getEntityMetadata(WriteBackRow), adapter.tableSet);
   });
 
   afterAll(async () => {
-    await rxdb?.disconnectAll();
+    await rx?.disconnectAll();
   });
 
   it('单条 save() 等待写入期间的新输入保留，再次 save() 写进库里', async () => {
@@ -144,7 +144,7 @@ describe('PGlite 写入回填', () => {
       row.title = 'typed while saving';
     });
     try {
-      await rxdb.entityManager.saveMany([row]);
+      await rx.entityManager.saveMany([row]);
     } finally {
       restore();
     }
@@ -170,7 +170,7 @@ describe('PGlite 写入回填', () => {
     expect(row.updatedAt.getTime()).toBe(ahead.getTime());
 
     row.title = 'edited';
-    await rxdb.entityManager.saveMany([row]);
+    await rx.entityManager.saveMany([row]);
 
     const stored = await storedRow(row.id);
     expect(stored.title).toBe('edited');
@@ -189,7 +189,7 @@ describe('PGlite 写入回填', () => {
     const updates: string[] = [];
     const restore = interceptStatements(adapter, /^UPDATE /i, sql => updates.push(sql));
     try {
-      await rxdb.entityManager.saveMany([row]);
+      await rx.entityManager.saveMany([row]);
     } finally {
       restore();
     }
@@ -206,7 +206,7 @@ describe('PGlite 写入回填', () => {
       const batch = new WriteBackRow({ title: 'original' });
       await batch.save();
       batch.title = 'submitted';
-      const em = rxdb.entityManager;
+      const em = rx.entityManager;
       em.removeEntityCache(batch);
       const cached = em.createEntityRef(
         WriteBackRow,
@@ -220,7 +220,7 @@ describe('PGlite 写入回填', () => {
     it('干净的缓存实例取库里的值，基线随之推进，modified 为 false', async () => {
       const { batch, cached } = await setup();
 
-      await rxdb.entityManager.saveMany([batch]);
+      await rx.entityManager.saveMany([batch]);
 
       const status = getEntityStatus(cached);
       expect(cached.title).toBe('submitted');
@@ -237,7 +237,7 @@ describe('PGlite 写入回填', () => {
       const status = getEntityStatus(cached);
       expect(status.patches).toHaveLength(1);
 
-      await rxdb.entityManager.saveMany([batch]);
+      await rx.entityManager.saveMany([batch]);
 
       expect(cached.title).toBe('unsaved draft');
       expect(status.origin.title).toBe('submitted');
@@ -291,8 +291,8 @@ describe('PGlite 写入回填', () => {
 
   it('两侧都没声明的 SyncDisabled 覆盖：单条、纯同类批量、混合批量都写进本地库', async () => {
     await new WriteBackDisabledRow({ title: 'single' }).save();
-    await rxdb.entityManager.saveMany([new WriteBackDisabledRow({ title: 'batch-alone' })]);
-    await rxdb.entityManager.saveMany([
+    await rx.entityManager.saveMany([new WriteBackDisabledRow({ title: 'batch-alone' })]);
+    await rx.entityManager.saveMany([
       new WriteBackDisabledRow({ title: 'mixed-disabled' }),
       new WriteBackRow({ title: 'mixed-regular' })
     ]);
@@ -303,7 +303,7 @@ describe('PGlite 写入回填', () => {
   });
 
   it('仓储 create / update 接受没挂载的普通对象（插件写系统表如迁移记录），照常写进库里', async () => {
-    // 与 search / board 插件记迁移的写法一致：有实体原型、没经 RxDB 挂载（没有实体状态）
+    // 与 search / board 插件记迁移的写法一致：有实体原型、没经 AiaoRx 挂载（没有实体状态）
     const detached = Object.create(WriteBackRow.prototype) as WriteBackRow;
     const now = new Date();
     Object.assign(detached, { id: crypto.randomUUID(), title: 'plain', createdAt: now, updatedAt: now });

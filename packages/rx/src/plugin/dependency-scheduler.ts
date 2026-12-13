@@ -1,6 +1,6 @@
 import type { LifecycleScope } from '@aiao/utils';
 
-import type { IRxDBPlugin, RxDBPluginDependency } from '../rx-plugin.js';
+import type { AiaoRxPluginDependency, IAiaoRxPlugin } from '../rx-plugin.js';
 
 /**
  * 插件的激活状态。
@@ -19,7 +19,7 @@ export type PluginActivationState = 'registered' | 'waiting' | 'installing' | 'a
  * 调度器对宿主的全部要求。
  *
  * @remarks
- * 调度器**不认识** `RxDB`：依赖解析、作用域创建与 `install()` 的实际执行都由宿主提供。
+ * 调度器**不认识** `AiaoRx`：依赖解析、作用域创建与 `install()` 的实际执行都由宿主提供。
  * 这不是为了抽象而抽象——按实例引用识别「同名新实例」（US-015 INV-3 / AC#6）没有任何
  * 公开 API 能驱动，只有喂一个假宿主才测得了。
  */
@@ -34,10 +34,10 @@ export interface PluginSchedulerHost {
    * 返回的引用即纪元身份。宿主**必须**在同一纪元内返回同一个引用，换了实例就要换引用——
    * 返回名字字符串或布尔位会让「同名新实例」这一类纪元变化整个消失（INV-3）。
    */
-  resolveDependency(dependency: RxDBPluginDependency): object | undefined;
+  resolveDependency(dependency: AiaoRxPluginDependency): object | undefined;
 
   /** 为一次安装派生插件激活作用域并登记。 */
-  createScope(plugin: IRxDBPlugin): LifecycleScope;
+  createScope(plugin: IAiaoRxPlugin): LifecycleScope;
 
   /**
    * 释放某次安装的作用域。
@@ -46,7 +46,7 @@ export interface PluginSchedulerHost {
    * 实现方需按 `(plugin, scope)` 身份守卫并**吞掉**清理错误（只记日志）：调用方紧接着
    * 可能要传播安装错误，让清理错误逃出去会把失败原因换成失败后果。
    */
-  releaseScope(plugin: IRxDBPlugin, scope: LifecycleScope): Promise<void>;
+  releaseScope(plugin: IAiaoRxPlugin, scope: LifecycleScope): Promise<void>;
 
   /**
    * 执行 `plugin.install(scope)`。
@@ -55,14 +55,14 @@ export interface PluginSchedulerHost {
    * 失败时**不要**自行释放作用域——回滚由调度器统一负责，两边都释放会让「恰好释放一次」
    * 这条断言失去意义。日志与错误传播仍归宿主。
    */
-  runInstall(plugin: IRxDBPlugin, scope: LifecycleScope): Promise<void>;
+  runInstall(plugin: IAiaoRxPlugin, scope: LifecycleScope): Promise<void>;
 }
 
 /** 无依赖插件的纪元元组，全局共用一个常量，省掉每轮扫描的空数组分配。 */
 const EMPTY_EPOCH: readonly object[] = Object.freeze([]);
 
 /** 依赖齐备时的缺失列表常量。 */
-const EMPTY_MISSING: readonly RxDBPluginDependency[] = Object.freeze([]);
+const EMPTY_MISSING: readonly AiaoRxPluginDependency[] = Object.freeze([]);
 
 /** 一个插件的调度记录。字段全部私有于本模块，对外只经 {@link PluginDependencyScheduler} 暴露状态。 */
 interface PluginActivation {
@@ -90,14 +90,14 @@ interface PluginActivation {
   /** 本纪元内曾经开始过安装。区分「一直没轮到」与「装过又退回等待」 */
   everInstalled: boolean;
   /** 最近一次扫描判定的缺失依赖；供 {@link PluginDependencyScheduler.reportUnsatisfied} 列举 */
-  missing: readonly RxDBPluginDependency[];
+  missing: readonly AiaoRxPluginDependency[];
 }
 
 /** 一次目标解析的结果。 */
 interface DependencyTarget {
   satisfied: boolean;
   deps: readonly object[];
-  missing: readonly RxDBPluginDependency[];
+  missing: readonly AiaoRxPluginDependency[];
 }
 
 /** 逐元素引用比较两个纪元元组。 */
@@ -108,9 +108,9 @@ const epochEquals = (a: readonly object[], b: readonly object[]): boolean =>
  * 依赖调度器：插件激活状态的唯一持有者。
  *
  * @remarks
- * 解决的是一个具体的死锁：`RxDB.connect()` 要等插件安装完，而插件要等适配器建好表——
+ * 解决的是一个具体的死锁：`AiaoRx.connect()` 要等插件安装完，而插件要等适配器建好表——
  * 插件自己去等就变成等自己。调度器把「等依赖」从插件侧搬到宿主侧，插件只声明
- * {@link IRxDBPlugin.inject}，什么时候装由这里决定。
+ * {@link IAiaoRxPlugin.inject}，什么时候装由这里决定。
  *
  * 三条不变量决定了实现形状：
  * - **纪元是身份不是布尔位**：依赖按实例引用记账，同名新实例算一次纪元变化（INV-3）
@@ -129,7 +129,7 @@ const epochEquals = (a: readonly object[], b: readonly object[]): boolean =>
 export class PluginDependencyScheduler {
   readonly #host: PluginSchedulerHost;
   /** 插入序即安装序，与 US-014 的逆插入序拆卸严格对称。 */
-  readonly #activations = new Map<IRxDBPlugin, PluginActivation>();
+  readonly #activations = new Map<IAiaoRxPlugin, PluginActivation>();
   /** 扫描中标记：转移里同步回调进来的 reconcile 只置脏位，不递归。 */
   #scanning = false;
   #dirty = false;
@@ -152,7 +152,7 @@ export class PluginDependencyScheduler {
    *
    * @param plugin - 插件实例
    */
-  register(plugin: IRxDBPlugin): void {
+  register(plugin: IAiaoRxPlugin): void {
     if (this.#activations.has(plugin)) return;
     this.#activations.set(plugin, {
       state: 'registered',
@@ -242,7 +242,7 @@ export class PluginDependencyScheduler {
    * @param plugin - 插件实例
    * @returns 已登记时返回状态，未登记返回 `undefined`
    */
-  activationState(plugin: IRxDBPlugin): PluginActivationState | undefined {
+  activationState(plugin: IAiaoRxPlugin): PluginActivationState | undefined {
     return this.#activations.get(plugin)?.state;
   }
 
@@ -260,7 +260,7 @@ export class PluginDependencyScheduler {
    * 装过之后又因依赖失效退回等待的插件仍然算数：作用域虽已释放，legacy 插件的
    * `destroy()` 只在停机时调用一次，这里返回 `false` 会让它整个丢掉。
    */
-  everInstalled(plugin: IRxDBPlugin): boolean {
+  everInstalled(plugin: IAiaoRxPlugin): boolean {
     return this.#activations.get(plugin)?.everInstalled === true;
   }
 
@@ -312,7 +312,7 @@ export class PluginDependencyScheduler {
   }
 
   /** 单个插件的状态转移。分支全部早返回，避免嵌套。 */
-  #reconcileOne(plugin: IRxDBPlugin, activation: PluginActivation): void {
+  #reconcileOne(plugin: IAiaoRxPlugin, activation: PluginActivation): void {
     // 在飞的转移不打断：它落地后会自己对齐当时的最新目标（AC#8，中间纪元不启动）
     if (activation.inFlight !== undefined) {
       activation.recheck = true;
@@ -335,13 +335,13 @@ export class PluginDependencyScheduler {
   }
 
   /** 解析插件的全部依赖。任一未就绪即整体未就绪。 */
-  #resolveTarget(plugin: IRxDBPlugin): DependencyTarget {
+  #resolveTarget(plugin: IAiaoRxPlugin): DependencyTarget {
     const declared = plugin.inject;
     if (declared === undefined || declared.length === 0) {
       return { satisfied: true, deps: EMPTY_EPOCH, missing: [] };
     }
     const deps: object[] = [];
-    const missing: RxDBPluginDependency[] = [];
+    const missing: AiaoRxPluginDependency[] = [];
     for (const dependency of declared) {
       const instance = this.#host.resolveDependency(dependency);
       if (instance === undefined) missing.push(dependency);
@@ -351,7 +351,7 @@ export class PluginDependencyScheduler {
   }
 
   /** 依赖不满足：已激活的先释放，其余就地转入等待。 */
-  #toWaiting(plugin: IRxDBPlugin, activation: PluginActivation, missing: readonly RxDBPluginDependency[]): void {
+  #toWaiting(plugin: IAiaoRxPlugin, activation: PluginActivation, missing: readonly AiaoRxPluginDependency[]): void {
     if (activation.state === 'active') {
       this.#release(plugin, activation);
       return;
@@ -364,7 +364,7 @@ export class PluginDependencyScheduler {
   }
 
   /** 释放当前作用域并回到等待态，随后复查一次最新目标。 */
-  #release(plugin: IRxDBPlugin, activation: PluginActivation): void {
+  #release(plugin: IAiaoRxPlugin, activation: PluginActivation): void {
     const scope = activation.scope;
     const generation = this.#generation;
     activation.state = 'disposing';
@@ -413,7 +413,7 @@ export class PluginDependencyScheduler {
    *
    * @param generation - 发起这次释放时的停机纪元
    */
-  async #releaseDependents(target: IRxDBPlugin, generation: number): Promise<void> {
+  async #releaseDependents(target: IAiaoRxPlugin, generation: number): Promise<void> {
     for (;;) {
       if (generation !== this.#generation) return;
       const pending: Promise<void>[] = [];
@@ -429,7 +429,7 @@ export class PluginDependencyScheduler {
   }
 
   /** 建作用域、发起安装，并把结果对齐到落地时的最新目标。 */
-  #startInstall(plugin: IRxDBPlugin, activation: PluginActivation, deps: readonly object[]): void {
+  #startInstall(plugin: IAiaoRxPlugin, activation: PluginActivation, deps: readonly object[]): void {
     const scope = this.#host.createScope(plugin);
     // 状态先落地再发起安装：`install()` 的同步段可能回调 `use()` → `reconcile()`，
     // 那一趟扫描必须已经看得见本插件正在安装
@@ -470,7 +470,7 @@ export class PluginDependencyScheduler {
    * @param install - 这次安装的作用域与发起时的停机纪元
    */
   async #applyInstallResult(
-    plugin: IRxDBPlugin,
+    plugin: IAiaoRxPlugin,
     activation: PluginActivation,
     install: { readonly scope: LifecycleScope; readonly generation: number },
     failure: { readonly error: unknown } | undefined

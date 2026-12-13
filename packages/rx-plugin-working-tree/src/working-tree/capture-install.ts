@@ -2,17 +2,17 @@
  * @fileoverview 把捕获运行时装到一个本地适配器上——本包仅有的装载点。
  *
  * @remarks
- * 搬自核心的 `RxDB.installWorkingTreeCapture()`（epic-006 抽包之前）。核心侧只留下
- * {@link RxDBAdapterLocalBase.setWorkingTreeCaptureHook} 这个装卸口，一个捕获语义都不认识。
+ * 搬自核心的 `AiaoRx.installWorkingTreeCapture()`（epic-006 抽包之前）。核心侧只留下
+ * {@link AiaoRxAdapterLocalBase.setWorkingTreeCaptureHook} 这个装卸口，一个捕获语义都不认识。
  */
 
-import type { RxDB, RxDBAdapterLocalBase } from '@aiao/rx';
+import type { AiaoRx, AiaoRxAdapterLocalBase } from '@aiao/rx';
 import { createWorkingTreeCaptureRuntime } from './capture-hook.js';
 
 /**
  * 给一个本地适配器装上工作树捕获运行时。
  *
- * @param rxdb - 该适配器所属的数据库；只读它的 `entityManager` 与 `config`
+ * @param rx - 该适配器所属的数据库；只读它的 `entityManager` 与 `config`
  * @param adapter - 目标本地适配器
  *
  * @remarks
@@ -29,11 +29,11 @@ import { createWorkingTreeCaptureRuntime } from './capture-hook.js';
  * 空间是写表那一方的规则，抄一份过来不会因为原件改了而报错，只会开始认不出某张受版本控制的表，
  * 于是 raw 写门禁对它静默放行。
  *
- * 幂等由 {@link RxDBAdapterLocalBase.setWorkingTreeCaptureHook} 负责：重复调用先卸后装，
+ * 幂等由 {@link AiaoRxAdapterLocalBase.setWorkingTreeCaptureHook} 负责：重复调用先卸后装，
  * 不会叠成两层转发。
  */
-export const installWorkingTreeCapture = (rxdb: RxDB, adapter: RxDBAdapterLocalBase): void => {
+export const installWorkingTreeCapture = (rx: AiaoRx, adapter: AiaoRxAdapterLocalBase): void => {
   adapter.setWorkingTreeCaptureHook(
-    createWorkingTreeCaptureRuntime(adapter, rxdb.entityManager, rxdb.config.entities, rxdb.entitySync)
+    createWorkingTreeCaptureRuntime(adapter, rx.entityManager, rx.config.entities, rx.entitySync)
   );
 };

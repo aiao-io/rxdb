@@ -27,7 +27,7 @@ export async function openMiniProgram(): Promise<OpenedMiniProgram> {
 }
 
 /**
- * 重新进入演示页，触发一次完整的 `openMiniProgramRxdbDemo`。
+ * 重新进入演示页，触发一次完整的 `openMiniProgramAiaoRxDemo`。
  *
  * `reLaunch` 卸载旧页面时 `useUnload` 只能 fire-and-forget 地 `void demo.dispose()`，
  * 旧连接不一定在新页面建 VFS 之前关完——这条竞态确实红过一次

@@ -9,10 +9,10 @@
  * 1. 身份核对排在**一切远端请求之前**——对不上时连 `backendId()` 都不能发；
  * 2. 对不上的错误同时写进 `SyncState.lastError`，面板上看得见。
  *
- * 宿主用真实的 `RxDB`（不连接）：`assertCallerIdentity` 是核心的方法，换成替身就测不到它。
+ * 宿主用真实的 `AiaoRx`（不连接）：`assertCallerIdentity` 是核心的方法，换成替身就测不到它。
  */
 
-import { RX_ANONYMOUS_SUBJECT, RxDB, RxDBError, RxDBIdentityMismatchError, RxDBSync, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxError, AiaoRxIdentityMismatchError, AiaoRxSync, RX_ANONYMOUS_SUBJECT, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   assertRemoteBackend,
@@ -27,7 +27,7 @@ const USER_A = '00000000-0000-4000-8000-0000000000a1';
 const USER_B = '00000000-0000-4000-8000-0000000000b2';
 
 const syncRecord = (entity: string, remoteBackendId: string | null) =>
-  Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, {
+  Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, {
     id: `public:${entity}:main`,
     namespace: 'public',
     entity,
@@ -42,40 +42,40 @@ interface HarnessOptions {
   subject?: string;
   /** 远端会话此刻报告的身份；`undefined` 表示适配器不实现 `callerIdentity` */
   reported?: string;
-  records?: RxDBSync[];
+  records?: AiaoRxSync[];
 }
 
-const instances = new Set<RxDB>();
+const instances = new Set<AiaoRx>();
 let index = 0;
 
 const createHarness = (options: HarnessOptions) => {
   index += 1;
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `remote-identity-${index}`,
     entities: [],
     sync: { type: SyncType.None },
     ...(options.subject === undefined ? {} : { identity: { scope: SCOPE, subject: options.subject } })
   });
-  instances.add(rxdb);
+  instances.add(rx);
 
   const backendId = vi.fn(async () => 'backend-a');
   const callerIdentity = vi.fn(async () => ({ scope: SCOPE, subject: options.reported as string }));
   const remote = options.reported === undefined ? { backendId } : { backendId, callerIdentity };
 
   const records = options.records ?? [];
-  const update = vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(record, patch));
+  const update = vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(record, patch));
   const repository = { find: vi.fn(async () => records), update };
   const transaction = vi.fn(async (fun: (executor: unknown) => Promise<unknown>) =>
     fun({ getRepository: () => repository })
   );
   const sm = {
     remoteBackendId: null,
-    rxdb,
+    rx,
     getRemoteRepositories: vi.fn(async () => ({ adapter: remote })),
     getLocalRepositories: vi.fn(async () => ({ adapter: { getRepository: () => repository, transaction } }))
   } as unknown as SyncManager;
 
-  return { sm, rxdb, backendId, callerIdentity, update, transaction };
+  return { sm, rx, backendId, callerIdentity, update, transaction };
 };
 
 afterEach(() => {
@@ -89,18 +89,18 @@ describe('远端会话是别的身份：一个远端请求都不发', () => {
 
     const error = await bindRemoteBackend(harness.sm).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(error).toMatchObject({ source: 'remote' });
     expect(harness.backendId).not.toHaveBeenCalled();
     expect(harness.update).not.toHaveBeenCalled();
     expect(legacy.remoteBackendId).toBeNull();
-    expect(harness.rxdb.syncState.snapshot.lastError).toBe(error);
+    expect(harness.rx.syncState.snapshot.lastError).toBe(error);
   });
 
   it('assertRemoteBackend（检查更新直接用它）：同样先核对身份', async () => {
     const harness = createHarness({ subject: USER_A, reported: USER_B });
 
-    await expect(assertRemoteBackend(harness.sm)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(assertRemoteBackend(harness.sm)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(harness.backendId).not.toHaveBeenCalled();
   });
 
@@ -109,7 +109,7 @@ describe('远端会话是别的身份：一个远端请求都不发', () => {
     const remote = (await harness.sm.getRemoteRepositories()).adapter;
 
     await expect(assertRemoteBackendIs(harness.sm, remote as never, 'backend-a')).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
     expect(harness.backendId).not.toHaveBeenCalled();
   });
@@ -118,7 +118,7 @@ describe('远端会话是别的身份：一个远端请求都不发', () => {
     const stale = syncRecord('Todo', 'backend-old');
     const harness = createHarness({ subject: USER_A, reported: USER_B, records: [stale] });
 
-    await expect(rebindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(rebindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
 
     expect(harness.backendId).not.toHaveBeenCalled();
     expect(harness.transaction).not.toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe('远端会话是别的身份：一个远端请求都不发', () => {
   it('登录用户的库遇到未登录的会话：同样拒绝', async () => {
     const harness = createHarness({ subject: USER_A, reported: RX_ANONYMOUS_SUBJECT });
 
-    await expect(bindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(bindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(harness.backendId).not.toHaveBeenCalled();
   });
 });
@@ -145,7 +145,7 @@ describe('远端会话就是声明的身份：照常核对远端并绑定', () =
       harness.backendId.mock.invocationCallOrder[0]
     );
     expect(legacy.remoteBackendId).toBe('backend-a');
-    expect(harness.rxdb.syncState.snapshot.lastError).toBeNull();
+    expect(harness.rx.syncState.snapshot.lastError).toBeNull();
   });
 
   it('每次入口都重新问，不缓存：第二次会话已经换了主人就拒绝', async () => {
@@ -153,7 +153,7 @@ describe('远端会话就是声明的身份：照常核对远端并绑定', () =
     await bindRemoteBackend(harness.sm);
     harness.callerIdentity.mockResolvedValueOnce({ scope: SCOPE, subject: USER_B });
 
-    await expect(bindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(bindRemoteBackend(harness.sm)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(harness.callerIdentity).toHaveBeenCalledTimes(2);
   });
 });
@@ -179,8 +179,8 @@ describe('声明了身份却无法核对', () => {
 
     const error = await bindRemoteBackend(harness.sm).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBError);
-    expect(error).not.toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxError);
+    expect(error).not.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect((error as Error).message).toContain('callerIdentity');
     expect(harness.backendId).not.toHaveBeenCalled();
   });

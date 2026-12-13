@@ -8,6 +8,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError, AiaoRxReadOnlyError } from '../AiaoRxError.js';
 import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../entity/entity.interface.js';
@@ -15,8 +17,6 @@ import { PropertyType } from '../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../entity/property-types.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
 import { uuid } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { createTestDB, type MockLocalAdapter } from './fixtures/test-db-setup.js';
 
 const PROPERTIES: EntityPropertyMetadataOptions[] = [
@@ -46,16 +46,16 @@ class ReadOnlyOrdered extends EntityBase {
 const ENTITIES: EntityType[] = [ReadOnlyNote, ReadOnlyLocked, ReadOnlyOrdered];
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   repositories: IRepository<EntityType>[];
   cleanup: () => Promise<void>;
 }
 
 const setup = async (readOnly: boolean): Promise<Context> => {
-  const { rxdb, adapter, cleanup } = await createTestDB({ entities: ENTITIES, readOnly });
+  const { rx, adapter, cleanup } = await createTestDB({ entities: ENTITIES, readOnly });
   const repositories = ENTITIES.map(entity => adapter.stubEntityRepository(entity));
-  return { rxdb, adapter, repositories, cleanup };
+  return { rx, adapter, repositories, cleanup };
 };
 
 const fresh = (ctx: Context): ReadOnlyNote => {
@@ -66,7 +66,7 @@ const fresh = (ctx: Context): ReadOnlyNote => {
 };
 
 const stored = <T extends EntityType>(ctx: Context, EntityType: T): InstanceType<T> =>
-  ctx.rxdb.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored', sortOrder: 'a0' } as never, {
+  ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored', sortOrder: 'a0' } as never, {
     local: true,
     modified: false
   }) as InstanceType<T>;
@@ -95,8 +95,8 @@ describe('只读实例（US-313）', () => {
     const writable = await setup(false);
     const readOnly = await setup(true);
 
-    expect(writable.rxdb.readOnly).toBe(false);
-    expect(readOnly.rxdb.readOnly).toBe(true);
+    expect(writable.rx.readOnly).toBe(false);
+    expect(readOnly.rx.readOnly).toBe(true);
 
     await writable.cleanup();
     await readOnly.cleanup();
@@ -114,31 +114,28 @@ describe('只读实例（US-313）', () => {
     });
 
     it.each<[string, (c: Context) => Promise<unknown>]>([
-      ['门面 Repository.create()', c => c.rxdb.entityManager.getRepository(ReadOnlyNote).create(fresh(c))],
+      ['门面 Repository.create()', c => c.rx.entityManager.getRepository(ReadOnlyNote).create(fresh(c))],
       [
         '门面 Repository.update()',
-        c => c.rxdb.entityManager.getRepository(ReadOnlyNote).update(stored(c, ReadOnlyNote), { title: 'x' })
+        c => c.rx.entityManager.getRepository(ReadOnlyNote).update(stored(c, ReadOnlyNote), { title: 'x' })
       ],
-      [
-        '门面 Repository.remove()',
-        c => c.rxdb.entityManager.getRepository(ReadOnlyNote).remove(stored(c, ReadOnlyNote))
-      ],
+      ['门面 Repository.remove()', c => c.rx.entityManager.getRepository(ReadOnlyNote).remove(stored(c, ReadOnlyNote))],
       [
         '门面 Repository.reorder()',
-        c => c.rxdb.entityManager.getRepository(ReadOnlyOrdered).reorder(stored(c, ReadOnlyOrdered).id, { group: {} })
+        c => c.rx.entityManager.getRepository(ReadOnlyOrdered).reorder(stored(c, ReadOnlyOrdered).id, { group: {} })
       ],
-      ['EntityManager.save()', c => c.rxdb.entityManager.save(fresh(c))],
-      ['EntityManager.remove()', c => c.rxdb.entityManager.remove(stored(c, ReadOnlyNote))],
+      ['EntityManager.save()', c => c.rx.entityManager.save(fresh(c))],
+      ['EntityManager.remove()', c => c.rx.entityManager.remove(stored(c, ReadOnlyNote))],
       // 批量路径只有 `mutations()` 一道只读守卫：单条路径另有 Repository 守卫，这两条不经它
-      ['EntityManager.saveMany()', c => c.rxdb.entityManager.saveMany([fresh(c)])],
-      ['EntityManager.removeMany()', c => c.rxdb.entityManager.removeMany([stored(c, ReadOnlyNote)])],
+      ['EntityManager.saveMany()', c => c.rx.entityManager.saveMany([fresh(c)])],
+      ['EntityManager.removeMany()', c => c.rx.entityManager.removeMany([stored(c, ReadOnlyNote)])],
       ['实体实例 save()', c => fresh(c).save()],
       ['实体实例 remove()', c => stored(c, ReadOnlyNote).remove()]
-    ])('%s 抛 RxDBReadOnlyError，写没有发出', async (_label, run) => {
+    ])('%s 抛 AiaoRxReadOnlyError，写没有发出', async (_label, run) => {
       const error = await rejectionOf(() => run(ctx));
 
-      expect(error).toBeInstanceOf(RxDBReadOnlyError);
-      expect(error).toBeInstanceOf(RxDBError);
+      expect(error).toBeInstanceOf(AiaoRxReadOnlyError);
+      expect(error).toBeInstanceOf(AiaoRxError);
       expectNothingWritten(ctx);
     });
 
@@ -146,16 +143,16 @@ describe('只读实例（US-313）', () => {
       const locked = new ReadOnlyLocked();
       locked.title = 'locked';
 
-      const error = await rejectionOf(() => ctx.rxdb.entityManager.getRepository(ReadOnlyLocked).create(locked));
+      const error = await rejectionOf(() => ctx.rx.entityManager.getRepository(ReadOnlyLocked).create(locked));
 
-      expect(error).toBeInstanceOf(RxDBReadOnlyError);
+      expect(error).toBeInstanceOf(AiaoRxReadOnlyError);
     });
 
     it('notifyExternalUpdate 同步抛出，一个事件都不派发', () => {
-      const dispatch = vi.spyOn(ctx.rxdb, 'dispatchEvent');
+      const dispatch = vi.spyOn(ctx.rx, 'dispatchEvent');
 
-      expect(() => ctx.rxdb.entityManager.notifyExternalUpdate(ReadOnlyNote, uuid(), { title: 'x' })).toThrow(
-        RxDBReadOnlyError
+      expect(() => ctx.rx.entityManager.notifyExternalUpdate(ReadOnlyNote, uuid(), { title: 'x' })).toThrow(
+        AiaoRxReadOnlyError
       );
       expect(dispatch).not.toHaveBeenCalled();
     });

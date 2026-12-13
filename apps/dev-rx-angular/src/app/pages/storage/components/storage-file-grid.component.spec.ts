@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,7 @@ describe('StorageFileGridComponent', () => {
     revokeObjectUrl.mockReset();
     await TestBed.configureTestingModule({
       imports: [StorageFileGridComponent],
-      providers: [{ provide: RxDB, useValue: { storage: { createObjectUrl, revokeObjectUrl } } }]
+      providers: [{ provide: AiaoRx, useValue: { storage: { createObjectUrl, revokeObjectUrl } } }]
     }).compileComponents();
   });
 

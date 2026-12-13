@@ -1,5 +1,5 @@
 import { EntityDetail, type EntityFormData } from '@aiao/rx-model-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 /**
@@ -11,8 +11,8 @@ import { useNavigate, useParams } from 'react-router-dom';
  * 交互式编辑走列表页「查看」的内置编辑对话框；本路由是深链入口。
  */
 export default function EntityDetailPage(): React.JSX.Element {
-  // 注入 RxDB 以初始化本地数据库
-  useRxDB();
+  // 注入 AiaoRx 以初始化本地数据库
+  useAiaoRx();
 
   const { namespace = '', name = '', entityId = '' } = useParams();
   const navigate = useNavigate();

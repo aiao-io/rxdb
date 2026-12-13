@@ -1,5 +1,5 @@
 /**
- * {@link RxDBReplayError} 的可判别原因。
+ * {@link AiaoRxReplayError} 的可判别原因。
  *
  * - `no_dom`：当前环境没有 `document`（Node、Worker），无从录制。
  * - `already_recording`：已有一个会话在录制，`start()` 不叠加第二个。
@@ -11,7 +11,7 @@
  * - `invalid_marker`：事件的 tag 是本插件的标记，但 payload 形状不对（数据被外部改过）。
  * - `not_installed`：插件没安装，或安装它的连接纪元已经释放。
  */
-export type RxDBReplayErrorCode =
+export type AiaoRxReplayErrorCode =
   | 'no_dom'
   | 'already_recording'
   | 'store_limit'
@@ -28,8 +28,8 @@ export type RxDBReplayErrorCode =
  * @remarks
  * 按 `code` 分支，不要匹配 `message`：后者只给人看，措辞随版本可能调整。
  */
-export class RxDBReplayError extends Error {
-  override readonly name = 'RxDBReplayError';
+export class AiaoRxReplayError extends Error {
+  override readonly name = 'AiaoRxReplayError';
 
   /**
    * @param code - 可判别原因
@@ -37,7 +37,7 @@ export class RxDBReplayError extends Error {
    * @param options - 透传给 `Error`；`cause` 指向触发它的原错误（如录制库连接失败）
    */
   constructor(
-    readonly code: RxDBReplayErrorCode,
+    readonly code: AiaoRxReplayErrorCode,
     message: string,
     options?: ErrorOptions
   ) {

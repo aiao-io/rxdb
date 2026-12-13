@@ -1,5 +1,5 @@
 import { PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 import { compileGeneratedConsumer, type GeneratedConsumerPluginStub } from '@aiao/rx-client-generator/testing';
 import { describe, expect, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
@@ -28,15 +28,15 @@ const TREE_PLUGIN_STUB: GeneratedConsumerPluginStub = {
   reexportsFromCore: ['EntityBase']
 };
 
-const generateFolder = (): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator({ relationQueryDeep: 10 });
+const generateFolder = (): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator({ relationQueryDeep: 10 });
   generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
   generator.addEntity(Folder);
   generator.exec();
   return generator;
 };
 
-const textOf = (generator: RxDBClientGenerator, fileName: string): string =>
+const textOf = (generator: AiaoRxClientGenerator, fileName: string): string =>
   generator
     .getSourceFiles()
     .find(file => file.getFilePath() === fileName)
@@ -98,7 +98,7 @@ describe('TreeRepositoryGenerator', () => {
   );
 
   it('resolves the hand-written TreeEntityBase alias to the adjacency-list base', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
     generator.addEntity({
       extends: ['TreeEntityBase', 'EntityBase'],
@@ -119,7 +119,7 @@ describe('TreeRepositoryGenerator', () => {
   });
 
   it('rejects a TreeRepository entity without children query rules', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
     generator.addEntity({
       computedProperties: [],

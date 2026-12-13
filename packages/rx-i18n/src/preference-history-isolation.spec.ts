@@ -1,7 +1,7 @@
-import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree, type WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, AiaoRxChange, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree, type WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -16,19 +16,19 @@ const credentials = (status: WorkingTreeStatus) => ({
 });
 
 async function createScene() {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `i18n-history-${crypto.randomUUID()}`,
     entities: [ConformanceNote, ...i18nEntities()],
     context: { userId: 'i18n-history-proof' },
     multiInstance: false,
     sync: { type: SyncType.None, local: { adapter: 'pglite' } }
   });
-  db.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
-  db.use(rxDBPluginHistory);
-  db.use(rxDBPluginWorkingTree);
+  db.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
+  db.use(aiaoRxPluginHistory);
+  db.use(aiaoRxPluginWorkingTree);
   await db.connect('pglite');
   await db.workingTree.enable();
-  const i18n = new I18n({ rxdb: db, deviceLocale: 'zh-Hans' });
+  const i18n = new I18n({ rx: db, deviceLocale: 'zh-Hans' });
   await i18n.init();
   const preference = async () =>
     (await db.localAdapterSync.getRepository(I18nSettings).find({ where: ALL }))[0].devicePreferredLocale;
@@ -91,7 +91,7 @@ describe('US-911 设备偏好历史隔离', () => {
       expect(await scene.db.workingTree.status()).toEqual(beforeStatus);
       expect(await scene.db.workingTree.diff()).toEqual(beforeDiff);
       expect(
-        await scene.db.localAdapterSync.getRepository(RxDBChange).find({
+        await scene.db.localAdapterSync.getRepository(AiaoRxChange).find({
           where: { combinator: 'and', rules: [{ field: 'namespace', operator: '=', value: 'i18n' }] }
         })
       ).toHaveLength(0);

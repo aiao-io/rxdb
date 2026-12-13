@@ -10,7 +10,7 @@
  * - `packages/rx-angular/src/__tests__/tri-framework-sync-override.spec.ts`
  * - `packages/rx-react/src/__tests__/tri-framework-sync-override.spec.ts`
  */
-import { RxDBMissingPluginError } from '@aiao/rx';
+import { AiaoRxMissingPluginError } from '@aiao/rx';
 import {
   connectWithoutSyncOverride,
   openSyncOverrideDatabase,
@@ -93,7 +93,7 @@ describe('三端实例级同步覆盖（US-026 AC#12）', () => {
   it('对照组：没有覆盖时 connect() 以缺 QueryCache 插件拒绝并点名实体', async () => {
     const failure = connectWithoutSyncOverride();
 
-    await expect(failure).rejects.toBeInstanceOf(RxDBMissingPluginError);
+    await expect(failure).rejects.toBeInstanceOf(AiaoRxMissingPluginError);
     await expect(failure).rejects.toThrow(SYNC_OVERRIDE_CONTROL_ERROR_PATTERN);
   });
 

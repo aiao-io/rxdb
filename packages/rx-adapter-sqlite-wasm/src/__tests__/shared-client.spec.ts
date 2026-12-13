@@ -10,14 +10,21 @@
  * 每条用例换一个 worker 名字，各是各的 worker 与内存库。
  */
 
-import { ENTITY_LOCAL_CREATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
+import {
+  AiaoRx,
+  ENTITY_LOCAL_CREATE_EVENT,
+  SyncType,
+  getEntityMetadata,
+  uuid,
+  type TransactionExecutor
+} from '@aiao/rx';
 import { SQLiteChangeType } from '@aiao/rx-adapter-sqlite-core';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { wrap } from 'comlink';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 import type { SqliteOptions } from '../sqlite.interface.js';
 import { SqliteClient } from '../SqliteClient.js';
 
@@ -25,7 +32,7 @@ const ALL = { where: { combinator: 'and' as const, rules: [] } };
 const POLL = { timeout: 5_000 };
 const LOAD_OPTIONS = { vfs: 'memory' as const, wasmUrl: sqliteWasmUrl, batchTimeout: 1 };
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -53,8 +60,8 @@ const TRANSPORTS: ReadonlyArray<{ name: string; transport: SharedTransport }> = 
 ];
 
 /** 一个「标签页」：连到名为 `workerName` 的 SharedWorker 上那个客户端 */
-const openTab = async (dbName: string, workerName: string, transport: SharedTransport): Promise<RxDB> => {
-  const database = new RxDB({
+const openTab = async (dbName: string, workerName: string, transport: SharedTransport): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
     entities: [ConformanceNote],
@@ -63,7 +70,7 @@ const openTab = async (dbName: string, workerName: string, transport: SharedTran
   database.adapter(
     'sqlite-wasm',
     async db =>
-      new RxDBAdapterSqlite(db, {
+      new AiaoRxAdapterSqlite(db, {
         ...LOAD_OPTIONS,
         ...transport(connectSharedWorker(workerName))
       })
@@ -76,7 +83,7 @@ const openTab = async (dbName: string, workerName: string, transport: SharedTran
 /** 两个标签页连同一个 SharedWorker，按顺序连上（连接时的系统迁移各自要一笔排他事务） */
 const openTabs = async (
   transport: SharedTransport
-): Promise<{ a: RxDB; b: RxDB; dbName: string; workerName: string }> => {
+): Promise<{ a: AiaoRx; b: AiaoRx; dbName: string; workerName: string }> => {
   const dbName = freshName('shared');
   const workerName = freshName('wasm-shared');
   const a = await openTab(dbName, workerName, transport);
@@ -85,7 +92,7 @@ const openTabs = async (
 };
 
 /** 建行要点名实例：同一个 realm 里挂着两个实例时，裸构造器的全局解析会抛 */
-const createNote = async (database: RxDB, title: string): Promise<string> => {
+const createNote = async (database: AiaoRx, title: string): Promise<string> => {
   const adapter = await database.getAdapter('sqlite-wasm');
   const id = uuid();
   await adapter.transaction(async (executor: TransactionExecutor) => {
@@ -95,14 +102,14 @@ const createNote = async (database: RxDB, title: string): Promise<string> => {
   return id;
 };
 
-const titlesOf = async (database: RxDB): Promise<string[]> => {
+const titlesOf = async (database: AiaoRx): Promise<string[]> => {
   const adapter = await database.getAdapter('sqlite-wasm');
   const notes = await adapter.transaction(executor => executor.getRepository(ConformanceNote).find(ALL), false);
   return notes.map(note => note.title).sort();
 };
 
 /** 记下一个实例本地派出的 note 建行事件（不含别的实例经网关转发来的） */
-const recordLocalCreates = (database: RxDB): Set<unknown> => {
+const recordLocalCreates = (database: AiaoRx): Set<unknown> => {
   const ids = new Set<unknown>();
   const { name } = getEntityMetadata(ConformanceNote);
   database.addEventListener(ENTITY_LOCAL_CREATE_EVENT, ((event: {
@@ -191,7 +198,7 @@ describe('同一个 SharedWorker 上换了库名的标签页', () => {
     const a = await openTab(freshName('logical-a'), workerName, transport);
     await createNote(a, 'A 的笔记');
 
-    const b = new RxDB({
+    const b = new AiaoRx({
       dbName: freshName('logical-b'),
       context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
       entities: [ConformanceNote],
@@ -199,7 +206,7 @@ describe('同一个 SharedWorker 上换了库名的标签页', () => {
     });
     b.adapter(
       'sqlite-wasm',
-      async db => new RxDBAdapterSqlite(db, { ...LOAD_OPTIONS, ...transport(connectSharedWorker(workerName)) })
+      async db => new AiaoRxAdapterSqlite(db, { ...LOAD_OPTIONS, ...transport(connectSharedWorker(workerName)) })
     );
 
     await expect(b.connect('sqlite-wasm')).rejects.toThrow(/conflicting initialization: dbName/);

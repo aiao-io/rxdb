@@ -8,14 +8,14 @@ import { afterNextRender, DestroyRef, Directive, ElementRef, inject, input, outp
  * @remarks
  * 焦点在渲染之后才能移动：面板内容（含标题）要等这一轮渲染完成才存在，所以挂在 `afterNextRender` 上。
  *
- * 用法：`<aside rxdbAdminDockedPanel="#title" (closed)="close()">`，输入是面板里接收焦点元素的选择器（通常是带 `tabindex="-1"` 的标题）。
+ * 用法：`<aside rxAdminDockedPanel="#title" (closed)="close()">`，输入是面板里接收焦点元素的选择器（通常是带 `tabindex="-1"` 的标题）。
  */
-@Directive({ selector: 'aside[rxdbAdminDockedPanel]' })
+@Directive({ selector: 'aside[rxAdminDockedPanel]' })
 export class AdminDockedPanelDirective {
   readonly #panel = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** 面板里接收焦点的元素的选择器。 */
-  readonly focusTarget = input.required<string>({ alias: 'rxdbAdminDockedPanel' });
+  readonly focusTarget = input.required<string>({ alias: 'rxAdminDockedPanel' });
 
   /** 焦点在面板里（或已丢失）按下 Esc 时触发。 */
   readonly closed = output<void>();

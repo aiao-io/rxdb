@@ -1,13 +1,13 @@
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqliteOfficial.js';
 import { createSqliteClient } from '../create_sqlite_client.js';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqliteOfficial.js';
 import type { SqliteOptions } from '../sqlite-official.interface.js';
 
-class QueryCountingSqliteOfficialAdapter extends RxDBAdapterSqlite {
+class QueryCountingSqliteOfficialAdapter extends AiaoRxAdapterSqlite {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
@@ -22,12 +22,12 @@ class QueryCountingSqliteOfficialAdapter extends RxDBAdapterSqlite {
   }
 }
 
-const workers = new WeakMap<RxDB, Worker>();
+const workers = new WeakMap<AiaoRx, Worker>();
 
-const terminateWorker = (rxdb: RxDB): void => {
-  const worker = workers.get(rxdb);
+const terminateWorker = (rx: AiaoRx): void => {
+  const worker = workers.get(rx);
   if (!worker) return;
-  workers.delete(rxdb);
+  workers.delete(rx);
   worker.terminate();
 };
 
@@ -47,8 +47,8 @@ const worktreeWorkers = new Set<Worker>();
  * 内存档：快照的读写与封印跟存储档位无关。持久档要一个快照库一个专用 Worker（OPFS 只在 Worker 里开），
  * 整套检出位用例都那么建的话，浏览器内存涨到约四倍，见 {@link createSqliteOfficialPersistentWorktreeAdapter}。
  */
-export const createSqliteOfficialWorktreeAdapter = (db: RxDB): RxDBAdapterSqlite =>
-  new RxDBAdapterSqlite(db, memoryAdapterOptions());
+export const createSqliteOfficialWorktreeAdapter = (db: AiaoRx): AiaoRxAdapterSqlite =>
+  new AiaoRxAdapterSqlite(db, memoryAdapterOptions());
 
 /**
  * 给只读检出位的快照实例造持久档适配器（US-313）：与本工厂持久档同一份连法（专用 Worker 里的 OPFS），
@@ -61,13 +61,13 @@ export const createSqliteOfficialWorktreeAdapter = (db: RxDB): RxDBAdapterSqlite
  * 只给「持久归属的检出位放开之后原样再打开」那条用例用（`createDatabaseWithPersistentSnapshots`）。
  * Worker 由 {@link terminateSqliteOfficialWorktreeWorkers} 收掉。
  */
-export const createSqliteOfficialPersistentWorktreeAdapter = (db: RxDB): RxDBAdapterSqlite => {
+export const createSqliteOfficialPersistentWorktreeAdapter = (db: AiaoRx): AiaoRxAdapterSqlite => {
   const worker = new Worker(new URL('./sqlite-official-test.worker', import.meta.url), {
     type: 'module',
     name: `${db.config.dbName}-worktree-worker`
   });
   worktreeWorkers.add(worker);
-  return new RxDBAdapterSqlite(db, {
+  return new AiaoRxAdapterSqlite(db, {
     batchTimeout: 1,
     opfs: true,
     opfsFallback: 'throw',
@@ -94,7 +94,7 @@ export const sqliteOfficialFactory: AdapterFactory = {
   },
 
   cleanupAdapter(adapter): void {
-    terminateWorker(adapter.rxdb);
+    terminateWorker(adapter.rx);
   }
 };
 
@@ -113,7 +113,7 @@ async function createSqliteOfficialAdapter(
   const persistent = rawOptions.persistent === true;
   const plugins = rawOptions.plugins ?? [];
   const dbName = `sqlite-test-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities,
@@ -128,7 +128,7 @@ async function createSqliteOfficialAdapter(
   });
   try {
     let countingAdapter: QueryCountingSqliteOfficialAdapter | undefined;
-    rxdb.adapter('sqlite', async db => {
+    rx.adapter('sqlite', async db => {
       terminateWorker(db);
       const worker =
         persistent ?
@@ -144,10 +144,10 @@ async function createSqliteOfficialAdapter(
       });
       return countingAdapter;
     });
-    // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rxdb.versionManager`，
+    // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rx.versionManager`，
     // 而历史子系统自 US-025 阶段 C 起住在插件里。`AdapterFactory` 的契约把「装好插件」
     // 算成工厂的职责（见 `@aiao/rx-adapter-sqlite-core/testing`），所以登记在这里。
-    rxdb.use(rxDBPluginHistory);
+    rx.use(aiaoRxPluginHistory);
 
     // 其余插件**由调用点传进来**，不在这里无条件装：本工厂被二十来个共享套件复用，
     // 无条件装上工作树插件等于给每一个都多建 10 张系统表。默认空数组 ⇒ 既有调用方零变化。
@@ -159,12 +159,12 @@ async function createSqliteOfficialAdapter(
     //
     // 两者都必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
     // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-    for (const plugin of plugins) rxdb.use(plugin);
-    await rxdb.getAdapter('sqlite');
-    await rxdb.connect('sqlite');
+    for (const plugin of plugins) rx.use(plugin);
+    await rx.getAdapter('sqlite');
+    await rx.connect('sqlite');
     return countingAdapter!;
   } catch (error) {
-    terminateWorker(rxdb);
+    terminateWorker(rx);
     throw error;
   }
 }

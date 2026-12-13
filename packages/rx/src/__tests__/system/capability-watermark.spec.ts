@@ -15,10 +15,10 @@ import { describe, expect, it } from 'vitest';
 import {
   assertClaimedCapabilities,
   capabilityWatermarkName,
-  MalformedRxDBCapabilityWatermarkError,
+  MalformedAiaoRxCapabilityWatermarkError,
   parseCapabilityWatermark,
   RX_CAPABILITY_WATERMARK_PREFIX,
-  UnclaimedRxDBCapabilityError
+  UnclaimedAiaoRxCapabilityError
 } from '../../system/capability-watermark.js';
 
 const CLAIM = {
@@ -55,7 +55,7 @@ describe('能力认领水位的行名编解码', () => {
     ['能力名为空', `${RX_CAPABILITY_WATERMARK_PREFIX}:1:@pkg`],
     ['包名为空', `${RX_CAPABILITY_WATERMARK_PREFIX}workingTree:1:`]
   ])('带前缀但读不懂的行抛错而不是跳过（%s）', (_label, name) => {
-    expect(() => parseCapabilityWatermark(name)).toThrow(MalformedRxDBCapabilityWatermarkError);
+    expect(() => parseCapabilityWatermark(name)).toThrow(MalformedAiaoRxCapabilityWatermarkError);
   });
 });
 
@@ -77,8 +77,8 @@ describe('未认领能力守卫', () => {
     } catch (error) {
       thrown = error;
     }
-    expect(thrown).toBeInstanceOf(UnclaimedRxDBCapabilityError);
-    expect((thrown as UnclaimedRxDBCapabilityError).claims).toEqual([CLAIM]);
+    expect(thrown).toBeInstanceOf(UnclaimedAiaoRxCapabilityError);
+    expect((thrown as UnclaimedAiaoRxCapabilityError).claims).toEqual([CLAIM]);
     // 包名是插件自己写进行里的，所以第三方插件同样能产出可执行的报错。
     expect((thrown as Error).message).toContain('@aiao/rx-plugin-working-tree');
     expect((thrown as Error).message).toContain('workingTree');
@@ -86,16 +86,16 @@ describe('未认领能力守卫', () => {
 
   it('同一能力的多个版本行只报最高的那一条（升级过的库不刷屏）', () => {
     const v2 = capabilityWatermarkName({ ...CLAIM, version: 2 });
-    let thrown: UnclaimedRxDBCapabilityError | undefined;
+    let thrown: UnclaimedAiaoRxCapabilityError | undefined;
     try {
       assertClaimedCapabilities([claimedRow, v2], new Set());
     } catch (error) {
-      thrown = error as UnclaimedRxDBCapabilityError;
+      thrown = error as UnclaimedAiaoRxCapabilityError;
     }
     expect(thrown?.claims).toEqual([{ ...CLAIM, version: 2 }]);
   });
 
   it('认领的是别的能力 —— 仍然拒绝（守卫按能力归因，不是按「装了任意插件」）', () => {
-    expect(() => assertClaimedCapabilities([claimedRow], new Set(['search']))).toThrow(UnclaimedRxDBCapabilityError);
+    expect(() => assertClaimedCapabilities([claimedRow], new Set(['search']))).toThrow(UnclaimedAiaoRxCapabilityError);
   });
 });

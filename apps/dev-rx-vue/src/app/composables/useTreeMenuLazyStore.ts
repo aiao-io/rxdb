@@ -1,4 +1,4 @@
-import { RxDB, UUID, type RxDBEntityId } from '@aiao/rx';
+import { AiaoRx, UUID, type AiaoRxEntityId } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom, type Observable, type Subscription } from 'rxjs';
 import { computed, onMounted, onScopeDispose, ref, toRaw, watch } from 'vue';
@@ -10,7 +10,7 @@ import { useTreeWriteError } from './useTreeWriteError';
 
 export interface TreeMenuLazyDataSource {
   observeAllMenus(): Observable<SortableMenuLarge[]>;
-  observeChildMenus(parentId: RxDBEntityId): Observable<SortableMenuLarge[]>;
+  observeChildMenus(parentId: AiaoRxEntityId): Observable<SortableMenuLarge[]>;
   observeRootMenus(): Observable<SortableMenuLarge[]>;
 }
 
@@ -36,14 +36,14 @@ export interface TreeMenuLazyNode extends TreeMenuNode<SortableMenuLarge> {
   isLoading: boolean;
 }
 
-export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSource = defaultDataSource) {
-  const nodesMap = ref<Map<RxDBEntityId, SortableMenuLarge>>(new Map());
-  const expandedIds = ref<Set<RxDBEntityId>>(new Set());
-  const loadingIds = ref<Set<RxDBEntityId>>(new Set());
-  const rootIds = ref<RxDBEntityId[]>([]);
-  const childrenMap = ref<Map<RxDBEntityId, RxDBEntityId[]>>(new Map()); // parentId -> childIds
-  const editingId = ref<RxDBEntityId | null>(null);
-  const selectedParentId = ref<RxDBEntityId | null>(null);
+export function useTreeMenuLazyStore(rx: AiaoRx, dataSource: TreeMenuLazyDataSource = defaultDataSource) {
+  const nodesMap = ref<Map<AiaoRxEntityId, SortableMenuLarge>>(new Map());
+  const expandedIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const loadingIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const rootIds = ref<AiaoRxEntityId[]>([]);
+  const childrenMap = ref<Map<AiaoRxEntityId, AiaoRxEntityId[]>>(new Map()); // parentId -> childIds
+  const editingId = ref<AiaoRxEntityId | null>(null);
+  const selectedParentId = ref<AiaoRxEntityId | null>(null);
   const searchKeyword = ref('');
   const searchMenus = ref<SortableMenuLarge[]>([]);
   const menuToDelete = ref<SortableMenuLarge | null>(null);
@@ -51,11 +51,11 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   const deleteChildrenCount = ref(0);
   const { writeError, clearWriteError, guardWrite } = useTreeWriteError();
   const fetchAllMenus = (): Promise<SortableMenuLarge[]> => firstValueFrom(dataSource.observeAllMenus());
-  const fetchChildren = (parentId: RxDBEntityId): Promise<SortableMenuLarge[]> =>
+  const fetchChildren = (parentId: AiaoRxEntityId): Promise<SortableMenuLarge[]> =>
     firstValueFrom(dataSource.observeChildMenus(parentId));
 
   // 存储活跃的订阅，用于清理
-  const subscriptions = new Map<RxDBEntityId | string, { unsubscribe: () => void }>();
+  const subscriptions = new Map<AiaoRxEntityId | string, { unsubscribe: () => void }>();
   let searchSubscription: Subscription | null = null;
   // 卸载后迟到的异步收尾（批量添加）不得再建订阅
   let disposed = false;
@@ -117,8 +117,8 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   // 不能直接取 nodesMap 的插入顺序——拖放后查询重新发射新顺序，Map 里已有的键不会换位。
   const loadedMenusInQueryOrder = computed<SortableMenuLarge[]>(() => {
     const ordered: SortableMenuLarge[] = [];
-    const seen = new Set<RxDBEntityId>();
-    const collect = (ids: readonly RxDBEntityId[]) => {
+    const seen = new Set<AiaoRxEntityId>();
+    const collect = (ids: readonly AiaoRxEntityId[]) => {
       for (const id of ids) {
         const menu = nodesMap.value.get(id);
         if (!menu || seen.has(id)) continue;
@@ -141,7 +141,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
     ).map(node => ({ ...node, isLoading: loadingIds.value.has(node.menu.id) }));
   });
 
-  const toggleExpand = async (id: RxDBEntityId) => {
+  const toggleExpand = async (id: AiaoRxEntityId) => {
     const menu = nodesMap.value.get(id);
     if (!menu) return;
 
@@ -157,8 +157,8 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
         subscriptions.delete(id);
       }
 
-      const descendantIds: RxDBEntityId[] = [];
-      const collectDescendants = (parentId: RxDBEntityId): void => {
+      const descendantIds: AiaoRxEntityId[] = [];
+      const collectDescendants = (parentId: AiaoRxEntityId): void => {
         for (const childId of childrenMap.value.get(parentId) ?? []) {
           descendantIds.push(childId);
           collectDescendants(childId);
@@ -167,7 +167,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
       collectDescendants(id);
 
       // 后代的展开 / 加载标记随子树一起清掉：重开时它们是折叠的，不会画成「已展开却没有子项」
-      const collapsedIds = new Set<RxDBEntityId>([id, ...descendantIds]);
+      const collapsedIds = new Set<AiaoRxEntityId>([id, ...descendantIds]);
       expandedIds.value = new Set([...expandedIds.value].filter(nodeId => !collapsedIds.has(nodeId)));
       loadingIds.value = new Set([...loadingIds.value].filter(nodeId => !collapsedIds.has(nodeId)));
 
@@ -222,7 +222,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
     }
   };
 
-  const startEdit = (id: RxDBEntityId) => (editingId.value = id);
+  const startEdit = (id: AiaoRxEntityId) => (editingId.value = id);
   const cancelEdit = () => (editingId.value = null);
 
   // 不给 sortOrder：引擎把缺键的新节点追加到所属 parentId 组末尾
@@ -296,7 +296,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
 
     await guardWrite('级联删除', async () => {
       const allMenus = await fetchAllMenus();
-      const childrenByParent = new Map<RxDBEntityId, SortableMenuLarge[]>();
+      const childrenByParent = new Map<AiaoRxEntityId, SortableMenuLarge[]>();
       for (const menu of allMenus) {
         if (!menu.parentId) continue;
         const children = childrenByParent.get(menu.parentId) ?? [];
@@ -310,7 +310,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
         menusToRemove.push(menu);
       };
       collect(selected);
-      await rxdb.entityManager.removeMany(menusToRemove);
+      await rx.entityManager.removeMany(menusToRemove);
     });
     menuToDelete.value = null;
   };
@@ -322,7 +322,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
 
     await guardWrite('删除并提升子节点', async () => {
       const children = await fetchChildren(selected.id);
-      await promoteChildrenAndRemove(rxdb, toRaw(selected), children);
+      await promoteChildrenAndRemove(rx, toRaw(selected), children);
     });
     menuToDelete.value = null;
   };
@@ -337,10 +337,10 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
 
     const subscription = allQuery$.subscribe({
       next: (allMenus: SortableMenuLarge[]) => {
-        const newNodesMap = new Map<RxDBEntityId, SortableMenuLarge>();
-        const newChildrenMap = new Map<RxDBEntityId, RxDBEntityId[]>();
-        const newRootIds: RxDBEntityId[] = [];
-        const newExpandedIds = new Set<RxDBEntityId>();
+        const newNodesMap = new Map<AiaoRxEntityId, SortableMenuLarge>();
+        const newChildrenMap = new Map<AiaoRxEntityId, AiaoRxEntityId[]>();
+        const newRootIds: AiaoRxEntityId[] = [];
+        const newExpandedIds = new Set<AiaoRxEntityId>();
 
         allMenus.forEach(menu => {
           newNodesMap.set(menu.id, menu);
@@ -388,7 +388,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   };
 
   // 检查节点是否已加载子节点
-  const hasLoadedChildren = (menuId: RxDBEntityId): boolean => {
+  const hasLoadedChildren = (menuId: AiaoRxEntityId): boolean => {
     return childrenMap.value.has(menuId);
   };
 
@@ -413,7 +413,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   const deleteImpact = computed(() => {
     if (!menuToDelete.value) return null;
 
-    const collectDescendants = (id: RxDBEntityId): number => {
+    const collectDescendants = (id: AiaoRxEntityId): number => {
       const childIds = childrenMap.value.get(id) || [];
       let count = childIds.length;
       childIds.forEach(childId => {
@@ -431,7 +431,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   // 批量添加菜单：整批一次 saveMany，生成器不写 sortOrder，也不读全表取根
   const addManyMenus = (count: number) =>
     guardWrite('批量添加', async () => {
-      await rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge));
+      await rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge));
       // 写入期间页面已卸载：不再重建订阅，否则没人退订
       if (disposed) return;
 
@@ -457,7 +457,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   const deleteAllMenus = () =>
     guardWrite('删除全部', async () => {
       const allMenus = await fetchAllMenus();
-      await rxdb.entityManager.removeMany(allMenus);
+      await rx.entityManager.removeMany(allMenus);
     });
 
   /**
@@ -475,18 +475,18 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
   const dragNodes = computed<SortableMenuLarge[]>(() => (searchKeyword.value ? searchMenus.value : loadedNodes.value));
 
   /** 搜索全集里某个父节点下的完整子节点 id（含未匹配关键字的兄弟），按查询顺序。 */
-  const searchSiblingIds = (parentId: RxDBEntityId | null): RxDBEntityId[] =>
+  const searchSiblingIds = (parentId: AiaoRxEntityId | null): AiaoRxEntityId[] =>
     searchMenus.value.filter(menu => (menu.parentId ?? null) === parentId).map(menu => menu.id);
 
   /** 已加载的某个父节点下的完整子节点 id。 */
-  const loadedSiblingIds = (parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+  const loadedSiblingIds = (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
     parentId === null ? rootIds.value : (childrenMap.value.get(parentId) ?? []);
 
   /**
    * 某个父节点下完整的子节点 id 序列（`null` 为根组），按手动顺序；数据来源与 {@link dragNodes} 一致。
    * 拖放换算前后放置的邻居用它，不用页面可见行，也不用搜索过滤后的结果。
    */
-  const siblingIds = (parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+  const siblingIds = (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
     searchKeyword.value ? searchSiblingIds(parentId) : loadedSiblingIds(parentId);
 
   return {
@@ -501,7 +501,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, dataSource: TreeMenuLazyDataSou
     expandedCount,
     isAllExpanded,
     setSearchKeyword: (val: string) => (searchKeyword.value = val),
-    setSelectedParentId: (val: RxDBEntityId | null) => (selectedParentId.value = val),
+    setSelectedParentId: (val: AiaoRxEntityId | null) => (selectedParentId.value = val),
     toggleExpand,
     expandAll,
     collapseAll,

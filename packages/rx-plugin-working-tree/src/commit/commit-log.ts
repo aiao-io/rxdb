@@ -13,7 +13,7 @@
  * 摆上公开面等于把「历史不可变」降级成一句口头约定。
  *
  * 指纹真正离开本包的只有一处：提交交换记录（`commit-exchange.ts`，US-319 导入 / 导出）。那里它是跨系统的契约——
- * 服务端按同一套规范化规则复算、核对——稳定性由摘要域串里的版本号（`rxdb.commit.content.v1`）承诺，而不是由
+ * 服务端按同一套规范化规则复算、核对——稳定性由摘要域串里的版本号（`rx.commit.content.v1`）承诺，而不是由
  * 「它出现在某个公开类型上」承诺。历史列表仍然不带它：列表是给人看的元数据，不是交换格式。
  *
  * **页里带 `branchId` 与 `headCommitId`，但入参里没有 `branchId`。** 读的永远是当前
@@ -125,7 +125,7 @@ const toLogEntry = (row: Commit): CommitLogEntry => ({
  * @param branchId - 要读的分支；调用方（门面）从 active 分支令牌取
  * @param options - 见 {@link CommitLogOptions}
  * @returns 见 {@link CommitLogPage}
- * @throws {@link RxDBError} 该分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
+ * @throws {@link AiaoRxError} 该分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
  *
  * @remarks
  * ref 行读了两次（一次在这里取 `headCommitId`，一次在 {@link listCommits} 里）：两次都是

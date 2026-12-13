@@ -9,7 +9,7 @@ const FULL_SNAPSHOT = 2;
 
 /** 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。 */
 export interface ReplayerOptions {
-  /** 读事件、读标记、恢复到 commit 的来源，通常是 `rxdb.replay`。 */
+  /** 读事件、读标记、恢复到 commit 的来源，通常是 `rx.replay`。 */
   readonly replay: ReplayManager;
   /** 要回放的会话。 */
   readonly sessionId: string;
@@ -325,7 +325,7 @@ class ReplayerView implements ReplayerHandle {
  *
  * @example
  * ```ts
- * const handle = mountReplayer(element, { replay: rxdb.replay, sessionId });
+ * const handle = mountReplayer(element, { replay: rx.replay, sessionId });
  * handle.seek(5_000);
  * handle.destroy();
  * ```

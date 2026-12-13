@@ -25,7 +25,7 @@
  * ## 为什么预检要收一份 codec 上下文
  *
  * 「本客户端认不认得这个实体」这个问题只有**当前库的** `schemaManager` 能回答——实体元数据
- * 按 `(name, namespace)` 索引在每个 `RxDB` 实例自己的注册表里，既不挂在 `TransactionExecutor`
+ * 按 `(name, namespace)` 索引在每个 `AiaoRx` 实例自己的注册表里，既不挂在 `TransactionExecutor`
  * 上，也没有模块级的全局登记簿。于是预检与 `commitWorkingTree()` 同形：executor 之后紧跟
  * 一份上下文。给的是 `context.codec`（只含解析器）而不是整个 `context`——预检不建行，
  * 拿不到 `entityManager` 才让「它不会写」在签名上就成立。

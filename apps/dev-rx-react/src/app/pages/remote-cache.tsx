@@ -5,7 +5,7 @@ import {
   StorageMimeTypeMissingError,
   StorageOfflineError
 } from '@aiao/rx-plugin-storage';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { formatFileSize } from '@aiao/utils';
 import { Cloud, CloudDownload, File, RefreshCw, Trash2, Wifi, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -61,7 +61,7 @@ async function measureElapsedMs<T>(fn: () => Promise<T>): Promise<{ result: T; e
 }
 
 export default function RemoteCachePage() {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
 
   const [customUrl, setCustomUrl] = useState('https://picsum.photos/id/1025/300/200');
@@ -90,9 +90,9 @@ export default function RemoteCachePage() {
     window.addEventListener('offline', onOffline);
 
     const previews = createObjectUrlCache<StorageFileMeta>({
-      list: () => rxdb.storage.list({ path: REMOTE_DIR }),
-      createObjectUrl: id => rxdb.storage.createObjectUrl(id),
-      revokeObjectUrl: url => rxdb.storage.revokeObjectUrl(url)
+      list: () => rx.storage.list({ path: REMOTE_DIR }),
+      createObjectUrl: id => rx.storage.createObjectUrl(id),
+      revokeObjectUrl: url => rx.storage.revokeObjectUrl(url)
     });
     previewsRef.current = previews;
     void previews.load().then(items => {
@@ -104,7 +104,7 @@ export default function RemoteCachePage() {
       window.removeEventListener('offline', onOffline);
       previews.dispose();
     };
-  }, [rxdb]);
+  }, [rx]);
 
   const describeError = (error: unknown, resource: RemoteResource): string => {
     if (error instanceof StorageOfflineError) {
@@ -127,7 +127,7 @@ export default function RemoteCachePage() {
     const wasCached = cached.some(item => item.meta.opfsPath === resource.opfsPath);
 
     try {
-      const { elapsedMs } = await measureElapsedMs(() => rxdb.storage.fetch(resource.opfsPath, { url: resource.url }));
+      const { elapsedMs } = await measureElapsedMs(() => rx.storage.fetch(resource.opfsPath, { url: resource.url }));
 
       pushLog({
         kind: wasCached ? 'hit' : 'download',
@@ -158,7 +158,7 @@ export default function RemoteCachePage() {
 
   const deleteCached = async (item: CachedItem) => {
     try {
-      await rxdb.storage.delete(item.meta.id);
+      await rx.storage.delete(item.meta.id);
       pushLog({ kind: 'download', message: `Deleted: ${item.meta.opfsPath}` });
       await refresh();
     } catch (error) {
@@ -168,7 +168,7 @@ export default function RemoteCachePage() {
 
   const clearAll = async () => {
     try {
-      await rxdb.storage.clear(REMOTE_DIR);
+      await rx.storage.clear(REMOTE_DIR);
       pushLog({ kind: 'download', message: `Cleared cache directory ${REMOTE_DIR}` });
       await refresh();
     } catch (error) {

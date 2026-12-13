@@ -8,21 +8,21 @@
  *
  * 待推资格只看同步配置（`SyncType.Full` 带远端），计数全在本地，远端适配器不用真的接上。
  */
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 describe('pushableCount$ 按记录数（wa-sqlite）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
-  const pushableCount = () => firstValueFrom(rxdb.versionManager.pushableCount$);
+  const pushableCount = () => firstValueFrom(rx.versionManager.pushableCount$);
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `pushable-records-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [Todo],
@@ -32,10 +32,10 @@ describe('pushableCount$ 按记录数（wa-sqlite）', () => {
         type: SyncType.Full
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -43,17 +43,17 @@ describe('pushableCount$ 按记录数（wa-sqlite）', () => {
           batchTimeout: 1
         })
     );
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('wa-sqlite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('wa-sqlite');
   });
 
   afterAll(async () => {
-    await rxdb?.disconnectAll();
+    await rx?.disconnectAll();
   });
 
   it('saveMany 批量添加 10 条是 1 条待推记录，之后单独保存的一条再记 1 条', async () => {
     const todos = Array.from({ length: 10 }, (_, index) => new Todo({ title: `batch-${index}` }));
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
 
     await expect.poll(pushableCount).toBe(1);
 

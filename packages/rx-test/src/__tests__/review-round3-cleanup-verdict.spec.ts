@@ -1,4 +1,4 @@
-import { RxDB, RxDBMigration, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
+import { AiaoRx, AiaoRxMigration, SyncType, type EntityType, type IAiaoRxAdapter } from '@aiao/rx';
 import { of } from 'rxjs';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { runBootstrapAtomicitySuite } from '../transaction/bootstrap.suite.js';
@@ -114,7 +114,7 @@ const createFactory = (
     const queue = createSerialQueue();
     const notes: TransactionContractNote[] = [];
     let transactionId = 0;
-    const adapter: IRxDBAdapter & TransactionAdapterLike = {
+    const adapter: IAiaoRxAdapter & TransactionAdapterLike = {
       name,
       connect: async () => adapter,
       disconnect: close.disconnect,
@@ -132,13 +132,13 @@ const createFactory = (
       },
       transaction: work => queue.run(() => runTransaction(`${name}:tx-${++transactionId}`, work))
     };
-    const rxdb = new RxDB({ dbName, entities: [...entities], sync: { type: SyncType.None } });
-    rxdb.init();
-    vi.spyOn(rxdb, 'connect').mockImplementation(async () => {
+    const rx = new AiaoRx({ dbName, entities: [...entities], sync: { type: SyncType.None } });
+    rx.init();
+    vi.spyOn(rx, 'connect').mockImplementation(async () => {
       close.trace.events.push('connect:fulfilled');
       return adapter;
     });
-    vi.spyOn(rxdb.entityManager, 'save').mockImplementation(async <T extends EntityType>(entity: InstanceType<T>) =>
+    vi.spyOn(rx.entityManager, 'save').mockImplementation(async <T extends EntityType>(entity: InstanceType<T>) =>
       queue.run(async () => {
         const candidate: unknown = entity;
         if (!(candidate instanceof TransactionContractNote)) throw new Error('unexpected saved entity');
@@ -147,22 +147,22 @@ const createFactory = (
         return entity;
       })
     );
-    const noteRepository = rxdb.entityManager.getRepository(TransactionContractNote);
+    const noteRepository = rx.entityManager.getRepository(TransactionContractNote);
     vi.spyOn(noteRepository, 'find').mockImplementation(() => of(notes));
-    const migrationRepository = rxdb.entityManager.getRepository(RxDBMigration);
+    const migrationRepository = rx.entityManager.getRepository(AiaoRxMigration);
     const records = (migrations ?? []).map(({ name: migrationName }) =>
-      rxdb.entityManager.instantiate(RxDBMigration, { name: migrationName })
+      rx.entityManager.instantiate(AiaoRxMigration, { name: migrationName })
     );
     vi.spyOn(migrationRepository, 'find').mockImplementation(() => of(records));
     return {
-      rxdb,
+      rx,
       adapterName: name,
       adapter: () => adapter,
       dispose: async () => {
         try {
           await close.dispose();
         } finally {
-          await rxdb.destroy();
+          await rx.destroy();
           close.trace.events.push('model.destroy:fulfilled');
         }
       }
@@ -193,7 +193,7 @@ const registerDirect = (outcome: Outcome): void => {
     });
     it('成功业务 body 后直接 await 同一 dispose', async () => {
       database = await factory.createDatabase({ dbName: `r3-direct-${outcome}`, entities: [TransactionContractNote] });
-      await expect(database.rxdb.connect(database.adapterName)).resolves.toBeDefined();
+      await expect(database.rx.connect(database.adapterName)).resolves.toBeDefined();
       await expect(database.adapter().query(factory.noopSql)).resolves.toBeDefined();
     });
   });

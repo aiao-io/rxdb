@@ -1,5 +1,5 @@
 import type { EntityData } from '../entity/entity.interface.js';
-import { RxDBContext } from '../rx.interface.js';
+import { AiaoRxContext } from '../rx.interface.js';
 
 /**
  * 字符串类型的键
@@ -159,12 +159,12 @@ export type OperatorName =
 /**
  * 查询上下文
  */
-export type IQueryContext = RxDBContext;
+export type IQueryContext = AiaoRxContext;
 
 /**
  * 操作上下文
  */
-export interface IMutationContext extends RxDBContext {
+export interface IMutationContext extends AiaoRxContext {
   /**
    * 是否返回数据
    */

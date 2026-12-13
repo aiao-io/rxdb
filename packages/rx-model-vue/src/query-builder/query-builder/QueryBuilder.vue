@@ -25,7 +25,7 @@ import { Button } from '@ui-sdk/vue/button';
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue';
 import QueryGroup from '../query-group/QueryGroup.vue';
 import { QueryDragDropHandler, type UIRuleGroup } from '../query-group/query-drag-drop';
-import type { RxDBQueryOutput } from './query-builder-types';
+import type { AiaoRxQueryOutput } from './query-builder-types';
 
 const props = withDefaults(
   defineProps<{
@@ -36,7 +36,7 @@ const props = withDefaults(
     fields?: FieldMetadata[];
     /** 初始查询条件（可选） */
     // eslint-disable-next-line vue/require-default-prop -- 对象类型 props 的 undefined 默认与 withDefaults 类型推断不兼容（语义与 Angular 的 input<T | undefined>() 一致）
-    initialQuery?: RxDBQueryOutput<Record<string, unknown>>;
+    initialQuery?: AiaoRxQueryOutput<Record<string, unknown>>;
     /** 最大嵌套层级 */
     maxDepth?: number;
     /** 内容区域最大高度（超出后滚动） */
@@ -51,7 +51,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /** 查询条件变更 */
-  queryChange: [query: RxDBQueryOutput<Record<string, unknown>>];
+  queryChange: [query: AiaoRxQueryOutput<Record<string, unknown>>];
   /** 验证状态变更 */
   validationChange: [result: ValidationResult];
 }>();
@@ -111,7 +111,7 @@ watch(
   initial => {
     if (initial !== undefined && initial !== lastAppliedInitialQuery) {
       lastAppliedInitialQuery = initial;
-      service.fromRxDBQuery(initial as unknown as RuleGroup<Record<string, unknown>>);
+      service.fromAiaoRxQuery(initial as unknown as RuleGroup<Record<string, unknown>>);
     }
   },
   { immediate: true }
@@ -122,7 +122,7 @@ watch(
   rootGroup,
   group => {
     if (group) {
-      emit('queryChange', service.toRxDBQuery() as RxDBQueryOutput<Record<string, unknown>>);
+      emit('queryChange', service.toAiaoRxQuery() as AiaoRxQueryOutput<Record<string, unknown>>);
     }
   },
   { immediate: true }

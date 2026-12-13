@@ -44,17 +44,17 @@ export interface V4Result {
 }
 
 function assetType(space: TeamDatabase): EntityType {
-  return space.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+  return space.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
 }
 
 /** 把一条资产的状态改成 `status`（普通保存，落在保存那一刻的当前分支上）。 */
 async function saveStatus(space: TeamDatabase, id: string, status: string): Promise<void> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const [row] = await firstValueFrom(
     repository.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] }, limit: 1 })
   );
   (row as unknown as { status: string }).status = status;
-  await space.rxdb.entityManager.saveMany([row]);
+  await space.rx.entityManager.saveMany([row]);
 }
 
 /** 在当前分支上按条目重放（只处理更新：本验证里的写入都是改状态）。 */
@@ -81,7 +81,7 @@ async function takeMainEntries(space: TeamDatabase): Promise<WorkingTreeDiffEntr
       expectedHeadRevision: status.headRevision,
       expectedWorkingTreeRevision: status.workingTreeRevision
     };
-    const diff = await space.rxdb.workingTree.diff();
+    const diff = await space.rx.workingTree.diff();
     if (diff.workingTreeRevision !== status.workingTreeRevision) continue;
     const discarded = await space.tree.discard(expected);
     if (discarded.ok) return [...diff.entries];
@@ -181,7 +181,7 @@ export async function runV4(options: { rounds?: number; records?: number }): Pro
     }
     unsubscribe();
     // 核对：分支上的值都是期望的最终值
-    const repository = space.rxdb.entityManager.getRepository(assetType(space));
+    const repository = space.rx.entityManager.getRepository(assetType(space));
     const rows = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] }, limit: records }));
     const actual = new Map(
       rows.map(row => {

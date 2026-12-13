@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata } from '@aiao/rx';
 import { useCount } from '@aiao/rx-angular';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -34,20 +34,20 @@ export interface EntityGroup {
   host: { class: 'page-host flex h-full bg-base-100' }
 })
 export default class EntityPage {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #router = inject(Router);
   readonly #activatedRoute = inject(ActivatedRoute);
   readonly #destroyRef = inject(DestroyRef);
 
   /** 每个实体独立的计数 Signal，模板按需读取，避免任一计数变化触发全量重渲染 */
   readonly entityCountSignals = new Map<string, Signal<number>>(
-    this.#rxdb.config.entities.map(cls => {
+    this.#rx.config.entities.map(cls => {
       const meta = getEntityMetadata(cls);
       return [`${meta.namespace}:${meta.name}`, useCount(cls, { where: { combinator: 'and', rules: [] } }).value];
     })
   );
 
-  readonly entityList: EntityOption[] = this.#rxdb.config.entities.map(cls => {
+  readonly entityList: EntityOption[] = this.#rx.config.entities.map(cls => {
     const meta = getEntityMetadata(cls);
     return {
       namespace: meta.namespace,

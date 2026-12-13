@@ -29,7 +29,7 @@ const createLatch = (): { wait: Promise<void>; release: () => void } => {
 };
 
 const findNotes = async (database: TransactionSuiteDatabase): Promise<TransactionContractNote[]> => {
-  const repository = database.rxdb.entityManager.getRepository(TransactionContractNote);
+  const repository = database.rx.entityManager.getRepository(TransactionContractNote);
   // entityManager 的 Repository.find() 返回活查询 Observable，取首帧即当前快照
   return firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }), {
     defaultValue: [] as TransactionContractNote[]
@@ -51,7 +51,7 @@ export const runTransactionIsolationSuite = ({ factory }: TransactionSuiteOption
         entities: [TransactionContractNote]
       });
       opened.push(database);
-      await database.rxdb.connect(database.adapterName);
+      await database.rx.connect(database.adapterName);
       return database;
     };
 
@@ -77,7 +77,7 @@ export const runTransactionIsolationSuite = ({ factory }: TransactionSuiteOption
       await started.wait;
 
       // 类级 `new Entity()` 在多库并存时无法解析目标 manager；本用例测的是事务隔离，不是类级构造。
-      const external = database.rxdb.entityManager.instantiate(TransactionContractNote);
+      const external = database.rx.entityManager.instantiate(TransactionContractNote);
       external.label = 'written-outside-the-transaction';
       const externalSave = external.save();
 

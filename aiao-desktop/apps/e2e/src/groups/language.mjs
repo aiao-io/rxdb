@@ -207,7 +207,7 @@ export const language = {
     result.lazyHelpAndCoding = true;
     await helpers.closeAll();
 
-    /* 第二标签页跟随（同一上下文、同一库，经 RxDBTabsGateway 同步）。 */
+    /* 第二标签页跟随（同一上下文、同一库，经 AiaoRxTabsGateway 同步）。 */
     const second = await session.openDesktopPage();
     await second.helpers.closeAll();
     await second.helpers.launch('Settings');

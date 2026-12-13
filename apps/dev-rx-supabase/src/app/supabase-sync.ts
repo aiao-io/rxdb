@@ -1,16 +1,16 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { inject } from '@angular/core';
 import { ResolveFn } from '@angular/router';
 import { RemoteSyncState, type RemoteSyncStateWriter } from './remote-sync-state';
 import { readSupabaseConfig, RuntimeEnv } from './runtime-config';
 
-/** `connectSupabase` 真正用到的 RxDB 能力子集，便于测试替身。 */
-export type RemoteSyncDatabase = Pick<RxDB, 'connect'>;
+/** `connectSupabase` 真正用到的 AiaoRx 能力子集，便于测试替身。 */
+export type RemoteSyncDatabase = Pick<AiaoRx, 'connect'>;
 
 /**
  * 按环境变量决定是否连接远端 Supabase 适配器。
  *
- * @param database - RxDB 实例
+ * @param database - AiaoRx 实例
  * @param env - 构建期注入的环境变量
  * @returns 是否真的连上了远端；两个变量都缺失时返回 `false` 并跳过连接
  *
@@ -30,7 +30,7 @@ export async function connectSupabase(database: RemoteSyncDatabase, env: Runtime
 /**
  * 连接远端并把结果写进可被 UI 绑定的状态。
  *
- * @param database - RxDB 实例
+ * @param database - AiaoRx 实例
  * @param env - 构建期注入的环境变量
  * @param state - 承接结果的状态写入面
  * @returns 是否连上了远端
@@ -59,4 +59,4 @@ export async function resolveRemoteSync(
 
 /** 路由 resolver：进入页面前尝试建立远端连接，并把结果写入 {@link RemoteSyncState}。 */
 export const supabaseSyncResolver: ResolveFn<boolean> = () =>
-  resolveRemoteSync(inject(RxDB), import.meta.env, inject(RemoteSyncState));
+  resolveRemoteSync(inject(AiaoRx), import.meta.env, inject(RemoteSyncState));

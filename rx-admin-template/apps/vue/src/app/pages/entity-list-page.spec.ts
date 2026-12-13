@@ -15,7 +15,7 @@ vi.mock('@aiao/rx-i18n-vue', () => ({
 /** 该实体不带条件的记录数（`useCount` 的替身）：`null` 是还没数完。 */
 const counting = vi.hoisted(() => ({ total: null as number | null, queries: [] as unknown[] }));
 vi.mock('@aiao/rx-vue', () => ({
-  useRxDB: () => ({ config: { entities: [] } }),
+  useAiaoRx: () => ({ config: { entities: [] } }),
   useCount: (_entity: unknown, options: unknown) => {
     counting.queries.push(options);
     return { value: counting.total ?? 0, hasValue: counting.total !== null, isLoading: counting.total === null };

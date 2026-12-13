@@ -6,26 +6,26 @@
  *
  * 需要运行: docker/start.sh 启动本地 Supabase
  */
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 describe('同步测试 - SQLite + Supabase', () => {
   const testPrefix = `sync-${Date.now()}`;
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
 
   /**
    * 清理远程测试数据（在测试开始前执行）
    */
-  async function cleanupAllRemoteData(adapter: RxDBAdapterSupabase) {
+  async function cleanupAllRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
       // 按依赖顺序清理
       // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
@@ -37,9 +37,9 @@ describe('同步测试 - SQLite + Supabase', () => {
     }
   }
 
-  // 所有测试共享一个 RxDB 实例
+  // 所有测试共享一个 AiaoRx 实例
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `sync-test-${Date.now()}`,
       context: { userId: '00000000-0000-0000-0000-000000000099' },
       entities: [Todo],
@@ -50,10 +50,10 @@ describe('同步测试 - SQLite + Supabase', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -61,10 +61,10 @@ describe('同步测试 - SQLite + Supabase', () => {
         })
     );
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
@@ -73,14 +73,14 @@ describe('同步测试 - SQLite + Supabase', () => {
     // `@aiao/rx-plugin-sync`，而 `pushableCount$` 这类历史侧状态仍归
     // `@aiao/rx-plugin-history`。同步插件 `inject: ['plugin:history']`，两个都得装。
     // 必须早于 `connect()` —— `connect()` 内部才调 `init()`，插件在那一刻装上。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
     // 连接本地 SQLite
-    await rxdb.connect('wa-sqlite');
+    await rx.connect('wa-sqlite');
 
     // 获取远程适配器
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
 
     // 清理远程测试数据，避免历史数据污染
     await cleanupAllRemoteData(remoteAdapter);
@@ -101,7 +101,7 @@ describe('同步测试 - SQLite + Supabase', () => {
     });
     if (error) throw error;
 
-    // 同时插入 RxDBChange 记录（模拟另一客户端推送；日志表直写走 service_role，零散收尾项第 13 条）
+    // 同时插入 AiaoRxChange 记录（模拟另一客户端推送；日志表直写走 service_role，零散收尾项第 13 条）
     await getSupabaseServiceRoleClient()
       .from('rxdb_change')
       .insert({
@@ -162,7 +162,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       todo.title = `${testPrefix}-Push Test`;
       await todo.save();
 
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
       expect(pushResult.pushed).toBeGreaterThanOrEqual(1);
 
       // 验证远程数据
@@ -181,7 +181,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       });
 
       // 本地 pull
-      const pullResult = await rxdb.syncManager.pull();
+      const pullResult = await rx.syncManager.pull();
       expect(pullResult.pulled).toBeGreaterThanOrEqual(1);
 
       // 验证本地能看到远程数据
@@ -205,7 +205,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       });
 
       // 本地 pull 获取数据
-      await rxdb.syncManager.pull();
+      await rx.syncManager.pull();
 
       // 本地修改
       const localTodo = await firstValueFrom(
@@ -233,7 +233,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       await updateRemoteData(conflictId, { title: `${testPrefix}-Remote Modified` });
 
       // 本地 pull（应该检测到远程变更）
-      const pullResult = await rxdb.syncManager.pull();
+      const pullResult = await rx.syncManager.pull();
       expect(pullResult).toBeDefined();
     });
   });
@@ -255,7 +255,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       }
 
       // 重连后 push
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
 
       // 应该推送变更
       expect(pushResult.pushed).toBeGreaterThanOrEqual(1);
@@ -283,7 +283,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       await localTodo.save();
 
       // 调用 sync()
-      const syncResult = await rxdb.syncManager.sync();
+      const syncResult = await rx.syncManager.sync();
 
       expect(syncResult).toBeDefined();
       expect(syncResult).toHaveProperty('pullResult');
@@ -303,7 +303,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       const testPrefix7 = `${testPrefix}-compact`;
 
       // 先清空之前测试的 pending changes
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 创建 Todo
       const todo = new Todo();
@@ -314,7 +314,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       await todo.remove();
 
       // Push 应该压缩掉这两个变更
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
 
       // INSERT + DELETE = 压缩后应该为 0
       expect(pushResult.compacted).toBeGreaterThanOrEqual(2);
@@ -340,7 +340,7 @@ describe('同步测试 - SQLite + Supabase', () => {
       await todo.save();
 
       // Push 应该压缩为单个 INSERT
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
 
       // 1 INSERT + 3 UPDATE = 4 原始，压缩后 = 1 INSERT
       expect(pushResult.compacted).toBeGreaterThanOrEqual(3);
@@ -360,14 +360,14 @@ describe('同步测试 - SQLite + Supabase', () => {
       const testPrefix9 = `${testPrefix}-undo`;
 
       // 清空之前的 pending changes，确保起始状态干净
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
-      const history = rxdb.versionManager.history();
+      const history = rx.versionManager.history();
       const todo = new Todo();
       todo.title = `${testPrefix9}-Undo Test`;
       await todo.save();
 
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
       expect(pushResult.pushed).toBeGreaterThanOrEqual(1);
 
       await new Promise(resolve => setTimeout(resolve, 200));
@@ -386,17 +386,17 @@ describe('同步测试 - SQLite + Supabase', () => {
       const testPrefix10 = `${testPrefix}-undo-new`;
 
       // 清空之前的 pending changes
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 获取 history API
-      const history = rxdb.versionManager.history();
+      const history = rx.versionManager.history();
       await firstValueFrom(history.undoCount$);
 
       // 创建 Todo 并 push
       const todo1 = new Todo();
       todo1.title = `${testPrefix10}-First`;
       await todo1.save();
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
       expect(pushResult.pushed).toBeGreaterThanOrEqual(1);
 
       // 等待 push 完成和 branch 更新传播

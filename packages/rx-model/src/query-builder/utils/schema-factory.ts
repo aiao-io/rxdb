@@ -1,6 +1,6 @@
 /**
  * @fileoverview Schema 工厂函数
- * 提供便捷的工厂方法从 RxDB 实体创建 SchemaParser 实例并解析字段
+ * 提供便捷的工厂方法从 AiaoRx 实体创建 SchemaParser 实例并解析字段
  */
 
 import type { EntityMetadata } from '@aiao/rx';
@@ -12,7 +12,7 @@ import { createSchemaParser, type SchemaParserOptions } from '../services/schema
  *
  * 这是一个便捷的工厂函数，封装了 SchemaParser 的创建和解析过程
  *
- * @param metadata - RxDB 实体元数据
+ * @param metadata - AiaoRx 实体元数据
  * @param options - 解析器选项
  * @returns 字段元数据数组
  *

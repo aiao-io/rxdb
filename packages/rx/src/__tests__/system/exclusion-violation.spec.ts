@@ -8,11 +8,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRxCheckViolationError, AiaoRxExclusionViolationError } from '../../AiaoRxError.js';
 import { compileCheckConstraint } from '../../entity/check-constraint.js';
 import { compileExclusionConstraint } from '../../entity/exclusion-constraint.js';
 import { EntityMetadataOptions, PropertyType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import { RxDBCheckViolationError, RxDBExclusionViolationError } from '../../RxDBError.js';
 import {
   EXCLUSION_VIOLATION_MESSAGE_PREFIX,
   parseExclusionViolation,
@@ -117,8 +117,8 @@ describe('toExclusionViolationError', () => {
       ['120', '200', '100', '136']
     ]);
     const cause = new Error(`${EXCLUSION_VIOLATION_MESSAGE_PREFIX}${constraintName}:${payload}`);
-    const error = toExclusionViolationError(cause, metadata) as RxDBExclusionViolationError;
-    expect(error).toBeInstanceOf(RxDBExclusionViolationError);
+    const error = toExclusionViolationError(cause, metadata) as AiaoRxExclusionViolationError;
+    expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
     expect(error.entity).toBe('Occurrence');
     expect(error.constraint).toBe(constraintName);
     expect(error.cause).toBe(cause);
@@ -140,8 +140,8 @@ describe('toExclusionViolationError', () => {
     const error = toExclusionViolationError(
       pgError({ code: '23P01', constraint: constraintName, detail: PG_DETAIL }),
       metadata
-    ) as RxDBExclusionViolationError;
-    expect(error).toBeInstanceOf(RxDBExclusionViolationError);
+    ) as AiaoRxExclusionViolationError;
+    expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
     expect(error.ranges).toEqual([
       {
         from: 'effectiveFrom',
@@ -159,7 +159,7 @@ describe('toExclusionViolationError', () => {
     const cause = new Error(
       `${EXCLUSION_VIOLATION_MESSAGE_PREFIX}${serialConstraintName}:${JSON.stringify([[big, null, '1', big]])}`
     );
-    const error = toExclusionViolationError(cause, metadata) as RxDBExclusionViolationError;
+    const error = toExclusionViolationError(cause, metadata) as AiaoRxExclusionViolationError;
     expect(error.ranges[0].incoming).toEqual([9007199254740993n, null]);
     expect(error.ranges[0].existing).toEqual([1n, 9007199254740993n]);
   });
@@ -168,8 +168,8 @@ describe('toExclusionViolationError', () => {
     const error = toExclusionViolationError(
       new Error(`conflicting key value violates exclusion constraint "${constraintName}"`),
       metadata
-    ) as RxDBExclusionViolationError;
-    expect(error).toBeInstanceOf(RxDBExclusionViolationError);
+    ) as AiaoRxExclusionViolationError;
+    expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
     expect(error.constraint).toBe(constraintName);
     expect(error.ranges).toEqual([]);
     expect(error.message).toContain('did not report the conflicting key');
@@ -180,8 +180,8 @@ describe('toExclusionViolationError', () => {
       const error = toExclusionViolationError(
         new Error(`${EXCLUSION_VIOLATION_MESSAGE_PREFIX}${constraintName}:${payload}`),
         metadata
-      ) as RxDBExclusionViolationError;
-      expect(error).toBeInstanceOf(RxDBExclusionViolationError);
+      ) as AiaoRxExclusionViolationError;
+      expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
       expect(error.ranges).toEqual([]);
     }
   });
@@ -195,7 +195,7 @@ describe('toExclusionViolationError', () => {
 });
 
 describe('toStorageConstraintViolationError', () => {
-  it('CHECK 违约归 RxDBCheckViolationError，排他违约归 RxDBExclusionViolationError，其余原样', () => {
+  it('CHECK 违约归 AiaoRxCheckViolationError，排他违约归 AiaoRxExclusionViolationError，其余原样', () => {
     const checkName = compileCheckConstraint(metadata, metadata.checkMap.get('unit_order')!).name;
     const checkError = toStorageConstraintViolationError(
       Object.assign(new Error(`new row for relation "Occurrence" violates check constraint "${checkName}"`), {
@@ -203,8 +203,8 @@ describe('toStorageConstraintViolationError', () => {
       }),
       metadata,
       [{ unitFrom: 3, unitTo: 2 }]
-    ) as RxDBCheckViolationError;
-    expect(checkError).toBeInstanceOf(RxDBCheckViolationError);
+    ) as AiaoRxCheckViolationError;
+    expect(checkError).toBeInstanceOf(AiaoRxCheckViolationError);
     expect(checkError.constraint).toBe(checkName);
 
     const exclusion = toStorageConstraintViolationError(
@@ -212,7 +212,7 @@ describe('toStorageConstraintViolationError', () => {
       metadata,
       []
     );
-    expect(exclusion).toBeInstanceOf(RxDBExclusionViolationError);
+    expect(exclusion).toBeInstanceOf(AiaoRxExclusionViolationError);
 
     const other = new Error('disk I/O error');
     expect(toStorageConstraintViolationError(other, metadata, [])).toBe(other);

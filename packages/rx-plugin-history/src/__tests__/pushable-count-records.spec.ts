@@ -5,27 +5,27 @@
  * Push 上的待推数也该是 1，不是 10。
  */
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SyncType,
   WorktreeTableSet,
-  type CountOptions,
-  type RxDB,
-  type RxDBChangeRuleGroup
+  type AiaoRx,
+  type AiaoRxChangeRuleGroup,
+  type CountOptions
 } from '@aiao/rx';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { buildPendingPushWhere, updatePushableCount, type UndoRedoApplyHost } from '../undo-redo-apply.js';
 import { User } from './fixtures/test-entities.js';
 
-type ChangeCountOptions = CountOptions<typeof RxDBChange, RxDBChangeRuleGroup>;
+type ChangeCountOptions = CountOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup>;
 
 /** 计数查询按 `groupBy` 区分：分组计数给事务数，普通计数给不在事务里的变更数 */
 const createHost = (counts: { standalone: number; transactions: number }) => {
   const count = vi.fn((options: ChangeCountOptions) => of(options.groupBy ? counts.transactions : counts.standalone));
-  const rxdb = {
+  const rx = {
     config: { entities: [User] },
     entitySync: createEntitySyncResolver({
       type: SyncType.Full,
@@ -35,18 +35,18 @@ const createHost = (counts: { standalone: number; transactions: number }) => {
     connected$: of(true),
     worktreeTableSet: WorktreeTableSet.MAIN,
     localAdapter$: of({
-      getRepository: vi.fn((entity: unknown) => (entity === RxDBSync ? { find: vi.fn(async () => []) } : null))
+      getRepository: vi.fn((entity: unknown) => (entity === AiaoRxSync ? { find: vi.fn(async () => []) } : null))
     }),
     entityManager: {
       getRepository: vi.fn((entity: unknown) => {
-        if (entity === RxDBBranch) return { findOne: vi.fn(() => of({ id: 'main', activated: true })) };
-        if (entity === RxDBChange) return { count };
+        if (entity === AiaoRxBranch) return { findOne: vi.fn(() => of({ id: 'main', activated: true })) };
+        if (entity === AiaoRxChange) return { count };
         return null;
       })
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const host = {
-    rxdb,
+    rx,
     destroyed: false,
     pushableGeneration: 0,
     pushableCount$: new BehaviorSubject(0),
@@ -80,7 +80,7 @@ describe('updatePushableCount：按记录数', () => {
     expect(count).toHaveBeenCalledTimes(2);
     const grouped = count.mock.calls.map(([options]) => options).find(options => options.groupBy);
     expect(grouped?.groupBy).toEqual(['transactionId']);
-    const [pending] = grouped!.where.rules as RxDBChangeRuleGroup[];
+    const [pending] = grouped!.where.rules as AiaoRxChangeRuleGroup[];
     expect(pending.rules).toContainEqual({ field: 'branchId', operator: '=', value: 'main' });
     expect(pending.rules).toContainEqual({ field: 'revertChangeId', operator: '=', value: null });
     expect(pending.rules).toContainEqual({ field: 'remoteId', operator: '=', value: null });
@@ -89,13 +89,13 @@ describe('updatePushableCount：按记录数', () => {
 });
 
 describe('buildPendingPushWhere（US-317：计数与清单共用的待推条件）', () => {
-  const rxdbOf = (host: UndoRedoApplyHost, overrides: Record<string, unknown>) =>
-    ({ ...host.rxdb, ...overrides }) as unknown as RxDB;
+  const rxOf = (host: UndoRedoApplyHost, overrides: Record<string, unknown>) =>
+    ({ ...host.rx, ...overrides }) as unknown as AiaoRx;
 
   it('连着、挂在主检出位、有可推送的仓库：给出分支、未回滚、未推送与仓库规则', async () => {
     const { host } = createHost({ standalone: 0, transactions: 0 });
 
-    const where = await buildPendingPushWhere(host.rxdb);
+    const where = await buildPendingPushWhere(host.rx);
 
     expect(where?.rules).toContainEqual({ field: 'branchId', operator: '=', value: 'main' });
     expect(where?.rules).toContainEqual(expect.objectContaining({ combinator: 'or' }));
@@ -104,10 +104,10 @@ describe('buildPendingPushWhere（US-317：计数与清单共用的待推条件�
   it('没连上、挂在可写检出位上、或没有可推送的仓库时为 null（待推为空）', async () => {
     const { host } = createHost({ standalone: 0, transactions: 0 });
 
-    await expect(buildPendingPushWhere(rxdbOf(host, { connected$: of(false) }))).resolves.toBeNull();
+    await expect(buildPendingPushWhere(rxOf(host, { connected$: of(false) }))).resolves.toBeNull();
     await expect(
-      buildPendingPushWhere(rxdbOf(host, { worktreeTableSet: { ...WorktreeTableSet.MAIN, isMain: false } }))
+      buildPendingPushWhere(rxOf(host, { worktreeTableSet: { ...WorktreeTableSet.MAIN, isMain: false } }))
     ).resolves.toBeNull();
-    await expect(buildPendingPushWhere(rxdbOf(host, { config: { entities: [] } }))).resolves.toBeNull();
+    await expect(buildPendingPushWhere(rxOf(host, { config: { entities: [] } }))).resolves.toBeNull();
   });
 });

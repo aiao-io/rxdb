@@ -12,7 +12,7 @@ import {
   getKeyValuePreciseType,
   getPropertyTypeConfig,
   KEY_VALUE_TYPE
-} from '../core/RxDBClientGenerator.utils.js';
+} from '../core/AiaoRxClientGenerator.utils.js';
 import type {
   AddedInterface,
   OptionalKind,
@@ -45,12 +45,12 @@ export const generateEntityProperties = ({
   classProperties,
   metadata,
   file,
-  rxdbNamedImports
+  rxNamedImports
 }: {
   metadata: EntityMetadata;
   file: SourceFile;
   classProperties: OptionalKind<PropertyDeclarationStructure>[];
-  rxdbNamedImports: Set<string>;
+  rxNamedImports: Set<string>;
 }): AddedInterface => {
   // 构造函数接口
   const initDataInterface = file.addInterface({
@@ -89,12 +89,12 @@ export const generateEntityProperties = ({
 
     switch (config.type) {
       case 'UUID':
-        rxdbNamedImports.add('UUID');
+        rxNamedImports.add('UUID');
         break;
     }
     // 空 schema 的 keyValue 声明成核心的 `KeyValue`（可空时是 `KeyValue | null`），要随 `@aiao/rx` 导入
     if (property.type === PropertyType.keyValue && getKeyValuePreciseType(property, metadata) === KEY_VALUE_TYPE) {
-      rxdbNamedImports.add(KEY_VALUE_TYPE);
+      rxNamedImports.add(KEY_VALUE_TYPE);
     }
 
     // 计算属性不添加到初始化接口中

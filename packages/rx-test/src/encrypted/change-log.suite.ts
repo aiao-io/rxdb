@@ -73,7 +73,7 @@ export function runChangeLogSuite(options: EncryptedCrudSuiteOptions): void {
 
   describe(`Encrypted change log [${factory.name}]`, () => {
     let adapter: EncryptedTestAdapter;
-    // 绑到 fixture 自己的 id 类型：`RxDBEntityId` 是 `string | number | bigint` 的并集，
+    // 绑到 fixture 自己的 id 类型：`AiaoRxEntityId` 是 `string | number | bigint` 的并集，
     // 比 `EntityBase` 默认的 `UUID` 宽，拿它当局部变量类型会在 `get()` 处报不可赋值。
     let userId: EncryptedAuditedUser['id'];
 
@@ -99,14 +99,14 @@ export function runChangeLogSuite(options: EncryptedCrudSuiteOptions): void {
     });
 
     afterAll(async () => {
-      if (adapter) await adapter.rxdb.disconnectAll();
+      if (adapter) await adapter.rx.disconnectAll();
     });
 
     // 前提用例。它挡的是本套件自己最可能的失效方式：fixture 的 `log` 被改回 false，
     // 或者 adapter 不再为该实体写历史 —— 那样下面的扫描会扫一张空表并「通过」，
     // 而这正是 RXT-018 描述的那个缺陷本身。写在扫描之前，先证明有东西可扫。
     it('the audited fixture actually produces change log rows (RXT-018 前提)', async () => {
-      // 按 `entity` 计数、而不是按 `entityId` 等值查：`entityId` 落盘时是 RxDBEntityId 的
+      // 按 `entity` 计数、而不是按 `entityId` 等值查：`entityId` 落盘时是 AiaoRxEntityId 的
       // 编解码信封（`__rxdb_change_id__:{...,"value":"<uuid>"}`），拿裸 UUID 去比永远为 0 ——
       // 那是查询写错，不是「没有历史」，两者的失败信号长得一模一样。
       const result = await adapter.query(`SELECT COUNT(*) AS c FROM ${changeTableName} WHERE entity = ?`, [
@@ -132,14 +132,14 @@ export function runChangeLogSuite(options: EncryptedCrudSuiteOptions): void {
       expect(updated.tags).toEqual([SENTINEL_API, 'updated']);
       expect(updated.scores).toEqual([SENTINEL_NUMBER_ARRAY, 2]);
 
-      await adapter.rxdb.versionManager.history().undo();
+      await adapter.rx.versionManager.history().undo();
       const undone = await firstValueFrom(EncryptedAuditedUser.get(userId));
       expect(undone.metadata).toEqual({ hidden: SENTINEL_JSON });
       expect(undone.tags).toEqual([SENTINEL_API, 'initial']);
       expect(undone.scores).toEqual([SENTINEL_NUMBER_ARRAY, 1]);
       await expectNoPlaintext(adapter);
 
-      await adapter.rxdb.versionManager.history().redo();
+      await adapter.rx.versionManager.history().redo();
       const redone = await firstValueFrom(EncryptedAuditedUser.get(userId));
       expect(redone.metadata).toEqual({ hidden: SENTINEL_JSON, version: 2 });
       expect(redone.tags).toEqual([SENTINEL_API, 'updated']);

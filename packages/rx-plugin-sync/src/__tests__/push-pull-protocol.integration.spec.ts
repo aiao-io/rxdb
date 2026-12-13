@@ -1,15 +1,15 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  type AiaoRxEvent,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   createEntitySyncResolver,
+  type IAiaoRxChange,
   type IRepository,
-  type IRxDBChange,
   type RemoteChange,
   type RemoteMergeResult,
   type RuleGroup,
-  RxDBBranch,
-  RxDBChange,
-  type RxDBEvent,
-  RxDBPartialSyncError,
-  RxDBSync,
   type SwitchVersionActions,
   SyncType,
   type UUID,
@@ -30,11 +30,11 @@ import { createTransactionStub } from './fixtures/transaction-executor-stub.js';
 type LegacyMergeChanges = (
   actions: SwitchVersionActions,
   branchId?: string,
-  changes?: IRxDBChange[]
+  changes?: IAiaoRxChange[]
 ) => Promise<RemoteMergeResult>;
 type LocalMergeChanges = (
   actions: SwitchVersionActions,
-  localChanges?: Omit<RxDBChange, 'id'>[],
+  localChanges?: Omit<AiaoRxChange, 'id'>[],
   disableTriggers?: boolean
 ) => Promise<number | void>;
 type PullChanges = (
@@ -74,9 +74,9 @@ function queryRules(options: unknown): QueryRule[] {
   });
 }
 
-function matchesRules(change: RxDBChange, rules: QueryRule[]): boolean {
+function matchesRules(change: AiaoRxChange, rules: QueryRule[]): boolean {
   return rules.every(rule => {
-    const value = change[rule.field as keyof RxDBChange];
+    const value = change[rule.field as keyof AiaoRxChange];
     if (rule.operator === '=') return value === rule.value;
     if (rule.operator === '>') return typeof value === 'number' && typeof rule.value === 'number' && value > rule.value;
     if (rule.operator === '<=')
@@ -86,8 +86,8 @@ function matchesRules(change: RxDBChange, rules: QueryRule[]): boolean {
   });
 }
 
-function createSyncRecord(): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   record.id = 'public:User:main';
   record.namespace = 'public';
   record.entity = 'User';
@@ -109,7 +109,7 @@ function entityIdFor(id: number): UUID {
 
 function createProtocolHarness() {
   const clientId = 'protocol-client';
-  const localChanges: RxDBChange[] = [];
+  const localChanges: AiaoRxChange[] = [];
   const remoteChanges: RemoteChange[] = [];
   const remoteIdsByLocalId = new Map<number, number>();
   const mergeAttempts: number[][] = [];
@@ -121,31 +121,31 @@ function createProtocolHarness() {
 
   const syncRepository = {
     find: vi.fn(async () => [syncRecord]),
-    create: vi.fn(async (record: RxDBSync) => record),
-    update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => {
+    create: vi.fn(async (record: AiaoRxSync) => record),
+    update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => {
       Object.assign(record, patch);
       return record;
     })
-  } as unknown as IRepository<typeof RxDBSync>;
+  } as unknown as IRepository<typeof AiaoRxSync>;
 
-  const changeUpdate = vi.fn(async (change: RxDBChange, patch: Partial<RxDBChange>) => {
+  const changeUpdate = vi.fn(async (change: AiaoRxChange, patch: Partial<AiaoRxChange>) => {
     Object.assign(change, patch);
     return change;
   });
   const changeRepository = {
     find: vi.fn(async (options?: unknown) => localChanges.filter(change => matchesRules(change, queryRules(options)))),
     update: changeUpdate
-  } as unknown as IRepository<typeof RxDBChange>;
+  } as unknown as IRepository<typeof AiaoRxChange>;
 
-  const saveMany = vi.fn(async (changes: RxDBChange[]) => changes);
+  const saveMany = vi.fn(async (changes: AiaoRxChange[]) => changes);
   const localMergeChanges = vi.fn<LocalMergeChanges>(async () => undefined);
-  // 当前分支的解析自 US-025 阶段 C 起由核心经 `rxdb.localAdapter$` 查 `activated = true`，
+  // 当前分支的解析自 US-025 阶段 C 起由核心经 `rx.localAdapter$` 查 `activated = true`，
   // 不再走 `SyncManager.getCurrentBranch()` —— 所以本地适配器得答得出分支表。
   const branchRepository = createBranchRepositoryStub();
   const localGetRepository = vi.fn((EntityType: unknown) => {
-    if (EntityType === RxDBSync) return syncRepository;
-    if (EntityType === RxDBChange) return changeRepository;
-    if (EntityType === RxDBBranch) return branchRepository;
+    if (EntityType === AiaoRxSync) return syncRepository;
+    if (EntityType === AiaoRxChange) return changeRepository;
+    if (EntityType === AiaoRxBranch) return branchRepository;
     throw new Error('Unexpected local repository request');
   });
   const localAdapter = {
@@ -213,12 +213,12 @@ function createProtocolHarness() {
       .slice(0, limit)
   );
   const remoteAdapter = { mergeChanges, pullChanges };
-  const dispatchEvent = vi.fn<(event: RxDBEvent) => void>();
+  const dispatchEvent = vi.fn<(event: AiaoRxEvent) => void>();
   // 落库之前的远端身份核对；本文件只测推拉协议，按记录比对的本体在 remote-backend.spec.ts
   const verifyRemoteBackend = vi.fn<() => Promise<void>>(async () => undefined);
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver({
         type: SyncType.Full,
         local: { adapter: 'local' },
@@ -247,10 +247,10 @@ function createProtocolHarness() {
     verifyRemoteBackend
   } as unknown as SyncManager;
 
-  const localCreate = (name: string): RxDBChange => {
+  const localCreate = (name: string): AiaoRxChange => {
     const id = nextLocalId++;
     const entityId = entityIdFor(id);
-    const change = Object.create(RxDBChange.prototype) as RxDBChange;
+    const change = Object.create(AiaoRxChange.prototype) as AiaoRxChange;
     change.id = id;
     change.namespace = 'public';
     change.entity = 'User';
@@ -362,9 +362,9 @@ describe('push/pull protocol integration', () => {
       includeRelated: false
     }).catch((caught: unknown) => caught);
 
-    // 首批已经落到远端且不会回滚，进度随 RxDBPartialSyncError 交出去
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
-    const partial = thrown as RxDBPartialSyncError<PushRepositoryResult>;
+    // 首批已经落到远端且不会回滚，进度随 AiaoRxPartialSyncError 交出去
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
+    const partial = thrown as AiaoRxPartialSyncError<PushRepositoryResult>;
     expect(partial.cause).toBe(error);
     expect(partial.result).toMatchObject({
       success: false,
@@ -412,13 +412,16 @@ describe('push/pull protocol integration', () => {
     const commitError = new Error('local commit failed');
     harness.saveMany.mockRejectedValueOnce(commitError);
 
-    // 本地事务失败：抛错而不是 resolve 出 success:false；远端已应用的两条随 RxDBPartialSyncError 交出去
+    // 本地事务失败：抛错而不是 resolve 出 success:false；远端已应用的两条随 AiaoRxPartialSyncError 交出去
     const thrown = await pushRepository(harness.vm, 'public', 'User', { includeRelated: false }).catch(
       (error: unknown) => error
     );
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
-    expect((thrown as RxDBPartialSyncError<PushRepositoryResult>).cause).toBe(commitError);
-    expect((thrown as RxDBPartialSyncError<PushRepositoryResult>).result).toMatchObject({ success: false, pushed: 2 });
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
+    expect((thrown as AiaoRxPartialSyncError<PushRepositoryResult>).cause).toBe(commitError);
+    expect((thrown as AiaoRxPartialSyncError<PushRepositoryResult>).result).toMatchObject({
+      success: false,
+      pushed: 2
+    });
 
     // 远端确实写进去了——故障点在这之后
     expect(harness.remoteChanges.map(change => change.localId)).toEqual([1, 2]);
@@ -454,8 +457,8 @@ describe('push/pull protocol integration', () => {
       push: { includeRelated: false }
     }).catch((error: unknown) => error);
 
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
-    const partial = thrown as RxDBPartialSyncError<SyncRepositoryResult>;
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
+    const partial = thrown as AiaoRxPartialSyncError<SyncRepositoryResult>;
     expect(partial.cause).toBe(mismatch);
     expect(partial.result.pushResult).toMatchObject({ success: false, pushed: 1 });
     expect(harness.remoteChanges.map(remote => remote.localId)).toEqual([change.id]);

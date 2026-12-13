@@ -112,7 +112,7 @@ function data_error_options(error: PostgrestErrorBody | null): SupabaseDataError
 /**
  * 把一次失败的 PostgREST 往返上报给可达性判定，并返回该抛的错误。
  *
- * @param reachability - 可达性监视器，通常是 `rxdb.reachability`
+ * @param reachability - 可达性监视器，通常是 `rx.reachability`
  * @param response - PostgREST 响应中的 `error` 与 `status`
  * @param errorMessage - 消息前缀，例如 `'Failed to check table existence'`
  * @returns 该抛的错误；调用点写成 `throw settle_postgrest_failure(...)`
@@ -142,7 +142,7 @@ export function settle_postgrest_failure(
 /**
  * 结算一次 PostgREST 往返：上报结局，成功放行，失败抛出。
  *
- * @param reachability - 可达性监视器，通常是 `rxdb.reachability`
+ * @param reachability - 可达性监视器，通常是 `rx.reachability`
  * @param response - PostgREST 响应中的 `error` 与 `status`
  * @param errorMessage - 失败时的消息前缀，例如 `'Failed to find entities'`
  * @throws `NetworkOfflineError` 连不上远端（分类见 {@link classify_postgrest_error}）
@@ -155,7 +155,7 @@ export function settle_postgrest_failure(
  * @example
  * ```typescript
  * const { data, error, status } = await query;
- * assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to find entities');
+ * assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to find entities');
  * // 走到这里就是成功，data 可用
  * ```
  */

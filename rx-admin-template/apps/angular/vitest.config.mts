@@ -26,7 +26,7 @@ export default defineConfig({
     name: 'rx-admin-template-angular',
     watch: false,
     globals: true,
-    // 插件默认把池切到 vmThreads，该池拿不到 Node 的 BroadcastChannel，RxDB 的多标签网关会初始化失败。
+    // 插件默认把池切到 vmThreads，该池拿不到 Node 的 BroadcastChannel，AiaoRx 的多标签网关会初始化失败。
     pool: 'forks',
     environment: 'happy-dom',
     include: ['src/**/*.{test,spec}.{ts,tsx}'],

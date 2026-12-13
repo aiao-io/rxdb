@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata } from '@aiao/rx';
 import { deriveCreateCapability, deriveEntityCapabilities, deriveRowCapabilities } from '@aiao/rx-model/headless';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { computed, inject, Injectable, signal } from '@angular/core';
@@ -34,14 +34,14 @@ type Scoped = Pick<CatalogItem, 'tenantId'>;
  */
 @Injectable()
 export class CatalogLocalWrites {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #session = inject(DemoSession);
   readonly #remote = inject(CatalogRemoteState);
   readonly #toasts = inject(Toasts);
   readonly #busy = signal(false);
   readonly #error = signal<string | null>(null);
   /** 能力派生的上下文：引擎的授权快照 */
-  readonly #context = computed(() => ({ readOnly: this.#rxdb.readOnly, grants: this.#remote.$grantSnapshot() }));
+  readonly #context = computed(() => ({ readOnly: this.#rx.readOnly, grants: this.#remote.$grantSnapshot() }));
 
   /** 正在写本机 */
   readonly $busy = this.#busy.asReadonly();
@@ -87,7 +87,7 @@ export class CatalogLocalWrites {
 
   create(draft: CatalogItemDraft): Promise<void> {
     return this.#run(`「${draft.name}」已在本机新建`, () =>
-      this.#rxdb.entityManager.instantiate(CatalogItem, { ...draft }).save()
+      this.#rx.entityManager.instantiate(CatalogItem, { ...draft }).save()
     );
   }
 

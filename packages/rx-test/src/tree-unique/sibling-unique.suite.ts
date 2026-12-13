@@ -143,7 +143,7 @@ export function runTreeSiblingUniqueSuite(options: TreeSiblingUniqueSuiteOptions
       const first = await saveFile({ name: 'keeper', type: 'file', extension: '.txt' });
       await expect(saveFile({ name: 'keeper', type: 'file', extension: '.txt' })).rejects.toThrow();
 
-      database.rxdb.entityManager.cleanAllCache();
+      database.rx.entityManager.cleanAllCache();
       const reread = await firstValueFrom(TreeFile.get(first.id));
       expect(reread?.name).toBe('keeper');
       expect(await database.countRows(TreeFile)).toBe(1);

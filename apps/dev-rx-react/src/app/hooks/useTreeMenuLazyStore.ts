@@ -1,4 +1,4 @@
-import { RxDB, type RxDBEntityId, UUID } from '@aiao/rx';
+import { AiaoRx, type AiaoRxEntityId, UUID } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom, type Observable } from 'rxjs';
@@ -28,7 +28,7 @@ export const menuLargeTreeSource: TreeMenuLazySource = {
  * 模块级导出而非挂在 store 返回值上：页面的重命名冲突检测与删除都按需调它，
  * 而 store 返回的是每次 render 都换新的对象字面量，经它取会把页面的 useCallback 链打脏（P2-7）。
  */
-export const fetchMenuChildren = (parentId: RxDBEntityId | null): Promise<SortableMenuLarge[]> =>
+export const fetchMenuChildren = (parentId: AiaoRxEntityId | null): Promise<SortableMenuLarge[]> =>
   firstValueFrom(
     SortableMenuLarge.findAll({
       where: byParent(parentId)
@@ -43,7 +43,7 @@ export interface TreeMenuLazyNode {
   isLoading: boolean;
 }
 
-export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
+export function useTreeMenuLazyStore(rx: AiaoRx, source: TreeMenuLazySource) {
   const [nodesMap, setNodesMap] = useState<Map<string, SortableMenuLarge>>(new Map());
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
@@ -273,7 +273,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
     // 只赋业务字段：排序键由引擎在保存事务里追加到根节点组的末尾
     const result = await runWrite('新建', async () => {
       const menu = new SortableMenuLarge({ title });
-      await rxdb.entityManager.save(menu);
+      await rx.entityManager.save(menu);
 
       // Update local state
       setNodesMap(prev => new Map(prev).set(menu.id, menu));
@@ -286,7 +286,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
     const result = await runWrite('新建', async () => {
       const menu = new SortableMenuLarge({ title });
       menu.parentId = parent.id;
-      await rxdb.entityManager.save(menu);
+      await rx.entityManager.save(menu);
 
       setNodesMap(prev => new Map(prev).set(menu.id, menu));
       if (!expandedIds.has(parent.id)) {
@@ -334,7 +334,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
       // 不传 level 即不限深度，整棵子树一次取回
       const descendants = await firstValueFrom(SortableMenuLarge.findDescendants({ entityId: selected.id }));
       const menusToRemove = collectSubtreePostOrder(selected, [selected, ...descendants]);
-      await rxdb.entityManager.removeMany(menusToRemove);
+      await rx.entityManager.removeMany(menusToRemove);
     });
     // 成败都关闭对话框：失败时页内提示不被模态框挡住（三端同一行为）
     setMenuToDelete(null);
@@ -347,7 +347,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
     // 子节点取自库（折叠节点的子节点没加载），与被删节点同一事务提交
     await runWrite('删除并提升子节点', async () => {
       const children = await fetchMenuChildren(selected.id);
-      await promoteChildrenAndRemove(rxdb, selected, children);
+      await promoteChildrenAndRemove(rx, selected, children);
     });
     // 成败都关闭对话框：失败时页内提示不被模态框挡住（三端同一行为）
     setMenuToDelete(null);
@@ -465,7 +465,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
   // 批量添加菜单：整批一次 `saveMany`，不读任何已有节点——排序键由引擎按父节点分组追加到各组末尾。
   const addManyMenus = async (count: number) => {
     const result = await runWrite('批量添加', () =>
-      rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge))
+      rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge))
     );
     // 写入期间页面已卸载：不再重建订阅，否则没人退订
     if (!result.ok || !mountedRef.current) return;
@@ -508,7 +508,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
           throw new Error('批量删除没有推进：仍有菜单未被删除');
         }
         lastBatchHeadId = batch[0].id;
-        await rxdb.entityManager.removeMany(batch);
+        await rx.entityManager.removeMany(batch);
       }
     });
   };
@@ -518,7 +518,7 @@ export function useTreeMenuLazyStore(rxdb: RxDB, source: TreeMenuLazySource) {
    * 拖放的前后放置从这里换算邻居（`useDragDrop` 的 `getGroupIds`）；可见的目标其所在组必然已加载。
    */
   const getGroupIds = useCallback(
-    (parentId: RxDBEntityId | null): readonly RxDBEntityId[] => {
+    (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] => {
       if (parentId === null) return rootIds;
       const childIds = childrenMap.get(parentId as string);
       if (!childIds) throw new Error(`父节点 ${String(parentId)} 的子节点尚未加载`);

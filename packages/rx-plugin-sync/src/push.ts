@@ -1,8 +1,8 @@
 import {
+  AiaoRxError,
+  AiaoRxPartialSyncError,
   PushOptions,
   PushResult,
-  RxDBError,
-  RxDBPartialSyncError,
   SyncBeginEvent,
   SyncCompleteEvent,
   SyncErrorEvent
@@ -22,16 +22,16 @@ import type { SyncManager } from './SyncManager.js';
  * @returns Push 结果
  */
 export async function push(sm: SyncManager, options?: PushOptions): Promise<PushResult> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 验证远程适配器配置
-  const remoteAdapterName = rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) {
-    throw new RxDBError('Remote adapter not configured.');
+    throw new AiaoRxError('Remote adapter not configured.');
   }
 
   // 触发同步开始事件
-  rxdb.dispatchEvent(new SyncBeginEvent('push'));
+  rx.dispatchEvent(new SyncBeginEvent('push'));
 
   try {
     // 先同步分支数据到远程（确保远程有该分支后再推送实体数据）
@@ -62,7 +62,7 @@ export async function push(sm: SyncManager, options?: PushOptions): Promise<Push
     };
 
     for (const result of bulkResult.results) {
-      // 失败仓库自己已提交的进度也要累加 —— 它藏在 `RxDBPartialSyncError.result` 里，
+      // 失败仓库自己已提交的进度也要累加 —— 它藏在 `AiaoRxPartialSyncError.result` 里，
       // 被 bulkSync 原样挂在 `result.result` 上（见 syncSingleRepository）。
       // 与 pull.ts 同口径。
       const repoResult = result.result?.pushResult;
@@ -80,11 +80,11 @@ export async function push(sm: SyncManager, options?: PushOptions): Promise<Push
       // `originalCount = pushed + failed + rejected + compacted`。失败结构化保留在 failures 里。
       const failure =
         result.error ??
-        new RxDBError(`Repository push failed: ${result.repository.namespace}:${result.repository.entity}`);
+        new AiaoRxError(`Repository push failed: ${result.repository.namespace}:${result.repository.entity}`);
       pushResult.failures.push({
         repository: result.repository,
         // 嵌套的 partial error 解包成根因，避免调用方拿到「错误里套错误」（与 pull.ts 同口径）
-        error: failure instanceof RxDBPartialSyncError ? failure.cause : failure
+        error: failure instanceof AiaoRxPartialSyncError ? failure.cause : failure
       });
     }
 
@@ -95,12 +95,12 @@ export async function push(sm: SyncManager, options?: PushOptions): Promise<Push
     }
 
     // 触发同步完成事件
-    rxdb.dispatchEvent(new SyncCompleteEvent('push', pushResult));
+    rx.dispatchEvent(new SyncCompleteEvent('push', pushResult));
 
     return pushResult;
   } catch (error) {
     // 触发同步错误事件
-    rxdb.dispatchEvent(new SyncErrorEvent('push', error as Error));
+    rx.dispatchEvent(new SyncErrorEvent('push', error as Error));
     throw error;
   }
 }

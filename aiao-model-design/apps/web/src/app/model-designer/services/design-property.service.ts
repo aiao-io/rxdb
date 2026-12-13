@@ -1,4 +1,4 @@
-import { RxDB, type UUID } from '@aiao/rx';
+import { AiaoRx, type UUID } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { computed, inject, Injectable, Injector, type Signal } from '@angular/core';
 import { KEYVALUE_SUB_TYPES, type PropertyType } from '../constants';
@@ -16,7 +16,7 @@ import { firstQueryError } from './lazy-query';
  */
 @Injectable()
 export class DesignPropertyService {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #injector = inject(Injector);
   readonly #entityService = inject(DesignEntityService);
   readonly #propertiesQuery = useFindAll(DesignProperty, {
@@ -130,7 +130,7 @@ export class DesignPropertyService {
       }
 
       try {
-        await this.#rxdb.entityManager.mutations({
+        await this.#rx.entityManager.mutations({
           create: new Map(),
           update: updateMap,
           remove: removeMap
@@ -177,7 +177,7 @@ export class DesignPropertyService {
     if (!toUpdate.size) return;
     const updateMap = new Map([[DesignProperty, toUpdate]]);
     try {
-      await this.#rxdb.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
+      await this.#rx.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
     } catch (e) {
       for (const [prop, prev] of prevMap) Object.assign(prop, prev);
       throw e;
@@ -230,7 +230,7 @@ export class DesignPropertyService {
     if (indexesToRemove.size > 0) removeMap.set(DesignIndex, indexesToRemove);
     if (indexesToUpdate.size > 0) updateMap.set(DesignIndex, indexesToUpdate);
 
-    await this.#rxdb.entityManager.mutations({
+    await this.#rx.entityManager.mutations({
       create: new Map(),
       update: updateMap,
       remove: removeMap

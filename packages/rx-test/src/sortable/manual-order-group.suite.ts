@@ -63,10 +63,10 @@ const expectReason = async (write: Promise<unknown>, reason: SortOrderError['rea
  * @param database - 外层 `beforeEach` 建好的当前用例数据库
  */
 export function describeManualOrderGroups(database: () => ManualOrderSuiteDatabase): void {
-  const rxdb = () => database().rxdb;
-  const localAdapter = () => firstValueFrom(rxdb().localAdapter$);
-  const items = () => rxdb().entityManager.getRepository(SortableListItem);
-  const todos = () => rxdb().entityManager.getRepository(SortableTodo);
+  const rx = () => database().rx;
+  const localAdapter = () => firstValueFrom(rx().localAdapter$);
+  const items = () => rx().entityManager.getRepository(SortableListItem);
+  const todos = () => rx().entityManager.getRepository(SortableTodo);
 
   describe('分组：可空外键 listId（AC#13～15）', () => {
     let lists: Record<ListKey, SortableList>;
@@ -86,7 +86,7 @@ export function describeManualOrderGroups(database: () => ManualOrderSuiteDataba
 
     /** 库里的真实键，按默认排序：清掉实体缓存后从适配器直接读 */
     const readStored = async (): Promise<StoredItem[]> => {
-      rxdb().entityManager.cleanAllCache();
+      rx().entityManager.cleanAllCache();
       const adapter = await localAdapter();
       const rows = await adapter.getRepository(SortableListItem).find({ where: ALL, orderBy: [...ITEM_ORDER_BY] });
       return rows.map(row => [row.title, listKeyOf(row.listId), row.sortOrder]);
@@ -127,7 +127,7 @@ export function describeManualOrderGroups(database: () => ManualOrderSuiteDataba
       const expected = titles(Object.values(seeded).sort(byGroupThenKey));
       expect(expected.slice(0, 2)).toEqual(['n0', 'n1']);
       expect(titles(await findAll())).toEqual(expected);
-      rxdb().entityManager.cleanAllCache();
+      rx().entityManager.cleanAllCache();
       expect(titles(await findAll())).toEqual(expected);
     });
 
@@ -149,7 +149,7 @@ export function describeManualOrderGroups(database: () => ManualOrderSuiteDataba
       await items().create(item('A2', 'A'));
       await item('n2', null).save();
       await items().create(item('C0', 'C'));
-      await rxdb().entityManager.saveMany([
+      await rx().entityManager.saveMany([
         item('A3', 'A'),
         item('B2', 'B'),
         item('n3', null),
@@ -244,7 +244,7 @@ export function describeManualOrderGroups(database: () => ManualOrderSuiteDataba
     };
 
     const readStored = async (): Promise<StoredTodo[]> => {
-      rxdb().entityManager.cleanAllCache();
+      rx().entityManager.cleanAllCache();
       const adapter = await localAdapter();
       const rows = await adapter.getRepository(SortableTodo).find({ where: ALL, orderBy: [...TODO_ORDER_BY] });
       return rows.map(row => [row.title, row.completed, row.sortOrder]);
@@ -288,7 +288,7 @@ export function describeManualOrderGroups(database: () => ManualOrderSuiteDataba
       await rows.o1.save();
       rows.o2.completed = true;
       rows.o3.completed = true;
-      await rxdb().entityManager.saveMany([rows.o2, rows.o3]);
+      await rx().entityManager.saveMany([rows.o2, rows.o3]);
 
       expect(await readStored()).toEqual([
         ['o4', false, 'a4'],

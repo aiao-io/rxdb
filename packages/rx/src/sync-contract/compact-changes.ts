@@ -1,6 +1,6 @@
-import { IRxDBChange } from '../system/system.interface.js';
+import { IAiaoRxChange } from '../system/system.interface.js';
 import { SwitchVersionActions } from './VersionManager.interface.js';
-import { getRxDBChangeKey } from './VersionManager.utils.js';
+import { getAiaoRxChangeKey } from './VersionManager.utils.js';
 
 /**
  * 压缩变更列表为 SwitchVersionActions（专用于 Push 场景）
@@ -43,7 +43,7 @@ import { getRxDBChangeKey } from './VersionManager.utils.js';
  * - `get_switch_version_actions`：分支切换场景，`INSERT → DELETE` 完全抵消
  * - `compactChanges`：Push 场景，基于 `inversePatch` 判断是否需要通知服务器
  */
-export function compactChanges<T extends IRxDBChange>(
+export function compactChanges<T extends IAiaoRxChange>(
   changes: T[],
   actions: SwitchVersionActions = {
     deletes: new Map(),
@@ -55,7 +55,7 @@ export function compactChanges<T extends IRxDBChange>(
   const sortedChanges = [...changes].sort((a, b) => a.id - b.id);
 
   for (const change of sortedChanges) {
-    const changeKey = getRxDBChangeKey(change);
+    const changeKey = getAiaoRxChangeKey(change);
     switch (change.type) {
       case 'INSERT': {
         // 清除同 key 之前的 DELETE：显式复用已删除实体 id 重新创建时，

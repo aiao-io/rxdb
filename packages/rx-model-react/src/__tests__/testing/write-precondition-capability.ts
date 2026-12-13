@@ -11,11 +11,11 @@
  *
  * @internal 仅测试使用
  */
-import type { EntityType, RxDB, TransactionExecutor, WorkingTreeWritePreconditionCheck } from '@aiao/rx';
+import type { AiaoRx, EntityType, TransactionExecutor, WorkingTreeWritePreconditionCheck } from '@aiao/rx';
 import { assertWorkingTreeWritePreconditions, StaleActiveBranchError } from '@aiao/rx-plugin-working-tree';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
-import type { InMemoryRxDBAdapter } from './in-memory-rx';
+import type { InMemoryAiaoRxAdapter } from './in-memory-rx';
 
 /** 测试操纵的工作树现场 */
 export interface FakeWritePreconditions {
@@ -32,10 +32,10 @@ export interface FakeWritePreconditions {
 /**
  * 给已连接的内存库装上写入前置条件能力
  *
- * @param rxdb - `createInMemoryRxdb()` 造出、已连接的库
+ * @param rx - `createInMemoryAiaoRx()` 造出、已连接的库
  * @param branchId - 起始分支
  */
-export const enableFakeWritePreconditions = (rxdb: RxDB, branchId = 'main'): FakeWritePreconditions => {
+export const enableFakeWritePreconditions = (rx: AiaoRx, branchId = 'main'): FakeWritePreconditions => {
   const token = { branchId, activationRevision: 1 };
   const hook = {
     assertWritePreconditions: async (executor: TransactionExecutor, check: WorkingTreeWritePreconditionCheck) => {
@@ -47,13 +47,13 @@ export const enableFakeWritePreconditions = (rxdb: RxDB, branchId = 'main'): Fak
       await assertWorkingTreeWritePreconditions(executor, { ...check, expectedBranch: undefined });
     }
   };
-  vi.spyOn(rxdb, 'workingTreeCaptureHook', 'get').mockReturnValue(hook as never);
-  Object.defineProperty(rxdb, 'workingTree', {
+  vi.spyOn(rx, 'workingTreeCaptureHook', 'get').mockReturnValue(hook as never);
+  Object.defineProperty(rx, 'workingTree', {
     configurable: true,
     value: { status: async () => ({ ...token, entryCount: 0 }) }
   });
   const table = async (EntityType: EntityType) =>
-    ((await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter).tableFor(EntityType);
+    ((await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter).tableFor(EntityType);
   return {
     switchBranch(next) {
       token.branchId = next;

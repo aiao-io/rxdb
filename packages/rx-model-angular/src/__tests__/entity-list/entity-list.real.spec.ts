@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   cloneEntityClasses,
   Entity,
   EntityBase,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type EntityType,
   type HistoryScopeAPI
@@ -20,7 +20,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { EntityListComponent } from '../../entity-list/entity-list.component';
 import { QueryTableComponent } from '../../entity-table/query-table/query-table.component';
 import { FakeListTable } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 
 // VTable 引擎打桩（列表经 query-table → entity-table 渲染真实组件链，只替换渲染引擎）
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -84,8 +84,8 @@ class TeamNote extends EntityBase {
  */
 
 describe('EntityListComponent（真实组件）', () => {
-  let rxdb: RxDB;
-  let adapter: InMemoryRxDBAdapter;
+  let rx: AiaoRx;
+  let adapter: InMemoryAiaoRxAdapter;
 
   beforeAll(async () => {
     vi.stubGlobal(
@@ -120,7 +120,7 @@ describe('EntityListComponent（真实组件）', () => {
         }
       }
     );
-    rxdb = createInMemoryRxdb([
+    rx = createInMemoryAiaoRx([
       Todo,
       Account,
       AuditLog,
@@ -130,9 +130,9 @@ describe('EntityListComponent（真实组件）', () => {
       LockedTask,
       ReadonlyFieldNote
     ] as unknown as EntityType[]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
     const { firstValueFrom } = await import('rxjs');
-    adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter;
+    adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
   });
 
   afterAll(async () => {
@@ -141,13 +141,13 @@ describe('EntityListComponent（真实组件）', () => {
     // 「registered with multiple AiaoRX instances」。先让 TestBed 回收本文件末尾
     // 遗留的组件/订阅，再销毁数据库。
     TestBed.resetTestingModule();
-    await rxdb.destroy();
+    await rx.destroy();
   });
 
   beforeEach(() => {
     adapter.resetData();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
   });
 
@@ -202,7 +202,7 @@ describe('EntityListComponent（真实组件）', () => {
     expect(column()?.['maxWidth']).toBe(120);
   });
 
-  const repoOf = () => rxdb.entityManager.getRepository(Todo as unknown as EntityType);
+  const repoOf = () => rx.entityManager.getRepository(Todo as unknown as EntityType);
 
   it('字段配置、查询排序与分组通过工具栏生效', async () => {
     await seedTodo('beta', false);
@@ -327,7 +327,7 @@ describe('EntityListComponent（真实组件）', () => {
    */
   const titlesOf = async (entityType: EntityType): Promise<string[]> => {
     const seen: string[][] = [];
-    const subscription = rxdb.entityManager
+    const subscription = rx.entityManager
       .getRepository(entityType)
       .find({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'title', sort: 'asc' }] } as never)
       .subscribe(rows => seen.push(rows.map(r => (r as unknown as { title: string }).title)));
@@ -418,7 +418,7 @@ describe('EntityListComponent（真实组件）', () => {
   });
 
   it('撤销与重做按钮的无障碍名称包含可见次数', async () => {
-    const versionManager = (rxdb as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
+    const versionManager = (rx as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
     const history = vi.spyOn(versionManager, 'history').mockReturnValue({
       ...versionManager.history(),
       undoCount$: of(2),
@@ -436,7 +436,7 @@ describe('EntityListComponent（真实组件）', () => {
   });
 
   it('撤销 / 重做栈被子分支分叉点拦住：按钮停用并说明原因（US-315）', async () => {
-    const versionManager = (rxdb as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
+    const versionManager = (rx as unknown as { versionManager: { history(): HistoryScopeAPI } }).versionManager;
     const inherited = { reason: 'inherited_by_branch' as const, branchIds: ['feature'] };
     const history = vi.spyOn(versionManager, 'history').mockReturnValue({
       ...versionManager.history(),
@@ -655,15 +655,15 @@ describe('EntityListComponent（真实组件）', () => {
   });
 
   it('未安装历史插件时删除确认不承诺撤销恢复', async () => {
-    const plain = new RxDB({
+    const plain = new AiaoRx({
       dbName: 'delete-without-history',
-      entities: [...rxdb.config.entities],
+      entities: [...rx.config.entities],
       sync: { type: SyncType.None, local: { adapter: IN_MEMORY_ADAPTER_NAME } }
     });
-    plain.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryRxDBAdapter(db));
+    plain.adapter(IN_MEMORY_ADAPTER_NAME, db => new InMemoryAiaoRxAdapter(db));
     await plain.connect(IN_MEMORY_ADAPTER_NAME);
     await plain.entityManager.instantiate(Todo, { title: 'without-history' }).save();
-    TestBed.overrideProvider(RxDB, { useValue: plain });
+    TestBed.overrideProvider(AiaoRx, { useValue: plain });
     const { fixture, component } = await renderList();
     try {
       await vi.waitFor(() => expect(component.tableRecords()).toHaveLength(1));
@@ -703,7 +703,7 @@ describe('EntityListComponent（真实组件）', () => {
     await FLUSH();
     expect(component.tableRecords()).toHaveLength(1);
     const remove = vi
-      .spyOn(rxdb.entityManager, 'remove')
+      .spyOn(rx.entityManager, 'remove')
       .mockRejectedValueOnce(new Error('FOREIGN KEY constraint failed'));
     const deleteErrorOf = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="delete-error"]');
 
@@ -1107,7 +1107,7 @@ describe('EntityListComponent（真实组件）', () => {
       combinator: 'and' as const,
       rules: [{ field: 'completed', operator: '=', value: false }]
     };
-    const taskRepo = () => rxdb.entityManager.getRepository(Task as unknown as EntityType);
+    const taskRepo = () => rx.entityManager.getRepository(Task as unknown as EntityType);
 
     afterEach(() => {
       vi.restoreAllMocks();
@@ -1278,7 +1278,7 @@ describe('EntityListComponent（真实组件）', () => {
 
     it('AC#7 update: system 的可排序实体整表不开手柄，强制拖放零写入、sortOrder 不变', async () => {
       for (const title of ['甲', '乙']) await new LockedTask({ title }).save();
-      const reorder = vi.spyOn(rxdb.entityManager.getRepository(LockedTask as unknown as EntityType), 'reorder');
+      const reorder = vi.spyOn(rx.entityManager.getRepository(LockedTask as unknown as EntityType), 'reorder');
       const { fixture } = await renderList({ namespace: 'test', name: 'LockedTask' });
       await waitForView(fixture, () => {
         expect(tableTitles(fixture)).toEqual(['甲', '乙']);
@@ -1330,7 +1330,7 @@ describe('EntityListComponent（真实组件）', () => {
 
     it('只读实例（只读检出位，US-313）：不出新增，单元格无编辑器，操作列只剩查看', async () => {
       const [ReadOnlyTodo] = cloneEntityClasses([Todo as unknown as EntityType]) as unknown as [typeof Todo];
-      const readOnly = createInMemoryRxdb([ReadOnlyTodo as unknown as EntityType], undefined, { readOnly: true });
+      const readOnly = createInMemoryAiaoRx([ReadOnlyTodo as unknown as EntityType], undefined, { readOnly: true });
       await readOnly.connect(IN_MEMORY_ADAPTER_NAME);
       const { firstValueFrom } = await import('rxjs');
       const readOnlyAdapter = await firstValueFrom(readOnly.localAdapter$);
@@ -1343,7 +1343,7 @@ describe('EntityListComponent（真实组件）', () => {
       });
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: readOnly }]
+        providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: readOnly }]
       });
       const { fixture, component } = await renderList();
       await FLUSH();
@@ -1429,7 +1429,7 @@ describe('EntityListComponent（真实组件）', () => {
 
     describe('US-029 规则形式的入口按行与授权快照派生', () => {
       type Scoped = EntityBase & { title: string; tenantId: string };
-      let scoped: RxDB;
+      let scoped: AiaoRx;
       let rows: { a: Scoped; b: Scoped };
 
       const GRANTS = [
@@ -1452,7 +1452,7 @@ describe('EntityListComponent（真实组件）', () => {
         const [ScopedNote] = cloneEntityClasses([TenantNote as unknown as EntityType]) as unknown as [
           new (data: Partial<Scoped>) => Scoped
         ];
-        scoped = createInMemoryRxdb([ScopedNote as unknown as EntityType]);
+        scoped = createInMemoryAiaoRx([ScopedNote as unknown as EntityType]);
         await scoped.connect(IN_MEMORY_ADAPTER_NAME);
         const { firstValueFrom } = await import('rxjs');
         const scopedAdapter = await firstValueFrom(scoped.localAdapter$);
@@ -1470,7 +1470,7 @@ describe('EntityListComponent（真实组件）', () => {
         });
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
-          providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: scoped }]
+          providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: scoped }]
         });
       });
 
@@ -1524,7 +1524,7 @@ describe('EntityListComponent（真实组件）', () => {
 
     describe('US-039 库级作用域：每一行都按本库的作用域判', () => {
       type TeamRow = EntityBase & { title: string };
-      let team: RxDB;
+      let team: AiaoRx;
       let rows: TeamRow[];
 
       const EDITOR = [{ scope: 'team:t1', permissions: ['read', 'edit'] }];
@@ -1538,7 +1538,7 @@ describe('EntityListComponent（真实组件）', () => {
         const [Note] = cloneEntityClasses([TeamNote as unknown as EntityType]) as unknown as [
           new (data: Partial<TeamRow>) => TeamRow
         ];
-        team = createInMemoryRxdb([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
+        team = createInMemoryAiaoRx([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
         await team.connect(IN_MEMORY_ADAPTER_NAME);
         const { firstValueFrom } = await import('rxjs');
         const teamAdapter = await firstValueFrom(team.localAdapter$);
@@ -1551,7 +1551,7 @@ describe('EntityListComponent（真实组件）', () => {
         });
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
-          providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: team }]
+          providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: team }]
         });
       });
 
@@ -1745,13 +1745,13 @@ describe('EntityListComponent（真实组件）', () => {
   });
 
   it('键盘：无历史时 Ctrl+Z / Ctrl+Shift+Z 不拦截（独立 AiaoRX 实例）', async () => {
-    // 共享 rxdb 的历史变更日志跨用例只增不减，canUndo 不可控；
+    // 共享 rx 的历史变更日志跨用例只增不减，canUndo 不可控；
     // 用全新实例保证 undoCount 从 0 开始；用完 destroy 解除实体类全局绑定，
     // 否则后续用例 new Todo() 会撞上「multiple AiaoRX instances」。
-    const fresh = createInMemoryRxdb([Todo as unknown as EntityType]);
+    const fresh = createInMemoryAiaoRx([Todo as unknown as EntityType]);
     await fresh.connect(IN_MEMORY_ADAPTER_NAME);
     try {
-      TestBed.overrideProvider(RxDB, { useValue: fresh });
+      TestBed.overrideProvider(AiaoRx, { useValue: fresh });
       const fixture = TestBed.createComponent(EntityListComponent);
       const component = fixture.componentInstance;
       fixture.componentRef.setInput('namespace', 'public');

@@ -17,8 +17,8 @@
  * runBootstrapAtomicitySuite({ factory: transactionFactory });
  * ```
  *
- * `RxDBAdapterSqliteBase` 被 sqlite / sqlite-wasm / wa-sqlite / sqliteai 四个适配器继承；
- * 另一处实现是 `RxDBAdapterPGlite`。
+ * `AiaoRxAdapterSqliteBase` 被 sqlite / sqlite-wasm / wa-sqlite / sqliteai 四个适配器继承；
+ * 另一处实现是 `AiaoRxAdapterPGlite`。
  *
  * @module @aiao/rx-test/transaction
  */

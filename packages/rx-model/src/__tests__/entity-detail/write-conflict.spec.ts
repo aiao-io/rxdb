@@ -6,7 +6,7 @@
  * 库与实体是替身，错误用能力插件的真实错误类（本包只以类型依赖它，运行时按 `name` 认）。
  */
 
-import type { RxDB, WorkingTreeWritePreconditions } from '@aiao/rx';
+import type { AiaoRx, WorkingTreeWritePreconditions } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import {
   StaleActiveBranchError,
@@ -55,7 +55,7 @@ const conflictOf = (init: Partial<WorkingTreeRecordConflict>): WorkingTreeRecord
 const fakeDatabase = (options: { capability: boolean; saves?: unknown[] }) => {
   const calls: (WorkingTreeWritePreconditions | undefined)[] = [];
   const outcomes = [...(options.saves ?? [])];
-  const rxdb = {
+  const rx = {
     workingTreeCaptureHook: options.capability ? {} : undefined,
     workingTree: { status: vi.fn(async () => ({ ...TOKEN, entryCount: 0 })) },
     entityManager: {
@@ -65,15 +65,15 @@ const fakeDatabase = (options: { capability: boolean; saves?: unknown[] }) => {
         if (outcome) throw outcome;
       })
     }
-  } as unknown as RxDB;
-  return { rxdb, calls };
+  } as unknown as AiaoRx;
+  return { rx, calls };
 };
 
 describe('带什么前置条件保存', () => {
   it('启用了提交能力的编辑：带打开时的预期分支与基线', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb, calls } = fakeDatabase({ capability: true });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const { rx, calls } = fakeDatabase({ capability: true });
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     entity.title = 'Y';
 
     await expect(guard.save()).resolves.toEqual({ kind: 'saved' });
@@ -83,18 +83,18 @@ describe('带什么前置条件保存', () => {
   });
 
   it('新建：只带预期分支', async () => {
-    const { rxdb, calls } = fakeDatabase({ capability: true });
-    await new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create').save();
+    const { rx, calls } = fakeDatabase({ capability: true });
+    await new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create').save();
     expect(calls[0]).toEqual({ expectedBranch: TOKEN, baselines: undefined });
   });
 
   it('没启用提交能力：同步走实体自带的 save()，不带前置条件，也不读工作树', () => {
     const entity = { ...storedEntity({ id: 'n1', title: 'X' }), save: vi.fn(async () => undefined) };
-    const { rxdb } = fakeDatabase({ capability: false });
-    void new EntityWriteGuard(rxdb, entity, 'edit').save();
+    const { rx } = fakeDatabase({ capability: false });
+    void new EntityWriteGuard(rx, entity, 'edit').save();
     expect(entity.save, '保存的时点比没有本功能时晚了一轮').toHaveBeenCalledTimes(1);
-    expect(rxdb.entityManager.save).not.toHaveBeenCalled();
-    expect(rxdb.workingTree.status).not.toHaveBeenCalled();
+    expect(rx.entityManager.save).not.toHaveBeenCalled();
+    expect(rx.workingTree.status).not.toHaveBeenCalled();
   });
 });
 
@@ -104,13 +104,13 @@ describe('记录基线已变：冲突选择', () => {
 
   it('AC#1 被拒后进入冲突区，并排给出原值、当前值与我的修改，输入保留', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb } = fakeDatabase({
+    const { rx } = fakeDatabase({
       capability: true,
       saves: [
         rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], { id: 'n1', title: 'Y1', count: 1 })
       ]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     entity.title = 'Y2';
 
     await expect(guard.save()).resolves.toEqual({ kind: 'conflict' });
@@ -135,11 +135,11 @@ describe('记录基线已变：冲突选择', () => {
 
   it('只是别人改了我没动的字段（我的值等于原值）：不进冲突区，取当前值、带新基线自动再保存一次；和真冲突的字段混在一起时只问真冲突的那个', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb, calls } = fakeDatabase({
+    const { rx, calls } = fakeDatabase({
       capability: true,
       saves: [rejected([{ field: 'count', baseline: 1, current: 2, mine: 1 }], { id: 'n1', title: 'X', count: 2 })]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     entity.title = 'Y';
     await expect(guard.save()).resolves.toEqual({ kind: 'saved' });
     expect(entity).toMatchObject({ title: 'Y', count: 2 });
@@ -159,7 +159,7 @@ describe('记录基线已变：冲突选择', () => {
         )
       ]
     });
-    const both = new EntityWriteGuard(second.rxdb, mixed, 'edit');
+    const both = new EntityWriteGuard(second.rx, mixed, 'edit');
     mixed.title = 'Y';
     await expect(both.save()).resolves.toEqual({ kind: 'conflict' });
     expect(both.view(FIELDS)?.fields.map(field => field.field)).toEqual(['title']);
@@ -174,8 +174,8 @@ describe('记录基线已变：冲突选择', () => {
       ['current', 'Y1']
     ] as const) {
       const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-      const { rxdb, calls } = fakeDatabase({ capability: true, saves: [titleConflict] });
-      const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+      const { rx, calls } = fakeDatabase({ capability: true, saves: [titleConflict] });
+      const guard = new EntityWriteGuard(rx, entity, 'edit');
       entity.title = 'Y2';
       await guard.save();
 
@@ -190,7 +190,7 @@ describe('记录基线已变：冲突选择', () => {
 
   it('AC#3 两个字段冲突、只选了一个：不能保存，也不发写；两个都选定后才能保存', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb } = fakeDatabase({
+    const { rx } = fakeDatabase({
       capability: true,
       saves: [
         rejected(
@@ -202,7 +202,7 @@ describe('记录基线已变：冲突选择', () => {
         )
       ]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     await guard.save();
 
     guard.choose('title', 'mine');
@@ -210,7 +210,7 @@ describe('记录基线已变：冲突选择', () => {
     expect(view).toMatchObject({ pendingCount: 1, canSave: false, firstPendingField: 'count' });
     expect(view?.fields.map(field => field.choice)).toEqual(['mine', null]);
     await expect(guard.save()).resolves.toEqual({ kind: 'conflict' });
-    expect(rxdb.entityManager.save).toHaveBeenCalledTimes(1);
+    expect(rx.entityManager.save).toHaveBeenCalledTimes(1);
 
     guard.choose('count', 'current');
     expect(guard.canSave).toBe(true);
@@ -219,14 +219,14 @@ describe('记录基线已变：冲突选择', () => {
 
   it('AC#4 选定之后记录又被改：再次被拒，回到冲突区显示新的当前值，已有的选择保留', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb } = fakeDatabase({
+    const { rx } = fakeDatabase({
       capability: true,
       saves: [
         rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], { id: 'n1', title: 'Y1' }),
         rejected([{ field: 'title', baseline: 'Y1', current: 'Y3', mine: 'Y2' }], { id: 'n1', title: 'Y3' })
       ]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     entity.title = 'Y2';
     await guard.save();
     guard.choose('title', 'mine');
@@ -239,7 +239,7 @@ describe('记录基线已变：冲突选择', () => {
 
   it('不再冲突的字段上的旧选择随之丢弃；值按字段类型格式化，空值显示为（空）', async () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
-    const { rxdb } = fakeDatabase({
+    const { rx } = fakeDatabase({
       capability: true,
       saves: [
         rejected(
@@ -252,7 +252,7 @@ describe('记录基线已变：冲突选择', () => {
         rejected([{ field: 'count', baseline: 2, current: null, mine: 3 }], { id: 'n1' })
       ]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     await guard.save();
     guard.choose('title', 'mine');
     guard.choose('count', 'mine');
@@ -269,11 +269,11 @@ describe('记录基线已变：冲突选择', () => {
       catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
     });
     const entity = storedEntity({ id: 'n1', title: 'X' });
-    const { rxdb } = fakeDatabase({
+    const { rx } = fakeDatabase({
       capability: true,
       saves: [rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], { id: 'n1' })]
     });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
     await guard.save();
     expect(guard.view(FIELDS, runtime)).toMatchObject({
       title: 'This record changed while you were editing. Choose a value for each field, then save.',
@@ -293,8 +293,8 @@ describe('记录基线已变：冲突选择', () => {
     const entity = storedEntity({ id: 'n1', title: 'X' });
     const other = new WorkingTreeRecordBaselineChangedError([conflictOf({ entityId: 'n9', current: {} })]);
     const missing = new WorkingTreeRecordBaselineChangedError([conflictOf({ reason: 'missing' })]);
-    const { rxdb } = fakeDatabase({ capability: true, saves: [other, missing] });
-    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    const { rx } = fakeDatabase({ capability: true, saves: [other, missing] });
+    const guard = new EntityWriteGuard(rx, entity, 'edit');
 
     await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: other });
     await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: missing });
@@ -306,8 +306,8 @@ describe('记录基线已变：冲突选择', () => {
 describe('预期分支不符：写明原因，不进冲突选择', () => {
   it('AC#6 换了分支：提示提交时预期的分支与此刻所在的分支', async () => {
     const stale = new StaleActiveBranchError(TOKEN, { branchId: 'main', activationRevision: 4 });
-    const { rxdb } = fakeDatabase({ capability: true, saves: [stale] });
-    const guard = new EntityWriteGuard(rxdb, storedEntity({ id: 'n1', title: 'X' }), 'edit');
+    const { rx } = fakeDatabase({ capability: true, saves: [stale] });
+    const guard = new EntityWriteGuard(rx, storedEntity({ id: 'n1', title: 'X' }), 'edit');
 
     await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: stale });
 
@@ -330,70 +330,70 @@ describe('用户明确切回表单打开时的分支：重新记下预期分支'
   const movableDatabase = () => {
     const fake = fakeDatabase({ capability: true });
     let position = { ...TOKEN };
-    vi.mocked(fake.rxdb.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
+    vi.mocked(fake.rx.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
     return { ...fake, moveTo: (next: typeof TOKEN) => (position = next) };
   };
 
   it('同一条分支往返之后切回：打开着的表单按切回之后的激活次数保存', async () => {
-    const { rxdb, calls, moveTo } = movableDatabase();
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const { rx, calls, moveTo } = movableDatabase();
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     moveTo({ branchId: 'feature', activationRevision: 5 });
 
-    await renewEntityWriteExpectations(rxdb);
+    await renewEntityWriteExpectations(rx);
     await guard.save();
 
     expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 5 });
   });
 
   it('表单是在别的分支上打开的：不动它的预期分支，保存照样按预期分支不符被拒', async () => {
-    const { rxdb, calls, moveTo } = movableDatabase();
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const { rx, calls, moveTo } = movableDatabase();
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     moveTo({ branchId: 'main', activationRevision: 9 });
 
-    await renewEntityWriteExpectations(rxdb);
+    await renewEntityWriteExpectations(rx);
     await guard.save();
 
     expect(calls[0]?.expectedBranch).toEqual(TOKEN);
   });
 
   it('没有打开着的表单：不读工作树', async () => {
-    const { rxdb } = fakeDatabase({ capability: true });
-    await renewEntityWriteExpectations(rxdb);
-    expect(rxdb.workingTree.status).not.toHaveBeenCalled();
+    const { rx } = fakeDatabase({ capability: true });
+    await renewEntityWriteExpectations(rx);
+    expect(rx.workingTree.status).not.toHaveBeenCalled();
   });
 
   it('宿主确认表单都是为此刻的分支填的（anyBranch）：打开时的读数晚于另一个标签页的切换、记下的是别的分支，也按此刻的位置重记', async () => {
-    const { rxdb, calls, moveTo } = movableDatabase();
+    const { rx, calls, moveTo } = movableDatabase();
     // 页面负载高：打开时的读取落在另一个标签页切走之后，记下的是「别的分支」
     moveTo({ branchId: 'main', activationRevision: 9 });
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     // 用户选了切回本页的分支
     moveTo({ branchId: 'feature', activationRevision: 10 });
 
-    await renewEntityWriteExpectations(rxdb, { anyBranch: true });
+    await renewEntityWriteExpectations(rx, { anyBranch: true });
     await guard.save();
 
     expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 10 });
   });
 
   it('anyBranch 时打开时的读数还没回来也照样重记：迟到的旧读数不再算数', async () => {
-    const { rxdb, calls, moveTo } = movableDatabase();
+    const { rx, calls, moveTo } = movableDatabase();
     let release!: () => void;
     const gate = new Promise<void>(resolve => (release = resolve));
-    const status = vi.mocked(rxdb.workingTree.status);
+    const status = vi.mocked(rx.workingTree.status);
     const first = status.getMockImplementation()!;
     // 第一次读取（打开时）挂起，放行之后才读到当时的位置
     status.mockImplementationOnce(async () => {
       await gate;
       return first();
     });
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     moveTo({ branchId: 'feature', activationRevision: 10 });
 
-    await renewEntityWriteExpectations(rxdb, { anyBranch: true });
+    await renewEntityWriteExpectations(rx, { anyBranch: true });
     release();
     await guard.save();
 
@@ -407,17 +407,17 @@ describe('保存被预期分支不符拒绝：当前位置还是表单打开时�
     const stale = new StaleActiveBranchError(TOKEN, { branchId: 'feature', activationRevision: 5 });
     const fake = fakeDatabase({ capability: true, saves: [stale] });
     let position = { ...TOKEN };
-    vi.mocked(fake.rxdb.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
+    vi.mocked(fake.rx.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
     return { ...fake, stale, moveTo: (next: typeof TOKEN) => (position = next) };
   };
 
   it('同一条分支、激活次数又变了（切回之后另一个标签页跟随，又激活一次）：按此刻的激活次数重试并保存成功', async () => {
-    const { rxdb, calls, moveTo } = selfHealDatabase();
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const { rx, calls, moveTo } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     // 用户选了「切回原分支」：宿主按切回之后的激活次数明确续期
     moveTo({ branchId: 'feature', activationRevision: 5 });
-    await renewEntityWriteExpectations(rxdb);
+    await renewEntityWriteExpectations(rx);
     // 随后另一个标签页跟随切回，同一条分支又激活一次
     moveTo({ branchId: 'feature', activationRevision: 6 });
 
@@ -429,11 +429,11 @@ describe('保存被预期分支不符拒绝：当前位置还是表单打开时�
   });
 
   it('此刻已在别的分支上：不重试，照旧按预期分支不符拒绝（甲 → 乙 → 甲的保护不变）', async () => {
-    const { rxdb, calls, stale, moveTo } = selfHealDatabase();
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const { rx, calls, stale, moveTo } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     moveTo({ branchId: 'feature', activationRevision: 5 });
-    await renewEntityWriteExpectations(rxdb);
+    await renewEntityWriteExpectations(rx);
     moveTo({ branchId: 'main', activationRevision: 9 });
 
     await expect(guard.save()).resolves.toEqual({ kind: 'rejected', error: stale });
@@ -442,11 +442,11 @@ describe('保存被预期分支不符拒绝：当前位置还是表单打开时�
   });
 
   it('没有明确续期过（用户没选切回）：不重试，甲 → 乙 → 甲的往返切换保护照旧', async () => {
-    const { rxdb, calls, stale } = selfHealDatabase();
-    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    const { rx, calls, stale } = selfHealDatabase();
+    const guard = new EntityWriteGuard(rx, { id: 'n2', title: 'new' }, 'create');
     await Promise.resolve();
     // 位置还是同一条分支但激活次数变了，且没有明确续期：照旧拒绝
-    vi.mocked(rxdb.workingTree.status).mockImplementation(
+    vi.mocked(rx.workingTree.status).mockImplementation(
       async () => ({ branchId: 'feature', activationRevision: 6, entryCount: 0 }) as never
     );
 

@@ -4,14 +4,14 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import {
+  AiaoRxMissingPrimaryAdapterError,
+  AiaoRxMixedPrimaryAdapterError,
   collectMutationEntityTypes,
   resolveBatchPrimaryAdapter,
-  RxDBMissingPrimaryAdapterError,
-  RxDBMixedPrimaryAdapterError,
   selectPrimaryAdapter,
   selectPrimaryAdapterKind
 } from '../../entity/primary-adapter.js';
-import type { RxDBMutationsMap } from '../../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../../rx-adapter.js';
 
 @Entity({
   name: 'LocalOnlyDoc',
@@ -33,7 +33,7 @@ class RemoteOnlyDoc extends EntityBase {
   title!: string;
 }
 
-const emptyMutations = (): RxDBMutationsMap => ({ create: new Map(), update: new Map(), remove: new Map() });
+const emptyMutations = (): AiaoRxMutationsMap => ({ create: new Map(), update: new Map(), remove: new Map() });
 
 describe('主适配器选择器（RXD-055）', () => {
   describe('selectPrimaryAdapterKind', () => {
@@ -122,7 +122,7 @@ describe('主适配器选择器（RXD-055）', () => {
     it('同一批里主端不一致时抛错，而不是随便挑一个', () => {
       expect(() =>
         resolveBatchPrimaryAdapter([LocalOnlyDoc as EntityType, RemoteOnlyDoc as EntityType], dbSync)
-      ).toThrow(RxDBMixedPrimaryAdapterError);
+      ).toThrow(AiaoRxMixedPrimaryAdapterError);
     });
 
     it('主端不一致的错误消息点名两侧实体', () => {
@@ -144,7 +144,7 @@ describe('主适配器选择器（RXD-055）', () => {
         title!: string;
       }
       expect(() => resolveBatchPrimaryAdapter([NoAdapterDoc as EntityType], undefined)).toThrow(
-        RxDBMissingPrimaryAdapterError
+        AiaoRxMissingPrimaryAdapterError
       );
     });
 
@@ -153,11 +153,11 @@ describe('主适配器选择器（RXD-055）', () => {
     });
 
     it('两个错误类型的 instanceof 在转译后依然成立', () => {
-      const mixed = new RxDBMixedPrimaryAdapterError([]);
-      const missing = new RxDBMissingPrimaryAdapterError('local', []);
-      expect(mixed).toBeInstanceOf(RxDBMixedPrimaryAdapterError);
+      const mixed = new AiaoRxMixedPrimaryAdapterError([]);
+      const missing = new AiaoRxMissingPrimaryAdapterError('local', []);
+      expect(mixed).toBeInstanceOf(AiaoRxMixedPrimaryAdapterError);
       expect(mixed).toBeInstanceOf(Error);
-      expect(missing).toBeInstanceOf(RxDBMissingPrimaryAdapterError);
+      expect(missing).toBeInstanceOf(AiaoRxMissingPrimaryAdapterError);
       expect(missing).toBeInstanceOf(Error);
     });
   });

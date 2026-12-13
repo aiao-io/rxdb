@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -47,12 +47,12 @@ export class TransactionAccount extends GraphEntityBase {
 }
 
 describe('有权有向图 - 资金流向网络', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let accountRepo: SqliteGraphRepository<typeof TransactionAccount>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'directed_weighted_' + Math.random().toString(36).substring(7),
       entities: [TransactionAccount],
       sync: {
@@ -63,10 +63,10 @@ describe('有权有向图 - 资金流向网络', () => {
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     accountRepo = adapter.getRepository(TransactionAccount);
   });
@@ -79,7 +79,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('资金流向是单向的（A 转账给 B ≠ B 转账给 A）', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 1000); // Alice 转账 1000 给 Bob
 
@@ -115,7 +115,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('双向转账需要两条边', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 1000); // Alice -> Bob: 1000
       await accountRepo.addEdge(bob, alice, 500); // Bob -> Alice: 500
@@ -144,7 +144,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('权重表示转账金额', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 5000);
 
@@ -160,7 +160,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('权重可以是小数（精确金额）', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 1234.56);
 
@@ -178,7 +178,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'business' });
       const david = new TransactionAccount({ accountName: 'David', accountType: 'business' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       await accountRepo.addEdge(alice, bob, 100); // 小额
       await accountRepo.addEdge(alice, charlie, 5000); // 中等
@@ -205,7 +205,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice', balance: 100000 });
       const bob = new TransactionAccount({ accountName: 'Bob' });
       const charlie = new TransactionAccount({ accountName: 'Charlie' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(alice, bob, 3000);
       await accountRepo.addEdge(alice, charlie, 7000);
@@ -224,7 +224,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice' });
       const bob = new TransactionAccount({ accountName: 'Bob' });
       const charlie = new TransactionAccount({ accountName: 'Charlie' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(bob, alice, 2000);
       await accountRepo.addEdge(charlie, alice, 5000);
@@ -244,7 +244,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'business' });
       const offshore = new TransactionAccount({ accountName: 'Offshore', accountType: 'offshore' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, offshore]);
+      await rx.entityManager.saveMany([alice, bob, charlie, offshore]);
 
       // 资金流向链：Alice -> Bob -> Charlie -> Offshore
       await accountRepo.addEdge(alice, bob, 10000);
@@ -269,7 +269,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'personal' });
       const suspicious = new TransactionAccount({ accountName: 'Suspicious', accountType: 'unknown' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, suspicious]);
+      await rx.entityManager.saveMany([alice, bob, charlie, suspicious]);
 
       await accountRepo.addEdge(alice, bob, 500);
       await accountRepo.addEdge(alice, charlie, 1000);
@@ -294,7 +294,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([hub, alice, bob, charlie]);
+      await rx.entityManager.saveMany([hub, alice, bob, charlie]);
 
       // 多个账户向 Hub 转账
       await accountRepo.addEdge(alice, hub, 10000);
@@ -316,7 +316,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'business' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'offshore' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       // 形成循环：Alice -> Bob -> Charlie -> Alice
       await accountRepo.addEdge(alice, bob, 10000);
@@ -338,7 +338,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const company = new TransactionAccount({ accountName: 'Company', accountType: 'business' });
-      await rxdb.entityManager.saveMany([alice, bob, company]);
+      await rx.entityManager.saveMany([alice, bob, company]);
 
       await accountRepo.addEdge(alice, bob, 1000);
       await accountRepo.addEdge(alice, company, 50000);
@@ -363,7 +363,7 @@ describe('有权有向图 - 资金流向网络', () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
       const charlie = new TransactionAccount({ accountName: 'Charlie', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       // Alice -> Bob -> Charlie
       await accountRepo.addEdge(alice, bob, 10000);
@@ -388,7 +388,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('权重为 0 应该有效（免费转账/测试交易）', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 0);
 
@@ -404,7 +404,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('负权重场景（当前实现允许）', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       // 当前实现允许负权重（可用于退款/债务）
       await accountRepo.addEdge(alice, bob, -1000);
@@ -420,7 +420,7 @@ describe('有权有向图 - 资金流向网络', () => {
 
     it('自环边可写入，但起点不作为自己的邻居返回', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       // 允许写入自环边（可用于内部转账），但 findNeighbors 承诺不返回起始节点
       await accountRepo.addEdge(alice, alice, 1000);
@@ -443,7 +443,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('删除交易记录（撤销转账）', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'personal' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'personal' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 5000);
 
@@ -467,7 +467,7 @@ describe('有权有向图 - 资金流向网络', () => {
     it('极大金额应该有效', async () => {
       const alice = new TransactionAccount({ accountName: 'Alice', accountType: 'business' });
       const bob = new TransactionAccount({ accountName: 'Bob', accountType: 'business' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob, 1e9); // 10亿
 

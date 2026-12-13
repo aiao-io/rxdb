@@ -6,7 +6,7 @@
  *
  * - [property-types.interface.ts](./property-types.interface.ts) 字段类型、属性枚举、属性元数据联合类型、索引、外键约束
  * - [relation-types.interface.ts](./relation-types.interface.ts) 关系种类枚举、级联选项、关系元数据
- * - [cascade-options.interface.ts](./cascade-options.interface.ts) 字段业务语义（format 判别联合、FieldOptions、RxDBScalar）
+ * - [cascade-options.interface.ts](./cascade-options.interface.ts) 字段业务语义（format 判别联合、FieldOptions、AiaoRxScalar）
  * - [entity-options.interface.ts](./entity-options.interface.ts) 实体级元数据（EntityMetadataOptions + features + tree）
  * - [sync-options.interface.ts](./sync-options.interface.ts) 同步策略（SyncType 枚举、SyncOptions 联合、QueryCacheEntityMetadata）
  *

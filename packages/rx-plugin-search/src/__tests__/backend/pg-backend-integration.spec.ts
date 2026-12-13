@@ -1,7 +1,7 @@
-import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, WorktreeTableSet } from '@aiao/rx';
 // 类型导入允许：`@nx/enforce-module-boundaries` 只约束运行时静态导入，
 // `import type` 会被擦除，不会把适配器拉进运行时图。
-import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import type { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createPgTsvectorBackend } from '../../backend/pg/pg-backend.js';
@@ -29,8 +29,8 @@ import { Article } from '../fixtures/article.entity.js';
  * fixture 的 namespace 是 `search-fixtures` 而非 `public`，schema 限定漏了当场就红。
  */
 describe('pg-tsvector backend against a real PGlite database', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let executor: RuntimeSqlExecutor;
   let migrations: string[];
   let store: MigrationRecordStore;
@@ -56,7 +56,7 @@ describe('pg-tsvector backend against a real PGlite database', () => {
   };
 
   const seed = async (): Promise<void> => {
-    const repo = rxdb.entityManager.getRepository(Article);
+    const repo = rx.entityManager.getRepository(Article);
     const rows = [
       {
         title: 'Reactive database',
@@ -76,7 +76,7 @@ describe('pg-tsvector backend against a real PGlite database', () => {
     ];
     for (const row of rows) {
       await repo.create(
-        rxdb.entityManager.instantiate(Article, {
+        rx.entityManager.instantiate(Article, {
           ...row,
           category: 'tech' as const,
           authorId: 'author-1',
@@ -93,18 +93,18 @@ describe('pg-tsvector backend against a real PGlite database', () => {
   };
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `pg-search-backend-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       context: { userId: 'tester' },
       entities: [Article],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async db => {
-      const { RxDBAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
+    rx.adapter('pglite', async db => {
+      const { AiaoRxAdapterPGlite: PGliteAdapter } = await import('@aiao/rx-adapter-pglite');
       adapter = new PGliteAdapter(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
 
     executor = { rawQuery: (sql, params) => adapter.rawQuery(sql, params ? [...params] : undefined) };
     // 与插件同一条路：schema 只从适配器的表名解析器出（US-314 B2.5），没绑的计划不限定 schema
@@ -123,7 +123,7 @@ describe('pg-tsvector backend against a real PGlite database', () => {
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('assertCapabilities passes on a live PGlite connection', async () => {

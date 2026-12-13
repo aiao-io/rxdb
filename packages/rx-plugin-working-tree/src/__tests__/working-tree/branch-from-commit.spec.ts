@@ -7,7 +7,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isCommitReachable } from '../../commit/commit-ancestry.js';
 import type { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
@@ -89,7 +89,7 @@ describe('planBranchFromCommit', () => {
   });
 
   it('当前分支的提交图已损坏：照原样抛，不判可达', async () => {
-    const corrupted = new RxDBError('graph corrupted');
+    const corrupted = new AiaoRxError('graph corrupted');
     vi.mocked(assertCommitGraphIntact).mockRejectedValue(corrupted);
 
     await expect(planBranchFromCommit(executor, 'c1')).rejects.toBe(corrupted);

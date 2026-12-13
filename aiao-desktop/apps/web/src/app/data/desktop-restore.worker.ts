@@ -1,5 +1,5 @@
-import { isRxDBBackupError } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { isAiaoRxBackupError } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { createOpfsStorageFilesystem } from '@aiao/rx-plugin-storage';
 
 import { dataLocation, requireRestoreGeneration } from './desktop-data-location';
@@ -32,12 +32,12 @@ async function execute(scope: DedicatedWorkerGlobalScope, data: unknown): Promis
   const filesystem = createOpfsStorageFilesystem(location.filesRoot, { localAdapterName: DESKTOP_ADAPTER });
   try {
     const adapter = await database.getAdapter(DESKTOP_ADAPTER);
-    if (!(adapter instanceof RxDBAdapterSqlite)) throw new Error('The restore adapter is unavailable.');
+    if (!(adapter instanceof AiaoRxAdapterSqlite)) throw new Error('The restore adapter is unavailable.');
     if (discard) {
       await retryOnLockContention(
         () => adapter.cleanupIncompleteRestore(),
         LOCK_RETRY_DELAYS,
-        error => isRxDBBackupError(error, 'target_busy')
+        error => isAiaoRxBackupError(error, 'target_busy')
       );
       await adapter.disconnect();
       await adapter.dropStorage();
@@ -72,7 +72,7 @@ if (self instanceof DedicatedWorkerGlobalScope) {
       (error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
         const storageFull =
-          isRxDBBackupError(error, 'storage_full') ||
+          isAiaoRxBackupError(error, 'storage_full') ||
           (error instanceof DOMException && error.name === 'QuotaExceededError');
         scope.postMessage(
           (storageFull ?

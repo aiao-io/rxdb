@@ -1,19 +1,19 @@
 /**
- * @fileoverview 连接器测试共用的 RxDB 夹具。
+ * @fileoverview 连接器测试共用的 AiaoRx 夹具。
  *
  * @remarks
- * 两个 spec 各写一份夹具时，`DevToolsRxDB` 一收紧就只有其中一份变红，
+ * 两个 spec 各写一份夹具时，`DevToolsAiaoRx` 一收紧就只有其中一份变红，
  * 另一份继续用旧形状跑绿 —— RDT-013 想锁的正是这种漂移。所以夹具只此一份。
  */
-import type { EntityType, RxDBEvent } from '@aiao/rx';
+import type { AiaoRxEvent, EntityType } from '@aiao/rx';
 import { vi } from 'vitest';
-import type { DevToolsRxDB } from '../../connector.js';
+import type { DevToolsAiaoRx } from '../../connector.js';
 
 /** 夹具发射的事件：只有 `type` 是必需的，其余字段各用例自定。 */
 export type MockEvent = { type: string } & Record<string, unknown>;
 
 /** 夹具内部登记的监听器。 */
-export type MockListener = (event: RxDBEvent) => void;
+export type MockListener = (event: AiaoRxEvent) => void;
 
 /** 最小订阅句柄。 */
 export interface MockSubscription {
@@ -36,16 +36,16 @@ export interface MockRepository {
  * 夹具的**宽松**形状：只声明各用例真正会覆盖的成员，字段一律可选。
  *
  * @remarks
- * 不能直接用 `Partial<DevToolsRxDB>` 当覆盖入参 —— `config` 是完整的 `RxDBOptions`、
+ * 不能直接用 `Partial<DevToolsAiaoRx>` 当覆盖入参 —— `config` 是完整的 `AiaoRxOptions`、
  * `entityManager` 是真实的 `EntityManager`，夹具里写三行的假对象一个都不满足。
- * 但也不能让 {@link MockRxDB} 整体退化成宽松形状，否则 RDT-013 想锁的
- * 「connector 只依赖真实 RxDB 的类型」就又被测试自己绕开了。
+ * 但也不能让 {@link MockAiaoRx} 整体退化成宽松形状，否则 RDT-013 想锁的
+ * 「connector 只依赖真实 AiaoRx 的类型」就又被测试自己绕开了。
  *
- * 所以拆成两层：入参用这个宽松形状，产物 {@link MockRxDB} 交叉真实的
- * {@link DevToolsRxDB}，中间只在 {@link createMockRxDB} 里留**一处** cast。
+ * 所以拆成两层：入参用这个宽松形状，产物 {@link MockAiaoRx} 交叉真实的
+ * {@link DevToolsAiaoRx}，中间只在 {@link createMockAiaoRx} 里留**一处** cast。
  * `init()` 的实参类型因此仍由生产代码说了算，签名一旦收紧全体夹具立刻变红。
  */
-export interface MockRxDBShape {
+export interface MockAiaoRxShape {
   _listeners: Map<string, Set<MockListener>>;
   addEventListener(type: string, listener: MockListener): void;
   removeEventListener(type: string, listener: MockListener): void;
@@ -60,7 +60,7 @@ export interface MockRxDBShape {
   };
   entityManager: { getRepository(entity: EntityType): MockRepository };
   /**
-   * 分支写操作入口；**可选**，与 {@link DevToolsRxDB.versionManager} 同调。
+   * 分支写操作入口；**可选**，与 {@link DevToolsAiaoRx.versionManager} 同调。
    *
    * @remarks
    * 自 US-025 阶段 C 起它随 `@aiao/rx-plugin-history` 走，宿主没装就没有这个槽位。
@@ -75,13 +75,13 @@ export interface MockRxDBShape {
 }
 
 /**
- * 夹具实例：对外是真实的 {@link DevToolsRxDB}，额外暴露两个只有测试用得上的钩子。
+ * 夹具实例：对外是真实的 {@link DevToolsAiaoRx}，额外暴露两个只有测试用得上的钩子。
  *
- * `addEventListener` 在真实 `RxDB` 上是泛型方法（`<T extends keyof RxDBEventMap>`），
+ * `addEventListener` 在真实 `AiaoRx` 上是泛型方法（`<T extends keyof AiaoRxEventMap>`），
  * 结构化的假实现无论怎么写都无法赋值给它 —— 把整个联合当 `T` 传进去时
- * `RxDBEventMap[T]` 会塌成 `never`。这正是必须留一处 cast 的原因。
+ * `AiaoRxEventMap[T]` 会塌成 `never`。这正是必须留一处 cast 的原因。
  */
-export type MockRxDB = DevToolsRxDB & Pick<MockRxDBShape, '_listeners' | 'emit'>;
+export type MockAiaoRx = DevToolsAiaoRx & Pick<MockAiaoRxShape, '_listeners' | 'emit'>;
 
 /** 夹具默认版本号；断言里直接引用，避免两处硬编码漂移。 */
 export const MOCK_VERSION = '0.0.0-mock';
@@ -90,20 +90,20 @@ export const MOCK_VERSION = '0.0.0-mock';
 export const MOCK_DB_NAME = 'mock-db';
 
 /** 一个既不发数据也不报错的 repository：仅用于「连接器不该发起查询」类断言。 */
-function createInertEntityManager(): MockRxDBShape['entityManager'] {
+function createInertEntityManager(): MockAiaoRxShape['entityManager'] {
   return {
     getRepository: () => ({ find: () => ({ subscribe: () => ({ unsubscribe: () => undefined }) }) })
   };
 }
 
 /**
- * 造一个满足 {@link DevToolsRxDB} 的假 RxDB。
+ * 造一个满足 {@link DevToolsAiaoRx} 的假 AiaoRx。
  *
  * @param overrides - 需要定制的成员；`config` 走浅合并，只覆盖列出的键。
  */
-export function createMockRxDB(overrides: Partial<MockRxDBShape> = {}): MockRxDB {
+export function createMockAiaoRx(overrides: Partial<MockAiaoRxShape> = {}): MockAiaoRx {
   const listeners = new Map<string, Set<MockListener>>();
-  const base: MockRxDBShape = {
+  const base: MockAiaoRxShape = {
     _listeners: listeners,
     addEventListener(type, listener) {
       const eventListeners = listeners.get(type) ?? new Set<MockListener>();
@@ -114,12 +114,12 @@ export function createMockRxDB(overrides: Partial<MockRxDBShape> = {}): MockRxDB
       listeners.get(type)?.delete(listener);
     },
     emit(type, event) {
-      listeners.get(type)?.forEach(listener => listener(event as unknown as RxDBEvent));
+      listeners.get(type)?.forEach(listener => listener(event as unknown as AiaoRxEvent));
     },
     disconnectAll: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     getAdapter: vi.fn<(adapterName: string) => Promise<unknown>>().mockResolvedValue({}),
     version: MOCK_VERSION,
-    // config 单独浅合并：真实 RxDB 的 dbName 永远存在，用例只想换 entities 时
+    // config 单独浅合并：真实 AiaoRx 的 dbName 永远存在，用例只想换 entities 时
     // 不该顺手把 dbName 抹成 undefined（生产代码已经没有 'unknown' 兜底了）。
     config: { dbName: MOCK_DB_NAME, entities: [], sync: {} },
     entityManager: createInertEntityManager(),
@@ -129,17 +129,17 @@ export function createMockRxDB(overrides: Partial<MockRxDBShape> = {}): MockRxDB
       removeBranch: () => Promise.resolve()
     }
   };
-  const merged: MockRxDBShape = {
+  const merged: MockAiaoRxShape = {
     ...base,
     ...overrides,
     config: { ...base.config, ...overrides.config }
   };
-  return merged as unknown as MockRxDB;
+  return merged as unknown as MockAiaoRx;
 }
 
 /** 统计夹具上仍挂着的监听器总数。 */
-export function listenerCount(rxdb: MockRxDB): number {
+export function listenerCount(rx: MockAiaoRx): number {
   let count = 0;
-  for (const listeners of rxdb._listeners.values()) count += listeners.size;
+  for (const listeners of rx._listeners.values()) count += listeners.size;
   return count;
 }

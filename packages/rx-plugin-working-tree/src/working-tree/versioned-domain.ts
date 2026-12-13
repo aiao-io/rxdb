@@ -23,7 +23,7 @@
  * 本地用户。把它当豁免最省事，代价是一次 pull 之后 HEAD 与工作树永久对不上，且不可见、不可恢复。
  */
 
-import { ENTITY_BOOKKEEPING_FIELDS, RxDBError, RxDBMixedVersionedCacheTransactionError, SyncType } from '@aiao/rx';
+import { AiaoRxError, AiaoRxMixedVersionedCacheTransactionError, ENTITY_BOOKKEEPING_FIELDS, SyncType } from '@aiao/rx';
 
 /**
  * 第二类 untracked：实体行上的簿记字段，**全域**豁免
@@ -86,7 +86,7 @@ export interface VersionedDomainEntityInput {
    * 这张表在**本后端**发出的 SQL 里可能被写成的全部名字
    *
    * @remarks
-   * 由 {@link RxDBAdapterLocalBase.physicalTableNames} 给出，域一个字都不猜。SQLite 家族没有
+   * 由 {@link AiaoRxAdapterLocalBase.physicalTableNames} 给出，域一个字都不猜。SQLite 家族没有
    * schema，命名空间被折进名字本身（`public$post`），而那是它们**唯一**能用的表名；PGlite 有真
    * schema，`"public"."post"` 在 raw 判定的限定剥离一步里已经回到逻辑名。让域按 `'$'` 自己拼一份
    * 的话，规则就有了第二份——第二份不会因为原件改了而报错，只会开始认不出某张受版本控制的表，
@@ -212,7 +212,7 @@ export interface VersionedDomain extends VersionedDomainView {
    * 不退回裸名那一条：退回去等于把 `namespace` 降格成提示，于是另一个命名空间下的同名实体
    * 会继承一份与它毫无关系的归类。
    *
-   * 裸名（挂载点 4 只有实体名，`RxDBAdapter.upsertMany()` 的契约里就没有命名空间）撞上多条
+   * 裸名（挂载点 4 只有实体名，`AiaoRxAdapter.upsertMany()` 的契约里就没有命名空间）撞上多条
    * 登记时，只有它们**一致**才作数；给出不同答案就回落到 `'tracked'`。含糊时判 untracked
    * 会让其中那张业务表静默退出版本控制，而 tracked 是可发现、可修的那个方向。
    */
@@ -244,7 +244,7 @@ export interface VersionedDomain extends VersionedDomainView {
  * QueryCache 实体与其余实体混进了同一个事务单元
  *
  * @remarks
- * 继承既有的 {@link RxDBMixedVersionedCacheTransactionError} 而不是另起一个类：spec.md 指定
+ * 继承既有的 {@link AiaoRxMixedVersionedCacheTransactionError} 而不是另起一个类：spec.md 指定
  * 承载者就是它，既有的 `catch` 分支与 `instanceof` 判断因此继续命中，`cacheEntities` /
  * `versionedEntities` 两个数组照常可读。这里加的是**流式守卫才知道的东西**——撞上的是哪两个
  * 实体。父类的数组形态服务于「整批扫一遍再报」的批量路径，那条路径上没有「第几次操作撞的」
@@ -255,7 +255,7 @@ export interface VersionedDomain extends VersionedDomainView {
  * 先写远端再落可丢弃缓存），同批只会得到「一半进了本地事务、一半先去了远端」。回滚由适配器保证
  * （throw ⇒ rollback），不由本类负责。
  */
-export class MixedVersionedCacheTransactionError extends RxDBMixedVersionedCacheTransactionError {
+export class MixedVersionedCacheTransactionError extends AiaoRxMixedVersionedCacheTransactionError {
   /**
    * 只由 `createTransactionGuard()` 在**另一边的实体刚出现**的那一刻构造。
    *
@@ -284,7 +284,7 @@ const normalizeTable = (table: string): string => table.toLowerCase();
  *
  * @param input - 单条登记
  * @returns 归一化、去重后的物理表名；至少一个
- * @throws RxDBError 清单为空，或归一化之后一个非空名字都不剩时
+ * @throws AiaoRxError 清单为空，或归一化之后一个非空名字都不剩时
  *
  * @remarks
  * **一个字都不替适配器猜。** 折叠命名空间是 SQLite 家族的规则，属于写表的那一方；在这里按
@@ -299,7 +299,7 @@ const normalizeTable = (table: string): string => table.toLowerCase();
 function normalizePhysicalTableNames(input: VersionedDomainEntityInput): readonly string[] {
   const names = [...new Set(input.physicalTableNames.map(name => normalizeTable(name.trim())).filter(Boolean))];
   if (names.length === 0) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `实体 ${identityKey(input.namespace, input.entityName)} 没有报出任何物理表名，` +
         `无法判定针对它的 raw 写是否绕过捕获。请检查适配器的 physicalTableNames() 实现。`
     );
@@ -382,7 +382,7 @@ function collectDerivedColumnsByTable(records: ReadonlyMap<string, EntityRecord>
  *
  * @param entities - 全部已登记实体；**不会被修改**
  * @returns 一份与输入顺序无关、可重复构造出逐项相等结果的域视图
- * @throws RxDBError 某条登记报不出任何物理表名时
+ * @throws AiaoRxError 某条登记报不出任何物理表名时
  *
  * @remarks
  * 纯函数：同一份输入构造两次，两份清单逐项相等，且传进来的数组与其中的对象都不被改动——
@@ -399,7 +399,7 @@ function collectDerivedColumnsByTable(records: ReadonlyMap<string, EntityRecord>
  * 一条登记报不出任何名字时**抛**，见 {@link normalizePhysicalTableNames}。
  *
  * 登记按**身份**（`namespace:entityName`）索引，另建一份裸名索引供只有实体名的调用点用
- * （`RxDBAdapter.upsertMany()` 这一层的契约里没有命名空间）。裸名撞车时不挑一条当代表——
+ * （`AiaoRxAdapter.upsertMany()` 这一层的契约里没有命名空间）。裸名撞车时不挑一条当代表——
  * 挑哪条都得靠登记顺序，而顺序是 `config.entities` 的书写顺序，改一行无关代码就会换答案。
  * 撞车交由判定那一侧显式按「全体一致才作数」处理。
  *

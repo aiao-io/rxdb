@@ -2,7 +2,7 @@
  * @fileoverview Supabase 会话层（US-237）：一页一个 supabase-js 客户端，负责登录确认、会话恢复、离线身份、
  * 跨标签页的退出与换号、退出拦截，并按当前身份给出本地库名。
  */
-import { getRxDBIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, type RxDBIdentity } from '@aiao/rx';
+import { getAiaoRxIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, type AiaoRxIdentity } from '@aiao/rx';
 import type { AuthChangeEvent, Session, SupabaseClient, SupabaseClientOptions } from '@supabase/supabase-js';
 import { BehaviorSubject, Subject, type Observable } from 'rxjs';
 import { normalizeSupabaseScope } from '../supabase-scope.js';
@@ -47,7 +47,7 @@ const unreachable = (error: unknown): boolean =>
 const discardedRefresh = (error: unknown): boolean =>
   (error as { name?: unknown } | null)?.name === 'AuthRefreshDiscardedError';
 
-const identityKey = (identity: RxDBIdentity | null): string =>
+const identityKey = (identity: AiaoRxIdentity | null): string =>
   identity === null ? '' : `${identity.scope}\n${identity.subject}`;
 
 const sameUser = (a: SupabaseSessionUser | null, b: SupabaseSessionUser | null): boolean =>
@@ -80,7 +80,7 @@ const loadCreateClient = async (
  * Supabase 会话层：应用连 Supabase 的标准逻辑（US-237）。
  *
  * @remarks
- * - **一页一个客户端**：{@link SupabaseSession.client} 是唯一的 supabase-js 客户端，交给 `RxDBAdapterSupabase`
+ * - **一页一个客户端**：{@link SupabaseSession.client} 是唯一的 supabase-js 客户端，交给 `AiaoRxAdapterSupabase`
  *   的 `client` 选项，也给应用自己的 REST / RPC 调用。
  * - **身份口径**：`identity.scope` 与适配器 `callerIdentity()` 用同一个函数从项目 URL 算出，逐字相同；库名由
  *   {@link SupabaseSession.databaseName} 按身份给出，库与身份的绑定由 US-035 保证。
@@ -96,12 +96,12 @@ const loadCreateClient = async (
  * ```ts
  * const session = new SupabaseSession({ url, key, visitor: true });
  * await session.start();
- * const rxdb = new RxDB({
+ * const rx = new AiaoRx({
  *   dbName: session.databaseName('todo', { maxBytes: WA_SQLITE_MAX_DATABASE_NAME_BYTES }),
  *   identity: session.snapshot.identity ?? undefined,
  *   ...
  * });
- * rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.client }));
+ * rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: session.client }));
  * session.identityChange$.subscribe(() => location.reload());
  * ```
  */
@@ -289,12 +289,12 @@ export class SupabaseSession {
   }
 
   /**
-   * 当前身份的本地库名：`getRxDBIdentityDatabaseName(baseName, identity, options)`。
+   * 当前身份的本地库名：`getAiaoRxIdentityDatabaseName(baseName, identity, options)`。
    *
    * @param baseName - 应用自己的库名
    * @param options - `maxBytes`：本地后端对库名（含 `@0_1` 后缀）的字节上限，例如 `WA_SQLITE_MAX_DATABASE_NAME_BYTES`
    * @throws {@link SupabaseSessionError} `no_identity`：未登录且没启用访客
-   * @throws {@link RxDBError} 连同后缀超出 `maxBytes`，报错写明上限与实际长度
+   * @throws {@link AiaoRxError} 连同后缀超出 `maxBytes`，报错写明上限与实际长度
    */
   databaseName(baseName: string, options?: { readonly maxBytes?: number }): string {
     const identity = this.snapshot.identity;
@@ -304,7 +304,7 @@ export class SupabaseSession {
         'There is no identity to name a local database for: sign in first, or enable visitor access.'
       );
     }
-    return getRxDBIdentityDatabaseName(baseName, identity, options);
+    return getAiaoRxIdentityDatabaseName(baseName, identity, options);
   }
 
   /** 释放：不再响应认证事件与其他标签页，快照流结束。 */

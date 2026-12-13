@@ -43,7 +43,7 @@ test('QueryCache 从源码 inject 闭合 history，而本地不带插件', () =>
   const qc = knowledge.development.scenarios.find(s => s.id === 'http-querycache');
   assert.deepEqual(
     qc.plugins.map(p => p.factory),
-    ['rxDBPluginHistory', 'rxDBPluginQueryCache', 'rxDBPluginSync']
+    ['aiaoRxPluginHistory', 'aiaoRxPluginQueryCache', 'aiaoRxPluginSync']
   );
   assert.ok(qc.packages.includes('@aiao/rx-plugin-history'));
   assert.deepEqual(knowledge.development.scenarios.find(s => s.id === 'local').plugins, []);
@@ -355,9 +355,9 @@ test('退役包仍在 packages/、被情景引用或 retired 非 true 都失败'
 });
 
 test('样例 import 的包必须都在安装清单里', () => {
-  const sample = "import { rxDBPluginSync } from '@aiao/rx-plugin-sync';\nimport assert from 'node:assert/strict';\n";
+  const sample = "import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';\nimport assert from 'node:assert/strict';\n";
   assert.throws(() => build(copy(), records, { ...input, sample }), /install\.json：@aiao\/rx-plugin-sync$/);
-  const covered = "import { RxDB } from '@aiao/rx/testing';\nimport { local } from './local.js';\n";
+  const covered = "import { AiaoRx } from '@aiao/rx/testing';\nimport { local } from './local.js';\n";
   assert.doesNotThrow(() => build(copy(), records, { ...input, sample: covered }));
 });
 

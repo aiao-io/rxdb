@@ -19,7 +19,7 @@ beforeEach(() => {
   database.save.mockResolvedValue(undefined);
 });
 
-describe('RxDB 工作树操作编排', () => {
+describe('AiaoRx 工作树操作编排', () => {
   const data = makeStressDataset(4);
   const draft = createDraft(data, data.structures.catalog);
   const branch = createDraftBranch(data, draft, '底盘');
@@ -48,7 +48,7 @@ describe('RxDB 工作树操作编排', () => {
     expect(database.commit).toHaveBeenCalledWith('确认用量', 'request-1');
   });
 
-  it('旧草稿只在新工作树为空时迁入，已有内容以 RxDB 为准', async () => {
+  it('旧草稿只在新工作树为空时迁入，已有内容以 AiaoRx 为准', async () => {
     const store = new DraftVersionStore();
     database.read.mockResolvedValueOnce(undefined);
     await expect(store.read(branch, draft)).resolves.toEqual(draft);

@@ -3,7 +3,7 @@ import {
   assertSortOrderKey,
   getEntitySync,
   SyncType,
-  type RxDB,
+  type AiaoRx,
   type UUID
 } from '@aiao/rx';
 import { generateKeysBetween } from '@aiao/utils';
@@ -65,14 +65,14 @@ const compareByDueDate = (a: SortableTask, b: SortableTask): number => {
  */
 export class BoardColumnSortService {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext,
     private readonly notifier: BoardWriteNotifier
   ) {}
 
   async sortColumn(columnId: UUID, mode: ColumnSortMode): Promise<ColumnSortResult> {
     assertBoardWritable(this.ctx());
-    const sync = getEntitySync(Task, this.rxdb.entitySync);
+    const sync = getEntitySync(Task, this.rx.entitySync);
     if (sync?.type === SyncType.QueryCache || (!sync?.local && sync?.remote)) {
       throw new BoardDomainError(
         'unsupported_primary',
@@ -81,7 +81,7 @@ export class BoardColumnSortService {
     }
     const boardId = requireBoardId(this.ctx());
     assertEntityOperationAllowed(Task, 'update');
-    const local = await firstValueFrom(this.rxdb.localAdapter$);
+    const local = await firstValueFrom(this.rx.localAdapter$);
 
     try {
       const written = await local.transaction(async executor => {

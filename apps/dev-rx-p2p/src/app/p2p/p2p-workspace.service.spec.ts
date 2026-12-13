@@ -3,7 +3,7 @@ import {
   createManifestRecord,
   deriveHolderId,
   P2PFileManifestEntity,
-  toRxDBManifestDocument,
+  toAiaoRxManifestDocument,
   type P2PManifestRecord,
   type P2PPeerSession,
   type P2PPrincipal
@@ -285,7 +285,7 @@ const recordFor = async (
   );
 };
 const addRecord = (record: P2PManifestRecord): void => {
-  rows.next([...rows.value, Object.assign(new P2PFileManifestEntity(), toRxDBManifestDocument(record))]);
+  rows.next([...rows.value, Object.assign(new P2PFileManifestEntity(), toAiaoRxManifestDocument(record))]);
 };
 const readyLink = (): LinkView => ({
   connectionId: 'connection',

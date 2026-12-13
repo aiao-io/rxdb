@@ -16,7 +16,7 @@
  */
 
 import type { EntityManager, TransactionExecutor } from '@aiao/rx';
-import { assertSingleActiveBranch, RxDBBranch, RxDBError, uuid } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxError, assertSingleActiveBranch, uuid } from '@aiao/rx';
 import { readWorkingTreeActivationState } from './activation-state.js';
 import { WorkingTreeEntry } from './working-tree-entry.entity.js';
 import { WorkingTreeState } from './working-tree-state.entity.js';
@@ -35,14 +35,14 @@ import { captureCrudWrite } from './write-entry.js';
  * 捕获需要的 `rxdb_change` 列
  *
  * @remarks
- * 刻意不收 `RxDBChange` 实体实例：`switchBranch` / `mergeChanges` 两个挂载点手上是还没落库的
- * `Omit<RxDBChange, 'id'>`，收实体会逼它们先造一个假 id。列集取到这里为止——多收一列，
+ * 刻意不收 `AiaoRxChange` 实体实例：`switchBranch` / `mergeChanges` 两个挂载点手上是还没落库的
+ * `Omit<AiaoRxChange, 'id'>`，收实体会逼它们先造一个假 id。列集取到这里为止——多收一列，
  * 就多一个「单元里为什么有这个字段」要回答。
  */
 export interface ChangeCaptureSource {
   /** `rxdb_change.id`；尚未落库的变更传 `null` */
   readonly id: number | null;
-  /** 变更种类，来自 `IRxDBChange.type` */
+  /** 变更种类，来自 `IAiaoRxChange.type` */
   readonly type: 'INSERT' | 'UPDATE' | 'DELETE';
   /** 产生该变更的事务 id */
   readonly transactionId: string | null;
@@ -163,7 +163,7 @@ export const toCapturedWrite = (
  * @returns 分支 id 与激活态 revision
  * @throws {@link NoActiveBranchError} 主表集零 active 分支时
  * @throws {@link AmbiguousActiveBranchError} 主表集多 active 分支时
- * @throws {@link RxDBError} 挂在可写检出位上、而那套表持有的分支不见了时
+ * @throws {@link AiaoRxError} 挂在可写检出位上、而那套表持有的分支不见了时
  *
  * @remarks
  * 两个字段来自两张表，但必须在**同一个事务**里读：分开读的话，中间可以插进一次
@@ -184,12 +184,12 @@ export const readActiveBranchToken = async (executor: TransactionExecutor): Prom
  *
  * @param executor - 调用方那个事务的执行器
  * @returns 持有的分支
- * @throws {@link RxDBError} 持有的分支不见了时
+ * @throws {@link AiaoRxError} 持有的分支不见了时
  */
-const readHeldBranch = async (executor: TransactionExecutor): Promise<RxDBBranch> => {
+const readHeldBranch = async (executor: TransactionExecutor): Promise<AiaoRxBranch> => {
   const { tableSet } = executor;
-  const [branch] = await executor.getRepository(RxDBBranch).find({ where: tableSet.heldBranchWhere, limit: 1 });
-  if (!branch) throw new RxDBError(`表集 ${tableSet.suffix} 持有的分支不见了：可写检出位可能已经关掉`);
+  const [branch] = await executor.getRepository(AiaoRxBranch).find({ where: tableSet.heldBranchWhere, limit: 1 });
+  if (!branch) throw new AiaoRxError(`表集 ${tableSet.suffix} 持有的分支不见了：可写检出位可能已经关掉`);
   return branch;
 };
 
@@ -205,7 +205,7 @@ export interface WorkingTreeCaptureHost {
  * @param executor - 调用方那个事务的执行器
  * @param branchId - 目标分支 id
  * @returns 该分支的状态行
- * @throws {@link RxDBError} 状态行缺失时
+ * @throws {@link AiaoRxError} 状态行缺失时
  *
  * @remarks
  * 状态行主键与分支 id **逐字相同**（`commit/branch-commit-rows.ts`），所以这里按主键取而不是
@@ -225,7 +225,7 @@ export const readWorkingTreeStateRow = async (
     limit: 1
   });
   if (!row) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `分支 ${branchId} 的工作树状态行缺失：迁移 0004-working-tree-commits 没为它建行，或它被外部删除了。` +
         '这不是「revision 为 0」，不能按 0 继续。'
     );
@@ -455,7 +455,7 @@ const createBatchPort = (context: BatchPortContext): WorkingTreeCapturePort => {
 
   const seenRow = (): WorkingTreeEntry | undefined => {
     if (!seen) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `落 ${identity} 的单元之前没有经同一个端口 readEntry()：折叠依据的那一行不在手上，不能猜它在不在库里。`
       );
     }
@@ -480,7 +480,7 @@ const createBatchPort = (context: BatchPortContext): WorkingTreeCapturePort => {
       const repository = executor.getRepository(WorkingTreeEntry);
       const existing = seenRow();
       if (row === undefined) {
-        if (!existing) throw new RxDBError(`折叠判定要删除 ${identity}，但刚读到的既有行是空的。`);
+        if (!existing) throw new AiaoRxError(`折叠判定要删除 ${identity}，但刚读到的既有行是空的。`);
         await repository.remove(existing);
         return;
       }

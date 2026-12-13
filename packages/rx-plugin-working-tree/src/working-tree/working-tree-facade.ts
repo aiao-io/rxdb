@@ -1,5 +1,5 @@
 /**
- * @fileoverview `RxDB.workingTree` 入口与它的能力门禁（契约见 contracts/core-api.md §1/§2）。
+ * @fileoverview `AiaoRx.workingTree` 入口与它的能力门禁（契约见 contracts/core-api.md §1/§2）。
  *
  * @remarks
  * 这里只有两件事：**入口恒存在**，以及**未启用即拒绝**。工作树的实际语义
@@ -14,8 +14,8 @@
  * 说的是**不调用它就什么都没发生**，不是调用了要假装成功。
  */
 
-import type { LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
-import { assertUsableBranchId, RxDBChange, RxDBError } from '@aiao/rx';
+import type { AiaoRx, LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
+import { AiaoRxChange, AiaoRxError, assertUsableBranchId } from '@aiao/rx';
 import { assert_branch_id_free_on_remote, write_new_branch } from '@aiao/rx-plugin-history';
 import { firstValueFrom, fromEvent, Subject, takeUntil, type Observable } from 'rxjs';
 import { WORKING_TREE_CAPABILITY } from '../capability-identity.js';
@@ -89,11 +89,11 @@ import type { WorkingTreeCommitEvent } from './working-tree-commit-event.js';
  * 匹配错误文案；只给 `code` 的话，本进程内每次判断都得先 import 一个常量模块。
  *
  * 与「版本不兼容」（{@link assertSupportedCommitCapability} 抛的
- * `UnsupportedRxDBSystemVersionError`）是两件事：这里说的是**还没启用**，
+ * `UnsupportedAiaoRxSystemVersionError`）是两件事：这里说的是**还没启用**，
  * 出路是调用 {@link WorkingTreeManager.enable}；那边说的是**启用了但号对不上**，
  * 出路是升客户端或跑迁移。
  */
-export class WorkingTreeCapabilityDisabledError extends RxDBError {
+export class WorkingTreeCapabilityDisabledError extends AiaoRxError {
   /** epic-006 指定的稳定错误码，取自 {@link CommitErrorCode} */
   readonly code = CommitErrorCode.commit_capability_disabled;
 
@@ -118,19 +118,19 @@ export class WorkingTreeCapabilityDisabledError extends RxDBError {
 /**
  * 导入要向库问的三件事，从本纪元的适配器与宿主上现取（US-319）。
  *
- * @param rxdb - 宿主实例；取实体登记与同步配置解析器
+ * @param rx - 宿主实例；取实体登记与同步配置解析器
  * @param adapter - 这一笔受管事务用的那个适配器；版本化域问它物理表名
  * @returns 见 {@link CommitImportEnvironment}
  *
  * @remarks
  * 版本化域走捕获运行时同一个构造函数（`buildDatabaseVersionedDomain`），不另判：两份清单分叉的话，某个实体会被导入写进
- * 业务表与变更日志，却在捕获那边算 untracked、从不进任何人的工作树。同步配置取实例解析器 `rxdb.entitySync`
+ * 业务表与变更日志，却在捕获那边算 untracked、从不进任何人的工作树。同步配置取实例解析器 `rx.entitySync`
  * （含实例覆盖），与同步插件判「这个仓库推不推」是同一份。
  */
-const importEnvironmentOf = (rxdb: RxDB, adapter: LocalRxDBAdapter): CommitImportEnvironment => ({
-  domain: buildDatabaseVersionedDomain(adapter, rxdb.config.entities, rxdb.entitySync),
-  businessEntities: businessEntitiesOf(rxdb.config.entities),
-  entitySync: rxdb.entitySync
+const importEnvironmentOf = (rx: AiaoRx, adapter: LocalAiaoRxAdapter): CommitImportEnvironment => ({
+  domain: buildDatabaseVersionedDomain(adapter, rx.config.entities, rx.entitySync),
+  businessEntities: businessEntitiesOf(rx.config.entities),
+  entitySync: rx.entitySync
 });
 
 /**
@@ -163,7 +163,7 @@ export type WorkingTreeEnableIfEmptyResult =
  * 工作树与提交历史的入口（契约见 contracts/core-api.md §1）。
  *
  * @remarks
- * 实例在 `use(rxDBPluginWorkingTree)` 的那一刻建好（插件构造器里），与库是否启用提交能力
+ * 实例在 `use(aiaoRxPluginWorkingTree)` 的那一刻建好（插件构造器里），与库是否启用提交能力
  * 无关——「有没有这个入口」是**进程内库版本**的属性，「能不能用」才是**这个数据库**的属性。
  * 两者混在一起的话，同一份代码在两个库上会长出不同的对象形状。
  *
@@ -173,7 +173,7 @@ export type WorkingTreeEnableIfEmptyResult =
  * 变成连接纪元的函数。
  */
 export class WorkingTreeManager {
-  readonly #rxdb: RxDB;
+  readonly #rx: AiaoRx;
   readonly #commits = new Subject<WorkingTreeCommitEvent>();
 
   /**
@@ -204,20 +204,20 @@ export class WorkingTreeManager {
   readonly checkouts: WorktreeManager;
 
   /**
-   * 由插件构造器调用，一个 RxDB 实例一个。
+   * 由插件构造器调用，一个 AiaoRx 实例一个。
    *
-   * @param rxdb - 宿主实例；整个门面只持有它这一个引用
+   * @param rx - 宿主实例；整个门面只持有它这一个引用
    * @param worktrees - 插件的 `worktrees` 选项，交给 {@link WorkingTreeManager.checkouts}
    *
    * @remarks
-   * 持整个 RxDB 而不是在这里就取出本地适配器：受管成员每次调用都要**当场**重新解析
+   * 持整个 AiaoRx 而不是在这里就取出本地适配器：受管成员每次调用都要**当场**重新解析
    * （`#runInTransaction` 每次都走一遍 `localAdapter$`），因为 `enable()` 与重连都会换掉
    * 适配器实例。构造那一刻取一次存下来，等于把门面钉死在第一个连接纪元上，
    * 症状是重连之后所有命令仍然写向已经废弃的那个适配器。
    */
-  constructor(rxdb: RxDB, worktrees?: WorktreeOptions) {
-    this.#rxdb = rxdb;
-    this.checkouts = new WorktreeManager(rxdb, (run, signal) => this.runEnabled(run, signal), worktrees);
+  constructor(rx: AiaoRx, worktrees?: WorktreeOptions) {
+    this.#rx = rx;
+    this.checkouts = new WorktreeManager(rx, (run, signal) => this.runEnabled(run, signal), worktrees);
   }
 
   /**
@@ -260,7 +260,7 @@ export class WorkingTreeManager {
    * 走不到——不会留下「没启用却在捕获」的形状。
    */
   async enable(): Promise<CommitCapabilityInfo> {
-    const adapter = await firstValueFrom(this.#rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.#rx.localAdapter$);
     const info = await adapter.transaction(async executor => {
       const enabled = await enableCommitCapability(executor);
       await runEnableMigration(executor, createCommitWriteContext(adapter), {
@@ -268,11 +268,11 @@ export class WorkingTreeManager {
       });
       return enabled;
     });
-    installWorkingTreeCapture(this.#rxdb, adapter);
+    installWorkingTreeCapture(this.#rx, adapter);
     // 同源的其他连接此刻还停在「连接期读到的未启用」上，它们的每一次写都绕开捕获且不留痕迹
     // （FR-037）。这一句是它们唯一的通知来源。**无条件发**，包括幂等重调的那一次：
     // `enable()` 是用户显式发起的、稀少的动作，而重发一次正好是「让所有连接重新对齐」的手动杠杆。
-    this.#rxdb.broadcastCapabilityEnabled(WORKING_TREE_CAPABILITY);
+    this.#rx.broadcastCapabilityEnabled(WORKING_TREE_CAPABILITY);
     return info;
   }
 
@@ -303,11 +303,11 @@ export class WorkingTreeManager {
    * 那是 `0004` 迁移没跑完的损坏现场，自动启用会把损坏掩埋成一次正常启动。
    */
   async enableIfEmpty(): Promise<WorkingTreeEnableIfEmptyResult> {
-    const adapter = await firstValueFrom(this.#rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.#rx.localAdapter$);
     const result = await adapter.transaction(async executor => {
       const current = await readCommitCapability(executor);
       if (current.enabled) return { kind: 'already_enabled', capability: current } as const;
-      const changeCount = await executor.getRepository(RxDBChange).count({ where: { combinator: 'and', rules: [] } });
+      const changeCount = await executor.getRepository(AiaoRxChange).count({ where: { combinator: 'and', rules: [] } });
       if (changeCount > 0) return { kind: 'not_empty' } as const;
       const capability = await enableCommitCapability(executor);
       await runEnableMigration(executor, createCommitWriteContext(adapter), {
@@ -315,11 +315,11 @@ export class WorkingTreeManager {
       });
       return { kind: 'enabled', capability } as const;
     });
-    if (result.kind !== 'not_empty') installWorkingTreeCapture(this.#rxdb, adapter);
+    if (result.kind !== 'not_empty') installWorkingTreeCapture(this.#rx, adapter);
     // 只有**这一次调用真的翻了能力位**才广播。`already_enabled` 不发：自动启用是应用每次
     // 启动都会走的入口，在那一支上广播等于每开一次应用就往频道里丢一条谁都不需要的通知
     // ——那时能力早已是开的，后连上的实例在 `bootstrapExisting()` 里自己就读到了。
-    if (result.kind === 'enabled') this.#rxdb.broadcastCapabilityEnabled(WORKING_TREE_CAPABILITY);
+    if (result.kind === 'enabled') this.#rx.broadcastCapabilityEnabled(WORKING_TREE_CAPABILITY);
     return result;
   }
 
@@ -357,7 +357,7 @@ export class WorkingTreeManager {
       const token = await readActiveBranchToken(executor);
       const diff = await readWorkingTreeDiff(executor, token.branchId, options);
       if (!options.commitLimit) return diff;
-      const batches = await readCommitBatches(executor, this.#rxdb.schemaManager, token.branchId, options.commitLimit);
+      const batches = await readCommitBatches(executor, this.#rx.schemaManager, token.branchId, options.commitLimit);
       return { ...diff, commitBatchCount: batches.length };
     });
   }
@@ -424,7 +424,7 @@ export class WorkingTreeManager {
    * @param options - 条数上限、时间窗与实体过滤；全部可选
    * @returns 见 {@link CommitLogPage}；一次都没提交过的库是 `entries` 为空的一页
    * @throws {@link WorkingTreeCapabilityDisabledError} 这个库还没启用提交能力
-   * @throws {@link RxDBError} 当前分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
+   * @throws {@link AiaoRxError} 当前分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
    *
    * @remarks
    * 与 {@link status} / {@link diff} 同样**不收 `branchId`**：读的恒为当前 active 分支
@@ -448,7 +448,7 @@ export class WorkingTreeManager {
    * @param commitId - 要读的 commit id
    * @returns 见 {@link CommitChangeSetPage}；基线节点是没有变更单元的**返回值**，不是异常
    * @throws {@link WorkingTreeCapabilityDisabledError} 这个库还没启用提交能力
-   * @throws {@link RxDBError} 这个 commit 不存在时
+   * @throws {@link AiaoRxError} 这个 commit 不存在时
    *
    * @remarks
    * 与 {@link listCommits} 的可达性口径不同：这里按 id 直读不可变快照行，不做可达性遍历。
@@ -469,7 +469,7 @@ export class WorkingTreeManager {
    * @returns 见 {@link CommitExportPage}；没有新提交时是 `commits` 为空的一页
    * @throws {@link WorkingTreeCapabilityDisabledError} 这个库还没启用提交能力
    * @throws {@link CommitGraphCorruptedError} 当前分支的提交图已损坏（FR-051）
-   * @throws {@link RxDBError} `afterCommitId` 在本库里不存在时
+   * @throws {@link AiaoRxError} `afterCommitId` 在本库里不存在时
    *
    * @remarks
    * `commits$` 只回答「刚才提交了哪个」，`commitChanges()` 交的是解码后的明细（`bigint` 过不了 JSON、指纹也复算不出来），
@@ -514,7 +514,7 @@ export class WorkingTreeManager {
       importWorkingTreeCommits(
         executor,
         createCommitWriteContext(adapter),
-        importEnvironmentOf(this.#rxdb, adapter),
+        importEnvironmentOf(this.#rx, adapter),
         commits,
         options
       )
@@ -595,7 +595,7 @@ export class WorkingTreeManager {
    * @returns 见 {@link WorkingTreeCreateBranchFromCommitResult}；三种被拒成因都是 `ok: false` 的**返回值**
    * @throws {@link WorkingTreeCapabilityDisabledError} 这个库还没启用提交能力
    * @throws {@link CommitGraphCorruptedError} 当前分支的提交图已损坏（FR-051）
-   * @throws {@link RxDBError} 分支 id 不可用、本地或远端已有同名分支时，与 `createBranch()` 同文案
+   * @throws {@link AiaoRxError} 分支 id 不可用、本地或远端已有同名分支时，与 `createBranch()` 同文案
    *
    * @remarks
    * 新分支的 HEAD 就是这个提交、工作树为空，切过去读到的是那次 `commit()` 刚完成时的业务表；当前分支一格都不动，
@@ -614,12 +614,12 @@ export class WorkingTreeManager {
       return planBranchFromCommit(executor, commitId);
     });
     if (!precheck.ok) return precheck;
-    await assert_branch_id_free_on_remote(this.#rxdb.versionManager, branchId);
+    await assert_branch_id_free_on_remote(this.#rx.versionManager, branchId);
     const result = await this.runEnabled(async executor => {
       await assertBranchIdFreeLocally(executor, branchId);
       const plan = await planBranchFromCommit(executor, commitId);
       if (!plan.ok) return plan;
-      const branch = await write_new_branch(this.#rxdb, executor, {
+      const branch = await write_new_branch(this.#rx, executor, {
         branchId,
         parentId: plan.forkPoint.branchId,
         fromChangeId: plan.forkPoint.changeId,
@@ -629,7 +629,7 @@ export class WorkingTreeManager {
     });
     // 新分支可能继承了当前分支上的变更：撤销 / 重做的视图要跟着停到分叉点（US-315）。分支行不写变更日志，
     // 历史插件收不到这次写，只能在事务提交之后显式通知
-    if (result.ok) this.#rxdb.versionManager.refreshChildForks();
+    if (result.ok) this.#rx.versionManager.refreshChildForks();
     return result;
   }
 
@@ -639,8 +639,8 @@ export class WorkingTreeManager {
    * @param run - 命令体；拿到的执行器与门禁读能力行用的是同一个，第二参是本纪元的本地适配器
    * @returns 命令体的返回值
    * @throws {@link WorkingTreeCapabilityDisabledError} 未启用时
-   * @throws {@link RxDBError} 能力行缺失时（`0004` 迁移没写入那一行）
-   * @throws {@link UnsupportedRxDBSystemVersionError} 能力版本三元组与本进程不符时
+   * @throws {@link AiaoRxError} 能力行缺失时（`0004` 迁移没写入那一行）
+   * @throws {@link UnsupportedAiaoRxSystemVersionError} 能力版本三元组与本进程不符时
    *
    * @remarks
    * 四步顺序都是有理由的：
@@ -675,17 +675,17 @@ export class WorkingTreeManager {
    *
    * **适配器作为第二参交下去，而不是让命令体自己再解析一次。** 需要它的是提交写路径的
    * at-rest 判定槽位（`createCommitWriteContext()`，FR-038）；命令体自己走
-   * `rxdb.localAdapterSync` 会在未连接的库上直接抛，而再走一次 `localAdapter$` 则可能取到
+   * `rx.localAdapterSync` 会在未连接的库上直接抛，而再走一次 `localAdapter$` 则可能取到
    * **另一个纪元**的实例——那个实例的判定器与本事务写的是两个库。只多写一个形参：
    * 少写形参的回调在 TS 里仍然可赋值，不需要它的成员一个字都不用改。
    */
   protected async runEnabled<T>(
-    run: (executor: TransactionExecutor, adapter: LocalRxDBAdapter) => Promise<T>,
+    run: (executor: TransactionExecutor, adapter: LocalAiaoRxAdapter) => Promise<T>,
     signal?: AbortSignal
   ): Promise<T> {
     signal?.throwIfAborted();
     const adapters =
-      signal ? this.#rxdb.localAdapter$.pipe(takeUntil(fromEvent(signal, 'abort'))) : this.#rxdb.localAdapter$;
+      signal ? this.#rx.localAdapter$.pipe(takeUntil(fromEvent(signal, 'abort'))) : this.#rx.localAdapter$;
     const adapter = await firstValueFrom(adapters).catch((error: unknown) => {
       signal?.throwIfAborted();
       throw error;
@@ -712,7 +712,7 @@ export class WorkingTreeManager {
    * 调用都是装），所以「过了门禁却没有钩子」不存在良性解释，只有一种成因——本连接漏掉了
    * 那条启用通知。
    *
-   * 于是它补的正是 {@link RxDB.broadcastCapabilityEnabled} 够不着的那些 realm：跨进程
+   * 于是它补的正是 {@link AiaoRx.broadcastCapabilityEnabled} 够不着的那些 realm：跨进程
    * （Electron 主/渲染、Tauri、Node 多进程）与 `multiInstance: false` 的实例。它们收不到
    * BroadcastChannel，但只要调一次工作树 API 就会经过这里。
    *
@@ -724,9 +724,9 @@ export class WorkingTreeManager {
    * 而换掉的那一刻恰好有别的事务正握着旧实例的话，那笔事务余下的写会记在一个已经被丢弃的
    * 运行时上。
    */
-  #healCapture(adapter: LocalRxDBAdapter): void {
+  #healCapture(adapter: LocalAiaoRxAdapter): void {
     if (adapter.workingTreeCaptureHook) return;
-    installWorkingTreeCapture(this.#rxdb, adapter);
+    installWorkingTreeCapture(this.#rx, adapter);
   }
 
   /**
@@ -752,12 +752,12 @@ export class WorkingTreeManager {
           createCommitWriteContext(adapter),
           message,
           current,
-          this.#rxdb.schemaManager,
+          this.#rx.schemaManager,
           continuation
         )
       );
       if (!run.result.ok) return { ...run.result, batches };
-      if (!run.written) throw new RxDBError('拆分提交没有写入新的提交：这一段的操作 id 已被占用，拆分无法前进');
+      if (!run.written) throw new AiaoRxError('拆分提交没有写入新的提交：这一段的操作 id 已被占用，拆分无法前进');
       this.#commits.next(run.written);
       plan = run.plan;
       batches.push({ commitId: run.result.commitId, changeSetCount: run.result.changeSetCount });
@@ -787,8 +787,8 @@ export class WorkingTreeManager {
    * 时点从「提交之后」漂成了「无论提交与否」。
    */
   async #runEnabledOnce<T>(
-    adapter: LocalRxDBAdapter,
-    run: (executor: TransactionExecutor, adapter: LocalRxDBAdapter) => Promise<T>
+    adapter: LocalAiaoRxAdapter,
+    run: (executor: TransactionExecutor, adapter: LocalAiaoRxAdapter) => Promise<T>
   ): Promise<T> {
     try {
       return await adapter.transaction(async executor => {
@@ -805,9 +805,9 @@ export class WorkingTreeManager {
 
   /** 取本地适配器并开一个写事务；适配器一并交给命令体，理由见 {@link runEnabled}。 */
   async #runInTransaction<T>(
-    run: (executor: TransactionExecutor, adapter: LocalRxDBAdapter) => Promise<T>
+    run: (executor: TransactionExecutor, adapter: LocalAiaoRxAdapter) => Promise<T>
   ): Promise<T> {
-    const adapter = await firstValueFrom(this.#rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.#rx.localAdapter$);
     return adapter.transaction(async executor => run(executor, adapter));
   }
 }

@@ -31,7 +31,7 @@ import {
   useGet,
   useGraphNeighbors,
   useGraphPaths,
-  type RxDBResource
+  type AiaoRxResource
 } from '../hooks';
 
 type QueryMode = 'value' | 'empty' | 'error' | 'throw' | 'complete';
@@ -651,7 +651,7 @@ describe('AiaoRX Vue repository hooks', () => {
   // 同包 useInfiniteScroll 返回的却是 ComputedRef、解构安全，一个包里两种相反契约。
   // 契约就此锁定：整体持有或经 toRefs 解构；验证必须看模板是否真的重渲染。
   describe('reactive 资源的解构契约（RVU-008）', () => {
-    const mountWithLateValue = (render: (resource: RxDBResource<TestEntity | undefined>) => () => unknown) => {
+    const mountWithLateValue = (render: (resource: AiaoRxResource<TestEntity | undefined>) => () => unknown) => {
       const subject = new Subject<TestEntity | undefined>();
       queryMocks.get.mockReturnValue(subject.asObservable());
 

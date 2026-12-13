@@ -1,10 +1,10 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MenuSearchService } from './menu-search.service';
 
 // 测试用的简化菜单数据
-const createTestMenu = (id: RxDBEntityId, title: string, parentId: RxDBEntityId | null): SortableMenuSimple => {
+const createTestMenu = (id: AiaoRxEntityId, title: string, parentId: AiaoRxEntityId | null): SortableMenuSimple => {
   return { id, title, parentId } as unknown as SortableMenuSimple;
 };
 
@@ -103,7 +103,7 @@ describe('MenuSearchService', () => {
         createTestMenu('0', 'typed', null)
       ];
 
-      expect(service.filterTreeNodes(menus, 'typed')).toEqual(new Set<RxDBEntityId>([0, 0n, '0']));
+      expect(service.filterTreeNodes(menus, 'typed')).toEqual(new Set<AiaoRxEntityId>([0, 0n, '0']));
     });
   });
 
@@ -151,7 +151,7 @@ describe('MenuSearchService', () => {
     });
 
     it('应该处理空匹配集合', () => {
-      const matchedIds = new Set<RxDBEntityId>();
+      const matchedIds = new Set<AiaoRxEntityId>();
       const result = service.expandMatchedAncestors(testMenus, matchedIds);
 
       expect(result.size).toBe(0);
@@ -184,8 +184,8 @@ describe('MenuSearchService', () => {
         createTestMenu('leaf', 'leaf', 0n)
       ];
 
-      expect(service.expandMatchedAncestors(menus, new Set<RxDBEntityId>(['leaf']))).toEqual(
-        new Set<RxDBEntityId>([0n, 0])
+      expect(service.expandMatchedAncestors(menus, new Set<AiaoRxEntityId>(['leaf']))).toEqual(
+        new Set<AiaoRxEntityId>([0n, 0])
       );
     });
   });
@@ -231,7 +231,7 @@ describe('MenuSearchService', () => {
     });
 
     it('应该处理空匹配集合', () => {
-      const matchedIds = new Set<RxDBEntityId>();
+      const matchedIds = new Set<AiaoRxEntityId>();
 
       expect(service.shouldShowMenu('home', testMenus, matchedIds)).toBe(false);
     });
@@ -263,7 +263,7 @@ describe('MenuSearchService', () => {
         createTestMenu(0n, 'bigint parent', 0),
         createTestMenu('leaf', 'leaf', 0n)
       ];
-      const matchedIds = new Set<RxDBEntityId>(['leaf']);
+      const matchedIds = new Set<AiaoRxEntityId>(['leaf']);
 
       expect(service.shouldShowMenu(0, menus, matchedIds)).toBe(true);
       expect(service.shouldShowMenu(0n, menus, matchedIds)).toBe(true);

@@ -1,5 +1,5 @@
 export { REPLAY_ENTITIES, ReplayEventRecord, ReplaySessionRecord, type ReplaySessionStatus } from './entities.js';
-export { RxDBReplayError, type RxDBReplayErrorCode } from './errors.js';
+export { AiaoRxReplayError, type AiaoRxReplayErrorCode } from './errors.js';
 export {
   REPLAY_MARKER_TAGS,
   parseReplayMarker,
@@ -10,12 +10,12 @@ export {
 } from './markers.js';
 export {
   REPLAY_BLOCK_SELECTOR,
+  type AiaoRxReplayOptions,
+  type AiaoRxReplayRecordOptions,
   type ReplayRecordingDbFactory,
-  type ResolvedReplayOptions,
-  type RxDBReplayOptions,
-  type RxDBReplayRecordOptions
+  type ResolvedReplayOptions
 } from './options.js';
-export { RxDBPluginReplay, rxDBPluginReplay } from './plugin.js';
+export { AiaoRxPluginReplay, aiaoRxPluginReplay } from './plugin.js';
 export {
   mountReplayer,
   type ReplayerCommitRestoreEvent,

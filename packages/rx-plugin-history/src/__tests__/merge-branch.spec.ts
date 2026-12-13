@@ -1,9 +1,9 @@
 import {
+  AiaoRxBranch,
+  type AiaoRxChange,
+  AiaoRxError,
   type EntityType,
-  getRxDBEntityIdentityKey,
-  RxDBBranch,
-  type RxDBChange,
-  RxDBError,
+  getAiaoRxEntityIdentityKey,
   WorktreeTableSet
 } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,7 +19,7 @@ type MergeAdapterMock = {
   transaction: ReturnType<typeof vi.fn>;
 };
 
-const changeKey = (entity: string, entityId: string) => `public:${entity}:${getRxDBEntityIdentityKey(entityId)}`;
+const changeKey = (entity: string, entityId: string) => `public:${entity}:${getAiaoRxEntityIdentityKey(entityId)}`;
 
 describe('merge_branch', () => {
   let mockVersion: VersionManager;
@@ -48,7 +48,7 @@ describe('merge_branch', () => {
             // `remove_branch`（deleteSource 走的那条）现在也在事务里读写，
             // 所以这里不能再返回 undefined —— 转发回本用例的仓库与 removeMany。
             getRepository: (EntityType: EntityType) =>
-              (EntityType as unknown) === RxDBBranch ?
+              (EntityType as unknown) === AiaoRxBranch ?
                 {
                   ...mockBranchRepository,
                   find: (options: { where: { rules: readonly { field: string }[] } }) =>
@@ -74,7 +74,7 @@ describe('merge_branch', () => {
       // merge 的收尾会调 `remove_branch` 删掉源分支，而那里要遍历系统贡献方清分支级行。
       // 本文件只验合并语义，一个贡献方都不挂；空数组与「没有这个属性」不是一回事——
       // 后者会在 `for…of` 上炸成 TypeError，把断言的红变成加载的红。
-      rxdb: { systemContributions: [] }
+      rx: { systemContributions: [] }
     } as unknown as VersionManager;
   });
 
@@ -83,14 +83,14 @@ describe('merge_branch', () => {
   // ============================================
 
   it('should throw error when merging branch into itself', async () => {
-    await expect(merge_branch(mockVersion, 'main', 'main')).rejects.toThrow(RxDBError);
+    await expect(merge_branch(mockVersion, 'main', 'main')).rejects.toThrow(AiaoRxError);
     await expect(merge_branch(mockVersion, 'main', 'main')).rejects.toThrow("Cannot merge branch 'main' into itself");
   });
 
   it('should throw error when source branch does not exist', async () => {
     mockBranchRepository.find.mockResolvedValue([]);
 
-    await expect(merge_branch(mockVersion, 'non-existent', 'main')).rejects.toThrow(RxDBError);
+    await expect(merge_branch(mockVersion, 'non-existent', 'main')).rejects.toThrow(AiaoRxError);
     await expect(merge_branch(mockVersion, 'non-existent', 'main')).rejects.toThrow("Branch 'non-existent' not found");
   });
 
@@ -99,8 +99,8 @@ describe('merge_branch', () => {
   // ============================================
   //
   // 评审 RXD-050 主张「fromChangeId 是父分支的 change id，却拿去过滤子分支自己的 id，
-  // 两套 id 序列没有可比性」。核对后该前提不成立：`RxDBChange.id` 是 `rxdb_change` 表上
-  // 单一的 integer primary 全局自增（`getRxDBChangeSequence` 读 `sqlite_sequence` 亦印证），
+  // 两套 id 序列没有可比性」。核对后该前提不成立：`AiaoRxChange.id` 是 `rxdb_change` 表上
+  // 单一的 integer primary 全局自增（`getAiaoRxChangeSequence` 读 `sqlite_sequence` 亦印证），
   // 全库只有**一条** id 序列。因此分叉点的全局 id 与子分支自己的 id 完全可比：
   // 子分支的变更都在分叉之后创建，其 id 必然大于 fromChangeId。
   //
@@ -469,7 +469,7 @@ describe('merge_branch', () => {
 
   /**
    * normal 策略逐条调用 mergeChanges，每次调用各自是一个事务，但整个循环没有边界：
-   * 第 k 条失败时前 k-1 条已落库，且触发器已在目标分支生成对应 RxDBChange。
+   * 第 k 条失败时前 k-1 条已落库，且触发器已在目标分支生成对应 AiaoRxChange。
    * 必须把整个循环包进一个事务，让失败真正回到合并前。
    */
   it('normal 策略的每次 mergeChanges 都必须在同一个事务内', async () => {
@@ -789,7 +789,7 @@ describe('squash_source_changes 的幽灵删除判定', () => {
     type: 'INSERT' | 'UPDATE' | 'DELETE',
     patch: Record<string, unknown> | null,
     inversePatch: Record<string, unknown> | null
-  ): RxDBChange =>
+  ): AiaoRxChange =>
     ({
       id,
       branchId: 'feature',
@@ -800,7 +800,7 @@ describe('squash_source_changes 的幽灵删除判定', () => {
       patch,
       inversePatch,
       revertChangeId: null
-    }) as RxDBChange;
+    }) as AiaoRxChange;
   const key = changeKey('Todo', 'todo-x');
 
   it('批前已存在：删旧行、同 id 重建、再删，压缩结果保留对它的删除', () => {

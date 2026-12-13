@@ -10,16 +10,16 @@
  * PGlite 使用 PostgreSQL 原生外键约束，行为与 SQLite 一致
  */
 
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 /**
  * 测试 PostgreSQL 级联删除行为
  */
 describe('PGlite 级联删除行为测试', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   // ==================== 测试实体定义 ====================
 
@@ -143,7 +143,7 @@ describe('PGlite 级联删除行为测试', () => {
   // ==================== 测试设置 ====================
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: `cascade-pglite-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [TestOrder, TestOrderItem, TestCategory, TestProduct, TestParent, TestChild],
@@ -155,16 +155,16 @@ describe('PGlite 级联删除行为测试', () => {
       }
     });
 
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
 
-    rxdb = db;
-    adapter = (await rxdb.getAdapter('pglite')) as RxDBAdapterPGlite;
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = (await rx.getAdapter('pglite')) as AiaoRxAdapterPGlite;
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 

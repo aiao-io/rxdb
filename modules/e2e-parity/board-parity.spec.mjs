@@ -51,7 +51,7 @@ const specPathUnder = root => join(root, 'apps', 'dev-rx-angular-e2e', 'src', 'b
 
 test('完整原始快照归一化成语义快照：标签排序、空截止日归一为 null、列序与任务序保留', () => {
   assert.deepEqual(normalizeParitySnapshot(validRaw()), {
-    format: 'aiao-rxdb-e2e-board-parity',
+    format: 'aiao-rx-e2e-board-parity',
     version: 1,
     snapshot: {
       seed: {
@@ -116,7 +116,7 @@ for (const [name, breakIt, error] of BROKEN) {
 
 test('checked-in golden：格式与版本对得上，种子语义与 US-540 种子一致', () => {
   const golden = loadParityGolden(specPathUnder(join(import.meta.dirname, '../..')));
-  assert.equal(golden.format, 'aiao-rxdb-e2e-board-parity');
+  assert.equal(golden.format, 'aiao-rx-e2e-board-parity');
   assert.equal(golden.version, 1);
   const titles = golden.snapshot.seed.columns.map(column => column.title);
   assert.deepEqual(titles, ['To do', 'Doing', 'Done', 'Ideas']);
@@ -133,7 +133,7 @@ test('golden 格式或版本不对时失败', () => {
     mkdirSync(join(root, 'modules', 'e2e-parity'), { recursive: true });
     writeFileSync(
       join(root, 'modules', 'e2e-parity', 'board-parity.golden.json'),
-      JSON.stringify({ format: 'aiao-rxdb-e2e-board-parity', version: 2 })
+      JSON.stringify({ format: 'aiao-rx-e2e-board-parity', version: 2 })
     );
     assert.throws(() => loadParityGolden(specPathUnder(root)), /golden 快照格式不匹配/);
   } finally {

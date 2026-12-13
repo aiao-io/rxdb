@@ -7,17 +7,24 @@
  * 普通语句随这笔事务一起提交或回滚）；一个标签页断开会把共用的连接关掉，别的标签页随后的读写全部失败。
  *
  * 同一个页面里开两个指向同一脚本、同一名字的 `SharedWorker` 对象，连的就是同一个 worker——与两个标签页同形，
- * 只是两个 RxDB 实例在同一个 realm 里，建行要点名实例（见 `working-tree-cross-connection.spec.ts` 的 `writeNote`）。
+ * 只是两个 AiaoRx 实例在同一个 realm 里，建行要点名实例（见 `working-tree-cross-connection.spec.ts` 的 `writeNote`）。
  * 每条用例换一个 worker 名字，各是各的 worker 与内存库。
  */
 
-import { ENTITY_LOCAL_CREATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
+import {
+  AiaoRx,
+  ENTITY_LOCAL_CREATE_EVENT,
+  SyncType,
+  getEntityMetadata,
+  uuid,
+  type TransactionExecutor
+} from '@aiao/rx';
 import { SQLiteChangeType } from '@aiao/rx-adapter-sqlite-core';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { releaseProxy, wrap } from 'comlink';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { WaSqliteClient } from '../SqliteClient.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -26,7 +33,7 @@ const POLL = { timeout: 5_000 };
 /** 客户端 `init` 的身份：适配器按这一份 init，直连客户端的用例得给一模一样的，否则被当成冲突的配置拒掉 */
 const LOAD_OPTIONS = { vfs: 'MemoryAsyncVFS' as const, async: true, wasmPath: asyncWasmPath, batchTimeout: 1 };
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -39,8 +46,8 @@ const connectSharedWorker = (name: string): SharedWorker =>
   new SharedWorker(new URL('./wa-sqlite-shared-client.worker', import.meta.url), { type: 'module', name });
 
 /** 一个「标签页」：连到名为 `workerName` 的 SharedWorker 上那个客户端 */
-const openTab = async (dbName: string, workerName: string): Promise<RxDB> => {
-  const database = new RxDB({
+const openTab = async (dbName: string, workerName: string): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
     entities: [ConformanceNote],
@@ -49,7 +56,7 @@ const openTab = async (dbName: string, workerName: string): Promise<RxDB> => {
   database.adapter(
     'wa-sqlite',
     async db =>
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         ...LOAD_OPTIONS,
         sharedWorker: true,
         sharedWorkerInstance: connectSharedWorker(workerName)
@@ -61,7 +68,7 @@ const openTab = async (dbName: string, workerName: string): Promise<RxDB> => {
 };
 
 /** 两个标签页连同一个 SharedWorker，按顺序连上（连接时的系统迁移各自要一笔排他事务） */
-const openTabs = async (): Promise<{ a: RxDB; b: RxDB; dbName: string; workerName: string }> => {
+const openTabs = async (): Promise<{ a: AiaoRx; b: AiaoRx; dbName: string; workerName: string }> => {
   const dbName = freshName('shared');
   const workerName = freshName('wa-shared');
   const a = await openTab(dbName, workerName);
@@ -69,7 +76,7 @@ const openTabs = async (): Promise<{ a: RxDB; b: RxDB; dbName: string; workerNam
   return { a, b, dbName, workerName };
 };
 
-const createNote = async (database: RxDB, title: string): Promise<string> => {
+const createNote = async (database: AiaoRx, title: string): Promise<string> => {
   const adapter = await database.getAdapter('wa-sqlite');
   const id = uuid();
   await adapter.transaction(async (executor: TransactionExecutor) => {
@@ -79,14 +86,14 @@ const createNote = async (database: RxDB, title: string): Promise<string> => {
   return id;
 };
 
-const titlesOf = async (database: RxDB): Promise<string[]> => {
+const titlesOf = async (database: AiaoRx): Promise<string[]> => {
   const adapter = await database.getAdapter('wa-sqlite');
   const notes = await adapter.transaction(executor => executor.getRepository(ConformanceNote).find(ALL), false);
   return notes.map(note => note.title).sort();
 };
 
 /** 记下一个实例本地派出的 note 建行事件（不含别的实例经网关转发来的） */
-const recordLocalCreates = (database: RxDB): Set<unknown> => {
+const recordLocalCreates = (database: AiaoRx): Set<unknown> => {
   const ids = new Set<unknown>();
   const { name } = getEntityMetadata(ConformanceNote);
   database.addEventListener(ENTITY_LOCAL_CREATE_EVENT, ((event: {
@@ -153,7 +160,7 @@ describe('SharedWorker 上多个标签页共用一个客户端（US-314 B2.3b）
   it('别的标签页留下没结束的事务（标签页死在事务中间）：下一个拿到锁的标签页先回滚它', async () => {
     const { b, workerName } = await openTabs();
     const orphan = wrap<WaSqliteClient>(connectSharedWorker(workerName).port);
-    // 适配器按 RxDB 的物理库名 init（带版本后缀），身份对不上会被当成冲突的配置拒掉
+    // 适配器按 AiaoRx 的物理库名 init（带版本后缀），身份对不上会被当成冲突的配置拒掉
     await orphan.init(b.config.dbName, { ...LOAD_OPTIONS, sharedWorker: true });
     await navigator.locks.request(`rxdb-sqlite-shared-client:wa-sqlite:${b.config.dbName}`, async () => {
       await orphan.execute('CREATE TABLE orphan_probe (x INTEGER)');

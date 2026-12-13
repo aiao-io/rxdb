@@ -4,7 +4,7 @@
  * 把「这个库启没启用、现在有多少未提交变更、改了什么、提交、丢弃、历史、把某个历史版本恢复
  * 回来」这些事接成 Angular signal，供 local-first 应用直接绑到模板上
  */
-import { useRxDB } from '@aiao/rx-angular';
+import { useAiaoRx } from '@aiao/rx-angular';
 import {
   createWorkingTreeCommands,
   WORKING_TREE_INITIAL_ASYNC_STATES,
@@ -149,7 +149,7 @@ export interface WorkingTreeResource {
  * 读写当前数据库的工作树。
  *
  * @returns 见 {@link WorkingTreeResource}
- * @throws 没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
+ * @throws 没有 `provideAiaoRx`、数据库尚未就绪，或创建失败时抛错（与 `useAiaoRx` 同语义）
  *
  * @example
  * ```typescript
@@ -183,7 +183,7 @@ export interface WorkingTreeResource {
  * ```
  *
  * @remarks
- * **必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库。十六格状态挂在本次调用
+ * **必须在 Angular 注入上下文中调用** —— 它经 `useAiaoRx()` 取库。十六格状态挂在本次调用
  * 自己的 signal 上，没有跨组件共享的单例缓存。
  *
  * **创建入口本身一次 IO 都不发**：十六格初值全是 `idle`，只有真的调了方法才会去读库。
@@ -201,7 +201,7 @@ export interface WorkingTreeResource {
 export const useWorkingTree = (): WorkingTreeResource => {
   // 取整个库而不是解构 `workingTree`：清单第十一项 `switchBranch` 挂在 `versionManager` 上，
   // 两个入口都由命令层去取（见 `createWorkingTreeCommands` 的同名注记）。
-  const database = useRxDB();
+  const database = useAiaoRx();
   const states = signal<WorkingTreeAsyncStates>(WORKING_TREE_INITIAL_ASYNC_STATES);
   const commands = createWorkingTreeCommands(database, (key, state) =>
     states.update(current => ({ ...current, [key]: state }))

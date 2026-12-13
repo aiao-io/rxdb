@@ -5,7 +5,7 @@
  * 一条 `rxdb_branch` 永远配一行 `CommitBranchRef` 与一行 `WorkingTreeState`。这个「永远」有
  * **三条**入口要满足，缺一处就会出现一条读得到、却在 `readCommitBranchRef()` 上抛错的分支：
  *
- * 1. 新库建表时随初始行一起写（`RxDB.ts` 的 `createTables`）；
+ * 1. 新库建表时随初始行一起写（`AiaoRx.ts` 的 `createTables`）；
  * 2. 既有库升级时由 `0004-working-tree-commits` 补写；
  * 3. **运行期 `createBranch()` 新建分支时**（`version/create-branch.ts`）。
  *
@@ -17,7 +17,7 @@
  */
 
 import type { EntityManager, EntityType, TransactionExecutor } from '@aiao/rx';
-import { RxDBBranch, RxDBChange, RxDBError, uuid } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxChange, AiaoRxError, uuid } from '@aiao/rx';
 // 「这条源分支停在哪一笔变更上」全局只能有一个答案，与 `switchBranch` 同口径——
 // `enable-migration.ts` 判可物化性时用的也是它。
 import { get_branch_max_change } from '@aiao/rx-plugin-history';
@@ -81,7 +81,7 @@ export function createBranchCommitRows(
  * @param entityManager - 用于 `instantiate()` 的实体管理器
  * @param branchId - 分支 id
  * @returns 已存在的那一行，或刚补出来的新行
- * @throws {@link RxDBError} 激活态行缺失时（由 `allocateBranchGeneration` 抛）
+ * @throws {@link AiaoRxError} 激活态行缺失时（由 `allocateBranchGeneration` 抛）
  *
  * @remarks
  * 这是**恢复路径**，不是常规路径：三条入口都写全之后，缺行只会出现在被旧版本
@@ -119,7 +119,7 @@ export const ensureBranchCommitRows = async (
  * 与本条分支**刚发放**的 `generation` 合成，而代际全局单调不复用
  * （与 `ENABLE_MIGRATION_OPERATION_ID` 同一条理由）。
  */
-export const BRANCH_BASELINE_OPERATION_ID = 'rxdb.commit.branch-baseline.v1';
+export const BRANCH_BASELINE_OPERATION_ID = 'rx.commit.branch-baseline.v1';
 
 /**
  * `branch_baseline` 那一条写入用的 codec 上下文：两个解析器都直接抛。
@@ -127,7 +127,7 @@ export const BRANCH_BASELINE_OPERATION_ID = 'rxdb.commit.branch-baseline.v1';
  * @remarks
  * {@link writeCommit} 要一份 {@link CommitWriteContext}，而贡献方手上只有 `EntityManager`：
  * 事务由核心的 `create_branch` 开，适配器不在这条路上，而 `createCommitWriteContext` 要的
- * `RxDB.localAdapterSync` 在**未连接**的库上还会抛。
+ * `AiaoRx.localAdapterSync` 在**未连接**的库上还会抛。
  *
  * 能这么给的**唯一**依据是分支基线一个变更单元都没有（`units: []`），而
  * `assertCommitUnitsEncryptedAtRest` 是逐单元遍历的——零单元时一次都不会触到解析器。
@@ -137,7 +137,7 @@ export const BRANCH_BASELINE_OPERATION_ID = 'rxdb.commit.branch-baseline.v1';
  */
 const BRANCH_BASELINE_CODEC: CommitPatchCodecContext = {
   resolveTargetMetadata: (entity, namespace) => {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `分支基线不该携带任何变更单元，却要解析 ${namespace}.${entity} 的元数据：` +
         '这条路径的 units 恒为空，走到这里说明入参被改过，而 at-rest 判定也就随之失效了。'
     );
@@ -158,13 +158,13 @@ const branchBaselineContext = (entityManager: EntityManager): CommitWriteContext
  * 一种解释：调用方没走那条编排。把它读成「没有父分支」会让这条分支静默退化成一条孤立的
  * 新分支——而它本该继承源分支的 HEAD 与工作树，退化之后 `listCommits()` 一条都读不到。
  */
-const readBranchRow = async (executor: TransactionExecutor, branchId: string): Promise<RxDBBranch> => {
-  const [row] = await executor.getRepository(RxDBBranch).find({
+const readBranchRow = async (executor: TransactionExecutor, branchId: string): Promise<AiaoRxBranch> => {
+  const [row] = await executor.getRepository(AiaoRxBranch).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
   });
   if (!row) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `分支 ${branchId} 的 rxdb_branch 行不在本事务里：writeBranchRows 只能由 create_branch 在写下分支行之后调用。`
     );
   }
@@ -280,7 +280,7 @@ const anchorBranchBaseline = async (
     units: []
   });
   if (outcome.status === 'head_revision_conflict') {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `新分支 ${ref.id} 的分支基线丢了 HEAD CAS（期望修订 ${outcome.expectedHeadRevision}）：` +
         '这两行刚刚才写下，没有第二个调用方能合法地推走它，整条 create_branch 必须回滚重试。'
     );
@@ -300,18 +300,18 @@ const anchorBranchBaseline = async (
  */
 const shareNamedCommit = async (
   executor: TransactionExecutor,
-  branch: RxDBBranch,
+  branch: AiaoRxBranch,
   commitId: string,
   rows: readonly [CommitBranchRef, WorkingTreeState]
 ): Promise<void> => {
   const [ref, state] = rows;
   const forkPoint = await readCommitForkPoint(executor, commitId);
   if (!forkPoint) {
-    throw new RxDBError(`提交 ${commitId} 没有分叉点记录，建不了从它出发的分支 ${branch.id}`);
+    throw new AiaoRxError(`提交 ${commitId} 没有分叉点记录，建不了从它出发的分支 ${branch.id}`);
   }
   const fromChangeId = branch.fromChangeId ?? null;
   if (branch.parentId !== forkPoint.branchId || fromChangeId !== forkPoint.changeId) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `新分支 ${branch.id} 的分叉点 (${branch.parentId}, ${fromChangeId}) 与提交 ${commitId} 记下的 ` +
         `(${forkPoint.branchId}, ${forkPoint.changeId}) 不符：分支行与 HEAD 会指向两处不同的数据`
     );
@@ -329,7 +329,7 @@ const shareNamedCommit = async (
  * @param entityManager - 用于 `instantiate()` 的实体管理器
  * @param branchId - 本次新建的分支 id
  * @param fromCommitId - 调用方点名的源提交（从提交建分支，US-314）；不点名时不传
- * @throws {@link RxDBError} 分支行、激活态行、源分支的 ref 或状态行缺失时；点名的提交没有分叉点、或与分支行对不上时
+ * @throws {@link AiaoRxError} 分支行、激活态行、源分支的 ref 或状态行缺失时；点名的提交没有分叉点、或与分支行对不上时
  *
  * @remarks
  * 不点名时，两条支线由**库里那两个值**判定，不看调用方用了哪个重载：分叉点
@@ -370,7 +370,7 @@ export const writeNewBranchCommitRows = async (
     return;
   }
 
-  const sourceTip = await get_branch_max_change(executor.getRepository(RxDBChange), parentId);
+  const sourceTip = await get_branch_max_change(executor.getRepository(AiaoRxChange), parentId);
   const forkPoint = branch.fromChangeId ?? null;
   if (forkPoint === (sourceTip ? sourceTip.id : null)) {
     await copyCurrentMaterialization(executor, entityManager, parentId, rows);

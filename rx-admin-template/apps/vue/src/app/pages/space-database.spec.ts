@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { useRxDB } from '@aiao/rx-vue';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, defineComponent, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -9,16 +9,16 @@ vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key 
 
 /** 出口里的探针：读出最近一层提供的库名。 */
 const Probe = defineComponent(() => {
-  const db = useRxDB();
+  const db = useAiaoRx();
   return () => h('p', { 'data-testid': 'entity-probe' }, db.config.dbName);
 });
 
 describe('工作台布局里实体页的出口（ADMIN-US-238）', () => {
-  let database: RxDB;
+  let database: AiaoRx;
   let app: App | undefined;
   let container: HTMLElement;
   beforeEach(() => {
-    database = new RxDB({
+    database = new AiaoRx({
       dbName: 'space-database-spec',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }

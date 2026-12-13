@@ -16,7 +16,7 @@
  * 登记入口合并成一个——那是核心包的适配器契约变更，不是同步插件自己能定的事。
  */
 
-import { type IRepository, type RemoteChange, type RxDBChange } from '@aiao/rx';
+import { type AiaoRxChange, type IRepository, type RemoteChange } from '@aiao/rx';
 
 /** {@link splitRemoteChangesByOrigin} 的结果 */
 export interface RemoteChangeOrigins {
@@ -58,7 +58,7 @@ export const splitRemoteChangesByOrigin = (
 };
 
 /**
- * 把自推变更拿到的远端 id 回填到对应的本地 `RxDBChange` 行上
+ * 把自推变更拿到的远端 id 回填到对应的本地 `AiaoRxChange` 行上
  *
  * @param changeRepo - 变更表仓库；在事务里调用时必须是经 executor 取到的那一个
  * @param ownChanges - {@link splitRemoteChangesByOrigin} 分出的自推变更
@@ -75,7 +75,7 @@ export const splitRemoteChangesByOrigin = (
  * 没有 `localId` 的自推变更直接跳过：对不上本地行，硬回填只能靠猜。
  */
 export const backfillOwnChangeRemoteIds = async (
-  changeRepo: IRepository<typeof RxDBChange>,
+  changeRepo: IRepository<typeof AiaoRxChange>,
   ownChanges: RemoteChange[]
 ): Promise<void> => {
   const mappableChanges = ownChanges.filter(change => change.localId != null);
@@ -109,7 +109,7 @@ export const backfillOwnChangeRemoteIds = async (
  * 两个 ID 都吻合才能跳过重放，其他设备独立生成的 localId 可能与本机相同。
  */
 export async function preparePulledChanges(
-  changeRepo: IRepository<typeof RxDBChange>,
+  changeRepo: IRepository<typeof AiaoRxChange>,
   changes: RemoteChange[],
   clientId: string | undefined
 ): Promise<RemoteChange[]> {

@@ -30,7 +30,7 @@ vi.mock('@electric-sql/pglite/worker', () => ({
 }));
 
 import { PGliteClient } from '../PGliteClient.js';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 
 /** 最小 Worker 桩：仅满足 PGliteClient 的存在性探测，不承载真实消息通道 */
 const createMockWorkerClass = () =>
@@ -90,8 +90,8 @@ describe('PGliteClient worker and disconnect residual', () => {
     await client.init(`opfs-sync-fail-${Date.now()}`, { dataDir: `opfs-ahp://sync-${Date.now()}/` });
 
     await expect(client.disconnect()).rejects.toSatisfy((error: unknown) => {
-      expect(error).toBeInstanceOf(RxdbAdapterPGliteError);
-      expect((error as RxdbAdapterPGliteError).code).toBe('DURABILITY_LOST');
+      expect(error).toBeInstanceOf(AiaoRxAdapterPGliteError);
+      expect((error as AiaoRxAdapterPGliteError).code).toBe('DURABILITY_LOST');
       expect((error as Error).cause).toBe(cause);
       return true;
     });

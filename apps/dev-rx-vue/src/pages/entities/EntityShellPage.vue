@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-vue';
-import { injectRxDB, useCount } from '@aiao/rx-vue';
+import { injectAiaoRx, useCount } from '@aiao/rx-vue';
 import { computed, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 
@@ -21,12 +21,12 @@ interface EntityGroup {
   entities: EntityOption[];
 }
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const entityList: EntityOption[] = rxdb.config.entities.map(cls => {
+const entityList: EntityOption[] = rx.config.entities.map(cls => {
   const meta = getEntityMetadata(cls);
   return {
     namespace: meta.namespace,

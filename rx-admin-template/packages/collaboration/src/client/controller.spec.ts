@@ -4300,7 +4300,7 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     await b.resolveMoved('back');
     expect(b.gate).toBeNull();
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
-    expect(renewEntityWriteExpectations).toHaveBeenCalledExactlyOnceWith(b.tasks.database!.rxdb, { anyBranch: true });
+    expect(renewEntityWriteExpectations).toHaveBeenCalledExactlyOnceWith(b.tasks.database!.rx, { anyBranch: true });
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
   it('本页已起 misplaced 遮罩时另一个标签页开始独占段：遮罩不被 busy 盖掉，跟随完之后放回，写明哪条记录存到了哪条分支（ADMIN-US-250 AC#9）', async () => {

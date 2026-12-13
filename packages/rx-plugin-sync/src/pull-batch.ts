@@ -11,6 +11,11 @@
  */
 
 import {
+  AiaoRxChange,
+  AiaoRxError,
+  type AiaoRxEvent,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   compactChanges,
   type ConflictResolver,
   declareTrustedWrite,
@@ -25,11 +30,6 @@ import {
   type PullResult,
   type RemoteChange,
   type RepositoryIdentifier,
-  RxDBChange,
-  RxDBError,
-  type RxDBEvent,
-  RxDBPartialSyncError,
-  RxDBSync,
   TrustedWriteIntent
 } from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
@@ -53,7 +53,7 @@ interface RepoSyncInfo {
   namespace: string;
   entity: string;
   syncId: string;
-  repoSync: RxDBSync;
+  repoSync: AiaoRxSync;
   lastPullRemoteChangeId: number;
   syncType: string;
 }
@@ -128,7 +128,7 @@ export async function pullBatch(
     } catch (error) {
       // 前几轮已经落库且水位线已推进，裸抛原始错误会让调用方以为什么都没发生。
       // 把已完成部分的统计连同原始错误一起交出去；本轮内部的部分进度由
-      // pullBatchOnce 自己包成 RxDBPartialSyncError 带上来。
+      // pullBatchOnce 自己包成 AiaoRxPartialSyncError 带上来。
       throw toPartialSyncError(error, total);
     }
     accumulate(result);
@@ -155,14 +155,14 @@ const isEmptyProgress = (result: PullResult): boolean => !result.persistedProgre
  *
  * 已有进度才包装 —— 一条都没应用时包装只会让调用方多剥一层，原始错误更有用。
  *
- * 这里不解嵌套的 `RxDBPartialSyncError`：`pullBatchOnce` 把整批的应用与水位线推进
+ * 这里不解嵌套的 `AiaoRxPartialSyncError`：`pullBatchOnce` 把整批的应用与水位线推进
  * 放在**同一个**事务里，抛出即回滚，本轮不可能留下部分进度，也就没有内层进度可并。
  * （曾经有一段「合并内层结果」的分支，靠 `error.result as PullResult` 强转——
  * 本仓任何路径都到不了，真来了外部形状反而算出 NaN，已删。）
  */
 function toPartialSyncError(error: unknown, accumulated: PullResult): unknown {
   const normalized = error instanceof Error ? error : new Error(String(error));
-  return isEmptyProgress(accumulated) ? normalized : new RxDBPartialSyncError<PullResult>(accumulated, normalized);
+  return isEmptyProgress(accumulated) ? normalized : new AiaoRxPartialSyncError<PullResult>(accumulated, normalized);
 }
 
 /**
@@ -184,12 +184,12 @@ async function pullBatchOnce(
   conflictResolverOption: ConflictResolver | undefined,
   scope: PullBatchScope
 ): Promise<PullResult> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
   const limit = limitOption ?? 1000;
 
-  const remoteAdapterName = rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) {
-    throw new RxDBError('Remote adapter not configured.');
+    throw new AiaoRxError('Remote adapter not configured.');
   }
 
   const { adapter: remoteAdapter } = await sm.getRemoteRepositories();
@@ -201,13 +201,13 @@ async function pullBatchOnce(
   const branchIds = await getAncestorBranchIds(sm, branchId);
 
   // 1. 收集所有可同步实体的水位线
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
   const allRepos: RepoSyncInfo[] = [];
 
   // 系统表跟随库级配置会被判成能拉取，它们是不记变更日志的本地簿记表，远端日志里永远没有它们的行（US-236）
-  for (const EntityClass of rxdb.config.entities.filter(Entity => !isSystemEntity(Entity))) {
+  for (const EntityClass of rx.config.entities.filter(Entity => !isSystemEntity(Entity))) {
     const metadata = getEntityMetadata(EntityClass);
-    const syncType = getSyncType(metadata, rxdb.entitySync);
+    const syncType = getSyncType(metadata, rx.entitySync);
 
     // 跳过口径从内联的 `none | local` 换成能力矩阵，与单仓/级联路径同源
     if (!getSyncCapability(syncType).pull) continue;
@@ -259,7 +259,7 @@ async function pullBatchOnce(
   }
 
   // 2. 构建依赖图获取拓扑排序（父→子）
-  const entityMetadatas = rxdb.config.entities.map(e => getEntityMetadata(e));
+  const entityMetadatas = rx.config.entities.map(e => getEntityMetadata(e));
   const graph = buildDependencyGraph(entityMetadatas);
   const sortedRepos = topologicalSortForPull(graph);
 
@@ -334,14 +334,14 @@ async function pullBatchOnce(
   // 保留这个字段是为了与 pullWithBulkSync 路径的返回结构对齐。
   const totalConflictsDeferred = 0;
   let hasMore = false;
-  const clientId = rxdb.context.clientId;
+  const clientId = rx.context.clientId;
   // 调用方给了就用调用方的：此前这里写死 LWW，同一个自定义策略走 pullRepository 生效、
   // 走 pull() 默认的批量路径静默失效，两条路径对同一份冲突给出不同结果。
   const conflictResolver = conflictResolverOption === undefined ? new LWWConflictResolver() : conflictResolverOption;
 
   // 整批仓库的应用与水位线推进必须在**一个**事务里。
   //
-  // 否则第 k 个仓库失败时，前 k-1 个的数据已落库、`RxDBSync` 水位线也已前移：
+  // 否则第 k 个仓库失败时，前 k-1 个的数据已落库、`AiaoRxSync` 水位线也已前移：
   // 重试会从新水位线继续，中间那段变更既不重放也不告警，静默消失。
   // 事务内的读写一律经 executor —— 持有它才算在本事务内（C2）。
   //
@@ -352,8 +352,8 @@ async function pullBatchOnce(
     assertSyncOnMainCheckout(executor.tableSet, 'pull');
     // 仓库必须在事务体**内**经 executor 获取。事务外取到的句柄绑定在适配器上，
     // 其读写会重新排队并排在自己这个事务后面（队列并发度 1）—— 翻转后即永久挂起。
-    const changeRepo = executor.getRepository(RxDBChange);
-    const txRepoSyncRepo = executor.getRepository(RxDBSync);
+    const changeRepo = executor.getRepository(AiaoRxChange);
+    const txRepoSyncRepo = executor.getRepository(AiaoRxSync);
 
     for (const repo of orderedRepos) {
       const entityChanges = changesByEntity.get(`${repo.namespace}:${repo.entity}`) ?? [];
@@ -391,16 +391,16 @@ async function pullBatchOnce(
           {
             changeRepo,
             conflictResolver,
-            dispatchEvent: (event: RxDBEvent) => rxdb.dispatchEvent(event),
+            dispatchEvent: (event: AiaoRxEvent) => rx.dispatchEvent(event),
             repoLabel: `${repo.namespace}:${repo.entity}`,
-            localClientId: rxdb.context.clientId
+            localClientId: rx.context.clientId
           }
         );
         totalConflictsResolved += conflictsResolved;
 
         const applyCount = countActions(applyActions);
         if (applyCount > 0) {
-          // disableTriggers=true 确保不生成本地 RxDBChange 记录
+          // disableTriggers=true 确保不生成本地 AiaoRxChange 记录
           // disableTriggers=true 压掉的是变更日志行，不是工作树单元：FR-046 要求拉取
           // 照样落一个 origin='remote_sync' 的单元，所以挂载点 2 从 actions 派生，不看日志。
           declareTrustedWrite(executor, {
@@ -449,11 +449,11 @@ async function existingLocalIds(
   repository: RepositoryIdentifier,
   ids: readonly string[]
 ): Promise<ReadonlySet<string>> {
-  const EntityType = sm.rxdb.config.entities.find(entity => {
+  const EntityType = sm.rx.config.entities.find(entity => {
     const metadata = getEntityMetadata(entity);
     return metadata.namespace === repository.namespace && metadata.name === repository.entity;
   });
-  if (!EntityType) throw new RxDBError(`Entity not found: ${repository.namespace}:${repository.entity}`);
+  if (!EntityType) throw new AiaoRxError(`Entity not found: ${repository.namespace}:${repository.entity}`);
   const rows = await localAdapter.getRepository(EntityType).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [...ids] }] }
   });

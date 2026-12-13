@@ -1,4 +1,4 @@
-import { useRxDB } from '@aiao/rx-angular';
+import { useAiaoRx } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -28,7 +28,7 @@ import { visibleEntityEntries } from '../entities/entity-registry';
 })
 export default class EntityShell {
   readonly t = useI18n().t;
-  readonly entries = visibleEntityEntries(useRxDB().config.entities);
+  readonly entries = visibleEntityEntries(useAiaoRx().config.entities);
   readonly empty = this.entries.length === 0;
   constructor() {
     const router = inject(Router);

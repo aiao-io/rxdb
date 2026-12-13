@@ -4271,8 +4271,7 @@ export class CollaborationController extends EventTarget {
     // 否则下面关库重开、在新连接上读真实位置
     if (position === open.branchId || (position === undefined && this.unsavedInput)) {
       if (advanced) database.resetSessionState();
-      if (repaired && position === open.branchId)
-        await renewEntityWriteExpectations(database.rxdb, { anyBranch: true });
+      if (repaired && position === open.branchId) await renewEntityWriteExpectations(database.rx, { anyBranch: true });
       // 位置没变，但另一页的独占段可能推进了这条分支之外的东西（拉取落地了主干版本，落后数变了）：重读任务状态，芯片与计数跟发起页
       // 一致（ADMIN-US-250 AC#3）
       if (position === open.branchId) await this.refreshTask();

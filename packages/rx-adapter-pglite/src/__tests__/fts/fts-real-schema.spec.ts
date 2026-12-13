@@ -11,17 +11,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PGliteClient } from '../../PGliteClient.js';
 import { buildFtsTriggersSql } from '../../fts/build-fts-triggers.js';
 import { buildCreateFtsTableSql } from '../../fts/create-fts-table.js';
-import { rxDBColumnTypeToPGliteType } from '../../pglite.utils.js';
+import { aiaoRxColumnTypeToPGliteType } from '../../pglite.utils.js';
 
 describe('PGL-007 FTS trigger 对真实 schema 可执行', () => {
   let client: PGliteClient;
 
   // 列类型取自适配器自己的映射函数，而不是手写字面量 ——
   // 映射一旦变化，这个测试跟着走，不会继续测一个不存在的 schema
-  const tagsColumnType = rxDBColumnTypeToPGliteType({
+  const tagsColumnType = aiaoRxColumnTypeToPGliteType({
     name: 'tags',
     type: PropertyType.stringArray
-  } as Parameters<typeof rxDBColumnTypeToPGliteType>[0]);
+  } as Parameters<typeof aiaoRxColumnTypeToPGliteType>[0]);
 
   beforeAll(async () => {
     client = new PGliteClient();

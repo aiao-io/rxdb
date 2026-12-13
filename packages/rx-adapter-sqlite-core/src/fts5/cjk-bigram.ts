@@ -57,14 +57,14 @@ const isTokenBoundary = (char: string | undefined): boolean => char === undefine
  * 因此用户看到的 snippet 不会出现 bigram 痕迹。
  *
  * CJK 段与紧邻的拉丁/数字之间会补一个空格（SQLC-013）：`unicode61` 不在脚本边界切词，
- * `rxdb搜索` 不补空格就是**一个** token，而查询侧 {@link compileCjkToken} 分段编译成
- * `("rxdb" OR "rxdb"*) AND "搜索"`，两个 token 在索引里都不存在 —— 零召回。
- * 已经是空白的边界不重复补，因此 `'rxdb 全文搜索 guide'` 不会产生连续空格。
+ * `rx搜索` 不补空格就是**一个** token，而查询侧 {@link compileCjkToken} 分段编译成
+ * `("rx" OR "rx"*) AND "搜索"`，两个 token 在索引里都不存在 —— 零召回。
+ * 已经是空白的边界不重复补，因此 `'rx 全文搜索 guide'` 不会产生连续空格。
  *
  * @example
  * ```ts
- * indexTextForFts('rxdb 全文搜索'); // 'rxdb 全文 文搜 搜索'
- * indexTextForFts('rxdb搜索');      // 'rxdb 搜索'
+ * indexTextForFts('rx 全文搜索'); // 'rx 全文 文搜 搜索'
+ * indexTextForFts('rx搜索');      // 'rx 搜索'
  * ```
  */
 export const indexTextForFts = (value: string): string =>

@@ -4,7 +4,7 @@ import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 /**
  * 设计属性实体
  *
- * RxDB 实体类，代表实体（表）中的一个字段/列。
+ * AiaoRx 实体类，代表实体（表）中的一个字段/列。
  * 包含属性的类型、约束、默认值等信息。
  */
 @TreeEntity({

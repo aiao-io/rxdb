@@ -2,7 +2,7 @@
  * @fileoverview 活动位置与恢复标记的持久化（US-537）
  *
  * 每个存储位置一个库名：活动位置就是当前使用的 `dbName`，由应用记在 `localStorage`。
- * 新旧库名不同，`RxDBTabsGateway` 的广播与选主按 `dbName` 区分，旧页面与新库
+ * 新旧库名不同，`AiaoRxTabsGateway` 的广播与选主按 `dbName` 区分，旧页面与新库
  * 不会共用网关。存储接口由宿主注入（浏览器 `localStorage` / 测试内存表）。
  */
 

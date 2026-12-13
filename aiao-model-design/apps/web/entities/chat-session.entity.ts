@@ -6,7 +6,7 @@ export type ChatSessionContextKind = 'model-designer' | 'assistant' | 'docs' | '
 /**
  * AI 对话会话实体
  *
- * RxDB 实体类，代表一个 AI 对话会话。
+ * AiaoRx 实体类，代表一个 AI 对话会话。
  * `modelDesign` 关系仅在 `contextKind === 'model-designer'` 时有值，其余场景（AI Drawer
  * 默认助手 / 文档助手 / WebLLM）不绑定任何 ModelDesign，`modelDesignId` 为空。
  */

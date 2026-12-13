@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import type { EntityMetadataOptions } from '../../entity/entity-options.interface.js';
 import {
   compileGeneratedColumn,
@@ -78,7 +78,7 @@ describe('声明式只读生成列', () => {
   });
 
   it.each(['BAD', 'bad-name', 'a'.repeat(80)])('非法或过长名字 %s 在元数据期拒绝', name => {
-    expect(() => compileGeneratedColumn(storageMetadata(), { ...column, name }, 'sqlite')).toThrow(RxDBError);
+    expect(() => compileGeneratedColumn(storageMetadata(), { ...column, name }, 'sqlite')).toThrow(AiaoRxError);
   });
 
   it('不能与可写列重名，也不能借生成列作为下一条生成来源', () => {
@@ -101,7 +101,7 @@ describe('声明式只读生成列', () => {
   it('生成列不能声明为日期或整份 JSON 文档', () => {
     const date = { ...column.expression, dataType: 'date' } as unknown as JsonScalarStorageExpression;
     expect(() => compileGeneratedColumn(storageMetadata(), { ...column, expression: date }, 'postgres')).toThrow(
-      RxDBError
+      AiaoRxError
     );
     const document = {
       kind: 'jsonDocument',
@@ -109,7 +109,7 @@ describe('声明式只读生成列', () => {
       jsonText: true
     } as unknown as JsonScalarStorageExpression;
     expect(() => compileGeneratedColumn(storageMetadata(), { ...column, expression: document }, 'sqlite')).toThrow(
-      RxDBError
+      AiaoRxError
     );
   });
 });

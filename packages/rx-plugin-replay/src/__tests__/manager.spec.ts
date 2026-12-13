@@ -1,20 +1,20 @@
 /**
- * @fileoverview `rxdb.replay` 门面（`git show 2e820521:specs/005-us-909-session-replay/contracts/replay-plugin.md` §2、data-model §3.2）。
+ * @fileoverview `rx.replay` 门面（`git show 2e820521:specs/005-us-909-session-replay/contracts/replay-plugin.md` §2、data-model §3.2）。
  *
  * @remarks
  * 走真插件、真录制库（PGlite memory），只把 rrweb 换成假的：录制状态机、错误码与纪元释放时的收尾都是插件自己的事，
  * 与 rrweb 怎么采 DOM 无关。真 rrweb 在浏览器用例里。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RxDBReplayErrorCode } from '../errors.js';
-import type { ReplayRecordingDbFactory, RxDBReplayOptions } from '../options.js';
-import { rxDBPluginReplay } from '../plugin.js';
+import type { AiaoRxReplayErrorCode } from '../errors.js';
+import type { AiaoRxReplayOptions, ReplayRecordingDbFactory } from '../options.js';
+import { aiaoRxPluginReplay } from '../plugin.js';
 import { replayStashKey } from '../resume.js';
 import type { ReplayState } from '../types.js';
 import { createAppDb, createPersistentRecordingDbFactory, createRecordingDbFactory } from './fixtures/dbs.js';
@@ -29,15 +29,15 @@ vi.mock('rrweb', () => ({
 
 const FLUSH = { intervalMs: 60_000, maxEvents: 1_000 };
 
-// 前缀由 RxDBReplayError 自己加：调用方再写一遍就成了双前缀
-const replayError = (code: RxDBReplayErrorCode) =>
+// 前缀由 AiaoRxReplayError 自己加：调用方再写一遍就成了双前缀
+const replayError = (code: AiaoRxReplayErrorCode) =>
   expect.objectContaining({
-    name: 'RxDBReplayError',
+    name: 'AiaoRxReplayError',
     code,
     message: expect.stringMatching(/^\[rx-plugin-replay\] (?!\[rx-plugin-replay\])/)
   });
 
-let app: RxDB | undefined;
+let app: AiaoRx | undefined;
 
 beforeEach(() => {
   rrweb.current = fakeRrweb();
@@ -49,14 +49,14 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const connectApp = async (options: Partial<RxDBReplayOptions> = {}) => {
+const connectApp = async (options: Partial<AiaoRxReplayOptions> = {}) => {
   app = createAppDb();
-  app.use(rxDBPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH, ...options });
+  app.use(aiaoRxPluginReplay, { createRecordingDb: createRecordingDbFactory().factory, flush: FLUSH, ...options });
   await app.connect('pglite');
   return app;
 };
 
-const stateOf = (db: RxDB, kind: ReplayState['kind']) =>
+const stateOf = (db: AiaoRx, kind: ReplayState['kind']) =>
   firstValueFrom(db.replay.state$.pipe(filter(state => state.kind === kind)));
 
 /** 把录制库工厂卡在门闩上：`entered` 兑现时工厂已被调用，`open()` 之后才往下走。 */

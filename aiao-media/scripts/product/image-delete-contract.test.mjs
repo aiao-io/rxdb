@@ -277,7 +277,7 @@ test('标为完整但缺失或损坏的历史快照仍拒绝物理删除，不�
   await assert.rejects(begin(r), { code: 'PT409' });
 });
 
-test('RxDB 创建日志的 JSON null 前值是明确缺席，合法完整快照不被误判为未知历史', async () => {
+test('AiaoRx 创建日志的 JSON null 前值是明确缺席，合法完整快照不被误判为未知历史', async () => {
   const r = await fixture();
   await db.query(
     `INSERT INTO public.rxdb_change(namespace,entity,"entityId","branchId","beforeData","afterData","snapshotComplete") VALUES ('public','MediaSyncRecord',$1,'main','null'::jsonb,$2,true)`,

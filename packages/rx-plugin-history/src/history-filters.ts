@@ -9,15 +9,15 @@
  * - {@link inheritedFloorOf} / {@link historyBarrierOf}：子分支分叉点拦住撤销 / 重做（US-315）
  * - {@link getScopeKey}：生成作用域缓存键
  *
- * @module rxdb/version/history-filters
+ * @module rx/version/history-filters
  */
 
 import {
-  getRxDBEntityIdentityKey,
+  getAiaoRxEntityIdentityKey,
+  type AiaoRxBranch,
   type HistoryItem,
   type HistoryScope,
-  type HistoryScopeAPI,
-  type RxDBBranch
+  type HistoryScopeAPI
 } from '@aiao/rx';
 import type { ObservedValueOf } from 'rxjs';
 import { generateHistoryDescription } from './history-item-builder.js';
@@ -34,9 +34,9 @@ export const getRepositoryKey = (repository: { namespace: string; entity: string
   `${repository.namespace}:${repository.entity}`;
 
 /**
- * 合成「每个仓库推到哪了」的水位线映射：已提交的 `RxDBSync` 水位线与正在飞的认领取较大者。
+ * 合成「每个仓库推到哪了」的水位线映射：已提交的 `AiaoRxSync` 水位线与正在飞的认领取较大者。
  *
- * @param repoSyncs - 当前分支下的 `RxDBSync` 行
+ * @param repoSyncs - 当前分支下的 `AiaoRxSync` 行
  * @param inFlight - `PushInFlightRegistry.snapshot()`，`namespace:entity` -> 正在飞的最大 change id
  * @returns `namespace:entity` -> 该仓库「视同已推」的最大 change id
  *
@@ -49,7 +49,7 @@ export const getRepositoryKey = (repository: { namespace: string; entity: string
  * 取最大值而不是「有在飞就用在飞」：上一轮推到 30、这一轮只在飞到 20 时，
  * 水位线不许倒退。
  *
- * 在飞认领先进 map，因此**没有** `RxDBSync` 行的仓库也报得出来：`RxDBSync` 行由
+ * 在飞认领先进 map，因此**没有** `AiaoRxSync` 行的仓库也报得出来：`AiaoRxSync` 行由
  * `planRepositoryPush` 现建，行还没落到本次查询的结果集里时，认领仍然必须生效。
  */
 export function buildLastPushedMap(
@@ -149,7 +149,7 @@ export type HistoryBarrier = NonNullable<ObservedValueOf<HistoryScopeAPI['undoBa
  * @internal
  */
 export const childForksOf = (
-  children: readonly Pick<RxDBBranch, 'id' | 'fromChangeId'>[],
+  children: readonly Pick<AiaoRxBranch, 'id' | 'fromChangeId'>[],
   branchId: string
 ): ChildFork[] =>
   children
@@ -362,5 +362,5 @@ export function getScopeKey(scope: HistoryScope): string {
   if (scope.type === 'repository') {
     return `${scope.namespace}:${scope.entity}`;
   }
-  return `${scope.namespace}:${scope.entity}:${getRxDBEntityIdentityKey(scope.entityId)}`;
+  return `${scope.namespace}:${scope.entity}:${getAiaoRxEntityIdentityKey(scope.entityId)}`;
 }

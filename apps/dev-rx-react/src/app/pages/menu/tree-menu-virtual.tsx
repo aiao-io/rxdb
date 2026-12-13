@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useFindAll } from '@aiao/rx-react';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -30,8 +30,8 @@ import { useTreeMenuVirtualStore } from '../../hooks/useTreeMenuVirtualStore';
 import { generateBatchMenus } from '../../utils/menu-utils';
 
 export function TreeMenuVirtualPage() {
-  const rxdb = useRxDB();
-  const menuRepository = useMemo(() => rxdb.entityManager.getRepository(SortableMenuLarge), [rxdb]);
+  const rx = useAiaoRx();
+  const menuRepository = useMemo(() => rx.entityManager.getRepository(SortableMenuLarge), [rx]);
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useShowHistory();
   const [newTitle, setNewTitle] = useState('');
@@ -44,12 +44,12 @@ export function TreeMenuVirtualPage() {
     where: { combinator: 'and', rules: [] }
   });
 
-  const history = useMemo(() => rxdb.versionManager.history(SortableMenuLarge), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(SortableMenuLarge), [rx]);
   const histories = useObservable(history.histories$, []);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
 
-  const store = useTreeMenuVirtualStore(menus, rxdb);
+  const store = useTreeMenuVirtualStore(menus, rx);
   const { runWrite } = store;
   const {
     pathConflict: renamePathConflict,
@@ -75,7 +75,7 @@ export function TreeMenuVirtualPage() {
       setLoadingActions(prev => new Set(prev).add(actionKey));
       try {
         // 整批一次 saveMany，生成器不写 sortOrder：排序键由引擎追加到各父节点组末尾
-        await runWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge)));
+        await runWrite('批量添加', () => rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuLarge)));
       } finally {
         setLoadingActions(prev => {
           const next = new Set(prev);
@@ -84,7 +84,7 @@ export function TreeMenuVirtualPage() {
         });
       }
     },
-    [rxdb, runWrite]
+    [rx, runWrite]
   );
 
   // 删除所有菜单
@@ -92,7 +92,7 @@ export function TreeMenuVirtualPage() {
     const actionKey = 'delete-all';
     setLoadingActions(prev => new Set(prev).add(actionKey));
     try {
-      await runWrite('删除全部', () => rxdb.entityManager.removeMany(menus));
+      await runWrite('删除全部', () => rx.entityManager.removeMany(menus));
     } finally {
       setLoadingActions(prev => {
         const next = new Set(prev);
@@ -100,7 +100,7 @@ export function TreeMenuVirtualPage() {
         return next;
       });
     }
-  }, [rxdb, menus, runWrite]);
+  }, [rx, menus, runWrite]);
 
   // 保存编辑
   const handleSave = useCallback(

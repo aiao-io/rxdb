@@ -1,18 +1,18 @@
 import {
+  AiaoRx,
   ENTITY_STATIC_TYPES,
   Entity,
   EntityBase,
   type EntityType,
   PropertyType,
-  RxDB,
   SyncType,
   type UUID
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 /**
@@ -38,34 +38,34 @@ class Us316Card extends EntityBase {
 }
 
 describe('几个实体合起来的撤销作用域（US-316）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   const rowsOf = (EntityClass: EntityType) =>
     adapter.getRepository(EntityClass).find({ where: { combinator: 'and', rules: [] } });
 
   /** 一次 saveMany：客户与证件同一个事务 */
   const createCustomerWithCard = () =>
-    rxdb.entityManager.saveMany([new Us316Customer({ name: '张三' }), new Us316Card({ code: 'ID-1' })]);
+    rx.entityManager.saveMany([new Us316Customer({ name: '张三' }), new Us316Card({ code: 'ID-1' })]);
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [Us316Customer, Us316Card, Todo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('AC#1：一次写入新建客户与证件，作用域列着这两个实体：撤销一次两行一起撤掉，重做一次一起回来', async () => {
-    const scope = rxdb.versionManager.history([Us316Customer, Us316Card]);
+    const scope = rx.versionManager.history([Us316Customer, Us316Card]);
     await createCustomerWithCard();
     await expect.poll(() => firstValueFrom(scope.undoCount$)).toBe(1);
 
@@ -80,13 +80,13 @@ describe('几个实体合起来的撤销作用域（US-316）', () => {
   });
 
   it('AC#2：之后在 Todo 上写了一条：作用域的计数不含它，撤的是作用域里最近的那次写入，Todo 不动', async () => {
-    const scope = rxdb.versionManager.history([Us316Customer, Us316Card]);
+    const scope = rx.versionManager.history([Us316Customer, Us316Card]);
     await createCustomerWithCard();
     const todo = new Todo();
     todo.title = '买牛奶';
     await todo.save();
 
-    await expect.poll(() => firstValueFrom(rxdb.versionManager.history().undoCount$)).toBe(2);
+    await expect.poll(() => firstValueFrom(rx.versionManager.history().undoCount$)).toBe(2);
     await expect.poll(() => firstValueFrom(scope.undoCount$)).toBe(1);
     await scope.undo();
 
@@ -96,9 +96,9 @@ describe('几个实体合起来的撤销作用域（US-316）', () => {
   });
 
   it('AC#7：作用域里最近一步已被子分支继承：与单仓库作用域一样停在分叉点，给出继承它的分支', async () => {
-    const scope = rxdb.versionManager.history([Us316Customer, Us316Card]);
+    const scope = rx.versionManager.history([Us316Customer, Us316Card]);
     await createCustomerWithCard();
-    await rxdb.versionManager.createBranch('feature');
+    await rx.versionManager.createBranch('feature');
 
     await expect
       .poll(() => firstValueFrom(scope.undoBarrier$))

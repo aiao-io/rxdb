@@ -50,18 +50,18 @@ export function isRelationEntityRelated<T extends EntityType>(
   task: QueryTask<T>,
   relation_entity: { entity: string; namespace: string }
 ): boolean {
-  const { rxdb, entityType } = task;
+  const { rx, entityType } = task;
   const query_metadata = tryGetEntityMetadata(entityType);
 
   if (!query_metadata) return false;
-  const relation_metadata = rxdb.schemaManager.getEntityMetadata(relation_entity.entity, relation_entity.namespace);
+  const relation_metadata = rx.schemaManager.getEntityMetadata(relation_entity.entity, relation_entity.namespace);
   if (!relation_metadata) return false;
 
   // 如果查询有 where 条件，使用依赖提取器
   const where = (task.options as FindAllOptions<T>)?.where;
   if (where) {
     const dependencies = new Set<EntityType>();
-    extractEntityTypeDependencies(rxdb, where, entityType, dependencies);
+    extractEntityTypeDependencies(rx, where, entityType, dependencies);
 
     // 检查关系实体类型是否在依赖集合中
     for (const depEntityType of dependencies) {
@@ -111,12 +111,12 @@ export function separateEntities<T extends EntityType, CT extends EntityChangeRe
   const relation_entities: CT[] = [];
 
   // 预计算一次关系匹配所需上下文，避免每个 change 重复解析 where 依赖。
-  const { rxdb, entityType } = task;
+  const { rx, entityType } = task;
   const where = (task.options as FindAllOptions<T>)?.where;
   const dependencyKeys = new Set<string>();
   if (where) {
     const deps = new Set<EntityType>();
-    extractEntityTypeDependencies(rxdb, where, entityType, deps);
+    extractEntityTypeDependencies(rx, where, entityType, deps);
     for (const dep of deps) {
       const meta = tryGetEntityMetadata(dep);
       if (meta) dependencyKeys.add(`${meta.namespace}:${meta.name}`);
@@ -127,7 +127,7 @@ export function separateEntities<T extends EntityType, CT extends EntityChangeRe
     if (dependencyKeys.size > 0 && dependencyKeys.has(`${namespace}:${entity}`)) {
       return true;
     }
-    const relation_metadata = rxdb.schemaManager.getEntityMetadata(entity, namespace);
+    const relation_metadata = rx.schemaManager.getEntityMetadata(entity, namespace);
     if (!relation_metadata) return false;
     return hasRelationTo(relation_metadata, query_metadata);
   };
@@ -172,7 +172,7 @@ export const fieldRoot = (field: string): string => (field.includes('.') ? field
  * @remarks
  * 既不是规则也不是规则组的元素跳过，例如大写的 `'AND'` 组合子：sqlite-core / PGlite 的
  * SQL 翻译接受它，JS 判定（{@link isRuleGroup}）不认。这里只收集字段，判不了的元素留给
- * 求值一侧：`isEntityMatchWhere` 走到它就抛 `RxDBError`，由 `QueryManager` 按任务退回整查；
+ * 求值一侧：`isEntityMatchWhere` 走到它就抛 `AiaoRxError`，由 `QueryManager` 按任务退回整查；
  * 走不到说明短路已定结论，它组内的字段读不读都一样。
  */
 export function* whereRules(where: unknown): Generator<{ field: string }> {

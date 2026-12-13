@@ -6,7 +6,7 @@
  * 组件只渲染 {@link BoardShellState} 并转发用户动作；状态转换走 {@link restoreStateMachine}。
  */
 
-import type { IRxDBAdapter, RxDB } from '@aiao/rx';
+import type { AiaoRx, IAiaoRxAdapter } from '@aiao/rx';
 import { BehaviorSubject, firstValueFrom, type Observable } from 'rxjs';
 import { boardT } from './i18n/board-i18n.js';
 
@@ -48,7 +48,7 @@ export interface BoardShellState {
   /** 当前阶段：组件据此切换启动页 / 准备中 / 恢复中 / 看板。 */
   readonly phase: BoardShellPhase;
   /** 当前打开的看板实例；只在 `board` 阶段交给看板视图。 */
-  readonly rxdb: RxDB | null;
+  readonly rx: AiaoRx | null;
   /** 最近一次失败的说明（启动页与看板页都显示）；成功打开新库后清除。 */
   readonly error: string | null;
   /** 待确认的操作；`null` 表示没有确认对话框。 */
@@ -63,7 +63,7 @@ export interface BoardShellState {
 export interface BoardBackupAdapter {
   /** 生成完整归档写进 `sink`；归档完整写出、输出端关闭后才返回。 */
   backup(sink: WritableStream<Uint8Array>): Promise<unknown>;
-  /** 恢复进未连接的空目标（必须在 `rxdb.connect()` 之前）。 */
+  /** 恢复进未连接的空目标（必须在 `rx.connect()` 之前）。 */
   restore(source: ReadableStream<Uint8Array>): Promise<unknown>;
   /** 清理没做完的恢复；确实清理了残留时为 `true`。 */
   cleanupIncompleteRestore(): Promise<boolean>;
@@ -97,13 +97,13 @@ export interface BoardShellOptions {
    * 库名由外壳分配。适配器须支持备份 / 恢复（{@link BoardBackupAdapter}）；首轮支持组合是 sqlite-wasm 主线程
    * `vfs: 'idb'`（US-537）。
    */
-  readonly createRxdb: (dbName: string) => RxDB;
-  /** 本地适配器名（`rxdb.adapter(name, …)` 注册的那个）。 */
+  readonly createAiaoRx: (dbName: string) => AiaoRx;
+  /** 本地适配器名（`rx.adapter(name, …)` 注册的那个）。 */
   readonly adapterName: string;
   /** 演示数据装载函数（如 `seedReleaseBoardDataset`）；不传则不提供演示数据入口。 */
-  readonly seed?: (rxdb: RxDB) => Promise<void>;
+  readonly seed?: (rx: AiaoRx) => Promise<void>;
   /** 活动看板切换完成后的宿主回调；备份与清理使用的临时实例不会触发。 */
-  readonly onRxdbActivated?: (rxdb: RxDB) => void;
+  readonly onAiaoRxActivated?: (rx: AiaoRx) => void;
   /** 浏览器能力（默认 {@link browserBoardShellRuntime}）。 */
   readonly runtime?: BoardShellRuntime;
 }
@@ -114,15 +114,15 @@ const failureMessage = (cause: unknown): string => (cause instanceof Error ? cau
 class ExistingBoardDatabaseError extends Error {}
 
 const isBackupAdapter = (
-  adapter: IRxDBAdapter & Partial<BoardBackupAdapter>
-): adapter is IRxDBAdapter & BoardBackupAdapter =>
+  adapter: IAiaoRxAdapter & Partial<BoardBackupAdapter>
+): adapter is IAiaoRxAdapter & BoardBackupAdapter =>
   typeof adapter.backup === 'function' &&
   typeof adapter.restore === 'function' &&
   typeof adapter.cleanupIncompleteRestore === 'function' &&
   typeof adapter.dropStorage === 'function';
 
 /**
- * RxDB 物理库名是 `<dbName>@<后缀>`（见 RxDB 构造器），IndexedDB 后端在其后再拼存储后缀
+ * AiaoRx 物理库名是 `<dbName>@<后缀>`（见 AiaoRx 构造器），IndexedDB 后端在其后再拼存储后缀
  * （sqlite-wasm `idb` 为 `<dbName>@<后缀>.sqlite.db`）：`@` 之前即逻辑库名。
  */
 const logicalDbName = (indexedDbName: string): string => indexedDbName.split('@')[0];
@@ -210,7 +210,7 @@ export class BoardShellController {
     this.#runtime = options.runtime ?? browserBoardShellRuntime();
     this.#state$ = new BehaviorSubject<BoardShellState>({
       phase: 'loading',
-      rxdb: null,
+      rx: null,
       error: null,
       confirm: null,
       restore: initialRestoreSnapshot,
@@ -258,7 +258,7 @@ export class BoardShellController {
   /**
    * 从备份恢复：已有看板先确认；恢复到新库名后整页重载，读回成功才切换（US-537）。
    *
-   * @param archive - 用户选择的 `.rxdb` 归档
+   * @param archive - 用户选择的 `.rx` 归档
    */
   async restoreFromFile(archive: Blob): Promise<void> {
     if (
@@ -296,7 +296,7 @@ export class BoardShellController {
    * @throws Error 没有打开的看板；适配器不支持备份
    */
   async downloadBackup(): Promise<void> {
-    const db = this.state.rxdb;
+    const db = this.state.rx;
     if (db === null) throw new Error(boardT('shell.error.noOpenBoard'));
     const adapter = await this.#backupAdapter(db);
     const chunks: Uint8Array[] = [];
@@ -319,7 +319,7 @@ export class BoardShellController {
     this.#unwatch?.();
     this.#settleConfirm?.(false);
     this.#settleConfirm = null;
-    await this.state.rxdb?.disconnectAll();
+    await this.state.rx?.disconnectAll();
   }
 
   // ---------- 启动 ----------
@@ -352,7 +352,7 @@ export class BoardShellController {
   }
 
   async #openAndWriteActive(dbName: string, seed: boolean): Promise<void> {
-    const db = this.#options.createRxdb(dbName);
+    const db = this.#options.createAiaoRx(dbName);
     try {
       await db.connect(this.#options.adapterName);
       if (seed) await this.#seed(db);
@@ -367,7 +367,7 @@ export class BoardShellController {
     await this.#activateBoard(dbName, db);
   }
 
-  async #seed(db: RxDB): Promise<void> {
+  async #seed(db: AiaoRx): Promise<void> {
     const seed = this.#options.seed;
     if (seed === undefined) throw new Error(boardT('shell.error.noSeed'));
     const boards = await firstValueFrom(db.entityManager.getRepository(Board).count({ where: matchAll() }));
@@ -377,7 +377,7 @@ export class BoardShellController {
 
   async #openBoard(dbName: string): Promise<void> {
     this.#patch({ phase: 'loading' });
-    const db = this.#options.createRxdb(dbName);
+    const db = this.#options.createAiaoRx(dbName);
     try {
       await db.connect(this.#options.adapterName);
     } catch (cause) {
@@ -388,19 +388,19 @@ export class BoardShellController {
     await this.#activateBoard(dbName, db);
   }
 
-  async #activateBoard(dbName: string, db: RxDB): Promise<void> {
+  async #activateBoard(dbName: string, db: AiaoRx): Promise<void> {
     if (this.#destroyed) {
       await db.disconnectAll();
       return;
     }
-    const previous = this.state.rxdb;
+    const previous = this.state.rx;
     this.#activeDbName = dbName;
-    this.#patch({ rxdb: db, phase: 'board' });
+    this.#patch({ rx: db, phase: 'board' });
     if (previous !== null) {
       const disconnectFailure = await this.#disconnectFailure(previous, boardT('shell.error.disconnectFailed'));
       if (disconnectFailure !== null) this.#patch({ error: disconnectFailure });
     }
-    this.#options.onRxdbActivated?.(db);
+    this.#options.onAiaoRxActivated?.(db);
   }
 
   // ---------- 恢复 ----------
@@ -415,7 +415,7 @@ export class BoardShellController {
     this.#write(RESTORE_TARGET_KEY, target);
     this.#write(RESTORING_MARKER_KEY, '1');
     try {
-      const adapter = await this.#backupAdapter(this.#options.createRxdb(target));
+      const adapter = await this.#backupAdapter(this.#options.createAiaoRx(target));
       await adapter.restore(archive.stream());
       this.#transition({ kind: 'restore_succeeded' });
       this.#write(PENDING_SWITCH_KEY, target);
@@ -441,7 +441,7 @@ export class BoardShellController {
         pendingSwitch: true
       }
     });
-    const db = this.#options.createRxdb(target);
+    const db = this.#options.createAiaoRx(target);
     try {
       await this.#assertDatabaseExists(target);
       await db.connect(this.#options.adapterName);
@@ -493,7 +493,7 @@ export class BoardShellController {
   /** 实际存在的目标：先清理没做完的恢复，没有残留标记时整库删除（完整的孤儿库）。 */
   async #cleanupTarget(dbName: string): Promise<void> {
     if (!(await this.#runtime.listDatabases()).includes(dbName)) return;
-    const adapter = await this.#backupAdapter(this.#options.createRxdb(dbName));
+    const adapter = await this.#backupAdapter(this.#options.createAiaoRx(dbName));
     if (!(await adapter.cleanupIncompleteRestore())) await adapter.dropStorage();
   }
 
@@ -512,7 +512,7 @@ export class BoardShellController {
   /** 删掉本次新建、没能打开的库（连接前就失败的库还没落盘，删除即空操作）；失败返回说明。 */
   async #dropNewDatabase(dbName: string): Promise<string | null> {
     try {
-      const adapter = await this.#backupAdapter(this.#options.createRxdb(dbName));
+      const adapter = await this.#backupAdapter(this.#options.createAiaoRx(dbName));
       await adapter.dropStorage();
       return null;
     } catch (cause) {
@@ -520,15 +520,15 @@ export class BoardShellController {
     }
   }
 
-  async #backupAdapter(db: RxDB): Promise<BoardBackupAdapter> {
-    const adapter: IRxDBAdapter & Partial<BoardBackupAdapter> = await db.getAdapter(this.#options.adapterName);
+  async #backupAdapter(db: AiaoRx): Promise<BoardBackupAdapter> {
+    const adapter: IAiaoRxAdapter & Partial<BoardBackupAdapter> = await db.getAdapter(this.#options.adapterName);
     if (!isBackupAdapter(adapter)) {
       throw new Error(boardT('shell.error.adapterUnsupported', { adapter: this.#options.adapterName }));
     }
     return adapter;
   }
 
-  async #disconnectFailure(db: RxDB, prefix: string): Promise<string | null> {
+  async #disconnectFailure(db: AiaoRx, prefix: string): Promise<string | null> {
     try {
       await db.disconnectAll();
       return null;
@@ -546,7 +546,7 @@ export class BoardShellController {
   }
 
   #showFailure(cause: unknown): void {
-    this.#patch({ error: failureMessage(cause), phase: this.state.rxdb !== null ? 'board' : 'startup' });
+    this.#patch({ error: failureMessage(cause), phase: this.state.rx !== null ? 'board' : 'startup' });
   }
 
   #transition(input: RestoreInput): void {

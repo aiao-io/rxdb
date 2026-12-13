@@ -1,6 +1,6 @@
+import type { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import type { RxDB } from '../RxDB.js';
-import { RxDBError } from '../RxDBError.js';
 import { compileAdvancedIndex, isAdvancedIndex } from './advanced-index.js';
 import type { EntityType } from './entity.interface.js';
 import { compileGeneratedColumn, type EntityGeneratedColumnMetadataOptions } from './generated-column.js';
@@ -16,11 +16,11 @@ export interface EntityStorageOverride {
 
 const snapshotData = (value: unknown): unknown => {
   if (value === null || typeof value !== 'object') {
-    if (typeof value === 'function' || typeof value === 'symbol') throw new RxDBError('存储声明只接受纯数据');
+    if (typeof value === 'function' || typeof value === 'symbol') throw new AiaoRxError('存储声明只接受纯数据');
     return value;
   }
   if (Array.isArray(value)) return Object.freeze(value.map(snapshotData));
-  if (Object.getPrototypeOf(value) !== Object.prototype) throw new RxDBError('存储声明只接受普通对象');
+  if (Object.getPrototypeOf(value) !== Object.prototype) throw new AiaoRxError('存储声明只接受普通对象');
   return Object.freeze(Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, snapshotData(entry)])));
 };
 
@@ -31,7 +31,7 @@ const effectiveMetadata = (base: EntityMetadata, declaration: EntityStorageOverr
       index => index.unique === true && (index.properties ?? [index.name]).includes(column.name)
     );
     if (base.generatedColumnMap.has(column.name) && hasUniqueDependency) {
-      throw new RxDBError(`实例级存储声明不能替换已有唯一约束引用的生成列 ${column.name}`);
+      throw new AiaoRxError(`实例级存储声明不能替换已有唯一约束引用的生成列 ${column.name}`);
     }
     generatedColumnMap.set(column.name, column);
   }
@@ -43,9 +43,9 @@ const effectiveMetadata = (base: EntityMetadata, declaration: EntityStorageOverr
   });
   for (const index of declaration.indexes ?? []) {
     const existing = base.indexMap.get(index.name);
-    if (index.unique === true) throw new RxDBError('实例级存储声明仅允许加速索引，不能新增唯一约束');
+    if (index.unique === true) throw new AiaoRxError('实例级存储声明仅允许加速索引，不能新增唯一约束');
     if (existing !== undefined && (!isAdvancedIndex(base, existing) || existing.unique === true)) {
-      throw new RxDBError(`实例级存储声明不能覆盖已有约束索引 ${index.name}`);
+      throw new AiaoRxError(`实例级存储声明不能覆盖已有约束索引 ${index.name}`);
     }
     indexMap.set(index.name, index.method === undefined ? { ...index, method: 'btree' } : index);
   }
@@ -64,10 +64,10 @@ const effectiveMetadata = (base: EntityMetadata, declaration: EntityStorageOverr
 const snapshotDeclaration = (declaration: EntityStorageOverride): EntityStorageOverride => {
   for (const key of ['generatedColumns', 'indexes'] as const) {
     if (declaration[key] !== undefined && !Array.isArray(declaration[key]))
-      throw new RxDBError(`存储声明 ${key} 必须是数组`);
+      throw new AiaoRxError(`存储声明 ${key} 必须是数组`);
     const names = declaration[key]?.map(value => value?.name);
     if (names?.some(name => typeof name !== 'string') || (names && new Set(names).size !== names.length)) {
-      throw new RxDBError(`存储声明 ${key} 的名称无效或重复`);
+      throw new AiaoRxError(`存储声明 ${key} 的名称无效或重复`);
     }
   }
   const result = Object.freeze({
@@ -91,16 +91,16 @@ export const snapshotEntityStorage = (
   entities: readonly EntityType[],
   isSystemEntity: (entity: EntityType) => boolean
 ): readonly EntityStorageOverride[] => {
-  if (!Array.isArray(declarations)) throw new RxDBError('实例级存储声明必须是数组');
+  if (!Array.isArray(declarations)) throw new AiaoRxError('实例级存储声明必须是数组');
   const registered = new Set(entities);
   const seen = new Set<EntityType>();
   return Object.freeze(
     declarations.map(declaration => {
       if (declaration === null || typeof declaration !== 'object' || Array.isArray(declaration))
-        throw new RxDBError('存储声明必须是对象');
-      if (isSystemEntity(declaration.entity)) throw new RxDBError('实例级存储声明不能覆盖系统实体');
-      if (!registered.has(declaration.entity)) throw new RxDBError('实例级存储声明的目标实体尚未注册');
-      if (seen.has(declaration.entity)) throw new RxDBError('实例级存储声明的目标实体重复');
+        throw new AiaoRxError('存储声明必须是对象');
+      if (isSystemEntity(declaration.entity)) throw new AiaoRxError('实例级存储声明不能覆盖系统实体');
+      if (!registered.has(declaration.entity)) throw new AiaoRxError('实例级存储声明的目标实体尚未注册');
+      if (seen.has(declaration.entity)) throw new AiaoRxError('实例级存储声明的目标实体重复');
       seen.add(declaration.entity);
       return snapshotDeclaration(declaration);
     })
@@ -111,7 +111,7 @@ const metadataCache = new WeakMap<object, Map<EntityType, EntityMetadata>>();
 
 /** 读取当前数据库生效的存储元数据；未配置目标保持原元数据身份。 */
 export const getEntityStorageMetadata = (
-  db: { readonly config: Pick<RxDB['config'], 'entityStorage'> },
+  db: { readonly config: Pick<AiaoRx['config'], 'entityStorage'> },
   entity: EntityType
 ): EntityMetadata => {
   const declaration = db.config.entityStorage?.find(entry => entry.entity === entity);

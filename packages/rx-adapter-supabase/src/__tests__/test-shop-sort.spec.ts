@@ -3,16 +3,16 @@
  * 测试多字段排序、复合排序等场景
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
 describe('Shop 排序测试 (Supabase)', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let tablesExist = false;
   let userRepo: SupabaseRepository<typeof User>;
 
@@ -20,7 +20,7 @@ describe('Shop 排序测试 (Supabase)', () => {
   const testUsers: User[] = [];
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `shop-sort-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -30,16 +30,16 @@ describe('Shop 排序测试 (Supabase)', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     userRepo = adapter.getRepository(User) as unknown as SupabaseRepository<typeof User>;

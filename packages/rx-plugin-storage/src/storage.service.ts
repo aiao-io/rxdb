@@ -12,7 +12,7 @@
  * @module rx-plugin-storage/storage-service
  */
 
-import type { IRepository, RxDB } from '@aiao/rx';
+import type { AiaoRx, IRepository } from '@aiao/rx';
 import { defer, from, map, Observable, startWith, Subject, switchMap } from 'rxjs';
 import {
   StorageConflictError,
@@ -48,13 +48,13 @@ import {
   raceAbortSignal,
   randomToken,
   RELOCK,
+  type AiaoRxStoragePluginOptions,
   type CreateDirectoryOptions,
   type DownloadOptions,
   type FetchRemoteOptions,
   type ListOptions,
   type LocalAdapterName,
   type RenameOptions,
-  type RxDBStoragePluginOptions,
   type StorageBrowserEntry,
   type StorageFindOptions,
   type StorageFindWhere,
@@ -79,12 +79,12 @@ export {
 } from './paths.js';
 
 export type {
+  AiaoRxStoragePluginOptions,
   CreateDirectoryOptions,
   DownloadOptions,
   FetchRemoteOptions,
   ListOptions,
   RenameOptions,
-  RxDBStoragePluginOptions,
   StorageBrowserEntry,
   StorageDirectoryEntry,
   StorageFileEntry,
@@ -92,14 +92,14 @@ export type {
 } from './storage.helpers.js';
 
 /**
- * 用 {@link StorageFilesystem} 保存文件、用 RxDB 保存 metadata 的文件存储服务。
+ * 用 {@link StorageFilesystem} 保存文件、用 AiaoRx 保存 metadata 的文件存储服务。
  *
  * @remarks
- * 默认后端是浏览器 OPFS；桌面宿主可经 {@link RxDBStoragePluginOptions.filesystem} 换成原生文件。
+ * 默认后端是浏览器 OPFS；桌面宿主可经 {@link AiaoRxStoragePluginOptions.filesystem} 换成原生文件。
  * 同一路径写入在当前实例内串行执行。{@link destroy} 会先拒绝新任务、等待已开始的写任务，
  * 再释放对象 URL 和后端句柄；销毁后的实例不能重新初始化。
  */
-export class RxdbFileStorage {
+export class AiaoRxFileStorage {
   /** 已创建的后端实例；`destroy()` 后置空。 */
   #filesystem: StorageFilesystem | null = null;
   readonly #changes$ = new Subject<void>();
@@ -157,7 +157,7 @@ export class RxdbFileStorage {
     if (this.#lifecycle === 'destroyed') throw new StorageDestroyedError();
 
     return (this.#filesystem ??= (this.options.filesystem ?? createOpfsStorageFilesystem)(this.rootDir, {
-      localAdapterName: this.rxdb.config.sync.local?.adapter
+      localAdapterName: this.rx.config.sync.local?.adapter
     }));
   }
 
@@ -197,19 +197,19 @@ export class RxdbFileStorage {
   /**
    * 创建文件存储服务。
    *
-   * @param rxdb - metadata 所属 RxDB 实例。
+   * @param rx - metadata 所属 AiaoRx 实例。
    * @param options - OPFS 根目录与预览限制。
    * @param entityType - metadata 实体类型；主要用于测试或定制实体。
    * @param objectUrls - 对象 URL 所有权注册表。
    */
   constructor(
-    private readonly rxdb: RxDB,
-    private readonly options: RxDBStoragePluginOptions = {},
+    private readonly rx: AiaoRx,
+    private readonly options: AiaoRxStoragePluginOptions = {},
     private readonly entityType: StorageMetaEntityType = StorageFileMeta,
     private readonly objectUrls: ObjectUrlRegistry = new ObjectUrlRegistry()
   ) {
     // Host 必须在任何会调用 sibling 的路径之前建好。
-    this.#opsHost = RxdbFileStorage.#createOpsHost(this);
+    this.#opsHost = AiaoRxFileStorage.#createOpsHost(this);
   }
 
   /**
@@ -623,7 +623,7 @@ export class RxdbFileStorage {
    * 供诊断快照读取全部 metadata（US-904 AC#48）。
    *
    * @remarks
-   * 排序与 {@link RxdbFileStorage.list} 一致（按 `opfsPath`）。快照来源据此物化「meta」侧。
+   * 排序与 {@link AiaoRxFileStorage.list} 一致（按 `opfsPath`）。快照来源据此物化「meta」侧。
    */
   listAllMetas(): Promise<StorageFileMeta[]> {
     return this.getAllMetas();
@@ -750,31 +750,31 @@ export class RxdbFileStorage {
 
   private async ensureLocalReady(): Promise<void> {
     this.assertActive();
-    const localAdapter = this.rxdb.config.sync?.local;
+    const localAdapter = this.rx.config.sync?.local;
     if (!localAdapter) {
       throw new StorageUnavailableError('AiaoRX local adapter is required for storage plugin');
     }
 
     const adapterName = localAdapter.adapter as LocalAdapterName;
-    await this.rxdb.connect(adapterName);
+    await this.rx.connect(adapterName);
     this.assertActive();
     await this.init();
   }
 
   private async getLocalRepository(): Promise<IRepository<StorageMetaEntityType>> {
-    const localAdapter = this.rxdb.config.sync?.local;
+    const localAdapter = this.rx.config.sync?.local;
 
     if (!localAdapter) {
       throw new StorageUnavailableError('AiaoRX local adapter is required for storage plugin');
     }
 
     const adapterName = localAdapter.adapter as LocalAdapterName;
-    const adapter = await this.rxdb.connect(adapterName);
+    const adapter = await this.rx.connect(adapterName);
     return adapter.getRepository(this.entityType) as IRepository<StorageMetaEntityType>;
   }
 
   private instantiateMeta(initData: Partial<StorageFileMeta>): StorageFileMeta {
-    const entityManager = this.rxdb.entityManager;
+    const entityManager = this.rx.entityManager;
     if (entityManager) {
       return entityManager.instantiate(this.entityType, initData);
     }
@@ -968,7 +968,7 @@ export class RxdbFileStorage {
    * 而对象字面量的 getter 无法写成箭头函数、拿不到外层 `this`。参数捕获既避开 `this` 别名，
    * 也让「host 只是实例的一层投影」这件事显式化。
    */
-  static #createOpsHost(storage: RxdbFileStorage): StorageFileOpsHost {
+  static #createOpsHost(storage: AiaoRxFileStorage): StorageFileOpsHost {
     return {
       get filesystem() {
         return storage.filesystem;

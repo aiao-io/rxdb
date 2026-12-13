@@ -4,11 +4,11 @@
  * @remarks
  * 贡献必须是**声明式**的：宿主在建表之前直接从插件对象上读 `system`，不经 `install()`。
  * 理由是时序互斥——声明了 `inject: ['adapter:local']` 的插件必然跑在 `createTables()` 之后
- * （`RxDB.ts` 里适配器就绪置位排在 `#await_plugin_installs` 之前），而系统表要跟着那次
+ * （`AiaoRx.ts` 里适配器就绪置位排在 `#await_plugin_installs` 之前），而系统表要跟着那次
  * `createTables()` 一起建出来。走 `install()` 的贡献永远赶不上自己的表。
  *
  * 三个注册点各自防一种不会编译报错的事故：
- * 1. **实体** 漏接 → 表建不出来，首次用到时抛 `need init rxdb`，一条读不出主语的错；
+ * 1. **实体** 漏接 → 表建不出来，首次用到时抛 `need init rx`，一条读不出主语的错；
  * 2. **初始行** 没进同一次 `createTables()` → 新库第一次启动就缺行，而缺行的表看起来是正常的空表；
  * 3. **迁移** 只接了既有库那一半 → 新库下次启动重跑 `up()` 撞主键（`migrations/index.ts` 自陈）。
  *
@@ -17,19 +17,19 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { SYSTEM_ENTITY_PERMISSIONS } from '../../entity/entity-permissions.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
+import type { AiaoRxSystemContribution } from '../../rx-plugin-system.js';
 import type { Plugin } from '../../rx-plugin.js';
 import type { MigrationType } from '../../rx.interface.js';
-import { RxDB } from '../../RxDB.js';
-import { capabilityWatermarkName, UnclaimedRxDBCapabilityError } from '../../system/capability-watermark.js';
-import { RxDBMigration } from '../../system/migration.js';
+import { capabilityWatermarkName, UnclaimedAiaoRxCapabilityError } from '../../system/capability-watermark.js';
+import { AiaoRxMigration } from '../../system/migration.js';
 import { getSystemEntityNames, isSystemEntity, SYSTEM_ENTITIES } from '../../system/system-entities.js';
 
 @Entity({
@@ -49,7 +49,7 @@ class ProbeCapabilityState extends EntityBase {
  *
  * @remarks
  * `namespace` 默认是 `public`，撞上 `rxdb:` 下的保留身份要接入方显式写出来——不是日常路径，
- * 但它是合法的实体声明，本库没有任何一处校验 `namespace` 不许填 `rxdb`。
+ * 但它是合法的实体声明，本库没有任何一处校验 `namespace` 不许填 `rx`。
  * 它存在是为了把「按身份判系统表」与「按本实例的清单判系统表」这两种口径的差别逼出来：
  * 前者认得进程里**任何一个**库登记过的身份，于是这张表会被当成系统表而跳过建表。
  */
@@ -74,7 +74,7 @@ const probeMigration: MigrationType = {
   down: async () => undefined
 };
 
-const probeContribution: RxDBSystemContribution = {
+const probeContribution: AiaoRxSystemContribution = {
   capability: 'probe',
   version: 1,
   packageSpecifier: PROBE_PACKAGE,
@@ -92,7 +92,7 @@ const probeContribution: RxDBSystemContribution = {
   // 与 `prepareBranchSwitch`，切换失败回滚之后同样无条件调 `settleBranchSwitchFailure`。
   // 缺一个不是「没有这项贡献」，
   // 是当场 `TypeError: contribution.bootstrapExisting is not a function`。
-  // 这六个接缝本身由 `RxDB.connect-lifecycle.spec.ts` 与 `version/create-branch.spec.ts` 守。
+  // 这六个接缝本身由 `AiaoRx.connect-lifecycle.spec.ts` 与 `version/create-branch.spec.ts` 守。
   bootstrapExisting: async () => undefined,
   writeBranchRows: async () => undefined,
   removeBranchRows: async () => undefined,
@@ -129,7 +129,7 @@ interface CreateTablesCall {
 }
 
 /** 只有能力行与迁移表是有内容的；`connect()` 的 active 分支握手要读前者，守卫要读后者。 */
-class TestLocalAdapter implements IRxDBAdapter {
+class TestLocalAdapter implements IAiaoRxAdapter {
   readonly name = 'plugin-system-contribution';
   readonly createTablesCalls: CreateTablesCall[] = [];
   readonly claimedMigrationNames: string[] = [];
@@ -153,7 +153,7 @@ class TestLocalAdapter implements IRxDBAdapter {
     // no-op：这个替身没有引导窗
   }
 
-  async connect(): Promise<IRxDBAdapter> {
+  async connect(): Promise<IAiaoRxAdapter> {
     return this;
   }
 
@@ -212,13 +212,13 @@ class TestLocalAdapter implements IRxDBAdapter {
   }
 
   #repositoryFor<T extends EntityType>(EntityType: unknown): IRepository<T> {
-    if (EntityType === RxDBMigration) {
+    if (EntityType === AiaoRxMigration) {
       const rows = this.migrationNames.map(name => ({ name })) as InstanceType<T>[];
       const repository = createRepository<T>(rows);
       return {
         ...repository,
         create: async entity => {
-          this.claimedMigrationNames.push((entity as unknown as RxDBMigration).name);
+          this.claimedMigrationNames.push((entity as unknown as AiaoRxMigration).name);
           return entity;
         }
       };
@@ -227,12 +227,12 @@ class TestLocalAdapter implements IRxDBAdapter {
   }
 }
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseIndex = 0;
 
-const createDatabase = (adapter: TestLocalAdapter, entities: EntityType[] = []): RxDB => {
+const createDatabase = (adapter: TestLocalAdapter, entities: EntityType[] = []): AiaoRx => {
   databaseIndex += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `plugin-system-contribution-${databaseIndex}`,
     entities,
     sync: { local: { adapter: adapter.name }, type: SyncType.None }
@@ -281,7 +281,7 @@ describe('插件贡献的系统实体', () => {
       expect.objectContaining({ branchId: 'main' })
     ]);
     const migrationNames = entities
-      .filter((entity): entity is RxDBMigration => entity instanceof RxDBMigration)
+      .filter((entity): entity is AiaoRxMigration => entity instanceof AiaoRxMigration)
       .map(record => record.name);
     // 迁移水位与能力认领水位都在这一批里：漏掉前者会让新库下次启动重跑 up()，
     // 漏掉后者会让这个库对「未认领能力守卫」隐身。
@@ -324,7 +324,7 @@ describe('插件贡献的系统实体', () => {
  *
  * @remarks
  * 登记簿 `SYSTEM_ENTITIES` 是模块级、只增不减的活视图——这是 `isSystemEntity()` 保持纯函数
- * 签名所必需的（跨包消费者拿不到 RxDB 实例）。危险的是**注入**那一侧照着同一份清单走：
+ * 签名所必需的（跨包消费者拿不到 AiaoRx 实例）。危险的是**注入**那一侧照着同一份清单走：
  * 那样一来，进程里只要有任何一个库 `use()` 了贡献方，没装它的库也会被建出那些表、吃它们的
  * 迁移。这不是多几张空表的问题——那个库对着一套自己既不写也不拦的表，而它在类型上与真正
  * 装了插件的库完全一样。
@@ -371,7 +371,7 @@ describe('系统贡献不跨实例污染', () => {
 
     // 补建接入方实体表时若拿模块级的 `isSystemEntity()` 摘系统表，这张表会被判成「别人的系统表」
     // 而静默跳过：`createTables()` 一次都不调，首次查询报 `no such table`，错误里没有一个字
-    // 指向实体注册。摘系统表必须按**本实例**的清单（`RxDB.systemEntities`）。
+    // 指向实体注册。摘系统表必须按**本实例**的清单（`AiaoRx.systemEntities`）。
     const created = adapter.createTablesCalls.flatMap(call => call.entityTypes);
     expect(created).toContain(UserOwnedProbeState);
   });
@@ -382,7 +382,7 @@ describe('未认领能力守卫', () => {
     const adapter = new TestLocalAdapter(true, [GHOST_CLAIM_ROW]);
     const database = createDatabase(adapter);
 
-    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(UnclaimedRxDBCapabilityError);
+    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(UnclaimedAiaoRxCapabilityError);
     await expect(database.connect(adapter.name)).rejects.toThrow('@example/rx-plugin-ghost');
     expect(adapter.createTablesCalls).toHaveLength(0);
   });

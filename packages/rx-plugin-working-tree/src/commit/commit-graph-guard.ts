@@ -28,8 +28,8 @@
  * 保留原 ref、不删记录、拒绝操作，是唯一诚实的处理。
  */
 
-import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import type { LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { computeCommitContentFingerprint } from './change-unit.js';
 import { CommitBranchRef } from './commit-branch-ref.entity.js';
@@ -57,7 +57,7 @@ export type CommitGraphCorruptionReason =
  * author / patch——`errorSurfaceOf` 会把错误的自有属性整体序列化，patch 是明文，
  * 进日志等于把加密列的明文写进了日志（FR-038）。
  */
-export class CommitGraphCorruptedError extends RxDBError {
+export class CommitGraphCorruptedError extends AiaoRxError {
   /**
    * 稳定错误码，恒为 {@link CommitErrorCode.commit_graph_corrupted}
    *
@@ -111,7 +111,7 @@ const loadBatchChangeSets = async (
 /** 批查回了范围外的行时直接报错。 */
 const bucketOf = (grouped: ReadonlyMap<string, CommitIntegrityRow[]>, commitId: string): CommitIntegrityRow[] => {
   const bucket = grouped.get(commitId);
-  if (!bucket) throw new RxDBError(`Change-set grouping has no bucket for commit '${commitId}'.`);
+  if (!bucket) throw new AiaoRxError(`Change-set grouping has no bucket for commit '${commitId}'.`);
   return bucket;
 };
 
@@ -177,7 +177,7 @@ const assertChangeSetsIntact = async (
  * @param executor - 调用方**自己那个写事务**的执行器
  * @param branchId - 待校验的分支
  * @throws {@link CommitGraphCorruptedError} 可达父链上命中损坏时
- * @throws {@link RxDBError} 分支 ref 缺失时（那是迁移没跑完，不是损坏）
+ * @throws {@link AiaoRxError} 分支 ref 缺失时（那是迁移没跑完，不是损坏）
  *
  * @remarks
  * 调用点是 `commit()` / `restore()` / switch-to 三处，各自在写事务内、真正落盘之前调用；
@@ -292,7 +292,7 @@ export const markBranchCorrupted = async (
  * 而「什么时候开始坏的」这个诊断永远缺席。
  *
  * **绝不抛出。** 两个调用点——{@link WorkingTreeManager.runEnabled} 的 catch 与
- * `RxDBSystemContribution.settleBranchSwitchFailure`——都紧接着要把原始错误重新抛出去；
+ * `AiaoRxSystemContribution.settleBranchSwitchFailure`——都紧接着要把原始错误重新抛出去；
  * 从这里抛出的任何东西都会顶替掉它，于是用户拿到的是「落标记时数据库忙」，而不是
  * 「这条分支的历史重放不出来」。落标记是**附加**的，落不下来不改变那次操作已经失败这件事。
  *
@@ -300,7 +300,7 @@ export const markBranchCorrupted = async (
  * {@link CommitGraphCorruptedError} 的 @remarks），而这里要取的是 `branchId` 这个**自有属性**
  * ——只有类型判定能把它带出来。
  */
-export const latchBranchCorruption = async (adapter: LocalRxDBAdapter, error: unknown): Promise<void> => {
+export const latchBranchCorruption = async (adapter: LocalAiaoRxAdapter, error: unknown): Promise<void> => {
   if (!(error instanceof CommitGraphCorruptedError)) return;
   try {
     await adapter.transaction(executor => markBranchCorrupted(executor, error));

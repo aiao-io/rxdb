@@ -30,7 +30,7 @@ export const menu: MenuNode<AdminIcon>[] = [
 // ───────────────────────── 宿主与挂载 ─────────────────────────
 
 /**
- * {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。
+ * {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxAdminPage` 页面内容（刷新时重建）。
  * `withStatusBarStart` / `withStatusBarEnd` 控制是否投影状态栏左右扩展位，对应 React 的 `statusBarStart` / `statusBarEnd`；
  * `withSidebarStart` / `withSidebarEnd` 控制是否传入侧栏上 / 下的模板输入，对应 React 的 `sidebarStart` / `sidebarEnd`；
  * `withHeaderWidget` 控制是否传入自定义顶栏部件模板（渲染 `i[data-testid="custom-<键>"]`），对应 React 的 `renderHeaderWidget`。
@@ -66,7 +66,7 @@ export const menu: MenuNode<AdminIcon>[] = [
       @if (withStatusBarEnd()) {
         <b data-testid="status-end" statusBarEnd>在线</b>
       }
-      <p *rxdbAdminPage data-testid="page">页面内容</p>
+      <p *rxAdminPage data-testid="page">页面内容</p>
     </rx-admin-layout>
   `
 })

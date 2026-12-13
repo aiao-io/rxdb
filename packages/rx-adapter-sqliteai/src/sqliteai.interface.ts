@@ -1,5 +1,5 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
-import type { OpfsFallback, RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { EntityType, IAiaoRxAdapterOptions, IEntity, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase, OpfsFallback } from '@aiao/rx-adapter-sqlite-core';
 
 /**
  * SqliteAI 适配器的可配置项（不含自定义 repository 注册）。
@@ -9,7 +9,7 @@ import type { OpfsFallback, RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlit
  * - `worker` / `sharedWorker` + `*Instance`：跨线程运行
  * - `cacheSizeKb` / `batchTimeout`：性能调优
  */
-interface SqliteaiOptionsBase extends IRxDBAdapterOptions {
+interface SqliteaiOptionsBase extends IAiaoRxAdapterOptions {
   opfs?: boolean;
   wasmPath?: string;
   opfsProxyPath?: string;
@@ -41,7 +41,7 @@ type AnyEntityType = EntityType & (new (...args: never[]) => IEntity);
 
 /** 自定义 Repository 类的构造器签名（用户可覆盖默认 Repository / TreeRepository）。 */
 export type SqliteaiRepositoryConstructor<T extends RepositoryBase<AnyEntityType>> = new (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: EntityType
 ) => T;
 
@@ -64,5 +64,5 @@ export type SqliteaiLoadOptions = Pick<
   | 'opfsFallback'
 >;
 
-/** 在 RxDB 中注册此适配器使用的名称。 */
+/** 在 AiaoRx 中注册此适配器使用的名称。 */
 export const ADAPTER_NAME = 'sqliteai' as const;

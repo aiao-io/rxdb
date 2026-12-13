@@ -34,7 +34,7 @@ export type ReplayRestoreResult =
   | { readonly ok: false; readonly reason: ReplayRestoreRejection };
 
 /**
- * `rxdb.replay.state$` 的值。
+ * `rx.replay.state$` 的值。
  *
  * @remarks
  * 初始 `idle`；作用域释放后不再发值（流完成）。转移表见 `git show 2e820521:specs/005-us-909-session-replay/data-model.md` §3.2。
@@ -92,11 +92,11 @@ export interface ReplayEventRange {
 }
 
 /**
- * 录制回放入口（`rxdb.replay`）。
+ * 录制回放入口（`rx.replay`）。
  *
  * @remarks
  * 除 `state$` 外，所有成员在插件未安装（`connect()` 之前）或作用域已释放时 reject
- * `RxDBReplayError('not_installed')`。
+ * `AiaoRxReplayError('not_installed')`。
  */
 export interface ReplayManager {
   /** 录制状态；新订阅者立即收到当前值。 */
@@ -105,7 +105,7 @@ export interface ReplayManager {
    * 开始录制一个新会话。
    *
    * @returns 新会话 id
-   * @throws `RxDBReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
+   * @throws `AiaoRxReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
    */
   start(): Promise<string>;
   /** 停止录制并冲刷剩余事件；未在录制时直接返回。冲刷失败时抛原错误。 */
@@ -115,25 +115,25 @@ export interface ReplayManager {
   /**
    * 读一个会话的事件，`seq` 升序；给了区间则只读 `timestamp` 落在区间内的。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   readEvents(sessionId: string, range?: ReplayEventRange): Promise<eventWithTime[]>;
   /**
    * 会话里的 commit 标记，`seq` 升序。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   listCommitMarkers(sessionId: string): Promise<ReplayCommitMarker[]>;
   /**
    * 导出整个会话（可 `JSON.stringify` 后存档或分享）。
    *
-   * @throws `RxDBReplayError('session_not_found')`
+   * @throws `AiaoRxReplayError('session_not_found')`
    */
   exportSession(sessionId: string): Promise<ReplaySessionExport>;
   /**
    * 删除一个会话及其全部事件（同一事务）。这是释放录制库空间的唯一途径，插件从不自动删除。
    *
-   * @throws `RxDBReplayError`：`session_recording`（正在录制）、`session_not_found`
+   * @throws `AiaoRxReplayError`：`session_recording`（正在录制）、`session_not_found`
    */
   deleteSession(sessionId: string): Promise<void>;
   /** 录制库当前用量与生效的上限。 */
@@ -141,7 +141,7 @@ export interface ReplayManager {
   /**
    * 把工作树恢复到某个 commit（取恢复前那一刻的新鲜凭据调 `workingTree.restore()`）。
    *
-   * @throws `RxDBReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
+   * @throws `AiaoRxReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
    */
   restoreToCommit(commitId: string): Promise<ReplayRestoreResult>;
 }

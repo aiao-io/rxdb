@@ -3,6 +3,8 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { ENTITY_BASE_METADATA_OPTIONS, EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
@@ -13,11 +15,9 @@ import {
   SyncType
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { ENTITY_MANAGER } from '../../rx.private.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 const stringProp = (name: string, extra: Partial<StringProperty> = {}): StringProperty =>
   ({ name, type: PropertyType.string, ...extra }) as StringProperty;
@@ -38,9 +38,9 @@ const mockAdapter = {
   count: async () => 0,
   mutations: async () => [],
   getRepository: () => mockAdapter
-} as unknown as IRxDBAdapter;
+} as unknown as IAiaoRxAdapter;
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('AC#1 — 未声明 format 的字段不出现 format 键', () => {
   it('propertyMap 条目上没有 format 键，也不填默认值', () => {
@@ -135,24 +135,24 @@ describe('AC#7 — 跨实体聚合校验', () => {
   let error: unknown;
 
   beforeAll(() => {
-    const rxdb = trackSharedRxDB(
-      new RxDB({
+    const rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'US012PhaseA',
         entities: [ValidFirst, BadSecond, BadThird],
         sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
       })
     );
-    rxdb.adapter('sqlite', () => mockAdapter);
+    rx.adapter('sqlite', () => mockAdapter);
     try {
-      rxdb.entityManager.init();
+      rx.entityManager.init();
     } catch (caught) {
       error = caught;
     }
   });
 
   it('一次异常报出两个实体的全部违规', () => {
-    expect(error).toBeInstanceOf(RxDBError);
-    const message = (error as RxDBError).message;
+    expect(error).toBeInstanceOf(AiaoRxError);
+    const message = (error as AiaoRxError).message;
     expect(message).toContain('BadSecond');
     expect(message).toContain('BadThird');
     expect(message).toContain('homepage');
@@ -163,15 +163,15 @@ describe('AC#7 — 跨实体聚合校验', () => {
   });
 
   it('不在第一个违规实体处中断', () => {
-    expect((error as RxDBError).message).toContain('3 项');
+    expect((error as AiaoRxError).message).toContain('3 项');
   });
 
   it('排在前面的合法实体同样解析不到 manager，部分注册没有泄漏', () => {
     const resolveManagerOf = (EntityType: EntityType): unknown => {
       const descriptor = Object.getOwnPropertyDescriptor(EntityType.prototype, ENTITY_MANAGER);
-      if (!descriptor?.get) throw new RxDBError(`Entity needs an initialized RxDB`);
+      if (!descriptor?.get) throw new AiaoRxError(`Entity needs an initialized AiaoRx`);
       return descriptor.get.call(EntityType.prototype);
     };
-    expect(() => resolveManagerOf(ValidFirst)).toThrow(RxDBError);
+    expect(() => resolveManagerOf(ValidFirst)).toThrow(AiaoRxError);
   });
 });

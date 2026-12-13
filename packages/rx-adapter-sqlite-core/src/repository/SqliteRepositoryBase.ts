@@ -1,6 +1,6 @@
 import { EntityMetadata, EntityType, getEntityStatus, getEntityStorageMetadata, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { find_by_row_ids_sql } from '../query/find_by_row_ids_sql.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { RowId, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { chunkBySqliteBindLimit, ROWID } from '../sqlite-core.utils.js';
 import { type SqliteWriteSubmissions, transaction_sqlite_result } from '../transaction_sqlite_result.js';
@@ -19,11 +19,11 @@ export class SqliteRepositoryBase<T extends EntityType> extends RepositoryBase<T
   public readonly metadata!: EntityMetadata;
 
   constructor(
-    protected adapter: RxDBAdapterSqliteBase,
+    protected adapter: AiaoRxAdapterSqliteBase,
     EntityType: T
   ) {
-    super(adapter.rxdb, EntityType);
-    this.metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
+    super(adapter.rx, EntityType);
+    this.metadata = getEntityStorageMetadata(adapter.rx, EntityType);
   }
 
   async findByRowIds(rowIds: RowId[], forceRefresh = false): Promise<InstanceType<T>[]> {

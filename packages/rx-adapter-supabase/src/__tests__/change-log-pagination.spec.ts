@@ -10,9 +10,9 @@
  * 必须跑在真实 PostgREST 上：截断由服务端做，替身只能复述我们自己的假设。判据是「一行都不能少、也不能多」。
  * 日志经 service_role 直插在本轮专用的分支上，结束时按分支删掉，不碰演示数据与别的用例。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
 /** 服务端 `max-rows`，与 docker compose 的默认值一致 */
@@ -34,8 +34,8 @@ class ChangeLogPageB extends EntityBase {}
 describe('拉变更日志超过 PostgREST max-rows', () => {
   const branchId = `change-log-pages-${crypto.randomUUID().slice(0, 8)}`;
   const service = getSupabaseServiceRoleClient();
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
 
   async function insertChanges(entity: string, count: number, bucket: string | null): Promise<void> {
     for (let offset = 0; offset < count; offset += INSERT_CHUNK) {
@@ -59,19 +59,19 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
   };
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `change-log-pagination-${Date.now()}`,
       context: { userId: 'test-user' },
       // 商品的分区日志只按名字经适配器拉，不注册实体：它声明了按租户的写权限（US-234），规则形式只支持本地主端
       entities: [ChangeLogPageA, ChangeLogPageB],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
-      async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient(), rlsCheck: false })
+      async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient(), rlsCheck: false })
     );
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     await insertChanges('ChangeLogPageA', WIDE, null);
@@ -80,7 +80,7 @@ describe('拉变更日志超过 PostgREST max-rows', () => {
   }, LONG_RUNNING_MS);
 
   afterAll(async () => {
-    await rxdb?.disconnectAll();
+    await rx?.disconnectAll();
     const { error } = await service.from('rxdb_change').delete().eq('branchId', branchId);
     expect(error).toBeNull();
   }, LONG_RUNNING_MS);

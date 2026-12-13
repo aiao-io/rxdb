@@ -19,7 +19,7 @@ export interface OpfsContextMenuProps {
  *
  * @remarks
  * 从 `opfs.tsx` 里抽出来，原因是那两条缺陷在页面内部**测不到**：页面要连 OPFS、
- * 要 RxDB context，任何断言都跑不起来 —— 于是"点外面不关"和"li 直接塞在 div 里"
+ * 要 AiaoRx context，任何断言都跑不起来 —— 于是"点外面不关"和"li 直接塞在 div 里"
  * 两条问题在评审前一直没人拦。
  *
  * - P1-3：菜单只有自身的 `onClick={stopPropagation}`，没有任何全局 click / Escape 监听。

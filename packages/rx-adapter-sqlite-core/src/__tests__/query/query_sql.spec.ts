@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type EntityMetadata,
   type EntityType,
@@ -25,8 +25,8 @@ import {
   User
 } from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { build_order_by, build_rule_group_join, buildRuleGroup, generate_sql } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
 /** 关系上带 keyValue 属性的实体（用于关系 flatmap 分支） */
 @Entity({
@@ -56,7 +56,7 @@ class QsDoc extends EntityBase {}
 })
 class QsPost extends EntityBase {}
 
-class QuerySqlTestAdapter extends RxDBAdapterSqliteBase {
+class QuerySqlTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-query-sql-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -65,13 +65,13 @@ class QuerySqlTestAdapter extends RxDBAdapterSqliteBase {
 }
 
 const createAdapter = (entities: EntityType[]): QuerySqlTestAdapter => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'sqlite-core-query-sql',
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new QuerySqlTestAdapter(rxdb);
+  rx.schemaManager.init();
+  return new QuerySqlTestAdapter(rx);
 };
 
 const adapter = createAdapter([

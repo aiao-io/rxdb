@@ -33,7 +33,7 @@
  * 本文件在 `./exchange` 子路径的模块闭包里，值导入只能指向纯模块（`__tests__/exchange/exchange-entry-isolation.spec.ts` 守着）。
  */
 
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import {
   COMMIT_CHANGE_UNIT_OPERATIONS,
   COMMIT_CHANGE_UNIT_ORIGINS,
@@ -87,7 +87,7 @@ export type CommitExchangeJsonProblem =
  *
  * @public
  */
-export class CommitExchangeJsonError extends RxDBError {
+export class CommitExchangeJsonError extends AiaoRxError {
   /**
    * 只由本文件构造。
    *

@@ -511,7 +511,7 @@ export const loadScooterDataset = async (adapter: BomLocalAdapter): Promise<Scoo
   for (const spec of SCOOTER_DATASET.items) {
     if (items.has(spec.key)) continue;
     // 多实例下 new Entity() 无法判目标库：经 entityManager.instantiate 构造（缺省时退化 new）
-    const factory = adapter.rxdb?.entityManager;
+    const factory = adapter.rx?.entityManager;
     const item =
       factory ?
         factory.instantiate(BomItem, {
@@ -1341,7 +1341,7 @@ export const SCOOTER_SEED_ROW_COUNTS = {
 /** 装载独立安装事实，仅增加草稿来源样本并标记已有整机与电池为序列化物料。 */
 export const loadScooterDatasetF = async (adapter: BomLocalAdapter, itemIds: ScooterItemIds): Promise<void> => {
   const { BomHeader, BomInstanceNode, BomItemRevision, BomLine, BomLineOccurrence } = await import('../entities.js');
-  const factory = adapter.rxdb?.entityManager;
+  const factory = adapter.rx?.entityManager;
   if (!factory) throw new Error('阶段 F 种子需要实体构造门面');
   const seeded = <T extends EntityType>(Entity: T, seed: string): InstanceType<T> =>
     Object.assign(factory.instantiate(Entity), {

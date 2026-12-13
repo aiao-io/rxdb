@@ -22,7 +22,7 @@
  */
 
 import type { SwitchVersionActions, SwitchVersionChange } from '@aiao/rx';
-import { getEntityMetadata, parseRxDBChangeKey, takeDeclaredWrite } from '@aiao/rx';
+import { getEntityMetadata, parseAiaoRxChangeKey, takeDeclaredWrite } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnit, CommitChangeUnitContent } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
@@ -117,7 +117,7 @@ const expectOk = (result: WorkingTreeRestoreResult): Extract<WorkingTreeRestoreR
 const bucketOf = (bucket: ReadonlyMap<string, SwitchVersionChange>): Record<string, unknown> =>
   Object.fromEntries(
     [...bucket].map(([key, change]) => {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(key);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(key);
       return [`${namespace}:${entity}:${String(entityId)}`, { patch: change.patch, inversePatch: change.inversePatch }];
     })
   );

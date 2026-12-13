@@ -6,12 +6,12 @@
  * 增量所需的判定原语（分类、外部更新落盘、过期事件）取自核心公开面，不复刻。
  */
 import {
+  AiaoRxEntityLocalUpdatedEventData,
   EntityType,
   prepareIncrementalUpdate,
   queryNeedRefreshUpdate,
   QueryTask,
-  RefreshMatchRules,
-  RxDBEntityLocalUpdatedEventData
+  RefreshMatchRules
 } from '@aiao/rx';
 import { TREE_QUERY_TYPES } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
@@ -38,7 +38,7 @@ const TREE_READ_FIELDS = ['parentId'];
  * @param task 查询任务
  * @param data 本任务实体类型的更新事件，不含同批的关系实体事件
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalUpdatedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalUpdatedEventData<T>[]) => {
   const { cache, classification } = prepareIncrementalUpdate(task, data);
 
   switch (task.type) {
@@ -78,7 +78,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
  */
 const crossesFilteredTreeRoots = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalUpdatedEventData<T>[]
+  entities: AiaoRxEntityLocalUpdatedEventData<T>[]
 ): boolean => {
   const { entityId, where, level } = task.options as FindTreeOptions<T>;
   if (entityId !== null && entityId !== undefined) return false;
@@ -98,7 +98,7 @@ const crossesFilteredTreeRoots = <T extends EntityType>(
  */
 export const merge_update = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalUpdatedEventData<T>[]
+  entities: AiaoRxEntityLocalUpdatedEventData<T>[]
 ) => {
   if (!TREE_QUERY_TYPES.has(task.type)) return;
 

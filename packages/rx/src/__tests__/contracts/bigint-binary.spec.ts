@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { extractEntityFields } from '../../entity/entity-field.utils.js';
-import type { EntityStaticType, RxDBEntityId } from '../../entity/entity.interface.js';
+import type { AiaoRxEntityId, EntityStaticType } from '../../entity/entity.interface.js';
 import { fillDefaultValue } from '../../entity/entity.utils.js';
 import {
   PropertyType,
@@ -38,7 +38,7 @@ describe('bigint and binary public contracts', () => {
         kind: RelationKind.MANY_TO_ONE,
         mappedEntity: 'Owner',
         mappedProperty: 'items',
-        // @ts-expect-error relation foreign keys must be RxDBEntityId, never binary
+        // @ts-expect-error relation foreign keys must be AiaoRxEntityId, never binary
         default: new Uint8Array([1])
       };
       // @ts-expect-error bigint arrays are outside the public property contract
@@ -66,7 +66,7 @@ describe('bigint and binary public contracts', () => {
   it('exposes the property types, entity id and legal query operators', () => {
     expect(PropertyType.bigint).toBe('bigint');
     expect(PropertyType.binary).toBe('binary');
-    expectTypeOf<RxDBEntityId>().toEqualTypeOf<string | number | bigint>();
+    expectTypeOf<AiaoRxEntityId>().toEqualTypeOf<string | number | bigint>();
     expectTypeOf<EntityStaticType<BigIntEntity, 'idType'>>().toEqualTypeOf<bigint>();
     expectTypeOf<BigIntOperator>().toEqualTypeOf<
       '=' | '!=' | 'null' | 'notNull' | '<' | '>' | '<=' | '>=' | 'in' | 'notIn' | 'between' | 'notBetween'

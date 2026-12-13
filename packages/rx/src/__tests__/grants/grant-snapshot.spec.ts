@@ -8,21 +8,21 @@
 
 import { firstValueFrom, take, toArray } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError, AiaoRxReadOnlyError } from '../../AiaoRxError.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
-import { RxDBGrantSnapshot, type RxDBGrant } from '../../grants/grant-snapshot.js';
-import { RX_GRANT_STATE_ID, RxDBGrantState } from '../../grants/grant-state.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../../RxDBError.js';
+import { AiaoRxGrantSnapshot, type AiaoRxGrant } from '../../grants/grant-snapshot.js';
+import { AiaoRxGrantState, RX_GRANT_STATE_ID } from '../../grants/grant-state.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
-const ADMIN_OF_A: RxDBGrant[] = [
+const ADMIN_OF_A: AiaoRxGrant[] = [
   { scope: 'tenant:a', permissions: ['read', 'edit'] },
   { scope: 'tenant:b', permissions: ['read'] }
 ];
 
-describe('RxDBGrantSnapshot', () => {
+describe('AiaoRxGrantSnapshot', () => {
   it('未取到：状态 unknown，没有任何授权', () => {
-    const snapshot = RxDBGrantSnapshot.UNKNOWN;
+    const snapshot = AiaoRxGrantSnapshot.UNKNOWN;
 
     expect(snapshot.status).toBe('unknown');
     expect(snapshot.grants).toEqual([]);
@@ -30,7 +30,7 @@ describe('RxDBGrantSnapshot', () => {
   });
 
   it('已取到：按作用域、权限名排序去重，同一作用域合并，空权限的作用域丢掉', () => {
-    const snapshot = RxDBGrantSnapshot.known(
+    const snapshot = AiaoRxGrantSnapshot.known(
       [
         { scope: 'tenant:b', permissions: ['read'] },
         { scope: 'tenant:a', permissions: ['edit', 'read', 'edit'] },
@@ -53,7 +53,7 @@ describe('RxDBGrantSnapshot', () => {
   });
 
   it('作用域按码元排序，与区域设置无关', () => {
-    const snapshot = RxDBGrantSnapshot.known(
+    const snapshot = AiaoRxGrantSnapshot.known(
       [
         { scope: 'tenant:b', permissions: ['read'] },
         { scope: 'tenant:B', permissions: ['read'] },
@@ -67,19 +67,19 @@ describe('RxDBGrantSnapshot', () => {
   });
 
   it('内容相同即相等：不比设入时间；来源或授权不同就不等', () => {
-    const first = RxDBGrantSnapshot.known(ADMIN_OF_A, 'app', new Date(0));
-    const reordered = RxDBGrantSnapshot.known([...ADMIN_OF_A].reverse(), 'app', new Date(1000));
+    const first = AiaoRxGrantSnapshot.known(ADMIN_OF_A, 'app', new Date(0));
+    const reordered = AiaoRxGrantSnapshot.known([...ADMIN_OF_A].reverse(), 'app', new Date(1000));
 
     expect(first.equals(reordered)).toBe(true);
-    expect(first.equals(RxDBGrantSnapshot.known(ADMIN_OF_A, 'remote', new Date(0)))).toBe(false);
-    expect(first.equals(RxDBGrantSnapshot.known(ADMIN_OF_A.slice(1), 'app', new Date(0)))).toBe(false);
-    expect(first.equals(RxDBGrantSnapshot.UNKNOWN)).toBe(false);
-    expect(RxDBGrantSnapshot.known([], 'app', new Date(0)).equals(RxDBGrantSnapshot.UNKNOWN)).toBe(false);
+    expect(first.equals(AiaoRxGrantSnapshot.known(ADMIN_OF_A, 'remote', new Date(0)))).toBe(false);
+    expect(first.equals(AiaoRxGrantSnapshot.known(ADMIN_OF_A.slice(1), 'app', new Date(0)))).toBe(false);
+    expect(first.equals(AiaoRxGrantSnapshot.UNKNOWN)).toBe(false);
+    expect(AiaoRxGrantSnapshot.known([], 'app', new Date(0)).equals(AiaoRxGrantSnapshot.UNKNOWN)).toBe(false);
   });
 
   it('授权数组不受调用方之后的改动影响', () => {
-    const input: RxDBGrant[] = [{ scope: 'tenant:a', permissions: ['read'] }];
-    const snapshot = RxDBGrantSnapshot.known(input, 'app', new Date(0));
+    const input: AiaoRxGrant[] = [{ scope: 'tenant:a', permissions: ['read'] }];
+    const snapshot = AiaoRxGrantSnapshot.known(input, 'app', new Date(0));
 
     (input[0].permissions as string[]).push('edit');
     input.push({ scope: 'tenant:z', permissions: ['edit'] });
@@ -90,7 +90,7 @@ describe('RxDBGrantSnapshot', () => {
   });
 
   it('来源不认识：当场报错', () => {
-    expect(() => RxDBGrantSnapshot.known(ADMIN_OF_A, 'jwt' as never, new Date(0))).toThrow(
+    expect(() => AiaoRxGrantSnapshot.known(ADMIN_OF_A, 'jwt' as never, new Date(0))).toThrow(
       /app[\s\S]*remote[\s\S]*jwt/
     );
   });
@@ -104,18 +104,20 @@ describe('RxDBGrantSnapshot', () => {
     ['权限名为空串', [{ scope: 'tenant:a', permissions: ['read', ''] }], /\[0\]\.permissions/],
     ['未知键', [{ scope: 'tenant:a', permissions: ['read'], role: 'admin' }], /role/]
   ])('授权形状不对：%s 当场报错', (_label, grants, reason) => {
-    expect(() => RxDBGrantSnapshot.known(grants as unknown as RxDBGrant[], 'app', new Date(0))).toThrow(RxDBError);
-    expect(() => RxDBGrantSnapshot.known(grants as unknown as RxDBGrant[], 'app', new Date(0))).toThrow(reason);
+    expect(() => AiaoRxGrantSnapshot.known(grants as unknown as AiaoRxGrant[], 'app', new Date(0))).toThrow(
+      AiaoRxError
+    );
+    expect(() => AiaoRxGrantSnapshot.known(grants as unknown as AiaoRxGrant[], 'app', new Date(0))).toThrow(reason);
   });
 });
 
-describe('RxDBGrants 应用设入（AC#11）', () => {
-  let rxdb: RxDB;
+describe('AiaoRxGrants 应用设入（AC#11）', () => {
+  let rx: AiaoRx;
   let adapter: MockLocalAdapter;
   let cleanup: () => Promise<void>;
 
   beforeEach(async () => {
-    ({ rxdb, adapter, cleanup } = await createTestDB({ entities: [] }));
+    ({ rx, adapter, cleanup } = await createTestDB({ entities: [] }));
   });
 
   afterEach(async () => {
@@ -123,52 +125,52 @@ describe('RxDBGrants 应用设入（AC#11）', () => {
   });
 
   it('初始是未取到', () => {
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 
   it('设入后快照已取到、来源是 app，并在事务里写下那一行', async () => {
-    const stateRepository = adapter.stubEntityRepository(RxDBGrantState);
+    const stateRepository = adapter.stubEntityRepository(AiaoRxGrantState);
 
-    await rxdb.grants.set(ADMIN_OF_A);
+    await rx.grants.set(ADMIN_OF_A);
 
-    expect(rxdb.grants.snapshot.status).toBe('known');
-    expect(rxdb.grants.snapshot.source).toBe('app');
-    expect(rxdb.grants.snapshot.has('tenant:a', 'edit')).toBe(true);
+    expect(rx.grants.snapshot.status).toBe('known');
+    expect(rx.grants.snapshot.source).toBe('app');
+    expect(rx.grants.snapshot.has('tenant:a', 'edit')).toBe(true);
     expect(adapter.transaction).toHaveBeenCalledTimes(1);
     expect(stateRepository.create).toHaveBeenCalledTimes(1);
     expect(stateRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ id: RX_GRANT_STATE_ID, source: 'app', grants: rxdb.grants.snapshot.grants })
+      expect.objectContaining({ id: RX_GRANT_STATE_ID, source: 'app', grants: rx.grants.snapshot.grants })
     );
   });
 
   it('那一行已经在：改写它，不再新建', async () => {
-    const existing = Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
+    const existing = Object.assign(rx.entityManager.instantiate(AiaoRxGrantState), {
       id: RX_GRANT_STATE_ID,
       source: 'app',
       grants: [],
       updatedAt: new Date(0)
     });
-    const stateRepository = adapter.stubEntityRepository(RxDBGrantState, [existing]);
+    const stateRepository = adapter.stubEntityRepository(AiaoRxGrantState, [existing]);
 
-    await rxdb.grants.set(ADMIN_OF_A);
+    await rx.grants.set(ADMIN_OF_A);
 
     expect(stateRepository.create).not.toHaveBeenCalled();
     expect(stateRepository.update).toHaveBeenCalledWith(
       existing,
-      expect.objectContaining({ source: 'app', grants: rxdb.grants.snapshot.grants })
+      expect.objectContaining({ source: 'app', grants: rx.grants.snapshot.grants })
     );
   });
 
   it('快照事件：内容不变不发，变了只发一次', async () => {
-    adapter.stubEntityRepository(RxDBGrantState);
-    const events = firstValueFrom(rxdb.grants.snapshot$.pipe(take(3), toArray()));
+    adapter.stubEntityRepository(AiaoRxGrantState);
+    const events = firstValueFrom(rx.grants.snapshot$.pipe(take(3), toArray()));
 
-    await rxdb.grants.set(ADMIN_OF_A);
-    await rxdb.grants.set([...ADMIN_OF_A].reverse());
-    await rxdb.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
+    await rx.grants.set(ADMIN_OF_A);
+    await rx.grants.set([...ADMIN_OF_A].reverse());
+    await rx.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
 
     const [initial, granted, revoked] = await events;
-    expect(initial).toBe(RxDBGrantSnapshot.UNKNOWN);
+    expect(initial).toBe(AiaoRxGrantSnapshot.UNKNOWN);
     expect(granted.has('tenant:a', 'edit')).toBe(true);
     expect(revoked.has('tenant:a', 'edit')).toBe(false);
   });
@@ -177,21 +179,21 @@ describe('RxDBGrants 应用设入（AC#11）', () => {
     const failure = new Error('disk full');
     adapter.transaction.mockRejectedValueOnce(failure);
 
-    await expect(rxdb.grants.set(ADMIN_OF_A)).rejects.toBe(failure);
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    await expect(rx.grants.set(ADMIN_OF_A)).rejects.toBe(failure);
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 
   it('形状不对：不碰本地库', async () => {
-    await expect(rxdb.grants.set([{ scope: '', permissions: [] }])).rejects.toThrow(RxDBError);
+    await expect(rx.grants.set([{ scope: '', permissions: [] }])).rejects.toThrow(AiaoRxError);
     expect(adapter.transaction).not.toHaveBeenCalled();
   });
 });
 
-describe('RxDBGrants 应用设入的前置条件', () => {
+describe('AiaoRxGrants 应用设入的前置条件', () => {
   it('只读实例拒绝设入', async () => {
-    const { rxdb, adapter, cleanup } = await createTestDB({ entities: [], readOnly: true });
+    const { rx, adapter, cleanup } = await createTestDB({ entities: [], readOnly: true });
     try {
-      await expect(rxdb.grants.set(ADMIN_OF_A)).rejects.toBeInstanceOf(RxDBReadOnlyError);
+      await expect(rx.grants.set(ADMIN_OF_A)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
       expect(adapter.transaction).not.toHaveBeenCalled();
     } finally {
       await cleanup();
@@ -199,23 +201,23 @@ describe('RxDBGrants 应用设入的前置条件', () => {
   });
 
   it('没有配置本地适配器：报错指出快照要存进本地库', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'grants-remote-only',
       entities: [],
       sync: { type: SyncType.None, remote: { adapter: 'remote' } }
     });
 
-    await expect(rxdb.grants.set(ADMIN_OF_A)).rejects.toThrow(/本地/);
+    await expect(rx.grants.set(ADMIN_OF_A)).rejects.toThrow(/本地/);
   });
 });
 
-describe('RxDBGrants 从本地库读回（AC#10 核心一侧）', () => {
-  let rxdb: RxDB;
+describe('AiaoRxGrants 从本地库读回（AC#10 核心一侧）', () => {
+  let rx: AiaoRx;
   let adapter: MockLocalAdapter;
   let cleanup: () => Promise<void>;
 
   beforeEach(async () => {
-    ({ rxdb, adapter, cleanup } = await createTestDB({ entities: [] }));
+    ({ rx, adapter, cleanup } = await createTestDB({ entities: [] }));
   });
 
   afterEach(async () => {
@@ -223,39 +225,39 @@ describe('RxDBGrants 从本地库读回（AC#10 核心一侧）', () => {
   });
 
   const storedRow = (fields: Record<string, unknown>) =>
-    Object.assign(rxdb.entityManager.instantiate(RxDBGrantState), {
+    Object.assign(rx.entityManager.instantiate(AiaoRxGrantState), {
       id: RX_GRANT_STATE_ID,
       updatedAt: new Date(0),
       ...fields
     });
 
   it('行在：沿用上次的快照', async () => {
-    adapter.stubEntityRepository(RxDBGrantState, [storedRow({ source: 'app', grants: ADMIN_OF_A })]);
+    adapter.stubEntityRepository(AiaoRxGrantState, [storedRow({ source: 'app', grants: ADMIN_OF_A })]);
 
-    await rxdb.grants.load(adapter);
+    await rx.grants.load(adapter);
 
-    expect(rxdb.grants.snapshot.status).toBe('known');
-    expect(rxdb.grants.snapshot.source).toBe('app');
-    expect(rxdb.grants.snapshot.has('tenant:a', 'edit')).toBe(true);
-    expect(rxdb.grants.snapshot.has('tenant:b', 'edit')).toBe(false);
+    expect(rx.grants.snapshot.status).toBe('known');
+    expect(rx.grants.snapshot.source).toBe('app');
+    expect(rx.grants.snapshot.has('tenant:a', 'edit')).toBe(true);
+    expect(rx.grants.snapshot.has('tenant:b', 'edit')).toBe(false);
   });
 
   it('没有那一行：未取到', async () => {
-    adapter.stubEntityRepository(RxDBGrantState);
+    adapter.stubEntityRepository(AiaoRxGrantState);
 
-    await rxdb.grants.load(adapter);
+    await rx.grants.load(adapter);
 
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 
   it.each([
     ['来源不认识', { source: 'jwt', grants: ADMIN_OF_A }],
     ['授权形状不对', { source: 'app', grants: [{ scope: '', permissions: ['edit'] }] }]
   ])('%s：按未取到处理（判定 fail-closed，下次设入覆盖它）', async (_label, fields) => {
-    adapter.stubEntityRepository(RxDBGrantState, [storedRow(fields)]);
+    adapter.stubEntityRepository(AiaoRxGrantState, [storedRow(fields)]);
 
-    await rxdb.grants.load(adapter);
+    await rx.grants.load(adapter);
 
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 });

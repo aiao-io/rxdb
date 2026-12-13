@@ -13,7 +13,7 @@ import {
 import generate_entity_delete_sql from '../entity/delete_sql.js';
 import generate_entity_insert_sql from '../entity/insert_sql.js';
 import generate_entity_update_sql from '../entity/update_sql.js';
-import { getMonotonicUpdatedAt, RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError, getMonotonicUpdatedAt } from '../pglite.utils.js';
 import { generate_count_sql, generate_find_sql } from '../query/query_sql.js';
 import { dispatchUnloggedRemovals } from '../unlogged-removal-events.js';
 import { PGliteRepositoryBase } from './PGliteRepositoryBase.js';
@@ -27,7 +27,7 @@ export class PGliteRepository<T extends EntityType> extends PGliteRepositoryBase
       }
     };
     const d = await this.findOne(query);
-    if (!d) throw new RxdbAdapterPGliteError(`Entity (${id}) not found`);
+    if (!d) throw new AiaoRxAdapterPGliteError(`Entity (${id}) not found`);
     return d;
   }
 
@@ -61,14 +61,14 @@ export class PGliteRepository<T extends EntityType> extends PGliteRepositoryBase
     // 插件写系统表（迁移记录等）传进来的是没挂载的普通对象：没有编辑序号可记，也没有缓存实例要收尾
     const mark = tryGetEntityStatus(entity)?.writeMark(submitted);
     const { sql, params } = await generate_entity_insert_sql(this.metadata, this.adapter.tableSet, entity, {
-      ...this.rxdb.context,
+      ...this.rx.context,
       encryption: this.adapter.encryptionContext
     });
     let result;
     try {
       result = await this.adapter.writeQuery(sql, params);
     } catch (error) {
-      // 存储约束违约归一：CHECK（23514）→ RxDBCheckViolationError、区间排他（23P01）→ RxDBExclusionViolationError
+      // 存储约束违约归一：CHECK（23514）→ AiaoRxCheckViolationError、区间排他（23P01）→ AiaoRxExclusionViolationError
       throw toStorageConstraintViolationError(error, this.metadata, [entity as unknown as Record<string, unknown>]);
     }
     await this.addQueryCache(result, true, mark === undefined ? undefined : new Map([[entity, { submitted, mark }]]));
@@ -79,7 +79,7 @@ export class PGliteRepository<T extends EntityType> extends PGliteRepositoryBase
     const pending = tryGetEntityStatus(entity)?.prepareUpdate(patch);
     try {
       const { sql, params } = await generate_entity_update_sql(this.metadata, this.adapter.tableSet, entity, patch, {
-        ...this.rxdb.context,
+        ...this.rx.context,
         updatedAt: getMonotonicUpdatedAt(entity),
         encryption: this.adapter.encryptionContext
       });
@@ -100,7 +100,7 @@ export class PGliteRepository<T extends EntityType> extends PGliteRepositoryBase
     const status = getEntityStatus(entity);
     if (status.local !== true) {
       const meta = getEntityMetadata(entity);
-      throw new RxdbAdapterPGliteError(`Remove Error${meta.name}(${entity.id}) not saved local.`);
+      throw new AiaoRxAdapterPGliteError(`Remove Error${meta.name}(${entity.id}) not saved local.`);
     }
 
     const { sql, params } = generate_entity_delete_sql(this.metadata, this.adapter.tableSet, entity);

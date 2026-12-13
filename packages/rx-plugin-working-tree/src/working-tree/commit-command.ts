@@ -427,7 +427,7 @@ export interface CommitBatchRun extends CommitRun {
  * @param continuation - 首段之后继续同一个计划的位置
  * @returns 见 {@link CommitBatchRun}
  * @throws {@link CommitValidationError} 消息为空、或工作树是干净的（`empty_commit`）
- * @throws {@link RxDBError} 有一条变更单元自己就超过字节上限
+ * @throws {@link AiaoRxError} 有一条变更单元自己就超过字节上限
  *
  * @remarks
  * 与 {@link runCommitWorkingTree} 同一套判定（损坏守卫、三个捕获位的 CAS、同事务写 commit 与清条目），差别只有两处：

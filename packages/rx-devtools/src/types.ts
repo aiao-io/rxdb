@@ -33,7 +33,7 @@ export type MessageType =
   | 'CREATE_BRANCH'
   | 'DELETE_BRANCH';
 
-/** RxDB 断开结果状态。 */
+/** AiaoRx 断开结果状态。 */
 export type DisconnectStatus = 'graceful' | 'forced' | 'failed' | 'not-connected';
 
 /** DevTools 页面协议版本，随不兼容的 envelope/载荷变更递增。 */
@@ -123,7 +123,7 @@ export interface HandshakeAckMessage extends DevToolsMessage<null> {
   direction: 'devtools-to-page';
 }
 
-/** 序列化后的 RxDB 事件。 */
+/** 序列化后的 AiaoRx 事件。 */
 export interface SerializedEvent {
   id: string;
   eventType: string;
@@ -151,21 +151,21 @@ interface DevToolsDisconnectMessage extends DevToolsMessage<null> {
 /** 页面或 DevTools 发起的通信断开消息。 */
 export type DisconnectMessage = PageDisconnectMessage | DevToolsDisconnectMessage;
 
-/** 请求断开 RxDB 实例。 */
-export interface DisconnectRxdbMessage extends DevToolsMessage<{ requestId: string }> {
+/** 请求断开 AiaoRx 实例。 */
+export interface DisconnectAiaoRxMessage extends DevToolsMessage<{ requestId: string }> {
   type: 'DISCONNECT_RXDB';
   direction: 'devtools-to-page';
 }
 
 /**
- * 断开 RxDB 实例的结果载荷。
+ * 断开 AiaoRx 实例的结果载荷。
  *
  * @remarks
  * 三个字段不是独立的：`status` 决定 `success` 与 `error`。
  * `failed` ⇒ `success === false` 且 `error` 非空；其余状态 ⇒ `success === true` 且 `error === null`。
  * 这条矩阵由 {@link isDevToolsMessage} 在协议边界强制，见其 `DISCONNECT_RX_RESULT` 分支。
  */
-export interface DisconnectRxdbResultPayload {
+export interface DisconnectAiaoRxResultPayload {
   /** 回显请求的 `requestId`，用于把结果对回发起方。 */
   requestId: string;
   /** 是否已确定不再持有该实例。 */
@@ -176,8 +176,8 @@ export interface DisconnectRxdbResultPayload {
   status: DisconnectStatus;
 }
 
-/** 断开 RxDB 实例的结果。 */
-export interface DisconnectRxdbResultMessage extends DevToolsMessage<DisconnectRxdbResultPayload> {
+/** 断开 AiaoRx 实例的结果。 */
+export interface DisconnectAiaoRxResultMessage extends DevToolsMessage<DisconnectAiaoRxResultPayload> {
   type: 'DISCONNECT_RX_RESULT';
   direction: 'page-to-devtools';
 }
@@ -218,7 +218,7 @@ export interface DbInfoEntity {
  * 与「数据库为空」是两件事，不要合并处理。
  */
 export interface DbInfoPayload {
-  /** 被观测 RxDB 实例的版本号。 */
+  /** 被观测 AiaoRx 实例的版本号。 */
   version: string;
   /** 被观测数据库名。 */
   dbName: string;
@@ -406,8 +406,8 @@ export type AnyDevToolsMessage =
   | HandshakeAckMessage
   | EventMessage
   | DisconnectMessage
-  | DisconnectRxdbMessage
-  | DisconnectRxdbResultMessage
+  | DisconnectAiaoRxMessage
+  | DisconnectAiaoRxResultMessage
   | ClearMessage
   | PingMessage
   | InspectDbMessage
@@ -425,7 +425,7 @@ export type AnyDevToolsMessage =
 export type DevToolsCommandMessage =
   | HandshakeAckMessage
   | DevToolsDisconnectMessage
-  | DisconnectRxdbMessage
+  | DisconnectAiaoRxMessage
   | ClearMessage
   | PingMessage
   | InspectDbMessage
@@ -478,7 +478,7 @@ function isDisconnectStatus(value: unknown): value is DisconnectStatus {
  * - `graceful` / `forced` / `not-connected`：`success === true` 且 `error === null`
  * - `failed`：`success === false` 且 `error` 为非空字符串
  */
-function isDisconnectResultPayload(value: unknown): value is DisconnectRxdbResultMessage['payload'] {
+function isDisconnectResultPayload(value: unknown): value is DisconnectAiaoRxResultMessage['payload'] {
   if (!isRecord(value) || !hasExactKeys(value, ['requestId', 'success', 'error', 'status'])) return false;
   if (!isNonEmptyString(value['requestId']) || typeof value['success'] !== 'boolean') return false;
   if (!isDisconnectStatus(value['status'])) return false;

@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { useWorktrees } from '@aiao/rx-plugin-working-tree-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
@@ -105,7 +105,7 @@ import { I18nPipe } from '../pipes/i18n.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BranchManager {
-  #rxdb = inject(RxDB);
+  #rx = inject(AiaoRx);
   /** 挂着哪一套表决定当前分支（US-314 C2.1） */
   readonly #worktrees = useWorktrees();
 
@@ -121,7 +121,7 @@ export class BranchManager {
   /** 当前分支：本实例挂着那套表持有的那一条（挂在可写检出位上时它的 `activated` 是假） */
   activeBranch = computed(() => currentBranchOf(this.branches.value(), this.#worktrees.mounted()));
 
-  branches = useFindAll(RxDBBranch, {
+  branches = useFindAll(AiaoRxBranch, {
     where: {
       combinator: 'and',
       rules: []
@@ -182,7 +182,7 @@ export class BranchManager {
   async createBranch(branchName: string) {
     if (!branchName.trim()) return;
     try {
-      await this.#rxdb.versionManager.createBranch(branchName.trim());
+      await this.#rx.versionManager.createBranch(branchName.trim());
       this.$branchName.set('');
       this.closePopover();
     } catch (error) {
@@ -195,7 +195,7 @@ export class BranchManager {
     this.$switching.set(true);
     this.$switchError.set(null);
     try {
-      await this.#rxdb.versionManager.switchBranch(select.value);
+      await this.#rx.versionManager.switchBranch(select.value);
     } catch (error) {
       this.$switchError.set(error instanceof Error ? error.message : String(error));
     } finally {

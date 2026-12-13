@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
   accessSync,
   mkdirSync,
@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterWaSqliteMiniProgram } from '../AiaoRxAdapterWaSqliteMiniProgram.js';
 import { createWaSqliteMiniProgramClient } from '../create-client.js';
 import type {
   MiniProgramFileSystemManager,
@@ -22,7 +23,6 @@ import type {
   WaSqliteMiniProgramOptions
 } from '../mini-program.interface.js';
 import { ADAPTER_NAME, DEFAULT_WASM_PATH } from '../mini-program.interface.js';
-import { RxDBAdapterWaSqliteMiniProgram } from '../RxDBAdapterWaSqliteMiniProgram.js';
 import { moduleFactory, wasmRuntime } from './subframe-wasm-factory.js';
 
 const roots: string[] = [];
@@ -49,24 +49,24 @@ class NodeFileSystem implements MiniProgramFileSystemManager {
   }
 }
 
-/** 建一个已连上的小程序 adapter，并把它挂到 RxDB 上。 */
+/** 建一个已连上的小程序 adapter，并把它挂到 AiaoRx 上。 */
 async function connectAdapter(dbName: string, options: WaSqliteMiniProgramAdapterOptions) {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities: [],
     sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterWaSqliteMiniProgram | undefined;
-  rxdb.adapter(ADAPTER_NAME, async db => {
-    adapter = new RxDBAdapterWaSqliteMiniProgram(db, options);
+  let adapter: AiaoRxAdapterWaSqliteMiniProgram | undefined;
+  rx.adapter(ADAPTER_NAME, async db => {
+    adapter = new AiaoRxAdapterWaSqliteMiniProgram(db, options);
     return adapter;
   });
 
-  await rxdb.getAdapter(ADAPTER_NAME);
-  await rxdb.connect(ADAPTER_NAME);
+  await rx.getAdapter(ADAPTER_NAME);
+  await rx.connect(ADAPTER_NAME);
   if (!adapter) throw new Error('mini program adapter factory did not create an adapter');
-  return { adapter, rxdb };
+  return { adapter, rx };
 }
 
 afterEach(() => {
@@ -74,8 +74,8 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { force: true, recursive: true });
 });
 
-describe('RxDBAdapterWaSqliteMiniProgram', () => {
-  it('用 rxdb.config.dbName 建客户端，落到微信 VFS 的数据库目录并可跨连接复用', async () => {
+describe('AiaoRxAdapterWaSqliteMiniProgram', () => {
+  it('用 rx.config.dbName 建客户端，落到微信 VFS 的数据库目录并可跨连接复用', async () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'aiao-miniprogram-adapter-'));
     roots.push(userDataPath);
     const databaseRoot = join(userDataPath, 'database');
@@ -90,7 +90,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     expect(first.adapter.options).toBe(options);
     await first.adapter.writeQuery('CREATE TABLE probe (id INTEGER PRIMARY KEY, title TEXT NOT NULL);');
     await first.adapter.writeQuery('INSERT INTO probe (title) VALUES (?);', ['from-adapter']);
-    await first.rxdb.disconnectAll();
+    await first.rx.disconnectAll();
 
     const databaseFiles = readdirSync(databaseRoot);
     expect(databaseFiles).toHaveLength(1);
@@ -99,7 +99,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     const second = await connectAdapter('adapter-integration', options);
     const rows = await second.adapter.query('SELECT title FROM probe ORDER BY id;');
     expect(rows.results[0].rows).toEqual([['from-adapter']]);
-    await second.rxdb.disconnectAll();
+    await second.rx.disconnectAll();
   });
 
   it('只注入 host（不传 wechat）时走 host 的用户目录与文件系统，不读 wx 全局', async () => {
@@ -122,7 +122,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     const first = await connectAdapter('adapter-host', options);
     await first.adapter.writeQuery('CREATE TABLE probe (id INTEGER PRIMARY KEY, title TEXT NOT NULL);');
     await first.adapter.writeQuery('INSERT INTO probe (title) VALUES (?);', ['from-host']);
-    await first.rxdb.disconnectAll();
+    await first.rx.disconnectAll();
 
     expect(readdirSync(join(userDataPath, 'rxdb-wa-sqlite'))).toEqual([
       expect.stringMatching(/^rxdb-adapter-host.*\.sqlite$/)
@@ -131,7 +131,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     const second = await connectAdapter('adapter-host', options);
     const rows = await second.adapter.query('SELECT title FROM probe ORDER BY id;');
     expect(rows.results[0].rows).toEqual([['from-host']]);
-    await second.rxdb.disconnectAll();
+    await second.rx.disconnectAll();
     expect(wxTrap.getFileSystemManager).not.toHaveBeenCalled();
   });
 

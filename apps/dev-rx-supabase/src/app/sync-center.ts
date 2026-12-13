@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB, RxDBBranch } from '@aiao/rx';
+import { type HistoryItem, AiaoRx, AiaoRxBranch } from '@aiao/rx';
 import { useFindAll, useSyncState } from '@aiao/rx-angular';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
@@ -151,8 +151,8 @@ interface PendingGroup {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SyncCenter {
-  readonly #rxdb = inject(RxDB);
-  readonly #branches = useFindAll(RxDBBranch, { where: { combinator: 'and', rules: [] } });
+  readonly #rx = inject(AiaoRx);
+  readonly #branches = useFindAll(AiaoRxBranch, { where: { combinator: 'and', rules: [] } });
   readonly session = inject(DemoSession);
   readonly remoteSync = inject(RemoteSyncState);
   readonly commands = inject(SyncCommands);
@@ -172,7 +172,7 @@ export class SyncCenter {
           round: this.commands.round()
         }
       : undefined,
-    loader: () => this.#rxdb.syncManager.getAllRepositorySyncStatus({ hasPendingChanges: true })
+    loader: () => this.#rx.syncManager.getAllRepositorySyncStatus({ hasPendingChanges: true })
   });
 
   /** 按实体查数失败的原因；查到或还在查时为 `null` */
@@ -198,7 +198,7 @@ export class SyncCenter {
   );
 
   /** 推送会带上的修改（US-317）：一个事务一项，与 ↑N 同一口径 */
-  readonly $pending = toSignal(this.#rxdb.versionManager.pushableHistories$, { initialValue: [] });
+  readonly $pending = toSignal(this.#rx.versionManager.pushableHistories$, { initialValue: [] });
 
   /** 按页面分组，组内保持最新在前 */
   readonly $pendingGroups = computed(() =>

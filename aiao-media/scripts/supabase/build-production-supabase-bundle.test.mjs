@@ -808,7 +808,7 @@ async function insertProjectionChange(
   );
 }
 
-test('已有 schema 22 可升级配置同步：旧投影迁入 RxDB 形状的新表，重放不重复且旧表停止接收写入', async () => {
+test('已有 schema 22 可升级配置同步：旧投影迁入 AiaoRx 形状的新表，重放不重复且旧表停止接收写入', async () => {
   const db = await historicalProject(22);
   try {
     const { userId, workspaceId } = await seedAdmin(db);

@@ -18,27 +18,27 @@
  *    `EntityManager.init()` 直接拒绝建库。远端适配器名**不需要真的注册**：`remoteAdapter$`
  *    是惰性的，`connect()` 与 `workingTree.enable()` 都不会去订阅它。
  * 3. **必须多装三个插件。** US-025 把 QueryCache 的两半都拆了出去，核心只留槽位：读引擎在
- *    {@link rxDBPluginQueryCache}，出站队列在 {@link rxDBPluginSync}
+ *    {@link aiaoRxPluginQueryCache}，出站队列在 {@link aiaoRxPluginSync}
  *    （`query-cache-outbox.interface.ts` 的结论——「一个 QueryCache 实体要两个插件」）。任一
  *    槽位空着，`connect()` 的启动护栏都会把声明了 QueryCache 的实体当场拦下
- *    （`RxDBMissingPluginError`），**不静默降级**。套件从不对这个实体调 `getRepository()`，
+ *    （`AiaoRxMissingPluginError`），**不静默降级**。套件从不对这个实体调 `getRepository()`，
  *    但护栏查的是注册清单而不是实际用没用到，所以两个插件照样得装。
  *
- *    第三个是 {@link rxDBPluginHistory}：sync 插件声明了 `inject: ['plugin:history']`，依赖
+ *    第三个是 {@link aiaoRxPluginHistory}：sync 插件声明了 `inject: ['plugin:history']`，依赖
  *    缺失时宿主**不装它、只告警一次**。于是少了历史插件的症状不是「同步没装上」，而是上面
- *    那条出站队列的 `RxDBMissingPluginError`——装了 sync 却照样报缺 sync，这是唯一的线索。
+ *    那条出站队列的 `AiaoRxMissingPluginError`——装了 sync 却照样报缺 sync，这是唯一的线索。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
 import {
-  RxDBSyncBucketProgress,
-  RxDBSyncBucketRow,
-  RxDBSyncIdentityBinding,
-  rxDBPluginSync
+  AiaoRxSyncBucketProgress,
+  AiaoRxSyncBucketRow,
+  AiaoRxSyncIdentityBinding,
+  aiaoRxPluginSync
 } from '@aiao/rx-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
@@ -47,9 +47,9 @@ import {
 } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
@@ -57,10 +57,10 @@ afterEach(async () => {
 });
 
 workingTreeCaptureConformanceSuite({
-  additionalSystemEntities: [RxDBSyncBucketProgress, RxDBSyncBucketRow, RxDBSyncIdentityBinding],
+  additionalSystemEntities: [AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow, AiaoRxSyncIdentityBinding],
   name: 'PGlite',
   createDatabase: async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `working-tree-capture-conformance-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
       entities: [...WORKING_TREE_CONFORMANCE_ENTITIES],
@@ -70,13 +70,13 @@ workingTreeCaptureConformanceSuite({
         type: SyncType.None
       }
     });
-    database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
     // 必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
     // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-    database.use(rxDBPluginWorkingTree);
-    database.use(rxDBPluginQueryCache);
-    database.use(rxDBPluginSync);
-    database.use(rxDBPluginHistory);
+    database.use(aiaoRxPluginWorkingTree);
+    database.use(aiaoRxPluginQueryCache);
+    database.use(aiaoRxPluginSync);
+    database.use(aiaoRxPluginHistory);
     opened.push(database);
     await database.connect('pglite');
     await database.workingTree.enable();

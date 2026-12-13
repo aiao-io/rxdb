@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
-import { useFindAll, useRxDB } from '@aiao/rx-vue';
+import { useFindAll, useAiaoRx } from '@aiao/rx-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useObservable } from '@vueuse/rxjs';
 import {
@@ -28,14 +28,14 @@ import { useTreeMenuVirtualStore } from '../../app/composables/useTreeMenuVirtua
 import { pairVirtualRows } from '../../app/utils/virtual-rows';
 import { useShowHistory } from '../../app/composables/useShowHistory';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const { showHistory } = useShowHistory();
 const newTitle = ref('');
 const loadingActions = ref<Set<string>>(new Set());
 const parentRef = ref<HTMLElement | null>(null);
 
-const history = computed(() => rxdb.versionManager.history(SortableMenuLarge));
+const history = computed(() => rx.versionManager.history(SortableMenuLarge));
 const histories = useObservable(history.value.histories$, { initialValue: [] });
 const undoCount = useObservable(history.value.undoCount$, { initialValue: 0 });
 const redoCount = useObservable(history.value.redoCount$, { initialValue: 0 });
@@ -47,7 +47,7 @@ const { value: menus } = toRefs(
   })
 );
 
-const store = useTreeMenuVirtualStore(menus, rxdb);
+const store = useTreeMenuVirtualStore(menus, rx);
 
 const focusMenuTitleInput = () => {
   window.document.getElementById('menu-title-input')?.focus();
@@ -55,7 +55,7 @@ const focusMenuTitleInput = () => {
 
 // Drag and drop
 const dragDrop = useDragDrop<SortableMenuLarge>(menus, {
-  repository: rxdb.entityManager.getRepository(SortableMenuLarge),
+  repository: rx.entityManager.getRepository(SortableMenuLarge),
   guardWrite: store.guardWrite
 });
 

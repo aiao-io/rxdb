@@ -1,15 +1,15 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite, type PGliteClientOptions } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite, type PGliteClientOptions } from '@aiao/rx-adapter-pglite';
 import {
-  RxDBAdapterSqlite as RxDBAdapterSqliteOfficial,
+  AiaoRxAdapterSqlite as AiaoRxAdapterSqliteOfficial,
   type SqliteOptions as SqliteOfficialOptions
 } from '@aiao/rx-adapter-sqlite';
 import {
-  RxDBAdapterSqlite as RxDBAdapterSqliteWasm,
+  AiaoRxAdapterSqlite as AiaoRxAdapterSqliteWasm,
   type SqliteOptions as SqliteWasmOptions
 } from '@aiao/rx-adapter-sqlite-wasm';
-import { RxDBAdapterSqliteai, type SqliteaiOptions } from '@aiao/rx-adapter-sqliteai';
-import { RxDBAdapterWaSqlite, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterSqliteai, type SqliteaiOptions } from '@aiao/rx-adapter-sqliteai';
+import { AiaoRxAdapterWaSqlite, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { Todo } from '@aiao/rx-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import sqliteWasmAsync from '@subframe7536/sqlite-wasm/wasm-async?url';
@@ -77,8 +77,8 @@ const getOpfsAvailable = (): Promise<boolean> => (opfsAvailablePromise ??= check
 
 /** 工厂建出的数据库：Worker 由工厂创建、从不对外复用，回收也由它负责。 */
 export interface BenchmarkDatabase {
-  /** 已连接的 RxDB 实例。 */
-  readonly rxdb: RxDB;
+  /** 已连接的 AiaoRx 实例。 */
+  readonly rx: AiaoRx;
   /**
    * 断开全部连接，再终止工厂为它创建的 dedicated Worker、关闭 SharedWorker 的根端口。
    * 适配器按默认的 caller 所有权不会代为回收这些 Worker。
@@ -109,17 +109,17 @@ const createWorkerRegistry = () => {
 };
 
 /**
- * 使用 SQLite 适配器创建并配置 RxDB 实例
+ * 使用 SQLite 适配器创建并配置 AiaoRx 实例
  *
  * @param dbName - 数据库名称
  * @param adapter - 基准使用的存储适配器
  * @returns 已连接的实例与回收它的 `dispose`；连接失败时已创建的 Worker 先被回收，再抛出原错误
  */
-export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter): Promise<BenchmarkDatabase> {
+export async function createAiaoRx(dbName: string, adapter: BenchmarkSqliteAdapter): Promise<BenchmarkDatabase> {
   const opfsAvailable = await getOpfsAvailable();
   const storageName = `${dbName}-${adapter}`;
   const workers = createWorkerRegistry();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: storageName,
     context: { userId: 'benchmark-user' },
     entities: [Todo],
@@ -130,15 +130,15 @@ export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter
   });
 
   if (adapter === 'pglite') {
-    rxdb.adapter('pglite', async db => {
+    rx.adapter('pglite', async db => {
       const options: PGliteClientOptions = {
         dataDir: getPgliteDataDir(storageName, opfsAvailable)
       };
 
-      return new RxDBAdapterPGlite(db, options);
+      return new AiaoRxAdapterPGlite(db, options);
     });
   } else if (adapter === 'wa-sqlite') {
-    rxdb.adapter('wa-sqlite', async db => {
+    rx.adapter('wa-sqlite', async db => {
       const options: WaSqliteOptions =
         opfsAvailable ?
           {
@@ -164,10 +164,10 @@ export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter
             wasmPath: waSqliteAsync
           };
 
-      return new RxDBAdapterWaSqlite(db, options);
+      return new AiaoRxAdapterWaSqlite(db, options);
     });
   } else if (adapter === 'sqlite-wasm') {
-    rxdb.adapter('sqlite-wasm', async db => {
+    rx.adapter('sqlite-wasm', async db => {
       const options: SqliteWasmOptions =
         opfsAvailable ?
           {
@@ -193,10 +193,10 @@ export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter
             )
           };
 
-      return new RxDBAdapterSqliteWasm(db, options);
+      return new AiaoRxAdapterSqliteWasm(db, options);
     });
   } else if (adapter === 'sqliteai') {
-    rxdb.adapter('sqliteai', async db => {
+    rx.adapter('sqliteai', async db => {
       const options: SqliteaiOptions = {
         opfs: opfsAvailable,
         wasmPath: getSqliteaiAssetPath('sqlite3.wasm'),
@@ -210,10 +210,10 @@ export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter
         )
       };
 
-      return new RxDBAdapterSqliteai(db, options);
+      return new AiaoRxAdapterSqliteai(db, options);
     });
   } else {
-    rxdb.adapter('sqlite', async db => {
+    rx.adapter('sqlite', async db => {
       const options: SqliteOfficialOptions = {
         opfs: opfsAvailable,
         wasmPath: getSqliteOfficialAssetPath('sqlite3.wasm'),
@@ -227,21 +227,21 @@ export async function createRxDB(dbName: string, adapter: BenchmarkSqliteAdapter
         )
       };
 
-      return new RxDBAdapterSqliteOfficial(db, options);
+      return new AiaoRxAdapterSqliteOfficial(db, options);
     });
   }
 
   try {
-    await rxdb.connect(adapter);
+    await rx.connect(adapter);
   } catch (error) {
     workers.release();
     throw error;
   }
   return {
-    rxdb,
+    rx,
     dispose: async () => {
       try {
-        await rxdb.disconnectAll();
+        await rx.disconnectAll();
       } finally {
         workers.release();
       }

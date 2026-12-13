@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { createTestShell, type TestShell } from '@aiao/rx-admin/testing';
 import type { I18n } from '@aiao/rx-i18n';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { spaceAccessOf, type mountCollaboration } from '@rx-admin-template/collaboration';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, ref, Suspense, type App } from 'vue';
@@ -65,7 +65,7 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
   let container: HTMLElement;
   let app: App | undefined;
   let router: Router;
-  let searchable: RxDB;
+  let searchable: AiaoRx;
   let shell: TestShell['shell'];
 
   beforeEach(() => {
@@ -86,11 +86,11 @@ describe('外壳「刷新」重挂当前页（页签右键刷新，ADMIN-US-236�
     document.body.append(container);
     // 重挂发生在工作台已打开之后：库与搜索引擎都在，记录来源会真实注册进命令面板。
     // 命令面板用真实的 PaletteController——与生产同一份「重复注册抛错」的语义
-    searchable = new RxDB({
+    searchable = new AiaoRx({
       dbName: 'space-page-refresh-spec',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).use(rxDBPluginSearch);
+    }).use(aiaoRxPluginSearch);
     mocks.workbench.spaceDatabase = searchable;
     mocks.workbench.branchOpen = false;
     mocks.workbench.canEdit = false;

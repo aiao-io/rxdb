@@ -7,7 +7,7 @@
  * @module sqlite-load.utils
  */
 
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import type { SQLiteDBCore } from '@subframe7536/sqlite-wasm';
 import { LoadModuleOptions, SupportVFS } from './sqlite.interface.js';
 
@@ -96,27 +96,27 @@ export const checkVFSConfig = (options: LoadModuleOptions) => {
   const vfs = options.vfs ?? 'idb';
   const vfsConfig = SQLITE_WASM_VFS_LIST.find(v => v.name === vfs);
   const { worker, sharedWorker } = options;
-  if (!vfsConfig) throw new RxDBAdapterSqliteError(`vfs ${vfs} not found`);
+  if (!vfsConfig) throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not found`);
 
   const runtime = detectRuntimeContext();
   if (worker && sharedWorker) {
-    throw new RxDBAdapterSqliteError('worker and sharedWorker transports are mutually exclusive');
+    throw new AiaoRxAdapterSqliteError('worker and sharedWorker transports are mutually exclusive');
   }
   if (worker && runtime !== 'worker') {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} requested worker transport, but actual environment is ${runtime}`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} requested worker transport, but actual environment is ${runtime}`);
   }
   if (sharedWorker && runtime !== 'sharedWorker') {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `vfs ${vfs} requested sharedWorker transport, but actual environment is ${runtime}`
     );
   }
 
   if (runtime === 'worker') {
-    if (!vfsConfig.worker) throw new RxDBAdapterSqliteError(`vfs ${vfs} not support worker`);
+    if (!vfsConfig.worker) throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support worker`);
   } else if (runtime === 'sharedWorker') {
-    if (!vfsConfig.sharedWorker) throw new RxDBAdapterSqliteError(`vfs ${vfs} not support sharedWorker`);
+    if (!vfsConfig.sharedWorker) throw new AiaoRxAdapterSqliteError(`vfs ${vfs} not support sharedWorker`);
   } else if (!vfsConfig.jsContext) {
-    throw new RxDBAdapterSqliteError(`vfs ${vfs} only support worker; actual environment is main thread`);
+    throw new AiaoRxAdapterSqliteError(`vfs ${vfs} only support worker; actual environment is main thread`);
   }
 
   return vfsConfig;

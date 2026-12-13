@@ -1,10 +1,10 @@
-import { ENTITY_STATIC_TYPES, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rx';
-import { provideRxDB, useRxDB } from '@aiao/rx-angular';
+import { AiaoRx, AiaoRxError, ENTITY_STATIC_TYPES, PropertyType, SyncType } from '@aiao/rx';
+import { provideAiaoRx, useAiaoRx } from '@aiao/rx-angular';
 import {
   TreeAdjacencyListEntityBase,
   TreeEntity,
   TreeRepository,
-  rxDBPluginTree,
+  aiaoRxPluginTree,
   type FindTreeOptions
 } from '@aiao/rx-plugin-tree';
 import {
@@ -23,7 +23,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCountAncestors, useCountDescendants, useFindAncestors, useFindDescendants } from '../index.js';
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
 const createCoreFixture = () => {
   @TreeEntity({
@@ -45,14 +45,14 @@ const createCoreFixture = () => {
     declare label: string;
   }
 
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: 'review-round2-angular-tree',
     entities: [Node],
     sync: { type: SyncType.None, local: { adapter: 'controlled-boundary' } },
     multiInstance: false
   });
   databases.push(database);
-  database.use(rxDBPluginTree);
+  database.use(aiaoRxPluginTree);
   database.init();
 
   type PendingQuery = {
@@ -149,7 +149,7 @@ afterEach(async () => {
 describe('R2-02 真实 core 注册与 Angular signal 契约', () => {
   it('真实 AiaoRX 缺 Tree 插件时在 init 拒绝，不退化到普通仓储', () => {
     const core = createCoreFixture();
-    const missing = new RxDB({
+    const missing = new AiaoRx({
       dbName: 'review-round2-tree-missing',
       entities: [core.Node],
       sync: { type: SyncType.None },
@@ -161,14 +161,14 @@ describe('R2-02 真实 core 注册与 Angular signal 契约', () => {
 
   it('真实 Tree 插件拒绝 QueryCache 生效组合', () => {
     const core = createCoreFixture();
-    const cached = new RxDB({
+    const cached = new AiaoRx({
       dbName: 'review-round2-tree-cache',
       entities: [core.Node],
       sync: { type: SyncType.QueryCache, local: { adapter: 'local' }, remote: { adapter: 'remote' } },
       multiInstance: false
     });
     databases.push(cached);
-    cached.use(rxDBPluginTree);
+    cached.use(aiaoRxPluginTree);
     expect(() => cached.init()).toThrow(/TreeRepository.*QueryCache/);
   });
 
@@ -184,7 +184,7 @@ describe('R2-02 真实 core 注册与 Angular signal 契约', () => {
     expect(core.repository).toBeInstanceOf(TreeRepository);
     resource.isLoading();
     TestBed.tick();
-    expect(resource.error()).toBeInstanceOf(RxDBError);
+    expect(resource.error()).toBeInstanceOf(AiaoRxError);
     expect(resource.isLoading()).toBe(false);
     expect(resource.hasValue()).toBe(false);
     expect(core.backend.findDescendants).not.toHaveBeenCalled();
@@ -275,14 +275,14 @@ describe('R2-02 真实 core 注册与 Angular signal 契约', () => {
   it('子 provider 覆盖不污染父库，同一实例内多资源销毁释放到零', async () => {
     const parent = createCoreFixture();
     const child = createCoreFixture();
-    TestBed.configureTestingModule({ providers: [provideRxDB(parent.database)] });
+    TestBed.configureTestingModule({ providers: [provideAiaoRx(parent.database)] });
     const parentResource = TestBed.runInInjectionContext(() => {
-      expect(useRxDB()).toBe(parent.database);
+      expect(useAiaoRx()).toBe(parent.database);
       return useFindDescendants(parent.Node, { entityId: 0 });
     });
-    const injector = createEnvironmentInjector([provideRxDB(child.database)], TestBed.inject(EnvironmentInjector));
+    const injector = createEnvironmentInjector([provideAiaoRx(child.database)], TestBed.inject(EnvironmentInjector));
     const childResource = runInInjectionContext(injector, () => {
-      expect(useRxDB()).toBe(child.database);
+      expect(useAiaoRx()).toBe(child.database);
       return useFindDescendants(child.Node, { entityId: 1 });
     });
     parentResource.value();

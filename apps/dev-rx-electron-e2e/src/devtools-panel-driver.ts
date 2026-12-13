@@ -1,5 +1,5 @@
 /**
- * @fileoverview 从主进程驱动真实 DevTools 与其中的 RxDB 扩展面板。
+ * @fileoverview 从主进程驱动真实 DevTools 与其中的 AiaoRx 扩展面板。
  *
  * @remarks
  * **为什么整段都走 `app.evaluate()`**：Playwright 的 page 级 API（以及任何 CDP 客户端）

@@ -2,14 +2,14 @@
  * @fileoverview 选项归一化（`git show 2e820521:specs/005-us-909-session-replay/contracts/replay-plugin.md` §2）。
  *
  * @remarks
- * 校验都在构造期同步抛：录制库工厂、上限与冲刷节奏任何一个配错，都应该在 `rxdb.use()` 那一行炸，
+ * 校验都在构造期同步抛：录制库工厂、上限与冲刷节奏任何一个配错，都应该在 `rx.use()` 那一行炸，
  * 而不是等到用户点了「开始录制」、录了一半才发现会话上限比总量还大。
  */
 
 import { describe, expect, it } from 'vitest';
-import { REPLAY_BLOCK_SELECTOR, resolveReplayOptions, type RxDBReplayOptions } from '../options.js';
+import { REPLAY_BLOCK_SELECTOR, resolveReplayOptions, type AiaoRxReplayOptions } from '../options.js';
 
-const factory: RxDBReplayOptions['createRecordingDb'] = () => {
+const factory: AiaoRxReplayOptions['createRecordingDb'] = () => {
   throw new Error('测试里不会调用');
 };
 
@@ -63,7 +63,7 @@ describe('resolveReplayOptions：默认值', () => {
   it('record 里子集以外的键不透传（emit / plugins / hooks 由插件自己掌控）', () => {
     const resolved = resolveReplayOptions({
       createRecordingDb: factory,
-      record: { emit: () => undefined, plugins: [], hooks: {} } as unknown as RxDBReplayOptions['record']
+      record: { emit: () => undefined, plugins: [], hooks: {} } as unknown as AiaoRxReplayOptions['record']
     });
 
     expect(Object.keys(resolved.record).sort()).toEqual(['blockSelector', 'maskAllInputs']);
@@ -76,7 +76,9 @@ describe('resolveReplayOptions：校验', () => {
   });
 
   it('createRecordingDb 不是函数 → TypeError', () => {
-    expect(() => resolveReplayOptions({ createRecordingDb: 'idb' } as unknown as RxDBReplayOptions)).toThrow(TypeError);
+    expect(() => resolveReplayOptions({ createRecordingDb: 'idb' } as unknown as AiaoRxReplayOptions)).toThrow(
+      TypeError
+    );
   });
 
   it.each([

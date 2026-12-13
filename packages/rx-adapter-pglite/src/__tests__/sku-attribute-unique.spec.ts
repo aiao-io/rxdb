@@ -6,16 +6,16 @@
  * 应用层去重挡不住并发双写和批量导入。
  * SQLite 侧的同一命题在 `rx-adapter-sqlite-core` 的 `shared-crud.suite.ts` 里。
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Attribute, AttributeValue, ENTITIES, IdCard, Product, SKU, SKUAttributes, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 describe('SKU 属性唯一性 (PGlite)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let sku: SKU;
   let otherSku: SKU;
   let mismatchSku: SKU;
@@ -26,7 +26,7 @@ describe('SKU 属性唯一性 (PGlite)', () => {
   let sizeS: AttributeValue;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -36,11 +36,11 @@ describe('SKU 属性唯一性 (PGlite)', () => {
       }
     });
 
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
 
     const product = new Product({ name: 'RXT-011 T恤', description: 'SKU 属性唯一性夹具' });
     await product.save();
@@ -83,8 +83,8 @@ describe('SKU 属性唯一性 (PGlite)', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 

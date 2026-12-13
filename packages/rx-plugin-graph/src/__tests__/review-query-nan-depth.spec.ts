@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { create_graph_test_adapter } from './test-utils.js';
 
@@ -16,20 +16,20 @@ class ReviewDepthNode extends GraphEntityBase {
   label!: string;
 }
 
-let db: RxDB;
+let db: AiaoRx;
 let repository: SqliteGraphRepository<typeof ReviewDepthNode>;
 let from: ReviewDepthNode;
 let to: ReviewDepthNode;
 
 beforeAll(async () => {
-  db = new RxDB({
+  db = new AiaoRx({
     dbName: `review-gdepth-${crypto.randomUUID().slice(0, 8)}`,
     entities: [ReviewDepthNode],
     multiInstance: false,
     sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
   });
-  db.use(rxDBPluginGraph);
-  const adapter: RxDBAdapterWaSqlite = create_graph_test_adapter(db);
+  db.use(aiaoRxPluginGraph);
+  const adapter: AiaoRxAdapterWaSqlite = create_graph_test_adapter(db);
   db.adapter('wa-sqlite', () => adapter);
   await db.connect('wa-sqlite');
   repository = adapter.getRepository(ReviewDepthNode);

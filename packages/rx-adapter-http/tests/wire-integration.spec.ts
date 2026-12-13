@@ -15,21 +15,22 @@
  */
 
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   isNetworkError,
   NetworkOfflineError,
   PropertyType,
-  RxDB,
   SyncType,
-  type IRxDBAdapter,
+  type IAiaoRxAdapter,
   type RuleGroup
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterHttp } from '../src/AiaoRxAdapterHttp.js';
 import {
   HttpDisconnectedError,
   HttpPaginationError,
@@ -38,7 +39,6 @@ import {
 } from '../src/errors.js';
 import type { HttpAdapterOptions } from '../src/http.interface.js';
 import { createRestHandlers } from '../src/rest.js';
-import { RxDBAdapterHttp } from '../src/RxDBAdapterHttp.js';
 import { createLocalAdapter, type LocalRow } from './local-adapter.fixture.js';
 import {
   INTRUDER_ID,
@@ -129,13 +129,13 @@ const rule = (field: string, operator: string, value?: unknown): RuleGroup<unkno
 const connectAdapter = async (
   server: ReferenceServer,
   options: Partial<HttpAdapterOptions> = {}
-): Promise<RxDBAdapterHttp> => {
-  const rxdb = new RxDB({
+): Promise<AiaoRxAdapterHttp> => {
+  const rx = new AiaoRx({
     dbName: 'rxdb-http-wire',
     entities: [],
     sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
   });
-  const adapter = new RxDBAdapterHttp(rxdb, {
+  const adapter = new AiaoRxAdapterHttp(rx, {
     baseUrl: server.baseUrl,
     handlers: createRestHandlers({
       resources: { [ENTITY]: RESOURCE, WireGhost: 'ghosts' },
@@ -545,12 +545,12 @@ describe('AC#10 version() 只报后端版本', () => {
   });
 
   it('未配 onVersion 时抛 unsupported，不回落到本包版本号', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'rxdb-http-wire',
       entities: [],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
     });
-    const adapter = new RxDBAdapterHttp(rxdb, { baseUrl: server.baseUrl, handlers: createRestHandlers() });
+    const adapter = new AiaoRxAdapterHttp(rx, { baseUrl: server.baseUrl, handlers: createRestHandlers() });
     await adapter.connect();
 
     await expect(adapter.version()).rejects.toThrow(HttpUnsupportedOperationError);
@@ -667,12 +667,12 @@ describe('AC#14 传输失败 → NetworkOfflineError', () => {
 
   it('连到一个没人监听的端口', async () => {
     // 不用"刚关掉的端口"：内核会复用端口号，偶尔连上别的进程，症状是随机 flaky
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'rxdb-http-wire',
       entities: [],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
     });
-    const adapter = new RxDBAdapterHttp(rxdb, { baseUrl: 'http://127.0.0.1:1', handlers: createRestHandlers() });
+    const adapter = new AiaoRxAdapterHttp(rx, { baseUrl: 'http://127.0.0.1:1', handlers: createRestHandlers() });
     await adapter.connect();
 
     const error = await rejection(firstValueFrom(adapter.fetchMetadata(ENTITY, ALL)));
@@ -786,7 +786,7 @@ describe('AC#16 条件请求：ETag / If-None-Match / 304', () => {
 describe('AC#8 走 core 全栈：findByIds 按 idChunkSize 分块发真请求', () => {
   let server: ReferenceServer;
   let databaseSequence = 0;
-  const databases = new Set<RxDB>();
+  const databases = new Set<AiaoRx>();
 
   /** core 的 id 是 UUID 形状的模板字面量类型，短串进不了 `createEntityRef` */
   const uuidAt = (index: number): string => `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`;
@@ -799,51 +799,51 @@ describe('AC#8 走 core 全栈：findByIds 按 idChunkSize 分块发真请求', 
     }));
 
   /**
-   * 组一个真的 `RxDB`：本地槽位是内存替身，远端槽位是本包，网线那头是参考后端。
+   * 组一个真的 `AiaoRx`：本地槽位是内存替身，远端槽位是本包，网线那头是参考后端。
    *
    * @remarks
    * QueryCache 挂在实体上而不是库上——库级 QueryCache 会把 core 的系统树实体
-   * `RxDBBranch` 一起罩进去，`init()` 当场拒绝。
+   * `AiaoRxBranch` 一起罩进去，`init()` 当场拒绝。
    */
-  const createDatabase = async (): Promise<{ rxdb: RxDB; local: ReturnType<typeof createLocalAdapter> }> => {
+  const createDatabase = async (): Promise<{ rx: AiaoRx; local: ReturnType<typeof createLocalAdapter> }> => {
     databaseSequence += 1;
     const local = createLocalAdapter();
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `rxdb-http-wire-fullstack-${databaseSequence}`,
       entities: [WireChunkRecipe],
       sync: { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });
     // 读引擎随 `@aiao/rx-plugin-querycache` 走（US-025 阶段 B）：AC#8 要的正是引擎把整份
     // id 列表交给 `findByIds` 的那条路径，不装插件 `connect()` 会先以缺插件拒绝。
-    rxdb.use(rxDBPluginQueryCache);
+    rx.use(aiaoRxPluginQueryCache);
     // 出站队列归 `@aiao/rx-plugin-sync`（US-025 阶段 D），同样是 `connect()` 的硬前提；
     // 历史插件由它 `inject` 进来，本套件自己一行都没用到。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    const http = new RxDBAdapterHttp(rxdb, {
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    const http = new AiaoRxAdapterHttp(rx, {
       baseUrl: server.baseUrl,
       handlers: createRestHandlers({ resources: { [CHUNK_ENTITY]: RESOURCE } }),
       idChunkSize: 100
     });
-    rxdb.adapter('sqlite', () => local.adapter as unknown as IRxDBAdapter);
-    rxdb.adapter('http', () => http);
-    rxdb.init();
+    rx.adapter('sqlite', () => local.adapter as unknown as IAiaoRxAdapter);
+    rx.adapter('http', () => http);
+    rx.init();
     // remote 槽位由应用显式连接，与 demo 应用同一条口径；core 的 `getAdapter()` 不代劳
     await http.connect();
     // `@aiao/rx-plugin-sync` 声明 `inject: ['plugin:history']`，它的安装因此被推迟到提供方
-    // 就绪之后；`rxdb.init()` 是同步的，返回时那一趟还没落地。`connect()` 是唯一的公开结算点
+    // 就绪之后；`rx.init()` 是同步的，返回时那一趟还没落地。`connect()` 是唯一的公开结算点
     // （已连接的适配器再连一次也会重跑 `#await_plugin_installs()`），少了它出站队列这一槽
-    // 仍是空的，读引擎第一次对账就以 `RxDBMissingPluginError` 拒绝。
-    await rxdb.connect('sqlite');
+    // 仍是空的，读引擎第一次对账就以 `AiaoRxMissingPluginError` 拒绝。
+    await rx.connect('sqlite');
     local.attach(
-      data => rxdb.entityManager.createEntityRef(WireChunkRecipe, data as never, { local: true }) as unknown as LocalRow
+      data => rx.entityManager.createEntityRef(WireChunkRecipe, data as never, { local: true }) as unknown as LocalRow
     );
-    databases.add(rxdb);
-    return { rxdb, local };
+    databases.add(rx);
+    return { rx, local };
   };
 
-  const runQuery = (rxdb: RxDB): Promise<unknown> =>
-    firstValueFrom(rxdb.entityManager.getRepository(WireChunkRecipe).find({ where: { combinator: 'and', rules: [] } }));
+  const runQuery = (rx: AiaoRx): Promise<unknown> =>
+    firstValueFrom(rx.entityManager.getRepository(WireChunkRecipe).find({ where: { combinator: 'and', rules: [] } }));
 
   const byIdsRequests = (): typeof server.received =>
     server.received.filter(request => request.path.endsWith('/by-ids'));
@@ -861,8 +861,8 @@ describe('AC#8 走 core 全栈：findByIds 按 idChunkSize 分块发真请求', 
 
   it('250 个 id / idChunkSize 100 → 3 个真请求，块与块之间不重不漏', async () => {
     server.seed(RESOURCE, chunkRows(250));
-    const { rxdb, local } = await createDatabase();
-    await runQuery(rxdb);
+    const { rx, local } = await createDatabase();
+    await runQuery(rx);
 
     const chunks = byIdsRequests().map(request => JSON.parse(request.rawBody ?? 'null')['ids'] as string[]);
     // 3 个**独立的 HTTP 请求**，不是一个请求里塞了 250 个 id——后者会撞上服务端与
@@ -876,8 +876,8 @@ describe('AC#8 走 core 全栈：findByIds 按 idChunkSize 分块发真请求', 
     server.seed(RESOURCE, chunkRows(120));
     // 远端在 fetchMetadata 与 findByIds 之间删了两行：真实竞态，不是后端违约
     server.faults.vanishAfterMetadata = [uuidAt(0), uuidAt(1)];
-    const { rxdb, local } = await createDatabase();
-    await runQuery(rxdb);
+    const { rx, local } = await createDatabase();
+    await runQuery(rx);
 
     expect(byIdsRequests()).toHaveLength(2);
     // 补空对象会在本地留下两条远端从不存在的行；重试则会把一次正常的删除读成故障

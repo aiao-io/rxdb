@@ -52,7 +52,7 @@ const rawRows = async (adapter: BomTestAdapter, sql: string): Promise<unknown[][
 const tableRef = (backend: BomTestBackend, table: string): string =>
   backend === 'wa-sqlite' ? `"bom$${table}"` : `"bom"."${table}"`;
 
-/** 建一套最小装配：item → revision → header（须在同一 RxDB 实例上，实体注册是全局单例）。 */
+/** 建一套最小装配：item → revision → header（须在同一 AiaoRx 实例上，实体注册是全局单例）。 */
 const setup = async () => {
   const item = new BomItem();
   item.itemNo = `item-${Math.random().toString(36).slice(2, 8)}`;
@@ -106,7 +106,7 @@ for (const backend of BACKENDS) {
     let adapter: BomTestAdapter;
 
     beforeAll(async () => {
-      // 全程共享一个实例：实体装饰器在 RxDB 实例间是单例注册，第二个实例会撞注册冲突
+      // 全程共享一个实例：实体装饰器在 AiaoRx 实例间是单例注册，第二个实例会撞注册冲突
       adapter = await createBomTestAdapter(backend);
     });
 

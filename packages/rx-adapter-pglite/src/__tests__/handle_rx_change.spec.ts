@@ -1,22 +1,22 @@
 /**
  * T011-T014: handle_rxdb_change 单元测试（红阶段）
  *
- * 测试 PGlite 变更事件到 RxDB 事件的转换
+ * 测试 PGlite 变更事件到 AiaoRx 事件的转换
  * 这些测试在实施前应该全部失败
  */
 
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
-  EntityLocalUpdatedEvent,
-  RxDB,
-  RxDBBranch,
-  RxDBChange
+  EntityLocalUpdatedEvent
 } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { handle_rxdb_change } from '../handle_rx_change.js';
 import { PGliteChangeEvent, PGliteChangeType } from '../pglite.interface.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 
 // Mock 实体类型（参考 SQLite 测试）
 class Todo {
@@ -28,23 +28,23 @@ class Todo {
 }
 
 describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    // 创建 mock RxDB 实例
+    // 创建 mock AiaoRx 实例
     dispatchEventSpy = vi.fn();
-    rxdb = {
+    rx = {
       schemaManager: {
         getEntityType: vi.fn((name: string) => {
           if (name === 'Todo') return Todo;
-          if (name === 'RxDBChange') return RxDBChange;
+          if (name === 'RxDBChange') return AiaoRxChange;
           return null;
         }),
         getEntityTypeByTableName: vi.fn((tableName: string) => {
           if (tableName === 'Todo' || tableName === 'todo' || tableName === 'todos') return Todo;
-          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return RxDBChange;
+          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return AiaoRxChange;
           return null;
         }),
         getEntityMetadata: vi.fn((name: string, namespace?: string) => {
@@ -87,9 +87,9 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
         })
       },
       dispatchEvent: dispatchEventSpy
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   });
 
   afterEach(() => {
@@ -190,13 +190,13 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
 });
 
 describe('handle_rxdb_change - T012: 事件转换测试', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     dispatchEventSpy = vi.fn();
-    rxdb = {
+    rx = {
       schemaManager: {
         getEntityType: vi.fn((name: string) => {
           if (name === 'Todo') return Todo;
@@ -218,9 +218,9 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
         })
       },
       dispatchEvent: dispatchEventSpy
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   });
 
   afterEach(() => {
@@ -247,7 +247,7 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
     await handle_rxdb_change(adapter, event);
 
     // 验证 schemaManager.getEntityTypeByTableName 被正确调用
-    expect(rxdb.schemaManager.getEntityTypeByTableName).toHaveBeenCalledWith('Todo', 'public');
+    expect(rx.schemaManager.getEntityTypeByTableName).toHaveBeenCalledWith('Todo', 'public');
   });
 
   it('T012.2: 应该批量处理多个 rowIds', async () => {
@@ -286,7 +286,7 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
 
   it('T012.3: 未找到 EntityType 时应该直接返回', async () => {
     // Mock getEntityType 返回 null
-    rxdb.schemaManager.getEntityType = vi.fn().mockReturnValue(null);
+    rx.schemaManager.getEntityType = vi.fn().mockReturnValue(null);
 
     const event: PGliteChangeEvent = {
       type: PGliteChangeType.INSERT,
@@ -304,20 +304,20 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
 });
 
 describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     dispatchEventSpy = vi.fn();
-    rxdb = {
+    rx = {
       schemaManager: {
         getEntityType: vi.fn((name: string) => {
-          if (name === 'RxDBChange') return RxDBChange;
+          if (name === 'RxDBChange') return AiaoRxChange;
           return null;
         }),
         getEntityTypeByTableName: vi.fn((tableName: string) => {
-          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return RxDBChange;
+          if (tableName === 'RxDBChange' || tableName === 'rxdb_change') return AiaoRxChange;
           return null;
         }),
         getEntityMetadata: vi.fn().mockReturnValue({
@@ -348,9 +348,9 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
         })
       },
       dispatchEvent: dispatchEventSpy
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   });
 
   afterEach(() => {
@@ -390,7 +390,7 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
 
     // 应该触发两次事件：
     // 1. EntityLocalCreatedEvent（针对被变更的实体）
-    // 2. EntityLocalCreatedEvent（针对 RxDBChange 自己）
+    // 2. EntityLocalCreatedEvent（针对 AiaoRxChange 自己）
     expect(dispatchEventSpy).toHaveBeenCalledTimes(2);
     expect(dispatchEventSpy.mock.calls[0][0]).toBeInstanceOf(EntityLocalCreatedEvent);
     expect(dispatchEventSpy.mock.calls[1][0]).toBeInstanceOf(EntityLocalCreatedEvent);
@@ -535,13 +535,13 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
 });
 
 describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     dispatchEventSpy = vi.fn();
-    rxdb = {
+    rx = {
       schemaManager: {
         getEntityType: vi.fn().mockReturnValue(Todo),
         getEntityTypeByTableName: vi.fn().mockReturnValue(Todo),
@@ -557,9 +557,9 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
         })
       },
       dispatchEvent: dispatchEventSpy
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
   });
 
   afterEach(() => {
@@ -631,7 +631,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
     await new Promise(resolve => setTimeout(resolve, 10));
 
     // 不应该触发任何事件（因为空数组）
-    expect(rxdb.dispatchEvent).not.toHaveBeenCalled();
+    expect(rx.dispatchEvent).not.toHaveBeenCalled();
   });
 
   it('T014.3: 部分 rowIds 找不到实体时应该继续处理找到的实体', async () => {
@@ -659,7 +659,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
     await new Promise(resolve => setTimeout(resolve, 10));
 
     // 应该正常处理找到的 2 个实体
-    expect(rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
+    expect(rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
     const callArg = dispatchEventSpy.mock.calls[0][0];
     expect(callArg.entities).toHaveLength(2);
   });
@@ -699,18 +699,18 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
 describe('handle residual uncovered paths', () => {
   it('resolves system table namespace and skips unknown tables / empty results', async () => {
     const dispatchEvent = vi.fn();
-    const rxdb = {
+    const rx = {
       schemaManager: {
         getEntityTypeByTableName: vi.fn((name: string, ns?: string) => {
-          if (name === 'rxdb_change' && ns === 'rxdb') return RxDBChange;
+          if (name === 'rxdb_change' && ns === 'rxdb') return AiaoRxChange;
           return null;
         }),
         getEntityMetadataByTableName: vi.fn(),
         getEntityMetadata: vi.fn()
       },
       dispatchEvent
-    } as unknown as RxDB;
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    } as unknown as AiaoRx;
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 
     await expect(
       handle_rxdb_change(adapter, {
@@ -722,12 +722,12 @@ describe('handle residual uncovered paths', () => {
       })
     ).resolves.toBeUndefined();
 
-    // 不带 $ 的系统表使用 rxdb 命名空间。
-    rxdb.schemaManager.getEntityTypeByTableName = vi.fn((name: string, ns?: string) => {
-      if (name === 'rxdb_change' && ns === 'rxdb') return RxDBChange;
+    // 不带 $ 的系统表使用 rx 命名空间。
+    rx.schemaManager.getEntityTypeByTableName = vi.fn((name: string, ns?: string) => {
+      if (name === 'rxdb_change' && ns === 'rxdb') return AiaoRxChange;
       return null;
     }) as never;
-    rxdb.schemaManager.getEntityMetadataByTableName = vi.fn().mockReturnValue(null);
+    rx.schemaManager.getEntityMetadataByTableName = vi.fn().mockReturnValue(null);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await handle_rxdb_change(adapter, {
       type: PGliteChangeType.INSERT,
@@ -753,10 +753,10 @@ describe('handle residual uncovered paths', () => {
       tableName: 'todos',
       propertyMap: new Map()
     };
-    const rxdb = {
+    const rx = {
       schemaManager: {
         getEntityTypeByTableName: vi.fn((table: string) => {
-          if (table === 'rxdb_change') return RxDBChange;
+          if (table === 'rxdb_change') return AiaoRxChange;
           if (table === 'todos') return Todo;
           return null;
         }),
@@ -772,8 +772,8 @@ describe('handle residual uncovered paths', () => {
         })
       },
       dispatchEvent
-    } as unknown as RxDB;
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    } as unknown as AiaoRx;
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     // 没有 id 的实体。
@@ -812,7 +812,7 @@ describe('handle residual uncovered paths', () => {
       recordAt: new Date()
     });
 
-    // RxDBChange 无效且缺少字段。
+    // AiaoRxChange 无效且缺少字段。
     adapter.getRepository = vi.fn().mockReturnValue({
       findByRowIds: vi.fn().mockResolvedValue([
         {
@@ -911,14 +911,14 @@ describe('handle_rxdb_change - US-222：关掉变更日志的表', () => {
       log: false,
       propertyMap: new Map()
     };
-    const rxdb = {
+    const rx = {
       schemaManager: {
-        getEntityTypeByTableName: vi.fn(() => RxDBBranch),
+        getEntityTypeByTableName: vi.fn(() => AiaoRxBranch),
         getEntityMetadataByTableName: vi.fn(() => branchMeta)
       },
       dispatchEvent
-    } as unknown as RxDB;
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    } as unknown as AiaoRx;
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
     const findByRowIds = vi.fn().mockResolvedValue([{ id: 'main', activated: true }]);
     adapter.getRepository = vi.fn().mockReturnValue({ findByRowIds });
 

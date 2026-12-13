@@ -1,4 +1,4 @@
-import { getRxDBChangeEntityIdQueryValues } from '@aiao/rx';
+import { getAiaoRxChangeEntityIdQueryValues } from '@aiao/rx';
 import { I18N } from '@aiao/rx-i18n-angular';
 import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { DOCUMENT, PlatformLocation } from '@angular/common';
@@ -95,7 +95,7 @@ export class DesktopBackup {
                    entityId 列里编码值与历史原值两种格式都要删（平台助手生成 IN 列表的两种形态）。
                    internalQuery 是契约外用法（旁路队列直连连接），仅限此类摘除场景：失败时下方 finally 仍会写回配对行；
                    已删除的日志历史不恢复（当前无 sync / undo 消费者，审计行损失可接受；接入同步前须改为事务内摘除）。 */
-                const changeIds = getRxDBChangeEntityIdQueryValues([existing.id]);
+                const changeIds = getAiaoRxChangeEntityIdQueryValues([existing.id]);
                 await adapter.internalQuery(
                   `DELETE FROM "rxdb$rxdb_change" WHERE "entityId" IN (${changeIds.map(() => '?').join(', ')})`,
                   changeIds

@@ -1,21 +1,21 @@
 import {
+  AiaoRx,
+  AiaoRxChange,
   Entity,
   EntityBase,
+  getAiaoRxChangeEntityIdQueryValues,
   getEntityMetadata,
-  getRxDBChangeEntityIdQueryValues,
   NetworkOfflineError,
-  RxDB,
-  RxDBChange,
   SyncType,
   type EntityUpdateData,
   type RuleGroup
 } from '@aiao/rx';
-import { RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRxAdapterElectron } from '@aiao/rx-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterHttp, createRestHandlers } from '@aiao/rx-adapter-http';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { RECIPE_SCHEMA } from '@modules/recipes-domain';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -190,29 +190,29 @@ export const createReviewHttpSqlite = async () => {
         return () => void listeners.delete(listener);
       }
     };
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `ReviewHttpSqlite${++sequence}`,
       entities: [ReviewHttpCacheRecipe],
       sync: { type: SyncType.Full, local: { adapter: 'sqlite-electron' }, remote: { adapter: 'http' } }
     });
-    releases.push(() => rxdb.destroy());
-    const local = new RxDBAdapterElectron(rxdb, { transport, databaseName: 'client.sqlite3', batchTimeout: 0 });
+    releases.push(() => rx.destroy());
+    const local = new AiaoRxAdapterElectron(rx, { transport, databaseName: 'client.sqlite3', batchTimeout: 0 });
     let denyAuth = false;
-    const remote = new RxDBAdapterHttp(rxdb, {
+    const remote = new AiaoRxAdapterHttp(rx, {
       baseUrl: `${proxyUrl}/v1`,
       handlers: createRestHandlers({ resources: { [META.name]: 'recipes' } }),
       auth: (): Record<string, string> => (denyAuth ? { Authorization: 'Bearer' } : {})
     });
-    rxdb.adapter('sqlite-electron', () => local);
-    rxdb.adapter('http', () => remote);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginQueryCache);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('sqlite-electron');
-    await rxdb.connect('http');
+    rx.adapter('sqlite-electron', () => local);
+    rx.adapter('http', () => remote);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginQueryCache);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('sqlite-electron');
+    await rx.connect('http');
     await new Promise<void>(resolve => setTimeout(resolve, 0));
-    await vi.waitFor(() => expect(rxdb.syncState.snapshot.syncing).toBe(false));
-    const repository = rxdb.entityManager.getRepository(ReviewHttpCacheRecipe);
+    await vi.waitFor(() => expect(rx.syncState.snapshot.syncing).toBe(false));
+    const repository = rx.entityManager.getRepository(ReviewHttpCacheRecipe);
     const readSqliteTitle = () => {
       const database = new DatabaseSync(sqlitePath, { readOnly: true });
       try {
@@ -230,13 +230,9 @@ export const createReviewHttpSqlite = async () => {
       );
     releases.push(() => upsertSpy.mockRestore());
     const toEntity = (data: Partial<RecipeRow>) =>
-      rxdb.entityManager.createEntityRef(
-        ReviewHttpCacheRecipe,
-        data as EntityUpdateData<typeof ReviewHttpCacheRecipe>,
-        {
-          local: true
-        }
-      );
+      rx.entityManager.createEntityRef(ReviewHttpCacheRecipe, data as EntityUpdateData<typeof ReviewHttpCacheRecipe>, {
+        local: true
+      });
     const remoteRows = async (): Promise<RecipeRow[]> => {
       const response = await fetch(`${origin}/v1/recipes/by-ids`, {
         method: 'POST',
@@ -256,13 +252,13 @@ export const createReviewHttpSqlite = async () => {
       return (await response.json()) as RecipeRow;
     };
     const pendingChanges = () =>
-      local.getRepository(RxDBChange).find({
+      local.getRepository(AiaoRxChange).find({
         where: {
           combinator: 'and',
           rules: [
             { field: 'namespace', operator: '=', value: META.namespace },
             { field: 'entity', operator: '=', value: META.name },
-            { field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues([TARGET_ID]) },
+            { field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues([TARGET_ID]) },
             { field: 'remoteId', operator: '=', value: null },
             { field: 'revertChangeId', operator: '=', value: null }
           ]
@@ -270,12 +266,12 @@ export const createReviewHttpSqlite = async () => {
         orderBy: [{ field: 'id', sort: 'asc' }]
       });
     const goOffline = () => {
-      rxdb.reachability.report(new NetworkOfflineError(new Error('受控离线状态')));
-      expect(rxdb.reachability.online).toBe(false);
+      rx.reachability.report(new NetworkOfflineError(new Error('受控离线状态')));
+      expect(rx.reachability.online).toBe(false);
     };
     return {
       stopOrigin,
-      rxdb,
+      rx,
       local,
       remote,
       repository,

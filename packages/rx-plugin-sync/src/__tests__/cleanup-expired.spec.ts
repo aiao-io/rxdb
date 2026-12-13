@@ -1,11 +1,11 @@
 import {
+  AiaoRxChange,
+  type AiaoRxEntityId,
   type EntityMetadata,
   type EntityType,
-  getRxDBEntityIdentityKey,
+  getAiaoRxEntityIdentityKey,
   type OperatorName,
   type RuleGroup,
-  RxDBChange,
-  type RxDBEntityId,
   type SwitchVersionActions,
   type SyncOptions,
   SyncType,
@@ -19,14 +19,14 @@ import { METADATA } from './fixtures/private-symbols.js';
 import { createTransactionExecutorStub } from './fixtures/transaction-executor-stub.js';
 
 interface CleanupRecord {
-  id: RxDBEntityId;
+  id: AiaoRxEntityId;
 }
 
 interface CleanupHarnessOptions {
   records?: CleanupRecord[];
   sync?: SyncOptions;
-  /** 模拟仍未推送的 RxDBChange 记录（remoteId 为 null） */
-  unpushedChanges?: { entityId: RxDBEntityId }[];
+  /** 模拟仍未推送的 AiaoRxChange 记录（remoteId 为 null） */
+  unpushedChanges?: { entityId: AiaoRxEntityId }[];
   /** 删除事务落在哪一套业务表上，不给就是主表集 */
   tableSet?: WorktreeTableSet;
 }
@@ -35,7 +35,7 @@ type FindExpired = (options: { where: RuleGroup }) => Promise<CleanupRecord[]>;
 type MergeChanges = (actions: SwitchVersionActions, localChanges?: unknown, disableTriggers?: boolean) => Promise<void>;
 // 带上查询参数类型，使 `changeFind.mock.calls[0]?.[0]` 能在不转 unknown 的情况下
 // 取回 `{ where: RuleGroup }`，供「待推」查询条件的红用例做结构断言
-type ChangeFind = (options: { where: RuleGroup }) => Promise<{ entityId: RxDBEntityId }[]>;
+type ChangeFind = (options: { where: RuleGroup }) => Promise<{ entityId: AiaoRxEntityId }[]>;
 
 const createFilterSync = (filter: () => RuleGroup): SyncOptions => ({
   type: SyncType.Filter,
@@ -63,10 +63,10 @@ const createHarness = (options: CleanupHarnessOptions = {}) => {
     return options.records ?? [];
   });
   const repository = { find };
-  // RxDBChange 仓库单列：cleanup 必须先确认候选实体没有未推送变更
+  // AiaoRxChange 仓库单列：cleanup 必须先确认候选实体没有未推送变更
   const changeFind = vi.fn<ChangeFind>(async () => options.unpushedChanges ?? []);
   const changeRepository = { find: changeFind };
-  const getRepository = vi.fn((EntityType: unknown) => (EntityType === RxDBChange ? changeRepository : repository));
+  const getRepository = vi.fn((EntityType: unknown) => (EntityType === AiaoRxChange ? changeRepository : repository));
   const mergeChanges = vi.fn<MergeChanges>(async () => undefined);
   // 事务回调收到 executor（C2）。替身把 getRepository / mergeChanges 转发回本 mock 适配器，
   // 因此下面那些「断言事务内读写」的用例语义不变。
@@ -81,7 +81,7 @@ const createHarness = (options: CleanupHarnessOptions = {}) => {
   const adapter = { getRepository, mergeChanges, transaction };
   const getLocalRepositories = vi.fn(async () => ({ adapter }));
   const vm = {
-    rxdb: {
+    rx: {
       config: {
         entities: [Entity],
         sync: undefined
@@ -272,8 +272,8 @@ describe('cleanupExpired', () => {
     expect(mergeChanges).toHaveBeenCalledTimes(1);
     const [actions, localChanges, disableTriggers] = mergeChanges.mock.calls[0];
     expect([...actions.deletes]).toEqual([
-      [`public:Order:${getRxDBEntityIdentityKey('old-1')}`, { patch: null, inversePatch: null }],
-      [`public:Order:${getRxDBEntityIdentityKey('old-2')}`, { patch: null, inversePatch: null }]
+      [`public:Order:${getAiaoRxEntityIdentityKey('old-1')}`, { patch: null, inversePatch: null }],
+      [`public:Order:${getAiaoRxEntityIdentityKey('old-2')}`, { patch: null, inversePatch: null }]
     ]);
     expect(actions.updates.size).toBe(0);
     expect(actions.inserts.size).toBe(0);
@@ -381,7 +381,7 @@ describe('cleanupExpired 数据安全', () => {
     expect(harness.changeFind).toHaveBeenCalled();
     const actions = harness.mergeChanges.mock.calls[0]?.[0];
     const deletedKeys = [...(actions?.deletes.keys() ?? [])];
-    expect(deletedKeys).toEqual([`public:Order:${getRxDBEntityIdentityKey('b')}`]);
+    expect(deletedKeys).toEqual([`public:Order:${getAiaoRxEntityIdentityKey('b')}`]);
     expect(result.removed).toBe(1);
     expect(result.removedIds).toEqual(['b']);
   });

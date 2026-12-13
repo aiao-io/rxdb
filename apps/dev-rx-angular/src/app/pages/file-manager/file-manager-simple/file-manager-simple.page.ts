@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { resolveUiLocale } from '@aiao/rx-i18n';
 import { useI18nOptional } from '@aiao/rx-i18n-angular';
@@ -97,15 +97,15 @@ export default class FileManagerSimplePage extends TreeFileDragDropBase<typeof S
   ];
 
   constructor() {
-    const rxdb = inject(RxDB);
+    const rx = inject(AiaoRx);
     const fileResource = useFindAll(SortableFileNode, {
       where: { combinator: 'and', rules: [] }
     });
-    const history = rxdb.versionManager.history(SortableFileNode);
+    const history = rx.versionManager.history(SortableFileNode);
     const i18n = useI18nOptional();
     const uiLocale = () => i18n?.locale() ?? resolveUiLocale(globalThis.navigator?.language);
     const store = new TreeFileDragDropStore(
-      rxdb,
+      rx,
       inject(FilePathValidatorService),
       inject(FileDragDropService),
       fileResource,

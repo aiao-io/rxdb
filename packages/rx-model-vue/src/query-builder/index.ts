@@ -1,7 +1,7 @@
 /**
  * @aiao/rx-model-vue 查询构建器组件库（对齐 Angular 侧 `query-builder/index.ts`）。
  *
- * 提供可视化的 RxDB 查询条件构建组件，支持：
+ * 提供可视化的 AiaoRx 查询条件构建组件，支持：
  * - 从 EntityMetadata 自动解析字段；
  * - 支持多种数据类型和操作符；
  * - AND/OR 条件组合；
@@ -10,7 +10,7 @@
  */
 
 // 主组件
-export type { RxDBQueryOutput } from './query-builder/query-builder-types';
+export type { AiaoRxQueryOutput } from './query-builder/query-builder-types';
 export { default as QueryBuilder } from './query-builder/QueryBuilder.vue';
 
 // 子组件（可单独使用）

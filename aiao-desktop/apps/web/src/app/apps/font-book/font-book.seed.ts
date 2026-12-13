@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { FontFamily } from './font-book.entities';
@@ -26,10 +26,10 @@ const SF_PRO_STACK = '-apple-system,BlinkMacSystemFont,sans-serif';
 export const FONT_BOOK_SEED: DataSeed = {
   domain: 'fontbook',
   version: 2,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const families = executor.getRepository(FontFamily);
     for (const [position, [name, stack, styles]] of FONT_SEEDS.entries()) {
-      await families.create(rxdb.entityManager.instantiate(FontFamily, { name, stack, styles, position }));
+      await families.create(rx.entityManager.instantiate(FontFamily, { name, stack, styles, position }));
     }
   },
   async migrate(executor: TransactionExecutor, fromVersion: number): Promise<void> {

@@ -12,13 +12,13 @@
  * 与库里那个对不上。`commitChanges()` 是给人看的明细，这里是交换格式，两者不合并。
  *
  * **内容指纹在这里是跨系统契约。** 服务端按同一套规范化规则复算、核对（规则写在插件文档「指纹规范化」一节，
- * 实现只有 `change-unit.ts` 那一份）；稳定性由摘要域串里的版本号承诺：`rxdb.commit.content.v1` 不变，规则就不变，
+ * 实现只有 `change-unit.ts` 那一份）；稳定性由摘要域串里的版本号承诺：`rx.commit.content.v1` 不变，规则就不变，
  * 换算法必换域串。JavaScript 的服务端不照文档另写：`@aiao/rx-plugin-working-tree/exchange` 交出指纹、批次形状判定与
  * 本记录的 JSON 编解码（`commit-exchange-json.ts`）。本文件要读库，不在那个子路径的模块闭包里——那里只 `export type` 本记录。
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { collectReachableCommitIds } from './commit-ancestry.js';
 import { CommitChangeSet } from './commit-change-set.entity.js';
@@ -152,7 +152,7 @@ const toStoredUnit = (row: CommitChangeSet): CommitChangeUnitContent => ({
 /**
  * 一批提交各自的全部 ChangeSet，与入参同序、每个提交内按 `sequence` 升序。
  *
- * @throws {@link RxDBError} 查回来的行指向这批之外的提交时（`in` 条件被改坏了）
+ * @throws {@link AiaoRxError} 查回来的行指向这批之外的提交时（`in` 条件被改坏了）
  *
  * @remarks
  * 按 `in` 批量查，不逐个提交各查一次：导出一段历史的往返数不该随提交数涨。每条至多 `IDS_PER_IN_QUERY`（`list-commits.ts`）个 id——
@@ -175,7 +175,7 @@ const readStoredUnitsOf = async (
   }
   for (const row of rows) {
     const bucket = buckets.get(row.commitId);
-    if (!bucket) throw new RxDBError(`Change set row of commit '${row.commitId}' is outside the exported batch.`);
+    if (!bucket) throw new AiaoRxError(`Change set row of commit '${row.commitId}' is outside the exported batch.`);
     bucket.push(row);
   }
   return [...buckets.values()].map(bucket =>
@@ -198,7 +198,7 @@ const toExchangeRecord = (commit: Commit, units: readonly CommitChangeUnitConten
 /**
  * 读 `afterCommitId` 那一侧不要的提交：它自己与它的全部祖先。
  *
- * @throws {@link RxDBError} 本库里没有这个提交时
+ * @throws {@link AiaoRxError} 本库里没有这个提交时
  *
  * @remarks
  * 读不到就抛，不当成「从头导出」：调用方给的多半是服务端认可的最后一个提交，本地没有它说明本地还没导入那一段，
@@ -206,7 +206,7 @@ const toExchangeRecord = (commit: Commit, units: readonly CommitChangeUnitConten
  */
 const readExcludedIds = async (executor: TransactionExecutor, afterCommitId: string): Promise<Set<string>> => {
   const [after] = await loadCommitsByIds(executor, [afterCommitId]);
-  if (!after) throw new RxDBError(`Commit '${afterCommitId}' does not exist.`);
+  if (!after) throw new AiaoRxError(`Commit '${afterCommitId}' does not exist.`);
   return new Set(await collectReachableCommitIds(executor, afterCommitId));
 };
 
@@ -217,7 +217,7 @@ const readExcludedIds = async (executor: TransactionExecutor, afterCommitId: str
  * @param branchId - 要导出的分支；调用方（门面）从 active 分支令牌取
  * @param options - 见 {@link CommitExportOptions}
  * @returns 见 {@link CommitExportPage}
- * @throws {@link RxDBError} `afterCommitId` 在本库里不存在时；该分支的 ref 行缺失时
+ * @throws {@link AiaoRxError} `afterCommitId` 在本库里不存在时；该分支的 ref 行缺失时
  *
  * @remarks
  * 选的是 HEAD 沿**全部父链**可达、`afterCommitId` 不可达的那些提交——合并进来的侧枝也要上传，服务端才拼得出父链。

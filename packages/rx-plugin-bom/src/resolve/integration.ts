@@ -552,7 +552,7 @@ const IMPORT_REFERENCE_FIELDS = [
 ] as const;
 
 const constructImportEntity = (adapter: BomLocalAdapter, Entity: EntityType, data: Row): InstanceType<EntityType> => {
-  const entity = adapter.rxdb?.entityManager.instantiate(Entity);
+  const entity = adapter.rx?.entityManager.instantiate(Entity);
   if (entity === undefined) throw new BomImportContractError('adapter', '导入需要实体构造门面');
   const values = entity as unknown as Row;
   for (const property of getEntityMetadata(Entity).propertyMap.values()) {
@@ -576,7 +576,7 @@ const writeImportRecord = async (
     {
       query: executor.query.bind(executor),
       dialect: bomSqlDialectFor(adapter.name),
-      rxdb: adapter.rxdb,
+      rx: adapter.rx,
       attrDefs: state.attrDefs
     },
     getEntityMetadata(Entity).name,

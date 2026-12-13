@@ -1,12 +1,12 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
 import { SqliteGraphRepository } from '@aiao/rx-plugin-graph/sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
@@ -15,7 +15,7 @@ import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { GRAPH_REPOSITORY_NAME, withSqliteRepository } from './sqlite-repositories';
 
-let rxdb: RxDB | null | undefined;
+let rx: AiaoRx | null | undefined;
 
 export function withSqliteGraphRepositories(options: WaSqliteOptions): WaSqliteOptions {
   return withSqliteRepository(options, GRAPH_REPOSITORY_NAME, SqliteGraphRepository);
@@ -29,8 +29,8 @@ export default () => {
   // 这是 Angular 官方推荐的方式，直接从 DOM 读取 <base href>
   const baseHref = inject(APP_BASE_HREF);
 
-  if (rxdb) return rxdb;
-  rxdb = new RxDB({
+  if (rx) return rx;
+  rx = new AiaoRx({
     dbName: 'test_10',
     context: { userId: 'userId' },
     entities: [...ENTITIES, ...shop_entities, EncryptedUser],
@@ -41,12 +41,11 @@ export default () => {
       type: SyncType.None
     }
   });
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginStorage)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginWorkspace)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginStorage)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginWorkspace)
     .adapter('wa-sqlite', async db => {
       let options: WaSqliteOptions;
       const available = await checkOPFSAvailable();
@@ -76,24 +75,24 @@ export default () => {
           wasmPath: `${baseHref}wa-sqlite/wa-sqlite-async.wasm`
         };
       }
-      return new RxDBAdapterWaSqlite(db, withSqliteGraphRepositories(options));
+      return new AiaoRxAdapterWaSqlite(db, withSqliteGraphRepositories(options));
     });
 
-  // rxdb.adapter('pglite', async db => {
+  // rx.adapter('pglite', async db => {
   //   const wasmResponse = await fetch('./pglite/pglite.wasm', { cache: 'no-store' });
   //   const wasmArrayBuffer = await wasmResponse.arrayBuffer();
   //   const fsResponse = await fetch('./pglite/pglite.data', { cache: 'no-store' });
   //   const fsBlob = await fsResponse.blob();
-  //   return new RxDBAdapterPGlite(db, {
+  //   return new AiaoRxAdapterPGlite(db, {
   //     wasmModule: wasmArrayBuffer,
   //     fsBundle: fsBlob
   //   });
   // });
 
-  rxdb.init();
+  rx.init();
 
   const devtools = getDevToolsConnector();
-  devtools.init(rxdb, getEntityMetadata);
+  devtools.init(rx, getEntityMetadata);
 
-  return rxdb;
+  return rx;
 };

@@ -2,8 +2,8 @@
  * @fileoverview 三端共用的检出位命令（US-313 阶段 D）：相位、判空、改了登记表之后重读、后发请求胜出。
  */
 
-import type { RxDB } from '@aiao/rx';
-import { RxDBError, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
+import { AiaoRxError, WorktreeTableSet } from '@aiao/rx';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -19,7 +19,7 @@ const viewStub = (id: string): WorktreeView => ({
   id,
   target: { branchId: 'feature' },
   owner: 'session',
-  rxdb: {} as RxDB,
+  rx: {} as AiaoRx,
   entityOf: EntityClass => EntityClass,
   refresh: vi.fn(async () => viewStub(`${id}-next`)),
   close: vi.fn(async () => undefined),
@@ -33,7 +33,7 @@ const setup = (checkouts: Partial<WorktreeManager>) => {
   const patch = vi.fn(<K extends keyof WorktreeAsyncStates>(key: K, state: WorktreeAsyncStates[K]) => {
     states[key] = state;
   });
-  const database = { workingTree: { checkouts } } as unknown as RxDB;
+  const database = { workingTree: { checkouts } } as unknown as AiaoRx;
   return { commands: createWorktreeCommands(database, patch), states, patch };
 };
 
@@ -41,7 +41,7 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe('createWorktreeCommands', () => {
   it('没装工作树插件：直接报错', () => {
-    expect(() => createWorktreeCommands({} as RxDB, vi.fn())).toThrow(RxDBError);
+    expect(() => createWorktreeCommands({} as AiaoRx, vi.fn())).toThrow(AiaoRxError);
   });
 
   it('list()：零行是 empty，有行是 success', async () => {
@@ -198,10 +198,10 @@ describe('createWorktreeCommands', () => {
   it('readMountedWorktreeTableSet()：取挂载流在订阅当下交出的那一套，不留订阅；流没交出就抛', () => {
     const shadow = WorktreeTableSet.of('wt_mounted', []);
     const tableSet$ = new BehaviorSubject(shadow);
-    expect(readMountedWorktreeTableSet({ worktreeTableSet$: tableSet$ } as unknown as RxDB)).toBe(shadow);
+    expect(readMountedWorktreeTableSet({ worktreeTableSet$: tableSet$ } as unknown as AiaoRx)).toBe(shadow);
     expect(tableSet$.observed).toBe(false);
 
-    expect(() => readMountedWorktreeTableSet({ worktreeTableSet$: new Subject() } as unknown as RxDB)).toThrow(
+    expect(() => readMountedWorktreeTableSet({ worktreeTableSet$: new Subject() } as unknown as AiaoRx)).toThrow(
       /worktreeTableSet\$/
     );
   });

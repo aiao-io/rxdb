@@ -6,9 +6,9 @@
  * `apps/dev-rx-react/src/app/components/SyncRejectionsPanel.spec.tsx` **逐条对齐**：
  * 三端经真的 `SyncStateHub` 上报同一份夹具，断言相同的字段与文案。
  */
-import { RxDB, SyncStateHub } from '@aiao/rx';
+import { AiaoRx, SyncStateHub } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
-import { provideRxDB } from '@aiao/rx-vue';
+import { provideAiaoRx } from '@aiao/rx-vue';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -17,11 +17,11 @@ import SyncRejectionsPanel from './SyncRejectionsPanel.vue';
 
 const render = () => {
   const hub = new SyncStateHub({ online$: new BehaviorSubject(true) });
-  const rxdb = { syncState: hub } as unknown as RxDB;
+  const rx = { syncState: hub } as unknown as AiaoRx;
   const wrapper = mount(
     defineComponent({
       setup() {
-        provideRxDB(rxdb);
+        provideAiaoRx(rx);
         return () => h(SyncRejectionsPanel);
       }
     })

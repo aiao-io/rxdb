@@ -49,7 +49,7 @@ export function githubProjectInfo(
   };
 }
 
-/** 宿主可用 RxDB 等元数据存储实现本接口。 */
+/** 宿主可用 AiaoRx 等元数据存储实现本接口。 */
 export interface WorkbenchCatalog {
   list(): Promise<readonly WorkbenchProjectInfo[]>;
   getPreferences(): Promise<WorkbenchPreferences | null>;

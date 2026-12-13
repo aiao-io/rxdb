@@ -34,16 +34,16 @@ vi.mock('../../transaction_pglite_result.js', () => ({
 }));
 
 import {
+  AiaoRx,
+  AiaoRxBranch,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
   getEntityMetadata,
-  RxDB,
-  RxDBBranch,
   SyncType,
   WorktreeTableSet,
-  type IRxDBAdapter,
-  type RxDBEntityId
+  type AiaoRxEntityId,
+  type IAiaoRxAdapter
 } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { getTableNameByMetadata } from '../../table-name-resolver.js';
@@ -59,7 +59,7 @@ const metadata = getEntityMetadata(Todo);
  * `tableName` 之后替身会安静地退回 `rows: []`，而 `readCurrentBranchId` 的 fail-fast 抛出来
  * 的是「currentBranch is undefined」——读起来像生产缺陷，其实是替身过期了。
  */
-const BRANCH_TABLE = getTableNameByMetadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN);
+const BRANCH_TABLE = getTableNameByMetadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN);
 
 const baseAction = (overrides: Record<string, unknown> = {}) => ({
   metadata,
@@ -85,13 +85,13 @@ describe('execute_switch_actions unit edges', () => {
   // 这个 spec 原本从不 init，metadata 上就没有反向引用 —— 旧实现把它当 `undefined` 一路带下去，
   // 现在 `getEntityType` fail-fast，缺的这一步就显形了。补一次最小 init（不连适配器）。
   beforeAll(() => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'execute-switch-actions-unit',
       entities: [Todo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
     // 桩必须带 `getRepository`：init 之后的订阅链会去取仓库，缺了会冒出 unhandled error。
-    rxdb.adapter(
+    rx.adapter(
       'pglite',
       () =>
         ({
@@ -102,9 +102,9 @@ describe('execute_switch_actions unit edges', () => {
             update: async () => undefined,
             remove: async () => undefined
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   afterEach(() => {
@@ -134,7 +134,7 @@ describe('execute_switch_actions unit edges', () => {
             { rows: [{ id: 'main' }], affectedRows: 0, fields: [] }
           : { rows: [], affectedRows: 0, fields: [] }
       ),
-      rxdb: {
+      rx: {
         // 留着是为了断言它**没**被调：那次调用正是 C2 下的自死锁源头（外层事务占着并发度 1 的
         // 槽位，仓库读再入队等于排在自己身后），它一旦回来这条替身会立刻让用例变红。
         versionManager: {
@@ -160,7 +160,7 @@ describe('execute_switch_actions unit edges', () => {
     expect(removeAllTriggersSqlMock).toHaveBeenCalledWith(adapter, WorktreeTableSet.MAIN);
     expect(adapter.query).toHaveBeenCalledWith('DROP TRIGGER...');
     expect(
-      adapter.rxdb.versionManager.getCurrentBranch,
+      adapter.rx.versionManager.getCurrentBranch,
       '分支 id 又走回了 versionManager：外层已开事务时这一读会排在自己身后永久挂起'
     ).not.toHaveBeenCalled();
     expect(adapter.query).toHaveBeenCalledWith(expect.stringContaining(BRANCH_TABLE), undefined);
@@ -206,9 +206,9 @@ describe('execute_switch_actions unit edges', () => {
     expect(adapter.query).toHaveBeenCalledWith('DELETE FROM t', ['t1']);
     expect(adapter.query).toHaveBeenCalledWith('INSERT INTO t');
     expect(adapter.query).toHaveBeenCalledWith('UPDATE t');
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalRemovedEvent));
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalRemovedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
   });
 
   it('dispatch delete events throw when change map misses id', async () => {
@@ -258,8 +258,8 @@ describe('execute_switch_actions unit edges', () => {
       updates: [update as never]
     });
 
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
 
     await expect(
       dispatch_switch_events(adapter as never, {
@@ -284,7 +284,7 @@ describe('execute_switch_actions unit edges', () => {
     });
 
     expect(removeEntityIdsFromCacheMock).toHaveBeenCalled();
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalRemovedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalRemovedEvent));
   });
 
   it('dispatch delete prefers the returned row over the history inversePatch', async () => {
@@ -300,7 +300,7 @@ describe('execute_switch_actions unit edges', () => {
       updates: []
     });
 
-    const event = adapter.rxdb.dispatchEvent.mock.calls[0]?.[0] as EntityLocalRemovedEvent;
+    const event = adapter.rx.dispatchEvent.mock.calls[0]?.[0] as EntityLocalRemovedEvent;
     expect(event.entities.map(entity => [entity.id, entity.inversePatch?.['title']])).toEqual([['t1', 'from-db']]);
   });
 
@@ -309,7 +309,7 @@ describe('execute_switch_actions unit edges', () => {
     const adapter = makeAdapter();
     const action = baseAction({
       ids: new Set([1, 1n]),
-      changes: new Map<RxDBEntityId, { patch: null; inversePatch: null }>([
+      changes: new Map<AiaoRxEntityId, { patch: null; inversePatch: null }>([
         [1, { patch: null, inversePatch: null }],
         [1n, { patch: null, inversePatch: null }]
       ]),
@@ -329,7 +329,7 @@ describe('execute_switch_actions unit edges', () => {
       updates: []
     });
 
-    const event = adapter.rxdb.dispatchEvent.mock.calls[0]?.[0] as EntityLocalRemovedEvent;
+    const event = adapter.rx.dispatchEvent.mock.calls[0]?.[0] as EntityLocalRemovedEvent;
     expect(event.entities.map(entity => [entity.id, entity.inversePatch?.['title']])).toEqual([
       [1, 'number'],
       [1n, 'bigint']
@@ -365,13 +365,13 @@ describe('execute_switch_actions unit edges', () => {
       updates: [update as never]
     });
 
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalCreatedEvent));
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalledWith(expect.any(EntityLocalUpdatedEvent));
 
-    const created = adapter.rxdb.dispatchEvent.mock.calls.find(
+    const created = adapter.rx.dispatchEvent.mock.calls.find(
       ([event]) => event instanceof EntityLocalCreatedEvent
     )?.[0] as EntityLocalCreatedEvent;
-    const updated = adapter.rxdb.dispatchEvent.mock.calls.find(
+    const updated = adapter.rx.dispatchEvent.mock.calls.find(
       ([event]) => event instanceof EntityLocalUpdatedEvent
     )?.[0] as EntityLocalUpdatedEvent;
     expect(created.entities[0]?.recordAt).toBeInstanceOf(Date);

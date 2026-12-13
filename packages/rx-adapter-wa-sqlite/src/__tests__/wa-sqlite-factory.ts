@@ -1,14 +1,14 @@
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { createSqliteClient } from '../create_sqlite_client.js';
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
 import type { WaSqliteOptions } from '../sqlite.interface.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-class QueryCountingWaSqliteAdapter extends RxDBAdapterWaSqlite {
+class QueryCountingWaSqliteAdapter extends AiaoRxAdapterWaSqlite {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
@@ -42,8 +42,8 @@ const memoryAdapterOptions = (): WaSqliteOptions => ({
  * @remarks
  * 持久档而不是内存：持久归属的检出位放开之后要能原样再打开，`close()` / `prune()` 删的也要是真存储。
  */
-export const createWaSqliteWorktreeAdapter = (db: RxDB): RxDBAdapterWaSqlite =>
-  new RxDBAdapterWaSqlite(db, { ...memoryAdapterOptions(), vfs: 'IDBBatchAtomicVFS' });
+export const createWaSqliteWorktreeAdapter = (db: AiaoRx): AiaoRxAdapterWaSqlite =>
+  new AiaoRxAdapterWaSqlite(db, { ...memoryAdapterOptions(), vfs: 'IDBBatchAtomicVFS' });
 
 export const waSqliteFactory: AdapterFactory = {
   name: 'wa-sqlite',
@@ -84,7 +84,7 @@ async function createWaSqliteAdapter(options?: Record<string, unknown>) {
   const plugins = rawOptions.plugins ?? [];
   const dbName = `wa-test-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities,
@@ -99,7 +99,7 @@ async function createWaSqliteAdapter(options?: Record<string, unknown>) {
   });
 
   let countingAdapter: QueryCountingWaSqliteAdapter | undefined;
-  rxdb.adapter('wa-sqlite', async db => {
+  rx.adapter('wa-sqlite', async db => {
     countingAdapter = new QueryCountingWaSqliteAdapter(db, {
       ...memoryAdapterOptions(),
       vfs: persistent ? 'IDBBatchAtomicVFS' : 'MemoryAsyncVFS'
@@ -107,10 +107,10 @@ async function createWaSqliteAdapter(options?: Record<string, unknown>) {
     return countingAdapter;
   });
 
-  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rxdb.versionManager`，
+  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rx.versionManager`，
   // 而历史子系统自 US-025 阶段 C 起住在插件里。`AdapterFactory` 的契约把「装好插件」
   // 算成工厂的职责（见 `@aiao/rx-adapter-sqlite-core/testing`），所以登记在这里。
-  rxdb.use(rxDBPluginHistory);
+  rx.use(aiaoRxPluginHistory);
 
   // 其余插件**由调用点传进来**，不在这里无条件装：本工厂被二十来个共享套件复用，
   // 无条件装上工作树插件等于给每一个都多建 10 张系统表。默认空数组 ⇒ 既有调用方零变化。
@@ -122,9 +122,9 @@ async function createWaSqliteAdapter(options?: Record<string, unknown>) {
   //
   // 两者都必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
   // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-  for (const plugin of plugins) rxdb.use(plugin);
-  await rxdb.getAdapter('wa-sqlite');
-  await rxdb.connect('wa-sqlite');
+  for (const plugin of plugins) rx.use(plugin);
+  await rx.getAdapter('wa-sqlite');
+  await rx.connect('wa-sqlite');
   if (!countingAdapter) throw new Error('wa-sqlite adapter factory did not create an adapter');
   return countingAdapter;
 }

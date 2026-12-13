@@ -10,12 +10,12 @@
  * 这里两条都不抄：
  *
  * 1. **类型只从公开入口取。** `import from '@aiao/rx'`（推拉的契约形状）或 `'../../index.js'`
- *    （本包的桶）——那正是消费者手上的路径。反过来从 `RxDB['syncManager']` 的方法签名
+ *    （本包的桶）——那正是消费者手上的路径。反过来从 `AiaoRx['syncManager']` 的方法签名
  *    `Parameters<...>` 反推是**不够**的：那样导出的类型换成另一份等价结构也照样绿，而用户
  *    `import type { BulkSyncOptions }` 拿到的是桶里那一份。所以这里具名导入、再拿签名去比它。
  *    断言用 `expectTypeOf` / `@ts-expect-error`，vitest 运行时是 no-op，真正执行它们的是
  *    `tsc -p tsconfig.spec.json --noEmit`：签名再漂就是编译错误，不是绿灯。
- * 2. **行为断言穿真实 `RxDB` + 真实 `SyncManager`**（`createTestDB()`），不打桩任何一层。
+ * 2. **行为断言穿真实 `AiaoRx` + 真实 `SyncManager`**（`createTestDB()`），不打桩任何一层。
  *    键集合断言把「接口声明了什么」和「运行时真的返回了什么」焊在一起：production 加了字段
  *    却不填、或填了却没进接口，两边任一都会红。
  *
@@ -28,12 +28,12 @@ import { beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
 // `CheckRepositoryUpdatesResult` 这种只有同步子系统会返回的形状跟着实现进插件。
 // 两边各取各的，正是消费者手上的路径。
 import type {
+  AiaoRx,
   PullRepositoryOptions,
   PullRepositoryResult,
   PushRepositoryOptions,
   PushRepositoryResult,
   RepositoryIdentifier,
-  RxDB,
   SyncRepositoryOptions,
   SyncRepositoryResult
 } from '@aiao/rx';
@@ -46,11 +46,11 @@ import type {
 } from '../../index.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 
-type SyncManagerApi = RxDB['syncManager'];
+type SyncManagerApi = AiaoRx['syncManager'];
 
 // 这五个都从本包的桶具名导入（US-025 阶段 D 之前它们连同实现住在
 // `@aiao/rx-plugin-history`，`GetAllRepositorySyncStatusFilter` 那时还没进任何桶）。
-// 于是下面「入口签名」那一组不再是自证：左边是 `rxdb.syncManager` 上的真实方法类型，
+// 于是下面「入口签名」那一组不再是自证：左边是 `rx.syncManager` 上的真实方法类型，
 // 右边是用户 `import type` 能拿到的那一份，两边对不上就是编译错误。
 // （删掉的五个文件是反过来做的：自己抄一份，于是抄件和生产各活各的。）
 //
@@ -201,8 +201,8 @@ describe('SyncManager 仓库级同步 API 公开契约', () => {
     let syncManager: SyncManagerApi;
 
     beforeAll(async () => {
-      const { rxdb } = await createTestDB();
-      syncManager = rxdb.syncManager;
+      const { rx } = await createTestDB();
+      syncManager = rx.syncManager;
     });
 
     it('getAllRepositorySyncStatus 每一项的运行时键集合与声明的 keyof 一致', async () => {

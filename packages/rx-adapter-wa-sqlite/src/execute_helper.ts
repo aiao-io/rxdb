@@ -1,5 +1,5 @@
 import type { SQLiteCompatibleType, SqliteData, SqliteResult } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import {
   SQLITE_ALTER_TABLE,
   SQLITE_ANALYZE,
@@ -85,7 +85,7 @@ async function stepWithBusyRetry(sqlite3: SQLiteAPI, stmt: number): Promise<numb
 
 function wrapExecutionError(sql: string, stage: string, error: unknown): never {
   const message = error instanceof Error ? error.message : String(error);
-  throw new RxDBAdapterSqliteError(`wa-sqlite ${stage} failed for SQL "${sql}": ${message}`, { cause: error });
+  throw new AiaoRxAdapterSqliteError(`wa-sqlite ${stage} failed for SQL "${sql}": ${message}`, { cause: error });
 }
 
 type StatementRunner = (stmt: number, statementBindings?: SQLiteCompatibleType[]) => Promise<void>;
@@ -135,7 +135,7 @@ async function runBoundStatement(
       if (statements.length === 2) break;
     }
     if (statements.length > 1) {
-      throw new RxDBAdapterSqliteError(
+      throw new AiaoRxAdapterSqliteError(
         'multi-statement SQL with bindings is not supported; execute one statement per call'
       );
     }
@@ -176,7 +176,7 @@ async function runStatementsInOrder(
 const assertNoNulTextBindings = (bindings: readonly SQLiteCompatibleType[]): void => {
   const index = bindings.findIndex(value => typeof value === 'string' && value.includes('\0'));
   if (index === -1) return;
-  throw new RxDBAdapterSqliteError(
+  throw new AiaoRxAdapterSqliteError(
     `wa-sqlite cannot bind a string containing NUL (parameter ${index + 1}): bind_text would truncate it at the NUL`
   );
 };

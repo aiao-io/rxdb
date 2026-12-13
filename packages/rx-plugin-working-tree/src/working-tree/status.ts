@@ -20,7 +20,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { readCommitBranchRef } from '../commit/list-commits.js';
 import { readActiveBranchToken, readWorkingTreeStateRow } from './capture-runtime.js';
 import { readActiveRestoreSessionRow } from './restore-session-transitions.js';
@@ -84,7 +84,7 @@ export interface WorkingTreeStatus {
  * 而这条不是某个命令的失败出口，是「库里两份真相对不上」的现场——与 cold-replay 的
  * `WorkingTreeReplayCorruptionError` 同类。判别位给 `name` 与三个事实字段。
  */
-export class WorkingTreeEntryCountMismatchError extends RxDBError {
+export class WorkingTreeEntryCountMismatchError extends AiaoRxError {
   /**
    * 只由 {@link assertWorkingTreeEntryCountIntact} 构造；两个偏差方向都走这里。
    *
@@ -174,7 +174,7 @@ const readRestoreBits = async (
  * @returns 见 {@link WorkingTreeStatus}
  * @throws {@link NoActiveBranchError} 一行 active 分支都没有时
  * @throws {@link AmbiguousActiveBranchError} 有多行 active 分支时
- * @throws {@link RxDBError} ref 行或工作树状态行缺失时
+ * @throws {@link AiaoRxError} ref 行或工作树状态行缺失时
  *
  * @remarks
  * **不在这里校验 `entryCount` 的自洽**：那要扫一遍条目表，而摘要的全部意义是不扫。

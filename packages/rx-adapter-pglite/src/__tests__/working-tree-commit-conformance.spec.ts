@@ -11,7 +11,7 @@
  * 契约没有 teardown 钩子，于是回收落在调用点自己身上——文件级 `afterEach` 在套件内层钩子
  * 之后跑，把本条用例开过的库全部断开，免得十几个 PGlite WASM 实例一路堆到文件结束。
  *
- * **{@link rxDBPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
+ * **{@link aiaoRxPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
  * 建分支——US-025 把 `VersionManager` 从核心搬进了 `@aiao/rx-plugin-history`，核心上不再有
  * 这个成员。它不是被测对象，只是「新建一条分支」这个动作在今天唯一的入口；工作树的
  * `writeBranchRows` 贡献正是挂在那个动作上，缺了它 §2.2 两条用例拿到的是 `undefined`。
@@ -24,9 +24,9 @@
  * 而提交侧一条断言都用不到它。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   ConformanceNote,
   workingTreeCommitConformanceSuite,
@@ -35,9 +35,9 @@ import {
 } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
@@ -47,16 +47,16 @@ afterEach(async () => {
 const context = {
   name: 'PGlite',
   createDatabase: async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `working-tree-commit-conformance-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       entities: [ConformanceNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
     // 必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
     // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-    database.use(rxDBPluginHistory);
-    database.use(rxDBPluginWorkingTree);
+    database.use(aiaoRxPluginHistory);
+    database.use(aiaoRxPluginWorkingTree);
     opened.push(database);
     await database.connect('pglite');
     await database.workingTree.enable();

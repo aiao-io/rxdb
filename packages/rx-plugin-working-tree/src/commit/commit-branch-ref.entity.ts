@@ -4,7 +4,7 @@
  * 分支 HEAD 指针与 CAS 代际。一分支一行。
  */
 
-import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
+import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 分支 ref 的健康状态
@@ -122,5 +122,5 @@ export class CommitBranchRef {
    * `this.branch = undefined`，于是每一行实例都带一个从没被赋值过的 `branch` 自有属性，
    * `Object.keys(row)` 因此永远比真实列多一个。关系由 ORM 按需挂载，不占这个位置。
    */
-  declare branch?: RxDBBranch;
+  declare branch?: AiaoRxBranch;
 }

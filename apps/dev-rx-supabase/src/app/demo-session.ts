@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DestroyRef, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { joinTenant } from './catalog/catalog-remote';
@@ -13,14 +13,14 @@ import { Toasts } from './toasts';
  * 本页面打开的是哪个身份的库，以及切换身份。
  *
  * @remarks
- * 本地库在创建 RxDB 时按会话身份定下来（US-035），所以切换身份 = 登录或退出之后重新加载页面，
+ * 本地库在创建 AiaoRx 时按会话身份定下来（US-035），所以切换身份 = 登录或退出之后重新加载页面，
  * 由启动流程按新的会话打开那个身份自己的库。登录、退出与身份变化都经会话层（US-237），所有标签页共用浏览器里的会话：
  * 别的标签页换了身份，会话层在本页发出同一个身份变化；本页还开着上一个身份的库，同步会被身份守卫拦下（报身份不匹配），这里提示重新加载。
  */
 @Injectable({ providedIn: 'root' })
 export class DemoSession {
   readonly #document = inject(DOCUMENT);
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #toasts = inject(Toasts);
   readonly #switching = signal(false);
   readonly #sessionMoved = signal(false);
@@ -66,9 +66,9 @@ export class DemoSession {
     this.#switching.set(true);
     try {
       await switchIdentity({
-        remoteConnected: () => firstValueFrom(this.#rxdb.adapterConnected$('supabase')),
-        disconnectRemote: () => this.#rxdb.disconnect('supabase'),
-        connectRemote: () => this.#rxdb.connect('supabase'),
+        remoteConnected: () => firstValueFrom(this.#rx.adapterConnected$('supabase')),
+        disconnectRemote: () => this.#rx.disconnect('supabase'),
+        connectRemote: () => this.#rx.connect('supabase'),
         signIn: () => signInAs(prepared, choice),
         reload: () => this.reload()
       });

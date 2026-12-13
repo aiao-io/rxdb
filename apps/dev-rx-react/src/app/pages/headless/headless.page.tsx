@@ -1,7 +1,7 @@
 import type { RuleGroup } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import { useEntityDialog, useEntityList } from '@aiao/rx-model-react/headless';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ArticleForm } from './article-form';
 import { ArticleList } from './article-list';
@@ -24,9 +24,9 @@ import { QueryPanel } from './query-panel';
  * 表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是本页自己的，不渲染任何默认组件，也不使用 Tailwind / daisyUI 类名。
  */
 export default function HeadlessPage(): React.JSX.Element {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
-  const source = useMemo(() => createArticleSource(rxdb), [rxdb]);
+  const source = useMemo(() => createArticleSource(rx), [rx]);
   const [query, setQuery] = useState<RuleGroup>();
 
   const { controller: list, snapshot } = useEntityList<ArticleRecord>({ ...source, query, pageSize: PAGE_SIZE });

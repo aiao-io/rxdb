@@ -1368,7 +1368,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(controllers).toHaveLength(0);
     workbench.controller();
     await enterWithEdits(controllers[0], []);
-    expect(workbench.spaceDatabase).toBe(controllers[0].database!.rxdb);
+    expect(workbench.spaceDatabase).toBe(controllers[0].database!.rx);
     expect(workbench.branchOpen).toBe(true);
   });
 });
@@ -4461,9 +4461,9 @@ describe('应用与工作台的数据模式比对接入内核（ADMIN-US-246 步
 
   it('工作台副本的只读与比对结果不符时重开一次：只读打开之后方向回到一致（登记完成）即以可写方式重开，重开进行中不重复发起（AC#6）', async () => {
     const { controller } = await entered('app-newer');
-    const rxdb = controller.database!.rxdb as unknown as { readOnly?: boolean };
+    const rx = controller.database!.rx as unknown as { readOnly?: boolean };
     // 进入时副本还是可写的：内核已重开过一次为只读（下一条用例核对），这里换成只读的副本
-    rxdb.readOnly = true;
+    rx.readOnly = true;
     controller.reopenSpace.mockClear();
     controller.changed();
     expect(controller.reopenSpace).not.toHaveBeenCalled();
@@ -4475,7 +4475,7 @@ describe('应用与工作台的数据模式比对接入内核（ADMIN-US-246 步
     controller.changed();
     controller.changed();
     expect(controller.reopenSpace).toHaveBeenCalledOnce();
-    rxdb.readOnly = false;
+    rx.readOnly = false;
     finish();
     await new Promise(resolve => setTimeout(resolve, 0));
     controller.changed();

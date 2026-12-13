@@ -1,7 +1,7 @@
 import { SQLiteChangeType, type SqliteChangeEvent } from '@aiao/rx-adapter-sqlite-core';
 import {
+  AiaoRxAdapterDesktopError,
   DesktopSqliteClient,
-  RxDBAdapterDesktopError,
   type DesktopHostTransport
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -202,8 +202,8 @@ describe('DesktopSqliteClient.connect', () => {
       await DesktopSqliteClient.connect(failing, sqliteStorage);
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-      expect((error as RxDBAdapterDesktopError).code).toBe('host_unavailable');
+      expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('host_unavailable');
       expect((error as Error).cause).toBe(failure);
     }
     expect(host.openSessionCount).toBe(0);
@@ -226,8 +226,8 @@ describe('DesktopSqliteClient.connect', () => {
       await DesktopSqliteClient.connect(failingTransport, sqliteStorage);
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-      expect((error as RxDBAdapterDesktopError).code).toBe('open_failed');
+      expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('open_failed');
       // 前缀只加一次，不因为跨了一趟传输就变成 [open_failed] [open_failed]
       expect((error as Error).message).toBe('[open_failed] the application could not resolve a path for app.sqlite3');
     }
@@ -250,7 +250,7 @@ describe('DesktopSqliteClient.execute', () => {
       await client.execute('SELECT * FROM nope');
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect((error as RxDBAdapterDesktopError).code).toBe('statement_failed');
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('statement_failed');
     }
   });
 
@@ -324,7 +324,7 @@ describe('DesktopSqliteClient change events', () => {
   });
 
   /**
-   * 半个事件流进 RxDB 变更管线会让本地缓存与库里的真实状态悄悄分叉，宁可炸出来。
+   * 半个事件流进 AiaoRx 变更管线会让本地缓存与库里的真实状态悄悄分叉，宁可炸出来。
    *
    * @remarks
    * 但「炸」不能炸在传输层的派发栈上。`ipcRenderer.on` 是**同步扇出**：异常一路抛回
@@ -347,8 +347,8 @@ describe('DesktopSqliteClient change events', () => {
     // 半个事件没有进管线，异常也没被吞。
     expect(onInsert).not.toHaveBeenCalled();
     expect(raised()).toHaveLength(1);
-    expect(raised()[0]).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((raised()[0] as RxDBAdapterDesktopError).code).toBe('protocol_violation');
+    expect(raised()[0]).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((raised()[0] as AiaoRxAdapterDesktopError).code).toBe('protocol_violation');
 
     // 通道没被这条坏消息带塌：紧接着的合法变更照常送达。
     deliver({

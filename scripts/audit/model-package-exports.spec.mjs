@@ -6,7 +6,7 @@ import semver from 'semver';
 const manifestOf = name =>
   JSON.parse(readFileSync(new URL(`../../packages/${name}/package.json`, import.meta.url), 'utf8'));
 
-const rxdbManifest = manifestOf('rx');
+const rxManifest = manifestOf('rx');
 const modelManifest = manifestOf('rx-model');
 const angularManifest = manifestOf('rx-model-angular');
 
@@ -71,12 +71,12 @@ test('Angular model 排除旧 binding 与旧 model，明确支持本次发布组
   assert.equal(semver.satisfies('0.0.26', peerRange(angularManifest, '@aiao/rx-angular')), false);
   assert.ok(semver.satisfies(modelManifest.version, peerRange(angularManifest, '@aiao/rx-model')));
   assert.equal(semver.satisfies('0.0.19', peerRange(angularManifest, '@aiao/rx-model')), false);
-  assert.ok(semver.satisfies(rxdbManifest.version, peerRange(angularManifest, '@aiao/rx')));
+  assert.ok(semver.satisfies(rxManifest.version, peerRange(angularManifest, '@aiao/rx')));
   assert.equal(semver.satisfies('0.0.25', peerRange(angularManifest, '@aiao/rx')), false);
 });
 
 test('新 binding 排除旧 AiaoRX，并与 Angular model 使用同一 Angular 版本', () => {
-  assert.ok(semver.satisfies(rxdbManifest.version, peerRange(bindingManifest, '@aiao/rx')));
+  assert.ok(semver.satisfies(rxManifest.version, peerRange(bindingManifest, '@aiao/rx')));
   assert.equal(semver.satisfies('0.0.25', peerRange(bindingManifest, '@aiao/rx')), false);
   assert.equal(bindingManifest.peerDependencies['@angular/core'], angularManifest.peerDependencies['@angular/core']);
   assert.equal(

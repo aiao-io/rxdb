@@ -4,9 +4,9 @@
  * @remarks
  * 真 host 上的撞锁、握手失败与通道断开由桌面包的备份套件验证；这里只覆盖错误码的换算与失败时的连接回收。
  */
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterDesktopError } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError } from '../desktop/desktop-error.js';
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../desktop/desktop-host-protocol.js';
 import { connectDesktopRestoreTarget } from '../desktop/desktop-restore-target.js';
 import type { SqliteClientLike } from '../sqlite-core.types.js';
@@ -50,10 +50,10 @@ describe('connectDesktopRestoreTarget', () => {
   });
 
   it('reports target_busy and closes the connection when another connection has the file open', async () => {
-    const busy = new RxDBAdapterDesktopError('database_busy', 'database is locked');
+    const busy = new AiaoRxAdapterDesktopError('database_busy', 'database is locked');
     const { client, disconnect } = fakeClient(busy);
     const error = await rejectionOf(connectDesktopRestoreTarget(async () => client, STORAGE_KEY));
-    expect(error).toBeInstanceOf(RxDBBackupError);
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
     expect(error).toMatchObject({
       code: 'target_busy',
       details: { field: 'storage', actual: STORAGE_KEY },
@@ -63,16 +63,16 @@ describe('connectDesktopRestoreTarget', () => {
   });
 
   it('keeps the lock failure when closing the useless connection fails as well', async () => {
-    const busy = new RxDBAdapterDesktopError('database_busy', 'database is locked');
+    const busy = new AiaoRxAdapterDesktopError('database_busy', 'database is locked');
     const { client } = fakeClient(busy, new Error('close failed'));
     const error = await rejectionOf(connectDesktopRestoreTarget(async () => client, STORAGE_KEY));
     expect(error).toMatchObject({ code: 'target_busy', cause: busy });
   });
 
   it('reports a host that speaks another protocol as unsupported_combination before any statement', async () => {
-    const skew = new RxDBAdapterDesktopError('protocol_violation', 'host speaks protocol 1');
+    const skew = new AiaoRxAdapterDesktopError('protocol_violation', 'host speaks protocol 1');
     const error = await rejectionOf(connectDesktopRestoreTarget(() => Promise.reject(skew), STORAGE_KEY));
-    expect(error).toBeInstanceOf(RxDBBackupError);
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
     expect(error).toMatchObject({
       code: 'unsupported_combination',
       details: { field: 'protocolVersion', expected: DESKTOP_HOST_PROTOCOL_VERSION },
@@ -84,7 +84,7 @@ describe('connectDesktopRestoreTarget', () => {
     const offline = new Error('host went away');
     await expect(connectDesktopRestoreTarget(() => Promise.reject(offline), STORAGE_KEY)).rejects.toBe(offline);
 
-    const failed = new RxDBAdapterDesktopError('statement_failed', 'disk I/O error');
+    const failed = new AiaoRxAdapterDesktopError('statement_failed', 'disk I/O error');
     const { client, disconnect } = fakeClient(failed);
     await expect(connectDesktopRestoreTarget(async () => client, STORAGE_KEY)).rejects.toBe(failed);
     expect(disconnect).toHaveBeenCalledTimes(1);
@@ -107,16 +107,16 @@ describe('connectDesktopRestoreTarget', () => {
   it.each(['host_unavailable', 'session_closed', 'protocol_violation', 'host_internal_error'] as const)(
     'reports a %s channel failure during the restore as io_error',
     async code => {
-      const lost = new RxDBAdapterDesktopError(code, 'desktop host channel closed');
+      const lost = new AiaoRxAdapterDesktopError(code, 'desktop host channel closed');
       const target = await connectDesktopRestoreTarget(async () => failingAfterLock(lost), STORAGE_KEY);
       const error = await rejectionOf(target.execute('INSERT INTO t VALUES (1)'));
-      expect(error).toBeInstanceOf(RxDBBackupError);
+      expect(error).toBeInstanceOf(AiaoRxBackupError);
       expect(error).toMatchObject({ code: 'io_error', cause: lost });
     }
   );
 
   it('keeps host SQL errors and non-desktop errors for the restore to classify', async () => {
-    const failed = new RxDBAdapterDesktopError('statement_failed', 'near "INSRT": syntax error');
+    const failed = new AiaoRxAdapterDesktopError('statement_failed', 'near "INSRT": syntax error');
     const other = new Error('something else');
     const target = await connectDesktopRestoreTarget(async () => failingAfterLock(failed, other), STORAGE_KEY);
     await expect(target.execute('INSRT INTO t VALUES (1)')).rejects.toBe(failed);

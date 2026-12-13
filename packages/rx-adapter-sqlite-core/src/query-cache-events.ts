@@ -1,13 +1,13 @@
 import {
+  AiaoRx,
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
   EntityType,
-  getEntityMetadata,
-  RxDB,
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData
+  getEntityMetadata
 } from '@aiao/rx';
 
 type EntityMetadata = ReturnType<typeof getEntityMetadata>;
@@ -23,7 +23,7 @@ export type QueryCacheRowImages = ReadonlyMap<string, QueryCacheRowImage>;
 /**
  * 派发 QueryCache 回填产生的实体级事件（INSERT / UPDATE）。
  *
- * @param rxdb - 事件总线
+ * @param rx - 事件总线
  * @param metadata - 目标实体的元数据，提供事件的 `namespace` / `entity`
  * @param postImages - 写入**之后**的行快照，用作 `patch`
  * @param preImages - 写入**之前**的行快照：用来区分新增与更新，并给更新配 `inversePatch`
@@ -43,13 +43,13 @@ export type QueryCacheRowImages = ReadonlyMap<string, QueryCacheRowImage>;
  * 也顺带把加密列解回明文。
  */
 export const dispatchQueryCacheUpsertEvents = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadata: EntityMetadata,
   postImages: QueryCacheRowImages,
   preImages: QueryCacheRowImages
 ): void => {
-  const created: RxDBEntityLocalCreatedEventData[] = [];
-  const updated: RxDBEntityLocalUpdatedEventData[] = [];
+  const created: AiaoRxEntityLocalCreatedEventData[] = [];
+  const updated: AiaoRxEntityLocalUpdatedEventData[] = [];
   for (const [id, row] of postImages) {
     const before = preImages.get(id);
     const base = { namespace: metadata.namespace, entity: metadata.name, id, recordAt: new Date() };
@@ -64,14 +64,14 @@ export const dispatchQueryCacheUpsertEvents = (
       created.push({ ...base, type: 'INSERT', patch: row as unknown as EntityFull<EntityType>, inversePatch: null });
     }
   }
-  if (created.length) rxdb.dispatchEvent(new EntityLocalCreatedEvent(created));
-  if (updated.length) rxdb.dispatchEvent(new EntityLocalUpdatedEvent(updated));
+  if (created.length) rx.dispatchEvent(new EntityLocalCreatedEvent(created));
+  if (updated.length) rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
 };
 
 /**
  * 派发 QueryCache 缓存删除产生的实体级事件。
  *
- * @param rxdb - 事件总线
+ * @param rx - 事件总线
  * @param metadata - 目标实体的元数据，提供事件的 `namespace` / `entity`
  * @param preImages - 删除前的行快照；只为**确实存在过**的行发事件
  *
@@ -84,11 +84,11 @@ export const dispatchQueryCacheUpsertEvents = (
  * 行删了，列表却不动。
  */
 export const dispatchQueryCacheRemoveEvents = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadata: EntityMetadata,
   preImages: QueryCacheRowImages
 ): void => {
-  const removed: RxDBEntityLocalRemovedEventData[] = [];
+  const removed: AiaoRxEntityLocalRemovedEventData[] = [];
   for (const [id, before] of preImages) {
     removed.push({
       namespace: metadata.namespace,
@@ -100,5 +100,5 @@ export const dispatchQueryCacheRemoveEvents = (
       recordAt: new Date()
     });
   }
-  if (removed.length) rxdb.dispatchEvent(new EntityLocalRemovedEvent(removed));
+  if (removed.length) rx.dispatchEvent(new EntityLocalRemovedEvent(removed));
 };

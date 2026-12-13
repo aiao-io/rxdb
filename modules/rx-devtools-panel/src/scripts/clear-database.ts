@@ -1,5 +1,5 @@
 /**
- * RxDB 数据库清理函数
+ * AiaoRx 数据库清理函数
  * 在被检查页面的上下文中执行
  *
  * 注意：此函数会被序列化后在目标页面执行，不能引用外部变量或类型
@@ -123,23 +123,23 @@ export async function clearDatabase() {
   };
 
   const results = {
-    rxdb: { success: false, error: null as string | null },
+    rx: { success: false, error: null as string | null },
     opfs: { success: false, error: null as string | null },
     indexedDB: { success: false, error: null as string | null },
     localStorage: { success: false, error: null as string | null }
   };
 
-  const disconnectRxdb = async (): Promise<{ success: boolean; error: string | null }> => {
+  const disconnectAiaoRx = async (): Promise<{ success: boolean; error: string | null }> => {
     const globalHelper = (
       window as unknown as {
         __AIAO_RX_DEVTOOLS__?: {
-          disconnectRxdb: (timeoutMs?: number) => Promise<{ success: boolean; error: string | null }>;
+          disconnectAiaoRx: (timeoutMs?: number) => Promise<{ success: boolean; error: string | null }>;
         };
       }
     ).__AIAO_RX_DEVTOOLS__;
 
-    if (globalHelper?.disconnectRxdb) {
-      return globalHelper.disconnectRxdb(3000);
+    if (globalHelper?.disconnectAiaoRx) {
+      return globalHelper.disconnectAiaoRx(3000);
     }
 
     const requestId = `clear-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -193,19 +193,19 @@ export async function clearDatabase() {
     });
   };
 
-  // 1. 断开 RxDB 连接
-  const clearRxdb = async (): Promise<void> => {
+  // 1. 断开 AiaoRx 连接
+  const clearAiaoRx = async (): Promise<void> => {
     try {
-      const disconnectResult = await disconnectRxdb();
+      const disconnectResult = await disconnectAiaoRx();
       if (!disconnectResult.success) {
         throw new Error(disconnectResult.error || '断开 AiaoRX 失败');
       }
 
       // 等待底层 SQLite 句柄释放，避免 wal/journal 仍被占用
       await new Promise(resolve => setTimeout(resolve, 100));
-      results.rxdb.success = true;
+      results.rx.success = true;
     } catch (e) {
-      results.rxdb.error = (e as Error).message;
+      results.rx.error = (e as Error).message;
     }
   };
 
@@ -274,7 +274,7 @@ export async function clearDatabase() {
   };
 
   const runAll = async (): Promise<void> => {
-    await clearRxdb();
+    await clearAiaoRx();
     await clearOpfs();
     await clearIndexedDB();
     clearLocalStorage();

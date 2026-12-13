@@ -1,6 +1,6 @@
 import {
-  RxDBLocalBackendTableError,
-  RxDBLocalBackendUnavailableError,
+  AiaoRxLocalBackendTableError,
+  AiaoRxLocalBackendUnavailableError,
   selectLocalBackend,
   type LocalBackendCandidate
 } from './local-backend';
@@ -65,26 +65,26 @@ describe('selectLocalBackend', () => {
         candidate('wa-sqlite', 'demo_web', { isAvailable: () => false, create })
       ]);
 
-    expect(call).toThrow(RxDBLocalBackendUnavailableError);
+    expect(call).toThrow(AiaoRxLocalBackendUnavailableError);
     expect(call).toThrow(/sqlite-electron, wa-sqlite/);
     expect(create).not.toHaveBeenCalled();
   });
 
   it('空候选表抛表错误', () => {
-    expect(() => selectLocalBackend([])).toThrow(RxDBLocalBackendTableError);
+    expect(() => selectLocalBackend([])).toThrow(AiaoRxLocalBackendTableError);
   });
 
   it('dbName 重复时拒绝整张表', () => {
     const call = () => selectLocalBackend([candidate('sqlite-electron', 'test_6'), candidate('wa-sqlite', 'test_6')]);
 
-    expect(call).toThrow(RxDBLocalBackendTableError);
+    expect(call).toThrow(AiaoRxLocalBackendTableError);
     expect(call).toThrow(/test_6/);
   });
 
   it('adapter 重复时拒绝整张表', () => {
     const call = () => selectLocalBackend([candidate('wa-sqlite', 'demo_a'), candidate('wa-sqlite', 'demo_b')]);
 
-    expect(call).toThrow(RxDBLocalBackendTableError);
+    expect(call).toThrow(AiaoRxLocalBackendTableError);
     expect(call).toThrow(/wa-sqlite/);
   });
 
@@ -96,17 +96,17 @@ describe('selectLocalBackend', () => {
         candidate('sqlite-electron', 'test_6', { isAvailable }),
         candidate('wa-sqlite', 'test_6', { isAvailable })
       ])
-    ).toThrow(RxDBLocalBackendTableError);
+    ).toThrow(AiaoRxLocalBackendTableError);
     expect(isAvailable).not.toHaveBeenCalled();
   });
 
-  it('两个错误都可判别，且都是 RxDBError 的子类', () => {
-    const unavailable = new RxDBLocalBackendUnavailableError(['a', 'b']);
-    const table = new RxDBLocalBackendTableError('boom');
+  it('两个错误都可判别，且都是 AiaoRxError 的子类', () => {
+    const unavailable = new AiaoRxLocalBackendUnavailableError(['a', 'b']);
+    const table = new AiaoRxLocalBackendTableError('boom');
 
-    expect(unavailable.name).toBe('RxDBLocalBackendUnavailableError');
+    expect(unavailable.name).toBe('AiaoRxLocalBackendUnavailableError');
     expect(unavailable.adapters).toEqual(['a', 'b']);
-    expect(table.name).toBe('RxDBLocalBackendTableError');
+    expect(table.name).toBe('AiaoRxLocalBackendTableError');
     expect(unavailable).toBeInstanceOf(Error);
     expect(table).toBeInstanceOf(Error);
   });

@@ -1,16 +1,16 @@
-import { getEntityMetadata, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { remove_all_triggers_sql, remove_trigger_sql } from '../../table/remove_trigger_sql.js';
 
 describe('remove_trigger_sql', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `remove-trigger-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES, Todo],
@@ -20,17 +20,17 @@ describe('remove_trigger_sql', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
@@ -97,7 +97,7 @@ describe('remove_trigger_sql', () => {
     it('应该跳过 log=false 的系统表', () => {
       const sql = remove_all_triggers_sql(adapter, WorktreeTableSet.MAIN);
 
-      // 不应包含 RxDBChange 和 RxDBBranch 的触发器
+      // 不应包含 AiaoRxChange 和 AiaoRxBranch 的触发器
       expect(sql).not.toContain('rxdb_change_change_trigger');
       expect(sql).not.toContain('rxdb_branch_change_trigger');
     });

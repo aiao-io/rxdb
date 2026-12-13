@@ -1,4 +1,4 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 import type { Observable } from 'rxjs';
 
@@ -16,7 +16,7 @@ export interface TreeMenuEntityConstructor {
   new (...args: never[]): TreeMenuEntity;
   findAll(options: object): Observable<InstanceType<this>[]>;
   /** 树查询：指定 `entityId` 时返回该节点自身与全部后代。 */
-  findDescendants(options: { entityId: RxDBEntityId }): Observable<InstanceType<this>[]>;
+  findDescendants(options: { entityId: AiaoRxEntityId }): Observable<InstanceType<this>[]>;
 }
 
 export type TreeMenuInstance<T extends TreeMenuEntityConstructor> = InstanceType<T>;

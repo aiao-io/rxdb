@@ -11,18 +11,18 @@
  * @module __tests__/electron-adapter-factory
  */
 
-import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 import { DesktopSqliteClient, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { AiaoRxAdapterElectron } from '../AiaoRxAdapterElectron.js';
 import { ADAPTER_NAME } from '../electron-adapter.interface.js';
 import { createElectronSqliteHost, type ElectronSqliteHost } from '../electron-sqlite-host.js';
-import { RxDBAdapterElectron } from '../RxDBAdapterElectron.js';
 
 interface DesktopTestHost {
   readonly workspace: string;
@@ -95,7 +95,7 @@ const uniqueDbName = (): string => `desktop-test-${Date.now()}-${Math.random().t
  * 计数必须落在**适配器**层而不是 host 层：host 还会看到系统 schema 初始化
  * 这类与被测行为无关的往返。
  */
-class QueryCountingElectronAdapter extends RxDBAdapterElectron {
+class QueryCountingElectronAdapter extends AiaoRxAdapterElectron {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
@@ -120,7 +120,7 @@ async function createDesktopAdapter(options?: Record<string, unknown>): Promise<
   };
   const entities = rawOptions.entities?.slice() ?? [];
   const plugins = rawOptions.plugins ?? [];
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: uniqueDbName(),
     context: { userId: 'userId' },
     entities,
@@ -137,24 +137,24 @@ async function createDesktopAdapter(options?: Record<string, unknown>): Promise<
   let adapter: QueryCountingElectronAdapter | undefined;
   // 重连的套件会再次调用本工厂函数：`dbName` 不变 ⇒ 落到同一个物理文件，
   // 桌面适配器没有「非持久化」档位，`persistent` 选项因此不需要分支。
-  rxdb.adapter(ADAPTER_NAME, async db => {
+  rx.adapter(ADAPTER_NAME, async db => {
     adapter = new QueryCountingElectronAdapter(db, { transport: ensureHost().transport });
     return adapter;
   });
 
-  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rxdb.versionManager`，
+  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rx.versionManager`，
   // 而历史子系统自 US-025 阶段 C 起住在插件里。`AdapterFactory` 的契约把「装好插件」
   // 算成工厂的职责（见 `@aiao/rx-adapter-sqlite-core/testing`），所以登记在这里。
-  rxdb.use(rxDBPluginHistory);
+  rx.use(aiaoRxPluginHistory);
 
   // 其余插件**由调用点传进来**，不在这里无条件装：本工厂被共享套件反复复用，
   // 无条件装上工作树插件等于给每一个都多建 10 张系统表。默认空数组 ⇒ 既有调用方零变化。
   //
   // 两者都必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝
   // （系统表随建表一次建出，那时已经来不及），而 `connect()` 的第一步就是 `init()`。
-  for (const plugin of plugins) rxdb.use(plugin);
-  await rxdb.getAdapter(ADAPTER_NAME);
-  await rxdb.connect(ADAPTER_NAME);
+  for (const plugin of plugins) rx.use(plugin);
+  await rx.getAdapter(ADAPTER_NAME);
+  await rx.connect(ADAPTER_NAME);
   if (!adapter) throw new Error('desktop adapter factory did not create an adapter');
   return adapter;
 }
@@ -166,8 +166,8 @@ async function createDesktopAdapter(options?: Record<string, unknown>): Promise<
  * @param db - 快照实例
  * @returns 快照库的适配器
  */
-export const createElectronWorktreeAdapter = (db: RxDB): RxDBAdapterElectron =>
-  new RxDBAdapterElectron(db, { transport: ensureHost().transport });
+export const createElectronWorktreeAdapter = (db: AiaoRx): AiaoRxAdapterElectron =>
+  new AiaoRxAdapterElectron(db, { transport: ensureHost().transport });
 
 export const electronAdapterFactory: AdapterFactory = {
   name: ADAPTER_NAME,
@@ -212,7 +212,7 @@ export const electronEncryptedAdapterFactory: EncryptedAdapterFactory = {
  * @returns 主库文件与 `-wal`（若存在）拼接后的字节
  */
 export async function readElectronDatabaseFile(adapter: unknown): Promise<Uint8Array> {
-  const { databaseName } = adapter as RxDBAdapterElectron;
+  const { databaseName } = adapter as AiaoRxAdapterElectron;
   const filePath = join(ensureHost().workspace, databaseName);
   const chunks = [filePath, `${filePath}-wal`].filter(existsSync).map(path => readFileSync(path));
   return new Uint8Array(Buffer.concat(chunks));
@@ -224,7 +224,7 @@ export async function readElectronDatabaseFile(adapter: unknown): Promise<Uint8A
  * @param adapter - 被测适配器，取其 `databaseName` 定位文件
  * @returns 文件名，按字典序
  */
-export function electronDatabaseFilesOf(adapter: RxDBAdapterElectron): string[] {
+export function electronDatabaseFilesOf(adapter: AiaoRxAdapterElectron): string[] {
   const { databaseName } = adapter;
   return readdirSync(ensureHost().workspace)
     .filter(name => name.startsWith(databaseName))

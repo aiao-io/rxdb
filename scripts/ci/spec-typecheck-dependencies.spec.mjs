@@ -19,7 +19,7 @@ const trackedProjectFiles = () => {
  *
  * `tsc --project <tsconfig.spec.json>` 经 project references 读的是上游项目 `dist/` 里的声明文件。
  * 不写 `dependsOn`，Nx 就把它排在第一波，和上游 `build` / `typecheck` 对同一批 `dist/` 的（重）写并行：
- * 读到写了一半的 d.ts，基类解析不出来，报「类型 RxDBAdapterWaSqlite 缺少 connect、disconnect…」这类假错。
+ * 读到写了一半的 d.ts，基类解析不出来，报「类型 AiaoRxAdapterWaSqlite 缺少 connect、disconnect…」这类假错。
  * `ci / lint + typecheck` 在 aiao-bom 上真红过一次，同一提交上一轮却是绿的。
  */
 const missingUpstreamDependencies = () =>

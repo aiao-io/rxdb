@@ -24,12 +24,12 @@ import {
   UNIQUE_INDEX_NAME_PREFIX
 } from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getSchemaName } from '../table-name-resolver.js';
 import { checkStorageDeclarationsPGlite } from './check-storage-declarations.js';
 
 /** 漂移检查只读查询的最小接口：事务执行器门面的 `queryRaw`（行是对象，不是数组）。 */
-type ConstraintCatalogQuerier = Pick<RxDBAdapterPGlite, never> & {
+type ConstraintCatalogQuerier = Pick<AiaoRxAdapterPGlite, never> & {
   queryRaw<T = Record<string, unknown>>(sql: string, bindings?: unknown[]): Promise<Results<T>>;
 };
 
@@ -62,7 +62,7 @@ const INDEX_NAMES_SQL = `SELECT indexname FROM pg_indexes WHERE schemaname = $1 
  * @param adapter - PGlite 适配器实例的事务门面（`queryRaw` 落在当前事务里）
  * @param EntityTypes - 全部注册实体（含未声明 checks 的：删掉声明而未迁移的残留
  *   `ck_` 约束同样判为「多余」）
- * @throws {@link RxDBConstraintDriftError} 表缺失、或任一实体表出现缺失 / 多余的
+ * @throws {@link AiaoRxConstraintDriftError} 表缺失、或任一实体表出现缺失 / 多余的
  *   `ck_` / `uq_` / `ex_` 对象时（表缺失与约束漂移同口径 fail-fast，与 SQLite family 一致）
  */
 export const check_entity_constraints_pglite = async (

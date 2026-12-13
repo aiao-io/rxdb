@@ -7,7 +7,7 @@
  * 因此这里断言的是**编码后的 JSON 文本**，而不只是往返相等。
  */
 
-import { RxDBAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { describe, expect, it } from 'vitest';
 import { decodeDesktopJsonPayload, encodeDesktopJsonPayload } from '../desktop-json-codec.js';
 
@@ -96,11 +96,11 @@ describe('desktop json codec', () => {
    */
   it('refuses non-finite numbers instead of letting JSON turn them into null', () => {
     for (const value of [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NaN]) {
-      expect(() => encodeDesktopJsonPayload(value)).toThrow(RxDBAdapterDesktopError);
+      expect(() => encodeDesktopJsonPayload(value)).toThrow(AiaoRxAdapterDesktopError);
       expect(() => encodeDesktopJsonPayload(value)).toThrow(/cannot be carried over JSON/);
       // 真正的出现位置：绑定数组里、请求对象的字段上。
       expect(() => encodeDesktopJsonPayload({ kind: 'execute', bindings: [1, value] })).toThrow(
-        RxDBAdapterDesktopError
+        AiaoRxAdapterDesktopError
       );
     }
     expect(() => encodeDesktopJsonPayload(Number.NaN)).toThrow(expect.objectContaining({ code: 'protocol_violation' }));
@@ -110,14 +110,14 @@ describe('desktop json codec', () => {
   });
 
   it('rejects malformed tags instead of guessing', () => {
-    expect(() => decodeDesktopJsonPayload({ $bigint: 5 })).toThrow(RxDBAdapterDesktopError);
-    expect(() => decodeDesktopJsonPayload({ $bigint: 'not a number' })).toThrow(RxDBAdapterDesktopError);
-    expect(() => decodeDesktopJsonPayload({ $date: 'yesterday' })).toThrow(RxDBAdapterDesktopError);
-    expect(() => decodeDesktopJsonPayload({ $u8: '!!!!' })).toThrow(RxDBAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $bigint: 5 })).toThrow(AiaoRxAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $bigint: 'not a number' })).toThrow(AiaoRxAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $date: 'yesterday' })).toThrow(AiaoRxAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $u8: '!!!!' })).toThrow(AiaoRxAdapterDesktopError);
     // 4n+1 个有效字符解不出整字节数：载荷被截断了。
-    expect(() => decodeDesktopJsonPayload({ $u8: 'Zm9vZ' })).toThrow(RxDBAdapterDesktopError);
-    expect(() => decodeDesktopJsonPayload({ $esc: 5 })).toThrow(RxDBAdapterDesktopError);
-    expect(() => decodeDesktopJsonPayload({ $esc: [1] })).toThrow(RxDBAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $u8: 'Zm9vZ' })).toThrow(AiaoRxAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $esc: 5 })).toThrow(AiaoRxAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $esc: [1] })).toThrow(AiaoRxAdapterDesktopError);
   });
 
   /**
@@ -161,7 +161,7 @@ describe('desktop json codec', () => {
     ['an exponent', '1e3'],
     ['a decimal point', '1.0']
   ])('rejects %s as a $bigint payload', (_label, payload) => {
-    expect(() => decodeDesktopJsonPayload({ $bigint: payload })).toThrow(RxDBAdapterDesktopError);
+    expect(() => decodeDesktopJsonPayload({ $bigint: payload })).toThrow(AiaoRxAdapterDesktopError);
     expect(() => decodeDesktopJsonPayload({ $bigint: payload })).toThrow(/protocol_violation/);
   });
 
@@ -184,7 +184,7 @@ describe('desktop json codec', () => {
       decodeDesktopJsonPayload({ $u8: '!!!!' });
       expect.unreachable('malformed base64 must throw');
     } catch (error) {
-      expect((error as RxDBAdapterDesktopError).code).toBe('protocol_violation');
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('protocol_violation');
     }
   });
 

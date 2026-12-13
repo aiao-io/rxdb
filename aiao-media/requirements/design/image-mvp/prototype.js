@@ -1,4 +1,4 @@
-/* Design-only interactions. No API calls; no claim of RxDB or file persistence. */
+/* Design-only interactions. No API calls; no claim of AiaoRx or file persistence. */
 const templates = [
   {
     id: 'coffee',
@@ -153,7 +153,7 @@ function studio() {
   } <span>↗</span></button><div class="under-button">需要联网 · 成功后自动保存到当前浏览器</div></section><section class="result-panel" aria-label="生成结果" aria-live="polite">${result()}</section></div><div class="privacy-line"><span>◈ 图片保存在当前浏览器，请及时下载重要作品。</span><button data-go="library">查看我的图片 →</button></div>`;
 }
 function library() {
-  return `<section class="library-heading"><div><span class="eyebrow">MADE BY YOU. KEPT WITH YOU.</span><h1>我的图片</h1><p>每一个想法，都值得留下来。</p></div><button class="primary" data-action="new">＋ 生成新图片</button></section><div class="library-toolbar"><div class="library-tabs"><span>全部图片 <b class="count-badge">${demoWorks.length}</b></span><span>演示记录</span></div><span class="library-notice">◈ 本机保存 · 不跨设备同步</span></div>${demoWorks.length ? `<div class="cards">${demoWorks.map(t => card(t, true)).join('')}</div><p class="source-note">此处展示作品库的设计效果。演示记录不写入数据库；正式版使用 RxDB 存储记录与本机图片文件。</p>` : '<div class="empty-state"><div class="empty-icon">▧</div><h2>这里，还差你的第一张作品</h2><p>生成成功的图片会出现在这里。<br>从一个小小的灵感开始吧。</p><button class="primary" data-action="new">开始第一张创作 ↗</button></div>'}`;
+  return `<section class="library-heading"><div><span class="eyebrow">MADE BY YOU. KEPT WITH YOU.</span><h1>我的图片</h1><p>每一个想法，都值得留下来。</p></div><button class="primary" data-action="new">＋ 生成新图片</button></section><div class="library-toolbar"><div class="library-tabs"><span>全部图片 <b class="count-badge">${demoWorks.length}</b></span><span>演示记录</span></div><span class="library-notice">◈ 本机保存 · 不跨设备同步</span></div>${demoWorks.length ? `<div class="cards">${demoWorks.map(t => card(t, true)).join('')}</div><p class="source-note">此处展示作品库的设计效果。演示记录不写入数据库；正式版使用 AiaoRx 存储记录与本机图片文件。</p>` : '<div class="empty-state"><div class="empty-icon">▧</div><h2>这里，还差你的第一张作品</h2><p>生成成功的图片会出现在这里。<br>从一个小小的灵感开始吧。</p><button class="primary" data-action="new">开始第一张创作 ↗</button></div>'}`;
 }
 function render() {
   document.querySelectorAll('[data-nav]').forEach(b => {

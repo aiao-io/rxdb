@@ -16,11 +16,11 @@ import { PopoverSelectComponent } from '../popover-select/popover-select.compone
  * 2. 通过 NgComponentOutlet 注入：传入 `operatorChangeFn` 回调 input
  */
 @Component({
-  selector: 'rxdb-operator-selector',
+  selector: 'rx-operator-selector',
   standalone: true,
   imports: [PopoverSelectComponent],
   template: `
-    <rxdb-popover-select
+    <rx-popover-select
       [options]="operatorOptions()"
       [placeholder]="t('query.selectOperator')"
       [selected]="selectedOperator()"

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import {
   isStaleEntityEvent,
@@ -6,8 +7,7 @@ import {
   isStaleEventPayload,
   readUpdatedAtTime
 } from '../../query/stale-event.utils.js';
-import type { RxDBEntityLocalCreatedEventData, RxDBEntityLocalRemovedEventData } from '../../rx-events.js';
-import { RxDB } from '../../RxDB.js';
+import type { AiaoRxEntityLocalCreatedEventData, AiaoRxEntityLocalRemovedEventData } from '../../rx-events.js';
 
 describe('stale-event.utils', () => {
   class TestEntity {
@@ -22,25 +22,25 @@ describe('stale-event.utils', () => {
   const NEWER = new Date('2026-07-28T10:00:02.000Z');
 
   /**
-   * 构造最小 RxDB 替身：只提供 `isStaleEntityEvent` 真正会读的两条依赖。
+   * 构造最小 AiaoRx 替身：只提供 `isStaleEntityEvent` 真正会读的两条依赖。
    *
    * @param cachedById 实体缓存内容，键是实体 id
    * @param resolvedEntityType `schemaManager.getEntityType` 的返回值（事件不带 `entityType` 时的回退解析）。
    *   传 `null` 表示解析不出实体类型——不能用 `undefined`，那会触发默认值。
    */
-  const createMockRxDB = (
+  const createMockAiaoRx = (
     cachedById: Record<string, unknown> = {},
     resolvedEntityType: TestEntityType | null = TestEntity
-  ): RxDB =>
+  ): AiaoRx =>
     ({
       schemaManager: { getEntityType: vi.fn(() => resolvedEntityType ?? undefined) },
       entityManager: { getEntityRef: vi.fn((_entityType: unknown, id: string) => cachedById[id]) }
-    }) as unknown as RxDB;
+    }) as unknown as AiaoRx;
 
   const createEvent = (
     patch: Record<string, unknown>,
-    overrides: Partial<RxDBEntityLocalCreatedEventData<TestEntityType>> = {}
-  ): RxDBEntityLocalCreatedEventData<TestEntityType> =>
+    overrides: Partial<AiaoRxEntityLocalCreatedEventData<TestEntityType>> = {}
+  ): AiaoRxEntityLocalCreatedEventData<TestEntityType> =>
     ({
       type: 'INSERT',
       namespace: 'test',
@@ -51,7 +51,7 @@ describe('stale-event.utils', () => {
       patch,
       inversePatch: null,
       ...overrides
-    }) as unknown as RxDBEntityLocalCreatedEventData<TestEntityType>;
+    }) as unknown as AiaoRxEntityLocalCreatedEventData<TestEntityType>;
 
   describe('readUpdatedAtTime', () => {
     it('应该支持 Date / ISO 字符串 / epoch 数字三种回填形态', () => {
@@ -93,30 +93,30 @@ describe('stale-event.utils', () => {
 
   describe('isStaleEntityEvent', () => {
     it('缓存中的实体比事件负载新时判定为陈旧', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
-      expect(isStaleEntityEvent(rxdb, createEvent({ id: 'e-1', updatedAt: STALE }))).toBe(true);
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
+      expect(isStaleEntityEvent(rx, createEvent({ id: 'e-1', updatedAt: STALE }))).toBe(true);
     });
 
     it('事件不带 entityType 时改用 schemaManager 解析', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
       const event = createEvent({ id: 'e-1', updatedAt: STALE }, { entityType: undefined });
-      expect(isStaleEntityEvent(rxdb, event)).toBe(true);
-      expect(rxdb.schemaManager.getEntityType).toHaveBeenCalledWith('TestEntity', 'test');
+      expect(isStaleEntityEvent(rx, event)).toBe(true);
+      expect(rx.schemaManager.getEntityType).toHaveBeenCalledWith('TestEntity', 'test');
     });
 
     it('实体类型无法解析时返回 false', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } }, null);
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } }, null);
       const event = createEvent({ id: 'e-1', updatedAt: STALE }, { entityType: undefined });
-      expect(isStaleEntityEvent(rxdb, event)).toBe(false);
+      expect(isStaleEntityEvent(rx, event)).toBe(false);
     });
 
     it('缓存未命中时返回 false（事件是唯一信息源）', () => {
-      const rxdb = createMockRxDB();
-      expect(isStaleEntityEvent(rxdb, createEvent({ id: 'e-1', updatedAt: STALE }))).toBe(false);
+      const rx = createMockAiaoRx();
+      expect(isStaleEntityEvent(rx, createEvent({ id: 'e-1', updatedAt: STALE }))).toBe(false);
     });
 
     it('DELETE 事件的 patch 为 null，落到「无从判断 → 不拦」', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
       const event = {
         type: 'DELETE',
         namespace: 'test',
@@ -126,16 +126,16 @@ describe('stale-event.utils', () => {
         recordAt: new Date(0),
         patch: null,
         inversePatch: { id: 'e-1', updatedAt: STALE }
-      } as unknown as RxDBEntityLocalRemovedEventData<TestEntityType>;
-      expect(isStaleEntityEvent(rxdb, event)).toBe(false);
+      } as unknown as AiaoRxEntityLocalRemovedEventData<TestEntityType>;
+      expect(isStaleEntityEvent(rx, event)).toBe(false);
     });
   });
 
   describe('isStaleEntityRemoveEvent（RXD-018）', () => {
     const createRemoveEvent = (
       inversePatch: Record<string, unknown> | null,
-      overrides: Partial<RxDBEntityLocalRemovedEventData<TestEntityType>> = {}
-    ): RxDBEntityLocalRemovedEventData<TestEntityType> =>
+      overrides: Partial<AiaoRxEntityLocalRemovedEventData<TestEntityType>> = {}
+    ): AiaoRxEntityLocalRemovedEventData<TestEntityType> =>
       ({
         type: 'DELETE',
         namespace: 'test',
@@ -146,36 +146,36 @@ describe('stale-event.utils', () => {
         patch: null,
         inversePatch,
         ...overrides
-      }) as unknown as RxDBEntityLocalRemovedEventData<TestEntityType>;
+      }) as unknown as AiaoRxEntityLocalRemovedEventData<TestEntityType>;
 
     it('缓存中的实体比 DELETE 的 inversePatch 新时判定为陈旧（旧删除不能撤掉新缓存）', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
       const event = createRemoveEvent({ id: 'e-1', updatedAt: STALE });
-      expect(isStaleEntityRemoveEvent(rxdb, event)).toBe(true);
+      expect(isStaleEntityRemoveEvent(rx, event)).toBe(true);
     });
 
     it('inversePatch 不旧于缓存时不判定为陈旧', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: STALE } });
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: STALE } });
       const event = createRemoveEvent({ id: 'e-1', updatedAt: NEWER });
-      expect(isStaleEntityRemoveEvent(rxdb, event)).toBe(false);
+      expect(isStaleEntityRemoveEvent(rx, event)).toBe(false);
     });
 
     it('事件不带 entityType 时改用 schemaManager 解析', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } });
       const event = createRemoveEvent({ id: 'e-1', updatedAt: STALE }, { entityType: undefined });
-      expect(isStaleEntityRemoveEvent(rxdb, event)).toBe(true);
-      expect(rxdb.schemaManager.getEntityType).toHaveBeenCalledWith('TestEntity', 'test');
+      expect(isStaleEntityRemoveEvent(rx, event)).toBe(true);
+      expect(rx.schemaManager.getEntityType).toHaveBeenCalledWith('TestEntity', 'test');
     });
 
     it('实体类型无法解析时返回 false', () => {
-      const rxdb = createMockRxDB({ 'e-1': { id: 'e-1', updatedAt: NEWER } }, null);
+      const rx = createMockAiaoRx({ 'e-1': { id: 'e-1', updatedAt: NEWER } }, null);
       const event = createRemoveEvent({ id: 'e-1', updatedAt: STALE }, { entityType: undefined });
-      expect(isStaleEntityRemoveEvent(rxdb, event)).toBe(false);
+      expect(isStaleEntityRemoveEvent(rx, event)).toBe(false);
     });
 
     it('缓存未命中时返回 false（事件是唯一信息源，正常放行删除）', () => {
-      const rxdb = createMockRxDB();
-      expect(isStaleEntityRemoveEvent(rxdb, createRemoveEvent({ id: 'e-1', updatedAt: STALE }))).toBe(false);
+      const rx = createMockAiaoRx();
+      expect(isStaleEntityRemoveEvent(rx, createRemoveEvent({ id: 'e-1', updatedAt: STALE }))).toBe(false);
     });
   });
 });

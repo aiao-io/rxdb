@@ -13,7 +13,7 @@ import {
 } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { JoinContext, RxDBAdapterSqliteBase } from '../index.js';
+import type { AiaoRxAdapterSqliteBase, JoinContext } from '../index.js';
 import {
   build_rule_group_join,
   MAIN_TABLE_ALIAS,
@@ -97,10 +97,10 @@ class RelatedEntity4 extends EntityBase {}
 /** join_sql 关系处理测试：关系 JOIN、扁平映射与路径解析。 */
 export function joinSqlSuite(factory: AdapterFactory) {
   describe(`join_sql 关系处理 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [
           TestEntity1,
           OtherEntity1,
@@ -126,7 +126,7 @@ export function joinSqlSuite(factory: AdapterFactory) {
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 

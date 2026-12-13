@@ -17,7 +17,7 @@
  *    它之后才轮得到幂等查重的指纹与 `buildCommitRows` 的指纹。
  * 3. **幂等重放那一条也必须过断言**。重放路径自己算一次指纹去比对，绕过断言的话，
  *    「第二次提交同一个 operationId」就成了写入明文指纹的后门。
- * 4. 缺判定器时 fail-closed。适配器侧的槽位是可选的（`RxDBAdapterLocalBase.isEncryptedAtRest`），
+ * 4. 缺判定器时 fail-closed。适配器侧的槽位是可选的（`AiaoRxAdapterLocalBase.isEncryptedAtRest`），
  *    于是「没实现 ⇒ 上下文里没有 ⇒ 跳过检查」是这条线最自然也最危险的退化形态。
  *
  * 另有一组断言盯着 `createCommitWriteContext`：它是槽位到 codec 上下文之间那一句转发，
@@ -25,7 +25,7 @@
  */
 
 import type { EntityManager, EntityMetadata } from '@aiao/rx';
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
@@ -37,7 +37,7 @@ import { deriveCommitOperationId } from '../../commit/commit-idempotency.js';
 import { Commit } from '../../commit/commit.entity.js';
 import type { WriteCommitInput } from '../../commit/write-commit.js';
 import { buildCommitRows, writeCommit } from '../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createMockAdapter, MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { createCommitGraphProbe, seedRootBranch } from './fixtures/commit-graph-probe.js';
 import { codecWith, ENVELOPE, isEnvelopeLike, SENTINEL } from './fixtures/encrypted-entities.js';
@@ -45,13 +45,13 @@ import { codecWith, ENVELOPE, isEnvelopeLike, SENTINEL } from './fixtures/encryp
 const CALLER_OPERATION_ID = '00000000-0000-4000-8000-0000000000bb';
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-commit-at-rest-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -61,7 +61,7 @@ function createEntityManager(): EntityManager {
  *
  * @remarks
  * 这里手写对象字面量而不是走 {@link createCommitWriteContext}：后者要一个适配器，
- * 而适配器只有 `connect()` 过的库才拿得到（`RxDB.localAdapterSync` 在未连接的库上抛），
+ * 而适配器只有 `connect()` 过的库才拿得到（`AiaoRx.localAdapterSync` 在未连接的库上抛），
  * 本文件的库全都只 `init()`。两条路各有一组断言，见文件末尾那个 describe。
  */
 const contextWith = (entityManager: EntityManager, recognize?: typeof isEnvelopeLike): CommitWriteContext => ({
@@ -216,16 +216,16 @@ describe('createCommitWriteContext 把适配器槽位接到 codec 上', () => {
    * @remarks
    * 不从 `database.adapter()` 的工厂里取：那个工厂要等 `connect()` 才跑，而本组用例不连接
    * （连接会把假适配器拖进整条引导链路，与这里要验的一句转发无关）。直接 `new` 一个同库的
-   * 实例即可——{@link createCommitWriteContext} 读的全部就是 `adapter.rxdb`。
+   * 实例即可——{@link createCommitWriteContext} 读的全部就是 `adapter.rx`。
    */
   const createAdapter = (): MockLocalAdapter => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `rxdb-commit-ctx-${Math.random().toString(36).slice(2)}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
     });
     database.adapter('local', db => createMockAdapter(db));
-    database.use(rxDBPluginWorkingTree);
+    database.use(aiaoRxPluginWorkingTree);
     database.init();
     return createMockAdapter(database);
   };
@@ -233,13 +233,13 @@ describe('createCommitWriteContext 把适配器槽位接到 codec 上', () => {
   it('实体元数据解析走 schemaManager，两个解析器指向同一份', () => {
     const adapter = createAdapter();
     const metadata = { namespace: 'app', name: 'Secret' } as unknown as EntityMetadata;
-    const getEntityMetadata = vi.spyOn(adapter.rxdb.schemaManager, 'getEntityMetadata').mockReturnValue(metadata);
+    const getEntityMetadata = vi.spyOn(adapter.rx.schemaManager, 'getEntityMetadata').mockReturnValue(metadata);
 
     const context = createCommitWriteContext(adapter);
 
     expect(context.codec.resolveTargetMetadata('Secret', 'app')).toBe(metadata);
     expect(context.codec.resolveEntityMetadata?.('Secret', 'app')).toBe(metadata);
-    // 命名空间不能丢：按裸名解析会让 `app.Note` 与 `rxdb.Note` 共用一份加密列清单。
+    // 命名空间不能丢：按裸名解析会让 `app.Note` 与 `rx.Note` 共用一份加密列清单。
     expect(getEntityMetadata.mock.calls).toEqual([
       ['Secret', 'app'],
       ['Secret', 'app']
@@ -256,7 +256,7 @@ describe('createCommitWriteContext 把适配器槽位接到 codec 上', () => {
   it('适配器实现了槽位时转发过去，且 this 仍指向适配器', () => {
     const adapter = createAdapter();
     const seen: unknown[] = [];
-    // 真实实现（`RxDBAdapterPGlite` / `RxDBAdapterSqliteBase`）是普通实例方法：
+    // 真实实现（`AiaoRxAdapterPGlite` / `AiaoRxAdapterSqliteBase`）是普通实例方法：
     // 摘下来直接当函数传会丢掉接收者，而那种写法在这三条断言之外一条都不会红。
     adapter.isEncryptedAtRest = function isEncryptedAtRest(this: MockLocalAdapter, value: unknown): boolean {
       seen.push([value, this === adapter]);
@@ -277,6 +277,6 @@ describe('createCommitWriteContext 把适配器槽位接到 codec 上', () => {
     const adapter = createAdapter();
 
     // 多个库共用同一批实体类时，拿错 entityManager 的 `instantiate()` 会把行造进另一个库。
-    expect(createCommitWriteContext(adapter).entityManager).toBe(adapter.rxdb.entityManager);
+    expect(createCommitWriteContext(adapter).entityManager).toBe(adapter.rx.entityManager);
   });
 });

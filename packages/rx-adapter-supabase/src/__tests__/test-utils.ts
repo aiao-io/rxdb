@@ -1,9 +1,12 @@
-import { getEntityMetadata, RxDBChange, RxDBSync, WorktreeTableSet } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxChange, AiaoRxSync, getEntityMetadata, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export const LOCAL_RX_CHANGE_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN);
-export const LOCAL_RX_SYNC_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBSync), WorktreeTableSet.MAIN);
+export const LOCAL_RX_CHANGE_TABLE = sqliteGetTableNameByMetadata(
+  getEntityMetadata(AiaoRxChange),
+  WorktreeTableSet.MAIN
+);
+export const LOCAL_RX_SYNC_TABLE = sqliteGetTableNameByMetadata(getEntityMetadata(AiaoRxSync), WorktreeTableSet.MAIN);
 
 /**
  * 测试默认的已登录用户（US-225：日志同步协议只对已登录身份开放，anon 拉不到日志、推不了变更）。
@@ -72,7 +75,7 @@ export function signRefreshedTestAccessToken(userId: string = TEST_USER_ID): Pro
  *
  * @remarks
  * apikey 仍是 anon key（Kong 只认 anon 与 service_role 两把 key），用户身份经 `accessToken` 放进
- * Authorization 头，Realtime 加入私有频道时也用它。每次调用都新建：多个 RxDB 实例各用各的客户端，
+ * Authorization 头，Realtime 加入私有频道时也用它。每次调用都新建：多个 AiaoRx 实例各用各的客户端，
  * 就像同一个用户的多台设备。
  *
  * @param userId - 客户端代表的用户，默认 {@link TEST_USER_ID}
@@ -113,13 +116,13 @@ export function getSupabaseServiceRoleClient(): SupabaseClient {
 }
 
 /** 以 service_role 清空远端 `rxdb_change`（整表，测试清场用） */
-export async function clearRemoteRxdbChange(): Promise<void> {
+export async function clearRemoteAiaoRxChange(): Promise<void> {
   const { error } = await getSupabaseServiceRoleClient().from('rxdb_change').delete().neq('id', 0);
   if (error) throw error;
 }
 
 interface SqliteAdapterTestApi {
-  rxdb?: { entityManager?: { cleanAllCache?: () => void } };
+  rx?: { entityManager?: { cleanAllCache?: () => void } };
   internalQuery?: (sql: string) => Promise<unknown>;
 }
 
@@ -127,15 +130,15 @@ interface SqliteAdapterTestApi {
  * 清理 SQLite 适配器数据
  * 用于测试环境重置数据库状态
  */
-export async function cleanupSqliteAdapter(adapter: RxDBAdapterWaSqlite): Promise<void> {
+export async function cleanupSqliteAdapter(adapter: AiaoRxAdapterWaSqlite): Promise<void> {
   try {
-    const sqlite = adapter as unknown as RxDBAdapterWaSqlite & SqliteAdapterTestApi;
+    const sqlite = adapter as unknown as AiaoRxAdapterWaSqlite & SqliteAdapterTestApi;
 
     if (typeof adapter.cleanAllCache === 'function') {
       await adapter.cleanAllCache();
     }
-    if (sqlite.rxdb?.entityManager?.cleanAllCache) {
-      sqlite.rxdb.entityManager.cleanAllCache();
+    if (sqlite.rx?.entityManager?.cleanAllCache) {
+      sqlite.rx.entityManager.cleanAllCache();
     }
 
     if (typeof sqlite.internalQuery === 'function') {

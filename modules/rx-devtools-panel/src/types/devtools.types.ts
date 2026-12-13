@@ -77,7 +77,7 @@ export type OpfsErrorKind = 'content-script-unavailable' | 'unknown';
  * - `entity-not-found` —— 对端根本没注册这个实体（例如页面没装对应插件）。
  *   这是一个**可解释的正常状态**，不该按错误渲染；
  * - `entity-ambiguous` —— 实体名在多个 namespace 下重名，请求需要带上 namespace；
- * - `rxdb-not-ready` —— 对端 RxDB 还没 init；
+ * - `rxdb-not-ready` —— 对端 AiaoRx 还没 init；
  * - `keyring-locked` —— 密钥环未解锁，密文列读不出来；
  * - `unknown` —— 其余一切（含连接器比面板新时的未知码），只做展示，不驱动分支。
  */

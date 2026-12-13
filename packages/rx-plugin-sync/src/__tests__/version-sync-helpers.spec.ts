@@ -1,4 +1,4 @@
-import { getOrCreateSyncRecord, type IRepository, type RxDBBranch, RxDBSync, WorktreeTableSet } from '@aiao/rx';
+import { type AiaoRxBranch, AiaoRxSync, getOrCreateSyncRecord, type IRepository, WorktreeTableSet } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getAncestorBranchIds } from '../branch-utils.js';
 import { pushBranch } from '../push-branch.js';
@@ -52,11 +52,11 @@ describe('branch-utils', () => {
 /**
  * @param branch - `getCurrentBranch()` 交回的分支
  * @param remoteAdapter - 远端适配器桩
- * @param localChanges - 本地 `RxDBChange` 表内容，用于 `fromChangeId` 的本地 → 远端翻译。
+ * @param localChanges - 本地 `AiaoRxChange` 表内容，用于 `fromChangeId` 的本地 → 远端翻译。
  * 分叉点在本地不存在时 `toRemoteFromChangeId` 会抛错（分支表与变更表已不一致，不能猜）。
  */
 const createPushManager = (
-  branch: Partial<RxDBBranch> | undefined,
+  branch: Partial<AiaoRxBranch> | undefined,
   remoteAdapter: object = {},
   localChanges: Array<{ id: number; remoteId: number | null }> = []
 ) => {
@@ -71,7 +71,7 @@ const createPushManager = (
   const getRemoteRepositories = vi.fn(async () => ({ adapter: remoteAdapter }));
   const vm = {
     getCurrentBranch: vi.fn(async () => branch),
-    rxdb: { worktreeTableSet: WorktreeTableSet.MAIN },
+    rx: { worktreeTableSet: WorktreeTableSet.MAIN },
     getLocalRepositories,
     getRemoteRepositories
   } as unknown as SyncManager;
@@ -109,7 +109,7 @@ describe('push-branch', () => {
       local: true,
       remote: false,
       parentId: 'main'
-    } satisfies Partial<RxDBBranch>;
+    } satisfies Partial<AiaoRxBranch>;
     // 本地 42 号变更已推送，远端认得它的 9042
     const harness = createPushManager(branch, { pushBranches }, [{ id: 42, remoteId: 9042 }]);
 
@@ -177,12 +177,12 @@ describe('push-branch', () => {
 
 describe('sync-record-utils', () => {
   let cleanup: () => Promise<void>;
-  let instantiateSyncRecord: () => RxDBSync;
+  let instantiateSyncRecord: () => AiaoRxSync;
 
   beforeAll(async () => {
     const database = await createTestDB();
     cleanup = database.cleanup;
-    instantiateSyncRecord = () => database.rxdb.entityManager.instantiate(RxDBSync);
+    instantiateSyncRecord = () => database.rx.entityManager.instantiate(AiaoRxSync);
   });
 
   afterAll(async () => {
@@ -190,10 +190,10 @@ describe('sync-record-utils', () => {
   });
 
   it('returns an existing branch-scoped sync record', async () => {
-    const existing = Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, { id: 'public:User:main' });
+    const existing = Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, { id: 'public:User:main' });
     const find = vi.fn(async () => [existing]);
     const create = vi.fn();
-    const repository = { find, create } as unknown as IRepository<typeof RxDBSync>;
+    const repository = { find, create } as unknown as IRepository<typeof AiaoRxSync>;
 
     await expect(
       getOrCreateSyncRecord(
@@ -219,8 +219,8 @@ describe('sync-record-utils', () => {
 
   it('creates a fully initialized sync record when none exists', async () => {
     const find = vi.fn(async () => []);
-    const create = vi.fn(async (record: RxDBSync) => record);
-    const repository = { find, create } as unknown as IRepository<typeof RxDBSync>;
+    const create = vi.fn(async (record: AiaoRxSync) => record);
+    const repository = { find, create } as unknown as IRepository<typeof AiaoRxSync>;
 
     const record = await getOrCreateSyncRecord(
       repository,
@@ -233,7 +233,7 @@ describe('sync-record-utils', () => {
       instantiateSyncRecord
     );
 
-    expect(record).toBeInstanceOf(RxDBSync);
+    expect(record).toBeInstanceOf(AiaoRxSync);
     expect(record).toMatchObject({
       id: 'tenant:Post:feature',
       namespace: 'tenant',

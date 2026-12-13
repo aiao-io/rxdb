@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18nRuntime } from '@aiao/rx-i18n-angular';
 import { injectEntityForm } from '@aiao/rx-model-angular/headless';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
@@ -37,7 +37,7 @@ export class ArticleFormComponent {
   /** 校验文案用应用的 i18n 运行时。 */
   protected readonly form = injectEntityForm({
     fields: createFields,
-    data: createBlankArticle(inject(RxDB)),
+    data: createBlankArticle(inject(AiaoRx)),
     mode: 'create',
     i18n: useI18nRuntime()
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import type { SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
 const SIGNED_64_MIN = -(1n << 63n);

@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import type {
   CommitImportOptions,
   CommitImportResult,
@@ -126,7 +126,7 @@ export class MemoryTeamDatabase implements TeamDatabase {
   /** 版本图损坏的分支（{@link MemoryTeamDatabase.corrupt}）。 */
   private readonly corrupted = new Set<string>();
   /** 只交给编辑界面，控制器不读它。 */
-  readonly rxdb = { name: 'team-database-stub' } as unknown as RxDB;
+  readonly rx = { name: 'team-database-stub' } as unknown as AiaoRx;
   /** 全文搜索（ADMIN-US-247）：测试改它模拟搜索的安装失败后不带搜索重开。 */
   search: TeamSearchStatus = { state: 'ready' };
   readonly commits = new Map<string, CommitExchangeRecord>();
@@ -558,7 +558,7 @@ export function insertRecords(database: TeamDatabase, records: Records, order: r
 
 /**
  * 用例读当前分支上一个实体的全部记录：经仓库查出全部记录标识，再按标识读（{@link TeamDatabase.readRecords}），只取给定的
- * 记录字段，取值形态与按标识读相同。团队库不交出整表读取（D-28 之后没有产品流程用它）。只用于真实团队库：内存桩的 `rxdb` 是假的。
+ * 记录字段，取值形态与按标识读相同。团队库不交出整表读取（D-28 之后没有产品流程用它）。只用于真实团队库：内存桩的 `rx` 是假的。
  *
  * @param database - 真实团队库
  * @param entity - 实体名
@@ -566,11 +566,11 @@ export function insertRecords(database: TeamDatabase, records: Records, order: r
  * @returns 这个实体在当前分支上的全部记录
  */
 export async function allRecords(database: TeamDatabase, entity: string, fields: readonly string[]): Promise<Records> {
-  const { rxdb } = database;
-  const type = rxdb.config.entities.find(item => getEntityMetadata(item).name === entity);
+  const { rx } = database;
+  const type = rx.config.entities.find(item => getEntityMetadata(item).name === entity);
   if (!type) throw new Error(`团队库里没有实体 ${entity}`);
   const everything = { where: { combinator: 'and' as const, rules: [] } };
-  const rows = await firstValueFrom(rxdb.entityManager.getRepository(type).findAll(everything));
+  const rows = await firstValueFrom(rx.entityManager.getRepository(type).findAll(everything));
   const ids = rows.map(row => String((row as unknown as { readonly id: unknown }).id));
   return database.readRecords(entity, ids, fields);
 }

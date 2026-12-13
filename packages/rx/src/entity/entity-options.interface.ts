@@ -9,7 +9,7 @@
  * 这是「实体本身」的元数据；具体「字段」/「关系」/「同步」分别见对应子文件。
  */
 
-import type { RxDBRepositoryName } from '../rx-adapter.js';
+import type { AiaoRxRepositoryName } from '../rx-adapter.js';
 import type { ManualOrderOptions } from '../sortable/sortable.interface.js';
 import type { EntityCheckMetadataOptions } from './check-constraint.js';
 import type { EntityExclusionMetadataOptions } from './exclusion-constraint.js';
@@ -47,7 +47,7 @@ export type EntityOperation = 'create' | 'update' | 'delete';
  *
  * @remarks
  * 作用域由实体的 {@link EntityAccessOptions.scope} 声明，调用者在各作用域上的权限来自授权快照
- * （`rxdb.grants`）。权限名只校验结构（非空字符串），不建注册表，语义归应用：Supabase 参考实现用
+ * （`rx.grants`）。权限名只校验结构（非空字符串），不建注册表，语义归应用：Supabase 参考实现用
  * epic-015 的六项（`read` / `edit` / `comment` / `review` / `merge` / `manage`）。
  *
  * 判定点与 `'system'` 相同，是门面的公开写入口；适配器 / 执行器层的系统写（同步合并、撤销重做回放、
@@ -83,7 +83,7 @@ export type EntityOperationPermission = 'both' | 'system' | EntityOperationRule;
  *
  * @remarks
  * `property` 必须是实体（含继承）上已声明的普通属性：`string` 或 `uuid` 类型、不可空、不加密、不是计算属性，
- * 也不是关系生成的外键列。不满足就在 `RxDB.init()` 报错，引擎不自动补列。
+ * 也不是关系生成的外键列。不满足就在 `AiaoRx.init()` 报错，引擎不自动补列。
  *
  * 审计字段（`createdBy` / `updatedBy`）不能当作用域：它们可空，推送时还会被推送那一刻的身份覆盖。
  * 「仅所有者」就是作用域的特例：作用域取所有者属性、前缀 `user:`。
@@ -121,7 +121,7 @@ export interface EntityAccessScopeOptions {
  * })
  * class CatalogItem extends EntityBase {}
  *
- * // 整库一个作用域：库里每一行都属于实例的 RxDBOptions.access.scope（如 team:<teamId>）
+ * // 整库一个作用域：库里每一行都属于实例的 AiaoRxOptions.access.scope（如 team:<teamId>）
  * @Entity({ name: 'Asset', access: { scope: 'database' }, permissions: { update: { requires: 'edit' } } })
  * class Asset extends EntityBase {}
  * ```
@@ -131,8 +131,8 @@ export interface EntityAccessOptions {
    * 行所属的作用域
    *
    * - {@link EntityAccessScopeOptions}：按行的属性取（US-029），作用域键 = `prefix` + 属性值；
-   * - `'database'`：取库级作用域（US-039）。库里每一行都属于实例的 `RxDBOptions.access.scope`，实体上不必有承载作用域的列；
-   *   判定不读前像（作用域不随行变化）。实例没给作用域键时 `RxDB.init()` 报元数据校验错误。
+   * - `'database'`：取库级作用域（US-039）。库里每一行都属于实例的 `AiaoRxOptions.access.scope`，实体上不必有承载作用域的列；
+   *   判定不读前像（作用域不随行变化）。实例没给作用域键时 `AiaoRx.init()` 报元数据校验错误。
    */
   readonly scope: EntityAccessScopeOptions | 'database';
 }
@@ -236,14 +236,14 @@ export interface EntityMetadataOptions {
    * 自定义 repository
    *
    * @remarks
-   * 取值来自门面轴注册表 {@link RxDBRepositoryName}：核心的 `Repository`
+   * 取值来自门面轴注册表 {@link AiaoRxRepositoryName}：核心的 `Repository`
    * 与插件经 `declare module` 注册的门面（如 `TreeRepository` / `GraphRepository`）
    * 在补全里同为一等公民。
-   * 名字没经 `RxDB.repository()` 登记过时，`EntityManager.init()` 仍会抛错拦下。
+   * 名字没经 `AiaoRx.repository()` 登记过时，`EntityManager.init()` 仍会抛错拦下。
    *
    * @default "Repository"
    */
-  repository?: RxDBRepositoryName;
+  repository?: AiaoRxRepositoryName;
 
   /**
    * 是否写变更日志（`rxdb_change`）
@@ -342,7 +342,7 @@ export interface EntityMetadataOptions {
    * 父实体的，异名项全部生效。约束名由前缀 `ck_` + 表名 + `name` + 规范化表达式
    * 8 位哈希确定性生成，改表达式不改名即判为漂移（US-030 AC#11）。
    *
-   * 已有表与声明不一致时 `init()` 抛 `RxDBConstraintDriftError`，不自动补建；
+   * 已有表与声明不一致时 `init()` 抛 `AiaoRxConstraintDriftError`，不自动补建；
    * 补建由用户写进 `migrations`，它恰好排在漂移检查之前执行。
    *
    * @example
@@ -374,9 +374,9 @@ export interface EntityMetadataOptions {
    * 实体级区间排他约束：相等列全部相等、且每一维区间都相交的两行互斥（US-030 阶段 C）。
    *
    * PG 落成 `EXCLUDE USING gist`（`btree_gist` 由适配器加载），SQLite 落成插入 / 更新两个触发器，
-   * 违约在两后端都归一成 `RxDBExclusionViolationError`，携带双方区间。按 `name` 进继承合并——
+   * 违约在两后端都归一成 `AiaoRxExclusionViolationError`，携带双方区间。按 `name` 进继承合并——
    * 子实体同名项覆盖父实体的，异名项全部生效。约束名由 `ex_` + 表名 + `name` + 规范化定义哈希
-   * 确定性生成；已有表与声明不一致时 `init()` 抛 `RxDBConstraintDriftError`，不自动补建。
+   * 确定性生成；已有表与声明不一致时 `init()` 抛 `AiaoRxConstraintDriftError`，不自动补建。
    *
    * 端点 NULL 即该侧无界；空区间与倒置区间不与任何行冲突，要拒绝倒置区间请另加 CHECK。
    * 检查按行即时进行（不提供延迟检查）：两行**互换**区间这类终态合法、却无论顺序都经过重叠的

@@ -1,4 +1,6 @@
 import {
+  AiaoRx,
+  AiaoRxPartialSyncError,
   getCurrentBranch,
   getEntityMetadata,
   getLocalSystemRepositories,
@@ -7,8 +9,6 @@ import {
   PullResult,
   PushOptions,
   PushResult,
-  RxDB,
-  RxDBPartialSyncError,
   SWITCH_BRANCH_BEGIN,
   SWITCH_BRANCH_COMMIT,
   SyncResult
@@ -82,7 +82,7 @@ export class SyncManager {
    * 「哪些变更此刻正在飞往远端」的登记处。
    *
    * @remarks
-   * push 与 undo 唯一的会合点，实例的主人在历史侧（`rxdb.versionManager.pushInFlight`）。
+   * push 与 undo 唯一的会合点，实例的主人在历史侧（`rx.versionManager.pushInFlight`）。
    * 两边读的必须是同一个，见 `PushInFlightRegistry`：push 在远端往返之前认领区间，
    * undo 把认领区间当成已推 —— 各持一份，往返窗口内的一次撤销就会造成永久分叉。
    *
@@ -122,11 +122,11 @@ export class SyncManager {
   }
 
   /**
-   * @param rxdb - 宿主实例
-   * @param history - 历史侧借来的那一小块面，由 `rxdb.versionManager.syncBridge` 提供
+   * @param rx - 宿主实例
+   * @param history - 历史侧借来的那一小块面，由 `rx.versionManager.syncBridge` 提供
    */
   constructor(
-    public readonly rxdb: RxDB,
+    public readonly rx: AiaoRx,
     readonly history: SyncHistoryBridge
   ) {}
 
@@ -140,8 +140,8 @@ export class SyncManager {
       this.#branch_switch_generation += 1;
     };
     for (const type of [SWITCH_BRANCH_BEGIN, SWITCH_BRANCH_COMMIT] as const) {
-      this.rxdb.addEventListener(type, bumpBranchSwitchGeneration);
-      this.#event_removers.push(() => this.rxdb.removeEventListener(type, bumpBranchSwitchGeneration));
+      this.rx.addEventListener(type, bumpBranchSwitchGeneration);
+      this.#event_removers.push(() => this.rx.removeEventListener(type, bumpBranchSwitchGeneration));
     }
   }
 
@@ -149,7 +149,7 @@ export class SyncManager {
    * 拆掉 {@link init} 装上的全部监听与订阅，并结束本纪元
    *
    * @remarks
-   * 断连或销毁实例时由插件调用。之后还在等适配器的在途操作（例如响应晚到的拉取）以 RxDBError 结束：
+   * 断连或销毁实例时由插件调用。之后还在等适配器的在途操作（例如响应晚到的拉取）以 AiaoRxError 结束：
    * 本实例不会再有属于它的连接，一直等只会让调用方的 Promise 永远悬着。
    */
   destroy() {
@@ -165,14 +165,14 @@ export class SyncManager {
     this.#ended$.complete();
   }
 
-  /** 取本地适配器上的系统表仓库；本纪元结束之后抛 RxDBError */
+  /** 取本地适配器上的系统表仓库；本纪元结束之后抛 AiaoRxError */
   async getLocalRepositories() {
-    return getLocalSystemRepositories(this.rxdb, this.#ended$);
+    return getLocalSystemRepositories(this.rx, this.#ended$);
   }
 
-  /** 取远端适配器上的系统表仓库；本纪元结束之后抛 RxDBError */
+  /** 取远端适配器上的系统表仓库；本纪元结束之后抛 AiaoRxError */
   async getRemoteRepositories() {
-    return getRemoteSystemRepositories(this.rxdb, this.#ended$);
+    return getRemoteSystemRepositories(this.rx, this.#ended$);
   }
 
   /**
@@ -183,7 +183,7 @@ export class SyncManager {
    * 热路径不开事务，见 `getCurrentBranch`。
    */
   async getCurrentBranch() {
-    return getCurrentBranch(this.rxdb);
+    return getCurrentBranch(this.rx);
   }
 
   /**
@@ -194,17 +194,17 @@ export class SyncManager {
    * 纯本地分支 → 不受影响
    *
    * @returns 同步结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
-   * const result = await rxdb.syncManager.syncBranches();
+   * const result = await rx.syncManager.syncBranches();
    * console.log(`新增 ${result.created}，更新 ${result.updated}`);
    * ```
    */
   async syncBranches(): Promise<SyncBranchesResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'syncBranches');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'syncBranches');
       await this.#enter();
       return syncBranches(this);
     });
@@ -217,21 +217,21 @@ export class SyncManager {
    *
    * @param options - 可选配置
    * @returns 拉取结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 基本用法
-   * const result = await rxdb.syncManager.pull();
+   * const result = await rx.syncManager.pull();
    * console.log(`Pulled ${result.pulled} changes`);
    *
    * // 拉取所有数据
-   * const result = await rxdb.syncManager.pull({ fetchAll: true });
+   * const result = await rx.syncManager.pull({ fetchAll: true });
    * ```
    */
   async pull(options?: PullOptions): Promise<PullResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'pull');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pull');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('pull');
       let result: PullResult;
@@ -239,7 +239,7 @@ export class SyncManager {
         result = await this.history.syncing(() => this.#pullAndSettle(options));
       } catch (error) {
         // repositoryFilter 逐仓拉取时，前面的仓库可能已经真实落库
-        // 随后某个仓库失败会抛 RxDBPartialSyncError。此前这里直接 rethrow，
+        // 随后某个仓库失败会抛 AiaoRxPartialSyncError。此前这里直接 rethrow，
         // undo 边界从未按已提交的部分推进，用户仍能 undo 到「合并前」的内容，
         // 与已落库的远端数据产生分叉。
         if (partialSyncInvalidatesHistory(error)) {
@@ -271,21 +271,21 @@ export class SyncManager {
    *
    * @param options - 可选配置
    * @returns 推送结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 基本用法
-   * const result = await rxdb.syncManager.push();
+   * const result = await rx.syncManager.push();
    * console.log(`Pushed ${result.pushed} changes`);
    *
    * // 自定义批量大小
-   * const result = await rxdb.syncManager.push({ batchSize: 500 });
+   * const result = await rx.syncManager.push({ batchSize: 500 });
    * ```
    */
   async push(options?: PushOptions): Promise<PushResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'push');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'push');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('push');
       let result: PushResult;
@@ -315,18 +315,18 @@ export class SyncManager {
    *
    * @param options - 可选配置
    * @returns 同步结果（包含 pull 和 push 结果）
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 基本用法
-   * const result = await rxdb.syncManager.sync();
+   * const result = await rx.syncManager.sync();
    * console.log(`Pulled ${result.pullResult.pulled}, Pushed ${result.pushResult.pushed}`);
    * ```
    */
   async sync(options?: { pull?: PullOptions; push?: PushOptions }): Promise<SyncResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'sync');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'sync');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('sync');
       // pull 成功、push 才抛错时，这段进度不随返回值出来 —— 提到闭包外，catch 里才看得见
@@ -344,7 +344,7 @@ export class SyncManager {
         });
       } catch (error) {
         // 部分成功同样要推进 undo 边界，进度落在两处之一：pull 中途失败时挂在
-        // RxDBPartialSyncError.result 上，pull 已结算而 push 失败时只存在于 settledPull。
+        // AiaoRxPartialSyncError.result 上，pull 已结算而 push 失败时只存在于 settledPull。
         if (settledPull?.historyInvalidated === true || partialSyncInvalidatesHistory(error)) {
           clearSyncedHistory();
         }
@@ -370,17 +370,17 @@ export class SyncManager {
    * @param entity - 实体名称（如 "Todo"）
    * @param options - 拉取选项
    * @returns 拉取结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 拉取 Todo 并级联拉取依赖
-   * const result = await rxdb.syncManager.pullRepository('public', 'Todo', {
+   * const result = await rx.syncManager.pullRepository('public', 'Todo', {
    *   includeRelated: true // 默认：若 Todo 有外键则自动拉取 User
    * });
    *
    * // 不级联拉取
-   * const result = await rxdb.syncManager.pullRepository('public', 'Todo', {
+   * const result = await rx.syncManager.pullRepository('public', 'Todo', {
    *   includeRelated: false // 仅拉取 Todo，可能引发外键错误
    * });
    * ```
@@ -391,7 +391,7 @@ export class SyncManager {
     options?: PullRepositoryOptions
   ): Promise<PullRepositoryResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'pullRepository');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pullRepository');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('pullRepository');
       let result: PullRepositoryResult;
@@ -399,7 +399,7 @@ export class SyncManager {
         result = await this.history.syncing(() => pullRepository(this, namespace, entity, options));
       } catch (error) {
         // fetchAll 多轮拉取中途失败时，前面几轮的事务已经真实提交
-        // 会抛 RxDBPartialSyncError 而非裸错误。此前这里直接 rethrow，undo 边界
+        // 会抛 AiaoRxPartialSyncError 而非裸错误。此前这里直接 rethrow，undo 边界
         // 从未按已提交的部分推进，用户仍能 undo 到「合并前」的内容。
         if (partialSyncInvalidatesHistory(error)) {
           clearSyncedHistory();
@@ -426,17 +426,17 @@ export class SyncManager {
    * @param entity - 实体名称（如 "User"）
    * @param options - 推送选项
    * @returns 推送结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 推送 Post 及其所在的连通分量：先推它引用的 User，再推 Post
-   * const result = await rxdb.syncManager.pushRepository('public', 'Post', {
+   * const result = await rx.syncManager.pushRepository('public', 'Post', {
    *   includeRelated: true // 默认
    * });
    *
    * // 不级联推送
-   * const result = await rxdb.syncManager.pushRepository('public', 'User', {
+   * const result = await rx.syncManager.pushRepository('public', 'User', {
    *   includeRelated: false // 仅推送 User，依赖数据可能不完整
    * });
    * ```
@@ -447,7 +447,7 @@ export class SyncManager {
     options?: PushRepositoryOptions
   ): Promise<PushRepositoryResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'pushRepository');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'pushRepository');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('pushRepository');
       let result: PushRepositoryResult;
@@ -477,16 +477,16 @@ export class SyncManager {
    * @param entity - 实体名称（如 "Todo"）
    * @param options - 同步选项（分别配置 pull 和 push）
    * @returns 同步结果（包含 pull 和 push 结果）
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 基本用法
-   * const result = await rxdb.syncManager.syncRepository('public', 'Todo');
+   * const result = await rx.syncManager.syncRepository('public', 'Todo');
    * console.log(`Pulled ${result.pullResult.pulled}, Pushed ${result.pushResult.pushed}`);
    *
    * // 自定义 pull 和 push 选项
-   * const result = await rxdb.syncManager.syncRepository('public', 'Todo', {
+   * const result = await rx.syncManager.syncRepository('public', 'Todo', {
    *   pull: { limit: 500, fetchAll: true },
    *   push: { batchSize: 100 }
    * });
@@ -498,7 +498,7 @@ export class SyncManager {
     options?: SyncRepositoryOptions
   ): Promise<SyncRepositoryResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'syncRepository');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'syncRepository');
       await this.#enter();
       const clearSyncedHistory = await this.#captureSyncedHistory('syncRepository');
       let result: SyncRepositoryResult;
@@ -506,7 +506,7 @@ export class SyncManager {
         result = await this.history.syncing(() => syncRepository(this, namespace, entity, options));
       } catch (error) {
         // 与 pullRepository 同口径：pull 落库或 push 上行之后失败，都会包成
-        // RxDBPartialSyncError 抛出，那部分数据已经与远端合并、undo 不回去了。
+        // AiaoRxPartialSyncError 抛出，那部分数据已经与远端合并、undo 不回去了。
         if (partialSyncInvalidatesHistory(error)) {
           clearSyncedHistory();
         }
@@ -532,12 +532,12 @@ export class SyncManager {
    * @param entity - 实体名称
    * @param options - 清理选项
    * @returns 清理结果
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```ts
    * const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-   * const { removed } = await rxdb.syncManager.cleanupExpired('public', 'Order', {
+   * const { removed } = await rx.syncManager.cleanupExpired('public', 'Order', {
    *   filter: {
    *     combinator: 'and',
    *     rules: [{ field: 'updatedAt', operator: '>=', value: thirtyDaysAgo }]
@@ -552,7 +552,7 @@ export class SyncManager {
     options?: CleanupExpiredOptions
   ): Promise<CleanupExpiredResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'cleanupExpired');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'cleanupExpired');
       return cleanupExpired(this, namespace, entity, options);
     });
   }
@@ -570,7 +570,7 @@ export class SyncManager {
    * @example
    * ```typescript
    * // 检查 Todo 是否有远程更新
-   * const result = await rxdb.syncManager.checkRepositoryUpdates('public', 'Todo');
+   * const result = await rx.syncManager.checkRepositoryUpdates('public', 'Todo');
    * if (result.hasUpdates) {
    *   console.log(`有 ${result.pendingCount} 条更新可拉取`);
    *   // 用户点击「更新」按钮后再调用 pullRepository()
@@ -578,7 +578,7 @@ export class SyncManager {
    * ```
    */
   async checkRepositoryUpdates(namespace: string, entity: string): Promise<CheckRepositoryUpdatesResult> {
-    return checkRepositoryUpdates(this.rxdb, namespace, entity);
+    return checkRepositoryUpdates(this.rx, namespace, entity);
   }
 
   /**
@@ -596,13 +596,13 @@ export class SyncManager {
    *
    * @example
    * ```typescript
-   * const status = await rxdb.syncManager.getRepositorySyncStatus('public', 'Todo');
+   * const status = await rx.syncManager.getRepositorySyncStatus('public', 'Todo');
    * console.log(`同步类型: ${status.syncType}`);
    * console.log(`待推送: ${status.pushableCount}，可拉取: ${status.pullableCount}`);
    * ```
    */
   async getRepositorySyncStatus(namespace: string, entity: string): Promise<RepositorySyncStatus> {
-    return getRepositorySyncStatus(this.rxdb, namespace, entity);
+    return getRepositorySyncStatus(this.rx, namespace, entity);
   }
 
   /**
@@ -616,22 +616,22 @@ export class SyncManager {
    * @example
    * ```typescript
    * // 获取全部状态
-   * const statuses = await rxdb.syncManager.getAllRepositorySyncStatus();
+   * const statuses = await rx.syncManager.getAllRepositorySyncStatus();
    *
    * // 仅获取有待处理变更的 Repository
-   * const pending = await rxdb.syncManager.getAllRepositorySyncStatus({
+   * const pending = await rx.syncManager.getAllRepositorySyncStatus({
    *   hasPendingChanges: true
    * });
    *
    * // 仅获取已启用的全量同步 Repository
-   * const fullSync = await rxdb.syncManager.getAllRepositorySyncStatus({
+   * const fullSync = await rx.syncManager.getAllRepositorySyncStatus({
    *   syncType: ['full'],
    *   enabled: true
    * });
    * ```
    */
   async getAllRepositorySyncStatus(filter?: GetAllRepositorySyncStatusFilter): Promise<RepositorySyncStatus[]> {
-    return getAllRepositorySyncStatus(this.rxdb, filter);
+    return getAllRepositorySyncStatus(this.rx, filter);
   }
 
   /**
@@ -651,7 +651,7 @@ export class SyncManager {
     let count = 0;
     for (let attempt = 0; attempt < PULLABLE_REFRESH_ATTEMPTS; attempt++) {
       const token = this.history.beginPullableSettlement();
-      const statuses = await getAllRepositorySyncStatus(this.rxdb);
+      const statuses = await getAllRepositorySyncStatus(this.rx);
       count = statuses.reduce((total, status) => total + (status.enabled ? status.pullableCount : 0), 0);
       if (this.history.reconcilePullableCount(token, count)) return count;
     }
@@ -665,16 +665,16 @@ export class SyncManager {
    *
    * @param options - 批量同步选项
    * @returns 批量同步结果（包含成功/失败计数）
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @example
    * ```typescript
    * // 顺序同步所有已启用的 Repository
-   * const result = await rxdb.syncManager.bulkSync();
+   * const result = await rx.syncManager.bulkSync();
    * console.log(`成功: ${result.succeeded}，失败: ${result.failed}`);
    *
    * // 同步指定 Repository
-   * const result = await rxdb.syncManager.bulkSync({
+   * const result = await rx.syncManager.bulkSync({
    *   repositories: [
    *     { namespace: 'public', entity: 'Todo' },
    *     { namespace: 'public', entity: 'User' }
@@ -682,7 +682,7 @@ export class SyncManager {
    * });
    *
    * // 并发模式仅 pull：方向由 operation 选，push 只是推送选项对象
-   * const result = await rxdb.syncManager.bulkSync({
+   * const result = await rx.syncManager.bulkSync({
    *   concurrent: true,
    *   concurrency: 3,
    *   operation: 'pull'
@@ -701,7 +701,7 @@ export class SyncManager {
   async bulkSync(options?: BulkSyncOptions): Promise<BulkSyncResult> {
     return this.#exclusive(async () => {
       // 远端身份在本体进门核对；授权快照只在公开入口刷新：入口内部逐仓库走本体，再刷新就是同一轮问两次
-      await this.rxdb.grants.refresh();
+      await this.rx.grants.refresh();
       return this.bulkSyncInSession(options);
     });
   }
@@ -719,16 +719,16 @@ export class SyncManager {
    * @internal
    */
   async bulkSyncInSession(options?: BulkSyncOptions): Promise<BulkSyncResult> {
-    assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'bulkSync');
+    assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'bulkSync');
     await this.verifyRemoteBackend();
     const clearSyncedHistory = await this.#captureSyncedHistory('bulkSync');
-    const result = await this.history.syncing(() => bulkSync(this.rxdb, options));
+    const result = await this.history.syncing(() => bulkSync(this.rx, options));
 
     // 与 pull/push/sync 保持一致：任一仓库产生数据变更时清空 undo/redo 历史，
     // 因为已与远程合并，无法 undo 合并前的内容。
     //
     // 失败项同样要算：仓库在失败前可能已经提交了部分进度，它藏在
-    // `item.error` 的 `RxDBPartialSyncError.result` 里。只看 `item.result` 会漏掉这部分——
+    // `item.error` 的 `AiaoRxPartialSyncError.result` 里。只看 `item.result` 会漏掉这部分——
     // 远端数据已落库，用户却仍能 undo 回同步前状态，重新制造本地/远端分叉
     const hasChanges = result.results.some(
       item => hasSyncedData(item.result) || hasSyncedData(partialResultOf(item.error))
@@ -744,7 +744,7 @@ export class SyncManager {
    * 核对远端身份，并把还没绑定的同步记录绑到它上面
    *
    * @throws `RemoteBackendMismatchError` 有同步记录绑在别的远端身份上：远端被重建、
-   *   变更日志被清空或远端地址换了库。错误同时写进 `rxdb.syncState` 的 `lastError`，一行都不写
+   *   变更日志被清空或远端地址换了库。错误同时写进 `rx.syncState` 的 `lastError`，一行都不写
    *
    * @remarks
    * 每个与远端交换数据的入口一进门就调，物化来源也在碰远端之前调。没配远端时没有可核对的，直接返回。
@@ -756,7 +756,7 @@ export class SyncManager {
    * @internal
    */
   async verifyRemoteBackend(): Promise<void> {
-    if (!this.rxdb.config.sync?.remote?.adapter) return;
+    if (!this.rx.config.sync?.remote?.adapter) return;
     await bindScopedIdentity(this);
     this.#remote_backend_id = await bindRemoteBackend(this);
   }
@@ -769,7 +769,7 @@ export class SyncManager {
    * 已经推到旧远端的本地变更不会重推。
    *
    * @returns 改绑到的身份、被换掉的旧身份与改绑的记录数
-   * @throws RxDBError 实例挂在可写检出位上时（US-314：只有主检出位同步）
+   * @throws AiaoRxError 实例挂在可写检出位上时（US-314：只有主检出位同步）
    *
    * @remarks
    * 不会自动发生：远端地址配错到另一个项目时，自动改绑会把别人的数据拉进来、把本地待推变更推过去。
@@ -778,19 +778,19 @@ export class SyncManager {
    * @example
    * ```typescript
    * try {
-   *   await rxdb.syncManager.sync();
+   *   await rx.syncManager.sync();
    * } catch (error) {
    *   if (!(error instanceof RemoteBackendMismatchError)) throw error;
    *   if (await confirm('远端已重建，改为从新远端重新拉取？')) {
-   *     await rxdb.syncManager.rebindRemoteBackend();
-   *     await rxdb.syncManager.pull({ fetchAll: true });
+   *     await rx.syncManager.rebindRemoteBackend();
+   *     await rx.syncManager.pull({ fetchAll: true });
    *   }
    * }
    * ```
    */
   async rebindRemoteBackend(): Promise<RebindRemoteBackendResult> {
     return this.#exclusive(async () => {
-      assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, 'rebindRemoteBackend');
+      assertSyncOnMainCheckout(this.rx.worktreeTableSet, 'rebindRemoteBackend');
       const result = await rebindRemoteBackend(this);
       this.#remote_backend_id = result.backendId;
       return result;
@@ -807,7 +807,7 @@ export class SyncManager {
    *
    * @example
    * ```typescript
-   * const graph = rxdb.syncManager.getRepositoryDependencyGraph();
+   * const graph = rx.syncManager.getRepositoryDependencyGraph();
    *
    * // 遍历依赖关系
    * for (const [key, dep] of graph) {
@@ -817,7 +817,7 @@ export class SyncManager {
    * ```
    */
   getRepositoryDependencyGraph(): DependencyGraph {
-    const entities = this.rxdb.config.entities.map(EntityClass => getEntityMetadata(EntityClass));
+    const entities = this.rx.config.entities.map(EntityClass => getEntityMetadata(EntityClass));
     return buildDependencyGraph(entities);
   }
 
@@ -832,11 +832,11 @@ export class SyncManager {
    * @example
    * ```typescript
    * // 获取 pull 顺序（父节点优先）
-   * const pullOrder = rxdb.syncManager.getRepositorySyncOrder('pull');
+   * const pullOrder = rx.syncManager.getRepositorySyncOrder('pull');
    * // [User, Todo, Comment]
    *
    * // 获取 push 顺序（子节点优先）
-   * const pushOrder = rxdb.syncManager.getRepositorySyncOrder('push');
+   * const pushOrder = rx.syncManager.getRepositorySyncOrder('push');
    * // [Comment, Todo, User]
    * ```
    */
@@ -851,11 +851,11 @@ export class SyncManager {
    * @remarks
    * 授权快照每一轮同步刷新一次：管理员刚调整的成员权限，在下一轮同步之后的本机写上就生效。只在入口刷新，
    * 不随 {@link SyncManager.verifyRemoteBackend} 在一轮中途反复问。没有实体声明作用域、或远端不报告授权时，
-   * `rxdb.grants.refresh()` 什么都不做。
+   * `rx.grants.refresh()` 什么都不做。
    */
   async #enter(): Promise<void> {
     await this.verifyRemoteBackend();
-    await this.rxdb.grants.refresh();
+    await this.rx.grants.refresh();
   }
 
   /**
@@ -881,7 +881,7 @@ export class SyncManager {
 
   async #captureSyncedHistory(operation: string): Promise<() => void> {
     const branch = await this.getCurrentBranch();
-    assertSyncOnMainCheckout(this.rxdb.worktreeTableSet, operation, branch);
+    assertSyncOnMainCheckout(this.rx.worktreeTableSet, operation, branch);
     return this.history.captureUndoHistory(branch.id);
   }
 
@@ -906,9 +906,9 @@ export class SyncManager {
     try {
       result = await pull(this, options);
     } catch (error) {
-      // 部分成功也以异常形式抛出（RxDBPartialSyncError），已落库的那部分照实扣掉；
+      // 部分成功也以异常形式抛出（AiaoRxPartialSyncError），已落库的那部分照实扣掉；
       // 其余异常一条都没拉到，扣 0 —— 但令牌仍要收回，否则代次永远停在旧值。
-      const partial = error instanceof RxDBPartialSyncError ? (error.result as PullResult) : undefined;
+      const partial = error instanceof AiaoRxPartialSyncError ? (error.result as PullResult) : undefined;
       this.history.settleAbortedPull(token, partial ? partial.pulled : 0);
       throw error;
     }

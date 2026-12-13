@@ -1,19 +1,19 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 describe('Shop 实体 PGlite 适配器 - 排序', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   let user1: User;
   let user2: User;
   let user3: User;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [...ENTITIES],
@@ -22,10 +22,10 @@ describe('Shop 实体 PGlite 适配器 - 排序', () => {
         type: SyncType.None
       }
     });
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   beforeEach(async () => {
@@ -51,7 +51,7 @@ describe('Shop 实体 PGlite 适配器 - 排序', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('按年龄排序查询用户', async () => {

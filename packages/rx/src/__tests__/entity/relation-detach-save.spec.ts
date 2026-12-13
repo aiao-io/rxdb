@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import {
@@ -8,12 +9,11 @@ import {
   type RelationEntityObservable
 } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import type { AiaoRxMutationsMap, IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 @Entity({
   name: 'DetachParent',
@@ -87,7 +87,7 @@ const createRecordingAdapter = () => {
   const adapter = {
     name: 'sqlite',
     getRepository: () => repository,
-    mutations: async (options: RxDBMutationsMap) => {
+    mutations: async (options: AiaoRxMutationsMap) => {
       const saved: ManagedEntity[] = [];
       for (const [kind, bucket] of [
         ['create', options.create],
@@ -114,27 +114,27 @@ const STAMP = new Date('2026-01-01T00:00:00.000Z');
 
 const setup = (dbName: string) => {
   const { adapter, writes, control } = createRecordingAdapter();
-  const rxdb = trackRxDB(
-    new RxDB({
+  const rx = trackAiaoRx(
+    new AiaoRx({
       dbName,
       entities: [DetachParent, DetachChild],
       sync: { local: { adapter: 'sqlite' }, type: SyncType.None },
       multiInstance: false
     })
   );
-  rxdb.adapter('sqlite', () => adapter as unknown as IRxDBAdapter);
-  rxdb.init();
-  const parent = rxdb.entityManager.createEntityRef(
+  rx.adapter('sqlite', () => adapter as unknown as IAiaoRxAdapter);
+  rx.init();
+  const parent = rx.entityManager.createEntityRef(
     DetachParent,
     { id: PARENT_ID, label: null, createdAt: STAMP, updatedAt: STAMP },
     { local: true, modified: false }
   );
-  const child = rxdb.entityManager.createEntityRef(
+  const child = rx.entityManager.createEntityRef(
     DetachChild,
     { id: CHILD_ID, title: 'child', parentId: PARENT_ID, createdAt: STAMP, updatedAt: STAMP },
     { local: true, modified: false }
   );
-  return { rxdb, parent, child, writes, control };
+  return { rx, parent, child, writes, control };
 };
 
 const childWrites = (writes: readonly RecordedWrite[], child: ManagedEntity) =>
@@ -188,17 +188,17 @@ describe('一对多集合解绑后保存所属实体', () => {
   });
 
   it('批量保存同样收集解绑的子实体', async () => {
-    const { rxdb, parent, child, writes } = setup('detach-save-many');
+    const { rx, parent, child, writes } = setup('detach-save-many');
     parent.children$.remove(child);
 
-    await rxdb.entityManager.saveMany([parent]);
+    await rx.entityManager.saveMany([parent]);
 
     expect(childWrites(writes, child)).toEqual([{ op: 'update', entity: child, patch: { parentId: null } }]);
   });
 
   it('从未落库的子实体加了又移除，保存父实体时不会凭空建出来', async () => {
-    const { rxdb, parent, writes } = setup('detach-new-child');
-    const draft = rxdb.entityManager.createEntityRef(DetachChild, { id: 'draft', title: 'draft' });
+    const { rx, parent, writes } = setup('detach-new-child');
+    const draft = rx.entityManager.createEntityRef(DetachChild, { id: 'draft', title: 'draft' });
     parent.children$.add(draft);
     parent.children$.remove(draft);
 

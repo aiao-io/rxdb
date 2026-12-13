@@ -5,7 +5,7 @@
  *
  * 出站队列（`flushQueryCacheOutbox` / `countQueryCacheOutbox` /
  * `pendingQueryCacheWriteIds`）本身是 **changelog 的第二个消费者**：它读 `rxdb_change`
- * 挑出还没回远端的行、推过去、推进 `RxDBSync.lastPushedChangeId` —— 与 push 共用同一条
+ * 挑出还没回远端的行、推过去、推进 `AiaoRxSync.lastPushedChangeId` —— 与 push 共用同一条
  * 水位线。按本故事自己的规则「搬走的是消费者，不是原语」，整个队列随阶段 D 搬进 sync
  * 插件，核心只留下这里的接口与一处调用点。
  *
@@ -19,10 +19,10 @@
  * 前者提供读引擎，后者提供出站队列，两者都没有安全的缺席形态。
  */
 
-import { RxDBMissingPluginError } from '../RxDBError.js';
+import { AiaoRxMissingPluginError } from '../AiaoRxError.js';
 
 /**
- * 查询出站队列提供者 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheOutbox()` 登记。
+ * 查询出站队列提供者 —— 插件在 `install(scope)` 里经 `AiaoRx.queryCacheOutbox()` 登记。
  *
  * @remarks
  * 只暴露核心真正要问的那一个问题。`flushQueryCacheOutbox` / `countQueryCacheOutbox`
@@ -48,15 +48,15 @@ const SYNC_PLUGIN_PACKAGE = '@aiao/rx-plugin-sync';
  * @param entityName - 元数据里的实体名
  *
  * @remarks
- * 调用点与 `missingQueryCacheEngineError` 逐一对齐：`RxDB.connect()` 的启动护栏，
+ * 调用点与 `missingQueryCacheEngineError` 逐一对齐：`AiaoRx.connect()` 的启动护栏，
  * 与 `Repository` 构造里的兜底（仓储是惰性建的，`use()` 在连上之后卸掉插件仍会走到那里）。
  * 本函数**不导出到公开面** —— 它是核心内部的接缝细节，不是给插件作者的 API。
  */
-export const missingQueryCacheOutboxError = (entityName: string): RxDBMissingPluginError =>
-  new RxDBMissingPluginError(
+export const missingQueryCacheOutboxError = (entityName: string): AiaoRxMissingPluginError =>
+  new AiaoRxMissingPluginError(
     entityName,
     'SyncType.QueryCache',
     SYNC_PLUGIN_PACKAGE,
-    'rxdb.use(rxDBPluginSync)',
+    'rx.use(aiaoRxPluginSync)',
     'outbox queue'
   );

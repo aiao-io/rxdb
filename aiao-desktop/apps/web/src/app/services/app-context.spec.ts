@@ -708,7 +708,7 @@ describe('DesktopAppContexts：创建上下文并把窗口状态与外观的变�
     expect(looks).toHaveLength(1);
   });
 
-  it('远程应用拿不到磁盘、本地库、偏好与注入器：上下文能到达的对象里没有它们（remote-web 不拿 RxDB 仓储与 OPFS 句柄）', () => {
+  it('远程应用拿不到磁盘、本地库、偏好与注入器：上下文能到达的对象里没有它们（remote-web 不拿 AiaoRx 仓储与 OPFS 句柄）', () => {
     const { contexts, win, system, disk } = bound();
     const forbidden: (abstract new (...args: never[]) => unknown)[] = [
       FileSystem,

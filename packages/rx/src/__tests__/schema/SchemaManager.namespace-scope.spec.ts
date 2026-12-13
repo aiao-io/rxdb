@@ -1,34 +1,34 @@
 /**
- * 命名空间容器只能是本实例的普通对象，不能占用 RxDB 自己的成员。
+ * 命名空间容器只能是本实例的普通对象，不能占用 AiaoRx 自己的成员。
  *
- * `rxdb.<namespace>.<Entity>` 的容器此前按 `Reflect.get` 取：读到继承来的 `__proto__` 就把实体挂进
- * 共享的 `RxDB.prototype`（其他实例也看得见、且不可删除）；读到 `destroy` 这类方法就用新对象把它盖掉，
+ * `rx.<namespace>.<Entity>` 的容器此前按 `Reflect.get` 取：读到继承来的 `__proto__` 就把实体挂进
+ * 共享的 `AiaoRx.prototype`（其他实例也看得见、且不可删除）；读到 `destroy` 这类方法就用新对象把它盖掉，
  * 公开销毁入口从此失效；读到 `context` 这类成员返回的对象就把实体类写进去。注册期一律拒绝。
  */
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 let databaseIndex = 0;
 
-const createDatabase = (entities: EntityType[]): RxDB => {
+const createDatabase = (entities: EntityType[]): AiaoRx => {
   databaseIndex += 1;
-  const database = trackRxDB(
-    new RxDB({
+  const database = trackAiaoRx(
+    new AiaoRx({
       dbName: `schema-namespace-scope-${databaseIndex}`,
       entities,
       multiInstance: false,
       sync: { local: { adapter: 'schema-namespace-scope' }, type: SyncType.None }
     })
   );
-  database.adapter('schema-namespace-scope', () => ({}) as unknown as IRxDBAdapter);
+  database.adapter('schema-namespace-scope', () => ({}) as unknown as IAiaoRxAdapter);
   return database;
 };
 
@@ -56,7 +56,7 @@ describe('命名空间不能占用 AiaoRX 实例成员', () => {
     const bystander = createDatabase([]);
 
     expect(() => database.init()).toThrow(/__proto__/);
-    expect(Object.hasOwn(RxDB.prototype, 'PrototypeLeakedRow')).toBe(false);
+    expect(Object.hasOwn(AiaoRx.prototype, 'PrototypeLeakedRow')).toBe(false);
     expect(Reflect.get(bystander, 'PrototypeLeakedRow')).toBeUndefined();
   });
 
@@ -106,8 +106,8 @@ describe('合法命名空间照常挂载', () => {
     expect(catalog).toMatchObject({ retained: true, CatalogScopedRow: Row });
   });
 
-  // 插件约定（`rx-plugin-storage` 的 `rxdb.storage` + `storage` 命名空间、`rx-plugin-replay` 同理）：
-  // 安装时把服务对象挂到实例上，同名命名空间的实体就挂在这个服务对象上，`rxdb.storage.StorageFileMeta` 可用
+  // 插件约定（`rx-plugin-storage` 的 `rx.storage` + `storage` 命名空间、`rx-plugin-replay` 同理）：
+  // 安装时把服务对象挂到实例上，同名命名空间的实体就挂在这个服务对象上，`rx.storage.StorageFileMeta` 可用
   it('插件安装时挂在实例上的同名服务对象照旧当命名空间容器', () => {
     class ProbeStorageService {
       readonly kind = 'probe-storage-service';
@@ -115,11 +115,11 @@ describe('合法命名空间照常挂载', () => {
     const service = new ProbeStorageService();
     const Row = entityIn('storage', 'StorageScopedRow');
     const database = createDatabase([Row]);
-    database.use(rxdb => ({
+    database.use(rx => ({
       name: 'namespaceServiceProbe',
       install: () => {
-        // 与 RxDBPluginStorage.install 同一个属性描述符
-        Object.defineProperty(rxdb, 'storage', {
+        // 与 AiaoRxPluginStorage.install 同一个属性描述符
+        Object.defineProperty(rx, 'storage', {
           value: service,
           enumerable: false,
           configurable: true,

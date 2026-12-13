@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { RxDBPluginSearch, rxDBPluginSearch, type SearchHandle, type SearchState } from '@aiao/rx-plugin-search';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch, type SearchHandle, type SearchState } from '@aiao/rx-plugin-search';
 import { makeSearchParityArticles, makeSearchParityComments } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { Subscription } from 'rxjs';
@@ -53,14 +53,14 @@ export interface SearchBenchmarkReport {
 }
 
 interface BenchmarkHarness {
-  readonly rxdb: RxDB;
-  readonly plugin: RxDBPluginSearch;
+  readonly rx: AiaoRx;
+  readonly plugin: AiaoRxPluginSearch;
   readonly backfillMs: number;
   cleanup(): Promise<void>;
 }
 
 async function createHarness(): Promise<BenchmarkHarness> {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `benchmark-db-run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     entities: [Article, Comment],
     sync: {
@@ -69,9 +69,9 @@ async function createHarness(): Promise<BenchmarkHarness> {
     }
   });
 
-  rxdb.adapter('sqlite-wasm', db => new RxDBAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1 }));
-  rxdb.init();
-  const adapter = (await rxdb.connect('sqlite-wasm')) as RxDBAdapterSqlite;
+  rx.adapter('sqlite-wasm', db => new AiaoRxAdapterSqlite(db, { vfs: 'memory', batchTimeout: 1 }));
+  rx.init();
+  const adapter = (await rx.connect('sqlite-wasm')) as AiaoRxAdapterSqlite;
 
   const articles = makeSearchParityArticles(SEARCH_BENCH_DATASET_SIZE).map(article =>
     Object.assign(new Article(), article)
@@ -80,31 +80,31 @@ async function createHarness(): Promise<BenchmarkHarness> {
     Object.assign(new Comment(), comment)
   );
 
-  await rxdb.entityManager.saveMany(articles);
-  await rxdb.entityManager.saveMany(comments);
+  await rx.entityManager.saveMany(articles);
+  await rx.entityManager.saveMany(comments);
 
-  // 通过 `rxdb.use()` 注册插件：宿主会为本次连接纪元创建作用域并调用 `install(scope)`，
+  // 通过 `rx.use()` 注册插件：宿主会为本次连接纪元创建作用域并调用 `install(scope)`，
   // 再在 `disconnectAll()` 时逆序释放作用域——插件声明 `lifecycle: 'scoped'`（US-015），
   // 释放作用域就是全部拆卸。直接调用 `plugin.install()` 而不传 scope 会让插件内的
   // `scope.acquire()` 撞上 undefined（US-014 契约）。
   const installStart = performance.now();
-  rxdb.use(rxDBPluginSearch, {
+  rx.use(aiaoRxPluginSearch, {
     debounce: 0,
     pageSize: SEARCH_PAGE_SIZE,
     snippetLength: 80
   });
-  const plugin = rxdb.searchPlugin;
+  const plugin = rx.searchPlugin;
   await plugin.ready;
   const backfillMs = performance.now() - installStart;
 
   return {
-    rxdb,
+    rx,
     plugin,
     backfillMs,
     async cleanup() {
-      adapter.rxdb.entityManager.cleanAllCache();
+      adapter.rx.entityManager.cleanAllCache();
       adapter.cleanAllCache();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   };
 }
@@ -160,9 +160,9 @@ async function awaitTerminal(handle: SearchHandle) {
   }
 }
 
-async function runSearchQuery(rxdb: RxDB, query: string, pageSize = SEARCH_PAGE_SIZE) {
+async function runSearchQuery(rx: AiaoRx, query: string, pageSize = SEARCH_PAGE_SIZE) {
   // awaitTerminal 在 finally 中统一释放 handle，调用方无需再 destroy。
-  return await awaitTerminal(rxdb.search(query, { debounce: 0, pageSize, snippetLength: 80 }));
+  return await awaitTerminal(rx.search(query, { debounce: 0, pageSize, snippetLength: 80 }));
 }
 
 function makeMetric(metric: SearchBenchmarkMetric): SearchBenchmarkMetric {
@@ -182,12 +182,12 @@ export const runSearchBenchmark = async (): Promise<SearchBenchmarkReport> => {
   const commentCount = SEARCH_BENCH_DATASET_SIZE;
 
   try {
-    await runSearchQuery(harness.rxdb, 'fts5');
+    await runSearchQuery(harness.rx, 'fts5');
 
     const { performance: queryPerf } = await measureWithSamples(
       'search query latency',
       async () => {
-        const result = await runSearchQuery(harness.rxdb, 'fts5');
+        const result = await runSearchQuery(harness.rx, 'fts5');
         if (result.state !== 'success' || result.resultsCount === 0) {
           throw new Error('expected fts5 benchmark query to return results');
         }
@@ -202,7 +202,7 @@ export const runSearchBenchmark = async (): Promise<SearchBenchmarkReport> => {
       'insert then query latency',
       async () => {
         const token = `search-insert-bench-${insertCounter++}`;
-        await harness.rxdb.entityManager.save(
+        await harness.rx.entityManager.save(
           Object.assign(new Article(), {
             title: `${token} title`,
             body: `${token} body ${token}`,
@@ -212,7 +212,7 @@ export const runSearchBenchmark = async (): Promise<SearchBenchmarkReport> => {
             viewCount: insertCounter
           })
         );
-        const result = await runSearchQuery(harness.rxdb, token, 5);
+        const result = await runSearchQuery(harness.rx, token, 5);
         if (result.state !== 'success' || result.resultsCount === 0) {
           throw new Error(`expected insert query to find token ${token}`);
         }
@@ -237,8 +237,8 @@ export const runSearchBenchmark = async (): Promise<SearchBenchmarkReport> => {
             viewCount: index
           })
         );
-        await harness.rxdb.entityManager.saveMany(batchArticles);
-        const result = await runSearchQuery(harness.rxdb, token, 20);
+        await harness.rx.entityManager.saveMany(batchArticles);
+        const result = await runSearchQuery(harness.rx, token, 20);
         if (result.state !== 'success' || result.resultsCount === 0) {
           throw new Error(`expected batch query to find token ${token}`);
         }

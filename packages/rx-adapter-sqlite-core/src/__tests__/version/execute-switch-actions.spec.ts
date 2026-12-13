@@ -1,17 +1,17 @@
 import {
+  AiaoRx,
   getEntityMetadata,
   getEntityStatus,
   PropertyType,
-  RxDB,
   SyncType,
   transitionMetadata,
   WorktreeTableSet,
-  type EntityUpdateData,
-  type RxDBChange
+  type AiaoRxChange,
+  type EntityUpdateData
 } from '@aiao/rx';
 import type { Keyring } from '@aiao/rx-adapter-encrypted';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase, SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { dispatch_switch_events, execute_switch_actions } from '../../version/execute_switch_actions.js';
 import type { SwitchVersionSqlResult } from '../../version/switch-result.utils.js';
@@ -25,7 +25,7 @@ const successResult = (
 
 const emptySwitchAction = (): SwitchVersionSqlResult => ({ deletes: [], inserts: [], updates: [] });
 
-type LocalChange = Omit<RxDBChange, 'id'>;
+type LocalChange = Omit<AiaoRxChange, 'id'>;
 
 const createLocalChange = (overrides: Partial<LocalChange> = {}): LocalChange =>
   ({
@@ -39,13 +39,13 @@ const createLocalChange = (overrides: Partial<LocalChange> = {}): LocalChange =>
     ...overrides
   }) as unknown as LocalChange;
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-switch-execution',
   entities: [Todo],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-rxdb.entityManager.init();
+rx.schemaManager.init();
+rx.entityManager.init();
 
 describe('execute_switch_actions', () => {
   it('只执行结构化 statements，并合并多条 SELECT 结果', async () => {
@@ -69,12 +69,12 @@ describe('execute_switch_actions', () => {
       transaction: async (run: (tx: SqliteClientLike) => Promise<unknown>) => run(client),
       runInTransaction: async (run: (tx: SqliteClientLike) => Promise<unknown>) => run(client),
       encryptionContext: { keyring: null, namespace: 'execute-review' },
-      rxdb: {
-        config: rxdb.config,
-        entityManager: rxdb.entityManager,
+      rx: {
+        config: rx.config,
+        entityManager: rx.entityManager,
         dispatchEvent: () => undefined
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
 
     const itemBase = {
       metadata,
@@ -126,12 +126,12 @@ describe('execute_switch_actions', () => {
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: { keyring: null, namespace: 'event-review' },
       cacheRowIdEntity: () => undefined,
-      rxdb: {
-        config: rxdb.config,
-        entityManager: rxdb.entityManager,
+      rx: {
+        config: rx.config,
+        entityManager: rx.entityManager,
         dispatchEvent: (event: unknown) => dispatched.push(event)
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
 
     const id = 'todo-event';
     const switchAction = {
@@ -182,16 +182,16 @@ describe('execute_switch_actions', () => {
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: { keyring: null, namespace: 'restore-insert-review' },
       cacheRowIdEntity: () => undefined,
-      rxdb: {
-        config: rxdb.config,
-        entityManager: rxdb.entityManager,
+      rx: {
+        config: rx.config,
+        entityManager: rx.entityManager,
         dispatchEvent: () => undefined
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
 
     const id = 'todo-restore-insert';
     // 删除前的缓存快照：标题是旧值，状态已被 remove_entity_ids_from_cache 打成 removed
-    const cached = rxdb.entityManager.createEntityRef(
+    const cached = rx.entityManager.createEntityRef(
       Todo,
       {
         id,
@@ -245,12 +245,12 @@ describe('execute_switch_actions', () => {
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: { keyring: null, namespace: 'typed-event-review' },
       cacheRowIdEntity: () => undefined,
-      rxdb: {
-        config: rxdb.config,
-        entityManager: rxdb.entityManager,
+      rx: {
+        config: rx.config,
+        entityManager: rx.entityManager,
         dispatchEvent: (event: unknown) => dispatched.push(event)
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
     const id = 9_007_199_254_740_993n;
     const switchAction = {
       deletes: [
@@ -318,11 +318,11 @@ describe('execute_switch_actions', () => {
       runInTransaction: async (run: (tx: SqliteClientLike) => Promise<unknown>) => run(client),
       internalQuery,
       encryptionContext: { keyring: null, namespace: 'empty-review' },
-      rxdb: {
+      rx: {
         config: { entities: [] },
         dispatchEvent: () => undefined
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
 
     await expect(execute_switch_actions(adapter, emptySwitchAction(), true)).rejects.toThrow(
       /currentBranch is undefined/
@@ -376,7 +376,7 @@ describe('execute_switch_actions', () => {
       transaction: async (run: (tx: SqliteClientLike) => Promise<unknown>) => run(client),
       runInTransaction: async (run: (tx: SqliteClientLike) => Promise<unknown>) => run(client),
       encryptionContext: { keyring, namespace: 'secure' },
-      rxdb: {
+      rx: {
         config: { entities: [Todo] },
         schemaManager: {
           getEntityMetadata: (entity: string) => {
@@ -387,7 +387,7 @@ describe('execute_switch_actions', () => {
         },
         dispatchEvent: () => undefined
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
     const localChanges = [
       createLocalChange({ transactionId: 'tx-1', remoteId: 'remote-1' }),
       createLocalChange({ entityId: 'secret-2', patch: null, inversePatch: null }),
@@ -427,12 +427,12 @@ describe('execute_switch_actions', () => {
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: { keyring: null, namespace: 'event-fallback-review' },
       cacheRowIdEntity: () => undefined,
-      rxdb: {
-        config: rxdb.config,
-        entityManager: rxdb.entityManager,
+      rx: {
+        config: rx.config,
+        entityManager: rx.entityManager,
         dispatchEvent: (event: unknown) => dispatched.push(event)
       }
-    } as unknown as RxDBAdapterSqliteBase;
+    } as unknown as AiaoRxAdapterSqliteBase;
     const switchAction = {
       deletes: [
         {

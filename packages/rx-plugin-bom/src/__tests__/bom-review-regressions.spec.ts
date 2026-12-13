@@ -15,7 +15,7 @@ const quantity = { plannedQty: { value: '1', uom: 'pcs' } };
 const costContext = { ...context, currency: 'CNY', rateDate: context.asOfDate };
 
 const makeItem = async (adapter: BomTestAdapter): Promise<BomItem> => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo: crypto.randomUUID(),
     unitPrice: '1',
     creditPrice: '5'
@@ -33,7 +33,7 @@ const draftHeader = async (adapter: BomTestAdapter) => {
     revisions: [{ id: revisionId, itemId: root.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
     headers: []
   });
-  const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+  const header = adapter.rx.entityManager.instantiate(BomHeader, {
     parentRevisionId: revisionId,
     bomType: context.bomType,
     orgId: context.orgId,
@@ -51,9 +51,9 @@ const addOccurrence = async (
   ecnInId: string | null = null,
   flowDirection: BomLineOccurrence['flowDirection'] = 'consume'
 ) => {
-  const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId: header.id, lineNo, ecnInId });
+  const line = adapter.rx.entityManager.instantiate(BomLine, { headerId: header.id, lineNo, ecnInId });
   await line.save();
-  const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+  const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
     lineId: line.id,
     childItemId: child.id,
     qty: '2',
@@ -76,7 +76,7 @@ describe.each(['wa-sqlite', 'pglite'] as const)('评审边界回归 [%s]', backe
   const table = (name: string): string => (backend === 'wa-sqlite' ? `"bom$${name}"` : `"bom"."${name}"`);
   const hiddenLine = async () => {
     const fixture = await draftHeader(adapter);
-    const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+    const ecn = adapter.rx.entityManager.instantiate(BomEcn, {
       ecnNo: crypto.randomUUID(),
       effectiveDate: day('2099-07-01')
     });
@@ -94,12 +94,12 @@ describe.each(['wa-sqlite', 'pglite'] as const)('评审边界回归 [%s]', backe
 
   it('头发布同样拒绝未发布替代组与成员发生项的 ECN 归属不一致', async () => {
     const { header, child } = await draftHeader(adapter);
-    const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+    const ecn = adapter.rx.entityManager.instantiate(BomEcn, {
       ecnNo: crypto.randomUUID(),
       effectiveDate: day('2099-07-01')
     });
     await ecn.save();
-    const group = adapter.rxdb.entityManager.instantiate(BomSubstituteGroup, {
+    const group = adapter.rx.entityManager.instantiate(BomSubstituteGroup, {
       headerId: header.id,
       code: crypto.randomUUID(),
       strategy: 'manual',
@@ -117,18 +117,18 @@ describe.each(['wa-sqlite', 'pglite'] as const)('评审边界回归 [%s]', backe
   it('相同 ECN 的逻辑行与发生项可随头发布，按生效日显示并在取消后移除', async () => {
     const { header, child, target } = await draftHeader(adapter);
     await addOccurrence(adapter, header, child, 10);
-    const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+    const ecn = adapter.rx.entityManager.instantiate(BomEcn, {
       ecnNo: crypto.randomUUID(),
       effectiveDate: day('2099-07-01')
     });
     await ecn.save();
-    const line = adapter.rxdb.entityManager.instantiate(BomLine, {
+    const line = adapter.rx.entityManager.instantiate(BomLine, {
       headerId: header.id,
       lineNo: 20,
       ecnInId: ecn.id
     });
     await line.save();
-    const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+    const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
       lineId: line.id,
       childItemId: child.id,
       qty: '2',

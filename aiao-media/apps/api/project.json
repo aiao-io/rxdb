@@ -49,7 +49,7 @@
       "cache": false,
       "options": {
         "cwd": "aiao-media/apps/api",
-        "command": "node --test src/*.test.ts src/backend-rxdb/backend-rxdb.test.ts && vitest run --config vitest.config.mts"
+        "command": "node --test src/*.test.ts src/backend-rx/backend-rx.test.ts && vitest run --config vitest.config.mts"
       }
     },
     "lint": {
@@ -147,12 +147,12 @@
         "command": "node --test --experimental-test-coverage --test-coverage-include=src/relay-task.ts --test-coverage-include=src/relay-task-api.ts --test-coverage-include=src/relay-credits.ts --test-coverage-include=src/platform-models.ts --test-coverage-include=src/configured-environment.ts --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 scripts/*.test.mjs test/node-runtime.test.ts test/node-server.test.ts"
       }
     },
-    "backend-rxdb-test": {
+    "backend-rx-test": {
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
         "cwd": "aiao-media/apps/api",
-        "command": "node --test src/backend-rxdb/backend-rxdb.test.ts"
+        "command": "node --test src/backend-rx/backend-rx.test.ts"
       }
     },
     "operational-test": {

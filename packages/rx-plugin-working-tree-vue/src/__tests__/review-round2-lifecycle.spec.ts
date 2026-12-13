@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
 import {
   createWorkingTreeHookStubs,
@@ -7,23 +7,23 @@ import {
   diffWith,
   statusWith
 } from '@aiao/rx-plugin-working-tree/testing';
-import { useRxDBRef, type RxDBInput } from '@aiao/rx-vue';
+import { useAiaoRxRef, type AiaoRxInput } from '@aiao/rx-vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, shallowRef, watch } from 'vue';
 import { useWorkingTree, type WorkingTreeResource } from '../index.js';
-import { createRxDBProviderHarness } from './rx-provider-harness';
+import { createAiaoRxProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const mounted = new Set<{ unmount(): void }>();
 
-const mountResource = (database: RxDBInput<RxDB>, inspect?: (tree: WorkingTreeResource) => void) => {
+const mountResource = (database: AiaoRxInput<AiaoRx>, inspect?: (tree: WorkingTreeResource) => void) => {
   let tree!: WorkingTreeResource;
   const setup = () => {
     tree = useWorkingTree();
     inspect?.(tree);
   };
-  const wrapper = mount(createRxDBProviderHarness(database, createSetupHarness(setup)));
+  const wrapper = mount(createAiaoRxProviderHarness(database, createSetupHarness(setup)));
   mounted.add(wrapper);
   const unmount = () => {
     mounted.delete(wrapper);
@@ -41,7 +41,7 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
   it('未启用能力时保留 false，不暗中 enable', async () => {
     const fixture = createWorkingTreeHookStubs();
     fixture.workingTree.isEnabled.mockResolvedValue(false);
-    const { tree } = mountResource(fixture.rxdb);
+    const { tree } = mountResource(fixture.rx);
 
     expect(tree.isEnabledState.value.phase).toBe('idle');
     await expect(tree.isEnabled()).resolves.toBe(false);
@@ -51,23 +51,23 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
   });
 
   it('缺插件时创建入口同步抛错，不伪造干净态', () => {
-    const { rxdb } = createWorkingTreeHookStubs();
-    Reflect.deleteProperty(rxdb, 'workingTree');
+    const { rx } = createWorkingTreeHookStubs();
+    Reflect.deleteProperty(rx, 'workingTree');
 
-    expect(() => mountResource(rxdb)).toThrow(/没有 workingTree 入口/);
+    expect(() => mountResource(rx)).toThrow(/没有 workingTree 入口/);
   });
 
   it('provider Ref 替换后现存 resource 仍捕获 A，新 resource 才读取 B', async () => {
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
-    const database = shallowRef<RxDB>(first.rxdb);
+    const database = shallowRef<AiaoRx>(first.rx);
     const firstPayload = statusWith(1);
     const secondPayload = { ...statusWith(2), branchId: 'branch-b' };
     first.workingTree.status.mockResolvedValue(firstPayload);
     second.workingTree.status.mockResolvedValue(secondPayload);
     const { tree: oldTree } = mountResource(database);
 
-    database.value = second.rxdb;
+    database.value = second.rx;
     await nextTick();
     await oldTree.status();
     const { tree: newTree } = mountResource(database);
@@ -83,8 +83,8 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
     const destroy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-    Object.defineProperty(first.rxdb, 'destroy', { value: destroy });
-    const database = shallowRef<RxDB>(first.rxdb);
+    Object.defineProperty(first.rx, 'destroy', { value: destroy });
+    const database = shallowRef<AiaoRx>(first.rx);
     const source = vi.fn(() => database.value);
     let tree!: WorkingTreeResource;
     const consumer = createSetupHarness(() => {
@@ -92,16 +92,16 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     });
     const readyBoundary = defineComponent({
       setup() {
-        const provided = useRxDBRef();
+        const provided = useAiaoRxRef();
         return () => (provided.value ? h(consumer) : h('span'));
       }
     });
-    const wrapper = mount(createRxDBProviderHarness(source, readyBoundary));
+    const wrapper = mount(createAiaoRxProviderHarness(source, readyBoundary));
     mounted.add(wrapper);
     await flushPromises();
     await nextTick();
 
-    database.value = second.rxdb;
+    database.value = second.rx;
     await nextTick();
     await tree.status();
     expect(source).toHaveBeenCalledTimes(1);
@@ -121,7 +121,7 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     const inspect = (tree: WorkingTreeResource) => {
       watch(tree.statusState, state => phases.push(state.phase), { flush: 'sync' });
     };
-    const { tree } = mountResource(fixture.rxdb, inspect);
+    const { tree } = mountResource(fixture.rx, inspect);
     const { status, statusState } = tree;
 
     await status();
@@ -137,8 +137,8 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
   it('同库多实例的 command state 各自所有，不共享 patch', async () => {
     const fixture = createWorkingTreeHookStubs();
     fixture.workingTree.status.mockResolvedValue(statusWith(1));
-    const { tree: first } = mountResource(fixture.rxdb);
-    const { tree: second } = mountResource(fixture.rxdb);
+    const { tree: first } = mountResource(fixture.rx);
+    const { tree: second } = mountResource(fixture.rx);
 
     await first.status();
 
@@ -155,7 +155,7 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     const diff = deferred<WorkingTreeDiff>();
     fixture.workingTree.status.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
     fixture.workingTree.diff.mockReturnValue(diff.promise);
-    const { tree } = mountResource(fixture.rxdb);
+    const { tree } = mountResource(fixture.rx);
     const oldRun = tree.status();
     const newRun = tree.status();
     const diffRun = tree.diff();
@@ -175,12 +175,12 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     const first = createWorkingTreeHookStubs();
     const second = createWorkingTreeHookStubs();
     const pending = deferred<CommitResult>();
-    const database = shallowRef<RxDB>(first.rxdb);
+    const database = shallowRef<AiaoRx>(first.rx);
     first.workingTree.commit.mockReturnValue(pending.promise);
     const { tree: oldTree } = mountResource(database);
     const running = oldTree.commit('scope 切换', { ...CREDENTIALS, authorId: 'review', operationId: 'r2-scope' });
 
-    database.value = second.rxdb;
+    database.value = second.rx;
     await nextTick();
     const { tree: newTree } = mountResource(database);
     pending.resolve({ ok: true, commitId: 'old-db-commit', changeSetCount: 1, headRevision: 3 });
@@ -203,7 +203,7 @@ describe('review-round2：working-tree Vue 生命周期取证', () => {
     const inspect = (tree: WorkingTreeResource) => {
       watch(tree.commitState, state => phases.push(state.phase), { flush: 'sync' });
     };
-    const { tree, unmount } = mountResource(fixture.rxdb, inspect);
+    const { tree, unmount } = mountResource(fixture.rx, inspect);
     await tree.diff();
     const running = tree.commit('卸载中', { ...CREDENTIALS, authorId: 'review', operationId: 'r2-unmount' });
     expect(phases).toEqual(['loading']);

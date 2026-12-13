@@ -1,5 +1,5 @@
 import type { GenerationStatus, MediaKind } from '@aiao-media/api-contracts';
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 
 @Entity({
   name: 'MediaGeneration',
@@ -18,8 +18,8 @@ export class MediaGeneration extends EntityBase {
   status!: GenerationStatus;
 }
 
-export function createMediaDatabase(): RxDB {
-  return new RxDB({
+export function createMediaDatabase(): AiaoRx {
+  return new AiaoRx({
     dbName: 'aiao-media',
     context: { userId: 'local' },
     entities: [MediaGeneration],

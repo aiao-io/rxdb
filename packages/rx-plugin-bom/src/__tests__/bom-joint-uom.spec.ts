@@ -27,7 +27,7 @@ interface FixtureOptions {
 }
 
 const makeItem = async (adapter: BomTestAdapter, fields: Partial<BomItem> = {}) => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo: crypto.randomUUID(),
     stockUom: 'kg',
     ...fields

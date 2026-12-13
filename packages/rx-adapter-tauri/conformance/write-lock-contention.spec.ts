@@ -28,7 +28,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DesktopSqliteClient, RxDBAdapterDesktopError, type DesktopHostTransport } from '../src/index.js';
+import { AiaoRxAdapterDesktopError, DesktopSqliteClient, type DesktopHostTransport } from '../src/index.js';
 import { createRustHostTransport } from './rust-host-transport.js';
 
 /** 两个会话共用的逻辑库名——本文件的全部前提。 */
@@ -136,8 +136,8 @@ describe('两个会话争同一个库的写锁', () => {
           () => undefined,
           (error: unknown) => error
         );
-        expect(failure).toBeInstanceOf(RxDBAdapterDesktopError);
-        expect((failure as RxDBAdapterDesktopError).code).toBe('database_busy');
+        expect(failure).toBeInstanceOf(AiaoRxAdapterDesktopError);
+        expect((failure as AiaoRxAdapterDesktopError).code).toBe('database_busy');
 
         await holder.execute('ROLLBACK;');
       });

@@ -1,24 +1,24 @@
-import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../RxDBError.js';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../rx-plugin.js';
+import { AiaoRxPluginAmbiguousDependencyError, AiaoRxPluginDependencyCycleError } from '../AiaoRxError.js';
+import type { AiaoRxPluginDependency, IAiaoRxPlugin } from '../rx-plugin.js';
 
-/** `plugin:*` 这一支依赖键，与 {@link RxDBPluginDependency} 的适配器两支互补。 */
-export type RxDBPluginNameDependency = `plugin:${Uncapitalize<string>}`;
+/** `plugin:*` 这一支依赖键，与 {@link AiaoRxPluginDependency} 的适配器两支互补。 */
+export type AiaoRxPluginNameDependency = `plugin:${Uncapitalize<string>}`;
 
 /**
  * 插件名 → 同名候选全集。
  *
  * @remarks
  * 值是**数组**而不是单个实例（US-015 AC#17）：重名时若只留最后一个，
- * {@link RxDBPluginAmbiguousDependencyError} 就列不出候选，而「悄悄覆盖」正是 D4 要拦的行为。
+ * {@link AiaoRxPluginAmbiguousDependencyError} 就列不出候选，而「悄悄覆盖」正是 D4 要拦的行为。
  */
-export type PluginNameIndex = ReadonlyMap<string, readonly IRxDBPlugin[]>;
+export type PluginNameIndex = ReadonlyMap<string, readonly IAiaoRxPlugin[]>;
 
 /** DFS 着色：灰=在当前路径上（回边即环），黑=整棵子图已走完。 */
 const GRAY = 1;
 const BLACK = 2;
 
-const NO_DEPENDENCIES: readonly RxDBPluginDependency[] = [];
-const NO_PROVIDERS: readonly IRxDBPlugin[] = [];
+const NO_DEPENDENCIES: readonly AiaoRxPluginDependency[] = [];
+const NO_PROVIDERS: readonly IAiaoRxPlugin[] = [];
 
 /**
  * 判断依赖键是否指向另一个插件。
@@ -27,10 +27,10 @@ const NO_PROVIDERS: readonly IRxDBPlugin[] = [];
  * @returns 是 `plugin:*` 返回 `true`；两个 `adapter:*` 返回 `false`
  *
  * @remarks
- * 用穷举而不是 `startsWith('plugin:')`：{@link RxDBPluginDependency} 是封闭联合，
+ * 用穷举而不是 `startsWith('plugin:')`：{@link AiaoRxPluginDependency} 是封闭联合，
  * 穷举能让将来新增第三类资源键在**编译期**落到这里，而前缀判断只会把它错认成插件名。
  */
-export function isPluginNameDependency(dependency: RxDBPluginDependency): dependency is RxDBPluginNameDependency {
+export function isPluginNameDependency(dependency: AiaoRxPluginDependency): dependency is AiaoRxPluginNameDependency {
   return dependency !== 'adapter:local' && dependency !== 'adapter:remote';
 }
 
@@ -40,7 +40,7 @@ export function isPluginNameDependency(dependency: RxDBPluginDependency): depend
  * @param index - 插件名索引
  * @param dependency - `plugin:*` 依赖键
  * @returns 恰好一个候选时返回该实例；一个都没有返回 `undefined`
- * @throws {@link RxDBPluginAmbiguousDependencyError} 同名候选多于一个（AC#14）
+ * @throws {@link AiaoRxPluginAmbiguousDependencyError} 同名候选多于一个（AC#14）
  *
  * @remarks
  * 「没有候选」不是错误（AC#15）：那是依赖缺失，由调度器让插件停在等待态并告警一次，
@@ -48,12 +48,12 @@ export function isPluginNameDependency(dependency: RxDBPluginDependency): depend
  */
 export function resolveUniqueProvider(
   index: PluginNameIndex,
-  dependency: RxDBPluginNameDependency
-): IRxDBPlugin | undefined {
+  dependency: AiaoRxPluginNameDependency
+): IAiaoRxPlugin | undefined {
   const candidates = index.get(dependency.slice('plugin:'.length));
   if (candidates === undefined || candidates.length === 0) return undefined;
   if (candidates.length === 1) return candidates[0];
-  throw new RxDBPluginAmbiguousDependencyError(
+  throw new AiaoRxPluginAmbiguousDependencyError(
     dependency,
     candidates.map(candidate => candidate.constructor.name)
   );
@@ -65,8 +65,8 @@ export function resolveUniqueProvider(
  * @param plugins - 全部已登记的插件，按 `use()` 顺序；重复的实例按引用去重
  * @param index - 插件名索引
  * @returns 拓扑序；逆序即拆卸序
- * @throws {@link RxDBPluginDependencyCycleError} 依赖成环（AC#16）
- * @throws {@link RxDBPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
+ * @throws {@link AiaoRxPluginDependencyCycleError} 依赖成环（AC#16）
+ * @throws {@link AiaoRxPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
  *
  * @remarks
  * 实现是 Kahn，就绪集合按**原始下标**出队，产出的是**字典序最小的拓扑序**。
@@ -93,7 +93,10 @@ export function resolveUniqueProvider(
  * 差额（`emitted` 按引用记，同一实例只出队一次），又会让拆卸路径对同一个作用域走两遍——
  * 于是一次纯粹的重复登记被报成 `search → search` 这样根本不存在的环。
  */
-export function topologicalPluginOrder(plugins: Iterable<IRxDBPlugin>, index: PluginNameIndex): readonly IRxDBPlugin[] {
+export function topologicalPluginOrder(
+  plugins: Iterable<IAiaoRxPlugin>,
+  index: PluginNameIndex
+): readonly IAiaoRxPlugin[] {
   const nodes = [...new Set(plugins)];
   const providers = resolveProviderEdges(nodes, index);
   const order = stablePluginOrder(nodes, providers);
@@ -106,15 +109,15 @@ export function topologicalPluginOrder(plugins: Iterable<IRxDBPlugin>, index: Pl
  *
  * @param plugins - 全部已登记的插件，按 `use()` 顺序
  * @param index - 插件名索引
- * @throws {@link RxDBPluginDependencyCycleError} 依赖成环（AC#16）
- * @throws {@link RxDBPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
+ * @throws {@link AiaoRxPluginDependencyCycleError} 依赖成环（AC#16）
+ * @throws {@link AiaoRxPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
  *
  * @remarks
  * 调用点在 `reconcile()` **之前**：此刻一个 `install()` 都还没发起，抛出去也不会留下半装状态。
  * 复用 {@link topologicalPluginOrder} 而不另写一套遍历——两处要拒绝的图完全相同，
  * 分成两份实现只会在其中一份漏掉某种形态时才被发现。
  */
-export function assertPluginDependencyGraph(plugins: Iterable<IRxDBPlugin>, index: PluginNameIndex): void {
+export function assertPluginDependencyGraph(plugins: Iterable<IAiaoRxPlugin>, index: PluginNameIndex): void {
   void topologicalPluginOrder(plugins, index);
 }
 
@@ -124,7 +127,7 @@ export function assertPluginDependencyGraph(plugins: Iterable<IRxDBPlugin>, inde
  * @param nodes - 全部已登记的插件，按 `use()` 顺序
  * @param index - 插件名索引
  * @returns 插件 → 它的提供方实例列表
- * @throws {@link RxDBPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
+ * @throws {@link AiaoRxPluginAmbiguousDependencyError} 被依赖的名字有多个候选（AC#14）
  *
  * @remarks
  * 只收**登记在册**的提供方：`index` 与 `nodes` 同源，理论上不会解析出外来实例，
@@ -132,13 +135,13 @@ export function assertPluginDependencyGraph(plugins: Iterable<IRxDBPlugin>, inde
  * 解析不到的依赖不留边（AC#15 的缺失走等待态，不是排序问题）。
  */
 function resolveProviderEdges(
-  nodes: readonly IRxDBPlugin[],
+  nodes: readonly IAiaoRxPlugin[],
   index: PluginNameIndex
-): ReadonlyMap<IRxDBPlugin, readonly IRxDBPlugin[]> {
+): ReadonlyMap<IAiaoRxPlugin, readonly IAiaoRxPlugin[]> {
   const registered = new Set(nodes);
-  const edges = new Map<IRxDBPlugin, IRxDBPlugin[]>();
+  const edges = new Map<IAiaoRxPlugin, IAiaoRxPlugin[]>();
   for (const node of nodes) {
-    const providers: IRxDBPlugin[] = [];
+    const providers: IAiaoRxPlugin[] = [];
     for (const dependency of node.inject ?? NO_DEPENDENCIES) {
       if (!isPluginNameDependency(dependency)) continue;
       const provider = resolveUniqueProvider(index, dependency);
@@ -162,18 +165,18 @@ function resolveProviderEdges(
  * 插件数量是个位到十位数，这点重扫的代价换一条能写进契约的确定性。
  */
 function stablePluginOrder(
-  nodes: readonly IRxDBPlugin[],
-  providers: ReadonlyMap<IRxDBPlugin, readonly IRxDBPlugin[]>
-): IRxDBPlugin[] {
-  const blocking = new Map<IRxDBPlugin, number>();
-  const dependents = new Map<IRxDBPlugin, IRxDBPlugin[]>();
+  nodes: readonly IAiaoRxPlugin[],
+  providers: ReadonlyMap<IAiaoRxPlugin, readonly IAiaoRxPlugin[]>
+): IAiaoRxPlugin[] {
+  const blocking = new Map<IAiaoRxPlugin, number>();
+  const dependents = new Map<IAiaoRxPlugin, IAiaoRxPlugin[]>();
   for (const node of nodes) {
     const incoming = providers.get(node) ?? NO_PROVIDERS;
     blocking.set(node, incoming.length);
     for (const provider of incoming) dependents.set(provider, [...(dependents.get(provider) ?? []), node]);
   }
-  const order: IRxDBPlugin[] = [];
-  const emitted = new Set<IRxDBPlugin>();
+  const order: IAiaoRxPlugin[] = [];
+  const emitted = new Set<IAiaoRxPlugin>();
   for (;;) {
     const ready = nodes.find(node => !emitted.has(node) && blocking.get(node) === 0);
     // 没有入度归零的节点了：要么排完了，要么剩下的全被环挡着（由调用方按长度判定）
@@ -201,27 +204,27 @@ function stablePluginOrder(
  * {@link topologicalPluginOrder} 里——控制流看得见，才不会被当成可选路径。
  */
 function cycleError(
-  nodes: readonly IRxDBPlugin[],
-  providers: ReadonlyMap<IRxDBPlugin, readonly IRxDBPlugin[]>,
-  emitted: ReadonlySet<IRxDBPlugin>
-): RxDBPluginDependencyCycleError {
-  const marks = new Map<IRxDBPlugin, number>();
-  const path: IRxDBPlugin[] = [];
+  nodes: readonly IAiaoRxPlugin[],
+  providers: ReadonlyMap<IAiaoRxPlugin, readonly IAiaoRxPlugin[]>,
+  emitted: ReadonlySet<IAiaoRxPlugin>
+): AiaoRxPluginDependencyCycleError {
+  const marks = new Map<IAiaoRxPlugin, number>();
+  const path: IAiaoRxPlugin[] = [];
   for (const node of nodes) {
     if (emitted.has(node)) continue;
     const found = findCycle(node, providers, marks, path);
-    if (found !== undefined) return new RxDBPluginDependencyCycleError(found);
+    if (found !== undefined) return new AiaoRxPluginDependencyCycleError(found);
   }
   /* v8 ignore next 2 -- Kahn 短出队等价于有环，这一行只是让返回类型无需可空 */
-  return new RxDBPluginDependencyCycleError(nodes.map(node => node.name));
+  return new AiaoRxPluginDependencyCycleError(nodes.map(node => node.name));
 }
 
 /** 三色 DFS：撞到灰点即回边，从路径上截出环。 */
 function findCycle(
-  plugin: IRxDBPlugin,
-  providers: ReadonlyMap<IRxDBPlugin, readonly IRxDBPlugin[]>,
-  marks: Map<IRxDBPlugin, number>,
-  path: IRxDBPlugin[]
+  plugin: IAiaoRxPlugin,
+  providers: ReadonlyMap<IAiaoRxPlugin, readonly IAiaoRxPlugin[]>,
+  marks: Map<IAiaoRxPlugin, number>,
+  path: IAiaoRxPlugin[]
 ): readonly string[] | undefined {
   const mark = marks.get(plugin);
   if (mark === BLACK) return undefined;
@@ -238,7 +241,7 @@ function findCycle(
 }
 
 /** 从当前路径截出环：`entry` 起到路径末尾，再回到 `entry`，得到 `a → b → a`。 */
-function cyclePath(path: readonly IRxDBPlugin[], entry: IRxDBPlugin): readonly string[] {
+function cyclePath(path: readonly IAiaoRxPlugin[], entry: IAiaoRxPlugin): readonly string[] {
   const start = path.indexOf(entry);
   return [...path.slice(start).map(plugin => plugin.name), entry.name];
 }

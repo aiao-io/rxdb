@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { StorageFileMeta } from './file-meta.entity.js';
 import type { StorageFilesystemFactory } from './filesystem/storage-filesystem.js';
 
@@ -17,7 +17,7 @@ export type StorageFindOptions = {
   limit?: number;
   offset?: number;
 };
-export type LocalAdapterName = Parameters<RxDB['connect']>[0];
+export type LocalAdapterName = Parameters<AiaoRx['connect']>[0];
 export type StorageMetaPatch = Pick<StorageFileMeta, 'name' | 'mimeType' | 'size' | 'opfsPath' | 'contentVersion'>;
 export type StorageFileState = { readonly backupPath: string } | null;
 export type DirectoryCopyJournal = {
@@ -27,7 +27,7 @@ export type DirectoryCopyJournal = {
 export const EMPTY_WHERE: StorageFindWhere = { combinator: 'and', rules: [] };
 
 /** Storage 插件安装选项。 */
-export interface RxDBStoragePluginOptions {
+export interface AiaoRxStoragePluginOptions {
   /** 存储根目录名；默认值为 `files`。 */
   rootDir?: string;
   /** 允许创建预览 URL 的最大字节数；默认值为 50 MiB。 */
@@ -156,7 +156,7 @@ export interface StorageFileEntry {
   meta: StorageFileMeta;
 }
 
-/** {@link RxdbFileStorage.listEntries} 返回的目录或文件条目。 */
+/** {@link AiaoRxFileStorage.listEntries} 返回的目录或文件条目。 */
 export type StorageBrowserEntry = StorageDirectoryEntry | StorageFileEntry;
 
 /**

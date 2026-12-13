@@ -1,6 +1,6 @@
 import { PropertyType, RelationKind, type EntityMetadataOptions } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import type { GeneratorContext } from '../generators/RepositoryGenerator.interface.js';
 import { RepositoryGeneratorBase } from '../generators/RepositoryGeneratorBase.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
@@ -19,7 +19,7 @@ const createEntity = (name: string, overrides: Partial<EntityMetadataOptions> = 
 });
 
 const expectCollision = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   expected: { entity: string; symbol: string; sources: readonly string[] }
 ): void => {
   let error: unknown;
@@ -38,7 +38,7 @@ const expectCollision = (
   expect(generator.project).toBeUndefined();
 };
 
-const addOwnerRelation = (generator: RxDBClientGenerator, propertyName: 'owner$' | 'ownerId'): void => {
+const addOwnerRelation = (generator: AiaoRxClientGenerator, propertyName: 'owner$' | 'ownerId'): void => {
   generator.addEntity(
     createEntity('Owner', {
       relations: [
@@ -103,7 +103,7 @@ class OverloadedRepositoryGenerator extends RepositoryGeneratorBase {
 
 describe('generated symbol collisions', () => {
   it('rejects an entity property that collides with the fixed save member', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity(
       createEntity('Task', {
         properties: [{ name: 'save', type: PropertyType.string }]
@@ -118,7 +118,7 @@ describe('generated symbol collisions', () => {
   });
 
   it.each(['ownerId', 'owner$'] as const)('rejects property %s colliding with relation owner output', propertyName => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addOwnerRelation(generator, propertyName);
 
     expectCollision(generator, {
@@ -129,7 +129,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects keyValue properties whose generated interface names collide', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity(
       createEntity('Config', {
         properties: [
@@ -155,7 +155,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects case-insensitive split output file collisions', () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity(createEntity('User'));
     generator.addEntity(createEntity('user'));
 
@@ -167,7 +167,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects exported type collisions across split files', () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity(createEntity('Task'));
     generator.addEntity(createEntity('TaskInitData'));
 
@@ -179,7 +179,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects a public entity and namespace that emit the same AiaoRX member', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity(createEntity('Tenant'));
     generator.addEntity(createEntity('User', { namespace: 'Tenant' as Lowercase<string> }));
 
@@ -197,7 +197,7 @@ describe('generated symbol collisions', () => {
     ['UUID', 'fixed AiaoRX import "UUID"'],
     ['Observable', 'fixed RxJS import "Observable"']
   ] as const)('rejects entity %s colliding with a fixed declaration import', (name, importSource) => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity(createEntity(name));
 
     expectCollision(generator, {
@@ -211,7 +211,7 @@ describe('generated symbol collisions', () => {
   it.each(['EntityBase', 'ENTITY_STATIC_TYPES'] as const)(
     'rejects entity %s colliding with an always-emitted declaration import',
     name => {
-      const generator = new RxDBClientGenerator();
+      const generator = new AiaoRxClientGenerator();
       generator.addEntity(createEntity(name, { extends: [] }));
 
       expectCollision(generator, {
@@ -226,7 +226,7 @@ describe('generated symbol collisions', () => {
   it.each([false, true])(
     'rejects an entity binding that shadows its runtime base class import (splitFiles=%s)',
     splitFiles => {
-      const generator = new RxDBClientGenerator({ splitFiles });
+      const generator = new AiaoRxClientGenerator({ splitFiles });
       generator.addEntity(createEntity('EntityBase'));
 
       expectCollision(generator, {
@@ -238,7 +238,7 @@ describe('generated symbol collisions', () => {
   );
 
   it('rejects a plugin entity named after the plugin base class it extends', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
     generator.addEntity(createEntity(GEO_ENTITY_BASE, { repository: GEO_REPOSITORY, extends: [GEO_ENTITY_BASE] }));
 
@@ -250,7 +250,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects an entity named after another entity runtime base class in the shared index', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
     generator.addEntity(createEntity('Place', { repository: GEO_REPOSITORY, extends: [GEO_ENTITY_BASE] }));
     generator.addEntity(createEntity(GEO_ENTITY_BASE));
@@ -263,7 +263,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('rejects a plugin entity colliding with its declared entity interface import', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
     generator.addEntity(createEntity('IGeoEntity', { repository: GEO_REPOSITORY, extends: [GEO_ENTITY_BASE] }));
 
@@ -275,7 +275,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('allows a plain entity named after a plugin entity interface', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
     generator.addEntity(createEntity('IGeoEntity'));
 
@@ -283,7 +283,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('includes repository plugin members in collision validation', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new ConflictingRepositoryGenerator());
     generator.addEntity(createEntity('Task', { repository: 'ConflictingRepository' }));
 
@@ -295,7 +295,7 @@ describe('generated symbol collisions', () => {
   });
 
   it('allows legal method overloads emitted by a repository plugin', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new OverloadedRepositoryGenerator());
     generator.addEntity(createEntity('Task', { repository: 'OverloadedRepository' }));
 

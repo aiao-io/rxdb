@@ -4,11 +4,16 @@
  */
 
 import { BehaviorSubject, defer, distinctUntilChanged, of, shareReplay, switchMap } from 'rxjs';
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import { ENTITY_MANAGER } from '../rx.private.js';
 import type { EntityManager } from './entity-manager.js';
-import { EntityType, RelationEntitiesObservable, RelationEntityObservable, RxDBEntityId } from './entity.interface.js';
+import {
+  AiaoRxEntityId,
+  EntityType,
+  RelationEntitiesObservable,
+  RelationEntityObservable
+} from './entity.interface.js';
 import { setSafeObjectKey } from './entity.utils.js';
 import { EntityRelationMetadata, RelationKind } from './metadata-options.interface.js';
 import { RelationObservableEntry } from './relation-cache.js';
@@ -24,11 +29,11 @@ import { RelationObservableEntry } from './relation-cache.js';
  * 4. 将关系属性添加到实体类型的原型上
  */
 export default (relation: EntityRelationMetadata, EntityType: EntityType, manager: EntityManager) => {
-  const mappedRelationEntityType = manager.rxdb.schemaManager.getEntityType(
+  const mappedRelationEntityType = manager.rx.schemaManager.getEntityType(
     relation.mappedEntity,
     relation.mappedNamespace
   );
-  if (!mappedRelationEntityType) throw new RxDBError(`mapped entity not found: ${relation.mappedEntity}`);
+  if (!mappedRelationEntityType) throw new AiaoRxError(`mapped entity not found: ${relation.mappedEntity}`);
 
   const relationPropertyIdName = relation.name + 'Id';
   const relationPropertyName = relation.name + '$';
@@ -51,7 +56,7 @@ export default (relation: EntityRelationMetadata, EntityType: EntityType, manage
         const self = this as InstanceType<EntityType>;
         const selfStatus = getEntityStatus(self);
 
-        const relationPropertyIdSub = new BehaviorSubject<RxDBEntityId | null>(self[relationPropertyIdName]);
+        const relationPropertyIdSub = new BehaviorSubject<AiaoRxEntityId | null>(self[relationPropertyIdName]);
 
         const observable = relationPropertyIdSub.asObservable().pipe(
           // Proxy 外键直写会同步调用 syncForeignKeyId，可能与下面 set()/remove() 自身的
@@ -92,7 +97,7 @@ export default (relation: EntityRelationMetadata, EntityType: EntityType, manage
         return {
           observable: Object.freeze(observable),
           // Proxy 外键直写（bypass set()）时用来回灌 BehaviorSubject，见 proxy.ts
-          syncForeignKeyId: (id: RxDBEntityId | null) => relationPropertyIdSub.next(id)
+          syncForeignKeyId: (id: AiaoRxEntityId | null) => relationPropertyIdSub.next(id)
         };
       };
       break;
@@ -169,8 +174,8 @@ export default (relation: EntityRelationMetadata, EntityType: EntityType, manage
         const mappedPropertyIdName = relation.name + 'Id';
         const junctionMetadata = relation.junctionEntityType && getEntityMetadata(relation.junctionEntityType);
         const JunctionEntityType =
-          junctionMetadata && em.rxdb.schemaManager.getEntityType(junctionMetadata.name, junctionMetadata.namespace);
-        if (!JunctionEntityType) throw new RxDBError('junction entity not found');
+          junctionMetadata && em.rx.schemaManager.getEntityType(junctionMetadata.name, junctionMetadata.namespace);
+        if (!JunctionEntityType) throw new AiaoRxError('junction entity not found');
 
         const observable = defer(
           () =>
@@ -247,7 +252,7 @@ export default (relation: EntityRelationMetadata, EntityType: EntityType, manage
       // 首次被访问才在 buildRelationEntry!.call(this) 处抛出无上下文的 TypeError，此处改为
       // 在安装关系属性前就地 fail fast，并带上具体的非法 kind 值。cast 回具名类型只是为了
       // 在这个刻意保留的运行时兜底分支里取到 .kind，不改变上面 4 个 case 的穷尽性检查
-      throw new RxDBError(`unsupported relation kind: ${(relation as EntityRelationMetadata).kind}`);
+      throw new AiaoRxError(`unsupported relation kind: ${(relation as EntityRelationMetadata).kind}`);
   }
 
   /**
@@ -284,7 +289,7 @@ export default (relation: EntityRelationMetadata, EntityType: EntityType, manage
  * @param installer - 在原型上装这批访问器的那个 EntityManager
  * @returns 归属的 EntityManager 与对端实体类
  *
- * @throws RxDBError 对端实体未在该实例注册时抛出。
+ * @throws AiaoRxError 对端实体未在该实例注册时抛出。
  *
  * @remarks
  * `?? installer` **不是兜底**：这是两个都正确的来源二选一。实例自带的
@@ -297,7 +302,7 @@ const getRelationContext = (
   installer: EntityManager
 ) => {
   const em = (entity as unknown as { [ENTITY_MANAGER]?: EntityManager })[ENTITY_MANAGER] ?? installer;
-  const MappedRelationEntityType = em.rxdb.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
-  if (!MappedRelationEntityType) throw new RxDBError(`mapped entity not found: ${relation.mappedEntity}`);
+  const MappedRelationEntityType = em.rx.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
+  if (!MappedRelationEntityType) throw new AiaoRxError(`mapped entity not found: ${relation.mappedEntity}`);
   return { em, MappedRelationEntityType };
 };

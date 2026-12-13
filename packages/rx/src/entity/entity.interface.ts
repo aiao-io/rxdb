@@ -1,7 +1,7 @@
 /**
  * @fileoverview 实体接口定义文件
  *
- * 本文件集中定义 RxDB 实体的**类型层契约**，是整个实体子模块（装饰器、状态机、
+ * 本文件集中定义 AiaoRx 实体的**类型层契约**，是整个实体子模块（装饰器、状态机、
  * 元数据、代理、关系缓存等）的根。设计要点：
  *
  * - **`EntityType` = 类构造器 + 静态类型槽**：通过 `IEntityStaticType[ENTITY_STATIC_TYPES]`
@@ -53,14 +53,14 @@ type DeclaredEntityStaticType<T extends IEntityStaticType, K extends PropertyKey
   : never;
 
 /**
- * RxDB 实体主键的公共运行时类型。
+ * AiaoRx 实体主键的公共运行时类型。
  *
  * `bigint` 主键必须位于有符号 64 位范围内，并仅由支持该类型的本地 adapter
  * 持久化。binary 不允许作为主键。
  */
-export type RxDBEntityId = string | number | bigint;
+export type AiaoRxEntityId = string | number | bigint;
 
-type DerivedEntityId<T extends EntityType> = Exclude<(InstanceType<T> & { id?: RxDBEntityId })['id'], undefined>;
+type DerivedEntityId<T extends EntityType> = Exclude<(InstanceType<T> & { id?: AiaoRxEntityId })['id'], undefined>;
 
 type DerivedEntityStaticType<T extends EntityType, K extends PropertyKey> =
   K extends 'idType' | 'getOptions' ? DerivedEntityId<T>
@@ -165,7 +165,7 @@ export interface IEntity {
   /**
    * id
    */
-  id: RxDBEntityId;
+  id: AiaoRxEntityId;
 
   /**
    * 创建时间

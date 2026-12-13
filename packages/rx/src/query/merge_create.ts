@@ -2,7 +2,7 @@ import { EntityType } from '../entity/entity.interface.js';
 import { FindAllOptions, FindByCursorOptions, FindOptions } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalCreatedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalCreatedEventData } from '../rx-events.js';
 import { query_need_refresh_create } from './need_refresh_create.js';
 import { calculateOrderBy, isEntityMatchWhere } from './query-matching.utils.js';
 import { isStaleEntityEvent } from './stale-event.utils.js';
@@ -60,7 +60,7 @@ const clip_to_window = <T extends { id: unknown }>(
 /**
  * JS 增量更新查询结果
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalCreatedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalCreatedEventData<T>[]) => {
   const where = (task.options as FindOptions<T>).where;
   const match_data = data.filter(e => !where || isEntityMatchWhere(e.patch, where));
   if (match_data.length === 0) return;
@@ -199,7 +199,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
  * @param task 查询任务
  * @param entities 创建的实体事件数据
  */
-export default <T extends EntityType>(task: QueryTask<T>, entities: RxDBEntityLocalCreatedEventData<T>[]) => {
+export default <T extends EntityType>(task: QueryTask<T>, entities: AiaoRxEntityLocalCreatedEventData<T>[]) => {
   // 首个权威结果尚未落地时不做增量：此刻没有可增量的基线，把事件负载直接当成第一个结果
   // 等于凭空捏造一次查询答案。而 CREATE 事件是可以任意迟到的——变更投递按批次 flush
   // （见 sqlite 后端的批处理），一条创建事件完全可能在实体被级联删除、或在分支切走之后才送达。
@@ -220,7 +220,7 @@ export default <T extends EntityType>(task: QueryTask<T>, entities: RxDBEntityLo
   // 缓存中的**新**实例，而结果集里仍是**旧**的成员关系，二者拼出来的是一个从未存在过的
   // 中间态（树查询上表现为旧祖先链与新祖先链的并集）。此时交回 SQL 重算，
   // 而不是拿陈旧负载硬算。
-  if (entities.some(event => isStaleEntityEvent(task.rxdb, event))) {
+  if (entities.some(event => isStaleEntityEvent(task.rx, event))) {
     task.refresh();
     return;
   }

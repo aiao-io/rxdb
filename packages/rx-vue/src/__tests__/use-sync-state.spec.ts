@@ -11,15 +11,15 @@
  * 是不是库当前的同步状态」，断言方法被调用过只能证明有人喊了一声。`state$` 外面再包一层
  * 是为了让「退订」这件事可断言 —— hub 自己没有暴露订阅数。
  */
-import { RxDB, SyncStateHub, type SyncState } from '@aiao/rx';
+import { AiaoRx, SyncStateHub, type SyncState } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
-import { type RxDBInput } from '../rx-vue';
+import { type AiaoRxInput } from '../rx-vue';
 import { useSyncState, type SyncStateResource } from '../use-sync-state';
-import { createRxDBProviderHarness } from './rx-provider-harness';
+import { createAiaoRxProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const createFixture = () => {
@@ -32,24 +32,24 @@ const createFixture = () => {
       inner.unsubscribe();
     };
   });
-  const rxdb = {
+  const rx = {
     syncState: {
       state$,
       get snapshot(): SyncState {
         return hub.snapshot;
       }
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  return { hub, rxdb, teardown };
+  return { hub, rx, teardown };
 };
 
 /** 在 provider 子树的 setup 里调用 hook，把返回值取出来供断言 */
-const mountWithProvider = (rxdb: RxDBInput<RxDB>) => {
+const mountWithProvider = (rx: AiaoRxInput<AiaoRx>) => {
   let state!: SyncStateResource;
   const wrapper = mount(
-    createRxDBProviderHarness(
-      rxdb,
+    createAiaoRxProviderHarness(
+      rx,
       createSetupHarness(() => (state = useSyncState()))
     )
   );
@@ -58,11 +58,11 @@ const mountWithProvider = (rxdb: RxDBInput<RxDB>) => {
 
 describe('useSyncState', () => {
   it('初值就是库当前的同步快照', () => {
-    const { hub, rxdb } = createFixture();
+    const { hub, rx } = createFixture();
     hub.reportOutboxCount(2);
     hub.reportConflict({ namespace: 'public', entity: 'Recipe', entityId: 'r-1', winner: 'remote' });
 
-    const state = mountWithProvider(rxdb).state();
+    const state = mountWithProvider(rx).state();
 
     expect(state.online.value).toBe(true);
     expect(state.pendingCount.value).toBe(2);
@@ -72,8 +72,8 @@ describe('useSyncState', () => {
   });
 
   it('离线写入队后待推数跟着涨', () => {
-    const { hub, rxdb } = createFixture();
-    const state = mountWithProvider(rxdb).state();
+    const { hub, rx } = createFixture();
+    const state = mountWithProvider(rx).state();
     expect(state.pendingCount.value).toBe(0);
 
     hub.reportOfflineWrite();
@@ -82,8 +82,8 @@ describe('useSyncState', () => {
   });
 
   it('一轮回推期间 syncing 为真，收尾后复位', () => {
-    const { hub, rxdb } = createFixture();
-    const state = mountWithProvider(rxdb).state();
+    const { hub, rx } = createFixture();
+    const state = mountWithProvider(rx).state();
 
     hub.beginRound();
     expect(state.syncing.value).toBe(true);
@@ -93,8 +93,8 @@ describe('useSyncState', () => {
   });
 
   it('回推失败落在 lastError，成功一轮后清空', () => {
-    const { hub, rxdb } = createFixture();
-    const state = mountWithProvider(rxdb).state();
+    const { hub, rx } = createFixture();
+    const state = mountWithProvider(rx).state();
     const failure = new Error('remote unreachable');
 
     hub.reportError(failure);
@@ -106,8 +106,8 @@ describe('useSyncState', () => {
 
   // 冲突是历史事实，不该被后续的成功抹掉 —— 用户需要知道自己离线时的改动被判负过
   it('冲突判定留在 lastConflict，不被后续成功清空', () => {
-    const { hub, rxdb } = createFixture();
-    const state = mountWithProvider(rxdb).state();
+    const { hub, rx } = createFixture();
+    const state = mountWithProvider(rx).state();
 
     hub.reportConflict({ namespace: 'public', entity: 'Recipe', entityId: 'r-2', winner: 'remote' });
     hub.reportSuccess();
@@ -117,8 +117,8 @@ describe('useSyncState', () => {
 
   // US-218 AC#16：被拒列表是历史事实，与 lastConflict 同理不被后续成功清空；下一轮有被拒时整体替换
   it('被拒列表读到 hub 上报的同一引用，成功一轮仍保留，再上报整体替换', () => {
-    const { hub, rxdb } = createFixture();
-    const state = mountWithProvider(rxdb).state();
+    const { hub, rx } = createFixture();
+    const state = mountWithProvider(rx).state();
     expect(state.lastRejections.value).toEqual([]);
 
     hub.reportRejections(SYNC_REJECTIONS_FIXTURE);
@@ -131,18 +131,18 @@ describe('useSyncState', () => {
     expect(state.lastRejections.value).toBe(SYNC_REJECTIONS_NEXT_ROUND_FIXTURE);
   });
 
-  // RV-01a1bb2cb3a0：provideRxDB 收调用方持有的 Ref，换库后面板必须跟随新库，
+  // RV-01a1bb2cb3a0：provideAiaoRx 收调用方持有的 Ref，换库后面板必须跟随新库，
   // 旧库的后续变化不能再改面板，旧订阅当场释放而不是拖到卸载。React 侧随 provider 重新取 hub
   it('provider 的数据库 Ref 换库后跟随新库，旧库后续变化不再影响面板', () => {
     const first = createFixture();
     const second = createFixture();
     first.hub.reportOutboxCount(1);
     second.hub.reportOutboxCount(20);
-    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
+    const databaseRef = shallowRef<AiaoRx | undefined>(first.rx);
     const { state, wrapper } = mountWithProvider(databaseRef);
     expect(state().pendingCount.value).toBe(1);
 
-    databaseRef.value = second.rxdb;
+    databaseRef.value = second.rx;
 
     expect(state().pendingCount.value).toBe(20);
     expect(first.teardown).toHaveBeenCalledTimes(1);
@@ -158,11 +158,11 @@ describe('useSyncState', () => {
     const first = createFixture();
     const second = createFixture();
     second.hub.reportOutboxCount(3);
-    const databaseRef = shallowRef<RxDB | undefined>(first.rxdb);
+    const databaseRef = shallowRef<AiaoRx | undefined>(first.rx);
     const { state } = mountWithProvider(databaseRef);
 
     databaseRef.value = undefined;
-    databaseRef.value = second.rxdb;
+    databaseRef.value = second.rx;
 
     expect(state().pendingCount.value).toBe(3);
     expect(first.teardown).toHaveBeenCalledTimes(1);
@@ -171,8 +171,8 @@ describe('useSyncState', () => {
   });
 
   it('作用域销毁时退订上游', () => {
-    const { rxdb, teardown } = createFixture();
-    const { wrapper } = mountWithProvider(rxdb);
+    const { rx, teardown } = createFixture();
+    const { wrapper } = mountWithProvider(rx);
     expect(teardown).not.toHaveBeenCalled();
 
     wrapper.unmount();

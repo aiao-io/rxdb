@@ -1,5 +1,5 @@
 import type { ModelOp } from '@aiao-model-design/model-ops';
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -74,8 +74,8 @@ const linkShop: ModelOp[] = [
   { op: 'addIndex', entityId: ORDER, index: { id: I_CODE, propertyIds: [P_CODE], isUnique: true } }
 ];
 
-describe('智能体操作写入与模型快照（真实 RxDB）', () => {
-  let rxdb: RxDB;
+describe('智能体操作写入与模型快照（真实 AiaoRx）', () => {
+  let rx: AiaoRx;
   let dispose: () => Promise<void>;
   let designId: string;
 
@@ -90,7 +90,7 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
       ChatMessage,
       AgentConversation
     ]);
-    rxdb = testDatabase.database;
+    rx = testDatabase.database;
     dispose = testDatabase.dispose;
     const design = new ModelDesign({ name: 'design', namespace: 'public' });
     await design.save();
@@ -102,8 +102,8 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('按操作里的 ID 建实体、属性、成对关系与索引，快照原样读回', async () => {
-    await writeModelOps(rxdb, designId, createShop);
-    await writeModelOps(rxdb, designId, linkShop);
+    await writeModelOps(rx, designId, createShop);
+    await writeModelOps(rx, designId, linkShop);
 
     const snapshot = await loadModelSnapshot(designId);
     expect(snapshot.entities.map(entity => entity.id)).toEqual([CUSTOMER, ORDER]);
@@ -128,8 +128,8 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('修改实体与属性', async () => {
-    await writeModelOps(rxdb, designId, createShop);
-    await writeModelOps(rxdb, designId, [
+    await writeModelOps(rx, designId, createShop);
+    await writeModelOps(rx, designId, [
       { op: 'updateEntity', entityId: ORDER, changes: { name: 'PurchaseOrder', entityNamespace: 'shop' } },
       {
         op: 'updateProperty',
@@ -144,9 +144,9 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('删除实体时子对象级联删除，指向它的关系按操作删除', async () => {
-    await writeModelOps(rxdb, designId, createShop);
-    await writeModelOps(rxdb, designId, linkShop);
-    await writeModelOps(rxdb, designId, [
+    await writeModelOps(rx, designId, createShop);
+    await writeModelOps(rx, designId, linkShop);
+    await writeModelOps(rx, designId, [
       { op: 'removeRelation', entityId: CUSTOMER, relationId: R_ORDERS },
       { op: 'removeRelation', entityId: ORDER, relationId: R_CUSTOMER },
       { op: 'removeEntity', entityId: ORDER }
@@ -162,9 +162,9 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('先删索引再删属性', async () => {
-    await writeModelOps(rxdb, designId, createShop);
-    await writeModelOps(rxdb, designId, linkShop);
-    await writeModelOps(rxdb, designId, [
+    await writeModelOps(rx, designId, createShop);
+    await writeModelOps(rx, designId, linkShop);
+    await writeModelOps(rx, designId, [
       { op: 'removeIndex', entityId: ORDER, indexId: I_CODE },
       { op: 'removeProperty', entityId: ORDER, propertyId: P_CODE }
     ]);
@@ -174,9 +174,9 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('批次里有一条找不到目标时整批都不写入', async () => {
-    await writeModelOps(rxdb, designId, createShop);
+    await writeModelOps(rx, designId, createShop);
     await expect(
-      writeModelOps(rxdb, designId, [
+      writeModelOps(rx, designId, [
         { op: 'addEntity', entity: { id: TAG, name: 'Tag', displayName: null, entityNamespace: null } },
         { op: 'updateEntity', entityId: GHOST, changes: { name: 'Ghost' } }
       ])
@@ -185,7 +185,7 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('快照只取本设计的实体与顶层属性', async () => {
-    await writeModelOps(rxdb, designId, createShop);
+    await writeModelOps(rx, designId, createShop);
     const other = new ModelDesign({ name: 'other', namespace: 'public' });
     await other.save();
     await new DesignEntity({ name: 'Elsewhere', modelDesignId: other.id }).save();
@@ -198,7 +198,7 @@ describe('智能体操作写入与模型快照（真实 RxDB）', () => {
   });
 
   it('关系类型不合规时说明是哪条关系', async () => {
-    await writeModelOps(rxdb, designId, createShop);
+    await writeModelOps(rx, designId, createShop);
     await new DesignRelation({ name: 'legacy', relationKind: 'HAS_MANY', designEntityId: ORDER }).save();
     await expect(loadModelSnapshot(designId)).rejects.toThrow(/Order\.legacy.*HAS_MANY/);
   });

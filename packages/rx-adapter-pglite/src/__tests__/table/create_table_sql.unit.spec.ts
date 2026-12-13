@@ -1,16 +1,16 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   transitionMetadata,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import create_table_sql from '../../table/create_table_sql.js';
 
 @Entity({
@@ -85,13 +85,13 @@ class CtsParent extends EntityBase {}
 class CtsChild extends EntityBase {}
 
 const makeAdapter = () => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `pglite-create-table-unit-${Date.now()}`,
     entities: [CtsParent, CtsChild],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
-  return new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' })).init();
+  return new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 };
 
 describe('create_table_sql pure unit edges', () => {
@@ -156,9 +156,9 @@ describe('create_table_sql pure unit edges', () => {
     const metadata = Object.create(base) as typeof base;
     Object.defineProperty(metadata, 'relationMap', { value: relationMap, enumerable: true });
 
-    const original = adapter.rxdb.schemaManager.getEntityMetadata.bind(adapter.rxdb.schemaManager);
+    const original = adapter.rx.schemaManager.getEntityMetadata.bind(adapter.rx.schemaManager);
     let ghostCalls = 0;
-    adapter.rxdb.schemaManager.getEntityMetadata = ((name: string, ns: string) => {
+    adapter.rx.schemaManager.getEntityMetadata = ((name: string, ns: string) => {
       if (name === 'GhostEntity') {
         ghostCalls += 1;
         if (ghostCalls === 1) throw new Error('missing');
@@ -170,7 +170,7 @@ describe('create_table_sql pure unit edges', () => {
     try {
       expect(() => create_table_sql(adapter, metadata, WorktreeTableSet.MAIN)).toThrow('missing');
     } finally {
-      adapter.rxdb.schemaManager.getEntityMetadata = original;
+      adapter.rx.schemaManager.getEntityMetadata = original;
     }
   });
 

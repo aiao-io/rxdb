@@ -3,15 +3,15 @@
  * 树形实体接口定义
  * 扩展基础实体接口,添加父子关系支持
  */
-import { IEntity, IEntityStaticType, RxDBEntityId, SortOrderKey } from '@aiao/rx';
+import { AiaoRxEntityId, IEntity, IEntityStaticType, SortOrderKey } from '@aiao/rx';
 
 export interface ITreeEntity extends IEntity {
   /**
-   * 父节点主键。与 {@link IEntity.id} 同属 {@link RxDBEntityId} 域 ——
+   * 父节点主键。与 {@link IEntity.id} 同属 {@link AiaoRxEntityId} 域 ——
    * 一棵树的 `parentId` 指向的正是另一个节点的 `id`，两者必须允许同样的类型
    * （`string | number | bigint`），否则数值主键的树在类型层根本无法表达。
    */
-  parentId?: RxDBEntityId | null;
+  parentId?: AiaoRxEntityId | null;
   /**
    * 是否有子节点。由 `TreeAdjacencyListEntityBase` 的计算属性自动填充，应用层只读。
    * 未启用 `features.tree.hasChildren` 的实体此字段为 `null`。

@@ -12,7 +12,7 @@ import {
   FindOptions
 } from '../repository/query-options.interface.js';
 import { RX_CHANGE_CODEC_VERSION } from './change-codec.js';
-import { RxDBMigrationOrderByField, RxDBMigrationRuleGroup, RxDBMigrationStaticTypes } from './types.js';
+import { AiaoRxMigrationOrderByField, AiaoRxMigrationRuleGroup, AiaoRxMigrationStaticTypes } from './types.js';
 
 /**
  * 系统表结构版本
@@ -29,19 +29,19 @@ import { RxDBMigrationOrderByField, RxDBMigrationRuleGroup, RxDBMigrationStaticT
  * 不 bump 就只能留下「除了那批库之外都正确」的洞。
  *
  * 6 **不带任何 DDL**，它只是把边界挪了位置。两个适配器的 `migrateSystemSchema()` 是一整块
- * 幂等修复、只由 `isCurrentRxDBSystemVersion()` 把门，于是停在 4 的库补出 `activeKey`、
+ * 幂等修复、只由 `isCurrentAiaoRxSystemVersion()` 把门，于是停在 4 的库补出 `activeKey`、
  * 停在 5 的库空转一趟，两者都被重新标成 6，适配器一行都不用改。**不复用 4 或 5 改语义**：
  * 水位号是升级路径唯一的触发条件，把 4 重新定义成别的意思会让已经标成 4 的那批库被静默误读，
  * 而误读不产生任何编译错误。
  *
- * 7：`RxDBChange` 补可空列 `rejectedAt`、`rejection`（US-218 阶段 B，推送回执落库）。两个适配器的
+ * 7：`AiaoRxChange` 补可空列 `rejectedAt`、`rejection`（US-218 阶段 B，推送回执落库）。两个适配器的
  * `migrateSystemSchema()` 先探列再 `ADD COLUMN`，列已在就跳过，所以「列已在、水位线仍停在 6」的库
  * 重跑一趟也不报错；旧行两列都是 `null`，不回填——它们要么已推送成功、要么还在待推，都不是被拒的。
  *
- * 8：`RxDBChange.tableSetSuffix` 固定写入时的物理表集来源；主表集与旧日志为 `null`。
+ * 8：`AiaoRxChange.tableSetSuffix` 固定写入时的物理表集来源；主表集与旧日志为 `null`。
  * 两个适配器先补列再重建主表与影子表触发器，事件不再依赖分支此刻的持有关系。
  *
- * 9：`RxDBSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
+ * 9：`AiaoRxSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
  * 开发机上已经标成 8 的库不会再走升级路径，复用 8 会让它们缺这一列。旧行为 `null`，首次同步时绑定。
  *
  * 有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表
@@ -50,7 +50,7 @@ import { RxDBMigrationOrderByField, RxDBMigrationRuleGroup, RxDBMigrationStaticT
  * 不为它单开迁移是因为这批库只存在于开发机上：epic-006 从未发布过。
  *
  * **改这个常量是一次单向操作**：bump 之后旧版本客户端打开该库会按
- * {@link UnsupportedRxDBSystemVersionError} 拒绝。这不是新增的危险面（2→3 同样如此），
+ * {@link UnsupportedAiaoRxSystemVersionError} 拒绝。这不是新增的危险面（2→3 同样如此），
  * 但每次 bump 都必须进发布说明。
  *
  * 常量停在旧值不会让任何一处编译失败——水位线是模板字符串拼出来的，会安静地跟着停住，
@@ -70,8 +70,8 @@ export const RX_SYSTEM_SCHEMA_VERSION = 9 as const;
  * 不存在「DDL 成功但版本没记上」的中间态。
  *
  * 代价是这个前缀落在了用户迁移的命名空间里：双下划线包裹是为了不与用户迁移名相撞。
- * {@link getRxDBSystemVersionState} 按 `startsWith` 认它，所以**前缀一旦发布就不能改**——
- * 改了等于既有库的水位行集体失踪，{@link isCurrentRxDBSystemVersion} 会把一个已经是最新的库
+ * {@link getAiaoRxSystemVersionState} 按 `startsWith` 认它，所以**前缀一旦发布就不能改**——
+ * 改了等于既有库的水位行集体失踪，{@link isCurrentAiaoRxSystemVersion} 会把一个已经是最新的库
  * 判成需要迁移，并在补记时撞上唯一索引。
  */
 export const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rxdb_system_schema__:' as const;
@@ -83,7 +83,7 @@ export const RX_SYSTEM_SCHEMA_WATERMARK_PREFIX = '__rxdb_system_schema__:' as co
  * 与 {@link RX_SYSTEM_SCHEMA_WATERMARK_PREFIX} 同一套机制、同一条「发布后不可改」的约束，
  * 但两个号**必须各占一行**：codec 版本管的是 `rxdb_change` 里已落盘负载的解码方式，
  * 没有迁移阶梯（旧客户端读不懂新负载，只能升客户端）；schema 版本管的是表结构，落后可补。
- * 合成一行就没法让 {@link UnsupportedRxDBSystemVersionError} 回答「该升客户端还是该跑迁移」。
+ * 合成一行就没法让 {@link UnsupportedAiaoRxSystemVersionError} 回答「该升客户端还是该跑迁移」。
  */
 export const RX_CHANGE_CODEC_WATERMARK_PREFIX = '__rxdb_change_codec__:' as const;
 
@@ -109,11 +109,11 @@ export const RX_CHANGE_CODEC_WATERMARK = `${RX_CHANGE_CODEC_WATERMARK_PREFIX}${R
  *
  * @remarks
  * 全新库读到的是 `{ schemaVersion: 0, codecVersion: 0 }`——**0 表示「没有水位行」而不是「版本 0」**，
- * 因为水位号从 1 起编（{@link getRxDBSystemVersionState} 拒绝 `0` 前缀的编码）。于是
- * 「未初始化」和「落后」在下游是同一条路径：都不满足 {@link isCurrentRxDBSystemVersion}，
+ * 因为水位号从 1 起编（{@link getAiaoRxSystemVersionState} 拒绝 `0` 前缀的编码）。于是
+ * 「未初始化」和「落后」在下游是同一条路径：都不满足 {@link isCurrentAiaoRxSystemVersion}，
  * 都走那一整块幂等的 `migrateSystemSchema()`。
  */
-export interface RxDBSystemVersionState {
+export interface AiaoRxSystemVersionState {
   /** 系统表结构版本，`0` 表示库里还没有水位行 */
   schemaVersion: number;
 
@@ -130,9 +130,9 @@ export interface RxDBSystemVersionState {
  *
  * 这里曾经还有 `'commit protocol' | 'commit graph schema'` 两支，随 epic-006 抽包一并移出：
  * 核心不再认识提交概念，把它们留在一个封闭联合里等于核心替插件枚举号名。插件自己的号改走
- * {@link RxDBCapabilityVersionKind}。
+ * {@link AiaoRxCapabilityVersionKind}。
  */
-export type RxDBSystemVersionKind = 'system schema' | 'change codec';
+export type AiaoRxSystemVersionKind = 'system schema' | 'change codec';
 
 /**
  * 版本不匹配时报给用户的「哪个号」——**插件能力自己的**。
@@ -142,11 +142,11 @@ export type RxDBSystemVersionKind = 'system schema' | 'change codec';
  * 而它的号名核心不可能预先枚举。于是这里不枚举号名，只多要一样东西——**归属哪个能力**。
  *
  * 要它是因为号名单独拿出来没有归属：用户同时装着几个插件时，一句「commit protocol 版本不对」
- * 指不回该升哪个包。带上能力名就和 `capability-watermark.ts` 里 `RxDBCapabilityClaim` 的归因、
+ * 指不回该升哪个包。带上能力名就和 `capability-watermark.ts` 里 `AiaoRxCapabilityClaim` 的归因、
  * 以及「未认领能力守卫」报的那个名字对上了，三处口径一致。
  */
-export interface RxDBCapabilityVersionKind {
-  /** 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值 */
+export interface AiaoRxCapabilityVersionKind {
+  /** 能力名，与贡献它的插件的 `IAiaoRxPlugin.name` 同值 */
   readonly capability: string;
 
   /** 该能力内部的号名，如 `'commit protocol'`；原样渲染进错误消息 */
@@ -161,19 +161,19 @@ export interface RxDBCapabilityVersionKind {
  * 因为迁移阶梯只朝一个方向铺——新客户端认得怎么把旧库补上来，旧客户端不可能认得未来的表结构，
  * 让它继续读写等于按一份自己读不懂的 schema 写数据。
  *
- * 除了水位比较，{@link getRxDBSystemVersionState} 在**水位行本身畸形**时也抛它
+ * 除了水位比较，{@link getAiaoRxSystemVersionState} 在**水位行本身畸形**时也抛它
  * （版本段不是正整数、或超出安全整数范围），同样是 fail-closed：一行认不出来的水位
  * 说明这个库不是本实现写的，猜不得。
  *
- * `kind` 收两种形态：核心自己的两个号传字符串（见 {@link RxDBSystemVersionKind}），
- * 插件能力的号传 {@link RxDBCapabilityVersionKind} 以便消息里带上该升哪个包。
+ * `kind` 收两种形态：核心自己的两个号传字符串（见 {@link AiaoRxSystemVersionKind}），
+ * 插件能力的号传 {@link AiaoRxCapabilityVersionKind} 以便消息里带上该升哪个包。
  * **核心两个号的消息逐字节不可变**——`migration.spec.ts` 按 `stringContaining` 认它们。
  */
-export class UnsupportedRxDBSystemVersionError extends Error {
-  override readonly name = 'UnsupportedRxDBSystemVersionError';
+export class UnsupportedAiaoRxSystemVersionError extends Error {
+  override readonly name = 'UnsupportedAiaoRxSystemVersionError';
 
   constructor(
-    kind: RxDBSystemVersionKind | RxDBCapabilityVersionKind,
+    kind: AiaoRxSystemVersionKind | AiaoRxCapabilityVersionKind,
     actualVersion: unknown,
     supportedVersion: number
   ) {
@@ -198,8 +198,8 @@ export class UnsupportedRxDBSystemVersionError extends Error {
  * 不做自动重试是有意的：持有方通常是用户的另一个标签页或另一个进程，重试只会在锁上空转。
  * 调用方应把它当作「请关掉另一个打开该库的窗口后重开」报给用户。
  */
-export class RxDBSystemMigrationLockError extends Error {
-  override readonly name = 'RxDBSystemMigrationLockError';
+export class AiaoRxSystemMigrationLockError extends Error {
+  override readonly name = 'AiaoRxSystemMigrationLockError';
 
   constructor(cause: unknown) {
     super('Cannot acquire the exclusive AiaoRX system migration lock; another writer may still be active.', { cause });
@@ -219,7 +219,7 @@ export class RxDBSystemMigrationLockError extends Error {
  *
  * **不要**拿它去判断任意位置的写失败**是不是**并发冲突：它只说「这是唯一约束冲突」，
  * 说不了「冲突的是哪张表哪个索引」。调用方必须把它夹在那一条自己发出的 INSERT 上，
- * 否则用户代码里一条无关的唯一约束错误会被误读（见 {@link RxDBMigrationClaimConflictError}）。
+ * 否则用户代码里一条无关的唯一约束错误会被误读（见 {@link AiaoRxMigrationClaimConflictError}）。
  */
 export const isUniqueConstraintViolation = (cause: unknown): boolean => {
   if ((cause as { code?: unknown } | null | undefined)?.code === '23505') return true;
@@ -230,7 +230,7 @@ export const isUniqueConstraintViolation = (cause: unknown): boolean => {
 };
 
 /**
- * 同名迁移已被另一个 RxDB 实例认领执行权
+ * 同名迁移已被另一个 AiaoRx 实例认领执行权
  *
  * @remarks
  * 只在「认领执行权的 INSERT」这一条语句上产生。迁移自己的 `up` 里撞到的唯一约束
@@ -238,8 +238,8 @@ export const isUniqueConstraintViolation = (cause: unknown): boolean => {
  *
  * 收到它意味着本次迁移事务已整体回滚，调用方应重新读取已执行集合后重试。
  */
-export class RxDBMigrationClaimConflictError extends Error {
-  override readonly name = 'RxDBMigrationClaimConflictError';
+export class AiaoRxMigrationClaimConflictError extends Error {
+  override readonly name = 'AiaoRxMigrationClaimConflictError';
 
   constructor(
     /** 被抢先认领的迁移名 */
@@ -253,17 +253,17 @@ export class RxDBMigrationClaimConflictError extends Error {
 const readWatermarkVersion = (
   name: string,
   prefix: string,
-  kind: RxDBSystemVersionKind,
+  kind: AiaoRxSystemVersionKind,
   supportedVersion: number
 ): number | undefined => {
   if (!name.startsWith(prefix)) return undefined;
   const encodedVersion = name.slice(prefix.length);
   if (!/^[1-9]\d*$/.test(encodedVersion)) {
-    throw new UnsupportedRxDBSystemVersionError(kind, encodedVersion, supportedVersion);
+    throw new UnsupportedAiaoRxSystemVersionError(kind, encodedVersion, supportedVersion);
   }
   const version = Number(encodedVersion);
   if (!Number.isSafeInteger(version)) {
-    throw new UnsupportedRxDBSystemVersionError(kind, encodedVersion, supportedVersion);
+    throw new UnsupportedAiaoRxSystemVersionError(kind, encodedVersion, supportedVersion);
   }
   return version;
 };
@@ -273,7 +273,7 @@ const readWatermarkVersion = (
  *
  * @param migrationNames - `rxdb_migration` 全表的 `name` 列，顺序无关
  * @returns 两个号各自的最大值；没有对应水位行时为 `0`
- * @throws {@link UnsupportedRxDBSystemVersionError} 任一水位行的版本段畸形时
+ * @throws {@link UnsupportedAiaoRxSystemVersionError} 任一水位行的版本段畸形时
  *
  * @remarks
  * 取 `max` 而不是「最后一条」：水位行是历次迁移累积下来的，一个升到 6 的库里
@@ -282,7 +282,7 @@ const readWatermarkVersion = (
  *
  * 用户自己的迁移名一律被跳过（前缀不匹配即 `undefined`），不会误判成水位。
  */
-export const getRxDBSystemVersionState = (migrationNames: Iterable<string>): RxDBSystemVersionState => {
+export const getAiaoRxSystemVersionState = (migrationNames: Iterable<string>): AiaoRxSystemVersionState => {
   let schemaVersion = 0;
   let codecVersion = 0;
   for (const name of migrationNames) {
@@ -301,27 +301,27 @@ export const getRxDBSystemVersionState = (migrationNames: Iterable<string>): RxD
 /**
  * 断言库的版本不高于本进程支持的版本，否则拒绝打开。
  *
- * @param state - {@link getRxDBSystemVersionState} 的结果
- * @throws {@link UnsupportedRxDBSystemVersionError} 任一号高于本进程常量时
+ * @param state - {@link getAiaoRxSystemVersionState} 的结果
+ * @throws {@link UnsupportedAiaoRxSystemVersionError} 任一号高于本进程常量时
  *
  * @remarks
  * 只拦「库比客户端新」。落后（含全新库的 `0`）在这里一律放行——那是
- * {@link isCurrentRxDBSystemVersion} 接手、由适配器补迁移的正常路径，
+ * {@link isCurrentAiaoRxSystemVersion} 接手、由适配器补迁移的正常路径，
  * 在这里拦住会让所有需要升级的库都打不开。
  */
-export const assertSupportedRxDBSystemVersions = (state: RxDBSystemVersionState): void => {
+export const assertSupportedAiaoRxSystemVersions = (state: AiaoRxSystemVersionState): void => {
   if (state.schemaVersion > RX_SYSTEM_SCHEMA_VERSION) {
-    throw new UnsupportedRxDBSystemVersionError('system schema', state.schemaVersion, RX_SYSTEM_SCHEMA_VERSION);
+    throw new UnsupportedAiaoRxSystemVersionError('system schema', state.schemaVersion, RX_SYSTEM_SCHEMA_VERSION);
   }
   if (state.codecVersion > RX_CHANGE_CODEC_VERSION) {
-    throw new UnsupportedRxDBSystemVersionError('change codec', state.codecVersion, RX_CHANGE_CODEC_VERSION);
+    throw new UnsupportedAiaoRxSystemVersionError('change codec', state.codecVersion, RX_CHANGE_CODEC_VERSION);
   }
 };
 
 /**
  * 判断库是否已经停在当前水位，两个号都相等才算。
  *
- * @param state - {@link getRxDBSystemVersionState} 的结果
+ * @param state - {@link getAiaoRxSystemVersionState} 的结果
  * @returns 两个号都与本进程常量相等时返回 `true`
  *
  * @remarks
@@ -330,10 +330,10 @@ export const assertSupportedRxDBSystemVersions = (state: RxDBSystemVersionState)
  * （见 {@link RX_SYSTEM_SCHEMA_VERSION} 里 6 号水位的说明）。
  *
  * 用**相等**而不是 `>=`：库比进程新时这里返回 `false` 会把它推进迁移路径，
- * 而那份 DDL 只认得往当前水位补。该情况由 {@link assertSupportedRxDBSystemVersions} 在更早处拦掉，
+ * 而那份 DDL 只认得往当前水位补。该情况由 {@link assertSupportedAiaoRxSystemVersions} 在更早处拦掉，
  * 两者必须成对调用。
  */
-export const isCurrentRxDBSystemVersion = (state: RxDBSystemVersionState): boolean =>
+export const isCurrentAiaoRxSystemVersion = (state: AiaoRxSystemVersionState): boolean =>
   state.schemaVersion === RX_SYSTEM_SCHEMA_VERSION && state.codecVersion === RX_CHANGE_CODEC_VERSION;
 
 /**
@@ -372,8 +372,8 @@ export const isCurrentRxDBSystemVersion = (state: RxDBSystemVersionState): boole
     }
   ]
 })
-export class RxDBMigration {
-  static [ENTITY_STATIC_TYPES]: RxDBMigrationStaticTypes;
+export class AiaoRxMigration {
+  static [ENTITY_STATIC_TYPES]: AiaoRxMigrationStaticTypes;
 
   /**
    * id
@@ -393,58 +393,58 @@ export class RxDBMigration {
    * count 查询
    * @param options 查询选项
    */
-  declare static count: (options: CountOptions<typeof RxDBMigration, RxDBMigrationRuleGroup>) => Observable<number>;
+  declare static count: (options: CountOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup>) => Observable<number>;
 
   /**
    * find 查询
    * @param options 查询选项
    */
   declare static find: (
-    options: FindOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>
-  ) => Observable<RxDBMigration[]>;
+    options: FindOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>
+  ) => Observable<AiaoRxMigration[]>;
 
   /**
    * findAll 查询
    * @param options 查询选项
    */
   declare static findAll: (
-    options: FindAllOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>
-  ) => Observable<RxDBMigration[]>;
+    options: FindAllOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>
+  ) => Observable<AiaoRxMigration[]>;
 
   /**
    * findByCursor 查询
    * @param options 查询选项
    */
   declare static findByCursor: (
-    options: FindByCursorOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>
-  ) => Observable<RxDBMigration[]>;
+    options: FindByCursorOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>
+  ) => Observable<AiaoRxMigration[]>;
 
   /**
    * findOne 查询
    * @param options 查询选项
    */
   declare static findOne: (
-    options: FindOneOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>
-  ) => Observable<RxDBMigration | null>;
+    options: FindOneOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>
+  ) => Observable<AiaoRxMigration | null>;
 
   /**
    * findOneOrFail 查询
    * @param options 查询选项
    */
   declare static findOneOrFail: (
-    options: FindOneOrFailOptions<typeof RxDBMigration, RxDBMigrationRuleGroup, RxDBMigrationOrderByField>
-  ) => Observable<RxDBMigration>;
+    options: FindOneOrFailOptions<typeof AiaoRxMigration, AiaoRxMigrationRuleGroup, AiaoRxMigrationOrderByField>
+  ) => Observable<AiaoRxMigration>;
 
   /**
    * get 查询
    * @param options 查询选项
    */
-  declare static get: (options: number) => Observable<RxDBMigration>;
+  declare static get: (options: number) => Observable<AiaoRxMigration>;
 
   /**
    * 删除
    */
-  declare remove: () => Promise<RxDBMigration>;
+  declare remove: () => Promise<AiaoRxMigration>;
   /**
    * 重置数据
    */
@@ -452,5 +452,5 @@ export class RxDBMigration {
   /**
    * 保存
    */
-  declare save: () => Promise<RxDBMigration>;
+  declare save: () => Promise<AiaoRxMigration>;
 }

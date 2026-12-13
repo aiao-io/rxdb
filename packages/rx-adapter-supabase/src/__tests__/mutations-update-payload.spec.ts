@@ -1,8 +1,8 @@
-import { type RxDB, type RxDBMutationsMap } from '@aiao/rx';
+import { type AiaoRx, type AiaoRxMutationsMap } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 
 type RpcPayload = {
   p_upserts: Array<{ table: string; schema: string; data: unknown[] }>;
@@ -19,11 +19,11 @@ function createAdapter(rows: unknown[], userId?: string) {
     .fn<(name: string, payload: RpcPayload) => Promise<unknown>>()
     .mockResolvedValue({ data: { upserted: rows }, error: null });
   const client = { rpc } as unknown as SupabaseClient;
-  const rxdb = {
+  const rx = {
     context: { userId },
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
-  return { adapter: new RxDBAdapterSupabase(rxdb, { client }), rpc };
+  } as unknown as AiaoRx;
+  return { adapter: new AiaoRxAdapterSupabase(rx, { client }), rpc };
 }
 
 describe('US-223 mutations() 的更新载荷', () => {
@@ -114,7 +114,7 @@ describe('US-223 mutations() 的更新载荷', () => {
 
   it('空批次不调用 RPC', async () => {
     const { adapter, rpc } = createAdapter([]);
-    const options: RxDBMutationsMap<typeof Todo> = {
+    const options: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map(),
       update: new Map(),
       remove: new Map()

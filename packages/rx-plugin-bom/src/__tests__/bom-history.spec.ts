@@ -88,7 +88,7 @@ for (const backend of BACKENDS) {
       expect(String((publish as { error: Error }).error.message)).toContain('rxdb:bom_publish_validation');
 
       // 经仓储门面发布同一条修订：存储层的拒绝归一为 BomPublishValidationError
-      const revisions = adapter.rxdb.entityManager.getRepository(BomItemRevision);
+      const revisions = adapter.rx.entityManager.getRepository(BomItemRevision);
       const revision = await firstValueFrom(revisions.get(revisionId));
       await expect(revisions.update(revision, { state: 'released' })).rejects.toBeInstanceOf(BomPublishValidationError);
     });
@@ -227,7 +227,7 @@ for (const backend of BACKENDS) {
           `SELECT "batchNo", "state" FROM ${tableRef(backend, 'bom_history_batch')} WHERE "batchNo" = 'deterministic-batch-001'`
         )
       );
-      await adapter.rxdb.disconnectAll();
+      await adapter.rx.disconnectAll();
 
       // 第二个空库：同名批次输入装载
       const secondAdapter = await createBomTestAdapter(backend);
@@ -239,7 +239,7 @@ for (const backend of BACKENDS) {
       );
       expect(second).toEqual(first);
       expect(first[0]?.[0]).toBe('deterministic-batch-001');
-      await secondAdapter.rxdb.disconnectAll();
+      await secondAdapter.rx.disconnectAll();
     });
   });
 
@@ -252,17 +252,17 @@ for (const backend of BACKENDS) {
       Number(readRows(await adapter.rawQuery(`SELECT COUNT(*) FROM ${tableRef(backend, table)} WHERE ${where}`))[0][0]);
 
     const makeItem = async (prefix: string): Promise<BomItem> => {
-      const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `${prefix}-${rand()}` });
+      const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `${prefix}-${rand()}` });
       await item.save();
       return item;
     };
 
     /** 组织下一条「颜色 = 红」的选择条件。 */
     const conditionIn = async (orgId: string): Promise<string> => {
-      const char = adapter.rxdb.entityManager.instantiate(BomConfigChar, { orgId, code: '颜色', required: false });
+      const char = adapter.rx.entityManager.instantiate(BomConfigChar, { orgId, code: '颜色', required: false });
       await char.save();
-      await adapter.rxdb.entityManager.instantiate(BomConfigCharValue, { charId: char.id, value: '红' }).save();
-      const condition = adapter.rxdb.entityManager.instantiate(BomConfigCondition, {
+      await adapter.rx.entityManager.instantiate(BomConfigCharValue, { charId: char.id, value: '红' }).save();
+      const condition = adapter.rx.entityManager.instantiate(BomConfigCondition, {
         orgId,
         expression: '颜色 = 红',
         grammarVersion: '1'
@@ -278,7 +278,7 @@ for (const backend of BACKENDS) {
         ['grade', 'bom_line_occurrence', '["A","B"]'],
         ['plant', 'bom_header', null]
       ] as const) {
-        await adapter.rxdb.entityManager
+        await adapter.rx.entityManager
           .instantiate(BomAttrDef, { code, dataType: 'string', required: true, enumValues, appliesTo })
           .save();
       }

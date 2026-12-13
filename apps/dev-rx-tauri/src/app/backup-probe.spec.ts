@@ -3,7 +3,7 @@
  *
  * 探针只用 Web Streams，不碰 DOM；happy-dom 自带的 `WritableStream` 缺 `getWriter()`，换成 Node 的实现。
  */
-import type { RxDBBackupResult, RxDBRestoreResult } from '@aiao/rx';
+import type { AiaoRxBackupResult, AiaoRxRestoreResult } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ARCHIVE_CHUNK_BYTES,
@@ -17,8 +17,8 @@ import {
 const DATABASE_ONLY = { database: 'included', externalFiles: 'excluded' } as const;
 
 /** 结果里探针只读 `scope` 与 `manifest.scope`，其余字段与这里的断言无关。 */
-const result = { scope: DATABASE_ONLY, manifest: { scope: DATABASE_ONLY } } as unknown as RxDBBackupResult &
-  RxDBRestoreResult;
+const result = { scope: DATABASE_ONLY, manifest: { scope: DATABASE_ONLY } } as unknown as AiaoRxBackupResult &
+  AiaoRxRestoreResult;
 
 const database = {} as BackupProbeDatabase;
 

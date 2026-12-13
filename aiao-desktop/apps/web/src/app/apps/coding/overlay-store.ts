@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { DESKTOP_ADAPTER, loadDesktopSqlite, localOptions } from '../../data/desktop-database';
 import type { DesktopLocationGuard } from '../../data/desktop-location-guard';
 import { USER_PROFILE } from '../../shared/user-profile';
@@ -82,15 +82,15 @@ const scoped = (scope: string) => ({
 
 /** 独立 SQLite 库只存元数据，桌面卷的数据库归档和文件体枚举均不包含它。 */
 export function overlayDatabase(baseHref: string, location: DesktopLocationGuard) {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `${location.location.databaseName}-overlay-v1`,
     context: { userId: USER_PROFILE.shortName },
     entities: [WorkingTreeOverlay, OverlayClearance, RemoteCheckout],
     sync: { local: { adapter: DESKTOP_ADAPTER }, type: SyncType.None }
   });
-  db.adapter(DESKTOP_ADAPTER, async rxdb => {
-    const [{ RxDBAdapterSqlite }, options] = await Promise.all([loadDesktopSqlite(), localOptions(baseHref, {})]);
-    return new RxDBAdapterSqlite(rxdb, options);
+  db.adapter(DESKTOP_ADAPTER, async rx => {
+    const [{ AiaoRxAdapterSqlite }, options] = await Promise.all([loadDesktopSqlite(), localOptions(baseHref, {})]);
+    return new AiaoRxAdapterSqlite(rx, options);
   });
   db.init();
   return {

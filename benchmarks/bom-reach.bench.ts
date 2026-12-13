@@ -1,5 +1,5 @@
-import { RxDB, type TransactionFun } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, type TransactionFun } from '@aiao/rx';
+import type { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   BomHeader,
   BomItem,
@@ -152,7 +152,7 @@ const diamonds = (): GraphInput => {
 
 const createDatabase = (legacy = false) => createBomBenchmarkDatabase({ prefix: 'bom-reach-benchmark', legacy });
 
-const seed = async (db: RxDB, adapter: RxDBAdapterPGlite, input: GraphInput): Promise<Fixture> => {
+const seed = async (db: AiaoRx, adapter: AiaoRxAdapterPGlite, input: GraphInput): Promise<Fixture> => {
   const itemIds = new Map(input.items.map(key => [key, id(`${input.name}:item:${key}`)]));
   await adapter.transaction(async executor => {
     for (const key of input.items) {
@@ -307,7 +307,7 @@ const verifier = (fixture: Fixture, target: string) => {
 };
 
 const captureSql = async <T>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   operation: () => Promise<T>
 ): Promise<{ result: T; calls: SqlCall[] }> => {
   const original = adapter.transaction;
@@ -337,7 +337,7 @@ const captureSql = async <T>(
   }
 };
 
-const readIndexes = async (adapter: RxDBAdapterPGlite) =>
+const readIndexes = async (adapter: AiaoRxAdapterPGlite) =>
   adapter.transaction(async executor => {
     const result = await executor.query(
       'SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname = $1 ORDER BY tablename, indexname',
@@ -346,7 +346,7 @@ const readIndexes = async (adapter: RxDBAdapterPGlite) =>
     return result.rows.map(row => ({ table: String(row[0]), name: String(row[1]), definition: String(row[2]) }));
   }, false);
 
-const plansFor = async (adapter: RxDBAdapterPGlite, calls: SqlCall[]) =>
+const plansFor = async (adapter: AiaoRxAdapterPGlite, calls: SqlCall[]) =>
   adapter.transaction(async executor => {
     const selects = calls.filter(call => /^\s*SELECT\b/i.test(call.sql));
     const selected = selects.length > 1 ? [selects[0], selects[selects.length - 1]] : selects;
@@ -374,7 +374,7 @@ const resultSummary = (result: ExpansionResult) => ({
   truncated: result.truncated
 });
 
-const prototypeOperation = (adapter: RxDBAdapterPGlite, fixture: Fixture, target: string, prune: boolean) =>
+const prototypeOperation = (adapter: AiaoRxAdapterPGlite, fixture: Fixture, target: string, prune: boolean) =>
   adapter.transaction(async executor => {
     if (prune) {
       const candidates = await executor.query(
@@ -393,8 +393,8 @@ const prototypeOperation = (adapter: RxDBAdapterPGlite, fixture: Fixture, target
   }, false);
 
 const prepareSample = async (
-  db: RxDB,
-  adapter: RxDBAdapterPGlite,
+  db: AiaoRx,
+  adapter: AiaoRxAdapterPGlite,
   fixture: Fixture,
   phase: string,
   targetKey: string
@@ -454,8 +454,8 @@ const finishSample = (fixture: Fixture, targetKey: string, sample: PreparedSampl
 };
 
 const measure = async (
-  db: RxDB,
-  adapter: RxDBAdapterPGlite,
+  db: AiaoRx,
+  adapter: AiaoRxAdapterPGlite,
   fixture: Fixture,
   phase: string,
   targetKey: string
@@ -466,8 +466,8 @@ const measure = async (
 };
 
 const measureInterleaved = async (
-  db: RxDB,
-  adapter: RxDBAdapterPGlite,
+  db: AiaoRx,
+  adapter: AiaoRxAdapterPGlite,
   fixture: Fixture,
   targetKey: string
 ): Promise<Sample[]> => {
@@ -481,7 +481,7 @@ const measureInterleaved = async (
   return samples.map(sample => finishSample(fixture, targetKey, sample));
 };
 
-const analyse = async (adapter: RxDBAdapterPGlite): Promise<void> =>
+const analyse = async (adapter: AiaoRxAdapterPGlite): Promise<void> =>
   adapter.transaction(async executor => {
     await executor.query('ANALYZE "bom"."bom_line_occurrence"');
     await executor.query('ANALYZE "bom"."bom_header"');
@@ -489,7 +489,7 @@ const analyse = async (adapter: RxDBAdapterPGlite): Promise<void> =>
     await executor.query('ANALYZE "bom"."item_revision"');
   }, false);
 
-const phaseIndexes = async (adapter: RxDBAdapterPGlite, phase: string): Promise<void> => {
+const phaseIndexes = async (adapter: AiaoRxAdapterPGlite, phase: string): Promise<void> => {
   await adapter.transaction(async executor => {
     if (phase === 'child-item')
       await executor.query(
@@ -503,7 +503,7 @@ const phaseIndexes = async (adapter: RxDBAdapterPGlite, phase: string): Promise<
   await analyse(adapter);
 };
 
-const reachRows = async (adapter: RxDBAdapterPGlite): Promise<number> =>
+const reachRows = async (adapter: AiaoRxAdapterPGlite): Promise<number> =>
   adapter.transaction(
     async executor => Number((await executor.query('SELECT COUNT(*) FROM "bom"."bom_reach"')).rows[0][0]),
     false
@@ -516,7 +516,7 @@ const childItemIndexes = (indexes: Awaited<ReturnType<typeof readIndexes>>) =>
 
 const quotedIdentifier = (value: string): string => `"${value.replaceAll('"', '""')}"`;
 
-const writeCosts = async (db: RxDB, adapter: RxDBAdapterPGlite, fixture: Fixture) => {
+const writeCosts = async (db: AiaoRx, adapter: AiaoRxAdapterPGlite, fixture: Fixture) => {
   const key = `${fixture.input.name}:write`;
   const items: BomItem[] = [];
   for (const role of ['parent', 'first', 'second']) {
@@ -777,7 +777,7 @@ const run = async (): Promise<void> => {
   const samples = graphs.flatMap(graph => graph.results);
   const report = {
     generatedAt: new Date().toISOString(),
-    api: PROTOTYPE ? 'public whereUsed with one shared TransactionExecutor boundary' : 'RxDB.bom.whereUsed',
+    api: PROTOTYPE ? 'public whereUsed with one shared TransactionExecutor boundary' : 'AiaoRx.bom.whereUsed',
     backend: 'pglite',
     isolatedInMemoryDatabases: true,
     materializationMeasured: PROTOTYPE,

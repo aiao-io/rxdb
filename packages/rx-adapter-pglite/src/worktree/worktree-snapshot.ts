@@ -16,11 +16,11 @@ import type {
   WorktreeSnapshotTable
 } from '@aiao/rx';
 import { getEntityMetadata } from '@aiao/rx';
-import { quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { AiaoRxAdapterPGliteError, quoteIdentifier } from '../pglite.utils.js';
 
 const primaryColumnOf = (metadata: EntityMetadata): string => {
   const column = metadata.propertyMap.get('id')?.columnName;
-  if (column === undefined) throw new RxdbAdapterPGliteError(`实体 ${metadata.name} 没有主键 id`);
+  if (column === undefined) throw new AiaoRxAdapterPGliteError(`实体 ${metadata.name} 没有主键 id`);
   return column;
 };
 
@@ -57,7 +57,7 @@ export const readSnapshotPage = async (
 const jsonRowsOf = (page: WorktreeSnapshotPage, metadata: EntityMetadata): string[] => {
   const { rows } = page;
   if (Array.isArray(rows) && rows.every(row => typeof row === 'string')) return rows;
-  throw new RxdbAdapterPGliteError(`${metadata.name} 的快照页不是 PGlite 读出的形状：主库与快照库必须是同一种后端`);
+  throw new AiaoRxAdapterPGliteError(`${metadata.name} 的快照页不是 PGlite 读出的形状：主库与快照库必须是同一种后端`);
 };
 
 /**

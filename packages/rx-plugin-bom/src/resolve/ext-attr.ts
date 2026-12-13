@@ -443,7 +443,7 @@ export const filterByAttr = async (
     });
     const entity = EXT_SCOPE_ENTITIES[appliesTo];
     const metadata =
-      adapter.rxdb === undefined ? getEntityMetadata(entity) : getEntityStorageMetadata(adapter.rxdb, entity);
+      adapter.rx === undefined ? getEntityMetadata(entity) : getEntityStorageMetadata(adapter.rx, entity);
     const { sql } = buildExtFilterSql(isBomPostgres(adapter.name) ? 'pglite' : 'sqlite', '', typed, metadata);
     const columns = [
       ...new Set([

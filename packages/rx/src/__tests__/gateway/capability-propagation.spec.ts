@@ -68,8 +68,8 @@ vi.mock('@aiao/utils', () => ({
   }
 }));
 
+import { AiaoRxTabsGateway } from '../../gateway/AiaoRxTabsGateway.js';
 import { GATEWAY_MESSAGE_CAPABILITY_ENABLED, type GatewayMessage } from '../../gateway/gateway.interface.js';
-import { RxDBTabsGateway } from '../../gateway/RxDBTabsGateway.js';
 import { CAPABILITY_ENABLED_EVENT, type CapabilityEnabledEvent } from '../../rx-events.js';
 
 /** 直接往某个频道里灌一条消息，模拟「另一个 tab 发来的」。 */
@@ -84,7 +84,7 @@ const startGateway = (dbName: string, clientId: string) => {
   const dispatchEvent = vi.fn();
   const addEventListener = vi.fn();
   const removeEventListener = vi.fn();
-  const gateway = new RxDBTabsGateway({ dbName, clientId });
+  const gateway = new AiaoRxTabsGateway({ dbName, clientId });
   gateway.init(dispatchEvent, addEventListener, removeEventListener);
   return { gateway, dispatchEvent, addEventListener, removeEventListener };
 };

@@ -9,7 +9,7 @@ import { extractKeyValueFields } from '../utils/metadata-field-extractor.js';
 
 /**
  * 属性类型到 QueryBuilder 类型的映射
- * 将 RxDB 的 PropertyType 映射到 QueryBuilder 支持的简化类型
+ * 将 AiaoRx 的 PropertyType 映射到 QueryBuilder 支持的简化类型
  */
 const PROPERTY_TYPE_MAP: Record<string, FieldMetadata['type']> = {
   uuid: 'uuid',
@@ -97,7 +97,7 @@ function defaultDisplayNameGenerator(fieldName: string, metadata?: { displayName
 
 /**
  * Schema 解析服务
- * 负责将 RxDB EntityMetadata 转换为 QueryBuilder 可用的字段元数据
+ * 负责将 AiaoRx EntityMetadata 转换为 QueryBuilder 可用的字段元数据
  */
 export class SchemaParser {
   private readonly options: Required<Omit<SchemaParserOptions, 'entityMetadataMap'>> & {
@@ -121,7 +121,7 @@ export class SchemaParser {
   /**
    * 从 EntityMetadata 解析字段元数据
    *
-   * @param metadata - RxDB 实体元数据
+   * @param metadata - AiaoRx 实体元数据
    * @returns 字段元数据数组
    *
    * @example
@@ -253,7 +253,7 @@ export class SchemaParser {
   }
 
   /**
-   * 将 RxDB PropertyType 映射到 QueryBuilder 类型
+   * 将 AiaoRx PropertyType 映射到 QueryBuilder 类型
    */
   private mapPropertyType(propertyType: PropertyType | `${PropertyType}`): FieldMetadata['type'] | null {
     const typeString = typeof propertyType === 'string' ? propertyType : String(propertyType);

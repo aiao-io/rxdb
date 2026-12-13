@@ -1,27 +1,27 @@
-import { RxDBError } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRxError } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db } from './test-utils.js';
 
 /** 树结构集成测试：Menu 实体的树查询与关系遍历。 */
 export function menuIntegrationSuite(factory: AdapterFactory) {
   describe(`树结构 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [MenuLarge],
-        plugins: [rxDBPluginTree]
+        plugins: [aiaoRxPluginTree]
       });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -534,7 +534,7 @@ export function menuIntegrationSuite(factory: AdapterFactory) {
       });
 
       it('findDescendants() level 为负数应同步抛错，不裁剪成 0', () => {
-        expect(() => MenuLarge.findDescendants({ entityId: testRoot.id, level: -1 })).toThrow(RxDBError);
+        expect(() => MenuLarge.findDescendants({ entityId: testRoot.id, level: -1 })).toThrow(AiaoRxError);
       });
 
       it('findDescendants() level 为极大值应正常工作', async () => {

@@ -1,6 +1,6 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { AdapterEncryptionFacade } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
@@ -25,7 +25,7 @@ import { I18nPipe } from '../../pipes/i18n.pipe';
   imports: [CommonModule, FormsModule, LucideDynamicIcon, I18nPipe]
 })
 export default class EncryptedPage implements OnInit {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly destroyRef = inject(DestroyRef);
   private encFacade: AdapterEncryptionFacade | null = null;
 
@@ -51,7 +51,7 @@ export default class EncryptedPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const adapter = (await this.rxdb.getAdapter('sqlite-wasm')) as RxDBAdapterSqlite;
+      const adapter = (await this.rx.getAdapter('sqlite-wasm')) as AiaoRxAdapterSqlite;
       await adapter.connect();
       this.encFacade = adapter.encryption;
       this.$isLocked.set(this.encFacade.isLocked);
@@ -77,7 +77,7 @@ export default class EncryptedPage implements OnInit {
     this.$error.set(null);
     try {
       if (!this.encFacade) {
-        const adapter = (await this.rxdb.getAdapter('sqlite-wasm')) as RxDBAdapterSqlite;
+        const adapter = (await this.rx.getAdapter('sqlite-wasm')) as AiaoRxAdapterSqlite;
         this.encFacade = adapter.encryption;
       }
       await this.encFacade.unlock({ passphrase: this.passphrase });
@@ -97,7 +97,7 @@ export default class EncryptedPage implements OnInit {
     this.$isLoading.set(true);
     this.$error.set(null);
     try {
-      const repo = this.rxdb.entityManager.getRepository(EncryptedUser);
+      const repo = this.rx.entityManager.getRepository(EncryptedUser);
       const users = await firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
       this.$users.set(users);
     } catch (err) {

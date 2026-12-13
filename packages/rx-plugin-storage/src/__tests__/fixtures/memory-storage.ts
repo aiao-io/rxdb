@@ -9,11 +9,11 @@
  * @module rx-plugin-storage/__tests__/fixtures/memory-storage
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { type Mock, vi } from 'vitest';
 import type { StorageFileMeta } from '../../file-meta.entity.js';
 import { ObjectUrlRegistry } from '../../object-url.js';
-import { RxdbFileStorage, type RxDBStoragePluginOptions } from '../../storage.service.js';
+import { AiaoRxFileStorage, type AiaoRxStoragePluginOptions } from '../../storage.service.js';
 
 export interface MemoryWritableOptions {
   writeError?: Error;
@@ -256,8 +256,8 @@ export interface FakeAdapter {
   getRepository: Mock<() => FakeRepository>;
 }
 
-/** 假 RxDB：只提供 storage 用得到的 `config.sync.local.adapter` 与 `connect()`。 */
-export interface FakeRxDB {
+/** 假 AiaoRx：只提供 storage 用得到的 `config.sync.local.adapter` 与 `connect()`。 */
+export interface FakeAiaoRx {
   config: { sync: { local: { adapter: string } } };
   connect: Mock<() => Promise<FakeAdapter>>;
 }
@@ -266,12 +266,12 @@ export interface FakeRxDB {
 export interface MemoryStorageHarness {
   adapter: FakeAdapter;
   repository: FakeRepository;
-  rxdb: FakeRxDB;
-  service: RxdbFileStorage;
+  rx: FakeAiaoRx;
+  service: AiaoRxFileStorage;
 }
 
 /**
- * 造一个接在假仓储上的 {@link RxdbFileStorage}。
+ * 造一个接在假仓储上的 {@link AiaoRxFileStorage}。
  *
  * @remarks
  * 返回类型**必须显式写出**：`vi.fn()` 的推断类型引用了 `@vitest/spy` 内部的 `Procedure`，
@@ -284,7 +284,7 @@ export interface MemoryStorageHarness {
  *   桌面后端据此判定是否允许启用（AC#9），因此后端不同这里就得跟着不同。
  */
 export const createService = (
-  options: RxDBStoragePluginOptions = {},
+  options: AiaoRxStoragePluginOptions = {},
   objectUrls = new ObjectUrlRegistry(() => 'blob:x', vi.fn()),
   entityType: FakeStorageMetaEntityType = FakeStorageFileMeta,
   localAdapterName = 'sqlite'
@@ -293,7 +293,7 @@ export const createService = (
   const adapter: FakeAdapter = {
     getRepository: vi.fn(() => repository)
   };
-  const rxdb: FakeRxDB = {
+  const rx: FakeAiaoRx = {
     config: {
       sync: {
         local: {
@@ -304,8 +304,8 @@ export const createService = (
     connect: vi.fn(() => Promise.resolve(adapter))
   };
 
-  const service = new RxdbFileStorage(
-    rxdb as unknown as RxDB,
+  const service = new AiaoRxFileStorage(
+    rx as unknown as AiaoRx,
     { rootDir: 'files', ...options },
     entityType as unknown as typeof StorageFileMeta,
     objectUrls
@@ -314,7 +314,7 @@ export const createService = (
   return {
     adapter,
     repository,
-    rxdb,
+    rx,
     service
   };
 };

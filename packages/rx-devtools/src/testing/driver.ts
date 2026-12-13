@@ -61,7 +61,7 @@ export interface DevToolsProviderProbe {
   readonly operationCalls: ReadonlyMap<string, number>;
   /** OPFS / SQLite / WAL / 应用目录的读取次数。 */
   readonly hostReads: number;
-  /** RxDB 事件订阅数；AC#9 的 `none` 档断言为 0。 */
+  /** AiaoRx 事件订阅数；AC#9 的 `none` 档断言为 0。 */
   readonly eventSubscriptions: number;
   /** 事件缓冲区内的条目数；`none` 档断言为 0。 */
   readonly bufferedEvents: number;

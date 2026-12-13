@@ -13,7 +13,7 @@ interface FakeRow {
   readonly completed: boolean;
 }
 
-/** 内存里的工作负载：只记账，不碰 RxDB。 */
+/** 内存里的工作负载：只记账，不碰 AiaoRx。 */
 class FakeWorkload implements BenchmarkWorkload {
   rows: FakeRow[] = [];
   operations = 0;

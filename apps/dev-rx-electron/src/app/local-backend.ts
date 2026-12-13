@@ -1,9 +1,9 @@
-import { RxDBError, type RxDB, type RxDBAdapterName } from '@aiao/rx';
+import { AiaoRxError, type AiaoRx, type AiaoRxAdapterName } from '@aiao/rx';
 
 /**
  * 一个候选本地后端：注册名、逻辑库名、运行时探针与建库工厂。
  *
- * @typeParam TDatabase - {@link LocalBackendCandidate.create} 的返回类型，默认 {@link RxDB}
+ * @typeParam TDatabase - {@link LocalBackendCandidate.create} 的返回类型，默认 {@link AiaoRx}
  *
  * @remarks
  * 四个字段**必须成套**给。适配器名与工厂分开算的话，两处判定漂移会让注册的适配器和
@@ -16,9 +16,9 @@ import { RxDBError, type RxDB, type RxDBAdapterName } from '@aiao/rx';
  * 里的运行时名字）。刻意各留一份而不是抽到 `@modules/angular`：这段代码的定位是
  * 「装了包的用户照抄的样板」，抄一个文件比抄一个内部模块的依赖关系直接得多。
  */
-export interface LocalBackendCandidate<TDatabase = RxDB> {
-  /** `RxDB.connect()` 与 `sync.local.adapter` 要的适配器名。 */
-  readonly adapter: RxDBAdapterName;
+export interface LocalBackendCandidate<TDatabase = AiaoRx> {
+  /** `AiaoRx.connect()` 与 `sync.local.adapter` 要的适配器名。 */
+  readonly adapter: AiaoRxAdapterName;
   /** 这个后端使用的逻辑库名；同一张表内必须唯一。 */
   readonly dbName: string;
   /**
@@ -38,14 +38,14 @@ export interface LocalBackendCandidate<TDatabase = RxDB> {
  *
  * @remarks
  * 这是**编码错误**，与运行时无关：同一张表在浏览器里和在 Electron 窗口里同样不合法，
- * 所以校验先于任何探针调用。与 {@link RxDBLocalBackendUnavailableError} 分成两个类，
+ * 所以校验先于任何探针调用。与 {@link AiaoRxLocalBackendUnavailableError} 分成两个类，
  * 是因为二者的处理方式完全不同 —— 表错误要改代码，不可用要改运行环境。
  */
-export class RxDBLocalBackendTableError extends RxDBError {
+export class AiaoRxLocalBackendTableError extends AiaoRxError {
   constructor(message: string) {
     super(message);
-    this.name = 'RxDBLocalBackendTableError';
-    Object.setPrototypeOf(this, RxDBLocalBackendTableError.prototype);
+    this.name = 'AiaoRxLocalBackendTableError';
+    Object.setPrototypeOf(this, AiaoRxLocalBackendTableError.prototype);
   }
 }
 
@@ -56,31 +56,31 @@ export class RxDBLocalBackendTableError extends RxDBError {
  * 抛出而不是挑一个凑合，是铁律「无 fallback 兜底」的直接后果：候选各自对着不同的物理存储，
  * 挑错一个不会报错，只会让数据静默落到另一个库里。
  */
-export class RxDBLocalBackendUnavailableError extends RxDBError {
+export class AiaoRxLocalBackendUnavailableError extends AiaoRxError {
   constructor(
     /** 被问过、且全部答 `false` 的候选适配器名，按表内顺序 */
     readonly adapters: readonly string[]
   ) {
     super(`No local backend is available in this runtime; probed: ${adapters.join(', ')}`);
-    this.name = 'RxDBLocalBackendUnavailableError';
-    Object.setPrototypeOf(this, RxDBLocalBackendUnavailableError.prototype);
+    this.name = 'AiaoRxLocalBackendUnavailableError';
+    Object.setPrototypeOf(this, AiaoRxLocalBackendUnavailableError.prototype);
   }
 }
 
 /** 表级校验：空表、`dbName` 重复、`adapter` 重复，三者都在问探针之前拦下。 */
 const assertUsableTable = (candidates: readonly LocalBackendCandidate<unknown>[]): void => {
-  if (candidates.length === 0) throw new RxDBLocalBackendTableError('Local backend table is empty');
+  if (candidates.length === 0) throw new AiaoRxLocalBackendTableError('Local backend table is empty');
 
   const seenDbNames = new Set<string>();
   const seenAdapters = new Set<string>();
   for (const { adapter, dbName } of candidates) {
     if (seenDbNames.has(dbName)) {
-      throw new RxDBLocalBackendTableError(
+      throw new AiaoRxLocalBackendTableError(
         `Local backend table reuses dbName "${dbName}"; each candidate stores its data somewhere else, so one name would cover two databases`
       );
     }
     if (seenAdapters.has(adapter)) {
-      throw new RxDBLocalBackendTableError(
+      throw new AiaoRxLocalBackendTableError(
         `Local backend table reuses adapter "${adapter}"; the selected backend would not be identifiable`
       );
     }
@@ -95,8 +95,8 @@ const assertUsableTable = (candidates: readonly LocalBackendCandidate<unknown>[]
  * @typeParam TDatabase - 候选 `create` 的返回类型
  * @param candidates - 应用给出的候选表，**顺序即优先级**
  * @returns 命中的那条候选原样返回（名字与工厂成对，另带 `dbName` 供展示）
- * @throws {@link RxDBLocalBackendTableError} 表为空、`dbName` 重复或 `adapter` 重复
- * @throws {@link RxDBLocalBackendUnavailableError} 表合法但没有一个候选可用
+ * @throws {@link AiaoRxLocalBackendTableError} 表为空、`dbName` 重复或 `adapter` 重复
+ * @throws {@link AiaoRxLocalBackendUnavailableError} 表合法但没有一个候选可用
  *
  * @remarks
  * **顺序即优先级**，因为「可用」经常不止一个：Electron 窗口里 OPFS 一样能用，
@@ -118,8 +118,8 @@ const assertUsableTable = (candidates: readonly LocalBackendCandidate<unknown>[]
  * ];
  *
  * const backend = selectLocalBackend(backends(globalThis));
- * const rxdb = await backend.create();
- * await rxdb.connect(backend.adapter);
+ * const rx = await backend.create();
+ * await rx.connect(backend.adapter);
  * ```
  */
 export const selectLocalBackend = <TDatabase>(
@@ -130,5 +130,5 @@ export const selectLocalBackend = <TDatabase>(
   for (const candidate of candidates) {
     if (candidate.isAvailable()) return candidate;
   }
-  throw new RxDBLocalBackendUnavailableError(candidates.map(({ adapter }) => adapter));
+  throw new AiaoRxLocalBackendUnavailableError(candidates.map(({ adapter }) => adapter));
 };

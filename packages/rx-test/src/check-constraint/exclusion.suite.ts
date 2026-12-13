@@ -2,7 +2,7 @@
  * @fileoverview 区间排他的写入行为契约套件（US-030 阶段 C）。
  *
  * SQLite family（触发器）与 PGlite（`EXCLUDE USING gist`）各跑一份，断言归一后的同一个错误类
- * `RxDBExclusionViolationError` 与同样的落库行为：
+ * `AiaoRxExclusionViolationError` 与同样的落库行为：
  * - AC#4：同一相等键插入重叠区间被拒，错误给出双方区间；不同相等键互不影响；
  * - AC#13：两维同时相交才算冲突；整数 `[]` 维相邻（136 / 137）放行；日期 `[)` 维首尾相接放行；
  *   NULL 端点按无界比较；倒置区间当空区间、不与任何行冲突；
@@ -13,11 +13,11 @@
  */
 
 import {
+  AiaoRxExclusionViolationError,
   MAIN_BRANCH_ID,
-  RxDBExclusionViolationError,
-  type ExclusionRangeConflict,
-  type RxDB,
-  type RxDBAdapterLocalBase
+  type AiaoRx,
+  type AiaoRxAdapterLocalBase,
+  type ExclusionRangeConflict
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
@@ -41,9 +41,9 @@ const expectExclusionViolation = (
   entity: string,
   constraintName: RegExp,
   ranges?: ReadonlyArray<ExclusionRangeConflict>
-): RxDBExclusionViolationError => {
-  expect(error).toBeInstanceOf(RxDBExclusionViolationError);
-  const violation = error as RxDBExclusionViolationError;
+): AiaoRxExclusionViolationError => {
+  expect(error).toBeInstanceOf(AiaoRxExclusionViolationError);
+  const violation = error as AiaoRxExclusionViolationError;
   expect(violation.entity).toBe(entity);
   expect(violation.constraint).toMatch(constraintName);
   expect(violation.message).toContain(entity);
@@ -73,12 +73,12 @@ const versionManagerOf = (database: CheckConstraintSuiteDatabase): CheckConstrai
   return database.versionManager;
 };
 
-const localAdapterOf = async (rxdb: RxDB): Promise<RxDBAdapterLocalBase> =>
-  (await rxdb.getAdapter(rxdb.config.sync.local!.adapter)) as unknown as RxDBAdapterLocalBase;
+const localAdapterOf = async (rx: AiaoRx): Promise<AiaoRxAdapterLocalBase> =>
+  (await rx.getAdapter(rx.config.sync.local!.adapter)) as unknown as AiaoRxAdapterLocalBase;
 
 /** 某条线上的全部区间段，按起点排序（`[起点, 终点]`，`null` 即无界）。 */
-const segmentsOf = async (rxdb: RxDB, lineId: string): Promise<Array<[number | null, number | null]>> => {
-  const local = await localAdapterOf(rxdb);
+const segmentsOf = async (rx: AiaoRx, lineId: string): Promise<Array<[number | null, number | null]>> => {
+  const local = await localAdapterOf(rx);
   const rows = await local
     .getRepository(ExclusionSegment)
     .find({ where: { combinator: 'and', rules: [{ field: 'lineId', operator: '=', value: lineId }] } });
@@ -93,9 +93,9 @@ const segmentsOf = async (rxdb: RxDB, lineId: string): Promise<Array<[number | n
 export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckConstraintSuiteFactory }): void => {
   describe(`区间排他（${factory.name}）`, () => {
     it('AC#4 / #13：两维同时相交才冲突，错误给出双方区间；相邻、无界、倒置与他键各按语义放行', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({ dbName: 'exclusion-ac4', entities: exclusionFixtures });
+      const { rx, dispose } = await factory.createDatabase({ dbName: 'exclusion-ac4', entities: exclusionFixtures });
       try {
-        const save = (init: Partial<ExclusionOccurrence>) => rxdb.entityManager.save(occurrence(init));
+        const save = (init: Partial<ExclusionOccurrence>) => rx.entityManager.save(occurrence(init));
         // A：日期 [01-01, 02-01)，序列 [100, 136]
         await save({ lineId: 'L1', effectiveFrom: day(1, 1), effectiveTo: day(2, 1), unitFrom: 100, unitTo: 136 });
 
@@ -140,20 +140,20 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
     });
 
     it('AC#12：UPDATE 扩成与他行重叠被拒；只在自身范围内扩区间、不碰他行放行', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({ dbName: 'exclusion-ac12', entities: exclusionFixtures });
+      const { rx, dispose } = await factory.createDatabase({ dbName: 'exclusion-ac12', entities: exclusionFixtures });
       try {
         const x = occurrence({ lineId: 'U', unitFrom: 1, unitTo: 5 });
-        await rxdb.entityManager.save(x);
-        await rxdb.entityManager.save(occurrence({ lineId: 'U', unitFrom: 10, unitTo: 20 }));
+        await rx.entityManager.save(x);
+        await rx.entityManager.save(occurrence({ lineId: 'U', unitFrom: 10, unitTo: 20 }));
 
         // 自身扩区间（[1, 5] → [1, 8]）不与自身旧值比，也不碰他行 → 放行
         x.unitTo = 8;
-        await rxdb.entityManager.save(x);
+        await rx.entityManager.save(x);
 
         // 扩到与 [10, 20] 重叠 → 拒绝（SQLite 的 UPDATE 触发器同样设防）
         x.unitTo = 12;
         try {
-          await rxdb.entityManager.save(x);
+          await rx.entityManager.save(x);
           expect.unreachable('UPDATE 扩成与他行重叠应当被排他拒绝');
         } catch (error) {
           const violation = expectExclusionViolation(error, 'ExclusionOccurrence', OCCURRENCE_CONSTRAINT);
@@ -172,31 +172,31 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
     });
 
     it('批量写入：同一批「截旧 + 新开」与「删旧 + 新增」不经过重叠的中间态', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({
+      const { rx, dispose } = await factory.createDatabase({
         dbName: 'exclusion-batch',
         entities: exclusionFixtures
       });
       try {
         const current = new ExclusionSegment({ lineId: 'B', effectiveFrom: day(1, 1), effectiveTo: null });
-        await rxdb.entityManager.save(current);
+        await rx.entityManager.save(current);
 
         // 截旧 + 新开：一次 saveMany（更新 + 创建）
         current.effectiveTo = day(6, 1);
         const next = new ExclusionSegment({ lineId: 'B', effectiveFrom: day(6, 1), effectiveTo: null });
-        await rxdb.entityManager.saveMany([current, next]);
-        expect(await segmentsOf(rxdb, 'B')).toEqual([
+        await rx.entityManager.saveMany([current, next]);
+        expect(await segmentsOf(rx, 'B')).toEqual([
           [day(1, 1).getTime(), day(6, 1).getTime()],
           [day(6, 1).getTime(), null]
         ]);
 
         // 删旧 + 新增覆盖同一区间：一次 mutations（删除 + 创建）
         const replacement = new ExclusionSegment({ lineId: 'B', effectiveFrom: day(6, 1), effectiveTo: null });
-        await rxdb.entityManager.mutations({
+        await rx.entityManager.mutations({
           create: new Map([[ExclusionSegment, new Set([replacement])]]),
           update: new Map(),
           remove: new Map([[ExclusionSegment, new Set([next])]])
         });
-        expect(await segmentsOf(rxdb, 'B')).toEqual([
+        expect(await segmentsOf(rx, 'B')).toEqual([
           [day(1, 1).getTime(), day(6, 1).getTime()],
           [day(6, 1).getTime(), null]
         ]);
@@ -205,21 +205,21 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
       }
     });
 
-    it('适配器直调 saveMany：「截旧 + 新开」不受数组顺序影响，违约同样归一为 RxDBExclusionViolationError', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({
+    it('适配器直调 saveMany：「截旧 + 新开」不受数组顺序影响，违约同样归一为 AiaoRxExclusionViolationError', async () => {
+      const { rx, dispose } = await factory.createDatabase({
         dbName: 'exclusion-adapter-save-many',
         entities: exclusionFixtures
       });
       try {
-        const adapter = await rxdb.getAdapter(rxdb.config.sync.local!.adapter);
+        const adapter = await rx.getAdapter(rx.config.sync.local!.adapter);
         const current = new ExclusionSegment({ lineId: 'D', effectiveFrom: day(1, 1), effectiveTo: null });
-        await rxdb.entityManager.save(current);
+        await rx.entityManager.save(current);
 
         // 新行排在数组前面：先写它就会与还没截短的旧行重叠
         current.effectiveTo = day(6, 1);
         const next = new ExclusionSegment({ lineId: 'D', effectiveFrom: day(6, 1), effectiveTo: null });
         await adapter.saveMany([next, current]);
-        expect(await segmentsOf(rxdb, 'D')).toEqual([
+        expect(await segmentsOf(rx, 'D')).toEqual([
           [day(1, 1).getTime(), day(6, 1).getTime()],
           [day(6, 1).getTime(), null]
         ]);
@@ -241,19 +241,19 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
     });
 
     it('相等列是关系外键：建表成功；同一关系目标下重叠被拒，不同目标互不影响', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({
+      const { rx, dispose } = await factory.createDatabase({
         dbName: 'exclusion-relation-key',
         entities: exclusionFixtures
       });
       try {
         const first = new ExclusionLine({ code: 'first' });
         const second = new ExclusionLine({ code: 'second' });
-        await rxdb.entityManager.saveMany([first, second]);
-        await rxdb.entityManager.save(new ExclusionLineSlot({ lineId: first.id, unitFrom: 1, unitTo: 10 }));
+        await rx.entityManager.saveMany([first, second]);
+        await rx.entityManager.save(new ExclusionLineSlot({ lineId: first.id, unitFrom: 1, unitTo: 10 }));
         // 区间与上一行重叠，但关系目标不同
-        await rxdb.entityManager.save(new ExclusionLineSlot({ lineId: second.id, unitFrom: 5, unitTo: 15 }));
+        await rx.entityManager.save(new ExclusionLineSlot({ lineId: second.id, unitFrom: 5, unitTo: 15 }));
 
-        const error = await rxdb.entityManager
+        const error = await rx.entityManager
           .save(new ExclusionLineSlot({ lineId: first.id, unitFrom: 5, unitTo: 15 }))
           .catch((cause: unknown) => cause);
         expectExclusionViolation(error, 'ExclusionLineSlot', SLOT_CONSTRAINT, [
@@ -270,13 +270,13 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
         entities: exclusionFixtures,
         history: true
       });
-      const { rxdb, dispose } = database;
+      const { rx, dispose } = database;
       const versionManager = versionManagerOf(database);
       try {
         const current = new ExclusionSegment({ lineId: 'H', effectiveFrom: day(1, 1), effectiveTo: null });
-        await rxdb.entityManager.save(current);
+        await rx.entityManager.save(current);
         // 同一事务（一个历史条目）里先截旧、后新开——直接写入的合法顺序
-        const local = await localAdapterOf(rxdb);
+        const local = await localAdapterOf(rx);
         await local.transaction(async executor => {
           current.effectiveTo = day(6, 1);
           await executor.saveMany([current]);
@@ -286,14 +286,14 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
           [day(1, 1).getTime(), day(6, 1).getTime()],
           [day(6, 1).getTime(), null]
         ];
-        expect(await segmentsOf(rxdb, 'H')).toEqual(written);
+        expect(await segmentsOf(rx, 'H')).toEqual(written);
 
         await versionManager.history().undo();
-        expect(await segmentsOf(rxdb, 'H')).toEqual([[day(1, 1).getTime(), null]]);
+        expect(await segmentsOf(rx, 'H')).toEqual([[day(1, 1).getTime(), null]]);
 
         // redo 一次重放整组：先插新行、后截旧行就会经过重叠的中间态
         await versionManager.history().redo();
-        expect(await segmentsOf(rxdb, 'H')).toEqual(written);
+        expect(await segmentsOf(rx, 'H')).toEqual(written);
       } finally {
         await dispose();
       }
@@ -305,47 +305,45 @@ export const runExclusionWriteBehaviorSuite = ({ factory }: { factory: CheckCons
         entities: exclusionFixtures,
         history: true
       });
-      const { rxdb, dispose } = database;
+      const { rx, dispose } = database;
       const versionManager = versionManagerOf(database);
       try {
         const current = new ExclusionSegment({ lineId: 'S', effectiveFrom: day(1, 1), effectiveTo: null });
-        await rxdb.entityManager.save(current);
+        await rx.entityManager.save(current);
         await versionManager.createBranch('exclusion_replay');
         await versionManager.switchBranch('exclusion_replay');
 
         current.effectiveTo = day(6, 1);
-        await rxdb.entityManager.save(current);
-        await rxdb.entityManager.save(
-          new ExclusionSegment({ lineId: 'S', effectiveFrom: day(6, 1), effectiveTo: null })
-        );
+        await rx.entityManager.save(current);
+        await rx.entityManager.save(new ExclusionSegment({ lineId: 'S', effectiveFrom: day(6, 1), effectiveTo: null }));
         const written = [
           [day(1, 1).getTime(), day(6, 1).getTime()],
           [day(6, 1).getTime(), null]
         ];
-        expect(await segmentsOf(rxdb, 'S')).toEqual(written);
+        expect(await segmentsOf(rx, 'S')).toEqual(written);
 
         await versionManager.switchBranch(MAIN_BRANCH_ID);
-        expect(await segmentsOf(rxdb, 'S')).toEqual([[day(1, 1).getTime(), null]]);
+        expect(await segmentsOf(rx, 'S')).toEqual([[day(1, 1).getTime(), null]]);
 
         // 切回来一次重放两条变更（插入新行 + 截短旧行）
         await versionManager.switchBranch('exclusion_replay');
-        expect(await segmentsOf(rxdb, 'S')).toEqual(written);
+        expect(await segmentsOf(rx, 'S')).toEqual(written);
       } finally {
         await dispose();
       }
     });
 
     it('AC#14 边界：两行互换区间无论什么顺序都要经过重叠，仍被拒（不放宽约束）', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({ dbName: 'exclusion-swap', entities: exclusionFixtures });
+      const { rx, dispose } = await factory.createDatabase({ dbName: 'exclusion-swap', entities: exclusionFixtures });
       try {
         const first = new ExclusionSegment({ lineId: 'W', effectiveFrom: day(1, 1), effectiveTo: day(2, 1) });
         const second = new ExclusionSegment({ lineId: 'W', effectiveFrom: day(2, 1), effectiveTo: day(3, 1) });
-        await rxdb.entityManager.saveMany([first, second]);
+        await rx.entityManager.saveMany([first, second]);
         first.effectiveFrom = day(2, 1);
         first.effectiveTo = day(3, 1);
         second.effectiveFrom = day(1, 1);
         second.effectiveTo = day(2, 1);
-        const error = await rxdb.entityManager.saveMany([first, second]).catch((cause: unknown) => cause);
+        const error = await rx.entityManager.saveMany([first, second]).catch((cause: unknown) => cause);
         expectExclusionViolation(error, 'ExclusionSegment', SEGMENT_CONSTRAINT);
       } finally {
         await dispose();

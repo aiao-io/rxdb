@@ -138,7 +138,7 @@ export const clearOriginStorage = async (page: Page): Promise<void> => {
  * {@link openDemo} 等变更通知定下来的上限。
  *
  * @remarks
- * 这一步等的是适配器真的报了 `onOpen`：页面加载 → WASM / RxDB 初始化 → EventSource 连接，整条链都在里面，
+ * 这一步等的是适配器真的报了 `onOpen`：页面加载 → WASM / AiaoRx 初始化 → EventSource 连接，整条链都在里面，
  * 冷启动时可能超过普通断言的默认超时（`playwright.config.ts` 的 `expect.timeout`：本地 5 秒、CI 10 秒）。
  * 取 30 秒；真连不上时断言在这里就带着消息失败，不拖到用例整体超时（本地 90 秒、CI 120 秒）才露面。
  */

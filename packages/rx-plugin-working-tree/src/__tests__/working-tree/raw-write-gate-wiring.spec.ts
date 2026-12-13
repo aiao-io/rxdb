@@ -11,7 +11,7 @@
  * 为什么这些断言值得写：
  *
  * 1. **能力位由「运行时装没装上」直接决定，不另存一个布尔。** 捕获运行时只在能力位为真时被装上
- *    （`RxDB.connect()` 读到真、或 `workingTree.enable()` 刚翻开）。再存一份 `#capabilityEnabled`
+ *    （`AiaoRx.connect()` 读到真、或 `workingTree.enable()` 刚翻开）。再存一份 `#capabilityEnabled`
  *    就是第二份真相，而两份不同步的后果是单向的：门禁以为没开，raw 写全部放行。
  * 2. **未启用形态上根本没有转交入口。** {@link RawWriteContext} 是个判别联合，
  *    `capabilityEnabled: false` 那一支在类型上就不带 `gate`——「先看能力位，再谈判定」因此由编译器
@@ -26,8 +26,8 @@
  *    启用时执行器一次都没被调用。适配器侧真正要的就是这两个行为，中间少接一环都在这里现形。
  */
 
-import type { EntityType, IRepository, RxDB, WorkingTreeCaptureHook } from '@aiao/rx';
-import { gateRawWrite, RxDBAdapterLocalBase, type TransactionFun } from '@aiao/rx';
+import type { AiaoRx, EntityType, IRepository, WorkingTreeCaptureHook } from '@aiao/rx';
+import { AiaoRxAdapterLocalBase, gateRawWrite, type TransactionFun } from '@aiao/rx';
 import type { Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { applyRawWriteJudgment } from '../../working-tree/raw-write-judgment.js';
@@ -72,9 +72,9 @@ const unused = (member: string): never => {
 };
 
 /** 能被装上捕获挂载点的最小本地适配器：五个写原语是真函数，其余抽象成员一律抛。 */
-class WiringAdapter extends RxDBAdapterLocalBase {
+class WiringAdapter extends AiaoRxAdapterLocalBase {
   constructor() {
-    super(undefined as unknown as RxDB);
+    super(undefined as unknown as AiaoRx);
   }
 
   override getRepository<T extends EntityType, RT extends IRepository<T>>(): RT {
@@ -97,8 +97,8 @@ class WiringAdapter extends RxDBAdapterLocalBase {
     return Promise.resolve();
   }
 
-  override getRxDBChangeSequence(): Promise<number> {
-    return unused('getRxDBChangeSequence');
+  override getAiaoRxChangeSequence(): Promise<number> {
+    return unused('getAiaoRxChangeSequence');
   }
 
   override mergeChanges(): Promise<number | void> {

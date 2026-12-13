@@ -56,7 +56,7 @@ const metadataFor = (syncType: RepositorySyncType): EntityMetadata =>
  *
  * `push` 与 `offlineWrite` 是**两个正交问题**，`querycache` 正是把它们分开的那一行：
  * - `push` 问「能不能走 `remoteAdapter.mergeChanges` 的 changelog 管道」——
- *   `RxDBAdapterHttp.mergeChanges()` 直接抛 `HttpChangelogUnsupportedError`，故 `false`
+ *   `AiaoRxAdapterHttp.mergeChanges()` 直接抛 `HttpChangelogUnsupportedError`，故 `false`
  * - `offlineWrite` 问「远端不可达时能不能先落本地、恢复后按 REST 动词重放」——故 `true`
  *
  * `remote` 两条都是 `false`：它压根没有本地存储，离线时没有地方可写。

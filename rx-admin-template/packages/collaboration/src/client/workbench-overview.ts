@@ -29,7 +29,7 @@ export interface WorkbenchEntityVisibility {
 /**
  * 工作台副本里注册的实体中，侧栏会列出的那些：命名空间在可见范围里、实体菜单对当前授权可见；按命名空间与名称排序（与侧栏相同）。
  *
- * @param entities - 工作台副本注册的实体类（`rxdb.config.entities`）
+ * @param entities - 工作台副本注册的实体类（`rx.config.entities`）
  * @param visibility - 可见范围
  * @param grants - 我在工作台的授权
  * @returns 出现的实体

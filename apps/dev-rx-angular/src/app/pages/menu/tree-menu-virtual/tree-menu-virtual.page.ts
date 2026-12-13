@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -80,13 +80,13 @@ export default class MenuTreePage extends TreeMenuDragDropBase<typeof SortableMe
   private autoScrollTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    const rxdb = inject(RxDB);
+    const rx = inject(AiaoRx);
     super(
       useFindAll(SortableMenuLarge, {
         where: { combinator: 'and', rules: [] }
       }),
       SortableMenuLarge,
-      rxdb.versionManager.history(SortableMenuLarge)
+      rx.versionManager.history(SortableMenuLarge)
     );
   }
 

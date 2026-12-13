@@ -10,24 +10,24 @@
  * 每轮用带 runId 的租户与用户，结束时按 id 清理，不碰演示租户。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
+  AiaoRxGrantSnapshot,
   getEntityStatus,
   PermissionDeniedError,
-  RxDB,
-  RxDBChange,
-  RxDBGrantSnapshot,
   SyncType,
   type EntityType,
   type RuleGroup
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem, Todo } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SupabaseConfigError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { getSupabaseServiceRoleClient, signTestAccessToken } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -53,7 +53,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
   /** 自助加入的员工 */
   const staff = crypto.randomUUID();
   const service = getSupabaseServiceRoleClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const entityIds: string[] = [];
 
   function client(user: string): SupabaseClient {
@@ -112,8 +112,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     ]
   });
 
-  function create(remote: SupabaseClient, entities: EntityType[] = [CatalogItem]): RxDB {
-    const rxdb = new RxDB({
+  function create(remote: SupabaseClient, entities: EntityType[] = [CatalogItem]): AiaoRx {
+    const rx = new AiaoRx({
       dbName: `us029-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities,
@@ -132,37 +132,37 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
           ]
         : []
     });
-    databases.push(rxdb);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    return rxdb;
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    return rx;
   }
 
   async function open(remote: SupabaseClient) {
-    const rxdb = create(remote);
-    const local = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    await rxdb.connect('supabase');
-    return { rxdb, local };
+    const rx = create(remote);
+    const local = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    await rx.connect('supabase');
+    return { rx, local };
   }
 
-  const pull = (rxdb: RxDB) => rxdb.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
-  const push = (rxdb: RxDB) => rxdb.syncManager.pushRepository('public', 'CatalogItem');
-  const item = (rxdb: RxDB, id: string) =>
-    firstValueFrom(rxdb.entityManager.getRepository(CatalogItem).get(id as never));
+  const pull = (rx: AiaoRx) => rx.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
+  const push = (rx: AiaoRx) => rx.syncManager.pushRepository('public', 'CatalogItem');
+  const item = (rx: AiaoRx, id: string) => firstValueFrom(rx.entityManager.getRepository(CatalogItem).get(id as never));
 
-  async function localRow(local: RxDBAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
+  async function localRow(local: AiaoRxAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
     const rows = await local.getRepository(CatalogItem).find({ where: { combinator: 'and', rules: [] } });
     return rows.find(row => row.id === id);
   }
 
   /** 本地变更日志的行数：被拒的写不能留下待推修改 */
-  const localChanges = (local: RxDBAdapterWaSqlite) =>
-    local.getRepository(RxDBChange).count({ where: { combinator: 'and', rules: [] } });
+  const localChanges = (local: AiaoRxAdapterWaSqlite) =>
+    local.getRepository(AiaoRxChange).count({ where: { combinator: 'and', rules: [] } });
 
   beforeAll(async () => {
     const { error: tenantError } = await service.from('demo_tenants').insert({ id: tenant, name: `US-029 ${runId}` });
@@ -178,7 +178,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
   });
 
   afterAll(async () => {
-    await Promise.all(databases.map(rxdb => rxdb.disconnectAll().catch(() => undefined)));
+    await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const { error: itemError } = await service.from('catalog_items').delete().eq('tenantId', tenant);
     expect(itemError).toBeNull();
     const { error: logError } = await service.from('rxdb_change').delete().in('entityId', entityIds);
@@ -193,18 +193,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
 
   it('AC#14：员工连接后快照与 rxdb_caller_grants() 一致；本机改本租户的商品当场被拒，没有待推修改', async () => {
     const id = await seed('staff-local');
-    const { rxdb, local } = await open(client(staff));
+    const { rx, local } = await open(client(staff));
 
-    expect(rxdb.grants.snapshot.status).toBe('known');
-    expect(rxdb.grants.snapshot.source).toBe('remote');
-    expect(rxdb.grants.snapshot.grants).toEqual(
-      RxDBGrantSnapshot.known(await grantsOf(staff), 'remote', new Date()).grants
+    expect(rx.grants.snapshot.status).toBe('known');
+    expect(rx.grants.snapshot.source).toBe('remote');
+    expect(rx.grants.snapshot.grants).toEqual(
+      AiaoRxGrantSnapshot.known(await grantsOf(staff), 'remote', new Date()).grants
     );
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
 
-    await pull(rxdb);
+    await pull(rx);
     const before = await localChanges(local);
-    const row = await item(rxdb, id);
+    const row = await item(rx, id);
     row.price = 1;
     const error = await row.save().catch((caught: unknown) => caught);
 
@@ -215,15 +215,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     // 被拒的写一条都没发出：变更日志没多一行，落库值仍是原价；未保存的编辑留在实例上，由用户决定丢不丢
     expect(await localChanges(local)).toBe(before);
     expect(getEntityStatus(row).origin).toMatchObject({ price: 100 });
-    await expect(rxdb.grants.set([])).rejects.toThrow(/refresh\(\)/);
+    await expect(rx.grants.set([])).rejects.toThrow(/refresh\(\)/);
   });
 
   it('AC#15：管理员本机改了、未推送，期间被降为员工：推送被拒、本机对齐、进被拒清单；同步后快照刷新，之后本机写当场被拒', async () => {
     const id = await seed('demoted');
-    const { rxdb, local } = await open(client(manager));
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(true);
-    await pull(rxdb);
-    const edited = await item(rxdb, id);
+    const { rx, local } = await open(client(manager));
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(true);
+    await pull(rx);
+    const edited = await item(rx, id);
     edited.price = 1;
     await edited.save();
 
@@ -234,18 +234,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
     });
     expect(demoteError).toBeNull();
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 0, rejected: 1 });
-    expect(rxdb.syncState.snapshot.lastRejections).toEqual([
+    expect(rx.syncState.snapshot.lastRejections).toEqual([
       expect.objectContaining({ entity: 'CatalogItem', entityId: id, reason: 'denied' })
     ]);
     expect(await localRow(local, id)).toMatchObject({ price: 100 });
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
 
-    await pull(rxdb);
+    await pull(rx);
     const before = await localChanges(local);
-    const again = await item(rxdb, id);
+    const again = await item(rx, id);
     again.price = 2;
     await expect(again.save()).rejects.toBeInstanceOf(PermissionDeniedError);
     expect(await localChanges(local)).toBe(before);
@@ -253,23 +253,23 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
   });
 
   it('AC#16：实体声明了作用域、远端没有 rxdb_caller_grants()：连接报错，点名函数与部署文档，快照不当成空的', async () => {
-    const rxdb = create(withoutGrantsFunction(client(staff)));
-    await rxdb.connect('wa-sqlite');
+    const rx = create(withoutGrantsFunction(client(staff)));
+    await rx.connect('wa-sqlite');
 
-    const error = await rxdb.connect('supabase').catch((caught: unknown) => caught);
+    const error = await rx.connect('supabase').catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(SupabaseConfigError);
     expect((error as Error).message).toMatch(
       /rxdb_caller_grants\(\)[\s\S]*website\/docs\/migration\/supabase-member-permissions\.md/
     );
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 
   it('AC#16 对照：没有实体声明作用域时远端一次都不问，没有这个函数也照常连接', async () => {
-    const rxdb = create(withoutGrantsFunction(client(staff)), [Todo]);
-    await rxdb.connect('wa-sqlite');
+    const rx = create(withoutGrantsFunction(client(staff)), [Todo]);
+    await rx.connect('wa-sqlite');
 
-    await expect(rxdb.connect('supabase')).resolves.toBeDefined();
-    expect(rxdb.grants.snapshot).toBe(RxDBGrantSnapshot.UNKNOWN);
+    await expect(rx.connect('supabase')).resolves.toBeDefined();
+    expect(rx.grants.snapshot).toBe(AiaoRxGrantSnapshot.UNKNOWN);
   });
 });

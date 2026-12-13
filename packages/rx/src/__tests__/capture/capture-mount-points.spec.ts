@@ -101,7 +101,7 @@ describe('捕获挂载点注册表的形状', () => {
 
   it('宿主只能是适配器写原语所在的本地基类，捕获不挂 Repository 层', () => {
     const hosts = [...new Set(WORKING_TREE_CAPTURE_MOUNT_POINTS.map(point => point.host))];
-    expect(hosts).toEqual(['RxDBAdapterLocalBase']);
+    expect(hosts).toEqual(['AiaoRxAdapterLocalBase']);
   });
 
   it('每条挂载点都写明了为什么必须挂——注册表本身要能当文档读', () => {
@@ -120,7 +120,7 @@ describe('挂载点 1：transaction —— 原子边界', () => {
   });
 
   it('真实源码里的两个重载形参名与登记逐字一致', () => {
-    const declarations = findDeclarations('RxDBAdapterLocalBase', 'transaction');
+    const declarations = findDeclarations('AiaoRxAdapterLocalBase', 'transaction');
     expect(declarations.length).toBe(2);
     for (const declaration of declarations) {
       expect(declaration.parameters).toEqual(points[0].parameters);
@@ -137,7 +137,7 @@ describe('挂载点 2：本地 mergeChanges —— restore / merge / 同步的�
   });
 
   it('真实源码里本地重载的形参名与登记逐字一致', () => {
-    const declarations = findDeclarations('RxDBAdapterLocalBase', 'mergeChanges');
+    const declarations = findDeclarations('AiaoRxAdapterLocalBase', 'mergeChanges');
     expect(declarations.length).toBe(1);
     expect(declarations[0].parameters).toEqual(points[0].parameters);
   });
@@ -152,7 +152,7 @@ describe('挂载点 3：switchBranch —— 分支物化、redo 失效、undo/re
   });
 
   it('真实源码里的声明与登记逐字一致', () => {
-    const declarations = findDeclarations('RxDBAdapterLocalBase', 'switchBranch');
+    const declarations = findDeclarations('AiaoRxAdapterLocalBase', 'switchBranch');
     expect(declarations.length).toBe(1);
     expect(declarations[0].parameters).toEqual(points[0].parameters);
   });
@@ -167,7 +167,7 @@ describe('挂载点 4：upsertMany / deleteByIds —— 不经 rawQuery 的敞�
 
   it('真实源码里两者的形参名与登记逐字一致', () => {
     for (const point of points) {
-      const declarations = findDeclarations('RxDBAdapterLocalBase', point.method);
+      const declarations = findDeclarations('AiaoRxAdapterLocalBase', point.method);
       expect(declarations.length, `${point.method} 应恰好声明一次`).toBe(1);
       expect(declarations[0].parameters).toEqual(point.parameters);
     }
@@ -176,26 +176,26 @@ describe('挂载点 4：upsertMany / deleteByIds —— 不经 rawQuery 的敞�
 
 describe('远端 mergeChanges 重载不在表内，且判别按签名不按函数名', () => {
   it('远端重载确实存在于源码，只是宿主与形参都不同', () => {
-    const declarations = findDeclarations('RxDBAdapterRemoteBase', 'mergeChanges');
+    const declarations = findDeclarations('AiaoRxAdapterRemoteBase', 'mergeChanges');
     expect(declarations.length).toBe(1);
     expect(declarations[0].parameters).toEqual(['actions', 'branchId', 'changes', 'options']);
   });
 
   it('注册表里没有任何一条指向远端基类', () => {
-    expect(WORKING_TREE_CAPTURE_MOUNT_POINTS.some(point => point.host === 'RxDBAdapterRemoteBase')).toBe(false);
+    expect(WORKING_TREE_CAPTURE_MOUNT_POINTS.some(point => point.host === 'AiaoRxAdapterRemoteBase')).toBe(false);
   });
 
   it('同名、不同参 ⇒ 本地为真、远端为假（按函数名判别的实现过不了这一条）', () => {
     expect(
       isWorkingTreeCaptureMountPoint({
-        host: 'RxDBAdapterLocalBase',
+        host: 'AiaoRxAdapterLocalBase',
         method: 'mergeChanges',
         parameters: ['actions', 'localChanges', 'disableTriggers']
       })
     ).toBe(true);
     expect(
       isWorkingTreeCaptureMountPoint({
-        host: 'RxDBAdapterRemoteBase',
+        host: 'AiaoRxAdapterRemoteBase',
         method: 'mergeChanges',
         parameters: ['actions', 'branchId', 'changes']
       })
@@ -205,7 +205,7 @@ describe('远端 mergeChanges 重载不在表内，且判别按签名不按函�
   it('形参名漂移即判为不是挂载点，不做模糊匹配', () => {
     expect(
       isWorkingTreeCaptureMountPoint({
-        host: 'RxDBAdapterLocalBase',
+        host: 'AiaoRxAdapterLocalBase',
         method: 'mergeChanges',
         parameters: ['actions', 'localChanges', 'silent']
       })
@@ -221,7 +221,7 @@ describe('rawQuery 不属于捕获表', () => {
     expect(methods).not.toContain('rawQuery');
     expect(
       isWorkingTreeCaptureMountPoint({
-        host: 'RxDBAdapterLocalBase',
+        host: 'AiaoRxAdapterLocalBase',
         method: 'rawQuery',
         parameters: ['sql', 'params']
       })

@@ -1,7 +1,7 @@
 /**
- * @fileoverview 多 tab 通信网关（RxDBTabsGateway）的消息契约
+ * @fileoverview 多 tab 通信网关（AiaoRxTabsGateway）的消息契约
  *
- * RxDB 用 BroadcastChannel 在多个浏览器 tab 之间转发实体事件、握手与首连时间。
+ * AiaoRx 用 BroadcastChannel 在多个浏览器 tab 之间转发实体事件、握手与首连时间。
  * 本文件定义经线缆传输的**载荷形状**；实际序列化、leader election、hello 协议
  * 见 `./RxDBTabsGateway.ts`。
  *
@@ -9,7 +9,7 @@
  * 在某些浏览器里对同一 tab 内的消息也会再投递一次，去重靠它。
  */
 
-import { RxDBEvent } from '../rx-events.js';
+import { AiaoRxEvent } from '../rx-events.js';
 
 /** 跨 tab 转发的实体事件载荷 */
 export const GATEWAY_MESSAGE_ENTITY_EVENT = 'entity_event' as const;
@@ -36,13 +36,13 @@ interface GatewayMessageBase {
 /**
  * 实体事件消息
  *
- * 载荷是完整 {@link RxDBEvent}（含 `entities` 与可选 `origin` 标记），
+ * 载荷是完整 {@link AiaoRxEvent}（含 `entities` 与可选 `origin` 标记），
  * 接收端在转发给本 tab 的事件派发器之前会按 {@link isCrossTabEvent} 识别来源，
  * 避免本地刚刚写完的变更被自己的广播回声再次派发。
  */
 export interface GatewayEntityEventMessage extends GatewayMessageBase {
   type: typeof GATEWAY_MESSAGE_ENTITY_EVENT;
-  event: RxDBEvent;
+  event: AiaoRxEvent;
 }
 
 /**
@@ -78,7 +78,7 @@ export interface GatewayFirstConnectedAtMessage extends GatewayMessageBase {
  */
 export interface GatewayCapabilityEnabledMessage extends GatewayMessageBase {
   type: typeof GATEWAY_MESSAGE_CAPABILITY_ENABLED;
-  /** 能力名，与 `RxDBSystemContribution.capability` 同值 */
+  /** 能力名，与 `AiaoRxSystemContribution.capability` 同值 */
   capability: string;
 }
 

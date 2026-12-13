@@ -8,15 +8,15 @@
  * 真实内存 PGlite：DDL 经 `create_table_sql` 建表，写入走 `insert_sql` / `inserts_sql` 生成的语句；
  * 最后一组再经完整适配器（`save()` / `saveMany()` / 重新水合）走一遍，钉住真实写路径。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { createKeyring, isEnvelope, type KeyringRow } from '@aiao/rx-adapter-encrypted';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import generate_entity_insert_sql from '../../entity/insert_sql.js';
 import generate_entity_inserts_sql, { generate_entity_upserts_sql } from '../../entity/inserts_sql.js';
 import { getEntityObjectFromResult, type EncryptionContext } from '../../pglite.utils.js';
 import { PGliteClient } from '../../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import create_table_sql from '../../table/create_table_sql.js';
 import { generateDbName } from '../test-utils.js';
 
@@ -40,8 +40,8 @@ class PglEncDefaultNote extends EntityBase {
 const metadata = getEntityMetadata(PglEncDefaultNote);
 const TABLE = '"public"."PglEncDefaultNote"';
 const adapterStub = {
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterPGlite;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterPGlite;
 
 const createEncryption = async (): Promise<EncryptionContext> => {
   let row: KeyringRow | null = null;
@@ -179,27 +179,27 @@ describe('加密列的默认值不以明文落库（PGlite）', () => {
 });
 
 describe('加密列的默认值经完整适配器落库（PGlite）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   /** 原始列值：直接读库，不经解密 */
   const rawCells = async (id: string) =>
     (await adapter.query<Record<string, unknown>>(`SELECT * FROM ${TABLE} WHERE "id" = $1`, [id])).rows[0];
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [PglEncDefaultNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.connect('pglite');
     await adapter.encryption.unlock({ passphrase: 'pglite-encrypted-default-passphrase' });
   });
 
   afterAll(async () => {
-    await rxdb?.disconnectAll();
+    await rx?.disconnectAll();
   });
 
   it('save() 单条创建：数据库侧不套用明文默认值，库里是信封，重新水合读回默认值', async () => {
@@ -211,7 +211,7 @@ describe('加密列的默认值经完整适配器落库（PGlite）', () => {
     expect(isEnvelope(raw['stampedAt'])).toBe(true);
     expect(String(raw['secret'])).not.toContain(SECRET_DEFAULT);
 
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const [loaded] = await adapter
       .getRepository(PglEncDefaultNote)
       .find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: note.id }] } });
@@ -237,7 +237,7 @@ describe('加密列的默认值经完整适配器落库（PGlite）', () => {
     expect(second['secret']).toBe(first['secret']);
     expect(second['stampedAt']).toBe(first['stampedAt']);
 
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const [loaded] = await adapter
       .getRepository(PglEncDefaultNote)
       .find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } });
@@ -263,7 +263,7 @@ describe('加密列的默认值经完整适配器落库（PGlite）', () => {
     );
 
     expect((await rawCells(bare))['secret']).toBe(seeded['secret']);
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const loaded = await adapter.getRepository(PglEncDefaultNote).find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [carrier, bare] }] }
     });
@@ -274,7 +274,7 @@ describe('加密列的默认值经完整适配器落库（PGlite）', () => {
 
   it('saveMany() 批量创建：每一行的加密列都是信封，重新水合读回默认值', async () => {
     const notes = [new PglEncDefaultNote(), new PglEncDefaultNote()];
-    await rxdb.entityManager.saveMany(notes);
+    await rx.entityManager.saveMany(notes);
 
     for (const note of notes) {
       const raw = await rawCells(note.id);
@@ -283,7 +283,7 @@ describe('加密列的默认值经完整适配器落库（PGlite）', () => {
       expect(String(raw['secret'])).not.toContain(SECRET_DEFAULT);
     }
 
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const loaded = await adapter.getRepository(PglEncDefaultNote).find({
       where: {
         combinator: 'and',

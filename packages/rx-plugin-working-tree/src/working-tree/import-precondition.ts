@@ -37,14 +37,14 @@
  * 不必猜一个字符串是 JSON 文本还是 JSON 里的字符串。
  */
 
-import type { EntityMetadata, RxDBEntityId, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRxEntityId, EntityMetadata, TransactionExecutor } from '@aiao/rx';
 import {
-  decodeRxDBChangeEntityId,
+  AiaoRxError,
+  decodeAiaoRxChangeEntityId,
   getEntityColumnName,
   getEntityType,
   PropertyType,
   quoteSqlIdentifier,
-  RxDBError,
   sqlIntegerLiteral,
   sqlStringLiteral
 } from '@aiao/rx';
@@ -274,7 +274,7 @@ interface PlannedUnit {
   /** 所属实体 */
   readonly metadata: EntityMetadata;
   /** 行的主键（解码之后） */
-  readonly id: RxDBEntityId;
+  readonly id: AiaoRxEntityId;
   /** 行在整批里的身份键 */
   readonly key: string;
 }
@@ -284,17 +284,17 @@ interface PlannedUnit {
  *
  * @param condition - 不变量
  * @param message - 坏在哪
- * @throws {@link RxDBError} 不变量不成立时
+ * @throws {@link AiaoRxError} 不变量不成立时
  *
  * @remarks
  * 收成一个断言函数，不在各处写 `if (…) throw`：这些分支在正确的程序里永远走不到，散在各处会让人误以为它们是要处理的情形。
  */
 function invariant(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new RxDBError(`前像核对的不变量被破坏：${message}`);
+  if (!condition) throw new AiaoRxError(`前像核对的不变量被破坏：${message}`);
 }
 
 /** 行的身份键；三段里都不会出现空格，拼接不歧义。 */
-const rowKeyOf = (namespace: string, entity: string, id: RxDBEntityId): string =>
+const rowKeyOf = (namespace: string, entity: string, id: AiaoRxEntityId): string =>
   `${namespace} ${entity} ${String(id)}`;
 
 /** 实体的分组键。 */
@@ -311,7 +311,7 @@ const plannedUnitsOf = (context: CommitWriteContext, applying: readonly ImportAp
     commit.units.map(stored => {
       const metadata = context.codec.resolveTargetMetadata(stored.entity, stored.namespace);
       invariant(metadata, `解析不到实体 ${stored.namespace}:${stored.entity}`);
-      const id = decodeRxDBChangeEntityId(stored.entityId);
+      const id = decodeAiaoRxChangeEntityId(stored.entityId);
       return {
         commitId: commit.commitId,
         stored,
@@ -341,7 +341,7 @@ interface EntityRead {
   /** 实体 */
   readonly metadata: EntityMetadata;
   /** 要读的行，首次出现的顺序；键是行的身份键 */
-  readonly ids: Map<string, RxDBEntityId>;
+  readonly ids: Map<string, AiaoRxEntityId>;
   /** 要比的列：字段名 → 去留结论，首次出现的顺序，只收 `compare` */
   readonly fields: Map<string, PreImageCompareField>;
 }
@@ -367,7 +367,7 @@ const entityReadsOf = (
 };
 
 /** 主键的 SQL 字面量：字符串加引号转义，数值按十进制。 */
-const idLiteralOf = (id: RxDBEntityId): string => {
+const idLiteralOf = (id: AiaoRxEntityId): string => {
   if (typeof id === 'string') return sqlStringLiteral(id);
   return typeof id === 'number' ? sqlIntegerLiteral(id) : id.toString();
 };
@@ -395,7 +395,7 @@ export const preImageSelectSqlOf = (
   tableRef: string,
   idColumn: string,
   fields: readonly PreImageCompareField[],
-  ids: readonly RxDBEntityId[]
+  ids: readonly AiaoRxEntityId[]
 ): string => {
   const id = quoteSqlIdentifier(idColumn);
   const selectList = [id, ...fields.map(selectItemOf)].join(', ');
@@ -542,7 +542,7 @@ const mismatchOf = (unit: PlannedUnit): CommitImportPreconditionMismatch => ({
  * @param domain - 版本化域；判哪些列不比，与捕获层同一份
  * @param applying - 要叠到业务表上的提交，老的在前；侧枝提交不在其中（它们的 ChangeSet 不落业务表，也就无从核对）
  * @returns 见 {@link CommitImportPreconditionMismatch}
- * @throws {@link RxDBError} 不变量被破坏时（见 {@link invariant} 的调用点）
+ * @throws {@link AiaoRxError} 不变量被破坏时（见 {@link invariant} 的调用点）
  *
  * @remarks
  * 先读后走：批次碰到的行一次读齐（{@link readCurrentRows}），再在内存里逐个单元走一遍——走的时候只改内存里的样子，

@@ -67,7 +67,7 @@ $$ LANGUAGE plpgsql;
  * 触发器会在 INSERT, UPDATE, DELETE 后触发
  * AFTER 触发器确保变更已提交
  *
- * @param tableName - 表名（例如 "public$RxDBChange"）
+ * @param tableName - 表名（例如 "public$AiaoRxChange"）
  * @returns SQL 语句，创建触发器（包含表存在性检查）
  */
 export function generateNotifyTriggerSQL(tableName: string): string {

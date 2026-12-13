@@ -1,24 +1,24 @@
-import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SqliteResult } from '../../sqlite-core.interface.js';
 import { withTriggersDisabled, type SqlExecutor } from '../../version/with_triggers_disabled.js';
 import { Todo } from '../fixtures/Todo.js';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-with-triggers-disabled',
   entities: [Todo],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-rxdb.entityManager.init();
+rx.schemaManager.init();
+rx.entityManager.init();
 
 // 纯 SQL 生成场景，轻量 mock 即可——同 create_tables_sql.spec.ts / switch_branch.spec.ts 的取舍。
 const adapter = {
   tableSet: WorktreeTableSet.MAIN,
-  rxdb: { config: rxdb.config },
+  rx: { config: rx.config },
   encryptionContext: { keyring: null, namespace: 'with-triggers-disabled-test' }
-} as unknown as RxDBAdapterSqliteBase;
+} as unknown as AiaoRxAdapterSqliteBase;
 
 const successResult = (sql: string, results: SqliteResult['results'] = []): SqliteResult => ({
   sql,

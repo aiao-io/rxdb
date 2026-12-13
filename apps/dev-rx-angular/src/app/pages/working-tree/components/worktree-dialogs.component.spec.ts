@@ -1,10 +1,10 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkingTreeWorktreeDialogsComponent } from './worktree-dialogs.component';
 
-const branch = (id: string, activeKey: string | null): RxDBBranch => ({ id, activeKey }) as RxDBBranch;
+const branch = (id: string, activeKey: string | null): AiaoRxBranch => ({ id, activeKey }) as AiaoRxBranch;
 const target = {
   id: 'wt-1',
   name: 'Feature work',

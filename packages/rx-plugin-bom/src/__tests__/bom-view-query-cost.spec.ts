@@ -14,7 +14,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend);
       const transaction = adapter.transaction;
       try {
-        const fixture = await loadBomViewFixture(adapter.rxdb);
+        const fixture = await loadBomViewFixture(adapter.rx);
         const input = fixture.inputFor('performance');
         const reads: Map<string, number>[] = [];
         let occurrenceReads = 0;
@@ -53,16 +53,16 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             transactionLog
           ) as Promise<Awaited<ReturnType<Fun>>>;
         };
-        const first = await readBomViewSnapshot(adapter.rxdb, input);
+        const first = await readBomViewSnapshot(adapter.rx, input);
         const firstReadCounts = reads.flatMap(counts => [...counts.values()]);
         adapter.transaction = transaction;
         const item = await firstValueFrom(
-          adapter.rxdb.entityManager.getRepository(BomItem).get(fixture.ids.items.resistor)
+          adapter.rx.entityManager.getRepository(BomItem).get(fixture.ids.items.resistor)
         );
         expect(item).toBeDefined();
         item!.description = '新快照中的电阻';
         await item!.save();
-        const second = await readBomViewSnapshot(adapter.rxdb, {
+        const second = await readBomViewSnapshot(adapter.rx, {
           ...input,
           plannedQty: { value: '2', uom: 'pcs' }
         });
@@ -89,7 +89,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend);
       const transaction = adapter.transaction;
       try {
-        const fixture = await loadBomViewFixture(adapter.rxdb);
+        const fixture = await loadBomViewFixture(adapter.rx);
         const input = fixture.inputFor('performance');
         const reads: Map<string, number>[] = [];
         adapter.transaction = async <Fun extends TransactionFun>(
@@ -137,7 +137,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend);
       const transaction = adapter.transaction;
       try {
-        const fixture = await loadBomViewFixture(adapter.rxdb);
+        const fixture = await loadBomViewFixture(adapter.rx);
         const input = fixture.inputFor('performance');
         const expected = buildAlternativeHeadersSql(bomSqlDialectFor(backend), {
           parentRevisionId: fixture.ids.revisions.resistor,
@@ -172,11 +172,11 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             },
             transactionLog
           ) as Promise<Awaited<ReturnType<Fun>>>;
-        const first = await adapter.rxdb.bom.explodeBom(input.context, input.target, { plannedQty: input.plannedQty });
+        const first = await adapter.rx.bom.explodeBom(input.context, input.target, { plannedQty: input.plannedQty });
         expect(first.requirementLines).toHaveLength(99);
         expect(new Set(first.requirementLines.map(line => JSON.stringify(line.path))).size).toBe(99);
         expect(childHeaderReads).toBe(1);
-        const second = await adapter.rxdb.bom.explodeBom(input.context, input.target, {
+        const second = await adapter.rx.bom.explodeBom(input.context, input.target, {
           plannedQty: { value: '2', uom: 'pcs' }
         });
         expect(childHeaderReads).toBe(2);
@@ -206,7 +206,7 @@ describe('数量展开的实际子修订读取', () => {
   it('99条未固定修订发生项保留独立结果，每条最多查找一次最新子修订', async () => {
     const adapter = await createBomTestAdapter('pglite');
     try {
-      const fixture = await loadBomViewFixture(adapter.rxdb);
+      const fixture = await loadBomViewFixture(adapter.rx);
       const input = fixture.inputFor('performance');
       const built = buildHeaderOccurrencesSql(bomSqlDialectFor('pglite'), {
         ...input.context,

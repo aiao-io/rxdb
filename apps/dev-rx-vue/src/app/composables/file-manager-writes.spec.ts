@@ -9,9 +9,9 @@
  * 批量是一次 `saveMany`；新建、重命名、批量添加、删除、级联删除失败时设置页内错误状态，
  * 不调用 `window.alert`，也不留未处理拒绝。
  *
- * 实体换成不依赖 RxDB 初始化的替身（真实实体构造需要全局 RxDB）。
+ * 实体换成不依赖 AiaoRx 初始化的替身（真实实体构造需要全局 AiaoRx）。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -103,7 +103,7 @@ const fixture = (data: Partial<FakeFile> & Pick<FakeFile, 'name' | 'type'>): Fak
   return file;
 };
 
-const makeRxdb = () => ({
+const makeAiaoRx = () => ({
   entityManager: {
     save: vi.fn<(entity: unknown) => Promise<void>>(async () => {
       if (registry.saveError) throw registry.saveError;
@@ -113,13 +113,13 @@ const makeRxdb = () => ({
   }
 });
 
-type FakeRxdb = ReturnType<typeof makeRxdb>;
+type FakeAiaoRx = ReturnType<typeof makeAiaoRx>;
 
-const asRxdb = (rxdb: FakeRxdb): RxDB => rxdb as unknown as RxDB;
+const asAiaoRx = (rx: FakeAiaoRx): AiaoRx => rx as unknown as AiaoRx;
 
 /** 两个 composable 对外一致的最小操作面，用例只通过它驱动。 */
 interface Harness {
-  rxdb: FakeRxdb;
+  rx: FakeAiaoRx;
   writeError(): string | null;
   clearWriteError(): void;
   /** 是否已落库：页面据此决定是否清空输入 */
@@ -162,10 +162,10 @@ const inApp = <T>(setup: () => T): T => {
 };
 
 const simpleHarness: HarnessFactory = (memory = []) => {
-  const rxdb = makeRxdb();
-  const store = useFileManagerStore(ref(memory as never[]), asRxdb(rxdb));
+  const rx = makeAiaoRx();
+  const store = useFileManagerStore(ref(memory as never[]), asAiaoRx(rx));
   return {
-    rxdb,
+    rx,
     writeError: () => store.writeError.value,
     clearWriteError: store.clearWriteError,
     addRoot: (name, type, extension) => store.addRoot(name, type, extension),
@@ -204,10 +204,10 @@ const setDbAll = (all: FakeFile[]): void => {
 };
 
 const lazyHarness: HarnessFactory = () => {
-  const rxdb = makeRxdb();
-  const store = inApp(() => useFileManagerLazyStore(asRxdb(rxdb)));
+  const rx = makeAiaoRx();
+  const store = inApp(() => useFileManagerLazyStore(asAiaoRx(rx)));
   return {
-    rxdb,
+    rx,
     writeError: () => store.writeError.value,
     clearWriteError: store.clearWriteError,
     addRoot: (name, type, extension) => store.addRoot(name, type, extension),
@@ -222,7 +222,7 @@ const lazyHarness: HarnessFactory = () => {
     deleteAll: () => store.deleteAllFiles(),
     deleteImpact: () => store.deleteImpact.value,
     setDbAll,
-    savedEntities: () => rxdb.entityManager.save.mock.calls.map(([entity]) => entity as FakeFile),
+    savedEntities: () => rx.entityManager.save.mock.calls.map(([entity]) => entity as FakeFile),
     dbReads: () => registry.findAll.mock.calls.length
   };
 };
@@ -353,8 +353,8 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
 
       await h.addManyFiles(100);
 
-      expect(h.rxdb.entityManager.saveMany).toHaveBeenCalledTimes(1);
-      const [batch] = h.rxdb.entityManager.saveMany.mock.calls[0] as [FakeFile[]];
+      expect(h.rx.entityManager.saveMany).toHaveBeenCalledTimes(1);
+      const [batch] = h.rx.entityManager.saveMany.mock.calls[0] as [FakeFile[]];
       expect(batch).toHaveLength(100);
       for (const file of batch) {
         expect('sortOrder' in file).toBe(false);
@@ -367,7 +367,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
 
     it('失败：写入「批量添加失败：…」且不抛出', async () => {
       const h = makeHarness();
-      h.rxdb.entityManager.saveMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.saveMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.addManyFiles(100);
 
@@ -383,7 +383,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       file.remove.mockRejectedValueOnce(new Error('boom'));
       const h = makeHarness([file]);
       h.setDbAll([file]);
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.confirmDelete(file);
 
@@ -398,7 +398,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       const h = makeHarness([file]);
       // lazy 页的确认删除走 removeMany，simple 页走逐个 remove；两条路径都让它失败
       h.setDbAll([file]);
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.confirmDelete(file);
 
@@ -414,7 +414,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       child.remove.mockRejectedValueOnce(new Error('boom'));
       const h = makeHarness([folder, child]);
       h.setDbAll([folder, child]);
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.confirmDelete(folder);
 
@@ -445,7 +445,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
       const file = fixture({ id: 'f1', name: 'a.txt', type: 'file' });
       const h = makeHarness([file]);
       h.setDbAll([file]);
-      h.rxdb.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
+      h.rx.entityManager.removeMany.mockRejectedValueOnce(new Error('boom'));
 
       await h.deleteAll();
 
@@ -459,7 +459,7 @@ describe.each(harnesses)('%s 的写入契约', (_name, makeHarness) => {
 
       await h.deleteAll();
 
-      expect(h.rxdb.entityManager.removeMany).toHaveBeenCalledWith([file]);
+      expect(h.rx.entityManager.removeMany).toHaveBeenCalledWith([file]);
       expect(h.writeError()).toBeNull();
     });
   });
@@ -496,15 +496,15 @@ describe('useFileManagerLazyStore（lazy）的删除按库取数据', () => {
     await h.confirmDelete(folder);
 
     expect(registry.findDescendants).toHaveBeenCalledWith({ entityId: 'folder-1' });
-    expect(h.rxdb.entityManager.removeMany).toHaveBeenCalledTimes(1);
-    expect(h.rxdb.entityManager.removeMany).toHaveBeenCalledWith([folder, child]);
+    expect(h.rx.entityManager.removeMany).toHaveBeenCalledTimes(1);
+    expect(h.rx.entityManager.removeMany).toHaveBeenCalledWith([folder, child]);
     const emptyRuleReads = registry.findAll.mock.calls.filter(([options]) => options?.where?.rules?.length === 0);
     expect(emptyRuleReads).toHaveLength(0);
   });
 
   it('打开删除对话框失败：写入「删除失败：…」，对话框不打开', async () => {
     const folder = fixture({ id: 'folder-1', name: 'Docs', type: 'folder' });
-    const store = inApp(() => useFileManagerLazyStore(asRxdb(makeRxdb())));
+    const store = inApp(() => useFileManagerLazyStore(asAiaoRx(makeAiaoRx())));
     registry.findAll.mockImplementation(() => {
       throw new Error('boom');
     });
@@ -520,7 +520,7 @@ describe('useFileManagerLazyStore（lazy）的删除按库取数据', () => {
     registry.findAll.mockImplementation((options?: { where?: { rules?: Array<{ value: unknown }> } }) =>
       options?.where?.rules?.[0]?.value === null ? of([folder]) : NEVER
     );
-    const store = inApp(() => useFileManagerLazyStore(asRxdb(makeRxdb())));
+    const store = inApp(() => useFileManagerLazyStore(asAiaoRx(makeAiaoRx())));
 
     await store.toggleExpand('folder-1');
     expect(store.loadingIds.value.has('folder-1')).toBe(true);
@@ -535,7 +535,7 @@ describe('useFileManagerLazyStore（lazy）的删除按库取数据', () => {
     const c = fixture({ id: 'c', name: 'c', type: 'folder', hasChildren: true, parentId: 'p' });
     const g = fixture({ id: 'g', name: 'g', type: 'file', parentId: 'c' });
     setDbAll([p, c, g]);
-    const store = inApp(() => useFileManagerLazyStore(asRxdb(makeRxdb())));
+    const store = inApp(() => useFileManagerLazyStore(asAiaoRx(makeAiaoRx())));
     await store.toggleExpand('p');
     await store.toggleExpand('c');
     expect(store.treeNodes.value.map(node => node.file.id)).toEqual(['p', 'c', 'g']);
@@ -553,7 +553,7 @@ describe('useFileManagerLazyStore（lazy）的删除按库取数据', () => {
   it('按「名称.扩展名」搜索：库里的扩展名不带点，完整文件名与 .扩展名都命中', () => {
     const notes = fixture({ id: 'n', name: 'notes', type: 'file', extension: 'txt' });
     setDbAll([notes]);
-    const store = inApp(() => useFileManagerLazyStore(asRxdb(makeRxdb())));
+    const store = inApp(() => useFileManagerLazyStore(asAiaoRx(makeAiaoRx())));
 
     store.searchKeyword.value = 'notes.txt';
     expect(store.matchedFileIds.value).toEqual(new Set(['n']));
@@ -565,10 +565,10 @@ describe('useFileManagerLazyStore（lazy）的删除按库取数据', () => {
   it('批量添加途中卸载：收尾不再重建订阅', async () => {
     const roots$ = new BehaviorSubject<FakeFile[]>([]);
     registry.findAll.mockImplementation(() => roots$.asObservable());
-    const rxdb = makeRxdb();
+    const rx = makeAiaoRx();
     let finishSave: () => void = () => undefined;
-    rxdb.entityManager.saveMany.mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
-    const store = inApp(() => useFileManagerLazyStore(asRxdb(rxdb)));
+    rx.entityManager.saveMany.mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
+    const store = inApp(() => useFileManagerLazyStore(asAiaoRx(rx)));
 
     const adding = store.addManyFiles(1);
     mountedApps.splice(0).forEach(app => app.unmount());

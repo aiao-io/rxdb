@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -23,12 +23,12 @@ const SHOP_ENTITIES = ENTITIES;
  * - 如果表结构完整：运行完整的关系查询测试
  */
 describe('Shop 实体 Supabase 适配器 - 关系查询', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let tablesExist = false;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `shop-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: SHOP_ENTITIES,
@@ -40,16 +40,16 @@ describe('Shop 实体 Supabase 适配器 - 关系查询', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     // 检查所有必需的表是否存在

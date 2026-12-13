@@ -1,18 +1,18 @@
-import { type EntityUpdateData, getEntityStatus, RxDB, type RxDBMutationsMap, SyncType } from '@aiao/rx';
+import { AiaoRx, type AiaoRxMutationsMap, type EntityUpdateData, getEntityStatus, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import { rx_adapter_mutations } from '../rx_adapter_mutations.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { Todo } from './fixtures/Todo.js';
 
-class MutationTestAdapter extends RxDBAdapterSqliteBase {
+class MutationTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-mutation-test';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly queryHandler: (sql: string, params?: SQLiteCompatibleType[]) => Promise<SqliteSuccessResult>
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   override query(sql: string, params?: SQLiteCompatibleType[]): Promise<SqliteSuccessResult> {
@@ -35,20 +35,20 @@ const createTodoData = (id: string, title: string, updatedAt: Date): EntityUpdat
 
 describe('rx_adapter_mutations', () => {
   it('空 patch 实体不写 UPDATE，但仍参与批量回查和状态同步', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-no-op-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
     const originalUpdatedAt = new Date('2026-01-02T00:00:00.000Z');
-    const noOp = rxdb.entityManager.createEntityRef(Todo, createTodoData('todo-no-op', 'same', originalUpdatedAt), {
+    const noOp = rx.entityManager.createEntityRef(Todo, createTodoData('todo-no-op', 'same', originalUpdatedAt), {
       local: true,
       modified: false
     });
-    const changed = rxdb.entityManager.createEntityRef(
+    const changed = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-changed', 'before', originalUpdatedAt),
       { local: true, modified: false }
@@ -85,9 +85,9 @@ describe('rx_adapter_mutations', () => {
       };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
+    const adapter = new MutationTestAdapter(rx, query);
 
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map(),
       update: new Map([[Todo, new Set([noOp, changed])]]),
       remove: new Map()
@@ -109,21 +109,21 @@ describe('rx_adapter_mutations', () => {
   });
 
   it('只改了只读字段的实体归一后没有可写差异：不发 UPDATE、整批不失败，其余实体照常写入', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-readonly-only-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
     const originalUpdatedAt = new Date('2026-01-02T00:00:00.000Z');
-    const readonlyOnly = rxdb.entityManager.createEntityRef(
+    const readonlyOnly = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-readonly-only', 'same', originalUpdatedAt),
       { local: true, modified: false }
     );
-    const changed = rxdb.entityManager.createEntityRef(
+    const changed = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-changed', 'before', originalUpdatedAt),
       { local: true, modified: false }
@@ -159,8 +159,8 @@ describe('rx_adapter_mutations', () => {
       };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map(),
       update: new Map([[Todo, new Set([readonlyOnly, changed])]]),
       remove: new Map()
@@ -181,15 +181,15 @@ describe('rx_adapter_mutations', () => {
   });
 
   it('创建实体走批量 INSERT 并回查同步，回查陌生行时新建实体', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-create-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
-    const created = rxdb.entityManager.createEntityRef(
+    const created = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-create', 'local-title', new Date('2026-01-02T00:00:00.000Z'))
     );
@@ -216,8 +216,8 @@ describe('rx_adapter_mutations', () => {
       };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map([[Todo, new Set([created])]]),
       update: new Map(),
       remove: new Map()
@@ -238,7 +238,7 @@ describe('rx_adapter_mutations', () => {
     expect(adapter.getEntityByRowId(1n, Todo)).toBe(created);
 
     // 回查结果中未知 id 的行会通过 entityManager 新建实体并缓存 rowid
-    const ghost = rxdb.entityManager.getEntityRef(Todo, 'todo-ghost');
+    const ghost = rx.entityManager.getEntityRef(Todo, 'todo-ghost');
     expect(ghost).toBeDefined();
     expect(ghost?.title).toBe('ghost-row');
     expect(getEntityStatus(ghost!)).toMatchObject({ local: true, modified: false });
@@ -246,20 +246,20 @@ describe('rx_adapter_mutations', () => {
   });
 
   it('实体不在 entityManager 缓存时回查后重新加入缓存', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-recache-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
-    const created = rxdb.entityManager.createEntityRef(
+    const created = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-recache', 'local-title', new Date('2026-01-02T00:00:00.000Z'))
     );
-    rxdb.entityManager.removeEntityCache(created);
-    expect(rxdb.entityManager.getEntityRef(Todo, 'todo-recache')).toBeUndefined();
+    rx.entityManager.removeEntityCache(created);
+    expect(rx.entityManager.getEntityRef(Todo, 'todo-recache')).toBeUndefined();
 
     const query = async (sql: string): Promise<SqliteSuccessResult> => {
       if (!sql.startsWith('SELECT ')) {
@@ -278,8 +278,8 @@ describe('rx_adapter_mutations', () => {
       };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map([[Todo, new Set([created])]]),
       update: new Map(),
       remove: new Map()
@@ -288,20 +288,20 @@ describe('rx_adapter_mutations', () => {
     const result = await rx_adapter_mutations(adapter, mutations);
 
     expect(result).toEqual([created]);
-    expect(rxdb.entityManager.getEntityRef(Todo, 'todo-recache')).toBe(created);
+    expect(rx.entityManager.getEntityRef(Todo, 'todo-recache')).toBe(created);
     expect(created.title).toBe('db-title');
   });
 
   it('缺少 id 列的回查结果集被跳过，不影响其他结果集', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-no-id-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
-    const created = rxdb.entityManager.createEntityRef(
+    const created = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-mixed', 'local-title', new Date('2026-01-02T00:00:00.000Z'))
     );
@@ -324,8 +324,8 @@ describe('rx_adapter_mutations', () => {
       };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map([[Todo, new Set([created])]]),
       update: new Map(),
       remove: new Map()
@@ -336,20 +336,20 @@ describe('rx_adapter_mutations', () => {
   });
 
   it('删除实体生成批量 DELETE 并同步 removed 状态', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-delete-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
-    const first = rxdb.entityManager.createEntityRef(
+    const first = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-del-1', 'first', new Date('2026-01-02T00:00:00.000Z')),
       { local: true, modified: false }
     );
-    const second = rxdb.entityManager.createEntityRef(
+    const second = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-del-2', 'second', new Date('2026-01-02T00:00:00.000Z')),
       { local: true, modified: false }
@@ -361,8 +361,8 @@ describe('rx_adapter_mutations', () => {
       return { sql, rowsAffected: 2, elapsed: 0, results: [] };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map(),
       update: new Map(),
       remove: new Map([[Todo, new Set([first, second])]])
@@ -387,15 +387,15 @@ describe('rx_adapter_mutations', () => {
 
   // SQLC-033：删除路径同样要回收 rowid 强引用，否则 #row_id_map 永远抓着已删实体
   it('删除实体回收 rowid 双向映射', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-delete-rowid-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
-    const entity = rxdb.entityManager.createEntityRef(
+    const entity = rx.entityManager.createEntityRef(
       Todo,
       createTodoData('todo-del-rowid', 'first', new Date('2026-01-02T00:00:00.000Z')),
       { local: true, modified: false }
@@ -408,27 +408,27 @@ describe('rx_adapter_mutations', () => {
       results: []
     });
 
-    const adapter = new MutationTestAdapter(rxdb, query);
+    const adapter = new MutationTestAdapter(rx, query);
     adapter.cacheRowIdEntity(88n, entity);
 
     await rx_adapter_mutations(adapter, {
       create: new Map(),
       update: new Map(),
       remove: new Map([[Todo, new Set([entity])]])
-    } satisfies RxDBMutationsMap<typeof Todo>);
+    } satisfies AiaoRxMutationsMap<typeof Todo>);
 
     expect(adapter.getEntityByRowId(88n, Todo)).toBeUndefined();
     expect(adapter.getRowIdByEntity(entity)).toBeUndefined();
   });
 
   it('空删除集合不产生 DELETE 语句', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-empty-delete-mutations',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
+    rx.schemaManager.init();
+    rx.entityManager.init();
 
     const queryCalls: string[] = [];
     const query = async (sql: string): Promise<SqliteSuccessResult> => {
@@ -436,8 +436,8 @@ describe('rx_adapter_mutations', () => {
       return { sql, rowsAffected: 0, elapsed: 0, results: [] };
     };
 
-    const adapter = new MutationTestAdapter(rxdb, query);
-    const mutations: RxDBMutationsMap<typeof Todo> = {
+    const adapter = new MutationTestAdapter(rx, query);
+    const mutations: AiaoRxMutationsMap<typeof Todo> = {
       create: new Map(),
       update: new Map(),
       remove: new Map([[Todo, new Set<InstanceType<typeof Todo>>()]])

@@ -19,7 +19,7 @@
  * 只能经 `@Entity` / `@TreeEntity` 装饰器产出，公开这个键等于允许绕过校验直接写。
  *
  * 但自带 Repository 的插件做单元测试时必须造「一个带元数据的实体类型」而不引入
- * 整条装配链——`TreeRepository` 的用例要的就是一份手写元数据加一个 RxDB 替身。
+ * 整条装配链——`TreeRepository` 的用例要的就是一份手写元数据加一个 AiaoRx 替身。
  * 包外另写一句 `Symbol.for('@aiao/rx/ɵMetadata')` 也能拿到同一个 Symbol
  * （`Symbol.for` 是全局注册表），但那份字面量与核心的定义没有任何编译期联系，
  * 核心改名它不会红。从这里转出去，改名就是一次编译错误。

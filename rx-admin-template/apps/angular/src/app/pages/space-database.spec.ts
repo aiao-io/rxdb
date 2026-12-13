@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { DEFAULT_DIALOG_CONFIG, Dialog } from '@angular/cdk/dialog';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -13,9 +13,9 @@ vi.mock('@aiao/rx-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => 
 class DialogContent {}
 
 describe('工作台里实体页的出口（ADMIN-US-238）', () => {
-  let database: RxDB;
+  let database: AiaoRx;
   beforeEach(() => {
-    database = new RxDB({
+    database = new AiaoRx({
       dbName: 'space-database-spec',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
@@ -31,7 +31,7 @@ describe('工作台里实体页的出口（ADMIN-US-238）', () => {
     const fixture = TestBed.createComponent(SpaceDatabase);
     fixture.componentRef.setInput('database', database);
     await fixture.whenStable();
-    expect(fixture.debugElement.injector.get(RxDB)).toBe(database);
+    expect(fixture.debugElement.injector.get(AiaoRx)).toBe(database);
     expect(fixture.debugElement.injector.get(Dialog)).not.toBe(TestBed.inject(Dialog));
     // 浏览器后退时对话框不自动关闭，由离开拦截决定（ADMIN-US-238 AC#4）
     expect(fixture.debugElement.injector.get(DEFAULT_DIALOG_CONFIG)).toMatchObject({

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   joinDirectoryAndFileName,
   normalizeDirectoryPath,
@@ -10,7 +10,7 @@ import { ref } from 'vue';
 import { useToast } from '../../../app/composables/useToast';
 import type { StorageBrowserItem } from '../utils/storage-utils';
 
-export type StorageBrowserService = Pick<RxDB['storage'], 'clear' | 'delete' | 'list' | 'listEntries'>;
+export type StorageBrowserService = Pick<AiaoRx['storage'], 'clear' | 'delete' | 'list' | 'listEntries'>;
 
 export interface StorageBrowserDatabase {
   storage: StorageBrowserService;
@@ -42,7 +42,7 @@ export function mapEntry(entry: StorageBrowserEntry): StorageBrowserItem {
   };
 }
 
-export function useStorageBrowser(rxdb: StorageBrowserDatabase) {
+export function useStorageBrowser(rx: StorageBrowserDatabase) {
   const toast = useToast();
 
   const allFiles = ref<StorageFileMeta[]>([]);
@@ -56,10 +56,10 @@ export function useStorageBrowser(rxdb: StorageBrowserDatabase) {
     error.value = null;
 
     try {
-      const listedFiles = await rxdb.storage.list();
+      const listedFiles = await rx.storage.list();
       allFiles.value = [...listedFiles].sort((a, b) => a.opfsPath.localeCompare(b.opfsPath));
 
-      const listedEntries = await rxdb.storage.listEntries({ path });
+      const listedEntries = await rx.storage.listEntries({ path });
       entries.value = listedEntries.map(mapEntry).sort((left, right) => {
         if (left.kind !== right.kind) return left.kind === 'directory' ? -1 : 1;
         return left.name.localeCompare(right.name);
@@ -90,9 +90,9 @@ export function useStorageBrowser(rxdb: StorageBrowserDatabase) {
   async function deleteEntry(entry: StorageBrowserItem): Promise<boolean> {
     try {
       if (entry.kind === 'file' && entry.meta) {
-        await rxdb.storage.delete(entry.meta.id);
+        await rx.storage.delete(entry.meta.id);
       } else {
-        await rxdb.storage.clear(entry.path);
+        await rx.storage.clear(entry.path);
       }
 
       await refresh(currentPath.value);

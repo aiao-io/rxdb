@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB Workspace 插件
+ * @fileoverview AiaoRx Workspace 插件
  * 工作空间插件，为尚未入库的 NEW 实体草稿提供本地恢复能力
  *
  * 主要功能：
@@ -13,9 +13,9 @@
 
 export {
   WorkspaceFlushError,
-  rxDBPluginWorkspace,
-  type RxDBPluginWorkspaceOptions,
+  aiaoRxPluginWorkspace,
+  type AiaoRxPluginWorkspaceOptions,
   type WorkspaceCacheEntry,
   type WorkspaceCacheId,
   type WorkspaceCorruptedEntry
-} from './RxDBPluginWorkspace.js';
+} from './AiaoRxPluginWorkspace.js';

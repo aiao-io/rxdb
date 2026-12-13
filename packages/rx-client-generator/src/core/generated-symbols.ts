@@ -1,8 +1,8 @@
 import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rx';
 import { isGeneratedComputedProperty } from '../generators/entity-properties.js';
 import type { RepositoryGeneratorSymbols } from '../generators/RepositoryGenerator.interface.js';
-import type { RxDBClientGenerator } from './RxDBClientGenerator.js';
-import { DEFAULT_ENTITY_BASE_MODULE, getFlatMapInterfaceName } from './RxDBClientGenerator.utils.js';
+import type { AiaoRxClientGenerator } from './AiaoRxClientGenerator.js';
+import { DEFAULT_ENTITY_BASE_MODULE, getFlatMapInterfaceName } from './AiaoRxClientGenerator.utils.js';
 import type { MethodDeclarationStructure, OptionalKind, PropertyDeclarationStructure } from './ts-morph-browser.js';
 
 const NAMESPACE_PUBLIC = 'public';
@@ -47,7 +47,7 @@ const hasKeyValueInterface = (property: EntityMetadata['properties'][number]): b
  * 不实现 `declareSymbols` 的生成器不占名，其产物只在落盘阶段的成员校验里兜底。
  */
 const declaredSymbols = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata
 ): { generatorName: string; symbols: RepositoryGeneratorSymbols }[] => {
   const repoType = metadata.repository || REPOSITORY_TYPE_REPOSITORY;
@@ -64,7 +64,7 @@ const declaredSymbols = (
 
 const addEntityMemberSymbols = (
   table: GeneratedSymbolTable,
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata
 ): void => {
   const scope = `entity:${metadata.name}:instance`;
@@ -99,7 +99,7 @@ const addEntityMemberSymbols = (
 
 const addEntityTypeSymbols = (
   table: GeneratedSymbolTable,
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata
 ): void => {
   const scope = generator.config.splitFiles ? `types:${metadata.name}` : 'types:index';
@@ -143,7 +143,7 @@ const addEntityTypeSymbols = (
   });
 };
 
-const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator: RxDBClientGenerator): void => {
+const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator: AiaoRxClientGenerator): void => {
   // split 模式一个实体一个 `.d.ts` 作用域；合并模式所有实体共用 `types:index`。
   const scopes: [string, EntityMetadata[]][] =
     generator.config.splitFiles ?
@@ -154,7 +154,7 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
       table.add({ entity: symbol, kind: 'declaration import', scope, source, symbol });
     FIXED_RX_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed AiaoRX import "${symbol}"`));
     FIXED_RXJS_TYPE_IMPORTS.forEach(symbol => addImport(symbol, `fixed RxJS import "${symbol}"`));
-    // 插件基类接口（如树的 `ITreeEntity`）不是固定的 RxDB 导入：它随生成器的
+    // 插件基类接口（如树的 `ITreeEntity`）不是固定的 AiaoRx 导入：它随生成器的
     // `entityBaseModuleSpecifier` 从插件包取，只有该作用域里确实有这类实体时才占名。
     const entityInterfaces = new Set(
       scopeMetadata.flatMap(metadata =>
@@ -171,7 +171,7 @@ const addFixedDeclarationImportSymbols = (table: GeneratedSymbolTable, generator
 
 /** 一组实体的 `extends` 基类导入，按（名字，模块）去重。 */
 const baseClassImports = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadataList: readonly EntityMetadata[]
 ): { module: string; symbol: string }[] => {
   const imports = new Map<string, { module: string; symbol: string }>();
@@ -194,7 +194,7 @@ const baseClassImports = (
  * 产物是 `import { EntityBase }` + `let EntityBase`，模块加载即 SyntaxError，必须在生成前拒绝。
  * `Entity` / `__decorateClass` / `PropertyType` / `RelationKind` / `ENTITIES` 已由实体名保留字挡住。
  */
-const addRuntimeSymbols = (table: GeneratedSymbolTable, generator: RxDBClientGenerator): void => {
+const addRuntimeSymbols = (table: GeneratedSymbolTable, generator: AiaoRxClientGenerator): void => {
   const scopes: [string, EntityMetadata[]][] =
     generator.config.splitFiles ?
       Array.from(generator.metadataSet, metadata => [`runtime:${metadata.name}`, [metadata]])
@@ -221,7 +221,7 @@ const addRuntimeSymbols = (table: GeneratedSymbolTable, generator: RxDBClientGen
   });
 };
 
-const addRxDBInterfaceSymbols = (table: GeneratedSymbolTable, metadataSet: ReadonlySet<EntityMetadata>): void => {
+const addAiaoRxInterfaceSymbols = (table: GeneratedSymbolTable, metadataSet: ReadonlySet<EntityMetadata>): void => {
   const groups = new Map<string, EntityMetadata[]>();
   metadataSet.forEach(metadata => {
     const namespace = metadata.namespace || NAMESPACE_PUBLIC;
@@ -245,7 +245,7 @@ const addRxDBInterfaceSymbols = (table: GeneratedSymbolTable, metadataSet: Reado
     table.add({
       entity: first.name,
       kind: 'AiaoRX interface member',
-      scope: 'module:@aiao/rx:RxDB',
+      scope: 'module:@aiao/rx:AiaoRx',
       source,
       symbol
     });
@@ -269,7 +269,7 @@ const addSplitFileSymbols = (table: GeneratedSymbolTable, metadataSet: ReadonlyS
 };
 
 /** 在创建输出 Project 前校验能由元数据确定的全部生成符号。 */
-export const validateGeneratedOutputSymbols = (generator: RxDBClientGenerator): void => {
+export const validateGeneratedOutputSymbols = (generator: AiaoRxClientGenerator): void => {
   const table = new GeneratedSymbolTable();
   // 运行时撞名让模块根本加载不了，先报它
   addRuntimeSymbols(table, generator);
@@ -278,7 +278,7 @@ export const validateGeneratedOutputSymbols = (generator: RxDBClientGenerator): 
     addEntityMemberSymbols(table, generator, metadata);
     addEntityTypeSymbols(table, generator, metadata);
   });
-  addRxDBInterfaceSymbols(table, generator.metadataSet);
+  addAiaoRxInterfaceSymbols(table, generator.metadataSet);
   if (generator.config.splitFiles) addSplitFileSymbols(table, generator.metadataSet);
 };
 

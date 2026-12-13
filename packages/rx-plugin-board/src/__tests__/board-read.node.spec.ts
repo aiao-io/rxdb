@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { Subject, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
@@ -20,7 +20,7 @@ const createSources = () => {
   ]);
   const db = {
     entityManager: { getRepository: (entity: unknown) => ({ findAll: () => sources.get(entity)! }) }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   return { db, columns, labels, tasks, links };
 };
 
@@ -74,7 +74,7 @@ describe('完整看板快照', () => {
 
 it('未选板返回完整空快照，不访问任何仓储', () => {
   const states: BoardReadState[] = [];
-  observeBoardRead({} as RxDB, null).subscribe(state => states.push(state));
+  observeBoardRead({} as AiaoRx, null).subscribe(state => states.push(state));
   expect(states).toEqual([
     { kind: 'loading' },
     { kind: 'ready', snapshot: { columns: [], tasks: [], labels: [], taskLabels: new Map() } }

@@ -1,10 +1,10 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
 import type { GraphPath, NeighborResult } from '../graph-repository.interface.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
 @GraphEntity({
@@ -20,18 +20,18 @@ type ReactiveNeighbor = NeighborResult<typeof ReactiveGraphNode>;
 type ReactivePath = GraphPath<typeof ReactiveGraphNode>;
 
 describe('图查询公开 API（GRAPH-002）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `graph_reactive_${Math.random().toString(36).slice(2)}`,
       entities: [ReactiveGraphNode],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
   });
 
   afterEach(async () => {
@@ -39,13 +39,13 @@ describe('图查询公开 API（GRAPH-002）', () => {
   });
 
   afterAll(async () => {
-    await rxdb.disconnect('wa-sqlite');
+    await rx.disconnect('wa-sqlite');
   });
 
   it('保留 Promise 查询，同时提供接入 QueryManager 的 $ 查询', async () => {
     const a = new ReactiveGraphNode({ label: 'A' });
     const b = new ReactiveGraphNode({ label: 'B' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
 
     const once = ReactiveGraphNode.findNeighbors({ entityId: a.id, direction: 'out' });
     expect(once).toBeInstanceOf(Promise);
@@ -66,7 +66,7 @@ describe('图查询公开 API（GRAPH-002）', () => {
 
   it('同一 Observable 退订后重订阅仍追踪边表，退订者不再收到值', async () => {
     const [a, b, c] = ['A', 'B', 'C'].map(label => new ReactiveGraphNode({ label }));
-    await rxdb.entityManager.saveMany([a, b, c]);
+    await rx.entityManager.saveMany([a, b, c]);
     const neighbors$ = ReactiveGraphNode.findNeighbors$({ entityId: a.id, direction: 'out' });
     const firstEmissions: ReactiveNeighbor[][] = [];
     const first = neighbors$.subscribe(value => firstEmissions.push(value));
@@ -89,7 +89,7 @@ describe('图查询公开 API（GRAPH-002）', () => {
 
   it('countNeighbors$ 与 findPaths$ 响应边的新增和删除', async () => {
     const [a, b, c] = ['A', 'B', 'C'].map(label => new ReactiveGraphNode({ label }));
-    await rxdb.entityManager.saveMany([a, b, c]);
+    await rx.entityManager.saveMany([a, b, c]);
     const counts: number[] = [];
     const paths: ReactivePath[][] = [];
     const countSubscription = ReactiveGraphNode.countNeighbors$({
@@ -127,7 +127,7 @@ describe('图查询公开 API（GRAPH-002）', () => {
   it('节点属性更新会刷新带 where 的邻居查询', async () => {
     const a = new ReactiveGraphNode({ label: 'source' });
     const b = new ReactiveGraphNode({ label: 'hidden' });
-    await rxdb.entityManager.saveMany([a, b]);
+    await rx.entityManager.saveMany([a, b]);
     await ReactiveGraphNode.addEdge(a, b);
     const emissions: ReactiveNeighbor[][] = [];
     const subscription = ReactiveGraphNode.findNeighbors$({

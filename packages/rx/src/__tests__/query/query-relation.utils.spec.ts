@@ -1,5 +1,6 @@
 import { of } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
@@ -10,7 +11,6 @@ import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
 import { getEntityMetadata, uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post, Tag, User } from '../fixtures/test-entities.js';
 
@@ -82,13 +82,13 @@ const authorExistsWhere = {
   ]
 } satisfies RuleGroup<Post>;
 
-const createTask = <T extends EntityType>(rxdb: RxDB, entityType: T, options: QueryOptions<T>): QueryTask<T> =>
+const createTask = <T extends EntityType>(rx: AiaoRx, entityType: T, options: QueryOptions<T>): QueryTask<T> =>
   new QueryTask<T>({
     cacheKey: options.type,
     options,
     runner: () => of<unknown>([]),
     entityType,
-    rxdb,
+    rx,
     depEntityTypeMap: new Map<T, number>(),
     serialize: data => data as unknown as InstanceType<T>,
     onClean: () => undefined,
@@ -96,12 +96,12 @@ const createTask = <T extends EntityType>(rxdb: RxDB, entityType: T, options: Qu
   });
 
 describe('query-relation.utils', () => {
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
   let cleanup!: () => Promise<void>;
 
   beforeAll(async () => {
     const testDB = await createTestDB({ entities: [User, Post, Tag, RelationNode, ReviewedDoc] });
-    rxdb = testDB.rxdb;
+    rx = testDB.rx;
     cleanup = testDB.cleanup;
   });
 
@@ -111,19 +111,19 @@ describe('query-relation.utils', () => {
 
   describe('isRelationEntityRelated', () => {
     it('returns false when the query entity has no metadata', () => {
-      const task = createTask(rxdb, UndecoratedEntity, { type: 'get', options: 'missing' });
+      const task = createTask(rx, UndecoratedEntity, { type: 'get', options: 'missing' });
 
       expect(isRelationEntityRelated(task, { entity: 'Post', namespace: 'public' })).toBe(false);
     });
 
     it('returns false when the changed entity is not registered', () => {
-      const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+      const task = createTask(rx, User, { type: 'get', options: uuid() });
 
       expect(isRelationEntityRelated(task, { entity: 'MissingEntity', namespace: 'public' })).toBe(false);
     });
 
     it('matches an entity type extracted from an EXISTS dependency', () => {
-      const task = createTask(rxdb, Post, {
+      const task = createTask(rx, Post, {
         type: 'findAll',
         options: { where: authorExistsWhere }
       });
@@ -132,7 +132,7 @@ describe('query-relation.utils', () => {
     });
 
     it('falls back to reverse relation metadata when no where dependency matches', () => {
-      const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+      const task = createTask(rx, User, { type: 'get', options: uuid() });
 
       expect(isRelationEntityRelated(task, { entity: 'Post', namespace: 'public' })).toBe(true);
       expect(isRelationEntityRelated(task, { entity: 'Tag', namespace: 'public' })).toBe(false);
@@ -141,7 +141,7 @@ describe('query-relation.utils', () => {
 
   describe('separateEntities', () => {
     it('keeps every change as current when the query entity has no metadata', () => {
-      const task = createTask(rxdb, UndecoratedEntity, { type: 'get', options: 'missing' });
+      const task = createTask(rx, UndecoratedEntity, { type: 'get', options: 'missing' });
       const changes: EntityChange[] = [
         { id: '1', entity: 'User', namespace: 'public' },
         { id: '2', entity: 'Post', namespace: 'public' }
@@ -154,7 +154,7 @@ describe('query-relation.utils', () => {
     });
 
     it('separates current, reverse-related, unrelated, and unknown entity changes', () => {
-      const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+      const task = createTask(rx, User, { type: 'get', options: uuid() });
       const current = { id: '1', entity: 'User', namespace: 'public' };
       const related = { id: '2', entity: 'Post', namespace: 'public' };
       const unrelated = { id: '3', entity: 'Tag', namespace: 'public' };
@@ -167,7 +167,7 @@ describe('query-relation.utils', () => {
     });
 
     it('classifies a where dependency as a relation entity', () => {
-      const task = createTask(rxdb, Post, {
+      const task = createTask(rx, Post, {
         type: 'findAll',
         options: { where: authorExistsWhere }
       });
@@ -181,8 +181,8 @@ describe('query-relation.utils', () => {
 
     it('duplicates self-related changes except for cursor queries', () => {
       const change = { id: '1', entity: 'RelationNode', namespace: 'public' };
-      const task = createTask(rxdb, RelationNode, { type: 'get', options: uuid() });
-      const cursorTask = createTask(rxdb, RelationNode, {
+      const task = createTask(rx, RelationNode, { type: 'get', options: uuid() });
+      const cursorTask = createTask(rx, RelationNode, {
         type: 'findByCursor',
         options: {
           where: { combinator: 'and', rules: [] },
@@ -296,13 +296,13 @@ describe('query-relation.utils', () => {
     });
 
     it('isRelationEntityRelated 认得父类声明的反向关系', () => {
-      const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+      const task = createTask(rx, User, { type: 'get', options: uuid() });
 
       expect(isRelationEntityRelated(task, { entity: 'ReviewedDoc', namespace: 'public' })).toBe(true);
     });
 
     it('separateEntities 把父类关系那一侧的变更归为关系实体', () => {
-      const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+      const task = createTask(rx, User, { type: 'get', options: uuid() });
       const docChange = { id: '1', entity: 'ReviewedDoc', namespace: 'public' };
 
       expect(separateEntities(task, [docChange])).toEqual({

@@ -9,7 +9,7 @@ export const permissions = ['read', 'edit', 'comment', 'review', 'merge', 'manag
 /** 单项权限：查看、编辑与提交、评论、审核、合并、成员管理。 */
 export type Permission = (typeof permissions)[number];
 /**
- * 团队应用的作用域键 `team:<团队 ID>:app:<应用 ID>`（ADMIN-US-224）：团队库的库级作用域（平台 US-039 的 `RxDBOptions.access.scope`），
+ * 团队应用的作用域键 `team:<团队 ID>:app:<应用 ID>`（ADMIN-US-224）：团队库的库级作用域（平台 US-039 的 `AiaoRxOptions.access.scope`），
  * 也是服务端 `public.rxdb_caller_grants()` 交出的那一行的作用域键，两边逐字相同，本机写判定与三端显隐才对得上服务端的授权。
  *
  * @param workspace - 团队与应用
@@ -679,7 +679,7 @@ export interface Receipt {
  */
 export const receiptRetentionMs = 30 * 86_400_000;
 /**
- * 数据模式清单：一个版本的协作实体与字段约束，由应用的 RxDB 实体定义经 `describeEntityFields()` 生成。
+ * 数据模式清单：一个版本的协作实体与字段约束，由应用的 AiaoRx 实体定义经 `describeEntityFields()` 生成。
  * `schemaVersion` 是从 1 开始的整数，工作区按版本只追加登记，当前版本记在治理行上；
  * `entities` 是各实体的字段描述（必填、唯一、关系、取值类型、枚举、数值范围等），服务端与客户端都按它校验记录。
  */

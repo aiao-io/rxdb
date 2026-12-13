@@ -3,7 +3,7 @@ import { BoardShellComponent } from '@aiao/rx-plugin-board-angular';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { Component } from '@angular/core';
 
-import { connectBoardDevTools, createBoardRxdb } from './board-rx';
+import { connectBoardDevTools, createBoardAiaoRx } from './board-rx';
 
 /**
  * 看板 demo 壳（US-540 / US-537）：启动选择、工具栏（重置为演示数据 / 从备份恢复）与恢复编排
@@ -18,9 +18,9 @@ import { connectBoardDevTools, createBoardRxdb } from './board-rx';
 })
 export class App {
   protected readonly options: BoardShellOptions = {
-    createRxdb: createBoardRxdb,
+    createAiaoRx: createBoardAiaoRx,
     adapterName: 'sqlite-wasm',
     seed: seedReleaseBoardDataset,
-    onRxdbActivated: connectBoardDevTools
+    onAiaoRxActivated: connectBoardDevTools
   };
 }

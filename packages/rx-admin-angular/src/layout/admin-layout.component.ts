@@ -48,14 +48,14 @@ function restartEnterAnimation(element: HTMLElement): void {
  * （`let-key`），部件的位置与显隐由偏好里的顶栏部件顺序决定。
  *
  * **刷新 = 重挂载**：React 以 `key={refreshKey}` 重建内容区；Angular 无法重建 `<ng-content>` 投影的内容，
- * 所以把页面内容放进 `*rxdbAdminPage`（{@link AdminPageDirective}）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
+ * 所以把页面内容放进 `*rxAdminPage`（{@link AdminPageDirective}）后，`shell.ui.refresh()` 会销毁并重建该模板实例。
  * 直接投影内容（不用该指令）时，刷新只重建 `.admin-page` 容器，**投影内容本身不会被重建**。
  *
  * @example
  * ```html
  * <rx-admin-layout [menu]="menu" [url]="url()" [navigating]="navigating()">
  *   <svg brandIcon [lucideIcon]="Database"></svg>
- *   <router-outlet *rxdbAdminPage />
+ *   <router-outlet *rxAdminPage />
  * </rx-admin-layout>
  * ```
  */
@@ -96,7 +96,7 @@ export class AdminLayoutComponent {
     this.textRevision();
     return menuTitleOf(this.menu(), this.url()) ?? this.#shell.brandTitle;
   });
-  /** 刷新计数：变化时重建页面容器与 `*rxdbAdminPage` 模板实例。 */
+  /** 刷新计数：变化时重建页面容器与 `*rxAdminPage` 模板实例。 */
   protected readonly refreshKey = computed(() => this.ui().refreshKey);
   /** 侧栏底部被扩展位替换后，折叠开关移到顶栏。 */
   protected readonly alwaysToggleSidebar = computed(() => this.sidebarEnd() !== undefined);

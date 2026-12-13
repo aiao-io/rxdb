@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -46,12 +46,12 @@ export class City extends GraphEntityBase {
 }
 
 describe('有权无向图 - 城市距离网络', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let cityRepo: SqliteGraphRepository<typeof City>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'undirected_weighted_' + Math.random().toString(36).substring(7),
       entities: [City],
       sync: {
@@ -62,10 +62,10 @@ describe('有权无向图 - 城市距离网络', () => {
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     cityRepo = adapter.getRepository(City);
   });
@@ -78,7 +78,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('添加带权重的边后双向都可访问且权重相同', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const shanghai = new City({ name: '上海', code: 'SH' });
-      await rxdb.entityManager.saveMany([beijing, shanghai]);
+      await rx.entityManager.saveMany([beijing, shanghai]);
 
       // 无向图：自动创建双向边
       await cityRepo.addEdge(beijing, shanghai, 1200);
@@ -107,7 +107,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('删除边后双向都不可访问', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin]);
+      await rx.entityManager.saveMany([beijing, tianjin]);
 
       await cityRepo.addEdge(beijing, tianjin, 120);
       await cityRepo.removeEdge(beijing, tianjin);
@@ -132,7 +132,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('必须提供 weight 参数', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const shanghai = new City({ name: '上海', code: 'SH' });
-      await rxdb.entityManager.saveMany([beijing, shanghai]);
+      await rx.entityManager.saveMany([beijing, shanghai]);
 
       await cityRepo.addEdge(beijing, shanghai, 1200);
 
@@ -148,7 +148,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('权重可以是小数（精确距离）', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin]);
+      await rx.entityManager.saveMany([beijing, tianjin]);
 
       await cityRepo.addEdge(beijing, tianjin, 137.5); // 137.5km
 
@@ -166,7 +166,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const tianjin = new City({ name: '天津', code: 'TJ', population: 1400 });
       const shijiazhuang = new City({ name: '石家庄', code: 'SJZ', population: 1100 });
       const shanghai = new City({ name: '上海', code: 'SH', population: 2500 });
-      await rxdb.entityManager.saveMany([beijing, tianjin, shijiazhuang, shanghai]);
+      await rx.entityManager.saveMany([beijing, tianjin, shijiazhuang, shanghai]);
 
       await cityRepo.addEdge(beijing, tianjin, 120); // 近距离
       await cityRepo.addEdge(beijing, shijiazhuang, 280); // 中距离
@@ -191,7 +191,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
       const shijiazhuang = new City({ name: '石家庄', code: 'SJZ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin, shijiazhuang]);
+      await rx.entityManager.saveMany([beijing, tianjin, shijiazhuang]);
 
       await cityRepo.addEdge(beijing, tianjin, 120);
       await cityRepo.addEdge(beijing, shijiazhuang, 280);
@@ -214,7 +214,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const tianjin = new City({ name: '天津', code: 'TJ' });
       const baoding = new City({ name: '保定', code: 'BD' });
       const shijiazhuang = new City({ name: '石家庄', code: 'SJZ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin, baoding, shijiazhuang]);
+      await rx.entityManager.saveMany([beijing, tianjin, baoding, shijiazhuang]);
 
       // 建立路网
       await cityRepo.addEdge(beijing, tianjin, 120);
@@ -240,7 +240,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
       const shijiazhuang = new City({ name: '石家庄', code: 'SJZ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin, shijiazhuang]);
+      await rx.entityManager.saveMany([beijing, tianjin, shijiazhuang]);
 
       // 两条路径：
       // 1. 北京 --(120km)-- 天津 --(280km)-- 石家庄 = 400km
@@ -271,7 +271,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const beijing = new City({ name: '北京', code: 'BJ', population: 2100 });
       const tianjin = new City({ name: '天津', code: 'TJ', population: 1400 });
       const langfang = new City({ name: '廊坊', code: 'LF', population: 500 });
-      await rxdb.entityManager.saveMany([beijing, tianjin, langfang]);
+      await rx.entityManager.saveMany([beijing, tianjin, langfang]);
 
       await cityRepo.addEdge(beijing, tianjin, 120);
       await cityRepo.addEdge(beijing, langfang, 60);
@@ -296,7 +296,7 @@ describe('有权无向图 - 城市距离网络', () => {
       const tianjin = new City({ name: '天津', code: 'TJ' });
       const baoding = new City({ name: '保定', code: 'BD' });
       const shanghai = new City({ name: '上海', code: 'SH' });
-      await rxdb.entityManager.saveMany([beijing, tianjin, baoding, shanghai]);
+      await rx.entityManager.saveMany([beijing, tianjin, baoding, shanghai]);
 
       await cityRepo.addEdge(beijing, tianjin, 120);
       await cityRepo.addEdge(beijing, baoding, 140);
@@ -320,7 +320,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('权重为 0 应该有效（邻近城市）', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tongzhou = new City({ name: '通州', code: 'TZ' });
-      await rxdb.entityManager.saveMany([beijing, tongzhou]);
+      await rx.entityManager.saveMany([beijing, tongzhou]);
 
       await cityRepo.addEdge(beijing, tongzhou, 0); // 同城
 
@@ -337,7 +337,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('负权重场景（当前实现允许）', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin]);
+      await rx.entityManager.saveMany([beijing, tianjin]);
 
       // 当前实现允许负权重（可用于表示债务等场景）
       await cityRepo.addEdge(beijing, tianjin, -100);
@@ -354,7 +354,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('极大权重应该有效（国际航线）', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const newyork = new City({ name: '纽约', code: 'NY' });
-      await rxdb.entityManager.saveMany([beijing, newyork]);
+      await rx.entityManager.saveMany([beijing, newyork]);
 
       await cityRepo.addEdge(beijing, newyork, 11000); // 11000km
 
@@ -370,7 +370,7 @@ describe('有权无向图 - 城市距离网络', () => {
     it('更新边权重（修路导致距离变化）', async () => {
       const beijing = new City({ name: '北京', code: 'BJ' });
       const tianjin = new City({ name: '天津', code: 'TJ' });
-      await rxdb.entityManager.saveMany([beijing, tianjin]);
+      await rx.entityManager.saveMany([beijing, tianjin]);
 
       await cityRepo.addEdge(beijing, tianjin, 140); // 老路 140km
 

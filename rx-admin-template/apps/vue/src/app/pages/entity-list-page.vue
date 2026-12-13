@@ -10,7 +10,7 @@
  */
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { EntityList } from '@aiao/rx-model-vue';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import {
   locationGrants,
   recordFilterParam,
@@ -26,7 +26,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 import AssetCategoryCreate from './asset-category-create.vue';
 import SpaceEmptyState from './space-empty-state.vue';
-const db = useRxDB();
+const db = useAiaoRx();
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();

@@ -1,7 +1,7 @@
 import '@angular/compiler';
 
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { RxDBAdapterTauri } from '@aiao/rx-adapter-tauri';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxAdapterTauri } from '@aiao/rx-adapter-tauri';
 import { PlatformLocation } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,7 +64,7 @@ function setup(native = false) {
     listAllMetas: async () => metas,
     read: vi.fn(async (id: string) => bodies.get(`blobs/${id}`) as Blob)
   };
-  const adapter = Object.assign(Object.create(RxDBAdapterSqlite.prototype) as RxDBAdapterSqlite, {
+  const adapter = Object.assign(Object.create(AiaoRxAdapterSqlite.prototype) as AiaoRxAdapterSqlite, {
     backup: vi.fn(async (sink: WritableStream<Uint8Array>) => {
       order.push('database-snapshot');
       const writer = sink.getWriter();
@@ -77,8 +77,8 @@ function setup(native = false) {
       return { results: [] };
     })
   });
-  if (native) Object.setPrototypeOf(adapter, RxDBAdapterTauri.prototype);
-  const database = { storage, getAdapter: vi.fn<() => Promise<RxDBAdapterSqlite>>(async () => adapter) };
+  if (native) Object.setPrototypeOf(adapter, AiaoRxAdapterTauri.prototype);
+  const database = { storage, getAdapter: vi.fn<() => Promise<AiaoRxAdapterSqlite>>(async () => adapter) };
   const repository = {
     find: vi.fn(async () => rows),
     remove: vi.fn(async (meta: { id: string }) => {
@@ -307,7 +307,7 @@ describe('桌面完整备份服务', () => {
       throw new Error('unreachable');
     });
     await expect(backup.export()).rejects.toThrow('256 MiB');
-    database.getAdapter.mockResolvedValueOnce({} as RxDBAdapterSqlite);
+    database.getAdapter.mockResolvedValueOnce({} as AiaoRxAdapterSqlite);
     await expect(backup.export()).rejects.toThrow('adapter');
   });
 

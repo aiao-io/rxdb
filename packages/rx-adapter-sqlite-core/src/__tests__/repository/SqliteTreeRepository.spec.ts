@@ -1,9 +1,9 @@
-import { getEntityStatus, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, getEntityStatus, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { SqliteTreeRepository } from '../../repository/SqliteTreeRepository.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 
 interface RecordedQuery {
@@ -13,15 +13,15 @@ interface RecordedQuery {
 
 type QueryHandler = (sql: string, params?: SQLiteCompatibleType[]) => Promise<SqliteSuccessResult>;
 
-class TreeRepositoryTestAdapter extends RxDBAdapterSqliteBase {
+class TreeRepositoryTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-tree-repository-test';
   readonly queryCalls: RecordedQuery[] = [];
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly queryHandler: QueryHandler
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   override query(sql: string, params?: SQLiteCompatibleType[]): Promise<SqliteSuccessResult> {
@@ -34,8 +34,8 @@ class TreeRepositoryTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const createRxdb = (dbName: string): RxDB => {
-  const rxdb = new RxDB({
+const createAiaoRx = (dbName: string): AiaoRx => {
+  const rx = new AiaoRx({
     dbName,
     entities: [MenuLarge],
     sync: { local: { adapter: 'noop' }, type: SyncType.None },
@@ -43,11 +43,11 @@ const createRxdb = (dbName: string): RxDB => {
     multiInstance: false
   });
   // MenuLarge 是树实体，`TreeRepository` 由插件注册；而 `use()` 在 `init()` 之前只是登记，
-  // 真正安装发生在 `rxdb.init()` 里。所以这里不能再手点两个管理器的 `init()` —— 那条路
+  // 真正安装发生在 `rx.init()` 里。所以这里不能再手点两个管理器的 `init()` —— 那条路
   // 绕开了插件安装，`entityManager.init()` 会找不到 `TreeRepository` 当场抛。
-  rxdb.use(rxDBPluginTree);
-  rxdb.init();
-  return rxdb;
+  rx.use(aiaoRxPluginTree);
+  rx.init();
+  return rx;
 };
 
 const ISO = '2026-01-01T00:00:00.000Z';
@@ -73,8 +73,8 @@ const countResult = (sql: string, count: number): SqliteSuccessResult => ({
 
 describe('SqliteTreeRepository', () => {
   it('findDescendants 生成递归查询并返回实体', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-descendants');
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-tree-descendants');
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql =>
       menuRowsResult(sql, [
         [1, 'menu-root', 'root', null, null, ISO, ISO, 1],
         [2, 'menu-child', 'child', null, 'menu-root', ISO, ISO, 0]
@@ -92,8 +92,8 @@ describe('SqliteTreeRepository', () => {
   });
 
   it('findDescendants 强制回填数据库行并重置 origin（P0-004 掩盖层，勿改）', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-descendants-forced');
-    const localRoot = rxdb.entityManager.createEntityRef(MenuLarge, {
+    const rx = createAiaoRx('sqlite-core-tree-descendants-forced');
+    const localRoot = rx.entityManager.createEntityRef(MenuLarge, {
       id: 'menu-root',
       title: 'stale-title',
       createdAt: new Date(ISO),
@@ -101,7 +101,7 @@ describe('SqliteTreeRepository', () => {
     });
     localRoot.hasChildren = false;
 
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql =>
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql =>
       menuRowsResult(sql, [[1, 'menu-root', 'db-title', null, null, ISO, ISO, 1]])
     );
     const repository = new SqliteTreeRepository(adapter, MenuLarge);
@@ -117,8 +117,8 @@ describe('SqliteTreeRepository', () => {
   });
 
   it('countDescendants 返回首行首列数量', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-count-descendants');
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql => countResult(sql, 3));
+    const rx = createAiaoRx('sqlite-core-tree-count-descendants');
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql => countResult(sql, 3));
     const repository = new SqliteTreeRepository(adapter, MenuLarge);
 
     await expect(repository.countDescendants({ entityId: 'menu-root' })).resolves.toBe(3);
@@ -126,8 +126,8 @@ describe('SqliteTreeRepository', () => {
   });
 
   it('findAncestors 查询祖先链并返回实体', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-ancestors');
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-tree-ancestors');
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql =>
       menuRowsResult(sql, [
         [2, 'menu-child', 'child', null, 'menu-root', ISO, ISO, 0],
         [1, 'menu-root', 'root', null, null, ISO, ISO, 1]
@@ -143,8 +143,8 @@ describe('SqliteTreeRepository', () => {
   });
 
   it('findAncestors 强制回填数据库行并重置 origin（P0-004 掩盖层，勿改）', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-ancestors-forced');
-    const localChild = rxdb.entityManager.createEntityRef(MenuLarge, {
+    const rx = createAiaoRx('sqlite-core-tree-ancestors-forced');
+    const localChild = rx.entityManager.createEntityRef(MenuLarge, {
       id: 'menu-child',
       title: 'stale-child-title',
       parentId: 'stale-parent',
@@ -153,7 +153,7 @@ describe('SqliteTreeRepository', () => {
     });
     localChild.hasChildren = true;
 
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql =>
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql =>
       menuRowsResult(sql, [[2, 'menu-child', 'db-child', null, 'menu-root', ISO, ISO, 0]])
     );
     const repository = new SqliteTreeRepository(adapter, MenuLarge);
@@ -170,8 +170,8 @@ describe('SqliteTreeRepository', () => {
   });
 
   it('countAncestors 返回首行首列数量', async () => {
-    const rxdb = createRxdb('sqlite-core-tree-count-ancestors');
-    const adapter = new TreeRepositoryTestAdapter(rxdb, async sql => countResult(sql, 1));
+    const rx = createAiaoRx('sqlite-core-tree-count-ancestors');
+    const adapter = new TreeRepositoryTestAdapter(rx, async sql => countResult(sql, 1));
     const repository = new SqliteTreeRepository(adapter, MenuLarge);
 
     await expect(repository.countAncestors({ entityId: 'menu-child' })).resolves.toBe(1);

@@ -2,7 +2,7 @@
  * @fileoverview QueryCache 策略的适配器契约
  *
  * QueryCache 读引擎在 US-025 阶段 B 搬进 `@aiao/rx-plugin-querycache`，这些**契约**
- * 留在核心：它们与 `RxDBAdapterRemoteBase` 的 `fetchMetadata` / `findByIds` 两个 abstract
+ * 留在核心：它们与 `AiaoRxAdapterRemoteBase` 的 `fetchMetadata` / `findByIds` 两个 abstract
  * 原语同一性质 —— 适配器要照着实现的形状。搬走的是消费者（引擎），不是原语。
  *
  * 核心内仍有一处消费者：`query-options.interface.ts` 要 {@link SyncStats}。

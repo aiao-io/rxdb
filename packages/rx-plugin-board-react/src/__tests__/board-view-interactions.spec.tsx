@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import {
   BOARD_LABEL_COLORS,
   DIALOG_FOCUSABLE_SELECTOR,
@@ -73,7 +73,7 @@ const other = { id: id('other-label'), name: '文档', color: '#2563eb', boardId
 const current = { id: boardId, title: '板', description: null } as Board;
 const next = { id: id('next'), title: '下一块', description: null } as Board;
 const result = { id: first.id, collection: 'Task', rank: 1, snippet: '匹配' } as SearchResult;
-const rxdb = { getPlugins: () => [] } as unknown as RxDB;
+const rx = { getPlugins: () => [] } as unknown as AiaoRx;
 
 /** 按当前桩数据生成快照（任务 / 列 / 标签关联）。 */
 const snapshotOf = (taskId: UUID): TaskDraftSnapshot => {
@@ -143,11 +143,11 @@ describe('React 看板交互边界（看板 v2）', () => {
   let exportBackup: (() => Promise<void>) | undefined;
 
   const mount = (): void => {
-    view = render(<BoardView rxdb={rxdb} onExportBackup={exportBackup} />);
+    view = render(<BoardView rx={rx} onExportBackup={exportBackup} />);
   };
   const update = (patch: Partial<UseBoardReturn>): void => {
     state = { ...state, ...patch };
-    view.rerender(<BoardView rxdb={rxdb} onExportBackup={exportBackup} />);
+    view.rerender(<BoardView rx={rx} onExportBackup={exportBackup} />);
   };
   const openDetailOf = async (title: string): Promise<void> => {
     fireEvent.click(within(cardByTitle(title), 'task-title'));

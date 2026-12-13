@@ -1,9 +1,9 @@
 import type { SQLiteChangeType } from './sqlite-backend.interface.js';
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /**
  * SQLite update_hook 派发的单行变更事件载荷。
- * 由各后端 SqliteClient 收集后批量分发给 RxDB 上层。
+ * 由各后端 SqliteClient 收集后批量分发给 AiaoRx 上层。
  */
 export interface ChangeRecordEvent {
   type: SQLiteChangeType;
@@ -63,7 +63,7 @@ export function validateSqliteNumericOption(
   if (value === undefined) return defaultValue;
   const minimum = options?.allowZero ? 0 : 1;
   if (!Number.isInteger(value) || (value as number) < minimum) {
-    throw new RxDBAdapterSqliteError(`options.${name} must be an integer >= ${minimum}, got ${String(value)}`);
+    throw new AiaoRxAdapterSqliteError(`options.${name} must be an integer >= ${minimum}, got ${String(value)}`);
   }
   return value as number;
 }
@@ -73,7 +73,7 @@ export const WAL_AUTOCHECKPOINT_PAGES = 1000;
 
 /**
  * 触发实体事件派发的系统表集合。
- * 仅这三张表的 update_hook 事件会被上抛为 RxDBChange / RxDBBranch / RxDBMigration 事件。
+ * 仅这三张表的 update_hook 事件会被上抛为 AiaoRxChange / AiaoRxBranch / AiaoRxMigration 事件。
  */
 export const WATCH_TABLES = new Set(['rxdb$rxdb_change', 'rxdb$rxdb_branch', 'rxdb$rxdb_migration']);
 
@@ -95,12 +95,12 @@ const REGEXP_CACHE_MAX = 128;
  *
  * @param dbName - 数据库逻辑名，不得包含 `/` 或 `\`
  * @returns 以 `/` 开头、以 `.sqlite3` 结尾的路径
- * @throws {RxDBAdapterSqliteError} dbName 含目录分隔符时
+ * @throws {AiaoRxAdapterSqliteError} dbName 含目录分隔符时
  */
 export function get_persistent_db_file_name(dbName: string): string {
   const normalized = dbName.trim();
   if (/[\\/]/.test(normalized)) {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `dbName must not contain a path separator, got ${JSON.stringify(dbName)}. ` +
         'OPFS file names are flat: normalizing separators would map distinct database names ' +
         'onto one file and silently overwrite data. Use a name without "/" or "\\".'

@@ -55,11 +55,11 @@ export function lazyManualChunks(original: GetManualChunk): GetManualChunk {
 }
 
 /**
- * 让只经动态 `import()` 可达的模块（RxDB 核心、adapter 主入口、glue、rxjs）留在懒加载 chunk 里，`import()` 时才求值。
+ * 让只经动态 `import()` 可达的模块（AiaoRx 核心、adapter 主入口、glue、rxjs）留在懒加载 chunk 里，`import()` 时才求值。
  *
  * Taro（vite-runner `mini/config.js`）的 `manualChunks` 只看路径与引用数：`node_modules` 进 `vendors`，被引用超过一次进
  * `common`，不分静态还是动态。页面与 `app.js` 静态 `require` 这两个 chunk，Rollup 又在 `require` 时求值 chunk 里全部
- * 模块的顶层代码，于是 RxDB 栈会赶在 adapter 的 `prepareMiniProgramHostRuntime` 之前求值。支付宝模拟器逻辑层没有
+ * 模块的顶层代码，于是 AiaoRx 栈会赶在 adapter 的 `prepareMiniProgramHostRuntime` 之前求值。支付宝模拟器逻辑层没有
  * `BigInt`，es2018 产物里模块顶层的 `BigInt("…")` 一求值就抛错，所以支付宝构建要用它；微信、抖音有 `BigInt`，不需要。
  *
  * Taro 给的 `manualChunks` 不是函数时直接失败，不另起一套分包。

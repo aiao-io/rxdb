@@ -1,9 +1,9 @@
 /**
- * `@aiao/rx-adapter-pglite` — RxDB 适配器（PGlite / WebAssembly PostgreSQL 后端）。
+ * `@aiao/rx-adapter-pglite` — AiaoRx 适配器（PGlite / WebAssembly PostgreSQL 后端）。
  *
  * 公开三层 API：
- * - 适配器与客户端：{@link RxDBAdapterPGlite}, {@link PGliteClient}
- * - 数据访问：通过 {@link RxDBAdapterPGlite} 获取的 Repository
+ * - 适配器与客户端：{@link AiaoRxAdapterPGlite}, {@link PGliteClient}
+ * - 数据访问：通过 {@link AiaoRxAdapterPGlite} 获取的 Repository
  * - SQL 生成（纯函数）：`create_tables_sql`, `generate_trigger_sql`,
  *   `notify_function_sql`，以及 PG 原生 FTS 模块（`fts/`）
  *
@@ -42,16 +42,16 @@ export * from './pglite.interface.js';
 // 主进程创建，宿主据 `pgliteServerExtensionRequirementsOf(entities)` 决定要不要装载它。
 export type { PGliteServerExtensionRequirements } from './pglite-server-extensions.js';
 export * from './pglite.utils.js';
-export { RxdbAdapterPGliteError } from './pglite.utils.js';
+export { AiaoRxAdapterPGliteError } from './pglite.utils.js';
 export * from './PGliteClient.js';
 // QueryCache 的行契约：远端后端的实现者要能 `instanceof` 出「远端给的数据不对」这一类
 // 失败（修法在后端，重试多少次都不会变），并能在写协议实现前先算出「这个实体要带哪些列」。
+export * from './AiaoRxAdapterPGlite.js';
 export {
-  RxDBQueryCacheRowContractError,
+  AiaoRxQueryCacheRowContractError,
   assertQueryCacheRowContract,
   requiredQueryCacheColumns
 } from './query-cache/query_cache_row_contract.js';
-export * from './RxDBAdapterPGlite.js';
 export * from './sql_dialect.js';
 export * from './table-name-resolver.js';
 export { create_tables_sql, create_tables_statements } from './table/create_tables_sql.js';

@@ -34,7 +34,7 @@
  */
 
 import type { EntityManager } from '@aiao/rx';
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import type { CommitChangeUnit } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint, computeCommitContentFingerprint } from '../../commit/change-unit.js';
@@ -44,7 +44,7 @@ import { Commit } from '../../commit/commit.entity.js';
 import { getCommitDetail, listCommits } from '../../commit/list-commits.js';
 import type { BuildCommitRowsInput } from '../../commit/write-commit.js';
 import { buildCommitRows } from '../../commit/write-commit.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { encodeWorkingTreePatch } from '../../working-tree/working-tree-patch-codec.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import type { CommitGraphProbe } from './fixtures/commit-graph-probe.js';
@@ -53,15 +53,15 @@ import { codecWith } from './fixtures/encrypted-entities.js';
 
 /** 只为拿一个真的 {@link EntityManager}——commit 行要靠它 `instantiate()` 出来。 */
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-commit-graph-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
   // 本插件的系统表由它贡献，必须赶在 `init()` 之前 `use()`：晚了核心会当场拒绝，
-  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rxdb」。
-  database.use(rxDBPluginWorkingTree);
+  // 而这些实体进不了 `config.entities` 时 `instantiate()` 抛的是「need init rx」。
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }

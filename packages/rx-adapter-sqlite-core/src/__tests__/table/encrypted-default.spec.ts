@@ -1,6 +1,7 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { createKeyring, type KeyringRow } from '@aiao/rx-adapter-encrypted';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import {
   create_table_sql,
   generate_entity_insert_sql,
@@ -8,7 +9,6 @@ import {
   getEntityObjectFromResult,
   type EncryptionContext
 } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import { createRealSqliteDatabase, type RealSqliteDatabase } from '../fixtures/real-sqlite.js';
 
 const SECRET_DEFAULT = 'DEFAULT_SECRET_encrypted_default_review';
@@ -26,7 +26,7 @@ const PLAIN_DEFAULT = 'plain-default-review';
 })
 class EncDefaultNote extends EntityBase {}
 
-class EncryptedDefaultTestAdapter extends RxDBAdapterSqliteBase {
+class EncryptedDefaultTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-encrypted-default-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -34,13 +34,13 @@ class EncryptedDefaultTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-encrypted-default',
   entities: [EncDefaultNote],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-const adapter = new EncryptedDefaultTestAdapter(rxdb);
+rx.schemaManager.init();
+const adapter = new EncryptedDefaultTestAdapter(rx);
 const metadata = getEntityMetadata(EncDefaultNote);
 const TABLE = '"encdefault$note"';
 

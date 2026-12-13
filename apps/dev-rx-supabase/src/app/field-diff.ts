@@ -1,4 +1,4 @@
-import type { RxDBChange } from '@aiao/rx';
+import type { AiaoRxChange } from '@aiao/rx';
 
 /** 一个字段的改之前与改之后 */
 export interface FieldDiffLine {
@@ -22,7 +22,7 @@ const BOOKKEEPING_FIELDS: ReadonlySet<string> = new Set(['id', 'createdAt', 'upd
  * @remarks
  * 与 dev-rx-angular working-tree 页的 `buildFieldDiff` 同一套取值规则；应用之间不互相引用，按同一规则在这里写一份。
  */
-export function fieldDiffOf(change: Pick<RxDBChange, 'type' | 'patch' | 'inversePatch'>): FieldDiffLine[] {
+export function fieldDiffOf(change: Pick<AiaoRxChange, 'type' | 'patch' | 'inversePatch'>): FieldDiffLine[] {
   const before = change.type === 'INSERT' ? {} : (change.inversePatch ?? {});
   const after = change.type === 'DELETE' ? {} : (change.patch ?? {});
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(

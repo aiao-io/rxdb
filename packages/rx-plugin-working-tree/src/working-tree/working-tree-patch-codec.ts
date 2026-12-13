@@ -4,7 +4,7 @@
  * @remarks
  * 本文件**不实现编解码**，只把 `rxdb_working_tree_entry` 与 `rxdb_commit_change_set`
  * 的 `patch` / `inversePatch` 两列接到 `../system/change-codec.ts` 的同一对
- * {@link encodeRxDBChangePatch} / {@link decodeRxDBChangePatch} 上。
+ * {@link encodeAiaoRxChangePatch} / {@link decodeAiaoRxChangePatch} 上。
  * data-model.md §4 第一条写的是「**复用** change-codec.ts 的同一份 encode / decode，
  * 不写第二份编解码器」——这里的存在理由正是给「同一份」一个物理落点。
  *
@@ -30,7 +30,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rx';
-import { decodeRxDBChangePatch, encodeRxDBChangePatch, type RxDBChangeEntityMetadataResolver } from '@aiao/rx';
+import { decodeAiaoRxChangePatch, encodeAiaoRxChangePatch, type AiaoRxChangeEntityMetadataResolver } from '@aiao/rx';
 
 /**
  * 一行工作树条目 / 提交变更集上用来定位目标实体的两列。
@@ -62,7 +62,7 @@ export interface WorkingTreePatchCodecContext {
   /** 按 `(entity, namespace)` 解析 patch 所属实体的元数据 */
   readonly resolveTargetMetadata: (entity: string, namespace: string) => EntityMetadata | undefined;
   /** 外键列反查对端实体元数据；缺省时外键列按本实体已声明的类型处理 */
-  readonly resolveEntityMetadata?: RxDBChangeEntityMetadataResolver;
+  readonly resolveEntityMetadata?: AiaoRxChangeEntityMetadataResolver;
 }
 
 /**
@@ -115,7 +115,7 @@ const assertPatchShape = (patch: unknown): Readonly<Record<string, unknown>> => 
  * @throws {@link UnknownWorkingTreePatchEntityError} 目标实体未在本进程注册
  *
  * @remarks
- * 实际编码全部由 {@link encodeRxDBChangePatch} 完成，包括「`encrypted: true` 的列一律跳过」
+ * 实际编码全部由 {@link encodeAiaoRxChangePatch} 完成，包括「`encrypted: true` 的列一律跳过」
  * 这一条——加密包自带 envelope，再包一层会让读端解出一坨字节流且不报错。
  */
 export const encodeWorkingTreePatch = (
@@ -126,7 +126,7 @@ export const encodeWorkingTreePatch = (
   if (patch == null) return null;
   const metadata = context.resolveTargetMetadata(target.entity, target.namespace);
   if (!metadata) throw new UnknownWorkingTreePatchEntityError(target);
-  return encodeRxDBChangePatch(metadata, patch, context.resolveEntityMetadata);
+  return encodeAiaoRxChangePatch(metadata, patch, context.resolveEntityMetadata);
 };
 
 /**
@@ -151,5 +151,5 @@ export const decodeWorkingTreePatch = (
   const shaped = assertPatchShape(patch);
   const metadata = context.resolveTargetMetadata(target.entity, target.namespace);
   if (!metadata) return { ...shaped };
-  return decodeRxDBChangePatch(metadata, shaped, context.resolveEntityMetadata);
+  return decodeAiaoRxChangePatch(metadata, shaped, context.resolveEntityMetadata);
 };

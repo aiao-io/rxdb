@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
-import { useCount, useFind, useRxDB } from '@aiao/rx-vue';
+import { useCount, useFind, useAiaoRx } from '@aiao/rx-vue';
 import { firstValueFrom } from 'rxjs';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
@@ -43,7 +43,7 @@ type WorkspaceApi = {
   };
 };
 
-type WorkspaceRxDB = RxDB & {
+type WorkspaceAiaoRx = AiaoRx & {
   workspace: WorkspaceApi;
 };
 
@@ -76,7 +76,7 @@ function createdAtOf(entry: WorkspaceEntry): Date | string | null {
   return createdAt instanceof Date || typeof createdAt === 'string' ? createdAt : null;
 }
 
-const rxdb = useRxDB() as WorkspaceRxDB;
+const rx = useAiaoRx() as WorkspaceAiaoRx;
 
 /** 用户点出来的页码。记录被删后可能越界，对外一律读 todoPage。 */
 const requestedTodoPage = ref(0);
@@ -134,7 +134,7 @@ const activeDraftEntry = computed(() => {
 const canCreateDraft = computed(() => draftTitle.value.trim().length > 0);
 
 function readWorkspaceEntries(): WorkspaceEntry[] {
-  return rxdb.workspace
+  return rx.workspace
     .list()
     .filter(entry => entry.entity === 'Todo')
     .sort((left, right) => right.cacheId.localeCompare(left.cacheId));
@@ -151,13 +151,13 @@ function refreshWorkspace(preferredId = activeDraftId.value) {
 
 async function syncWorkspace(preferredId = activeDraftId.value) {
   await Promise.resolve();
-  await rxdb.workspace.flush();
+  await rx.workspace.flush();
   refreshWorkspace(preferredId);
 }
 
 async function restoreWorkspaceEntries() {
   try {
-    await rxdb.workspace.ready;
+    await rx.workspace.ready;
     const restoredEntries = readWorkspaceEntries();
     recoveredIds.value = new Set(restoredEntries.map(entry => entry.id));
     refreshWorkspace(activeDraftId.value ?? restoredEntries[0]?.id ?? null);
@@ -168,8 +168,8 @@ async function restoreWorkspaceEntries() {
 
 function resolveDraft(entry: WorkspaceEntry): Todo | null {
   return (
-    rxdb.entityManager.getEntityRef(Todo, entry.id as Todo['id']) ??
-    rxdb.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: Todo['id'] }, {
+    rx.entityManager.getEntityRef(Todo, entry.id as Todo['id']) ??
+    rx.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: Todo['id'] }, {
       local: false,
       remote: false,
       modified: true
@@ -218,7 +218,7 @@ async function saveDraft(entry: WorkspaceEntry) {
 async function discardDraft(entry: WorkspaceEntry) {
   busy.value = true;
   try {
-    const discarded = rxdb.workspace.discard(entry.cacheId);
+    const discarded = rx.workspace.discard(entry.cacheId);
     await syncWorkspace(activeDraftId.value === entry.id ? null : activeDraftId.value);
     notice.value = {
       key: discarded ? 'page.workspace.noticeDiscarded' : 'page.workspace.errorMissingDraft',
@@ -244,7 +244,7 @@ async function deleteAllTodos() {
     // 游标没推进说明这一批根本没删掉，继续循环就是死循环，宁可把失败抛给调用方。
     if (batch[0].id === lastBatchHeadId) throw new Error(t('page.workspace.deleteStalled'));
     lastBatchHeadId = batch[0].id;
-    await rxdb.entityManager.removeMany(batch);
+    await rx.entityManager.removeMany(batch);
   }
 }
 
@@ -267,7 +267,7 @@ async function resetDemo() {
   busy.value = true;
   try {
     for (const entry of readWorkspaceEntries()) {
-      rxdb.workspace.discard(entry.cacheId);
+      rx.workspace.discard(entry.cacheId);
     }
     await syncWorkspace(null);
 
@@ -290,7 +290,7 @@ function reloadPage() {
 }
 
 onMounted(() => {
-  workspaceSubscription = rxdb.workspace.changes$.subscribe(() => {
+  workspaceSubscription = rx.workspace.changes$.subscribe(() => {
     refreshWorkspace(activeDraftId.value);
   });
 

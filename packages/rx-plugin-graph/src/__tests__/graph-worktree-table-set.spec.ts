@@ -1,18 +1,18 @@
 import {
+  AiaoRx,
   getEntityMetadata,
   PropertyType,
-  RxDB,
   SyncType,
   WorktreeTableSet,
   type EntityType,
   type SwitchVersionActions
 } from '@aiao/rx';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
 import graphEdgeEntityFactory from '../graph_edge_entity.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -34,8 +34,8 @@ const emptyActions = (): SwitchVersionActions => ({ inserts: new Map(), updates:
  */
 describe('可写检出位上的图（US-314 B2.1）', () => {
   const heldBranch = 'graph-held';
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let repo: SqliteGraphRepository<typeof WtPeer>;
   let EdgeType: EntityType;
   const created: WorktreeTableSet[] = [];
@@ -57,26 +57,26 @@ describe('可写检出位上的图（US-314 B2.1）', () => {
     (await repo.findNeighbors({ entityId: node.id, level: 1 })).map(neighbor => neighbor.node.name).sort();
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_worktree_' + Math.random().toString(36).substring(7),
       entities: [WtPeer],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     repo = adapter.getRepository(WtPeer);
     const { name, namespace } = getEntityMetadata(WtPeer);
-    EdgeType = rxdb.schemaManager.getEntityType(`${name}_edges`, namespace)!;
+    EdgeType = rx.schemaManager.getEntityType(`${name}_edges`, namespace)!;
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   // 先挂回主表集、删掉这条用例开的表集，再清库
   afterEach(async () => {
-    await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+    await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
     for (const set of created.splice(0)) {
       await adapter.transaction(executor => adapter.dropWorktreeTableSet(executor, set), false);
     }
@@ -86,29 +86,29 @@ describe('可写检出位上的图（US-314 B2.1）', () => {
   it('挂在检出位上：邻居查询只看影子表里的点和边，写边落进影子表；主检出位的图原样', async () => {
     const alice = new WtPeer({ name: 'Alice' });
     const bob = new WtPeer({ name: 'Bob' });
-    await rxdb.entityManager.saveMany([alice, bob]);
+    await rx.entityManager.saveMany([alice, bob]);
     await repo.addEdge(alice, bob);
 
     const tableSet = WorktreeTableSet.of('wt_graph', [WtPeer, EdgeType]);
     await openTableSet(tableSet);
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     const carol = new WtPeer({ name: 'Carol' });
-    await rxdb.entityManager.saveMany([carol]);
+    await rx.entityManager.saveMany([carol]);
     await repo.addEdge(alice, carol);
 
     expect(await neighborNames(alice)).toEqual(['Bob', 'Carol']);
 
-    await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+    await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
     expect(await neighborNames(alice)).toEqual(['Bob']);
   });
 
   it('节点进了影子表、边没进：查邻居与写边都拒绝，不拼两个检出位的图', async () => {
     const tableSet = WorktreeTableSet.of('wt_graphhalf', [WtPeer]);
     await openTableSet(tableSet);
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     const alice = new WtPeer({ name: 'Alice' });
     const bob = new WtPeer({ name: 'Bob' });
-    await rxdb.entityManager.saveMany([alice, bob]);
+    await rx.entityManager.saveMany([alice, bob]);
 
     // 包进 Promise 链：生成 SQL 时同步抛的错也收成拒绝
     const attempt = (run: () => Promise<unknown>) => Promise.resolve().then(run);

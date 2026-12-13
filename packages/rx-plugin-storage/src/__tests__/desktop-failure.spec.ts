@@ -15,8 +15,8 @@
 
 import {
   ELECTRON_ADAPTER_NAME,
-  type DesktopHostTransport,
-  type RxDBAdapterDesktopErrorCode
+  type AiaoRxAdapterDesktopErrorCode,
+  type DesktopHostTransport
 } from '@aiao/rx-adapter-electron';
 import { createElectronFileHost, type ElectronFileHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
@@ -26,7 +26,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDesktopStorageFilesystem } from '../desktop.js';
 import { StorageBackendError } from '../errors.js';
 import { ObjectUrlRegistry } from '../object-url.js';
-import type { RxdbFileStorage } from '../storage.service.js';
+import type { AiaoRxFileStorage } from '../storage.service.js';
 import { createService, FakeStorageFileMeta } from './fixtures/memory-storage.js';
 
 /** 一条注入的故障：命中该 kind 的请求一律以 host 错误应答作答。 */
@@ -34,14 +34,14 @@ interface InjectedFault {
   /** 要拦截的协议请求 kind，例如 `file.writeCommit`。 */
   readonly kind: string;
   /** host 侧错误码；**不是** storage 的后端错误码 —— 翻译由被测代码负责。 */
-  readonly code: RxDBAdapterDesktopErrorCode;
+  readonly code: AiaoRxAdapterDesktopErrorCode;
   /** host 侧错误描述。 */
   readonly message: string;
 }
 
 let workspace: string;
 let host: ElectronFileHost;
-let service: RxdbFileStorage;
+let service: AiaoRxFileStorage;
 let faults: InjectedFault[];
 
 /** 递归收集磁盘目录树里的全部条目名。 */

@@ -1,22 +1,22 @@
 import {
+  type AiaoRx,
+  type AiaoRxAdapterLocalBase,
+  AiaoRxBranch,
+  AiaoRxChange,
+  type AiaoRxChangeRuleGroup,
+  AiaoRxError,
+  AiaoRxSync,
+  type AiaoRxSyncOrderByField,
+  type AiaoRxSyncRuleGroup,
   buildPushableRepositoryRules,
-  countRxDBChangeRecords,
+  countAiaoRxChangeRecords,
   declareTrustedWrite,
   type FindOptions,
   type HistoryItem,
   type IRepository,
   isAdapterShutdownError,
-  type LocalRxDBBranchRepository,
+  type LocalAiaoRxBranchRepository,
   type RuleGroup,
-  type RxDB,
-  type RxDBAdapterLocalBase,
-  RxDBBranch,
-  RxDBChange,
-  type RxDBChangeRuleGroup,
-  RxDBError,
-  RxDBSync,
-  type RxDBSyncOrderByField,
-  type RxDBSyncRuleGroup,
   type SwitchBranchPrepareContext,
   type TransactionExecutor,
   TrustedWriteIntent
@@ -32,12 +32,12 @@ import {
 import { convertChangesToHistories } from './history-item-builder.js';
 import type { ActiveUndoSession, UndoBoundary } from './history-undo-session.types.js';
 import { get_switch_version_actions } from './switch-branch-actions.js';
-type LocalRxDBSyncRepository = IRepository<typeof RxDBSync> & {
-  find(options: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>): Promise<RxDBSync[]>;
+type LocalAiaoRxSyncRepository = IRepository<typeof AiaoRxSync> & {
+  find(options: FindOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>): Promise<AiaoRxSync[]>;
 };
 
-export const getLocalRxDBSyncRepository = (adapter: RxDBAdapterLocalBase): LocalRxDBSyncRepository =>
-  adapter.getRepository<typeof RxDBSync, LocalRxDBSyncRepository>(RxDBSync);
+export const getLocalAiaoRxSyncRepository = (adapter: AiaoRxAdapterLocalBase): LocalAiaoRxSyncRepository =>
+  adapter.getRepository<typeof AiaoRxSync, LocalAiaoRxSyncRepository>(AiaoRxSync);
 
 /**
  * undo / redo / pushableCount 所需的可变状态。
@@ -45,7 +45,7 @@ export const getLocalRxDBSyncRepository = (adapter: RxDBAdapterLocalBase): Local
  * `#` 字段必须通过 getter/setter 关闭 captured 实例；Map / Subject 用类持有的同一份引用。
  */
 export interface UndoRedoApplyHost {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly destroyed: boolean;
   isUndoRedoInProgress: boolean;
   redoInvalidationFloor: number;
@@ -55,8 +55,8 @@ export interface UndoRedoApplyHost {
   readonly errors$: Subject<Error>;
   getFirstConnectedAt(): Date;
   isUndoSessionCurrent(session: ActiveUndoSession): boolean;
-  getNextRevertStateUpdatedAt(changes: RxDBChange[]): Date;
-  setRevertStateWatermarks(changes: RxDBChange[], reverted: boolean, updatedAt: Date): void;
+  getNextRevertStateUpdatedAt(changes: AiaoRxChange[]): Date;
+  setRevertStateWatermarks(changes: AiaoRxChange[], reverted: boolean, updatedAt: Date): void;
   pushToRedoStack(items: HistoryItem[]): void;
   removeFromRedoStack(items: HistoryItem[]): HistoryItem[];
 }
@@ -69,7 +69,7 @@ export interface UndoRedoApplyHost {
  * @returns 见 {@link childForksOf}
  */
 export async function fetchChildForks(
-  branchRepository: LocalRxDBBranchRepository,
+  branchRepository: LocalAiaoRxBranchRepository,
   branchId: string
 ): Promise<ChildFork[]> {
   const children = await branchRepository.find({
@@ -88,10 +88,10 @@ export async function fetchLatestHistories(
   host: UndoRedoApplyHost,
   undoBoundary: UndoBoundary
 ): Promise<{ histories: HistoryItem[]; lastPushedMap: Map<string, number>; forks: ChildFork[] }> {
-  const { changeRepository: adapter, branchRepository } = await host.rxdb.versionManager.getLocalRepositories();
+  const { changeRepository: adapter, branchRepository } = await host.rx.versionManager.getLocalRepositories();
 
   // 本实例的当前分支：挂的那套表持有的分支（US-314 B1.4）
-  const branches = await branchRepository.find({ where: host.rxdb.worktreeTableSet.heldBranchWhere });
+  const branches = await branchRepository.find({ where: host.rx.worktreeTableSet.heldBranchWhere });
 
   if (branches.length === 0) {
     return { histories: [], lastPushedMap: new Map(), forks: [] };
@@ -100,8 +100,8 @@ export async function fetchLatestHistories(
   const branch = branches[0];
   const forks = await fetchChildForks(branchRepository, branch.id);
 
-  const localAdapter = await firstValueFrom(host.rxdb.localAdapter$);
-  const repoSyncRepo = getLocalRxDBSyncRepository(localAdapter);
+  const localAdapter = await firstValueFrom(host.rx.localAdapter$);
+  const repoSyncRepo = getLocalAiaoRxSyncRepository(localAdapter);
   const repoSyncs = await repoSyncRepo.find({
     where: {
       combinator: 'and',
@@ -110,9 +110,9 @@ export async function fetchLatestHistories(
   });
 
   // 带上在飞认领：远端往返途中的变更视同已推，否则这段窗口里的 undo 会造成永久分叉
-  const lastPushedMap = buildLastPushedMap(repoSyncs, host.rxdb.versionManager.pushInFlight.snapshot());
+  const lastPushedMap = buildLastPushedMap(repoSyncs, host.rx.versionManager.pushInFlight.snapshot());
 
-  const rules: RxDBChangeRuleGroup['rules'] = [
+  const rules: AiaoRxChangeRuleGroup['rules'] = [
     {
       field: 'branchId',
       operator: '=',
@@ -153,13 +153,13 @@ const pushedSinceSelected = async (
   host: UndoRedoApplyHost,
   executor: TransactionExecutor,
   branchId: string,
-  changes: readonly RxDBChange[]
+  changes: readonly AiaoRxChange[]
 ): Promise<boolean> => {
-  const syncRepository = executor.getRepository(RxDBSync) as unknown as LocalRxDBSyncRepository;
+  const syncRepository = executor.getRepository(AiaoRxSync) as unknown as LocalAiaoRxSyncRepository;
   const repoSyncs = await syncRepository.find({
     where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branchId }] }
   });
-  const lastPushedMap = buildLastPushedMap(repoSyncs, host.rxdb.versionManager.pushInFlight.snapshot());
+  const lastPushedMap = buildLastPushedMap(repoSyncs, host.rx.versionManager.pushInFlight.snapshot());
   return changes.some(change => isChangePushed(change, lastPushedMap));
 };
 
@@ -171,14 +171,14 @@ const pushedSinceSelected = async (
 const staleReasonOf = async (
   host: UndoRedoApplyHost,
   operation: 'undo' | 'redo',
-  changes: readonly RxDBChange[],
+  changes: readonly AiaoRxChange[],
   undoSession: ActiveUndoSession | undefined,
   { executor, targetBranchId }: SwitchBranchPrepareContext
 ): Promise<string | null> => {
   if (changes.some(change => change.branchId !== targetBranchId)) {
     return 'the current branch changed since the histories were selected';
   }
-  const branchRepository = executor.getRepository(RxDBBranch) as unknown as LocalRxDBBranchRepository;
+  const branchRepository = executor.getRepository(AiaoRxBranch) as unknown as LocalAiaoRxBranchRepository;
   const floor = inheritedFloorOf(await fetchChildForks(branchRepository, targetBranchId));
   if (undoSession !== undefined && !host.isUndoSessionCurrent(undoSession)) {
     return 'the undo session changed since the histories were selected';
@@ -212,7 +212,7 @@ export async function applyUndoRedoHistories(
   host.isUndoRedoInProgress = true;
 
   try {
-    const tableSet = host.rxdb.worktreeTableSet;
+    const tableSet = host.rx.worktreeTableSet;
     const changes = histories
       .flatMap(h => h.changes)
       .sort((a, b) => (operation === 'undo' ? b.id - a.id : a.id - b.id));
@@ -222,8 +222,8 @@ export async function applyUndoRedoHistories(
     let redoInvalidationFloor: number | null = null;
 
     if (operation === 'undo') {
-      const { adapter } = await host.rxdb.versionManager.getLocalRepositories();
-      const seq = await adapter.getRxDBChangeSequence();
+      const { adapter } = await host.rx.versionManager.getLocalRepositories();
+      const seq = await adapter.getAiaoRxChangeSequence();
       const revertChangedAt = new Date();
 
       changes.forEach((change, index) => {
@@ -239,7 +239,7 @@ export async function applyUndoRedoHistories(
           inversePatch: existingUpdate.inversePatch
         });
       });
-      actions.updateRxDBChangeSequence = seq + changes.length;
+      actions.updateAiaoRxChangeSequence = seq + changes.length;
       // 写成功之后才抬水位：回滚了的话序列号没被占用，下一条本地变更正好落在水位之下，它的 redo 失效会被当成迟到通知跳过
       redoInvalidationFloor = seq + changes.length;
     } else {
@@ -257,7 +257,7 @@ export async function applyUndoRedoHistories(
       });
     }
 
-    const { adapter } = await host.rxdb.versionManager.getLocalRepositories();
+    const { adapter } = await host.rx.versionManager.getLocalRepositories();
     if (undoSession !== undefined && !host.isUndoSessionCurrent(undoSession)) return;
     if (operation === 'undo' && undoSession === undefined) return;
     // undo/redo 是用户可感知的编辑，矩阵行 6 要求它**产生**单元（origin='undo_redo'）。
@@ -279,7 +279,7 @@ export async function applyUndoRedoHistories(
           const reason = await staleReasonOf(host, operation, changes, undoSession, context);
           if (reason === null) return;
           stale = true;
-          throw new RxDBError(`${operation} aborted: ${reason}`);
+          throw new AiaoRxError(`${operation} aborted: ${reason}`);
         }
       });
     } catch (error) {
@@ -295,11 +295,7 @@ export async function applyUndoRedoHistories(
       host.removeFromRedoStack(histories);
       return;
     }
-    if (
-      tableSet === host.rxdb.worktreeTableSet &&
-      undoSession !== undefined &&
-      host.isUndoSessionCurrent(undoSession)
-    ) {
+    if (tableSet === host.rx.worktreeTableSet && undoSession !== undefined && host.isUndoSessionCurrent(undoSession)) {
       host.pushToRedoStack(histories);
     }
   } finally {
@@ -310,29 +306,29 @@ export async function applyUndoRedoHistories(
 /**
  * 待推送变更的查询条件：当前分支上没撤销、没推上去，且落在有推送资格、水位线之后的仓库里
  *
- * @param rxdb - 数据库实例
+ * @param rx - 数据库实例
  * @returns 条件；没连上、挂在可写检出位上、读不到当前分支或没有可推送的仓库时为 `null`（待推为空）
  *
  * @remarks
  * `pushableCount$` 的计数与 `pushableHistories$` 的清单都用它（US-317）：口径只有这一处，
  * 各拼一份的那一刻就是两个数对不上的那一刻。被拒的变更推送时水位线已越过它们，不靠 `rejectedAt` 排除。
  */
-export async function buildPendingPushWhere(rxdb: RxDB): Promise<RuleGroup<RxDBChange> | null> {
-  const connected = await firstValueFrom(rxdb.connected$);
+export async function buildPendingPushWhere(rx: AiaoRx): Promise<RuleGroup<AiaoRxChange> | null> {
+  const connected = await firstValueFrom(rx.connected$);
   // 挂在可写检出位上不同步（只有主检出位同步，US-314 B1.4b），推送一进门就抛：照分支累计只会显示一个推不出去的数（B2.1）。
   // 挂载一换，当前分支流跟着换、计数跟着重算，挂回主检出位就是主检出位的数
-  if (!connected || !rxdb.worktreeTableSet.isMain) return null;
+  if (!connected || !rx.worktreeTableSet.isMain) return null;
 
-  const localAdapter = await firstValueFrom(rxdb.localAdapter$);
+  const localAdapter = await firstValueFrom(rx.localAdapter$);
   const branch = await firstValueFrom(
-    rxdb.entityManager.getRepository(RxDBBranch).findOne({ where: rxdb.worktreeTableSet.heldBranchWhere })
+    rx.entityManager.getRepository(AiaoRxBranch).findOne({ where: rx.worktreeTableSet.heldBranchWhere })
   );
   if (!branch) return null;
 
-  const repoSyncs = await getLocalRxDBSyncRepository(localAdapter).find({
+  const repoSyncs = await getLocalAiaoRxSyncRepository(localAdapter).find({
     where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch.id }] }
   });
-  const repoRules = buildPushableRepositoryRules(rxdb.config.entities, rxdb.entitySync, repoSyncs);
+  const repoRules = buildPushableRepositoryRules(rx.config.entities, rx.entitySync, repoSyncs);
   if (repoRules.length === 0) return null;
 
   return {
@@ -352,7 +348,7 @@ export async function buildPendingPushWhere(rxdb: RxDB): Promise<RuleGroup<RxDBC
  * 只有仍是最新那次刷新才有资格改写计数。失败字符串 `'[#updatePushableCount] error'` 不得改。
  *
  * @remarks
- * 数的是记录，不是变更行（{@link countRxDBChangeRecords}）：一次 `saveMany()` 是一个事务、一条记录，
+ * 数的是记录，不是变更行（{@link countAiaoRxChangeRecords}）：一次 `saveMany()` 是一个事务、一条记录，
  * 与操作历史的条数一致。条件见 {@link buildPendingPushWhere}。
  */
 export async function updatePushableCount(host: UndoRedoApplyHost): Promise<void> {
@@ -364,13 +360,13 @@ export async function updatePushableCount(host: UndoRedoApplyHost): Promise<void
   };
 
   try {
-    const pending = await buildPendingPushWhere(host.rxdb);
+    const pending = await buildPendingPushWhere(host.rx);
     if (!pending) {
       publish(0);
       return;
     }
-    const changeRepository = host.rxdb.entityManager.getRepository(RxDBChange);
-    const count = await countRxDBChangeRecords(options => firstValueFrom(changeRepository.count(options)), pending);
+    const changeRepository = host.rx.entityManager.getRepository(AiaoRxChange);
+    const count = await countAiaoRxChangeRecords(options => firstValueFrom(changeRepository.count(options)), pending);
 
     publish(count);
   } catch (error) {

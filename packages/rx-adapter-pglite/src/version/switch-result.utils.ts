@@ -26,17 +26,18 @@
  * 不是各写一遍。新增逻辑先问一句「这一格与方言有关吗」——无关的往那两处放。
  */
 import {
+  AiaoRxEntityId,
   EntityData,
   EntityMetadata,
   orderExclusionUpdates,
   ordersWritesForExclusion,
-  parseRxDBChangeKey,
+  parseAiaoRxChangeKey,
   PropertyType,
-  RxDBEntityId,
   SwitchVersionActions,
   type WorktreeTableSet
 } from '@aiao/rx';
 
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import insert_sql from '../entity/insert_sql.js';
 import update_sql from '../entity/update_sql.js';
 import {
@@ -46,7 +47,6 @@ import {
   transformValuePGliteToJs
 } from '../pglite.utils.js';
 import { primaryKeyColumnSql, requireIdProperty } from '../primary-key-column.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { unenvelopePlaintextPatches } from '../system/encrypt-patch.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import { SwitchVersionSqlResult } from './switch-result.interface.js';
@@ -56,7 +56,7 @@ import { SwitchVersionSqlResult } from './switch-result.interface.js';
  * 写入钩子会再次加密。先解回明文，让正常加密路径只跑一次。
  */
 const decryptEntityDataForApply = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   entityData: EntityData
 ): Promise<EntityData> => {
@@ -67,7 +67,7 @@ const decryptEntityDataForApply = async (
   const { id, ...rest } = entityData;
   const plain = await unenvelopePlaintextPatches({
     entity: metadata,
-    primaryKeyString: id as RxDBEntityId,
+    primaryKeyString: id as AiaoRxEntityId,
     patch: rest as Record<string, unknown>,
     keyring
   });
@@ -81,20 +81,20 @@ const decryptEntityDataForApply = async (
  * @param actions - 版本切换操作
  * @returns SQL 操作结果，按删除/插入/更新分组
  */
-type EntityId = RxDBEntityId;
+type EntityId = AiaoRxEntityId;
 type ChangePatches = { patch: EntityData | null; inversePatch: EntityData | null };
 type VersionEntityType = new (...args: never[]) => EntityData & { id: EntityId };
 
 const isEntityId = (value: unknown): value is EntityId =>
   typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint';
 
-const requireMetadata = (adapter: RxDBAdapterPGlite, namespace: string, entityName: string): EntityMetadata => {
-  const metadata = adapter.rxdb.schemaManager.getEntityMetadata(entityName, namespace);
+const requireMetadata = (adapter: AiaoRxAdapterPGlite, namespace: string, entityName: string): EntityMetadata => {
+  const metadata = adapter.rx.schemaManager.getEntityMetadata(entityName, namespace);
   if (!metadata) throw new TypeError(`Missing entity metadata for ${namespace}.${entityName}`);
   return metadata;
 };
 
-const normalizeLegacyEntityId = (metadata: EntityMetadata, entityId: RxDBEntityId): RxDBEntityId => {
+const normalizeLegacyEntityId = (metadata: EntityMetadata, entityId: AiaoRxEntityId): AiaoRxEntityId => {
   if (typeof entityId !== 'string') return entityId;
   const idProperty = requireIdProperty(metadata);
   if (idProperty.type === PropertyType.bigint) return BigInt(entityId);
@@ -112,8 +112,8 @@ const normalizeLegacyEntityId = (metadata: EntityMetadata, entityId: RxDBEntityI
   throw new TypeError(`Unsupported id type for ${metadata.namespace}.${metadata.name}: ${idProperty.type}`);
 };
 
-const parseSwitchEntity = (adapter: RxDBAdapterPGlite, entityKey: string) => {
-  const [namespace, entityName, entityId] = parseRxDBChangeKey(entityKey);
+const parseSwitchEntity = (adapter: AiaoRxAdapterPGlite, entityKey: string) => {
+  const [namespace, entityName, entityId] = parseAiaoRxChangeKey(entityKey);
   if (!namespace || !entityName || entityId === '') {
     throw new TypeError(`Invalid switch entity key: ${entityKey}`);
   }
@@ -125,7 +125,7 @@ const parseSwitchEntity = (adapter: RxDBAdapterPGlite, entityKey: string) => {
   };
 };
 
-const getGroupedMetadata = (adapter: RxDBAdapterPGlite, entityKey: string): EntityMetadata => {
+const getGroupedMetadata = (adapter: AiaoRxAdapterPGlite, entityKey: string): EntityMetadata => {
   const separator = entityKey.indexOf(':');
   if (separator < 1 || separator === entityKey.length - 1) throw new TypeError(`Invalid entity key: ${entityKey}`);
   return requireMetadata(adapter, entityKey.slice(0, separator), entityKey.slice(separator + 1));
@@ -175,7 +175,7 @@ export interface SwitchSqlOptions {
 }
 
 export const convertSwitchResultToSql = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   actions: SwitchVersionActions,
   options: SwitchSqlOptions = {}
 ): Promise<SwitchVersionSqlResult> => {
@@ -342,7 +342,7 @@ export const convertSwitchResultToSql = async (
     const sqlStatements: string[] = [];
     // 只收真正写过的 id：被跳过的行没落过写，它的 RETURNING 行自然也不存在，
     // 不该被当成「更新过」再发事件、再回填身份缓存。
-    const writtenIds = new Set<RxDBEntityId>();
+    const writtenIds = new Set<AiaoRxEntityId>();
     // 声明了区间排他的实体：收窄类更新排最前，整组排到插入之前执行（US-030 AC#14）
     const orderedEntityData = orderExclusionUpdates(metadata, entityDataArray, data =>
       isEntityId(data['id']) ? changesMap.get(data['id']) : undefined

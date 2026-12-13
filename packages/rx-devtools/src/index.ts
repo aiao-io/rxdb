@@ -19,9 +19,9 @@ export type {
   DevToolsConnectorTransport
 } from './connector-transport.js';
 export {
-  /** 页面侧连接器：订阅 RxDB 事件、应答 DevTools 命令。 */
+  /** 页面侧连接器：订阅 AiaoRx 事件、应答 DevTools 命令。 */
   DevToolsConnector,
-  /** 连接器订阅的 RxDB 事件类型清单（已剔除会重复上报的事件）。 */
+  /** 连接器订阅的 AiaoRx 事件类型清单（已剔除会重复上报的事件）。 */
   RX_EVENT_TYPES,
   /** 获取或创建全局唯一连接器；同一页多次调用返回同一实例。 */
   getDevToolsConnector,
@@ -29,14 +29,14 @@ export {
   resetDevToolsConnector
 } from './connector.js';
 export type {
+  /** 连接器所需的 AiaoRx 能力子集；真实 `AiaoRx` 实例可直接传入 `init`。 */
+  DevToolsAiaoRx,
   /** 连接器读取的实体元数据形状；`@aiao/rx` 的 `EntityMetadata` 可直接赋值。 */
   DevToolsEntityMetadata,
   /** 连接器配置项。 */
   DevToolsOptions,
   /** 原生宿主的 provider 装配端口；随 {@link DevToolsOptions.providers} 注入。 */
   DevToolsProviderOptions,
-  /** 连接器所需的 RxDB 能力子集；真实 `RxDB` 实例可直接传入 `init`。 */
-  DevToolsRxDB,
   /** 连接器调用的分支写操作子集；`@aiao/rx-plugin-history` 的 `VersionManager` 可直接赋值。 */
   DevToolsVersionManager,
   /** 实体元数据读取函数，通常直接传 `@aiao/rx` 的 `getEntityMetadata`。 */
@@ -96,21 +96,21 @@ export type {
   DevToolsEntityModel,
   /** 消息 envelope 基础结构。 */
   DevToolsMessage,
+  /** 请求断开被观测的 AiaoRx 实例。 */
+  DisconnectAiaoRxMessage,
+  /** 断开 AiaoRx 实例的结果。 */
+  DisconnectAiaoRxResultMessage,
+  /** 断开 AiaoRx 实例的结果载荷。 */
+  DisconnectAiaoRxResultPayload,
   /** 通信断开消息（页面与 DevTools 双向）。 */
   DisconnectMessage,
-  /** 请求断开被观测的 RxDB 实例。 */
-  DisconnectRxdbMessage,
-  /** 断开 RxDB 实例的结果。 */
-  DisconnectRxdbResultMessage,
-  /** 断开 RxDB 实例的结果载荷。 */
-  DisconnectRxdbResultPayload,
   /** 断开走到的路径。 */
   DisconnectStatus,
   /** 实体查询结果。 */
   EntityDataMessage,
   /** 实体查询结果载荷。 */
   EntityDataPayload,
-  /** RxDB 事件消息。 */
+  /** AiaoRx 事件消息。 */
   EventMessage,
   /** 获取分支列表命令。 */
   GetBranchesMessage,
@@ -134,7 +134,7 @@ export type {
   QueryEntityMessage,
   /** 实体查询命令参数。 */
   QueryEntityPayload,
-  /** 序列化后的 RxDB 事件。 */
+  /** 序列化后的 AiaoRx 事件。 */
   SerializedEvent,
   /** 切换分支命令。 */
   SwitchBranchMessage
@@ -151,7 +151,7 @@ export {
 export {
   /** wire 值信封的契约版本。 */
   DEVTOOLS_WIRE_VERSION,
-  /** 把 RxDB 事件转成脱离原对象且 JSON 安全的 wire 事件。 */
+  /** 把 AiaoRx 事件转成脱离原对象且 JSON 安全的 wire 事件。 */
   serialize,
   /** 把任意运行时值转成 JSON 安全的 wire 值。 */
   serializeDevToolsValue
@@ -635,12 +635,12 @@ export type {
   DevToolsSnapshotStore
 } from './provider/snapshot.js';
 export {
-  /** 建 RxDB 的 `database` provider（查询、事件、分支）。 */
-  createDevToolsRxdbDatabaseProvider
+  /** 建 AiaoRx 的 `database` provider（查询、事件、分支）。 */
+  createDevToolsAiaoRxDatabaseProvider
 } from './rx/database-provider.js';
 export type {
-  /** RxDB `database` provider。 */
-  DevToolsRxdbDatabaseProvider,
-  /** RxDB `database` provider 的构造端口。 */
-  DevToolsRxdbDatabaseProviderPorts
+  /** AiaoRx `database` provider。 */
+  DevToolsAiaoRxDatabaseProvider,
+  /** AiaoRx `database` provider 的构造端口。 */
+  DevToolsAiaoRxDatabaseProviderPorts
 } from './rx/database-provider.js';

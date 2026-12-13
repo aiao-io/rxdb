@@ -1,4 +1,4 @@
-import { RxDB, RxDBIdentityMismatchError } from '@aiao/rx';
+import { AiaoRx, AiaoRxIdentityMismatchError } from '@aiao/rx';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DemoSession } from './demo-session';
@@ -39,7 +39,7 @@ export interface SyncRoundResult {
  */
 @Injectable({ providedIn: 'root' })
 export class SyncCommands {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #remote = inject(RemoteSyncState);
   readonly #session = inject(DemoSession);
   readonly #toasts = inject(Toasts);
@@ -48,9 +48,9 @@ export class SyncCommands {
   readonly #result = signal<SyncRoundResult | null>(null);
 
   /** 本机还没推送的修改（一个事务一条） */
-  readonly pushableCount = toSignal(this.#rxdb.versionManager.pushableCount$, { initialValue: 0 });
+  readonly pushableCount = toSignal(this.#rx.versionManager.pushableCount$, { initialValue: 0 });
   /** 远端还没拉到本机的修改 */
-  readonly pullableCount = toSignal(this.#rxdb.versionManager.pullableCount$, { initialValue: 0 });
+  readonly pullableCount = toSignal(this.#rx.versionManager.pullableCount$, { initialValue: 0 });
   /** 正在跑的方向 */
   readonly running = this.#running.asReadonly();
   /** 已经结束的轮数（成功或失败），e2e 靠它等一轮推拉结束 */
@@ -59,15 +59,14 @@ export class SyncCommands {
   readonly result = this.#result.asReadonly();
 
   readonly pull: WorkbenchAction = {
-    run: () =>
-      this.#sync('pull', async () => describePullOutcome(await this.#rxdb.syncManager.pull({ fetchAll: true }))),
+    run: () => this.#sync('pull', async () => describePullOutcome(await this.#rx.syncManager.pull({ fetchAll: true }))),
     count: this.pullableCount,
     pending: computed(() => this.#running() === 'pull'),
     disabledReason: computed(() => (this.#running() ? '正在同步' : null))
   };
 
   readonly push: WorkbenchAction = {
-    run: () => this.#sync('push', async () => describePushOutcome(await this.#rxdb.syncManager.push())),
+    run: () => this.#sync('push', async () => describePushOutcome(await this.#rx.syncManager.push())),
     count: this.pushableCount,
     pending: computed(() => this.#running() === 'push'),
     disabledReason: computed(() => {
@@ -103,7 +102,7 @@ export class SyncCommands {
         : { kind: 'error', message: outcome.error };
     } catch (error) {
       const label = direction === 'pull' ? '拉取' : '推送';
-      const identityMismatch = error instanceof RxDBIdentityMismatchError;
+      const identityMismatch = error instanceof AiaoRxIdentityMismatchError;
       const reason = identityMismatch ? IDENTITY_MISMATCH_REASON : getErrorMessage(error, '未知错误');
       const message = `${label}失败：${reason}`;
       this.#result.set({ direction, notice: null, error: message, identityMismatch, at: new Date() });

@@ -15,7 +15,7 @@ export const RX_BACKUP_FORMAT_VERSION = 1 as const;
  * 归档只含数据库；`rx-plugin-storage` 管理的外置文件本体**不在**其中，
  * 调用方必须另行备份，不能据此报告「完整应用备份成功」。
  */
-export interface RxDBBackupScope {
+export interface AiaoRxBackupScope {
   /** 数据库全部持久化状态（用户表、系统表、变更历史、keyring 非秘密元数据）。 */
   readonly database: 'included';
   /** 外置文件内容。 */
@@ -25,7 +25,7 @@ export interface RxDBBackupScope {
 /**
  * 冻结的备份范围常量。
  */
-export const RX_BACKUP_SCOPE: RxDBBackupScope = Object.freeze({
+export const RX_BACKUP_SCOPE: AiaoRxBackupScope = Object.freeze({
   database: 'included',
   externalFiles: 'excluded'
 });
@@ -33,12 +33,12 @@ export const RX_BACKUP_SCOPE: RxDBBackupScope = Object.freeze({
 /**
  * 归档元数据。写在归档最前面，恢复时在写入目标之前完成兼容性校验。
  */
-export interface RxDBBackupManifest {
+export interface AiaoRxBackupManifest {
   readonly format: typeof RX_BACKUP_FORMAT;
   readonly formatVersion: typeof RX_BACKUP_FORMAT_VERSION;
   /** 快照捕获时间（ISO 8601）。 */
   readonly createdAt: string;
-  readonly scope: RxDBBackupScope;
+  readonly scope: AiaoRxBackupScope;
   readonly adapter: {
     /** adapter 标识，例如 `pglite`。 */
     readonly name: string;
@@ -54,15 +54,15 @@ export interface RxDBBackupManifest {
     readonly storage: string;
   };
   readonly rxdb: {
-    /** 源 RxDB 版本，仅作记录；数据兼容性由下面两个版本号决定。 */
+    /** 源 AiaoRx 版本，仅作记录；数据兼容性由下面两个版本号决定。 */
     readonly version: string;
     readonly systemSchemaVersion: number;
     readonly changeCodecVersion: number;
   };
-  /** {@link computeRxDBSchemaFingerprint} 的结果。 */
+  /** {@link computeAiaoRxSchemaFingerprint} 的结果。 */
   readonly schemaFingerprint: string;
   /**
-   * 实体级存储约束指纹（{@link getRxDBBackupConstraintFingerprint} 的结果）。
+   * 实体级存储约束指纹（{@link getAiaoRxBackupConstraintFingerprint} 的结果）。
    *
    * @remarks
    * 0.0.28 及更早写的归档没有这一项：恢复时只比其余各项（这类归档能核对的上限），只差约束的配置要等
@@ -76,7 +76,7 @@ export interface RxDBBackupManifest {
 /**
  * 目标侧的兼容性期望，由 adapter 按预先提供的目标配置算出。
  */
-export interface RxDBBackupCompatibility {
+export interface AiaoRxBackupCompatibility {
   readonly adapterName: string;
   readonly engine: string;
   readonly engineCompatibility: string;
@@ -85,7 +85,7 @@ export interface RxDBBackupCompatibility {
   readonly systemSchemaVersion: number;
   readonly changeCodecVersion: number;
   readonly schemaFingerprint: string;
-  /** 目标的实体级存储约束指纹（{@link getRxDBBackupConstraintFingerprint}）。 */
+  /** 目标的实体级存储约束指纹（{@link getAiaoRxBackupConstraintFingerprint}）。 */
   readonly constraintFingerprint: string;
   /** 目标的加密认证域；目标实体没有加密列时为 `null`。 */
   readonly authDomain: string | null;
@@ -94,7 +94,7 @@ export interface RxDBBackupCompatibility {
 /**
  * 归档结束标记里的汇总。
  */
-export interface RxDBBackupTrailer {
+export interface AiaoRxBackupTrailer {
   /** 条目数（文件 + 目录）。 */
   readonly entries: number;
   /** 文件数据总字节数。 */
@@ -110,23 +110,23 @@ export interface RxDBBackupTrailer {
  * 只有在归档完整写出、且输出端 `WritableStream.close()` 已 resolve 之后才会返回。
  * 输出端 close 之后的持久化（例如写盘、上传）由调用方提供的流负责。
  */
-export interface RxDBBackupResult extends RxDBBackupTrailer {
-  readonly manifest: RxDBBackupManifest;
-  readonly scope: RxDBBackupScope;
+export interface AiaoRxBackupResult extends AiaoRxBackupTrailer {
+  readonly manifest: AiaoRxBackupManifest;
+  readonly scope: AiaoRxBackupScope;
 }
 
 /**
  * 恢复成功的结果。
  */
-export interface RxDBRestoreResult extends RxDBBackupTrailer {
-  readonly manifest: RxDBBackupManifest;
-  readonly scope: RxDBBackupScope;
+export interface AiaoRxRestoreResult extends AiaoRxBackupTrailer {
+  readonly manifest: AiaoRxBackupManifest;
+  readonly scope: AiaoRxBackupScope;
 }
 
 /**
  * 备份选项。
  */
-export interface RxDBBackupOptions {
+export interface AiaoRxBackupOptions {
   /** 在成功提交边界之前取消；之后的取消不回退已完成的备份。 */
   readonly signal?: AbortSignal;
   /**
@@ -143,7 +143,7 @@ export interface RxDBBackupOptions {
 /**
  * 恢复选项。
  */
-export interface RxDBRestoreOptions {
+export interface AiaoRxRestoreOptions {
   /** 在成功提交边界之前取消。 */
   readonly signal?: AbortSignal;
 }

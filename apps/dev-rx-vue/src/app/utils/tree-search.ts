@@ -1,16 +1,16 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 
 interface SearchNode {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /** 搜索态的可见集与祖先路径。 */
 export interface SearchPath {
   /** 命中节点及其全部祖先：搜索时只显示这些。 */
-  visible: Set<RxDBEntityId>;
+  visible: Set<AiaoRxEntityId>;
   /** 命中节点的全部祖先：搜索时临时画成展开，不改用户的展开集合。 */
-  ancestors: Set<RxDBEntityId>;
+  ancestors: Set<AiaoRxEntityId>;
 }
 
 /**
@@ -25,8 +25,8 @@ export function collectSearchPath<T extends SearchNode>(
   isMatch: (node: T) => boolean
 ): SearchPath {
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const visible = new Set<RxDBEntityId>();
-  const ancestors = new Set<RxDBEntityId>();
+  const visible = new Set<AiaoRxEntityId>();
+  const ancestors = new Set<AiaoRxEntityId>();
   for (const node of nodes) {
     if (!isMatch(node)) continue;
     visible.add(node.id);

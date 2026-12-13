@@ -9,7 +9,7 @@
 import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   bindWorkbenchRecordSource,
   defaultSyncWorkbench,
@@ -53,7 +53,7 @@ watch(
   { immediate: true }
 );
 const workbench = defaultSyncWorkbench();
-const database = shallowRef<RxDB | undefined>(workbench.spaceDatabase);
+const database = shallowRef<AiaoRx | undefined>(workbench.spaceDatabase);
 const blocked = shallowRef(false);
 const follow = () => {
   database.value = workbench.spaceDatabase;
@@ -76,9 +76,9 @@ onMounted(() => {
   });
 });
 /** 库实例的页面键：重新打开工作台库之后，实体页整体重建（ADMIN-US-237）。 */
-const keys = new WeakMap<RxDB, number>();
+const keys = new WeakMap<AiaoRx, number>();
 let nextKey = 0;
-const keyOf = (value: RxDB) => {
+const keyOf = (value: AiaoRx) => {
   let key = keys.get(value);
   if (key === undefined) {
     key = ++nextKey;

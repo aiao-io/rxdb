@@ -7,7 +7,7 @@
  *
  * 设计见 `code-reviews/transaction-executor-design.md` §5。
  */
-import { RxDBBranch, RxDBChange, RxDBMigration, RxDBSync } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -46,7 +46,7 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
     it('首装不执行任何 migration 的 up：建出来的表已是最新形态', async () => {
       const { database, executed } = await open(freshDbName('bootstrap-fresh'));
 
-      await database.rxdb.connect(database.adapterName);
+      await database.rx.connect(database.adapterName);
 
       expect(executed).toEqual([]);
     });
@@ -57,22 +57,22 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
       // 水位线缺失的真实后果：下次启动读到空的已执行集合，把每条旧 migration 重新打在一个
       // 已是最新形态的库上（RXD-051）。
       const { database } = await open(freshDbName('bootstrap-watermark'));
-      await database.rxdb.connect(database.adapterName);
+      await database.rx.connect(database.adapterName);
 
-      const repository = database.rxdb.entityManager.getRepository(RxDBMigration);
+      const repository = database.rx.entityManager.getRepository(AiaoRxMigration);
       const records = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }), {
-        defaultValue: [] as RxDBMigration[]
+        defaultValue: [] as AiaoRxMigration[]
       });
       const names = records.map(record => record.name);
 
-      // 断言**包含**而非相等：同一张表还存放 RxDB 自己的系统水位线
+      // 断言**包含**而非相等：同一张表还存放 AiaoRx 自己的系统水位线
       // （`__rxdb_system_schema__:N` / `__rxdb_change_codec__:N`，见 system/migration.ts）。
       // 断言相等会把「系统水位线的条数」这个与本契约无关的实现细节固定在测试里。
       for (const name of MIGRATION_NAMES) expect(names).toContain(name);
     });
 
     it('末尾初始写入失败时，业务表与 migration 表必须一并回滚', async () => {
-      const entityTypes = [TransactionContractNote, RxDBBranch, RxDBChange, RxDBMigration, RxDBSync];
+      const entityTypes = [TransactionContractNote, AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync];
       const probe = await factory.createBootstrapProbe({
         dbName: freshDbName('bootstrap-rollback'),
         entities: entityTypes
@@ -83,7 +83,7 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
       try {
         await expect(probe.createTables(entityTypes, [failure])).rejects.toThrow();
         await expect(probe.tableExists(TransactionContractNote)).resolves.toBe(false);
-        await expect(probe.tableExists(RxDBMigration)).resolves.toBe(false);
+        await expect(probe.tableExists(AiaoRxMigration)).resolves.toBe(false);
       } finally {
         await probe.dispose();
       }

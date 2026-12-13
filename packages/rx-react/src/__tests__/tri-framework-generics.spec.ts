@@ -13,7 +13,7 @@
 import { ENTITY_STATIC_TYPES, type EntityStaticType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { useCountNeighbors, useGraphNeighbors, useGraphPaths } from '../hooks';
-import type { GraphPath, GraphQueryResult, NeighborResult, RxDBResource } from '../index.js';
+import type { AiaoRxResource, GraphPath, GraphQueryResult, NeighborResult } from '../index.js';
 import type { UseOptions } from '../query-options';
 
 interface GraphStaticTypes {
@@ -75,11 +75,11 @@ describe('三端泛型契约（RAN-014）', () => {
 
     it('图实体被接受', () => {
       const useUsage = (): void => {
-        const neighbors: RxDBResource<GraphQueryResult<NeighborResult<typeof GraphEntity>>> = useGraphNeighbors(
+        const neighbors: AiaoRxResource<GraphQueryResult<NeighborResult<typeof GraphEntity>>> = useGraphNeighbors(
           GraphEntity,
           { entityId: 'a' }
         );
-        const paths: RxDBResource<GraphQueryResult<GraphPath<typeof GraphEntity>>> = useGraphPaths(GraphEntity, {
+        const paths: AiaoRxResource<GraphQueryResult<GraphPath<typeof GraphEntity>>> = useGraphPaths(GraphEntity, {
           fromId: 'a',
           toId: 'b'
         });

@@ -1,4 +1,9 @@
-import { hasRxDBBackupWebLocks, RxDBBackupError, tryAcquireRxDBBackupLock, type RxDBBackupHeldLock } from '@aiao/rx';
+import {
+  AiaoRxBackupError,
+  hasAiaoRxBackupWebLocks,
+  tryAcquireAiaoRxBackupLock,
+  type AiaoRxBackupHeldLock
+} from '@aiao/rx';
 import { EventDispatcher, nextMicroTask } from '@aiao/utils';
 import { DescribeQueryResult, PGlite, protocol, QueryOptions, Results, Transaction } from '@electric-sql/pglite';
 import type { LiveQuery } from '@electric-sql/pglite/live';
@@ -23,7 +28,7 @@ import {
   type PGliteServerExtensionRequirements
 } from './pglite-server-extensions.js';
 import { PGliteChangeEvent, PGliteChangeType, PGliteClientOptions } from './pglite.interface.js';
-import { RxdbAdapterPGliteError } from './pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from './pglite.utils.js';
 
 interface PGliteRuntime {
   waitReady: Promise<void>;
@@ -110,7 +115,7 @@ async function createPGliteRuntime(
 
   if (options.restoredDatabase) {
     if (initOptions.dataDir !== undefined && initOptions.dataDir !== 'memory://') {
-      throw new RxDBBackupError('unsupported_combination', 'restoredDatabase can only be adopted by a memory store', {
+      throw new AiaoRxBackupError('unsupported_combination', 'restoredDatabase can only be adopted by a memory store', {
         details: { field: 'dataDir', expected: 'memory://', actual: initOptions.dataDir }
       });
     }
@@ -185,18 +190,18 @@ async function openStorageView(
   return { generation, alone };
 }
 
-async function acquireStorageLock(dataDir: string | undefined): Promise<RxDBBackupHeldLock | undefined> {
+async function acquireStorageLock(dataDir: string | undefined): Promise<AiaoRxBackupHeldLock | undefined> {
   if (!dataDir?.startsWith('idb://')) return undefined;
   const lock =
-    hasRxDBBackupWebLocks() ? await tryAcquireRxDBBackupLock(pgliteStorageLockName(dataDir), 'shared') : undefined;
+    hasAiaoRxBackupWebLocks() ? await tryAcquireAiaoRxBackupLock(pgliteStorageLockName(dataDir), 'shared') : undefined;
   if (lock === null) {
-    throw new RxDBBackupError('restore_in_progress', `PGlite storage "${dataDir}" is being restored`, {
+    throw new AiaoRxBackupError('restore_in_progress', `PGlite storage "${dataDir}" is being restored`, {
       details: { field: 'dataDir', actual: dataDir }
     });
   }
   try {
     if (await hasRestoreMarker(dataDir)) {
-      throw new RxDBBackupError(
+      throw new AiaoRxBackupError(
         'restore_incomplete',
         `A previous restore into "${dataDir}" did not finish; call cleanupIncompletePGliteRestore()`,
         { details: { field: 'dataDir', actual: dataDir } }
@@ -306,7 +311,7 @@ export interface IPGliteClient {
    *
    * @remarks
    * 可选：主线程 PGlite 直接遍历 Emscripten 文件系统，桌面代理客户端由 host 在事务快照上逐块流回；
-   * Worker 客户端不提供，{@link RxDBAdapterPGlite.backup} 据此报 `unsupported_combination`。
+   * Worker 客户端不提供，{@link AiaoRxAdapterPGlite.backup} 据此报 `unsupported_combination`。
    * `fn` 返回之前快照一直有效，期间数据库被独占。
    */
   snapshotDataDir?<T>(fn: (items: AsyncIterable<PGliteDataDirItem>) => Promise<T>): Promise<T>;
@@ -322,7 +327,7 @@ export interface IPGliteClient {
    *
    * @remarks
    * 可选：`LiveQuery` 句柄带着订阅与 `unsubscribe`，代理实现需要自建一整套跨进程订阅
-   * 生命周期。{@link RxDBAdapterPGlite.liveQuery} 已按能力判定并快速失败。
+   * 生命周期。{@link AiaoRxAdapterPGlite.liveQuery} 已按能力判定并快速失败。
    */
   liveQuery?<T>(
     query: string,
@@ -401,7 +406,7 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
   #notificationUnsubscribes: Array<() => Promise<void>> = [];
   #isDisconnecting = false;
   #storageKey?: string;
-  #storageLock?: RxDBBackupHeldLock;
+  #storageLock?: AiaoRxBackupHeldLock;
   /** IndexedDB 存储打开时的视图：本次打开的世代号，以及当时是否只有本连接。 */
   #storageView?: { readonly generation: number; readonly alone: boolean };
   #state: PGliteClientState = 'idle';
@@ -498,14 +503,14 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
    *
    * @param fn - 读取数据目录的回调
    * @returns `fn` 的结果
-   * @throws RxDBBackupError `unsupported_combination` 运行时不在当前线程（OPFS-AHP Worker），或当前 PGlite 版本缺少快照依赖的内部件；
+   * @throws AiaoRxBackupError `unsupported_combination` 运行时不在当前线程（OPFS-AHP Worker），或当前 PGlite 版本缺少快照依赖的内部件；
    * `target_busy` 同一份 IndexedDB 存储还有其他连接，或本连接打开以来有过其他连接；
    * `unsupported_combination` IndexedDB 存储所在环境没有 `navigator.locks.query()`
    */
   async snapshotDataDir<T>(fn: (items: AsyncIterable<PGliteDataDirItem>) => Promise<T>): Promise<T> {
     const runtime: unknown = this.#getRuntime();
     if (!(runtime instanceof PGlite)) {
-      throw new RxDBBackupError('unsupported_combination', 'PGlite backup requires an in-thread runtime', {
+      throw new AiaoRxBackupError('unsupported_combination', 'PGlite backup requires an in-thread runtime', {
         details: { field: 'dataDir', actual: this.#storageKey }
       });
     }
@@ -683,7 +688,7 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
 
     if (durabilityFailed) {
       const cause = durabilityError instanceof Error ? durabilityError : new Error(String(durabilityError));
-      throw new RxdbAdapterPGliteError('PGlite durability flush failed before close', 'DURABILITY_LOST', cause);
+      throw new AiaoRxAdapterPGliteError('PGlite durability flush failed before close', 'DURABILITY_LOST', cause);
     }
     if (closeFailed) throw closeError;
   }
@@ -706,7 +711,7 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
     if (!storageKey?.startsWith('idb://')) return;
     // 同 realm 的对端直接看登记表；其他标签页 / Worker 只能从共享锁的持有数看出来（本连接自己占一把）。
     if (this.hasStoragePeer() || (await countPGliteStorageHolders(storageKey)) > 1) {
-      throw new RxDBBackupError(
+      throw new AiaoRxBackupError(
         'target_busy',
         `PGlite storage "${storageKey}" is open in another connection whose commits this backup cannot see`,
         { details: { field: 'dataDir', actual: storageKey } }
@@ -715,7 +720,7 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
     // 此刻没有对端还不够：打开时就有对端、或打开之后有人来过又走了，它们的提交都不在本连接的视图里。
     const view = this.#storageView;
     if (view?.alone && (await readPGliteStorageGeneration(storageKey)) === view.generation) return;
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'target_busy',
       `PGlite storage "${storageKey}" was shared with another connection since this one opened; reconnect before backing up`,
       { details: { field: 'dataDir', actual: storageKey } }
@@ -724,6 +729,6 @@ export class PGliteClient extends EventDispatcher<PGliteClientEvents> implements
 
   #getRuntime(): PGliteRuntime {
     if (this.#pglite) return this.#pglite;
-    throw new RxdbAdapterPGliteError(`PGlite client is not ready (state: ${this.#state})`, 'CLIENT_NOT_READY');
+    throw new AiaoRxAdapterPGliteError(`PGlite client is not ready (state: ${this.#state})`, 'CLIENT_NOT_READY');
   }
 }

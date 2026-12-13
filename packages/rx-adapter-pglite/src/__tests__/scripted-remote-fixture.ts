@@ -7,27 +7,27 @@
  * mock 掉本地就测不到。
  */
 import type {
+  AiaoRx,
   EntityType,
+  IAiaoRxAdapter,
+  IAiaoRxChange,
   IRepository,
-  IRxDBAdapter,
-  IRxDBChange,
   QueryCacheEntityMetadata,
   RemoteChange,
   RemoteChangeResult,
   RemoteMergeOptions,
-  RemoteMergeResult,
-  RxDB
+  RemoteMergeResult
 } from '@aiao/rx';
-import { RxDBAdapterRemoteBase } from '@aiao/rx';
+import { AiaoRxAdapterRemoteBase } from '@aiao/rx';
 import { Observable, of } from 'rxjs';
 
-/** 远端替身在 RxDB 上注册的适配器名 */
+/** 远端替身在 AiaoRx 上注册的适配器名 */
 export const SCRIPTED_REMOTE_ADAPTER = 'scripted-remote';
 
 /** 一次 `mergeChanges` 调用 */
 export interface MergeCall {
   readonly branchId: string | undefined;
-  readonly changes: readonly IRxDBChange[];
+  readonly changes: readonly IAiaoRxChange[];
   /** 第四个参数：外键成环时的延迟外键（US-038） */
   readonly options?: RemoteMergeOptions;
 }
@@ -35,7 +35,7 @@ export interface MergeCall {
 /** 远端替身的剧本：逐条源变更给回执，可在回执返回前插入本地动作 */
 export interface RemoteScript {
   /** 逐条源变更的回执；抛错即整次 `mergeChanges` 失败 */
-  receipt: (change: IRxDBChange) => RemoteChangeResult;
+  receipt: (change: IAiaoRxChange) => RemoteChangeResult;
   /** 回执返回前的钩子：模拟远端往返期间发生在本地的动作 */
   beforeReply?: (call: MergeCall) => Promise<void>;
   /** 远端当前行，键为 `namespace:entity:id`（与 `findByIds` 的实体名 + id 拼接一致） */
@@ -58,19 +58,19 @@ const matchesRepository = (change: RemoteChange, repositoryFilter: readonly stri
  * @remarks
  * 拉取不求值过滤条件：剧本里的日志就是远端按条件挑剩的结果。
  */
-export class ScriptedRemote extends RxDBAdapterRemoteBase implements IRxDBAdapter {
+export class ScriptedRemote extends AiaoRxAdapterRemoteBase implements IAiaoRxAdapter {
   readonly name = SCRIPTED_REMOTE_ADAPTER;
   override readonly supportsDeferredForeignKeys: boolean;
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     readonly script: RemoteScript
   ) {
-    super(rxdb);
+    super(rx);
     this.supportsDeferredForeignKeys = script.supportsDeferredForeignKeys ?? false;
   }
 
-  connect(): Promise<IRxDBAdapter> {
+  connect(): Promise<IAiaoRxAdapter> {
     return Promise.resolve(this);
   }
 
@@ -124,7 +124,7 @@ export class ScriptedRemote extends RxDBAdapterRemoteBase implements IRxDBAdapte
   async mergeChanges(
     _actions: unknown,
     branchId?: string,
-    changes: IRxDBChange[] = [],
+    changes: IAiaoRxChange[] = [],
     options?: RemoteMergeOptions
   ): Promise<RemoteMergeResult> {
     const call: MergeCall = { branchId, changes: [...changes], ...(options ? { options } : {}) };
@@ -163,14 +163,14 @@ export class ScriptedRemote extends RxDBAdapterRemoteBase implements IRxDBAdapte
 }
 
 /** 远端接受这条源变更，`remoteId = localId + 1000` */
-export const applied = (change: IRxDBChange): RemoteChangeResult => ({
+export const applied = (change: IAiaoRxChange): RemoteChangeResult => ({
   localId: change.id,
   status: 'applied',
   remoteId: change.id + 1000
 });
 
 /** 远端拒绝这条源变更：`denied` 记 42501，`dependency` 记 23503 并带 `dependsOn` */
-export const rejected = (change: IRxDBChange, reason: 'denied' | 'dependency' = 'denied'): RemoteChangeResult => ({
+export const rejected = (change: IAiaoRxChange, reason: 'denied' | 'dependency' = 'denied'): RemoteChangeResult => ({
   localId: change.id,
   status: 'rejected',
   rejection: {

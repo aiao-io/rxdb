@@ -14,11 +14,11 @@
  * 负责，已在 `HistoryManager.scopes-and-undo.spec.ts` 覆盖，这里不重复。
  */
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   type HistoryItem,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SyncType,
   type UUID,
   WorktreeTableSet
@@ -31,11 +31,11 @@ import { emptyPushInFlight } from './fixtures/push-inflight.js';
 import { User } from './fixtures/test-entities.js';
 
 const firstConnectedAt = new Date('2026-07-10T08:00:00.000Z');
-const activeBranch = { id: 'main', activated: true } as RxDBBranch;
+const activeBranch = { id: 'main', activated: true } as AiaoRxBranch;
 
 const managers = new Set<HistoryManager>();
 
-const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const createChange = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     namespace: 'public',
@@ -52,10 +52,10 @@ const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChan
     createdAt: new Date(firstConnectedAt.getTime() + id * 1000),
     updatedAt: new Date(firstConnectedAt.getTime() + id * 1000),
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
 type Harness = {
-  changes$: BehaviorSubject<RxDBChange[]>;
+  changes$: BehaviorSubject<AiaoRxChange[]>;
   connected$: BehaviorSubject<boolean>;
   historyManager: HistoryManager;
   syncFind: ReturnType<typeof vi.fn>;
@@ -63,7 +63,7 @@ type Harness = {
 
 const createHarness = (): Harness => {
   const connected$ = new BehaviorSubject(false);
-  const changes$ = new BehaviorSubject<RxDBChange[]>([]);
+  const changes$ = new BehaviorSubject<AiaoRxChange[]>([]);
   const branchRepository = {
     find: vi.fn().mockResolvedValue([activeBranch]),
     findOne: vi.fn(() => of(activeBranch)),
@@ -77,9 +77,9 @@ const createHarness = (): Harness => {
   };
   const syncFind = vi.fn().mockResolvedValue([]);
   const localAdapter = {
-    getRepository: vi.fn((entity: unknown) => (entity === RxDBSync ? { find: syncFind } : null))
+    getRepository: vi.fn((entity: unknown) => (entity === AiaoRxSync ? { find: syncFind } : null))
   };
-  const rxdb = {
+  const rx = {
     addEventListener: vi.fn(),
     config: {
       entities: [User],
@@ -91,8 +91,8 @@ const createHarness = (): Harness => {
     worktreeTableSet$: of(WorktreeTableSet.MAIN),
     entityManager: {
       getRepository: vi.fn((entity: unknown) => {
-        if (entity === RxDBBranch) return branchRepository;
-        if (entity === RxDBChange) return changeRepository;
+        if (entity === AiaoRxBranch) return branchRepository;
+        if (entity === AiaoRxChange) return changeRepository;
         return null;
       })
     },
@@ -102,15 +102,15 @@ const createHarness = (): Harness => {
     versionManager: {
       getCurrentBranch: vi.fn().mockResolvedValue(activeBranch),
       getLocalRepositories: vi.fn().mockResolvedValue({
-        adapter: { getRxDBChangeSequence: vi.fn().mockResolvedValue(100), switchBranch: vi.fn() },
+        adapter: { getAiaoRxChangeSequence: vi.fn().mockResolvedValue(100), switchBranch: vi.fn() },
         branchRepository,
         changeRepository
       }),
       pushInFlight: emptyPushInFlight()
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  const historyManager = new HistoryManager(rxdb);
+  const historyManager = new HistoryManager(rx);
   managers.add(historyManager);
   return { changes$, connected$, historyManager, syncFind };
 };

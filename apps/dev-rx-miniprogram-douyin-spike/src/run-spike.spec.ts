@@ -113,8 +113,8 @@ describe('runSpike：全部实验跑通', () => {
     expect(core.quota.status).toBe('triggered');
     expect(core.quota.insertedRows).toBeGreaterThan(0);
     expect(core.quota.failure?.error).toMatchObject({
-      name: 'RxDBAdapterSqliteError',
-      // RxDBAdapterSqliteError → SQLiteError(13) → VFS lastError（平台原文）→ 平台原始错误对象
+      name: 'AiaoRxAdapterSqliteError',
+      // AiaoRxAdapterSqliteError → SQLiteError(13) → VFS lastError（平台原文）→ 平台原始错误对象
       cause: {
         codes: { code: 13 },
         cause: {

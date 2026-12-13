@@ -5,24 +5,24 @@
  * 与 Angular / React 的同名测试逐条对齐：同名方法、同名状态字段、同一组相位、同一个 `mounted`。
  * 只有容器形态不同 —— Vue 是 `ComputedRef`。桩取自核心包的 `createWorktreeHookStubs()`。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRx } from '@aiao/rx';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rx-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rx-plugin-working-tree/testing';
 import { mount } from '@vue/test-utils';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useWorktrees, type WorktreesResource } from '../use-worktrees';
-import { createRxDBProviderHarness } from './rx-provider-harness';
+import { createAiaoRxProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const mountedHarnesses: { unmount(): void }[] = [];
 
-const mountWithProvider = (rxdb: RxDB): WorktreesResource => {
+const mountWithProvider = (rx: AiaoRx): WorktreesResource => {
   let worktrees!: WorktreesResource;
   mountedHarnesses.push(
     mount(
-      createRxDBProviderHarness(
-        rxdb,
+      createAiaoRxProviderHarness(
+        rx,
         createSetupHarness(() => (worktrees = useWorktrees()))
       )
     )
@@ -32,7 +32,7 @@ const mountWithProvider = (rxdb: RxDB): WorktreesResource => {
 
 const createFixture = () => {
   const stubs = createWorktreeHookStubs();
-  return { ...stubs, worktrees: mountWithProvider(stubs.rxdb) };
+  return { ...stubs, worktrees: mountWithProvider(stubs.rx) };
 };
 
 const viewStub = { id: 'v1', close: vi.fn(), release: vi.fn(), refresh: vi.fn() } as unknown as WorktreeView;
@@ -123,12 +123,12 @@ describe('useWorktrees', () => {
 
   it('挂载流没在订阅当下交出当前的表集：抛错', () => {
     const { checkouts } = createWorktreeHookStubs();
-    const rxdb = { workingTree: { checkouts }, worktreeTableSet$: new Subject() } as unknown as RxDB;
-    expect(() => mountWithProvider(rxdb)).toThrow(/worktreeTableSet\$/);
+    const rx = { workingTree: { checkouts }, worktreeTableSet$: new Subject() } as unknown as AiaoRx;
+    expect(() => mountWithProvider(rx)).toThrow(/worktreeTableSet\$/);
   });
 
   it('库没装工作树插件：抛错', () => {
-    expect(() => mountWithProvider({} as RxDB)).toThrow(/workingTree\.checkouts/);
+    expect(() => mountWithProvider({} as AiaoRx)).toThrow(/workingTree\.checkouts/);
   });
 });
 

@@ -1,22 +1,22 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   Entity,
   EntityBase,
   PropertyType,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SKIP_BRANCH_SWITCH_PREPARE,
   SwitchVersionActions,
   WorktreeBranchHeldError,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   getEntityMetadata,
   type SwitchVersionChange
 } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { SQLITE_NOW_ISO_SQL } from '../sqlite-core.utils.js';
 import { dispatch_switch_events, execute_switch_actions } from '../version/execute_switch_actions.js';
 import { convertSwitchResultToSql } from '../version/switch-result.utils.js';
@@ -25,7 +25,7 @@ import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db } from './test-utils.js';
 
 /**
- * 「createTables 建表触发器」用例专用夹具：模拟 `RxDB.#ensureEntityTables` 补建缺失实体表的场景。
+ * 「createTables 建表触发器」用例专用夹具：模拟 `AiaoRx.#ensureEntityTables` 补建缺失实体表的场景。
  *
  * @remarks
  * 不复用套件顶层的 `Todo`：`Todo` 的表已经在 `beforeAll` 里随 `factory.createAdapter` 建过，
@@ -59,17 +59,17 @@ class UnloggedNote extends EntityBase {
 /** Version Branch 测试：分支切换动作的生成与执行。 */
 export function versionBranchSuite(factory: AdapterFactory) {
   describe.sequential(`Version Branch [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
-    let rxdb: RxDB;
+    let adapter: AiaoRxAdapterSqliteBase;
+    let rx: AiaoRx;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo, UnloggedNote] });
-      rxdb = adapter.rxdb;
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo, UnloggedNote] });
+      rx = adapter.rx;
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -96,7 +96,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const todo = new Todo();
         todo.title = '1';
         await todo.save();
-        const result = await rxdb.versionManager.createBranch('branch_01');
+        const result = await rx.versionManager.createBranch('branch_01');
         expect(result).contain({
           activated: false,
           id: 'branch_01',
@@ -108,7 +108,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
       });
 
       it('从空的主分支创建新分支', async () => {
-        const result = await rxdb.versionManager.createBranch('branch_01');
+        const result = await rx.versionManager.createBranch('branch_01');
         expect(result).contain({
           activated: false,
           id: 'branch_01',
@@ -257,7 +257,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect((bumped.updatedAt as Date).getTime()).toBeGreaterThan(savedAt.getTime());
 
           let latest: string[] = [];
-          const subscription = rxdb.entityManager
+          const subscription = rx.entityManager
             .getRepository(Todo)
             .findAll({ where: { combinator: 'and', rules: [] } })
             .subscribe(rows => (latest = rows.map(row => String(row.title))));
@@ -301,7 +301,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
       };
 
       const find_all_changes = async () =>
-        await adapter.getRepository(RxDBChange).find({
+        await adapter.getRepository(AiaoRxChange).find({
           where: { combinator: 'and', rules: [] },
           limit: Number.MAX_SAFE_INTEGER
         });
@@ -404,7 +404,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
           const changes = await find_all_changes();
           expect(changes.length).toBeGreaterThan(0);
-          expect(changes.some((c: RxDBChange) => c.entityId === todoId)).toBe(true);
+          expect(changes.some((c: AiaoRxChange) => c.entityId === todoId)).toBe(true);
         });
 
         it('disableTriggers=true 不会生成 RxDBChange 记录', async () => {
@@ -425,7 +425,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           await adapter.mergeChanges(actions, undefined, true);
 
           const changes = await find_all_changes();
-          expect(changes.filter((c: RxDBChange) => c.entityId === todoId)).toHaveLength(0);
+          expect(changes.filter((c: AiaoRxChange) => c.entityId === todoId)).toHaveLength(0);
         });
       });
 
@@ -530,13 +530,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
       const find_all_changes = async () =>
-        await adapter.getRepository(RxDBChange).find({
+        await adapter.getRepository(AiaoRxChange).find({
           where: { combinator: 'and', rules: [] },
           limit: Number.MAX_SAFE_INTEGER
         });
 
       const find_all_branches = async () =>
-        await adapter.getRepository(RxDBBranch).find({
+        await adapter.getRepository(AiaoRxBranch).find({
           where: { combinator: 'and', rules: [] },
           limit: Number.MAX_SAFE_INTEGER
         });
@@ -551,8 +551,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // 基础合并
 
       it('空分支合并，merged=0', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(0);
         expect(result.strategy).toBe('squash');
@@ -564,8 +564,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo1.title = 'main-todo';
         await todo1.save();
 
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo2 = new Todo();
         todo2.title = 'feature-todo-1';
@@ -575,10 +575,10 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo3.title = 'feature-todo-2';
         await todo3.save();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual(['main-todo']);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(2);
         expect(result.strategy).toBe('squash');
@@ -590,16 +590,16 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo.title = 'original';
         await todo.save();
 
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         todo.title = 'modified-in-feature';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual(['original']);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(1);
         expect(await todo_titles()).toEqual(['modified-in-feature']);
@@ -610,15 +610,15 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo.title = 'to-delete';
         await todo.save();
 
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         await todo.remove();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual(['to-delete']);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(1);
         expect(await todo_titles()).toEqual([]);
@@ -627,8 +627,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // Squash 压缩效果
 
       it('squash 合并压缩 INSERT + UPDATE 为一次 INSERT', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo = new Todo();
         todo.title = 'draft';
@@ -638,11 +638,11 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo.title = 'final';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
         expect(await todo_titles()).toEqual([]);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(1);
         expect(await todo_titles()).toEqual(['final']);
@@ -656,16 +656,16 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // Normal 合并
 
       it('normal 合并产生相同的数据结果', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo = new Todo();
         todo.title = 'feature-data';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
-        const result = await rxdb.versionManager.mergeBranch('feature', { strategy: 'normal' });
+        const result = await rx.versionManager.mergeBranch('feature', { strategy: 'normal' });
 
         expect(result.merged).toBe(1);
         expect(result.strategy).toBe('normal');
@@ -676,12 +676,12 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
       /**
        * normal 策略逐条调用 mergeChanges。整个循环必须在一个事务里，
-       * 否则第 k 条失败时前 k-1 条已落库、触发器也已在目标分支生成 RxDBChange，
+       * 否则第 k 条失败时前 k-1 条已落库、触发器也已在目标分支生成 AiaoRxChange，
        * 目标分支停在「合了一半」的状态。
        */
       it('normal 合并中途失败时，目标分支不留下任何半截数据', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         for (const title of ['n1', 'n2', 'n3']) {
           const todo = new Todo();
@@ -689,7 +689,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           await todo.save();
         }
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
         const changesBefore = (await find_all_changes()).length;
         expect(await todo_titles()).toEqual([]);
@@ -711,7 +711,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
         try {
-          await expect(rxdb.versionManager.mergeBranch('feature', { strategy: 'normal' })).rejects.toThrow(
+          await expect(rx.versionManager.mergeBranch('feature', { strategy: 'normal' })).rejects.toThrow(
             'merge exploded on change #2'
           );
         } finally {
@@ -724,8 +724,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
       });
 
       it('normal 合并全部成功时按条数落库', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         for (const title of ['n1', 'n2', 'n3']) {
           const todo = new Todo();
@@ -733,9 +733,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
           await todo.save();
         }
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
-        const result = await rxdb.versionManager.mergeBranch('feature', { strategy: 'normal' });
+        const result = await rx.versionManager.mergeBranch('feature', { strategy: 'normal' });
 
         expect(result.merged).toBe(3);
         expect(await todo_titles()).toEqual(['n1', 'n2', 'n3']);
@@ -744,16 +744,16 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // deleteSource 选项
 
       it('合并后删除源分支', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo = new Todo();
         todo.title = 'data';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
-        const result = await rxdb.versionManager.mergeBranch('feature', { deleteSource: true });
+        const result = await rx.versionManager.mergeBranch('feature', { deleteSource: true });
 
         expect(result.sourceDeleted).toBe(true);
         expect(await todo_titles()).toEqual(['data']);
@@ -763,9 +763,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
       });
 
       it('合并后默认不删除源分支', async () => {
-        await rxdb.versionManager.createBranch('feature');
+        await rx.versionManager.createBranch('feature');
 
-        await rxdb.versionManager.mergeBranch('feature');
+        await rx.versionManager.mergeBranch('feature');
 
         const branches = await find_all_branches();
         expect(branches.find(b => b.id === 'feature')).toBeDefined();
@@ -774,25 +774,25 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // 错误场景
 
       it('合并不存在的分支抛错', async () => {
-        await expect(rxdb.versionManager.mergeBranch('ghost')).rejects.toThrow("Branch 'ghost' not found");
+        await expect(rx.versionManager.mergeBranch('ghost')).rejects.toThrow("Branch 'ghost' not found");
       });
 
       it('合并自身抛错', async () => {
-        await expect(rxdb.versionManager.mergeBranch('main')).rejects.toThrow("Cannot merge branch 'main' into itself");
+        await expect(rx.versionManager.mergeBranch('main')).rejects.toThrow("Cannot merge branch 'main' into itself");
       });
 
       // 合并后的触发器验证
 
       it('合并产生的变更记录属于目标分支', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo = new Todo();
         todo.title = 'in-feature';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
-        await rxdb.versionManager.mergeBranch('feature');
+        await rx.versionManager.switchBranch('main');
+        await rx.versionManager.mergeBranch('feature');
 
         const changes = await find_all_changes();
         const mainInsert = changes.find(c => c.branchId === 'main' && c.entityId === todo.id && c.type === 'INSERT');
@@ -810,8 +810,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo2.title = 'will-update';
         await todo2.save();
 
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo3 = new Todo();
         todo3.title = 'new-in-feature';
@@ -822,60 +822,60 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
         await todo1.remove();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual(['keep', 'will-update']);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(3);
         expect(await todo_titles()).toEqual(['new-in-feature', 'updated-in-feature']);
       });
 
       it('squash 合并过滤幽灵删除：feature 内 INSERT+DELETE 对 main 无影响', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const ghost = new Todo();
         ghost.title = 'ghost';
         await ghost.save();
         await ghost.remove();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual([]);
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
 
         expect(result.merged).toBe(0);
         expect(await todo_titles()).toEqual([]);
       });
 
       it('normal 合并 INSERT+DELETE 两条变更都应用到 main', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const ghost = new Todo();
         ghost.title = 'ghost';
         await ghost.save();
         await ghost.remove();
 
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
-        const result = await rxdb.versionManager.mergeBranch('feature', { strategy: 'normal' });
+        const result = await rx.versionManager.mergeBranch('feature', { strategy: 'normal' });
 
         expect(result.merged).toBe(2);
         expect(await todo_titles()).toEqual([]);
       });
 
       it('合并后可以继续在 main 分支正常操作', async () => {
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
 
         const todo = new Todo();
         todo.title = 'from-feature';
         await todo.save();
 
-        await rxdb.versionManager.switchBranch('main');
-        await rxdb.versionManager.mergeBranch('feature');
+        await rx.versionManager.switchBranch('main');
+        await rx.versionManager.mergeBranch('feature');
 
         const todo2 = new Todo();
         todo2.title = 'after-merge';
@@ -895,8 +895,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const status = new Todo();
         status.title = 'status';
         await status.save();
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
         both.title = 'from-feature';
         await both.save();
         status.title = 'title-from-feature';
@@ -904,13 +904,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const added = new Todo();
         added.title = 'added';
         await added.save();
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         both.title = 'from-main';
         await both.save();
         status.completed = true;
         await status.save();
 
-        const comparison = await rxdb.versionManager.compareBranches('main', 'feature');
+        const comparison = await rx.versionManager.compareBranches('main', 'feature');
         expect(new Map(comparison.entries.map(entry => [entry.entityId, entry.operation]))).toEqual(
           new Map([
             [both.id, 'UPDATE'],
@@ -922,13 +922,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const statusEntry = comparison.entries.find(entry => entry.entityId === status.id);
         expect(Object.keys(statusEntry?.patch ?? {}).sort()).toEqual(['completed', 'title']);
 
-        const preview = await rxdb.versionManager.previewMerge('feature');
+        const preview = await rx.versionManager.previewMerge('feature');
         const conflicts = new Map(preview.entries.map(entry => [entry.entityId, entry.conflict]));
         expect(conflicts.get(both.id)).toEqual({ kind: 'overwrite', fields: ['title'] });
         expect(conflicts.get(status.id)).toBeNull();
         expect(conflicts.get(added.id)).toBeNull();
 
-        const result = await rxdb.versionManager.mergeBranch('feature');
+        const result = await rx.versionManager.mergeBranch('feature');
         expect(preview.merged).toBe(result.merged);
         expect(await todo_titles()).toEqual(['added', 'from-feature', 'title-from-feature']);
       });
@@ -955,24 +955,24 @@ export function versionBranchSuite(factory: AdapterFactory) {
         await todo.save();
         todo.title = 'b';
         await todo.save();
-        const history = rxdb.versionManager.history();
+        const history = rx.versionManager.history();
         // 撤销会话被前面的合并用例清空过的话，靠这里的本地写入异步恢复：等两步都可撤销了再往下走，
         // 不然下面「撤销数为 0」可能只是会话还没恢复
         await expect.poll(() => firstValueFrom(history.undoCount$)).toBe(2);
-        await rxdb.versionManager.createBranch('feature');
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.createBranch('feature');
+        await rx.versionManager.switchBranch('feature');
         todo.title = 'c';
         await todo.save();
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
 
         await expect.poll(() => firstValueFrom(history.undoBarrier$)).toEqual(inheritedBy('feature'));
         expect(await firstValueFrom(history.undoCount$)).toBe(0);
         await history.undo();
         expect(await titleOf(todo.id)).toBe('b');
 
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.switchBranch('feature');
         expect(await titleOf(todo.id)).toBe('c');
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await titleOf(todo.id)).toBe('b');
       });
 
@@ -985,23 +985,23 @@ export function versionBranchSuite(factory: AdapterFactory) {
         await y.save();
         x.title = 'x2';
         await x.save();
-        const scoped = rxdb.versionManager.history(x);
+        const scoped = rx.versionManager.history(x);
         // 撤销会话被别的操作清空过的话，靠这里的本地写入异步恢复：等两步都可撤销了再撤
         await expect.poll(() => firstValueFrom(scoped.undoCount$)).toBe(2);
         await scoped.undo();
         await scoped.undo();
         expect(await titleOf(x.id)).toBeUndefined();
-        await rxdb.versionManager.createBranch('feature');
+        await rx.versionManager.createBranch('feature');
 
         await expect.poll(() => firstValueFrom(scoped.redoCount$)).toBe(0);
         expect(await firstValueFrom(scoped.redoBarrier$)).toEqual(inheritedBy('feature'));
         await scoped.redo();
         expect(await titleOf(x.id)).toBeUndefined();
 
-        await rxdb.versionManager.switchBranch('feature');
+        await rx.versionManager.switchBranch('feature');
         expect(await titleOf(x.id)).toBeUndefined();
         expect(await titleOf(y.id)).toBe('y');
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await titleOf(x.id)).toBeUndefined();
       });
     });
@@ -1015,24 +1015,24 @@ export function versionBranchSuite(factory: AdapterFactory) {
       it('建分支、删分支、合并时删源分支之后，订阅分支表的活查询发出的行与库里一致', async () => {
         const all = { where: { combinator: 'and' as const, rules: [] } };
         let latest: string[] = [];
-        const subscription = rxdb.entityManager
-          .getRepository(RxDBBranch)
+        const subscription = rx.entityManager
+          .getRepository(AiaoRxBranch)
           .findAll(all)
           .subscribe(rows => (latest = rows.map(row => row.id).sort()));
         try {
           await expect.poll(() => latest).toEqual(['main']);
-          await rxdb.versionManager.createBranch('feature');
+          await rx.versionManager.createBranch('feature');
           await expect.poll(() => latest).toEqual(['feature', 'main']);
-          await rxdb.versionManager.removeBranch('feature');
+          await rx.versionManager.removeBranch('feature');
           await expect.poll(() => latest).toEqual(['main']);
 
-          await rxdb.versionManager.createBranch('merged');
-          await rxdb.versionManager.switchBranch('merged');
+          await rx.versionManager.createBranch('merged');
+          await rx.versionManager.switchBranch('merged');
           const todo = new Todo();
           todo.title = 'from-merged';
           await todo.save();
-          await rxdb.versionManager.switchBranch('main');
-          await rxdb.versionManager.mergeBranch('merged', { deleteSource: true });
+          await rx.versionManager.switchBranch('main');
+          await rx.versionManager.mergeBranch('merged', { deleteSource: true });
           await expect.poll(() => latest).toEqual(['main']);
         } finally {
           subscription.unsubscribe();
@@ -1044,7 +1044,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         note.title = 'unlogged';
         await note.save();
         let latest: string[] = [];
-        const subscription = rxdb.entityManager
+        const subscription = rx.entityManager
           .getRepository(UnloggedNote)
           .findAll({ where: { combinator: 'and', rules: [] } })
           .subscribe(rows => (latest = rows.map(row => String(row.title))));
@@ -1063,14 +1063,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
     // ================================================================
     describe('切走之后，分支上插入又改过的行不再留在活查询里', () => {
       afterEach(async () => {
-        if ((await rxdb.versionManager.getCurrentBranch())?.id !== 'main')
-          await rxdb.versionManager.switchBranch('main');
+        if ((await rx.versionManager.getCurrentBranch())?.id !== 'main') await rx.versionManager.switchBranch('main');
         await cleanup_db(adapter);
       });
 
       it('列表活查询与库里一致：切走时撤回的删除带着删除前的整行，不被当成迟到的删除丢掉', async () => {
-        await rxdb.versionManager.createBranch('edited');
-        await rxdb.versionManager.switchBranch('edited');
+        await rx.versionManager.createBranch('edited');
+        await rx.versionManager.switchBranch('edited');
         const todo = new Todo();
         todo.title = 'first';
         await todo.save();
@@ -1079,15 +1078,15 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo.title = 'second';
         await todo.save();
         let latest: string[] = [];
-        const subscription = rxdb.entityManager
+        const subscription = rx.entityManager
           .getRepository(Todo)
           .findByCursor({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'id', sort: 'asc' }], limit: 20 })
           .subscribe(rows => (latest = rows.map(row => String(row.title))));
         try {
           await expect.poll(() => latest).toEqual(['second']);
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
           await expect.poll(() => latest).toEqual([]);
-          await rxdb.versionManager.switchBranch('edited');
+          await rx.versionManager.switchBranch('edited');
           await expect.poll(() => latest).toEqual(['second']);
         } finally {
           subscription.unsubscribe();
@@ -1106,10 +1105,10 @@ export function versionBranchSuite(factory: AdapterFactory) {
       afterEach(async () => await cleanup_db(adapter));
 
       it('切过去被拒：分支表一行不动，之后的写入仍记在原分支', async () => {
-        await rxdb.versionManager.createBranch('held');
+        await rx.versionManager.createBranch('held');
         await adapter.internalQuery(`UPDATE "rxdb$rxdb_branch" SET "activeKey" = ? WHERE "id" = 'held'`, [holderKey]);
 
-        await expect(rxdb.versionManager.switchBranch('held')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
+        await expect(rx.versionManager.switchBranch('held')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
 
         const { rows } = await adapter.rawQuery(
           `SELECT "id", "activated", "activeKey" FROM "rxdb$rxdb_branch" ORDER BY "id"`
@@ -1122,7 +1121,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         todo.title = 'after-rejected-switch';
         await todo.save();
         const changes = await adapter.rawQuery(`SELECT "branchId" FROM "rxdb$rxdb_change" WHERE "entityId" = ?`, [
-          encodeRxDBChangeEntityId(todo.id)
+          encodeAiaoRxChangeEntityId(todo.id)
         ]);
         expect(changes.rows).toEqual([['main']]);
       });
@@ -1135,22 +1134,22 @@ export function versionBranchSuite(factory: AdapterFactory) {
       beforeEach(async () => await cleanup_db(adapter));
 
       it('should throw error when trying to remove non-existent branch', async () => {
-        await expect(rxdb.versionManager.removeBranch('non-existent-branch')).rejects.toThrow(
+        await expect(rx.versionManager.removeBranch('non-existent-branch')).rejects.toThrow(
           "Branch 'non-existent-branch' not found"
         );
       });
 
       it('should throw error when trying to remove main branch', async () => {
-        await expect(rxdb.versionManager.removeBranch('main')).rejects.toThrow('Cannot remove main branch');
+        await expect(rx.versionManager.removeBranch('main')).rejects.toThrow('Cannot remove main branch');
       });
 
       it('003', async () => {
         const todo = new Todo();
         todo.title = '1';
         await todo.save();
-        await rxdb.versionManager.createBranch('branch_01');
-        await rxdb.versionManager.removeBranch('branch_01');
-        const branches = await adapter.getRepository(RxDBBranch).find({
+        await rx.versionManager.createBranch('branch_01');
+        await rx.versionManager.removeBranch('branch_01');
+        const branches = await adapter.getRepository(AiaoRxBranch).find({
           where: {
             combinator: 'and',
             rules: [{ field: 'id', operator: '=', value: 'branch_01' }]
@@ -1414,7 +1413,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
     // ================================================================
     describe('版本切换 (switchVersion)', () => {
       const find_all_changes = async () =>
-        await adapter.getRepository(RxDBChange).find({
+        await adapter.getRepository(AiaoRxChange).find({
           where: {
             combinator: 'and',
             rules: []
@@ -1423,7 +1422,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
       const find_all_branches = async () =>
-        await adapter.getRepository(RxDBBranch).find({
+        await adapter.getRepository(AiaoRxBranch).find({
           where: {
             combinator: 'and',
             rules: []
@@ -1439,21 +1438,21 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const todo = new Todo();
         todo.title = '1';
         await todo.save();
-        const branch_01 = await rxdb.versionManager.createBranch('branch_01');
+        const branch_01 = await rx.versionManager.createBranch('branch_01');
         expect(branch_01.activated).toEqual(false);
         expect(branch_01.fromChangeId).toEqual(await lastChangeId());
         expect(branch_01.parentId).toEqual('main');
-        await rxdb.versionManager.switchBranch('branch_01');
+        await rx.versionManager.switchBranch('branch_01');
         expect(branch_01.activated).toBe(true);
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(branch_01.activated).toBe(false);
       });
 
       it('两个空分支随便切', async () => {
-        const branch_01 = await rxdb.versionManager.createBranch('branch_01');
-        await rxdb.versionManager.switchBranch('branch_01');
+        const branch_01 = await rx.versionManager.createBranch('branch_01');
+        await rx.versionManager.switchBranch('branch_01');
         expect(branch_01.activated).toBe(true);
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(branch_01.activated).toBe(false);
       });
 
@@ -1462,7 +1461,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           const todo = new Todo();
           todo.title = '1';
           await todo.save();
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
         });
 
         it('B', async () => {
@@ -1482,7 +1481,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
               rules: []
             }
           });
-        const branch_01 = await rxdb.versionManager.createBranch('branch_01');
+        const branch_01 = await rx.versionManager.createBranch('branch_01');
         expect(branch_01.activated).toBe(false);
         const todo = new Todo();
         todo.title = '1';
@@ -1491,9 +1490,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
         await todo.save();
         todo.title = '3';
         await todo.save();
-        await rxdb.versionManager.switchBranch('branch_01');
+        await rx.versionManager.switchBranch('branch_01');
         expect(await todo_count()).toBe(0);
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_count()).toBe(1);
         expect(todo.title).toBe('3');
       });
@@ -1508,11 +1507,11 @@ export function versionBranchSuite(factory: AdapterFactory) {
           });
           return todos.map(todo => todo.title);
         };
-        await rxdb.versionManager.createBranch('branch_01');
+        await rx.versionManager.createBranch('branch_01');
         const todo = new Todo();
         todo.title = '1';
         await todo.save();
-        await rxdb.versionManager.switchBranch('branch_01');
+        await rx.versionManager.switchBranch('branch_01');
         const triggers = await adapter.internalQuery(
           `SELECT name, tbl_name, sql FROM sqlite_master WHERE type = 'trigger';`
         );
@@ -1529,19 +1528,19 @@ export function versionBranchSuite(factory: AdapterFactory) {
         const change = changes.find(c => c.entityId == todo2.id);
         expect(change!.branchId).toBe('branch_01');
         expect(await todo_titles()).toEqual(['2']);
-        await rxdb.versionManager.switchBranch('main');
+        await rx.versionManager.switchBranch('main');
         expect(await todo_titles()).toEqual(['1']);
       });
 
       describe('父子分支切换', () => {
         it('从空数据父分支切换到子分支', async () => {
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
           const todo = new Todo();
           todo.title = 'parent-1';
           await todo.save();
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'child-1';
@@ -1551,7 +1550,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           const child_change = changes.find(c => c.entityId === todo2.id);
           expect(child_change?.branchId).toBe('branch_01');
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1569,13 +1568,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo2.title = 'parent-2';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
           const todo3 = new Todo();
           todo3.title = 'parent-3';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1590,9 +1589,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'parent-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'child-1';
@@ -1602,7 +1601,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo3.title = 'child-2';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1618,16 +1617,16 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'branch_01-1';
           await todo2.save();
 
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('branch_02');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1639,7 +1638,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo3.title = 'branch_02-1';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const branch_01_todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1653,15 +1652,15 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'root-2';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1677,23 +1676,23 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'child-1';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('branch_02');
 
           const todo3 = new Todo();
           todo3.title = 'grandchild-1';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1707,24 +1706,24 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'child-1';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('branch_02');
 
           const todo3 = new Todo();
           todo3.title = 'grandchild-1';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('main');
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('branch_02');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1738,32 +1737,32 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'branch_01-1';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_03');
+          await rx.versionManager.createBranch('branch_03');
 
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('branch_02');
 
           const todo3 = new Todo();
           todo3.title = 'branch_02-1';
           await todo3.save();
 
-          await rxdb.versionManager.createBranch('branch_04');
+          await rx.versionManager.createBranch('branch_04');
 
-          await rxdb.versionManager.switchBranch('branch_03');
+          await rx.versionManager.switchBranch('branch_03');
 
           const todo4 = new Todo();
           todo4.title = 'branch_03-1';
           await todo4.save();
 
-          await rxdb.versionManager.switchBranch('branch_04');
+          await rx.versionManager.switchBranch('branch_04');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1779,31 +1778,31 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_uncle');
-          await rxdb.versionManager.createBranch('branch_parent');
+          await rx.versionManager.createBranch('branch_uncle');
+          await rx.versionManager.createBranch('branch_parent');
 
-          await rxdb.versionManager.switchBranch('branch_uncle');
+          await rx.versionManager.switchBranch('branch_uncle');
 
           const todo2 = new Todo();
           todo2.title = 'uncle-1';
           await todo2.save();
 
-          await rxdb.versionManager.switchBranch('branch_parent');
+          await rx.versionManager.switchBranch('branch_parent');
 
           const todo3 = new Todo();
           todo3.title = 'parent-1';
           await todo3.save();
 
-          await rxdb.versionManager.createBranch('branch_nephew');
+          await rx.versionManager.createBranch('branch_nephew');
 
-          await rxdb.versionManager.switchBranch('branch_nephew');
+          await rx.versionManager.switchBranch('branch_nephew');
 
           const todo4 = new Todo();
           todo4.title = 'nephew-1';
           await todo4.save();
 
-          await rxdb.versionManager.switchBranch('branch_uncle');
-          await rxdb.versionManager.switchBranch('branch_nephew');
+          await rx.versionManager.switchBranch('branch_uncle');
+          await rx.versionManager.switchBranch('branch_nephew');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1817,24 +1816,24 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'root-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_uncle');
-          await rxdb.versionManager.createBranch('branch_parent');
+          await rx.versionManager.createBranch('branch_uncle');
+          await rx.versionManager.createBranch('branch_parent');
 
-          await rxdb.versionManager.switchBranch('branch_parent');
+          await rx.versionManager.switchBranch('branch_parent');
 
           const todo2 = new Todo();
           todo2.title = 'parent-1';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_nephew');
+          await rx.versionManager.createBranch('branch_nephew');
 
-          await rxdb.versionManager.switchBranch('branch_nephew');
+          await rx.versionManager.switchBranch('branch_nephew');
 
           const todo3 = new Todo();
           todo3.title = 'nephew-1';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('branch_uncle');
+          await rx.versionManager.switchBranch('branch_uncle');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1846,7 +1845,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo4.title = 'uncle-1';
           await todo4.save();
 
-          await rxdb.versionManager.switchBranch('branch_nephew');
+          await rx.versionManager.switchBranch('branch_nephew');
 
           const nephew_todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1862,9 +1861,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'main-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_new');
+          await rx.versionManager.createBranch('branch_new');
 
-          await rxdb.versionManager.switchBranch('branch_new');
+          await rx.versionManager.switchBranch('branch_new');
 
           const todos_new = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1876,7 +1875,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo2.title = 'branch-1';
           await todo2.save();
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos_main = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1890,33 +1889,33 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'main-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch1');
+          await rx.versionManager.createBranch('branch1');
 
-          await rxdb.versionManager.switchBranch('branch1');
+          await rx.versionManager.switchBranch('branch1');
 
           const todo2 = new Todo();
           todo2.title = 'branch1-1';
           await todo2.save();
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
-          await rxdb.versionManager.createBranch('branch2');
+          await rx.versionManager.createBranch('branch2');
 
-          await rxdb.versionManager.switchBranch('branch2');
+          await rx.versionManager.switchBranch('branch2');
 
           const todo3 = new Todo();
           todo3.title = 'branch2-1';
           await todo3.save();
 
-          await rxdb.versionManager.createBranch('branch2_child');
+          await rx.versionManager.createBranch('branch2_child');
 
-          await rxdb.versionManager.switchBranch('branch2_child');
+          await rx.versionManager.switchBranch('branch2_child');
 
           const todo4 = new Todo();
           todo4.title = 'branch2_child-1';
           await todo4.save();
 
-          await rxdb.versionManager.switchBranch('branch1');
+          await rx.versionManager.switchBranch('branch1');
 
           const branch1_todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1956,13 +1955,13 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo2.title = 'v2';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_test');
+          await rx.versionManager.createBranch('branch_test');
 
           const todo3 = new Todo();
           todo3.title = 'v3';
           await todo3.save();
 
-          await rxdb.versionManager.switchBranch('branch_test');
+          await rx.versionManager.switchBranch('branch_test');
 
           const todos_branch = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1971,7 +1970,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect(todos_branch[0].title).toBe('v1');
           expect(todos_branch[1].title).toBe('v2');
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos_main = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -1982,12 +1981,12 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
       describe('数据完整性验证', () => {
         it('切换分支后验证 change 记录的 branchId 正确', async () => {
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
           const todo1 = new Todo();
           todo1.title = 'main-1';
           await todo1.save();
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'branch-1';
@@ -2002,17 +2001,17 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
         it('验证分支的 activated 状态正确更新', async () => {
-          await rxdb.versionManager.createBranch('branch_01');
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_02');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           let branches = await find_all_branches();
           expect(branches.find(b => b.id === 'main')?.activated).toBe(false);
           expect(branches.find(b => b.id === 'branch_01')?.activated).toBe(true);
           expect(branches.find(b => b.id === 'branch_02')?.activated).toBe(false);
 
-          await rxdb.versionManager.switchBranch('branch_02');
+          await rx.versionManager.switchBranch('branch_02');
 
           branches = await find_all_branches();
           expect(branches.find(b => b.id === 'main')?.activated).toBe(false);
@@ -2025,19 +2024,19 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo1.title = 'main-1';
           await todo1.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo2 = new Todo();
           todo2.title = 'branch-1';
           await todo2.save();
 
-          await rxdb.versionManager.switchBranch('main');
-          await rxdb.versionManager.switchBranch('branch_01');
-          await rxdb.versionManager.switchBranch('main');
-          await rxdb.versionManager.switchBranch('branch_01');
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('main');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -2053,7 +2052,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo.title = 'test';
           await todo.save();
 
-          const currentBranch = await adapter.getRepository(RxDBBranch).find({
+          const currentBranch = await adapter.getRepository(AiaoRxBranch).find({
             where: {
               combinator: 'and',
               rules: [{ field: 'activated', operator: '=', value: true }]
@@ -2063,9 +2062,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect(currentBranch.length).toBe(1);
           expect(currentBranch[0].id).toBe('main');
 
-          await expect(rxdb.versionManager.switchBranch('main')).resolves.toBeUndefined();
+          await expect(rx.versionManager.switchBranch('main')).resolves.toBeUndefined();
 
-          const afterBranch = await adapter.getRepository(RxDBBranch).find({
+          const afterBranch = await adapter.getRepository(AiaoRxBranch).find({
             where: {
               combinator: 'and',
               rules: [{ field: 'activated', operator: '=', value: true }]
@@ -2077,9 +2076,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
         it('空父分支到子分支（fromChangeId=0）', async () => {
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo = new Todo();
           todo.title = 'child-1';
@@ -2093,15 +2092,15 @@ export function versionBranchSuite(factory: AdapterFactory) {
         });
 
         it('子分支回退到空父分支', async () => {
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todo = new Todo();
           todo.title = 'child-1';
           await todo.save();
 
-          await rxdb.versionManager.switchBranch('main');
+          await rx.versionManager.switchBranch('main');
 
           const todos = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -2118,21 +2117,21 @@ export function versionBranchSuite(factory: AdapterFactory) {
           todo2.title = 'root-2';
           await todo2.save();
 
-          await rxdb.versionManager.createBranch('branch_01');
+          await rx.versionManager.createBranch('branch_01');
 
           const todo3 = new Todo();
           todo3.title = 'root-3';
           await todo3.save();
 
-          await rxdb.versionManager.createBranch('branch_02');
+          await rx.versionManager.createBranch('branch_02');
 
           const todo4 = new Todo();
           todo4.title = 'root-4';
           await todo4.save();
 
-          await rxdb.versionManager.createBranch('branch_03');
+          await rx.versionManager.createBranch('branch_03');
 
-          await rxdb.versionManager.switchBranch('branch_01');
+          await rx.versionManager.switchBranch('branch_01');
 
           const todos_b1 = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -2141,7 +2140,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect(todos_b1[0].title).toBe('root-1');
           expect(todos_b1[1].title).toBe('root-2');
 
-          await rxdb.versionManager.switchBranch('branch_03');
+          await rx.versionManager.switchBranch('branch_03');
 
           const todos_b3 = await adapter.getRepository(Todo).find({
             where: { combinator: 'and', rules: [] }
@@ -2185,9 +2184,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
 
       describe('switch_branch 集成功能', () => {
         it('switchBranch方法应正确切换分支', async () => {
-          await rxdb.versionManager.createBranch('feature-branch');
+          await rx.versionManager.createBranch('feature-branch');
 
-          const branches = await adapter.getRepository(RxDBBranch).find({
+          const branches = await adapter.getRepository(AiaoRxBranch).find({
             where: { combinator: 'and', rules: [] }
           });
           const mainBranch = branches.find(b => b.id === 'main');
@@ -2196,9 +2195,9 @@ export function versionBranchSuite(factory: AdapterFactory) {
           expect(mainBranch?.activated).toBe(true);
           expect(featureBranch?.activated).toBe(false);
 
-          await rxdb.versionManager.switchBranch('feature-branch');
+          await rx.versionManager.switchBranch('feature-branch');
 
-          const branchesAfter = await adapter.getRepository(RxDBBranch).find({
+          const branchesAfter = await adapter.getRepository(AiaoRxBranch).find({
             where: { combinator: 'and', rules: [] }
           });
           const mainAfter = branchesAfter.find(b => b.id === 'main');
@@ -2214,8 +2213,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
         // 全部触发器倒回旧分支，后续写入被错标成旧分支。省略 branchId 时必须由适配器在事务内
         // 解析当前分支，绝不改变激活分支。
         it('switchBranch 省略 branchId 时作用于当前分支且不改变激活分支', async () => {
-          await rxdb.versionManager.createBranch('stay-branch');
-          await rxdb.versionManager.switchBranch('stay-branch');
+          await rx.versionManager.createBranch('stay-branch');
+          await rx.versionManager.switchBranch('stay-branch');
 
           await adapter.switchBranch({
             actions: { deletes: new Map(), inserts: new Map(), updates: new Map() },
@@ -2223,7 +2222,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
             prepare: SKIP_BRANCH_SWITCH_PREPARE
           });
 
-          const branchesAfter = await adapter.getRepository(RxDBBranch).find({
+          const branchesAfter = await adapter.getRepository(AiaoRxBranch).find({
             where: { combinator: 'and', rules: [] }
           });
           expect(branchesAfter.find(b => b.id === 'main')?.activated).toBe(false);
@@ -2244,7 +2243,7 @@ export function versionBranchSuite(factory: AdapterFactory) {
     // ================================================================
     describe('createTables 补建的表，变更触发器挂在哪条分支上', () => {
       afterEach(async () => {
-        // `LateBranchTodo` 从没进过 `adapter.rxdb.config.entities`：`cleanup_db` 交给共享清库
+        // `LateBranchTodo` 从没进过 `adapter.rx.config.entities`：`cleanup_db` 交给共享清库
         // 工具的两段方言 SQL（`remove_all_triggers_sql`、`resetToMainBranchSql` 背后的
         // `generateSwitchBranchSql`）都只按这份配置枚举实体，天生够不到这张临时补建的表——
         // 它的删除触发器烙的是 'late-table-branch'，清库既不会撤掉它，也不会把它重装回 main。
@@ -2269,8 +2268,8 @@ export function versionBranchSuite(factory: AdapterFactory) {
       // 再指望别的机制回头纠正：不经 transaction() 的裸写不会触发「下一个默认事务重建
       // 全部触发器」的自愈，这里直接用一次裸写把结果照出来，不给自愈遮掩问题的机会。
       it('库停在非 main 分支时，补建的表要把变更记在当前分支名下', async () => {
-        await rxdb.versionManager.createBranch('late-table-branch');
-        await rxdb.versionManager.switchBranch('late-table-branch');
+        await rx.versionManager.createBranch('late-table-branch');
+        await rx.versionManager.switchBranch('late-table-branch');
 
         await adapter.createTables([LateBranchTodo]);
 

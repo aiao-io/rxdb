@@ -20,7 +20,7 @@ export type UseOptions<T> = T | (() => T);
 
 const isEmptyValue = (value: unknown): boolean => (Array.isArray(value) ? value.length === 0 : value == null);
 
-export interface RxDBResource<T> {
+export interface AiaoRxResource<T> {
   /** 资源的值 */
   readonly value: Signal<T>;
   /** 资源的错误 */
@@ -47,7 +47,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
   method: string,
   defaultValue: RT,
   options: UseOptions<TOptions>
-): RxDBResource<RT> => {
+): AiaoRxResource<RT> => {
   let observer: Subscriber<RT> | undefined;
   const hasSubscriber = signal(false);
   const error = signal<Error | undefined>(undefined);
@@ -299,7 +299,7 @@ export const useCountNeighbors = <T extends GraphEntityType>(
 export const useGraphPaths = <T extends GraphEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findPathsOptions'>>
-): RxDBResource<GraphQueryResult<GraphPath<T>>> =>
+): AiaoRxResource<GraphQueryResult<GraphPath<T>>> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findPathsOptions'>, GraphQueryResult<GraphPath<T>>>(
     EntityType,
     'findPaths$',

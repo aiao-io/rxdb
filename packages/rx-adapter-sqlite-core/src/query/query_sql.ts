@@ -1,7 +1,7 @@
 import { EntityMetadata, EntityRelationManyToOneMetadata, OrderBy, PropertyType, RuleGroup } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
-import { get_primary_key_column, quote_sql_identifier, ROWID, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, get_primary_key_column, quote_sql_identifier, ROWID } from '../sqlite-core.utils.js';
 import { build_rule, resolve_column_name, resolve_query_property } from './query_sql.utils.js';
 import { MAIN_RULE_SCOPE, MAIN_TABLE_ALIAS, type RuleScope } from './sql_alias.utils.js';
 
@@ -43,14 +43,14 @@ const COMBINATORS = new Set(['and', 'or', 'AND', 'OR']);
 
 const assert_sort_direction = (sort: unknown): string => {
   if (typeof sort !== 'string' || !SORT_DIRECTIONS.has(sort)) {
-    throw new RxDBAdapterSqliteError(`Invalid sort direction: ${String(sort)}`);
+    throw new AiaoRxAdapterSqliteError(`Invalid sort direction: ${String(sort)}`);
   }
   return sort;
 };
 
 const assert_combinator = (combinator: unknown): string => {
   if (typeof combinator !== 'string' || !COMBINATORS.has(combinator)) {
-    throw new RxDBAdapterSqliteError(`Invalid combinator: ${String(combinator)}`);
+    throw new AiaoRxAdapterSqliteError(`Invalid combinator: ${String(combinator)}`);
   }
   return combinator;
 };
@@ -72,14 +72,14 @@ const assert_combinator = (combinator: unknown): string => {
 export const build_order_by = (
   orderBy?: OrderBy[],
   metadata?: EntityMetadata,
-  adapter?: RxDBAdapterSqliteBase,
+  adapter?: AiaoRxAdapterSqliteBase,
   fieldAliasMap?: Map<string, string>
 ): string | undefined => {
   if (!orderBy?.length) return undefined;
   return orderBy
     .map(o => {
       if (resolve_query_property(o.field, metadata, adapter)?.type === PropertyType.binary) {
-        throw new RxDBAdapterSqliteError(`Binary field "${o.field}" does not support sorting`);
+        throw new AiaoRxAdapterSqliteError(`Binary field "${o.field}" does not support sorting`);
       }
       const fieldSql =
         fieldAliasMap?.get(o.field) ??
@@ -103,7 +103,7 @@ export const buildRuleGroup = <RG extends RuleGroup>(
   ruleGroup: RG,
   fieldAliasMap: Map<string, string> = new Map(),
   entityMetadata?: EntityMetadata,
-  adapter?: RxDBAdapterSqliteBase,
+  adapter?: AiaoRxAdapterSqliteBase,
   params?: SQLiteCompatibleType[],
   scope: RuleScope = MAIN_RULE_SCOPE
 ): string => {

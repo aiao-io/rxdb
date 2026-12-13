@@ -12,7 +12,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterDesktopError, type RxDBAdapterDesktopErrorCode } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError, type AiaoRxAdapterDesktopErrorCode } from '../desktop/desktop-error.js';
 import { DESKTOP_HOST_PROTOCOL_VERSION } from '../desktop/desktop-host-protocol.js';
 import {
   DESKTOP_HOST_TRANSPORT_KEY,
@@ -125,13 +125,13 @@ const createFakeHost = (overrides: Record<string, () => unknown> = {}): FakeHost
  * @param promise - 待断言的 promise
  * @param code - 期望的稳定错误码
  */
-const expectRejectedCode = async (promise: Promise<unknown>, code: RxDBAdapterDesktopErrorCode): Promise<void> => {
+const expectRejectedCode = async (promise: Promise<unknown>, code: AiaoRxAdapterDesktopErrorCode): Promise<void> => {
   const reason: unknown = await promise.then(
     () => undefined,
     (error: unknown) => error
   );
-  expect(reason).toBeInstanceOf(RxDBAdapterDesktopError);
-  expect((reason as RxDBAdapterDesktopError).code).toBe(code);
+  expect(reason).toBeInstanceOf(AiaoRxAdapterDesktopError);
+  expect((reason as AiaoRxAdapterDesktopError).code).toBe(code);
 };
 
 describe('resolveDesktopHostTransport', () => {
@@ -365,12 +365,12 @@ describe('DesktopSqliteClient 的会话回滚', () => {
       (error: unknown) => error
     );
 
-    expect(reason).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((reason as RxDBAdapterDesktopError).message).toContain('could not subscribe to host change events');
-    expect((reason as RxDBAdapterDesktopError).message).toContain('closing the half-open session also failed');
+    expect(reason).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((reason as AiaoRxAdapterDesktopError).message).toContain('could not subscribe to host change events');
+    expect((reason as AiaoRxAdapterDesktopError).message).toContain('closing the half-open session also failed');
     // 原始原因不许被包装吞掉（AC#4）
-    expect((reason as RxDBAdapterDesktopError).cause).toBeInstanceOf(Error);
-    expect(((reason as RxDBAdapterDesktopError).cause as Error).message).toBe('listen refused');
+    expect((reason as AiaoRxAdapterDesktopError).cause).toBeInstanceOf(Error);
+    expect(((reason as AiaoRxAdapterDesktopError).cause as Error).message).toBe('listen refused');
   });
 });
 
@@ -448,13 +448,13 @@ describe('DesktopSqliteClient 的会话请求', () => {
       () => undefined,
       (error: unknown) => error
     );
-    expect(reason).toBeInstanceOf(RxDBAdapterDesktopError);
+    expect(reason).toBeInstanceOf(AiaoRxAdapterDesktopError);
     expect(reason).toMatchObject({ code: 'host_unavailable', cause: lost });
     expect((reason as Error).message).toContain('desktop host channel closed');
   });
 
   it('passes a desktop error raised by the transport itself through unchanged', async () => {
-    const internal = new RxDBAdapterDesktopError('host_internal_error', 'invoke failed');
+    const internal = new AiaoRxAdapterDesktopError('host_internal_error', 'invoke failed');
     const host = createFakeHost({
       execute: () => {
         throw internal;
@@ -525,7 +525,7 @@ describe('DesktopSqliteClient 的变更事件路由', () => {
   });
 
   /**
-   * 同一个 renderer 里的两个 RxDB 实例共用一条传输通道。
+   * 同一个 renderer 里的两个 AiaoRx 实例共用一条传输通道。
    *
    * @remarks
    * 通道是广播的：每个客户端都会看到**所有**会话的推送。不按 `sessionId` 过滤的话，

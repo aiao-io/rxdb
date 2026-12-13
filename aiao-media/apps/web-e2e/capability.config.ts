@@ -5,13 +5,13 @@ export default defineConfig({
   outputDir: process.env['AIAO_FIXTURE_RESULTS'],
   projects:
     process.env['AIAO_FIXTURE_BACKEND_RXDB'] === '1' ?
-      [{ name: 'backend-rxdb', testMatch: 'backend-rxdb-supabase.spec.mts' }]
+      [{ name: 'backend-rx', testMatch: 'backend-rx-supabase.spec.mts' }]
     : process.env['AIAO_FIXTURE_SYNC_MANAGEMENT'] === '1' ?
       [
         {
           name: 'sync-management',
           testMatch: 'product-local.spec.mts',
-          grep: /同步管理|真实登录不绑定|两台独立设备通过原生 RxDB|离线多次编辑与重开可推送/
+          grep: /同步管理|真实登录不绑定|两台独立设备通过原生 AiaoRx|离线多次编辑与重开可推送/
         }
       ]
     : [

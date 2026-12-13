@@ -8,10 +8,10 @@ import {
   type TaskReport
 } from '@aiao-media/api-contracts';
 import type { TransactionExecutor } from '@aiao/rx';
-import { Entity, EntityBase, PropertyType, RxDB, RxDBSync, SyncType, type Conflict, type UUID } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxSync, Entity, EntityBase, PropertyType, SyncType, type Conflict, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { serializePrompt } from '../app/prompts/prompt-state';
 import type { ProductAuthorization } from '../app/supabase-auth';
@@ -164,13 +164,13 @@ function models() {
 }
 const emptyWhere = { combinator: 'and' as const, rules: [] };
 
-/** 私有工作区之外的 DTO 副本；推拉、水位和出站变更由 RxDB 插件维护。 */
+/** 私有工作区之外的 DTO 副本；推拉、水位和出站变更由 AiaoRx 插件维护。 */
 export class ProductSyncStore {
   private closed = false;
   private imageReferences = false;
   private closing?: Promise<void>;
   private constructor(
-    private readonly db: RxDB,
+    private readonly db: AiaoRx,
     private readonly client: SupabaseClient,
     private readonly types: ReturnType<typeof models>,
     private readonly profileId: string,
@@ -206,7 +206,7 @@ export class ProductSyncStore {
       }
     });
     const types = models();
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: `ams1-${profileId.replaceAll('-', '')}`,
       context: { userId: authorization.userId },
       entities: [
@@ -219,12 +219,12 @@ export class ProductSyncStore {
       ],
       sync: { type: SyncType.Full, local: { adapter: localAdapterName }, remote: { adapter: 'supabase' } }
     });
-    db.use(rxDBPluginHistory).use(rxDBPluginSync);
+    db.use(aiaoRxPluginHistory).use(aiaoRxPluginSync);
     await configureLocalAdapter(db);
     db.adapter(
       'supabase',
       host =>
-        new RxDBAdapterSupabase(host, {
+        new AiaoRxAdapterSupabase(host, {
           client,
           rlsCheck: { failureMode: 'throw', tables: [{ schema: 'public', table: 'media_sync_records' }] }
         })
@@ -510,7 +510,7 @@ export class ProductSyncStore {
     this.assertActive();
     const adapter = await firstValueFrom(this.db.localAdapter$);
     await adapter.transaction(async executor => {
-      const repository = executor.getRepository(RxDBSync);
+      const repository = executor.getRepository(AiaoRxSync);
       const [row] = await repository.find({
         where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: 'public:MediaSyncRecord:main' }] }
       });

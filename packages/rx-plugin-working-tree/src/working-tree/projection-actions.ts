@@ -20,8 +20,8 @@
  *    重写。INSERT 不剥——重建一行要整行，`createdAt` 这类非空列缺了插不进去；DELETE 没有补丁可剥。
  */
 
-import type { RxDBChange, SwitchVersionActions, SwitchVersionChange } from '@aiao/rx';
-import { decodeRxDBChangeEntityId, ENTITY_BOOKKEEPING_FIELDS } from '@aiao/rx';
+import type { AiaoRxChange, SwitchVersionActions, SwitchVersionChange } from '@aiao/rx';
+import { decodeAiaoRxChangeEntityId, ENTITY_BOOKKEEPING_FIELDS } from '@aiao/rx';
 import { get_switch_version_actions } from '@aiao/rx-plugin-history';
 import { isEqual } from '@aiao/utils';
 import type { CommitChangeUnitContent } from '../commit/change-unit.js';
@@ -90,16 +90,16 @@ export const decodeWorkingTreeEntryUnit = (
  * @remarks
  * 折叠只读编号、类型、身份与两份补丁；分支、回滚标记这些列在这条路上没有意义，填了反而像是有意义。
  */
-export const toProjectionChange = (unit: WorkingTreeProjectionUnit, index: number): RxDBChange =>
+export const toProjectionChange = (unit: WorkingTreeProjectionUnit, index: number): AiaoRxChange =>
   ({
     id: index + 1,
     type: CHANGE_TYPES[unit.operation],
     namespace: unit.namespace,
     entity: unit.entity,
-    entityId: decodeRxDBChangeEntityId(unit.entityId),
+    entityId: decodeAiaoRxChangeEntityId(unit.entityId),
     patch: unit.patch,
     inversePatch: unit.inversePatch
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
 /**
  * 回写的方向。

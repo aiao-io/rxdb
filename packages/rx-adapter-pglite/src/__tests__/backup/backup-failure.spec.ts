@@ -3,17 +3,17 @@
  *
  * 每条失败都要同时断言两件事：错误码对，且目标回到「从未恢复过」（IndexedDB 为空、无标记）。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, type RxDB } from '@aiao/rx';
+import { Entity, EntityBase, isAiaoRxBackupError, PropertyType, RelationKind, type AiaoRx } from '@aiao/rx';
 import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import type { PGliteRestoredDatabase } from '../../backup/pglite-restored-database.js';
 import { cleanupIncompletePGliteRestore, restorePGliteDatabase } from '../../backup/restore-pglite-database.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import {
   backupErrorCode,
   chunkedSource,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   ENCRYPTED_ENTITIES,
   idbDatabaseNameOf,
   idbTargetState,
@@ -22,7 +22,7 @@ import {
   SEEDED_NOTES,
   seedNotes,
   uniqueDbName,
-  type BackupRxDB
+  type BackupAiaoRx
 } from './backup-test-fixture.js';
 
 @Entity({
@@ -49,18 +49,18 @@ class CheckedBackupAuthor extends EntityBase {
   name!: string;
 }
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
 });
 
 /** 已连接、已播种的源库；整个文件共用一份，失败用例不能改动它。 */
-let seededSource: Promise<{ source: BackupRxDB; adapter: RxDBAdapterPGlite; archive: Uint8Array }> | undefined;
+let seededSource: Promise<{ source: BackupAiaoRx; adapter: AiaoRxAdapterPGlite; archive: Uint8Array }> | undefined;
 
 const sharedSource = () => {
   seededSource ??= (async () => {
-    const source = createBackupRxDB(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, { store: 'memory' });
+    const source = createBackupAiaoRx(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, { store: 'memory' });
     const adapter = await source.connect();
     await seedNotes(source.entities);
     const out = collectingSink();
@@ -72,13 +72,13 @@ const sharedSource = () => {
 
 afterAll(async () => {
   const shared = await seededSource;
-  await shared?.source.rxdb.disconnectAll();
+  await shared?.source.rx.disconnectAll();
 });
 
-const idbTarget = (dbName = uniqueDbName('backup-fail-dst')): BackupRxDB =>
-  createBackupRxDB(dbName, PLAIN_ENTITIES, { store: 'idb' });
+const idbTarget = (dbName = uniqueDbName('backup-fail-dst')): BackupAiaoRx =>
+  createBackupAiaoRx(dbName, PLAIN_ENTITIES, { store: 'idb' });
 
-const expectCleanIdbTarget = async (target: BackupRxDB): Promise<void> => {
+const expectCleanIdbTarget = async (target: BackupAiaoRx): Promise<void> => {
   expect(await idbTargetState(target)).toEqual({ empty: true, marker: false });
 };
 
@@ -93,7 +93,7 @@ const holdIdbConnection = (name: string): Promise<IDBDatabase> =>
 describe('PGlite restore rejects incompatible archives before writing (AC#5)', () => {
   it('rejects a different entity schema', async () => {
     const { archive } = await sharedSource();
-    const target = createBackupRxDB(uniqueDbName('backup-fail-dst'), [...PLAIN_ENTITIES, BackupFailureTag], {
+    const target = createBackupAiaoRx(uniqueDbName('backup-fail-dst'), [...PLAIN_ENTITIES, BackupFailureTag], {
       store: 'idb'
     });
     expect(await backupErrorCode(restorePGliteDatabase(chunkedSource(archive).stream, target))).toBe(
@@ -105,22 +105,22 @@ describe('PGlite restore rejects incompatible archives before writing (AC#5)', (
   it('rejects an archive whose entity-level CHECK differs (same columns)', async () => {
     const { archive } = await sharedSource();
     const [, note] = PLAIN_ENTITIES;
-    const target = createBackupRxDB(uniqueDbName('backup-fail-dst'), [CheckedBackupAuthor, note], { store: 'idb' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-fail-dst'), [CheckedBackupAuthor, note], { store: 'idb' });
     const error = await restorePGliteDatabase(chunkedSource(archive).stream, target).then(
       () => undefined,
       (reason: unknown) => reason
     );
-    expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-    expect(isRxDBBackupError(error) && error.details.field).toBe('constraintFingerprint');
+    expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+    expect(isAiaoRxBackupError(error) && error.details.field).toBe('constraintFingerprint');
     await expectCleanIdbTarget(target);
   });
 
   it('rejects an archive that needs an extension the target does not load', async () => {
-    const source = createBackupRxDB(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, {
+    const source = createBackupAiaoRx(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, {
       store: 'memory',
       extensions: { uuid_ossp }
     });
-    opened.push(source.rxdb);
+    opened.push(source.rx);
     const adapter = await source.connect();
     const out = collectingSink();
     const { manifest } = await adapter.backup(out.sink);
@@ -160,7 +160,7 @@ describe('PGlite restore detects damaged archives and cleans up (AC#6)', () => {
 
   it('reports a flipped byte for a memory target without handing out a database', async () => {
     const { archive } = await sharedSource();
-    const target = createBackupRxDB(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { store: 'memory' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { store: 'memory' });
     const corrupt = archive.slice();
     corrupt[corrupt.byteLength - 64] ^= 0xff;
     expect(await backupErrorCode(restorePGliteDatabase(chunkedSource(corrupt).stream, target))).toBe('corrupt_archive');
@@ -174,13 +174,13 @@ describe('PGlite restore only writes into empty, idle targets (AC#7)', () => {
     const existing = idbTarget(dbName);
     await existing.connect();
     await seedNotes(existing.entities);
-    await existing.rxdb.disconnectAll();
+    await existing.rx.disconnectAll();
 
     const target = idbTarget(dbName);
     expect(await backupErrorCode(restorePGliteDatabase(chunkedSource(archive).stream, target))).toBe(
       'target_not_empty'
     );
-    opened.push(target.rxdb);
+    opened.push(target.rx);
     const adapter = await target.connect();
     expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
   });
@@ -188,7 +188,7 @@ describe('PGlite restore only writes into empty, idle targets (AC#7)', () => {
   it('refuses the AiaoRX instance itself once it is connected', async () => {
     const { archive } = await sharedSource();
     const target = idbTarget();
-    opened.push(target.rxdb);
+    opened.push(target.rx);
     await target.connect();
     expect(await backupErrorCode(restorePGliteDatabase(chunkedSource(archive).stream, target))).toBe('target_busy');
   });
@@ -197,7 +197,7 @@ describe('PGlite restore only writes into empty, idle targets (AC#7)', () => {
     const { archive } = await sharedSource();
     const dbName = uniqueDbName('backup-fail-dst');
     const other = idbTarget(dbName);
-    opened.push(other.rxdb);
+    opened.push(other.rx);
     await other.connect();
     const { stream, probe } = chunkedSource(archive);
     expect(await backupErrorCode(restorePGliteDatabase(stream, idbTarget(dbName)))).toBe('target_busy');
@@ -208,14 +208,14 @@ describe('PGlite restore only writes into empty, idle targets (AC#7)', () => {
 describe('PGlite memory restore hands its database only to the verified target (AC#5)', () => {
   const restoreToMemory = async (dbName: string) => {
     const { archive } = await sharedSource();
-    const target = createBackupRxDB(dbName, PLAIN_ENTITIES, { store: 'memory' });
-    opened.push(target.rxdb);
+    const target = createBackupAiaoRx(dbName, PLAIN_ENTITIES, { store: 'memory' });
+    opened.push(target.rx);
     const { database } = await restorePGliteDatabase(chunkedSource(archive).stream, target);
     if (!database) throw new Error('memory restore must hand out a database');
     return { target, database };
   };
 
-  const expectStillAdoptableBy = async (target: BackupRxDB, database: PGliteRestoredDatabase) => {
+  const expectStillAdoptableBy = async (target: BackupAiaoRx, database: PGliteRestoredDatabase) => {
     expect(database.consumed).toBe(false);
     const adapter = await target.connect(database);
     expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
@@ -224,8 +224,8 @@ describe('PGlite memory restore hands its database only to the verified target (
   it('refuses another AiaoRX instance with the same name but a different schema', async () => {
     const dbName = uniqueDbName('backup-fail-dst');
     const { target, database } = await restoreToMemory(dbName);
-    const impostor = createBackupRxDB(dbName, [...PLAIN_ENTITIES, BackupFailureTag], { store: 'memory' });
-    opened.push(impostor.rxdb);
+    const impostor = createBackupAiaoRx(dbName, [...PLAIN_ENTITIES, BackupFailureTag], { store: 'memory' });
+    opened.push(impostor.rx);
     expect(await backupErrorCode(impostor.connect(database))).toBe('invalid_state');
     await expectStillAdoptableBy(target, database);
   });
@@ -233,15 +233,15 @@ describe('PGlite memory restore hands its database only to the verified target (
   it('refuses another AiaoRX instance with the same name and an encrypted schema', async () => {
     const dbName = uniqueDbName('backup-fail-dst');
     const { target, database } = await restoreToMemory(dbName);
-    const impostor = createBackupRxDB(dbName, ENCRYPTED_ENTITIES, { store: 'memory' });
-    opened.push(impostor.rxdb);
+    const impostor = createBackupAiaoRx(dbName, ENCRYPTED_ENTITIES, { store: 'memory' });
+    opened.push(impostor.rx);
     expect(await backupErrorCode(impostor.connect(database))).toBe('invalid_state');
     await expectStillAdoptableBy(target, database);
   });
 
   it('refuses the verified instance when its adapter loads different extensions', async () => {
     const { target, database } = await restoreToMemory(uniqueDbName('backup-fail-dst'));
-    const adapter = new RxDBAdapterPGlite(target.rxdb, {
+    const adapter = new AiaoRxAdapterPGlite(target.rx, {
       store: 'memory',
       extensions: { uuid_ossp },
       restoredDatabase: database
@@ -254,9 +254,9 @@ describe('PGlite memory restore hands its database only to the verified target (
 describe('PGlite backup / restore reject unsupported storage (AC#8)', () => {
   for (const dataDir of ['opfs-ahp://backup-unsupported', 'file://backup-unsupported']) {
     it(`does not touch the sink when backing up ${dataDir}`, async () => {
-      const source = createBackupRxDB(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, { dataDir });
+      const source = createBackupAiaoRx(uniqueDbName('backup-fail-src'), PLAIN_ENTITIES, { dataDir });
       const out = collectingSink();
-      const adapter = new RxDBAdapterPGlite(source.rxdb, { dataDir });
+      const adapter = new AiaoRxAdapterPGlite(source.rx, { dataDir });
       expect(await backupErrorCode(adapter.backup(out.sink))).toBe('unsupported_combination');
       expect(out.sink.locked).toBe(false);
       expect(out.aborted()).toBe(false);
@@ -264,7 +264,7 @@ describe('PGlite backup / restore reject unsupported storage (AC#8)', () => {
 
     it(`does not read the source when restoring into ${dataDir}`, async () => {
       const { archive } = await sharedSource();
-      const target = createBackupRxDB(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { dataDir });
+      const target = createBackupAiaoRx(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { dataDir });
       const { stream, probe } = chunkedSource(archive);
       expect(await backupErrorCode(restorePGliteDatabase(stream, target))).toBe('unsupported_combination');
       expect(probe.pulledBytes).toBe(0);
@@ -352,7 +352,7 @@ describe('PGlite restore cancellation and input failures (AC#10)', () => {
 
   it('aborts a memory target mid-stream', async () => {
     const { archive } = await sharedSource();
-    const target = createBackupRxDB(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { store: 'memory' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-fail-dst'), PLAIN_ENTITIES, { store: 'memory' });
     const controller = new AbortController();
     const { stream } = chunkedSource(archive, 16 * 1024, pulled => {
       if (pulled > 1024 * 1024) controller.abort(new Error('user cancelled'));
@@ -415,7 +415,7 @@ describe('PGlite restore cancellation and input failures (AC#10)', () => {
     expect(await cleanupIncompletePGliteRestore(target)).toBe(false);
 
     await restorePGliteDatabase(chunkedSource(archive).stream, target);
-    opened.push(target.rxdb);
+    opened.push(target.rx);
     const adapter = await target.connect();
     expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
   });

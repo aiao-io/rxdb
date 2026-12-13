@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterDesktopError } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError } from '../desktop/desktop-error.js';
 import {
   DESKTOP_HOST_MAX_BINDINGS,
   DESKTOP_HOST_MAX_BLOB_BYTES,
@@ -71,7 +71,7 @@ describe('parseDesktopHostRequest', () => {
     ['a missing kind', { sessionId }],
     ['a prototype polluting kind', { kind: 'toString', sessionId }]
   ])('rejects %s', (_label, value) => {
-    expect(() => parseDesktopHostRequest(value)).toThrowError(RxDBAdapterDesktopError);
+    expect(() => parseDesktopHostRequest(value)).toThrowError(AiaoRxAdapterDesktopError);
     expect(() => parseDesktopHostRequest(value)).toThrowError(/protocol_violation/);
   });
 

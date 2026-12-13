@@ -6,7 +6,7 @@
  * 对照归档把同一哨兵写进非加密列，证明这种搜索确实能发现明文。
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteBackupHarness } from '../testing.js';
 import {
   BACKUP_PASSPHRASE,
@@ -14,7 +14,7 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   ENCRYPTED_ENTITIES,
   makeNote,
   persistentTargetState,
@@ -23,8 +23,8 @@ import {
   rowsOf,
   scratchLocation,
   uniqueDbName,
+  type BackupAiaoRx,
   type BackupLocation,
-  type BackupRxDB,
   type BackupSecret
 } from './backup/sqlite-backup-fixture.js';
 
@@ -43,10 +43,10 @@ const containsBytes = (haystack: Uint8Array, text: string): boolean => {
   return false;
 };
 
-const readKeyring = async (adapter: RxDBAdapterSqliteBase): Promise<unknown[][]> =>
+const readKeyring = async (adapter: AiaoRxAdapterSqliteBase): Promise<unknown[][]> =>
   rowsOf(await adapter.query('SELECT id, createdAt, kdf, salt, kid, verifier FROM rxdb_db_keyring'));
 
-const secretsOf = async (adapter: RxDBAdapterSqliteBase, entities: BackupRxDB['entities']): Promise<string[]> => {
+const secretsOf = async (adapter: AiaoRxAdapterSqliteBase, entities: BackupAiaoRx['entities']): Promise<string[]> => {
   const rows = await adapter.getRepository(entities[0] as typeof BackupSecret).find({
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'label', sort: 'asc' }]
@@ -62,14 +62,14 @@ const secretsOf = async (adapter: RxDBAdapterSqliteBase, entities: BackupRxDB['e
 export const backupEncryptionSuite = (harness: SqliteBackupHarness): void => {
   const scratch = scratchLocation(harness);
   describe(`${harness.adapterName} backup encryption`, () => {
-    const opened: BackupRxDB[] = [];
+    const opened: BackupAiaoRx[] = [];
 
     afterEach(async () => {
       await Promise.all(opened.splice(0).map(db => db.close()));
     });
 
-    const open = (dbName: string, location: BackupLocation, entities = ENCRYPTED_ENTITIES): BackupRxDB => {
-      const db = createBackupRxDB(harness, dbName, entities, location);
+    const open = (dbName: string, location: BackupLocation, entities = ENCRYPTED_ENTITIES): BackupAiaoRx => {
+      const db = createBackupAiaoRx(harness, dbName, entities, location);
       opened.push(db);
       return db;
     };

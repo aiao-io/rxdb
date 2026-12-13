@@ -1,12 +1,12 @@
 import { PropertyType, RelationKind, type EntityMetadata } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /**
  * QueryCache 拉取落地时，远端行不满足本地表列契约。
  *
  * @remarks
- * 单独立一个类型而不是复用 {@link RxDBAdapterSqliteError}，是为了让调用方能把
+ * 单独立一个类型而不是复用 {@link AiaoRxAdapterSqliteError}，是为了让调用方能把
  * **「远端给的数据不对」** 与本适配器其余的失败（连接、SQL、加密）分开处理 ——
  * 前者的修法在后端或协议实现里，重试多少次都不会变。
  *
@@ -15,15 +15,15 @@ import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
  * try {
  *   await firstValueFrom(adapter.upsertMany('Recipe', rows));
  * } catch (error) {
- *   if (error instanceof RxDBQueryCacheRowContractError) reportToBackendTeam(error.message);
+ *   if (error instanceof AiaoRxQueryCacheRowContractError) reportToBackendTeam(error.message);
  * }
  * ```
  */
-export class RxDBQueryCacheRowContractError extends RxDBAdapterSqliteError {
+export class AiaoRxQueryCacheRowContractError extends AiaoRxAdapterSqliteError {
   constructor(message: string) {
     super(message);
-    this.name = 'RxDBQueryCacheRowContractError';
-    Object.setPrototypeOf(this, RxDBQueryCacheRowContractError.prototype);
+    this.name = 'AiaoRxQueryCacheRowContractError';
+    Object.setPrototypeOf(this, AiaoRxQueryCacheRowContractError.prototype);
   }
 }
 
@@ -83,7 +83,7 @@ export const requiredQueryCacheColumns = (metadata: EntityMetadata): ReadonlyMap
  *
  * @remarks
  * 一个外键列有三种等价写法，远端发哪一种取决于远端适配器
- * （`RxDBAdapterSupabase.findByIds` 走 `select('*')`，发的是物理列名）：
+ * （`AiaoRxAdapterSupabase.findByIds` 走 `select('*')`，发的是物理列名）：
  *
  * | 写法 | 例 | 出处 |
  * | --- | --- | --- |
@@ -93,7 +93,7 @@ export const requiredQueryCacheColumns = (metadata: EntityMetadata): ReadonlyMap
  *
  * 这张表是**契约与落地路径唯一的共同口径**：契约用它判「这一列带没带」
  * （{@link assertQueryCacheRowContract}），落地路径用它把键名翻译成物理列
- * （`RxDBAdapterSqliteBase` 的 `query_cache_column_names`）。共用一张表而不是各写一份
+ * （`AiaoRxAdapterSqliteBase` 的 `query_cache_column_names`）。共用一张表而不是各写一份
  * 判断，两侧才不会分叉 —— 分叉的两种方向都坏：契约窄一格会把**原本能落的行**拒掉，
  * 落地窄一格会让契约放行的行被静默滤成「未知列」（值不落地、SQL 不报错）。
  *
@@ -261,7 +261,7 @@ interface RowViolation {
  * @param entityName - `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息
  * @param rows - 待落地的远端行
  * @param metadata - 实体元数据；查不到时跳过前两条判据（本地表的非空列集无从算起），第 3 条照旧
- * @throws {RxDBQueryCacheRowContractError} 存在不满足契约的行
+ * @throws {AiaoRxQueryCacheRowContractError} 存在不满足契约的行
  */
 export const assertQueryCacheRowContract = (
   entityName: string,
@@ -300,7 +300,7 @@ export const assertQueryCacheRowContract = (
   });
 
   if (violations.length === 0) return;
-  throw new RxDBQueryCacheRowContractError(buildMessage(entityName, rows.length, violations));
+  throw new AiaoRxQueryCacheRowContractError(buildMessage(entityName, rows.length, violations));
 };
 
 /**

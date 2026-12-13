@@ -10,7 +10,7 @@
  * 这件事在用例之间串味，AC#1 就不再是它自己那条断言了。
  */
 
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import type { DesktopPgliteRequest, DesktopPgliteResponse } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { Article, Comment, TypeDemo } from '@aiao/rx-test/entities';
 import { PGlite } from '@electric-sql/pglite';
@@ -20,8 +20,8 @@ import { join } from 'node:path';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createElectronPgliteHost, type ElectronPgliteHost } from '../pglite-host.js';
+import { AiaoRxAdapterElectronPGlite } from '../pglite/AiaoRxAdapterElectronPGlite.js';
 import { ADAPTER_NAME } from '../pglite/pglite-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';
 
 const OWNER = 1;
 const DATA_DIRECTORY = 'persistence-pgdata';
@@ -103,7 +103,7 @@ const send = async (host: ElectronPgliteHost, request: DesktopPgliteRequest): Pr
   return response;
 };
 
-/** 开一条裸会话，绕过 RxDB 直接对目录做事——用来伪造「应用未知的既有业务表」。 */
+/** 开一条裸会话，绕过 AiaoRx 直接对目录做事——用来伪造「应用未知的既有业务表」。 */
 const openRawSession = async (host: ElectronPgliteHost): Promise<string> => {
   const response = await send(host, {
     kind: 'pg.open',
@@ -123,18 +123,18 @@ const rawQuery = async (
   return response.result.rows;
 };
 
-/** 连一个跑在给定 host 上的 RxDB，落在同一个数据目录里。 */
-const connectRxDB = async (host: ElectronPgliteHost): Promise<RxDB> => {
-  const rxdb = new RxDB({
+/** 连一个跑在给定 host 上的 AiaoRx，落在同一个数据目录里。 */
+const connectAiaoRx = async (host: ElectronPgliteHost): Promise<AiaoRx> => {
+  const rx = new AiaoRx({
     dbName: 'desktop-pgdir',
     context: { userId: 'userId' },
     entities: [Article, Comment, TypeDemo, PersistenceProbe],
     sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
   });
-  rxdb.adapter(
+  rx.adapter(
     ADAPTER_NAME,
     async db =>
-      new RxDBAdapterElectronPGlite(db, {
+      new AiaoRxAdapterElectronPGlite(db, {
         dataDirectoryName: DATA_DIRECTORY,
         transport: {
           request: payload => host.handle(payload, OWNER),
@@ -142,9 +142,9 @@ const connectRxDB = async (host: ElectronPgliteHost): Promise<RxDB> => {
         }
       })
   );
-  await rxdb.getAdapter(ADAPTER_NAME);
-  await rxdb.connect(ADAPTER_NAME);
-  return rxdb;
+  await rx.getAdapter(ADAPTER_NAME);
+  await rx.connect(ADAPTER_NAME);
+  return rx;
 };
 
 describe('桌面 PGlite 数据目录', () => {
@@ -164,8 +164,8 @@ describe('桌面 PGlite 数据目录', () => {
 
     // Aiao 首次连接：会建自己的系统 schema，但不许碰别人的表。
     const host = ws.startHost();
-    const rxdb = await connectRxDB(host);
-    await rxdb.disconnectAll();
+    const rx = await connectAiaoRx(host);
+    await rx.disconnectAll();
 
     const session = await openRawSession(host);
     // 安全范围内的 int8 由 PGlite 解析成 JS number，只有越过 Number.MAX_SAFE_INTEGER 才留 bigint。
@@ -184,7 +184,7 @@ describe('桌面 PGlite 数据目录', () => {
   it('断开后重连同一目录，JSONB / 数组 / bigint / binary / 关联 id 逐值一致（AC#1）', async () => {
     const ws = createWorkspace();
     const first = ws.startHost();
-    const rxdb = await connectRxDB(first);
+    const rx = await connectAiaoRx(first);
 
     const article = await new Article({
       title: '持久化',
@@ -215,12 +215,12 @@ describe('桌面 PGlite 数据目录', () => {
     });
     await probe.save();
 
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
     await ws.stopHost();
 
-    // 全新 host + 全新 RxDB：进程内不留任何缓存，读到什么完全取决于目录里存了什么。
+    // 全新 host + 全新 AiaoRx：进程内不留任何缓存，读到什么完全取决于目录里存了什么。
     const second = ws.startHost();
-    const reopened = await connectRxDB(second);
+    const reopened = await connectAiaoRx(second);
     const reloadedArticle = await firstValueFrom(reopened.entityManager.getRepository(Article).get(article.id));
     const reloadedTyped = await firstValueFrom(reopened.entityManager.getRepository(TypeDemo).get(typed.id));
     const reloadedComment = await firstValueFrom(reopened.entityManager.getRepository(Comment).get(comment.id));
@@ -249,7 +249,7 @@ describe('桌面 PGlite 数据目录', () => {
   it('disconnect 之后目录句柄已释放，目录可被重命名（AC#9）', async () => {
     const ws = createWorkspace();
     const host = ws.startHost();
-    const rxdb = await connectRxDB(host);
+    const rx = await connectAiaoRx(host);
     await new Article({
       title: '句柄',
       body: '释放',
@@ -257,7 +257,7 @@ describe('桌面 PGlite 数据目录', () => {
       authorId: 'author-1'
     }).save();
 
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
     await ws.stopHost();
 
     const from = join(ws.root, DATA_DIRECTORY);

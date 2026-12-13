@@ -11,7 +11,7 @@ import type { eventWithTime } from '@rrweb/types';
 import { record } from 'rrweb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { RxDBReplayError } from '../errors.js';
+import { AiaoRxReplayError } from '../errors.js';
 import { mountReplayer, type ReplayerHandle, type ReplayerOptions } from '../replayer/mount-replayer.js';
 import type { ReplayCommitMarker, ReplayManager } from '../types.js';
 
@@ -356,7 +356,7 @@ describe('commit 标记', () => {
 
   it('restoreToCommit 抛错：状态区写错误消息，回调收到 reason: error', async () => {
     const onCommitRestore = vi.fn();
-    const error = new RxDBReplayError('working_tree_unavailable', 'no working tree here');
+    const error = new AiaoRxReplayError('working_tree_unavailable', 'no working tree here');
     const replay = fakeReplay({
       listCommitMarkers: async () => markers,
       restoreToCommit: async () => Promise.reject(error)

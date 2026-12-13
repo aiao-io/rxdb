@@ -12,7 +12,7 @@
  * 与一个远端适配器名，而提交侧一条断言都用不到它。
  *
  * **实体定义不放进 `capture.suite.ts`**：那个文件顶层 `import 'vitest'`，而调用点要在
- * `RxDB` 配置里引用这两个类。同一个模块既是测试注册器又是实体来源，调用点就得先把
+ * `AiaoRx` 配置里引用这两个类。同一个模块既是测试注册器又是实体来源，调用点就得先把
  * 套件模块整个求值一遍才能拿到类——实体声明因此单独成文件。
  *
  * @module @aiao/rx-plugin-working-tree/testing
@@ -41,7 +41,7 @@ export const WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER = 'working-tree-conformance
  * 本地适配器占位名，只出现在**实体级** `sync` 声明里。
  *
  * @remarks
- * `RxDB.init()` 只从 `rxdb.config.sync` 取适配器名去注册，实体装饰器上的 `adapter` 一个字
+ * `AiaoRx.init()` 只从 `rx.config.sync` 取适配器名去注册，实体装饰器上的 `adapter` 一个字
  * 都不读（见 `metadata-validate.ts` 的 `missingQueryCacheAdapterSides`）。套件要跨 6 个后端
  * 跑，而每个后端的本地注册名都不同，所以这里只能是一个不参与解析的占位符。
  *
@@ -50,7 +50,7 @@ export const WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER = 'working-tree-conformance
 export const WORKING_TREE_CONFORMANCE_LOCAL_ADAPTER = 'working-tree-conformance-local';
 
 /**
- * 调用点必须写进 `RxDBConfig.context.userId` 的审计主体。
+ * 调用点必须写进 `AiaoRxConfig.context.userId` 的审计主体。
  *
  * @remarks
  * **不是可选装饰。** 适配器在生成 INSERT / UPDATE 语句时会用 `context.userId` 覆写

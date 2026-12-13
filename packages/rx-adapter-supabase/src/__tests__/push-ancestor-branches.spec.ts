@@ -11,14 +11,14 @@
  *
  * 远端用独立的 supabase-js 连接读，理由同 update-push-semantics.spec.ts。
  */
-import { MAIN_BRANCH_ID, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, MAIN_BRANCH_ID, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -34,7 +34,7 @@ interface RemoteChangeRow {
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的推送（review 007 R3）', () => {
   const runId = Date.now();
   const testPrefix = `ancestor-push-${runId}`;
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let remote: SupabaseClient;
 
   const createTodo = async (title: string): Promise<Todo> => {
@@ -46,8 +46,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
   };
 
   const forkAndSwitch = async (branchId: string): Promise<void> => {
-    await rxdb.versionManager.createBranch(branchId);
-    await rxdb.versionManager.switchBranch(branchId);
+    await rx.versionManager.createBranch(branchId);
+    await rx.versionManager.switchBranch(branchId);
   };
 
   const readRemoteTitles = async (id: string): Promise<string[]> => {
@@ -67,7 +67,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
   };
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `ancestor-push-test-${runId}`,
       context: { userId: TEST_USER_ID },
       entities: [Todo],
@@ -77,14 +77,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
         type: SyncType.None
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
 
     remote = createAuthenticatedTestClient();
   });
@@ -95,13 +96,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
 
   it('纯 feature 变更（main 已推送）：只写日志，远端行保持 main 的值', async () => {
     const todo = await createTodo(`${testPrefix}-pure-main`);
-    await rxdb.syncManager.push();
+    await rx.syncManager.push();
 
     const featureId = `${testPrefix}-pure-feature`;
     await forkAndSwitch(featureId);
     todo.title = `${testPrefix}-pure-feature-edit`;
     await todo.save();
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result.failures).toEqual([]);
     expect(await readRemoteTitles(todo.id)).toEqual([`${testPrefix}-pure-main`]);
@@ -112,14 +113,14 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
   });
 
   it('从未推送的 main 分叉：main 的变更带业务写入，feature 的只写日志', async () => {
-    await rxdb.versionManager.switchBranch(MAIN_BRANCH_ID);
+    await rx.versionManager.switchBranch(MAIN_BRANCH_ID);
     const todo = await createTodo(`${testPrefix}-fork-main`);
 
     const featureId = `${testPrefix}-fork-feature`;
     await forkAndSwitch(featureId);
     todo.title = `${testPrefix}-fork-feature-edit`;
     await todo.save();
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result.failures).toEqual([]);
     expect(await readRemoteTitles(todo.id)).toEqual([`${testPrefix}-fork-main`]);
@@ -130,7 +131,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
   });
 
   it('main → release → feature：各层变更按自己的分支推送', async () => {
-    await rxdb.versionManager.switchBranch(MAIN_BRANCH_ID);
+    await rx.versionManager.switchBranch(MAIN_BRANCH_ID);
     const mainTodo = await createTodo(`${testPrefix}-chain-main`);
 
     const releaseId = `${testPrefix}-chain-release`;
@@ -141,7 +142,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('祖先分支未推送变更的�
     await forkAndSwitch(featureId);
     mainTodo.title = `${testPrefix}-chain-feature-edit`;
     await mainTodo.save();
-    const result = await rxdb.syncManager.push();
+    const result = await rx.syncManager.push();
 
     expect(result.failures).toEqual([]);
     expect(await readRemoteTitles(mainTodo.id)).toEqual([`${testPrefix}-chain-main`]);

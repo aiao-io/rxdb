@@ -24,7 +24,7 @@ import { QueryGroupComponent, type UIRuleGroup } from '../query-group/query-grou
  * - 清空子条件
  */
 @Component({
-  selector: 'rxdb-subquery-builder',
+  selector: 'rx-subquery-builder',
   standalone: true,
   imports: [Button, CommonModule, QueryGroupComponent],
   template: `
@@ -152,7 +152,7 @@ export class SubqueryBuilderComponent implements OnDestroy {
         const initial = this.initialQuery();
         if (initial) {
           this.initialQueryApplied = true;
-          this.service.fromRxDBQuery(initial);
+          this.service.fromAiaoRxQuery(initial);
         }
       }
     });
@@ -161,7 +161,7 @@ export class SubqueryBuilderComponent implements OnDestroy {
     effect(() => {
       const group = this.rootGroup();
       if (group) {
-        const query = this.service.toRxDBQuery();
+        const query = this.service.toAiaoRxQuery();
         // 如果没有规则，返回 undefined 而不是空的 RuleGroup
         if (!query.rules || query.rules.length === 0) {
           this.queryChange.emit(undefined);

@@ -1,4 +1,4 @@
-import { EntityStaticType, MAIN_BRANCH_ID, RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch, EntityStaticType, MAIN_BRANCH_ID } from '@aiao/rx';
 import type { SyncManager } from './SyncManager.js';
 
 /**
@@ -16,7 +16,7 @@ export interface BranchLineageReader {
    * @param options - 查询选项
    * @returns 命中的分支行
    */
-  find(options: EntityStaticType<typeof RxDBBranch, 'findOptions'>): Promise<RxDBBranch[]>;
+  find(options: EntityStaticType<typeof AiaoRxBranch, 'findOptions'>): Promise<AiaoRxBranch[]>;
 }
 
 /**
@@ -27,7 +27,7 @@ export interface BranchLineageReader {
 export async function getAncestorBranchIds(sm: SyncManager, branchId: string): Promise<string[]> {
   if (branchId === MAIN_BRANCH_ID) return [branchId];
   const { adapter } = await sm.getLocalRepositories();
-  return ancestorBranchIdsFrom(adapter.getRepository(RxDBBranch), branchId);
+  return ancestorBranchIdsFrom(adapter.getRepository(AiaoRxBranch), branchId);
 }
 
 /**

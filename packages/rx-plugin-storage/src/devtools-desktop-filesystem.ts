@@ -8,7 +8,7 @@
  * 分帧落盘），绝不让整份文件驻留在 renderer 堆上。
  *
  * 与 `desktop.ts` 的 {@link @aiao/rx-plugin-storage!createDesktopStorageFilesystem}
- * **各自独立**：那个实现的是 `StorageFilesystem`（按 `RxdbFileStorage` 的调用点反推，带锁后端、
+ * **各自独立**：那个实现的是 `StorageFilesystem`（按 `AiaoRxFileStorage` 的调用点反推，带锁后端、
  * Blob 整读），这个实现的是 devtools provider 要的更薄的 `DevToolsNativeFilesystem`
  * （段序列、目录项带大小与时间、offset 按需读）。两者共用同一套物理名编码与同一条 host 传输，
  * 因此看到的是同一批文件。
@@ -19,10 +19,10 @@
 import {
   DESKTOP_HOST_MAX_FILE_CHUNK_BYTES,
   resolveDesktopHostTransport,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostFileRequest,
   type DesktopHostFileResponse,
-  type DesktopHostTransport,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopHostTransport
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import type {
   DevToolsChunkSink,
@@ -37,11 +37,11 @@ import { decodePhysicalName, encodePhysicalName } from './filesystem/physical-na
  *
  * @remarks
  * devtools provider 的错误映射只认 Node errno（`mapPlatformError('node', …)` 读 `error.code`
- * 查 `NODE_ERROR_CODES`），而 host 回的是它自己的 `RxDBAdapterDesktopErrorCode`。这里把两者
+ * 查 `NODE_ERROR_CODES`），而 host 回的是它自己的 `AiaoRxAdapterDesktopErrorCode`。这里把两者
  * 接起来：映射到 errno 之后，provider 再把它翻成共享 provider 码（`file_not_found` →
  * `ENOENT` → `resource_not_found`）。没有对应 errno 的码如实落进 `operation_failed`，不强凑。
  */
-const DESKTOP_FILE_ERROR_TO_NODE_ERRNO: Readonly<Partial<Record<RxDBAdapterDesktopErrorCode, string>>> = {
+const DESKTOP_FILE_ERROR_TO_NODE_ERRNO: Readonly<Partial<Record<AiaoRxAdapterDesktopErrorCode, string>>> = {
   file_not_found: 'ENOENT',
   permission_denied: 'EACCES',
   invalid_file_path: 'EINVAL',
@@ -50,7 +50,7 @@ const DESKTOP_FILE_ERROR_TO_NODE_ERRNO: Readonly<Partial<Record<RxDBAdapterDeskt
 };
 
 /** 把 host 报错的应答翻成带 Node errno 的异常，交给 provider 的共享映射继续翻。 */
-const toNodeError = (code: RxDBAdapterDesktopErrorCode, message: string): Error => {
+const toNodeError = (code: AiaoRxAdapterDesktopErrorCode, message: string): Error => {
   const errno = DESKTOP_FILE_ERROR_TO_NODE_ERRNO[code];
   if (errno === undefined) return new Error(message);
   return Object.assign(new Error(message), { code: errno });
@@ -58,7 +58,7 @@ const toNodeError = (code: RxDBAdapterDesktopErrorCode, message: string): Error 
 
 /** {@link createDevToolsDesktopFilesystem} 的入参。 */
 export interface DevToolsDesktopFilesystemOptions {
-  /** 插件专用逻辑根，与 `rxDBPluginStorage` 的 `rootDir` 同值；空段序列映射到它。 */
+  /** 插件专用逻辑根，与 `aiaoRxPluginStorage` 的 `rootDir` 同值；空段序列映射到它。 */
   readonly rootDir: string;
   /**
    * 与 host 通信的传输层；省略时读 preload 注入的全局桥接。

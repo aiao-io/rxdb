@@ -81,7 +81,7 @@ export function SubqueryBuilder({
 
     const groupSubscription = service.rootGroup$.subscribe(group => {
       setRootGroup(group as unknown as UIRuleGroup);
-      const query = service.toRxDBQuery();
+      const query = service.toAiaoRxQuery();
       // 没有规则时返回 undefined 而不是空的 RuleGroup
       onQueryChangeRef.current?.(!query.rules || query.rules.length === 0 ? undefined : query);
     });
@@ -111,7 +111,7 @@ export function SubqueryBuilder({
     const service = serviceRef.current;
     if (service && !initialQueryAppliedRef.current && initialQuery) {
       initialQueryAppliedRef.current = true;
-      service.fromRxDBQuery(initialQuery);
+      service.fromAiaoRxQuery(initialQuery);
     }
   }, [initialQuery]);
 
@@ -163,7 +163,7 @@ export function SubqueryBuilder({
   };
 
   return (
-    <div className='rxdb-subquery-builder subquery-builder border-base-300 bg-base-200/50 border-l-2 p-2'>
+    <div className='rx-subquery-builder subquery-builder border-base-300 bg-base-200/50 border-l-2 p-2'>
       {!hasRules ?
         <div className='text-base-content/60 flex items-center gap-2'>
           <Button className='btn btn-ghost btn-xs' onClick={handleAddFirstRule} type='button'>

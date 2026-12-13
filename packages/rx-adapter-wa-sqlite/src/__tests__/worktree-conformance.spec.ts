@@ -7,10 +7,10 @@
  * 持久归属的检出位放开之后要能原样再打开，`close()` / `prune()` 删的也要是真存储。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKTREE_CONFORMANCE_ENTITIES,
   workingTreeCommitBatchesConformanceSuite,
@@ -24,24 +24,24 @@ const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
   for (const adapter of opened.splice(0)) {
-    await adapter.rxdb.disconnectAll();
+    await adapter.rx.disconnectAll();
     await waSqliteFactory.cleanupAdapter?.(adapter);
   }
 });
 
 const context = {
   name: 'wa-sqlite',
-  createDatabase: async (): Promise<RxDB> => {
+  createDatabase: async (): Promise<AiaoRx> => {
     const adapter = await waSqliteFactory.createAdapter<AdapterCleanupTarget>({
       entities: [...WORKTREE_CONFORMANCE_ENTITIES],
       plugins: [
-        rxDBPluginHistory,
-        (db: RxDB) => rxDBPluginWorkingTree(db, { worktrees: { adapter: createWaSqliteWorktreeAdapter } })
+        aiaoRxPluginHistory,
+        (db: AiaoRx) => aiaoRxPluginWorkingTree(db, { worktrees: { adapter: createWaSqliteWorktreeAdapter } })
       ]
     });
     opened.push(adapter);
-    await adapter.rxdb.workingTree.enable();
-    return adapter.rxdb;
+    await adapter.rx.workingTree.enable();
+    return adapter.rx;
   }
 };
 

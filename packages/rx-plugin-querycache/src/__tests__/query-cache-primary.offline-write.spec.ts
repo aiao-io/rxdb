@@ -48,8 +48,8 @@ class CachedEntity {
 type CachedEntityCtor = typeof CachedEntity;
 
 /*
- * 用裸对象而不是 `new CachedEntity()`：装饰过的构造函数要一个已初始化的 RxDB
- * （`need init rxdb`），而这里只需要一份数据形状。
+ * 用裸对象而不是 `new CachedEntity()`：装饰过的构造函数要一个已初始化的 AiaoRx
+ * （`need init rx`），而这里只需要一份数据形状。
  */
 const row = (id: string, updatedAt: string, value = 0): CachedEntity => ({ id, updatedAt, value }) as CachedEntity;
 

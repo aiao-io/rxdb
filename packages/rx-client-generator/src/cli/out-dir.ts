@@ -1,6 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
-import type { RxDBClientCLIentGeneratorOptions } from './cli.interface.js';
+import type { AiaoRxClientCLIentGeneratorOptions } from './cli.interface.js';
 
 /**
  * 解析路径的物理形态：最近一个存在的祖先做 realpath，尚不存在的后续段原样拼回。
@@ -49,7 +49,7 @@ export const resolvePhysicalPath = (filePath: string): string => {
  * @param configs - 已解析的生成配置
  * @throws {Error} 任意两个配置的 `outDir` 解析到同一物理目录
  */
-export const validateUniqueConfigOutDirs = (configs: readonly RxDBClientCLIentGeneratorOptions[]): void => {
+export const validateUniqueConfigOutDirs = (configs: readonly AiaoRxClientCLIentGeneratorOptions[]): void => {
   const outDirs = new Map<string, number>();
   configs.forEach((configEntry, index) => {
     const key = resolvePhysicalPath(configEntry.outDir);

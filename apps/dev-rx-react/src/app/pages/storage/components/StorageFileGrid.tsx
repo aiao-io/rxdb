@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { formatFileSize } from '@modules/demo-i18n/files';
 import { Download, Eye, FolderOpen, Pen, Trash2 } from 'lucide-react';
@@ -34,7 +34,7 @@ export function StorageFileGrid({
   onEntryClick
 }: Props) {
   const { t, locale } = useI18n();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const clickTimeoutRef = useRef<number | null>(null);
   const imageEntries = useMemo(
     () => entries.filter(entry => entry.kind === 'file' && entry.meta && isImageFile(entry)),
@@ -43,11 +43,11 @@ export function StorageFileGrid({
   const loadThumbnail = useCallback(
     async (entry: StorageBrowserItem): Promise<string | null> => {
       if (!entry.meta) return null;
-      return rxdb.storage.createObjectUrl(entry.meta.id);
+      return rx.storage.createObjectUrl(entry.meta.id);
     },
-    [rxdb]
+    [rx]
   );
-  const revokeThumbnail = useCallback((url: string) => rxdb.storage.revokeObjectUrl(url), [rxdb]);
+  const revokeThumbnail = useCallback((url: string) => rx.storage.revokeObjectUrl(url), [rx]);
   const thumbnailUrls = useObjectUrlMap({
     items: imageEntries,
     getKey: getEntryPath,

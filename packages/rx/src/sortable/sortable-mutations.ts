@@ -8,7 +8,7 @@
 
 import type { EntityType } from '../entity/entity.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import { SORT_ORDER_FIELD } from './sortable.interface.js';
@@ -24,7 +24,7 @@ import {
   type KnownEmptyGroup
 } from './sortable.utils.js';
 
-type MutationBucket = RxDBMutationsMap['create'];
+type MutationBucket = AiaoRxMutationsMap['create'];
 
 /** 桶里启用了手动排序的实体类型与它们的行 */
 const manualOrderEntries = (bucket: MutationBucket): [EntityType, InstanceType<EntityType>[]][] =>
@@ -45,7 +45,7 @@ const assertPatchedSortOrders = (entity: string, rows: InstanceType<EntityType>[
  *
  * @throws {@link SortOrderError} `'invalidKey'`，抛出时一条写都没有发出
  */
-export const assertMutationSortOrders = (options: RxDBMutationsMap): void => {
+export const assertMutationSortOrders = (options: AiaoRxMutationsMap): void => {
   for (const [EntityType, rows] of manualOrderEntries(options.create)) {
     assertExplicitSortOrders(getEntityMetadata(EntityType).name, rows);
   }
@@ -64,12 +64,12 @@ const regroupedRows = (
 };
 
 /** 批内是否有要追加排序键的行（缺键创建、改组更新）——有才需要走事务追加 */
-export const needsSortOrderAppend = (options: RxDBMutationsMap): boolean =>
+export const needsSortOrderAppend = (options: AiaoRxMutationsMap): boolean =>
   manualOrderEntries(options.create).some(([, rows]) => hasMissingSortOrder(rows)) ||
   manualOrderEntries(options.update).some(([EntityType, rows]) => regroupedRows(EntityType, rows).length > 0);
 
 /** 某类型这批要追加的行：缺键创建在前、改组更新在后，同组共用一次尾键读取 */
-const appendRowsOf = (EntityType: EntityType, options: RxDBMutationsMap): AppendRow[] => [
+const appendRowsOf = (EntityType: EntityType, options: AiaoRxMutationsMap): AppendRow[] => [
   ...[...(options.create.get(EntityType) ?? [])]
     .filter(row => hasMissingSortOrder([row]))
     .map(row => ({ row, persisted: false })),
@@ -81,13 +81,13 @@ const appendRowsOf = (EntityType: EntityType, options: RxDBMutationsMap): Append
  *
  * 这些键此刻还没落库，读尾键看不到；追加时要把它们当作同组已占用的位置。
  */
-const reservedRowsOf = (EntityType: EntityType, options: RxDBMutationsMap): InstanceType<EntityType>[] => [
+const reservedRowsOf = (EntityType: EntityType, options: AiaoRxMutationsMap): InstanceType<EntityType>[] => [
   ...[...(options.create.get(EntityType) ?? [])].filter(row => !hasMissingSortOrder([row])),
   ...[...(options.update.get(EntityType) ?? [])].filter(row => SORT_ORDER_FIELD in getEntityStatus(row).patch)
 ];
 
 /** 启用手动排序的实体类型 */
-const manualOrderTypesOf = (options: RxDBMutationsMap): EntityType[] =>
+const manualOrderTypesOf = (options: AiaoRxMutationsMap): EntityType[] =>
   [...new Set([...options.create.keys(), ...options.update.keys()])].filter(EntityType =>
     isManualOrderEntity(getEntityMetadata(EntityType))
   );
@@ -97,14 +97,14 @@ const manualOrderTypesOf = (options: RxDBMutationsMap): EntityType[] =>
  *
  * 供调用方在追加前用 `snapshotSortOrders` 取快照，事务失败时撤回引擎赋上的键。
  */
-export const sortOrderAppendEntities = (options: RxDBMutationsMap): object[] =>
+export const sortOrderAppendEntities = (options: AiaoRxMutationsMap): object[] =>
   manualOrderTypesOf(options).flatMap(EntityType => appendRowsOf(EntityType, options).map(({ row }) => row));
 
 /** 实体的 `namespace:name`：关系与 create 桶按它对上号 */
 const entityKey = (namespace: string, name: string): string => `${namespace}:${name}`;
 
 /** 本批新建行的主键，按所属实体归档 */
-const createdIdsByEntity = (options: RxDBMutationsMap): ReadonlyMap<string, ReadonlySet<unknown>> =>
+const createdIdsByEntity = (options: AiaoRxMutationsMap): ReadonlyMap<string, ReadonlySet<unknown>> =>
   new Map(
     [...options.create].map(([EntityType, rows]) => {
       const { namespace, name } = getEntityMetadata(EntityType);
@@ -147,7 +147,7 @@ const knownEmptyGroups = (
  * 分组外键指向本批新建的行时不读尾键（见 {@link knownEmptyGroups}）：随机造树一批上万行、几千个组，
  * 绝大多数组的父行就在本批里，逐组读尾键是这条路径的主要开销。
  */
-export const appendBatchSortOrders = async (executor: TransactionExecutor, options: RxDBMutationsMap) => {
+export const appendBatchSortOrders = async (executor: TransactionExecutor, options: AiaoRxMutationsMap) => {
   const createdIds = createdIdsByEntity(options);
   for (const EntityType of manualOrderTypesOf(options)) {
     const rows = appendRowsOf(EntityType, options);

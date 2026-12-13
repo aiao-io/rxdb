@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { assertI18nRuntimeSmoke } from '@aiao/rx-i18n/testing';
 import { APP_BASE_HREF, isPlatformBrowser, PlatformLocation, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
@@ -19,7 +19,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { appRoutes } from './app.routes';
 import { backupToArchive, restoreFromArchive, type BackupArchiveChannel } from './backup-probe';
 import { mergeDevToolsProbeRounds, watchDevToolsHandshake, type DevToolsProbeResult } from './devtools-probe';
-import { RxDBConnectionState } from './rx-connection-state';
+import { AiaoRxConnectionState } from './rx-connection-state';
 import { startLocalDatabase } from './rx-initializer';
 import { DesktopLaunchService } from './services/desktop-launch.service';
 import {
@@ -227,7 +227,7 @@ export const appConfig: ApplicationConfig = {
     // US-207 E11：候选的 `create` 走动态 `import()`，所以这个工厂是**异步**的。
     // 浏览器运行时那道闸必须留在**这里**——`inject()` 一旦跨过 `await` 就离开注入上下文，
     // 在 NG0203 面前，把它写进 `setup_rx_*.ts` 只会换来一句与存储毫无关系的报错。
-    provideRxDB(() => {
+    provideAiaoRx(() => {
       if (!isPlatformBrowser(inject(PLATFORM_ID))) throw new Error('dev-rx-tauri requires a browser runtime');
       return localDatabase();
     }),
@@ -236,14 +236,14 @@ export const appConfig: ApplicationConfig = {
     // 而那是一条只在慢机器上偶发的竞态。理由详见 `startLocalDatabase` 的 TSDoc。
     //
     // 所有 `inject()` 都在这一行同步取到：initializer 工厂返回 Promise 之后就离开了注入
-    // 上下文，第一个 `await` 之后再 inject 会抛 NG0203。`RxDB` 本身**不再注入** ——
+    // 上下文，第一个 `await` 之后再 inject 会抛 NG0203。`AiaoRx` 本身**不再注入** ——
     // 上面那个 provider 的 source 现在是异步的，两个 initializer 并发跑时
-    // `inject(RxDB)` 会撞上「尚未就绪」。这里改为 await `localDatabase()` 记住的
+    // `inject(AiaoRx)` 会撞上「尚未就绪」。这里改为 await `localDatabase()` 记住的
     // 同一个 Promise，两条链因此汇到一处，不必猜谁先谁后。
     provideAppInitializer(() =>
       startLocalDatabase({
         openDatabase: localDatabase,
-        state: inject(RxDBConnectionState),
+        state: inject(AiaoRxConnectionState),
         launches: inject(DesktopLaunchService),
         probe: probeStorage,
         probeI18n: assertI18nRuntimeSmoke,

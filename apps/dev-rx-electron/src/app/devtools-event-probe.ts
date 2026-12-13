@@ -1,5 +1,5 @@
 /**
- * @fileoverview 逐类派发全部 RxDB 事件（US-904 阶段 D AC#46 的「逐类派发事件」那一半）。
+ * @fileoverview 逐类派发全部 AiaoRx 事件（US-904 阶段 D AC#46 的「逐类派发事件」那一半）。
  *
  * @module devtools-event-probe
  */
@@ -31,8 +31,8 @@ import {
   TransactionBeginEvent,
   TransactionCommitEvent,
   TransactionRollbackEvent,
-  type RxDB,
-  type RxDBEvent
+  type AiaoRx,
+  type AiaoRxEvent
 } from '@aiao/rx';
 
 /**
@@ -57,7 +57,7 @@ const entityBase = (type: 'NEW' | 'INSERT' | 'UPDATE' | 'DELETE') => ({
 /**
  * 构造每种事件各一个实例。
  *
- * @returns 事件数组，**顺序即派发顺序**，理由见 {@link dispatchEveryRxDBEvent}。
+ * @returns 事件数组，**顺序即派发顺序**，理由见 {@link dispatchEveryAiaoRxEvent}。
  *
  * @remarks
  * 载荷一律取「结构合法的最小值」：冲突列表是空数组、同步结果是零计数、`recordAt` 是纪元零点。
@@ -65,7 +65,7 @@ const entityBase = (type: 'NEW' | 'INSERT' | 'UPDATE' | 'DELETE') => ({
  * 不是事件内容本身——把载荷做厚只会让「面板显示了什么」依赖一堆与本条 AC 无关的编造数据。
  * 空数组与零计数都是各自类型的合法取值，没有一处 `as` 断言。
  */
-function everyEvent(): readonly RxDBEvent[] {
+function everyEvent(): readonly AiaoRxEvent[] {
   const error = new Error('devtools event probe');
   return [
     // 实体：本地四类 + 远程三类
@@ -104,7 +104,7 @@ function everyEvent(): readonly RxDBEvent[] {
     // （同 PROBE_ENTITY 的理由）。
     new CapabilityEnabledEvent('devtools-event-probe'),
 
-    // 事务三类**必须排在最后，且成对闭合**，理由见 dispatchEveryRxDBEvent 的 @remarks
+    // 事务三类**必须排在最后，且成对闭合**，理由见 dispatchEveryAiaoRxEvent 的 @remarks
     new TransactionBeginEvent('devtools-event-probe-commit'),
     new TransactionCommitEvent('devtools-event-probe-commit'),
     new TransactionBeginEvent('devtools-event-probe-rollback'),
@@ -113,9 +113,9 @@ function everyEvent(): readonly RxDBEvent[] {
 }
 
 /**
- * 在真实 `RxDB` 实例上逐类派发一遍全部事件。
+ * 在真实 `AiaoRx` 实例上逐类派发一遍全部事件。
  *
- * @param rxdb - 应用自己的 RxDB 实例（**不是**替身）。
+ * @param rx - 应用自己的 AiaoRx 实例（**不是**替身）。
  * @returns 实际派发出去的事件类型，去重后按派发顺序排列。
  *
  * @remarks
@@ -125,12 +125,12 @@ function everyEvent(): readonly RxDBEvent[] {
  * 真实操作至多产生实体与事务那十来类；`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` /
  * `ENTITY_REMOTE_*` / `MERGE_BRANCH_*` 在这里永远不会自然发生。要覆盖全集，只能显式派发。
  *
- * 派发口用的是 `RxDB.dispatchEvent()` —— 应用自己发事件走的同一个公开成员，**不是**测试专用
+ * 派发口用的是 `AiaoRx.dispatchEvent()` —— 应用自己发事件走的同一个公开成员，**不是**测试专用
  * 后门。从这里往后（connector 的 26 条订阅 → 四段 relay → 面板 Events 页）全程是生产链路。
  *
  * ## 顺序为什么是承重的
  *
- * `RxDB.dispatchEvent()` 在**事务打开期间**会把非事务事件压进队列，等 COMMIT 才排空
+ * `AiaoRx.dispatchEvent()` 在**事务打开期间**会把非事务事件压进队列，等 COMMIT 才排空
  * （`rx.transaction.ts` 的 `handleTransactionCommit`），ROLLBACK 则直接丢弃。
  * 所以事务三类排在最后，并且 BEGIN 与 COMMIT / ROLLBACK **成对闭合**：
  *
@@ -140,8 +140,8 @@ function everyEvent(): readonly RxDBEvent[] {
  *
  * 顺序写错的表征很隐蔽：面板只少掉几类事件，而不会有任何报错——所以这段注释比代码长。
  */
-export function dispatchEveryRxDBEvent(rxdb: RxDB): readonly string[] {
+export function dispatchEveryAiaoRxEvent(rx: AiaoRx): readonly string[] {
   const events = everyEvent();
-  for (const event of events) rxdb.dispatchEvent(event);
+  for (const event of events) rx.dispatchEvent(event);
   return [...new Set(events.map(event => event.type))];
 }

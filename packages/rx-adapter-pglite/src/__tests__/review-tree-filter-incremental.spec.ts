@@ -1,24 +1,24 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree, type FindTreeOptions, type ITreeRepository } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree, type FindTreeOptions, type ITreeRepository } from '@aiao/rx-plugin-tree';
 import { MenuSimple } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-let db: RxDB;
+let db: AiaoRx;
 let tree: ITreeRepository<typeof MenuSimple>;
 let root: MenuSimple;
 let child: MenuSimple;
 
 beforeAll(async () => {
-  db = new RxDB({
+  db = new AiaoRx({
     dbName: `review-tree-scalar-${crypto.randomUUID()}`,
     entities: [MenuSimple],
     multiInstance: false,
     sync: { type: SyncType.None, local: { adapter: 'pglite' } }
   });
-  const adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+  const adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
   db.adapter('pglite', () => adapter);
-  db.use(rxDBPluginTree);
+  db.use(aiaoRxPluginTree);
   await db.connect('pglite');
   root = db.entityManager.instantiate(MenuSimple);
   root.title = 'visible-root';

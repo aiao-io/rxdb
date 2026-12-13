@@ -1,4 +1,4 @@
-import type { RxDBIdentity } from '@aiao/rx';
+import type { AiaoRxIdentity } from '@aiao/rx';
 import { SupabaseSession, SupabaseSessionError } from '@aiao/rx-adapter-supabase/session';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Subscription } from 'rxjs';
@@ -150,7 +150,7 @@ export class AuthSession extends EventTarget {
    * {@link AuthSession.initialize} 完成之前，取平台会话层给出的本机记下的最近一次身份：应用要在首屏之前同步建库，
    * 这时还没有联网确认。登录门禁随后按会话重新确认，确认出别的账号时应用重新载入页面、换到那个账号的库。
    */
-  databaseIdentity(): RxDBIdentity | null {
+  databaseIdentity(): AiaoRxIdentity | null {
     if (!this.platform) this.adoptCached();
     return this.platform?.snapshot.identity ?? null;
   }
@@ -163,7 +163,7 @@ export class AuthSession extends EventTarget {
    * @returns 这个账号的库身份，口径同 {@link AuthSession.databaseIdentity}
    * @throws CollaborationError `unauthenticated`：会话没有身份，或不是这个账号
    */
-  databaseIdentityFor(userId: string): RxDBIdentity {
+  databaseIdentityFor(userId: string): AiaoRxIdentity {
     const identity = this.databaseIdentity();
     demand(identity?.subject === userId, 'unauthenticated', '会话已失效，请重新登录');
     return identity;

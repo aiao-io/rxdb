@@ -1,8 +1,8 @@
-import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
+import { AiaoRx, SyncType, getEntityStatus } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 /**
@@ -16,11 +16,11 @@ enum TypeDemoEnum {
 
 describe('类型测试', () => {
   let testTypeDemo: TypeDemo;
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [TypeDemo],
       sync: {
@@ -29,12 +29,12 @@ describe('类型测试', () => {
       }
     });
     db.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
 
     // 创建测试数据
     testTypeDemo = new TypeDemo();
@@ -69,7 +69,7 @@ describe('类型测试', () => {
 
   afterAll(async () => {
     await cleanup_db(adapter);
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('创建并保存 TypeDemo 实体', async () => {
@@ -468,7 +468,7 @@ describe('类型测试', () => {
       })
     ];
 
-    await rxdb.entityManager.saveMany(batch);
+    await rx.entityManager.saveMany(batch);
 
     const savedIds = batch.map(t => t.id);
     const found = await firstValueFrom(

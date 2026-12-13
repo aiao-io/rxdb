@@ -8,18 +8,18 @@
  * 用例一次 initdb。
  */
 import {
+  AiaoRx,
+  AiaoRxBackupArchiveWriter,
   Entity,
   EntityBase,
-  isRxDBBackupError,
+  isAiaoRxBackupError,
   OnDeleteAction,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBBackupArchiveWriter,
   SyncType,
-  type EntityType,
-  type RxDBBackupManifest,
-  type RxDBIdentity
+  type AiaoRxBackupManifest,
+  type AiaoRxIdentity,
+  type EntityType
 } from '@aiao/rx';
 import { cloneEntityClasses } from '@aiao/rx-adapter-pglite/testing';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
@@ -31,12 +31,12 @@ import { expect } from 'vitest';
 import { createElectronPgliteHost, type ElectronPgliteHost } from '../../pglite-host.js';
 import { isEmptyOrMissing, walkPgliteDataDirectory } from '../../pglite-host/pglite-host-data-dir.js';
 import { acquirePgliteDirectoryLock } from '../../pglite-host/pglite-host-lock.js';
+import { AiaoRxAdapterElectronPGlite } from '../../pglite/AiaoRxAdapterElectronPGlite.js';
 import {
   ADAPTER_NAME,
   DEFAULT_DATA_DIRECTORY_SUFFIX,
   type ElectronPGliteOptions
 } from '../../pglite/pglite-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../../pglite/RxDBAdapterElectronPGlite.js';
 import type { PgliteHostProcessBody } from './electron-pglite-host-process.js';
 import { forkHostProcess } from './forked-host-process.js';
 
@@ -316,13 +316,13 @@ export const forkBackupHost = (root: string, probeServerVersion?: string): Forke
 };
 
 /** 已注册 adapter、尚未连接的实例，连同它自己那份实体克隆；同时就是一个恢复目标。 */
-export interface ElectronBackupRxDB {
-  readonly rxdb: RxDB;
+export interface ElectronBackupAiaoRx {
+  readonly rx: AiaoRx;
   /** 恢复目标要用的同一份 adapter 选项。 */
   readonly options: ElectronPGliteOptions;
   readonly entities: EntityType[];
   /** 连接并返回 adapter。 */
-  connect(): Promise<RxDBAdapterElectronPGlite>;
+  connect(): Promise<AiaoRxAdapterElectronPGlite>;
 }
 
 /**
@@ -334,28 +334,28 @@ export interface ElectronBackupRxDB {
  * @param identity - 实例声明的身份（US-035）；不给时不启用身份绑定
  * @returns 实例、选项、克隆后的实体与连接入口
  */
-export const createElectronBackupRxDB = (
+export const createElectronBackupAiaoRx = (
   dbName: string,
   entities: EntityType[],
   options: ElectronPGliteOptions,
-  identity?: RxDBIdentity
-): ElectronBackupRxDB => {
+  identity?: AiaoRxIdentity
+): ElectronBackupAiaoRx => {
   const cloned = cloneEntityClasses(entities);
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     ...(identity ? { identity } : {}),
     context: { userId: 'backup-user' },
     entities: cloned,
     sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
   });
-  rxdb.adapter(ADAPTER_NAME, db => new RxDBAdapterElectronPGlite(db, options));
+  rx.adapter(ADAPTER_NAME, db => new AiaoRxAdapterElectronPGlite(db, options));
   return {
-    rxdb,
+    rx,
     options,
     entities: cloned,
     async connect() {
-      const adapter = await rxdb.getAdapter(ADAPTER_NAME);
-      await rxdb.connect(ADAPTER_NAME);
+      const adapter = await rx.getAdapter(ADAPTER_NAME);
+      await rx.connect(ADAPTER_NAME);
       return adapter;
     }
   };
@@ -365,17 +365,17 @@ export const createElectronBackupRxDB = (
  * 实例对应的数据目录名，与 adapter 默认规则一致。
  *
  * @remarks
- * 必须按 `rxdb.config.dbName` 推：RxDB 会给传入的名字追加实例后缀，拿原名拼出来的是另一个目录。
+ * 必须按 `rx.config.dbName` 推：AiaoRx 会给传入的名字追加实例后缀，拿原名拼出来的是另一个目录。
  *
- * @param rxdb - 实例
+ * @param rx - 实例
  * @returns 数据目录名
  */
-export const dataDirectoryNameOf = (rxdb: RxDB): string => `${rxdb.config.dbName}${DEFAULT_DATA_DIRECTORY_SUFFIX}`;
+export const dataDirectoryNameOf = (rx: AiaoRx): string => `${rx.config.dbName}${DEFAULT_DATA_DIRECTORY_SUFFIX}`;
 
 /** 一份播种过的归档与它的 manifest。 */
 export interface SeededArchive {
   readonly bytes: Uint8Array;
-  readonly manifest: RxDBBackupManifest;
+  readonly manifest: AiaoRxBackupManifest;
 }
 
 /**
@@ -386,7 +386,7 @@ export interface SeededArchive {
  */
 export const backupSeededArchive = async (options: BackupHostOptions = {}): Promise<SeededArchive> => {
   const host = startBackupHost(options);
-  const source = createElectronBackupRxDB(uniqueDbName('electron-pg-src'), PLAIN_ENTITIES, {
+  const source = createElectronBackupAiaoRx(uniqueDbName('electron-pg-src'), PLAIN_ENTITIES, {
     transport: host.transportFor(1)
   });
   try {
@@ -396,7 +396,7 @@ export const backupSeededArchive = async (options: BackupHostOptions = {}): Prom
     const result = await adapter.backup(out.sink);
     return { bytes: out.bytes(), manifest: result.manifest };
   } finally {
-    await source.rxdb.disconnectAll();
+    await source.rx.disconnectAll();
     await host.stop();
   }
 };
@@ -486,16 +486,16 @@ export const concatBytes = (chunks: readonly Uint8Array[]): Uint8Array => {
  *
  * @remarks
  * 格式、帧与结束标记里的摘要都由写入器按实际内容生成，读取器挑不出毛病；manifest 也来自真实备份，
- * 兼容性判定照样通过。但模板里只有 PostgreSQL 自己的库，没有 RxDB 的系统表：只有恢复后在私有实例上
+ * 兼容性判定照样通过。但模板里只有 PostgreSQL 自己的库，没有 AiaoRx 的系统表：只有恢复后在私有实例上
  * 核对库的实际状态，才能发现它不是 manifest 声明的那个库。
  *
  * @param manifest - 从真实备份里取来的 manifest
  * @returns 归档字节
  */
-export const encodeTemplateArchive = async (manifest: RxDBBackupManifest): Promise<Uint8Array> => {
+export const encodeTemplateArchive = async (manifest: AiaoRxBackupManifest): Promise<Uint8Array> => {
   const out = collectingSink();
   const writer = out.sink.getWriter();
-  const archive = new RxDBBackupArchiveWriter(writer);
+  const archive = new AiaoRxBackupArchiveWriter(writer);
   await archive.writeManifest(manifest);
   for await (const item of walkPgliteDataDirectory(templateDirectory())) {
     if (item.type === 'entry') await archive.beginEntry(item.header);
@@ -606,7 +606,7 @@ export const SEEDED_NOTES: readonly SeededNote[] = [
 /**
  * 写入种子数据。
  *
- * @param entities - {@link createElectronBackupRxDB} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
+ * @param entities - {@link createElectronBackupAiaoRx} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
  */
 export const seedNotes = async (entities: EntityType[]): Promise<void> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
@@ -653,7 +653,10 @@ export const makeNote = (entities: EntityType[], title: string): BackupNote => {
  * @param entities - 该实例的实体克隆
  * @returns 读回的笔记
  */
-export const readNotes = async (adapter: RxDBAdapterElectronPGlite, entities: EntityType[]): Promise<SeededNote[]> => {
+export const readNotes = async (
+  adapter: AiaoRxAdapterElectronPGlite,
+  entities: EntityType[]
+): Promise<SeededNote[]> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
   const authors = await adapter.getRepository(Author).find({ where: { combinator: 'and', rules: [] } });
   const authorNames = new Map<string, string>(authors.map(author => [author.id, author.name]));
@@ -687,7 +690,7 @@ export interface ChangeRow {
  * @param adapter - 已连接的 adapter
  * @returns 按 id 排序的历史
  */
-export const readChanges = async (adapter: RxDBAdapterElectronPGlite): Promise<ChangeRow[]> =>
+export const readChanges = async (adapter: AiaoRxAdapterElectronPGlite): Promise<ChangeRow[]> =>
   (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rxdb"."rxdb_change" ORDER BY id'))
     .rows;
 
@@ -697,7 +700,7 @@ export const readChanges = async (adapter: RxDBAdapterElectronPGlite): Promise<C
  * @param adapter - 已连接的 adapter
  * @returns 排序后的对象名
  */
-export const readObjects = async (adapter: RxDBAdapterElectronPGlite): Promise<string[]> =>
+export const readObjects = async (adapter: AiaoRxAdapterElectronPGlite): Promise<string[]> =>
   (
     await adapter.query<{ name: string }>(
       `SELECT 'index:' || schemaname || '.' || indexname AS name FROM pg_indexes
@@ -719,8 +722,8 @@ export const readObjects = async (adapter: RxDBAdapterElectronPGlite): Promise<s
  * @param before - 恢复时带过来的历史
  */
 export const expectWritable = async (
-  target: ElectronBackupRxDB,
-  adapter: RxDBAdapterElectronPGlite,
+  target: ElectronBackupAiaoRx,
+  adapter: AiaoRxAdapterElectronPGlite,
   before: ChangeRow[]
 ): Promise<void> => {
   const [Author] = target.entities as [typeof BackupAuthor];
@@ -757,7 +760,7 @@ export const backupErrorCode = async (promise: Promise<unknown>): Promise<unknow
     (error: unknown) => ({ error })
   );
   if (!('error' in outcome)) return outcome;
-  return isRxDBBackupError(outcome.error) ? outcome.error.code : outcome.error;
+  return isAiaoRxBackupError(outcome.error) ? outcome.error.code : outcome.error;
 };
 
 /**

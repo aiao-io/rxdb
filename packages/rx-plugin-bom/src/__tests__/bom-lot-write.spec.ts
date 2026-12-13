@@ -16,7 +16,7 @@ interface DraftFixture {
 
 const draftFixture = async (backend: BomTestBackend): Promise<DraftFixture> => {
   const adapter = await createBomTestAdapter(backend);
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   const parent = em.instantiate(BomItem, { itemNo: 'lot-parent' });
   const child = em.instantiate(BomItem, { itemNo: 'lot-child' });
   await em.saveMany([parent, child]);
@@ -32,7 +32,7 @@ const draftFixture = async (backend: BomTestBackend): Promise<DraftFixture> => {
 };
 
 const occurrenceOf = async (fixture: DraftFixture, lotCodes: string | null): Promise<BomLineOccurrence> => {
-  const em = fixture.adapter.rxdb.entityManager;
+  const em = fixture.adapter.rx.entityManager;
   const line = em.instantiate(BomLine, { headerId: fixture.headerId, lineNo: fixture.nextLineNo++ });
   await line.save();
   return em.instantiate(BomLineOccurrence, {
@@ -104,7 +104,7 @@ describe.each<BomTestBackend>(['wa-sqlite', 'pglite'])('空批次集合写入 [ 
     expect(await readStored(fixture, unrestricted.id)).toEqual([[null, '1']]);
     const specific = await occurrenceOf(fixture, '["B1"]');
     await specific.save();
-    const repository = fixture.adapter.rxdb.entityManager.getRepository(BomLineOccurrence);
+    const repository = fixture.adapter.rx.entityManager.getRepository(BomLineOccurrence);
     await expect(repository.update(specific, { lotCodes: '[ ]' })).rejects.toThrow(/lot_codes/);
     expect(await readStored(fixture, specific.id)).toEqual([['["B1"]', '1']]);
   });
@@ -125,7 +125,7 @@ describe.each<BomTestBackend>(['wa-sqlite', 'pglite'])('空批次集合写入 [ 
   it('批量保存含空集合时整批回滚，合法发生项不会提前落库', async () => {
     const valid = await occurrenceOf(fixture, '["B1"]');
     const invalid = await occurrenceOf(fixture, '[]');
-    await expect(fixture.adapter.rxdb.entityManager.saveMany([valid, invalid])).rejects.toThrow(/lot_codes/);
+    await expect(fixture.adapter.rx.entityManager.saveMany([valid, invalid])).rejects.toThrow(/lot_codes/);
     expect(await readStored(fixture, valid.id)).toEqual([]);
     expect(await readStored(fixture, invalid.id)).toEqual([]);
   });

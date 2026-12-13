@@ -8,7 +8,7 @@ import { forwardRef, useEffect, useEffectEvent, useImperativeHandle, useRef } fr
 
 /** {@link Replayer} 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。 */
 export interface ReplayerProps {
-  /** 录制门面（`rxdb.replay`）。换实例会重新加载。 */
+  /** 录制门面（`rx.replay`）。换实例会重新加载。 */
   readonly replay: ReplayerOptions['replay'];
   /** 要回放的会话。换会话会重新加载，不重建组件。 */
   readonly sessionId: string;
@@ -44,7 +44,7 @@ const changedInputs = (previous: ReplayerInputs, next: ReplayerInputs): Partial<
  * @example
  * ```tsx
  * const replayer = useRef<ReplayerRef>(null);
- * <Replayer ref={replayer} replay={rxdb.replay} sessionId={sessionId} onCommitRestore={event => console.log(event.result)} />;
+ * <Replayer ref={replayer} replay={rx.replay} sessionId={sessionId} onCommitRestore={event => console.log(event.result)} />;
  * ```
  */
 export const Replayer = forwardRef<ReplayerRef, ReplayerProps>(function Replayer(

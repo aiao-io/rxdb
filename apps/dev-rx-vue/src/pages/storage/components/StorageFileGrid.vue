@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { formatFileSize } from '@modules/demo-i18n/files';
 import { useI18n } from '@aiao/rx-i18n-vue';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { Download, Eye, FolderOpen, Pen, Trash2 } from '@lucide/vue';
 import { onUnmounted, ref, watch } from 'vue';
@@ -31,7 +31,7 @@ const emit = defineEmits<{
   entryClick: [payload: { entry: StorageBrowserItem; event: MouseEvent }];
 }>();
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const thumbnailUrls = ref<Map<string, string>>(new Map());
 const clickTimeout = ref<number | null>(null);
 const T = STORAGE_TESTID;
@@ -42,7 +42,7 @@ watch(
   () => props.entries.map(entry => entry.path).join('|'),
   hash => {
     if (!hash) {
-      thumbnailUrls.value.forEach(url => rxdb.storage.revokeObjectUrl(url));
+      thumbnailUrls.value.forEach(url => rx.storage.revokeObjectUrl(url));
       thumbnailUrls.value = new Map();
       lastHash = '';
       return;
@@ -65,7 +65,7 @@ watch(
 
 onUnmounted(() => {
   if (clickTimeout.value) clearTimeout(clickTimeout.value);
-  thumbnailUrls.value.forEach(url => rxdb.storage.revokeObjectUrl(url));
+  thumbnailUrls.value.forEach(url => rx.storage.revokeObjectUrl(url));
 });
 
 async function loadThumbnails() {
@@ -84,7 +84,7 @@ async function loadThumbnails() {
           if (!entry.meta) return;
 
           try {
-            const url = await rxdb.storage.createObjectUrl(entry.meta.id);
+            const url = await rx.storage.createObjectUrl(entry.meta.id);
             urls.set(entry.path, url);
           } catch {
             return;
@@ -93,7 +93,7 @@ async function loadThumbnails() {
       );
     }
 
-    thumbnailUrls.value.forEach(url => rxdb.storage.revokeObjectUrl(url));
+    thumbnailUrls.value.forEach(url => rx.storage.revokeObjectUrl(url));
     thumbnailUrls.value = urls;
   } finally {
     loadingThumbnails = false;

@@ -1,6 +1,6 @@
 import type { Results } from '@electric-sql/pglite';
 
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 const STATEMENT_SEPARATOR = '---STATEMENT_SEPARATOR---';
 
@@ -13,7 +13,7 @@ export const splitSwitchStatements = (sql: string): string[] =>
     .filter(Boolean);
 
 export const executeSwitchStatements = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   sql: string,
   params: unknown[] = []
 ): Promise<Results<ResultRow>> => {

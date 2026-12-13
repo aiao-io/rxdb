@@ -22,23 +22,23 @@
  */
 
 import {
+  AiaoRx,
   assertClaimedCapabilities,
   capabilityWatermarkName,
   parseCapabilityWatermark,
   RX_CAPABILITY_WATERMARK_PREFIX,
-  RxDB,
   SyncType,
-  UnclaimedRxDBCapabilityError
+  UnclaimedAiaoRxCapabilityError
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import packageJson from '../../package.json' with { type: 'json' };
 import { PACKAGE_SPECIFIER, WORKING_TREE_CAPABILITY } from '../capability-identity.js';
-import { RxDBPluginWorkingTree, WORKING_TREE_CAPABILITY_VERSION } from '../plugin.js';
+import { AiaoRxPluginWorkingTree, WORKING_TREE_CAPABILITY_VERSION } from '../plugin.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 /** 一个没 `init()` 过的宿主；读 `system` 不需要连接（同 `system-entity-registration.spec.ts`）。 */
-const createDatabase = (): RxDB => {
-  const database = new RxDB({
+const createDatabase = (): AiaoRx => {
+  const database = new AiaoRx({
     dbName: `rxdb-capability-identity-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -50,11 +50,11 @@ const createDatabase = (): RxDB => {
 /**
  * 宿主在 `use()` 那一刻读到的那份声明。
  *
- * 经**类**而不是 `rxDBPluginWorkingTree` 工厂取，理由同 `system-entity-registration.spec.ts`：
- * `IRxDBPlugin.system` 是可选成员，走工厂要先 `!` 或加守卫，而那会让「到底声明了没有」
+ * 经**类**而不是 `aiaoRxPluginWorkingTree` 工厂取，理由同 `system-entity-registration.spec.ts`：
+ * `IAiaoRxPlugin.system` 是可选成员，走工厂要先 `!` 或加守卫，而那会让「到底声明了没有」
  * 在本文件里失去答案。
  */
-const CONTRIBUTION = new RxDBPluginWorkingTree(createDatabase()).system;
+const CONTRIBUTION = new AiaoRxPluginWorkingTree(createDatabase()).system;
 
 describe('本包身份', () => {
   it('PACKAGE_SPECIFIER 必须与 package.json 的 name 逐字一致', () => {
@@ -99,11 +99,11 @@ describe('本包写出的认领行走一趟真实守卫', () => {
       thrown = error;
     }
 
-    expect(thrown).toBeInstanceOf(UnclaimedRxDBCapabilityError);
+    expect(thrown).toBeInstanceOf(UnclaimedAiaoRxCapabilityError);
     // 断言的是**文案**而不只是 `claims`：用户看到的是消息，而消息里那个名字要能直接
     // 粘进 `pnpm add`。只比对结构化字段的话，渲染那一行漏掉包名不会有任何测试变红。
-    expect((thrown as UnclaimedRxDBCapabilityError).message).toContain(packageJson.name);
-    expect((thrown as UnclaimedRxDBCapabilityError).claims).toEqual([
+    expect((thrown as UnclaimedAiaoRxCapabilityError).message).toContain(packageJson.name);
+    expect((thrown as UnclaimedAiaoRxCapabilityError).claims).toEqual([
       {
         capability: WORKING_TREE_CAPABILITY,
         version: WORKING_TREE_CAPABILITY_VERSION,

@@ -5,19 +5,19 @@
  * 适配器连测试宿主；判据是断开之后宿主工作区里再也找不到这个库的文件，日志旁文件一并消失。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
+import type { AiaoRxAdapterElectron } from '../AiaoRxAdapterElectron.js';
 import { ADAPTER_NAME } from '../electron-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';
-import type { RxDBAdapterElectron } from '../RxDBAdapterElectron.js';
+import { AiaoRxAdapterElectronPGlite } from '../pglite/AiaoRxAdapterElectronPGlite.js';
 import {
   createElectronWorktreeAdapter,
   electronDatabaseFilesOf,
   stopElectronTestHost
 } from './electron-adapter-factory.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -25,20 +25,20 @@ afterEach(async () => {
 
 afterAll(() => stopElectronTestHost());
 
-const instanceOf = (dbName: string): RxDB =>
-  new RxDB({ dbName, entities: [], sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None } });
+const instanceOf = (dbName: string): AiaoRx =>
+  new AiaoRx({ dbName, entities: [], sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None } });
 
 const createDatabase = async () => {
   const dbName = `drop-storage-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const database = instanceOf(dbName);
-  let adapter: RxDBAdapterElectron | undefined;
+  let adapter: AiaoRxAdapterElectron | undefined;
   database.adapter(ADAPTER_NAME, async db => (adapter = createElectronWorktreeAdapter(db)));
   opened.push(database);
   await database.connect(ADAPTER_NAME);
   return { database, adapter: adapter!, dbName };
 };
 
-describe('RxDBAdapterElectron.dropStorage', () => {
+describe('AiaoRxAdapterElectron.dropStorage', () => {
   it('断开之后删掉库文件与日志旁文件', async () => {
     const { database, adapter } = await createDatabase();
     expect(electronDatabaseFilesOf(adapter)).toContain(adapter.databaseName);
@@ -79,7 +79,7 @@ describe('RxDBAdapterElectron.dropStorage', () => {
     const instance = instanceOf(`can-drop-storage-${Date.now()}`);
     expect(createElectronWorktreeAdapter(instance).canDropStorage()).toBe(true);
 
-    const pglite = new RxDBAdapterElectronPGlite(instance);
+    const pglite = new AiaoRxAdapterElectronPGlite(instance);
     expect(pglite.canDropStorage()).toBe(false);
     await expect(pglite.dropStorage()).rejects.toMatchObject({ code: 'unsupported_operation' });
   });

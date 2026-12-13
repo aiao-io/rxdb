@@ -17,7 +17,7 @@ import { useModelI18n } from '../i18n';
 
 /** 实体列表的字段、排序与分组配置面板。 */
 @Component({
-  selector: 'rxdb-list-view-settings',
+  selector: 'rx-list-view-settings',
   imports: [Button, FormSelectComponent, Popover, PopoverContent, PopoverTrigger, Switch, SwitchThumb],
   templateUrl: './list-view-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush

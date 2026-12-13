@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('undo/redo - 来回切换 completed 状态 - Test 2', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('undo/redo - 来回切换 completed 状态 - Test 2', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -36,7 +36,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 2', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('completed 状态变化 → undo → redo', async () => {
@@ -67,19 +67,19 @@ describe('undo/redo - 来回切换 completed 状态 - Test 2', () => {
     expect(todos[0].completed).toBe(false);
 
     // Undo: 恢复到 true
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
     expect(todos[0].completed).toBe(true);
 
     // Undo: 恢复到 false
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
     expect(todos[0].completed).toBe(false);
 
     // Redo: 重做到 true
-    await rxdb.versionManager.history().redo();
+    await rx.versionManager.history().redo();
 
     todos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
     expect(todos[0].completed).toBe(true);

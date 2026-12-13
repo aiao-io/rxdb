@@ -20,8 +20,8 @@
  * @module @aiao/rx-plugin-working-tree/testing
  */
 
-import type { LocalRxDBAdapter, RxDB, SwitchBranchOptions, TransactionExecutor } from '@aiao/rx';
-import { RxDBBranch } from '@aiao/rx';
+import type { AiaoRx, LocalAiaoRxAdapter, SwitchBranchOptions, TransactionExecutor } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { BranchSwitchInterruptedError, MAX_SWITCH_ACTION_ATTEMPTS } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -44,20 +44,20 @@ const byId = (id: string) => ({
  */
 export const workingTreeSwitchWindowConformanceSuite = (context: WorkingTreeConformanceSuiteContext): void => {
   describe(`[${context.name}] 切换事务开始之前落进来的写入`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
 
     beforeEach(async () => {
       database = await context.createDatabase();
     });
 
-    const localAdapter = (): Promise<LocalRxDBAdapter> => firstValueFrom(database.localAdapter$);
+    const localAdapter = (): Promise<LocalAiaoRxAdapter> => firstValueFrom(database.localAdapter$);
 
     const withTransaction = async <T>(run: (executor: TransactionExecutor) => Promise<T>): Promise<T> =>
       (await localAdapter()).transaction(async executor => run(executor));
 
     const activeBranchId = (): Promise<string> =>
       withTransaction(async executor => {
-        const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+        const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
         const active = branches.find(branch => branch.activated);
         if (!active) throw new Error('这个库没有激活分支');
         return active.id;
@@ -84,7 +84,7 @@ export const workingTreeSwitchWindowConformanceSuite = (context: WorkingTreeConf
       const adapter = await localAdapter();
       const original = adapter.switchBranch;
       let left = times;
-      adapter.switchBranch = async function (this: LocalRxDBAdapter, options: SwitchBranchOptions) {
+      adapter.switchBranch = async function (this: LocalAiaoRxAdapter, options: SwitchBranchOptions) {
         left--;
         if (left === 0) adapter.switchBranch = original;
         await write();
@@ -198,7 +198,7 @@ export const workingTreeSwitchWindowConformanceSuite = (context: WorkingTreeConf
 };
 
 /** 某条分支的工作树条目数：切过去读 `status()` 再切回来。 */
-async function entryCountOn(database: RxDB, branchId: string): Promise<number> {
+async function entryCountOn(database: AiaoRx, branchId: string): Promise<number> {
   const back = (await database.workingTree.status()).branchId;
   await database.versionManager.switchBranch(branchId);
   const { entryCount } = await database.workingTree.status();

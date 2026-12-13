@@ -11,7 +11,7 @@ import {
   addEntityBaseNamedImport,
   getKeyValueRuleTypeName,
   KEY_VALUE_TYPE
-} from '../core/RxDBClientGenerator.utils.js';
+} from '../core/AiaoRxClientGenerator.utils.js';
 import { generateEntityRules, RuleTypeData } from './entity-rules.js';
 import type {
   GeneratorContext,
@@ -26,12 +26,12 @@ import { getIdType, type IdType } from './utils.js';
  */
 const registerKeyValueRuleType = (
   rule: RuleTypeData,
-  rxdbNamedImports: Set<string>,
+  rxNamedImports: Set<string>,
   siblingNamedImports: Map<string, Set<string>> | undefined
 ): void => {
   const typeName = rule.valueType ? getKeyValueRuleTypeName(rule.valueType) : undefined;
   if (typeName === KEY_VALUE_TYPE) {
-    rxdbNamedImports.add(KEY_VALUE_TYPE);
+    rxNamedImports.add(KEY_VALUE_TYPE);
     return;
   }
   if (!typeName || !rule.key.includes('.') || !siblingNamedImports) return;
@@ -44,24 +44,24 @@ const registerKeyValueRuleType = (
  * 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。
  *
  * @param entityRules - {@link generateEntityRules} 产出的规则数据
- * @param rxdbNamedImports - 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐
+ * @param rxNamedImports - 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐
  * @param siblingNamedImports - 同目录实体文件的命名导入集合，关系递归产生的
  *   `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记
  * @returns 规则类型字面量数组，顺序与 `entityRules` 一致
  *
  * @example
  * ```ts
- * const rules = buildRules(generateEntityRules(generator, metadata), rxdbNamedImports);
+ * const rules = buildRules(generateEntityRules(generator, metadata), rxNamedImports);
  * ```
  */
 export const buildRules = (
   entityRules: RuleTypeData[],
-  rxdbNamedImports: Set<string>,
+  rxNamedImports: Set<string>,
   siblingNamedImports?: Map<string, Set<string>>
 ) => {
   return entityRules.map(ruleData => {
     const { rule, entity, key, valueType, subRuleGroup } = ruleData;
-    rxdbNamedImports.add(rule);
+    rxNamedImports.add(rule);
 
     // 处理 EXISTS 规则 (带 subRuleGroup)
     if (subRuleGroup) {
@@ -70,16 +70,16 @@ export const buildRules = (
 
     // 处理普通规则
     if (valueType) {
-      registerKeyValueRuleType(ruleData, rxdbNamedImports, siblingNamedImports);
+      registerKeyValueRuleType(ruleData, rxNamedImports, siblingNamedImports);
       if (key.includes('.')) {
-        rxdbNamedImports.add(`Relation${rule}`);
+        rxNamedImports.add(`Relation${rule}`);
         return `Relation${rule}<'${key}', ${valueType}>`;
       } else {
         return `${rule}<${entity}, '${key}', ${valueType}>`;
       }
     } else {
       if (key.includes('.')) {
-        rxdbNamedImports.add(`Relation${rule}`);
+        rxNamedImports.add(`Relation${rule}`);
         return `Relation${rule}<'${key}'>`;
       } else {
         return `${rule}<${entity}, '${key}'>`;
@@ -141,7 +141,7 @@ export abstract class RepositoryGeneratorBase implements IRepositoryGenerator {
   protected addTypeImport(context: GeneratorContext, name: string): void {
     addEntityBaseNamedImport(
       context.namedImportsByModule,
-      context.rxdbNamedImports,
+      context.rxNamedImports,
       this.entityBaseModuleSpecifier,
       name
     );
@@ -219,7 +219,7 @@ export abstract class RepositoryGeneratorBase implements IRepositoryGenerator {
     const needImport = config.options.match(/\b([A-Z]\w+Options)\b/g);
     if (needImport) {
       needImport.forEach(imp => {
-        // 只添加标准的 RxDB Options 类型（以大写字母开头且不包含实体名）
+        // 只添加标准的 AiaoRx Options 类型（以大写字母开头且不包含实体名）
         // 例如：FindOneOptions, CountOptions 等，但不包括 PersonFindOneOptions
         if (!/^[a-z]/.test(imp) && imp.match(/^(Find|Count|Get)/)) {
           this.addTypeImport(context, imp);
@@ -292,7 +292,7 @@ export class RepositoryMethodsGenerator extends RepositoryGeneratorBase {
   }
 
   protected generateMethods(context: GeneratorContext): void {
-    const { metadata, file, rxdbNamedImports, siblingNamedImports, staticTypesInterface } = context;
+    const { metadata, file, rxNamedImports, siblingNamedImports, staticTypesInterface } = context;
     const { name: className } = metadata;
     const idType = getIdType(metadata);
 
@@ -305,7 +305,7 @@ export class RepositoryMethodsGenerator extends RepositoryGeneratorBase {
 
     // RuleGroup（规则组）
     const entityRules = generateEntityRules(context.generator, metadata);
-    const rules = buildRules(entityRules, rxdbNamedImports, siblingNamedImports);
+    const rules = buildRules(entityRules, rxNamedImports, siblingNamedImports);
 
     // 按多行管道格式生成，保证快照稳定且无行尾空格
     // 空联合必须落成 `never`：直接 join 出空串会渲染成 `type X = ;`（TS1110），

@@ -22,7 +22,7 @@ export const isSharedWorkerSupported = (): boolean => typeof SharedWorker !== 'u
  *
  * @param capabilities - 运行环境能力
  * @param factories - Worker 工厂；只有被选中的那条路径会真正创建实例
- * @returns 传给 `RxDBAdapterWaSqlite` 的选项
+ * @returns 传给 `AiaoRxAdapterWaSqlite` 的选项
  *
  * @remarks
  * 三条路径，不是二选一。OPFS 与 SharedWorker 在 Safari &lt; 16.4 等环境里**同时缺失**，

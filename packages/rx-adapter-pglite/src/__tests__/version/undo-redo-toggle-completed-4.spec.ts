@@ -1,17 +1,17 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('undo/redo - 来回切换 completed 状态 - Test 4', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -22,13 +22,13 @@ describe('undo/redo - 来回切换 completed 状态 - Test 4', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -37,7 +37,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 4', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('应该在批量更新 completed 后正确 undo/redo', async () => {
@@ -63,7 +63,7 @@ describe('undo/redo - 来回切换 completed 状态 - Test 4', () => {
       const todo = new Todo({ title: `Todo ${i}`, completed: false });
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
 
     // TODO: PGlite 的批量 UPDATE 触发器有 bug（WHERE id = ANY($1) 不触发 FOR EACH ROW）
     // 临时用循环方式代替
@@ -77,19 +77,19 @@ describe('undo/redo - 来回切换 completed 状态 - Test 4', () => {
 
     // Undo 5 步
     for (let i = 0; i < 5; i++) {
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
     }
     expect(await waitForCompletedCount(0)).toBe(0);
 
     // Redo 5 步
     for (let i = 0; i < 5; i++) {
-      await rxdb.versionManager.history().redo();
+      await rx.versionManager.history().redo();
     }
     expect(await waitForCompletedCount(5)).toBe(5);
 
     // 再次 Undo 5 步
     for (let i = 0; i < 5; i++) {
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
     }
     expect(await waitForCompletedCount(0)).toBe(0);
   });

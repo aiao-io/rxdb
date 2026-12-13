@@ -89,7 +89,7 @@ async function readLaunchCount(page: Page): Promise<string> {
   // 后端名要先于计数断言：选择机制一旦失效，计数照样从 1 涨到 2，只是涨在 SQLite 库上。
   // 这条先拦住它，报出来的是「后端不是 PGlite」而不是「数据不见了」。
   await expect(page.getByTestId('rx-backend')).toHaveText(PGLITE_ADAPTER_NAME);
-  return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
+  return (await page.getByTestId('rx-launch-count').textContent()) ?? '';
 }
 
 /** PGlite 数据目录是否已物化——「存在」且「非空」才叫落进了真实目录。 */

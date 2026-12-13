@@ -1,4 +1,4 @@
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSqliteClient } from '../create_sqlite_client.js';
 import { WaSqliteClient } from '../SqliteClient.js';
@@ -86,7 +86,7 @@ describe('createSqliteClient', () => {
         vfs: 'MemoryAsyncVFS',
         ...numericOptions
       })
-    ).rejects.toThrow(RxDBAdapterSqliteError);
+    ).rejects.toThrow(AiaoRxAdapterSqliteError);
     await expect(
       createSqliteClient('numeric-validation', {
         vfs: 'MemoryAsyncVFS',

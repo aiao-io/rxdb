@@ -1,7 +1,7 @@
 /**
  * @fileoverview getChangeCount 集成测试
  *
- * 测试 RxDBAdapterSupabase.getChangeCount() 方法：
+ * 测试 AiaoRxAdapterSupabase.getChangeCount() 方法：
  * - 返回值结构 { count: number, latestChangeId: number }
  * - sinceId=maxInt 时返回 count=0, latestChangeId=sinceId
  * - repositoryFilter 过滤生效
@@ -12,19 +12,19 @@
  * VITE_SUPABASE_URL / VITE_SUPABASE_KEY
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
 const TEST_USER_ID = '00000000-0000-0000-0000-000000000088';
 
 describe('getChangeCount (Supabase 集成)', () => {
-  let adapter: RxDBAdapterSupabase;
+  let adapter: AiaoRxAdapterSupabase;
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       context: { userId: TEST_USER_ID },
       dbName: `test-change-count-${Date.now()}`,
       entities: [Todo],
@@ -34,16 +34,16 @@ describe('getChangeCount (Supabase 集成)', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
   });
 

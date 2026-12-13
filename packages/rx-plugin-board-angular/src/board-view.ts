@@ -397,8 +397,8 @@ export class BoardViewComponent implements OnInit, OnDestroy {
     return installed;
   }
 
-  /** 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）。 */
-  readonly rxdb = input.required<Parameters<typeof useBoard>[0]>();
+  /** 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件）。 */
+  readonly rx = input.required<Parameters<typeof useBoard>[0]>();
   /**
    * 备份导出回调（US-537 编排由宿主接线；缺省展示占位提示）。
    * 与 React / Vue 的 `onExportBackup` 是同一个回调：名字随各框架的属性绑定习惯（US-539 技术笔记允许的端差异）。
@@ -408,8 +408,7 @@ export class BoardViewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // 显式注入上下文：JIT + zoneless 下生命周期钩子不保证自带注入上下文
     const installed = runInInjectionContext(this.injectorRef, () => {
-      const installedSearch = this.rxdb().getPlugins('search')[0] as
-        { readonly searchCollection?: unknown } | undefined;
+      const installedSearch = this.rx().getPlugins('search')[0] as { readonly searchCollection?: unknown } | undefined;
       const upstream =
         installedSearch && typeof installedSearch.searchCollection === 'function' ? installedSearch : undefined;
       const searchUnavailableReason: BoardSearchUnavailableReason | undefined =
@@ -417,7 +416,7 @@ export class BoardViewComponent implements OnInit, OnDestroy {
         : upstream === undefined ? 'adapter_unsupported'
         : undefined;
       return useBoard(
-        this.rxdb(),
+        this.rx(),
         upstream ? { search: { upstream: upstream as BoardSearchUpstream } } : { searchUnavailableReason }
       );
     });

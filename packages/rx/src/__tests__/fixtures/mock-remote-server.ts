@@ -4,9 +4,9 @@
  * 模拟远程同步服务器，用于测试 pull/push 操作
  */
 
-import type { RxDBEntityId } from '../../entity/entity.interface.js';
+import type { AiaoRxEntityId } from '../../entity/entity.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDBChange } from '../../system/change.js';
+import type { AiaoRxChange } from '../../system/change.js';
 import type { RemoteChange } from '../../system/system.interface.js';
 
 /**
@@ -21,7 +21,7 @@ export interface MockChange {
   id: number;
   namespace: string;
   entity: string;
-  entityId: RxDBEntityId;
+  entityId: AiaoRxEntityId;
   type: ChangeOperation;
   patch: Record<string, unknown>;
   inversePatch: Record<string, unknown> | null;
@@ -162,7 +162,7 @@ export class MockRemoteServer {
    * @param changes 要推送的变更
    * @param namespace 命名空间
    */
-  async push(entity: string, changes: Array<Partial<RxDBChange>>, namespace = 'public'): Promise<PushResult> {
+  async push(entity: string, changes: Array<Partial<AiaoRxChange>>, namespace = 'public'): Promise<PushResult> {
     await this.simulateLatency();
     this.maybeThrowError();
 

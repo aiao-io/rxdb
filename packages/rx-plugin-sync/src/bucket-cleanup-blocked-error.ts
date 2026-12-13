@@ -1,4 +1,4 @@
-import { repositoryKey, RxDBError, type RepositoryIdentifier, type RxDBEntityId } from '@aiao/rx';
+import { AiaoRxError, repositoryKey, type AiaoRxEntityId, type RepositoryIdentifier } from '@aiao/rx';
 
 /**
  * 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）
@@ -14,22 +14,22 @@ import { repositoryKey, RxDBError, type RepositoryIdentifier, type RxDBEntityId 
  *
  * @example
  * ```ts
- * const { failures } = await rxdb.syncManager.pull();
+ * const { failures } = await rx.syncManager.pull();
  * for (const { error } of failures) {
- *   if (error instanceof RxDBBucketCleanupBlockedError) {
+ *   if (error instanceof AiaoRxBucketCleanupBlockedError) {
  *     console.warn(`${error.entityIds.length} 行还被引用，暂时留在本机`, error.referencedBy);
  *   }
  * }
  * ```
  */
-export class RxDBBucketCleanupBlockedError extends RxDBError {
+export class AiaoRxBucketCleanupBlockedError extends AiaoRxError {
   constructor(
     /** 要清理的仓库 */
     readonly repository: RepositoryIdentifier,
     /** 要清理的分区 */
     readonly bucket: string,
     /** 留在本机的行的 id */
-    readonly entityIds: readonly RxDBEntityId[],
+    readonly entityIds: readonly AiaoRxEntityId[],
     /** 引用它们的仓库 */
     readonly referencedBy: readonly RepositoryIdentifier[]
   ) {
@@ -38,7 +38,7 @@ export class RxDBBucketCleanupBlockedError extends RxDBError {
         `${referencedBy.map(repositoryKey).join(', ')} still reference them through a RESTRICT / NO ACTION foreign key; ` +
         'they are removed by a later cleanup once nothing references them'
     );
-    this.name = 'RxDBBucketCleanupBlockedError';
-    Object.setPrototypeOf(this, RxDBBucketCleanupBlockedError.prototype);
+    this.name = 'AiaoRxBucketCleanupBlockedError';
+    Object.setPrototypeOf(this, AiaoRxBucketCleanupBlockedError.prototype);
   }
 }

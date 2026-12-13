@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('@aiao/rx', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rx')>()),
-  RxDB: vi.fn(function (options: unknown) {
+  AiaoRx: vi.fn(function (options: unknown) {
     state.constructed.push(options);
     return {
       use: (plugin: unknown) => void state.plugins.push(plugin),
@@ -21,7 +21,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
   })
 }));
 vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({
-  RxDBAdapterSqlite: vi.fn(function (_db: unknown, options: unknown) {
+  AiaoRxAdapterSqlite: vi.fn(function (_db: unknown, options: unknown) {
     return { options };
   })
 }));
@@ -49,7 +49,7 @@ it('外壳配置是稳定引用；实例工厂按外壳分配的库名建 sqlite
   expect(first.adapterName).toBe('sqlite-wasm');
   expect(first.seed).toBe(seedReleaseBoardDataset);
 
-  first.createRxdb('rxdb-board-restore-0');
+  first.createAiaoRx('rxdb-board-restore-0');
   expect(state.constructed).toEqual([
     expect.objectContaining({ dbName: 'rxdb-board-restore-0', entities: [Board, Column, Task, BoardLabel, TaskLabel] })
   ]);

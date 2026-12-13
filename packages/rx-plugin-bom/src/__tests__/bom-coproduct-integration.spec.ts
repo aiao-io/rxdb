@@ -16,7 +16,7 @@ const seed = async (adapter: BomTestAdapter, joint = true) => {
   const marker = crypto.randomUUID();
   const keys = joint ? ['MAIN', 'RAW', 'CO'] : ['MAIN', 'RAW'];
   const items = keys.map(key =>
-    adapter.rxdb.entityManager.instantiate(BomItem, {
+    adapter.rx.entityManager.instantiate(BomItem, {
       id: deterministicId(`${marker}:item:${key}`),
       itemNo: `V2-${marker}-${key}`,
       stockUom: 'kg',
@@ -77,7 +77,7 @@ const publishedDependency = async (
   itemNo: string,
   options: { released?: boolean; stockUom?: string } = {}
 ) => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo,
     stockUom: options.stockUom ?? 'kg',
     uomDecimals: 9,
@@ -85,7 +85,7 @@ const publishedDependency = async (
     priceCurrency: 'CNY'
   });
   await item.save();
-  const revision = adapter.rxdb.entityManager.instantiate(BomItemRevision, {
+  const revision = adapter.rx.entityManager.instantiate(BomItemRevision, {
     itemId: item.id,
     revisionNo: 'A',
     effectiveFrom: at

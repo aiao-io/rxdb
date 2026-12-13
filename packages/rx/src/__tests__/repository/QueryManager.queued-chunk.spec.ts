@@ -7,13 +7,13 @@
  */
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { EntityLocalCreatedEvent } from '../../rx-events.js';
 import { getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
@@ -34,7 +34,7 @@ const runIdle = (): void => {
 };
 const tick = (): Promise<void> => new Promise<void>(resolve => setTimeout(resolve, 0));
 
-let database: RxDB;
+let database: AiaoRx;
 let adapter: MockLocalAdapter;
 
 const insert = (entity: 'QueuedChunkRow' | 'QueuedChunkShared', id: string, title: string) => {
@@ -55,7 +55,7 @@ const insert = (entity: 'QueuedChunkRow' | 'QueuedChunkShared', id: string, titl
 beforeEach(async () => {
   idle = [];
   vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => idle.push(callback));
-  database = new RxDB({
+  database = new AiaoRx({
     dbName: `queued-chunk-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: [QueuedChunkRow, QueuedChunkShared],
     multiInstance: false,
@@ -64,7 +64,7 @@ beforeEach(async () => {
   database.adapter('mock', db => {
     adapter = createMockAdapter(db);
     // 影子表集挂得上：它持有一条分支
-    adapter.stubEntityRepository(RxDBBranch, [{ id: 'held' } as never]);
+    adapter.stubEntityRepository(AiaoRxBranch, [{ id: 'held' } as never]);
     return adapter;
   });
   await database.connect('mock');

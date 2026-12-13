@@ -283,7 +283,7 @@ export const saveMapping = async (adapter: BomLocalAdapter, input: MappingSaveIn
     throw new BomMapError('sourceLinePath', '路径级映射的路径不得为空（至少含源行）；行级映射省略 sourceLinePath');
   }
   if (path !== null) await assertSourcePath(adapter, scope, path, sourceLineId);
-  const factory = adapter.rxdb?.entityManager;
+  const factory = adapter.rx?.entityManager;
   if (factory === undefined) throw new BomMapError('adapter', '保存映射需要实体构造门面（adapter.rxdb.entityManager）');
   const mapping = factory.instantiate(BomMap);
   mapping.scopeId = input.scopeId;

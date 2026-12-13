@@ -1,6 +1,6 @@
-import { IRxDBAdapter, RxDB } from '@aiao/rx';
+import { AiaoRx, IAiaoRxAdapter } from '@aiao/rx';
 import { WorkingTreeCapabilityDisabledError } from '@aiao/rx-plugin-working-tree';
-import { createMainThreadIdbRxDB, DEMO_ADAPTER_NAME, DEMO_ENTITIES } from './demo-rx-config';
+import { createMainThreadIdbAiaoRx, DEMO_ADAPTER_NAME, DEMO_ENTITIES } from './demo-rx-config';
 import {
   businessTableNames,
   createCappedSink,
@@ -38,7 +38,7 @@ export type WorkingTreeSummary =
 export type FailureArchivePageResult =
   | {
       readonly ok: true;
-      /** 原始库名（不带 RxDB 追加的后缀） */
+      /** 原始库名（不带 AiaoRx 追加的后缀） */
       readonly dbName: string;
       readonly base64: string;
       readonly bytes: number;
@@ -66,7 +66,7 @@ export interface DemoDbSnapshot {
  * 页内归档仍在后台跑，等它让出连接的唯一办法是排在它后面。
  */
 export interface FailureArchiveApi {
-  /** 原始库名（不带 RxDB 追加的后缀） */
+  /** 原始库名（不带 AiaoRx 追加的后缀） */
   readonly dbName: string;
   archive(request: FailureArchiveRequest): Promise<FailureArchivePageResult>;
   snapshot(): Promise<DemoDbSnapshot>;
@@ -80,13 +80,13 @@ declare global {
 
 const SCHEMA_SQL = `SELECT group_concat("sql", char(10)) FROM (SELECT "sql" FROM sqlite_schema WHERE "sql" IS NOT NULL ORDER BY "name")`;
 
-const firstCell = async (adapter: IRxDBAdapter, sql: string): Promise<unknown> => {
+const firstCell = async (adapter: IAiaoRxAdapter, sql: string): Promise<unknown> => {
   if (!adapter.rawQuery) throw new Error(`Adapter ${adapter.name} has no rawQuery()`);
   const result = await adapter.rawQuery(sql);
   return result.rows[0]?.[0];
 };
 
-async function countBusinessTables(adapter: IRxDBAdapter): Promise<Record<string, number>> {
+async function countBusinessTables(adapter: IAiaoRxAdapter): Promise<Record<string, number>> {
   const tables: Record<string, number> = {};
   for (const table of businessTableNames(DEMO_ENTITIES)) {
     tables[table] = Number(await firstCell(adapter, `SELECT count(*) FROM "${table}"`));
@@ -94,10 +94,10 @@ async function countBusinessTables(adapter: IRxDBAdapter): Promise<Record<string
   return tables;
 }
 
-async function readWorkingTree(rxdb: RxDB): Promise<WorkingTreeSummary> {
+async function readWorkingTree(rx: AiaoRx): Promise<WorkingTreeSummary> {
   try {
-    const status = await rxdb.workingTree.status();
-    const log = await rxdb.workingTree.listCommits({ limit: 1 });
+    const status = await rx.workingTree.status();
+    const log = await rx.workingTree.listCommits({ limit: 1 });
     return {
       enabled: true,
       branchId: log.branchId,
@@ -123,7 +123,7 @@ function beforeDeadline<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 // 返回销毁完成的 Promise；截止落在 `connect()` 上时它要等 `connect()` settle，调用方不必等它就能返回
-function releaseSecondary(secondary: RxDB, connecting: Promise<unknown>): Promise<void> {
+function releaseSecondary(secondary: AiaoRx, connecting: Promise<unknown>): Promise<void> {
   // 销毁失败不改归档结论（归档已在手或原因已定），记到控制台，进 trace
   const destroy = () => secondary.destroy().catch(error => console.error('[failure-archive] destroy failed', error));
   return connecting.then(destroy, destroy);
@@ -133,7 +133,7 @@ function releaseSecondary(secondary: RxDB, connecting: Promise<unknown>): Promis
  * 在 `window.__rxdbFailureArchive` 上安装失败现场归档 API，供 e2e fixture 在用例失败时调用。
  *
  * @remarks
- * `archive()` 在同一页面里另开一个主线程 IDB 连接（{@link createMainThreadIdbRxDB}）连上同一个库，按截止依次
+ * `archive()` 在同一页面里另开一个主线程 IDB 连接（{@link createMainThreadIdbAiaoRx}）连上同一个库，按截止依次
  * 等应用初始化（含 i18n 首轮事务）与主实例的 `connect()` 停手（成败不论；两边同时建触发器会撞 `database is locked`）→ 连接 → 读业务表行数与工作树
  * → `backup()`，返回 base64 归档；不动主实例（它可能在 Worker / SharedWorker 里，
  * 没有 `backup()`）。所有失败折成 `{ ok: false, reason }`，从不抛；第二实例在返回前销毁（截止落在 `connect()`
@@ -150,7 +150,7 @@ function releaseSecondary(secondary: RxDB, connecting: Promise<unknown>): Promis
  * @param options - 原始库名、应用基础路径，以及全部应用初始化任务的完成信号
  */
 export function installFailureArchiveApi(
-  primary: RxDB,
+  primary: AiaoRx,
   options: { dbName: string; baseHref: string; startupReady: Promise<unknown> }
 ): void {
   if (typeof window === 'undefined') return;
@@ -174,7 +174,7 @@ export function installFailureArchiveApi(
       markIdle();
       return { ok: false, dbName, reason: toFailureArchiveReason('connect', error, signal) };
     }
-    const secondary = createMainThreadIdbRxDB(dbName, baseHref);
+    const secondary = createMainThreadIdbAiaoRx(dbName, baseHref);
     let stage: FailureArchiveStage = 'connect';
     let settled = false;
     const connecting = secondary.connect(DEMO_ADAPTER_NAME).finally(() => (settled = true));

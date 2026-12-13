@@ -15,13 +15,13 @@ const storage = vi.hoisted(() => ({
   enable: vi.fn(),
   enabled: true
 }));
-vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ RxDBAdapterWaSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ AiaoRxAdapterWaSqlite: class {} }));
 vi.mock('@aiao/rx', async original => {
   const actual = await original<typeof import('@aiao/rx')>();
   const { of } = await import('rxjs');
   return {
     ...actual,
-    RxDB: class {
+    AiaoRx: class {
       use = vi.fn();
       adapter = vi.fn();
       connect = vi.fn(async () => undefined);

@@ -1,20 +1,20 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRxBranch,
+  AiaoRxEntityLocalUpdatedEventData,
+  AiaoRxError,
   EntityLocalUpdatedEvent,
   EntityMetadata,
   EntityType,
   getEntityMetadata,
-  RxDBBranch,
-  RxDBEntityLocalUpdatedEventData,
-  RxDBError,
   SwitchBranchOptions,
   WorktreeBranchHeldError,
   WorktreeTableSet
 } from '@aiao/rx';
 import type { Results } from '@electric-sql/pglite';
 
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import remove_all_triggers_sql from '../table/remove_trigger_sql.js';
 import generate_trigger_sql, { hasChangeTriggerInTableSet } from '../table/trigger_sql.js';
@@ -41,7 +41,7 @@ function convertResultsToPGliteExecuteResult<T>(results: Results<T>): PGliteExec
  *
  * 只重建触发器，**不动 `rxdb_branch` 表**。
  *
- * @param adapter - RxDB PGlite 适配器实例
+ * @param adapter - AiaoRx PGlite 适配器实例
  * @param branchId - 触发器要写入的目标分支 ID
  * @returns SQL 语句字符串，用 ---STATEMENT_SEPARATOR--- 分隔；无可挂载实体时为空串
  *
@@ -49,31 +49,31 @@ function convertResultsToPGliteExecuteResult<T>(results: Results<T>): PGliteExec
  * 与 {@link generateSwitchBranchSql} 分开导出，是因为「重挂触发器」和「切换激活分支」
  * 的调用方并不总是同一批。测试清库（`cleanup_db`）在 TRUNCATE 并重新写入
  * `main(activated=TRUE)` 之后只需要前者：此时那条 UPDATE 在取值上已是空操作，
- * 却仍会触发行级 NOTIFY，异步派发成一条 `inversePatch:{}` 的裸 RxDBBranch UPDATE 事件，
+ * 却仍会触发行级 NOTIFY，异步派发成一条 `inversePatch:{}` 的裸 AiaoRxBranch UPDATE 事件，
  * 污染下一个用例的事件监听窗口。
  */
 export const generateBranchTriggerSql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   branchId: string
-): string => generateBranchTriggerSqlFor(adapter, tableSet, branchId, adapter.rxdb.config.entities);
+): string => generateBranchTriggerSqlFor(adapter, tableSet, branchId, adapter.rx.config.entities);
 
 /**
  * 同 {@link generateBranchTriggerSql}，但只重挂**指定的**那几个实体
  *
- * @param adapter - RxDB PGlite 适配器实例
+ * @param adapter - AiaoRx PGlite 适配器实例
  * @param branchId - 触发器要写入的目标分支 ID
  * @param EntityTypes - 要重挂的实体；只有 `log !== false` 的会产出语句
  * @returns SQL 语句字符串，用 ---STATEMENT_SEPARATOR--- 分隔；无可挂载实体时为空串
  *
  * @remarks
- * 建表路径（`RxDBAdapterPGlite.createTables`）必须收窄到本次建出来的那几张表，不能图省事
- * 走全量的 {@link generateBranchTriggerSql}：`RxDB.#ensureSystemTables` 那一趟补的是系统表，
+ * 建表路径（`AiaoRxAdapterPGlite.createTables`）必须收窄到本次建出来的那几张表，不能图省事
+ * 走全量的 {@link generateBranchTriggerSql}：`AiaoRx.#ensureSystemTables` 那一趟补的是系统表，
  * 此时 `config.entities` 里的接入方实体表可能**还没建**，对它们下发 `CREATE TRIGGER`
  * 当场报 `relation … does not exist`，把整条 `connect()` 堵死。
  */
 export const generateBranchTriggerSqlFor = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   branchId: string,
   EntityTypes: readonly EntityType[]
@@ -106,7 +106,7 @@ export const generateBranchTriggerSqlFor = (
  * 1. 为所有启用了日志功能的实体重新生成触发器（使用新的分支 ID）
  * 2. 更新分支表，激活目标分支并停用其他所有分支
  *
- * @param adapter - RxDB PGlite 适配器实例
+ * @param adapter - AiaoRx PGlite 适配器实例
  * @param branchId - 要切换到的目标分支 ID
  * @returns SQL 语句字符串，用 ---STATEMENT_SEPARATOR--- 分隔
  *
@@ -122,11 +122,11 @@ export const generateBranchTriggerSqlFor = (
  * 「至多一条激活分支」的唯一机械保证（口径见 `packages/rx/src/system/branch.ts`），
  * 而 `RETURNING` 少一条就意味着那一侧翻转过的行不进事件派发。
  */
-export const generateSwitchBranchSql = (adapter: RxDBAdapterPGlite, branchId: string): string => {
+export const generateSwitchBranchSql = (adapter: AiaoRxAdapterPGlite, branchId: string): string => {
   const triggerSql = generateBranchTriggerSql(adapter, adapter.tableSet, branchId);
 
   // 获取分支表的元数据和表名
-  const metadata = getEntityMetadata(RxDBBranch);
+  const metadata = getEntityMetadata(AiaoRxBranch);
   const tableName = getTableNameByMetadata(metadata, WorktreeTableSet.MAIN);
 
   // 转义分支 ID 中的单引号，防止 SQL 注入
@@ -188,7 +188,7 @@ const assertBranchNotHeld = async (
   branchId: string,
   tableSet: WorktreeTableSet
 ): Promise<void> => {
-  const tableName = getTableNameByMetadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN);
+  const tableName = getTableNameByMetadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN);
   const result = await reader.query<{ activeKey: unknown }>(
     `SELECT "activeKey" FROM ${tableName} WHERE id = $1::text`,
     [branchId]
@@ -204,7 +204,7 @@ const assertBranchNotHeld = async (
  * @param tableSet - 本实例挂的那套影子表
  * @param branchId - 目标分支
  * @returns 放开与持有两条语句交回的分支行，用来刷缓存、派事件
- * @throws {@link RxdbAdapterPGliteError} 目标分支没持有到（分支不在）时，整笔回滚
+ * @throws {@link AiaoRxAdapterPGliteError} 目标分支没持有到（分支不在）时，整笔回滚
  *
  * @remarks
  * 与 sqlite-core 的同名实现同口径。主检出位那一行（`activated` 与哨兵）一格不动：可写检出位持有分支只写
@@ -213,11 +213,11 @@ const assertBranchNotHeld = async (
  * `"updatedAt"` 只在真正翻转的行上推进，与主检出位那两条同口径。
  */
 const switchCheckoutBranch = async (
-  sink: RxDBAdapterPGlite,
+  sink: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   branchId: string
 ): Promise<Results<Record<string, unknown>>> => {
-  const tableName = getTableNameByMetadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN);
+  const tableName = getTableNameByMetadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN);
   const triggers = generateBranchTriggerSql(sink, tableSet, branchId);
   if (triggers) await executeSwitchStatements(sink, triggers);
   const released = await sink.query<Record<string, unknown>>(
@@ -234,7 +234,7 @@ const switchCheckoutBranch = async (
     [tableSet.holderKey, branchId]
   );
   if (held.rows.length !== 1) {
-    throw new RxdbAdapterPGliteError(`表集 ${tableSet.suffix} 持有不了分支 ${branchId}：分支不在`);
+    throw new AiaoRxAdapterPGliteError(`表集 ${tableSet.suffix} 持有不了分支 ${branchId}：分支不在`);
   }
   return { ...held, rows: [...released.rows, ...held.rows] };
 };
@@ -249,7 +249,7 @@ const switchCheckoutBranch = async (
  * @throws {@link WorktreeBranchHeldError} 目标分支在可写检出位手里时；原样抛出，一行都没动
  */
 export const switch_branch = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   options: SwitchBranchOptions,
   tableSet = adapter.tableSet
 ) => {
@@ -266,7 +266,7 @@ export const switch_branch = async (
     branchSwitchResult = await adapter.transaction(async executor => {
       if (executor.tableSet.suffix !== tableSet.suffix) {
         preflightRejected = true;
-        throw new RxDBError('切分支排队期间表集已改变，请重新发起切换');
+        throw new AiaoRxError('切分支排队期间表集已改变，请重新发起切换');
       }
       const sink = (executor as PGliteTransactionExecutor).adapter;
       // 省略 branchId = 「作用于当前激活分支」，必须在本事务内解析：在事务外采样再传进来，
@@ -298,14 +298,14 @@ export const switch_branch = async (
         await applySwitchActions(sink, switchAction);
       }
 
-      // 更新 RxDBChange 序列号（如果提供）
-      // is_called=true：下一次 nextval() 返回 updateRxDBChangeSequence + 1
+      // 更新 AiaoRxChange 序列号（如果提供）
+      // is_called=true：下一次 nextval() 返回 updateAiaoRxChangeSequence + 1
       //（契约：值 = 最后已用 id，与 SQLite 端 sqlite_sequence 语义一致）。
       // 用 false 会让 undo 后首个新写入拿到的 id 恰好等于 redo 失效水位，被误判为迟到通知。
-      if (actions?.updateRxDBChangeSequence !== undefined) {
+      if (actions?.updateAiaoRxChangeSequence !== undefined) {
         await executor.query('SELECT setval($1::regclass, $2, true)', [
           'rxdb.rxdb_change_id_seq',
-          actions.updateRxDBChangeSequence
+          actions.updateAiaoRxChangeSequence
         ]);
       }
 
@@ -323,9 +323,9 @@ export const switch_branch = async (
       return executeSwitchStatements(sink, generateSwitchBranchSql(sink, targetBranchId));
     }, false);
 
-    const _dispatch_update_event = (metadata: EntityMetadata, result: RxDBBranch[]) => {
+    const _dispatch_update_event = (metadata: EntityMetadata, result: AiaoRxBranch[]) => {
       if (result.length === 0) return;
-      const switchBranchEvent: RxDBEntityLocalUpdatedEventData<typeof RxDBBranch>[] = result.map(entity => ({
+      const switchBranchEvent: AiaoRxEntityLocalUpdatedEventData<typeof AiaoRxBranch>[] = result.map(entity => ({
         namespace: metadata.namespace,
         entity: metadata.name,
         type: 'UPDATE',
@@ -339,13 +339,13 @@ export const switch_branch = async (
           : { ...entity, activeKey: entity.activeKey ? null : tableSet.holderKey },
         recordAt: entity.updatedAt || entity.createdAt || new Date()
       }));
-      adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(switchBranchEvent));
+      adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(switchBranchEvent));
     };
 
     if (branchSwitchResult) {
       const pgliteResult = convertResultsToPGliteExecuteResult(branchSwitchResult);
-      const result = await transaction_pglite_result(adapter, RxDBBranch, pgliteResult, true);
-      const metadata = getEntityMetadata(RxDBBranch);
+      const result = await transaction_pglite_result(adapter, AiaoRxBranch, pgliteResult, true);
+      const metadata = getEntityMetadata(AiaoRxBranch);
       _dispatch_update_event(metadata, result);
     }
 
@@ -355,13 +355,13 @@ export const switch_branch = async (
     }
   } catch (cause) {
     // `prepare` 的拒绝是**调用方的领域错误**（工作树不干净、凭据过期……），调用方按类型接住它。
-    // 包进 RxdbAdapterPGliteError 会把类型抹平成「适配器出错」，`instanceof WorkingTreeDirtyError`
+    // 包进 AiaoRxAdapterPGliteError 会把类型抹平成「适配器出错」，`instanceof WorkingTreeDirtyError`
     // 这类判断随之全部失效——而这条路径上一行都没动过，本来就不是适配器的故障。
     // 目标分支被可写检出位持有同理。
     if (preflightRejected || cause instanceof WorktreeBranchHeldError) throw cause;
     const message = cause instanceof Error ? cause.message : String(cause);
     const originalError = cause instanceof Error ? cause : new Error(message, { cause });
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `switch branch ${targetBranchId ?? '<current>'} failed: ${message}`,
       undefined,
       originalError

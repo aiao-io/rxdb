@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { StorageBackendError, type StorageBrowserEntry } from '@aiao/rx-plugin-storage';
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { TauriService } from '../../services/tauri.service';
@@ -83,7 +83,7 @@ interface VerifyResult {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export default class StoragePage implements OnInit, OnDestroy {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly tauriService = inject(TauriService);
 
   /** 切换预览时先回收上一个，否则上一次的对象 URL 始终活着。 */
@@ -134,7 +134,7 @@ export default class StoragePage implements OnInit, OnDestroy {
 
   protected createDirectory(name: string): Promise<void> {
     return this.run(async () => {
-      await this.rxdb.storage.createDirectory(name, { path: this.currentPath() });
+      await this.rx.storage.createDirectory(name, { path: this.currentPath() });
       await this.loadEntries();
     });
   }
@@ -176,7 +176,7 @@ export default class StoragePage implements OnInit, OnDestroy {
 
     return this.run(async () => {
       this.verifyResult.set(null);
-      const blob = await this.rxdb.storage.read(entry.meta.id);
+      const blob = await this.rx.storage.read(entry.meta.id);
       const bytes = await blob.arrayBuffer();
       this.verifyResult.set({
         name: entry.name,
@@ -190,7 +190,7 @@ export default class StoragePage implements OnInit, OnDestroy {
     if (entry.kind !== 'file') return Promise.resolve();
 
     return this.run(async () => {
-      const result = await this.rxdb.storage.preview(entry.meta.id);
+      const result = await this.rx.storage.preview(entry.meta.id);
       this.disposePreview();
       this.previewDispose = result.dispose;
       this.previewUrl.set(result.url);
@@ -200,14 +200,14 @@ export default class StoragePage implements OnInit, OnDestroy {
   protected download(entry: StorageBrowserEntry): Promise<void> {
     if (entry.kind !== 'file') return Promise.resolve();
 
-    return this.run(() => this.rxdb.storage.download(entry.meta.id));
+    return this.run(() => this.rx.storage.download(entry.meta.id));
   }
 
   protected rename(entry: StorageBrowserEntry, newName: string): Promise<void> {
     if (entry.kind !== 'file') return Promise.resolve();
 
     return this.run(async () => {
-      await this.rxdb.storage.rename(entry.meta.id, newName, { overwrite: true });
+      await this.rx.storage.rename(entry.meta.id, newName, { overwrite: true });
       await this.loadEntries();
     });
   }
@@ -216,7 +216,7 @@ export default class StoragePage implements OnInit, OnDestroy {
     if (entry.kind !== 'file') return Promise.resolve();
 
     return this.run(async () => {
-      await this.rxdb.storage.delete(entry.meta.id);
+      await this.rx.storage.delete(entry.meta.id);
       await this.loadEntries();
     });
   }
@@ -233,7 +233,7 @@ export default class StoragePage implements OnInit, OnDestroy {
    */
   private async initialize(): Promise<void> {
     try {
-      await this.rxdb.storage.init();
+      await this.rx.storage.init();
       await this.loadEntries();
     } catch (error) {
       this.status.set('failed');
@@ -253,11 +253,11 @@ export default class StoragePage implements OnInit, OnDestroy {
    * 读起来正是「这个目录里什么都没有」，而真相是它一个条目都没读到。
    */
   private async loadEntries(): Promise<void> {
-    this.entries.set(await this.rxdb.storage.listEntries({ path: this.currentPath() }));
+    this.entries.set(await this.rx.storage.listEntries({ path: this.currentPath() }));
   }
 
   private async uploadOne(file: File): Promise<void> {
-    await this.rxdb.storage.upload(file, { path: this.currentPath(), overwrite: true });
+    await this.rx.storage.upload(file, { path: this.currentPath(), overwrite: true });
   }
 
   /**

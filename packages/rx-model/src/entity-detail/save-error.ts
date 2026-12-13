@@ -1,4 +1,4 @@
-import { RxDBUniqueViolationError, type EntityMetadata } from '@aiao/rx';
+import { AiaoRxUniqueViolationError, type EntityMetadata } from '@aiao/rx';
 import type { FormFieldConfig } from '../entity-form/interfaces.js';
 import { modelText, type ModelI18n } from '../i18n.js';
 import { isRecordBaselineChangedError, isStaleActiveBranchError } from './write-conflict.js';
@@ -31,7 +31,7 @@ export function formatEntitySaveError(
 ): string {
   let reason = preconditionReason(error, i18n) ?? (error instanceof Error ? error.message : String(error));
   if (
-    error instanceof RxDBUniqueViolationError &&
+    error instanceof AiaoRxUniqueViolationError &&
     error.entity === metadata?.name &&
     error.namespace === metadata.namespace
   ) {

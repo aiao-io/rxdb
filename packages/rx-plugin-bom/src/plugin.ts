@@ -3,7 +3,7 @@
  *
  * 触发器下发照 `@aiao/rx-plugin-search` 的先例：`inject: ['adapter:local']` 保证
  * `install()` 被调用时本地适配器引导链（迁移、建表、索引收敛）已跑完；DDL 经
- * `bootstrapTransaction` 执行（此刻 `RxDB.connect()` 还卡在等插件安装，裸查询会等自己）。
+ * `bootstrapTransaction` 执行（此刻 `AiaoRx.connect()` 还卡在等插件安装，裸查询会等自己）。
  * 后端按适配器名分叉：SQLite 家族与 PGlite 各一份 DDL，其余显式声明不支持（US-030 AC#6）。
  * 判环只有可达闭包版一份实现（`reach/`），随发生项与全部实体 DDL 在同一事务里下发：
  * 先做纯校验（同步策略 / 适配器仓储轴 / 实体依赖闭合），再整批执行，全有或全无。
@@ -11,8 +11,8 @@
  * 库里已装定义与本批语句一致时整批跳过，不一致（升级、缺失、漂移）时整批重装。
  */
 
-import type { EntityMetadata, EntityType, IRxDBPlugin, Plugin, RxDB } from '@aiao/rx';
-import { getEntityMetadata, RxDBPluginBase, SyncType } from '@aiao/rx';
+import type { AiaoRx, EntityMetadata, EntityType, IAiaoRxPlugin, Plugin } from '@aiao/rx';
+import { AiaoRxPluginBase, getEntityMetadata, SyncType } from '@aiao/rx';
 import type { LifecycleScope } from '@aiao/utils';
 import { firstValueFrom, Observable } from 'rxjs';
 import type { BomTriggerDdlOptions } from './backend/bom-trigger-ddl.js';
@@ -110,7 +110,7 @@ export const resolveBomBackend = async (adapterName: string | undefined): Promis
 };
 
 /** install 期取仓储与执行 DDL 所需的本地适配器能力。 */
-type BomInstallAdapter = Pick<NonNullable<RxDB['localAdapterSync']>, 'name' | 'getRepository'>;
+type BomInstallAdapter = Pick<NonNullable<AiaoRx['localAdapterSync']>, 'name' | 'getRepository'>;
 
 /**
  * 适配器仓储轴校验：BOM 实体声明的仓储名必须已在适配器 `options.repositories` 注册。
@@ -202,30 +202,30 @@ export interface LiveSnapshot {
 }
 
 /** BOM 插件门面，提供领域查询并安装存储层约束。 */
-export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
+export class AiaoRxPluginBom extends AiaoRxPluginBase implements IAiaoRxPlugin {
   readonly lifecycle = 'scoped' as const;
   readonly inject = ['adapter:local'] as const;
   name: Uncapitalize<string> = 'bom';
   /** 内部可达性实体的建表与升级贡献。 */
-  readonly system = createBomReachSystem(this.rxdb);
+  readonly system = createBomReachSystem(this.rx);
 
-  constructor(rxdb: RxDB) {
-    super(rxdb);
+  constructor(rx: AiaoRx) {
+    super(rx);
     // 仓储注册必须在 use() 期完成：实体校验（EntityManager.init）先于适配器连接跑，
     // 而 `inject: ['adapter:local']` 把 install() 推迟到连接之后，晚于那个时点
-    this.rxdb.repository('BomRepository', { class: BomRepository });
+    this.rx.repository('BomRepository', { class: BomRepository });
   }
 
   /**
    * 按显式解析上下文解析出唯一一份有效行集（US-508）。
    */
   resolve(context: ResolutionContext, target: ResolveTarget): Promise<ResolutionResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => resolveBom(adapter, context, target));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => resolveBom(adapter, context, target));
   }
 
   /** 按实际安装事实展开实例；省略时点时返回全部安装历史。 */
   async expandInstance(rootId: string, options?: BomInstanceQueryOptions): Promise<BomInstanceTreeResult> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const { expandInstance } = await import('./instance.js');
     return expandInstance(adapter, rootId, options);
   }
@@ -235,7 +235,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
     target: BomInstanceTraceTarget,
     options?: BomInstanceQueryOptions
   ): Promise<BomInstanceTraceResult> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const { whereUsedInstance } = await import('./instance.js');
     return whereUsedInstance(adapter, target, options);
   }
@@ -244,22 +244,22 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 历史装载：一次事务写入已发布修订 / 头 / 行（US-508 AC#13/#14/#18）。
    */
   loadHistory(batch: HistoryBatchInput): Promise<void> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => loadHistory(adapter, batch));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => loadHistory(adapter, batch));
   }
 
   /** 在一致快照中导出完整结构、数量与主数据（US-521）。 */
   exportBom(context: ResolutionContext, target: ResolveTarget, options?: ExplosionOptions): Promise<BomExportPayload> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runExportBom(adapter, context, target, options));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runExportBom(adapter, context, target, options));
   }
 
   /** 整批原子导入草稿，逐行返回诊断；发布由调用方显式执行（US-521）。 */
   importBomDraft(payload: unknown): Promise<BomImportResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runImportBomDraft(adapter, payload));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runImportBomDraft(adapter, payload));
   }
 
   /** 按属性声明的类型过滤扩展值；缺字段与 null 使用一致语义（US-519）。 */
   filterByAttr(appliesTo: ExtAttrScope, filters: ExtAttrQueryFilter[]): Promise<Record<string, unknown>[]> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runFilterByAttr(adapter, appliesTo, filters));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runFilterByAttr(adapter, appliesTo, filters));
   }
 
   /**
@@ -268,7 +268,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * @returns 同一读取快照的派生数据及后台刷新标记
    */
   watchView(input: BomViewInput): Observable<BomViewSnapshot> {
-    return this.rxdb.entityManager
+    return this.rx.entityManager
       .getRepository<typeof BomHeader, BomRepository<typeof BomHeader>>(BomHeader)
       .watchView(input);
   }
@@ -282,14 +282,14 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 多级展开（下钻，US-510 阶段 A）：返回各级子件、层级与路径，预算触顶带 `truncated`。
    */
   expandBom(context: ResolutionContext, target: ResolveTarget, options?: ExpansionOptions): Promise<ExpansionResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runExpandBom(adapter, context, target, options));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runExpandBom(adapter, context, target, options));
   }
 
   /**
    * where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路径，预算触顶带 `truncated`。
    */
   whereUsed(context: ResolutionContext, target: WhereUsedTarget, options?: ExpansionOptions): Promise<ExpansionResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runWhereUsed(adapter, context, target, options));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runWhereUsed(adapter, context, target, options));
   }
 
   /**
@@ -297,7 +297,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 预算触顶带 `truncated`；数量语义违约整次拒绝。
    */
   explodeBom(context: ResolutionContext, target: ResolveTarget, options: ExplosionOptions): Promise<ExplosionResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runExplodeBom(adapter, context, target, options));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runExplodeBom(adapter, context, target, options));
   }
 
   /**
@@ -309,7 +309,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
     target: ResolveTarget,
     options?: { batchQty?: { value: string; uom: string }; budgets?: CostRollupBudgets; signal?: AbortSignal }
   ): Promise<CostRollupResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter =>
+    return firstValueFrom(this.rx.localAdapter$).then(adapter =>
       runRollupCost(adapter, context, target, options?.batchQty, {
         budgets: options?.budgets,
         signal: options?.signal
@@ -322,7 +322,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 返回被改物料、顶层整机与命中路径。
    */
   ecnImpact(ecnId: string): Promise<EcnImpactResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runEcnImpact(adapter, ecnId));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runEcnImpact(adapter, ecnId));
   }
 
   /**
@@ -330,7 +330,7 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 对比——新增 / 删除（截止）/ 改量 / 改版（换子件）四类。
    */
   ecnDiff(ecnId: string): Promise<EcnDiffResult> {
-    return firstValueFrom(this.rxdb.localAdapter$).then(adapter => runEcnDiff(adapter, ecnId));
+    return firstValueFrom(this.rx.localAdapter$).then(adapter => runEcnDiff(adapter, ecnId));
   }
 
   install(scope: LifecycleScope): Promise<void> {
@@ -349,24 +349,24 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
    * 不与同库其他连接争写锁；不一致就整批重装，保持「每次装全量、同表同事件按安装序执行」。
    */
   async #installTriggers(scope: LifecycleScope): Promise<void> {
-    const adapterName = this.rxdb.config.sync?.local?.adapter;
+    const adapterName = this.rx.config.sync?.local?.adapter;
     const [buildDdl, { installedBomDdl, executeDdl }] = await Promise.all([
       resolveBomBackend(adapterName),
       import('./backend/installed-ddl.js')
     ]);
-    const adapter = this.rxdb.localAdapterSync;
+    const adapter = this.rx.localAdapterSync;
     if (!adapter) {
       throw new BomBackendCapabilityError(adapterName ?? '(no local adapter)');
     }
     if (adapter.name !== adapterName)
       throw new BomBackendCapabilityError(adapter.name, `配置适配器 ${adapterName} 与实例不一致`);
     const presentEntities = BOM_ENTITIES.filter(EntityType =>
-      (this.rxdb.config.entities as readonly EntityType[]).includes(EntityType)
+      (this.rx.config.entities as readonly EntityType[]).includes(EntityType)
     );
     // US-509 AC#12：BOM 实体首轮不参与同步——多写入端会绕过本地写入期环约束，
     // 离线两端分别写反向边合并成环的场景没有检测手段，配置校验即拒绝
-    if (this.rxdb.entitySync) {
-      assertBomSyncNotDeclared(this.rxdb.entitySync, presentEntities);
+    if (this.rx.entitySync) {
+      assertBomSyncNotDeclared(this.rx.entitySync, presentEntities);
     }
     assertBomRepositoriesRegistered(adapter, presentEntities);
     const ddlOptions: BomTriggerDdlOptions = { historyProjection: presentEntities.includes(BomHeader) };
@@ -388,17 +388,17 @@ export class RxDBPluginBom extends RxDBPluginBase implements IRxDBPlugin {
 }
 
 declare module '@aiao/rx' {
-  interface RxDB {
-    bom: RxDBPluginBom;
+  interface AiaoRx {
+    bom: AiaoRxPluginBom;
   }
-  interface RxDBRepositories {
+  interface AiaoRxRepositories {
     BomRepository: typeof BomRepository;
   }
 }
 
 /** 为数据库注册 BOM 仓储、领域门面和可达维护系统。 */
-export const rxDBPluginBom: Plugin = (db: RxDB) => {
-  const plugin = new RxDBPluginBom(db);
+export const aiaoRxPluginBom: Plugin = (db: AiaoRx) => {
+  const plugin = new AiaoRxPluginBom(db);
   // 门面属性在工厂里挂（search 插件的先例）：`declare module` 只解决类型，运行时靠这里
   Object.defineProperty(db, 'bom', {
     value: plugin,

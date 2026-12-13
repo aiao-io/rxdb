@@ -10,10 +10,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRxCheckViolationError } from '../../AiaoRxError.js';
 import { compileCheckConstraint } from '../../entity/check-constraint.js';
 import { EntityMetadataOptions, PropertyType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import { RxDBCheckViolationError } from '../../RxDBError.js';
 import {
   declaredCheckViolationOf,
   parseCheckConstraintViolation,
@@ -71,8 +71,8 @@ describe('toCheckViolationErrorForRows 归一化', () => {
   it('归一错误挂原始 cause，冲突值来自行', () => {
     const cause = Object.assign(new Error(`violates check constraint "${qtyName}"`), { code: '23514' });
     const normalized = toCheckViolationError(cause, metadata, { qty: -1, note: 'y' });
-    expect(normalized).toBeInstanceOf(RxDBCheckViolationError);
-    const violation = normalized as RxDBCheckViolationError;
+    expect(normalized).toBeInstanceOf(AiaoRxCheckViolationError);
+    const violation = normalized as AiaoRxCheckViolationError;
     expect(violation.entity).toBe('Violated');
     expect(violation.constraint).toBe(qtyName);
     expect(violation.conflicts).toEqual([{ column: 'qty', value: -1 }]);
@@ -82,7 +82,7 @@ describe('toCheckViolationErrorForRows 归一化', () => {
   it('行里没有的键不上报（同步重放的增量 patch 不产生误导性 undefined）', () => {
     const cause = new Error(`CHECK constraint failed: ${qtyName}`);
     const normalized = toCheckViolationErrorForRows(cause, metadata, [{ note: 'y' }, { qty: -1 }]);
-    const violation = normalized as RxDBCheckViolationError;
+    const violation = normalized as AiaoRxCheckViolationError;
     expect(violation.conflicts).toEqual([{ column: 'qty', value: -1 }]);
     expect(violation.message).not.toContain('undefined');
   });

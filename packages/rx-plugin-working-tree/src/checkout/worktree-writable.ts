@@ -9,16 +9,16 @@
  * 持有分支要先看那一行有没有被占：`activeKey` 的唯一索引只拦「两行写同一个键」，拦不住把别人的键覆盖掉。
  */
 
-import type { EntityManager, LocalRxDBAdapter, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
-import { ACTIVE_BRANCH_KEY, RxDBBranch, sha256Hex, WorktreeBranchHeldError } from '@aiao/rx';
+import type { EntityManager, LocalAiaoRxAdapter, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, AiaoRxBranch, sha256Hex, WorktreeBranchHeldError } from '@aiao/rx';
 import { activationStateIdOf, createWorkingTreeActivationRow } from '../working-tree/activation-state.js';
 import { WorkingTreeActivationState } from '../working-tree/working-tree-activation-state.entity.js';
 import { WorktreeUnavailableError } from './worktree-errors.js';
 import { Worktree } from './worktree.entity.js';
 
 /** 适配器上建、删表集的两个槽位都在的适配器。 */
-export type WorktreeTableSetHost = LocalRxDBAdapter &
-  Required<Pick<LocalRxDBAdapter, 'createWorktreeTableSet' | 'dropWorktreeTableSet'>>;
+export type WorktreeTableSetHost = LocalAiaoRxAdapter &
+  Required<Pick<LocalAiaoRxAdapter, 'createWorktreeTableSet' | 'dropWorktreeTableSet'>>;
 
 /**
  * 检出位 id 推出的表集后缀：`wt_` 加 id 哈希的前 12 位十六进制。
@@ -50,7 +50,7 @@ export const isCheckoutTableSetSuffix = (suffix: string): boolean => /^wt_[0-9a-
  * @returns 同一个适配器，两个槽位都在
  * @throws {@link WorktreeUnavailableError} `unsupported_adapter`
  */
-export const tableSetHostOf = (adapter: LocalRxDBAdapter): WorktreeTableSetHost => {
+export const tableSetHostOf = (adapter: LocalAiaoRxAdapter): WorktreeTableSetHost => {
   if (typeof adapter.createWorktreeTableSet === 'function' && typeof adapter.dropWorktreeTableSet === 'function') {
     return adapter as WorktreeTableSetHost;
   }
@@ -71,7 +71,7 @@ export const holdBranch = async (
   branchId: string,
   tableSet: WorktreeTableSet
 ): Promise<void> => {
-  const branches = executor.getRepository(RxDBBranch);
+  const branches = executor.getRepository(AiaoRxBranch);
   const [branch] = await branches.find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
@@ -96,7 +96,7 @@ export const holdBranch = async (
  * 只放这套表自己的持有键：按持有键查，碰不到别人写在同一行上的值。
  */
 export const releaseBranch = async (executor: TransactionExecutor, tableSet: WorktreeTableSet): Promise<void> => {
-  const branches = executor.getRepository(RxDBBranch);
+  const branches = executor.getRepository(AiaoRxBranch);
   const [held] = await branches.find({ where: tableSet.heldBranchWhere, limit: 1 });
   if (held) await branches.update(held, { activeKey: null });
 };

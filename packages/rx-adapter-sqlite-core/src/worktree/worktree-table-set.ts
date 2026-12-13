@@ -17,9 +17,9 @@
  */
 
 import type { EntityMetadata, WorktreeTableSetSeed } from '@aiao/rx';
-import { getEntityMetadata, getEntityStorageMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
-import { build_set_sequence_statements, quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { getEntityMetadata, getEntityStorageMetadata, parseAiaoRxChangeKey, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteError, build_set_sequence_statements, quote_sql_identifier } from '../sqlite-core.utils.js';
 import {
   get_table_name_by_metadata,
   get_table_set_suffix_by_table_name,
@@ -37,20 +37,20 @@ import { convertSwitchResultToSql } from '../version/switch-result.utils.js';
  * @param adapter - 适配器
  * @param tableSet - 影子表集
  * @returns 成员在本实例生效的存储元数据（含实例级存储声明 `entityStorage`），按配置顺序
- * @throws {@link RxDBAdapterSqliteError} 成员里有不记变更日志的实体时：没有触发器的成员表，写进去的东西进不了历史
+ * @throws {@link AiaoRxAdapterSqliteError} 成员里有不记变更日志的实体时：没有触发器的成员表，写进去的东西进不了历史
  *
  * @remarks
  * 与主表建表（`create_tables_sql`）同一份元数据：实例级声明的生成列与高级索引在影子表上也各有一份，
  * 挂上检出位按生成列查才查得到。
  */
-const memberMetadataOf = (adapter: RxDBAdapterSqliteBase, tableSet: WorktreeTableSet): EntityMetadata[] => {
-  const members = adapter.rxdb.config.entities
+const memberMetadataOf = (adapter: AiaoRxAdapterSqliteBase, tableSet: WorktreeTableSet): EntityMetadata[] => {
+  const members = adapter.rx.config.entities
     .filter(EntityType => tableSet.has(getEntityMetadata(EntityType)))
-    .map(EntityType => getEntityStorageMetadata(adapter.rxdb, EntityType));
+    .map(EntityType => getEntityStorageMetadata(adapter.rx, EntityType));
   const unlogged = members.filter(metadata => metadata.log === false);
   if (unlogged.length > 0) {
     const names = unlogged.map(metadata => `${metadata.namespace}.${metadata.name}`).join(', ');
-    throw new RxDBAdapterSqliteError(`表集成员必须记变更日志：${names}`);
+    throw new AiaoRxAdapterSqliteError(`表集成员必须记变更日志：${names}`);
   }
   return members;
 };
@@ -61,19 +61,19 @@ const memberMetadataOf = (adapter: RxDBAdapterSqliteBase, tableSet: WorktreeTabl
  * @param adapter - 适配器
  * @param tableSet - 影子表集
  * @param seed - 播种
- * @throws {@link RxDBAdapterSqliteError} 有键落在表集之外时
+ * @throws {@link AiaoRxAdapterSqliteError} 有键落在表集之外时
  */
 const assertSeedWithinTableSet = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tableSet: WorktreeTableSet,
   seed: WorktreeTableSetSeed
 ): void => {
   const { inserts, updates, deletes } = seed.actions;
   for (const key of [...inserts.keys(), ...updates.keys(), ...deletes.keys()]) {
-    const [namespace, entity] = parseRxDBChangeKey(key);
-    const metadata = adapter.rxdb.schemaManager.getEntityMetadata(entity, namespace);
+    const [namespace, entity] = parseAiaoRxChangeKey(key);
+    const metadata = adapter.rx.schemaManager.getEntityMetadata(entity, namespace);
     if (!metadata || !tableSet.has(metadata)) {
-      throw new RxDBAdapterSqliteError(`播种的增量里有表集之外的实体 ${namespace}.${entity}：只许改这套表里的成员`);
+      throw new AiaoRxAdapterSqliteError(`播种的增量里有表集之外的实体 ${namespace}.${entity}：只许改这套表里的成员`);
     }
   }
 };
@@ -94,7 +94,7 @@ const columnsOf = async (executor: SqliteTransactionExecutor, table: string): Pr
  * @param executor - 调用方的事务
  * @param metadata - 成员实体
  * @param tableSet - 影子表集
- * @throws {@link RxDBAdapterSqliteError} 影子表的列主表上没有时
+ * @throws {@link AiaoRxAdapterSqliteError} 影子表的列主表上没有时
  */
 const copyMainRows = async (
   executor: SqliteTransactionExecutor,
@@ -107,7 +107,7 @@ const copyMainRows = async (
   const mainColumns = new Set(await columnsOf(executor, mainTable));
   const missing = columns.filter(column => !mainColumns.has(column));
   if (missing.length > 0) {
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `主表 ${mainTable} 缺列 ${missing.join(', ')}：实体定义与库里的表对不上，播种不了`
     );
   }
@@ -134,16 +134,16 @@ const copyMainRows = async (
  * @param executor - 调用方的事务
  * @param tableSet - 要建的表集，不能是主表集
  * @param seed - 持有分支与要叠上的增量
- * @throws {@link RxDBAdapterSqliteError} 给的是主表集、成员里有不记变更日志的实体、增量落在表集之外，或主表缺列时
+ * @throws {@link AiaoRxAdapterSqliteError} 给的是主表集、成员里有不记变更日志的实体、增量落在表集之外，或主表缺列时
  */
 export const createSeededTableSet = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   executor: SqliteTransactionExecutor,
   tableSet: WorktreeTableSet,
   seed: WorktreeTableSetSeed
 ): Promise<void> => {
   if (tableSet.isMain) {
-    throw new RxDBAdapterSqliteError('createWorktreeTableSet 只建可写检出位的表集，主表集随建库建表');
+    throw new AiaoRxAdapterSqliteError('createWorktreeTableSet 只建可写检出位的表集，主表集随建库建表');
   }
   const members = memberMetadataOf(adapter, tableSet);
   assertSeedWithinTableSet(adapter, tableSet, seed);
@@ -190,7 +190,7 @@ const deleteOrderOf = async (executor: SqliteTransactionExecutor, tables: readon
  * @param executor - 调用方的事务
  * @param tableSet - 要删的表集，不能是主表集
  * @param excludedTables - 当前配置的主表集对象，删除时必须排除
- * @throws {@link RxDBAdapterSqliteError} 给的是主表集时
+ * @throws {@link AiaoRxAdapterSqliteError} 给的是主表集时
  *
  * @remarks
  * 按目录找而不是按配置：建到一半就中断的、成员已经从配置里移除的表也删得掉，删除因此可重入。
@@ -201,7 +201,7 @@ export const dropTableSet = async (
   tableSet: WorktreeTableSet,
   excludedTables: ReadonlySet<string>
 ): Promise<void> => {
-  if (tableSet.isMain) throw new RxDBAdapterSqliteError('dropWorktreeTableSet 不删主表集');
+  if (tableSet.isMain) throw new AiaoRxAdapterSqliteError('dropWorktreeTableSet 不删主表集');
   const tables = (
     await executor.query(`SELECT "name" FROM sqlite_master WHERE "type" = 'table' AND "name" GLOB ?`, [
       get_table_set_table_glob(tableSet)
@@ -235,11 +235,11 @@ export const dropTableSet = async (
  * 结尾时排除：照它删表集，删的就是主表。
  */
 export const listTableSetSuffixes = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   executor: SqliteTransactionExecutor
 ): Promise<string[]> => {
   const mainTables = new Set(
-    adapter.rxdb.config.entities.map(EntityType =>
+    adapter.rx.config.entities.map(EntityType =>
       get_table_name_by_metadata(getEntityMetadata(EntityType), WorktreeTableSet.MAIN)
     )
   );

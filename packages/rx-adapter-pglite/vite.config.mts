@@ -12,7 +12,7 @@ const sourceConditions = ['@aiao/source', ...defaultClientConditions];
 export default defineConfig(() => {
   const workspaceRoot = path.resolve(import.meta.dirname, '../..');
   const coverageReportsDirectory = path.resolve(workspaceRoot, 'coverage/packages/rx-adapter-pglite');
-  const rxdbTestRoot = path.resolve(workspaceRoot, 'packages/rx-test');
+  const rxTestRoot = path.resolve(workspaceRoot, 'packages/rx-test');
   const nodeTestMode = process.env.RX_PGLITE_NODE_TEST === 'true' || process.argv.includes('--browser.enabled=false');
   const testInclude =
     process.env.RX_PGLITE_TEST_FILE === undefined ?
@@ -41,7 +41,7 @@ export default defineConfig(() => {
         // 退回 node 解析后两条子路径分道扬镳：`.` 按仓库惯例不带 `@aiao/source` 条件 → dist，
         // `./testing` 带 → src。症状不是报错而是**类身份对不上**：`hook instanceof
         // WorkingTreeCaptureRuntime` 为假、`toBeInstanceOf(BranchNotMaterializableError)` 为假、
-        // 以及实体类两份导致 `instantiate()` 抛 `need init rxdb`。
+        // 以及实体类两份导致 `instantiate()` 抛 `need init rx`。
         // 子路径必须排在裸说明符之前：alias 按 `/` 边界前缀匹配，反过来会被改写成
         // `.../src/index.ts/testing`（同下方 `@aiao/rx-test` 那条兜底注释）。
         '@aiao/rx-plugin-working-tree/testing': path.resolve(
@@ -97,7 +97,7 @@ export default defineConfig(() => {
         name: 'rx-test-legacy-decorators',
         enforce: 'pre',
         async transform(code, id) {
-          if (!id.startsWith(rxdbTestRoot) || !id.endsWith('.ts')) return;
+          if (!id.startsWith(rxTestRoot) || !id.endsWith('.ts')) return;
 
           return transform(code, {
             filename: id,

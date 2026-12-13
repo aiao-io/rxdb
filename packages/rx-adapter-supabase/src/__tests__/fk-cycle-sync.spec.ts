@@ -9,13 +9,13 @@
  * 实体是这里自己声明的 shop 子集（与夹具同形、远端的每一列都声明上）。读远端、做清理用 authenticated 客户端
  * （service_role 没有 shop schema 的权限）；日志与历史只能由 service_role 删，只删本文件写下的那些实体 id。
  */
-import { Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, Entity, EntityBase, OnDeleteAction, PropertyType, RelationKind, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -74,48 +74,49 @@ class ShopIdCard extends EntityBase {
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 双向一对一的推拉（US-038）', () => {
   const runId = crypto.randomUUID().slice(0, 8);
   const remote = createAuthenticatedTestClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const userIds: string[] = [];
   const cardIds: string[] = [];
-  let alice!: RxDB;
-  let bob!: RxDB;
+  let alice!: AiaoRx;
+  let bob!: AiaoRx;
 
-  async function openClient(): Promise<RxDB> {
-    const rxdb = new RxDB({
+  async function openClient(): Promise<AiaoRx> {
+    const rx = new AiaoRx({
       dbName: `us038-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [ShopIdCard, ShopUser],
       sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
-    return rxdb;
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
+    return rx;
   }
 
   /** 本地同一个事务里新建互相引用的一对 */
-  async function savePair(rxdb: RxDB, n: number): Promise<{ userId: string; cardId: string }> {
+  async function savePair(rx: AiaoRx, n: number): Promise<{ userId: string; cardId: string }> {
     const userId = crypto.randomUUID();
     const cardId = crypto.randomUUID();
     userIds.push(userId);
     cardIds.push(cardId);
-    const user = rxdb.entityManager.instantiate(ShopUser, {
+    const user = rx.entityManager.instantiate(ShopUser, {
       id: userId as never,
       name: `us038-${runId}-${n}`,
       idCardId: cardId
     });
-    const card = rxdb.entityManager.instantiate(ShopIdCard, {
+    const card = rx.entityManager.instantiate(ShopIdCard, {
       id: cardId as never,
       code: `us038-${runId}-${n}`,
       ownerId: userId
     });
-    await rxdb.entityManager.saveMany([user, card]);
+    await rx.entityManager.saveMany([user, card]);
     return { userId, cardId };
   }
 
@@ -125,8 +126,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 双向一对一的推�
     return (data as Record<string, unknown>[])[0];
   }
 
-  async function local(rxdb: RxDB, userId: string, cardId: string) {
-    const adapter = await rxdb.getAdapter('wa-sqlite');
+  async function local(rx: AiaoRx, userId: string, cardId: string) {
+    const adapter = await rx.getAdapter('wa-sqlite');
     const byId = (id: string) => ({
       combinator: 'and' as const,
       rules: [{ field: 'id' as const, operator: '=' as const, value: id }]
@@ -136,13 +137,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 双向一对一的推�
     return { user: user && { idCardId: user.idCardId }, card: card && { ownerId: card.ownerId } };
   }
 
-  async function pushClean(rxdb: RxDB, pushed?: number): Promise<void> {
-    const result = await rxdb.syncManager.push();
+  async function pushClean(rx: AiaoRx, pushed?: number): Promise<void> {
+    const result = await rx.syncManager.push();
     expect(result).toMatchObject({ rejected: 0, failed: 0, failures: [], ...(pushed === undefined ? {} : { pushed }) });
   }
 
-  async function pullClean(rxdb: RxDB, limit?: number): Promise<void> {
-    expect(await rxdb.syncManager.pull({ fetchAll: true, ...(limit ? { limit } : {}) })).toMatchObject({
+  async function pullClean(rx: AiaoRx, limit?: number): Promise<void> {
+    expect(await rx.syncManager.pull({ fetchAll: true, ...(limit ? { limit } : {}) })).toMatchObject({
       failures: []
     });
   }

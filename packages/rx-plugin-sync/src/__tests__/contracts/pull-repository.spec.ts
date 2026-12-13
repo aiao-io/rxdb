@@ -1,5 +1,9 @@
 import type { EntityType, RemoteChange, RuleGroup, SwitchVersionActions } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   EntityBase,
@@ -9,13 +13,9 @@ import {
   RepositorySyncBeginEvent,
   RepositorySyncCompleteEvent,
   RepositorySyncErrorEvent,
-  RxDBBranch,
-  RxDBChange,
-  RxDBPartialSyncError,
-  RxDBSync,
   SyncType,
   WorktreeTableSet,
-  type RxDBEvent,
+  type AiaoRxEvent,
   type SyncOptions
 } from '@aiao/rx';
 import { of } from 'rxjs';
@@ -178,7 +178,7 @@ class PullContractRollingFilter extends EntityBase {
 interface HarnessOptions {
   entities?: EntityType[];
   sync?: SyncOptions;
-  syncRecords?: RxDBSync[];
+  syncRecords?: AiaoRxSync[];
 }
 
 type PullChanges = (
@@ -207,8 +207,8 @@ function readRuleValue(options: unknown, field: string): unknown {
   return undefined;
 }
 
-function createSyncRecord(entity: string): RxDBSync {
-  const record = Object.create(RxDBSync.prototype) as RxDBSync;
+function createSyncRecord(entity: string): AiaoRxSync {
+  const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   record.id = `public:${entity}:main`;
   record.namespace = 'public';
   record.entity = entity;
@@ -233,48 +233,48 @@ function createHarness(options: HarnessOptions = {}) {
     : entities.map(EntityType => createSyncRecord(getEntityMetadata(EntityType).name));
 
   const syncRepository = {
-    find: vi.fn(async (query: unknown): Promise<RxDBSync[]> => {
+    find: vi.fn(async (query: unknown): Promise<AiaoRxSync[]> => {
       const id = readRuleValue(query, 'id');
       return typeof id === 'string' ? syncRecords.filter(record => record.id === id) : [];
     }),
     count: vi.fn(async (): Promise<number> => syncRecords.length),
-    create: vi.fn(async (record: RxDBSync): Promise<RxDBSync> => {
+    create: vi.fn(async (record: AiaoRxSync): Promise<AiaoRxSync> => {
       syncRecords.push(record);
       return record;
     }),
-    update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>): Promise<RxDBSync> => {
+    update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>): Promise<AiaoRxSync> => {
       Object.assign(record, patch);
       return record;
     }),
-    remove: vi.fn(async (record: RxDBSync): Promise<RxDBSync> => record)
+    remove: vi.fn(async (record: AiaoRxSync): Promise<AiaoRxSync> => record)
   };
   const changeRepository = {
-    find: vi.fn(async (): Promise<RxDBChange[]> => []),
+    find: vi.fn(async (): Promise<AiaoRxChange[]> => []),
     count: vi.fn(async (): Promise<number> => 0),
-    create: vi.fn(async (change: RxDBChange): Promise<RxDBChange> => change),
-    update: vi.fn(async (change: RxDBChange, patch: Partial<RxDBChange>): Promise<RxDBChange> => {
+    create: vi.fn(async (change: AiaoRxChange): Promise<AiaoRxChange> => change),
+    update: vi.fn(async (change: AiaoRxChange, patch: Partial<AiaoRxChange>): Promise<AiaoRxChange> => {
       Object.assign(change, patch);
       return change;
     }),
-    remove: vi.fn(async (change: RxDBChange): Promise<RxDBChange> => change)
+    remove: vi.fn(async (change: AiaoRxChange): Promise<AiaoRxChange> => change)
   };
   const mergeChanges = vi.fn<MergeChanges>(async () => undefined);
   const branchRepository = createBranchRepositoryStub();
   const localAdapter = {
     getRepository: vi.fn((EntityClass: unknown) => {
-      if (EntityClass === RxDBSync) return syncRepository;
-      if (EntityClass === RxDBChange) return changeRepository;
-      if (EntityClass === RxDBBranch) return branchRepository;
+      if (EntityClass === AiaoRxSync) return syncRepository;
+      if (EntityClass === AiaoRxChange) return changeRepository;
+      if (EntityClass === AiaoRxBranch) return branchRepository;
       throw new Error('Unexpected local repository request');
     }),
     mergeChanges
   };
   const pullChanges = vi.fn<PullChanges>(async () => []);
   const remoteAdapter = { pullChanges };
-  const dispatchEvent = vi.fn<(event: RxDBEvent) => void>();
+  const dispatchEvent = vi.fn<(event: AiaoRxEvent) => void>();
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver(sync),
       config: { entities, sync },
       context: { clientId: 'contract-client' },
@@ -437,10 +437,10 @@ describe('pullRepository contract', () => {
         () => {
           throw new Error('expected pullRepository to reject');
         },
-        (thrown: unknown) => thrown as RxDBPartialSyncError<PullRepositoryResult>
+        (thrown: unknown) => thrown as AiaoRxPartialSyncError<PullRepositoryResult>
       );
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
       expect(throwingMetadataFilter).toHaveBeenCalled();
       // 核心：任何落到远端的请求都必须带 filter
       for (const call of harness.pullChanges.mock.calls) {
@@ -465,10 +465,10 @@ describe('pullRepository contract', () => {
         () => {
           throw new Error('expected pullRepository to reject');
         },
-        (thrown: unknown) => thrown as RxDBPartialSyncError<PullRepositoryResult>
+        (thrown: unknown) => thrown as AiaoRxPartialSyncError<PullRepositoryResult>
       );
 
-      expect(error).toBeInstanceOf(RxDBPartialSyncError);
+      expect(error).toBeInstanceOf(AiaoRxPartialSyncError);
       for (const call of harness.pullChanges.mock.calls) {
         expect(call[3]).toBeDefined();
       }

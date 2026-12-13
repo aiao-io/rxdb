@@ -16,7 +16,7 @@
  * 与跨 render 稳定性、Vue 的 `mount()` 与显式卸载 —— 那些是三端真正不同的地方，
  * 合并它们只会把差异藏起来。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { NEVER, type Observable } from 'rxjs';
 import type { Mock } from 'vitest';
 import { vi } from 'vitest';
@@ -299,7 +299,7 @@ export const CREDENTIALS = {
 export const RESTORE_TARGET: WorkingTreeRestoreTarget = { commitId: 'commit-1' };
 
 /**
- * 桩到 `RxDB.workingTree` 那一层；再往下是核心自己的事，不在三端重测。
+ * 桩到 `AiaoRx.workingTree` 那一层；再往下是核心自己的事，不在三端重测。
  *
  * @remarks
  * 每个方法都是裸 `Mock`，spec 自己决定这一次给什么：`mockResolvedValue` 给结果、
@@ -337,7 +337,7 @@ export interface WorkingTreeManagerStub {
 }
 
 /**
- * 桩到 `RxDB.versionManager` 那一层 —— 清单第十项 `switchBranch` 挂在这里，不在 `workingTree`
+ * 桩到 `AiaoRx.versionManager` 那一层 —— 清单第十项 `switchBranch` 挂在这里，不在 `workingTree`
  * 上（contracts/core-api.md §6）。
  *
  * @remarks
@@ -350,21 +350,21 @@ export interface VersionManagerStub {
 }
 
 /**
- * 一套 `useWorkingTree` 入口所需的桩，外加把它们装好的 `RxDB`。
+ * 一套 `useWorkingTree` 入口所需的桩，外加把它们装好的 `AiaoRx`。
  */
 export interface WorkingTreeHookStubs {
-  /** `RxDB.workingTree` 这一层的桩。 */
+  /** `AiaoRx.workingTree` 这一层的桩。 */
   readonly workingTree: WorkingTreeManagerStub;
-  /** `RxDB.versionManager` 这一层的桩。 */
+  /** `AiaoRx.versionManager` 这一层的桩。 */
   readonly versionManager: VersionManagerStub;
   /** 装好两个桩、可以直接喂给各端 provider 的库。 */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
 }
 
 /**
- * 建一套桩并装成一个可以喂给 provider 的 `RxDB`。
+ * 建一套桩并装成一个可以喂给 provider 的 `AiaoRx`。
  *
- * @returns 两个门面的桩，以及装着它们的 {@link WorkingTreeHookStubs.rxdb}。
+ * @returns 两个门面的桩，以及装着它们的 {@link WorkingTreeHookStubs.rx}。
  *
  * @remarks
  * `status` 预置成「干净」：十二格初始相位那一组用例要证明的是「创建入口本身一次 IO 都不发」，
@@ -372,7 +372,7 @@ export interface WorkingTreeHookStubs {
  * 桩返回 `undefined` 时炸在状态机里面，而错误信息与那条用例真正关心的事毫无关系。
  *
  * 这里的两次 `as unknown as` 是**故意**的：桩只桩到门面那一层，不实现 `WorkingTreeManager`
- * 的全部成员，也不实现 `RxDB` 的其余部分 —— 补全它们等于在三端各重写一遍核心。
+ * 的全部成员，也不实现 `AiaoRx` 的其余部分 —— 补全它们等于在三端各重写一遍核心。
  */
 export const createWorkingTreeHookStubs = (): WorkingTreeHookStubs => {
   const workingTree: WorkingTreeManagerStub = {
@@ -398,10 +398,10 @@ export const createWorkingTreeHookStubs = (): WorkingTreeHookStubs => {
   };
   versionManager.switchBranch.mockResolvedValue(undefined);
 
-  const rxdb = {
+  const rx = {
     workingTree: workingTree as unknown as WorkingTreeManager,
     versionManager
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  return { workingTree, versionManager, rxdb };
+  return { workingTree, versionManager, rx };
 };

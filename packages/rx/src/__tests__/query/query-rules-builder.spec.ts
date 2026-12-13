@@ -1,12 +1,12 @@
 import { of } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { QueryRulesBuilder } from '../../query/query-rules-builder.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Category, User } from '../fixtures/test-entities.js';
 
@@ -21,13 +21,13 @@ const adminWhere = {
   rules: [{ field: 'role', operator: '=', value: 'admin' }]
 } satisfies RuleGroup<User>;
 
-const createTask = <T extends EntityType>(rxdb: RxDB, entityType: T, options: QueryOptions<T>): QueryTask<T> =>
+const createTask = <T extends EntityType>(rx: AiaoRx, entityType: T, options: QueryOptions<T>): QueryTask<T> =>
   new QueryTask<T>({
     cacheKey: options.type,
     options,
     runner: () => of<unknown>([]),
     entityType,
-    rxdb,
+    rx,
     depEntityTypeMap: new Map<T, number>(),
     serialize: data => data as unknown as InstanceType<T>,
     onClean: () => undefined,
@@ -35,12 +35,12 @@ const createTask = <T extends EntityType>(rxdb: RxDB, entityType: T, options: Qu
   });
 
 describe('QueryRulesBuilder', () => {
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
   let cleanup!: () => Promise<void>;
 
   beforeAll(async () => {
     const testDB = await createTestDB();
-    rxdb = testDB.rxdb;
+    rx = testDB.rx;
     cleanup = testDB.cleanup;
   });
 
@@ -49,7 +49,7 @@ describe('QueryRulesBuilder', () => {
   });
 
   it('builds CREATE skip rules for a task without find options', () => {
-    const task = createTask(rxdb, User, { type: 'get', options: uuid() });
+    const task = createTask(rx, User, { type: 'get', options: uuid() });
     const changes: QueryRuleChange[] = [{ id: uuid(), patch: {}, inversePatch: null }];
     const rules = new QueryRulesBuilder(task, changes, false).buildCreateRules();
 
@@ -78,7 +78,7 @@ describe('QueryRulesBuilder', () => {
 
   it('matches CREATE patches, relation changes, and result membership', () => {
     const matchingId = uuid();
-    const task = createTask(rxdb, User, {
+    const task = createTask(rx, User, {
       type: 'findAll',
       options: { where: adminWhere }
     });
@@ -102,7 +102,7 @@ describe('QueryRulesBuilder', () => {
     { order: 5, expected: true },
     { order: 20, expected: false }
   ])('evaluates CREATE orderBy impact for order $order', ({ order, expected }) => {
-    const task = createTask(rxdb, Category, {
+    const task = createTask(rx, Category, {
       type: 'findAll',
       options: {
         where: { combinator: 'and', rules: [] },
@@ -117,7 +117,7 @@ describe('QueryRulesBuilder', () => {
   });
 
   it('uses both after and before patches in UPDATE rules', () => {
-    const task = createTask(rxdb, User, {
+    const task = createTask(rx, User, {
       type: 'findAll',
       options: { where: adminWhere }
     });
@@ -146,7 +146,7 @@ describe('QueryRulesBuilder', () => {
     { score: 5, expected: true, why: '改小后排到当前首行之前，会挤进这一页' },
     { score: 50, expected: false, why: '改大后仍排在当前页之后，页的构成不变' }
   ])('evaluates UPDATE orderBy impact for order $score ($why)', ({ score, expected }) => {
-    const task = createTask(rxdb, Category, {
+    const task = createTask(rx, Category, {
       type: 'find',
       options: {
         where: { combinator: 'and', rules: [] },
@@ -162,7 +162,7 @@ describe('QueryRulesBuilder', () => {
   });
 
   it('does not match UPDATE orderBy when the sort key itself did not change', () => {
-    const task = createTask(rxdb, Category, {
+    const task = createTask(rx, Category, {
       type: 'find',
       options: {
         where: { combinator: 'and', rules: [] },
@@ -186,7 +186,7 @@ describe('QueryRulesBuilder', () => {
   ])(
     'does not match UPDATE relations when hasRelationChanges=$hasRelationChanges and usesRelations=$usesRelations',
     ({ hasRelationChanges, usesRelations }) => {
-      const task = createTask(rxdb, User, {
+      const task = createTask(rx, User, {
         type: 'findAll',
         options: { where: adminWhere }
       });
@@ -199,7 +199,7 @@ describe('QueryRulesBuilder', () => {
 
   it('uses inversePatch and matches REMOVE relations when where uses relations and relation entities changed (RXD-018)', () => {
     const id = uuid();
-    const task = createTask(rxdb, User, {
+    const task = createTask(rx, User, {
       type: 'findAll',
       options: { where: adminWhere }
     });
@@ -231,7 +231,7 @@ describe('QueryRulesBuilder', () => {
     { slug: 'before-page', order: 5, expected: true, why: '排在当前页之前，删掉后窗口整体前移' },
     { slug: 'after-page', order: 50, expected: false, why: '排在当前页之后，删掉不影响这一页' }
   ])('evaluates REMOVE orderBy impact for an offset page ($why)', ({ slug, order, expected }) => {
-    const task = createTask(rxdb, Category, {
+    const task = createTask(rx, Category, {
       type: 'find',
       options: {
         where: { combinator: 'and', rules: [] },
@@ -254,7 +254,7 @@ describe('QueryRulesBuilder', () => {
   ])(
     'does not match REMOVE relations when hasRelationChanges=$hasRelationChanges and usesRelations=$usesRelations',
     ({ hasRelationChanges, usesRelations }) => {
-      const task = createTask(rxdb, User, {
+      const task = createTask(rx, User, {
         type: 'findAll',
         options: { where: adminWhere }
       });
@@ -271,7 +271,7 @@ describe('QueryRulesBuilder', () => {
     // 当前实体自身的事件快照是扁平的，不携带已加载的关系数据，一旦 where 用了关系字段，
     // 靠快照做的 JS 判断就不可信，必须和"有独立关系实体变更"一样被视为命中。
     it('CREATE: where 用关系字段时，即使本批没有独立的关系实体变更，当前实体自身变更也应判定命中', () => {
-      const task = createTask(rxdb, User, {
+      const task = createTask(rx, User, {
         type: 'findAll',
         options: { where: adminWhere }
       });
@@ -283,7 +283,7 @@ describe('QueryRulesBuilder', () => {
     });
 
     it('UPDATE: where 用关系字段时，current_entities 非空也应判定命中，即使 hasRelationChanges=false', () => {
-      const task = createTask(rxdb, User, {
+      const task = createTask(rx, User, {
         type: 'findAll',
         options: { where: adminWhere }
       });
@@ -295,7 +295,7 @@ describe('QueryRulesBuilder', () => {
     });
 
     it('REMOVE: where 用关系字段时，current_entities 非空也应判定命中，即使 hasRelationChanges=false', () => {
-      const task = createTask(rxdb, User, {
+      const task = createTask(rx, User, {
         type: 'findAll',
         options: { where: adminWhere }
       });
@@ -309,7 +309,7 @@ describe('QueryRulesBuilder', () => {
 
   it('caches result membership after the first evaluation', () => {
     const id = uuid();
-    const task = createTask(rxdb, User, { type: 'get', options: id });
+    const task = createTask(rx, User, { type: 'get', options: id });
     task.resultEntityIds.add(id);
     const changes: QueryRuleChange[] = [{ id, patch: {}, inversePatch: null }];
     const rules = new QueryRulesBuilder(task, changes, false).buildCreateRules();

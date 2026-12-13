@@ -1,17 +1,17 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { PGliteTreeRepository } from '../repository/PGliteTreeRepository.js';
 import { generateDbName } from './test-utils.js';
 
 describe('树结构', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'userId' },
       entities: [MenuLarge],
@@ -21,17 +21,17 @@ describe('树结构', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter('pglite', db => {
-      return new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
     });
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('自引用关系查询', () => {

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 
-import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import type { AiaoRxEntityId, HistoryScopeAPI } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { computed, inject, Injectable, InjectionToken, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { TreeMenuEntityConstructor, TreeMenuInstance, TreeNode } from '../models/tree-node.interface';
@@ -28,7 +28,7 @@ export const ENTITY_CLASS = new InjectionToken<unknown>('ENTITY_CLASS');
  * providers: [
  *   {
  *     provide: HISTORY,
- *     useFactory: () => inject(RxDB).versionManager.history(SortableMenuLarge)
+ *     useFactory: () => inject(AiaoRx).versionManager.history(SortableMenuLarge)
  *   }
  * ]
  * ```
@@ -65,7 +65,7 @@ function resolveEntityClass<C extends TreeMenuEntityConstructor>(value: unknown)
  * providers: [
  *   TreeMenuLazyStore,
  *   { provide: ENTITY_CLASS, useValue: SortableMenuLarge },
- *   { provide: HISTORY, useFactory: () => inject(RxDB).versionManager.history(SortableMenuLarge) }
+ *   { provide: HISTORY, useFactory: () => inject(AiaoRx).versionManager.history(SortableMenuLarge) }
  * ]
  *
  * // 在组件中
@@ -86,19 +86,19 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * 跟踪哪些节点当前正在加载其子节点的信号
    * @readonly
    */
-  readonly loadingNodes = signal<Set<RxDBEntityId>>(new Set());
+  readonly loadingNodes = signal<Set<AiaoRxEntityId>>(new Set());
 
   /**
    * 跟踪节点加载失败错误状态的信号
    * @readonly
    */
-  readonly nodeErrors = signal<Map<RxDBEntityId, Error>>(new Map());
+  readonly nodeErrors = signal<Map<AiaoRxEntityId, Error>>(new Map());
 
   // Private fields
   private rootSubscription!: Subscription;
-  private childSubscriptions = new Map<RxDBEntityId, Subscription>();
+  private childSubscriptions = new Map<AiaoRxEntityId, Subscription>();
   private rootNodes = signal<TreeMenuInstance<C>[]>([]);
-  private childNodesMap = signal<Map<RxDBEntityId, TreeMenuInstance<C>[]>>(new Map());
+  private childNodesMap = signal<Map<AiaoRxEntityId, TreeMenuInstance<C>[]>>(new Map());
 
   // Override treeNodes to build tree from loaded data
   override readonly treeNodes = computed(() => {
@@ -215,7 +215,7 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
 
   constructor() {
     // 使用inject()函数注入依赖
-    const rxdb = inject(RxDB);
+    const rx = inject(AiaoRx);
     const pathValidator = inject(PathValidatorService);
     const searchService = inject(MenuSearchService);
     const dragDropService = inject(MenuDragDropService);
@@ -225,7 +225,7 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
     // 创建虚拟资源，因为我们自己管理数据
     const dummyResource = { value: computed(() => this.visibleNodes()) };
 
-    super(rxdb, pathValidator, searchService, dragDropService, dummyResource, entityClass, history);
+    super(rx, pathValidator, searchService, dragDropService, dummyResource, entityClass, history);
 
     // 初始化根节点订阅
     this.initRootSubscription();
@@ -258,12 +258,12 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * }
    * ```
    */
-  isExpanded(nodeId: RxDBEntityId): boolean {
+  isExpanded(nodeId: AiaoRxEntityId): boolean {
     return this.expandedMenuIds().has(nodeId);
   }
 
   /** 选择父节点时同时建立子节点订阅，确保新增子菜单能回流到懒加载树。 */
-  override selectParent(menuId: RxDBEntityId): void {
+  override selectParent(menuId: AiaoRxEntityId): void {
     super.selectParent(menuId);
     this.expandNode(menuId);
   }
@@ -295,23 +295,23 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * }
    * ```
    */
-  expandNode(nodeId: RxDBEntityId): void {
+  expandNode(nodeId: AiaoRxEntityId): void {
     // If already subscribed, no need to create another subscription
     if (this.childSubscriptions.has(nodeId)) {
       // Just ensure it's in expanded set
       if (!this.expandedMenuIds().has(nodeId)) {
-        this.expandedMenuIds.update((set: Set<RxDBEntityId>) => new Set(set).add(nodeId));
+        this.expandedMenuIds.update((set: Set<AiaoRxEntityId>) => new Set(set).add(nodeId));
       }
       return;
     }
 
     // Add to expanded set if not already expanded
     if (!this.expandedMenuIds().has(nodeId)) {
-      this.expandedMenuIds.update((set: Set<RxDBEntityId>) => new Set(set).add(nodeId));
+      this.expandedMenuIds.update((set: Set<AiaoRxEntityId>) => new Set(set).add(nodeId));
     }
 
     // Add to loading set
-    this.loadingNodes.update((set: Set<RxDBEntityId>) => new Set(set).add(nodeId));
+    this.loadingNodes.update((set: Set<AiaoRxEntityId>) => new Set(set).add(nodeId));
 
     // Create child query using findAll()
     const childQuery$ = this.entityClass.findAll({
@@ -325,14 +325,14 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
     const subscription = childQuery$.subscribe({
       next: (children: TreeMenuInstance<C>[]) => {
         // Update child nodes map
-        this.childNodesMap.update((map: Map<RxDBEntityId, TreeMenuInstance<C>[]>) => {
+        this.childNodesMap.update((map: Map<AiaoRxEntityId, TreeMenuInstance<C>[]>) => {
           const newMap = new Map(map);
           newMap.set(nodeId, children);
           return newMap;
         });
 
         // Remove from loading
-        this.loadingNodes.update((set: Set<RxDBEntityId>) => {
+        this.loadingNodes.update((set: Set<AiaoRxEntityId>) => {
           const newSet = new Set(set);
           newSet.delete(nodeId);
           return newSet;
@@ -343,14 +343,14 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
       },
       error: (error: Error) => {
         // Remove from loading
-        this.loadingNodes.update((set: Set<RxDBEntityId>) => {
+        this.loadingNodes.update((set: Set<AiaoRxEntityId>) => {
           const newSet = new Set(set);
           newSet.delete(nodeId);
           return newSet;
         });
 
         // Store error state
-        this.nodeErrors.update((map: Map<RxDBEntityId, Error>) => new Map(map).set(nodeId, error));
+        this.nodeErrors.update((map: Map<AiaoRxEntityId, Error>) => new Map(map).set(nodeId, error));
 
         console.error(`Failed to load children for node ${nodeId}:`, error);
       }
@@ -371,7 +371,7 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    *
    * @remarks
    * - 递归折叠所有子节点以防止内存泄漏
-   * - 取消订阅RxDB查询以停止接收更新
+   * - 取消订阅AiaoRx查询以停止接收更新
    * - 从childNodesMap信号中移除子节点数据
    * - 如果节点未展开，此方法不执行任何操作
    *
@@ -384,14 +384,14 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * console.log(store.isExpanded('node-123')); // false
    * ```
    */
-  collapseNode(nodeId: RxDBEntityId): void {
+  collapseNode(nodeId: AiaoRxEntityId): void {
     if (!this.expandedMenuIds().has(nodeId)) return;
 
     // 在移除映射之前获取子节点
     const children = this.getChildrenOf(nodeId);
 
     // Remove from expanded set
-    this.expandedMenuIds.update((set: Set<RxDBEntityId>) => {
+    this.expandedMenuIds.update((set: Set<AiaoRxEntityId>) => {
       const newSet = new Set(set);
       newSet.delete(nodeId);
       return newSet;
@@ -410,7 +410,7 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
     }
 
     // 最后移除 childrenMap
-    this.childNodesMap.update((map: Map<RxDBEntityId, TreeMenuInstance<C>[]>) => {
+    this.childNodesMap.update((map: Map<AiaoRxEntityId, TreeMenuInstance<C>[]>) => {
       const newMap = new Map(map);
       newMap.delete(nodeId);
       return newMap;
@@ -439,9 +439,9 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
 
     const subscription = allQuery$.subscribe({
       next: (allMenus: TreeMenuInstance<C>[]) => {
-        const newChildMap = new Map<RxDBEntityId, TreeMenuInstance<C>[]>();
+        const newChildMap = new Map<AiaoRxEntityId, TreeMenuInstance<C>[]>();
         const newRoots: TreeMenuInstance<C>[] = [];
-        const newExpanded = new Set<RxDBEntityId>();
+        const newExpanded = new Set<AiaoRxEntityId>();
 
         allMenus.forEach(menu => {
           if (menu.parentId != null) {
@@ -561,9 +561,9 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * </button>
    * ```
    */
-  retryLoadChildren(nodeId: RxDBEntityId): void {
+  retryLoadChildren(nodeId: AiaoRxEntityId): void {
     // Clear error state
-    this.nodeErrors.update((map: Map<RxDBEntityId, Error>) => {
+    this.nodeErrors.update((map: Map<AiaoRxEntityId, Error>) => {
       const newMap = new Map(map);
       newMap.delete(nodeId);
       return newMap;
@@ -580,7 +580,7 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
    * @remarks
    * 目标节点的 `hasChildren` 不在这里改：引擎写入后由数据库重算，订阅会收到带正确值的目标节点。
    */
-  protected override expandDropTarget(targetId: RxDBEntityId): void {
+  protected override expandDropTarget(targetId: AiaoRxEntityId): void {
     this.expandNode(targetId);
   }
 
@@ -608,14 +608,14 @@ export class TreeMenuLazyStore<C extends TreeMenuEntityConstructor>
   /**
    * 从加载的数据中获取节点的子节点
    */
-  private getChildrenOf(nodeId: RxDBEntityId): TreeMenuInstance<C>[] {
+  private getChildrenOf(nodeId: AiaoRxEntityId): TreeMenuInstance<C>[] {
     return this.childNodesMap().get(nodeId) ?? [];
   }
 
   /**
    * 更新节点的hasChildren属性
    */
-  private async updateHasChildren(nodeId: RxDBEntityId, value: boolean): Promise<void> {
+  private async updateHasChildren(nodeId: AiaoRxEntityId, value: boolean): Promise<void> {
     try {
       // Find the node from loaded data
       const allNodes = this.visibleNodes();

@@ -13,7 +13,7 @@
  * 前缀）。`*.suite.ts` 被命名门禁排除，本文件不是。
  */
 
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 
 /**
  * 套件调用上下文：一个适配器名 + 一个已就绪数据库的工厂。
@@ -32,8 +32,8 @@ export interface WorkingTreeConformanceSuiteContext {
   /** 适配器标识，用于 `describe` 标题，让失败输出能直接定位到后端。 */
   readonly name: string;
 
-  /** 返回一个全新的、已启用提交能力的 RxDB 实例。 */
-  readonly createDatabase: () => Promise<RxDB>;
+  /** 返回一个全新的、已启用提交能力的 AiaoRx 实例。 */
+  readonly createDatabase: () => Promise<AiaoRx>;
 
   /** 调用点额外安装的系统实体，例如同步插件贡献的进度与身份绑定表。 */
   readonly additionalSystemEntities?: readonly EntityType[];
@@ -57,5 +57,5 @@ export interface WorktreeConformanceSuiteContext extends WorkingTreeConformanceS
    * 本地实测这一组的浏览器内存从约 0.8 GB 涨到约 3.3 GB。
    * 快照的读写与封印跟存储档位无关，真实存储的删除由各后端自己的 `drop-storage.spec.ts` 对持久存储验。
    */
-  readonly createDatabaseWithPersistentSnapshots?: () => Promise<RxDB>;
+  readonly createDatabaseWithPersistentSnapshots?: () => Promise<AiaoRx>;
 }

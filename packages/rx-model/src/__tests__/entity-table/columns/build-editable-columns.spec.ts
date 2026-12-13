@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { EntityMetadata } from '@aiao/rx';
-import { PropertyType, RelationKind, RxDBGrantSnapshot } from '@aiao/rx';
+import { AiaoRxGrantSnapshot, PropertyType, RelationKind } from '@aiao/rx';
 import type { StylePropertyFunctionArg } from '@visactor/vtable/es/ts-types/index.js';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -451,7 +451,11 @@ describe('buildEditableColumns', () => {
       access: { scope: { property: 'tenantId', prefix: 'tenant:' } },
       permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } }
     });
-    const grants = RxDBGrantSnapshot.known([{ scope: 'tenant:a', permissions: ['read', 'edit'] }], 'app', new Date(0));
+    const grants = AiaoRxGrantSnapshot.known(
+      [{ scope: 'tenant:a', permissions: ['read', 'edit'] }],
+      'app',
+      new Date(0)
+    );
     const iconNames = (columns: ReturnType<typeof buildEditableColumns>, record: Record<string, unknown>) => {
       const iconFn = (columns.at(-1) as Record<string, unknown>)['icon'] as (a: StylePropertyFunctionArg) => unknown[];
       return (iconFn(makeArgs(record)) as Array<{ name?: string }>).map(i => i.name);
@@ -473,7 +477,7 @@ describe('buildEditableColumns', () => {
         access: { scope: 'database' },
         permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } }
       });
-      const team = RxDBGrantSnapshot.known([{ scope: 'team:t1', permissions: ['read', 'edit'] }], 'app', new Date(0));
+      const team = AiaoRxGrantSnapshot.known([{ scope: 'team:t1', permissions: ['read', 'edit'] }], 'app', new Date(0));
 
       expect(
         iconNames(buildEditableColumns(databaseScoped, { grants: team, databaseScope: 'team:t1' }), { id: '1' })

@@ -1,4 +1,4 @@
-import { EntityType, RxDB } from '@aiao/rx';
+import { AiaoRx, EntityType } from '@aiao/rx';
 import { inject, Signal } from '@angular/core';
 import { InfiniteScrollingList, InfiniteScrollOptions } from './InfiniteScrollingList';
 
@@ -51,5 +51,5 @@ export function useInfiniteScroll<T extends EntityType>(
   EntityType: T,
   options: InfiniteScrollOptions<T>
 ): InfiniteScrollResource<InstanceType<T>> {
-  return new InfiniteScrollingList(inject(RxDB), EntityType, options);
+  return new InfiniteScrollingList(inject(AiaoRx), EntityType, options);
 }

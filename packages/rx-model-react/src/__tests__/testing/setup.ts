@@ -2,7 +2,7 @@
  * @fileoverview 测试全局 setup：打桩 happy-dom 缺失的浏览器 API。
  *
  * - `ResizeObserver`：实体表格初始化依赖，happy-dom 无实现；
- * - `BroadcastChannel`：RxDB 实例创建依赖（单 tab 测试不回环投递）。
+ * - `BroadcastChannel`：AiaoRx 实例创建依赖（单 tab 测试不回环投递）。
  *
  * @internal 仅测试使用，不随库发布。
  */

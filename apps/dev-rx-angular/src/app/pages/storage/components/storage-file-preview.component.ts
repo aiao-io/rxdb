@@ -1,5 +1,5 @@
 import { CodeEditor } from '@aiao/code-editor-angular';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
@@ -91,7 +91,7 @@ const TEXT_PREVIEW_LIMIT_BYTES = 5 * 1024 * 1024;
   `
 })
 export class StorageFilePreviewComponent {
-  private rxdb = inject(RxDB);
+  private rx = inject(AiaoRx);
   private destroyRef = inject(DestroyRef);
   private loadingEntryPath: string | null = null;
   private currentEntryPath: string | null = null;
@@ -157,7 +157,7 @@ export class StorageFilePreviewComponent {
     this.fileType.set('unknown');
 
     try {
-      const blob = await this.rxdb.storage.read(entry.meta.id);
+      const blob = await this.rx.storage.read(entry.meta.id);
 
       if (this.currentEntryPath !== entryPath) {
         return;

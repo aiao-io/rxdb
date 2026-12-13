@@ -9,28 +9,28 @@
  * AC#31 在 `@aiao/rx-devtools` 的 `connector-events.spec.ts`。
  */
 import type {
+  AiaoRxEvent,
   IEntity,
   QueryCacheEntityMetadata,
   QueryCacheLocalAdapter,
   QueryCacheLocalReader,
   QueryCacheRemoteAdapter,
-  RuleGroup,
-  RxDBEvent
+  RuleGroup
 } from '@aiao/rx';
 import {
+  AiaoRx,
   createEntitySyncResolver,
   ENTITY_STATIC_TYPES,
   RelationKind,
   REMOTE_ENTITY_INVALIDATED_EVENT,
   RemoteEntityInvalidatedEvent,
   Repository,
-  RxDB,
   SyncStateHub,
   SyncType
 } from '@aiao/rx';
 import { BehaviorSubject, delay, Observable, of, Subscription, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
+import { AiaoRxQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
 import type { QueryCachePrimaryLocalAdapter } from '../query-cache-primary.js';
 import { createQueryCachePrimary } from '../query-cache-primary.js';
 import {
@@ -208,29 +208,29 @@ const setup = (
   const remoteAdapter$ = new BehaviorSubject(remoteAdapter);
 
   // 真实事件总线：注销必须真的注销（AC#29），派发必须真的打到监听器（AC#1）
-  const listeners = new Map<string, Set<(event: RxDBEvent) => void>>();
-  const addEventListener = vi.fn((type: string, listener: (event: RxDBEvent) => void) => {
-    const set = listeners.get(type) ?? new Set<(event: RxDBEvent) => void>();
+  const listeners = new Map<string, Set<(event: AiaoRxEvent) => void>>();
+  const addEventListener = vi.fn((type: string, listener: (event: AiaoRxEvent) => void) => {
+    const set = listeners.get(type) ?? new Set<(event: AiaoRxEvent) => void>();
     set.add(listener);
     listeners.set(type, set);
   });
-  const removeEventListener = vi.fn((type: string, listener: (event: RxDBEvent) => void) => {
+  const removeEventListener = vi.fn((type: string, listener: (event: AiaoRxEvent) => void) => {
     listeners.get(type)?.delete(listener);
   });
-  const dispatchEvent = vi.fn((event: RxDBEvent) => {
+  const dispatchEvent = vi.fn((event: AiaoRxEvent) => {
     Array.from(listeners.get(event.type) ?? []).forEach(listener => listener(event));
   });
 
-  const rxdb = {
+  const rx = {
     localAdapter$,
     remoteAdapter$,
     entitySync: createEntitySyncResolver(undefined),
     config: { sync: undefined },
     addEventListener,
     // 搬迁前 `Repository` 在构造里直 `new QueryCacheSyncMemo()`；现在读引擎由插件经
-    // `rxdb.queryCacheEngine()` 填槽，手搭的 `rxdb` 替身得把这个槽补上。用真工厂而不是桩：
+    // `rx.queryCacheEngine()` 填槽，手搭的 `rx` 替身得把这个槽补上。用真工厂而不是桩：
     // 这些用例断言的就是引擎行为，换成桩等于把被测对象挖空（US-025 B2）。
-    getQueryCacheEngine: () => new RxDBQueryCacheEngineFactory(),
+    getQueryCacheEngine: () => new AiaoRxQueryCacheEngineFactory(),
     // 出站队列是第二个槽，自 US-025 阶段 D 起归 `@aiao/rx-plugin-sync`。这里用桩而不是
     // 真实现：本包的用例验的是读引擎，队列只需答「没有离线写占着」——两个插件之间
     // 本来就只有这一问一答，替身补的正是那一句。
@@ -246,14 +246,14 @@ const setup = (
       getEntityRef: vi.fn(() => undefined),
       createEntityRef: vi.fn((_type: unknown, entity: RecipeEntity) => entity)
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   const invalidate = (entity: string, namespace = 'public'): void => {
-    rxdb.dispatchEvent(new RemoteEntityInvalidatedEvent(namespace, entity));
+    rx.dispatchEvent(new RemoteEntityInvalidatedEvent(namespace, entity));
   };
 
   return {
-    rxdb,
+    rx,
     stores,
     localRepo,
     localAdapter,
@@ -262,7 +262,7 @@ const setup = (
     addEventListener,
     removeEventListener,
     invalidate,
-    repositoryOf: <E extends RecipeEntityCtor>(EntityType: E) => new Repository<E>(rxdb, EntityType)
+    repositoryOf: <E extends RecipeEntityCtor>(EntityType: E) => new Repository<E>(rx, EntityType)
   };
 };
 
@@ -495,12 +495,12 @@ describe('US-023 阶段 A：QueryCache 远端失效上报口', () => {
   describe('公开入口的签名（AC#10 / D8）', () => {
     // AC#10：上报口的参数里没有任何东西能承载行数据
     it('AC#10 上报口只接实体名与命名空间，且派发的事件不带行数据', () => {
-      const database = new RxDB({
+      const database = new AiaoRx({
         dbName: 'us-023-signature',
         entities: [],
         sync: { local: { adapter: 'local' }, type: SyncType.None }
       });
-      const dispatched: RxDBEvent[] = [];
+      const dispatched: AiaoRxEvent[] = [];
       const spy = vi.spyOn(database, 'dispatchEvent').mockImplementation(event => {
         dispatched.push(event);
       });

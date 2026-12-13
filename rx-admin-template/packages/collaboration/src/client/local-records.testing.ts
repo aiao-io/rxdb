@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx, type EntityType } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import type { Records, SchemaManifest, Value } from '../model.js';
 import { assertRecordsFit, schemaModel, type RecordField } from '../schema.js';
@@ -13,7 +13,7 @@ import { assertRecordsFit, schemaModel, type RecordField } from '../schema.js';
  * @returns 记录
  */
 export async function readLocalRecords(
-  database: RxDB,
+  database: AiaoRx,
   entities: readonly EntityType[],
   schema: SchemaManifest
 ): Promise<Records> {
@@ -44,7 +44,7 @@ export async function readLocalRecords(
 }
 
 /** 本机库的一个仓储里用到的部分。 */
-type Repository = ReturnType<RxDB['entityManager']['getRepository']>;
+type Repository = ReturnType<AiaoRx['entityManager']['getRepository']>;
 
 /**
  * 运行时取值换成记录取值：`Date` 写成 `toISOString()` 的 ISO 时刻文本，其余只接受 JSON 原生类型。

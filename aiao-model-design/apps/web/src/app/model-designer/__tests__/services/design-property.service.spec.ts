@@ -17,7 +17,7 @@ vi.mock('@aiao/rx', () => {
     ENTITY_BASE_METADATA_OPTIONS: { properties: [], computedProperties: [], relations: [] },
     __decorateClass: (_d: unknown[], target: unknown) => target,
     TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS: { properties: [], computedProperties: [], relations: [] },
-    RxDB: class {},
+    AiaoRx: class {},
     Entity: () => (target: unknown) => target,
     TreeEntity: () => (target: unknown) => target,
     EntityBase: class {
@@ -73,7 +73,7 @@ vi.mock('../../services/design-entity.service', () => ({
   }
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DesignEntityService } from '../../services/design-entity.service';
 import { DesignIndexService } from '../../services/design-index.service';
 import { DesignPropertyService } from '../../services/design-property.service';
@@ -93,7 +93,7 @@ describe('DesignPropertyService', () => {
         DesignIndexService,
         DesignEntityService,
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: { entityManager: { mutations: mockState.mutationsSpy } }
         }
       ]

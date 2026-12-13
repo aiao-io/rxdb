@@ -2,14 +2,14 @@
  * @packageDocumentation
  * 分支仓库替身。
  *
- * US-025 阶段 C 之后，推拉的资格判定走核心的 `resolvePullIneligibility(rxdb, …)` /
- * `resolvePushIneligibility(rxdb, …)`，它们经 `getCurrentBranch(rxdb)` 真的去查一次
+ * US-025 阶段 C 之后，推拉的资格判定走核心的 `resolvePullIneligibility(rx, …)` /
+ * `resolvePushIneligibility(rx, …)`，它们经 `getCurrentBranch(rx)` 真的去查一次
  * `activated = true` —— 替身再挂在 `SyncManager.getCurrentBranch()` 上已经拦不住了。
  *
  * 热路径必须答得出来：查不到激活分支时 `getCurrentBranch` 会掉进冷路径，开一次事务
  * 并在事务内 `update` / `create`，而各用例的适配器替身普遍没有这两个方法。
  */
-import { RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { vi } from 'vitest';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -27,9 +27,9 @@ const ruleValue = (query: unknown, field: string): unknown => {
   return undefined;
 };
 
-/** 造一个 {@link RxDBBranch} 实例（走原型，字段与真实实体同形） */
-export const makeBranch = (id: string, parentId: string | null = null): RxDBBranch => {
-  const branch = Object.create(RxDBBranch.prototype) as RxDBBranch;
+/** 造一个 {@link AiaoRxBranch} 实例（走原型，字段与真实实体同形） */
+export const makeBranch = (id: string, parentId: string | null = null): AiaoRxBranch => {
+  const branch = Object.create(AiaoRxBranch.prototype) as AiaoRxBranch;
   branch.id = id;
   branch.parentId = parentId;
   branch.activated = true;
@@ -50,7 +50,7 @@ export const makeBranch = (id: string, parentId: string | null = null): RxDBBran
 export const createBranchRepositoryStub = (currentBranchId = 'main', parents?: Record<string, string | null>) => {
   const branchParents = parents ?? { [currentBranchId]: null };
 
-  const find = vi.fn(async (query: unknown): Promise<RxDBBranch[]> => {
+  const find = vi.fn(async (query: unknown): Promise<AiaoRxBranch[]> => {
     if (ruleValue(query, 'activated') === true) {
       return [makeBranch(currentBranchId, branchParents[currentBranchId] ?? null)];
     }

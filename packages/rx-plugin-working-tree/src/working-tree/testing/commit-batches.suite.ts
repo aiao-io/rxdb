@@ -13,7 +13,7 @@
  * @module @aiao/rx-plugin-working-tree/testing
  */
 
-import type { EntityRelationManyToManyMetadata, EntityType, LocalRxDBAdapter, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityRelationManyToManyMetadata, EntityType, LocalAiaoRxAdapter } from '@aiao/rx';
 import { getEntityMetadata, uuid } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,7 @@ interface EncryptionCapable {
   };
 }
 
-const localAdapterOf = (rxdb: RxDB): Promise<LocalRxDBAdapter> => firstValueFrom(rxdb.localAdapter$);
+const localAdapterOf = (rx: AiaoRx): Promise<LocalAiaoRxAdapter> => firstValueFrom(rx.localAdapter$);
 
 /** 任务与标签之间的中间表：主实例的 `SchemaManager` 生成的那个类。 */
 const labelsJunction = (): EntityType => {
@@ -44,8 +44,8 @@ const labelsJunction = (): EntityType => {
 };
 
 /** 工作树当前的三个捕获位与必填的作者、操作 id。 */
-const commitOptionsOf = async (rxdb: RxDB, limit: CommitOptions['limit']): Promise<CommitOptions> => {
-  const status = await rxdb.workingTree.status();
+const commitOptionsOf = async (rx: AiaoRx, limit: CommitOptions['limit']): Promise<CommitOptions> => {
+  const status = await rx.workingTree.status();
   return {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
     expectedHeadRevision: status.headRevision,
@@ -57,11 +57,11 @@ const commitOptionsOf = async (rxdb: RxDB, limit: CommitOptions['limit']): Promi
 };
 
 const save = async <T extends EntityType>(
-  rxdb: RxDB,
+  rx: AiaoRx,
   EntityClass: T,
   fields: Partial<InstanceType<T>>
 ): Promise<InstanceType<T>> => {
-  const entity = rxdb.entityManager.instantiate(EntityClass);
+  const entity = rx.entityManager.instantiate(EntityClass);
   Object.assign(entity, fields);
   await entity.save();
   return entity;
@@ -78,7 +78,7 @@ const unitKey = (unit: { entity: string; entityId: string; operation: string }) 
  */
 export const workingTreeCommitBatchesConformanceSuite = (context: WorktreeConformanceSuiteContext): void => {
   describe(`[${context.name}] 超限拆分：按上限把整棵工作树拆成连续提交`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
     const views: WorktreeView[] = [];
 
     beforeEach(async () => {
@@ -113,7 +113,7 @@ export const workingTreeCommitBatchesConformanceSuite = (context: WorktreeConfor
         ];
       const taskColumn = columnTo(WorktreeConformanceTask);
       const labelColumn = columnTo(WorktreeConformanceLabel);
-      const adapter = await localAdapterOf(view.rxdb);
+      const adapter = await localAdapterOf(view.rx);
       return adapter.transaction(async executor => {
         const tasks = executor.tableRef(view.entityOf(WorktreeConformanceTask));
         const labels = executor.tableRef(view.entityOf(WorktreeConformanceLabel));

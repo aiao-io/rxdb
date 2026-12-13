@@ -2,7 +2,7 @@
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { EntityStaticType, reorderTargetForMove, type HistoryItem, type UUID } from '@aiao/rx';
 import { Task } from '@aiao/rx-test/entities';
-import { injectRxDB, useFindAll } from '@aiao/rx-vue';
+import { injectAiaoRx, useFindAll } from '@aiao/rx-vue';
 import { FixedRowDrag, type FixedRowDragState, type FixedRowDrop } from '@aiao/utils';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { ArrowDown, ArrowUp, GripVertical, History, Pen, Plus, Redo2, Undo2, X } from '@lucide/vue';
@@ -15,7 +15,7 @@ import { useShowHistory } from '../app/composables/useShowHistory';
 
 const ITEM_SIZE = 48;
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const { t } = useI18n();
 const mainContainerRef = ref<HTMLDivElement | null>(null);
 const fullHeaderRef = ref<HTMLDivElement | null>(null);
@@ -38,7 +38,7 @@ const reorderPending = ref(false);
 const reorderError = ref<string | null>(null);
 
 // History - 手动订阅 Observable
-const history = rxdb.versionManager.history(Task);
+const history = rx.versionManager.history(Task);
 const undoCount = ref(0);
 const redoCount = ref(0);
 const histories = ref<HistoryItem[]>([]);
@@ -122,7 +122,7 @@ const dropTodo = async ({ id, ids, fromIndex, toIndex }: FixedRowDrop<UUID>) => 
   reorderError.value = null;
   try {
     const target = reorderTargetForMove(ids, fromIndex, toIndex);
-    if (target) await rxdb.entityManager.getRepository(Task).reorder(id, target);
+    if (target) await rx.entityManager.getRepository(Task).reorder(id, target);
   } catch (error) {
     reorderError.value = error instanceof Error ? error.message : String(error);
   } finally {
@@ -272,10 +272,10 @@ const toggleAllTodos = async () => {
     todo.completed = newCompletedState;
   });
 
-  await rxdb.entityManager.saveMany(todosToUpdate);
+  await rx.entityManager.saveMany(todosToUpdate);
 };
 const clearCompleted = async () => {
-  await rxdb.entityManager.removeMany(completedTodos.value);
+  await rx.entityManager.removeMany(completedTodos.value);
 };
 
 const toggleCompletedSort = () => {
@@ -318,7 +318,7 @@ const addManyTodo = async (total: number) => {
   }
   // 失败也要复位，否则这一档按钮一直禁用、转圈（与 React 的 try / finally、Angular useAction 同口径，错误照常冒泡）
   try {
-    await rxdb.entityManager.saveMany(newTodos);
+    await rx.entityManager.saveMany(newTodos);
   } finally {
     addingCount.value = null;
   }

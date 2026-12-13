@@ -1,10 +1,10 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
 import type { SqliteTransactionExecutor } from '@aiao/rx-adapter-sqlite-core';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -26,19 +26,19 @@ const NODE_BACKFILL_SQL = 'WHERE "id" IN (';
 const PATH_CTE_SQL = 'WITH RECURSIVE paths(';
 
 describe('findPaths 节点回填一致性（GRAPH-008）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let repo: SqliteGraphRepository<typeof Waypoint>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_backfill_' + Math.random().toString(36).substring(7),
       entities: [Waypoint],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     repo = adapter.getRepository(Waypoint);
   });
 
@@ -51,7 +51,7 @@ describe('findPaths 节点回填一致性（GRAPH-008）', () => {
     const a = new Waypoint({ label: 'A' });
     const b = new Waypoint({ label: 'B' });
     const c = new Waypoint({ label: 'C' });
-    await rxdb.entityManager.saveMany([a, b, c]);
+    await rx.entityManager.saveMany([a, b, c]);
     await repo.addEdge(a, b);
     await repo.addEdge(b, c);
     return [a, b, c];

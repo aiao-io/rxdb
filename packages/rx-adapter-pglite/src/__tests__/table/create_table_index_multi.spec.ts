@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../index.js';
+import { AiaoRxAdapterPGlite } from '../../index.js';
 import generate_table_create_sql from '../../table/create_table_sql.js';
 
 describe('create_table_sql - 多个索引 (PGlite)', () => {
@@ -30,7 +30,7 @@ describe('create_table_sql - 多个索引 (PGlite)', () => {
       sortOrder!: string;
     }
 
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `test-multi-idx-${Date.now()}`,
       context: { userId: 'test' },
       entities: [MultiIdx],
@@ -40,17 +40,15 @@ describe('create_table_sql - 多个索引 (PGlite)', () => {
       }
     });
 
-    rxdb
-      .adapter('pglite', async db => {
-        return new RxDBAdapterPGlite(db, { store: 'memory' });
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
+    }).init();
 
-    const adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    const adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
 
     const metadata = getEntityMetadata(MultiIdx);
-    const sql = generate_table_create_sql(adapter as RxDBAdapterPGlite, metadata, WorktreeTableSet.MAIN);
+    const sql = generate_table_create_sql(adapter as AiaoRxAdapterPGlite, metadata, WorktreeTableSet.MAIN);
 
     expect(sql).toContain('CREATE INDEX "idx_MultiIdx_parent_sort"');
     expect(sql).toContain('"parentId"');

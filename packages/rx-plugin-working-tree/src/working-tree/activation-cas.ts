@@ -26,7 +26,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { getEntityMetadata, RxDBError, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rx';
+import { AiaoRxError, getEntityMetadata, sqlIntegerLiteral, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import { activationStateIdOf } from './activation-state.js';
 import { readActiveBranchToken } from './capture-runtime.js';
@@ -137,7 +137,7 @@ const buildActivationAdvance = (tableRef: string, id: string): string => {
  * 无条件推进激活态 revision——每一次真正发生的分支切换都要走这一步（FR-020）。
  *
  * @param executor - **切换事务**的执行器；本函数不自己开事务
- * @throws {@link RxDBError} 单例行不存在（`rowsAffected !== 1`）时
+ * @throws {@link AiaoRxError} 单例行不存在（`rowsAffected !== 1`）时
  *
  * @remarks
  * 与 {@link bumpActivationRevision} 的分工，一句话：**那一支替调用方仲裁，这一支不仲裁。**
@@ -163,7 +163,7 @@ export const advanceActivationRevision = async (executor: TransactionExecutor): 
     buildActivationAdvance(executor.tableRef(WorkingTreeActivationState), id)
   );
   if (rowsAffected === 1) return;
-  throw new RxDBError(
+  throw new AiaoRxError(
     `推进 activation revision 时命中 ${rowsAffected} 行，期望恰好 1 行（激活态行 ${id}）：` +
       '主检出位那一行不在意味着迁移 0004-working-tree-commits 没跑完，可写检出位那一行不在意味着它是 B2.2 之前开的。' +
       '这不是「没什么要推进的」，不能按成功继续——那会让这条分支切换在一个没有代际仲裁位的库上完成。'

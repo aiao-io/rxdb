@@ -1,10 +1,19 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, uuid, WorktreeTableSet } from '@aiao/rx';
+import {
+  AiaoRx,
+  Entity,
+  EntityBase,
+  getEntityMetadata,
+  PropertyType,
+  SyncType,
+  uuid,
+  WorktreeTableSet
+} from '@aiao/rx';
 import { createKeyring, type KeyringRow } from '@aiao/rx-adapter-encrypted';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import generate_entity_insert_sql from '../entity/insert_sql.js';
 import { type EncryptionContext, getEntityObjectFromResult, transformEntityValueToSql } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';
 
 /**
@@ -85,26 +94,26 @@ describe('自定义主键列 + 加密列（PGlite）', () => {
   });
 
   describe('真实 PGlite', () => {
-    let rxdb: RxDB;
+    let rx: AiaoRx;
 
     beforeAll(async () => {
-      rxdb = new RxDB({
+      rx = new AiaoRx({
         dbName: generateDbName(),
         entities: [PgCpkSecret],
         sync: { local: { adapter: 'pglite' }, type: SyncType.None }
       });
-      rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-      const adapter = (await rxdb.connect('pglite')) as RxDBAdapterPGlite;
+      rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+      const adapter = (await rx.connect('pglite')) as AiaoRxAdapterPGlite;
       await adapter.encryption.unlock({ keyBytes: new Uint8Array(32).fill(5), idleTimeoutMs: 0 });
     });
 
     afterAll(async () => {
-      if (rxdb) await rxdb.disconnectAll();
+      if (rx) await rx.disconnectAll();
     });
 
     /** 清掉实体缓存再从库里读：缓存里的实例还带着写入时的明文 */
     const readSecrets = async (): Promise<Array<{ id: string; secret: string | null }>> => {
-      rxdb.entityManager.cleanAllCache();
+      rx.entityManager.cleanAllCache();
       const rows = await firstValueFrom(
         PgCpkSecret.find({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'label', sort: 'asc' }] })
       );
@@ -116,7 +125,7 @@ describe('自定义主键列 + 加密列（PGlite）', () => {
       await single.save();
       const first = Object.assign(new PgCpkSecret(), { label: 'b1', secret: 'secret-b1' });
       const second = Object.assign(new PgCpkSecret(), { label: 'b2', secret: 'secret-b2' });
-      await rxdb.entityManager.saveMany([first, second]);
+      await rx.entityManager.saveMany([first, second]);
 
       expect(await readSecrets()).toEqual([
         { id: single.id, secret: 'secret-a' },

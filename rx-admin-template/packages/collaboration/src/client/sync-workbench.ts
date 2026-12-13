@@ -677,11 +677,11 @@ export class SyncWorkbench {
   }
 
   /**
-   * 当前空间的本机库（ADMIN-US-238）：空间子树把它交给实体页（React 的 `RxDBProvider`、Angular 的注入、Vue 的 `provideRxDB`）。
+   * 当前空间的本机库（ADMIN-US-238）：空间子树把它交给实体页（React 的 `AiaoRxProvider`、Angular 的注入、Vue 的 `provideAiaoRx`）。
    * 还没进空间、首次载入没完成或载入失败时为 undefined；不建立控制器。
    */
-  get spaceDatabase(): TeamDatabase['rxdb'] | undefined {
-    return this.#controller?.teamDatabase()?.rxdb;
+  get spaceDatabase(): TeamDatabase['rx'] | undefined {
+    return this.#controller?.teamDatabase()?.rx;
   }
 
   /**
@@ -1684,7 +1684,7 @@ export class SyncWorkbench {
     const database = controller.teamDatabase();
     if (!database || !controller.workspace || this.#reopening) return;
     const readOnly = controller.schemaDirection() === 'app-newer';
-    if ((database.rxdb.readOnly === true) === readOnly) return;
+    if ((database.rx.readOnly === true) === readOnly) return;
     this.#reopening = true;
     void controller
       .reopenSpace()

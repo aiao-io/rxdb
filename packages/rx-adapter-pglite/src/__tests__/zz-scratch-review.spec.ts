@@ -1,30 +1,28 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 
 describe('scratch review', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `scratch-${Date.now()}`,
       context: { userId: 'u' },
       entities: [Todo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb
-      .adapter('pglite', async db => {
-        adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
-        return adapter;
-      })
-      .init();
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
+      return adapter;
+    }).init();
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb?.disconnectAll();
+    await rx?.disconnectAll();
   });
 
   it('REPRO-1: 外部并发写入不会被卷入他人事务', async () => {
@@ -44,7 +42,7 @@ describe('scratch review', () => {
 
     await startedP;
     // 外部写入没有 executor，必须等待当前事务回滚后独立提交。
-    await rxdb.entityManager.saveMany([outsideTodo]);
+    await rx.entityManager.saveMany([outsideTodo]);
     await txP;
 
     const res = await adapter.internalQuery<{ c: string }>(
@@ -55,7 +53,7 @@ describe('scratch review', () => {
   });
 
   it('REPRO-2: LIKE 通配符未转义', async () => {
-    await rxdb.entityManager.saveMany([
+    await rx.entityManager.saveMany([
       new Todo({ title: '100%off' }),
       new Todo({ title: '100XXoff' }),
       new Todo({ title: 'a_b' }),

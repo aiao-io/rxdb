@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import type { recordOptions } from 'rrweb';
 
@@ -9,7 +9,7 @@ import type { recordOptions } from 'rrweb';
 export const REPLAY_BLOCK_SELECTOR = '[data-rx-replay-block]';
 
 /** 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。 */
-export type RxDBReplayRecordOptions = Pick<
+export type AiaoRxReplayRecordOptions = Pick<
   recordOptions<eventWithTime>,
   | 'maskAllInputs'
   | 'maskInputOptions'
@@ -21,15 +21,15 @@ export type RxDBReplayRecordOptions = Pick<
 >;
 
 /**
- * 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。
+ * 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `AiaoRx`（不要是被录的应用库）。
  *
  * @remarks
  * 每个连接纪元只在第一次需要存储时调用一次。返回的库若尚未 `init()`，插件替它 `init()` 后再 `connect()`。
  */
-export type ReplayRecordingDbFactory = (entities: readonly EntityType[]) => RxDB | Promise<RxDB>;
+export type ReplayRecordingDbFactory = (entities: readonly EntityType[]) => AiaoRx | Promise<AiaoRx>;
 
-/** `rxdb.use(rxDBPluginReplay, options)` 的选项。 */
-export interface RxDBReplayOptions {
+/** `rx.use(aiaoRxPluginReplay, options)` 的选项。 */
+export interface AiaoRxReplayOptions {
   /** 录制库工厂，必填。见 {@link ReplayRecordingDbFactory}。 */
   readonly createRecordingDb: ReplayRecordingDbFactory;
   /** 体积上限，按 `JSON.stringify` 后的 UTF-8 字节计。超限绝不自动删除旧数据。 */
@@ -47,7 +47,7 @@ export interface RxDBReplayOptions {
     readonly maxEvents?: number;
   };
   /** 脱敏 / 屏蔽选项，`maskAllInputs` 默认 `true`。 */
-  readonly record?: RxDBReplayRecordOptions;
+  readonly record?: AiaoRxReplayRecordOptions;
 }
 
 /** 补齐默认值、校验过的选项。 */
@@ -55,7 +55,7 @@ export interface ResolvedReplayOptions {
   readonly createRecordingDb: ReplayRecordingDbFactory;
   readonly limits: { readonly sessionBytes: number; readonly storeBytes: number };
   readonly flush: { readonly intervalMs: number; readonly maxEvents: number };
-  readonly record: RxDBReplayRecordOptions;
+  readonly record: AiaoRxReplayRecordOptions;
 }
 
 const MIB = 1024 * 1024;
@@ -69,14 +69,14 @@ const RECORD_KEYS = [
   'blockSelector',
   'blockClass',
   'ignoreSelector'
-] as const satisfies readonly (keyof RxDBReplayRecordOptions)[];
+] as const satisfies readonly (keyof AiaoRxReplayRecordOptions)[];
 
 const positiveSafeInteger = (field: string, value: number): number => {
   if (Number.isSafeInteger(value) && value > 0) return value;
   throw new RangeError(`[rx-plugin-replay] ${field} must be a positive safe integer, got ${String(value)}`);
 };
 
-const resolveRecordOptions = (record: RxDBReplayRecordOptions = {}): RxDBReplayRecordOptions => {
+const resolveRecordOptions = (record: AiaoRxReplayRecordOptions = {}): AiaoRxReplayRecordOptions => {
   const picked: Record<string, unknown> = {};
   for (const key of RECORD_KEYS) {
     if (record[key] !== undefined) picked[key] = record[key];
@@ -89,12 +89,12 @@ const resolveRecordOptions = (record: RxDBReplayRecordOptions = {}): RxDBReplayR
 };
 
 /**
- * 补齐默认值并校验 {@link RxDBReplayOptions}。
+ * 补齐默认值并校验 {@link AiaoRxReplayOptions}。
  *
  * @throws TypeError 没给选项，或 `createRecordingDb` 不是函数
  * @throws RangeError 上限 / 冲刷参数不是正的安全整数，或 `sessionBytes > storeBytes`
  */
-export const resolveReplayOptions = (options: RxDBReplayOptions | undefined): ResolvedReplayOptions => {
+export const resolveReplayOptions = (options: AiaoRxReplayOptions | undefined): ResolvedReplayOptions => {
   if (typeof options?.createRecordingDb !== 'function') {
     throw new TypeError('[rx-plugin-replay] options.createRecordingDb must be a function');
   }

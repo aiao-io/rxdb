@@ -1,4 +1,4 @@
-import { RxDBMigration } from '@aiao/rx';
+import { AiaoRxMigration } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { bomSqlDialectFor } from '../resolve/bom-sql.js';
 import { loadBomViewFixture, type BomViewFixture } from '../testing/bom-view-fixture.js';
@@ -43,7 +43,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     it('按逻辑行读取使用索引，完整保留序列变化前后的两条真实候选', async () => {
       const adapter = await createBomTestAdapter(backend);
       try {
-        const plan = await readLineCandidates(adapter, await loadBomViewFixture(adapter.rxdb));
+        const plan = await readLineCandidates(adapter, await loadBomViewFixture(adapter.rx));
         expect(plan).toMatch(/Index Scan|Bitmap Index Scan|USING (?:COVERING )?INDEX/);
         expect(plan).toContain('lineId');
       } finally {
@@ -56,14 +56,14 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       let adapter = await createBomTestAdapter(backend, undefined, { dbName, persistent: true });
       let fixture: BomViewFixture;
       try {
-        fixture = await loadBomViewFixture(adapter.rxdb);
+        fixture = await loadBomViewFixture(adapter.rx);
         const indexes = await lineIndexes(adapter);
         expect(indexes.rows).toHaveLength(1);
         const name = String(indexes.rows[0][0]).replaceAll('"', '""');
         await adapter.transaction(async executor => {
           await executor.query(`DROP INDEX ${backend === 'pglite' ? '"bom".' : ''}"${name}"`);
           await executor.query(
-            `DELETE FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${bomSqlDialectFor(backend).placeholder(0)} OR "name" LIKE ${bomSqlDialectFor(backend).placeholder(1)}`,
+            `DELETE FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${bomSqlDialectFor(backend).placeholder(0)} OR "name" LIKE ${bomSqlDialectFor(backend).placeholder(1)}`,
             [migrationName, '__rxdb_bootstrap__%']
           );
         }, false);
@@ -78,13 +78,13 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const migrations = await adapter.transaction(
           executor =>
             executor.query(
-              `SELECT "name" FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${bomSqlDialectFor(backend).placeholder(0)}`,
+              `SELECT "name" FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${bomSqlDialectFor(backend).placeholder(0)}`,
               [migrationName]
             ),
           false
         );
         expect(migrations.rows).toEqual([[migrationName]]);
-        const result = await adapter.rxdb.bom.whereUsed(fixture!.input.context, {
+        const result = await adapter.rx.bom.whereUsed(fixture!.input.context, {
           childItemId: fixture!.ids.items.red
         });
         expect(result.unresolved?.some(group => group.reason === 'unit')).toBe(true);

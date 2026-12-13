@@ -3,7 +3,7 @@
  * 图数据库仓库，提供图遍历和路径查询能力
  */
 
-import { deterministicStringify, EntityType, getEntityMetadata, Repository, RxDB } from '@aiao/rx';
+import { AiaoRx, deterministicStringify, EntityType, getEntityMetadata, Repository } from '@aiao/rx';
 import { firstValueFrom, map, Observable, of, switchMap } from 'rxjs';
 import { GRAPH_QUERY_TYPES } from './constants.js';
 import { createGraphQueryResult } from './graph-query-result.js';
@@ -48,8 +48,8 @@ export class GraphRepository<
     'removeEdge'
   ];
 
-  constructor(rxdb: RxDB, EntityType: T) {
-    super(rxdb, EntityType);
+  constructor(rx: AiaoRx, EntityType: T) {
+    super(rx, EntityType);
     GRAPH_QUERY_TYPES.forEach(type => {
       this.queryManager.registerMergeCreateFn(type, merge_create);
       this.queryManager.registerMergeUpdateFn(type, merge_update);
@@ -177,7 +177,7 @@ export class GraphRepository<
 
   private getEdgeEntityType(): EntityType | undefined {
     const metadata = getEntityMetadata(this.EntityType);
-    return this.rxdb.schemaManager.getEntityType(`${metadata.name}_edges`, metadata.namespace) ?? undefined;
+    return this.rx.schemaManager.getEntityType(`${metadata.name}_edges`, metadata.namespace) ?? undefined;
   }
 
   private createGraphTask<RT>(

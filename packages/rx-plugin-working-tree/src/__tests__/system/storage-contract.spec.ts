@@ -3,11 +3,11 @@
  *
  * @remarks
  * 契约见 `git show f9528e8f:specs/001-working-tree-commits/data-model.md` §3，源头是 spec.md 的两条硬裁决：
- * `WorkingTreeEntry` 独立完整复制，不复用也不只引用 `RxDBChange`；`CommitChangeSet`
+ * `WorkingTreeEntry` 独立完整复制，不复用也不只引用 `AiaoRxChange`；`CommitChangeSet`
  * 复制完整不可变恢复数据。
  *
  * §3 把它们翻译成一条**静态**断言：`rxdb_commit_change_set` 与 `rxdb_working_tree_entry`
- * 的 `relations` 中不得出现 `mappedEntity: 'RxDBChange'`。
+ * 的 `relations` 中不得出现 `mappedEntity: 'AiaoRxChange'`。
  *
  * 为什么门禁必须是静态的：指向 `rxdb_change` 的外键在功能测试里**完全看不出来**——
  * 数据读得出、patch 也对，直到 `cleanupExpired()` 按保留策略删掉那批 change 行为止。
@@ -17,12 +17,12 @@
  * 里，也不能出现在 `foreignKeys` 里（data-model.md §2.7：「无外键约束且只用于诊断」）。
  */
 
-import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rx';
+import { AiaoRxChange, getEntityMetadata, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
 import { WorkingTreeEntry } from '../../working-tree/working-tree-entry.entity.js';
 
-const CHANGE_ENTITY_NAME = getEntityMetadata(RxDBChange).name;
+const CHANGE_ENTITY_NAME = getEntityMetadata(AiaoRxChange).name;
 
 /** §3 点名的两张表——契约只约束这两张，不扩大到全部新表。 */
 const GUARDED: readonly (readonly [string, EntityType])[] = [
@@ -38,7 +38,7 @@ describe('独立完整复制的存储契约', () => {
 
   it.each(GUARDED)('%s 不对 rxdb_change 建外键', (_tableName, EntityClass) => {
     const metadata = getEntityMetadata(EntityClass);
-    const changeTableName = getEntityMetadata(RxDBChange).tableName;
+    const changeTableName = getEntityMetadata(AiaoRxChange).tableName;
     // foreignKeys 是 relations 之外的第二条建约束路径，只堵前者等于没堵。
     // 整表一次序列化，而不是 for 循环里逐条断言：两张表今天的 foreignKeys 都是空的，
     // 循环体零次执行，于是断言写错了（属性名拼错、比对的是另一张表）也照样绿。

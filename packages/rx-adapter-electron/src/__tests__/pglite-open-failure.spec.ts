@@ -4,19 +4,19 @@
  * @remarks
  * AC#6 有三个半句，缺一条都不算过：**错误码可判别**、**不留同名空库**、
  * **不回退到 memory/OPFS/IndexedDB**。第三条在桌面档位下尤其容易违反——
- * `RxDBAdapterElectronPGlite` 继承的 `RxDBAdapterPGlite` 本身是有内存档位的，
+ * `AiaoRxAdapterElectronPGlite` 继承的 `AiaoRxAdapterPGlite` 本身是有内存档位的，
  * 一旦某处补了「打不开就退回 memory」的兜底，用户会拿到一个空库并以为数据丢了。
  *
  * 与 `electron-pglite-host.spec.ts` 分文件是因为那边的 harness 造的是**能起来**的
  * runtime；这里要的恰好相反，混在一起会让两种 harness 在同一个 `afterEach` 上打架。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import type { DesktopHostTransport, DesktopPgliteResponse } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createElectronPgliteHost, type ElectronPgliteHost } from '../pglite-host.js';
+import { AiaoRxAdapterElectronPGlite } from '../pglite/AiaoRxAdapterElectronPGlite.js';
 import { ADAPTER_NAME } from '../pglite/pglite-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';
 
 const OWNER = 7;
 const DATA_DIRECTORY = 'broken-pgdata';
@@ -90,18 +90,18 @@ describe('打不开的 PGlite 数据目录（AC#6）', () => {
       subscribe: () => () => undefined
     };
 
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'broken',
       context: { userId: 'userId' },
       entities: [],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
     });
-    rxdb.adapter(ADAPTER_NAME, async db => new RxDBAdapterElectronPGlite(db, { transport }));
-    const adapter = await rxdb.getAdapter(ADAPTER_NAME);
+    rx.adapter(ADAPTER_NAME, async db => new AiaoRxAdapterElectronPGlite(db, { transport }));
+    const adapter = await rx.getAdapter(ADAPTER_NAME);
 
     await expect(adapter.connect()).rejects.toThrowError(/open_failed/);
     expect(host.openSessionCount).toBe(0);
-    await rxdb.disconnectAll().catch(() => undefined);
+    await rx.disconnectAll().catch(() => undefined);
   });
 
   it('越出应用作用域的目录名在构造期就被拒，一条请求都不发', async () => {
@@ -113,14 +113,14 @@ describe('打不开的 PGlite 数据目录（AC#6）', () => {
       },
       subscribe: () => () => undefined
     };
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'escape',
       context: { userId: 'userId' },
       entities: [],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
     });
 
-    expect(() => new RxDBAdapterElectronPGlite(rxdb, { dataDirectoryName: '../escape', transport })).toThrowError(
+    expect(() => new AiaoRxAdapterElectronPGlite(rx, { dataDirectoryName: '../escape', transport })).toThrowError(
       /invalid_database_name/
     );
     expect(requests).toBe(0);

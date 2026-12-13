@@ -5,7 +5,7 @@
  * `string` / `enum` / `stringArray`；若外部未类型化元数据带入非法组合
  * 则抛错。同时抽取实际会进入 FTS5 的字段计划概览，供 installer 消费。
  *
- * **纯函数**：不访问 RxDB runtime，不执行任何 SQL。
+ * **纯函数**：不访问 AiaoRx runtime，不执行任何 SQL。
  *
  * @packageDocumentation
  */

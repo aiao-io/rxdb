@@ -63,7 +63,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import type { WorkingTreePatchCodecContext, WorkingTreePatchTarget } from '../working-tree/working-tree-patch-codec.js';
 import {
   UnknownWorkingTreePatchEntityError,
@@ -139,7 +139,7 @@ export type CommitChangeSetRow = Pick<
  * 没有对应的 {@link CommitErrorCode}：那张码表由 `commit-error-codes.spec.ts` 钉成
  * 「恰好八条，不多不少」，而本错误是写入前的入参校验，不是调用方需要分支处理的库状态。
  */
-export class CommitEncryptedAtRestError extends RxDBError {
+export class CommitEncryptedAtRestError extends AiaoRxError {
   /**
    * 只由本文件的 `assertColumnEncryptedAtRest` 在逐列扫描时构造。
    *

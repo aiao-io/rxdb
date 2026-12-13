@@ -56,7 +56,7 @@ function harness() {
     }
   } as unknown as SyncWorkbench;
   const plugins = { search: 1 };
-  const rxdb = {
+  const rx = {
     config: { entities: assetEntities, dbName: 'team-db' },
     getPlugins: (name: string) => (name === 'search' ? Array.from({ length: plugins.search }) : []),
     search: vi.fn(() => ({
@@ -78,7 +78,7 @@ function harness() {
     }
   };
   const controllerState = {
-    database: undefined as { rxdb: typeof rxdb; search: TeamSearchStatus } | undefined,
+    database: undefined as { rx: typeof rx; search: TeamSearchStatus } | undefined,
     grants: { status: 'known', permissions: ['read', 'review'] } as SpaceGrants,
     snapshot: { prs: [pr('a', 'other'), pr('b', 'me'), pr('c', 'other', 'merged')] } as { prs: PullRequest[] } | null,
     // 待我审核取变更请求收件箱（ADMIN-US-265）
@@ -117,7 +117,7 @@ function harness() {
   });
   const kernel = () => kernelListeners.forEach(listener => listener());
   const open = (search: TeamSearchStatus = { state: 'ready' }) => {
-    controllerState.database = { rxdb, search };
+    controllerState.database = { rx, search };
     controller.dispatchEvent(new Event('change'));
   };
   const settingsChanged = () => settingListeners.forEach(listener => listener());
@@ -128,7 +128,7 @@ function harness() {
     controller,
     kernel,
     open,
-    rxdb,
+    rx,
     plugins,
     counted,
     navigate,
@@ -160,10 +160,10 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     const h = harness();
     h.open();
     h.pages.search();
-    expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
+    expect(h.rx.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
     h.settings.pageSize = 5;
     h.settingsChanged();
-    expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 5 }));
+    expect(h.rx.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 5 }));
   });
 
   it('在主干上写「主干」；切换分支（位置变了）重新订阅计数，位置没变不重订', () => {
@@ -202,7 +202,7 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     expect(node.querySelector('[data-testid="search-opening"]')).not.toBeNull();
     h.open();
     expect(node.querySelector('[data-testid="search-opening"]')).toBeNull();
-    expect(h.rxdb.search).toHaveBeenCalledTimes(1);
+    expect(h.rx.search).toHaveBeenCalledTimes(1);
     h.open({ state: 'unavailable', reason: 'backfill failed' });
     expect(node.querySelector('[data-testid="search-unavailable"]')?.textContent).toContain('backfill failed');
     node.querySelector<HTMLButtonElement>('[data-testid="search-retry"]')!.click();

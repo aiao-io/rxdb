@@ -1,26 +1,26 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { I18nRuntimeSmokeResult } from '@aiao/rx-i18n/testing';
 import type { BackupProbeDatabase, BackupProbeMode, BackupProbeResult } from './backup-probe';
 import type { DevToolsProbeResult } from './devtools-probe';
-import type { RxDBConnectionStateWriter } from './rx-connection-state';
+import type { AiaoRxConnectionStateWriter } from './rx-connection-state';
 import type { LaunchRecordDatabase } from './services/desktop-launch.service';
 import type { SelfCheckOutcome } from './services/selfcheck-reporter';
 import type { StorageProbeResult, StorageProbeSurface } from './storage-probe';
 import type { WebviewFetchSurface, WebviewProbeResult } from './webview-probe';
 
 /**
- * {@link startLocalDatabase} 用得到的那一小块 RxDB 表面：连接、写启动记录，以及文件存储。
+ * {@link startLocalDatabase} 用得到的那一小块 AiaoRx 表面：连接、写启动记录，以及文件存储。
  *
  * @remarks
  * TAURI-07：`record()` 收的就是这里 `openDatabase()` 交出来的**同一个**实例。
- * 让记录者自己去 `inject(RxDB)` 的话，它会在 `provideRxDB` 的异步 source 就绪之前
+ * 让记录者自己去 `inject(AiaoRx)` 的话，它会在 `provideAiaoRx` 的异步 source 就绪之前
  * 就被构造 —— 抛在 initializer 的第一行之前，整条启动链一句都不会跑。
  *
- * US-505：`storage` 写成窄接口而不是 `Pick<RxDB, 'storage'>`。后者要靠 storage 插件的
+ * US-505：`storage` 写成窄接口而不是 `Pick<AiaoRx, 'storage'>`。后者要靠 storage 插件的
  * 模块增强被编进同一个 program 才成立 —— 那是一条随文件增删而变的隐式依赖，
- * 断了的表现是这里突然报「RxDB 上没有 storage」，而与本模块毫无关系。
+ * 断了的表现是这里突然报「AiaoRx 上没有 storage」，而与本模块毫无关系。
  */
-export type LocalDatabase = Pick<RxDB, 'connect'> &
+export type LocalDatabase = Pick<AiaoRx, 'connect'> &
   BackupProbeDatabase &
   LaunchRecordDatabase & {
     /** 连接期间的文件存储服务，两条探针合起来只用得到它的四个方法。 */
@@ -30,9 +30,9 @@ export type LocalDatabase = Pick<RxDB, 'connect'> &
 /**
  * 建立本地适配器连接。**失败不向上抛。**
  *
- * @param database - RxDB 实例
+ * @param database - AiaoRx 实例
  * @param state - 承接失败的应用内状态
- * @param adapterName - 要连的本地适配器名，必须与 `provideRxDB` 用的工厂来自同一次
+ * @param adapterName - 要连的本地适配器名，必须与 `provideAiaoRx` 用的工厂来自同一次
  *   `selectLocalBackend` 判定（US-210）
  *
  * @remarks
@@ -47,9 +47,9 @@ export type LocalDatabase = Pick<RxDB, 'connect'> &
  * 所以连接失败必须降级成**应用内状态**：bootstrap 照常完成，页面渲染出来，
  * 诊断面板第一次真正可达。
  */
-export const connectRxDB = async (
-  database: Pick<RxDB, 'connect'>,
-  state: RxDBConnectionStateWriter,
+export const connectAiaoRx = async (
+  database: Pick<AiaoRx, 'connect'>,
+  state: AiaoRxConnectionStateWriter,
   adapterName: string
 ): Promise<void> => {
   try {
@@ -62,12 +62,12 @@ export const connectRxDB = async (
 /** {@link startLocalDatabase} 的协作方，全部以最小接口给出以便单测。 */
 export interface LocalDatabaseStartup {
   /**
-   * 取到 RxDB 实例。
+   * 取到 AiaoRx 实例。
    *
    * @remarks
    * US-207 E11 起建库本身是**异步**的（选中的后端经由动态 `import()` 加载），所以这里收的
    * 是一只手而不是一个现成实例。`app.config.ts` 传的是 `localDatabase` —— 那个函数把建库
-   * Promise 记住了，与 `provideRxDB` 等的是同一条链，因此两个并发的 initializer 不会
+   * Promise 记住了，与 `provideAiaoRx` 等的是同一条链，因此两个并发的 initializer 不会
    * 各建一个实例。
    *
    * 允许 reject：建库失败与连接失败在这里是同一类事（用户看到的都是「用不了」），
@@ -75,7 +75,7 @@ export interface LocalDatabaseStartup {
    */
   readonly openDatabase: () => Promise<LocalDatabase>;
   /** 连接状态：既要写失败，也要读回来判断连接到底成没成。 */
-  readonly state: RxDBConnectionStateWriter & { readonly $error: () => unknown };
+  readonly state: AiaoRxConnectionStateWriter & { readonly $error: () => unknown };
   /**
    * 启动次数记录者。
    *
@@ -169,17 +169,17 @@ const attempt = async <T>(startup: LocalDatabaseStartup, run: () => Promise<T>):
  *
  * US-207 E11 起建库是异步的（后端实现走动态 `import()`），于是它多了一种**新的**失败方式：
  * chunk 取不回来。让它顺着 initializer 抛上去就退回了 TAURI-01 的白屏 —— 而这一次连
- * `RxDBConnectionState` 都还没被写过，诊断面板里连个原因都没有。
+ * `AiaoRxConnectionState` 都还没被写过，诊断面板里连个原因都没有。
  *
  * # 为什么失败方向也要上报
  *
- * {@link connectRxDB} 把失败吞进 `RxDBConnectionState`（否则 bootstrap 中止、诊断面板
+ * {@link connectAiaoRx} 把失败吞进 `AiaoRxConnectionState`（否则 bootstrap 中止、诊断面板
  * 永远到不了，见上）。若这里只在成功时上报，一次连接失败在 CI 上的表现就是 60s 看门狗超时 ——
  * 报告里写着「renderer 从没上报」，而真正的原因（比如 OPFS 不可用）一个字都不会出现。
  * 读回 `$error` 再显式报一次 `failed`，拿到的才是根因。
  */
 export const startLocalDatabase = async (startup: LocalDatabaseStartup): Promise<void> => {
-  // 建库失败时 `inject(RxDB)` 之后也会抛同一个错，但那要等到有人去注入；
+  // 建库失败时 `inject(AiaoRx)` 之后也会抛同一个错，但那要等到有人去注入；
   // 状态与报告都得在**这一刻**就说明白，否则自检那条路径只剩看门狗超时。
   const database = await attempt(startup, startup.openDatabase);
   if (database === FAILED) return;
@@ -195,7 +195,7 @@ export const startLocalDatabase = async (startup: LocalDatabaseStartup): Promise
     backup = restored;
   }
 
-  await connectRxDB(database, startup.state, startup.adapterName);
+  await connectAiaoRx(database, startup.state, startup.adapterName);
   const connectionError = startup.state.$error();
   if (connectionError !== null) {
     await startup.report({ status: 'failed', message: describeError(connectionError) });

@@ -2,7 +2,7 @@
  * @fileoverview CHECK 违约错误的识别与归一化。
  *
  * 适配器的写入路径（仓储 create/update、批量 mutations、同步分支重放）在抛出原始
- * 数据库错误后，用本模块把它归一成 {@link RxDBCheckViolationError}。识别口径与
+ * 数据库错误后，用本模块把它归一成 {@link AiaoRxCheckViolationError}。识别口径与
  * {@link isUniqueConstraintViolation} 一致的双重识别：PostgreSQL 的 SQLSTATE `23514`
  * 优先，再回退到消息文本 `violates check constraint "…"`（worker 模式 / 错误再包装
  * 会丢 SQLSTATE）；SQLite 各绑定（wa-sqlite / sqlite-wasm / sqliteai / node / rusqlite）
@@ -11,13 +11,13 @@
  *
  * 只有 `ck_` 起头的约束名且能反查到实体元数据声明时才归一：内置的匿名 CHECK
  * （enum / JSON_VALID / boolean 0-1）与直连 SQL 自建的约束保持原始错误原样上抛，
- * 不改变既有行为。归一后的错误按仓库 `cause` 惯例（见 {@link RxDBPartialSyncError}）
+ * 不改变既有行为。归一后的错误按仓库 `cause` 惯例（见 {@link AiaoRxPartialSyncError}）
  * 挂原始错误。
  */
 
+import { AiaoRxCheckViolationError } from '../AiaoRxError.js';
 import { CHECK_NAME_PREFIX, findCheckByConstraintName, referencedCheckFields } from '../entity/check-constraint.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { RxDBCheckViolationError } from '../RxDBError.js';
 
 const errorMessageOf = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
 
@@ -68,7 +68,7 @@ export const declaredCheckViolationOf = (cause: unknown, metadata: EntityMetadat
 };
 
 /**
- * 把 CHECK 违约的原始错误归一成 {@link RxDBCheckViolationError}。
+ * 把 CHECK 违约的原始错误归一成 {@link AiaoRxCheckViolationError}。
  *
  * @param cause - 适配器抛出的原始错误；不是本实体声明的 CHECK 违约时原样返回
  * @param metadata - 写入实体的元数据
@@ -106,5 +106,5 @@ export const toCheckViolationErrorForRows = (
         value: row[field]
       }))
   );
-  return new RxDBCheckViolationError(metadata.name, constraintName, conflicts, cause);
+  return new AiaoRxCheckViolationError(metadata.name, constraintName, conflicts, cause);
 };

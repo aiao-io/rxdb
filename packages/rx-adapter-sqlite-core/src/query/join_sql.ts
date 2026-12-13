@@ -10,8 +10,8 @@ import {
   RelationKind,
   RuleGroup
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
-import { get_primary_key_column, quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteError, get_primary_key_column, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import {
   format_qualified_identifier,
@@ -54,7 +54,7 @@ export const get_or_create_relation_alias = (context: JoinContext, relationKey: 
 };
 
 export const try_resolve_relation_path = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   entityMetadata: EntityMetadata,
   parts: string[],
   cut: number
@@ -69,7 +69,7 @@ export const try_resolve_relation_path = (
     }
     const rel = metaWalker.relationMap.get(relName)!;
     relPairs.push({ metadata: metaWalker, relation: rel });
-    metaWalker = adapter.rxdb.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
+    metaWalker = adapter.rx.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
   }
 
   return { metaWalker, relPairs };
@@ -84,7 +84,7 @@ export const try_resolve_relation_path = (
  * 详见 query_sql.ts 中 `_try_process_top_level_flatmap` 的文档说明。
  */
 export const try_process_relation_flatmap = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   strValue: string,
@@ -131,11 +131,11 @@ export const try_process_relation_flatmap = (
  *   自引用时才回退到本实体，避免误把本表当作 JOIN 目标表。
  */
 const _resolve_mapped_relation = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   relation: EntityRelationMetadata
 ): { metadata: EntityMetadata; relation: EntityRelationMetadata } | undefined => {
-  const mapped = adapter.rxdb.schemaManager.findMappedRelation(metadata, relation);
+  const mapped = adapter.rx.schemaManager.findMappedRelation(metadata, relation);
   if (mapped) return mapped;
 
   if (relation.kind === RelationKind.ONE_TO_MANY || relation.kind === RelationKind.MANY_TO_MANY) {
@@ -144,7 +144,7 @@ const _resolve_mapped_relation = (
   }
 
   const mappedNamespace = relation.mappedNamespace ?? metadata.namespace;
-  const targetMetadata = adapter.rxdb.schemaManager.getEntityMetadata(relation.mappedEntity, mappedNamespace);
+  const targetMetadata = adapter.rx.schemaManager.getEntityMetadata(relation.mappedEntity, mappedNamespace);
   if (targetMetadata) return { metadata: targetMetadata, relation };
   if (relation.mappedEntity === metadata.name && mappedNamespace === metadata.namespace) {
     return { metadata, relation };
@@ -156,14 +156,14 @@ const _resolve_mapped_relation = (
  * 处理关系字段的 JOIN
  */
 export const process_relation_joins = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   relations: RelationPair[],
   joinTableName: string
 ): void => {
   relations.forEach(({ metadata, relation }, index) => {
     const mappedRelation = _resolve_mapped_relation(adapter, metadata, relation);
-    if (!mappedRelation) throw new RxDBAdapterSqliteError('mappedRelation not found');
+    if (!mappedRelation) throw new AiaoRxAdapterSqliteError('mappedRelation not found');
 
     const relationKey = get_relation_key(relations, joinTableName, relation);
     const uniqueAlias = get_or_create_relation_alias(context, relationKey);
@@ -267,7 +267,7 @@ const _handle_to_one_join = (
  * 处理 MANY_TO_MANY 关系的 JOIN
  */
 const _handle_many_to_many_join = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   mappedRelation: { metadata: EntityMetadata; relation: EntityRelationManyToManyMetadata },
   uniqueAlias: string,
@@ -409,7 +409,7 @@ const _try_process_top_level_flatmap = (
  * 处理带点号的字段（关系字段或 keyValue）
  */
 const _process_dotted_field = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   strValue: string,
@@ -419,7 +419,7 @@ const _process_dotted_field = (
 
   // 尝试解析为关系路径
   try {
-    const result = adapter.rxdb.schemaManager.getFieldRelations(entityMetadata, strValue);
+    const result = adapter.rx.schemaManager.getFieldRelations(entityMetadata, strValue);
 
     // 如果是外键，直接查询当前表
     if (result.isForeignKey) {
@@ -455,7 +455,7 @@ const _process_dotted_field = (
  * 规划单个 `field` 持有者（规则或排序项）上的点号路径
  */
 const _plan_field = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   holder: Record<string, unknown>
@@ -477,7 +477,7 @@ const _plan_field = (
  * 子查询的 JOIN 由 `build_rule` 在编译 EXISTS 时自行规划（SQLC-010）。
  */
 const _plan_rule_group_fields = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   ruleGroup: RuleGroup
@@ -510,7 +510,7 @@ const _plan_rule_group_fields = (
  * @returns JOIN SQL、字段别名映射，以及外键归一化后的 orderBy
  */
 export const build_rule_group_join = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   entityMetadata: EntityMetadata,
   ruleGroup: RuleGroup,
   orderBy?: OrderBy[],

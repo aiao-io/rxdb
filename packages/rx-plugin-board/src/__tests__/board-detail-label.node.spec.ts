@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -17,16 +17,16 @@ import { matchAll, readFirst, whereEq } from '../query.js';
  * 快照复核拒绝与标签级联的服务层语义。
  */
 describe('BoardDetailService / BoardLabelService（US-536）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let details: BoardDetailService;
   let labels: BoardLabelService;
   let deletes: BoardDeleteService;
   let ctx: { boardId: UUID | null; restoring: boolean };
 
-  const taskRepo = () => rxdb.entityManager.getRepository(Task);
-  const labelRepo = () => rxdb.entityManager.getRepository(BoardLabel);
-  const linkRepo = () => rxdb.entityManager.getRepository(TaskLabel);
+  const taskRepo = () => rx.entityManager.getRepository(Task);
+  const labelRepo = () => rx.entityManager.getRepository(BoardLabel);
+  const linkRepo = () => rx.entityManager.getRepository(TaskLabel);
 
   const taskOf = async (id: UUID) => (await readFirst(taskRepo().find({ where: whereEq('id', id) })))[0];
   const linksOf = (taskId: UUID) => readFirst(linkRepo().find({ where: whereEq('taskId', taskId) }));
@@ -51,23 +51,23 @@ describe('BoardDetailService / BoardLabelService（US-536）', () => {
   });
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-detail-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
-    details = new BoardDetailService(rxdb, () => ctx);
-    labels = new BoardLabelService(rxdb, () => ctx);
-    deletes = new BoardDeleteService(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
+    details = new BoardDetailService(rx, () => ctx);
+    labels = new BoardLabelService(rx, () => ctx);
+    deletes = new BoardDeleteService(rx, () => ctx);
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const seedTask = async () => {
@@ -213,7 +213,7 @@ describe('BoardDetailService / BoardLabelService（US-536）', () => {
     const snap3 = await details.openSnapshot(task.id);
     await details.saveTaskDraft(task.id, snap3, draftFrom(snap3, { dueDate: '2026-12-02' }));
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     await history.undo();
     expect((await taskOf(task.id)).dueDate).toBe('2026-12-01');
     expect((await linksOf(task.id)).map(link => link.labelId)).toContain(l2.id);
@@ -260,7 +260,7 @@ describe('BoardDetailService / BoardLabelService（US-536）', () => {
     ctx.boardId = otherBoard.id;
     const foreignLabel = await labels.createLabel({ name: '异板标签', color: '#e11d48' });
     ctx.boardId = (
-      await readFirst(rxdb.entityManager.getRepository(Board).find({ where: whereEq('title', '板') }))
+      await readFirst(rx.entityManager.getRepository(Board).find({ where: whereEq('title', '板') }))
     )[0].id;
 
     await expect(
@@ -375,7 +375,7 @@ describe('BoardDetailService / BoardLabelService（US-536）', () => {
       expect(saved.dueDate).toBe('2026-12-01');
       expect((await linksOf(task.id)).map(link => link.labelId)).toEqual([label.id]);
 
-      const history = rxdb.versionManager.history();
+      const history = rx.versionManager.history();
       await history.undo();
       expect(await linksOf(task.id)).toHaveLength(0);
       expect((await taskOf(task.id)).dueDate).toBe('2026-12-01');
@@ -449,14 +449,14 @@ describe('BoardDetailService / BoardLabelService（US-536）', () => {
   });
 
   async function firstUndoCount(): Promise<number> {
-    return firstValueFrom(rxdb.versionManager.history().undoCount$);
+    return firstValueFrom(rx.versionManager.history().undoCount$);
   }
 
   /** 轮询等待 redo 栈达到期望数量（失效经 detached 事件任务异步落定）。 */
   async function waitForRedoCount(expected: number, timeoutMs = 3000): Promise<void> {
     const start = Date.now();
     for (;;) {
-      if ((await firstValueFrom(rxdb.versionManager.history().redoCount$)) === expected) return;
+      if ((await firstValueFrom(rx.versionManager.history().redoCount$)) === expected) return;
       if (Date.now() - start > timeoutMs) throw new Error(`redo 栈未在 ${timeoutMs}ms 内达到 ${expected}`);
       await new Promise(resolve => setTimeout(resolve, 20));
     }

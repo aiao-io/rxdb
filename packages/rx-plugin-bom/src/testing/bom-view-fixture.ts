@@ -1,4 +1,4 @@
-import type { EntityType, RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, EntityType, UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import {
   BomConfigChar,
@@ -144,7 +144,7 @@ const createIds = (): BomViewFixtureIds => ({
 });
 
 const entity = <T extends EntityType>(
-  db: RxDB,
+  db: AiaoRx,
   Entity: T,
   key: string,
   data: Partial<InstanceType<T>>
@@ -323,7 +323,7 @@ const buildHeaders = (ids: BomViewFixtureIds): HistoryHeaderInput[] => {
   ];
 };
 
-const loadConfig = async (db: RxDB): Promise<void> => {
+const loadConfig = async (db: AiaoRx): Promise<void> => {
   await entity(db, BomConfigChar, 'char:color', { orgId: 'bom-view-org', code: 'COLOR' }).save();
   for (const color of ['red', 'blue']) {
     await entity(db, BomConfigCharValue, `char-value:${color}`, { charId: id('char:color'), value: color }).save();
@@ -335,7 +335,7 @@ const loadConfig = async (db: RxDB): Promise<void> => {
   }
 };
 
-const loadDraft = async (db: RxDB, ids: BomViewFixtureIds): Promise<void> => {
+const loadDraft = async (db: AiaoRx, ids: BomViewFixtureIds): Promise<void> => {
   await entity(db, BomRouting, 'routing:draft', {
     parentRevisionId: ids.revisions.draft,
     bomType: 'ebom',
@@ -366,7 +366,7 @@ const loadDraft = async (db: RxDB, ids: BomViewFixtureIds): Promise<void> => {
   await entity(db, BomLine, 'line:draft:cycle', { headerId: ids.headers.draft, lineNo: 30 }).save();
 };
 
-const loadPendingEcn = async (db: RxDB, ids: BomViewFixtureIds): Promise<BomEcn> => {
+const loadPendingEcn = async (db: AiaoRx, ids: BomViewFixtureIds): Promise<BomEcn> => {
   const ecn = entity(db, BomEcn, 'ecn:pending', { ecnNo: 'BOM-VIEW-PENDING', effectiveDate: at('evaluation') });
   await ecn.save();
   await entity(db, BomLine, 'line:pending', {
@@ -384,7 +384,7 @@ const loadPendingEcn = async (db: RxDB, ids: BomViewFixtureIds): Promise<BomEcn>
   return ecn;
 };
 
-const createActions = (db: RxDB, ids: BomViewFixtureIds, pending: BomEcn): BomViewFixtureActions => ({
+const createActions = (db: AiaoRx, ids: BomViewFixtureIds, pending: BomEcn): BomViewFixtureActions => ({
   async createDraftOccurrence(options = {}) {
     const occurrence = entity(db, BomLineOccurrence, 'occurrence:draftCreated', {
       lineId: id('line:draft:new'),
@@ -480,7 +480,7 @@ const createActions = (db: RxDB, ids: BomViewFixtureIds, pending: BomEcn): BomVi
  * @param db - 已安装 BOM 插件并连接本地适配器的独立数据库
  * @returns 多重边、共享路径、草稿、候选与依赖变更所需输入和标识符
  */
-export const loadBomViewFixture = async (db: RxDB): Promise<BomViewFixture> => {
+export const loadBomViewFixture = async (db: AiaoRx): Promise<BomViewFixture> => {
   const ids = createIds();
   for (const key of ITEM_KEYS) {
     await entity(db, BomItem, `item:${key}`, {

@@ -421,7 +421,7 @@ test('evidenceSymbols 只取正文里的符号名，链接文字与 URL 里的�
     '- [:234](../../../packages/x/src/plugin.ts#L234) 构造期 assertSupportedAdapter() 校验**配置**里的适配器名'
   );
   assert.deepEqual([...symbols], ['assertSupportedAdapter']);
-  assert.deepEqual([...evidenceSymbols('（[RxDB.ts:432-434](../x.ts#L432-L434)）：')], []);
+  assert.deepEqual([...evidenceSymbols('（[AiaoRx.ts:432-434](../x.ts#L432-L434)）：')], []);
   // 语言关键字与三字以内的短词不作证据：`this` 被剔除，`init` 留着（弱证据只会让判定更保守）
   assert.deepEqual([...evidenceSymbols('this.schemaManager.init();')], ['schemaManager', 'init']);
   // 但链接文字**本身就是反引号符号名**时它是 CONVENTIONS 优先级 1 的正体，必须留下

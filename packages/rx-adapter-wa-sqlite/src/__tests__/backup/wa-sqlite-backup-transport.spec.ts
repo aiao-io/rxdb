@@ -2,19 +2,19 @@
  * US-217 阶段 B：备份矩阵只交付了主线程连接，Worker / SharedWorker 传输在备份、恢复、清理入口都直接拒绝，
  * 且不碰输出流与归档源。
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterWaSqlite } from '../../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../../AiaoRxAdapterSqlite.js';
 import type { WaSqliteOptions } from '../../sqlite.interface.js';
 
-const createAdapter = (options: Partial<WaSqliteOptions>): RxDBAdapterWaSqlite => {
-  const rxdb = new RxDB({
+const createAdapter = (options: Partial<WaSqliteOptions>): AiaoRxAdapterWaSqlite => {
+  const rx = new AiaoRx({
     dbName: `backup-transport-${crypto.randomUUID()}`,
     context: { userId: 'backup-user' },
     entities: [],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  return new RxDBAdapterWaSqlite(rxdb, { vfs: 'IDBBatchAtomicVFS', ...options });
+  return new AiaoRxAdapterWaSqlite(rx, { vfs: 'IDBBatchAtomicVFS', ...options });
 };
 
 const TRANSPORTS = [

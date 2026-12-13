@@ -1,4 +1,4 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 
 /**
  * {@link SortOrderError} 的分类
@@ -32,7 +32,7 @@ export type SortOrderErrorReason =
  * @example
  * ```typescript
  * try {
- *   await rxdb.entityManager.getRepository(Category).reorder(id, { prevId, nextId });
+ *   await rx.entityManager.getRepository(Category).reorder(id, { prevId, nextId });
  * } catch (error) {
  *   if (error instanceof SortOrderError && error.reason === 'staleTarget') {
  *     refresh();
@@ -42,7 +42,7 @@ export type SortOrderErrorReason =
  * }
  * ```
  */
-export class SortOrderError extends RxDBError {
+export class SortOrderError extends AiaoRxError {
   constructor(
     /** 实体名（元数据里的 `name`） */
     readonly entity: string,

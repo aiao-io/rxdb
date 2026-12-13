@@ -20,7 +20,7 @@ export const DEMO_RLS_CHECK: SupabaseRlsCheckOptions = {
       schema: 'public',
       table: getEntityMetadata(entity).tableName
     })),
-    // 中间表由 RxDB 在 init() 时生成，这里还没有它的实体类，按表名查
+    // 中间表由 AiaoRx 在 init() 时生成，这里还没有它的实体类，按表名查
     { schema: 'public', table: ORDER_ITEM_CATEGORY_JUNCTION }
   ]
 };

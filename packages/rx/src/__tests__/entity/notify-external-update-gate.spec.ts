@@ -18,21 +18,21 @@
  *    `notifyExternalUpdate()` 今天在从未连库的实例上也能调（它只派发事件），取钩子那条路
  *    若经 `localAdapterSync` 去拿域，就会给这些调用方凭空加一个「未连接」异常。
  *
- * 用 stub 而不是真 `RxDB`：`EntityManager` 的构造函数只调 `rxdb.repository()`，
- * `notifyExternalUpdate()` 只用 `rxdb.dispatchEvent()`、`rxdb.workingTreeCaptureHook` 与给事件打表集标记的
- * `rxdb.worktreeTableSet`（US-314 B2.3）。
+ * 用 stub 而不是真 `AiaoRx`：`EntityManager` 的构造函数只调 `rx.repository()`，
+ * `notifyExternalUpdate()` 只用 `rx.dispatchEvent()`、`rx.workingTreeCaptureHook` 与给事件打表集标记的
+ * `rx.worktreeTableSet`（US-314 B2.3）。
  * 真库要先备适配器、建表、连接，那一串与本文件要钉的行为无关，还会把第 3 条里
  * 「未连接时不该抛」变成不可能构造的场景。
  */
 
 import { describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import type { WorkingTreeCaptureHook } from '../../capture/capture-interceptor.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { EntityManager } from '../../entity/entity-manager.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { RxDBEvent } from '../../rx-events.js';
-import type { RxDB } from '../../RxDB.js';
+import type { AiaoRxEvent } from '../../rx-events.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 /** 业务实体：钩子在场时，它的身份必须被原样交到转交门上。 */
@@ -79,7 +79,7 @@ interface HandoffCall {
 class GateRejected extends Error {}
 
 /**
- * 造一个只够 `notifyExternalUpdate()` 跑起来的 `RxDB` 替身。
+ * 造一个只够 `notifyExternalUpdate()` 跑起来的 `AiaoRx` 替身。
  *
  * @param verdict - 转交门的结论：`pass` 调用通知体，`reject` 当场抛
  * @returns 实体管理器、派发出去的事件清单，以及转交门收到的调用清单
@@ -90,8 +90,8 @@ class GateRejected extends Error {}
  */
 const managerWith = (
   verdict: 'pass' | 'reject' | 'no-hook'
-): { manager: EntityManager; events: RxDBEvent[]; handoffs: HandoffCall[] } => {
-  const events: RxDBEvent[] = [];
+): { manager: EntityManager; events: AiaoRxEvent[]; handoffs: HandoffCall[] } => {
+  const events: AiaoRxEvent[] = [];
   const handoffs: HandoffCall[] = [];
   const hook: WorkingTreeCaptureHook | undefined =
     verdict === 'no-hook' ? undefined : (
@@ -107,9 +107,9 @@ const managerWith = (
     repository: () => stub,
     workingTreeCaptureHook: hook,
     worktreeTableSet: WorktreeTableSet.MAIN,
-    dispatchEvent: (event: RxDBEvent) => void events.push(event)
+    dispatchEvent: (event: AiaoRxEvent) => void events.push(event)
   };
-  return { manager: new EntityManager(stub as unknown as RxDB), events, handoffs };
+  return { manager: new EntityManager(stub as unknown as AiaoRx), events, handoffs };
 };
 
 describe('notifyExternalUpdate() 经转交门 2 出去（写入口语义矩阵行 11）', () => {
@@ -152,16 +152,16 @@ describe('notifyExternalUpdate() 经转交门 2 出去（写入口语义矩阵�
 
   it('本地适配器未连接 / 未配置时照常派发，不抛「未连接」', () => {
     // 取钩子的那条路必须容忍「没有本地适配器」，否则这个方法会在从未连库的实例上开始抛错。
-    const events: RxDBEvent[] = [];
+    const events: AiaoRxEvent[] = [];
     const stub = {
       repository: () => stub,
       get workingTreeCaptureHook(): WorkingTreeCaptureHook | undefined {
         return undefined;
       },
       worktreeTableSet: WorktreeTableSet.MAIN,
-      dispatchEvent: (event: RxDBEvent) => void events.push(event)
+      dispatchEvent: (event: AiaoRxEvent) => void events.push(event)
     };
-    const manager = new EntityManager(stub as unknown as RxDB);
+    const manager = new EntityManager(stub as unknown as AiaoRx);
 
     expect(() => manager.notifyExternalUpdate(NotifyGateNote, NOTE_ID, { title: '外部改的' })).not.toThrow();
     expect(events).toHaveLength(1);

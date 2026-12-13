@@ -4,15 +4,15 @@
  * 覆盖 create 模式草稿实体生命周期（内存草稿 → 校验拦截 → 保存才落库）、
  * DIALOG_DATA 语境（fixedFormData 只读合并、delegateSave、creationChain 循环创建阻断）、
  * 关系 tabs（buildDetailTabs / selectTab 校验 / buildFixedQuery）、
- * formSubmitted / formCancelled 输出。数据库走 {@link createInMemoryRxdb} 的真实
+ * formSubmitted / formCancelled 输出。数据库走 {@link createInMemoryAiaoRx} 的真实
  * entityManager → Repository → 内存适配器链路。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, type EntityType } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { I18nProvider } from '@aiao/rx-i18n-react';
 import type { EntityFormData, FormFieldConfig, FormValidationResult } from '@aiao/rx-model';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
-import { RxDBProvider, useRxDBOptional } from '@aiao/rx-react';
+import { AiaoRxProvider, useAiaoRxOptional } from '@aiao/rx-react';
 import { Account, Contract, Invoice, Todo } from '@aiao/rx-test/entities';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
@@ -20,7 +20,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../dialog/dialog';
 import { EntityDetail, type EntityDetailDialogData } from '../../entity-detail/entity-detail';
 import { getListTablesIn } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 
 // entity-detail 模板按 tab 类型渲染 EntityList（其模块图里有实体表格 → VTable），
 // 引擎打桩与其余表格 spec 同口径（真实组件代码照常执行）。
@@ -50,7 +50,7 @@ class DetailGroup extends EntityBase {
   declare count: number;
 }
 
-/** 一对多关系的另一端（注册进 RxDB 供关系元数据校验）。 */
+/** 一对多关系的另一端（注册进 AiaoRx 供关系元数据校验）。 */
 @Entity({
   name: 'DetailChild',
   namespace: 'test',
@@ -69,7 +69,7 @@ class DetailChild extends EntityBase {
 }
 
 /**
- * 异步 rxdb source 用例专用实体：只注册进用例自建的库。
+ * 异步 rx source 用例专用实体：只注册进用例自建的库。
  * 同一实体类同时绑定两个可写库时 `new cls()` 无从选库，不能复用共享库里的实体。
  */
 @Entity({
@@ -85,9 +85,9 @@ class AsyncDraftGroup extends EntityBase {
   declare count: number;
 }
 
-/** 与被测组件同读 useRxDBOptional：异步 source 的实例到货后才渲染标记。 */
+/** 与被测组件同读 useAiaoRxOptional：异步 source 的实例到货后才渲染标记。 */
 function DbReadyMarker(): JSX.Element | null {
-  return useRxDBOptional() ? <span data-db-ready='true' /> : null;
+  return useAiaoRxOptional() ? <span data-db-ready='true' /> : null;
 }
 
 const FLUSH = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
@@ -144,18 +144,18 @@ describe('EntityDetail（真实组件）', () => {
     view.unmount();
     runtime.destroy();
   });
-  let rxdb: RxDB;
-  let adapter: InMemoryRxDBAdapter;
+  let rx: AiaoRx;
+  let adapter: InMemoryAiaoRxAdapter;
 
   beforeAll(async () => {
-    rxdb = createInMemoryRxdb([
+    rx = createInMemoryAiaoRx([
       ...([Todo, Account, Invoice, Contract] as unknown as EntityType[]),
       DetailGroup,
       DetailChild
     ]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
     const { firstValueFrom } = await import('rxjs');
-    adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter;
+    adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
   });
 
   beforeEach(() => {
@@ -179,14 +179,14 @@ describe('EntityDetail（真实组件）', () => {
     const validationErrors: FormValidationResult[] = [];
     const utils = render(
       <Dialog open onClose={() => undefined} width='720px' height='80vh'>
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail
             {...data}
             onFormSubmitted={e => submitted.push(e)}
             onFormCancelled={() => cancelled.push(null)}
             onValidationErrors={e => validationErrors.push(e)}
           />
-        </RxDBProvider>
+        </AiaoRxProvider>
       </Dialog>
     );
     // Dialog 经 portal 渲染进 document.body；面板即测试容器
@@ -196,13 +196,13 @@ describe('EntityDetail（真实组件）', () => {
 
   function renderWithRouteInputs(namespace: string, name: string, entityId: string) {
     return render(
-      <RxDBProvider db={rxdb}>
+      <AiaoRxProvider db={rx}>
         <EntityDetail namespace={namespace} name={name} entityId={entityId} />
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
   }
 
-  const repoOf = () => rxdb.entityManager.getRepository(DetailGroup as unknown as EntityType);
+  const repoOf = () => rx.entityManager.getRepository(DetailGroup as unknown as EntityType);
 
   /** 查询当前落库行。 */
   const findAll = async (): Promise<unknown[]> => {
@@ -290,9 +290,9 @@ describe('EntityDetail（真实组件）', () => {
     });
     const view = render(
       <I18nProvider value={runtime}>
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail {...dialogData({ formData: { title: '落不进去', count: 0 } })} />
-        </RxDBProvider>
+        </AiaoRxProvider>
       </I18nProvider>
     );
     vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
@@ -322,17 +322,17 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it.each([
-    ['Promise', (db: RxDB) => Promise.resolve(db)],
-    ['工厂', (db: RxDB) => () => db]
+    ['Promise', (db: AiaoRx) => Promise.resolve(db)],
+    ['工厂', (db: AiaoRx) => () => db]
   ] as const)(
     '异步 rxdb source（%s）首帧未就绪：到货后补建草稿，保存落库而非退化为 emit-only',
     async (_kind, toSource) => {
-      const asyncDb = createInMemoryRxdb([AsyncDraftGroup as unknown as EntityType]);
+      const asyncDb = createInMemoryAiaoRx([AsyncDraftGroup as unknown as EntityType]);
       await asyncDb.connect(IN_MEMORY_ADAPTER_NAME);
       const submitted: EntityFormData[] = [];
       const closed: unknown[] = [];
       const utils = render(
-        <RxDBProvider db={toSource(asyncDb)}>
+        <AiaoRxProvider db={toSource(asyncDb)}>
           <DbReadyMarker />
           <Dialog open onClose={result => closed.push(result)} width='720px' height='80vh'>
             <EntityDetail
@@ -348,7 +348,7 @@ describe('EntityDetail（真实组件）', () => {
               onFormSubmitted={e => submitted.push(e)}
             />
           </Dialog>
-        </RxDBProvider>
+        </AiaoRxProvider>
       );
       try {
         await waitFor(() => {
@@ -388,9 +388,9 @@ describe('EntityDetail（真实组件）', () => {
     const closed: unknown[] = [];
     const element = (over: Partial<EntityDetailDialogData>) => (
       <Dialog open onClose={result => closed.push(result)} width='720px' height='80vh'>
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail {...dialogData(over)} onFormSubmitted={e => submitted.push(e)} />
-        </RxDBProvider>
+        </AiaoRxProvider>
       </Dialog>
     );
     const utils = render(element({}));
@@ -518,7 +518,7 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it('edit 模式（entityId 路由输入）从仓库加载实体作为表单数据', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '已存在', count: 7 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '已存在', count: 7 });
     await inst.save();
 
     const { container } = renderWithRouteInputs('test', 'DetailGroup', inst.id);
@@ -530,13 +530,13 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it('edit 模式校验失败在输入框旁给出反馈（US-104 AC#2）', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
     await inst.save();
 
     const utils = render(
-      <RxDBProvider db={rxdb}>
+      <AiaoRxProvider db={rx}>
         <EntityDetail namespace='test' name='DetailGroup' entityId={inst.id} />
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     await waitFor(() => {
       expect((utils.container.querySelector('[data-field="title"] input') as HTMLInputElement).value).toBe('旧标题');
@@ -555,19 +555,19 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it('edit 模式内部保存：formSubmitted 变更落库并 emit（保存成功后）', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
     await inst.save();
 
     const submitted: EntityFormData[] = [];
     const utils = render(
-      <RxDBProvider db={rxdb}>
+      <AiaoRxProvider db={rx}>
         <EntityDetail
           namespace='test'
           name='DetailGroup'
           entityId={inst.id}
           onFormSubmitted={data => submitted.push(data)}
         />
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     await waitFor(() => {
       expect((utils.container.querySelector('[data-field="title"] input') as HTMLInputElement).value).toBe('旧标题');
@@ -587,7 +587,7 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it('edit 对话框模式（entityId）从仓库加载实例作为表单数据', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '弹窗编辑', count: 3 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '弹窗编辑', count: 3 });
     await inst.save();
 
     const { container } = renderWithDialog(dialogData({ formMode: 'edit', entityId: inst.id }));
@@ -598,18 +598,18 @@ describe('EntityDetail（真实组件）', () => {
   });
 
   it('edit 对话框模式内部保存：先通知 onFormSubmitted 再关闭，与 Angular / Vue 同序', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
     await inst.save();
     const submitted: EntityFormData[] = [];
     const deliveredAtClose: number[] = [];
     render(
       <Dialog open onClose={() => deliveredAtClose.push(submitted.length)} width='720px' height='80vh'>
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail
             {...dialogData({ formMode: 'edit', entityId: inst.id })}
             onFormSubmitted={e => submitted.push(e)}
           />
-        </RxDBProvider>
+        </AiaoRxProvider>
       </Dialog>
     );
     const pane = document.querySelector('.rx-dialog-pane') as HTMLDivElement;
@@ -692,9 +692,9 @@ describe('EntityDetail（真实组件）', () => {
       const reports: boolean[] = [];
       const utils = render(
         <Dialog open onClose={() => undefined} width='720px' height='80vh'>
-          <RxDBProvider db={rxdb}>
+          <AiaoRxProvider db={rx}>
             <EntityDetail {...data} onDirtyChange={dirty => reports.push(dirty)} />
-          </RxDBProvider>
+          </AiaoRxProvider>
         </Dialog>
       );
       const pane = document.querySelector('.rx-dialog-pane') as HTMLDivElement;
@@ -769,20 +769,20 @@ describe('EntityDetail（真实组件）', () => {
     });
 
     it('编辑目标换了：旧记录上的输入随表单作废，回到 false', async () => {
-      const first = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录一' });
-      const second = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录二' });
+      const first = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录一' });
+      const second = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录二' });
       await first.save();
       await second.save();
       const reports: boolean[] = [];
       const view = (id: string) => (
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail
             namespace='test'
             name='DetailGroup'
             entityId={id}
             onDirtyChange={dirty => reports.push(dirty)}
           />
-        </RxDBProvider>
+        </AiaoRxProvider>
       );
       const utils = render(view(first.id));
       const title = (): HTMLInputElement =>

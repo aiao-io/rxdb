@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { TICKER_SEEDS } from './stocks-data';
@@ -8,11 +8,11 @@ import { WatchlistSymbol } from './stocks.entities';
 export const STOCKS_SEED: DataSeed = {
   domain: 'stocks',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const watchlist = executor.getRepository(WatchlistSymbol);
     for (const [position, ticker] of TICKER_SEEDS.entries()) {
       const symbol = { symbol: ticker.s, name: ticker.n, price: ticker.p, changePercent: ticker.d, position };
-      await watchlist.create(rxdb.entityManager.instantiate(WatchlistSymbol, symbol));
+      await watchlist.create(rx.entityManager.instantiate(WatchlistSymbol, symbol));
     }
   }
 };

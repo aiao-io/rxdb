@@ -14,10 +14,10 @@
  * @module __tests__/electron-pglite-adapter-factory
  */
 
-import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
 import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '@aiao/rx-adapter-pglite/testing';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import {
   queryCountOf,
   registerQueryCount,
@@ -29,8 +29,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createElectronPgliteHost, type ElectronPgliteHost } from '../pglite-host/electron-pglite-host.js';
+import { AiaoRxAdapterElectronPGlite } from '../pglite/AiaoRxAdapterElectronPGlite.js';
 import { ADAPTER_NAME } from '../pglite/pglite-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';
 
 interface DesktopPgliteTestHost {
   readonly workspace: string;
@@ -114,12 +114,12 @@ const uniqueDbName = (): string => `desktop-pg-${Date.now()}-${Math.random().toS
  * 与 SQLite 侧同理：计数必须落在**适配器**层而不是 host 层，host 还会看到系统 schema
  * 初始化这类与被测行为无关的往返。
  */
-class QueryCountingElectronPGliteAdapter extends RxDBAdapterElectronPGlite {
+class QueryCountingElectronPGliteAdapter extends AiaoRxAdapterElectronPGlite {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
     return super.transaction<TransactionFun>(async executor => {
-      const scoped = executor as typeof executor & { queryRaw: RxDBAdapterElectronPGlite['query'] };
+      const scoped = executor as typeof executor & { queryRaw: AiaoRxAdapterElectronPGlite['query'] };
       const query = scoped.queryRaw.bind(scoped);
       scoped.queryRaw = <R = Record<string, unknown>>(sql: string, bindings?: unknown[]) => {
         this.queryCount++;
@@ -141,7 +141,7 @@ export async function createDesktopPgliteAdapter(
 ): Promise<QueryCountingElectronPGliteAdapter> {
   const entities = ((options ?? {}) as { entities?: EntityType[] }).entities?.slice() ?? [];
   const dbName = uniqueDbName();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities,
@@ -154,19 +154,19 @@ export async function createDesktopPgliteAdapter(
   let adapter: QueryCountingElectronPGliteAdapter | undefined;
   // 重连的套件会再次调用本工厂：`dbName` 不变 ⇒ 落到同一棵物理目录树，
   // 桌面适配器没有「非持久化」档位，`persistent` 选项因此不需要分支。
-  rxdb.adapter(ADAPTER_NAME, async db => {
+  rx.adapter(ADAPTER_NAME, async db => {
     adapter = new QueryCountingElectronPGliteAdapter(db, { transport: ensureHost().transport });
     return adapter;
   });
 
-  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rxdb.versionManager`，
+  // 共享套件（undo/redo、版本分支、系统表迁移）直接读 `adapter.rx.versionManager`，
   // 而历史子系统自 US-025 阶段 C 起住在插件里。`AdapterFactory` 的契约把「装好插件」
   // 算成工厂的职责（见 `@aiao/rx-adapter-sqlite-core/testing`），所以登记在这里，
   // 且必须早于下面的 `connect()` —— `connect()` 内部就会调 `init()`，届时插件才装上。
-  rxdb.use(rxDBPluginHistory);
+  rx.use(aiaoRxPluginHistory);
 
-  await rxdb.getAdapter(ADAPTER_NAME);
-  await rxdb.connect(ADAPTER_NAME);
+  await rx.getAdapter(ADAPTER_NAME);
+  await rx.connect(ADAPTER_NAME);
   if (!adapter) throw new Error('desktop pglite adapter factory did not create an adapter');
   return adapter;
 }

@@ -1,4 +1,4 @@
-import type { RxDBChange } from '@aiao/rx';
+import type { AiaoRxChange } from '@aiao/rx';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { fieldDiffOf, formatFieldValue } from './field-diff';
 import { describeChange } from './history-describe';
@@ -35,7 +35,7 @@ import { describeChange } from './history-describe';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChangeDiff {
-  readonly change = input.required<Pick<RxDBChange, 'type' | 'entity' | 'patch' | 'inversePatch'>>();
+  readonly change = input.required<Pick<AiaoRxChange, 'type' | 'entity' | 'patch' | 'inversePatch'>>();
   readonly title = computed(() => describeChange(this.change()));
   readonly lines = computed(() => fieldDiffOf(this.change()));
   readonly format = formatFieldValue;

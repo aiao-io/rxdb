@@ -1,13 +1,13 @@
 import {
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
   PropertyType,
   type SwitchVersionActions,
   transitionMetadata,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../../sqlite-core.interface.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';
 import { Todo } from '../fixtures/Todo.js';
@@ -24,10 +24,10 @@ interface StructuredItem {
 
 const change = (patch: Record<string, unknown> | null) => ({ patch, inversePatch: null });
 
-const createAdapter = (metadata = getEntityMetadata(Todo)): RxDBAdapterSqliteBase => {
+const createAdapter = (metadata = getEntityMetadata(Todo)): AiaoRxAdapterSqliteBase => {
   return {
     tableSet: WorktreeTableSet.MAIN,
-    rxdb: {
+    rx: {
       context: { userId: 'review-user' },
       schemaManager: {
         getEntityMetadata: (name: string, namespace: string) =>
@@ -35,7 +35,7 @@ const createAdapter = (metadata = getEntityMetadata(Todo)): RxDBAdapterSqliteBas
       }
     },
     encryptionContext: { keyring: null, namespace: 'switch-review' }
-  } as unknown as RxDBAdapterSqliteBase;
+  } as unknown as AiaoRxAdapterSqliteBase;
 };
 
 describe('convertSwitchResultToSql structured statements', () => {
@@ -85,7 +85,7 @@ describe('convertSwitchResultToSql structured statements', () => {
       ]
     });
     const entityId = 9_007_199_254_740_993n;
-    const key = getRxDBChangeKey({ namespace: 'public', entity: 'SwitchBigInt', entityId } as never);
+    const key = getAiaoRxChangeKey({ namespace: 'public', entity: 'SwitchBigInt', entityId } as never);
     const result = await convertSwitchResultToSql(createAdapter(metadata), {
       deletes: new Map([[key, change(null)]]),
       inserts: new Map(),
@@ -104,7 +104,7 @@ describe('convertSwitchResultToSql structured statements', () => {
       updates: new Map([['public:Todo:todo-1', change({ title: '撤销后' })]])
     });
 
-    // 工作树在这条 SQL 生成之前就把调用方给的 patch 记下了。适配器此刻再从 rxdb.context
+    // 工作树在这条 SQL 生成之前就把调用方给的 patch 记下了。适配器此刻再从 rx.context
     // 盖一列 updatedBy 上去，业务行就多出一列捕获侧永远看不见的净变化 —— updatedBy 是
     // tracked 列（不在 UNTRACKED_BOOKKEEPING_FIELDS 里），冷重放必然当场对不上。
     // 同文件的 INSERT 分支也不展开 context，PGlite 的同名文件同样不展开。

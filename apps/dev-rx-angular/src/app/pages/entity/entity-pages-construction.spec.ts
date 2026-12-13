@@ -1,4 +1,4 @@
-import { Entity, EntityBase, RxDB } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -23,14 +23,14 @@ import EntityPage from './entity.page';
 @Entity({ name: 'ShellOther', namespace: 'other' })
 class ShellOther extends EntityBase {}
 
-const makeRxdb = (entities: unknown[] = [Todo]) => ({ config: { entities } });
+const makeAiaoRx = (entities: unknown[] = [Todo]) => ({ config: { entities } });
 const makeRouter = () => ({ navigate: vi.fn(), events: of(new NavigationEnd(0, '/entities', '/entities')) });
 const makeRoute = (children: unknown[] = []) => ({ children }) as unknown as ActivatedRoute;
 
-const configure = (rxdb: ReturnType<typeof makeRxdb>, router: ReturnType<typeof makeRouter>, route: ActivatedRoute) => {
+const configure = (rx: ReturnType<typeof makeAiaoRx>, router: ReturnType<typeof makeRouter>, route: ActivatedRoute) => {
   TestBed.configureTestingModule({
     providers: [
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: Router, useValue: router },
       { provide: ActivatedRoute, useValue: route }
     ]
@@ -44,10 +44,10 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：public 实体平铺、其余按 namespace 分组，无子路由时重定向到首个实体', () => {
-    const rxdb = makeRxdb([ShellOther, Todo]);
+    const rx = makeAiaoRx([ShellOther, Todo]);
     const router = makeRouter();
     const route = makeRoute([]);
-    configure(rxdb, router, route);
+    configure(rx, router, route);
 
     const page = TestBed.runInInjectionContext(() => new EntityPage());
     expect(page.publicEntities.map(e => e.name)).toEqual(['Todo']);
@@ -59,24 +59,24 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity 壳页：已有子路由时不重定向', () => {
-    const rxdb = makeRxdb([ShellOther, Todo]);
+    const rx = makeAiaoRx([ShellOther, Todo]);
     const router = makeRouter();
     const route = makeRoute([{ snapshot: {} }]);
-    configure(rxdb, router, route);
+    configure(rx, router, route);
 
     TestBed.runInInjectionContext(() => new EntityPage());
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('entity-list 页以 namespace/name 路由输入定位实体（查看由组件内置编辑对话框承载）', () => {
-    const rxdb = makeRxdb();
+    const rx = makeAiaoRx();
     const router = makeRouter();
     const route = makeRoute();
-    configure(rxdb, router, route);
+    configure(rx, router, route);
 
     const page = TestBed.runInInjectionContext(() => new EntityListPage());
     expect(page).toBeInstanceOf(EntityListPage);
-    expect(page.rxdb).toBe(rxdb);
+    expect(page.rx).toBe(rx);
     expect(typeof page.namespace).toBe('function');
     expect(typeof page.name).toBe('function');
   });
@@ -88,14 +88,14 @@ describe('entity demo page construction contracts', () => {
   });
 
   it('entity-detail 页按 namespace/name/entityId 路由输入定位实体，保存/取消后相对导航回实体列表', () => {
-    const rxdb = makeRxdb();
+    const rx = makeAiaoRx();
     const router = makeRouter();
     const route = makeRoute();
-    configure(rxdb, router, route);
+    configure(rx, router, route);
     const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
 
     const page = TestBed.runInInjectionContext(() => new EntityDetailPage());
-    expect(page.rxdb).toBe(rxdb);
+    expect(page.rx).toBe(rx);
     expect(typeof page.namespace).toBe('function');
     expect(typeof page.name).toBe('function');
     expect(typeof page.entityId).toBe('function');

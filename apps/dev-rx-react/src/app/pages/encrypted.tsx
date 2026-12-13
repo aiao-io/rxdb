@@ -1,7 +1,7 @@
 import { AdapterEncryptionFacade } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { Lock, LockOpen, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { bindEncryptionFacade } from './encrypted-lifecycle';
 
 export default function EncryptedPage(): React.JSX.Element {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
   const encFacadeRef = useRef<AdapterEncryptionFacade | null>(null);
 
@@ -28,7 +28,7 @@ export default function EncryptedPage(): React.JSX.Element {
     setIsLoading(true);
     setError(null);
     try {
-      const repo = rxdb.entityManager.getRepository(EncryptedUser);
+      const repo = rx.entityManager.getRepository(EncryptedUser);
       const result = await firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
       setUsers(result);
     } catch (err) {
@@ -36,10 +36,10 @@ export default function EncryptedPage(): React.JSX.Element {
     } finally {
       setIsLoading(false);
     }
-  }, [rxdb]);
+  }, [rx]);
 
   useEffect(() => {
-    const facadePromise = rxdb.getAdapter('sqlite-wasm').then((adapter: RxDBAdapterSqlite) => adapter.encryption);
+    const facadePromise = rx.getAdapter('sqlite-wasm').then((adapter: AiaoRxAdapterSqlite) => adapter.encryption);
     return bindEncryptionFacade(facadePromise, {
       onReady: facade => {
         encFacadeRef.current = facade;
@@ -56,7 +56,7 @@ export default function EncryptedPage(): React.JSX.Element {
       },
       onError: err => setError(err instanceof Error ? err.message : String(err))
     });
-  }, [rxdb, loadUsers]);
+  }, [rx, loadUsers]);
 
   const handleUnlock = async () => {
     if (!encFacadeRef.current || !passphrase.trim()) return;

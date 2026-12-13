@@ -1,4 +1,4 @@
-import { assertEntityOperationAllowed, type RxDB, type UUID } from '@aiao/rx';
+import { assertEntityOperationAllowed, type AiaoRx, type UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';
@@ -19,7 +19,7 @@ import { inRule, readFirst, sameIdSet, whereEq } from './query.js';
  * 任何变化都 `confirm_stale` 零写退出并重新确认。子先父后的删除顺序既满足
  * 非空外键的 RESTRICT，也让撤销能按原 ID 插回（引擎按变更 id 降序生成插入，
  * 先插父、后插子，不撞外键——US-534 AC#11）。
- * 全部实体变更走 executor 仓储并保留默认事务日志与 `RxDBChange`。
+ * 全部实体变更走 executor 仓储并保留默认事务日志与 `AiaoRxChange`。
  */
 
 /** 任务删除清单。 */
@@ -57,26 +57,24 @@ export type DeletePlan = TaskDeletePlan | ColumnDeletePlan | BoardDeletePlan;
 /** 删除服务：事务外出清单、确认后事务内复核集合再按子先父后删除（见文件头）。 */
 export class BoardDeleteService {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext
   ) {}
 
   /** 任务删除清单（事务外读取，不持有事务）。 */
   async planTaskDelete(taskId: UUID): Promise<TaskDeletePlan> {
     assertBoardWritable(this.ctx());
-    const tasks = await readFirst(
-      this.rxdb.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) })
-    );
+    const tasks = await readFirst(this.rx.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) }));
     if (tasks.length === 0) throw new BoardDomainError('task_not_found', `任务不存在：${taskId}`);
     const task = tasks[0];
     const columns = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('id', task.columnId) })
+      this.rx.entityManager.getRepository(Column).findAll({ where: whereEq('id', task.columnId) })
     );
     if (columns.length === 0 || columns[0].boardId !== requireBoardId(this.ctx())) {
       throw new BoardDomainError('cross_board', '任务不属于当前看板');
     }
     const labels = await readFirst(
-      this.rxdb.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('taskId', taskId) })
+      this.rx.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('taskId', taskId) })
     );
     return {
       kind: 'task',
@@ -90,21 +88,21 @@ export class BoardDeleteService {
   async planColumnDelete(columnId: UUID): Promise<ColumnDeletePlan> {
     assertBoardWritable(this.ctx());
     const columns = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('id', columnId) })
+      this.rx.entityManager.getRepository(Column).findAll({ where: whereEq('id', columnId) })
     );
     if (columns.length === 0) throw new BoardDomainError('column_not_found', `列不存在：${columnId}`);
     if (columns[0].boardId !== requireBoardId(this.ctx())) {
       throw new BoardDomainError('cross_board', '列不属于当前看板');
     }
     const tasks = await readFirst(
-      this.rxdb.entityManager.getRepository(Task).findAll({ where: whereEq('columnId', columnId) })
+      this.rx.entityManager.getRepository(Task).findAll({ where: whereEq('columnId', columnId) })
     );
     const taskIds = tasks.map(task => task.id);
     const labels =
       taskIds.length === 0 ?
         []
       : await readFirst(
-          this.rxdb.entityManager
+          this.rx.entityManager
             .getRepository(TaskLabel)
             .findAll({ where: { combinator: 'and', rules: [inRule('taskId', taskIds)] } })
         );
@@ -124,18 +122,18 @@ export class BoardDeleteService {
       throw new BoardDomainError('cross_board', '看板不是当前看板');
     }
     const boards = await readFirst(
-      this.rxdb.entityManager.getRepository(Board).findAll({ where: whereEq('id', boardId) })
+      this.rx.entityManager.getRepository(Board).findAll({ where: whereEq('id', boardId) })
     );
     if (boards.length === 0) throw new BoardDomainError('board_not_found', `看板不存在：${boardId}`);
     const columns = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) })
+      this.rx.entityManager.getRepository(Column).findAll({ where: whereEq('boardId', boardId) })
     );
     const columnIds = columns.map(column => column.id);
     const tasks =
       columnIds.length === 0 ?
         []
       : await readFirst(
-          this.rxdb.entityManager
+          this.rx.entityManager
             .getRepository(Task)
             .findAll({ where: { combinator: 'and', rules: [inRule('columnId', columnIds)] } })
         );
@@ -144,12 +142,12 @@ export class BoardDeleteService {
       taskIds.length === 0 ?
         []
       : await readFirst(
-          this.rxdb.entityManager
+          this.rx.entityManager
             .getRepository(TaskLabel)
             .findAll({ where: { combinator: 'and', rules: [inRule('taskId', taskIds)] } })
         );
     const boardLabels = await readFirst(
-      this.rxdb.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('boardId', boardId) })
+      this.rx.entityManager.getRepository(BoardLabel).findAll({ where: whereEq('boardId', boardId) })
     );
     return {
       kind: 'board',
@@ -177,7 +175,7 @@ export class BoardDeleteService {
   }
 
   private async executeTaskDelete(plan: TaskDeletePlan): Promise<void> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     await adapter.transaction(async executor => {
       const tasks = await executor.getRepository(Task).find({ where: whereEq('id', plan.taskId) });
       if (tasks.length === 0) throw new BoardDomainError('confirm_stale', '任务已被删除，清单已过期');
@@ -201,7 +199,7 @@ export class BoardDeleteService {
   }
 
   private async executeColumnDelete(plan: ColumnDeletePlan): Promise<void> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     await adapter.transaction(async executor => {
       const columns = await executor.getRepository(Column).find({ where: whereEq('id', plan.columnId) });
       if (columns.length === 0) throw new BoardDomainError('confirm_stale', '列已被删除，清单已过期');
@@ -239,7 +237,7 @@ export class BoardDeleteService {
   }
 
   private async executeBoardDelete(plan: BoardDeletePlan): Promise<void> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     await adapter.transaction(async executor => {
       if (plan.boardId !== requireBoardId(this.ctx())) {
         throw new BoardDomainError('cross_board', '看板不是当前看板');

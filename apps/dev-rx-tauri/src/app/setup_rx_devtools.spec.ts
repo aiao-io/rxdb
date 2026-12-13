@@ -2,7 +2,7 @@
  * Tauri 桌面端 DevTools provider 装配（US-905 阶段 2，AC#10 / AC#11 / AC#14 的页内一半）。
  *
  * @remarks
- * 这里只验装配层的三件事，都与 RxDB 无关、也都只会在运行时以「看起来没接上」的形态暴露：
+ * 这里只验装配层的三件事，都与 AiaoRx 无关、也都只会在运行时以「看起来没接上」的形态暴露：
  *
  * 1. 文件请求走**注入的** transport，而不是 preload 全局桥接（Tauri 没有那一层）；
  * 2. `files` 与 `settings` 报的 runtime 与 `database` 同源，都是 `tauri`；
@@ -84,7 +84,7 @@ describe('createDesktopDevToolsProviders', () => {
   it('装配时不读 storage：快照来源延迟到 capture 那一刻', () => {
     const { transport } = createRecordingTransport();
 
-    // `rxdb.storage` 要等 `connect()` 才挂上。装配期就读的话，快照拿到的是一个还没连上的
+    // `rx.storage` 要等 `connect()` 才挂上。装配期就读的话，快照拿到的是一个还没连上的
     // storage——而那条错误只会在有人翻诊断快照时才出现。`neverCalledStorage` 一被调用就抛。
     expect(() => createDesktopDevToolsProviders({ transport, getStorage: neverCalledStorage })).not.toThrow();
   });
@@ -95,7 +95,7 @@ describe('createDesktopDevToolsProviders', () => {
 
     const registry = createConnectorProviders({
       ...ports,
-      database: { getRxDB: () => undefined, getEntityMetadata: () => undefined, emitEvent: () => undefined }
+      database: { getAiaoRx: () => undefined, getEntityMetadata: () => undefined, emitEvent: () => undefined }
     });
     const byDomain = new Map(registry.descriptors.map(descriptor => [descriptor.domain, descriptor]));
 

@@ -1,4 +1,4 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 
 const tokensOf = (sql: string): string[] =>
   sql.match(/'(?:''|[^'])*'|"(?:""|[^"])*"|->>|->|::|>=|<=|<>|!=|[\p{L}_][\p{L}\p{N}_$]*|\d+(?:\.\d+)?|[^\s]/gu) ?? [];
@@ -13,7 +13,7 @@ class StorageExpressionParser {
 
   parse(): string {
     const result = this.expression();
-    if (this.position !== this.tokens.length) throw new RxDBError('存储目录表达式不属于声明式白名单');
+    if (this.position !== this.tokens.length) throw new AiaoRxError('存储目录表达式不属于声明式白名单');
     return result;
   }
 
@@ -22,7 +22,7 @@ class StorageExpressionParser {
   }
 
   private expect(token: string): void {
-    if (this.peek() !== token) throw new RxDBError(`存储目录表达式缺少 ${token}`);
+    if (this.peek() !== token) throw new AiaoRxError(`存储目录表达式缺少 ${token}`);
     this.position += 1;
   }
 
@@ -54,7 +54,7 @@ class StorageExpressionParser {
     }
     if (this.peek() === 'CASE') return this.caseExpression();
     const token = this.tokens[this.position++];
-    if (token === undefined) throw new RxDBError('存储目录表达式意外结束');
+    if (token === undefined) throw new AiaoRxError('存储目录表达式意外结束');
     if (token.startsWith("'")) return `literal:${JSON.stringify(token.slice(1, -1).replaceAll("''", "'"))}`;
     if (token.toUpperCase() === 'NULL') return 'null';
     if (/^\d/.test(token)) return `number:${token}`;
@@ -62,12 +62,12 @@ class StorageExpressionParser {
     if (this.peek() === '.') {
       this.position += 1;
       const member = this.tokens[this.position++];
-      if (name !== 'pg_catalog' || member === undefined) throw new RxDBError('存储目录表达式含未知限定名');
+      if (name !== 'pg_catalog' || member === undefined) throw new AiaoRxError('存储目录表达式含未知限定名');
       name = identifier(member);
     }
     if (this.peek() !== '(') return `column:${JSON.stringify(name)}`;
     if (!['json_extract', 'json_type', 'jsonb_typeof'].includes(name))
-      throw new RxDBError(`存储目录表达式含未知函数 ${name}`);
+      throw new AiaoRxError(`存储目录表达式含未知函数 ${name}`);
     return `${name}(${this.arguments().join(',')})`;
   }
 
@@ -87,7 +87,7 @@ class StorageExpressionParser {
     const token = this.tokens[this.position++];
     const type = token?.toLowerCase();
     if (type === undefined || !['text', 'numeric', 'boolean', 'jsonb'].includes(type)) {
-      throw new RxDBError(`存储目录表达式含未知类型转换 ${String(type)}`);
+      throw new AiaoRxError(`存储目录表达式含未知类型转换 ${String(type)}`);
     }
     if (value === 'null' || (value.startsWith('literal:') && type === 'text')) return value;
     return `cast:${type}(${value})`;
@@ -123,7 +123,7 @@ const listAt = (tokens: readonly string[], opening: number): { items: string[][]
     if (token === ')') depth -= 1;
     items[items.length - 1].push(token);
   }
-  throw new RxDBError('存储目录 DDL 的括号不完整');
+  throw new AiaoRxError('存储目录 DDL 的括号不完整');
 };
 
 /** 从 SQLite 索引目录 DDL 读取索引项，表达式仍交由白名单结构解析。 */
@@ -131,7 +131,7 @@ export const storageIndexExpressions = (sql: string): readonly string[] => {
   const tokens = tokensOf(sql);
   const on = tokens.findIndex(token => token.toUpperCase() === 'ON');
   const opening = tokens.indexOf('(', on + 1);
-  if (on < 0 || opening < 0) throw new RxDBError('存储索引目录缺少 ON 或索引项');
+  if (on < 0 || opening < 0) throw new AiaoRxError('存储索引目录缺少 ON 或索引项');
   return listAt(tokens, opening).items.map(item => item.join(' '));
 };
 
@@ -151,7 +151,7 @@ export const storageGeneratedExpressions = (sql: string): ReadonlyMap<string, st
       return depth === 0 && token.toUpperCase() === 'AS';
     });
     if (as < 0) continue;
-    if (column[as + 1] !== '(') throw new RxDBError(`生成列目录 ${name} 缺少表达式`);
+    if (column[as + 1] !== '(') throw new AiaoRxError(`生成列目录 ${name} 缺少表达式`);
     const expression = listAt(column, as + 1);
     result.set(name, expression.items.map(item => item.join(' ')).join(','));
   }

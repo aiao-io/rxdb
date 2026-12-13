@@ -14,7 +14,7 @@
       import { DevToolsConnector } from './vendor/index.js';
 
       /**
-       * 最小 RxDB 替身。
+       * 最小 AiaoRX 替身。
        *
        * connector 在 init 阶段只订阅事件；实体/分支查询要等面板真的发命令才会碰
        * `entityManager` / `versionManager`。本套件断言的是中继与档位，不是查询结果，
@@ -22,12 +22,12 @@
        * 那说明档位闸门漏了一条命令，正是 AC#41 要抓的东西。
        *
        * `versionManager` 这个会炸的 getter **不能删**：自 US-025 阶段 C 起它在
-       * `DevToolsRxDB` 上是可选的（分支能力随 `@aiao/rx-plugin-history` 走），
+       * `DevToolsAiaoRx` 上是可选的（分支能力随 `@aiao/rx-plugin-history` 走），
        * 摘掉它连接器就走「宿主没装插件」那条常态路——只打一行 console.error 就咽下去。
        * 于是闸门漏命令这件事从「当场炸」退化成「悄悄没反应」，AC#41 的判据也就没了。
        * 这里模拟的是**装了插件但命令不该走到这儿**，比缺席严格。
        */
-      function createFixtureRxDB() {
+      function createFixtureAiaoRx() {
         const listeners = new Map();
         return {
           version: '0.0.0-e2e',
@@ -54,21 +54,21 @@
       }
 
       const params = new URLSearchParams(location.search);
-      const rxdb = createFixtureRxDB();
+      const rx = createFixtureAiaoRx();
       const connector = new DevToolsConnector({
         capabilities: params.get('capabilities') ?? 'readonly',
         mutationPolicy: params.get('mutationPolicy') ?? 'omit'
       });
-      connector.init(rxdb);
+      connector.init(rx);
 
       // 「握手之前」必须由页面自己制造，才是确定性的：init 之后同一个 tick 里发一条事件，
       // 此时任何一轮消息往返都还没发生。放在测试侧 `page.evaluate` 里发就成了和握手赛跑，
       // 赢了才算数的断言不是断言。
-      if (params.get('emitOnInit') === '1') rxdb.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE' });
+      if (params.get('emitOnInit') === '1') rx.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE' });
 
       // 测试用的观察窗：只读，不参与协议。
       window.__fixture = {
-        emit: (type, event) => rxdb.emit(type, event ?? { type }),
+        emit: (type, event) => rx.emit(type, event ?? { type }),
         get connected() {
           return connector.connected;
         }

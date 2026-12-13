@@ -1,18 +1,18 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxIdentityMismatchError,
   cloneEntityClasses,
   getEntityMetadata,
   PermissionDeniedError,
-  RxDB,
-  RxDBBranch,
-  RxDBIdentityMismatchError,
   SyncType,
-  type RxDBGrant,
-  type RxDBIdentity
+  type AiaoRxGrant,
+  type AiaoRxIdentity
 } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { SupabaseConfigError } from '@aiao/rx-adapter-supabase';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -67,7 +67,7 @@ function factory(change: {
   rules?: false;
   entityAccess?: false;
 }) {
-  return (given: TeamScope, bound: RxDBIdentity) => {
+  return (given: TeamScope, bound: AiaoRxIdentity) => {
     const entities = cloneEntityClasses(
       [...assetEntities],
       change.entityAccess === false ? {}
@@ -76,7 +76,7 @@ function factory(change: {
     );
     const local = { adapter: 'pglite' };
     const access = change.access === undefined ? teamAccessScope(given) : change.access;
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: teamDatabaseName(`bad${Math.random().toString(36).slice(2, 8)}`, given),
       ...(change.identity === false ? {} : { identity: bound }),
       ...(access === false ? {} : { access: { scope: access } }),
@@ -90,8 +90,8 @@ function factory(change: {
         {}
       : { syncOverrides: entities.map(entity => ({ entity, sync: { type: SyncType.None, local } })) })
     });
-    if (change.history !== false) database.use(rxDBPluginHistory);
-    database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    if (change.history !== false) database.use(aiaoRxPluginHistory);
+    database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
     if (change.init) database.init();
     return database;
   };
@@ -100,7 +100,7 @@ function factory(change: {
 // 每个用例都要起 PGlite（WASM）：全量并行跑时冷启动会超过默认的 5 秒
 vi.setConfig({ testTimeout: 30000 });
 describe('工作台副本的打开选项（ADMIN-US-246）', () => {
-  it('只读开关与迁移脚本原样交给 RxDBOptions；不给时是可写、没有迁移，与此前的配置相同', () => {
+  it('只读开关与迁移脚本原样交给 AiaoRxOptions；不给时是可写、没有迁移，与此前的配置相同', () => {
     const migrations = [{ name: 'noop', up: async () => undefined, down: async () => undefined }];
     const plain = teamDatabaseOptions('admin-workbench', scope, identity, assetEntities, 'pglite');
     expect(plain.readOnly).toBeUndefined();
@@ -132,23 +132,23 @@ describe('工作台副本的打开选项（ADMIN-US-246）', () => {
     expect(create).toHaveBeenLastCalledWith(scope, identity, {});
   });
 
-  it('只读打开的副本：实体的写入口以 RxDBReadOnlyError 拒绝（应用的数据模式比工作台新时以只读打开）', async () => {
+  it('只读打开的副本：实体的写入口以 AiaoRxReadOnlyError 拒绝（应用的数据模式比工作台新时以只读打开）', async () => {
     const readOnlyFactory: TeamDatabaseFactory = (given, bound) =>
-      new RxDB(
+      new AiaoRx(
         teamDatabaseOptions(`ro${Math.random().toString(36).slice(2, 8)}`, given, bound, assetEntities, 'pglite', {
           readOnly: true
         })
       )
-        .use(rxDBPluginHistory)
-        .adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+        .use(aiaoRxPluginHistory)
+        .adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
     const database = await open(readOnlyFactory);
     opened.push(database);
-    expect(database.rxdb.readOnly).toBe(true);
+    expect(database.rx.readOnly).toBe(true);
     await expect(
       insertRecords(database, { [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ])
-    ).rejects.toThrow(expect.objectContaining({ name: 'RxDBReadOnlyError' }));
+    ).rejects.toThrow(expect.objectContaining({ name: 'AiaoRxReadOnlyError' }));
   });
 });
 
@@ -197,11 +197,11 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     const database = await open();
     opened.push(database);
     expect(database.scope).toEqual(scope);
-    expect(await database.rxdb.workingTree.isEnabled()).toBe(true);
+    expect(await database.rx.workingTree.isEnabled()).toBe(true);
     expect(await database.currentBranch()).toBe('main');
     expect(await database.tree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
-    expect(database.rxdb.config.context?.userId).toBe(scope.userId);
-    expect(database.rxdb.config.identity).toEqual(identity);
+    expect(database.rx.config.context?.userId).toBe(scope.userId);
+    expect(database.rx.config.identity).toEqual(identity);
   });
   it('全局会话还没有 Supabase 客户端（认证未配置）时不打开，工厂都不调用', async () => {
     const create = vi.fn(pgliteTeamFactory(assetEntities));
@@ -234,7 +234,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       await alice.close();
 
       const bob = await open(create, other);
-      expect(bob.rxdb.config.dbName).not.toBe(alice.rxdb.config.dbName);
+      expect(bob.rx.config.dbName).not.toBe(alice.rx.config.dbName);
       expect(await bob.tree.status()).toMatchObject({ entryCount: 0 });
       await bob.close();
 
@@ -258,8 +258,8 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
 
       // 篡改：库名与落盘位置仍是 A 的，身份换成另一个账号（绕过 openTeamDatabase 的约定检查，照它的做法装上 working-tree 再连）
       const forged = create(scope, { ...identity, subject: crypto.randomUUID() });
-      forged.use(rxDBPluginWorkingTree);
-      await expect(forged.connect('pglite')).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+      forged.use(aiaoRxPluginWorkingTree);
+      await expect(forged.connect('pglite')).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
       await forged.destroy();
 
       const again = await open(create);
@@ -289,7 +289,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     });
   });
   it('拒绝时关闭已经建立的连接', async () => {
-    const destroy = vi.spyOn(RxDB.prototype, 'destroy');
+    const destroy = vi.spyOn(AiaoRx.prototype, 'destroy');
     await expect(open(factory({ history: false }))).rejects.toMatchObject({
       code: 'configuration'
     });
@@ -347,7 +347,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     const branches = async () =>
       (
         await firstValueFrom(
-          database.rxdb.entityManager.getRepository(RxDBBranch).findAll({ where: { combinator: 'and', rules: [] } })
+          database.rx.entityManager.getRepository(AiaoRxBranch).findAll({ where: { combinator: 'and', rules: [] } })
         )
       ).map(branch => branch.id);
     expect(await branches()).toContain('task/t/orphan');
@@ -409,7 +409,7 @@ describe('版本图损坏的测试注入点 commit-graph（ADMIN-US-236 AC#3、A
 
 /** 团队库里按实体名找注册的克隆 */
 const cloneOf = (database: TeamDatabase, name: string) => {
-  const found = database.rxdb.config.entities.find(type => getEntityMetadata(type).name === name);
+  const found = database.rx.config.entities.find(type => getEntityMetadata(type).name === name);
   if (!found) throw new Error(`团队库里没有 ${name}`);
   return found;
 };
@@ -436,8 +436,8 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     opened.push(database);
 
     expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
-    expect(database.rxdb.grants.databaseScope).toBe(teamAccessScope(scope));
-    expect(database.rxdb.grants.snapshot).toMatchObject({
+    expect(database.rx.grants.databaseScope).toBe(teamAccessScope(scope));
+    expect(database.rx.grants.snapshot).toMatchObject({
       status: 'known',
       source: 'remote',
       grants: [{ scope: teamAccessScope(scope), permissions: ['edit', 'read'] }]
@@ -451,9 +451,9 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const database = await open();
     opened.push(database);
     const type = cloneOf(database, 'AssetCategory');
-    const entity = database.rxdb.entityManager.instantiate(type, { name: '电脑' });
+    const entity = database.rx.entityManager.instantiate(type, { name: '电脑' });
 
-    await database.rxdb.entityManager.getRepository(type).create(entity);
+    await database.rx.entityManager.getRepository(type).create(entity);
     await insertRecords(database, category(), ['AssetCategory']);
 
     expect(await database.tree.status()).toMatchObject({ entryCount: 2 });
@@ -463,10 +463,10 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const database = await open(undefined, scope, grants);
     opened.push(database);
     const type = cloneOf(database, 'AssetCategory');
-    const entity = database.rxdb.entityManager.instantiate(type, { name: '电脑' });
+    const entity = database.rx.entityManager.instantiate(type, { name: '电脑' });
 
     expect(database.permits('edit')).toBe(false);
-    expect(await deniedReasons(database.rxdb.entityManager.getRepository(type).create(entity))).toEqual([
+    expect(await deniedReasons(database.rx.entityManager.getRepository(type).create(entity))).toEqual([
       'missing-permission'
     ]);
     expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
@@ -481,7 +481,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     opened.push(database);
 
     expect(grants.requests).toEqual([]);
-    expect(database.rxdb.grants.snapshot.status).toBe('unknown');
+    expect(database.rx.grants.snapshot.status).toBe('unknown');
     expect(database.permits('read')).toBe(false);
     expect(database.permits('edit')).toBe(false);
     expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['grants-unknown']);
@@ -500,7 +500,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       const offline = await open(create, scope, grants);
       opened.push(offline);
       expect(grants.requests).toEqual([]);
-      expect(offline.rxdb.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
+      expect(offline.rx.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
       expect(offline.permits('edit')).toBe(true);
       await insertRecords(offline, category(), ['AssetCategory']);
       expect(await offline.tree.status()).toMatchObject({ entryCount: 1 });
@@ -552,7 +552,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const database = await open(undefined, scope, grants);
     opened.push(database);
     const seen: boolean[] = [];
-    const subscription = database.rxdb.grants.snapshot$.subscribe(snapshot =>
+    const subscription = database.rx.grants.snapshot$.subscribe(snapshot =>
       seen.push(snapshot.has(teamAccessScope(scope), 'edit'))
     );
 
@@ -568,9 +568,9 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
   it('成员通知与主动检查交错：上一轮读到的管理权不能盖过下一轮的合并权', async () => {
     const database = await open();
     opened.push(database);
-    const remote = await firstValueFrom(database.rxdb.remoteAdapter$);
-    const previous = Promise.withResolvers<readonly RxDBGrant[]>();
-    const latest = Promise.withResolvers<readonly RxDBGrant[]>();
+    const remote = await firstValueFrom(database.rx.remoteAdapter$);
+    const previous = Promise.withResolvers<readonly AiaoRxGrant[]>();
+    const latest = Promise.withResolvers<readonly AiaoRxGrant[]>();
     const read = vi
       .spyOn(remote, 'callerGrants')
       .mockReturnValueOnce(previous.promise)
@@ -597,7 +597,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const database = await open(undefined, scope, grants);
     opened.push(database);
     const failure = new Error('授权读取出错');
-    vi.spyOn(database.rxdb.grants, 'refresh').mockRejectedValueOnce(failure);
+    vi.spyOn(database.rx.grants, 'refresh').mockRejectedValueOnce(failure);
     grants.set(['read']);
     const notification = database.refreshGrants();
     const check = database.refreshGrants();
@@ -622,7 +622,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const first = await open(undefined, other, unreachable);
     opened.push(first);
     expect(unreachable.requests).toEqual(['rpc:rxdb_caller_grants']);
-    expect(first.rxdb.grants.snapshot.status).toBe('unknown');
+    expect(first.rx.grants.snapshot.status).toBe('unknown');
   });
   it('授权读取失败（服务端回 503）：照常打开，授权未知、写入被拒；服务端恢复后刷新即取到快照、可以写，不重开库（ADMIN-US-238 AC#9）', async () => {
     const other: TeamScope = { ...scope, userId: crypto.randomUUID() };
@@ -643,7 +643,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     await insertRecords(database, category(), ['AssetCategory']);
   });
   it('团队项目没部署授权函数：打开失败（配置错误）并关闭已建立的连接', async () => {
-    const destroy = vi.spyOn(RxDB.prototype, 'destroy');
+    const destroy = vi.spyOn(AiaoRx.prototype, 'destroy');
     await expect(
       open(undefined, scope, grantsSession(scope, ['read', 'edit'], { deployed: false }))
     ).rejects.toBeInstanceOf(SupabaseConfigError);
@@ -652,7 +652,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
   });
   it('会话已换成别的账号（令牌的主体不是库绑定的身份）：连上授权来源时报身份不匹配，不读授权，打开失败', async () => {
     const grants = grantsSession(scope, ['read', 'edit'], { subject: crypto.randomUUID() });
-    await expect(open(undefined, scope, grants)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(open(undefined, scope, grants)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(grants.requests).toEqual([]);
   });
 });
@@ -676,18 +676,18 @@ describe('另一条连接持有写锁时重试（ADMIN-US-250）', () => {
   });
   it('第二个标签页打开时撞上另一条连接的写锁（连接时建触发器、或系统表迁移拿不到独占锁）：稍后整体重来，每次由工厂新建实例，撞锁的那次已关闭', async () => {
     const create = vi.fn(pgliteTeamFactory(assetEntities));
-    const connect = RxDB.prototype.connect;
+    const connect = AiaoRx.prototype.connect;
     const refusals = [
       new Error('sqlite-wasm execute() failed for SQL "DROP TRIGGER IF EXISTS": database is locked'),
-      Object.assign(new Error('Cannot acquire the exclusive RxDB system migration lock'), {
-        name: 'RxDBSystemMigrationLockError'
+      Object.assign(new Error('Cannot acquire the exclusive AiaoRx system migration lock'), {
+        name: 'AiaoRxSystemMigrationLockError'
       })
     ];
-    const refused = vi.spyOn(RxDB.prototype, 'connect').mockImplementation(function (this: RxDB, adapter: string) {
+    const refused = vi.spyOn(AiaoRx.prototype, 'connect').mockImplementation(function (this: AiaoRx, adapter: string) {
       const refusal = refusals.shift();
       return refusal ? Promise.reject(refusal) : connect.call(this, adapter);
     } as typeof connect);
-    const destroy = vi.spyOn(RxDB.prototype, 'destroy');
+    const destroy = vi.spyOn(AiaoRx.prototype, 'destroy');
     try {
       const database = await openTeamDatabase(create, scope, identity, grantsSession(scope).session);
       opened.push(database);
@@ -701,7 +701,7 @@ describe('另一条连接持有写锁时重试（ADMIN-US-250）', () => {
   });
   it('打开时别的错误不重来：工厂只调用一次', async () => {
     const create = vi.fn(pgliteTeamFactory(assetEntities));
-    const refused = vi.spyOn(RxDB.prototype, 'connect').mockRejectedValueOnce(new Error('no such table'));
+    const refused = vi.spyOn(AiaoRx.prototype, 'connect').mockRejectedValueOnce(new Error('no such table'));
     try {
       await expect(openTeamDatabase(create, scope, identity, grantsSession(scope).session)).rejects.toThrow(
         'no such table'

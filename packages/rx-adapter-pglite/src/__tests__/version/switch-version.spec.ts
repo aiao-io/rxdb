@@ -1,16 +1,16 @@
-import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, AiaoRxBranch, AiaoRxChange, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('版本切换 (switchVersion)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   const find_all_changes = async () =>
-    await adapter.getRepository(RxDBChange).find({
+    await adapter.getRepository(AiaoRxChange).find({
       where: {
         combinator: 'and',
         rules: []
@@ -19,7 +19,7 @@ describe('版本切换 (switchVersion)', () => {
     });
 
   const find_all_branches = async () =>
-    await adapter.getRepository(RxDBBranch).find({
+    await adapter.getRepository(AiaoRxBranch).find({
       where: {
         combinator: 'and',
         rules: []
@@ -28,7 +28,7 @@ describe('版本切换 (switchVersion)', () => {
     });
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -39,41 +39,41 @@ describe('版本切换 (switchVersion)', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterEach(async () => await cleanup_db(adapter));
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('分支没变化，直接切换', async () => {
     const todo = new Todo();
     todo.title = '1';
     await todo.save();
-    const branch_01 = await rxdb.versionManager.createBranch('branch_01');
+    const branch_01 = await rx.versionManager.createBranch('branch_01');
     expect(branch_01.activated).toEqual(false);
     expect(branch_01.fromChangeId).toEqual(1);
     expect(branch_01.parentId).toEqual('main');
-    await rxdb.versionManager.switchBranch('branch_01');
+    await rx.versionManager.switchBranch('branch_01');
     expect(branch_01.activated).toBe(true);
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     expect(branch_01.activated).toBe(false);
   });
 
   it('两个空分支随便切', async () => {
-    const branch_01 = await rxdb.versionManager.createBranch('branch_01');
-    await rxdb.versionManager.switchBranch('branch_01');
+    const branch_01 = await rx.versionManager.createBranch('branch_01');
+    await rx.versionManager.switchBranch('branch_01');
     expect(branch_01.activated).toBe(true);
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     expect(branch_01.activated).toBe(false);
   });
 
@@ -82,7 +82,7 @@ describe('版本切换 (switchVersion)', () => {
       const todo = new Todo();
       todo.title = '1';
       await todo.save();
-      await rxdb.versionManager.createBranch('branch_01');
+      await rx.versionManager.createBranch('branch_01');
     });
 
     it('B', async () => {
@@ -102,7 +102,7 @@ describe('版本切换 (switchVersion)', () => {
           rules: []
         }
       });
-    const branch_01 = await rxdb.versionManager.createBranch('branch_01');
+    const branch_01 = await rx.versionManager.createBranch('branch_01');
     expect(branch_01.activated).toBe(false);
     const todo = new Todo();
     todo.title = '1';
@@ -111,9 +111,9 @@ describe('版本切换 (switchVersion)', () => {
     await todo.save();
     todo.title = '3';
     await todo.save();
-    await rxdb.versionManager.switchBranch('branch_01');
+    await rx.versionManager.switchBranch('branch_01');
     expect(await todo_count()).toBe(0);
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     expect(await todo_count()).toBe(1);
     expect(todo.title).toBe('3');
   });
@@ -128,11 +128,11 @@ describe('版本切换 (switchVersion)', () => {
       });
       return todos.map(todo => todo.title);
     };
-    await rxdb.versionManager.createBranch('branch_01');
+    await rx.versionManager.createBranch('branch_01');
     const todo = new Todo();
     todo.title = '1';
     await todo.save();
-    await rxdb.versionManager.switchBranch('branch_01');
+    await rx.versionManager.switchBranch('branch_01');
 
     // 检查 PostgreSQL 触发器函数是否包含 branch_01
     // 分支 ID 存储在触发器函数定义中，而不是触发器定义中
@@ -158,19 +158,19 @@ describe('版本切换 (switchVersion)', () => {
     const change = changes.find(c => c.entityId == todo2.id);
     expect(change!.branchId).toBe('branch_01');
     expect(await todo_titles()).toEqual(['2']);
-    await rxdb.versionManager.switchBranch('main');
+    await rx.versionManager.switchBranch('main');
     expect(await todo_titles()).toEqual(['1']);
   });
 
   describe('父子分支切换', () => {
     it('从空数据父分支切换到子分支', async () => {
-      await rxdb.versionManager.createBranch('branch_01');
+      await rx.versionManager.createBranch('branch_01');
 
       const todo = new Todo();
       todo.title = 'parent-1';
       await todo.save();
 
-      await rxdb.versionManager.switchBranch('branch_01');
+      await rx.versionManager.switchBranch('branch_01');
 
       const todo2 = new Todo();
       todo2.title = 'child-1';
@@ -180,7 +180,7 @@ describe('版本切换 (switchVersion)', () => {
       const child_change = changes.find(c => c.entityId === todo2.id);
       expect(child_change?.branchId).toBe('branch_01');
 
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
       const todos = await adapter.getRepository(Todo).find({
         where: { combinator: 'and', rules: [] }
@@ -198,13 +198,13 @@ describe('版本切换 (switchVersion)', () => {
       todo2.title = 'parent-2';
       await todo2.save();
 
-      await rxdb.versionManager.createBranch('branch_01');
+      await rx.versionManager.createBranch('branch_01');
 
       const todo3 = new Todo();
       todo3.title = 'parent-3';
       await todo3.save();
 
-      await rxdb.versionManager.switchBranch('branch_01');
+      await rx.versionManager.switchBranch('branch_01');
 
       const todos = await adapter.getRepository(Todo).find({
         where: { combinator: 'and', rules: [] }
@@ -221,9 +221,9 @@ describe('版本切换 (switchVersion)', () => {
       todo1.title = 'parent-1';
       await todo1.save();
 
-      await rxdb.versionManager.createBranch('branch_01');
+      await rx.versionManager.createBranch('branch_01');
 
-      await rxdb.versionManager.switchBranch('branch_01');
+      await rx.versionManager.switchBranch('branch_01');
 
       const todo2 = new Todo();
       todo2.title = 'child-1';
@@ -233,7 +233,7 @@ describe('版本切换 (switchVersion)', () => {
       todo3.title = 'child-2';
       await todo3.save();
 
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
 
       const todos = await adapter.getRepository(Todo).find({
         where: { combinator: 'and', rules: [] }
@@ -249,16 +249,16 @@ describe('版本切换 (switchVersion)', () => {
       todo1.title = 'root-1';
       await todo1.save();
 
-      await rxdb.versionManager.createBranch('branch_01');
-      await rxdb.versionManager.createBranch('branch_02');
+      await rx.versionManager.createBranch('branch_01');
+      await rx.versionManager.createBranch('branch_02');
 
-      await rxdb.versionManager.switchBranch('branch_01');
+      await rx.versionManager.switchBranch('branch_01');
 
       const todo2 = new Todo();
       todo2.title = 'branch_01-1';
       await todo2.save();
 
-      await rxdb.versionManager.switchBranch('branch_02');
+      await rx.versionManager.switchBranch('branch_02');
 
       const todos = await adapter.getRepository(Todo).find({
         where: { combinator: 'and', rules: [] }
@@ -270,7 +270,7 @@ describe('版本切换 (switchVersion)', () => {
       todo3.title = 'branch_02-1';
       await todo3.save();
 
-      await rxdb.versionManager.switchBranch('branch_01');
+      await rx.versionManager.switchBranch('branch_01');
 
       const branch_01_todos = await adapter.getRepository(Todo).find({
         where: { combinator: 'and', rules: [] }

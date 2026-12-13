@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * RxDB Tree 插件
+ * AiaoRx Tree 插件
  * 树形结构插件，提供邻接表模型的实体基类、装饰器、仓储与增量查询合并
  *
  * 主要功能：

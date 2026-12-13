@@ -3,7 +3,7 @@ import { SyncType } from '../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
 import { TransactionBeginEvent } from '../rx-events.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import type { RxDBOptions } from '../rx.interface.js';
+import type { AiaoRxOptions } from '../rx.interface.js';
 import {
   ENTITY_MANAGER,
   ENTITY_TYPE,
@@ -16,7 +16,7 @@ import {
 
 describe('rx.private helpers', () => {
   it('isLocalAdapter should detect local', () => {
-    const opts: RxDBOptions = {
+    const opts: AiaoRxOptions = {
       dbName: 'private-helpers',
       entities: [],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }

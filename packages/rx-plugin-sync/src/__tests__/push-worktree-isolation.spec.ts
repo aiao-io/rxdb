@@ -1,12 +1,12 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   type EntityType,
-  type IRxDBChange,
+  type IAiaoRxChange,
   type RemoteMergeResult,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncType,
   type TransactionExecutor,
@@ -30,7 +30,7 @@ const createHarness = (changeCount = 1) => {
   const branch = makeBranch('private-checkout');
   branch.activated = false;
   branch.activeKey = shadow.holderKey;
-  const change: RxDBChange = {
+  const change: AiaoRxChange = {
     id: 1,
     branchId: main.id,
     namespace: 'public',
@@ -47,7 +47,7 @@ const createHarness = (changeCount = 1) => {
     branch$: Object.assign(of(main), { set: vi.fn(), remove: vi.fn() })
   };
   const records = [main, branch].map(item => {
-    const record: RxDBSync = {
+    const record: AiaoRxSync = {
       id: `public:User:${item.id}`,
       namespace: 'public',
       entity: 'User',
@@ -67,7 +67,7 @@ const createHarness = (changeCount = 1) => {
     };
     return record;
   });
-  const changes = Array.from({ length: changeCount }, (_, index): RxDBChange => ({
+  const changes = Array.from({ length: changeCount }, (_, index): AiaoRxChange => ({
     ...change,
     id: index + 1,
     entityId: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`,
@@ -86,13 +86,13 @@ const createHarness = (changeCount = 1) => {
     find: vi.fn(async (options: { where: { rules: Array<{ value: unknown }> } }) =>
       options.where.rules.length === 0 ? records : records.filter(item => item.id === options.where.rules[0].value)
     ),
-    update: vi.fn(async (item: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(item, patch))
+    update: vi.fn(async (item: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(item, patch))
   };
   const changeRepository = { find: vi.fn(async () => changes) };
   const getRepository = (entity: EntityType) => {
-    if (entity === RxDBBranch) return branchRepository;
-    if (entity === RxDBSync) return syncRepository;
-    if (entity === RxDBChange) return changeRepository;
+    if (entity === AiaoRxBranch) return branchRepository;
+    if (entity === AiaoRxSync) return syncRepository;
+    if (entity === AiaoRxChange) return changeRepository;
     throw new Error('意外仓库');
   };
   const adapter = {
@@ -107,12 +107,12 @@ const createHarness = (changeCount = 1) => {
       )
   };
   const mergeChanges = vi.fn(
-    async (_actions: unknown, _branchId: unknown, changes: IRxDBChange[]): Promise<RemoteMergeResult> => ({
+    async (_actions: unknown, _branchId: unknown, changes: IAiaoRxChange[]): Promise<RemoteMergeResult> => ({
       results: changes.map(item => ({ localId: item.id, status: 'applied', remoteId: item.id + 100 }))
     })
   );
   const remote = { mergeChanges, getRepository, backendId: async () => 'review-backend' };
-  const rxdb = {
+  const rx = {
     config: { entities: [User], sync },
     context: { clientId: 'review' },
     entitySync: createEntitySyncResolver(sync),
@@ -125,7 +125,7 @@ const createHarness = (changeCount = 1) => {
     syncState: { reportRejections: vi.fn() },
     ...noIdentityDeclared,
     ...noGrantSource
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const clearUndoHistory = vi.fn<(branchId?: string) => void>();
   const history = {
     pushInFlight: new PushInFlightRegistry(),
@@ -138,7 +138,7 @@ const createHarness = (changeCount = 1) => {
     reconcilePullableCount: vi.fn(),
     incrementPullableCount: vi.fn()
   } satisfies SyncHistoryBridge;
-  const manager = new SyncManager(rxdb, history);
+  const manager = new SyncManager(rx, history);
   return {
     manager,
     shadow,

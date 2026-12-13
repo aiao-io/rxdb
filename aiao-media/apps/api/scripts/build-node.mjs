@@ -12,8 +12,8 @@ await build({
 });
 
 await build({
-  entryPoints: ['src/backend-rxdb/node.ts'],
-  outfile: 'dist-node/backend-rxdb.mjs',
+  entryPoints: ['src/backend-rx/node.ts'],
+  outfile: 'dist-node/backend-rx.mjs',
   bundle: true,
   platform: 'node',
   format: 'esm',

@@ -4,7 +4,10 @@
  * @module pglite-host/pglite-host-lock
  */
 
-import { RxDBAdapterDesktopError, type RxDBAdapterDesktopErrorCode } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import {
+  AiaoRxAdapterDesktopError,
+  type AiaoRxAdapterDesktopErrorCode
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { mkdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -55,7 +58,7 @@ const ACQUIRE_SQL = `
 `;
 
 /** SQLite 主结果码 → 桌面错误码；扩展码先取低 8 位。 */
-const LOCK_ERROR_CODES = new Map<number, RxDBAdapterDesktopErrorCode>([
+const LOCK_ERROR_CODES = new Map<number, AiaoRxAdapterDesktopErrorCode>([
   [3, 'permission_denied'], // SQLITE_PERM
   [5, 'database_busy'], // SQLITE_BUSY
   [6, 'database_busy'], // SQLITE_LOCKED
@@ -66,12 +69,12 @@ const LOCK_ERROR_CODES = new Map<number, RxDBAdapterDesktopErrorCode>([
 
 const toLockError = (
   error: unknown,
-  fallback: RxDBAdapterDesktopErrorCode,
+  fallback: AiaoRxAdapterDesktopErrorCode,
   detail: string
-): RxDBAdapterDesktopError => {
+): AiaoRxAdapterDesktopError => {
   const errcode = (error as { errcode?: unknown } | null | undefined)?.errcode;
   const code = typeof errcode === 'number' ? LOCK_ERROR_CODES.get(errcode & 0xff) : undefined;
-  return new RxDBAdapterDesktopError(code ?? fallback, detail, { cause: error });
+  return new AiaoRxAdapterDesktopError(code ?? fallback, detail, { cause: error });
 };
 
 const openLockDatabase = (path: string, directory: string): DatabaseSync => {
@@ -107,7 +110,7 @@ const openLockDatabase = (path: string, directory: string): DatabaseSync => {
  *
  * @param directory - 数据目录的物理路径；不要求存在，其父目录不存在时会被创建
  * @returns 已持有的锁
- * @throws {@link RxDBAdapterDesktopError} `database_busy`：别的连接（其他进程或同一进程内）正持有该目录；
+ * @throws {@link AiaoRxAdapterDesktopError} `database_busy`：别的连接（其他进程或同一进程内）正持有该目录；
  *   `permission_denied` / `disk_full` / `open_failed`：锁文件无法创建或写入
  */
 export const acquirePgliteDirectoryLock = (directory: string): PgliteDirectoryLock => {

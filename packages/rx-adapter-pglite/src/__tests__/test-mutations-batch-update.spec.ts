@@ -4,35 +4,35 @@
  * 场景：多个实体修改相同字段但赋不同值，通过 mutations 批量更新后，
  * 所有实体应保留各自的值，而非被覆写为同一个值。
  */
-import { getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, getEntityStatus, SyncType } from '@aiao/rx';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 describe('mutations 批量更新不同值', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
 
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('相同字段不同值：每个实体应保留各自的更新值', async () => {

@@ -1,4 +1,4 @@
-import { RxDB, type RxDBEntityId, UUID } from '@aiao/rx';
+import { AiaoRx, type AiaoRxEntityId, UUID } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rx-i18n-react';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ const DELETE_BATCH_SIZE = 200;
  * 模块级导出而非挂在 store 返回值上：页面的重命名冲突检测按需调它，
  * 而 store 返回的是每次 render 都换新的对象字面量，经它取会把页面的 useCallback 链打脏（P2-7）。
  */
-export const fetchFileChildren = (parentId: RxDBEntityId | null): Promise<SortableFileLarge[]> =>
+export const fetchFileChildren = (parentId: AiaoRxEntityId | null): Promise<SortableFileLarge[]> =>
   firstValueFrom(
     SortableFileLarge.findAll({
       where: byParent(parentId)
@@ -50,7 +50,7 @@ export interface DeleteImpact {
 
 const NO_DELETE_IMPACT: DeleteImpact = { childrenCount: 0, descendantsCount: 0 };
 
-export function useFileManagerLazyStore(rxdb: RxDB) {
+export function useFileManagerLazyStore(rx: AiaoRx) {
   const uiLocale = useI18nOptional()?.locale ?? 'zh-CN';
   const [nodesMap, setNodesMap] = useState<Map<string, SortableFileLarge>>(new Map());
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -120,7 +120,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
       subscription.unsubscribe();
       subscriptions.delete('ROOT');
     };
-  }, [rxdb]);
+  }, [rx]);
 
   // 搜索匹配的文件 IDs
   const matchedFileIds = useMemo(() => {
@@ -322,7 +322,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
     subscriptionsRef.current.clear();
 
     // 2. Generate and save files：整批一次 saveMany，不读任何已有节点——排序键由引擎按父节点分组追加到各组末尾
-    await runWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchFiles(count, SortableFileLarge)));
+    await runWrite('批量添加', () => rx.entityManager.saveMany(generateBatchFiles(count, SortableFileLarge)));
     // 写入期间页面已卸载：不再重建订阅，否则没人退订
     if (!mountedRef.current) return;
 
@@ -469,7 +469,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
       // 子树在确认时重新取自库（含自身），一次 removeMany 提交（子孙先于父）
       const subtree = await firstValueFrom(SortableFileLarge.findDescendants({ entityId: selected.id }));
       const filesToRemove = collectSubtreePostOrder(selected, [selected, ...subtree]);
-      await rxdb.entityManager.removeMany(filesToRemove);
+      await rx.entityManager.removeMany(filesToRemove);
     });
     // 成败都关闭对话框：失败时页内提示不被模态框挡住（三端同一行为）
     closeDeleteDialog();
@@ -492,7 +492,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
           : undefined,
         size: type === 'file' ? Math.floor(Math.random() * 10000) : undefined
       });
-      await rxdb.entityManager.save(file);
+      await rx.entityManager.save(file);
 
       // Update local state
       setNodesMap(prev => new Map(prev).set(file.id, file));
@@ -518,7 +518,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
         size: type === 'file' ? Math.floor(Math.random() * 10000) : undefined
       });
       file.parentId = parent.id;
-      await rxdb.entityManager.save(file);
+      await rx.entityManager.save(file);
 
       setNodesMap(prev => new Map(prev).set(file.id, file));
       if (!expandedIds.has(parent.id)) {
@@ -568,7 +568,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
           throw new Error('批量删除没有推进：仍有文件未被删除');
         }
         lastBatchHeadId = batch[0].id;
-        await rxdb.entityManager.removeMany(batch);
+        await rx.entityManager.removeMany(batch);
       }
     });
   };
@@ -578,7 +578,7 @@ export function useFileManagerLazyStore(rxdb: RxDB) {
    * 拖放的前后放置从这里换算邻居（`useDragDrop` 的 `getGroupIds`）；可见的目标其所在组必然已加载。
    */
   const getGroupIds = useCallback(
-    (parentId: RxDBEntityId | null): readonly RxDBEntityId[] => {
+    (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] => {
       if (parentId === null) return rootIds;
       const childIds = childrenMap.get(parentId as string);
       if (!childIds) throw new Error(`父节点 ${String(parentId)} 的子节点尚未加载`);

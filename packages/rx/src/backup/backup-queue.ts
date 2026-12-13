@@ -1,8 +1,8 @@
 import type { AsyncQueueExecutor } from '@aiao/utils';
-import { RxDBBackupError } from './backup-error.js';
+import { AiaoRxBackupError } from './backup-error.js';
 
-/** {@link runRxDBBackupWhenQueued} 的选项。 */
-export interface RxDBBackupQueueOptions {
+/** {@link runAiaoRxBackupWhenQueued} 的选项。 */
+export interface AiaoRxBackupQueueOptions {
   /** 取消信号：只在排队期间生效。 */
   readonly signal?: AbortSignal;
   /** 排队时限（毫秒），超时报 `lock_timeout`。 */
@@ -23,17 +23,17 @@ export interface RxDBBackupQueueOptions {
  * @param task - 轮到时执行的任务
  * @param options - 取消信号、排队时限与操作名
  * @returns 任务结果
- * @throws RxDBBackupError `aborted` 排队中被取消或被 `clearQueue()` 清出队列；`lock_timeout` 排队超时
+ * @throws AiaoRxBackupError `aborted` 排队中被取消或被 `clearQueue()` 清出队列；`lock_timeout` 排队超时
  */
-export const runRxDBBackupWhenQueued = <T>(
+export const runAiaoRxBackupWhenQueued = <T>(
   queue: AsyncQueueExecutor,
   task: () => Promise<T>,
-  options: RxDBBackupQueueOptions
+  options: AiaoRxBackupQueueOptions
 ): Promise<T> =>
   new Promise<T>((resolve, reject) => {
     const { signal, timeoutMs, label } = options;
-    const abortError = (): RxDBBackupError =>
-      new RxDBBackupError('aborted', `${label} was aborted`, { cause: signal?.reason });
+    const abortError = (): AiaoRxBackupError =>
+      new AiaoRxBackupError('aborted', `${label} was aborted`, { cause: signal?.reason });
     if (signal?.aborted) {
       reject(abortError());
       return;
@@ -44,7 +44,7 @@ export const runRxDBBackupWhenQueued = <T>(
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
     };
-    const giveUp = (error: RxDBBackupError): void => {
+    const giveUp = (error: AiaoRxBackupError): void => {
       if (!waiting) return;
       stopWaiting();
       reject(error);
@@ -53,7 +53,7 @@ export const runRxDBBackupWhenQueued = <T>(
     const timer = setTimeout(
       () =>
         giveUp(
-          new RxDBBackupError('lock_timeout', `${label} waited more than ${timeoutMs}ms for the database`, {
+          new AiaoRxBackupError('lock_timeout', `${label} waited more than ${timeoutMs}ms for the database`, {
             details: { field: 'lockTimeoutMs', expected: timeoutMs }
           })
         ),
@@ -71,6 +71,6 @@ export const runRxDBBackupWhenQueued = <T>(
         }
       })
       .catch((cause: unknown) =>
-        giveUp(new RxDBBackupError('aborted', `${label} was removed from the queue`, { cause }))
+        giveUp(new AiaoRxBackupError('aborted', `${label} was removed from the queue`, { cause }))
       );
   });

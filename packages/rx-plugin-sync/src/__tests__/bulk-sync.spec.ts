@@ -7,14 +7,14 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxSync,
   Entity,
   EntityBase,
   getEntityMetadata,
   getSyncType,
   PropertyType,
-  type RxDB,
-  RxDBBranch,
-  RxDBSync,
   type SyncOptions,
   SyncType,
   WorktreeTableSet
@@ -35,12 +35,12 @@ vi.mock('../sync-repository.js', async importOriginal => {
 });
 
 describe('bulkSync', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let cleanup: () => Promise<void>;
 
   beforeAll(async () => {
     const result = await createTestDB();
-    rxdb = result.rxdb;
+    rx = result.rx;
     cleanup = result.cleanup;
   });
 
@@ -58,7 +58,7 @@ describe('bulkSync', () => {
 
     it('应该识别实体的同步类型', () => {
       const userMeta = getEntityMetadata(User);
-      const syncType = getSyncType(userMeta, rxdb.config.sync);
+      const syncType = getSyncType(userMeta, rx.config.sync);
 
       // Local 配置下应该返回 'local'
       expect(syncType).toBe('local');
@@ -68,7 +68,7 @@ describe('bulkSync', () => {
   describe('bulkSync 选项验证', () => {
     it('应该接受空选项', async () => {
       // bulkSync 应该接受空选项而不抛错
-      const result = await bulkSync(rxdb, {});
+      const result = await bulkSync(rx, {});
       expect(result).toBeDefined();
       expect(result.durationMs).toBeGreaterThanOrEqual(0);
     });
@@ -78,7 +78,7 @@ describe('bulkSync', () => {
         repositories: [{ namespace: 'public', entity: 'User' }]
       };
 
-      const result = await bulkSync(rxdb, options);
+      const result = await bulkSync(rx, options);
       expect(result).toBeDefined();
     });
 
@@ -88,13 +88,13 @@ describe('bulkSync', () => {
         concurrency: 5
       };
 
-      const result = await bulkSync(rxdb, options);
+      const result = await bulkSync(rx, options);
       expect(result).toBeDefined();
     });
 
     it('应该接受操作类型选项', async () => {
       for (const operation of ['pull', 'push', 'sync'] as const) {
-        const result = await bulkSync(rxdb, { operation });
+        const result = await bulkSync(rx, { operation });
         expect(result).toBeDefined();
       }
     });
@@ -105,14 +105,14 @@ describe('bulkSync', () => {
         push: { batchSize: 50 }
       };
 
-      const result = await bulkSync(rxdb, options);
+      const result = await bulkSync(rx, options);
       expect(result).toBeDefined();
     });
   });
 
   describe('BulkSyncResult 结构', () => {
     it('应该返回正确的结果结构', async () => {
-      const result = await bulkSync(rxdb);
+      const result = await bulkSync(rx);
 
       expect(result).toHaveProperty('succeeded');
       expect(result).toHaveProperty('failed');
@@ -126,20 +126,20 @@ describe('bulkSync', () => {
     });
 
     it('应该返回非负的耗时', async () => {
-      const result = await bulkSync(rxdb);
+      const result = await bulkSync(rx);
       expect(result.durationMs).toBeGreaterThanOrEqual(0);
     });
 
     it('succeeded + failed 应该等于 results 长度', async () => {
-      const result = await bulkSync(rxdb);
+      const result = await bulkSync(rx);
       expect(result.succeeded + result.failed).toBe(result.results.length);
     });
   });
 
   describe('空仓库列表处理', () => {
     it('空 repositories 数组应该回退到所有启用的仓库', async () => {
-      const emptyResult = await bulkSync(rxdb, { repositories: [] });
-      const defaultResult = await bulkSync(rxdb);
+      const emptyResult = await bulkSync(rx, { repositories: [] });
+      const defaultResult = await bulkSync(rx);
 
       // 空数组应该产生与默认相同数量的结果
       expect(emptyResult.results.length).toBe(defaultResult.results.length);
@@ -208,7 +208,7 @@ describe('bulkSync', () => {
         }
       });
 
-      const result = await bulkSync(rxdb, { ...options, repositories: probeRepositories });
+      const result = await bulkSync(rx, { ...options, repositories: probeRepositories });
       // 峰值只有在「每个仓库都真的被派发过」时才说明问题
       expect(result.succeeded).toBe(probeRepositories.length);
       return peak;
@@ -237,7 +237,7 @@ describe('bulkSync', () => {
     // RXD-035：`i += concurrency` 在 concurrency 非正时永不前进，公开 Promise 永久 pending。
     // 挂死比报错难排查得多——入口必须拒绝非正安全整数。
     it.each([0, -1, 1.5, NaN, Infinity])('非正安全整数的 concurrency=%s 必须立即抛错而不是挂死', async value => {
-      await expect(bulkSync(rxdb, { concurrent: true, concurrency: value })).rejects.toThrow(/concurrency/);
+      await expect(bulkSync(rx, { concurrent: true, concurrency: value })).rejects.toThrow(/concurrency/);
     });
   });
 
@@ -250,9 +250,9 @@ describe('bulkSync', () => {
     // `@aiao/rx-plugin-history` 且不对外导出类，本包能碰到的只有那张窄接口 —— 监视桥上的
     // `syncing` 反而更贴契约：要守的是「公开入口经过了同步 guard」，不是「它 new 了哪个类」。
     it('公开的 syncManager.bulkSync() 应该走 history.syncing()，而不是绕过它', async () => {
-      const syncingSpy = vi.spyOn(rxdb.syncManager.history, 'syncing');
+      const syncingSpy = vi.spyOn(rx.syncManager.history, 'syncing');
 
-      await rxdb.syncManager.bulkSync();
+      await rx.syncManager.bulkSync();
 
       expect(syncingSpy).toHaveBeenCalled();
     });
@@ -260,7 +260,7 @@ describe('bulkSync', () => {
 });
 
 // RXD-029：`getRepositoriesToSync` 只跳过 `syncType === 'none'`，既不看能力矩阵
-// （`local` 两个方向都不可同步，却照样进了列表），也不看 `RxDBSync.enabled`。
+// （`local` 两个方向都不可同步，却照样进了列表），也不看 `AiaoRxSync.enabled`。
 describe('getRepositoriesToSync 资格判定（RXD-029）', () => {
   const SYNCED: SyncOptions = { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'remote' } };
 
@@ -283,21 +283,21 @@ describe('getRepositoriesToSync 资格判定（RXD-029）', () => {
     value!: string;
   }
 
-  const createStubRxDB = (disabledEntities: string[]) => {
+  const createStubAiaoRx = (disabledEntities: string[]) => {
     const find = vi.fn(async (query: { where: { rules: { field: string; value: unknown }[] } }) => {
       const id = query.where.rules.find(rule => rule.field === 'id')?.value;
       const entity = typeof id === 'string' ? id.split(':')[1] : undefined;
       if (!entity || !disabledEntities.includes(entity)) return [];
-      const record = Object.create(RxDBSync.prototype) as RxDBSync;
+      const record = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
       Object.assign(record, { id, namespace: 'public', entity, branchId: 'main', enabled: false });
       return [record];
     });
 
-    // 资格判定（`RxDBSync.enabled`）自 US-025 阶段 C 起由核心解析系统表，
-    // 读的是 `rxdb.localAdapter$` 而不是 `rxdb.syncManager` —— 后者已经不在核心上了。
+    // 资格判定（`AiaoRxSync.enabled`）自 US-025 阶段 C 起由核心解析系统表，
+    // 读的是 `rx.localAdapter$` 而不是 `rx.syncManager` —— 后者已经不在核心上了。
     const branchRepository = createBranchRepositoryStub();
     const localAdapter = {
-      getRepository: (EntityClass: unknown) => (EntityClass === RxDBBranch ? branchRepository : { find })
+      getRepository: (EntityClass: unknown) => (EntityClass === AiaoRxBranch ? branchRepository : { find })
     };
 
     return {
@@ -305,17 +305,17 @@ describe('getRepositoriesToSync 资格判定（RXD-029）', () => {
       localAdapter$: of(localAdapter),
       // 没换挂过的实例挂的是主表集，当前分支按它读（US-314 B1.4）
       worktreeTableSet: WorktreeTableSet.MAIN
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
   };
 
   it('只保留具备同步能力的仓库：local 两个方向都不可同步，不该进列表', async () => {
-    const repositories = await getRepositoriesToSync(createStubRxDB([]), {});
+    const repositories = await getRepositoriesToSync(createStubAiaoRx([]), {});
 
     expect(repositories.map(repo => repo.entity)).toEqual(['BulkSyncFull', 'BulkSyncDisabled']);
   });
 
   it('enabled = false 的仓库被剔除，而不是留到 syncRepository 里抛错', async () => {
-    const repositories = await getRepositoriesToSync(createStubRxDB(['BulkSyncDisabled']), {});
+    const repositories = await getRepositoriesToSync(createStubAiaoRx(['BulkSyncDisabled']), {});
 
     expect(repositories.map(repo => repo.entity)).toEqual(['BulkSyncFull']);
   });
@@ -323,6 +323,6 @@ describe('getRepositoriesToSync 资格判定（RXD-029）', () => {
   it('显式传入 repositories 时原样透传，不做资格过滤', async () => {
     const explicit = [{ namespace: 'public', entity: 'BulkSyncLocalOnly' }];
 
-    expect(await getRepositoriesToSync(createStubRxDB([]), { repositories: explicit })).toEqual(explicit);
+    expect(await getRepositoriesToSync(createStubAiaoRx([]), { repositories: explicit })).toEqual(explicit);
   });
 });

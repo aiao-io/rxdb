@@ -1,4 +1,4 @@
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { assertTreeLevel } from '../../index.js';
 
@@ -29,19 +29,19 @@ describe('assertTreeLevel', () => {
   });
 
   it('负数抛错，不裁剪', () => {
-    expect(() => assertTreeLevel(-1)).toThrow(RxDBError);
+    expect(() => assertTreeLevel(-1)).toThrow(AiaoRxError);
   });
 
   it('非整数抛错', () => {
-    expect(() => assertTreeLevel(1.5)).toThrow(RxDBError);
-    expect(() => assertTreeLevel(Number.NaN)).toThrow(RxDBError);
-    expect(() => assertTreeLevel(Number.POSITIVE_INFINITY)).toThrow(RxDBError);
-    expect(() => assertTreeLevel(Number.MAX_SAFE_INTEGER + 2)).toThrow(RxDBError);
+    expect(() => assertTreeLevel(1.5)).toThrow(AiaoRxError);
+    expect(() => assertTreeLevel(Number.NaN)).toThrow(AiaoRxError);
+    expect(() => assertTreeLevel(Number.POSITIVE_INFINITY)).toThrow(AiaoRxError);
+    expect(() => assertTreeLevel(Number.MAX_SAFE_INTEGER + 2)).toThrow(AiaoRxError);
   });
 
   it('非数字（来自无类型调用方）抛错，杜绝 SQL 注入', () => {
-    expect(() => assertTreeLevel('1; DROP TABLE menu --' as unknown as number)).toThrow(RxDBError);
-    expect(() => assertTreeLevel(null as unknown as number)).toThrow(RxDBError);
+    expect(() => assertTreeLevel('1; DROP TABLE menu --' as unknown as number)).toThrow(AiaoRxError);
+    expect(() => assertTreeLevel(null as unknown as number)).toThrow(AiaoRxError);
   });
 
   it('错误信息带上收到的值，便于定位注入来源', () => {

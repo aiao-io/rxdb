@@ -5,7 +5,7 @@ import {
   WorktreeTableSet
 } from '@aiao/rx';
 // 只为把 `declare module '@aiao/rx'` 的 `versionManager` 声明带进本编译单元：
-// 历史 / 撤销重做 / 分支自 US-025 阶段 C 起住在这个插件里，核心 `RxDB` 上没有这个成员。
+// 历史 / 撤销重做 / 分支自 US-025 阶段 C 起住在这个插件里，核心 `AiaoRx` 上没有这个成员。
 // 共享套件本身不 `use()` 它 —— 装插件是 `AdapterFactory` 的活（见 `testing.ts` 的契约）。
 //
 // 写成 `import type {}` 而不是裸的副作用导入：本文件会被 `testing.ts` 的
@@ -14,7 +14,7 @@ import {
 import type {} from '@aiao/rx-plugin-history';
 import { cleanupSqliteTestAdapter, expectObservableSequence } from '@aiao/rx-test';
 import { expect, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
 import type { SqliteTransactionExecutor } from '../transaction/SqliteTransactionExecutor.js';
 import { generateSwitchBranchSql } from '../version/switch_branch.js';
@@ -32,12 +32,12 @@ import { generateSwitchBranchSql } from '../version/switch_branch.js';
  * 判定收紧成三族精确后缀（FTS5 + FTS3-4 + RTree），本地这份还停在「FTS5 那五个」，于是
  * RTree 的 `_node`/`_rowid`/`_parent` 会被当普通表 DELETE 掉，直接损坏 R 树索引结构。
  *
- * 只清业务表与 `rxdb$` 系统表，**不碰 `sqlite_*` 内部表**。尤其不能重置 `sqlite_sequence`：
+ * 只清业务表与 `rx$` 系统表，**不碰 `sqlite_*` 内部表**。尤其不能重置 `sqlite_sequence`：
  * `rxdb$rxdb_change.id` 是 `INTEGER PRIMARY KEY AUTOINCREMENT`，产品契约是**单调递增、
  * 删行也不回收 id**，身份缓存（identity map）按 id 认实体正是建立在这条契约上。
  *
  * 重置序列会让每个测试的变更 id 都从 1 重来，于是同一个 id 在一个进程里指代不同的记录：
- * 上一个测试的变更事件是异步投递的，它可能在这里 `cleanAllCache()` 之后才把 `RxDBChange#1`
+ * 上一个测试的变更事件是异步投递的，它可能在这里 `cleanAllCache()` 之后才把 `AiaoRxChange#1`
  * 水合回缓存；下一个测试再查第 1 条变更行时命中的是那个陈旧实体，读出的 `entityId`
  * 属于上一个测试（表现为 `自定义主键列 > 事件：change 表按自定义主键列记录 entityId`
  * 这类按机器负载偶发的假红）。序列不重置后，跨测试的 id 不再重叠，陈旧缓存无从冒充新行。
@@ -54,7 +54,7 @@ const EMPTY_ACTIONS = (): SwitchVersionActions => ({ inserts: new Map(), updates
  * @param actions - 叠在复制结果上的增量；不给就只复制主表集
  */
 export const create_worktree_table_set = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tableSet: WorktreeTableSet,
   branchId: string,
   actions: SwitchVersionActions = EMPTY_ACTIONS()
@@ -67,7 +67,7 @@ export const create_worktree_table_set = (
  * @param adapter - 适配器
  * @param tableSet - 影子表集
  */
-export const drop_worktree_table_set = (adapter: RxDBAdapterSqliteBase, tableSet: WorktreeTableSet): Promise<void> =>
+export const drop_worktree_table_set = (adapter: AiaoRxAdapterSqliteBase, tableSet: WorktreeTableSet): Promise<void> =>
   adapter.transaction(executor => adapter.dropWorktreeTableSet(executor, tableSet), false);
 
 /**
@@ -76,7 +76,7 @@ export const drop_worktree_table_set = (adapter: RxDBAdapterSqliteBase, tableSet
  * @param adapter - 适配器
  * @returns 表集后缀，排好序
  */
-export const list_worktree_table_set_suffixes = (adapter: RxDBAdapterSqliteBase): Promise<readonly string[]> =>
+export const list_worktree_table_set_suffixes = (adapter: AiaoRxAdapterSqliteBase): Promise<readonly string[]> =>
   adapter.transaction(executor => adapter.listWorktreeTableSetSuffixes(executor), false);
 
 /**
@@ -86,7 +86,7 @@ export const list_worktree_table_set_suffixes = (adapter: RxDBAdapterSqliteBase)
  * 它们不在建库形态里：逐表 DELETE 只会把影子表清空、还留着表和触发器，下一条用例再建同名表集就撞「表已存在」。
  * 后缀从物理名里认（`<命名空间>$<表名>$wt_…`）；删表集按目录找这套表，成员不用给。
  */
-const drop_worktree_table_sets = async (adapter: RxDBAdapterSqliteBase): Promise<void> => {
+const drop_worktree_table_sets = async (adapter: AiaoRxAdapterSqliteBase): Promise<void> => {
   const result = await adapter.internalQuery(
     `SELECT "name" FROM sqlite_master WHERE "type" = 'table' AND "name" LIKE '%$wt\\_%' ESCAPE '\\'`
   );
@@ -98,7 +98,7 @@ const drop_worktree_table_sets = async (adapter: RxDBAdapterSqliteBase): Promise
   for (const suffix of suffixes) await drop_worktree_table_set(adapter, WorktreeTableSet.of(suffix, []));
 };
 
-export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
+export const cleanup_db = async (adapter: AiaoRxAdapterSqliteBase) => {
   await drop_worktree_table_sets(adapter);
   await cleanupSqliteTestAdapter(adapter, {
     removeTriggersSql: remove_all_triggers_sql(adapter, WorktreeTableSet.MAIN),
@@ -107,7 +107,7 @@ export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
     resetToMainBranchSql: () => generateSwitchBranchSql(adapter, 'main'),
     // 逐表 DELETE 连工作树/提交侧的单例与 main 的伴生行一起清掉了，这里把它们补回来。
     //
-    // 「新库形态」不是本文件定义的，是 `RxDB.createTables()` 定义的：main 分支行**加上**每个
+    // 「新库形态」不是本文件定义的，是 `AiaoRx.createTables()` 定义的：main 分支行**加上**每个
     // 系统能力贡献的初始行。上面那条 INSERT 补的是前半截，这个钩子补后半截——回头调**同一个**
     // `createInitialRows`，于是行的内容始终只有贡献方一个定义处，本文件不必知道有哪些行，
     // 也就不必 import 任何插件包（sqlite-core 连 `@aiao/rx-plugin-working-tree` 的
@@ -120,8 +120,8 @@ export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
     // 形参标注成 `SqliteTransactionExecutor` 是**必要**的：共享工具的事务句柄最小结构里只有
     // `execute`，`saveMany` 归本包的执行器；这条标注同时也是 `TTx` 的推断来源。
     restoreInitialRows: async (tx: SqliteTransactionExecutor) => {
-      const initialRows = adapter.rxdb.systemContributions.flatMap(contribution =>
-        contribution.createInitialRows(adapter.rxdb.entityManager, { branchIds: ['main'] })
+      const initialRows = adapter.rx.systemContributions.flatMap(contribution =>
+        contribution.createInitialRows(adapter.rx.entityManager, { branchIds: ['main'] })
       );
       if (initialRows.length > 0) await tx.saveMany(initialRows);
     }
@@ -129,7 +129,7 @@ export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
 
   // 会话态归 `@aiao/rx-plugin-history` 管。这里不做存在性判断：`AdapterFactory` 的契约
   // 要求交出的实例已装该插件，没装就该在这一行炸掉，而不是把一批脏会话态悄悄带进下一条用例。
-  adapter.rxdb.versionManager.resetSessionState();
+  adapter.rx.versionManager.resetSessionState();
   // 清空之后，下一条用例的第一次写入要靠变更行的记录时间（毫秒）**严格晚于**清空时刻，才能把
   // undo 会话恢复过来：同一毫秒里的写入分不清是清空前迟到的通知还是清空后的新写入，一律不恢复
   // （`HistoryManager.resetSyncCleared`）。不等时钟走过这一毫秒，紧接着的写入就可能撞上它，
@@ -181,7 +181,7 @@ export const SUITE_DEADLINE_MS = 30_000;
  * @param write - 产生变更的写入操作（单条已登记事务）
  */
 export const settle_change_notifications = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   write: () => Promise<unknown>
 ): Promise<void> => {
   let changeTableEvents = 0;
@@ -190,12 +190,12 @@ export const settle_change_notifications = async (
       changeTableEvents += 1;
     }
   };
-  adapter.rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
+  adapter.rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
   try {
     await write();
     await vi.waitFor(() => expect(changeTableEvents).toBeGreaterThan(0), { timeout: SUITE_DEADLINE_MS });
   } finally {
-    adapter.rxdb.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
+    adapter.rx.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, listener);
   }
   await adapter.query('SELECT 1;');
 };

@@ -1,4 +1,4 @@
-import { RxDB, type HistoryScopeAPI } from '@aiao/rx';
+import { AiaoRx, type HistoryScopeAPI } from '@aiao/rx';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ const scope = { histories$: new BehaviorSubject([]) } as unknown as HistoryScope
 
 function render(registration: PageWorkbenchRegistration | null) {
   TestBed.configureTestingModule({
-    providers: [{ provide: RxDB, useValue: { versionManager: { pushableHistories$: new BehaviorSubject([]) } } }]
+    providers: [{ provide: AiaoRx, useValue: { versionManager: { pushableHistories$: new BehaviorSubject([]) } } }]
   });
   if (registration) TestBed.inject(PageWorkbench).register(registration);
   const fixture = TestBed.createComponent(HistoryColumnOutlet);

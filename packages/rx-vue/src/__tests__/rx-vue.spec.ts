@@ -1,27 +1,27 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, shallowRef } from 'vue';
 import * as PublicApi from '../index';
-import * as RxDBVue from '../rx-vue';
-import { createRxDBProviderHarness } from './rx-provider-harness';
+import * as AiaoRxVue from '../rx-vue';
+import { createAiaoRxProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
-const createRxDB = (name: string): RxDB => ({ name }) as unknown as RxDB;
+const createAiaoRx = (name: string): AiaoRx => ({ name }) as unknown as AiaoRx;
 
 /** 带可观测 `destroy` 的假库，用来断言所有权规则。 */
-const createOwnableRxDB = (name: string) => {
+const createOwnableAiaoRx = (name: string) => {
   const destroy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  return { database: { name, destroy } as unknown as RxDB, destroy };
+  return { database: { name, destroy } as unknown as AiaoRx, destroy };
 };
 
-const mountWithProvider = <T>(source: RxDBVue.RxDBInput<RxDB>, consume: () => T) => {
+const mountWithProvider = <T>(source: AiaoRxVue.AiaoRxInput<AiaoRx>, consume: () => T) => {
   let result: { value: T } | undefined;
 
   const Consumer = createSetupHarness(() => {
     result = { value: consume() };
   });
-  const wrapper = mount(createRxDBProviderHarness(source, Consumer));
+  const wrapper = mount(createAiaoRxProviderHarness(source, Consumer));
 
   if (!result) {
     wrapper.unmount();
@@ -33,10 +33,10 @@ const mountWithProvider = <T>(source: RxDBVue.RxDBInput<RxDB>, consume: () => T)
 
 describe('rx-vue dependency injection', () => {
   it('provides and consumes a synchronous AiaoRX instance through real Vue injection', () => {
-    const database = createRxDB('sync');
+    const database = createAiaoRx('sync');
     const mounted = mountWithProvider(database, () => ({
-      injected: RxDBVue.injectRxDB(),
-      required: RxDBVue.useRxDB()
+      injected: AiaoRxVue.injectAiaoRx(),
+      required: AiaoRxVue.useAiaoRx()
     }));
 
     expect(mounted.result).toEqual({ injected: database, required: database });
@@ -45,9 +45,9 @@ describe('rx-vue dependency injection', () => {
 
   it('returns undefined when no provider exists', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    let injected: RxDB | undefined;
+    let injected: AiaoRx | undefined;
     const Consumer = createSetupHarness(() => {
-      injected = RxDBVue.injectRxDB();
+      injected = AiaoRxVue.injectAiaoRx();
     });
     const wrapper = mount(Consumer);
 
@@ -58,11 +58,11 @@ describe('rx-vue dependency injection', () => {
     warning.mockRestore();
   });
 
-  it('keeps useRxDB strict when the provided ref has no current value', () => {
-    const mounted = mountWithProvider(shallowRef<RxDB>(), () => {
+  it('keeps useAiaoRx strict when the provided ref has no current value', () => {
+    const mounted = mountWithProvider(shallowRef<AiaoRx>(), () => {
       // 有 provider、只是还没就绪 —— 文案必须与「压根没有 provider」区分开，
-      // 否则会反过来提示用户去 call provideRxDB()，而他们正调用着它。
-      expect(() => RxDBVue.useRxDB()).toThrow('AiaoRX is not ready yet');
+      // 否则会反过来提示用户去 call provideAiaoRx()，而他们正调用着它。
+      expect(() => AiaoRxVue.useAiaoRx()).toThrow('AiaoRX is not ready yet');
       return true;
     });
 
@@ -71,45 +71,45 @@ describe('rx-vue dependency injection', () => {
   });
 
   it('exposes an observable ref API for asynchronous database initialization', async () => {
-    const databaseRef = shallowRef<RxDB>();
+    const databaseRef = shallowRef<AiaoRx>();
     const mounted = mountWithProvider(databaseRef, () => ({
-      injected: RxDBVue.injectRxDBRef(),
-      required: RxDBVue.useRxDBRef()
+      injected: AiaoRxVue.injectAiaoRxRef(),
+      required: AiaoRxVue.useAiaoRxRef()
     }));
 
     expect(mounted.result.injected).toBe(databaseRef);
     expect(mounted.result.required).toBe(databaseRef);
     expect(mounted.result.required.value).toBeUndefined();
 
-    const database = createRxDB('async');
+    const database = createAiaoRx('async');
     databaseRef.value = database;
     await nextTick();
 
     expect(mounted.result.required.value).toBe(database);
-    expect(RxDBVue.injectRxDB).toBeTypeOf('function');
+    expect(AiaoRxVue.injectAiaoRx).toBeTypeOf('function');
     mounted.wrapper.unmount();
   });
 
   it('允许静默注入响应式引用，保留迟到就绪与无 provider 的可选语义', async () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const databaseRef = shallowRef<RxDB>();
-    const mounted = mountWithProvider(databaseRef, () => RxDBVue.injectRxDBRef(true));
+    const databaseRef = shallowRef<AiaoRx>();
+    const mounted = mountWithProvider(databaseRef, () => AiaoRxVue.injectAiaoRxRef(true));
     expect(mounted.result).toBe(databaseRef);
-    databaseRef.value = createRxDB('迟到就绪');
+    databaseRef.value = createAiaoRx('迟到就绪');
     await nextTick();
     expect(mounted.result?.value).toBe(databaseRef.value);
     mounted.wrapper.unmount();
 
-    const wrapper = mount(createSetupHarness(() => expect(RxDBVue.injectRxDBRef(true)).toBeUndefined()));
+    const wrapper = mount(createSetupHarness(() => expect(AiaoRxVue.injectAiaoRxRef(true)).toBeUndefined()));
     expect(warning).not.toHaveBeenCalled();
     wrapper.unmount();
     warning.mockRestore();
   });
 
-  it('throws from useRxDBRef when no provider exists', () => {
+  it('throws from useAiaoRxRef when no provider exists', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const Consumer = createSetupHarness(() => {
-      expect(() => RxDBVue.useRxDBRef()).toThrow('AiaoRX instance not found');
+      expect(() => AiaoRxVue.useAiaoRxRef()).toThrow('AiaoRX instance not found');
     });
     const wrapper = mount(Consumer);
 
@@ -118,23 +118,23 @@ describe('rx-vue dependency injection', () => {
     warning.mockRestore();
   });
 
-  // 工厂存在的意义就是隔离（对照 React 的 makeRxDBProvider 每次都新建 context）。
-  // RxDBKey 定义在模块顶层时，两套 provider/injector 读写同一个 Symbol：
-  // 后 provide 的库覆盖前者，injectRxDB 拿到的实例类型 T 只是虚假的编译期断言。
+  // 工厂存在的意义就是隔离（对照 React 的 makeAiaoRxProvider 每次都新建 context）。
+  // AiaoRxKey 定义在模块顶层时，两套 provider/injector 读写同一个 Symbol：
+  // 后 provide 的库覆盖前者，injectAiaoRx 拿到的实例类型 T 只是虚假的编译期断言。
   it('isolates each dependency injector created by the factory', () => {
-    const userDb = createRxDB('user');
-    const cacheDb = createRxDB('cache');
-    const userInjection = RxDBVue.makeRxDBDependencyInjector<RxDB>();
-    const cacheInjection = RxDBVue.makeRxDBDependencyInjector<RxDB>();
+    const userDb = createAiaoRx('user');
+    const cacheDb = createAiaoRx('cache');
+    const userInjection = AiaoRxVue.makeAiaoRxDependencyInjector<AiaoRx>();
+    const cacheInjection = AiaoRxVue.makeAiaoRxDependencyInjector<AiaoRx>();
 
-    let seen: { user: RxDB | undefined; cache: RxDB | undefined } | undefined;
+    let seen: { user: AiaoRx | undefined; cache: AiaoRx | undefined } | undefined;
     const Consumer = createSetupHarness(() => {
-      seen = { user: userInjection.injectRxDB(), cache: cacheInjection.injectRxDB() };
+      seen = { user: userInjection.injectAiaoRx(), cache: cacheInjection.injectAiaoRx() };
     });
     const Provider = defineComponent({
       setup() {
-        userInjection.provideRxDB(userDb);
-        cacheInjection.provideRxDB(cacheDb);
+        userInjection.provideAiaoRx(userDb);
+        cacheInjection.provideAiaoRx(cacheDb);
         return () => h(Consumer);
       }
     });
@@ -146,27 +146,27 @@ describe('rx-vue dependency injection', () => {
 
   it('publishes the documented API from the package entry point', () => {
     expect(PublicApi).toMatchObject({
-      injectRxDB: RxDBVue.injectRxDB,
-      injectRxDBRef: RxDBVue.injectRxDBRef,
-      provideRxDB: RxDBVue.provideRxDB,
+      injectAiaoRx: AiaoRxVue.injectAiaoRx,
+      injectAiaoRxRef: AiaoRxVue.injectAiaoRxRef,
+      provideAiaoRx: AiaoRxVue.provideAiaoRx,
       useFind: expect.any(Function),
       useInfiniteScroll: expect.any(Function),
       useRepositoryQuery: expect.any(Function),
-      useRxDB: RxDBVue.useRxDB,
-      useRxDBOptional: RxDBVue.useRxDBOptional,
-      useRxDBRef: RxDBVue.useRxDBRef
+      useAiaoRx: AiaoRxVue.useAiaoRx,
+      useAiaoRxOptional: AiaoRxVue.useAiaoRxOptional,
+      useAiaoRxRef: AiaoRxVue.useAiaoRxRef
     });
   });
 });
 
-// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => RxDB | Promise<RxDB>)`，
-// 读取分 useRxDB（未就绪抛错）与 useRxDBOptional（未就绪返回 undefined）两条。
+// 三框架统一异步契约：provider 收 `AiaoRx | Promise<AiaoRx> | (() => AiaoRx | Promise<AiaoRx>)`，
+// 读取分 useAiaoRx（未就绪抛错）与 useAiaoRxOptional（未就绪返回 undefined）两条。
 describe('异步 source', () => {
   it('resolves a factory returning a promise', async () => {
-    const { database } = createOwnableRxDB('async-factory');
+    const { database } = createOwnableAiaoRx('async-factory');
     const mounted = mountWithProvider(
       () => Promise.resolve(database),
-      () => RxDBVue.injectRxDBRef()
+      () => AiaoRxVue.injectAiaoRxRef()
     );
 
     expect(mounted.result?.value).toBeUndefined();
@@ -177,8 +177,8 @@ describe('异步 source', () => {
   });
 
   it('resolves a bare promise', async () => {
-    const { database } = createOwnableRxDB('async-promise');
-    const mounted = mountWithProvider(Promise.resolve(database), () => RxDBVue.injectRxDBRef());
+    const { database } = createOwnableAiaoRx('async-promise');
+    const mounted = mountWithProvider(Promise.resolve(database), () => AiaoRxVue.injectAiaoRxRef());
 
     await flushPromises();
 
@@ -186,12 +186,12 @@ describe('异步 source', () => {
     mounted.wrapper.unmount();
   });
 
-  it('returns undefined from useRxDBOptional without warning while pending', () => {
+  it('returns undefined from useAiaoRxOptional without warning while pending', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { database } = createOwnableRxDB('pending');
+    const { database } = createOwnableAiaoRx('pending');
     const mounted = mountWithProvider(
       () => Promise.resolve(database),
-      () => RxDBVue.useRxDBOptional()
+      () => AiaoRxVue.useAiaoRxOptional()
     );
 
     expect(mounted.result).toBeUndefined();
@@ -201,11 +201,11 @@ describe('异步 source', () => {
     warning.mockRestore();
   });
 
-  it('does not warn from useRxDBOptional when no provider exists', () => {
+  it('does not warn from useAiaoRxOptional when no provider exists', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    let seen: RxDB | undefined = createRxDB('sentinel');
+    let seen: AiaoRx | undefined = createAiaoRx('sentinel');
     const Consumer = createSetupHarness(() => {
-      seen = RxDBVue.useRxDBOptional();
+      seen = AiaoRxVue.useAiaoRxOptional();
     });
     const wrapper = mount(Consumer);
 
@@ -216,21 +216,21 @@ describe('异步 source', () => {
     warning.mockRestore();
   });
 
-  it('rethrows the original creation error from useRxDB', async () => {
+  it('rethrows the original creation error from useAiaoRx', async () => {
     const failure = new Error('storage unavailable');
     const seen: unknown[] = [];
     // 在 render 里读：创建异常落到 slot 上会触发重渲染，因此能观察到「就绪前」与「失败后」两次。
     const Consumer = defineComponent({
       setup: () => () => {
         try {
-          RxDBVue.useRxDB();
+          AiaoRxVue.useAiaoRx();
         } catch (error) {
           seen.push(error);
         }
         return h('div');
       }
     });
-    const wrapper = mount(createRxDBProviderHarness(() => Promise.reject(failure), Consumer));
+    const wrapper = mount(createAiaoRxProviderHarness(() => Promise.reject(failure), Consumer));
 
     await flushPromises();
 
@@ -241,14 +241,14 @@ describe('异步 source', () => {
   });
 
   // 同步抛出的工厂走的必须是同一条路径。不接住的话异常从 setup 里逃出去，
-  // 整棵子树挂掉 —— 而 `useRxDBOptional` 承诺的是 loading/error 态。三端逐字对齐。
+  // 整棵子树挂掉 —— 而 `useAiaoRxOptional` 承诺的是 loading/error 态。三端逐字对齐。
   it('routes a synchronously thrown factory error to the same failure slot', async () => {
     const failure = new Error('storage unavailable');
     const seen: unknown[] = [];
     const Consumer = defineComponent({
       setup: () => () => {
         try {
-          RxDBVue.useRxDB();
+          AiaoRxVue.useAiaoRx();
         } catch (error) {
           seen.push(error);
         }
@@ -256,7 +256,7 @@ describe('异步 source', () => {
       }
     });
     const wrapper = mount(
-      createRxDBProviderHarness(() => {
+      createAiaoRxProviderHarness(() => {
         throw failure;
       }, Consumer)
     );
@@ -272,10 +272,10 @@ describe('异步 source', () => {
 // 否则一个模块级单例会随某个子组件卸载而失效，且没有人会去重连。
 describe('生命周期所有权', () => {
   it('disconnects a database it created itself', async () => {
-    const { database, destroy } = createOwnableRxDB('owned');
+    const { database, destroy } = createOwnableAiaoRx('owned');
     const mounted = mountWithProvider(
       () => database,
-      () => RxDBVue.injectRxDBRef()
+      () => AiaoRxVue.injectAiaoRxRef()
     );
 
     await flushPromises();
@@ -286,8 +286,8 @@ describe('生命周期所有权', () => {
   });
 
   it('leaves a caller-supplied instance alone', () => {
-    const { database, destroy } = createOwnableRxDB('caller-owned');
-    const mounted = mountWithProvider(database, () => RxDBVue.injectRxDB());
+    const { database, destroy } = createOwnableAiaoRx('caller-owned');
+    const mounted = mountWithProvider(database, () => AiaoRxVue.injectAiaoRx());
 
     mounted.wrapper.unmount();
 
@@ -295,8 +295,8 @@ describe('生命周期所有权', () => {
   });
 
   it('leaves a caller-supplied ref alone', () => {
-    const { database, destroy } = createOwnableRxDB('caller-ref');
-    const mounted = mountWithProvider(shallowRef<RxDB | undefined>(database), () => RxDBVue.injectRxDB());
+    const { database, destroy } = createOwnableAiaoRx('caller-ref');
+    const mounted = mountWithProvider(shallowRef<AiaoRx | undefined>(database), () => AiaoRxVue.injectAiaoRx());
 
     mounted.wrapper.unmount();
 
@@ -304,12 +304,12 @@ describe('生命周期所有权', () => {
   });
 
   it('disconnects a database that settles after unmount', async () => {
-    const { database, destroy } = createOwnableRxDB('late');
-    let settle: (value: RxDB) => void = () => undefined;
-    const pending = new Promise<RxDB>(resolve => (settle = resolve));
+    const { database, destroy } = createOwnableAiaoRx('late');
+    let settle: (value: AiaoRx) => void = () => undefined;
+    const pending = new Promise<AiaoRx>(resolve => (settle = resolve));
     const mounted = mountWithProvider(
       () => pending,
-      () => RxDBVue.injectRxDBRef()
+      () => AiaoRxVue.injectAiaoRxRef()
     );
 
     mounted.wrapper.unmount();

@@ -1,14 +1,14 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { DESKTOP_DEMO_DB_NAME, WEB_PREVIEW_DB_NAME } from './db-names';
 import { readForcedVfs, type DevToolsForcedVfs } from './devtools-runtime-config';
 import { selectLocalBackend, type LocalBackendCandidate } from './local-backend';
 import { isTauriRuntime } from './services/tauri-environment';
 
-/** wa-sqlite 适配器在 `RxDBAdapters` 注册表中的名字。 */
+/** wa-sqlite 适配器在 `AiaoRxAdapters` 注册表中的名字。 */
 export const WA_SQLITE_ADAPTER_NAME = 'wa-sqlite';
 
 /**
- * Tauri 适配器在 `RxDBAdapters` 注册表中的名字。
+ * Tauri 适配器在 `AiaoRxAdapters` 注册表中的名字。
  *
  * @remarks
  * 这里刻意**抄一份字面量**，而不是 `import { TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri'`。
@@ -54,7 +54,7 @@ export const TAURI_ADAPTER_NAME = 'sqlite-tauri';
 export const localBackends = (
   runtime: unknown,
   forceVfs?: DevToolsForcedVfs
-): readonly LocalBackendCandidate<Promise<RxDB>>[] => [
+): readonly LocalBackendCandidate<Promise<AiaoRx>>[] => [
   {
     adapter: TAURI_ADAPTER_NAME,
     dbName: DESKTOP_DEMO_DB_NAME,
@@ -64,7 +64,7 @@ export const localBackends = (
   {
     // 浏览器预览（`nx serve dev-rx-tauri`）里 `invoke` 无处可调，所以不能只留桌面一条路。
     // 这一条永远可用，因此它同时是「表里至少有一个可用候选」的保证 ——
-    // 换句话说本 demo 不会走到 `RxDBLocalBackendUnavailableError`。
+    // 换句话说本 demo 不会走到 `AiaoRxLocalBackendUnavailableError`。
     //
     // `create` 把强制档原样交给建库模块：只让 wa-sqlite 候选胜出而不传档，建库会静默退回
     // 能力探测（WKWebView 没有真 OPFS，三档全落 IDB），AC#6 的实测就失效了。
@@ -75,7 +75,7 @@ export const localBackends = (
   }
 ];
 
-let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
+let selected: LocalBackendCandidate<Promise<AiaoRx>> | undefined;
 
 /**
  * 本次运行选中的本地后端。**判定只做一次**，之后所有调用方读到同一个结果。
@@ -84,7 +84,7 @@ let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
  * @returns 选中的候选（适配器名、库名、工厂）
  *
  * @remarks
- * US-207 E10 要的「storage 插件后端跟随同一次判定」落在这里：`provideRxDB` 的工厂、
+ * US-207 E10 要的「storage 插件后端跟随同一次判定」落在这里：`provideAiaoRx` 的工厂、
  * 连接用的适配器名、卡片上显示的后端身份，读的都是这一个结果，而不是各自再探一次。
  * 探针虽是纯函数、重复调用同样安全，但「同一次判定」写成三处调用就只是碰巧一致而已。
  *
@@ -95,23 +95,23 @@ let selected: LocalBackendCandidate<Promise<RxDB>> | undefined;
  * 强制档同样只在第一次被读取：它是同一份注入配置（`readForcedVfs`），
  * 运行时不会变，读两次只会得到两个「碰巧一致」的答案。
  */
-export const resolveLocalBackend = (runtime: unknown): LocalBackendCandidate<Promise<RxDB>> =>
+export const resolveLocalBackend = (runtime: unknown): LocalBackendCandidate<Promise<AiaoRx>> =>
   (selected ??= selectLocalBackend(localBackends(runtime, readForcedVfs())));
 
-let database: Promise<RxDB> | undefined;
+let database: Promise<AiaoRx> | undefined;
 
 /**
- * 本 app 唯一的 RxDB 实例（尚未 `connect()`）。
+ * 本 app 唯一的 AiaoRx 实例（尚未 `connect()`）。
  *
  * @returns 建库 Promise；重复调用返回**同一个** Promise
  *
  * @remarks
- * 一个 handle 同时交给两个消费者：`provideRxDB()` 拿它填 `inject(RxDB)`，
+ * 一个 handle 同时交给两个消费者：`provideAiaoRx()` 拿它填 `inject(AiaoRx)`，
  * `startLocalDatabase()` 拿它做连接与启动计数。
  *
  * 必须是同一个 Promise 而不是两次调用：Angular 的 app initializer 是
- * `Promise.all` 并发跑的，`provideRxDB` 自带的那个还没 resolve 时
- * `inject(RxDB)` 会抛「尚未就绪」。让连接那一步 await 本函数，
+ * `Promise.all` 并发跑的，`provideAiaoRx` 自带的那个还没 resolve 时
+ * `inject(AiaoRx)` 会抛「尚未就绪」。让连接那一步 await 本函数，
  * 两个 initializer 就落在同一条依赖链上，不必猜谁先谁后。
  */
-export const localDatabase = (): Promise<RxDB> => (database ??= resolveLocalBackend(globalThis).create());
+export const localDatabase = (): Promise<AiaoRx> => (database ??= resolveLocalBackend(globalThis).create());

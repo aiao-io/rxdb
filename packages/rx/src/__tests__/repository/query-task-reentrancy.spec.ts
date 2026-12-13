@@ -9,11 +9,11 @@
  */
 import { retry, type Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { RxDB } from '../../RxDB.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
 @Entity({ name: 'ReentrancyRow', properties: [{ name: 'title', type: PropertyType.string }] })
@@ -23,13 +23,13 @@ class ReentrancyRow extends EntityBase {
 
 const where = { combinator: 'and' as const, rules: [] };
 
-let database: RxDB;
+let database: AiaoRx;
 let adapter: MockLocalAdapter;
 let repository: IRepository<typeof ReentrancyRow>;
 const subscriptions: Subscription[] = [];
 
 beforeEach(async () => {
-  database = new RxDB({
+  database = new AiaoRx({
     dbName: `query-task-reentrancy-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: [ReentrancyRow],
     multiInstance: false,

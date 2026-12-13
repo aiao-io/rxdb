@@ -18,6 +18,8 @@ import {
 } from '@aiao/rx-adapter-encrypted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  AiaoRxAdapterSqliteError,
+  aiaoRxColumnTypeToSqliteType,
   get_sql_value,
   get_sql_with_params,
   get_table_name,
@@ -30,8 +32,6 @@ import {
   normalizeCreateEntity,
   normalizeUpdateEntity,
   ROWID,
-  RxDBAdapterSqliteError,
-  rxDBColumnTypeToSqliteType,
   transformEntityValueSqliteToJs,
   transformEntityValueToSql,
   transformValueJsToSqlite,
@@ -140,62 +140,62 @@ describe('sqlite.utils', () => {
     });
   });
 
-  describe('rxDBColumnTypeToSqliteType', () => {
+  describe('aiaoRxColumnTypeToSqliteType', () => {
     it('应该将 uuid 转换为 TEXT', () => {
       const property = { type: PropertyType.uuid } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 string 转换为 TEXT', () => {
       const property = { type: PropertyType.string } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 json 转换为 TEXT', () => {
       const property = { type: PropertyType.json } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 keyValue 转换为 TEXT', () => {
       const property = { type: PropertyType.keyValue } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 stringArray 转换为 TEXT', () => {
       const property = { type: PropertyType.stringArray } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 numberArray 转换为 TEXT', () => {
       const property = { type: PropertyType.numberArray } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('应该将 number 转换为 REAL', () => {
       const property = { type: PropertyType.number } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('REAL');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('REAL');
     });
 
     it('应该将 integer 转换为 INTEGER', () => {
       const property = { type: PropertyType.integer } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('INTEGER');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('INTEGER');
     });
 
     it('应该将 boolean 转换为 INTEGER', () => {
       const property = { type: PropertyType.boolean } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('INTEGER');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('INTEGER');
     });
 
     it('应该将 enum 转换为 TEXT', () => {
       const property = { type: PropertyType.enum } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToSqliteType(property)).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType(property)).toBe('TEXT');
     });
 
     it('未知类型应该抛出明确错误', () => {
       const property = { type: 'unknown' };
-      const convert = () => rxDBColumnTypeToSqliteType(property);
+      const convert = () => aiaoRxColumnTypeToSqliteType(property);
 
-      expect(convert).toThrowError(RxDBAdapterSqliteError);
+      expect(convert).toThrowError(AiaoRxAdapterSqliteError);
       expect(convert).toThrowError('Unsupported property type: unknown');
     });
   });
@@ -530,13 +530,13 @@ describe('sqlite.utils', () => {
     });
   });
 
-  describe('RxDBAdapterSqliteError', () => {
+  describe('AiaoRxAdapterSqliteError', () => {
     it('应该创建带有正确名称的错误', () => {
-      const error = new RxDBAdapterSqliteError('test error');
+      const error = new AiaoRxAdapterSqliteError('test error');
       expect(error.message).toBe('test error');
-      expect(error.name).toBe('RxDBAdapterSqliteError');
+      expect(error.name).toBe('AiaoRxAdapterSqliteError');
       expect(error).toBeInstanceOf(Error);
-      expect(error).toBeInstanceOf(RxDBAdapterSqliteError);
+      expect(error).toBeInstanceOf(AiaoRxAdapterSqliteError);
     });
   });
 
@@ -869,9 +869,9 @@ describe('sqlite.utils', () => {
     });
   });
 
-  describe('rxDBColumnTypeToSqliteType 加密列', () => {
+  describe('aiaoRxColumnTypeToSqliteType 加密列', () => {
     it('encrypted 属性应该强制为 TEXT', () => {
-      expect(rxDBColumnTypeToSqliteType({ type: PropertyType.integer, encrypted: true })).toBe('TEXT');
+      expect(aiaoRxColumnTypeToSqliteType({ type: PropertyType.integer, encrypted: true })).toBe('TEXT');
     });
   });
 

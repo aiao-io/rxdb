@@ -1,5 +1,5 @@
-import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata, type RxDB } from '@aiao/rx';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import { WorktreeTableSet, type AiaoRx, type EntityMetadata, type EntityPropertyMetadata } from '@aiao/rx';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /**
@@ -40,18 +40,18 @@ export interface QueryCacheTarget {
  * metadata 查不到时 **fail-fast** 而不是回退裸表名 —— 回退只会把「实体没配」
  * 这一配置错误推迟到 PG 报 `relation does not exist`，且错误里不再有实体名。
  *
- * @param rxdb - 当前 RxDB 实例
+ * @param rx - 当前 AiaoRx 实例
  * @param entityName - public 实体的裸名，或 `namespace:entity` 形式的限定名
  * @returns 命中的 {@link QueryCacheTarget}
- * @throws {RxdbAdapterPGliteError} 对应命名空间下没有这个实体（含用裸名指非 public 实体），或缺少主键属性
+ * @throws {AiaoRxAdapterPGliteError} 对应命名空间下没有这个实体（含用裸名指非 public 实体），或缺少主键属性
  */
-export const resolveQueryCacheTarget = (rxdb: RxDB, entityName: string): QueryCacheTarget => {
+export const resolveQueryCacheTarget = (rx: AiaoRx, entityName: string): QueryCacheTarget => {
   const separatorIndex = entityName.indexOf(':');
   const namespace = separatorIndex > 0 ? entityName.slice(0, separatorIndex) : 'public';
   const name = separatorIndex > 0 ? entityName.slice(separatorIndex + 1) : entityName;
-  const metadata = rxdb.schemaManager.getEntityMetadata(name, namespace);
+  const metadata = rx.schemaManager.getEntityMetadata(name, namespace);
   if (!metadata) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `QueryCache: entity "${entityName}" is not configured in namespace "${namespace}"; bare names resolve to "public", write other namespaces as "namespace:entity"`
     );
   }
@@ -76,12 +76,12 @@ export const resolveQueryCacheTarget = (rxdb: RxDB, entityName: string): QueryCa
  *
  * @param target - 已解析的定位信息
  * @returns `updatedAt` 的物理列名（未转义）
- * @throws {RxdbAdapterPGliteError} 实体没有 `updatedAt` 属性
+ * @throws {AiaoRxAdapterPGliteError} 实体没有 `updatedAt` 属性
  */
 export const resolveUpdatedAtColumn = (target: QueryCacheTarget): string => {
   const property = target.metadata.propertyMap.get('updatedAt');
   if (!property) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `QueryCache: entity "${target.entityName}" has no "updatedAt" property; cannot compare freshness`
     );
   }
@@ -110,12 +110,12 @@ export const queryCachePrimaryProperty = (metadata: EntityMetadata): EntityPrope
 /**
  * 取主键的物理列名。
  *
- * @throws {RxdbAdapterPGliteError} 实体没有主键属性
+ * @throws {AiaoRxAdapterPGliteError} 实体没有主键属性
  */
 const resolvePrimaryColumn = (metadata: EntityMetadata, entityName: string): string => {
   const property = queryCachePrimaryProperty(metadata);
   if (!property) {
-    throw new RxdbAdapterPGliteError(`QueryCache: entity "${entityName}" has no primary property`);
+    throw new AiaoRxAdapterPGliteError(`QueryCache: entity "${entityName}" has no primary property`);
   }
   return property.columnName;
 };

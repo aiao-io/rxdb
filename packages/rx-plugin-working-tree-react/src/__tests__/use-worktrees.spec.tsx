@@ -4,12 +4,12 @@
  * @remarks
  * 与 Angular / Vue 的 `use-worktrees.spec.ts` 逐条对齐：同名方法、同名状态字段、同一组相位、同一个 `mounted`。
  * 只有容器形态不同 —— React 是渲染快照。桩取自核心包的 `createWorktreeHookStubs()`，只桩到
- * `RxDB.workingTree.checkouts` 与 `RxDB.worktreeTableSet$` 那一层。
+ * `AiaoRx.workingTree.checkouts` 与 `AiaoRx.worktreeTableSet$` 那一层。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRx } from '@aiao/rx';
 import { WORKTREE_INITIAL_ASYNC_STATES, type WorktreeView } from '@aiao/rx-plugin-working-tree';
 import { createWorktreeHookStubs } from '@aiao/rx-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { Subject } from 'rxjs';
@@ -19,7 +19,7 @@ import { useWorktrees } from '../use-worktrees.js';
 const createFixture = () => {
   const stubs = createWorktreeHookStubs();
   const rendered = renderHook(() => useWorktrees(), {
-    wrapper: ({ children }) => <RxDBProvider db={stubs.rxdb}>{children}</RxDBProvider>
+    wrapper: ({ children }) => <AiaoRxProvider db={stubs.rx}>{children}</AiaoRxProvider>
   });
   return { ...stubs, rendered, worktrees: () => rendered.result.current };
 };
@@ -113,7 +113,7 @@ describe('useWorktrees', () => {
     const strict = renderHook(() => useWorktrees(), {
       wrapper: ({ children }) => (
         <StrictMode>
-          <RxDBProvider db={stubs.rxdb}>{children}</RxDBProvider>
+          <AiaoRxProvider db={stubs.rx}>{children}</AiaoRxProvider>
         </StrictMode>
       )
     });
@@ -127,9 +127,9 @@ describe('useWorktrees', () => {
     const first = createWorktreeHookStubs();
     const second = createWorktreeHookStubs();
     second.tableSet$.next(shadow);
-    let current = first.rxdb;
+    let current = first.rx;
     const rendered = renderHook(() => useWorktrees(), {
-      wrapper: ({ children }) => <RxDBProvider db={current}>{children}</RxDBProvider>
+      wrapper: ({ children }) => <AiaoRxProvider db={current}>{children}</AiaoRxProvider>
     });
     let resolve: (view: WorktreeView) => void = () => undefined;
     first.checkouts.open.mockReturnValue(new Promise(done => (resolve = done)));
@@ -137,7 +137,7 @@ describe('useWorktrees', () => {
     act(() => void (running = rendered.result.current.open({ branchId: 'feature' })));
     expect(rendered.result.current.openState.phase).toBe('loading');
 
-    current = second.rxdb;
+    current = second.rx;
     rendered.rerender();
     expect(rendered.result.current.openState.phase).toBe('idle');
     expect(rendered.result.current.mounted).toBe(shadow);
@@ -158,18 +158,18 @@ describe('useWorktrees', () => {
   it('A→B→A 往返后，首次 A 入口迟到的结果不覆盖第二次 A 入口的结果', async () => {
     const first = createWorktreeHookStubs();
     const second = createWorktreeHookStubs();
-    let current = first.rxdb;
+    let current = first.rx;
     const rendered = renderHook(() => useWorktrees(), {
-      wrapper: ({ children }) => <RxDBProvider db={current}>{children}</RxDBProvider>
+      wrapper: ({ children }) => <AiaoRxProvider db={current}>{children}</AiaoRxProvider>
     });
     let resolveStale: (rows: Awaited<ReturnType<typeof first.checkouts.list>>) => void = () => undefined;
     first.checkouts.list.mockReturnValueOnce(new Promise(done => (resolveStale = done))).mockResolvedValue([]);
     let running!: Promise<unknown>;
     act(() => void (running = rendered.result.current.list()));
 
-    current = second.rxdb;
+    current = second.rx;
     rendered.rerender();
-    current = first.rxdb;
+    current = first.rx;
     rendered.rerender();
     await act(async () => void (await rendered.result.current.list()));
     expect(rendered.result.current.listState.phase).toBe('empty');
@@ -184,19 +184,19 @@ describe('useWorktrees', () => {
 
   it('挂载流没在订阅当下交出当前的表集：抛错', () => {
     const { checkouts } = createWorktreeHookStubs();
-    const rxdb = { workingTree: { checkouts }, worktreeTableSet$: new Subject() } as unknown as RxDB;
+    const rx = { workingTree: { checkouts }, worktreeTableSet$: new Subject() } as unknown as AiaoRx;
     expect(() =>
       renderHook(() => useWorktrees(), {
-        wrapper: ({ children }) => <RxDBProvider db={rxdb}>{children}</RxDBProvider>
+        wrapper: ({ children }) => <AiaoRxProvider db={rx}>{children}</AiaoRxProvider>
       })
     ).toThrow(/worktreeTableSet\$/);
   });
 
   it('库没装工作树插件：抛错', () => {
-    const rxdb = {} as RxDB;
+    const rx = {} as AiaoRx;
     expect(() =>
       renderHook(() => useWorktrees(), {
-        wrapper: ({ children }) => <RxDBProvider db={rxdb}>{children}</RxDBProvider>
+        wrapper: ({ children }) => <AiaoRxProvider db={rx}>{children}</AiaoRxProvider>
       })
     ).toThrow(/workingTree\.checkouts/);
   });

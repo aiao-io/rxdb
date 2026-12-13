@@ -20,11 +20,11 @@ const scopeOf = (teamId: string) => ({ userId, teamId, appId: 'assets' });
 let space: TeamDatabase | undefined;
 
 function assetType(database: TeamDatabase): EntityType {
-  return database.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+  return database.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
 }
 
 async function findAsset(database: TeamDatabase, id: string) {
-  const repository = database.rxdb.entityManager.getRepository(assetType(database));
+  const repository = database.rx.entityManager.getRepository(assetType(database));
   const [row] = await firstValueFrom(
     repository.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] }, limit: 1 })
   );
@@ -100,7 +100,7 @@ export async function v3Save(options: { assets: string[]; coordinated: boolean; 
       try {
         const row = await findAsset(space!, id);
         row.status = value;
-        await space!.rxdb.entityManager.saveMany([row as never]);
+        await space!.rx.entityManager.saveMany([row as never]);
         saves.push({ id, value, branch, outcome: 'saved' });
       } catch (error) {
         saves.push({ id, value, branch, outcome: 'rejected', error: String(error) });
@@ -197,7 +197,7 @@ export async function v3Verify(options: { saves: V3Save[] }): Promise<{
   const seen: Record<string, Map<string, string>> = {};
   for (const branch of ['main', 'work-a', 'work-b']) {
     await space!.switchBranch(branch);
-    const repository = space!.rxdb.entityManager.getRepository(assetType(space!));
+    const repository = space!.rx.entityManager.getRepository(assetType(space!));
     const rows = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] }, limit: 10_000 }));
     seen[branch] = new Map(
       rows.map(row => {

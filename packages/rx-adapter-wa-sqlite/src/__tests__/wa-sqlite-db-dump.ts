@@ -13,7 +13,7 @@ interface DatabaseBlock {
 }
 
 interface WaSqliteAdapterIdentity {
-  readonly rxdb: { readonly config: { readonly dbName: string } };
+  readonly rx: { readonly config: { readonly dbName: string } };
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
@@ -94,6 +94,6 @@ export async function readWaSqliteVfsDatabase(dbName: string): Promise<Uint8Arra
  * freelist 与删除后仍留在页内的字节，不声称覆盖浏览器删除记录后的底层存储介质。
  */
 export async function readWaSqliteDatabaseFile(adapter: unknown): Promise<Uint8Array> {
-  const { dbName } = (adapter as WaSqliteAdapterIdentity).rxdb.config;
+  const { dbName } = (adapter as WaSqliteAdapterIdentity).rx.config;
   return readWaSqliteVfsDatabase(dbName);
 }

@@ -19,7 +19,7 @@
  * 因此同一表达式两后端语义相同，无需按后端分叉。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import {
   quoteSqlIdentifier,
   sqlBooleanLiteral,
@@ -160,7 +160,7 @@ const isCheckRuleGroup = (rule: CheckRule | CheckRuleGroup | null | undefined): 
 /** 拼非整数字面量（`PropertyType.number` 的 REAL/float8 存储形态）。 */
 const sqlNumberLiteral = (value: number): string => {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new RxDBError(`不是有限数字，不能内联进 SQL：${String(value)}`);
+    throw new AiaoRxError(`不是有限数字，不能内联进 SQL：${String(value)}`);
   }
   return String(value);
 };
@@ -168,7 +168,7 @@ const sqlNumberLiteral = (value: number): string => {
 /** 拼 64 位整数字面量，超出值域即拒绝。 */
 const sqlBigIntLiteral = (value: bigint): string => {
   if (value < BIGINT_MIN || value > BIGINT_MAX) {
-    throw new RxDBError(`bigint 字面量 ${value} 超出 64 位有符号整数值域`);
+    throw new AiaoRxError(`bigint 字面量 ${value} 超出 64 位有符号整数值域`);
   }
   return String(value);
 };
@@ -176,40 +176,40 @@ const sqlBigIntLiteral = (value: bigint): string => {
 /** 解析规则里引用的字段：只认实体自身标量属性；关系路径 / 外键列 / 缺失字段一律拒绝。 */
 const resolveCheckField = (metadata: EntityMetadata, field: string, label: string): string => {
   if (field.includes('.')) {
-    throw new RxDBError(`${label} 不支持关系路径：'${field}' 含 '.'，只允许实体自身的列`);
+    throw new AiaoRxError(`${label} 不支持关系路径：'${field}' 含 '.'，只允许实体自身的列`);
   }
   const property = metadata.propertyMap.get(field);
   if (property) {
     if (UNSUPPORTED_PROPERTY_TYPES.has(property.type)) {
-      throw new RxDBError(`${label} 不支持 ${property.type} 列：'${field}' 在单行 SQL 里没有一致的可比语义`);
+      throw new AiaoRxError(`${label} 不支持 ${property.type} 列：'${field}' 在单行 SQL 里没有一致的可比语义`);
     }
     if ((property as { encrypted?: boolean }).encrypted) {
-      throw new RxDBError(`${label} 不支持加密列：'${field}' 比较的是密文`);
+      throw new AiaoRxError(`${label} 不支持加密列：'${field}' 比较的是密文`);
     }
     return property.columnName;
   }
   if (metadata.isForeignKey(field)) {
-    throw new RxDBError(`${label} 不支持关系外键列：'${field}' 由关系派生，只支持实体自身标量属性`);
+    throw new AiaoRxError(`${label} 不支持关系外键列：'${field}' 由关系派生，只支持实体自身标量属性`);
   }
-  throw new RxDBError(`${label} 引用了不存在的字段：'${field}'`);
+  throw new AiaoRxError(`${label} 引用了不存在的字段：'${field}'`);
 };
 
 /**
  * 按列类型把单个字面量拼成 SQL。
  *
- * @throws {@link RxDBError} 字面量与列类型不匹配、超出列类型值域、或 uuid 字面量不是小写规范形态时（AC#15）
+ * @throws {@link AiaoRxError} 字面量与列类型不匹配、超出列类型值域、或 uuid 字面量不是小写规范形态时（AC#15）
  */
 const compileCheckLiteral = (propertyType: string, value: unknown, label: string): string => {
   switch (propertyType) {
     case PropertyType.string:
     case PropertyType.enum:
       if (typeof value !== 'string') {
-        throw new RxDBError(`${label} 的字面量必须是字符串，实际为 ${typeof value}`);
+        throw new AiaoRxError(`${label} 的字面量必须是字符串，实际为 ${typeof value}`);
       }
       return sqlStringLiteral(value);
     case PropertyType.uuid:
       if (typeof value !== 'string' || !CANONICAL_UUID_PATTERN.test(value)) {
-        throw new RxDBError(
+        throw new AiaoRxError(
           `${label} 的字面量不是小写规范 UUID（8-4-4-4-12）：${JSON.stringify(value)}。` +
             'PG 建表时按 uuid 解析字面量，SQLite 只比文本，非规范写法两后端的行为不一致'
         );
@@ -217,10 +217,10 @@ const compileCheckLiteral = (propertyType: string, value: unknown, label: string
       return sqlStringLiteral(value);
     case PropertyType.integer: {
       if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
-        throw new RxDBError(`${label} 的字面量必须是安全整数，实际为 ${String(value)}`);
+        throw new AiaoRxError(`${label} 的字面量必须是安全整数，实际为 ${String(value)}`);
       }
       if (value < PG_INT4_MIN || value > PG_INT4_MAX) {
-        throw new RxDBError(
+        throw new AiaoRxError(
           `${label} 的字面量 ${value} 超出 integer 列的值域 [${PG_INT4_MIN}, ${PG_INT4_MAX}]：` +
             'PG 把 PropertyType.integer 建成 int4，越出值域的值在 PG 先撞列类型（SQLSTATE 22003），' +
             '两后端的错误类就分叉了；需要更大值域的列请声明为 bigint'
@@ -230,26 +230,26 @@ const compileCheckLiteral = (propertyType: string, value: unknown, label: string
     }
     case PropertyType.bigint:
       if (typeof value !== 'bigint') {
-        throw new RxDBError(`${label} 的字面量必须是 bigint，实际为 ${typeof value}`);
+        throw new AiaoRxError(`${label} 的字面量必须是 bigint，实际为 ${typeof value}`);
       }
       return sqlBigIntLiteral(value);
     case PropertyType.number:
       if (typeof value !== 'number') {
-        throw new RxDBError(`${label} 的字面量必须是数字，实际为 ${typeof value}`);
+        throw new AiaoRxError(`${label} 的字面量必须是数字，实际为 ${typeof value}`);
       }
       return sqlNumberLiteral(value);
     case PropertyType.boolean:
       if (typeof value !== 'boolean') {
-        throw new RxDBError(`${label} 的字面量必须是布尔值，实际为 ${typeof value}`);
+        throw new AiaoRxError(`${label} 的字面量必须是布尔值，实际为 ${typeof value}`);
       }
       return sqlBooleanLiteral(value);
     case PropertyType.date:
       if (!(value instanceof Date)) {
-        throw new RxDBError(`${label} 的字面量必须是 Date，实际为 ${typeof value}`);
+        throw new AiaoRxError(`${label} 的字面量必须是 Date，实际为 ${typeof value}`);
       }
       return sqlTimestampLiteral(value);
     default:
-      throw new RxDBError(`${label} 不支持的列类型：${String(propertyType)}`);
+      throw new AiaoRxError(`${label} 不支持的列类型：${String(propertyType)}`);
   }
 };
 
@@ -281,20 +281,20 @@ const compareCheckLiteralValues = (propertyType: string, a: unknown, b: unknown,
     case PropertyType.enum:
     case PropertyType.uuid: {
       if (typeof a !== 'string' || typeof b !== 'string') {
-        throw new RxDBError(`${label} 的字面量必须是字符串`);
+        throw new AiaoRxError(`${label} 的字面量必须是字符串`);
       }
       return compareCodePoints(a, b);
     }
     case PropertyType.integer:
     case PropertyType.number: {
       if (typeof a !== 'number' || typeof b !== 'number') {
-        throw new RxDBError(`${label} 的字面量必须是数字`);
+        throw new AiaoRxError(`${label} 的字面量必须是数字`);
       }
       return a - b;
     }
     case PropertyType.bigint: {
       if (typeof a !== 'bigint' || typeof b !== 'bigint') {
-        throw new RxDBError(`${label} 的字面量必须是 bigint`);
+        throw new AiaoRxError(`${label} 的字面量必须是 bigint`);
       }
       return (
         a < b ? -1
@@ -304,12 +304,12 @@ const compareCheckLiteralValues = (propertyType: string, a: unknown, b: unknown,
     }
     case PropertyType.date: {
       if (!(a instanceof Date) || !(b instanceof Date)) {
-        throw new RxDBError(`${label} 的字面量必须是 Date`);
+        throw new AiaoRxError(`${label} 的字面量必须是 Date`);
       }
       return a.getTime() - b.getTime();
     }
     default:
-      throw new RxDBError(`${label} 不支持的列类型：${String(propertyType)}`);
+      throw new AiaoRxError(`${label} 不支持的列类型：${String(propertyType)}`);
   }
 };
 
@@ -319,11 +319,11 @@ const compareCheckLiteralValues = (propertyType: string, a: unknown, b: unknown,
 const compileCheckRule = (metadata: EntityMetadata, rule: CheckRule, subject: string): string => {
   // 畸形声明（规则不是对象）由注册期校验转成违规条目，这里显式拒绝而非裸抛 TypeError
   if (rule === null || typeof rule !== 'object') {
-    throw new RxDBError(`${subject} 的规则必须是 { field, operator } 对象`);
+    throw new AiaoRxError(`${subject} 的规则必须是 { field, operator } 对象`);
   }
   const label = `${subject} 的规则 (${rule.field})`;
   if (typeof rule.operator !== 'string' || !(CHECK_OPERATORS as readonly string[]).includes(rule.operator)) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `${label} 的操作符非法：${JSON.stringify(rule.operator)}，白名单为 ${CHECK_OPERATORS.join(' / ')}`
     );
   }
@@ -335,17 +335,17 @@ const compileCheckRule = (metadata: EntityMetadata, rule: CheckRule, subject: st
 
   if (rule.ref !== undefined) {
     if (rule.value !== undefined) {
-      throw new RxDBError(`${label} 的 ref 与 value 互斥：字段对字段比较不能同时带字面量`);
+      throw new AiaoRxError(`${label} 的 ref 与 value 互斥：字段对字段比较不能同时带字面量`);
     }
     if (!REF_OPERATORS.has(rule.operator)) {
-      throw new RxDBError(`${label} 的 ref 只配比较操作符（= != < > <= >=），不能配 ${rule.operator}`);
+      throw new AiaoRxError(`${label} 的 ref 只配比较操作符（= != < > <= >=），不能配 ${rule.operator}`);
     }
     // 跨类型字段对字段比较：PG 按列类型解析（integer <= text 抛 42883）逃出违约归一化，
     // 两后端的错误类分叉——在元数据期拒绝，只放行同类型列比较。
     const fieldProperty = metadata.propertyMap.get(rule.field);
     const refProperty = metadata.propertyMap.get(rule.ref);
     if (fieldProperty?.type !== refProperty?.type) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `${label} 的 ref 跨列类型比较不支持：'${rule.field}' 是 ${String(fieldProperty?.type)}、` +
           `'${rule.ref}' 是 ${String(refProperty?.type)}，两后端对跨类型比较的错误语义不一致`
       );
@@ -355,24 +355,24 @@ const compileCheckRule = (metadata: EntityMetadata, rule: CheckRule, subject: st
   }
 
   if (!VALUE_OPERATORS.has(rule.operator)) {
-    throw new RxDBError(`${label} 的 ${rule.operator} 需要 value`);
+    throw new AiaoRxError(`${label} 的 ${rule.operator} 需要 value`);
   }
   if (rule.value === undefined || rule.value === null) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `${label} 的 ${rule.operator} 不能拿 null 作字面量：SQL 三值逻辑下 '= NULL' 恒为 unknown，` +
         '规则会静默失效；要判空请用 null / notNull 操作符'
     );
   }
   const propertyType = metadata.propertyMap.get(rule.field)?.type;
   if (!propertyType) {
-    throw new RxDBError(`${label} 引用了不存在的字段：${rule.field}`);
+    throw new AiaoRxError(`${label} 引用了不存在的字段：${rule.field}`);
   }
 
   switch (rule.operator) {
     case 'in':
     case 'notIn': {
       if (!Array.isArray(rule.value) || rule.value.length === 0) {
-        throw new RxDBError(`${label} 的 ${rule.operator} 需要非空数组`);
+        throw new AiaoRxError(`${label} 的 ${rule.operator} 需要非空数组`);
       }
       const literals = rule.value.map(item => compileCheckLiteral(propertyType, item, label)).join(', ');
       return `${column} ${rule.operator === 'in' ? 'IN' : 'NOT IN'} (${literals})`;
@@ -380,13 +380,13 @@ const compileCheckRule = (metadata: EntityMetadata, rule: CheckRule, subject: st
     case 'between':
     case 'notBetween': {
       if (!Array.isArray(rule.value) || rule.value.length !== 2) {
-        throw new RxDBError(`${label} 的 ${rule.operator} 需要二元组 [下界, 上界]`);
+        throw new AiaoRxError(`${label} 的 ${rule.operator} 需要二元组 [下界, 上界]`);
       }
       const [lower, upper] = rule.value;
       // 反转边界编译出的 BETWEEN 恒假 / NOT BETWEEN 恒真——不是约束，是静默失效，
       // 在元数据期拒绝而不是让它进 DDL。
       if (compareCheckLiteralValues(propertyType, lower, upper, label) > 0) {
-        throw new RxDBError(`${label} 的 ${rule.operator} 边界反转：下界 ${String(lower)} 大于上界 ${String(upper)}`);
+        throw new AiaoRxError(`${label} 的 ${rule.operator} 边界反转：下界 ${String(lower)} 大于上界 ${String(upper)}`);
       }
       const lowerSql = compileCheckLiteral(propertyType, lower, label);
       const upperSql = compileCheckLiteral(propertyType, upper, label);
@@ -408,7 +408,7 @@ const compileCheckNode = (metadata: EntityMetadata, node: CheckRule | CheckRuleG
  * @param group - 单行规则组
  * @param subject - 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where`
  * @returns 规范化表达式：列名双引号定界、字面量按列类型编译，两后端同一条语句
- * @throws {@link RxDBError} 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
+ * @throws {@link AiaoRxError} 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
  *   超值域字面量、畸形规则组等，消息点名主语与原因（AC#9 / AC#15）
  *
  * @remarks
@@ -419,13 +419,13 @@ export const compileCheckRuleGroup = (metadata: EntityMetadata, group: CheckRule
   // 畸形声明（缺 rule / rules 不是数组）由注册期校验转成违规条目，
   // 这里必须显式拒绝而不是让它裸抛 TypeError（校验入口的 catch 只接 Error 语义）。
   if (group === null || typeof group !== 'object') {
-    throw new RxDBError(`${subject} 缺少规则组`);
+    throw new AiaoRxError(`${subject} 缺少规则组`);
   }
   if (group.combinator !== 'and' && group.combinator !== 'or') {
-    throw new RxDBError(`${subject} 的 combinator 非法：${JSON.stringify(group.combinator)}，只能是 'and' / 'or'`);
+    throw new AiaoRxError(`${subject} 的 combinator 非法：${JSON.stringify(group.combinator)}，只能是 'and' / 'or'`);
   }
   if (!Array.isArray(group.rules) || group.rules.length === 0) {
-    throw new RxDBError(`${subject} 的规则组不能为空`);
+    throw new AiaoRxError(`${subject} 的规则组不能为空`);
   }
   return `(${group.rules.map(node => compileCheckNode(metadata, node, subject)).join(` ${group.combinator.toUpperCase()} `)})`;
 };
@@ -436,7 +436,7 @@ export const compileCheckRuleGroup = (metadata: EntityMetadata, group: CheckRule
  * @param metadata - `transitionMetadata()` 产出的实体元数据
  * @param check - 实体级 CHECK 声明
  * @returns 规范化表达式：列名双引号定界、字面量按列类型编译，两后端同一条语句
- * @throws {@link RxDBError} 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
+ * @throws {@link AiaoRxError} 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
  *   超值域字面量等，消息点名约束与原因（AC#9 / AC#15）
  */
 export const compileCheckExpression = (metadata: EntityMetadata, check: EntityCheckMetadata): string =>
@@ -445,7 +445,7 @@ export const compileCheckExpression = (metadata: EntityMetadata, check: EntityCh
 /**
  * 生成确定性约束名：`ck_<表名>_<作者 name>_<规范化表达式 8 位哈希>`。
  *
- * @throws {@link RxDBError} 作者 `name` 不合 `[a-z][a-z0-9_]*`、或整名超 63 UTF-8 字节时（AC#15）
+ * @throws {@link AiaoRxError} 作者 `name` 不合 `[a-z][a-z0-9_]*`、或整名超 63 UTF-8 字节时（AC#15）
  */
 export const checkConstraintName = (metadata: EntityMetadata, check: EntityCheckMetadata): string =>
   storageConstraintName(CHECK_NAME_PREFIX, metadata, check.name, compileCheckExpression(metadata, check), 'CHECK');

@@ -5,6 +5,7 @@ import type {
   SqliteResult
 } from '@aiao/rx-adapter-sqlite-core';
 import {
+  AiaoRxAdapterSqliteError,
   BATCH_TIMEOUT,
   type ChangeRecordEvent,
   DEFAULT_BATCH_TIMEOUT,
@@ -16,7 +17,6 @@ import {
   MAX_BATCH_WAIT_MS,
   releaseComlinkProxy,
   releaseOpfsCoopSyncHandles,
-  RxDBAdapterSqliteError,
   SQLiteChangeType,
   validateSqliteNumericOption,
   WATCH_TABLES
@@ -130,13 +130,13 @@ const sameFsRoot = async (
 /**
  * 只放行与已打开（或正在打开）的连接身份等价的 `init`。
  *
- * @throws {@link RxDBAdapterSqliteError} 任一字段不同，消息列出全部冲突字段
+ * @throws {@link AiaoRxAdapterSqliteError} 任一字段不同，消息列出全部冲突字段
  */
 const assertSameIdentity = async (current: ClientIdentity, requested: ClientIdentity): Promise<void> => {
   const conflicts: string[] = IDENTITY_FIELDS.filter(field => current[field] !== requested[field]);
   if (!(await sameFsRoot(current.fsRoot, requested.fsRoot))) conflicts.push('fsRoot');
   if (conflicts.length === 0) return;
-  throw new RxDBAdapterSqliteError(`rx-adapter-sqlite-wasm conflicting initialization: ${conflicts.join(', ')}`);
+  throw new AiaoRxAdapterSqliteError(`rx-adapter-sqlite-wasm conflicting initialization: ${conflicts.join(', ')}`);
 };
 
 /**
@@ -194,7 +194,7 @@ export class SqliteClient extends EventDispatcher<SqliteClientEvents> {
    * @param options - 加载选项
    * @param owner - 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（{@link SqliteClient.release}）
    * @throws disconnect 进行中的客户端不可初始化
-   * @throws {@link RxDBAdapterSqliteError} 客户端已打开（或正在打开）另一个身份的库：库名、VFS、只读、资源与锁配置
+   * @throws {@link AiaoRxAdapterSqliteError} 客户端已打开（或正在打开）另一个身份的库：库名、VFS、只读、资源与锁配置
    *   任一不同都拒绝，不登记持有者；断开之后才能换库
    */
   async init(dbName: string, options: LoadModuleOptions, owner?: string): Promise<void> {

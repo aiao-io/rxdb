@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import type { SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
 /** SqliteClient 测试：执行、断开连接等基础契约。 */

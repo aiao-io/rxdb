@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB, SyncType, type CountOptions, type EntityType } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type CountOptions, type EntityType } from '@aiao/rx';
 import {
   Attribute,
   AttributeValue,
@@ -12,10 +12,10 @@ import {
   User
 } from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { count_sql } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
-class CountSqlTestAdapter extends RxDBAdapterSqliteBase {
+class CountSqlTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-count-sql-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -23,13 +23,13 @@ class CountSqlTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-count-sql',
   entities: [Order, OrderItem, SKU, SKUAttributes, Product, Attribute, AttributeValue, Category, User, IdCard],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-const adapter = new CountSqlTestAdapter(rxdb);
+rx.schemaManager.init();
+const adapter = new CountSqlTestAdapter(rx);
 
 type Options = CountOptions<EntityType, object>;
 

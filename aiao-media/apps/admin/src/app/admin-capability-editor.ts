@@ -38,7 +38,7 @@ export interface CapabilityCommand {
           </select>
         </label>
       }
-      <rxdb-entity-form
+      <rx-entity-form
         #form
         [data]="data()"
         [fields]="fields()"

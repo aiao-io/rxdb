@@ -29,10 +29,10 @@
 
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
   AmbiguousActiveBranchError,
   NoActiveBranchError,
-  RxDB,
-  RxDBBranch,
   SyncType,
   assertSingleActiveBranch,
   getEntityMetadata,
@@ -43,8 +43,8 @@ import { COMMIT_ERROR_CODES, CommitErrorCode, isCommitErrorCode } from '../../co
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import { createCommitGraphProbe } from './fixtures/commit-graph-probe.js';
 
-function createRxDB(): RxDB {
-  const database = new RxDB({
+function createAiaoRx(): AiaoRx {
+  const database = new AiaoRx({
     dbName: `rxdb-active-branch-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -60,20 +60,20 @@ interface BranchSpec {
 }
 
 interface Scene {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly probe: ReturnType<typeof createCommitGraphProbe>;
   branchIds(): string[];
   activeIds(): string[];
 }
 
 function createScene(branchSpecs: readonly BranchSpec[]): Scene {
-  const rxdb = createRxDB();
+  const rx = createAiaoRx();
   const probe = createCommitGraphProbe();
 
   probe.seed(
-    RxDBBranch,
+    AiaoRxBranch,
     branchSpecs.map(spec => {
-      const branch = rxdb.entityManager.instantiate(RxDBBranch);
+      const branch = rx.entityManager.instantiate(AiaoRxBranch);
       branch.id = spec.id;
       branch.activated = spec.activated ?? false;
       branch.activeKey = spec.activated ? ACTIVE_BRANCH_KEY : null;
@@ -85,9 +85,9 @@ function createScene(branchSpecs: readonly BranchSpec[]): Scene {
     })
   );
 
-  const rows = () => probe.rowsOf(RxDBBranch) as RxDBBranch[];
+  const rows = () => probe.rowsOf(AiaoRxBranch) as AiaoRxBranch[];
   return {
-    rxdb,
+    rx,
     probe,
     branchIds: () =>
       rows()
@@ -105,7 +105,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
   it('已有一行 active 时原样返回它', async () => {
     const scene = createScene([{ id: 'main' }, { id: 'feature-x', activated: true }]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     expect(branch.id).toBe('feature-x');
     expect(scene.activeIds()).toEqual(['feature-x']);
@@ -115,7 +115,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
   it('零 active 时激活既有 main，而不是再建一个', async () => {
     const scene = createScene([{ id: 'main' }, { id: 'feature-x' }]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     expect(branch.id).toBe('main');
     expect(scene.activeIds()).toEqual(['main']);
@@ -125,7 +125,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
   it('零 active 且没有 main 时建一个 main', async () => {
     const scene = createScene([]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     expect({ id: branch.id, activated: branch.activated, local: branch.local, remote: branch.remote }).toEqual({
       id: 'main',
@@ -139,7 +139,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
   it('零 active 时不挑现成的分支顶上', async () => {
     const scene = createScene([{ id: 'feature-x' }, { id: 'feature-y' }]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     // 挑 `feature-x` 是在替用户做一次分支切换；恢复语义必须是确定的。
     expect(branch.id).toBe('main');
@@ -153,7 +153,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
     ]);
 
     // 直接复用带 `limit: 1` 的既有 `resolve_current_branch`，这里会安静地返回第一行。
-    await expect(resolveSingleActiveBranch(scene.probe.executor, scene.rxdb)).rejects.toBeInstanceOf(
+    await expect(resolveSingleActiveBranch(scene.probe.executor, scene.rx)).rejects.toBeInstanceOf(
       AmbiguousActiveBranchError
     );
   });
@@ -165,7 +165,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
       { id: 'feature-y' }
     ]);
 
-    await expect(resolveSingleActiveBranch(scene.probe.executor, scene.rxdb)).rejects.toMatchObject({
+    await expect(resolveSingleActiveBranch(scene.probe.executor, scene.rx)).rejects.toMatchObject({
       code: CommitErrorCode.ambiguous_active_branch,
       branchIds: ['feature-x', 'main']
     });
@@ -177,7 +177,7 @@ describe('首次迁移解析 active 分支（FR-048）', () => {
       { id: 'feature-x', activated: true }
     ]);
 
-    await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb).catch(() => undefined);
+    await resolveSingleActiveBranch(scene.probe.executor, scene.rx).catch(() => undefined);
 
     expect(scene.activeIds()).toEqual(['feature-x', 'main']);
     expect(scene.branchIds()).toEqual(['feature-x', 'main']);
@@ -218,7 +218,7 @@ describe('连接时只验证，不修复（FR-048）', () => {
   });
 
   it('它拿不到建分支的手段——签名本身就排除了修复', () => {
-    // `resolveSingleActiveBranch` 需要 `rxdb` 才能 `instantiate`；验证器只收 executor。
+    // `resolveSingleActiveBranch` 需要 `rx` 才能 `instantiate`；验证器只收 executor。
     // 这不是风格问题：多一个参数，就多一条「顺手修一下」的路。
     expect(assertSingleActiveBranch).toHaveLength(1);
     expect(resolveSingleActiveBranch).toHaveLength(2);
@@ -227,7 +227,7 @@ describe('连接时只验证，不修复（FR-048）', () => {
 
 describe('至多一个 active 由 schema 兜底（FR-048）', () => {
   const activeKeyProperty = () =>
-    getEntityMetadata(RxDBBranch).properties.find(property => property.name === 'activeKey');
+    getEntityMetadata(AiaoRxBranch).properties.find(property => property.name === 'activeKey');
 
   it('`RxDBBranch.activeKey` 是可空唯一列', () => {
     // 与 `WorkingTreeRestoreSession.activeKey` 同一套路：`NULL` 不参与唯一比较，
@@ -252,7 +252,7 @@ describe('至多一个 active 由 schema 兜底（FR-048）', () => {
   it('守卫写回的分支满足 activeKey 与 activated 同步', async () => {
     const scene = createScene([{ id: 'main' }]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     // 冗余列就是第二份真相的温床（`Commit.firstParentId` 的 TSDoc 原话），
     // 所以每条写 `activated` 的路径都必须同步写 `activeKey`。
@@ -265,7 +265,7 @@ describe('至多一个 active 由 schema 兜底（FR-048）', () => {
   it('新建 main 时也带上哨兵值', async () => {
     const scene = createScene([]);
 
-    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rxdb);
+    const branch = await resolveSingleActiveBranch(scene.probe.executor, scene.rx);
 
     expect(branch.activeKey).toBe(ACTIVE_BRANCH_KEY);
   });
@@ -286,7 +286,7 @@ describe('错误码登记（FR-048）', () => {
         { id: 'a', activated: true },
         { id: 'b', activated: true }
       ]).probe.executor,
-      createRxDB()
+      createAiaoRx()
     ).catch((error: unknown) => error);
     const missing = await assertSingleActiveBranch(createScene([]).probe.executor).catch((error: unknown) => error);
 

@@ -1,7 +1,7 @@
 /**
  * @fileoverview US-012 阶段 A — 类型层断言（AC#4、AC#10、AC#12 的类型侧）。
  *
- * 这些断言由 `pnpm nx typecheck rxdb` 强制执行：`tsconfig.json` 同时引用
+ * 这些断言由 `pnpm nx typecheck rx` 强制执行：`tsconfig.json` 同时引用
  * `tsconfig.lib.json` 与 `tsconfig.spec.json`，`@ts-expect-error` 未生效时 tsc 直接报错。
  */
 

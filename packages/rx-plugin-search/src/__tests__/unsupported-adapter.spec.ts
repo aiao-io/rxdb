@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { assertSupportedAdapter, SUPPORTED_SEARCH_ADAPTERS } from '../core/adapter-guard.js';
-import { rxDBPluginSearch } from '../plugin.js';
+import { aiaoRxPluginSearch } from '../plugin.js';
 import { SearchUnsupportedAdapterError } from '../types.js';
 
 describe('Adapter guard (T026 / US-703 AC#8)', () => {
@@ -22,14 +22,14 @@ describe('Adapter guard (T026 / US-703 AC#8)', () => {
   });
 
   it('plugin factory fail-fast at construction when adapter is unsupported', () => {
-    const fakeRxdb = { config: { sync: { local: { adapter: 'supabase' } } }, getPlugins: () => [] } as never;
-    expect(() => rxDBPluginSearch(fakeRxdb, {})).toThrow(SearchUnsupportedAdapterError);
+    const fakeAiaoRx = { config: { sync: { local: { adapter: 'supabase' } } }, getPlugins: () => [] } as never;
+    expect(() => aiaoRxPluginSearch(fakeAiaoRx, {})).toThrow(SearchUnsupportedAdapterError);
   });
 
   it('plugin factory succeeds for both backends', () => {
     for (const good of ['sqlite-wasm', 'pglite'] as const) {
-      const fakeRxdb = { config: { sync: { local: { adapter: good } } }, getPlugins: () => [] } as never;
-      expect(() => rxDBPluginSearch(fakeRxdb, {})).not.toThrow();
+      const fakeAiaoRx = { config: { sync: { local: { adapter: good } } }, getPlugins: () => [] } as never;
+      expect(() => aiaoRxPluginSearch(fakeAiaoRx, {})).not.toThrow();
     }
   });
 

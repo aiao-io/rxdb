@@ -39,7 +39,7 @@
  */
 
 import type { BranchMaterializationPage, EntityManager, TransactionExecutor } from '@aiao/rx';
-import { ACTIVE_BRANCH_KEY, branchMaterializationPageFingerprint, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, AiaoRx, AiaoRxBranch, branchMaterializationPageFingerprint, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitChangeSet } from '../../commit/commit-change-set.entity.js';
@@ -47,7 +47,7 @@ import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import { deriveCommitOperationId } from '../../commit/commit-idempotency.js';
 import { Commit } from '../../commit/commit.entity.js';
 import { SYSTEM_COMMIT_MESSAGES } from '../../commit/write-commit.js';
-import { RxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   abortMaterializationAttempt,
   BranchNotMaterializedError,
@@ -110,21 +110,21 @@ const BRANCH_GENERATION_SEQ = 4;
 const FROZEN_FINGERPRINT = 'stage-fingerprint-frozen';
 
 /** 一个挂了 mock 适配器、已 `init()` 的宿主；本插件的系统表由它贡献，必须早于 `init()` 进 `use()`。 */
-function createDatabase(): RxDB {
-  const database = new RxDB({
+function createDatabase(): AiaoRx {
+  const database = new AiaoRx({
     dbName: `rxdb-materialization-barrier-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  database.use(() => new RxDBPluginWorkingTree(database));
+  database.use(() => new AiaoRxPluginWorkingTree(database));
   database.init();
   return database;
 }
 
 /** 造一条分支行。 */
-function createBranchRow(entityManager: EntityManager, branchId: string, activated: boolean): RxDBBranch {
-  const branch = entityManager.instantiate(RxDBBranch);
+function createBranchRow(entityManager: EntityManager, branchId: string, activated: boolean): AiaoRxBranch {
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = branchId;
   branch.activated = activated;
   branch.activeKey = activated ? ACTIVE_BRANCH_KEY : null;
@@ -314,7 +314,7 @@ function createScene(overrides: SceneOverrides = {}): Scene {
   if (overrides.targetBranch !== null) {
     branches.push(Object.assign(createBranchRow(entityManager, TARGET_BRANCH_ID, false), overrides.targetBranch));
   }
-  probe.seed(RxDBBranch, branches);
+  probe.seed(AiaoRxBranch, branches);
   const refs = [createRef(entityManager, SOURCE_BRANCH_ID, 1, SOURCE_HEAD_COMMIT_ID)];
   if (overrides.targetRef) {
     refs.push(
@@ -397,7 +397,7 @@ const rejectionFootprintOf = (scene: Scene) => ({
   stages: scene.stagesOf(ATTEMPT_ID).length,
   pages: scene.pagesOf(ATTEMPT_ID).length,
   /** 来源分支仍是唯一 active */
-  active: (scene.probe.rowsOf(RxDBBranch) as RxDBBranch[]).filter(row => row.activated).map(row => row.id),
+  active: (scene.probe.rowsOf(AiaoRxBranch) as AiaoRxBranch[]).filter(row => row.activated).map(row => row.id),
   /** 一条语句都没发——`activated` 与 `activationRevision` 都走裸 SQL，发了就意味着动过 */
   statements: scene.probe.statements.length,
   /** 代际单调源没被提前发号 */
@@ -617,7 +617,7 @@ describe('依据不足以 branch_not_materialized 全量回滚，来源分支保
     expect(rejectionFootprintOf(scene)).toEqual(untouched);
   });
 
-  it('被拒的是一个带成因的 BranchNotMaterializedError，不是裸 RxDBError', async () => {
+  it('被拒的是一个带成因的 BranchNotMaterializedError，不是裸 AiaoRxError', async () => {
     const scene = createScene({ stage: null });
 
     const error = await scene.commit().catch((thrown: unknown) => thrown);

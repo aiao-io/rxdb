@@ -54,7 +54,7 @@
  *
  * 全部判定排在第一条写语句之前，被拒的每一种都是 `ok: false` 的**返回值**，持久状态零变化。诊断只带 id、实体名与枚举，
  * 不带消息、作者或补丁内容（FR-043）。两类情况**抛**而不是返回：加密列里躺着明文（`CommitEncryptedAtRestError`，
- * 安全违规，与本地提交同一道门）与补丁里有落不进 JSON 列的值（`RxDBError`，调用方没按 JSON 值传）。
+ * 安全违规，与本地提交同一道门）与补丁里有落不进 JSON 列的值（`AiaoRxError`，调用方没按 JSON 值传）。
  *
  * ## 业务表回写：登记表 #17，入口投影重写，触发器开着
  *
@@ -252,7 +252,7 @@ type CommitImportRejection = Extract<CommitImportResult, { ok: false }>;
  * 导入要向库问的三件事：哪些实体受版本控制、库里有哪些业务实体、实体走不走通用同步推送。
  *
  * @remarks
- * 由门面从本纪元的适配器与 `RxDB` 上现取（`working-tree-facade.ts`），命令体不自己去找：版本化域必须与捕获运行时
+ * 由门面从本纪元的适配器与 `AiaoRx` 上现取（`working-tree-facade.ts`），命令体不自己去找：版本化域必须与捕获运行时
  * 是同一份清单（`database-versioned-domain.ts`），同步配置必须是实例解析器那一份（含实例覆盖）。
  */
 export interface CommitImportEnvironment {
@@ -260,7 +260,7 @@ export interface CommitImportEnvironment {
   readonly domain: VersionedDomain;
   /** 这个库注册的业务实体（去掉系统表） */
   readonly businessEntities: readonly EntityType[];
-  /** 实例的同步配置解析器（`rxdb.entitySync`）；判 `synced` */
+  /** 实例的同步配置解析器（`rx.entitySync`）；判 `synced` */
   readonly entitySync: EntitySyncResolver;
 }
 
@@ -755,7 +755,7 @@ const writeImport = async (
  * @throws {@link CommitGraphCorruptedError} 当前分支的提交图已损坏时（FR-051）
  * @throws {@link WorkingTreeEntryCountMismatchError} 工作树的 `entryCount` 冗余列与实际条目行数对不上时
  * @throws {@link CommitEncryptedAtRestError} 某个单元的加密列里躺着明文时
- * @throws {@link RxDBError} 某个补丁里有落不进 JSON 列的值时（复算指纹时抛）
+ * @throws {@link AiaoRxError} 某个补丁里有落不进 JSON 列的值时（复算指纹时抛）
  *
  * @remarks
  * 步骤顺序全是有理由的：

@@ -14,7 +14,7 @@ import { AdminSupabaseAuth, type AdminSession } from './admin-auth';
 import { AdminConfigModelComponent } from './admin-config-model';
 import { AdminConsole } from './admin-console';
 import { AdminPlatformConfigComponent } from './admin-platform-config';
-import { AdminConfigDatabaseHost } from './admin-rxdb';
+import { AdminConfigDatabaseHost } from './admin-rx';
 import { ADMIN_MENU, bindAdminNavigator, tabFromUrl } from './admin-shell';
 import { ProductClient } from './product-client';
 

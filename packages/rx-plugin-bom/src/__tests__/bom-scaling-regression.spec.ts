@@ -12,7 +12,7 @@ const context = { bomType: 'ebom' as const, orgId: 'scaling-regression', asOfDat
 const costContext = { ...context, currency: 'CNY', rateDate: context.asOfDate };
 
 const makeItem = async (adapter: BomTestAdapter, fields: Partial<BomItem> = {}) => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo: crypto.randomUUID(),
     stockUom: 'pcs',
     ...fields

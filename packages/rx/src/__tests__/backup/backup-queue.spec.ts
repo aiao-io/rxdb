@@ -4,8 +4,8 @@
 
 import { AsyncQueueExecutor } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isRxDBBackupError } from '../../backup/backup-error.js';
-import { runRxDBBackupWhenQueued } from '../../backup/backup-queue.js';
+import { isAiaoRxBackupError } from '../../backup/backup-error.js';
+import { runAiaoRxBackupWhenQueued } from '../../backup/backup-queue.js';
 
 const gate = (): { promise: Promise<void>; open: () => void } => {
   let open!: () => void;
@@ -13,7 +13,7 @@ const gate = (): { promise: Promise<void>; open: () => void } => {
   return { promise, open };
 };
 
-describe('runRxDBBackupWhenQueued', () => {
+describe('runAiaoRxBackupWhenQueued', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -21,7 +21,7 @@ describe('runRxDBBackupWhenQueued', () => {
   it('队列空闲时直接执行并返回结果', async () => {
     const queue = new AsyncQueueExecutor(1);
     await expect(
-      runRxDBBackupWhenQueued(queue, async () => 7, { timeoutMs: 1000, label: 'Test backup' })
+      runAiaoRxBackupWhenQueued(queue, async () => 7, { timeoutMs: 1000, label: 'Test backup' })
     ).resolves.toBe(7);
   });
 
@@ -29,7 +29,7 @@ describe('runRxDBBackupWhenQueued', () => {
     const queue = new AsyncQueueExecutor(1);
     const failure = new Error('boom');
     await expect(
-      runRxDBBackupWhenQueued(queue, () => Promise.reject(failure), { timeoutMs: 1000, label: 'Test backup' })
+      runAiaoRxBackupWhenQueued(queue, () => Promise.reject(failure), { timeoutMs: 1000, label: 'Test backup' })
     ).rejects.toBe(failure);
   });
 
@@ -39,11 +39,11 @@ describe('runRxDBBackupWhenQueued', () => {
     const blocker = gate();
     void queue.addTask(() => blocker.promise);
     const task = vi.fn(async () => 1);
-    const pending = runRxDBBackupWhenQueued(queue, task, { timeoutMs: 50, label: 'Test backup' });
+    const pending = runAiaoRxBackupWhenQueued(queue, task, { timeoutMs: 50, label: 'Test backup' });
     const settled = pending.catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(50);
     const error = await settled;
-    expect(isRxDBBackupError(error, 'lock_timeout')).toBe(true);
+    expect(isAiaoRxBackupError(error, 'lock_timeout')).toBe(true);
     expect((error as { details: unknown }).details).toEqual({ field: 'lockTimeoutMs', expected: 50 });
     expect((error as Error).message).toContain('Test backup');
     blocker.open();
@@ -57,7 +57,7 @@ describe('runRxDBBackupWhenQueued', () => {
     void queue.addTask(() => blocker.promise);
     const task = vi.fn(async () => 1);
     const controller = new AbortController();
-    const pending = runRxDBBackupWhenQueued(queue, task, {
+    const pending = runAiaoRxBackupWhenQueued(queue, task, {
       signal: controller.signal,
       timeoutMs: 10_000,
       label: 'Test backup'
@@ -65,7 +65,7 @@ describe('runRxDBBackupWhenQueued', () => {
     const reason = new Error('user');
     controller.abort(reason);
     const error = await pending.catch((caught: unknown) => caught);
-    expect(isRxDBBackupError(error, 'aborted')).toBe(true);
+    expect(isAiaoRxBackupError(error, 'aborted')).toBe(true);
     expect((error as Error).cause).toBe(reason);
     blocker.open();
     await queue.waitForAll();
@@ -75,12 +75,12 @@ describe('runRxDBBackupWhenQueued', () => {
   it('已取消的信号在入队前就报 aborted', async () => {
     const queue = new AsyncQueueExecutor(1);
     const task = vi.fn(async () => 1);
-    const error = await runRxDBBackupWhenQueued(queue, task, {
+    const error = await runAiaoRxBackupWhenQueued(queue, task, {
       signal: AbortSignal.abort(),
       timeoutMs: 1000,
       label: 'Test backup'
     }).catch((caught: unknown) => caught);
-    expect(isRxDBBackupError(error, 'aborted')).toBe(true);
+    expect(isAiaoRxBackupError(error, 'aborted')).toBe(true);
     await queue.waitForAll();
     expect(task).not.toHaveBeenCalled();
   });
@@ -90,10 +90,10 @@ describe('runRxDBBackupWhenQueued', () => {
     const blocker = gate();
     void queue.addTask(() => blocker.promise);
     const task = vi.fn(async () => 1);
-    const pending = runRxDBBackupWhenQueued(queue, task, { timeoutMs: 10_000, label: 'Test backup' });
+    const pending = runAiaoRxBackupWhenQueued(queue, task, { timeoutMs: 10_000, label: 'Test backup' });
     queue.clearQueue();
     const error = await pending.catch((caught: unknown) => caught);
-    expect(isRxDBBackupError(error, 'aborted')).toBe(true);
+    expect(isAiaoRxBackupError(error, 'aborted')).toBe(true);
     expect((error as Error).message).toContain('Test backup');
     expect((error as Error).cause).toBeInstanceOf(Error);
     blocker.open();
@@ -106,7 +106,7 @@ describe('runRxDBBackupWhenQueued', () => {
     const queue = new AsyncQueueExecutor(1);
     const running = gate();
     const controller = new AbortController();
-    const pending = runRxDBBackupWhenQueued(
+    const pending = runAiaoRxBackupWhenQueued(
       queue,
       async () => {
         await running.promise;

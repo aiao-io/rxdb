@@ -14,7 +14,7 @@
  * 整棵工作区由 {@link stopElectronPgliteTestHost} 在收尾时删掉。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
   runBootstrapAtomicitySuite,
   runReadinessSuite,
@@ -23,47 +23,47 @@ import {
   type TransactionSuiteFactory
 } from '@aiao/rx-test/transaction';
 import { afterAll } from 'vitest';
+import { AiaoRxAdapterElectronPGlite } from '../pglite/AiaoRxAdapterElectronPGlite.js';
 import { ADAPTER_NAME } from '../pglite/pglite-adapter.interface.js';
-import { RxDBAdapterElectronPGlite } from '../pglite/RxDBAdapterElectronPGlite.js';
 import { electronPgliteTransport, stopElectronPgliteTestHost } from './electron-pglite-adapter-factory.js';
 
 const factory: TransactionSuiteFactory = {
   name: ADAPTER_NAME,
   noopSql: 'SELECT 1;',
   createDatabase: async ({ dbName, entities, migrations }) => {
-    let adapter: RxDBAdapterElectronPGlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterElectronPGlite | undefined;
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None },
       ...(migrations ? { migrations: [...migrations] } : {})
     });
-    rxdb.adapter(ADAPTER_NAME, async database => {
-      adapter = new RxDBAdapterElectronPGlite(database, { transport: electronPgliteTransport() });
+    rx.adapter(ADAPTER_NAME, async database => {
+      adapter = new AiaoRxAdapterElectronPGlite(database, { transport: electronPgliteTransport() });
       return adapter;
     });
 
     return {
-      rxdb,
+      rx,
       adapterName: ADAPTER_NAME,
       adapter: () => {
-        if (!adapter) throw new Error('adapter is not created yet; call rxdb.connect() first');
+        if (!adapter) throw new Error('adapter is not created yet; call rx.connect() first');
         return adapter as unknown as TransactionAdapterLike;
       },
       dispose: async () => {
-        await rxdb.disconnectAll().catch(() => undefined);
+        await rx.disconnectAll().catch(() => undefined);
       }
     };
   },
   createBootstrapProbe: async ({ dbName, entities }) => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities: [...entities],
       sync: { local: { adapter: ADAPTER_NAME }, type: SyncType.None }
     });
-    const adapter = new RxDBAdapterElectronPGlite(rxdb, { transport: electronPgliteTransport() });
+    const adapter = new AiaoRxAdapterElectronPGlite(rx, { transport: electronPgliteTransport() });
     await adapter.connect();
     return {
       createTables: (EntityTypes, initialEntities) => adapter.createTables(EntityTypes, initialEntities),

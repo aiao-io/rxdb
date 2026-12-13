@@ -4,8 +4,8 @@ import {
   EntityBase,
   PropertyType,
   SyncType,
-  type RxDB,
-  type RxDBEvent,
+  type AiaoRx,
+  type AiaoRxEvent,
   type TransactionExecutor
 } from '@aiao/rx';
 import { publicProvider } from '../app/local-provider';
@@ -168,9 +168,9 @@ export function decodeCollection(collection: LocalCollection, payload: string): 
 
 /** 在同一事务内导入旧集合；旧表继续作为兼容快照保留。 */
 export async function projectCollection(
-  db: RxDB,
+  db: AiaoRx,
   executor: TransactionExecutor,
-  events: RxDBEvent[],
+  events: AiaoRxEvent[],
   collection: LocalCollection,
   payload: string,
   revision: number

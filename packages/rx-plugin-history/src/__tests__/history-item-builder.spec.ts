@@ -1,8 +1,8 @@
-import { getRxDBEntityIdentityKey, type RxDBChange, type UUID } from '@aiao/rx';
+import { getAiaoRxEntityIdentityKey, type AiaoRxChange, type UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { convertChangesToHistories, createHistoryItem, generateHistoryDescription } from '../history-item-builder.js';
 
-const createChange = (overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const createChange = (overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id: 1,
     namespace: 'public',
@@ -19,7 +19,7 @@ const createChange = (overrides: Partial<RxDBChange> = {}): RxDBChange =>
     createdAt: new Date('2026-07-10T00:00:00.000Z'),
     updatedAt: new Date('2026-07-10T00:00:00.000Z'),
     ...overrides
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
 describe('history-item-builder', () => {
   it.each([
@@ -53,7 +53,7 @@ describe('history-item-builder', () => {
     expect(item).toMatchObject({
       transactionId: null,
       changeId: 8,
-      fingerprint: `INSERT:${getRxDBEntityIdentityKey('todo-3')}:${createdAt.getTime()}:8`,
+      fingerprint: `INSERT:${getAiaoRxEntityIdentityKey('todo-3')}:${createdAt.getTime()}:8`,
       type: 'INSERT',
       count: 2,
       createdAt,

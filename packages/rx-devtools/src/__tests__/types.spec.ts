@@ -349,8 +349,8 @@ describe('types', () => {
       const ping = createMessage('PING', 'devtools-to-page', null, 3);
       const clear = createMessage('CLEAR', 'devtools-to-page', null, 5);
       const disconnect = createMessage('DISCONNECT', 'page-to-devtools', null, 6);
-      const disconnectRxdb = createMessage('DISCONNECT_RXDB', 'devtools-to-page', { requestId: 'req-1' }, 7);
-      const disconnectRxdbResult = createMessage(
+      const disconnectAiaoRx = createMessage('DISCONNECT_RXDB', 'devtools-to-page', { requestId: 'req-1' }, 7);
+      const disconnectAiaoRxResult = createMessage(
         'DISCONNECT_RX_RESULT',
         'page-to-devtools',
         { requestId: 'req-1', success: true, error: null, status: 'graceful' },
@@ -362,8 +362,8 @@ describe('types', () => {
       expect(ping.type).toBe('PING');
       expect(clear.type).toBe('CLEAR');
       expect(disconnect.type).toBe('DISCONNECT');
-      expect(disconnectRxdb.type).toBe('DISCONNECT_RXDB');
-      expect(disconnectRxdbResult.type).toBe('DISCONNECT_RX_RESULT');
+      expect(disconnectAiaoRx.type).toBe('DISCONNECT_RXDB');
+      expect(disconnectAiaoRxResult.type).toBe('DISCONNECT_RX_RESULT');
     });
 
     it('MUST create a valid message recognized by isDevToolsMessage', () => {

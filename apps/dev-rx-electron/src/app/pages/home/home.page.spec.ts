@@ -7,15 +7,15 @@ import HomePage from './home.page';
 // 两个服务只作 DI 令牌：真实模块会把整条连接链（适配器、备份探针）拉进 node 环境。
 vi.mock('../../services/local-database.service', () => ({ LocalDatabaseService: class LocalDatabaseService {} }));
 vi.mock('../../services/electron.service', () => ({ ElectronService: class ElectronService {} }));
-vi.mock('../../devtools-event-probe', () => ({ dispatchEveryRxDBEvent: () => [] }));
+vi.mock('../../devtools-event-probe', () => ({ dispatchEveryAiaoRxEvent: () => [] }));
 
 type Listener = (event: unknown) => void;
 
-/** 只实现首页用到的那几个成员的 RxDB 替身；监听按类型记账，便于数出还挂着几个。 */
-const createFakeRxDB = () => {
+/** 只实现首页用到的那几个成员的 AiaoRx 替身；监听按类型记账，便于数出还挂着几个。 */
+const createFakeAiaoRx = () => {
   const listeners = new Map<string, Set<Listener>>();
   const getCurrentBranch = vi.fn(async () => ({ id: 'main' }));
-  const rxdb = {
+  const rx = {
     versionManager: { getCurrentBranch },
     addEventListener: (type: string, listener: Listener): void => {
       listeners.set(type, (listeners.get(type) ?? new Set()).add(listener));
@@ -25,7 +25,7 @@ const createFakeRxDB = () => {
     }
   };
   return {
-    rxdb,
+    rx,
     getCurrentBranch,
     /** 页面登记过的事件类型；首页只该登记分支切换这一种。 */
     types: (): string[] => [...listeners.keys()],
@@ -39,7 +39,7 @@ const createFakeRxDB = () => {
  *
  * @remarks
  * 页面的 `@aiao/rx` 经应用 tsconfig 的 paths 落到源码，本 spec 不在任何 tsconfig 的 include 里，
- * 同一个包名会被解析到 dist —— 两份 `RxDB` 类不是同一个令牌。按类名取就与解析路径无关。
+ * 同一个包名会被解析到 dist —— 两份 `AiaoRx` 类不是同一个令牌。按类名取就与解析路径无关。
  */
 const createInjector = (fakes: Record<string, unknown>): Injector =>
   ({
@@ -54,9 +54,9 @@ const flush = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0)
 
 describe('HomePage', () => {
   it('离开首页后不再替已销毁的页面重读分支', async () => {
-    const fake = createFakeRxDB();
+    const fake = createFakeAiaoRx();
     const injector = createInjector({
-      RxDB: fake.rxdb,
+      AiaoRx: fake.rx,
       ElectronService: { isElectron: false },
       LocalDatabaseService: {
         backend: signal('wa-sqlite'),

@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('Undo/Redo Observable Count', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('Undo/Redo Observable Count', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -36,7 +36,7 @@ describe('Undo/Redo Observable Count', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('观察总数变化：创建 → undo → redo', async () => {
@@ -69,11 +69,11 @@ describe('Undo/Redo Observable Count', () => {
     await waitForCount(1);
 
     // Undo：撤销创建
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     await waitForCount(0);
 
     // Redo：恢复创建
-    await rxdb.versionManager.history().redo();
+    await rx.versionManager.history().redo();
     await waitForCount(1);
   });
 });

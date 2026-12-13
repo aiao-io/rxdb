@@ -1,4 +1,4 @@
-import { type RepositoryIdentifier, repositoryKey, RxDBError } from '@aiao/rx';
+import { AiaoRxError, type RepositoryIdentifier, repositoryKey } from '@aiao/rx';
 import type { DependencyCycle } from './dependency-graph.js';
 
 /**
@@ -10,46 +10,46 @@ import type { DependencyCycle } from './dependency-graph.js';
  * - `pull-unsupported-member`：环上有按条件（`Filter`）或按授权分区同步的成员，或不能拉取（只存本地）、同步关着的成员，
  *   拉取补不齐环内的引用
  */
-export type RxDBForeignKeyCycleReason = 'unbreakable' | 'remote-unsupported' | 'pull-unsupported-member';
+export type AiaoRxForeignKeyCycleReason = 'unbreakable' | 'remote-unsupported' | 'pull-unsupported-member';
 
 /**
  * 外键成环的仓库没有被同步（US-038）
  *
  * @remarks
- * 只让环上的仓库与它的下游失败（下游报 `RxDBDependencyFailedError`），环外的仓库照常推拉。
+ * 只让环上的仓库与它的下游失败（下游报 `AiaoRxDependencyFailedError`），环外的仓库照常推拉。
  * 远端不支持时不发请求、不对齐本地：本地的行原样保留，待推的变更下一轮照样待推。
  *
  * @example
  * ```ts
- * const { failures } = await rxdb.syncManager.push();
+ * const { failures } = await rx.syncManager.push();
  * for (const { error } of failures) {
- *   if (error instanceof RxDBForeignKeyCycleError && error.reason === 'unbreakable') {
+ *   if (error instanceof AiaoRxForeignKeyCycleError && error.reason === 'unbreakable') {
  *     console.warn(error.message); // 指出环路，提示把一侧外键改成可空
  *   }
  * }
  * ```
  */
-export class RxDBForeignKeyCycleError extends RxDBError {
+export class AiaoRxForeignKeyCycleError extends AiaoRxError {
   constructor(
     /** 没有被同步的仓库 */
     readonly repository: RepositoryIdentifier,
     /** 它所在的环 */
     readonly cycle: DependencyCycle,
     /** 原因 */
-    readonly reason: RxDBForeignKeyCycleReason,
+    readonly reason: AiaoRxForeignKeyCycleReason,
     /** 补充说明：要补写的外键、不支持的成员 */
     detail?: string
   ) {
     super(describeCycleFailure(repository, cycle, reason, detail));
-    this.name = 'RxDBForeignKeyCycleError';
-    Object.setPrototypeOf(this, RxDBForeignKeyCycleError.prototype);
+    this.name = 'AiaoRxForeignKeyCycleError';
+    Object.setPrototypeOf(this, AiaoRxForeignKeyCycleError.prototype);
   }
 }
 
 function describeCycleFailure(
   repository: RepositoryIdentifier,
   cycle: DependencyCycle,
-  reason: RxDBForeignKeyCycleReason,
+  reason: AiaoRxForeignKeyCycleReason,
   detail: string | undefined
 ): string {
   const members = cycle.members.map(repositoryKey).join(', ');

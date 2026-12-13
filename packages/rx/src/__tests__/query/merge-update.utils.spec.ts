@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import { classifyUpdates, getEntityId, UpdateDataCache } from '../../query/merge-update.utils.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
+import type { AiaoRxEntityLocalUpdatedEventData } from '../../rx-events.js';
 
 class TestEntity {
   static [ENTITY_STATIC_TYPES] = { idType: '' as string };
@@ -12,7 +12,7 @@ class TestEntity {
 }
 
 type TestEntityType = typeof TestEntity;
-type UpdateEvent = RxDBEntityLocalUpdatedEventData<TestEntityType>;
+type UpdateEvent = AiaoRxEntityLocalUpdatedEventData<TestEntityType>;
 
 const createUpdateEvent = (id: string, patch: Partial<TestEntity>, inversePatch: Partial<TestEntity>): UpdateEvent => ({
   type: 'UPDATE',

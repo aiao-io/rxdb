@@ -51,11 +51,11 @@ import type {
   TransactionExecutor
 } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxError,
   branchMaterializationPageFingerprint,
   canonicalMaterializationJson,
   isUniqueConstraintViolation,
-  RxDBBranch,
-  RxDBError,
   sha256Hex,
   uuid
 } from '@aiao/rx';
@@ -108,7 +108,7 @@ export type BranchNotMaterializedReason =
  * 物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。
  *
  * @remarks
- * 八个成因的分辨力全在这个类上，所以它不是一个裸 {@link RxDBError}：`stage_missing` 要重新拉一遍，
+ * 八个成因的分辨力全在这个类上，所以它不是一个裸 {@link AiaoRxError}：`stage_missing` 要重新拉一遍，
  * `stage_incomplete` 可以接着上次拉，`intent_drift` 要换一份意图重来，`stage_tampered` 要把这份
  * staging 整个丢掉重拉（接着拉只会把坏页留在原地），`page_conflict` 说明另一路正在续同一份
  * staging（它本身没坏，重判一次续用位置再接着拉），`target_already_materialized` 说明这条分支
@@ -120,7 +120,7 @@ export type BranchNotMaterializedReason =
  * 没接上」需要的东西。清理是 FR-044 单列的一条能力（{@link discardMaterializationAttempt}），
  * 是调用方的决定，不是判定的副作用。
  */
-export class BranchNotMaterializedError extends RxDBError {
+export class BranchNotMaterializedError extends AiaoRxError {
   /** 错误码，恒为 {@link CommitErrorCode.branch_not_materialized} */
   readonly code: CommitErrorCode = CommitErrorCode.branch_not_materialized;
 
@@ -160,7 +160,7 @@ export class BranchNotMaterializedError extends RxDBError {
  * 与 `commit-idempotency.ts` 同一个手法：不带域前缀时，另一处恰好也拿「水位 + scope」算摘要的
  * 代码会与本处撞上同一个值，而两边的语义并不相同。
  */
-const MATERIALIZATION_FINGERPRINT_DOMAIN = 'rxdb.working-tree.materialization.v1';
+const MATERIALIZATION_FINGERPRINT_DOMAIN = 'rx.working-tree.materialization.v1';
 
 /** 算指纹用的编码器；每次现 new 一个是白白的分配。抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let textEncoder: TextEncoder | undefined;
@@ -188,12 +188,12 @@ const materializationFingerprint = (
   );
 
 /** 按主键读一条分支行；缺行抛错，不当成「没有这条分支」。 */
-const readBranchRow = async (executor: TransactionExecutor, branchId: string): Promise<RxDBBranch> => {
-  const [row] = await executor.getRepository(RxDBBranch).find({
+const readBranchRow = async (executor: TransactionExecutor, branchId: string): Promise<AiaoRxBranch> => {
+  const [row] = await executor.getRepository(AiaoRxBranch).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
   });
-  if (!row) throw new RxDBError(`分支 ${branchId} 的 rxdb_branch 行不存在，无法判定它的物化程度。`);
+  if (!row) throw new AiaoRxError(`分支 ${branchId} 的 rxdb_branch 行不存在，无法判定它的物化程度。`);
   return row;
 };
 
@@ -224,7 +224,7 @@ const findWorkingTreeState = async (
  * @param executor - 调用方那个事务的执行器；本函数只读，一行都不补
  * @param branchId - 要判定的分支 id
  * @returns 见 {@link BranchMaterializationState}
- * @throws {@link RxDBError} 分支行缺失时，或**本地**分支缺 ref 时
+ * @throws {@link AiaoRxError} 分支行缺失时，或**本地**分支缺 ref 时
  *
  * @remarks
  * 三条判据的次序是有意的：先看分支行上的 `local` / `remote`，再看有没有 ref，最后才看 HEAD。
@@ -251,7 +251,7 @@ export const classifyBranchMaterialization = async (
     return { kind: 'materialized', ref };
   }
   if (!ref) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `本地分支 ${branchId} 没有 CommitBranchRef 行：迁移 0004-working-tree-commits 没为它建行。` +
         '这不是 metadata-only——本地分支的完整状态就在本机，按远端物化路径走会去拉一份不存在的 payload。'
     );

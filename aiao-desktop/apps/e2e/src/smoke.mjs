@@ -44,7 +44,7 @@ const productionScripts = globSync('**/*.js', { cwd: root });
 const devtoolsBundled = productionScripts.filter(file =>
   /@aiao\/rx-devtools|__AIAO_RX_DEVTOOLS__/.test(readFileSync(join(root, file), 'utf8'))
 );
-if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
+if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 AiaoRx DevTools：${devtoolsBundled.join(', ')}`);
 
 const launchOptions = {
   headless: !options.headed,

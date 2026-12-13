@@ -30,16 +30,16 @@ vi.mock('../../transaction_pglite_result.js', async importOriginal => {
   };
 });
 
-import { RxDBBranch, WorktreeBranchHeldError, WorktreeTableSet, type SwitchBranchOptions } from '@aiao/rx';
+import { AiaoRxBranch, WorktreeBranchHeldError, WorktreeTableSet, type SwitchBranchOptions } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { User } from '@aiao/rx-test/shop';
-import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../../pglite.utils.js';
 import { generateBranchTriggerSqlFor, generateSwitchBranchSql, switch_branch } from '../../version/switch_branch.js';
 
 type MockAdapter = {
   query: ReturnType<typeof vi.fn>;
   transaction: ReturnType<typeof vi.fn>;
-  rxdb: { config: { entities: unknown[] }; dispatchEvent: ReturnType<typeof vi.fn> };
+  rx: { config: { entities: unknown[] }; dispatchEvent: ReturnType<typeof vi.fn> };
 } & Record<string, unknown>;
 
 /**
@@ -66,9 +66,9 @@ const makeAdapter = (overrides: Record<string, unknown> = {}): MockAdapter => {
     transaction: vi.fn((fn: (executor: { adapter: unknown; tableSet: unknown }) => Promise<unknown>) =>
       fn({ adapter, tableSet: adapter.tableSet })
     ),
-    setRxDBChangeSequence: vi.fn(),
+    setAiaoRxChangeSequence: vi.fn(),
     encryptionContext: { resolveEntityMetadata: vi.fn() },
-    rxdb: {
+    rx: {
       config: { entities: [] as unknown[] },
       dispatchEvent: vi.fn()
     },
@@ -93,7 +93,7 @@ describe('switch_branch pure unit edges', () => {
 
   it('generateSwitchBranchSql skips log:false entities (RxDBBranch)', () => {
     const sql = generateSwitchBranchSql(
-      makeAdapter({ rxdb: { config: { entities: [RxDBBranch] }, dispatchEvent: vi.fn() } }) as never,
+      makeAdapter({ rx: { config: { entities: [AiaoRxBranch] }, dispatchEvent: vi.fn() } }) as never,
       'b-log-false'
     );
     expect(sql).toContain('b-log-false');
@@ -140,14 +140,14 @@ describe('switch_branch pure unit edges', () => {
 
     expect(() =>
       generateSwitchBranchSql(
-        makeAdapter({ rxdb: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } }) as never,
+        makeAdapter({ rx: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } }) as never,
         'branch-1'
       )
     ).toThrow('trigger fail');
   });
 
   it('generateSwitchBranchSql includes non-empty trigger SQL and skips whitespace-only', () => {
-    const adapter = makeAdapter({ rxdb: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } });
+    const adapter = makeAdapter({ rx: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } });
 
     triggerControl.mode = 'actual';
     const sql = generateSwitchBranchSql(adapter as never, 'b1');
@@ -170,7 +170,7 @@ describe('switch_branch pure unit edges', () => {
 
     expect(options.prepare).toHaveBeenCalledWith({ executor: expect.anything(), targetBranchId: 'solo' });
     expect(adapter.query).toHaveBeenCalled();
-    expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+    expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
   });
 
   it('switch_branch keeps trigger removal and restoration in one transaction', async () => {
@@ -201,8 +201,8 @@ describe('switch_branch pure unit edges', () => {
     await switch_branch(adapter as never, switchOptions('feature'));
 
     expect(transactionResultMock).toHaveBeenCalled();
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalled();
-    const event = adapter.rxdb.dispatchEvent.mock.calls[0][0];
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalled();
+    const event = adapter.rx.dispatchEvent.mock.calls[0][0];
     expect(event.entities).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -232,20 +232,20 @@ describe('switch_branch pure unit edges', () => {
 
     await switch_branch(adapter as never, switchOptions('solo'));
 
-    expect(adapter.rxdb.dispatchEvent).toHaveBeenCalled();
-    const event = adapter.rxdb.dispatchEvent.mock.calls[0][0];
+    expect(adapter.rx.dispatchEvent).toHaveBeenCalled();
+    const event = adapter.rx.dispatchEvent.mock.calls[0][0];
     expect(event.entities[0].recordAt).toBeInstanceOf(Date);
     expect(event.entities[0].id).toBe('solo');
   });
 
-  it('switch_branch wraps failures as RxdbAdapterPGliteError', async () => {
+  it('switch_branch wraps failures as AiaoRxAdapterPGliteError', async () => {
     const adapter = makeAdapter();
     const cause = new Error('db down');
     Reflect.set(cause, 'code', '08006');
     adapter.query.mockRejectedValue(cause);
 
     const promise = switch_branch(adapter as never, switchOptions('bad'));
-    await expect(promise).rejects.toBeInstanceOf(RxdbAdapterPGliteError);
+    await expect(promise).rejects.toBeInstanceOf(AiaoRxAdapterPGliteError);
     await expect(promise).rejects.toMatchObject({
       message: 'switch branch bad failed: db down',
       originalError: cause,
@@ -262,7 +262,7 @@ describe('switch_branch pure unit edges', () => {
 
     // 两条断言各管一件事：
     // 1. **原样抛出**——前置校验的拒绝是调用方的领域错误（`WorkingTreeDirtyError` 之类），
-    //    包成 RxdbAdapterPGliteError 会让调用方的 `instanceof` 全部落空。
+    //    包成 AiaoRxAdapterPGliteError 会让调用方的 `instanceof` 全部落空。
     // 2. **一条写都没发**——只断错误类型的话，一个「先删触发器再校验」的实现照样能过，
     //    而那正是两事务版本留下的那个窗口。排在它前面的只有一次只读：目标分支有没有被持有。
     await expect(switch_branch(adapter as never, options)).rejects.toBe(rejection);
@@ -302,7 +302,7 @@ describe('switch_branch pure unit edges', () => {
   // 省略 branchId（撤销 / 重做、重做栈失效）= 留在当前分支、只套用 actions。从前也照跑熄灭 + 点亮两条 UPDATE，
   // 点亮那条的 RETURNING 行还派出一条「activated 翻转了」的假事件（US-314 B1.3）。没有要拿下的分支，也就不查持有。
   it('省略 branchId 时只按当前分支重挂触发器：分支表一行不写，也不派分支事件', async () => {
-    const adapter = makeAdapter({ rxdb: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } });
+    const adapter = makeAdapter({ rx: { config: { entities: [Todo] }, dispatchEvent: vi.fn() } });
     adapter.query.mockResolvedValue({ rows: [{ id: 'feature' }], affectedRows: 0, fields: [] });
     const prepare = vi.fn(async () => undefined);
 
@@ -315,7 +315,7 @@ describe('switch_branch pure unit edges', () => {
     const statements = adapter.query.mock.calls.map(call => String(call[0]));
     expect(statements.some(sql => sql.includes('"rxdb"."rxdb_branch"') && !sql.startsWith('SELECT'))).toBe(false);
     expect(statements.some(sql => sql.includes('CREATE') && sql.includes('feature'))).toBe(true);
-    expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+    expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
   });
 
   it('switch_branch transaction failure is wrapped', async () => {

@@ -3,12 +3,13 @@
  *
  * 1. AC#1 没声明 `access` 与规则的实体（含与 `IdCard` / `Order` 同形、带业务 `ownerId` 外键的实体）元数据形状与现状一致；
  *    真实的 `IdCard` / `Order` 由 PGlite 集成层的同名 spec 覆盖（核心包的测试不引 `@aiao/rx-test`）；
- * 2. AC#2 作用域属性与规则形式的每一种配置错误都在 `RxDB.init()` 报出实体、键与原因；任意非空权限名不报「未注册」；
+ * 2. AC#2 作用域属性与规则形式的每一种配置错误都在 `AiaoRx.init()` 报出实体、键与原因；任意非空权限名不报「未注册」；
  * 3. AC#3 规则按操作就近继承，`access` 随继承；
  * 4. 规则形式还要求本地主端、且仓储没有声明不支持规则（图插件的 `GraphRepository` 由插件包自测）。
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import {
   getEntityAccessScope,
@@ -28,11 +29,10 @@ import {
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 const TENANT: EntityPropertyMetadataOptions = { name: 'tenantId', type: PropertyType.string };
 
@@ -355,7 +355,7 @@ describe('US-029 AC#2 规则形式的配置错误', () => {
     expect(violations[0].message).toMatch(/EdgeRepository[\s\S]*边表的写不经门面写入口/);
   });
 
-  it('RxDB.init() 汇总后抛错，消息带实体名、键与原因', () => {
+  it('AiaoRx.init() 汇总后抛错，消息带实体名、键与原因', () => {
     @Entity({
       name: 'BadScope',
       properties: [{ name: 'tenantId', type: PropertyType.string, nullable: true }],
@@ -364,15 +364,15 @@ describe('US-029 AC#2 规则形式的配置错误', () => {
     })
     class BadScope extends EntityBase {}
 
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'access-invalid',
         entities: [BadScope],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
       })
     );
-    rxdb.adapter('sqlite', createMockAdapter);
+    rx.adapter('sqlite', createMockAdapter);
 
-    expect(() => rxdb.init()).toThrow(/BadScope\.access\.scope\.property[\s\S]*BadScope\.permissions\.update/);
+    expect(() => rx.init()).toThrow(/BadScope\.access\.scope\.property[\s\S]*BadScope\.permissions\.update/);
   });
 });

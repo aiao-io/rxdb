@@ -1,9 +1,9 @@
 import {
+  AiaoRxBranch,
+  type AiaoRxBranchRemovalContext,
+  AiaoRxError,
+  type AiaoRxSystemContribution,
   type EntityType,
-  RxDBBranch,
-  type RxDBBranchRemovalContext,
-  RxDBError,
-  type RxDBSystemContribution,
   type TransactionExecutor
 } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,7 +27,7 @@ type FindQuery = {
 interface BranchRowsCall {
   readonly branchId: string;
   /** 本次调用拿到的执行器**是不是** `remove_branch` 那个事务的执行器。 */
-  readonly executor: RxDBBranchRemovalContext['executor'];
+  readonly executor: AiaoRxBranchRemovalContext['executor'];
   /** 调用发生时本次事务已经删过多少批——用来判定「排在分支行之前」。 */
   readonly removalsBefore: number;
 }
@@ -49,7 +49,7 @@ function createRecordingContribution(
   calls: BranchRowsCall[],
   countRemovals: () => number,
   impl?: () => Promise<void>
-): RxDBSystemContribution {
+): AiaoRxSystemContribution {
   return {
     capability: 'probe',
     version: 1,
@@ -75,7 +75,7 @@ describe('remove_branch', () => {
   let mockChangeRepository: FindRepositoryMock;
   let mockAdapter: RemoveAdapterMock;
   let branchRowsCalls: BranchRowsCall[];
-  let systemContributions: RxDBSystemContribution[];
+  let systemContributions: AiaoRxSystemContribution[];
   let transactionExecutor: TransactionExecutor;
 
   beforeEach(() => {
@@ -98,7 +98,7 @@ describe('remove_branch', () => {
     const host = {
       removeMany: vi.fn().mockResolvedValue(undefined),
       getRepository: (EntityType: EntityType) =>
-        (EntityType as unknown) === RxDBBranch ? mockBranchRepository : mockChangeRepository
+        (EntityType as unknown) === AiaoRxBranch ? mockBranchRepository : mockChangeRepository
     };
     transactionExecutor = createTransactionExecutorStub(host);
     mockAdapter = {
@@ -112,21 +112,21 @@ describe('remove_branch', () => {
         changeRepository: mockChangeRepository,
         adapter: mockAdapter
       }),
-      // 贡献方在删分支行之前被无条件遍历一遍（`RxDBSystemContribution.removeBranchRows`），
+      // 贡献方在删分支行之前被无条件遍历一遍（`AiaoRxSystemContribution.removeBranchRows`），
       // 所以这个字段不是可选布景：缺了它 `remove_branch` 当场 TypeError。
-      rxdb: { systemContributions }
+      rx: { systemContributions }
     } as unknown as VersionManager;
   });
 
   it('should throw error when trying to remove main branch', async () => {
-    await expect(remove_branch(mockVersion, 'main')).rejects.toThrow(RxDBError);
+    await expect(remove_branch(mockVersion, 'main')).rejects.toThrow(AiaoRxError);
     await expect(remove_branch(mockVersion, 'main')).rejects.toThrow('Cannot remove main branch');
   });
 
   it('should throw error if branch does not exist', async () => {
     mockBranchRepository.find.mockResolvedValue([]);
 
-    await expect(remove_branch(mockVersion, 'non-existent')).rejects.toThrow(RxDBError);
+    await expect(remove_branch(mockVersion, 'non-existent')).rejects.toThrow(AiaoRxError);
     await expect(remove_branch(mockVersion, 'non-existent')).rejects.toThrow("Branch 'non-existent' not found");
   });
 
@@ -138,7 +138,7 @@ describe('remove_branch', () => {
 
     mockBranchRepository.find.mockResolvedValue([activeBranch]);
 
-    await expect(remove_branch(mockVersion, 'feature')).rejects.toThrow(RxDBError);
+    await expect(remove_branch(mockVersion, 'feature')).rejects.toThrow(AiaoRxError);
     await expect(remove_branch(mockVersion, 'feature')).rejects.toThrow(
       "Cannot remove active branch 'feature'. Switch to another branch first."
     );
@@ -189,7 +189,7 @@ describe('remove_branch', () => {
 
     mockChangeRepository.find.mockResolvedValue([branchChange]);
 
-    await expect(remove_branch(mockVersion, 'parent')).rejects.toThrow(RxDBError);
+    await expect(remove_branch(mockVersion, 'parent')).rejects.toThrow(AiaoRxError);
   });
 
   /**
@@ -370,7 +370,7 @@ describe('remove_branch', () => {
           branchRowsCalls,
           () => mockAdapter.removeMany.mock.calls.length,
           async () => {
-            throw new RxDBError('贡献方清理失败');
+            throw new AiaoRxError('贡献方清理失败');
           }
         )
       );

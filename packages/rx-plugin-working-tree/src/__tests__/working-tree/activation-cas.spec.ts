@@ -26,7 +26,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { getEntityMetadata, RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch, getEntityMetadata } from '@aiao/rx';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import {
@@ -131,16 +131,16 @@ const rejectionOf = async (promise: Promise<unknown>): Promise<StaleActiveBranch
 const otherTabSwitchedBranch = (scene: WorkingTreeScene): void => {
   const activation = scene.probe.rowsOf(WorkingTreeActivationState)[0] as WorkingTreeActivationState;
   activation.activationRevision = OTHER_TAB_REVISION;
-  const [main] = scene.probe.rowsOf(RxDBBranch) as RxDBBranch[];
+  const [main] = scene.probe.rowsOf(AiaoRxBranch) as AiaoRxBranch[];
   main.activated = false;
-  const other = scene.database.entityManager.instantiate(RxDBBranch);
+  const other = scene.database.entityManager.instantiate(AiaoRxBranch);
   other.id = OTHER_BRANCH_ID;
   other.activated = true;
   other.local = true;
   other.remote = false;
   other.parentId = SCENE_BRANCH_ID;
   other.fromChangeId = null;
-  scene.probe.seed(RxDBBranch, [other]);
+  scene.probe.seed(AiaoRxBranch, [other]);
 };
 
 describe('activation revision 的递增走一条持久化 CAS（FR-020）', () => {

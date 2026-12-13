@@ -6,8 +6,8 @@
  * `apps/dev-rx-vue/src/app/components/SyncRejectionsPanel.spec.ts` **逐条对齐**：
  * 三端经真的 `SyncStateHub` 上报同一份夹具，断言相同的字段与文案。
  */
-import { RxDB, SyncStateHub } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rx-angular';
+import { AiaoRx, SyncStateHub } from '@aiao/rx';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -17,10 +17,10 @@ import { SyncRejectionsPanel } from './sync-rejections-panel';
 
 const render = () => {
   const hub = new SyncStateHub({ online$: new BehaviorSubject(true) });
-  const rxdb = { syncState: hub } as unknown as RxDB;
+  const rx = { syncState: hub } as unknown as AiaoRx;
   TestBed.configureTestingModule({
     imports: [SyncRejectionsPanel],
-    providers: [provideZonelessChangeDetection(), provideRxDB(rxdb)]
+    providers: [provideZonelessChangeDetection(), provideAiaoRx(rx)]
   });
   const fixture = TestBed.createComponent(SyncRejectionsPanel);
   fixture.detectChanges();

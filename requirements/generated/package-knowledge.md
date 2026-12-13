@@ -1,6 +1,6 @@
 # Aiao 包组合知识（v0.0.28）
 
-事实摘要：`cd78fe88c279306e083fc5f9acb93092024e75269887be853e4ba36dd9e377cc`。本文件由事实源、manifest、插件源码与已验证样例生成。
+事实摘要：`e6a6da0e8b986a5f3405c63c89d9362fe7fd593e50b3a265cb26823c4ada2566`。本文件由事实源、manifest、插件源码与已验证样例生成。
 安装清单只包含此发布标签树里的包；工作区新增能力见同目录 JSON 的 development 部分。
 情景的插件组合与下方样例取自工作区源码（样例在 CI 中执行过），可能新于此发布标签。
 
@@ -115,7 +115,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Ai
 
 必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-graph
 
-插件（顺序不限）：rxDBPluginGraph
+插件（顺序不限）：aiaoRxPluginGraph
 
 槽位：{
   "local": "@aiao/rx-adapter-wa-sqlite"
@@ -127,7 +127,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Ai
 
 必需包：@aiao/rx、@aiao/rx-adapter-http、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-querycache、@aiao/rx-plugin-sync
 
-插件（顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
+插件（顺序不限）：aiaoRxPluginHistory、aiaoRxPluginQueryCache、aiaoRxPluginSync
 
 槽位：{
   "local": "@aiao/rx-adapter-wa-sqlite",
@@ -152,7 +152,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Ai
 
 必需包：@aiao/rx、@aiao/rx-adapter-supabase、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-sync
 
-插件（顺序不限）：rxDBPluginHistory、rxDBPluginSync
+插件（顺序不限）：aiaoRxPluginHistory、aiaoRxPluginSync
 
 槽位：{
   "local": "@aiao/rx-adapter-wa-sqlite",
@@ -165,7 +165,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Ai
 
 必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-tree
 
-插件（顺序不限）：rxDBPluginTree
+插件（顺序不限）：aiaoRxPluginTree
 
 槽位：{
   "local": "@aiao/rx-adapter-wa-sqlite"
@@ -199,9 +199,9 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({
@@ -215,19 +215,19 @@ export class Note extends EntityBase {
   label!: string;
 }
 
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: 'aiao-ai-local',
   context: { userId: 'ai-example' },
   entities: [Note],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-database.use(rxDBPluginHistory);
-database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+database.use(aiaoRxPluginHistory);
+database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
 
 try {
   const adapter = await database.connect('pglite');
-  assert.ok(adapter instanceof RxDBAdapterPGlite);
+  assert.ok(adapter instanceof AiaoRxAdapterPGlite);
   await adapter.transaction(async executor => {
     const repository = executor.getRepository(Note);
     const draft = database.entityManager.instantiate(Note);

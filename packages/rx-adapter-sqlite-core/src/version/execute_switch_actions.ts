@@ -1,19 +1,19 @@
 import {
+  AiaoRxChange,
+  AiaoRxEntityId,
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData,
   EntityData,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
   getEntityMetadata,
   getEntityType,
-  RxDBChange,
-  RxDBEntityId,
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData,
   toStorageConstraintViolationError,
   WorktreeTableSet
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { get_sql_value, getEntityObjectFromResult, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { envelopePlaintextPatches } from '../system/encrypt-patch.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
@@ -81,14 +81,14 @@ export async function applySwitchActions(tx: SqlStatementSink, switchAction: Swi
  *
  * @param adapter - SQLite adapter 实例
  * @param switchAction - 已转换的 SQL 操作集合
- * @param disableTriggers - 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange）
- * @param localChanges - pull 场景下需要记录到 RxDBChange 表的变更
+ * @param disableTriggers - 是否禁用触发器（用于 pull 等操作，避免创建 AiaoRxChange）
+ * @param localChanges - pull 场景下需要记录到 AiaoRxChange 表的变更
  */
 export async function execute_switch_actions(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   switchAction: SwitchVersionSqlResult,
   disableTriggers = false,
-  localChanges?: Omit<RxDBChange, 'id'>[]
+  localChanges?: Omit<AiaoRxChange, 'id'>[]
 ): Promise<void> {
   // 1. 在单个事务中执行所有 SQL 操作，保证原子性。
   //    用 runInTransaction 而非 transaction：调用方（如 merge_branch 的 normal 策略）
@@ -105,7 +105,7 @@ export async function execute_switch_actions(
     }
     await withTriggersDisabled(adapter, tx, async () => {
       await applyActions();
-      // 触发器被禁用时，pull 带进来的变更由调用方显式给出，手动补写 RxDBChange 记录
+      // 触发器被禁用时，pull 带进来的变更由调用方显式给出，手动补写 AiaoRxChange 记录
       if (localChanges?.length) {
         await tx.execute(await buildLocalChangesSql(adapter, localChanges));
       }
@@ -118,7 +118,7 @@ export async function execute_switch_actions(
   //    嵌套场景（merge_branch 的 normal 策略把多次 mergeChanges 包在一个外层事务里）下它映射成
   //    `executor.run()`，回调一返回就 resolve，外层事务的 COMMIT 还没发出。
   //
-  //    事件本身是安全的 —— 它们经 `rxdb.dispatchEvent`，而 RxDB 在事务打开期间会把非事务事件
+  //    事件本身是安全的 —— 它们经 `rx.dispatchEvent`，而 AiaoRx 在事务打开期间会把非事务事件
   //    压进当前事务上下文的队列，COMMIT 时才真正 emit、ROLLBACK 时丢弃
   //    （见 packages/rx/src/rx.transaction.ts）。所以顺序上不需要在这里等提交。
   //
@@ -138,7 +138,7 @@ export async function execute_switch_actions(
  * @param tableSet - 这批写落在哪套表上，缺省是派发时本实例挂的那套；事件按它打上表集标记（US-314 B2.3）
  */
 export async function dispatch_switch_events(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   switchAction: SwitchVersionSqlResult,
   tableSet: WorktreeTableSet = adapter.tableSet
 ): Promise<void> {
@@ -153,7 +153,7 @@ export async function dispatch_switch_events(
     // switch 重写不回写历史（getSwitchUpdatedAt），历史 updatedAt 可能早于实际行，
     // 核心陈旧守卫（isStaleEntityRemoveEvent）会把带着旧快照的新鲜删除误判成乱序旧事件拦掉，
     // 活查询视图因此留下已从库里删掉的行。读不回行（动作是手工构造的、行本来就不在）时退回历史快照。
-    const capturedById = new Map<RxDBEntityId, EntityData>();
+    const capturedById = new Map<AiaoRxEntityId, EntityData>();
     if (deleteAction.successResults) {
       for (const { columns, rows } of deleteAction.successResults.results) {
         for (const row of rows) {
@@ -163,12 +163,12 @@ export async function dispatch_switch_events(
             row,
             adapter.encryptionContext
           );
-          const capturedId = captured['id'] as RxDBEntityId | undefined;
+          const capturedId = captured['id'] as AiaoRxEntityId | undefined;
           if (capturedId !== undefined && capturedId !== null) capturedById.set(capturedId, captured);
         }
       }
     }
-    const events: RxDBEntityLocalRemovedEventData[] = Array.from(deleteAction.ids).map(id => {
+    const events: AiaoRxEntityLocalRemovedEventData[] = Array.from(deleteAction.ids).map(id => {
       const change = deleteAction.changes.get(id);
       return {
         namespace: metadata.namespace,
@@ -181,7 +181,7 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalRemovedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(events));
   }
 
   // INSERT 事件
@@ -197,7 +197,7 @@ export async function dispatch_switch_events(
     const result = await transaction_sqlite_result(adapter, entityType, insertAction.successResults, true, false, true);
     const metadata = insertAction.metadata;
 
-    const events: RxDBEntityLocalCreatedEventData[] = result.map(entity => {
+    const events: AiaoRxEntityLocalCreatedEventData[] = result.map(entity => {
       const change = insertAction.changes.get(entity.id);
       return {
         namespace: metadata.namespace,
@@ -210,7 +210,7 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(events));
   }
 
   // UPDATE 事件
@@ -221,7 +221,7 @@ export async function dispatch_switch_events(
     const result = await transaction_sqlite_result(adapter, entityType, updateAction.successResults, true, false, true);
     const metadata = updateAction.metadata;
 
-    const events: RxDBEntityLocalUpdatedEventData[] = result.map(entity => {
+    const events: AiaoRxEntityLocalUpdatedEventData[] = result.map(entity => {
       const change = updateAction.changes.get(entity.id);
       return {
         namespace: metadata.namespace,
@@ -234,22 +234,22 @@ export async function dispatch_switch_events(
         ...tableSet.eventTagOf(metadata)
       };
     });
-    adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(events));
+    adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(events));
   }
 }
 
 /**
- * 构建插入 RxDBChange 记录的 SQL
+ * 构建插入 AiaoRxChange 记录的 SQL
  *
  * FR-006: sync-pull 带进来的 patch 是明文，写入 rxdb_change 之前必须封装加密
  * 后才能落盘，避免在历史表中泄露明文。
  */
 async function buildLocalChangesSql(
-  adapter: RxDBAdapterSqliteBase,
-  localChanges: Omit<RxDBChange, 'id'>[]
+  adapter: AiaoRxAdapterSqliteBase,
+  localChanges: Omit<AiaoRxChange, 'id'>[]
 ): Promise<string> {
-  const rxDBChangeMetadata = getEntityMetadata(RxDBChange);
-  const tableName = get_table_name_by_metadata(rxDBChangeMetadata, WorktreeTableSet.MAIN);
+  const aiaoRxChangeMetadata = getEntityMetadata(AiaoRxChange);
+  const tableName = get_table_name_by_metadata(aiaoRxChangeMetadata, WorktreeTableSet.MAIN);
   const columns = [
     'type',
     'namespace',
@@ -270,7 +270,7 @@ async function buildLocalChangesSql(
     let patchPayload = change.patch as Record<string, unknown> | null | undefined;
     let inversePayload = change.inversePatch as Record<string, unknown> | null | undefined;
     if (keyring) {
-      const meta = adapter.rxdb.schemaManager.getEntityMetadata(change.entity, change.namespace);
+      const meta = adapter.rx.schemaManager.getEntityMetadata(change.entity, change.namespace);
       if (meta?.encryptedPropertyMap?.size) {
         const primaryKey = change.entityId;
         if (patchPayload != null) {

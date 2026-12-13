@@ -23,19 +23,19 @@ const isUniqueViolation = (error: unknown): boolean =>
 export const runConditionalUniqueWriteBehaviorSuite = ({ factory }: { factory: CheckConstraintSuiteFactory }): void => {
   describe(`条件唯一索引（${factory.name}）`, () => {
     it('AC#3：不满足 where 的重复行不被误拒；满足 where 的重复行按唯一冲突拒绝', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({
+      const { rx, dispose } = await factory.createDatabase({
         dbName: 'conditional-unique-ac3',
         entities: conditionalUniqueFixtures
       });
       try {
-        await rxdb.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'draft' }));
-        await rxdb.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'draft' }));
-        await rxdb.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'released' }));
+        await rx.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'draft' }));
+        await rx.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'draft' }));
+        await rx.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'released' }));
         // 另一物料的已发布修订互不影响
-        await rxdb.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-2', state: 'released' }));
+        await rx.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-2', state: 'released' }));
         const duplicate = new ConditionalUniqueRevision({ itemId: 'item-1', state: 'released' });
         try {
-          await rxdb.entityManager.save(duplicate);
+          await rx.entityManager.save(duplicate);
           expect.unreachable('同一物料第二个已发布修订应当被唯一约束拒绝');
         } catch (error) {
           expect(isUniqueViolation(error)).toBe(true);
@@ -46,17 +46,17 @@ export const runConditionalUniqueWriteBehaviorSuite = ({ factory }: { factory: C
     });
 
     it('AC#3 补充：UPDATE 把草稿改成已发布而撞上已有已发布修订时同样被拒', async () => {
-      const { rxdb, dispose } = await factory.createDatabase({
+      const { rx, dispose } = await factory.createDatabase({
         dbName: 'conditional-unique-ac3-update',
         entities: conditionalUniqueFixtures
       });
       try {
-        await rxdb.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'released' }));
+        await rx.entityManager.save(new ConditionalUniqueRevision({ itemId: 'item-1', state: 'released' }));
         const draft = new ConditionalUniqueRevision({ itemId: 'item-1', state: 'draft' });
-        await rxdb.entityManager.save(draft);
+        await rx.entityManager.save(draft);
         draft.state = 'released';
         try {
-          await rxdb.entityManager.save(draft);
+          await rx.entityManager.save(draft);
           expect.unreachable('草稿改成已发布应当被唯一约束拒绝');
         } catch (error) {
           expect(isUniqueViolation(error)).toBe(true);

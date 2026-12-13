@@ -19,15 +19,15 @@
  *    而这条变更永远不会再被推送 —— 本地与远端就此静默分叉，且没有兜底提示。
  */
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SKIP_BRANCH_SWITCH_PREPARE,
   SyncType,
   WorktreeTableSet,
+  type AiaoRx,
   type RemoteChangeRejection,
-  type RxDB,
   type UUID
 } from '@aiao/rx';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -51,7 +51,7 @@ const rejection: RemoteChangeRejection = {
 };
 
 /** 一条带完整被拒标记（rejectedAt + rejection）的本地 INSERT 变更。 */
-const createRejectedChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const createRejectedChange = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     branchId: 'main',
@@ -70,19 +70,19 @@ const createRejectedChange = (id: number, overrides: Partial<RxDBChange> = {}): 
     revertChangeId: null,
     redoInvalidatedAt: null,
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
 type ApplyHarness = {
   host: UndoRedoApplyHost;
-  adapter: { getRxDBChangeSequence: ReturnType<typeof vi.fn>; switchBranch: ReturnType<typeof vi.fn> };
+  adapter: { getAiaoRxChangeSequence: ReturnType<typeof vi.fn>; switchBranch: ReturnType<typeof vi.fn> };
 };
 
 /** applyUndoRedoHistories 的最小 host：switchBranch 与序列号走 spy，其余栈操作走 mock。 */
-const createApplyHarness = (sequence = 41, rxdbOverrides: Partial<RxDB> = {}): ApplyHarness => {
-  const getRxDBChangeSequence = vi.fn().mockResolvedValue(sequence);
+const createApplyHarness = (sequence = 41, rxOverrides: Partial<AiaoRx> = {}): ApplyHarness => {
+  const getAiaoRxChangeSequence = vi.fn().mockResolvedValue(sequence);
   const switchBranch = vi.fn().mockResolvedValue(undefined);
-  const adapter = { getRxDBChangeSequence, switchBranch };
-  const rxdb = {
+  const adapter = { getAiaoRxChangeSequence, switchBranch };
+  const rx = {
     versionManager: {
       getLocalRepositories: vi.fn().mockResolvedValue({
         adapter,
@@ -90,10 +90,10 @@ const createApplyHarness = (sequence = 41, rxdbOverrides: Partial<RxDB> = {}): A
         changeRepository: {}
       })
     },
-    ...rxdbOverrides
-  } as unknown as RxDB;
+    ...rxOverrides
+  } as unknown as AiaoRx;
   const host: UndoRedoApplyHost = {
-    rxdb,
+    rx,
     destroyed: false,
     isUndoRedoInProgress: false,
     redoInvalidationFloor: 0,
@@ -202,7 +202,7 @@ const createCountHarness = (lastPushedChangeId: number | null) => {
   const syncFind = vi
     .fn()
     .mockResolvedValue([{ namespace: 'public', entity: 'User', branchId: 'main', lastPushedChangeId }]);
-  const rxdb = {
+  const rx = {
     config: {
       entities: [User],
       sync: { type: SyncType.Full, local: { adapter: 'local' }, remote: { adapter: 'remote' } }
@@ -217,19 +217,19 @@ const createCountHarness = (lastPushedChangeId: number | null) => {
     worktreeTableSet: WorktreeTableSet.MAIN,
     worktreeTableSet$: of(WorktreeTableSet.MAIN),
     localAdapter$: of({
-      getRepository: vi.fn((entity: unknown) => (entity === RxDBSync ? { find: syncFind } : null))
+      getRepository: vi.fn((entity: unknown) => (entity === AiaoRxSync ? { find: syncFind } : null))
     }),
     entityManager: {
       getRepository: vi.fn((entity: unknown) => {
-        if (entity === RxDBBranch) {
+        if (entity === AiaoRxBranch) {
           return { findOne: vi.fn(() => of({ id: 'main', activated: true })), findAll: vi.fn(() => of([])) };
         }
-        if (entity === RxDBChange) return { count };
+        if (entity === AiaoRxChange) return { count };
         return null;
       })
     }
-  } as unknown as RxDB;
-  const host = createApplyHarness(41, rxdb).host;
+  } as unknown as AiaoRx;
+  const host = createApplyHarness(41, rx).host;
   return { count, host };
 };
 
@@ -296,7 +296,7 @@ afterEach(() => {
 describe('HistoryManager.history().undo() 对被拒变更（公开入口）', () => {
   it('回执推进水位线后被拒变更不进可撤销列表，undo() 不触发 switchBranch', async () => {
     const change = createRejectedChange(5);
-    const changes$ = new BehaviorSubject<RxDBChange[]>([change]);
+    const changes$ = new BehaviorSubject<AiaoRxChange[]>([change]);
     const branchRepository = {
       find: vi.fn().mockResolvedValue([{ id: 'main', activated: true }]),
       findOne: vi.fn(() => of({ id: 'main', activated: true })),
@@ -312,7 +312,7 @@ describe('HistoryManager.history().undo() 对被拒变更（公开入口）', ()
       .fn()
       .mockResolvedValue([{ namespace: 'public', entity: 'User', branchId: 'main', lastPushedChangeId: 7 }]);
     const connected$ = new BehaviorSubject(false);
-    const rxdb = {
+    const rx = {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       config: {
@@ -330,27 +330,27 @@ describe('HistoryManager.history().undo() 对被拒变更（公开入口）', ()
       worktreeTableSet$: of(WorktreeTableSet.MAIN),
       firstConnectedAt,
       localAdapter$: of({
-        getRepository: vi.fn((entity: unknown) => (entity === RxDBSync ? { find: syncFind } : null))
+        getRepository: vi.fn((entity: unknown) => (entity === AiaoRxSync ? { find: syncFind } : null))
       }),
       entityManager: {
         getRepository: vi.fn((entity: unknown) => {
-          if (entity === RxDBBranch) return branchRepository;
-          if (entity === RxDBChange) return changeRepository;
+          if (entity === AiaoRxBranch) return branchRepository;
+          if (entity === AiaoRxChange) return changeRepository;
           return null;
         })
       },
       versionManager: {
         getLocalRepositories: vi.fn().mockResolvedValue({
-          adapter: { getRxDBChangeSequence: vi.fn().mockResolvedValue(100), switchBranch },
+          adapter: { getAiaoRxChangeSequence: vi.fn().mockResolvedValue(100), switchBranch },
           branchRepository,
           changeRepository
         }),
         getCurrentBranch: vi.fn().mockResolvedValue({ id: 'main' }),
         pushInFlight: emptyPushInFlight()
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    const manager = new HistoryManager(rxdb);
+    const manager = new HistoryManager(rx);
     managers.add(manager);
     connected$.next(true);
 

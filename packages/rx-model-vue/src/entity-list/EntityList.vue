@@ -7,7 +7,7 @@ import { useModelI18n } from '../i18n';
  * 实体列表组件（对齐 Angular 侧 `EntityListComponent`）。
  *
  * 封装了实体列表的完整 UI：工具栏（显示名称、筛选、撤销/重做、新增）+ 数据表格。
- * 通过 `namespace` 和 `name` props 定位 RxDB 实体，实现无限滚动加载和 CRUD 操作；
+ * 通过 `namespace` 和 `name` props 定位 AiaoRx 实体，实现无限滚动加载和 CRUD 操作；
  * 行内编辑批量合并落库、撤销/重做（依赖 `@aiao/rx-plugin-history` 的 versionManager）、
  * 筛选弹层（内嵌查询构建器）、级联新增与多对多选择模式。
  *
@@ -59,7 +59,7 @@ import {
   type ValidationResult
 } from '@aiao/rx-model';
 import type { VersionManager } from '@aiao/rx-plugin-history';
-import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rx-vue';
+import { useInfiniteScroll, useAiaoRx, type InfiniteScrollResource } from '@aiao/rx-vue';
 import { Funnel as FunnelIcon, Redo2 as Redo2Icon, Undo2 as Undo2Icon, X as XIcon } from '@lucide/vue';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of, type Observable, type ObservedValueOf } from 'rxjs';
@@ -81,12 +81,12 @@ import type { EntityDetailDialogData } from '../entity-detail/entity-detail-type
 import ListViewSettings from './ListViewSettings.vue';
 import QueryTable from '../entity-table/QueryTable.vue';
 import QueryBuilder from '../query-builder/query-builder/QueryBuilder.vue';
-import type { RxDBQueryOutput } from '../query-builder/query-builder/query-builder-types';
+import type { AiaoRxQueryOutput } from '../query-builder/query-builder/query-builder-types';
 
 // 历史 / 撤销重做子系统在开源核心中被拆为 rx-plugin-history 插件（US-025）：
-// 其装配期在 RxDB 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
+// 其装配期在 AiaoRx 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
 declare module '@aiao/rx' {
-  interface RxDB {
+  interface AiaoRx {
     versionManager: VersionManager;
   }
 }
@@ -233,7 +233,7 @@ const dirtyTracker = createEntityDirtyTracker();
 const releaseDirty = dirtyTracker.subscribe(dirty => emit('dirtyChange', dirty));
 onBeforeUnmount(releaseDirty);
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 
 /** 统一错误处理（Angular ErrorHandler 的最小等价） */
 const handleError = (error: unknown): void => {
@@ -256,7 +256,7 @@ const queryTableRef = ref<InstanceType<typeof QueryTable> | null>(null);
 
 // ── Entity registry ───────────────────────────────────────────────────
 const entityClsMap = new Map<string, EntityType>(
-  rxdb.config.entities.map(cls => {
+  rx.config.entities.map(cls => {
     const meta = getEntityMetadata(cls);
     return [`${meta.namespace}:${meta.name}`, cls] as const;
   })
@@ -265,7 +265,7 @@ const entityClsMap = new Map<string, EntityType>(
 const modelInfoMap = computed(
   () =>
     new Map<string, ModelInfo>(
-      rxdb.config.entities.map(cls => {
+      rx.config.entities.map(cls => {
         const meta = localizeEntityMetadata(getEntityMetadata(cls), modelI18n);
         return [
           meta.name,
@@ -320,7 +320,7 @@ const buildListOptions = (key: string, metadata: EntityMetadata) => {
   };
 };
 
-for (const cls of rxdb.config.entities) {
+for (const cls of rx.config.entities) {
   const meta = getEntityMetadata(cls);
   const key = `${meta.namespace}:${meta.name}`;
   const resource = useInfiniteScroll(
@@ -348,16 +348,16 @@ watch(
 const entityCls = computed(() => entityClsMap.get(entityKey.value));
 
 /** 授权快照（US-029）：规则形式的新增、编辑、删除按它逐行派生，变化时不刷新页面即生效 */
-const grants = shallowRef(rxdb.grants.snapshot);
+const grants = shallowRef(rx.grants.snapshot);
 watchEffect(onCleanup => {
-  const subscription = rxdb.grants.snapshot$.subscribe(snapshot => (grants.value = snapshot));
+  const subscription = rx.grants.snapshot$.subscribe(snapshot => (grants.value = snapshot));
   onCleanup(() => subscription.unsubscribe());
 });
 /** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039） */
 const capabilityContext = computed(() => ({
-  readOnly: rxdb.readOnly,
+  readOnly: rx.readOnly,
   grants: grants.value,
-  databaseScope: rxdb.grants.databaseScope
+  databaseScope: rx.grants.databaseScope
 }));
 
 /** 当前实体的界面能力，由 `permissions` 与授权快照派生（US-027 / US-029）；未注册实体无元数据可派生，为 `undefined` */
@@ -389,7 +389,7 @@ const writeBlockedMessage = computed(() => {
 
 // ── History (undo/redo) ───────────────────────────────────────────────
 const vHistory =
-  (rxdb as unknown as { versionManager?: VersionManager }).versionManager?.history() ??
+  (rx as unknown as { versionManager?: VersionManager }).versionManager?.history() ??
   ({
     undoCount$: of(0),
     redoCount$: of(0),
@@ -425,7 +425,7 @@ const redoHint = computed(() => (canRedo.value ? null : describeHistoryBarrier('
 const columnsCache = computed(() => {
   t('common.actions');
   return new Map<string, ColumnsDefine>(
-    rxdb.config.entities.map(cls => {
+    rx.config.entities.map(cls => {
       const meta = getEntityMetadata(cls);
       return [
         `${meta.namespace}:${meta.name}`,
@@ -883,7 +883,7 @@ const onRowMoved = (move: RowMoveEvent): void => {
   void commitRowMove(move, {
     enabled: rowDragEnabled.value && !!cls,
     reorder: ({ id, prevId, nextId }) =>
-      rxdb.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
+      rx.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
     restore: () => queryTableRef.value?.restoreRecords(),
     setPending: pending => (reorderPending.value = pending),
     setError: error => (reorderError.value = error === null ? null : errorMessage(error))
@@ -1065,7 +1065,7 @@ const flushPending = async (pending: [string, PendingEntityChange][]): Promise<v
     [...updateGroups.entries()].map(([entityClass, items]) => [entityClass, items as Set<unknown>] as const)
   );
   try {
-    await rxdb.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
+    await rx.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
   } catch (e) {
     handleError(e);
     for (const [inst, prev] of prevMap) Object.assign(inst as Record<string, unknown>, prev);
@@ -1073,7 +1073,7 @@ const flushPending = async (pending: [string, PendingEntityChange][]): Promise<v
 };
 
 defineExpose({
-  rxdb,
+  rx,
   entityKey,
   displayName,
   isCreateBlocked,
@@ -1251,7 +1251,7 @@ defineExpose({
               <QueryBuilder
                 v-if="queryBuilderFields.length > 0"
                 :fields="queryBuilderFields"
-                :initial-query="filterQuery as RxDBQueryOutput<Record<string, unknown>>"
+                :initial-query="filterQuery as AiaoRxQueryOutput<Record<string, unknown>>"
                 @query-change="onQueryChange"
                 @validation-change="onValidationChange"
               />

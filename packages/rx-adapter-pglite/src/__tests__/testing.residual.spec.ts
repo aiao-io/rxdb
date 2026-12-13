@@ -1,6 +1,6 @@
 import { ACTIVE_BRANCH_KEY } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { cleanup_db } from '../testing.js';
 
 /** 假贡献只需交出 `cleanup_db` 会调的那一个方法。 */
@@ -14,7 +14,7 @@ type SystemContributionLike = {
  * 表清单固定为空：本文件盯的是 `cleanup_db` 的两条**残余分支**——没有 trigger sql 时不发语句、
  * 没有表时不发 TRUNCATE，两者都要求查询结果为空。
  *
- * `systemContributions` 默认给空数组而不是不写：真实 `RxDB` 上它是个**必然存在**的 getter，
+ * `systemContributions` 默认给空数组而不是不写：真实 `AiaoRx` 上它是个**必然存在**的 getter，
  * 没装插件时返回 `[]`。写成缺省不存在会让「没装插件就不补行」变成 `undefined` 兜出来的巧合，
  * 而它应当是「贡献列表为空」直接得出的结论。
  */
@@ -33,8 +33,8 @@ const createCleanupAdapter = (systemContributions: readonly SystemContributionLi
   });
 
   const adapter = {
-    rxdb: {
-      // `instantiate` 返回裸对象：真实实体类的构造器带 `need init rxdb` 门禁，而初始行工厂
+    rx: {
+      // `instantiate` 返回裸对象：真实实体类的构造器带 `need init rx` 门禁，而初始行工厂
       // 只往返回值上赋字段，所以假的 entityManager 交出一个空壳就够贡献函数用。
       entityManager: { cleanAllCache, instantiate: () => ({}) },
       config: { entities: [] },
@@ -43,7 +43,7 @@ const createCleanupAdapter = (systemContributions: readonly SystemContributionLi
     query,
     internalQuery,
     transaction
-  } as unknown as RxDBAdapterPGlite;
+  } as unknown as AiaoRxAdapterPGlite;
 
   return { adapter, cleanAllCache, query, internalQuery, saveMany, transaction };
 };
@@ -87,8 +87,8 @@ describe('testing residual branches', () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
-  // 清库要回到的是新库形态，而「新库形态」是 `RxDB` 建库时定下的：`main` 分支行 **加上**
-  // 每个系统能力贡献的初始行（`RxDB.ts` 的 `createTables()` 就是这么拼的）。TRUNCATE 把后半截
+  // 清库要回到的是新库形态，而「新库形态」是 `AiaoRx` 建库时定下的：`main` 分支行 **加上**
+  // 每个系统能力贡献的初始行（`AiaoRx.ts` 的 `createTables()` 就是这么拼的）。TRUNCATE 把后半截
   // 一并清掉却不补，装了 `@aiao/rx-plugin-working-tree` 的库在清库后第一次 `createBranch()`
   // 就会在发放分支代际时读不到激活态行直接抛错。
   //

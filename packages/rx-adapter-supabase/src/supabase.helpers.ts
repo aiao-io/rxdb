@@ -1,7 +1,7 @@
 /**
  * @fileoverview Supabase Adapter 的纯函数与常量
  *
- * 从 {@link RxDBAdapterSupabase} 抽出的无状态辅助逻辑：
+ * 从 {@link AiaoRxAdapterSupabase} 抽出的无状态辅助逻辑：
  * 写响应验证、瞬时错误重试判定、快照过滤校验、属性支持校验、经远端同步的实体判定、RLS / Realtime 配置常量。
  */
 
@@ -11,7 +11,7 @@ import {
   EntityType,
   getEntityMetadata,
   getSyncConfig,
-  IRxDBChange,
+  IAiaoRxChange,
   isSystemEntity,
   needsPull,
   PropertyType,
@@ -426,7 +426,7 @@ function parseEntityResults(data: Record<string, unknown>): RawEntityResult[] {
  * @param resolveDependsOnEntity - 把 `dependsOn` 的表引用换算成本地实体引用
  */
 function buildRejection(
-  change: IRxDBChange,
+  change: IAiaoRxChange,
   entityResult: RejectedEntityResult,
   resolveDependsOnEntity: (ref: DependsOnTableRef) => RemoteEntityRef
 ): RemoteChangeRejection {
@@ -463,7 +463,7 @@ function buildRejection(
 function assertResponseMatchesBatch(
   mapping: ReadonlyArray<{ localId: number }>,
   rejectedResults: readonly RejectedEntityResult[],
-  changes: readonly IRxDBChange[],
+  changes: readonly IAiaoRxChange[],
   resolveTableRef: (ref: DependsOnTableRef) => RemoteEntityRef
 ): void {
   const changeById = new Map(changes.map(change => [change.id, change]));
@@ -493,7 +493,7 @@ function assertResponseMatchesBatch(
 function assertRejectedLocalId(
   localId: number,
   rejectedEntity: RemoteEntityRef,
-  changeById: ReadonlyMap<number, IRxDBChange>,
+  changeById: ReadonlyMap<number, IAiaoRxChange>,
   rejectedIds: ReadonlySet<number>
 ): void {
   const change = changeById.get(localId);
@@ -531,7 +531,7 @@ function assertRejectedLocalId(
  */
 export function validateMergeResponse(
   data: unknown,
-  changes: IRxDBChange[] | undefined,
+  changes: IAiaoRxChange[] | undefined,
   resolveDependsOnEntity: (ref: DependsOnTableRef) => RemoteEntityRef
 ): RemoteMergeResult {
   if (!isRecord(data) || !Array.isArray(data['change_id_mapping'])) invalidWriteResponse('merge changes');

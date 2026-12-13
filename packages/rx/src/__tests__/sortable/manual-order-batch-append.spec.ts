@@ -7,6 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type UUID } from '../../entity/entity.interface.js';
@@ -15,7 +16,6 @@ import { RelationKind } from '../../entity/relation-types.interface.js';
 import type { FindOptions } from '../../repository/query-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { appendToGroupTails, type AppendRow } from '../../sortable/sortable.utils.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { memoryRepository, type MemoryRepository, type Sortable } from './fixtures/sortable-test-utils.js';
@@ -79,7 +79,7 @@ class AppendItem extends EntityBase {
 type Row = Sortable & { parentId?: string | null; listId?: string | null };
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   cleanup: () => Promise<void>;
 }
@@ -89,13 +89,13 @@ describe('US-031 批内追加：同批新建父行的组不读尾键', () => {
   let repository: MemoryRepository<Row>;
 
   const stored = (EntityType: typeof AppendFolder | typeof AppendItem, values: Partial<Row>): Row =>
-    ctx.rxdb.entityManager.createEntityRef(EntityType, { title: 'stored', ...values } as never, {
+    ctx.rx.entityManager.createEntityRef(EntityType, { title: 'stored', ...values } as never, {
       local: true,
       modified: false
     }) as Row;
 
   const fresh = <T extends Row>(EntityType: new () => unknown, values: Partial<T>): T => {
-    const entity = ctx.rxdb.entityManager.createEntityRef(
+    const entity = ctx.rx.entityManager.createEntityRef(
       EntityType as typeof AppendFolder,
       {
         id: uuid()
@@ -125,7 +125,7 @@ describe('US-031 批内追加：同批新建父行的组不读尾键', () => {
       fresh<Row>(AppendFolder, { parentId: parent.id }),
       fresh<Row>(AppendFolder, { parentId: parent.id })
     ];
-    await ctx.rxdb.entityManager.saveMany([parent, ...children] as never[]);
+    await ctx.rx.entityManager.saveMany([parent, ...children] as never[]);
     expect(parent.sortOrder).toBe('a4');
     expect(children.map(child => child.sortOrder)).toEqual(['a0', 'a1']);
     expect(findRules()).toEqual([{ combinator: 'and', rules: [{ field: 'parentId', operator: 'null' }] }]);
@@ -137,7 +137,7 @@ describe('US-031 批内追加：同批新建父行的组不读尾键', () => {
     const parent = fresh<Row>(AppendFolder, { parentId: null });
     const explicit = fresh<Row>(AppendFolder, { parentId: parent.id, sortOrder: 'a5' });
     const appended = fresh<Row>(AppendFolder, { parentId: parent.id });
-    await ctx.rxdb.entityManager.saveMany([parent, appended, explicit] as never[]);
+    await ctx.rx.entityManager.saveMany([parent, appended, explicit] as never[]);
     expect(explicit.sortOrder).toBe('a5');
     expect(appended.sortOrder).toBe('a6');
     expect(repository.find).toHaveBeenCalledTimes(1);
@@ -149,13 +149,13 @@ describe('US-031 批内追加：同批新建父行的组不读尾键', () => {
     repository = memoryRepository<Row>([existing, child]);
     stubAdapterRepository(ctx.adapter, repository);
     const appended = fresh<Row>(AppendFolder, { parentId: existing.id });
-    await ctx.rxdb.entityManager.saveMany([appended] as never[]);
+    await ctx.rx.entityManager.saveMany([appended] as never[]);
     expect(appended.sortOrder).toBe('a3');
     expect(repository.find).toHaveBeenCalledTimes(1);
   });
 
   it('外键指向别的实体类型：本批新建的列表让它的条目组不读尾键，同 id 的别类行不算数', async () => {
-    const existingList = ctx.rxdb.entityManager.createEntityRef(AppendList, { id: uuid(), title: 'L0' } as never, {
+    const existingList = ctx.rx.entityManager.createEntityRef(AppendList, { id: uuid(), title: 'L0' } as never, {
       local: true,
       modified: false
     });
@@ -167,7 +167,7 @@ describe('US-031 批内追加：同批新建父行的组不读尾键', () => {
     const intoNewList = fresh<Row>(AppendItem, { listId: list.id });
     const intoExistingList = fresh<Row>(AppendItem, { listId: existingList.id });
     const pointingAtFolder = fresh<Row>(AppendItem, { listId: folder.id });
-    await ctx.rxdb.entityManager.saveMany([list, folder, intoNewList, intoExistingList, pointingAtFolder] as never[]);
+    await ctx.rx.entityManager.saveMany([list, folder, intoNewList, intoExistingList, pointingAtFolder] as never[]);
     expect(intoNewList.sortOrder).toBe('a0');
     expect(intoExistingList.sortOrder).toBe('a2');
     expect(pointingAtFolder.sortOrder).toBe('a0');

@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('@Entity', () => {
   @Entity({
@@ -21,8 +21,8 @@ describe('@Entity', () => {
   class Todo extends EntityBase {}
 
   beforeAll(async () => {
-    const rxdb = trackSharedRxDB(
-      new RxDB({
+    const rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'Todo',
         entities: [Todo],
         sync: {
@@ -33,7 +33,7 @@ describe('@Entity', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -62,9 +62,9 @@ describe('@Entity', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   it('通过类获取 metadata 正确', async () => {
@@ -150,7 +150,7 @@ describe('@Entity', () => {
     })
     class Todo2 extends EntityBase {}
 
-    expect(() => new Todo2()).toThrow(RxDBError);
+    expect(() => new Todo2()).toThrow(AiaoRxError);
     expect(() => new Todo2()).toThrow('need init rxdb');
   });
 });

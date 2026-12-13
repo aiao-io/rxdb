@@ -21,7 +21,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBError, sha256Hex } from '@aiao/rx';
+import { AiaoRxError, sha256Hex } from '@aiao/rx';
 import { Commit } from './commit.entity.js';
 
 /**
@@ -33,7 +33,7 @@ import { Commit } from './commit.entity.js';
  * 将来换算法时能并存——但注意换算法等于全库已有 `operationId` 作废，所以它实际上
  * 和 `contentFingerprint` 一样是冻结的。
  */
-const IDEMPOTENCY_DOMAIN = 'rxdb.commit.idempotency.v1';
+const IDEMPOTENCY_DOMAIN = 'rx.commit.idempotency.v1';
 
 /** 只此一份，避免每次调用都新建。抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let textEncoder: TextEncoder | undefined;
@@ -44,7 +44,7 @@ export interface CommitIdempotencyKey {
    * 分支的不可变代际
    *
    * @remarks
-   * 取自 `CommitBranchRef.generation`，**不是** `RxDBBranch.id`：后者会被同名重建复用。
+   * 取自 `CommitBranchRef.generation`，**不是** `AiaoRxBranch.id`：后者会被同名重建复用。
    */
   readonly branchGeneration: number;
 
@@ -99,7 +99,7 @@ export const deriveCommitOperationId = (key: CommitIdempotencyKey): string =>
  * @remarks
  * 带 `v1` 的理由与 {@link IDEMPOTENCY_DOMAIN} 相同：它一旦落库就冻结了，换算法必须换串。
  */
-const IMPORT_IDEMPOTENCY_DOMAIN = 'rxdb.commit.import.v1';
+const IMPORT_IDEMPOTENCY_DOMAIN = 'rx.commit.import.v1';
 
 /**
  * 给一个导入的提交派生它在本库里的 `operationId`（US-319）。
@@ -151,7 +151,7 @@ export const findCommitByOperationId = async (
  * 错误里**只带 id 与两个指纹**，不带 message / author / patch：指纹是摘要，patch 是明文，
  * 后者进日志就等于把加密列的明文写进了日志（FR-038）。
  */
-export class CommitOperationMismatchError extends RxDBError {
+export class CommitOperationMismatchError extends AiaoRxError {
   constructor(
     /** 派生后的幂等键（uuid 形状） */
     readonly operationId: string,

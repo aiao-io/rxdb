@@ -561,7 +561,7 @@ describe('US-021 missingQueryCacheAdapter — QueryCache 生效但库级 sync �
   // D3：不点破这一条，读者会回去反复确认他已经写对了的实体装饰器
   it('AC#3 消息写明实体级 sync 的 adapter 名不参与注册', () => {
     const [error] = validateEntityMetadata(queryCacheMeta());
-    expect(error.message).toContain('RxDB.init()');
+    expect(error.message).toContain('AiaoRx.init()');
     expect(error.message).toContain('库级');
   });
 

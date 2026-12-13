@@ -184,8 +184,8 @@ export class SettingsPage {
     void this.executeInInspectedWindow<ClearDatabaseResult>(clearDatabase, 'clear')
       .then(res => {
         const errors: string[] = [];
-        if (!res?.rxdb?.success && res?.rxdb?.error) {
-          errors.push(`AiaoRX: ${res.rxdb.error}`);
+        if (!res?.rx?.success && res?.rx?.error) {
+          errors.push(`AiaoRX: ${res.rx.error}`);
         }
         if (!res?.opfs?.success && res?.opfs?.error) {
           errors.push(`OPFS: ${res.opfs.error}`);
@@ -203,7 +203,7 @@ export class SettingsPage {
 
         // 全部关键项清理成功后，由面板控制刷新被检查页面（此时已持有结果，无竞态）。
         const criticalSuccess =
-          !!res?.rxdb?.success && !!res?.opfs?.success && !!res?.indexedDB?.success && !!res?.localStorage?.success;
+          !!res?.rx?.success && !!res?.opfs?.success && !!res?.indexedDB?.success && !!res?.localStorage?.success;
         if (criticalSuccess) {
           this.hostAccess.reloadInspectedPage();
         }

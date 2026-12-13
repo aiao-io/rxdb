@@ -11,8 +11,8 @@ const probe = async (consumers: number, denyAuth: boolean) => {
   const responseReported = new Promise<void>(resolve => {
     reported = resolve;
   });
-  const originalReport = ctx.rxdb.reachability.report.bind(ctx.rxdb.reachability);
-  const reportSpy = vi.spyOn(ctx.rxdb.reachability, 'report').mockImplementation(error => {
+  const originalReport = ctx.rx.reachability.report.bind(ctx.rx.reachability);
+  const reportSpy = vi.spyOn(ctx.rx.reachability, 'report').mockImplementation(error => {
     originalReport(error);
     if (error instanceof HttpResponseError && error.status === 401) reported();
   });

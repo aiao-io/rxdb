@@ -5,34 +5,34 @@
  * 目标：将覆盖率从 37.68% 提升到 90%+
  */
 
-import { EntityType, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, EntityType, getEntityStatus, SyncType } from '@aiao/rx';
 import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 describe('rx_adapter_mutations', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   const dbName = `mutations-test-${Date.now()}`;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('CREATE', () => {

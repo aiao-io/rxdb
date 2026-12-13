@@ -11,10 +11,10 @@ function errorWith(message: string, stack: string, cause?: unknown): Error {
 describe('describeError', () => {
   it('带出 stack，并沿 cause 链逐层展开', () => {
     const root = errorWith('磁盘满', 'Error: 磁盘满\n    at write');
-    const error = errorWith('连接失败', 'RxDBError: 连接失败\n    at connect', root);
+    const error = errorWith('连接失败', 'AiaoRxError: 连接失败\n    at connect', root);
 
     expect(describeError(error)).toBe(
-      ['RxDBError: 连接失败\n    at connect', 'Caused by: Error: 磁盘满\n    at write'].join('\n')
+      ['AiaoRxError: 连接失败\n    at connect', 'Caused by: Error: 磁盘满\n    at write'].join('\n')
     );
   });
 

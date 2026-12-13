@@ -2,7 +2,7 @@ import { shouldUsePreparedStatementPath } from './execute-sql.utils.js';
 import type { Oo1Database, Oo1PreparedStatement } from './oo1-types.js';
 import type { SqliteData } from './sqlite-backend.interface.js';
 import type { SQLiteCompatibleType, SqliteResult } from './sqlite-core.interface.js';
-import { RxDBAdapterSqliteError } from './sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from './sqlite-core.utils.js';
 
 /**
  * 本次执行改了多少行。
@@ -18,7 +18,7 @@ const rowsAffectedSince = (db: Oo1Database, totalChangesBefore: number): number 
 
 function wrapExecutionError(clientName: string, sql: string, stage: string, error: unknown): never {
   const message = error instanceof Error ? error.message : String(error);
-  throw new RxDBAdapterSqliteError(`${clientName} ${stage} failed for SQL "${sql}": ${message}`, { cause: error });
+  throw new AiaoRxAdapterSqliteError(`${clientName} ${stage} failed for SQL "${sql}": ${message}`, { cause: error });
 }
 
 function getPreparedColumns(

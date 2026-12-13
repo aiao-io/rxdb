@@ -5,18 +5,18 @@
  */
 
 import {
-  countRxDBChangeRecords,
+  type AiaoRx,
+  AiaoRxChange,
+  type AiaoRxChangeRuleGroup,
+  AiaoRxSync,
+  type AiaoRxSyncRuleGroup,
+  countAiaoRxChangeRecords,
   type EntityMetadata,
   getEntityMetadata,
   getSyncCapability,
   getSyncType,
   isRepositorySyncEnabled,
-  type RepositoryIdentifier,
-  type RxDB,
-  RxDBChange,
-  type RxDBChangeRuleGroup,
-  RxDBSync,
-  type RxDBSyncRuleGroup
+  type RepositoryIdentifier
 } from '@aiao/rx';
 import { checkRepositoryUpdates } from './check-repository-updates.js';
 import type { SyncManager } from './SyncManager.js';
@@ -87,13 +87,13 @@ export interface RepositorySyncStatus {
  * 计算仓库的待推送记录数
  *
  * 逻辑：
- * - 统计 RxDBChange 记录，满足以下条件：
+ * - 统计 AiaoRxChange 记录，满足以下条件：
  *   1. 属于该实体（entity 字段匹配）
  *   2. 属于当前分支
  *   3. 不是远端产生的（remoteId 为 null）
  *   4. 未被撤销（revertChangeId 为 null）
  *   5. 比 lastPushedChangeId 新（如果存在）
- * - 同一事务的变更算一条记录（{@link countRxDBChangeRecords}）
+ * - 同一事务的变更算一条记录（{@link countAiaoRxChangeRecords}）
  *
  * @param sm - 调用方持有的同步管理器实例
  * @param namespace - 实体命名空间
@@ -110,10 +110,10 @@ async function calculatePushableCount(
   lastPushedChangeId: number | null
 ): Promise<number> {
   const { adapter: localAdapter } = await sm.getLocalRepositories();
-  const changeRepo = localAdapter.getRepository(RxDBChange);
+  const changeRepo = localAdapter.getRepository(AiaoRxChange);
 
   // 构建查询规则
-  const rules: RxDBChangeRuleGroup['rules'] = [
+  const rules: AiaoRxChangeRuleGroup['rules'] = [
     { field: 'namespace', operator: '=', value: namespace },
     { field: 'entity', operator: '=', value: entity },
     { field: 'branchId', operator: '=', value: branchId },
@@ -129,7 +129,7 @@ async function calculatePushableCount(
     rules.push({ field: 'id', operator: '>', value: lastPushedChangeId });
   }
 
-  return countRxDBChangeRecords(options => changeRepo.count(options), { combinator: 'and', rules });
+  return countAiaoRxChangeRecords(options => changeRepo.count(options), { combinator: 'and', rules });
 }
 
 /**
@@ -137,38 +137,38 @@ async function calculatePushableCount(
  *
  * 使用 checkRepositoryUpdates() 查询远端变更计数，避免下载实际数据。
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 实体命名空间
  * @param entity - 实体名称
  * @returns 可拉取的变更数量
  */
-async function calculatePullableCount(rxdb: RxDB, namespace: string, entity: string): Promise<number> {
-  const result = await checkRepositoryUpdates(rxdb, namespace, entity);
+async function calculatePullableCount(rx: AiaoRx, namespace: string, entity: string): Promise<number> {
+  const result = await checkRepositoryUpdates(rx, namespace, entity);
   return result.pendingCount;
 }
 
 /**
  * 获取单个仓库的同步状态
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 实体命名空间
  * @param entity - 实体名称
  * @returns 仓库同步状态
  *
  * @example
  * ```typescript
- * const status = await getRepositorySyncStatus(rxdb, 'public', 'Todo');
+ * const status = await getRepositorySyncStatus(rx, 'public', 'Todo');
  * console.log(`Sync type: ${status.syncType}`);
  * console.log(`Pushable: ${status.pushableCount}, Pullable: ${status.pullableCount}`);
  * ```
  */
 export async function getRepositorySyncStatus(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string
 ): Promise<RepositorySyncStatus> {
   // 1. 查找实体类并获取元数据
-  const EntityClass = rxdb.config.entities.find(e => {
+  const EntityClass = rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
@@ -177,15 +177,15 @@ export async function getRepositorySyncStatus(
     throw new Error(`Entity not found: ${namespace}.${entity}`);
   }
 
-  return repositorySyncStatusOf(rxdb, getEntityMetadata(EntityClass), () =>
-    calculatePullableCount(rxdb, namespace, entity)
+  return repositorySyncStatusOf(rx, getEntityMetadata(EntityClass), () =>
+    calculatePullableCount(rx, namespace, entity)
   );
 }
 
 /**
  * 按实体元数据算一个仓库的同步状态
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param metadata - 仓库的实体元数据
  * @param pullableCount - 数这个仓库的待拉数；只在仓库能拉取时调用
  * @returns 仓库同步状态
@@ -196,28 +196,28 @@ export async function getRepositorySyncStatus(
  * @internal
  */
 export async function repositorySyncStatusOf(
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadata: EntityMetadata,
   pullableCount: () => Promise<number>
 ): Promise<RepositorySyncStatus> {
   const namespace = metadata.namespace;
   const entity = metadata.name;
-  const syncType = getSyncType(metadata, rxdb.entitySync);
+  const syncType = getSyncType(metadata, rx.entitySync);
   const syncCapability = getSyncCapability(syncType);
 
   // 2. 获取当前分支
-  // 槽位只解析这一次：`rxdb.syncManager` 由插件作用域挂着，断连即被删除，
+  // 槽位只解析这一次：`rx.syncManager` 由插件作用域挂着，断连即被删除，
   // 一次查询里反复重解析等于给自己留三个 `undefined` 的窗口。
-  const sm = rxdb.syncManager;
+  const sm = rx.syncManager;
   const branch = await sm.getCurrentBranch();
   const branchId = branch.id;
 
-  // 3. 查询 RxDBSync 记录
+  // 3. 查询 AiaoRxSync 记录
   const { adapter: localAdapter } = await sm.getLocalRepositories();
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
   const repoSyncId = `${namespace}:${entity}:${branchId}`;
 
-  const repoSyncWhere: RxDBSyncRuleGroup = {
+  const repoSyncWhere: AiaoRxSyncRuleGroup = {
     combinator: 'and',
     rules: [{ field: 'id', operator: '=', value: repoSyncId }]
   };
@@ -245,7 +245,7 @@ export async function repositorySyncStatusOf(
     branchId,
     syncType,
     // 口径与调度侧同源 —— 两个方向都不可同步的（`none` / `local`）恒为
-    // 关闭；有能力时才由 `RxDBSync.enabled` 说了算（记录还没懒创建 ⇒ 启用）
+    // 关闭；有能力时才由 `AiaoRxSync.enabled` 说了算（记录还没懒创建 ⇒ 启用）
     enabled: syncCapability.pull || syncCapability.push ? isRepositorySyncEnabled(repoSync) : false,
     lastPushedChangeId: repoSync?.lastPushedChangeId ?? null,
     lastPushedAt: repoSync?.lastPushedAt ?? null,

@@ -13,7 +13,7 @@
  * 全部移除并退出（AC#7）逐项进行：工作台副本 → 该账号的本机记录 → 退出账号；任何一步失败即停，已移除的不恢复，逐项显示结果，从
  * 失败的那一项重试，账号不退出。此设备上的旧本机库（按账号派生的与此前版本的设备共用库）按 D-11 第 4 条不打开、不删除，确认框不提它们。
  */
-import type { RxDBIdentity } from '@aiao/rx';
+import type { AiaoRxIdentity } from '@aiao/rx';
 import { demand } from '../model.js';
 
 import { askTabs, keepTabs, leaveTabs, pageId, type AccountChannel, type TabAnswer } from './account-channel.js';
@@ -33,7 +33,7 @@ export interface DeviceDataOptions {
   /** 当前账号 */
   readonly userId: string;
   /** 当前账号的本机库身份（与打开团队库时同一份） */
-  readonly identity: () => RxDBIdentity;
+  readonly identity: () => AiaoRxIdentity;
   /** 本机记录所在的存储（浏览器里是 `localStorage`） */
   readonly storage: LedgerStorage & AttentionStorage;
   /** 会话存储（浏览器里是 `sessionStorage`）：全部移除时清表单草稿与「先去推送」的去向 */

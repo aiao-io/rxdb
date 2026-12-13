@@ -1,8 +1,8 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
 
 /**
- * `RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
+ * `AiaoRxProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
  *
  * @typeParam T - 数据库类型
  *
@@ -21,49 +21,49 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type J
  * **会被 `<Activity>` 隐藏的 Provider 请传工厂或已就绪实例，不要传 Promise。** 隐藏与卸载
  * 一样会执行 effect 清理，清理时两者无从区分，Provider 只能照所有权规则销毁自己持有的库
  * （`destroy()` 是终态）。重显时工厂会被重新调用、建出一个新库；Promise 不能重新求值，只会
- * 再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useRxDB()` 抛出明确的错误
- * （`useRxDBOptional()` 为 `undefined`）。工厂每次调用都必须新建数据库，交回一个已被
+ * 再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useAiaoRx()` 抛出明确的错误
+ * （`useAiaoRxOptional()` 为 `undefined`）。工厂每次调用都必须新建数据库，交回一个已被
  * Provider 销毁过的实例同样按错误处理；要共享同一个库，直接传实例。
  */
-export type RxDBSource<T extends RxDB = RxDB> = T | Promise<T> | (() => T | Promise<T>);
+export type AiaoRxSource<T extends AiaoRx = AiaoRx> = T | Promise<T> | (() => T | Promise<T>);
 
 /**
- * {@link RxDBProvider} 的 props。
+ * {@link AiaoRxProvider} 的 props。
  *
  * @remarks
- * RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此能合法编译，
- * 而子树要到 `useRxDB()` 才运行时抛错，且错误文案提示「use RxDBProvider」——
+ * RRE-008：`db` 是**必填**。早先声明为可选，`<AiaoRxProvider>` 因此能合法编译，
+ * 而子树要到 `useAiaoRx()` 才运行时抛错，且错误文案提示「use AiaoRxProvider」——
  * 用户明明正用着 Provider，提示把人指向了错误的方向。
  *
  * 支持异步就绪后这条依旧成立：放宽的是 `db` 的**取值**（可以是 Promise 或工厂），
- * 不是它的**必填性**。「有 Provider 但还没就绪」由 {@link useRxDBOptional} 表达。
+ * 不是它的**必填性**。「有 Provider 但还没就绪」由 {@link useAiaoRxOptional} 表达。
  */
-export interface ProviderProps<T extends RxDB> {
+export interface ProviderProps<T extends AiaoRx> {
   /** Provider 子树；未提供时渲染空节点。 */
   children?: ReactNode;
   /** 数据库实例、Promise，或返回二者之一的工厂。 */
-  db: RxDBSource<T>;
+  db: AiaoRxSource<T>;
 }
 
-/** RxDB Provider 组件类型。 */
-export type RxDBProviderType<T extends RxDB> = (props: ProviderProps<T>) => JSX.Element;
+/** AiaoRx Provider 组件类型。 */
+export type AiaoRxProviderType<T extends AiaoRx> = (props: ProviderProps<T>) => JSX.Element;
 
-/** 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时抛错。 */
-export type UseRxDB<T extends RxDB> = (db?: T) => T;
+/** 从显式参数或最近的 Provider 读取 AiaoRx 的 hook 类型；未就绪时抛错。 */
+export type UseAiaoRx<T extends AiaoRx> = (db?: T) => T;
 
-/** 从显式参数或最近的 Provider 读取 RxDB 的 hook 类型；未就绪时返回 `undefined`。 */
-export type UseRxDBOptional<T extends RxDB> = (db?: T) => T | undefined;
+/** 从显式参数或最近的 Provider 读取 AiaoRx 的 hook 类型；未就绪时返回 `undefined`。 */
+export type UseAiaoRxOptional<T extends AiaoRx> = (db?: T) => T | undefined;
 
-/** 一组相互隔离的 RxDB Provider 与读取 hook。 */
-export interface RxDBProviderSet<T extends RxDB> {
-  /** 与 `useRxDB` 共享 context 的 Provider 组件。 */
-  RxDBProvider: RxDBProviderType<T>;
+/** 一组相互隔离的 AiaoRx Provider 与读取 hook。 */
+export interface AiaoRxProviderSet<T extends AiaoRx> {
+  /** 与 `useAiaoRx` 共享 context 的 Provider 组件。 */
+  AiaoRxProvider: AiaoRxProviderType<T>;
   /** 读取显式传入或 context 中的数据库实例；未就绪时抛错。 */
-  useRxDB: UseRxDB<T>;
+  useAiaoRx: UseAiaoRx<T>;
   /** 读取显式传入或 context 中的数据库实例；未就绪时返回 `undefined`。 */
-  useRxDBOptional: UseRxDBOptional<T>;
+  useAiaoRxOptional: UseAiaoRxOptional<T>;
   /** 组件树中有没有本套的 Provider；与数据库是否就绪、是否创建失败无关。 */
-  useHasRxDBProvider: () => boolean;
+  useHasAiaoRxProvider: () => boolean;
 }
 
 /**
@@ -74,11 +74,11 @@ export interface RxDBProviderSet<T extends RxDB> {
  * 「组件树里根本没有 Provider」「有 Provider 但没给 `db`」「给了异步 source 还没解析完」。
  * 槽位存在与否回答第一种，`pending` 区分后两种。
  */
-interface RxDBSlot<T extends RxDB> {
+interface AiaoRxSlot<T extends AiaoRx> {
   /** 已就绪的实例；未就绪为 `undefined`。 */
   readonly db: T | undefined;
   /**
-   * 异步 source 的创建异常，或「已断开的 source 交不出可用实例」的错误；由 `useRxDB()` 原样抛出。
+   * 异步 source 的创建异常，或「已断开的 source 交不出可用实例」的错误；由 `useAiaoRx()` 原样抛出。
    */
   readonly failure: unknown;
   /**
@@ -93,27 +93,27 @@ interface RxDBSlot<T extends RxDB> {
 }
 
 /** 组件树中没有 Provider 时的文案；与改动前逐字相同。 */
-const NO_PROVIDER_MESSAGE = 'No AiaoRX instance found, use RxDBProvider to provide one';
+const NO_PROVIDER_MESSAGE = 'No AiaoRX instance found, use AiaoRxProvider to provide one';
 
 /** 有 Provider 但没拿到 `db` 时的文案（类型上必填，只有绕过类型检查才会走到）。 */
 const NO_DATABASE_MESSAGE =
-  'RxDBProvider received no database: the `db` prop is required. ' +
+  'AiaoRxProvider received no database: the `db` prop is required. ' +
   'Pass an instance, a Promise, or a factory returning either.';
 
 /** 异步 source 尚未解析完成时的文案。 */
 const NOT_READY_MESSAGE =
-  'AiaoRX is not ready yet: the source passed to RxDBProvider is still resolving. ' +
-  'Read it with useRxDBOptional() and render a loading state.';
+  'AiaoRX is not ready yet: the source passed to AiaoRxProvider is still resolving. ' +
+  'Read it with useAiaoRxOptional() and render a loading state.';
 
 /** 已被断开过的 Promise source 又被接通（`<Activity>` 重显、source 换回来）时的文案。 */
 const RELEASED_PROMISE_MESSAGE =
-  'RxDBProvider cannot reopen a Promise source after releasing it: the database it resolved to was destroyed ' +
+  'AiaoRxProvider cannot reopen a Promise source after releasing it: the database it resolved to was destroyed ' +
   'when the provider disconnected (an unmount, or a hidden <Activity>), and a Promise cannot be evaluated again. ' +
   'Pass a factory that creates a new database, or a ready instance you own.';
 
 /** source 交回一个已被 Provider 销毁过的实例（典型是返回共享实例的工厂）时的文案。 */
 const RELEASED_DATABASE_MESSAGE =
-  'RxDBProvider received a database that a provider already destroyed when releasing it. ' +
+  'AiaoRxProvider received a database that a provider already destroyed when releasing it. ' +
   'Factory and Promise sources are owned by the provider, so each must yield a database of its own ' +
   '(a factory has to create a new one on every call); pass the instance itself to share one database.';
 
@@ -127,7 +127,7 @@ const isThenable = <T,>(value: T | PromiseLike<T>): value is PromiseLike<T> =>
  * @remarks
  * 这个判定同时定义了所有权：**要解析的才是本 Provider 造出来的**，也就只有它该被断开。
  */
-const isDeferred = <T extends RxDB>(source: RxDBSource<T>): boolean =>
+const isDeferred = <T extends AiaoRx>(source: AiaoRxSource<T>): boolean =>
   typeof source === 'function' || isThenable(source);
 
 /**
@@ -138,9 +138,9 @@ const isDeferred = <T extends RxDB>(source: RxDBSource<T>): boolean =>
  * 状态里还是旧 source 的库或创建异常，子树的 layout effect 却已经在读了。渲染只认 `source`
  * 与当前 source 相同的结果，其余一律按未解析处理。
  */
-interface RxDBResolution<T extends RxDB> {
+interface AiaoRxResolution<T extends AiaoRx> {
   /** 产生本结果的 source；未解析时为 `undefined`。 */
-  readonly source: RxDBSource<T> | undefined;
+  readonly source: AiaoRxSource<T> | undefined;
   /** 解析出的实例。 */
   readonly db: T | undefined;
   /** 解析失败的原因。 */
@@ -154,7 +154,7 @@ const UNRESOLVED = { source: undefined, db: undefined, failure: undefined } as c
  * 已被 Provider 断开过的 Promise source 与实例。
  *
  * @remarks
- * `RxDB.destroy()` 是终态（之后 `init()` 抛错、`connect()` reject），Promise 也不能重新求值：
+ * `AiaoRx.destroy()` 是终态（之后 `init()` 抛错、`connect()` reject），Promise 也不能重新求值：
  * 断开过的 Promise 只会再解析出那个已销毁的实例。`<Activity>` 隐藏与真正卸载在 effect 清理时
  * 无从区分，Provider 只能照所有权规则断开；之后再接通（重显、source 换回来）时凭这两张表明确
  * 失败，而不是把已销毁实例当就绪库交出去。
@@ -163,9 +163,9 @@ const UNRESOLVED = { source: undefined, db: undefined, failure: undefined } as c
  * 的实例。WeakSet 不延长任何对象的寿命。
  */
 const releasedSources = new WeakSet<object>();
-const releasedDatabases = new WeakSet<RxDB>();
+const releasedDatabases = new WeakSet<AiaoRx>();
 
-const shutdown = (database: RxDB): void => {
+const shutdown = (database: AiaoRx): void => {
   releasedDatabases.add(database);
   void database.destroy().catch(error => console.error('AiaoRX shutdown failed', error));
 };
@@ -182,7 +182,7 @@ const shutdown = (database: RxDB): void => {
  * Promise 照旧报它自己的创建异常 —— 那种情况下没有实例被销毁。工厂每次求值都可能得到新实例，
  * 只能按结果判。
  */
-const evaluateSource = async <T extends RxDB>(source: RxDBSource<T>, reopened: boolean): Promise<T> => {
+const evaluateSource = async <T extends AiaoRx>(source: AiaoRxSource<T>, reopened: boolean): Promise<T> => {
   const database = await (typeof source === 'function' ? source() : source);
   if (reopened) throw new Error(RELEASED_PROMISE_MESSAGE);
   if (releasedDatabases.has(database)) throw new Error(RELEASED_DATABASE_MESSAGE);
@@ -201,9 +201,9 @@ const evaluateSource = async <T extends RxDB>(source: RxDBSource<T>, reopened: b
  * 租约把判据从「这次 effect 结束了吗」换成「还有挂载持有它吗」，两个症状一并消失：
  * 单例不再被误断，真工厂也不再被调用两次（开发期少建一整套表）。
  */
-interface RxDBLease<T extends RxDB> {
+interface AiaoRxLease<T extends AiaoRx> {
   /** 建立本租约的 source；换了 source 就得换租约。 */
-  readonly source: RxDBSource<T>;
+  readonly source: AiaoRxSource<T>;
   /** source 的唯一一次解析。 */
   readonly resolved: Promise<T>;
   /** 当前是否有挂载持有它。 */
@@ -221,9 +221,9 @@ interface RxDBLease<T extends RxDB> {
  * A 的租约还没断开、实例也还活着，接手它就行。只记最新一个就只能新开一个租约，旧租约随后照常
  * 断开，销毁的正是新租约将要交出的同一个实例。
  */
-type RxDBLeaseSlot<T extends RxDB> = Map<RxDBSource<T>, RxDBLease<T>>;
+type AiaoRxLeaseSlot<T extends AiaoRx> = Map<AiaoRxSource<T>, AiaoRxLease<T>>;
 
-const openLease = <T extends RxDB>(leases: RxDBLeaseSlot<T>, source: RxDBSource<T>): RxDBLease<T> => {
+const openLease = <T extends AiaoRx>(leases: AiaoRxLeaseSlot<T>, source: AiaoRxSource<T>): AiaoRxLease<T> => {
   const existing = leases.get(source);
   // 同一个 source 的租约还没关掉：接手它，不再解析第二次。
   if (existing !== undefined) {
@@ -233,20 +233,20 @@ const openLease = <T extends RxDB>(leases: RxDBLeaseSlot<T>, source: RxDBSource<
   // 在打开的这一刻判：此后再登记这个 Promise 的只会是本租约自己的断开，而那时到货的实例
   // 本就该由本租约收掉，不能反过来拦住它。
   const reopened = isThenable(source) && releasedSources.has(source);
-  const lease: RxDBLease<T> = {
+  const lease: AiaoRxLease<T> = {
     source,
     held: true,
     closed: false,
     // 工厂在 `then` 回调**里**求值，同步抛出因此也变成一次 reject，与 Promise source 走同一条路。
     // 在外面求值的话，异常会从调用它的 effect 里逃出去掀掉最近的 error boundary，
-    // 而 `useRxDBOptional` 承诺的是 loading/error 态。Angular / Vue 侧同理。
+    // 而 `useAiaoRxOptional` 承诺的是 loading/error 态。Angular / Vue 侧同理。
     resolved: Promise.resolve().then(() => evaluateSource(source, reopened))
   };
   leases.set(source, lease);
   return lease;
 };
 
-const closeLease = <T extends RxDB>(leases: RxDBLeaseSlot<T>, lease: RxDBLease<T>): void => {
+const closeLease = <T extends AiaoRx>(leases: AiaoRxLeaseSlot<T>, lease: AiaoRxLease<T>): void => {
   lease.held = false;
   // 推迟一个微任务再决定：`StrictMode` 的「卸载 → 再挂载」落在同一批同步提交里，
   // 第二次挂载会赶在这之前把 `held` 置回 true。真正的卸载没有人来接，那时才断开。
@@ -274,16 +274,16 @@ const closeLease = <T extends RxDB>(leases: RxDBLeaseSlot<T>, lease: RxDBLease<T
  * 后半条不是洁癖，是 `StrictMode` 下的正确性：开发期的双挂载会跑一次「挂载 → 卸载 → 挂载」，
  * 若对调用方传进来的模块级单例执行断开，第二次挂载拿到的就是一个已经断掉、且没有人会重连的库。
  * 「传进来的是工厂」这一半同样会踩到它 —— `() => sharedDb` 从形状上看不出没造东西 ——
- * 因此解析与断开都走 {@link RxDBLease}，由「还有没有挂载持有」决定，而不是由某一次 effect 决定。
+ * 因此解析与断开都走 {@link AiaoRxLease}，由「还有没有挂载持有」决定，而不是由某一次 effect 决定。
  *
  * 已就绪的实例走同步路径（首帧即可读），工厂与 Promise 走 effect —— 后者首帧读到 `undefined`，
- * 这正是 {@link useRxDBOptional} 要表达的 loading 态。
+ * 这正是 {@link useAiaoRxOptional} 要表达的 loading 态。
  */
-const useResolvedRxDB = <T extends RxDB>(source: RxDBSource<T>): RxDBSlot<T> => {
+const useResolvedAiaoRx = <T extends AiaoRx>(source: AiaoRxSource<T>): AiaoRxSlot<T> => {
   const pending = isDeferred(source);
   const ready = pending ? undefined : (source as T | undefined);
-  const [resolution, setResolution] = useState<RxDBResolution<T>>(UNRESOLVED);
-  const slot = useRef<RxDBLeaseSlot<T> | undefined>(undefined);
+  const [resolution, setResolution] = useState<AiaoRxResolution<T>>(UNRESOLVED);
+  const slot = useRef<AiaoRxLeaseSlot<T> | undefined>(undefined);
 
   useEffect(() => {
     if (!pending) return;
@@ -316,12 +316,12 @@ const useResolvedRxDB = <T extends RxDB>(source: RxDBSource<T>): RxDBSlot<T> => 
 };
 
 /**
- * 创建隔离的 RxDB React context 与访问 hook。
+ * 创建隔离的 AiaoRx React context 与访问 hook。
  *
- * @returns 共享同一个 context 的 Provider、`useRxDB`、`useRxDBOptional` 与 `useHasRxDBProvider`。
+ * @returns 共享同一个 context 的 Provider、`useAiaoRx`、`useAiaoRxOptional` 与 `useHasAiaoRxProvider`。
  */
-export function makeRxDBProvider<T extends RxDB>(): RxDBProviderSet<T> {
-  const context = createContext<RxDBSlot<T> | undefined>(undefined);
+export function makeAiaoRxProvider<T extends AiaoRx>(): AiaoRxProviderSet<T> {
+  const context = createContext<AiaoRxSlot<T> | undefined>(undefined);
 
   const useOptionalDatabase = (db?: T): T | undefined => {
     const slot = useContext(context);
@@ -341,67 +341,67 @@ export function makeRxDBProvider<T extends RxDB>(): RxDBProviderSet<T> {
   };
 
   const DatabaseProvider = ({ children, db }: ProviderProps<T>): JSX.Element => {
-    const slot = useResolvedRxDB(db);
+    const slot = useResolvedAiaoRx(db);
 
     return <context.Provider value={slot}>{children}</context.Provider>;
   };
 
   return {
-    RxDBProvider: DatabaseProvider,
-    useRxDB: useDatabase,
-    useRxDBOptional: useOptionalDatabase,
-    useHasRxDBProvider: useHasProvider
+    AiaoRxProvider: DatabaseProvider,
+    useAiaoRx: useDatabase,
+    useAiaoRxOptional: useOptionalDatabase,
+    useHasAiaoRxProvider: useHasProvider
   };
 }
 
-const defaultProvider = makeRxDBProvider<RxDB>();
+const defaultProvider = makeAiaoRxProvider<AiaoRx>();
 
-/** 默认 RxDB Provider；`db` 可以是实例、Promise 或工厂，见 {@link RxDBSource}。 */
-export const RxDBProvider = defaultProvider.RxDBProvider;
+/** 默认 AiaoRx Provider；`db` 可以是实例、Promise 或工厂，见 {@link AiaoRxSource}。 */
+export const AiaoRxProvider = defaultProvider.AiaoRxProvider;
 
 /**
- * 读取显式传入的 RxDB，或最近的 {@link RxDBProvider}。
+ * 读取显式传入的 AiaoRx，或最近的 {@link AiaoRxProvider}。
  *
  * @param db 可选的显式数据库；省略时读取最近的 Provider。
  * @throws 组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
  *   不同的文案；异步 source 创建失败时原样抛出创建异常；Provider 断开（卸载或 `<Activity>`
  *   隐藏）过的 Promise source 被重新接通、或工厂交回已被销毁的实例时，抛出说明原因的错误
- *   （见 {@link RxDBSource}）。
+ *   （见 {@link AiaoRxSource}）。
  */
-export const useRxDB = defaultProvider.useRxDB;
+export const useAiaoRx = defaultProvider.useAiaoRx;
 
 /**
- * 读取显式传入的 RxDB，或最近的 {@link RxDBProvider}，取不到时返回 `undefined`。
+ * 读取显式传入的 AiaoRx，或最近的 {@link AiaoRxProvider}，取不到时返回 `undefined`。
  *
  * @param db 可选的显式数据库；省略时读取最近的 Provider。
  * @returns 已就绪的实例；没有 Provider 或数据库尚未就绪时为 `undefined`
  *
  * @remarks
- * 与 {@link useRxDB} 的区别只有「没有时怎么办」：这个不抛错，用于异步 source 下渲染 loading 态。
+ * 与 {@link useAiaoRx} 的区别只有「没有时怎么办」：这个不抛错，用于异步 source 下渲染 loading 态。
  * 「没有 Provider」与「有 Provider 但尚未就绪」在这里都是 `undefined`，要区分时配合
- * {@link useHasRxDBProvider}。
+ * {@link useHasAiaoRxProvider}。
  */
-export const useRxDBOptional = defaultProvider.useRxDBOptional;
+export const useAiaoRxOptional = defaultProvider.useAiaoRxOptional;
 
 /**
- * 组件树中有没有最近的 {@link RxDBProvider}。
+ * 组件树中有没有最近的 {@link AiaoRxProvider}。
  *
  * @returns 有 Provider 时为 `true`，不论数据库是否就绪、异步 source 是否创建失败；没有时为 `false`
  *
  * @remarks
- * 与 {@link useRxDBOptional} 配合区分它的两种 `undefined`：「组件树里根本没有 Provider」
+ * 与 {@link useAiaoRxOptional} 配合区分它的两种 `undefined`：「组件树里根本没有 Provider」
  * （本 hook 为 `false`，组件按独立形态运行，不该等数据库）与「有 Provider 但异步 source 还在解析
  * 或已失败」（本 hook 为 `true`，应渲染 loading 态并拦截依赖数据库的操作）。
  *
- * 只认同一套 context：{@link makeRxDBProvider} 创建的 Provider 不会让它为 `true`，
- * 那一套请用它自己返回的 `useHasRxDBProvider`。
+ * 只认同一套 context：{@link makeAiaoRxProvider} 创建的 Provider 不会让它为 `true`，
+ * 那一套请用它自己返回的 `useHasAiaoRxProvider`。
  *
  * @example
  * ```tsx
- * const database = useRxDBOptional();
- * const hasProvider = useHasRxDBProvider();
+ * const database = useAiaoRxOptional();
+ * const hasProvider = useHasAiaoRxProvider();
  * if (hasProvider && !database) return <Loading />; // 有 Provider：等它就绪（或展示创建失败）
  * return <Form database={database} />; // 已就绪，或没有 Provider、按独立形态运行
  * ```
  */
-export const useHasRxDBProvider = defaultProvider.useHasRxDBProvider;
+export const useHasAiaoRxProvider = defaultProvider.useHasAiaoRxProvider;

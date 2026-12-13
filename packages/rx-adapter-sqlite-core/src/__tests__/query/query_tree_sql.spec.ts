@@ -1,7 +1,17 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, RxDBError, SyncType } from '@aiao/rx';
+import {
+  AiaoRx,
+  AiaoRxError,
+  Entity,
+  EntityBase,
+  getEntityMetadata,
+  PropertyType,
+  RelationKind,
+  SyncType
+} from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { MenuLarge, MenuSimple } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import {
   generate_entity_count_ancestors_sql,
   generate_entity_count_descendants_sql,
@@ -9,7 +19,6 @@ import {
   generate_entity_find_descendants_sql,
   generate_tree_sql
 } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
 /** 自带关系的树实体（覆盖 where 关系路径触发加密校验实体解析的分支） */
 @TreeEntity({
@@ -34,7 +43,7 @@ class QtsMenu extends TreeAdjacencyListEntityBase {}
 })
 class QtsGroup extends EntityBase {}
 
-class TreeSqlTestAdapter extends RxDBAdapterSqliteBase {
+class TreeSqlTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-tree-sql-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -42,13 +51,13 @@ class TreeSqlTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-tree-sql',
   entities: [MenuSimple, MenuLarge, QtsMenu, QtsGroup],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-const adapter = new TreeSqlTestAdapter(rxdb);
+rx.schemaManager.init();
+const adapter = new TreeSqlTestAdapter(rx);
 
 describe('generate_tree_sql', () => {
   const metadata = getEntityMetadata(MenuSimple);
@@ -102,12 +111,12 @@ describe('generate_tree_sql', () => {
   it('level 非法时抛错，绝不把原值拼进 SQL', () => {
     const injection = '1; DROP TABLE menu_simple --' as unknown as number;
 
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: injection })).toThrow(RxDBError);
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: -1 })).toThrow(RxDBError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: injection })).toThrow(AiaoRxError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: -1 })).toThrow(AiaoRxError);
     expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: -1 })).toThrow(
       "tree query 'level' must be a non-negative integer, received: -1"
     );
-    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: 1.5 })).toThrow(RxDBError);
+    expect(() => generate_tree_sql(adapter, metadata, { entityId: 'n1', level: 1.5 })).toThrow(AiaoRxError);
   });
 
   it('where 条件应与层级约束用 AND 连接，裸字段绑定递归成员别名', () => {

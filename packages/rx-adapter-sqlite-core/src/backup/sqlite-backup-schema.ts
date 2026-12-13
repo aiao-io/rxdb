@@ -1,22 +1,22 @@
-import type { RxDB, RxDBBackupCompatibility, RxDBBackupErrorCode, RxDBSystemVersionState } from '@aiao/rx';
+import type { AiaoRx, AiaoRxBackupCompatibility, AiaoRxBackupErrorCode, AiaoRxSystemVersionState } from '@aiao/rx';
 import {
+  AiaoRxBackupError,
+  AiaoRxMigration,
+  getAiaoRxBackupAuthDomain,
+  getAiaoRxBackupConstraintFingerprint,
+  getAiaoRxBackupSchemaFingerprint,
+  getAiaoRxSystemVersionState,
   getEntityMetadata,
-  getRxDBBackupAuthDomain,
-  getRxDBBackupConstraintFingerprint,
-  getRxDBBackupSchemaFingerprint,
-  getRxDBSystemVersionState,
-  isRxDBBackupError,
+  isAiaoRxBackupError,
   RX_CHANGE_CODEC_VERSION,
   RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_VERSION,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBBackupError,
-  RxDBMigration,
   WorktreeTableSet
 } from '@aiao/rx';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import type { SqliteClientLike } from '../sqlite-core.types.js';
-import { quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import {
   assertSqliteSchemaSql,
@@ -37,7 +37,7 @@ import { SQLITE_BACKUP_ENGINE, SQLITE_BACKUP_ENGINE_COMPATIBILITY } from './sqli
 export type SqliteBackupExecutor = Pick<SqliteClientLike, 'execute'>;
 
 /** SQL 失败既不是空间不足也不是 I/O 错误时落到的分类。 */
-export type SqliteBackupSqlFailure = Extract<RxDBBackupErrorCode, 'corrupt_archive' | 'io_error'>;
+export type SqliteBackupSqlFailure = Extract<AiaoRxBackupErrorCode, 'corrupt_archive' | 'io_error'>;
 
 const STORAGE_FULL = /SQLITE_FULL|database or disk is full|QuotaExceeded/i;
 const IO_ERROR = /SQLITE_IOERR|disk I\/O error/i;
@@ -86,19 +86,19 @@ export const classifySqliteBackupFailure = (
   sql: string,
   otherwise: SqliteBackupSqlFailure,
   redactedAs?: string
-): RxDBBackupError => {
-  if (error instanceof RxDBBackupError) return error;
+): AiaoRxBackupError => {
+  if (error instanceof AiaoRxBackupError) return error;
   const reasons = failureReasons(error, sql);
-  let code: RxDBBackupErrorCode = otherwise;
+  let code: AiaoRxBackupErrorCode = otherwise;
   if (STORAGE_FULL.test(reasons)) code = 'storage_full';
   else if (IO_ERROR.test(reasons)) code = 'io_error';
   if (redactedAs !== undefined) {
     const resultCodes = [...new Set(reasons.match(RESULT_CODE))];
     const suffix = resultCodes.length > 0 ? ` (${resultCodes.join(', ')})` : '';
-    return new RxDBBackupError(code, `SQLite rejected ${redactedAs}${suffix}`);
+    return new AiaoRxBackupError(code, `SQLite rejected ${redactedAs}${suffix}`);
   }
   const statement = sql.length > 120 ? `${sql.slice(0, 120)}…` : sql;
-  return new RxDBBackupError(code, `SQLite rejected "${statement}"`, { cause: error });
+  return new AiaoRxBackupError(code, `SQLite rejected "${statement}"`, { cause: error });
 };
 
 /**
@@ -133,7 +133,7 @@ export const runSqliteBackupSql = async (
  * @param bindings - 绑定参数
  * @param otherwise - 兜不住时的分类
  * @returns 行（数组形式）
- * @throws RxDBAdapterSqliteError 客户端没有返回结果集（违反客户端契约）
+ * @throws AiaoRxAdapterSqliteError 客户端没有返回结果集（违反客户端契约）
  */
 export const selectSqliteRows = async (
   executor: SqliteBackupExecutor,
@@ -143,7 +143,7 @@ export const selectSqliteRows = async (
 ): Promise<SQLiteCompatibleType[][]> => {
   const result = await runSqliteBackupSql(executor, sql, bindings, otherwise);
   const set = result.results[0];
-  if (!set) throw new RxDBAdapterSqliteError(`SQLite client returned no result set for "${sql}"`);
+  if (!set) throw new AiaoRxAdapterSqliteError(`SQLite client returned no result set for "${sql}"`);
   return set.rows;
 };
 
@@ -153,10 +153,10 @@ export const selectSqliteRows = async (
  * @param value - 结果集里的值
  * @param what - 错误信息里的字段名
  * @returns 文本
- * @throws RxDBAdapterSqliteError 不是文本（违反 SQLite 或客户端契约）
+ * @throws AiaoRxAdapterSqliteError 不是文本（违反 SQLite 或客户端契约）
  */
 export const sqliteTextValue = (value: SQLiteCompatibleType, what: string): string => {
-  if (typeof value !== 'string') throw new RxDBAdapterSqliteError(`SQLite returned a non-text ${what}`);
+  if (typeof value !== 'string') throw new AiaoRxAdapterSqliteError(`SQLite returned a non-text ${what}`);
   return value;
 };
 
@@ -173,18 +173,18 @@ export const sqliteTextValue = (value: SQLiteCompatibleType, what: string): stri
 export const sqliteRowLiteralBytes = (value: SQLiteCompatibleType): Uint8Array => {
   if (value instanceof Uint8Array) return value;
   if (Array.isArray(value)) return Uint8Array.from(value);
-  throw new RxDBAdapterSqliteError('SQLite returned a non-blob row literal');
+  throw new AiaoRxAdapterSqliteError('SQLite returned a non-blob row literal');
 };
 
 const integerOf = (value: SQLiteCompatibleType, what: string): number => {
   const number = typeof value === 'bigint' ? Number(value) : value;
-  if (!Number.isSafeInteger(number)) throw new RxDBAdapterSqliteError(`SQLite returned a non-integer ${what}`);
+  if (!Number.isSafeInteger(number)) throw new AiaoRxAdapterSqliteError(`SQLite returned a non-integer ${what}`);
   return number as number;
 };
 
 const selectSingle = async (executor: SqliteBackupExecutor, sql: string): Promise<SQLiteCompatibleType> => {
   const rows = await selectSqliteRows(executor, sql, undefined, 'io_error');
-  if (rows.length !== 1) throw new RxDBAdapterSqliteError(`SQLite returned ${rows.length} rows for "${sql}"`);
+  if (rows.length !== 1) throw new AiaoRxAdapterSqliteError(`SQLite returned ${rows.length} rows for "${sql}"`);
   return rows[0][0];
 };
 
@@ -213,7 +213,7 @@ export const readSqliteModules = async (executor: SqliteBackupExecutor): Promise
  *
  * @param schema - 归档结构
  * @returns 去重、小写、排序后的模块名
- * @throws RxDBBackupError `unsupported_combination` 取不到模块名的虚表语句
+ * @throws AiaoRxBackupError `unsupported_combination` 取不到模块名的虚表语句
  */
 export const sqliteArchiveExtensions = (schema: SqliteBackupSchema): string[] => {
   const modules = new Set<string>();
@@ -221,9 +221,13 @@ export const sqliteArchiveExtensions = (schema: SqliteBackupSchema): string[] =>
     if (table.kind !== 'virtual') continue;
     const module = sqliteVirtualTableModule(table.sql);
     if (module === null) {
-      throw new RxDBBackupError('unsupported_combination', `Cannot tell the module of virtual table "${table.name}"`, {
-        details: { field: 'sql', actual: table.sql }
-      });
+      throw new AiaoRxBackupError(
+        'unsupported_combination',
+        `Cannot tell the module of virtual table "${table.name}"`,
+        {
+          details: { field: 'sql', actual: table.sql }
+        }
+      );
     }
     modules.add(module);
   }
@@ -239,12 +243,12 @@ export const sqliteArchiveExtensions = (schema: SqliteBackupSchema): string[] =>
  *
  * @param schema - 源库或归档的结构
  * @param adapterName - adapter 名，写进错误信息
- * @throws RxDBBackupError `unsupported_combination`，`details.actual` 为结构里的虚表模块
+ * @throws AiaoRxBackupError `unsupported_combination`，`details.actual` 为结构里的虚表模块
  */
 export const assertNoSqliteShadowTables = (schema: SqliteBackupSchema, adapterName: string): void => {
   const shadows = schema.tables.filter(table => table.kind === 'shadow').map(table => table.name);
   if (shadows.length === 0) return;
-  throw new RxDBBackupError(
+  throw new AiaoRxBackupError(
     'unsupported_combination',
     `Adapter "${adapterName}" cannot write the shadow tables ${shadows.join(', ')} of its virtual tables`,
     { details: { field: 'adapter.extensions', actual: sqliteArchiveExtensions(schema) } }
@@ -261,9 +265,9 @@ export const assertNoSqliteShadowTables = (schema: SqliteBackupSchema, adapterNa
 export const readSqliteSystemVersionState = async (
   executor: SqliteBackupExecutor,
   otherwise: SqliteBackupSqlFailure
-): Promise<RxDBSystemVersionState> => {
+): Promise<AiaoRxSystemVersionState> => {
   const migrationTable = quote_sql_identifier(
-    get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+    get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
   );
   const rows = await selectSqliteRows(
     executor,
@@ -276,7 +280,7 @@ export const readSqliteSystemVersionState = async (
     ],
     otherwise
   );
-  return getRxDBSystemVersionState(rows.map(row => sqliteTextValue(row[0], 'watermark name')));
+  return getAiaoRxSystemVersionState(rows.map(row => sqliteTextValue(row[0], 'watermark name')));
 };
 
 /**
@@ -291,7 +295,7 @@ export const readSqliteMigrationNames = async (
   otherwise: SqliteBackupSqlFailure
 ): Promise<string[]> => {
   const migrationTable = quote_sql_identifier(
-    get_table_name_by_metadata(getEntityMetadata(RxDBMigration), WorktreeTableSet.MAIN)
+    get_table_name_by_metadata(getEntityMetadata(AiaoRxMigration), WorktreeTableSet.MAIN)
   );
   const rows = await selectSqliteRows(executor, `SELECT "name" FROM ${migrationTable}`, undefined, otherwise);
   return rows.map(row => sqliteTextValue(row[0], 'migration name'));
@@ -300,17 +304,17 @@ export const readSqliteMigrationNames = async (
 /**
  * 目标侧的兼容性期望。
  *
- * @param rxdb - 目标实例（会被 `init()`，但不会连接）
+ * @param rx - 目标实例（会被 `init()`，但不会连接）
  * @param adapterName - 目标 adapter 名
  * @param executor - 目标客户端，用来问它注册了哪些虚表模块
  * @returns 兼容性期望
  */
 export const sqliteTargetCompatibility = async (
-  rxdb: RxDB,
+  rx: AiaoRx,
   adapterName: string,
   executor: SqliteBackupExecutor
-): Promise<RxDBBackupCompatibility> => {
-  rxdb.init();
+): Promise<AiaoRxBackupCompatibility> => {
+  rx.init();
   return {
     adapterName,
     engine: SQLITE_BACKUP_ENGINE,
@@ -318,9 +322,9 @@ export const sqliteTargetCompatibility = async (
     extensions: await readSqliteModules(executor),
     systemSchemaVersion: RX_SYSTEM_SCHEMA_VERSION,
     changeCodecVersion: RX_CHANGE_CODEC_VERSION,
-    schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
-    constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
-    authDomain: getRxDBBackupAuthDomain(rxdb)
+    schemaFingerprint: getAiaoRxBackupSchemaFingerprint(rx),
+    constraintFingerprint: getAiaoRxBackupConstraintFingerprint(rx),
+    authDomain: getAiaoRxBackupAuthDomain(rx)
   };
 };
 
@@ -368,8 +372,8 @@ interface SqliteColumnInfo {
   readonly hidden: number;
 }
 
-const unsupported = (message: string, field: string, actual: unknown): RxDBBackupError =>
-  new RxDBBackupError('unsupported_combination', message, { details: { field, actual } });
+const unsupported = (message: string, field: string, actual: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError('unsupported_combination', message, { details: { field, actual } });
 
 /** 单列的字面量：含 NUL 的文本 `quote()` 会截断，改用 hex 还原。 */
 const literalOf = (column: string): string =>
@@ -499,7 +503,7 @@ const assertRestorableSql = (sql: string, type: SqliteSchemaSqlType, name: strin
   try {
     assertSqliteSchemaSql(sql, type);
   } catch (error) {
-    if (!isRxDBBackupError(error) || error.code !== 'corrupt_archive') throw error;
+    if (!isAiaoRxBackupError(error) || error.code !== 'corrupt_archive') throw error;
     throw unsupported(`Object "${name}" is not a single CREATE ${type.toUpperCase()} statement`, 'sql', name);
   }
 };
@@ -530,7 +534,7 @@ const assertSupportedEngine = async (executor: SqliteBackupExecutor): Promise<vo
   const minor = match === null ? -1 : Number(match[2]);
   const { major: minMajor, minor: minMinor } = MIN_ENGINE_VERSION;
   if (major > minMajor || (major === minMajor && minor >= minMinor)) return;
-  throw new RxDBBackupError('unsupported_combination', `SQLite ${version} is too old to back up or restore`, {
+  throw new AiaoRxBackupError('unsupported_combination', `SQLite ${version} is too old to back up or restore`, {
     details: { field: 'adapter.engineVersion', expected: `>=${minMajor}.${minMinor}.0`, actual: version }
   });
 };
@@ -588,9 +592,9 @@ const readSequences = async (
  *
  * @param executor - 客户端
  * @returns 结构与转储计划
- * @throws RxDBBackupError `unsupported_combination` 库不是 UTF-8 编码、引擎低于 SQLite 3.43、没有建表语句的对象、恢复端会拒绝的结构语句、
+ * @throws AiaoRxBackupError `unsupported_combination` 库不是 UTF-8 编码、引擎低于 SQLite 3.43、没有建表语句的对象、恢复端会拒绝的结构语句、
  * 未知的表类型、rowid 关键字全被遮蔽
- * @throws RxDBBackupError `restore_incomplete` 库里有未完成恢复的标记
+ * @throws AiaoRxBackupError `restore_incomplete` 库里有未完成恢复的标记
  */
 export const readSqliteBackupSchema = async (executor: SqliteBackupExecutor): Promise<SqliteBackupPlan> => {
   await assertUtf8Database(executor);
@@ -608,7 +612,7 @@ export const readSqliteBackupSchema = async (executor: SqliteBackupExecutor): Pr
     const type = sqliteTextValue(rawType, 'object type');
     const name = sqliteTextValue(rawName, 'object name');
     if (name.toLowerCase() === SQLITE_RESTORE_MARKER_TABLE) {
-      throw new RxDBBackupError('restore_incomplete', 'The database carries an unfinished restore marker');
+      throw new AiaoRxBackupError('restore_incomplete', 'The database carries an unfinished restore marker');
     }
     if (typeof rawSql !== 'string') throw unsupported(`Object "${name}" has no CREATE statement`, 'sql', rawSql);
     if (type !== 'table') {

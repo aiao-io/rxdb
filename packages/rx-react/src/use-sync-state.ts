@@ -1,6 +1,6 @@
 import type { SyncState } from '@aiao/rx';
 import { useCallback, useSyncExternalStore } from 'react';
-import { useRxDB } from './rx-react.js';
+import { useAiaoRx } from './rx-react.js';
 
 /**
  * {@link useSyncState} 在当前 render 返回的同步状态快照。
@@ -25,7 +25,7 @@ export type SyncStateResource = Readonly<SyncState>;
  *
  * @returns 见 {@link SyncStateResource}
  * @throws 组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
- *   不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
+ *   不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useAiaoRx` 同语义）
  *
  * @example
  * ```tsx
@@ -49,7 +49,7 @@ export type SyncStateResource = Readonly<SyncState>;
  * @public
  */
 export const useSyncState = (): SyncStateResource => {
-  const { syncState } = useRxDB();
+  const { syncState } = useAiaoRx();
 
   const subscribe = useCallback(
     (onStoreChange: () => void) => {

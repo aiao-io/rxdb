@@ -10,8 +10,8 @@
 
 import type { SqliteChangeEvent } from '@aiao/rx-adapter-sqlite-core';
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_HOST_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
   parseDesktopHostRequest,
   type DesktopHostChangeEventMessage,
   type DesktopHostRequest,
@@ -73,7 +73,7 @@ const DATABASE_SIDECAR_SUFFIXES: readonly string[] = ['-wal', '-shm', '-journal'
  * @param filePath - 物理路径
  * @param label - 回给 renderer 的逻辑名：错误消息里不出现物理路径（AC#3）
  * @returns 文件此前在不在
- * @throws {@link RxDBAdapterDesktopError} 别的进程占着文件（Windows 上的 `EBUSY`）时抛 `database_busy`；其余按文件系统错误归类
+ * @throws {@link AiaoRxAdapterDesktopError} 别的进程占着文件（Windows 上的 `EBUSY`）时抛 `database_busy`；其余按文件系统错误归类
  */
 const removeDatabaseFile = async (filePath: string, label: string): Promise<boolean> => {
   try {
@@ -82,7 +82,7 @@ const removeDatabaseFile = async (filePath: string, label: string): Promise<bool
   } catch (error) {
     if (errnoOf(error) === 'ENOENT') return false;
     if (errnoOf(error) === 'EBUSY') {
-      throw new RxDBAdapterDesktopError('database_busy', `${label} is held by another process`, { cause: error });
+      throw new AiaoRxAdapterDesktopError('database_busy', `${label} is held by another process`, { cause: error });
     }
     throw toHostIoError(error, `failed to remove ${label}`);
   }
@@ -156,13 +156,13 @@ export interface ElectronSqliteHost {
  * 事务中途撞锁意味着这个事务的快照已经作废，只有调用方知道该怎么重来。
  */
 const isRetriableBusy = (error: unknown, sql: string): boolean => {
-  if (!(error instanceof RxDBAdapterDesktopError) || error.code !== 'database_busy') return false;
+  if (!(error instanceof AiaoRxAdapterDesktopError) || error.code !== 'database_busy') return false;
   const [first] = splitSqliteScript(sql);
   return first === BEGIN_TRANSACTION_SQL || first === BEGIN_SYSTEM_MIGRATION_TRANSACTION_SQL;
 };
 
 const toErrorResponse = (error: unknown): DesktopHostResponse => {
-  if (error instanceof RxDBAdapterDesktopError) {
+  if (error instanceof AiaoRxAdapterDesktopError) {
     return { kind: 'error', code: error.code, message: error.detail };
   }
   return {
@@ -195,7 +195,7 @@ export function createElectronSqliteHost(options: ElectronSqliteHostOptions): El
     const previous = storageOperations.get(key) ?? Promise.resolve();
     const run = (): T | Promise<T> => {
       if (generation !== storageGeneration) {
-        throw new RxDBAdapterDesktopError('host_unavailable', 'the host closed before the storage operation started');
+        throw new AiaoRxAdapterDesktopError('host_unavailable', 'the host closed before the storage operation started');
       }
       return operation();
     };
@@ -217,7 +217,7 @@ export function createElectronSqliteHost(options: ElectronSqliteHostOptions): El
   const requireSession = (sessionId: string): NodeSqliteEngine => {
     const session = sessions.get(sessionId);
     if (!session) {
-      throw new RxDBAdapterDesktopError('session_closed', `session ${sessionId} is not open on this host`);
+      throw new AiaoRxAdapterDesktopError('session_closed', `session ${sessionId} is not open on this host`);
     }
     return session.engine;
   };
@@ -226,9 +226,13 @@ export function createElectronSqliteHost(options: ElectronSqliteHostOptions): El
     try {
       return options.resolveDatabasePath(databaseName);
     } catch (error) {
-      throw new RxDBAdapterDesktopError('open_failed', `the application could not resolve a path for ${databaseName}`, {
-        cause: error
-      });
+      throw new AiaoRxAdapterDesktopError(
+        'open_failed',
+        `the application could not resolve a path for ${databaseName}`,
+        {
+          cause: error
+        }
+      );
     }
   };
 
@@ -280,7 +284,7 @@ export function createElectronSqliteHost(options: ElectronSqliteHostOptions): El
     const folded = databaseName.toLowerCase();
     for (const session of sessions.values()) {
       if (session.databaseName.toLowerCase() === folded) {
-        throw new RxDBAdapterDesktopError(
+        throw new AiaoRxAdapterDesktopError(
           'database_busy',
           `desktop database ${databaseName} is still open on this host`
         );
@@ -353,7 +357,7 @@ export function createElectronSqliteHost(options: ElectronSqliteHostOptions): El
       default: {
         const _exhaustive: never = request;
         // 走到这里说明校验层放进了一个本模块不认识的种类，按协议违规回给调用方。
-        throw new RxDBAdapterDesktopError(
+        throw new AiaoRxAdapterDesktopError(
           'protocol_violation',
           `unsupported request kind: ${String((_exhaustive as { kind?: unknown }).kind)}`
         );

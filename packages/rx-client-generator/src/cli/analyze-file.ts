@@ -31,7 +31,7 @@ import {
   REPOSITORY_TYPE_GRAPH_REPOSITORY,
   REPOSITORY_TYPE_REPOSITORY,
   REPOSITORY_TYPE_TREE_REPOSITORY
-} from '../core/RxDBClientGenerator.js';
+} from '../core/AiaoRxClientGenerator.js';
 import { describeMissingGeneratorForPackage } from '../core/known-repository-generators.js';
 import { getEntityMetadataOptions } from '../core/metadata.utils.js';
 import type { IRepositoryGenerator } from '../generators/RepositoryGenerator.interface.js';

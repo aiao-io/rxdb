@@ -11,10 +11,10 @@
  * 2. 不带 `where` 的 `notExists` 三态仍然正确（拒绝不能误伤既有能力）。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, Order, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -22,7 +22,7 @@ import { createAuthenticatedTestClient } from './test-utils.js';
 const THRESHOLD = 1000;
 
 describe('SUPA-007 — 带 where 的 notExists', () => {
-  let adapter: RxDBAdapterSupabase;
+  let adapter: AiaoRxAdapterSupabase;
   let userRepo: SupabaseRepository<typeof User>;
 
   const tag = `nx-${Date.now()}`;
@@ -40,17 +40,17 @@ describe('SUPA-007 — 带 where 的 notExists', () => {
    * `small` 是判别位：任何把子条件当正向嵌套过滤的实现都会把它和 `big` 弄反。
    */
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `not-exists-where-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: ENTITIES,
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
 
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.init();
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.init();
 
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
     userRepo = adapter.getRepository(User) as SupabaseRepository<typeof User>;
     const orderRepo = adapter.getRepository(Order) as SupabaseRepository<typeof Order>;

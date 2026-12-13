@@ -60,8 +60,8 @@ const t = boardI18n.t;
  * `@aiao/rx-plugin-board/board.css`，随本组件打进发布包的 `board-view.css` 子路径（与 React / Angular 绑定同名）。
  */
 const props = defineProps<{
-  /** 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）。 */
-  rxdb: Parameters<typeof useBoard>[0];
+  /** 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件）。 */
+  rx: Parameters<typeof useBoard>[0];
   /** 备份导出回调（US-537 编排由宿主接线；缺省展示占位提示）。Angular 绑定的同一输入名为 `exportBackup`。 */
   onExportBackup?: () => void | Promise<void>;
 }>();
@@ -190,8 +190,8 @@ const isModifier = (event: KeyboardEvent): boolean => event.metaKey || event.ctr
 
 // Vue 会把 props 包成 reactive 代理：类实例（EntityManager 等）经代理调用
 // 会丢私有成员与原型链，必须取回原始对象（Vue 官方 toRaw 语义）
-const rxdb = toRaw(props.rxdb);
-const installedSearch = rxdb.getPlugins('search')[0] as { readonly searchCollection?: unknown } | undefined;
+const rx = toRaw(props.rx);
+const installedSearch = rx.getPlugins('search')[0] as { readonly searchCollection?: unknown } | undefined;
 const searchUpstream =
   installedSearch && typeof installedSearch.searchCollection === 'function' ? installedSearch : undefined;
 const unavailableReason: BoardSearchUnavailableReason | undefined =
@@ -199,7 +199,7 @@ const unavailableReason: BoardSearchUnavailableReason | undefined =
   : searchUpstream === undefined ? 'adapter_unsupported'
   : undefined;
 const board = useBoard(
-  rxdb,
+  rx,
   searchUpstream ?
     { search: { upstream: searchUpstream as BoardSearchUpstream } }
   : { searchUnavailableReason: unavailableReason }

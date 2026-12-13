@@ -1,4 +1,4 @@
-import type { RxDBBranch } from '@aiao/rx';
+import type { AiaoRxBranch } from '@aiao/rx';
 import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { SquareStack, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -8,7 +8,7 @@ import { WorkingTreeDialogShell } from './DialogShell';
 interface NewWorktreeDialogProps {
   readonly open: boolean;
   readonly activeBranch: string;
-  readonly branches: readonly RxDBBranch[];
+  readonly branches: readonly AiaoRxBranch[];
   readonly name: string;
   readonly branchId: string;
   /** 工作树命令此刻不收新请求（写入在途等）：确认与取消一并禁用，与 Angular / Vue 同口径 */

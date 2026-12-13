@@ -229,7 +229,7 @@ export interface IsTableExistedHandler {
  *
  * @remarks
  * **命名方向要注意**：handler 字段一律带 `on` 前缀，而**适配器类上的方法名不带**。
- * `fetchMetadata` / `findByIds` 是 `RxDBAdapterRemoteBase` 的 abstract，必须同名；
+ * `fetchMetadata` / `findByIds` 是 `AiaoRxAdapterRemoteBase` 的 abstract，必须同名；
  * `create` / `update` / `delete` 是 `QueryCacheRemoteAdapter` 的 optional duck，
  * `QueryCacheEngine` 先 `if (!this.remoteAdapter.create)` 特性探测再调用——
  * 把类方法也取成 `onCreate` 会让探测判 `false`，写入口静默退化成「不支持 create」，
@@ -365,7 +365,7 @@ export type HttpChangeFeedUnavailableHook = (report: HttpChangeFeedUnavailableRe
  *
  * @remarks
  * 与 {@link HttpChangeFeedUnavailableReport} 配成一对：一个报「通道没了」，一个报「通道通了」。
- * 少了这一半，包外判断连接死活只剩启用意图（`RxDBAdapterHttp.changeFeedEnabled`，网线断了
+ * 少了这一半，包外判断连接死活只剩启用意图（`AiaoRxAdapterHttp.changeFeedEnabled`，网线断了
  * 它照样是 `true`）与故障上报——而故障上报在重连成功之后没有任何后续，拿「报过故障」当
  * 「此刻断着」，恢复之后也会一直显示断开。
  *
@@ -395,7 +395,7 @@ export type HttpChangeFeedOpenHook = (report: HttpChangeFeedOpenReport) => void;
  *
  * @remarks
  * 这个出口存在的唯一理由是**自回声抑制发生在包内**（D6）：被抑制的那条通知不会走到
- * `RxDB.invalidateRemoteEntity`，包外从 core 的事件流上看它和「压根没收到」一模一样。
+ * `AiaoRx.invalidateRemoteEntity`，包外从 core 的事件流上看它和「压根没收到」一模一样。
  * 想从「后端广播条数 − core 失效条数」倒推抑制数，会把断线期间丢掉的通知一并算进去。
  *
  * **报告结构上带不了行数据**（D8）：字段是固定的这几个，载荷里多出来的键一律不透出。
@@ -414,7 +414,7 @@ export interface HttpChangeFeedNotificationReport {
    * 这条通知是否因为「发起方就是本机」而没有上报失效（D6）。
    *
    * @remarks
-   * `true` 时本包**没有**调用 `RxDB.invalidateRemoteEntity`——这不是错误，是本机刚写完、
+   * `true` 时本包**没有**调用 `AiaoRx.invalidateRemoteEntity`——这不是错误，是本机刚写完、
    * 本地已是最新，再查一次远端纯属白跑。
    */
   suppressed: boolean;
@@ -455,7 +455,7 @@ export interface HttpChangeFeedOptions {
    *
    * @remarks
    * 与 {@link HttpChangeFeedOptions.onUnavailable} 对称：一个报「通道通了」，一个报「通道没了」，
-   * 两个合起来才答得了「此刻通没通」——`RxDBAdapterHttp.changeFeedEnabled` 答的只是「要不要跑」。
+   * 两个合起来才答得了「此刻通没通」——`AiaoRxAdapterHttp.changeFeedEnabled` 答的只是「要不要跑」。
    *
    * 触发语义：
    *
@@ -512,7 +512,7 @@ export interface HttpNumericConfig {
   conditionalCacheSize: number;
 }
 
-/** `new RxDBAdapterHttp(rxdb, options)` 的配置。 */
+/** `new AiaoRxAdapterHttp(rx, options)` 的配置。 */
 export interface HttpAdapterOptions extends Partial<HttpNumericConfig> {
   /** 相对 URL 的基地址；handler 返回绝对 URL 时忽略 */
   baseUrl: string;
@@ -566,7 +566,7 @@ export interface HttpAdapterOptions extends Partial<HttpNumericConfig> {
    *
    * @example
    * ```ts
-   * new RxDBAdapterHttp(rxdb, {
+   * new AiaoRxAdapterHttp(rx, {
    *   baseUrl,
    *   handlers,
    *   conditionalRequests: true,
@@ -595,7 +595,7 @@ export interface HttpAdapterOptions extends Partial<HttpNumericConfig> {
    *
    * @example
    * ```ts
-   * new RxDBAdapterHttp(rxdb, {
+   * new AiaoRxAdapterHttp(rx, {
    *   baseUrl,
    *   handlers,
    *   changeFeed: { url: 'changes', onUnavailable: report => myLogger.warn(report.message, report) }

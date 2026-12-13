@@ -9,31 +9,31 @@
  * `AdapterFactory` 派生；`wrapRawQuery` 选项用于失败注入与安装窗口探测。
  */
 
-import { getEntityMetadata, RxDB, RxDBMigration } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRx, AiaoRxMigration, getEntityMetadata } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { extractFtsPlanFromMetadata, ftsMigrationName } from '../core/fts5-installer.js';
-import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch } from '../plugin.js';
 import { Article } from './fixtures/article.entity.js';
 import { disposeScopes, installScoped } from './scoped-install.js';
 
 /** FTS5 安装套件依赖的 harness 抽象面。 */
 export interface Fts5InstallerHarness {
-  readonly rxdb: RxDB;
-  readonly adapter: RxDBAdapterSqliteBase;
+  readonly rx: AiaoRx;
+  readonly adapter: AiaoRxAdapterSqliteBase;
   cleanup(): Promise<void>;
 }
 
-type RawQueryParams = Parameters<RxDBAdapterSqliteBase['rawQuery']>[1];
+type RawQueryParams = Parameters<AiaoRxAdapterSqliteBase['rawQuery']>[1];
 
 type WrapRawQuery = (
   sql: string,
   params: RawQueryParams,
-  next: RxDBAdapterSqliteBase['rawQuery']
-) => ReturnType<RxDBAdapterSqliteBase['rawQuery']>;
+  next: AiaoRxAdapterSqliteBase['rawQuery']
+) => ReturnType<AiaoRxAdapterSqliteBase['rawQuery']>;
 
 /** FTS5 安装 harness 工厂契约。 */
 export interface Fts5InstallerHarnessFactory {
@@ -47,16 +47,16 @@ const createHarness = async (
   adapterFactory: AdapterFactory,
   options?: { readonly wrapRawQuery?: WrapRawQuery }
 ): Promise<Fts5InstallerHarness> => {
-  // 各 adapter factory 的 `createAdapter` 完成「建 RxDB → 注册 adapter → connect」。
-  // 插件装载由各用例经 `rxDBPluginSearch` + `installScoped` 显式执行（不再走 `rxdb.use`），
+  // 各 adapter factory 的 `createAdapter` 完成「建 AiaoRx → 注册 adapter → connect」。
+  // 插件装载由各用例经 `aiaoRxPluginSearch` + `installScoped` 显式执行（不再走 `rx.use`），
   // 因此 harness 只负责把 adapter 交出来，`wrapRawQuery` 在此处先于安装包住两个通道。
-  const adapter = await adapterFactory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Article] });
-  const rxdb = adapter.rxdb;
+  const adapter = await adapterFactory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Article] });
+  const rx = adapter.rx;
 
   if (options?.wrapRawQuery) {
     const wrap = options.wrapRawQuery;
     const nextRawQuery = adapter.rawQuery.bind(adapter);
-    adapter.rawQuery = ((sql, params) => wrap(sql, params, nextRawQuery)) as RxDBAdapterSqliteBase['rawQuery'];
+    adapter.rawQuery = ((sql, params) => wrap(sql, params, nextRawQuery)) as AiaoRxAdapterSqliteBase['rawQuery'];
 
     // `#runInstall` 的 FTS DDL 走 bootstrapTransaction → tx.query，不会经过 adapter.rawQuery。
     // 只包 rawQuery 会让失败注入和窗口探测全部空转。
@@ -66,7 +66,7 @@ const createHarness = async (
         (async tx => {
           const nextQuery = tx.query.bind(tx);
           tx.query = (sql, params) =>
-            wrap(sql, params as RawQueryParams, nextQuery as RxDBAdapterSqliteBase['rawQuery']);
+            wrap(sql, params as RawQueryParams, nextQuery as AiaoRxAdapterSqliteBase['rawQuery']);
           return fun(tx);
         }) as typeof fun,
         transactionLog
@@ -74,24 +74,24 @@ const createHarness = async (
   }
 
   return {
-    rxdb,
+    rx,
     adapter,
     async cleanup() {
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   };
 };
 
-const listMigrationNames = async (rxdb: RxDB): Promise<string[]> => {
-  const repo = rxdb.entityManager.getRepository(RxDBMigration);
+const listMigrationNames = async (rx: AiaoRx): Promise<string[]> => {
+  const repo = rx.entityManager.getRepository(AiaoRxMigration);
   const records = await firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } } as never), {
-    defaultValue: [] as RxDBMigration[]
+    defaultValue: [] as AiaoRxMigration[]
   });
   return records.map(record => record.name).sort();
 };
 
 const queryObjectNames = async (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   type: 'table' | 'trigger',
   names: readonly string[]
 ): Promise<string[]> => {
@@ -104,22 +104,22 @@ const queryObjectNames = async (
   return result.rows.map(row => String(row[nameColumn]));
 };
 
-const queryFtsRowCount = async (adapter: RxDBAdapterSqliteBase, ftsTable: string): Promise<number> => {
+const queryFtsRowCount = async (adapter: AiaoRxAdapterSqliteBase, ftsTable: string): Promise<number> => {
   const result = await adapter.rawQuery(`SELECT count(*) AS count FROM ${quoteIdentifier(ftsTable)}`);
   const countColumn = result.columns.indexOf('count');
   return Number(result.rows[0]?.[countColumn] ?? 0);
 };
 
-const queryMatchCount = async (adapter: RxDBAdapterSqliteBase, ftsTable: string, query: string): Promise<number> => {
+const queryMatchCount = async (adapter: AiaoRxAdapterSqliteBase, ftsTable: string, query: string): Promise<number> => {
   const table = quoteIdentifier(ftsTable);
   const result = await adapter.rawQuery(`SELECT count(*) AS count FROM ${table} WHERE ${table} MATCH ?`, [query]);
   const countColumn = result.columns.indexOf('count');
   return Number(result.rows[0]?.[countColumn] ?? 0);
 };
 
-const createArticle = async (rxdb: RxDB): Promise<void> => {
-  const repo = rxdb.entityManager.getRepository(Article);
-  const article = rxdb.entityManager.instantiate(Article, {
+const createArticle = async (rx: AiaoRx): Promise<void> => {
+  const repo = rx.entityManager.getRepository(Article);
+  const article = rx.entityManager.instantiate(Article, {
     title: 'alpha title',
     body: 'alpha body with sqlite search',
     category: 'tech' as const,
@@ -156,7 +156,7 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const plugin = aiaoRxPluginSearch(harness.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       const { scope: pluginScope } = installScoped(plugin);
       cleanups.push(() => pluginScope.dispose());
       await plugin.ready;
@@ -168,7 +168,7 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       const expectedTriggers = [`_fts_${sqlTable}_ad`, `_fts_${sqlTable}_ai`, `_fts_${sqlTable}_au`];
 
       await vi.waitFor(async () => {
-        expect(await listMigrationNames(harness.rxdb)).toEqual(
+        expect(await listMigrationNames(harness.rx)).toEqual(
           expect.arrayContaining([installMigration, backfillMigration])
         );
       });
@@ -184,9 +184,9 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       const harness = await factory.createHarness();
       cleanups.push(() => harness.cleanup());
 
-      await createArticle(harness.rxdb);
+      await createArticle(harness.rx);
 
-      const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const plugin = aiaoRxPluginSearch(harness.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       const { scope: pluginScope } = installScoped(plugin);
       cleanups.push(() => pluginScope.dispose());
       await plugin.ready;
@@ -198,7 +198,7 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       const backfillMigration = `${ftsMigrationName(sqlTable, 'backfill')}__${plan.signature}`;
 
       await vi.waitFor(async () => {
-        expect(await listMigrationNames(harness.rxdb)).toEqual(
+        expect(await listMigrationNames(harness.rx)).toEqual(
           expect.arrayContaining([installMigration, backfillMigration])
         );
       });
@@ -207,7 +207,7 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       expect(await queryMatchCount(harness.adapter, ftsTable, 'alpha')).toBe(1);
 
       // 复装同一个实例，不再经工厂绕一圈：工厂自检读的是宿主插件索引（US-015 AC#17），
-      // 而本套件有意不走 `rxdb.use`，索引里查不到，再调一次工厂会造出第二个实例。
+      // 而本套件有意不走 `rx.use`，索引里查不到，再调一次工厂会造出第二个实例。
       // 旧的自有属性探测下工厂本来就原样返回既有实例，这里直接复用它，断言语义一字不变。
       const { scope: secondPluginScope } = installScoped(plugin);
       cleanups.push(() => secondPluginScope.dispose());
@@ -229,9 +229,9 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       });
       cleanups.push(() => harness.cleanup());
 
-      await createArticle(harness.rxdb);
+      await createArticle(harness.rx);
 
-      const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const plugin = aiaoRxPluginSearch(harness.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       const { scope: pluginScope, installing } = installScoped(plugin);
       cleanups.push(() => pluginScope.dispose());
 
@@ -239,7 +239,7 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       // 的 rejection 漏成 unhandledrejection，把整个 vitest 进程拖成非零退出
       await expect(installing).rejects.toThrow('forced backfill failure');
       await expect(plugin.ready).rejects.toThrow('forced backfill failure');
-      const migrationNames = await listMigrationNames(harness.rxdb);
+      const migrationNames = await listMigrationNames(harness.rx);
       expect(migrationNames.filter(name => name.startsWith('fts5__'))).toEqual([]);
     });
 
@@ -278,11 +278,11 @@ export const fts5InstallerSuite = (factory: Fts5InstallerHarnessFactory): void =
       cleanups.push(() => harness.cleanup());
 
       // 每个窗口消耗一行，多备几行避免窗口数增加时删到空表而使断言失去意义
-      await createArticle(harness.rxdb);
-      await createArticle(harness.rxdb);
-      await createArticle(harness.rxdb);
+      await createArticle(harness.rx);
+      await createArticle(harness.rx);
+      await createArticle(harness.rx);
 
-      const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const plugin = aiaoRxPluginSearch(harness.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       const { scope: pluginScope } = installScoped(plugin);
       cleanups.push(() => pluginScope.dispose());
       await plugin.ready;

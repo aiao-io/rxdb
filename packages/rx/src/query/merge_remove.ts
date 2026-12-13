@@ -2,7 +2,7 @@ import { EntityType } from '../entity/entity.interface.js';
 import { FindAllOptions } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalRemovedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalRemovedEventData } from '../rx-events.js';
 import { query_need_refresh_remove } from './need_refresh_remove.js';
 import { calculateOrderBy } from './query-matching.utils.js';
 import { isStaleEntityRemoveEvent } from './stale-event.utils.js';
@@ -32,7 +32,7 @@ import { isStaleEntityRemoveEvent } from './stale-event.utils.js';
  * 整查之前不会纠回来。现在这条路径整段并进 `refresh_rules`，`recalculate_rules` 对
  * count 恒为空，走不到这个 switch。
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalRemovedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalRemovedEventData<T>[]) => {
   const removed_ids = new Set(data.map(e => e.id));
 
   switch (task.type) {
@@ -52,7 +52,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
   }
 };
 
-export default <T extends EntityType>(task: QueryTask<T>, entities: RxDBEntityLocalRemovedEventData<T>[]) => {
+export default <T extends EntityType>(task: QueryTask<T>, entities: AiaoRxEntityLocalRemovedEventData<T>[]) => {
   // 与 merge_create / merge_update 的同款守卫：首个权威结果落地前不做增量。
   // 这里的各分支此时都还是空转（count 也一样，已经没有本地加减能伪造出首发结果），
   // 但 runner 的快照可能取自删除提交之前，静默丢弃会让这行死数据永远留在活查询里。
@@ -66,7 +66,7 @@ export default <T extends EntityType>(task: QueryTask<T>, entities: RxDBEntityLo
   // 又被更新，姗姗来迟的过期 DELETE 才追上）。逐条过滤而不是像 CREATE 那样整批回退到
   // SQL 刷新——DELETE 在 _recalculate 里是按 id 独立处理的，不存在 CREATE/UPDATE 那种
   // 跨实体 patch 合并的正确性风险，per-entity 过滤足够安全。
-  const freshEntities = entities.filter(event => !isStaleEntityRemoveEvent(task.rxdb, event));
+  const freshEntities = entities.filter(event => !isStaleEntityRemoveEvent(task.rx, event));
   if (freshEntities.length === 0) return;
 
   const refresh_rules: RefreshMatchRules = [];

@@ -1,4 +1,4 @@
-import { WorktreeBranchHeldError, WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeBranchHeldError, WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { currentBranchOf, heldElsewhere, WorktreeCreation } from './working-tree.worktrees';
 
@@ -7,8 +7,8 @@ import { currentBranchOf, heldElsewhere, WorktreeCreation } from './working-tree
  */
 
 /** 分支行只取口径用得到的两列；`activated` 照真实数据只在主检出位持有时为真 */
-const branch = (id: string, activeKey: string | null): RxDBBranch =>
-  ({ id, activeKey, activated: activeKey === WorktreeTableSet.MAIN.holderKey }) as unknown as RxDBBranch;
+const branch = (id: string, activeKey: string | null): AiaoRxBranch =>
+  ({ id, activeKey, activated: activeKey === WorktreeTableSet.MAIN.holderKey }) as unknown as AiaoRxBranch;
 
 const shadow = WorktreeTableSet.of('wt_x', []);
 

@@ -30,7 +30,7 @@ import type { WaSqliteBackend } from '../app/wa-sqlite-backend';
  * 三种后端的语义（与 US-904 能力矩阵一致）：
  *
  * - `OPFSCoopSyncVFS`：数据库落在 OPFS，文件与 Settings 都是 `opfs` kind；
- * - `IDBBatchAtomicVFS`：数据库仍可开（`rxdb`），但文件系统暴露不了 OPFS 入口（`files: unavailable`），
+ * - `IDBBatchAtomicVFS`：数据库仍可开（`rx`），但文件系统暴露不了 OPFS 入口（`files: unavailable`），
  *   Settings 落在 IndexedDB（`settings: idb`）；
  * - `unavailable`：两个能力都缺，本地库开不起来，三领域全部结构化 `unavailable`，不创建任何 fallback。
  *

@@ -6,21 +6,21 @@
  * 撤销一次整组恢复、重做一次整组删掉。SQLite 一族的同一组断言在 `rx-adapter-sqlite-core` 的级联一致性套件里。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
   ENTITY_STATIC_TYPES,
   Entity,
   EntityBase,
   OnDeleteAction,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBChange,
   SyncType,
   type UUID,
-  getRxDBChangeEntityIdQueryValues
+  getAiaoRxChangeEntityIdQueryValues
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';
 
 @Entity({
@@ -117,31 +117,31 @@ class Us318Book extends EntityBase {
 }
 
 describe('级联写入与源删除记成一个事务（US-318）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'us318' },
       entities: [Us318Parent, Us318Child, Us318Category, Us318Product, Us318Shelf, Us318Book],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const changesOf = (entityIds: string[]) =>
-    adapter.getRepository(RxDBChange).find({
+    adapter.getRepository(AiaoRxChange).find({
       where: {
         combinator: 'and',
-        rules: [{ field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues(entityIds) }]
+        rules: [{ field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues(entityIds) }]
       }
     });
   const byId = <T extends typeof Us318Parent | typeof Us318Category | typeof Us318Product>(EntityType: T, id: string) =>
@@ -168,7 +168,7 @@ describe('级联写入与源删除记成一个事务（US-318）', () => {
     expect(new Set(deletes.map(change => change.transactionId)).size).toBe(1);
     expect(deletes[0].transactionId).not.toBeNull();
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     await history.undo();
     expect(await byId(Us318Parent, parent.id)).toHaveLength(1);
     expect(await childrenOf(parent.id)).toHaveLength(2);
@@ -191,7 +191,7 @@ describe('级联写入与源删除记成一个事务（US-318）', () => {
     expect(new Set(writes.map(change => change.transactionId)).size).toBe(1);
     expect(writes[0].transactionId).not.toBeNull();
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     expect(await byId(Us318Category, category.id)).toHaveLength(1);
     const [restored] = await byId(Us318Product, product.id);
     expect(restored.categoryId).toBe(category.id);

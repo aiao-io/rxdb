@@ -1,7 +1,7 @@
 /**
  * 推送在飞登记：push 把「正在往远端送」的变更区间挂出来，undo 认这个区间。
  *
- * @module rxdb/version/push-inflight
+ * @module rx/version/push-inflight
  */
 
 /**
@@ -33,7 +33,7 @@ export interface PushInFlightSession {
  *
  * @remarks
  * 存在的理由是一个时序缺口：撤销的判据是「还没推上去」，而这件事的数据源
- * `RxDBSync.lastPushedChangeId` 只在 push **提交**时才写。push 的远端往返在事务之外，
+ * `AiaoRxSync.lastPushedChangeId` 只在 push **提交**时才写。push 的远端往返在事务之外，
  * 于是「已经发出去了、水位线还没推进」这段窗口里，`undo()` 会放行一条其实已经到达
  * 远端的变更。
  *

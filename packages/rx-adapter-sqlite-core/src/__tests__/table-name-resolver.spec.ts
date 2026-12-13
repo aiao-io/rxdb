@@ -9,12 +9,12 @@
  */
 
 import {
+  AiaoRxBranch,
   CONSTRAINT_NAME_MAX_BYTES,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDBBranch,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
@@ -47,7 +47,7 @@ const constraintName = 'uq_resolver_todo_title_once_0a1b2c3d';
 describe('表名解析器：主表集与引入检出位之前逐字相同', () => {
   it('业务表与系统表的物理名：<命名空间>$<表名>', () => {
     expect(get_table_name_by_metadata(todo, WorktreeTableSet.MAIN)).toBe('public$resolver_todo');
-    expect(get_table_name_by_entity_type(RxDBBranch, WorktreeTableSet.MAIN)).toBe('rxdb$rxdb_branch');
+    expect(get_table_name_by_entity_type(AiaoRxBranch, WorktreeTableSet.MAIN)).toBe('rxdb$rxdb_branch');
     expect(get_table_name('resolver_todo', 'public')).toBe('public$resolver_todo');
   });
 
@@ -84,7 +84,7 @@ describe('表名解析器：影子表集', () => {
   });
 
   it('没有副本的实体（系统表等）照旧落主表集', () => {
-    expect(get_table_name_by_entity_type(RxDBBranch, shadow)).toBe('rxdb$rxdb_branch');
+    expect(get_table_name_by_entity_type(AiaoRxBranch, shadow)).toBe('rxdb$rxdb_branch');
   });
 
   it('列索引名跟着物理名走', () => {

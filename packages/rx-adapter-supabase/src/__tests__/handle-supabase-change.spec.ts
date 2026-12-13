@@ -1,11 +1,11 @@
 import { EntityRemoteCreatedEvent, EntityRemoteRemovedEvent, EntityRemoteUpdatedEvent } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it, vi } from 'vitest';
+import type { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { handleSupabaseChanges, RX_CHANGES_EVENT, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
-import type { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 
-type AdapterMock = RxDBAdapterSupabase & {
-  rxdb: {
+type AdapterMock = AiaoRxAdapterSupabase & {
+  rx: {
     context: { clientId?: string };
     config: { entities: [typeof Todo] };
     dispatchEvent: ReturnType<typeof vi.fn>;
@@ -33,7 +33,7 @@ function makePayload(changes: unknown[] = [makeChange()]): unknown {
 
 function makeAdapter(clientId?: string): AdapterMock {
   return {
-    rxdb: {
+    rx: {
       context: { clientId },
       config: { entities: [Todo] },
       dispatchEvent: vi.fn()
@@ -42,7 +42,7 @@ function makeAdapter(clientId?: string): AdapterMock {
 }
 
 function dispatched(adapter: AdapterMock) {
-  return adapter.rxdb.dispatchEvent.mock.calls.map(
+  return adapter.rx.dispatchEvent.mock.calls.map(
     call => call[0] as EntityRemoteCreatedEvent | EntityRemoteUpdatedEvent | EntityRemoteRemovedEvent
   );
 }
@@ -62,7 +62,7 @@ describe('handleSupabaseChanges', () => {
     ])('%s时不分发事件', (_label, payload) => {
       const adapter = makeAdapter();
       handleSupabaseChanges(adapter, payload);
-      expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+      expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -76,7 +76,7 @@ describe('handleSupabaseChanges', () => {
     ])('%s时跳过该条', (_label, change) => {
       const adapter = makeAdapter();
       handleSupabaseChanges(adapter, makePayload([change]));
-      expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+      expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
     });
   });
 
@@ -84,7 +84,7 @@ describe('handleSupabaseChanges', () => {
     it('clientId 与本端相同时过滤，不分发', () => {
       const adapter = makeAdapter('my-client-id');
       handleSupabaseChanges(adapter, makePayload([makeChange({ clientId: 'my-client-id' })]));
-      expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+      expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -94,7 +94,7 @@ describe('handleSupabaseChanges', () => {
     ])('%s时照常分发', (_label, myClientId, change) => {
       const adapter = makeAdapter(myClientId);
       handleSupabaseChanges(adapter, makePayload([change]));
-      expect(adapter.rxdb.dispatchEvent).toHaveBeenCalledOnce();
+      expect(adapter.rx.dispatchEvent).toHaveBeenCalledOnce();
     });
   });
 
@@ -169,7 +169,7 @@ describe('handleSupabaseChanges', () => {
         adapter,
         makePayload([makeChange({ clientId: 'my-client-id' }), makeChange({ entity: 'NotConfigured' })])
       );
-      expect(adapter.rxdb.dispatchEvent).not.toHaveBeenCalled();
+      expect(adapter.rx.dispatchEvent).not.toHaveBeenCalled();
     });
   });
 });

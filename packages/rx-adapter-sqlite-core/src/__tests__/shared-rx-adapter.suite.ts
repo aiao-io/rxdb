@@ -1,20 +1,20 @@
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
-/** RxDB SQLite 适配器测试：适配器核心行为（连接、建表、查询）。 */
-export function rxdbAdapterSuite(factory: AdapterFactory) {
+/** AiaoRx SQLite 适配器测试：适配器核心行为（连接、建表、查询）。 */
+export function rxAdapterSuite(factory: AdapterFactory) {
   describe(`AiaoRX SQLite 适配器 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -24,14 +24,14 @@ export function rxdbAdapterSuite(factory: AdapterFactory) {
       expect(version.split('.').length).toBe(3);
     });
 
-    it('getRxDBChangeSequence() 应该返回当前最大的 sequence 值', async () => {
+    it('getAiaoRxChangeSequence() 应该返回当前最大的 sequence 值', async () => {
       const todo = new Todo();
       todo.title = 'test todo';
       await todo.save();
-      const seq = await adapter.getRxDBChangeSequence();
+      const seq = await adapter.getAiaoRxChangeSequence();
       expect(seq).toBe(1);
-      await adapter.setRxDBChangeSequence(1000);
-      const seq2 = await adapter.getRxDBChangeSequence();
+      await adapter.setAiaoRxChangeSequence(1000);
+      const seq2 = await adapter.getAiaoRxChangeSequence();
       expect(seq2).toBe(1000);
     });
 
@@ -77,7 +77,7 @@ export function rxdbAdapterSuite(factory: AdapterFactory) {
       });
     });
 
-    it('transaction() 应该在发生错误时回滚并抛出 RxDBAdapterSqliteError', async () => {
+    it('transaction() 应该在发生错误时回滚并抛出 AiaoRxAdapterSqliteError', async () => {
       const initialCount = await adapter.getRepository(Todo).count({ where: { combinator: 'and', rules: [] } });
 
       try {

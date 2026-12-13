@@ -7,16 +7,16 @@
  * 实体就是在这笔事务里读出、建出的。
  */
 
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRx } from '../AiaoRx.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
-import type { RxDB } from '../RxDB.js';
 import { WorktreeTableSetMismatchError } from '../system/worktree-table-set.js';
 import type { EntityType } from './entity.interface.js';
 
 /**
  * 要写的实体都得是在本实例此刻挂的那套表上建出、读出的。
  *
- * @param rxdb - 实例
+ * @param rx - 实例
  * @param entities - 要写的实体
  * @throws {@link WorktreeTableSetMismatchError} 有一条不是；一条都不写
  *
@@ -24,8 +24,8 @@ import type { EntityType } from './entity.interface.js';
  * 只比「这个实体的写落在哪套表」：没有副本的实体（不进影子表集的）无论挂哪套都写主表集，不拦；
  * 同一个检出位重新挂上是同一套表（后缀相同），也不拦。
  */
-export const assertMountedTableSet = (rxdb: RxDB, entities: Iterable<object>): void => {
-  const mounted = rxdb.worktreeTableSet;
+export const assertMountedTableSet = (rx: AiaoRx, entities: Iterable<object>): void => {
+  const mounted = rx.worktreeTableSet;
   for (const entity of entities) {
     const metadata = getEntityMetadata(entity.constructor as EntityType);
     const recorded = getEntityStatus(entity).tableSet.ownerSuffixOf(metadata);
@@ -42,14 +42,14 @@ export const assertMountedTableSet = (rxdb: RxDB, entities: Iterable<object>): v
 /**
  * 在批量写实际执行时核对实体所属表集；必须与写入共用事务边界。
  *
- * @param rxdb - 发起写入的实例
+ * @param rx - 发起写入的实例
  * @param options - 整批实体变更
  * @throws {@link WorktreeTableSetMismatchError} 实体来自另一套表时，整批拒绝
  */
-export const assertMutationsTableSet = <T extends EntityType>(rxdb: RxDB, options: RxDBMutationsMap<T>): void => {
+export const assertMutationsTableSet = <T extends EntityType>(rx: AiaoRx, options: AiaoRxMutationsMap<T>): void => {
   for (const bucket of [options.create, options.update, options.remove]) {
     assertMountedTableSet(
-      rxdb,
+      rx,
       [...bucket.values()].flatMap(entities => [...entities])
     );
   }

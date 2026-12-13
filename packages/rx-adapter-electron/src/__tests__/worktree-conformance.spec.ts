@@ -8,9 +8,9 @@
  * 历史插件不在 `plugins` 里：工厂建库时已经先装上了，再传一次只换来一条「plugin already installed」。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKTREE_CONFORMANCE_ENTITIES,
   workingTreeCommitBatchesConformanceSuite,
@@ -28,7 +28,7 @@ import {
 const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
-  for (const adapter of opened.splice(0)) await adapter.rxdb.disconnectAll();
+  for (const adapter of opened.splice(0)) await adapter.rx.disconnectAll();
 });
 
 afterAll(() => {
@@ -41,14 +41,14 @@ afterAll(() => {
 
 const context = {
   name: 'electron',
-  createDatabase: async (): Promise<RxDB> => {
+  createDatabase: async (): Promise<AiaoRx> => {
     const adapter = await electronAdapterFactory.createAdapter<AdapterCleanupTarget>({
       entities: [...WORKTREE_CONFORMANCE_ENTITIES],
-      plugins: [(db: RxDB) => rxDBPluginWorkingTree(db, { worktrees: { adapter: createElectronWorktreeAdapter } })]
+      plugins: [(db: AiaoRx) => aiaoRxPluginWorkingTree(db, { worktrees: { adapter: createElectronWorktreeAdapter } })]
     });
     opened.push(adapter);
-    await adapter.rxdb.workingTree.enable();
-    return adapter.rxdb;
+    await adapter.rx.workingTree.enable();
+    return adapter.rx;
   }
 };
 

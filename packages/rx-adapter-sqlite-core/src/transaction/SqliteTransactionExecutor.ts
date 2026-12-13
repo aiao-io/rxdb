@@ -1,19 +1,19 @@
 import type {
+  AiaoRxChange,
+  AiaoRxMutationsMap,
   EntityType,
   IRepository,
   RawQueryResult,
-  RxDBChange,
-  RxDBMutationsMap,
   SwitchVersionActions,
   TransactionExecutor,
   TransactionExecutorState,
   WorktreeTableSet
 } from '@aiao/rx';
 import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase, SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import { rx_adapter_mutations } from '../rx_adapter_mutations.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
-import { quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 
 /**
@@ -33,9 +33,9 @@ import { get_table_name_by_metadata } from '../table-name-resolver.js';
  *   之后的**外部**写会打到那个死连接上。
  */
 const createExecutorAdapterFacade = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   executor: SqliteTransactionExecutor
-): RxDBAdapterSqliteBase =>
+): AiaoRxAdapterSqliteBase =>
   new Proxy(adapter, {
     get(target, property) {
       if (property === 'query') {
@@ -80,9 +80,9 @@ const createExecutorAdapterFacade = (
  */
 export class SqliteTransactionExecutor implements TransactionExecutor {
   #state: TransactionExecutorState = 'active';
-  readonly #adapter: RxDBAdapterSqliteBase;
+  readonly #adapter: AiaoRxAdapterSqliteBase;
   readonly #client: SqliteClientLike;
-  readonly #facade: RxDBAdapterSqliteBase;
+  readonly #facade: AiaoRxAdapterSqliteBase;
   readonly #repositories = new Map<EntityType, unknown>();
 
   readonly id: string;
@@ -101,11 +101,11 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
    *
    * @internal
    */
-  get adapter(): RxDBAdapterSqliteBase {
+  get adapter(): AiaoRxAdapterSqliteBase {
     return this.#facade;
   }
 
-  constructor(adapter: RxDBAdapterSqliteBase, client: SqliteClientLike, id: string) {
+  constructor(adapter: AiaoRxAdapterSqliteBase, client: SqliteClientLike, id: string) {
     this.id = id;
     this.#adapter = adapter;
     this.#client = client;
@@ -146,7 +146,7 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
     return quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(EntityType), this.#adapter.tableSet));
   }
 
-  async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
+  async mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]> {
     this.#assertActive('mutations');
     return rx_adapter_mutations(this.#facade, options);
   }
@@ -173,7 +173,7 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
 
   async mergeChanges(
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers = false
   ): Promise<void> {
     this.#assertActive('mergeChanges');
@@ -202,7 +202,7 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
 
   #assertActive(operation: string): void {
     if (this.#state === 'active') return;
-    throw new RxDBAdapterSqliteError(
+    throw new AiaoRxAdapterSqliteError(
       `TransactionExecutor(${this.id}).${operation}() called after the transaction was ${this.#state}. ` +
         `事务结束后 executor 不得再使用——需要新的写入请重新发起 transaction()。`
     );

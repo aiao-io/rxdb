@@ -2,7 +2,7 @@
  * `transaction_pglite_result` 对 `rxdb_change` 行的解码回归。
  *
  * @remarks
- * PGlite 侧有两条把变更行 hydrate 成 `RxDBChange` 实体的路径：仓储查询与事务结果映射。
+ * PGlite 侧有两条把变更行 hydrate 成 `AiaoRxChange` 实体的路径：仓储查询与事务结果映射。
  * 后者曾经漏掉解码，症状极不直观——它走的是 `UPDATE ... RETURNING *` 的写回，
  * 会把缓存里**已经解码好**的实体重新覆盖回原始列值，直到下一次 undo/redo 读它才炸成
  * `Cannot convert __rxdb_change_id__:{...} to a BigInt`。
@@ -12,37 +12,35 @@
  * 额外回读，同一批共享套件立刻转红。所以断言写在这里——**缺陷在本包**，
  * 不能只靠桌面那侧的端到端套件间接守着。
  */
-import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxChange, encodeAiaoRxChangeEntityId, getEntityMetadata, SyncType } from '@aiao/rx';
 import { ENTITIES } from '@aiao/rx-test/shop';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { transaction_pglite_result } from '../transaction_pglite_result.js';
 
 describe('transaction_pglite_result 的 RxDBChange 解码', () => {
-  let rxdb: RxDB | undefined;
+  let rx: AiaoRx | undefined;
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
-    rxdb = undefined;
+    if (rx) await rx.disconnectAll();
+    rx = undefined;
   });
 
-  const setup = async (): Promise<RxDBAdapterPGlite> => {
-    rxdb = new RxDB({
+  const setup = async (): Promise<AiaoRxAdapterPGlite> => {
+    rx = new AiaoRx({
       dbName: `change-row-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    let adapter: RxDBAdapterPGlite | undefined;
-    rxdb
-      .adapter('pglite', async db => {
-        adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
-        return adapter;
-      })
-      .init();
-    await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    let adapter: AiaoRxAdapterPGlite | undefined;
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
+      return adapter;
+    }).init();
+    await rx.getAdapter('pglite');
+    await rx.connect('pglite');
     if (!adapter) throw new Error('pglite adapter was not created');
     return adapter;
   };
@@ -54,7 +52,7 @@ describe('transaction_pglite_result 的 RxDBChange 解码', () => {
         id: 1,
         namespace: 'public',
         entity: 'User',
-        entityId: encodeRxDBChangeEntityId(42n),
+        entityId: encodeAiaoRxChangeEntityId(42n),
         operation: 'update',
         patch: null,
         inversePatch: null,
@@ -64,7 +62,7 @@ describe('transaction_pglite_result 的 RxDBChange 解码', () => {
       }
     ];
 
-    const [change] = await transaction_pglite_result(adapter, RxDBChange, {
+    const [change] = await transaction_pglite_result(adapter, AiaoRxChange, {
       rows,
       rowsAffected: rows.length,
       elapsed: 0
@@ -75,7 +73,7 @@ describe('transaction_pglite_result 的 RxDBChange 解码', () => {
 
   it('强制更新已缓存的变更实体时不会把解码后的 entityId 覆盖回信封', async () => {
     const adapter = await setup();
-    const encoded = encodeRxDBChangeEntityId(7n);
+    const encoded = encodeAiaoRxChangeEntityId(7n);
     const row = {
       id: 2,
       namespace: 'public',
@@ -91,16 +89,16 @@ describe('transaction_pglite_result 的 RxDBChange 解码', () => {
     const result = { rows: [row], rowsAffected: 1, elapsed: 0 };
 
     // 第一次 hydrate 建缓存；第二次模拟 `UPDATE ... RETURNING *` 的写回路径。
-    await transaction_pglite_result(adapter, RxDBChange, result);
-    const [change] = await transaction_pglite_result(adapter, RxDBChange, result, true);
+    await transaction_pglite_result(adapter, AiaoRxChange, result);
+    const [change] = await transaction_pglite_result(adapter, AiaoRxChange, result, true);
 
     expect(change.entityId).toBe(7n);
-    expect(adapter.rxdb.entityManager.getEntityRef(RxDBChange, 2)?.entityId).toBe(7n);
+    expect(adapter.rx.entityManager.getEntityRef(AiaoRxChange, 2)?.entityId).toBe(7n);
   });
 
   it('非 RxDBChange 的实体不进解码路径', async () => {
     const adapter = await setup();
-    const metadata = getEntityMetadata(RxDBChange);
+    const metadata = getEntityMetadata(AiaoRxChange);
     expect(metadata.name).toBe('RxDBChange');
 
     // `entityId` 在业务实体上只是一个普通字符串列名，不该被当成变更信封解析。

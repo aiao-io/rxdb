@@ -1,16 +1,19 @@
 export {
+  AiaoRxAdapterSqliteError,
   BATCH_TIMEOUT,
   ROWID,
-  RxDBAdapterSqliteError,
   SqliteRepository,
   buildRuleGroup,
   get_table_name as sqliteGetTableName,
   get_table_name_by_metadata as sqliteGetTableNameByMetadata
 } from '@aiao/rx-adapter-sqlite-core';
-export type { GenerateSqlResult, RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+export type { AiaoRxAdapterSqliteBase, GenerateSqlResult } from '@aiao/rx-adapter-sqlite-core';
 
+export {
+  AiaoRxAdapterSqlite,
+  AiaoRxAdapterSqlite as AiaoRxAdapterSqliteOfficial
+} from './AiaoRxAdapterSqliteOfficial.js';
 export { createSqliteClient } from './create_sqlite_client.js';
-export { RxDBAdapterSqlite, RxDBAdapterSqlite as RxDBAdapterSqliteOfficial } from './RxDBAdapterSqliteOfficial.js';
 export {
   resetSqliteLoadCache,
   resetSqliteLoadCache as resetSqliteOfficialLoadCache,

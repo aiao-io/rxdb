@@ -1,4 +1,4 @@
-import { junctionEntityId, type RxDBChange, type SyncRejection } from '@aiao/rx';
+import { junctionEntityId, type AiaoRxChange, type SyncRejection } from '@aiao/rx';
 import { ORDER_ITEM_CATEGORY_JUNCTION, type DemoOrderItem } from './order-entities';
 
 /** 新建订单项要填的字段 */
@@ -58,7 +58,7 @@ export type PendingKind = 'INSERT' | 'UPDATE';
  * 只认 id：演示的主键都是 uuid，几张表之间不会重。
  */
 export function pendingRows(
-  histories: readonly { readonly changes: readonly Pick<RxDBChange, 'entityId' | 'type'>[] }[]
+  histories: readonly { readonly changes: readonly Pick<AiaoRxChange, 'entityId' | 'type'>[] }[]
 ): ReadonlyMap<string, PendingKind> {
   const pending = new Map<string, PendingKind>();
   for (const { entityId, type } of histories.flatMap(item => item.changes)) {
@@ -74,7 +74,7 @@ export function pendingRows(
  *
  * @param itemId - 订单项
  * @param categoryId - 分类
- * @returns 与 RxDB 派生的关联行 id 一致（US-228）：同一对不管谁先挂、在哪个客户端挂都是同一个 id
+ * @returns 与 AiaoRx 派生的关联行 id 一致（US-228）：同一对不管谁先挂、在哪个客户端挂都是同一个 id
  *
  * @remarks
  * 中间表与两端外键名同 `supabase/orders-demo.sql`。页面拿它在 {@link pendingRows} 里查这个分类挂上之后推没推。
@@ -94,7 +94,7 @@ export interface OrderTreeDraft {
   readonly items: readonly OrderItemDraft[];
 }
 
-/** {@link OrderTreeDraft} 定下 id 之后的各行，外键都已填好；`Id` 是 id 的类型，本机写入用 RxDB 的 `UUID` */
+/** {@link OrderTreeDraft} 定下 id 之后的各行，外键都已填好；`Id` 是 id 的类型，本机写入用 AiaoRx 的 `UUID` */
 export interface OrderTreeRows<Id extends string = string> {
   readonly customer: { readonly id: Id; readonly name: string; readonly idCardId: Id };
   readonly idCard: { readonly id: Id; readonly code: string; readonly ownerId: Id };

@@ -1,4 +1,4 @@
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const storageMocks = vi.hoisted(() => ({
@@ -77,7 +77,7 @@ describe('sqlite-load.utils', () => {
         // 冻结后抛错即符合预期，守卫断言仍需成立
       }
 
-      expect(() => checkVFSConfig({ vfs: 'opfs' })).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig({ vfs: 'opfs' })).toThrow(AiaoRxAdapterSqliteError);
     });
   });
 
@@ -88,7 +88,7 @@ describe('sqlite-load.utils', () => {
 
     it('拒绝未知 VFS', () => {
       const options = { vfs: 'unknown' } as unknown as LoadModuleOptions;
-      expect(() => checkVFSConfig(options)).toThrow(RxDBAdapterSqliteError);
+      expect(() => checkVFSConfig(options)).toThrow(AiaoRxAdapterSqliteError);
       expect(() => checkVFSConfig(options)).toThrow('vfs unknown not found');
     });
 

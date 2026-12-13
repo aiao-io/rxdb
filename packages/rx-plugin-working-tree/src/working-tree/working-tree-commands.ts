@@ -15,8 +15,8 @@
  * 由框架决定那一格写进 signal、`useState` 还是 `shallowRef`。
  */
 
-import { RxDBError, type RxDB } from '@aiao/rx';
-// 只为把 `RxDB.versionManager` 那条 `declare module` 拉进本文件的程序里：形状声明在
+import { AiaoRxError, type AiaoRx } from '@aiao/rx';
+// 只为把 `AiaoRx.versionManager` 那条 `declare module` 拉进本文件的程序里：形状声明在
 // `@aiao/rx-plugin-history` 的 `plugin.ts`，靠「本包别处正好 import 过它」间接生效的话，
 // 那个别处哪天不 import 了，这里就会退化成 `any` 上的属性访问而没有任何一条用例会红。
 import type { VersionManager } from '@aiao/rx-plugin-history';
@@ -166,12 +166,12 @@ const createLatestOnlyPatch = (
  *
  * @param database - 宿主库
  * @returns 已挂载的工作树入口
- * @throws {@link RxDBError} 库上没有 `workingTree` 入口时抛出
+ * @throws {@link AiaoRxError} 库上没有 `workingTree` 入口时抛出
  *
  * @remarks
  * 类型这一层拦不住：`plugin.ts` 的 `declare module` 故意把 `workingTree` 声明成**非可选**，
- * 而模块增强是**全局**的——程序里任何一个包 import 过本插件，整个程序里的 `RxDB.workingTree`
- * 就都成了非可选，包括那些从没 `use(rxDBPluginWorkingTree)` 过的库；而入口真正挂上是在插件
+ * 而模块增强是**全局**的——程序里任何一个包 import 过本插件，整个程序里的 `AiaoRx.workingTree`
+ * 就都成了非可选，包括那些从没 `use(aiaoRxPluginWorkingTree)` 过的库；而入口真正挂上是在插件
  * **构造器**里（`plugin.ts` 的 `defineProperty`）。两件事错位的那段缝里，编译期一声不吭，
  * 运行时给出 `undefined`。
  *
@@ -183,13 +183,13 @@ const createLatestOnlyPatch = (
  * 与 `versionManager` 的「现取」形态不同步是有意的：那一个由历史插件在**连接纪元内**装卸，
  * 这一个从 `use()` 那一刻起就不再变（见 {@link WorkingTreeManager} 的类注释），取一次即可。
  */
-const assertWorkingTreeEntry = (database: RxDB): WorkingTreeManager => {
+const assertWorkingTreeEntry = (database: AiaoRx): WorkingTreeManager => {
   // 显式写出 `| undefined`：`declare module` 给的静态类型是非可选的，不放宽的话下面这句
   // 守卫会被 lint 判成恒真而删掉——把唯一拦得住它的那道检查删在「类型说它不可能」的理由上。
   const workingTree: WorkingTreeManager | undefined = database.workingTree;
   if (!workingTree) {
-    throw new RxDBError(
-      '这个数据库上没有 workingTree 入口：它由 use(rxDBPluginWorkingTree) 在插件构造时挂上。' +
+    throw new AiaoRxError(
+      '这个数据库上没有 workingTree 入口：它由 use(aiaoRxPluginWorkingTree) 在插件构造时挂上。' +
         '先装插件，再建工作树命令入口。'
     );
   }
@@ -227,7 +227,7 @@ const assertWorkingTreeEntry = (database: RxDB): WorkingTreeManager => {
  *
  * @public
  */
-export const createWorkingTreeCommands = (database: RxDB, patch: WorkingTreeStatePatch): WorkingTreeCommands => {
+export const createWorkingTreeCommands = (database: AiaoRx, patch: WorkingTreeStatePatch): WorkingTreeCommands => {
   const workingTree = assertWorkingTreeEntry(database);
   // 现取而不是构造时存一份：`versionManager` 由历史插件在**连接纪元内**用
   // `defineProperty` 装上、释放时删掉（见 `rx-plugin-history/src/plugin.ts`），

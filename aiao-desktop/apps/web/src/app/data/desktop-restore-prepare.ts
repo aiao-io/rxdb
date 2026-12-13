@@ -1,4 +1,4 @@
-import type { IRxDBAdapter, RxDB } from '@aiao/rx';
+import type { AiaoRx, IAiaoRxAdapter } from '@aiao/rx';
 import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 
 import { DesktopFile } from '../disk/desktop-file.entity';
@@ -15,8 +15,8 @@ import { SystemPreference } from './system-preference.entity';
 
 /** 校验后写入独立代际，读回数据库、目录和文件体；不切换活动工作区。 */
 export async function prepareDesktopGeneration(
-  database: RxDB,
-  found: IRxDBAdapter,
+  database: AiaoRx,
+  found: IAiaoRxAdapter,
   filesystem: StorageFilesystem,
   archive: Blob
 ): Promise<void> {

@@ -4,7 +4,7 @@
  * React 查询构建器组件库。
  *
  * @description
- * 提供可视化的 RxDB 查询条件构建组件，支持：
+ * 提供可视化的 AiaoRx 查询条件构建组件，支持：
  * - 从 EntityMetadata 自动解析字段
  * - 支持多种数据类型和操作符
  * - AND/OR 条件组合
@@ -20,7 +20,7 @@
  */
 
 // 主组件
-export { QueryBuilder, type QueryBuilderProps, type RxDBQueryOutput } from './query-builder/query-builder.js';
+export { QueryBuilder, type AiaoRxQueryOutput, type QueryBuilderProps } from './query-builder/query-builder.js';
 
 // 子组件（可单独使用）
 export { FieldSelector, type FieldSelectorProps } from './field-selector/field-selector.js';

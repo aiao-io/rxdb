@@ -1,5 +1,5 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { createSearchHandle, type SearchHandle, type SearchResult } from '@aiao/rx-plugin-search';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -59,31 +59,31 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
     return firstValueFrom(handle.results$);
   };
 
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let ctx: { boardId: UUID | null; restoring: boolean };
   let mainTaskIds: UUID[] = [];
   let isolationTaskIds: UUID[] = [];
 
-  const taskRepo = () => rxdb.entityManager.getRepository(Task);
+  const taskRepo = () => rx.entityManager.getRepository(Task);
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-search-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
-    await seedReleaseBoardDataset(rxdb);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
+    await seedReleaseBoardDataset(rx);
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
 
     const mainColumns = await readFirst(
-      rxdb.entityManager.getRepository(Column).find({ where: whereEq('boardId', RELEASE_BOARD_ID) })
+      rx.entityManager.getRepository(Column).find({ where: whereEq('boardId', RELEASE_BOARD_ID) })
     );
     const isolationColumns = await readFirst(
-      rxdb.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
+      rx.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
     );
     mainTaskIds = (
       await readFirst(
@@ -101,7 +101,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('AC#1 / #7：只返回当前板命中，异板高排位命中不挤空；本地分页无遗漏无重复', async () => {
@@ -112,7 +112,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
       ...mainTaskIds.slice(0, 6).map((id, index) => hit(id, 100 + index))
     ];
     const { upstream } = stubUpstream(hits);
-    const source = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 });
+    const source = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 });
     const handle = source.search('同步');
 
     const first = await settledResults(handle);
@@ -135,7 +135,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
     ctx.boardId = RELEASE_BOARD_ID;
     const ghostId = 'e0000000-0000-4000-8000-999999999999';
     const { upstream } = stubUpstream([hit(ghostId, 1), hit(mainTaskIds[0], 10)]);
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('x');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('x');
     const results = await settledResults(handle);
     expect(results.map(r => r.id)).toEqual([mainTaskIds[0]]);
     handle.destroy();
@@ -144,7 +144,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   it('AC#3：上游完成后无匹配才显示 empty；空输入回到 idle 不报空结果错误', async () => {
     ctx.boardId = RELEASE_BOARD_ID;
     const { upstream } = stubUpstream([]);
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('zzzz');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('zzzz');
     await firstValueFrom(
       handle.state$.pipe(
         filter(s => s !== 'loading' && s !== 'idle'),
@@ -153,7 +153,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
     );
     expect(await firstValueFrom(handle.state$)).toBe('empty');
 
-    const idleHandle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('');
+    const idleHandle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('');
     expect(await firstValueFrom(idleHandle.state$)).toBe('idle');
     idleHandle.destroy();
     handle.destroy();
@@ -162,7 +162,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   it('AC#5：查询执行失败显示错误与重试，不伪装为无匹配', async () => {
     ctx.boardId = RELEASE_BOARD_ID;
     const { upstream } = stubUpstream([], { fail: true });
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('同步');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('同步');
     await firstValueFrom(
       handle.state$.pipe(
         filter(s => s === 'error'),
@@ -177,7 +177,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   it('AC#8：切板立即丢弃旧查询——上游未返回时切板，迟到结果不回填', async () => {
     ctx.boardId = RELEASE_BOARD_ID;
     const { upstream } = stubUpstream([hit(mainTaskIds[0], 1)], { delayMs: 120 });
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('同步');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('同步');
     // 查询未返回时切到隔离板
     await new Promise(resolve => setTimeout(resolve, 30));
     ctx.boardId = ISOLATION_BOARD_ID;
@@ -190,13 +190,13 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   it('AC#6：任务 / 列数据变更触发重查（事件订阅直通 pipeline）', async () => {
     ctx.boardId = RELEASE_BOARD_ID;
     const { upstream, calls } = stubUpstream([hit(mainTaskIds[0], 1)]);
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('同步');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('同步');
     await settledResults(handle);
     const before = calls();
 
     // 建任务触发事件 → 变更绕过防抖直通重查
     const column = (
-      await readFirst(rxdb.entityManager.getRepository(Column).find({ where: whereEq('boardId', RELEASE_BOARD_ID) }))
+      await readFirst(rx.entityManager.getRepository(Column).find({ where: whereEq('boardId', RELEASE_BOARD_ID) }))
     )[0];
     await domain.createTask({ columnId: column.id, title: '同步新任务' });
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -207,7 +207,7 @@ describe('BoardSearchSource 板级搜索源（US-538）', () => {
   it('无当前板时结果为空且不发起上游检索', async () => {
     ctx.boardId = null;
     const { upstream, calls } = stubUpstream([hit('x', 1)]);
-    const handle = new BoardSearchSource(rxdb, () => ctx, upstream, { debounceMs: 0 }).search('同步');
+    const handle = new BoardSearchSource(rx, () => ctx, upstream, { debounceMs: 0 }).search('同步');
     const results = await settledResults(handle);
     expect(results).toHaveLength(0);
     expect(calls()).toBe(0);

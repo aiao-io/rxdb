@@ -4,8 +4,8 @@ import {
   getEntityMetadata,
   getEntityPermission,
   SyncType,
-  type RxDB,
-  type RxDBIdentity
+  type AiaoRx,
+  type AiaoRxIdentity
 } from '@aiao/rx';
 import {
   TEAM_GRANTS_ADAPTER,
@@ -22,15 +22,15 @@ import { createTeamDatabase } from './team-database';
 /** 一个团队任务场景的作用域：用户是 UUID，团队与应用是不含冒号的短标识。 */
 const scope: TeamScope = { userId: '0191b2c4-7f3a-7c1e-9d4b-2a6f8e1c5b30', teamId: 'team-north', appId: 'assets' };
 /** 协作包交给工厂的身份：后端取自全局会话，主体是作用域里的用户（ADMIN-US-222）。 */
-const identityOf = (given: TeamScope): RxDBIdentity => ({
+const identityOf = (given: TeamScope): AiaoRxIdentity => ({
   scope: 'https://project.supabase.co',
   subject: given.userId
 });
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 /** 创建团队库并登记，用例结束统一销毁。 */
-function create(given: TeamScope = scope): RxDB {
+function create(given: TeamScope = scope): AiaoRx {
   const database = createTeamDatabase(given, identityOf(given));
   opened.push(database);
   return database;

@@ -2,13 +2,13 @@
  * PGlite 适配器测试工具集
  *
  * 提供给适配器消费者（应用 e2e、第三方测试）复用的辅助函数：
- * 数据库命名、表/触发器清理、Entity Class 克隆（避免多 RxDB 实例注册冲突）。
+ * 数据库命名、表/触发器清理、Entity Class 克隆（避免多 AiaoRx 实例注册冲突）。
  *
  * @packageDocumentation
  */
 
 import { ACTIVE_BRANCH_KEY, MAIN_BRANCH_ID, WorktreeTableSet } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 import remove_all_triggers_sql from './table/remove_trigger_sql.js';
 import { generateBranchTriggerSql } from './version/switch_branch.js';
 
@@ -138,9 +138,9 @@ export const dumpPGliteUserTables = async (adapter: unknown): Promise<Uint8Array
  * 用于测试 setup/teardown 之间快速重置数据库，避免重建 PGlite 实例的开销。
  *
  * 步骤：
- * 1. 清空 RxDB EntityManager 缓存，删掉可写检出位的表集（整个 schema）
+ * 1. 清空 AiaoRx EntityManager 缓存，删掉可写检出位的表集（整个 schema）
  * 2. DROP 所有版本分支 trigger
- * 3. TRUNCATE `public` / `rxdb` schema 下的全部表（CASCADE）
+ * 3. TRUNCATE `public` / `rx` schema 下的全部表（CASCADE）
  * 4. 重新插入默认 `main` 分支记录
  * 5. 按系统能力贡献补回各插件的初始行（没装插件时为空）
  * 6. 重新装配 `main` 分支的 trigger
@@ -148,10 +148,10 @@ export const dumpPGliteUserTables = async (adapter: unknown): Promise<Uint8Array
  * @param adapter - 待清理的适配器实例
  * @public
  */
-export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
-  adapter.rxdb.entityManager.cleanAllCache();
+export const cleanup_db = async (adapter: AiaoRxAdapterPGlite): Promise<void> => {
+  adapter.rx.entityManager.cleanAllCache();
 
-  // 可写检出位的表集（US-314 B1.3）不在建库形态里，连 schema 一起删：下面的 TRUNCATE 只管 `public` / `rxdb`，
+  // 可写检出位的表集（US-314 B1.3）不在建库形态里，连 schema 一起删：下面的 TRUNCATE 只管 `public` / `rx`，
   // 留着它们的话，下一条用例再建同名表集就撞「已存在」。
   const shadowSchemas = await adapter.internalQuery(`SELECT nspname FROM pg_namespace WHERE nspname LIKE '%$wt\\_%'`);
   for (const row of shadowSchemas.rows) {
@@ -191,7 +191,7 @@ export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
 
   // TRUNCATE 连工作树/提交侧的单例与 main 的伴生行一起清掉了，这里把它们补回来。
   //
-  // 「新库形态」不是本文件定义的，是 `RxDB.createTables()` 定义的：main 分支行**加上**每个
+  // 「新库形态」不是本文件定义的，是 `AiaoRx.createTables()` 定义的：main 分支行**加上**每个
   // 系统能力贡献的初始行。上一条 INSERT 补的是前半截，这一段补后半截——回头调**同一个**
   // `createInitialRows`，于是行的内容始终只有贡献方一个定义处，本文件不必知道有哪些行。
   //
@@ -203,8 +203,8 @@ export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
   // 位置卡在触发器重装**之前**且不可下移：此刻触发器还没挂回去，这批行不会被记成变更；
   // `transaction(..., false)` 的 `false` 再挡住变更日志。两道缺任何一道，清理动作自己就会
   // 在下一个用例的 undo 栈里留下一格。
-  const initialRows = adapter.rxdb.systemContributions.flatMap(contribution =>
-    contribution.createInitialRows(adapter.rxdb.entityManager, { branchIds: [MAIN_BRANCH_ID] })
+  const initialRows = adapter.rx.systemContributions.flatMap(contribution =>
+    contribution.createInitialRows(adapter.rx.entityManager, { branchIds: [MAIN_BRANCH_ID] })
   );
   if (initialRows.length > 0) {
     await adapter.transaction(tx => tx.saveMany(initialRows), false);
@@ -212,18 +212,18 @@ export const cleanup_db = async (adapter: RxDBAdapterPGlite): Promise<void> => {
 
   // 只重挂触发器，不再顺带跑 switch 的那条分支激活 UPDATE：上一行的 INSERT 已经把
   // main 置为 activated=TRUE，那条 UPDATE 在取值上是空操作，却会触发行级 NOTIFY，
-  // 异步派发成裸 RxDBBranch UPDATE 事件污染下一个用例的监听窗口。
+  // 异步派发成裸 AiaoRxBranch UPDATE 事件污染下一个用例的监听窗口。
   const sql = generateBranchTriggerSql(adapter, WorktreeTableSet.MAIN, MAIN_BRANCH_ID);
   const triggerStatements = sql.split('---STATEMENT_SEPARATOR---').filter((s: string) => s.trim());
   for (const stmt of triggerStatements) {
     await adapter.query(stmt.trim());
   }
 
-  adapter.rxdb.entityManager.cleanAllCache();
+  adapter.rx.entityManager.cleanAllCache();
 };
 
 /**
- * 克隆 Entity Class 数组，避免多 RxDB 实例注册同一组实体类时互相干扰。
+ * 克隆 Entity Class 数组，避免多 AiaoRx 实例注册同一组实体类时互相干扰。
  *
  * @remarks
  * **是核心 `@aiao/rx/testing` 那一份的转出口，不是第二份实现。** 本包与

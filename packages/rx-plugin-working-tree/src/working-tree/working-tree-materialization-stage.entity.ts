@@ -81,7 +81,7 @@ export class WorkingTreeMaterializationStage {
    * 被物化的目标分支 id
    *
    * @remarks
-   * 不声明成 `RxDBBranch` 关系：attempt 是 switch 过程中的临时物，目标分支被删时这批 attempt
+   * 不声明成 `AiaoRxBranch` 关系：attempt 是 switch 过程中的临时物，目标分支被删时这批 attempt
    * 应当整体丢弃重来，而不是靠外键级联把半份快照留成「看起来还能用」的状态。
    */
   targetBranchId!: string;

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { of } from 'rxjs';
@@ -39,7 +39,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
 }));
 
 /**
- * 真实实体的构造函数走装饰器代理，没初始化 RxDB 就抛 `need init rxdb`。
+ * 真实实体的构造函数走装饰器代理，没初始化 AiaoRx 就抛 `need init rx`。
  * 本文件测的是 store **发了哪些查询、写了什么**，不是实体装配，所以换成同形状的替身。
  * 替身不声明 `sortOrder` 字段：页面若赋了它，`Object.keys` 里就会出现。
  */
@@ -81,7 +81,7 @@ const rowsFor = (options: QueryOptions): SortableMenuSimple[] => {
 };
 
 const mutations = vi.fn((): Promise<void> => Promise.resolve());
-const rxdb = { entityManager: { mutations } } as unknown as RxDB;
+const rx = { entityManager: { mutations } } as unknown as AiaoRx;
 
 /**
  * 构造一个"够用"的 SortableMenuSimple 替身。
@@ -130,7 +130,7 @@ describe('useTreeMenuStore', () => {
     const first = makeMenu('first', null, 'a1');
     const child2 = makeMenu('child2', 'second', 'a8');
     const child1 = makeMenu('child1', 'second', 'a2');
-    const { result } = renderHook(() => useTreeMenuStore([second, first, child2, child1], rxdb));
+    const { result } = renderHook(() => useTreeMenuStore([second, first, child2, child1], rx));
 
     act(() => result.current.expandAll());
 
@@ -140,7 +140,7 @@ describe('useTreeMenuStore', () => {
   it('查询不传 orderBy', async () => {
     const root = makeMenu('root', null, 'a0');
     dbRows = [makeMenu('child', 'root', 'a0')];
-    const { result } = renderHook(() => useTreeMenuStore([root], rxdb));
+    const { result } = renderHook(() => useTreeMenuStore([root], rx));
 
     // 打开删除对话框读一次直接子节点，提升子节点再读一次整组：两种查询都不带显式排序
     await act(async () => {
@@ -164,7 +164,7 @@ describe('useTreeMenuStore', () => {
     const child = makeTrackedMenu('child', 'root');
     const grandchild = makeTrackedMenu('grandchild', 'child');
     dbRows = [child, grandchild];
-    const { result } = renderHook(() => useTreeMenuStore([root, child, grandchild], rxdb));
+    const { result } = renderHook(() => useTreeMenuStore([root, child, grandchild], rx));
 
     await act(async () => {
       await result.current.deleteMenu(root);
@@ -180,7 +180,7 @@ describe('useTreeMenuStore', () => {
   describe('deleteMenu', () => {
     it('库里没有子节点：直接删除，不弹对话框', async () => {
       const leaf = makeMenu('leaf', null, 'a0');
-      const { result } = renderHook(() => useTreeMenuStore([leaf], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([leaf], rx));
 
       await act(async () => {
         await result.current.deleteMenu(leaf);
@@ -194,7 +194,7 @@ describe('useTreeMenuStore', () => {
       const parent = makeMenu('p', null, 'a0');
       // 页面入参里没有子节点（比如还没加载到），库里有
       dbRows = [makeMenu('c1', 'p', 'a0')];
-      const { result } = renderHook(() => useTreeMenuStore([parent], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([parent], rx));
 
       await act(async () => {
         await result.current.deleteMenu(parent);
@@ -208,7 +208,7 @@ describe('useTreeMenuStore', () => {
     it('删除失败时调用方能观察到错误，而不是被吞成悬空 Promise', async () => {
       const remove = vi.fn(() => Promise.reject(new Error('远端拒绝删除')));
       const leaf = makeMenu('leaf', null, 'a0', remove);
-      const { result } = renderHook(() => useTreeMenuStore([leaf], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([leaf], rx));
 
       await act(async () => {
         await result.current.deleteMenu(leaf);
@@ -227,7 +227,7 @@ describe('useTreeMenuStore', () => {
           })
       );
       const leaf = makeMenu('leaf', null, 'a0', remove);
-      const { result } = renderHook(() => useTreeMenuStore([leaf], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([leaf], rx));
 
       let settled = false;
       let pending: Promise<void> = Promise.resolve();
@@ -256,7 +256,7 @@ describe('useTreeMenuStore', () => {
       const c2 = makeMenu('c2', 'p', 'a1');
       // 页面入参里只有 parent（子节点未加载），库里有 c1、c2
       dbRows = [c1, c2];
-      const { result } = renderHook(() => useTreeMenuStore([grand, parent], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([grand, parent], rx));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -283,7 +283,7 @@ describe('useTreeMenuStore', () => {
       const child = makeMenu('c1', 'p', 'a0');
       dbRows = [child];
       mutations.mockRejectedValueOnce(new Error('事务回滚'));
-      const { result } = renderHook(() => useTreeMenuStore([parent], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([parent], rx));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -303,7 +303,7 @@ describe('useTreeMenuStore', () => {
     const root = makeMenu('root', null, 'a0', () => Promise.reject(new Error('被外键拦下')));
     const child = makeMenu('child', 'root', 'a0');
     dbRows = [child];
-    const { result } = renderHook(() => useTreeMenuStore([root, child], rxdb));
+    const { result } = renderHook(() => useTreeMenuStore([root, child], rx));
     await act(async () => {
       await result.current.deleteMenu(root);
     });
@@ -319,7 +319,7 @@ describe('useTreeMenuStore', () => {
   describe('新建', () => {
     it('addRoot 只赋业务字段，不带 sortOrder，不读同级', async () => {
       const existing = makeMenu('a', null, 'a0');
-      const { result } = renderHook(() => useTreeMenuStore([existing], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([existing], rx));
 
       await act(async () => {
         expect(await result.current.addRoot('新根')).toBe(true);
@@ -335,7 +335,7 @@ describe('useTreeMenuStore', () => {
     it('addChild 带 parentId、不带 sortOrder，不读同级', async () => {
       const parent = makeMenu('p', null, 'a0');
       const sibling = makeMenu('c1', 'p', 'a5');
-      const { result } = renderHook(() => useTreeMenuStore([parent, sibling], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([parent, sibling], rx));
 
       await act(async () => {
         expect(await result.current.addChild(parent, '新子菜单')).toBe(true);
@@ -351,7 +351,7 @@ describe('useTreeMenuStore', () => {
     it('addRoot / addChild 保存失败：写入「新建失败」且不抛出，页面状态不被推进', async () => {
       const parent = makeMenu('p', null, 'a0');
       vi.spyOn(SortableMenuSimple.prototype, 'save').mockRejectedValue(new Error('唯一索引冲突'));
-      const { result } = renderHook(() => useTreeMenuStore([parent], rxdb));
+      const { result } = renderHook(() => useTreeMenuStore([parent], rx));
 
       await act(async () => {
         expect(await result.current.addRoot('重名')).toBe(false);
@@ -368,7 +368,7 @@ describe('useTreeMenuStore', () => {
   });
 
   it('重命名失败：runWrite 把失败写入「重命名失败」，返回未成功', async () => {
-    const { result } = renderHook(() => useTreeMenuStore([], rxdb));
+    const { result } = renderHook(() => useTreeMenuStore([], rx));
 
     let outcome: Awaited<ReturnType<typeof result.current.runWrite<boolean>>> | undefined;
     await act(async () => {
@@ -387,7 +387,7 @@ describe('useTreeMenuStore', () => {
     const target = makeMenu('target', 'nested', 'a0');
     target.title = 'Target Menu';
     const menus = [root, nested, target];
-    const { result } = renderHook(() => useTreeMenuStore(menus, rxdb));
+    const { result } = renderHook(() => useTreeMenuStore(menus, rx));
     act(() => result.current.collapseAll());
 
     act(() => result.current.setSearchKeyword('target'));
@@ -409,7 +409,7 @@ describe('useTreeMenuStore', () => {
       const parent = makeMenu('p', null, 'a0');
       const child = makeMenu('c', 'p', 'a0');
 
-      const { result, rerender } = renderHook(({ menus }) => useTreeMenuStore(menus, rxdb), {
+      const { result, rerender } = renderHook(({ menus }) => useTreeMenuStore(menus, rx), {
         initialProps: { menus: [] as SortableMenuSimple[] }
       });
       expect(result.current.treeNodes).toHaveLength(0);
@@ -424,7 +424,7 @@ describe('useTreeMenuStore', () => {
       const child = makeMenu('c', 'p', 'a0');
       const later = makeMenu('later', null, 'a1');
 
-      const { result, rerender } = renderHook(({ menus }) => useTreeMenuStore(menus, rxdb), {
+      const { result, rerender } = renderHook(({ menus }) => useTreeMenuStore(menus, rx), {
         initialProps: { menus: [] as SortableMenuSimple[] }
       });
       rerender({ menus: [parent, child] });

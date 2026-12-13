@@ -31,7 +31,7 @@ import type { DiskPath } from './disk-path';
   ]
 })
 export class DesktopFile extends TreeAdjacencyListEntityBase {
-  /* 一律用 declare：字段读写由 RxDB 的实体代理接管，写成 `x!: T` 会在类字段语义下盖掉代理。 */
+  /* 一律用 declare：字段读写由 AiaoRx 的实体代理接管，写成 `x!: T` 会在类字段语义下盖掉代理。 */
   declare name: string;
   declare type: 'file' | 'folder';
   declare size: number;

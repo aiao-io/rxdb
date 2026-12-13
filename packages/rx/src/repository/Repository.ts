@@ -1,4 +1,6 @@
 import { combineLatest, firstValueFrom, map, Observable, shareReplay, switchMap, tap } from 'rxjs';
+import { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError, AiaoRxReadOnlyError } from '../AiaoRxError.js';
 import type {
   WorkingTreeWritePreconditionCheck,
   WorkingTreeWritePreconditions
@@ -20,11 +22,9 @@ import {
   planWritePreconditions,
   preconditionedWriteOf
 } from '../entity/write-preconditions-guard.js';
-import type { RawQueryResult, RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap, RawQueryResult } from '../rx-adapter.js';
 import { REMOTE_ENTITY_INVALIDATED_EVENT, RemoteEntityInvalidatedEvent } from '../rx-events.js';
 import { getEntityMetadata, getEntityStatus, tryGetEntityStatus } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
 import { SORT_ORDER_FIELD, type ReorderTarget } from '../sortable/sortable.interface.js';
 import {
@@ -107,9 +107,9 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * 引擎实现在 `@aiao/rx-plugin-querycache` 里（US-025 B1），这里只认
    * {@link QueryCacheSession} 这个接口 —— 核心不再进读路径那 1,541 行的依赖图。
    *
-   * **首次订阅 `primary$` 时才建**，构造期不建：`VersionManager` 在 `new RxDB()` 里就会把
-   * 系统树实体 `RxDBBranch` 的仓储构造出来，而插件要到 `connect()` 才安装。构造期取引擎
-   * 等于让「库级 sync 声明 QueryCache」的配置在 `new RxDB()` 当场炸掉 —— 连装了插件的用法
+   * **首次订阅 `primary$` 时才建**，构造期不建：`VersionManager` 在 `new AiaoRx()` 里就会把
+   * 系统树实体 `AiaoRxBranch` 的仓储构造出来，而插件要到 `connect()` 才安装。构造期取引擎
+   * 等于让「库级 sync 声明 QueryCache」的配置在 `new AiaoRx()` 当场炸掉 —— 连装了插件的用法
    * 也一起炸，而且盖住了本该由 `init()` 报出的「树实体不支持 QueryCache」。
    */
   #queryCacheSession: QueryCacheSession<T> | undefined;
@@ -180,7 +180,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   protected readonly queryManager!: QueryManager<T>;
 
   /**
-   * 本实例对该实体的生效同步配置（经 `rxdb.entitySync.resolve` 解析）
+   * 本实例对该实体的生效同步配置（经 `rx.entitySync.resolve` 解析）
    *
    * @remarks
    * 只读：被 `syncOverrides` 覆盖的实体拿到的是实例冻结的快照，运行时改它的字段会抛 `TypeError`。
@@ -188,24 +188,24 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    */
   readonly sync!: SyncOptions;
 
-  constructor(rxdb: RxDB, EntityType: T) {
-    super(rxdb, EntityType);
-    // 初始化 local$ 和 remote$（必须在 super() 之后，因为需要 this.rxdb）
-    // 带引用计数的缓存：订阅归零即释放，否则这层缓存会把 `rxdb.localAdapter$` 的引用计数
+  constructor(rx: AiaoRx, EntityType: T) {
+    super(rx, EntityType);
+    // 初始化 local$ 和 remote$（必须在 super() 之后，因为需要 this.rx）
+    // 带引用计数的缓存：订阅归零即释放，否则这层缓存会把 `rx.localAdapter$` 的引用计数
     // 永久钉在 1 以上，使上游的适配器缓存永远不会释放 —— 断连重连后仓储仍打向已断开的旧适配器。
     // 适配器侧的 `getRepository()` 按 EntityType 缓存，重新求值不会新建仓储实例。
-    this.local$ = this.rxdb.localAdapter$.pipe(
+    this.local$ = this.rx.localAdapter$.pipe(
       map(adapter => adapter.getRepository<T, RT>(this.EntityType)),
       shareReplay({ bufferSize: 1, refCount: true })
     );
-    this.remote$ = this.rxdb.remoteAdapter$.pipe(
+    this.remote$ = this.rx.remoteAdapter$.pipe(
       map(adapter => adapter.getRepository(this.EntityType)),
       shareReplay({ bufferSize: 1, refCount: true })
     );
     const metadata = getEntityMetadata(EntityType);
     // 生效配置只从实例解析器取：同一实体类在另一个实例里可能被覆盖成别的策略
-    const sync = rxdb.entitySync.resolve(EntityType);
-    if (!sync) throw new RxDBError(`Entity '${metadata.name}' has no effective sync config`);
+    const sync = rx.entitySync.resolve(EntityType);
+    if (!sync) throw new AiaoRxError(`Entity '${metadata.name}' has no effective sync config`);
     this.sync = sync;
     // QueryCache 不是「选 local 还是 remote 一侧」的问题：它的读是 metadata-diff + 增量 pull，
     // 写是 remote-then-local，两者都跨两侧。因此在 `selectPrimaryAdapterKind` 之前分流，
@@ -221,12 +221,12 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
           (this.remote$ as Observable<RT>)
         : (this.local$ as Observable<RT>);
     }
-    this.queryManager = new QueryManager<T>(rxdb, EntityType);
+    this.queryManager = new QueryManager<T>(rx, EntityType);
     // 只有 QueryCache 仓储挂这个监听器（US-023 D15）：版本化路径靠 changelog 拉取，
     // 没有「远端权威、本地只是投影」这层假设，重跑对它既无意义也无入口。
     // 把「不做事」做成结构性的 —— 不注册就不可能被触发，胜过在处理器里再判一次同步类型。
     if (this.#isQueryCache) {
-      this.rxdb.addEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, this.#onRemoteEntityInvalidated);
+      this.rx.addEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, this.#onRemoteEntityInvalidated);
     }
   }
 
@@ -252,7 +252,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   destroy() {
     this.#destroyed = true;
     if (this.#isQueryCache) {
-      this.rxdb.removeEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, this.#onRemoteEntityInvalidated);
+      this.rx.removeEventListener(REMOTE_ENTITY_INVALIDATED_EVENT, this.#onRemoteEntityInvalidated);
       this.#queryCachePrimary?.invalidateInflight();
       // 从未订阅过 `primary$` 的仓储没有会话，也就没有计时器要撤
       this.#queryCacheSession?.clear();
@@ -282,7 +282,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
       this.primary$.pipe(
         switchMap(repo => repo.find({ ...options, limit: 1 })),
         map(d => {
-          if (d.length === 0) throw new RxDBError(`Entity with id ${id} not found`);
+          if (d.length === 0) throw new AiaoRxError(`Entity with id ${id} not found`);
           return d[0];
         }),
         tap(entity => this._setLocal(entity))
@@ -323,7 +323,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
       this.primary$.pipe(
         switchMap(repo => repo.find({ ...normalized, limit: 1 })),
         map(d => {
-          if (d.length === 0) throw new RxDBError(`Entity not found for query: ${JSON.stringify(options.where)}`);
+          if (d.length === 0) throw new AiaoRxError(`Entity not found for query: ${JSON.stringify(options.where)}`);
           return d[0];
         }),
         tap(entity => this._setLocal(entity))
@@ -409,14 +409,14 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   findByCursor(options: FindByCursorOptions<T>): Observable<InstanceType<T>[]> {
     // 验证必需的参数
     if (!options.orderBy?.length) {
-      throw new RxDBError('orderBy is required for cursor-based pagination');
+      throw new AiaoRxError('orderBy is required for cursor-based pagination');
     }
     const lastOrderBy = options.orderBy[options.orderBy.length - 1];
     if (lastOrderBy.field !== 'id') {
-      throw new RxDBError('orderBy must end with id field for cursor-based pagination');
+      throw new AiaoRxError('orderBy must end with id field for cursor-based pagination');
     }
     if (options.before && options.after) {
-      throw new RxDBError('before and after cannot be used together in cursor-based pagination');
+      throw new AiaoRxError('before and after cannot be used together in cursor-based pagination');
     }
     assertPageBound('limit', options.limit);
     // limit 归一化只作用于本地副本，且必须在游标判定**之前**：原实现写在
@@ -459,7 +459,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   /**
    * 创建实体
    * @param entity 要创建的实体实例
-   * @throws {@link RxDBReadOnlyError} 只读实例（以 rejected Promise 给出）
+   * @throws {@link AiaoRxReadOnlyError} 只读实例（以 rejected Promise 给出）
    * @throws {@link PermissionDeniedError} 实体声明 `create: 'system'`；或 create 是规则形式、新行的作用域上没有所需权限
    *   （授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
    * @throws {@link WorktreeTableSetMismatchError} 实体不是在本实例此刻挂的那套表上建出的（以 rejected Promise 给出）
@@ -470,10 +470,10 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   async create(entity: InstanceType<T>, preconditions?: WorkingTreeWritePreconditions): Promise<InstanceType<T>> {
     // 判定在 `primary$` 之前：与主端选哪边无关，被拒时连适配器都不碰（US-027）
     this.#assertWritable('create');
-    assertMountedTableSet(this.rxdb, [entity]);
+    assertMountedTableSet(this.rx, [entity]);
     assertEntityOperationAllowed(this.EntityType, 'create');
     // 新行的作用域就在实例上，不用读库：与简写同一处、同样在碰适配器之前（US-029）
-    assertCreateRule(this.EntityType, entity, this.rxdb.grants);
+    assertCreateRule(this.EntityType, entity, this.rx.grants);
     const check = this.#planPreconditions(preconditions, given => [
       preconditionedWriteOf('create', entity, { ...entity }, given)
     ]);
@@ -494,7 +494,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * 更新实体
    * @param entity 要更新的实体实例
    * @param patch 部分更新数据
-   * @throws {@link RxDBReadOnlyError} 只读实例（以 rejected Promise 给出）
+   * @throws {@link AiaoRxReadOnlyError} 只读实例（以 rejected Promise 给出）
    * @throws {@link PermissionDeniedError} 实体声明 `update: 'system'`；或 update 是规则形式、持久化前像或写后的作用域上
    *   没有所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
    * @throws {@link SortOrderError} 手动排序键不合法；改分组字段落在 remote-only / QueryCache 主端
@@ -518,7 +518,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     preconditions?: WorkingTreeWritePreconditions
   ): Promise<InstanceType<T>> {
     this.#assertWritable('update');
-    assertMountedTableSet(this.rxdb, [entity]);
+    assertMountedTableSet(this.rx, [entity]);
     assertEntityOperationAllowed(this.EntityType, 'update');
     const check = this.#planPreconditions(preconditions, given => [
       preconditionedWriteOf('update', entity, { ...patch }, given)
@@ -543,7 +543,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   /**
    * 删除实体
    * @param entity 要删除的实体实例
-   * @throws {@link RxDBReadOnlyError} 只读实例（以 rejected Promise 给出）
+   * @throws {@link AiaoRxReadOnlyError} 只读实例（以 rejected Promise 给出）
    * @throws {@link PermissionDeniedError} 实体声明 `delete: 'system'`；或 delete 是规则形式、持久化前像的作用域上没有
    *   所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
    * @throws {@link WorktreeTableSetMismatchError} 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
@@ -553,7 +553,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    */
   async remove(entity: InstanceType<T>, preconditions?: WorkingTreeWritePreconditions): Promise<InstanceType<T>> {
     this.#assertWritable('delete');
-    assertMountedTableSet(this.rxdb, [entity]);
+    assertMountedTableSet(this.rx, [entity]);
     assertEntityOperationAllowed(this.EntityType, 'delete');
     const check = this.#planPreconditions(preconditions, given => [preconditionedWriteOf('delete', entity, {}, given)]);
     if (check || hasPermissionRule(this.EntityType, 'delete')) return this.#removeGuarded(entity, check);
@@ -579,7 +579,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    */
   writeMutations?<M extends EntityType>(
     executor: TransactionExecutor,
-    mutations: RxDBMutationsMap<M>,
+    mutations: AiaoRxMutationsMap<M>,
     next: () => Promise<InstanceType<M>[]>
   ): Promise<InstanceType<M>[]>;
 
@@ -591,7 +591,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    *   （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。
    *   两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝）
    * @returns 移动后的实体；已在目标位置时原样返回、零写
-   * @throws {@link RxDBReadOnlyError} 只读实例，在开事务前抛出
+   * @throws {@link AiaoRxReadOnlyError} 只读实例，在开事务前抛出
    * @throws {@link PermissionDeniedError} 实体声明 `update: 'system'`，在开事务前抛出；或 update 是规则形式、要移动的行
    *   移动前后的作用域上没有所需权限（US-029），在事务里算出落点之后、写入之前抛出
    * @throws {@link SortOrderError} 见 {@link SortOrderErrorReason}（邻居已不在 `expectedGroup` 为 `'staleTarget'`）；
@@ -604,7 +604,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    *
    * @example
    * ```typescript
-   * const repository = rxdb.entityManager.getRepository(Category);
+   * const repository = rx.entityManager.getRepository(Category);
    * await repository.reorder(movedId, { prevId: aboveId, nextId: belowId });
    * await repository.reorder(movedId, { group: {} }); // 整表排序：移到末尾
    * await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：移到「已完成」组末尾
@@ -622,7 +622,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     const adapter = await this.#manualOrderAdapter('重排');
     const entity = await adapter.transaction(executor =>
       reorderRow(executor.getRepository(this.EntityType), metadata, id, target, (moving, placement) =>
-        assertReorderRule(this.EntityType, moving, placement, this.rxdb.grants)
+        assertReorderRule(this.EntityType, moving, placement, this.rx.grants)
       )
     );
     this._setLocal(entity);
@@ -636,9 +636,9 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * @param params 绑定参数
    */
   protected async rawQuery(sql: string, params?: unknown[]): Promise<RawQueryResult> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     if (!adapter.rawQuery) {
-      throw new RxDBError('rawQuery is not supported by the current adapter');
+      throw new AiaoRxError('rawQuery is not supported by the current adapter');
     }
     return adapter.rawQuery(sql, params);
   }
@@ -677,7 +677,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   readonly #onRemoteEntityInvalidated = (event: RemoteEntityInvalidatedEvent): void => {
     // 未注册的实体名是无操作，不抛（US-023 D9）：上报方是宿主的推送通道，
     // 它认识的实体名集合本来就可能宽于本地注册的那一份。
-    const entityType = this.rxdb.schemaManager.getEntityType(event.entity, event.namespace);
+    const entityType = this.rx.schemaManager.getEntityType(event.entity, event.namespace);
     if (entityType === undefined || !this.queryManager.hasDependency(entityType)) {
       return;
     }
@@ -689,7 +689,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
 
   /** 只读实例上的公开写入口一律拒绝（US-313）；判定在写权限之前，与实体声明的权限无关。 */
   #assertWritable(operation: string): void {
-    if (this.rxdb.readOnly) throw new RxDBReadOnlyError(operation, getEntityMetadata(this.EntityType).name);
+    if (this.rx.readOnly) throw new AiaoRxReadOnlyError(operation, getEntityMetadata(this.EntityType).name);
   }
 
   /**
@@ -723,13 +723,13 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * @param namespace - 实体命名空间，出站队列按它取行
    * @param entityName - 元数据里的实体名（打包压缩后 `EntityType.name` 不可靠）
    * @param sync - 已收窄到 QueryCache 的同步配置
-   * @throws {@link RxDBMissingPluginError} 引擎槽或出站队列槽是空的
+   * @throws {@link AiaoRxMissingPluginError} 引擎槽或出站队列槽是空的
    *
    * @remarks
    * 这是 `connect()` 启动护栏之外的第二道：仓储是惰性建的，而插件可以在连上之后随
    * 作用域释放被卸掉，那时启动护栏早就过去了。两处共用一份消息构造。
    *
-   * 只在**首次订阅**时调用，构造期不调：`new RxDB()` 会为系统树实体 `RxDBBranch` 建仓储，
+   * 只在**首次订阅**时调用，构造期不调：`new AiaoRx()` 会为系统树实体 `AiaoRxBranch` 建仓储，
    * 而插件到 `connect()` 才安装 —— 构造期取引擎必然误报。会话建好即缓存到字段，
    * 适配器流后续每次发射都复用同一份记忆（记忆活不过一次 `find` 就没有意义）。
    *
@@ -743,9 +743,9 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     const existing = this.#queryCacheSession;
     if (existing !== undefined) return existing;
 
-    const factory = this.rxdb.getQueryCacheEngine();
+    const factory = this.rx.getQueryCacheEngine();
     if (factory === undefined) throw missingQueryCacheEngineError(entityName);
-    const outbox = this.rxdb.getQueryCacheOutbox();
+    const outbox = this.rx.getQueryCacheOutbox();
     if (outbox === undefined) throw missingQueryCacheOutboxError(entityName);
 
     const session = factory.createSession<T>({
@@ -753,8 +753,8 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
       entityName,
       localCacheFirst: sync.local.localCacheFirst === true,
       syncStaleTime: sync.local.syncStaleTime,
-      reachability: this.rxdb.reachability,
-      syncState: this.rxdb.syncState,
+      reachability: this.rx.reachability,
+      syncState: this.rx.syncState,
       pendingWriteIds: () => outbox.pendingWriteIds(namespace, entityName)
     });
     this.#queryCacheSession = session;
@@ -771,7 +771,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * 替身按适配器实例缓存：读引擎的同步记忆按适配器实例判断「有没有换」，每次发射都换一个新对象会让记忆被清空。
    */
   #guardQueryCacheRemote(remoteAdapter: object): object {
-    const identity = this.rxdb.config.identity;
+    const identity = this.rx.config.identity;
     if (identity === undefined) return remoteAdapter;
     if (this.#guardedRemote?.source === remoteAdapter) return this.#guardedRemote.guarded;
     const guarded = createIdentityGuardedQueryCacheRemote(
@@ -807,7 +807,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     entityName: string,
     sync: QueryCacheSyncOptions
   ): Observable<IRepository<T>> {
-    return combineLatest([this.rxdb.localAdapter$, this.rxdb.remoteAdapter$]).pipe(
+    return combineLatest([this.rx.localAdapter$, this.rx.remoteAdapter$]).pipe(
       map(([localAdapter, remoteAdapter]) => {
         const session = this.#resolveQueryCacheSession(namespace, entityName, sync);
         const primary = session.createPrimary(localAdapter, this.#guardQueryCacheRemote(remoteAdapter));
@@ -836,8 +836,8 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     const restore = snapshotSortOrders([entity]);
     try {
       const created = await adapter.transaction(async executor => {
-        assertMountedTableSet(this.rxdb, [entity]);
-        await assertWritePreconditionsIn(this.rxdb, executor, check);
+        assertMountedTableSet(this.rx, [entity]);
+        await assertWritePreconditionsIn(this.rx, executor, check);
         const repository = executor.getRepository(this.EntityType);
         await appendToGroupTails(repository, metadata, [{ row: entity, persisted: false }], []);
         return repository.create(entity);
@@ -865,10 +865,10 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     const adapter = await this.#manualOrderAdapter('改分组字段');
     const metadata = getEntityMetadata(this.EntityType);
     const updated = await adapter.transaction(async executor => {
-      assertMountedTableSet(this.rxdb, [entity]);
-      await assertWritePreconditionsIn(this.rxdb, executor, check);
+      assertMountedTableSet(this.rx, [entity]);
+      await assertWritePreconditionsIn(this.rx, executor, check);
       const repository = executor.getRepository(this.EntityType);
-      await assertUpdateRule(repository, this.EntityType, entity, patch, this.rxdb.grants);
+      await assertUpdateRule(repository, this.EntityType, entity, patch, this.rx.grants);
       const moving = regroupRow(metadata, entity, patch);
       await appendToGroupTails(repository, metadata, [moving], []);
       return updateKeepingEdits(repository, entity, { ...patch, [SORT_ORDER_FIELD]: moving.row.sortOrder });
@@ -889,12 +889,12 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     patch: Partial<InstanceType<T>>,
     check: WorkingTreeWritePreconditionCheck | undefined
   ): Promise<InstanceType<T>> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const updated = await adapter.transaction(async executor => {
-      assertMountedTableSet(this.rxdb, [entity]);
-      await assertWritePreconditionsIn(this.rxdb, executor, check);
+      assertMountedTableSet(this.rx, [entity]);
+      await assertWritePreconditionsIn(this.rx, executor, check);
       const repository = executor.getRepository(this.EntityType);
-      await assertUpdateRule(repository, this.EntityType, entity, patch, this.rxdb.grants);
+      await assertUpdateRule(repository, this.EntityType, entity, patch, this.rx.grants);
       return repository.update(entity, patch);
     });
     this._setLocal(updated);
@@ -906,12 +906,12 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     entity: InstanceType<T>,
     check: WorkingTreeWritePreconditionCheck | undefined
   ): Promise<InstanceType<T>> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     return adapter.transaction(async executor => {
-      assertMountedTableSet(this.rxdb, [entity]);
-      await assertWritePreconditionsIn(this.rxdb, executor, check);
+      assertMountedTableSet(this.rx, [entity]);
+      await assertWritePreconditionsIn(this.rx, executor, check);
       const repository = executor.getRepository(this.EntityType);
-      await assertDeleteRule(repository, this.EntityType, entity, this.rxdb.grants);
+      await assertDeleteRule(repository, this.EntityType, entity, this.rx.grants);
       return repository.remove(entity);
     });
   }
@@ -921,10 +921,10 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     entity: InstanceType<T>,
     check: WorkingTreeWritePreconditionCheck
   ): Promise<InstanceType<T>> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const created = await adapter.transaction(async executor => {
-      assertMountedTableSet(this.rxdb, [entity]);
-      await assertWritePreconditionsIn(this.rxdb, executor, check);
+      assertMountedTableSet(this.rx, [entity]);
+      await assertWritePreconditionsIn(this.rx, executor, check);
       return executor.getRepository(this.EntityType).create(entity);
     });
     this._setLocal(created);
@@ -934,7 +934,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   /**
    * 在碰适配器之前把前置条件定格（US-333）
    *
-   * @throws {@link RxDBError} 带了前置条件而主端是 remote-only 或 QueryCache：落库边界不在本地事务里，无从核对
+   * @throws {@link AiaoRxError} 带了前置条件而主端是 remote-only 或 QueryCache：落库边界不在本地事务里，无从核对
    */
   #planPreconditions(
     preconditions: WorkingTreeWritePreconditions | undefined,
@@ -942,7 +942,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
   ): WorkingTreeWritePreconditionCheck | undefined {
     const check = planWritePreconditions(preconditions, writesOf);
     if (check && (this.#isQueryCache || selectPrimaryAdapterKind(this.sync) === 'remote')) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `${getEntityMetadata(this.EntityType).name} 的主端不是本地版本化存储：写入前置条件只能在本地写事务里核对`
       );
     }
@@ -962,7 +962,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
         `${operation}只支持本地主适配器；remote-only / QueryCache 主端读不到完整序列`
       );
     }
-    return firstValueFrom(this.rxdb.localAdapter$);
+    return firstValueFrom(this.rx.localAdapter$);
   }
 }
 

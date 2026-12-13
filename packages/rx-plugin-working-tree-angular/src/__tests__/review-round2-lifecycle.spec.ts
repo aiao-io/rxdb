@@ -1,5 +1,5 @@
-import { RxDBError } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rx-angular';
+import { AiaoRxError } from '@aiao/rx';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import type { CommitResult, WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
 import {
   createWorkingTreeHookStubs,
@@ -49,7 +49,7 @@ const mount = () => {
   const stubs = createWorkingTreeHookStubs();
   TestBed.configureTestingModule({
     imports: [WorkingTreePanel],
-    providers: [provideZonelessChangeDetection(), provideRxDB(stubs.rxdb)]
+    providers: [provideZonelessChangeDetection(), provideAiaoRx(stubs.rx)]
   });
   const fixture = TestBed.createComponent(WorkingTreePanel);
   fixture.detectChanges();
@@ -79,10 +79,10 @@ describe('R2-07 Angular 注入、signal 与命令所有权', () => {
 
   it('缺插件在创建入口时显式报错，不伪造干净工作树', () => {
     const stubs = createWorkingTreeHookStubs();
-    Reflect.deleteProperty(stubs.rxdb, 'workingTree');
-    TestBed.configureTestingModule({ providers: [provideRxDB(stubs.rxdb)] });
+    Reflect.deleteProperty(stubs.rx, 'workingTree');
+    TestBed.configureTestingModule({ providers: [provideAiaoRx(stubs.rx)] });
 
-    expect(() => TestBed.runInInjectionContext(useWorkingTree)).toThrow(RxDBError);
+    expect(() => TestBed.runInInjectionContext(useWorkingTree)).toThrow(AiaoRxError);
     expect(stubs.workingTree.enable).not.toHaveBeenCalled();
     expect(stubs.workingTree.status).not.toHaveBeenCalled();
   });
@@ -172,9 +172,9 @@ describe('R2-07 Angular 注入、signal 与命令所有权', () => {
     const { fixture: parentFixture, workingTree: parentIO } = mount();
     const childStubs = createWorkingTreeHookStubs();
     const destroy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-    Object.defineProperty(childStubs.rxdb, 'destroy', { value: destroy });
+    Object.defineProperty(childStubs.rx, 'destroy', { value: destroy });
     const childInjector = createEnvironmentInjector(
-      [provideRxDB(childStubs.rxdb)],
+      [provideAiaoRx(childStubs.rx)],
       TestBed.inject(EnvironmentInjector)
     );
     const child = createComponent(WorkingTreePanel, { environmentInjector: childInjector });
@@ -216,7 +216,7 @@ describe('R2-07 Angular 注入、signal 与命令所有权', () => {
     fixture.destroy();
 
     const nextStubs = createWorkingTreeHookStubs();
-    const nextInjector = createEnvironmentInjector([provideRxDB(nextStubs.rxdb)], TestBed.inject(EnvironmentInjector));
+    const nextInjector = createEnvironmentInjector([provideAiaoRx(nextStubs.rx)], TestBed.inject(EnvironmentInjector));
     try {
       const nextTree = runInInjectionContext(nextInjector, useWorkingTree);
       nextStubs.workingTree.status.mockResolvedValue(branchStatus('next', 4));

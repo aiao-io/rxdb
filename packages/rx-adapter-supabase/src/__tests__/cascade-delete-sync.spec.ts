@@ -1,9 +1,9 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -25,9 +25,9 @@ class CascadeMenu extends EntityBase {
 }
 
 interface CascadeClient {
-  rxdb: RxDB;
-  local: RxDBAdapterWaSqlite;
-  remote: RxDBAdapterSupabase;
+  rx: AiaoRx;
+  local: AiaoRxAdapterWaSqlite;
+  remote: AiaoRxAdapterSupabase;
 }
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（US-224）', () => {
@@ -40,12 +40,12 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
   const newChildId = crypto.randomUUID();
   const mixedEntityIds = [mixedParentId, existingChildId, newChildId];
   const allEntityIds = [...entityIds, ...mixedEntityIds];
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   let clientA: CascadeClient;
   let clientB: CascadeClient;
 
   async function createClient(name: string): Promise<CascadeClient> {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `us224-${runId.replaceAll('-', '')}-${name}`,
       context: { userId: crypto.randomUUID() },
       entities: [CascadeMenu],
@@ -55,25 +55,25 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
         remote: { adapter: 'supabase' }
       }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
           wasmPath: asyncWasmPath
         })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
     return {
-      rxdb,
-      local: (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite,
-      remote: (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase
+      rx,
+      local: (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite,
+      remote: (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase
     };
   }
 
@@ -114,15 +114,15 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
   });
 
   it('A 只推父行删除后，B 与 A 都能拉取服务端生成的子行删除', async () => {
-    expect(clientA.rxdb.context.clientId).not.toBe(clientB.rxdb.context.clientId);
-    const parent = clientA.rxdb.entityManager.instantiate(CascadeMenu, {
+    expect(clientA.rx.context.clientId).not.toBe(clientB.rx.context.clientId);
+    const parent = clientA.rx.entityManager.instantiate(CascadeMenu, {
       id: parentId,
       title: 'cascade-parent',
       parentId: null
     });
     await parent.save();
     for (const childId of childIds) {
-      const child = clientA.rxdb.entityManager.instantiate(CascadeMenu, {
+      const child = clientA.rx.entityManager.instantiate(CascadeMenu, {
         id: childId,
         title: `cascade-child-${childId}`,
         parentId
@@ -130,57 +130,57 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
       await child.save();
     }
 
-    const initialPush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge');
+    const initialPush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge');
     expect(initialPush).toMatchObject({ pushed: 3, failed: 0 });
-    await clientB.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    await clientB.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(await localIds(clientB)).toEqual([...entityIds].sort());
 
     await parent.remove();
     expect(await localIds(clientA)).toEqual([...childIds].sort());
-    const deletePush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge');
+    const deletePush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge');
     expect(deletePush).toMatchObject({ originalCount: 1, pushed: 1, failed: 0 });
     expect(await localIds(clientA)).toEqual([...childIds].sort());
 
     const deletes = await remoteDeletes();
     expect(deletes).toHaveLength(3);
     expect(deletes.find(change => change.entityId === parentId)).toMatchObject({
-      clientId: clientA.rxdb.context.clientId
+      clientId: clientA.rx.context.clientId
     });
     expect(deletes.filter(change => childIds.includes(change.entityId))).toEqual(
       expect.arrayContaining(childIds.map(entityId => ({ entityId, clientId: null, localId: null })))
     );
 
-    const pullB = await clientB.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    const pullB = await clientB.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(pullB.applied).toBe(3);
     expect(await localIds(clientB)).toEqual([]);
 
-    const pullA = await clientA.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    const pullA = await clientA.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(pullA.applied).toBe(2);
     expect(await localIds(clientA)).toEqual([]);
-    const nextPush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge');
+    const nextPush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge');
     expect(nextPush).toMatchObject({ originalCount: 0, pushed: 0, failed: 0 });
     expect(await remoteDeletes()).toHaveLength(3);
   });
 
   it('同批新增和修改子行再删父行时，DELETE 排在源写入后且两端都不复活子行', async () => {
-    const parent = clientA.rxdb.entityManager.instantiate(CascadeMenu, {
+    const parent = clientA.rx.entityManager.instantiate(CascadeMenu, {
       id: mixedParentId,
       title: 'mixed-parent',
       parentId: null
     });
-    const existingChild = clientA.rxdb.entityManager.instantiate(CascadeMenu, {
+    const existingChild = clientA.rx.entityManager.instantiate(CascadeMenu, {
       id: existingChildId,
       title: 'mixed-existing-child',
       parentId: mixedParentId
     });
     await parent.save();
     await existingChild.save();
-    const initialPush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge');
+    const initialPush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge');
     expect(initialPush).toMatchObject({ pushed: 2, failed: 0 });
-    await clientB.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    await clientB.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(await localIds(clientB, mixedEntityIds)).toEqual([mixedParentId, existingChildId].sort());
 
-    const newChild = clientA.rxdb.entityManager.instantiate(CascadeMenu, {
+    const newChild = clientA.rx.entityManager.instantiate(CascadeMenu, {
       id: newChildId,
       title: 'mixed-new-child',
       parentId: mixedParentId
@@ -190,7 +190,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
     await existingChild.save();
     await parent.remove();
 
-    const mixedPush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge', {
+    const mixedPush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge', {
       includeRelated: false
     });
     expect(mixedPush).toMatchObject({ originalCount: 3, pushed: 3, failed: 0 });
@@ -217,11 +217,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 级联删除同步（U
     expect(deletedChildren).toHaveLength(2);
     expect(deletedChildren.every(change => change.clientId === null && change.localId === null)).toBe(true);
 
-    await clientB.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    await clientB.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(await localIds(clientB, mixedEntityIds)).toEqual([]);
-    await clientA.rxdb.syncManager.pullRepository('public', 'MenuLarge');
+    await clientA.rx.syncManager.pullRepository('public', 'MenuLarge');
     expect(await localIds(clientA, mixedEntityIds)).toEqual([]);
-    const nextPush = await clientA.rxdb.syncManager.pushRepository('public', 'MenuLarge');
+    const nextPush = await clientA.rx.syncManager.pushRepository('public', 'MenuLarge');
     expect(nextPush).toMatchObject({ originalCount: 0, pushed: 0, failed: 0 });
   });
 });

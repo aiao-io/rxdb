@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -37,7 +37,7 @@ describe('RouteLoadError', () => {
     const failure = new Error('held by another context');
     const db = { config: { sync: { local: { adapter: 'sqlite-wasm' } } }, connect: () => Promise.reject(failure) };
     renderWithFailingLoader(async () => {
-      await connectLocalAdapter(db as unknown as RxDB);
+      await connectLocalAdapter(db as unknown as AiaoRx);
       return null;
     });
 

@@ -1,11 +1,11 @@
 import {
+  AiaoRx,
+  AiaoRxUniqueViolationError,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBUniqueViolationError,
   type EntityType
 } from '@aiao/rx';
 import { buildDetailTabs, type EntityFormData, type FormFieldConfig, type FormValidationResult } from '@aiao/rx-model';
@@ -18,7 +18,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { EntityDetailComponent, type EntityDetailDialogData } from '../../entity-detail/entity-detail';
 import { EntityListComponent } from '../../entity-list/entity-list.component';
 import { QueryTableComponent } from '../../entity-table/query-table/query-table.component';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 
 // entity-detail 模板按 tab 类型导入 EntityListComponent（其模块图里有实体表格 → VTable），
 // 引擎打桩与其余表格 spec 同口径（真实组件代码照常执行）。
@@ -50,7 +50,7 @@ class DetailGroup extends EntityBase {
   declare dueAt: Date | null;
 }
 
-/** 一对多关系的另一端（注册进 RxDB 供关系元数据校验）。 */
+/** 一对多关系的另一端（注册进 AiaoRx 供关系元数据校验）。 */
 @Entity({
   name: 'DetailChild',
   namespace: 'test',
@@ -76,17 +76,17 @@ const FLUSH = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0)
  * 覆盖 create 模式草稿实体生命周期（内存草稿 → 校验拦截 → 保存才落库）、
  * DIALOG_DATA 语境（fixedFormData 只读合并、delegateSave、creationChain 循环创建阻断）、
  * 关系 tabs（buildDetailTabs / selectTab 校验 / buildFixedQuery）、
- * formSubmitted / formCancelled 输出。数据库走 {@link createInMemoryRxdb} 的真实
+ * formSubmitted / formCancelled 输出。数据库走 {@link createInMemoryAiaoRx} 的真实
  * entityManager → Repository → 内存适配器链路。
  */
 
 describe('EntityDetailComponent（真实组件）', () => {
-  let rxdb: RxDB;
-  let adapter: InMemoryRxDBAdapter;
+  let rx: AiaoRx;
+  let adapter: InMemoryAiaoRxAdapter;
   let closeSpy: ReturnType<typeof vi.fn>;
 
   beforeAll(async () => {
-    // 实体类的装饰器注册表是全局的：同一类只能绑定一个 RxDB 实例（resolveEntityManager 判据），
+    // 实体类的装饰器注册表是全局的：同一类只能绑定一个 AiaoRx 实例（resolveEntityManager 判据），
     // 因此整个文件共用一个实例，测试间经 adapter.resetData() 清业务数据。
     vi.stubGlobal(
       'BroadcastChannel',
@@ -106,14 +106,14 @@ describe('EntityDetailComponent（真实组件）', () => {
         }
       }
     );
-    rxdb = createInMemoryRxdb([
+    rx = createInMemoryAiaoRx([
       ...([Todo, Account, Invoice, Contract] as unknown as EntityType[]),
       DetailGroup,
       DetailChild
     ]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
     const { firstValueFrom } = await import('rxjs');
-    adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter;
+    adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
   });
 
   afterAll(async () => {
@@ -122,7 +122,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     // 「registered with multiple AiaoRX instances」。先让 TestBed 回收本文件末尾
     // 遗留的组件/订阅，再销毁数据库。
     TestBed.resetTestingModule();
-    await rxdb.destroy();
+    await rx.destroy();
   });
 
   beforeEach(() => {
@@ -145,7 +145,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        { provide: RxDB, useValue: rxdb },
+        { provide: AiaoRx, useValue: rx },
         { provide: DialogRef, useValue: { close: closeSpy } },
         { provide: DIALOG_DATA, useValue: data }
       ]
@@ -164,7 +164,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   function createWithRouteInputs(namespace: string, name: string, entityId: string) {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     const component = fixture.componentInstance;
@@ -176,7 +176,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     return { fixture, component };
   }
 
-  const repoOf = () => rxdb.entityManager.getRepository(DetailGroup as unknown as EntityType);
+  const repoOf = () => rx.entityManager.getRepository(DetailGroup as unknown as EntityType);
   /**
    * 查询当前落库行。
    *
@@ -254,7 +254,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     ['其它写入失败', new Error('写入被拒'), '保存失败：写入被拒'],
     [
       '唯一字段冲突',
-      new RxDBUniqueViolationError(
+      new AiaoRxUniqueViolationError(
         'test',
         'DetailGroup',
         'title',
@@ -330,7 +330,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   it('无 DIALOG_DATA 时经 inputs 提供 create 草稿链路（fixedFormData / creationChain / editChain，对齐 React / Vue props）', () => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     const component = fixture.componentInstance;
@@ -359,7 +359,7 @@ describe('EntityDetailComponent（真实组件）', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        { provide: RxDB, useValue: rxdb },
+        { provide: AiaoRx, useValue: rx },
         { provide: DialogRef, useValue: { close: closeSpy } },
         { provide: DIALOG_DATA, useValue: dialogData({ formData: { title: '预填', count: 3 } }) }
       ]
@@ -372,7 +372,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   it('路由输入（namespace + name）create 不建草稿：保存 emit formSubmitted、不落库（与 React / Vue 同，草稿只认 metadata）', async () => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     const component = fixture.componentInstance;
@@ -395,7 +395,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   /** 无 DIALOG_DATA、经 inputs 进入 create 模式的独立用法（draft 由 effect 在首次变更检测补建）。 */
   function createStandaloneDraft() {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     fixture.componentRef.setInput('formMode', 'create');
@@ -442,7 +442,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   it('delegateSave 经 input 提供时不建草稿，保存时 emit formSubmitted（无 DIALOG_DATA 语境）', () => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     const component = fixture.componentInstance;
@@ -466,12 +466,12 @@ describe('EntityDetailComponent（真实组件）', () => {
     const { component, cancelled } = createWithDialog(dialogData());
     const draftId = component.draftEntitySignal()!.id;
 
-    expect(rxdb.entityManager.getEntityRef(DetailGroup as unknown as EntityType, draftId)).toBeTruthy();
+    expect(rx.entityManager.getEntityRef(DetailGroup as unknown as EntityType, draftId)).toBeTruthy();
     component.onFormCancelled();
 
     expect(cancelled).toHaveLength(1);
     expect(component.draftEntitySignal()).toBeNull();
-    expect(rxdb.entityManager.getEntityRef(DetailGroup as unknown as EntityType, draftId)).toBeUndefined();
+    expect(rx.entityManager.getEntityRef(DetailGroup as unknown as EntityType, draftId)).toBeUndefined();
   });
 
   it('关系 tabs：基本信息 + 一对多表 tab，切 tab 前校验草稿', () => {
@@ -553,7 +553,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   });
 
   it('edit 模式（entityId 路由输入）从仓库加载实体作为表单数据', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '已存在', count: 7 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '已存在', count: 7 });
     await inst.save();
 
     const { component } = createWithRouteInputs('test', 'DetailGroup', inst.id);
@@ -566,7 +566,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   it('独立使用且路由参数解析不到实体时降级为空标题 / 空 tabs / 空字段，变更检测不抛错（对齐 React / Vue）', () => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: rxdb }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: rx }]
     });
     const fixture = TestBed.createComponent(EntityDetailComponent);
     const component = fixture.componentInstance;
@@ -582,7 +582,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   });
 
   it('edit 模式内部保存：formSubmitted 变更落库并 emit（保存成功后）', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
     await inst.save();
 
     const { component } = createWithRouteInputs('test', 'DetailGroup', inst.id);
@@ -599,7 +599,7 @@ describe('EntityDetailComponent（真实组件）', () => {
 
   it('edit 模式原样保存：没动过的日期字段不判为变更，不产生 UPDATE、实体上仍是 Date', async () => {
     const dueAt = new Date('2026-01-02T03:04:05.678Z');
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '带日期', dueAt });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '带日期', dueAt });
     await inst.save();
 
     const { component } = createWithRouteInputs('test', 'DetailGroup', inst.id);
@@ -618,7 +618,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   });
 
   it('edit 对话框模式（DIALOG_DATA entityId）从仓库加载实例作为表单数据', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '弹窗编辑', count: 3 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '弹窗编辑', count: 3 });
     await inst.save();
 
     const { component } = createWithDialog(dialogData({ formMode: 'edit', entityId: inst.id }));
@@ -630,7 +630,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   });
 
   it('edit 对话框模式内部保存：变更落库 + dialogRef.close(saved) + 成功后 emit formSubmitted', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
     await inst.save();
 
     const { component, submitted } = createWithDialog(dialogData({ formMode: 'edit', entityId: inst.id }));
@@ -645,7 +645,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   });
 
   it('edit 对话框模式内部保存：先 emit formSubmitted 再关闭——真实 CDK 对话框关闭即销毁组件，之后的 emit 会被丢弃（NG0953）', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '待编辑', count: 1 });
     await inst.save();
 
     const { component, submitted } = createWithDialog(dialogData({ formMode: 'edit', entityId: inst.id }));
@@ -670,7 +670,7 @@ describe('EntityDetailComponent（真实组件）', () => {
   };
 
   it('edit 模式输入之后再跑变更检测，表单不被已加载实例重置：提交并落库的是用户输入', async () => {
-    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题', count: 1 });
+    const inst = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题', count: 1 });
     await inst.save();
 
     const { fixture, component } = createWithRouteInputs('test', 'DetailGroup', inst.id);
@@ -831,8 +831,8 @@ describe('EntityDetailComponent（真实组件）', () => {
     });
 
     it('编辑目标换了：旧记录上的输入随表单作废，回到 false', async () => {
-      const first = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录一' });
-      const second = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录二' });
+      const first = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录一' });
+      const second = rx.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '记录二' });
       await first.save();
       await second.save();
       const { fixture, component } = createWithRouteInputs('test', 'DetailGroup', first.id);

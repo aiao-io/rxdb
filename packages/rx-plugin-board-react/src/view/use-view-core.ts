@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import {
   localDateKey,
   msUntilNextLocalMidnight,
@@ -78,15 +78,15 @@ const focusLater = (
 };
 
 /** 安装看板数据桥：搜索插件可用时注入上游，否则带上不可用原因。 */
-const useInstalledBoard = (rxdb: RxDB): UseBoardReturn => {
-  const installed = rxdb.getPlugins('search')[0] as { readonly searchCollection?: unknown } | undefined;
+const useInstalledBoard = (rx: AiaoRx): UseBoardReturn => {
+  const installed = rx.getPlugins('search')[0] as { readonly searchCollection?: unknown } | undefined;
   const upstream = installed && typeof installed.searchCollection === 'function' ? installed : undefined;
   const searchUnavailableReason: BoardSearchUnavailableReason | undefined =
     installed === undefined ? 'plugin_not_installed'
     : upstream === undefined ? 'adapter_unsupported'
     : undefined;
   return useBoard(
-    rxdb,
+    rx,
     upstream ? { search: { upstream: upstream as BoardSearchUpstream } } : { searchUnavailableReason }
   );
 };
@@ -151,8 +151,8 @@ const useToday = (): string => {
 };
 
 /** 视图公共底座。 */
-export const useViewCore = (rxdb: RxDB, exportBackup: (() => void | Promise<void>) | undefined): ViewCore => {
-  const board = useInstalledBoard(rxdb);
+export const useViewCore = (rx: AiaoRx, exportBackup: (() => void | Promise<void>) | undefined): ViewCore => {
+  const board = useInstalledBoard(rx);
   const boardRef = useRef(board);
   boardRef.current = board;
   const exportBackupRef = useRef(exportBackup);

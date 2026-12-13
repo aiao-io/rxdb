@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -30,8 +30,8 @@ import { fetchMenuChildren, menuLargeTreeSource, useTreeMenuLazyStore } from '..
 import { mergeById } from '../../utils/tree-scope';
 
 export function TreeMenuLazyPage() {
-  const rxdb = useRxDB();
-  const menuRepository = useMemo(() => rxdb.entityManager.getRepository(SortableMenuLarge), [rxdb]);
+  const rx = useAiaoRx();
+  const menuRepository = useMemo(() => rx.entityManager.getRepository(SortableMenuLarge), [rx]);
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useShowHistory();
   const [newTitle, setNewTitle] = useState('');
@@ -39,12 +39,12 @@ export function TreeMenuLazyPage() {
   const [editingTitles, setEditingTitles] = useState<Map<string, string>>(new Map());
   const parentRef = useRef<HTMLDivElement>(null);
 
-  const history = useMemo(() => rxdb.versionManager.history(SortableMenuLarge), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(SortableMenuLarge), [rx]);
   const histories = useObservable(history.histories$, []);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
 
-  const store = useTreeMenuLazyStore(rxdb, menuLargeTreeSource);
+  const store = useTreeMenuLazyStore(rx, menuLargeTreeSource);
   const {
     pathConflict: renamePathConflict,
     rename: renameWithPathGuard,

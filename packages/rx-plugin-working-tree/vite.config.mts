@@ -75,7 +75,7 @@ export default defineConfig(() => ({
       // 从核心搬进了它，本包的 `enable-migration.ts` 于是从那里取值。漏登记它的代价有两层——
       // 表层是产物里多出一条**未声明**的 `import '@aiao/utils'`（历史插件自己的依赖被一起内联
       // 带了进来），而 `@aiao/utils` 不在本包的 dependencies 里，谁从 dist 解析本包就在那一行
-      // 炸掉；深层是历史插件被复制成第二份实例，宿主的 `rxdb.versionManager` 与
+      // 炸掉；深层是历史插件被复制成第二份实例，宿主的 `rx.versionManager` 与
       // `inject: ['plugin:history']` 认的都不会是它。
       external: ['@aiao/rx', '@aiao/rx-plugin-history', '@aiao/utils', 'rxjs', 'uuid', 'vitest']
     }

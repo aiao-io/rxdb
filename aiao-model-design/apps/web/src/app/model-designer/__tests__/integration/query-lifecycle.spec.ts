@@ -1,4 +1,4 @@
-import { type RuleGroup, type RxDB } from '@aiao/rx';
+import { type AiaoRx, type RuleGroup } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   ChatMessage,
@@ -13,8 +13,8 @@ import { createTestDatabase } from './sqlite-database';
 
 const EMPTY_RULES = { combinator: 'and', rules: [] } as RuleGroup<ModelDesign>;
 
-describe('RxDB query lifecycle (real SQLite)', () => {
-  let rxdb: RxDB;
+describe('AiaoRx query lifecycle (real SQLite)', () => {
+  let rx: AiaoRx;
   let dispose: () => Promise<void>;
 
   beforeAll(async () => {
@@ -27,7 +27,7 @@ describe('RxDB query lifecycle (real SQLite)', () => {
       ChatSession,
       ChatMessage
     ]);
-    rxdb = testDatabase.database;
+    rx = testDatabase.database;
     dispose = testDatabase.dispose;
   });
 
@@ -36,7 +36,7 @@ describe('RxDB query lifecycle (real SQLite)', () => {
   });
 
   it('keeps emitting after the final subscriber unsubscribes and the same observable is subscribed again', async () => {
-    const repository = rxdb.entityManager.getRepository(ModelDesign);
+    const repository = rx.entityManager.getRepository(ModelDesign);
     const query = repository.findAll({ where: EMPTY_RULES });
     const firstSnapshots: string[][] = [];
     const firstSubscription = query.subscribe(designs => firstSnapshots.push(designs.map(design => design.id)));

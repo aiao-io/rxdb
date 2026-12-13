@@ -1,6 +1,6 @@
 import { PropertyType, RelationKind, transitionMetadata as createEntityMetadata, type EntityMetadata } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { Project } from '../core/ts-morph-browser.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
@@ -16,7 +16,7 @@ describe('generator_split_files', () => {
 
   describe('generateEntityJsFile with splitFiles: true', () => {
     it('should generate one js file per entity', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('User'));
       generator.metadataSet.add(makeMetadata('Post'));
       generator.project = new Project();
@@ -29,7 +29,7 @@ describe('generator_split_files', () => {
     });
 
     it('each entity file should have its own import and export', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('User'));
       generator.project = new Project();
 
@@ -44,7 +44,7 @@ describe('generator_split_files', () => {
     });
 
     it('each entity file should include extends import', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('User', { extends: ['EntityBase'] }));
       generator.project = new Project();
 
@@ -59,7 +59,7 @@ describe('generator_split_files', () => {
     });
 
     it('each entity file should include PropertyType when has properties', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(
         makeMetadata('User', {
           properties: [
@@ -76,7 +76,7 @@ describe('generator_split_files', () => {
     });
 
     it('each entity file should include RelationKind when has relations', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       const authorMeta = createEntityMetadata({
         name: 'Author',
         namespace: 'public',
@@ -101,7 +101,7 @@ describe('generator_split_files', () => {
     });
 
     it('index.js should import from entity files and re-export all', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('Alpha'));
       generator.metadataSet.add(makeMetadata('Zebra'));
       generator.project = new Project();
@@ -118,7 +118,7 @@ describe('generator_split_files', () => {
     });
 
     it('index.js entities should be sorted alphabetically', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('Zebra'));
       generator.metadataSet.add(makeMetadata('Alpha'));
       generator.project = new Project();
@@ -134,7 +134,7 @@ describe('generator_split_files', () => {
     });
 
     it('should not put all entities in index.js when splitFiles: true', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(makeMetadata('User'));
       generator.project = new Project();
 
@@ -148,7 +148,7 @@ describe('generator_split_files', () => {
     });
 
     it('should throw for unmapped many-to-many relation in split mode', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.metadataSet.add(
         createEntityMetadata({
           name: 'Student',
@@ -172,7 +172,7 @@ describe('generator_split_files', () => {
 
   describe('generateAllEntityDefinition split mode (via exec)', () => {
     it('should generate one d.ts file per entity', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.addEntity({
         name: 'Widget',
         namespace: 'public',
@@ -191,7 +191,7 @@ describe('generator_split_files', () => {
     });
 
     it('index.d.ts should re-export from entity files', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.addEntity({
         name: 'Widget',
         namespace: 'public',
@@ -213,7 +213,7 @@ describe('generator_split_files', () => {
     });
 
     it('index.d.ts should include module augmentation for all entities', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.addEntity({
         name: 'Widget',
         namespace: 'public',
@@ -231,12 +231,12 @@ describe('generator_split_files', () => {
       const content = indexDtsFile!.getText();
 
       expect(content).toContain('"@aiao/rx"');
-      expect(content).toContain('interface RxDB');
+      expect(content).toContain('interface AiaoRx');
       expect(content).toContain('Widget');
     });
 
     it('entity d.ts file should declare the entity class', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.addEntity({
         name: 'Widget',
         namespace: 'public',
@@ -260,7 +260,7 @@ describe('generator_split_files', () => {
     // `extends: []` 是 README 与两个 CLI fixture 里的入门写法。空基类名一旦进入 import 名单，
     // 排序后排在最前，渲染成 `import { , CountOptions, ... }` —— 整个 .d.ts 无法解析。
     it('entity without extends must still produce parseable .d.ts', async () => {
-      const generator = new RxDBClientGenerator({ splitFiles: true });
+      const generator = new AiaoRxClientGenerator({ splitFiles: true });
       generator.addEntity({
         name: 'Widget',
         namespace: 'public',
@@ -285,7 +285,7 @@ describe('generator_split_files', () => {
 
   describe('splitFiles: false (default) backward compatibility', () => {
     it('should default to single index.js file', () => {
-      const generator = new RxDBClientGenerator();
+      const generator = new AiaoRxClientGenerator();
       generator.metadataSet.add(makeMetadata('User'));
       generator.project = new Project();
 
@@ -297,7 +297,7 @@ describe('generator_split_files', () => {
     });
 
     it('explicit splitFiles: false behaves same as default', () => {
-      const generator = new RxDBClientGenerator({ splitFiles: false });
+      const generator = new AiaoRxClientGenerator({ splitFiles: false });
       generator.metadataSet.add(makeMetadata('User'));
       generator.project = new Project();
 
@@ -311,7 +311,7 @@ describe('generator_split_files', () => {
 });
 
 describe('generator_split_files — generated consumer declarations', () => {
-  const addNamespacedEntities = (generator: RxDBClientGenerator): void => {
+  const addNamespacedEntities = (generator: AiaoRxClientGenerator): void => {
     generator.addEntity({
       name: 'User',
       namespace: 'auth',
@@ -336,7 +336,7 @@ describe('generator_split_files — generated consumer declarations', () => {
     });
   };
 
-  const expectNamespacedConsumerToCompile = async (generator: RxDBClientGenerator): Promise<void> => {
+  const expectNamespacedConsumerToCompile = async (generator: AiaoRxClientGenerator): Promise<void> => {
     const declaration = generator.getSourceFiles().find(file => file.getFilePath() === 'index.d.ts')!;
     expect(declaration.getText().match(/\bauth:/g)).toHaveLength(1);
     await expect(
@@ -344,8 +344,8 @@ describe('generator_split_files — generated consumer declarations', () => {
         generator.getSourceFiles(),
         [
           "import './generated/index.js';",
-          "import type { RxDB } from '@aiao/rx';",
-          'declare const db: RxDB;',
+          "import type { AiaoRx } from '@aiao/rx';",
+          'declare const db: AiaoRx;',
           'db.auth.User;',
           'db.auth.Role;'
         ].join('\n')
@@ -354,7 +354,7 @@ describe('generator_split_files — generated consumer declarations', () => {
   };
 
   it('single-file mode aggregates entities in the same namespace once', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addNamespacedEntities(generator);
 
     generator.exec();
@@ -363,7 +363,7 @@ describe('generator_split_files — generated consumer declarations', () => {
   });
 
   it('split-file mode aggregates entities in the same namespace once', async () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     addNamespacedEntities(generator);
 
     generator.exec();
@@ -372,7 +372,7 @@ describe('generator_split_files — generated consumer declarations', () => {
   });
 
   it('split-file mode imports sibling entity and RuleGroup types', async () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity({
       name: 'Author',
       namespace: 'public',
@@ -426,7 +426,7 @@ describe('generator_split_files — generated consumer declarations', () => {
   });
 
   it('split-file barrel re-exports the class and StaticTypes without local import shadowing', async () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity({
       name: 'Widget',
       namespace: 'public',
@@ -461,7 +461,7 @@ describe('generator_split_files — generated consumer declarations', () => {
   });
 
   it('rebuilds the in-memory source manifest on every exec', () => {
-    const generator = new RxDBClientGenerator({ splitFiles: true });
+    const generator = new AiaoRxClientGenerator({ splitFiles: true });
     generator.addEntity({ name: 'User', namespace: 'public', properties: [], relations: [] });
     generator.addEntity({ name: 'Role', namespace: 'public', properties: [], relations: [] });
     generator.exec();

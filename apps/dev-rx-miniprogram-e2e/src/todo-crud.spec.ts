@@ -7,7 +7,7 @@ const uniqueTitle = (label: string): string => `${label}-${Date.now().toString(3
  * 通过真实 UI 走一遍 Todo 的增删改查。
  *
  * 与适配器单测的分工：单测验 SQL 与 VFS，这里验**整条链路**——
- * Taro 渲染 → 小程序事件 → RxDB Repository → wa-sqlite → wx.getFileSystemManager 落盘 →
+ * Taro 渲染 → 小程序事件 → AiaoRx Repository → wa-sqlite → wx.getFileSystemManager 落盘 →
  * 响应式查询推回 UI。任何一环断掉，这里都会红。
  */
 test.describe('Todo CRUD', () => {
@@ -48,7 +48,7 @@ test.describe('Todo CRUD', () => {
     const title = uniqueTitle('重进');
     await demoPage.addTodo(title);
 
-    // 重进页面会走完整的 dispose → openMiniProgramRxdbDemo，读的是落盘后的库
+    // 重进页面会走完整的 dispose → openMiniProgramAiaoRxDemo，读的是落盘后的库
     const reopened = await relaunchDemoPage(miniProgram);
 
     expect(await reopened.todoTitles()).toContain(title);

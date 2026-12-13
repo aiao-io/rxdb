@@ -1,4 +1,4 @@
-import { RxDB, uuid } from '@aiao/rx';
+import { AiaoRx, uuid } from '@aiao/rx';
 import { useFindAll, useSyncState } from '@aiao/rx-angular';
 import { CdkPortal } from '@angular/cdk/portal';
 import { AsyncPipe } from '@angular/common';
@@ -404,14 +404,14 @@ function byCreated(sort: 'asc' | 'desc') {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export default class OrdersPage {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #syncState = useSyncState();
   readonly #busy = signal(false);
   /** 上一次写入失败的原因，以及显示在哪：`customers`、`categories`，或客户 id（这位客户的卡片里） */
   readonly #error = signal<{ readonly target: string; readonly message: string } | null>(null);
   /** 待推送清单（US-317）：只在连着远端时订阅，本地模式没有推送，也就没有「未推送」 */
   readonly #pendingHistories = toSignal(
-    inject(RemoteSyncState).$connected() ? this.#rxdb.versionManager.pushableHistories$ : of([]),
+    inject(RemoteSyncState).$connected() ? this.#rx.versionManager.pushableHistories$ : of([]),
     { initialValue: [] }
   );
 
@@ -463,7 +463,7 @@ export default class OrdersPage {
   readonly attachmentId = attachmentId;
 
   constructor() {
-    const history = this.#rxdb.versionManager.history(ORDER_HISTORY_SCOPE);
+    const history = this.#rx.versionManager.history(ORDER_HISTORY_SCOPE);
     registerPageWorkbench({
       title: '订单',
       scopeLabel: '本页：订单',
@@ -493,7 +493,7 @@ export default class OrdersPage {
    */
   seed(): Promise<void> {
     const rows = orderTreeRows(orderTreeDraft('示例客户', uuid().slice(-4).toUpperCase()), uuid);
-    const entityManager = this.#rxdb.entityManager;
+    const entityManager = this.#rx.entityManager;
     return this.#write('customers', () =>
       entityManager.saveMany([
         entityManager.instantiate(DemoCustomer, rows.customer),
@@ -513,7 +513,7 @@ export default class OrdersPage {
     if (!code) {
       return this.#write(
         'customers',
-        () => this.#rxdb.entityManager.instantiate(DemoCustomer, { name: trimmed }).save(),
+        () => this.#rx.entityManager.instantiate(DemoCustomer, { name: trimmed }).save(),
         form
       );
     }
@@ -527,7 +527,7 @@ export default class OrdersPage {
     if (!trimmed) return this.#fail(customer.id, '先填单号');
     return this.#write(
       customer.id,
-      () => this.#rxdb.entityManager.instantiate(DemoOrder, { number: trimmed, customerId: customer.id }).save(),
+      () => this.#rx.entityManager.instantiate(DemoOrder, { number: trimmed, customerId: customer.id }).save(),
       form
     );
   }
@@ -544,7 +544,7 @@ export default class OrdersPage {
     if (!parsed.ok) return this.#fail(target, parsed.error);
     return this.#write(
       target,
-      () => this.#rxdb.entityManager.instantiate(DemoOrderItem, { ...parsed.draft, orderId: order.id }).save(),
+      () => this.#rx.entityManager.instantiate(DemoOrderItem, { ...parsed.draft, orderId: order.id }).save(),
       form
     );
   }
@@ -555,7 +555,7 @@ export default class OrdersPage {
     if (!trimmed) return this.#fail('categories', '先填分类名称');
     return this.#write(
       'categories',
-      () => this.#rxdb.entityManager.instantiate(DemoCategory, { name: trimmed }).save(),
+      () => this.#rx.entityManager.instantiate(DemoCategory, { name: trimmed }).save(),
       form
     );
   }
@@ -625,7 +625,7 @@ export default class OrdersPage {
    * 先写空、同一请求里再补写（US-038）。
    */
   #saveCustomerWithIdCard(name: string, code: string): Promise<unknown> {
-    const entityManager = this.#rxdb.entityManager;
+    const entityManager = this.#rx.entityManager;
     const customerId = uuid();
     const idCardId = uuid();
     return entityManager.saveMany([

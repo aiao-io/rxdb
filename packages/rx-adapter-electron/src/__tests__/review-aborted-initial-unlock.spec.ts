@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { Keyring } from '@aiao/rx-adapter-encrypted';
 import { EncryptedUser, type EncryptedTestAdapter } from '@aiao/rx-test/encrypted';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -17,7 +17,7 @@ const create = async (): Promise<NativeAdapter> =>
   (await electronEncryptedAdapterFactory.createAdapter({ entities: [EncryptedUser] })) as NativeAdapter;
 const close = async (adapter: NativeAdapter) => {
   adapter.encryption.lock();
-  await (adapter.rxdb as unknown as RxDB).destroy();
+  await (adapter.rx as unknown as AiaoRx).destroy();
 };
 const providerGate = () => {
   const started = Promise.withResolvers<void>();

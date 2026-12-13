@@ -72,7 +72,7 @@ const TARGETS = [
     // 名字带引擎与运行时两段：同一个运行时上还会有别的引擎（US-208 的 `pglite-electron`）。
     adapterNameExport: 'ELECTRON_ADAPTER_NAME',
     adapterName: 'sqlite-electron',
-    adapterClass: 'RxDBAdapterElectron',
+    adapterClass: 'AiaoRxAdapterElectron',
     extraValueExports: [],
     extraTypeExports: [],
     // 特权侧也是 TypeScript，经 `./host` 子路径分发。
@@ -83,7 +83,7 @@ const TARGETS = [
     packageName: '@aiao/rx-adapter-tauri',
     adapterNameExport: 'TAURI_ADAPTER_NAME',
     adapterName: 'sqlite-tauri',
-    adapterClass: 'RxDBAdapterTauri',
+    adapterClass: 'AiaoRxAdapterTauri',
     extraValueExports: [
       'TAURI_DESKTOP_CHANGE_EVENT',
       'TAURI_DESKTOP_REQUEST_COMMAND',
@@ -102,7 +102,7 @@ const SHARED_VALUE_EXPORTS = [
   'DESKTOP_HOST_PROTOCOL_VERSION',
   'DESKTOP_HOST_TRANSPORT_KEY',
   'DesktopSqliteClient',
-  'RxDBAdapterDesktopError',
+  'AiaoRxAdapterDesktopError',
   'assertDesktopHostResponse',
   'assertValidDesktopDatabaseName',
   'resolveDesktopHostTransport'
@@ -114,7 +114,7 @@ const SHARED_TYPE_EXPORTS = ['DesktopHostTransport', 'DesktopOptions', 'DesktopS
 /** renderer 入口里必须是函数的导出（`typeof === 'function'`）。 */
 const RENDERER_CALLABLE_EXPORTS = [
   'DesktopSqliteClient',
-  'RxDBAdapterDesktopError',
+  'AiaoRxAdapterDesktopError',
   'assertDesktopHostResponse',
   'assertValidDesktopDatabaseName',
   'resolveDesktopHostTransport'

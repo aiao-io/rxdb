@@ -29,7 +29,7 @@ export const withReachFixture = async (
 ): Promise<void> => {
   const adapter = await createBomTestAdapter(backend);
   try {
-    const db = adapter.rxdb;
+    const db = adapter.rx;
     const ids = Object.fromEntries(ITEM_KEYS.map(key => [key, deterministicId(`reach-test:item:${key}`)])) as Record<
       ItemKey,
       string

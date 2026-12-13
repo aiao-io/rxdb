@@ -54,8 +54,8 @@ export async function runV2(options: {
     const seed = await space.tree.importCommits(trunk.seed(records), await credentials(space));
     if (!seed.ok) throw new Error(`seed import rejected: ${JSON.stringify(seed)}`);
     const seedMs = now() - seedStart;
-    const Asset = space.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
-    const repository = space.rxdb.entityManager.getRepository(Asset);
+    const Asset = space.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+    const repository = space.rx.entityManager.getRepository(Asset);
     const emissions: { at: number; count: number }[] = [];
     const subscription = repository
       .find({ where: { combinator: 'and', rules: [{ field: 'status', operator: '=', value: '维修中' }] }, limit: 1000 })
@@ -71,7 +71,7 @@ export async function runV2(options: {
       );
       if (rows.length !== pending) throw new Error(`expected ${pending} rows to modify, got ${rows.length}`);
       for (const row of rows) (row as unknown as { status: string }).status = '维修中';
-      await space.rxdb.entityManager.saveMany(rows);
+      await space.rx.entityManager.saveMany(rows);
     };
     let branch = `work-0`;
     const created = await space.tree.createBranchFromCommit(branch, trunk.head!);
@@ -83,7 +83,7 @@ export async function runV2(options: {
     for (let round = 1; round <= rounds; round++) {
       const versions = trunk.advance(behind, perVersion);
       const t0 = now();
-      await space.rxdb.workingTree.diff();
+      await space.rx.workingTree.diff();
       const t1 = now();
       await space.switchBranch('main');
       const t2 = now();

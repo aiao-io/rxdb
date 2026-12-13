@@ -139,7 +139,7 @@ export function runCrudSuite(options: EncryptedCrudSuiteOptions): void {
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -347,7 +347,7 @@ export function runCrudSuite(options: EncryptedCrudSuiteOptions): void {
         u.lastSeenAt = null;
         batch.push(u);
       }
-      await adapter.rxdb.entityManager.saveMany(batch);
+      await adapter.rx.entityManager.saveMany(batch);
 
       const countResult = await adapter.query(`SELECT COUNT(*) AS c FROM ${tableName} WHERE name LIKE 'bulk_%'`);
       const rows = rowsAsObjects(countResult);
@@ -381,7 +381,7 @@ export function runQueryValidationSuite(options: Pick<EncryptedSuiteOptions, 'fa
     });
 
     afterAll(async () => {
-      if (adapter) await adapter.rxdb.disconnectAll();
+      if (adapter) await adapter.rx.disconnectAll();
     });
 
     it('observes SQL executed by the repository path', async () => {

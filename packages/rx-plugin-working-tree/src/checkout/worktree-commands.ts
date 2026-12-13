@@ -12,7 +12,7 @@
  * `mountMain()` / `release()` 不写登记表，不重读。
  */
 
-import { RxDBError, type RxDB, type WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxError, type AiaoRx, type WorktreeTableSet } from '@aiao/rx';
 import {
   trackWorkingTreeCommand,
   trackWorkingTreeQuery,
@@ -114,27 +114,27 @@ const createLatestOnlyPatch = (
  *
  * @param database - 主实例
  * @returns 挂着的表集
- * @throws {@link RxDBError} 流没在订阅当下交出当前那一套
+ * @throws {@link AiaoRxError} 流没在订阅当下交出当前那一套
  *
  * @remarks
- * 三端 `useWorktrees()` 的 `mounted` 都从流取初值、不读 `rxdb.worktreeTableSet`：换挂事务里那个字段先变，
+ * 三端 `useWorktrees()` 的 `mounted` 都从流取初值、不读 `rx.worktreeTableSet`：换挂事务里那个字段先变，
  * 流要等实体缓存清空之后才发，读字段的一端会比另外两端早一步看到新的一套。只读内存里的流，不发 IO。
  */
-export const readMountedWorktreeTableSet = (database: RxDB): WorktreeTableSet => {
+export const readMountedWorktreeTableSet = (database: AiaoRx): WorktreeTableSet => {
   const seen: { current?: WorktreeTableSet } = {};
   database.worktreeTableSet$.subscribe(tableSet => (seen.current = tableSet)).unsubscribe();
   if (seen.current === undefined) {
-    throw new RxDBError('worktreeTableSet$ 没有在订阅当下交出本实例挂着的那套表，读不出 mounted。');
+    throw new AiaoRxError('worktreeTableSet$ 没有在订阅当下交出本实例挂着的那套表，读不出 mounted。');
   }
   return seen.current;
 };
 
-const assertWorktreeEntry = (database: RxDB): WorktreeManager => {
+const assertWorktreeEntry = (database: AiaoRx): WorktreeManager => {
   // 显式写出 `| undefined`：`declare module` 给的静态类型是非可选的，不放宽的话这句守卫会被判成恒真
   const checkouts: WorktreeManager | undefined = database.workingTree?.checkouts;
   if (!checkouts) {
-    throw new RxDBError(
-      '这个数据库上没有 workingTree.checkouts 入口：先 use(rxDBPluginWorkingTree)，再建检出位命令入口。'
+    throw new AiaoRxError(
+      '这个数据库上没有 workingTree.checkouts 入口：先 use(aiaoRxPluginWorkingTree)，再建检出位命令入口。'
     );
   }
   return checkouts;
@@ -146,9 +146,9 @@ const assertWorktreeEntry = (database: RxDB): WorktreeManager => {
  * @param database - 主实例
  * @param patch - 状态落点
  * @returns 命令
- * @throws {@link RxDBError} 没装工作树插件
+ * @throws {@link AiaoRxError} 没装工作树插件
  */
-export const createWorktreeCommands = (database: RxDB, patch: WorktreeStatePatch): WorktreeCommands => {
+export const createWorktreeCommands = (database: AiaoRx, patch: WorktreeStatePatch): WorktreeCommands => {
   const checkouts = assertWorktreeEntry(database);
   const sinkFor = createLatestOnlyPatch(patch);
   const list = (): Promise<readonly Worktree[]> =>

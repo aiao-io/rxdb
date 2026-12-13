@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getSchemaName, getTableNameByMetadata } from '../table-name-resolver.js';
 
 @Entity({
@@ -33,13 +33,13 @@ class UnicodeNamespaceNote extends EntityBase {
 it('63 字节命名空间：不同表集和相同长前缀的命名空间仍隔离，目录回收只删指定表集', async () => {
   const entities = [LongNamespaceNote, OtherLongNamespaceNote, UnicodeNamespaceNote];
   const sets = ['wt_abcdefghijk1', 'wt_abcdefghijk2'].map(suffix => WorktreeTableSet.of(suffix, entities));
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `long-namespace-${crypto.randomUUID()}`,
     entities,
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-  const adapter = await rxdb.connect('pglite');
+  rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+  const adapter = await rx.connect('pglite');
   try {
     for (const EntityType of entities) {
       const metadata = getEntityMetadata(EntityType);
@@ -92,6 +92,6 @@ it('63 字节命名空间：不同表集和相同长前缀的命名空间仍隔�
       ).toEqual([{ title: 'main' }]);
     }
   } finally {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   }
 });

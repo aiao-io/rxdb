@@ -7,19 +7,19 @@
  * 但搜索插件在构造期就被可判别原因拒绝，而不是等第一条 SQL 才报出与真因
  * 相距甚远的错误。
  */
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { waSqliteFactory } from '@aiao/rx-adapter-wa-sqlite/testing';
 import { describe, expect, it } from 'vitest';
 
-import { rxDBPluginSearch } from '../plugin.js';
+import { aiaoRxPluginSearch } from '../plugin.js';
 import { SearchUnsupportedAdapterError } from '../types.js';
 
 describe('wa-sqlite search backend (US-703 AC#8)', () => {
   it('装载即被可判别原因拒绝：wa-sqlite wasm 未编入 FTS5 模块', async () => {
-    const adapter = await waSqliteFactory.createAdapter<RxDBAdapterSqliteBase>();
+    const adapter = await waSqliteFactory.createAdapter<AiaoRxAdapterSqliteBase>();
     try {
       try {
-        rxDBPluginSearch(adapter.rxdb, {});
+        aiaoRxPluginSearch(adapter.rx, {});
         expect.fail('should have thrown');
       } catch (error) {
         expect(error).toBeInstanceOf(SearchUnsupportedAdapterError);
@@ -28,7 +28,7 @@ describe('wa-sqlite search backend (US-703 AC#8)', () => {
         expect(typed.reason).toContain('SQLITE_ENABLE_FTS5');
       }
     } finally {
-      await adapter.rxdb.disconnectAll();
+      await adapter.rx.disconnectAll();
     }
   });
 });

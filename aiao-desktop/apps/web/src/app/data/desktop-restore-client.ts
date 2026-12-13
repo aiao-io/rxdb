@@ -1,4 +1,4 @@
-import { RxDBBackupError } from '@aiao/rx';
+import { AiaoRxBackupError } from '@aiao/rx';
 
 import type { DesktopRestoreRequest } from './desktop-restore.worker';
 
@@ -25,7 +25,7 @@ export function runRestoreWorker(worker: Worker, request: DesktopRestoreRequest)
         return finish(new Error('The restore worker returned an invalid result.'));
       finish(
         reply.ok === false && reply.code === 'storage_full' ?
-          new RxDBBackupError('storage_full', reply.message)
+          new AiaoRxBackupError('storage_full', reply.message)
         : new Error(reply.message)
       );
     });

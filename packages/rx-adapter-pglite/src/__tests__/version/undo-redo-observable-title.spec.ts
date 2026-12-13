@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('undo/redo - Observable 观察 title 变化', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('undo/redo - Observable 观察 title 变化', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -36,7 +36,7 @@ describe('undo/redo - Observable 观察 title 变化', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('观察 title 值变化：更新 → undo → redo', async () => {
@@ -59,7 +59,7 @@ describe('undo/redo - Observable 观察 title 变化', () => {
     expect(todos[0].title).toBe('Version 2');
 
     // 3. Undo：撤销更新
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     await new Promise(resolve => setTimeout(resolve, 100));
 
     // 验证 Undo 后的状态
@@ -68,7 +68,7 @@ describe('undo/redo - Observable 观察 title 变化', () => {
     expect(todos[0].title).toBe('Version 1');
 
     // 4. Redo：恢复更新
-    await rxdb.versionManager.history().redo();
+    await rx.versionManager.history().redo();
     await new Promise(resolve => setTimeout(resolve, 100));
 
     // 验证 Redo 后的状态

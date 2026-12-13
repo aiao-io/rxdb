@@ -18,12 +18,12 @@
 
 import type { TransactionExecutor } from '@aiao/rx';
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   type EntityType,
   type IRepository,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   WorktreeTableSet
 } from '@aiao/rx';
 import { of } from 'rxjs';
@@ -56,7 +56,7 @@ const select = <T extends Record<string, unknown>>(rows: T[], query: FindQuery):
   const rules = query.where?.rules ?? [];
   return rows.filter(row =>
     rules.every(rule => {
-      if (rule.operator !== '=') throw new RxDBError(`假仓储没实现 operator "${rule.operator}"`);
+      if (rule.operator !== '=') throw new AiaoRxError(`假仓储没实现 operator "${rule.operator}"`);
       return (row[rule.field] ?? null) === (rule.value ?? null);
     })
   );
@@ -109,38 +109,38 @@ class FakeLocalDatabase {
       id: 'fake-executor',
       state: 'active' as const,
       getRepository: (EntityType: EntityType) => {
-        if ((EntityType as unknown) === RxDBBranch) return this.#branchRepository();
-        if ((EntityType as unknown) === RxDBChange) return this.#changeRepository();
-        throw new RxDBError(`假 executor 没有 ${String(EntityType)} 的仓库`);
+        if ((EntityType as unknown) === AiaoRxBranch) return this.#branchRepository();
+        if ((EntityType as unknown) === AiaoRxChange) return this.#changeRepository();
+        throw new AiaoRxError(`假 executor 没有 ${String(EntityType)} 的仓库`);
       }
     };
     return executor as unknown as TransactionExecutor;
   }
 
-  #branchRepository(): IRepository<typeof RxDBBranch> {
+  #branchRepository(): IRepository<typeof AiaoRxBranch> {
     const repository = {
       find: (query: FindQuery) =>
         Promise.resolve(select(this.branches as unknown as Record<string, unknown>[], query) as unknown as BranchRow[]),
       create: (row: BranchRow) => Promise.resolve(this.#insertBranch(row)),
       update: (row: BranchRow, patch: Partial<BranchRow>) => Promise.resolve(Object.assign(row, patch))
     };
-    return repository as unknown as IRepository<typeof RxDBBranch>;
+    return repository as unknown as IRepository<typeof AiaoRxBranch>;
   }
 
-  #changeRepository(): IRepository<typeof RxDBChange> {
+  #changeRepository(): IRepository<typeof AiaoRxChange> {
     const repository = {
       find: (query: FindQuery) => Promise.resolve(select(this.changes as unknown as Record<string, unknown>[], query))
     };
-    return repository as unknown as IRepository<typeof RxDBChange>;
+    return repository as unknown as IRepository<typeof AiaoRxChange>;
   }
 
   #insertBranch(row: BranchRow): BranchRow {
     if (this.branches.some(existed => existed.id === row.id)) {
-      throw new RxDBError(`duplicate branch id '${row.id}'`);
+      throw new AiaoRxError(`duplicate branch id '${row.id}'`);
     }
     const parentId = row.parentId ?? null;
     if (parentId !== null && !this.branches.some(existed => existed.id === parentId)) {
-      throw new RxDBError(`foreign key violation: branch '${row.id}' references missing parent '${parentId}'`);
+      throw new AiaoRxError(`foreign key violation: branch '${row.id}' references missing parent '${parentId}'`);
     }
     this.branches.push(row);
     return row;
@@ -148,7 +148,7 @@ class FakeLocalDatabase {
 
   async #queued<T>(label: string, task: () => T | Promise<T>): Promise<T> {
     if (this.tripwire && this.#inTransaction) {
-      throw new RxDBError(`死锁绊线：事务体内经队列调用了 ${label}（并发度 1，会排在自己这个事务后面）`);
+      throw new AiaoRxError(`死锁绊线：事务体内经队列调用了 ${label}（并发度 1，会排在自己这个事务后面）`);
     }
     await this.#acquire();
     try {
@@ -181,14 +181,14 @@ class FakeLocalDatabase {
  *   顺序是这套用例的被测面之一，所以这里绝不排序。
  */
 const createSyncManager = (db: FakeLocalDatabase, remoteBranches: BranchRow[]): SyncManager => {
-  const rxdb = {
+  const rx = {
     config: { sync: {} },
     localAdapter$: of(db.adapter),
     worktreeTableSet: WorktreeTableSet.MAIN
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   // 历史桥在这条路径上一次都不会被碰：`syncBranches` 不结算计数、不动 undo 栈。
   // 给一张空桌子比给一组假成员诚实 —— 真有谁碰了它，`undefined is not a function` 就是答案。
-  const sm = new SyncManager(rxdb, {} as unknown as SyncManager['history']);
+  const sm = new SyncManager(rx, {} as unknown as SyncManager['history']);
   sm.getLocalRepositories = () =>
     Promise.resolve({ adapter: db.adapter } as unknown as Awaited<ReturnType<SyncManager['getLocalRepositories']>>);
   sm.getRemoteRepositories = () =>

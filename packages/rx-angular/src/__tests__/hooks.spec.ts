@@ -100,7 +100,7 @@ describe('hooks', () => {
   });
 
   describe('useRepositoryQuery', () => {
-    it('should return RxDBResource with all signals', () => {
+    it('should return AiaoRxResource with all signals', () => {
       const mockSubject = new BehaviorSubject({ id: '1', name: 'Test' });
       MockEntity.get.mockReturnValue(mockSubject.asObservable());
 

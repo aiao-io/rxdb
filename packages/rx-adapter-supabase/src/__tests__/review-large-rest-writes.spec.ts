@@ -1,9 +1,9 @@
-import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, encodeAiaoRxChangeEntityId, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { createClient } from '@supabase/supabase-js';
 import { afterAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { chunk_values } from '../pagination.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { getSupabaseServiceRoleClient, signTestAccessToken } from './test-utils.js';
 
 interface RequestMeasurement {
@@ -35,14 +35,14 @@ const client = createClient(import.meta.env['VITE_SUPABASE_URL'], import.meta.en
     }
   }
 });
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: `review-large-rest-writes-${crypto.randomUUID()}`,
   entities: [Todo],
   context: { userId: `review-${crypto.randomUUID()}` },
   sync: { type: SyncType.None, remote: { adapter: 'supabase' } }
 });
 database.init();
-const adapter = new RxDBAdapterSupabase(database, { client, rlsCheck: false });
+const adapter = new AiaoRxAdapterSupabase(database, { client, rlsCheck: false });
 
 function createTodos(count: number): Todo[] {
   const prefix = `review-large-rest-${crypto.randomUUID()}`;
@@ -76,7 +76,7 @@ async function cleanupTodos(todos: Todo[]): Promise<void> {
       .eq('entity', 'Todo')
       .in(
         'entityId',
-        chunk.flatMap(id => [id, encodeRxDBChangeEntityId(id)])
+        chunk.flatMap(id => [id, encodeAiaoRxChangeEntityId(id)])
       );
     expect(changes.error).toBeNull();
   }

@@ -104,7 +104,7 @@ async function reloadWithLayout(page: Page, layout: (typeof layouts)[number]) {
 
 const footerPreferences = {
   footer: { enable: true, fixed: true },
-  copyright: { enable: true, companyName: 'RxDB', companySiteLink: 'https://example.com', icp: 'ICP 0000' }
+  copyright: { enable: true, companyName: 'AiaoRx', companySiteLink: 'https://example.com', icp: 'ICP 0000' }
 };
 
 /**

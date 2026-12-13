@@ -45,11 +45,7 @@
       </button>
       <div class="divider divider-horizontal mx-0.5 h-5 self-center"></div>
     }
-    <rxdb-list-view-settings
-      [fields]="viewFields()"
-      [value]="viewState()"
-      (valueChange)="onViewSettingsChange($event)"
-    />
+    <rx-list-view-settings [fields]="viewFields()" [value]="viewState()" (valueChange)="onViewSettingsChange($event)" />
     <div [modal]="true" [open]="showFilterPopover()" (openChange)="showFilterPopover.set($event)" uiPopover>
       <button class="btn btn-ghost btn-sm gap-1" [class.btn-active]="isQueryActive()" type="button" uiPopoverTrigger>
         <svg class="h-4 w-4" [lucideIcon]="Funnel"></svg>

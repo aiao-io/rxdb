@@ -1,19 +1,19 @@
 /**
  * 简化的 undo 测试
  */
-import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, AiaoRxChange, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 describe('simple undo test', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,16 +21,16 @@ describe('simple undo test', () => {
         type: SyncType.None
       }
     });
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
@@ -43,11 +43,11 @@ describe('simple undo test', () => {
     let todos = await todoRepo.find({ where: { combinator: 'and', rules: [] } });
     expect(todos.length).toBe(1);
 
-    const changeRepo = adapter.getRepository(RxDBChange);
+    const changeRepo = adapter.getRepository(AiaoRxChange);
     const changes = await changeRepo.find({ where: { combinator: 'and', rules: [] } });
     expect(changes.length).toBe(1);
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     todos = await todoRepo.find({ where: { combinator: 'and', rules: [] } });
     expect(todos.length).toBe(0);

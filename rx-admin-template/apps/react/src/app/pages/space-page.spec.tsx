@@ -1,8 +1,8 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import type { I18n } from '@aiao/rx-i18n';
 import { I18nProvider } from '@aiao/rx-i18n-react';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
-import { useRxDB } from '@aiao/rx-react';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
+import { useAiaoRx } from '@aiao/rx-react';
 import {
   spaceAccessOf,
   type CollaborationOptions,
@@ -86,9 +86,9 @@ vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
 vi.mock('./entity-shell', () => ({ default: () => null }));
 vi.mock('./entity-list-page', () => ({ default: () => null }));
 
-/** 实体页出口里的探针：读出最近的 RxDBProvider 交给它的库名。 */
+/** 实体页出口里的探针：读出最近的 AiaoRxProvider 交给它的库名。 */
 function EntityProbe() {
-  return <p data-testid='entity-probe'>{useRxDB().config.dbName}</p>;
+  return <p data-testid='entity-probe'>{useAiaoRx().config.dbName}</p>;
 }
 
 /** 在数据路由里渲染工作台布局（任意地址都落到它，`useBlocker` 需要数据路由），`wrap` 可再包一层（严格模式）。 */
@@ -259,8 +259,8 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(modules).toContain(await import('./legacy-redirect'));
   });
 
-  it('实体页的出口包在工作台库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
-    const database = new RxDB({
+  it('实体页的出口包在工作台库的 AiaoRxProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
+    const database = new AiaoRx({
       dbName: 'space-page-spec-team',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
@@ -311,16 +311,16 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支、权限或语言后重新登记；离开时注销', async () => {
     const unregister = vi.fn();
     mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
-    const plain = new RxDB({
+    const plain = new AiaoRx({
       dbName: 'space-page-spec-plain',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    const searchable = new RxDB({
+    const searchable = new AiaoRx({
       dbName: 'space-page-spec-search',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).use(rxDBPluginSearch);
+    }).use(aiaoRxPluginSearch);
     try {
       mocks.workbench.spaceDatabase = plain;
       cleanup();

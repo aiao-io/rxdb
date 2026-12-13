@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB 测试工具模块
+ * @fileoverview AiaoRx 测试工具模块
  * 提供测试数据库名称生成、Observable 序列断言、SQLite 清理工具，
  * 以及三框架 e2e 共享的实体清空与 search demo API 注入。
  *
@@ -7,7 +7,7 @@
  */
 
 /**
- * 清空给定实体在当前 RxDB 中的所有记录（reset 场景）
+ * 清空给定实体在当前 AiaoRx 中的所有记录（reset 场景）
  * @see clearEntityRecords
  */
 export * from './clear-entity-records.js';

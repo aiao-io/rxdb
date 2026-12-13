@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
@@ -127,7 +127,7 @@ import { canPreviewFile, getFileIcon, getFileIconColor, isImageFile, StorageBrow
 })
 export class StorageFileGridComponent {
   readonly #i18n = useI18nOptional();
-  private rxdb = inject(RxDB);
+  private rx = inject(AiaoRx);
   private destroyRef = inject(DestroyRef);
   private loadingThumbnails = false;
   private lastEntriesHash = '';
@@ -223,16 +223,16 @@ export class StorageFileGridComponent {
             }
 
             try {
-              const url = await this.rxdb.storage.createObjectUrl(entry.meta.id);
+              const url = await this.rx.storage.createObjectUrl(entry.meta.id);
               if (!this.destroyed) urls.set(entry.path, url);
-              else this.rxdb.storage.revokeObjectUrl(url);
+              else this.rx.storage.revokeObjectUrl(url);
             } catch {
               return;
             }
           })
         );
         if (this.destroyed) {
-          for (const url of urls.values()) this.rxdb.storage.revokeObjectUrl(url);
+          for (const url of urls.values()) this.rx.storage.revokeObjectUrl(url);
           return;
         }
       }
@@ -280,7 +280,7 @@ export class StorageFileGridComponent {
   private clearThumbnailUrls(): void {
     const urls = this.thumbnailUrls();
     for (const url of urls.values()) {
-      this.rxdb.storage.revokeObjectUrl(url);
+      this.rx.storage.revokeObjectUrl(url);
     }
     this.thumbnailUrls.set(new Map());
   }

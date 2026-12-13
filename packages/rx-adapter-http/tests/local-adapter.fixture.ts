@@ -5,7 +5,7 @@
  * @remarks
  * **只有 AC#8 需要它。** 其余 AC 都直驱适配器，快且断言直接；但 `idChunkSize` 分块只在读引擎
  * （`@aiao/rx-plugin-querycache` 的 `QueryCacheEngine`）把**整份** id 列表交给 `findByIds`
- * 时才显形——直驱构造不出那个场景，必须让真的 `RxDB` 跑一次完整的
+ * 时才显形——直驱构造不出那个场景，必须让真的 `AiaoRx` 跑一次完整的
  * `fetchMetadata → diffMetadata → findByIds → upsertMany`。
  *
  * 本文件是 `src/__tests__/integration.spec.ts` 里同名局部常量的**独立一份**，不是复用：
@@ -28,7 +28,7 @@ export interface LocalRow {
 
 /** {@link createLocalAdapter} 的返回值 */
 export interface LocalAdapterFixture {
-  /** 交给 `rxdb.adapter('sqlite', …)` 的适配器对象 */
+  /** 交给 `rx.adapter('sqlite', …)` 的适配器对象 */
   adapter: object;
   /** 行缓存，断言"落盘的是远端回执"时直接读它 */
   store: Map<string, LocalRow>;
@@ -36,18 +36,18 @@ export interface LocalAdapterFixture {
    * 接上行 → 实体的物化函数。
    *
    * @remarks
-   * 分两步是因为循环依赖：`createEntityRef` 挂在 `rxdb.entityManager` 上，而 `RxDB`
+   * 分两步是因为循环依赖：`createEntityRef` 挂在 `rx.entityManager` 上，而 `AiaoRx`
    * 的构造又需要本适配器已经注册。先建替身、`init()` 之后再回填。
    */
   attach(materialize: (data: LocalRow) => LocalRow): void;
 }
 
 /**
- * 系统实体（`RxDBBranch` / `RxDBChange` / `RxDBSync` …）的内存仓储。
+ * 系统实体（`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync` …）的内存仓储。
  *
  * @remarks
  * 与行仓储**分开**：core 的 QueryCache 读路径会先问「这些 id 里哪些还被出站队列占着」
- * （`pendingQueryCacheWriteIds`），那一问要读 `RxDBChange`。所有类型共用一份存储时，
+ * （`pendingQueryCacheWriteIds`），那一问要读 `AiaoRxChange`。所有类型共用一份存储时，
  * 缓存行会被当成变更行读出来，本该为空的待推集合于是装满了业务数据 —— 那些 id 随即
  * 被判成「本地有未推送的写」而排除在孤儿清理之外，断言看到的是一份沉默的错答案。
  *
@@ -116,7 +116,7 @@ export const createLocalAdapter = (initial: LocalRow[] = []): LocalAdapterFixtur
     isTableExisted: vi.fn(() => Promise.resolve(false)),
     createTables: vi.fn(() => Promise.resolve()),
     // 与 `src/__tests__/integration.spec.ts` 的同名替身同一口径：占 `sync.local` 槽位就得能跑完
-    // `connect()` 的本地引导，两个都取 `RxDBAdapterLocalBase` 的默认 no-op。
+    // `connect()` 的本地引导，两个都取 `AiaoRxAdapterLocalBase` 的默认 no-op。
     migrateSystemSchema: vi.fn(() => Promise.resolve()),
     completeBootstrap: vi.fn(),
     mutations: vi.fn(() => Promise.resolve([])),
@@ -127,7 +127,7 @@ export const createLocalAdapter = (initial: LocalRow[] = []): LocalAdapterFixtur
       Promise.resolve(fun({ getRepository }))
     ),
     // 引导期事务，与上面**同一个函数体**而不是委托 `transaction`：这个替身没有就绪门，
-    // 基类那条「跳过就绪门」的区别在它身上不存在（`RxDBAdapterLocalBase.bootstrapTransaction`
+    // 基类那条「跳过就绪门」的区别在它身上不存在（`AiaoRxAdapterLocalBase.bootstrapTransaction`
     // 的默认实现也只是直调 `transaction`）。写成委托会让 `transaction` 的调用次数把引导期
     // 也算进去。缺了它，`connect('sqlite')` 在 `assertLocalAdapterCapabilities` 处当场被拒。
     bootstrapTransaction: vi.fn((fun: (executor: { getRepository: (type: unknown) => object }) => unknown) =>

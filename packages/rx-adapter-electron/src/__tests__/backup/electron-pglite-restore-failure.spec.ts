@@ -5,7 +5,7 @@
  * 每条失败同时断言两件事：错误码可判别，且目标回到「从未恢复过」——host 上没有在途恢复、目录为空、
  * 没有未完成标记。归档整份文件共用一份：源 host 备份完就连根目录一起删掉，失败用例只消费字节。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, type EntityType, type RxDB } from '@aiao/rx';
+import { Entity, EntityBase, isAiaoRxBackupError, PropertyType, type AiaoRx, type EntityType } from '@aiao/rx';
 import type { PGliteRestoreStage } from '@aiao/rx-adapter-pglite';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { chmodSync, existsSync } from 'node:fs';
@@ -20,7 +20,7 @@ import {
   backupErrorCode,
   backupSeededArchive,
   chunkedSource,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   encodeTemplateArchive,
   interceptTransport,
@@ -53,12 +53,12 @@ beforeAll(preparePgliteTemplate, 60_000);
 afterAll(removePgliteTemplate);
 
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 const clients: DesktopPGliteClient[] = [];
 
 afterEach(async () => {
   for (const client of clients.splice(0)) await client.forceClose().catch(() => undefined);
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   // 几个 host 可能共用一个根目录：全部关完再删，删目录时上面不再有打开的运行时。
   const started = hosts.splice(0);
   for (const host of started) await host.close();
@@ -86,9 +86,9 @@ const targetOn = (
   entities: EntityType[] = PLAIN_ENTITIES,
   transport: DesktopHostTransport = host.transportFor(OWNER)
 ) => {
-  const target = createElectronBackupRxDB(dbName, entities, { transport });
-  opened.push(target.rxdb);
-  return { target, dataDirectoryName: dataDirectoryNameOf(target.rxdb) };
+  const target = createElectronBackupAiaoRx(dbName, entities, { transport });
+  opened.push(target.rx);
+  return { target, dataDirectoryName: dataDirectoryNameOf(target.rx) };
 };
 
 /** 目标回到「从未恢复过」：host 上没有在途恢复，目录为空，没有未完成标记。 */
@@ -115,8 +115,8 @@ describe(
 
       const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-      expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-      expect(isRxDBBackupError(error) && error.details.field).toBe('schemaFingerprint');
+      expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+      expect(isAiaoRxBackupError(error) && error.details.field).toBe('schemaFingerprint');
       // 只读到 manifest 就拒绝：后面的数据没被拉走，目录也从没建出来。
       expect(source.probe.pulledBytes).toBeLessThan(bytes.byteLength);
       expect(source.probe.cancelled).toBe(true);
@@ -132,8 +132,8 @@ describe(
 
       const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-      expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'adapter.extensions',
         expected: [],
         actual: ['vector']
@@ -157,8 +157,8 @@ describe(
 
       const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-      expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'adapter.engineCompatibility',
         expected: 'postgres-17',
         actual: manifest.adapter.engineCompatibility
@@ -234,14 +234,14 @@ describe(
       const existing = targetOn(host, dbName).target;
       await existing.connect();
       await makeNote(existing.entities, 'existing').save();
-      await existing.rxdb.disconnectAll();
+      await existing.rx.disconnectAll();
       const { target, dataDirectoryName } = targetOn(host, dbName);
       const source = chunkedSource(bytes);
 
       const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-      expect(isRxDBBackupError(error) && error.code).toBe('target_not_empty');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('target_not_empty');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'dataDirectoryName',
         actual: dataDirectoryName
       });
@@ -400,8 +400,8 @@ describe(
             }
           }).catch((caught: unknown) => caught);
 
-          expect(isRxDBBackupError(error) && error.code).toBe('cleanup_pending');
-          expect(isRxDBBackupError(error) && error.details).toEqual({
+          expect(isAiaoRxBackupError(error) && error.code).toBe('cleanup_pending');
+          expect(isAiaoRxBackupError(error) && error.details).toEqual({
             field: 'dataDirectoryName',
             actual: dataDirectoryName
           });

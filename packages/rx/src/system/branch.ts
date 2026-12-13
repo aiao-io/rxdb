@@ -15,9 +15,9 @@ import {
   FindOneOrFailOptions,
   FindOptions
 } from '../repository/query-options.interface.js';
-import { RxDBChange } from './change.js';
-import type { RxDBSync } from './sync.js';
-import { RxDBBranchOrderByField, RxDBBranchRuleGroup, RxDBBranchStaticTypes } from './types.js';
+import { AiaoRxChange } from './change.js';
+import type { AiaoRxSync } from './sync.js';
+import { AiaoRxBranchOrderByField, AiaoRxBranchRuleGroup, AiaoRxBranchStaticTypes } from './types.js';
 
 /**
  * 分支表
@@ -39,7 +39,7 @@ import { RxDBBranchOrderByField, RxDBBranchRuleGroup, RxDBBranchStaticTypes } fr
  * 而 `unique` + `nullable` 的列可以：一格只放得下一个值，所以一条分支至多一个持有者；同一个键至多
  * 出现一次，所以主检出位至多停在一条分支上、每个可写检出位至多持有一条分支。
  *
- * 代价是这些不变量由 17 处生产写点手工维护：核心 `RxDB.ts` 的建库初始行、`system-repositories.ts`
+ * 代价是这些不变量由 17 处生产写点手工维护：核心 `AiaoRx.ts` 的建库初始行、`system-repositories.ts`
  * 与 `active-branch-guard.ts` 点亮 `main` 的各两处，历史插件 `create-branch.ts` 与同步插件
  * `sync-branches.ts` 建分支行，以及 pglite / sqlite-core 两个适配器的 switch（熄灭、点亮）与
  * migrate（清旧哨兵、回填、零 active 点亮）SQL。每一处都带着「漏写一处就绕过唯一约束」的注释，
@@ -135,8 +135,8 @@ import { RxDBBranchOrderByField, RxDBBranchRuleGroup, RxDBBranchStaticTypes } fr
     }
   ]
 })
-export class RxDBBranch {
-  static [ENTITY_STATIC_TYPES]: RxDBBranchStaticTypes;
+export class AiaoRxBranch {
+  static [ENTITY_STATIC_TYPES]: AiaoRxBranchStaticTypes;
   /**
    * id
    */
@@ -200,73 +200,73 @@ export class RxDBBranch {
   /**
    * 父分支
    */
-  declare parent$: RelationEntityObservable<typeof RxDBBranch>;
+  declare parent$: RelationEntityObservable<typeof AiaoRxBranch>;
 
   /**
    * 变更
    */
-  declare changes$: RelationEntitiesObservable<typeof RxDBChange>;
+  declare changes$: RelationEntitiesObservable<typeof AiaoRxChange>;
 
   /**
    * syncs - 此分支的 Repository 同步记录
    */
-  declare syncs$: RelationEntitiesObservable<typeof RxDBSync>;
+  declare syncs$: RelationEntitiesObservable<typeof AiaoRxSync>;
 
   /**
    * 子分支
    */
-  declare children$: RelationEntitiesObservable<typeof RxDBBranch>;
+  declare children$: RelationEntitiesObservable<typeof AiaoRxBranch>;
 
   /**
    * count 查询
    * @param options 查询选项
    */
-  declare static count: (options: CountOptions<typeof RxDBBranch, RxDBBranchRuleGroup>) => Observable<number>;
+  declare static count: (options: CountOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup>) => Observable<number>;
   /**
    * find 查询
    * @param options 查询选项
    */
   declare static find: (
-    options: FindOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>
-  ) => Observable<RxDBBranch[]>;
+    options: FindOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>
+  ) => Observable<AiaoRxBranch[]>;
   /**
    * findAll 查询
    * @param options 查询选项
    */
   declare static findAll: (
-    options: FindAllOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>
-  ) => Observable<RxDBBranch[]>;
+    options: FindAllOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>
+  ) => Observable<AiaoRxBranch[]>;
   /**
    * findByCursor 查询
    * @param options 查询选项
    */
   declare static findByCursor: (
-    options: FindByCursorOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>
-  ) => Observable<RxDBBranch[]>;
+    options: FindByCursorOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>
+  ) => Observable<AiaoRxBranch[]>;
   /**
    * findOne 查询
    * @param options 查询选项
    */
   declare static findOne: (
-    options: FindOneOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>
-  ) => Observable<RxDBBranch | null>;
+    options: FindOneOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>
+  ) => Observable<AiaoRxBranch | null>;
   /**
    * findOneOrFail 查询
    * @param options 查询选项
    */
   declare static findOneOrFail: (
-    options: FindOneOrFailOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>
-  ) => Observable<RxDBBranch>;
+    options: FindOneOrFailOptions<typeof AiaoRxBranch, AiaoRxBranchRuleGroup, AiaoRxBranchOrderByField>
+  ) => Observable<AiaoRxBranch>;
   /**
    * get 查询
    * @param options 查询选项
    */
-  declare static get: (options: string) => Observable<RxDBBranch>;
+  declare static get: (options: string) => Observable<AiaoRxBranch>;
 
   /**
    * 删除
    */
-  declare remove: () => Promise<RxDBBranch>;
+  declare remove: () => Promise<AiaoRxBranch>;
   /**
    * 重置数据
    */
@@ -274,5 +274,5 @@ export class RxDBBranch {
   /**
    * 保存
    */
-  declare save: () => Promise<RxDBBranch>;
+  declare save: () => Promise<AiaoRxBranch>;
 }

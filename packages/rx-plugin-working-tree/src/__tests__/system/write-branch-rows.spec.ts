@@ -8,7 +8,7 @@
  *
  * 抽包前这两条断言长在 `packages/rx/src/__tests__/version/create-branch.spec.ts` 里，
  * 因为那时 `create_branch` 自己就写这两行。现在核心只负责**调**
- * {@link RxDBSystemContribution.writeBranchRows}（那一侧的契约——调没调、拿到的是不是同一个
+ * {@link AiaoRxSystemContribution.writeBranchRows}（那一侧的契约——调没调、拿到的是不是同一个
  * 执行器、抛错让不让它穿出去——仍由核心那份 spec 守），**写什么**归本包。
  *
  * 所以这里直接调贡献对象上的 `writeBranchRows`，不经 `create_branch`：经过去只会把核心那一段
@@ -16,11 +16,11 @@
  */
 
 import type { EntityManager, EntityType, IRepository, TransactionExecutor, TransactionExecutorFun } from '@aiao/rx';
-import { RxDB, RxDBBranch, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, SyncType } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
 import { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
-import { RxDBPluginWorkingTree } from '../../plugin.js';
+import { AiaoRxPluginWorkingTree } from '../../plugin.js';
 import { WorkingTreeActivationState } from '../../working-tree/working-tree-activation-state.entity.js';
 import { WorkingTreeState } from '../../working-tree/working-tree-state.entity.js';
 import { fakeTableRef } from '../fixtures/fake-table-ref.js';
@@ -28,8 +28,8 @@ import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import { applyBranchGenerationAdvance, readBranchGenerationRows } from '../working-tree/fixtures/activation-sql.js';
 
 /** 一个挂了 mock 适配器、尚未 `init()` 的宿主。 */
-function createDatabase(): RxDB {
-  const database = new RxDB({
+function createDatabase(): AiaoRx {
+  const database = new AiaoRx({
     dbName: `rxdb-write-branch-rows-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -40,14 +40,14 @@ function createDatabase(): RxDB {
 
 describe('writeBranchRows', () => {
   let entityManager: EntityManager;
-  let contribution: RxDBPluginWorkingTree['system'];
+  let contribution: AiaoRxPluginWorkingTree['system'];
   let activationRow: WorkingTreeActivationState;
   /** 单例行所在的「表」；`find()` 与那条 UPDATE 读的是同一份，缺行与 `rowsAffected: 0` 因此不会各说各的。 */
   let activationRows: WorkingTreeActivationState[];
   let activationRepository: { find: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
   let branchRepository: { find: ReturnType<typeof vi.fn> };
   /** `create_branch` 先写下的那一行分支；点名提交那一组用例改它的分叉点 */
-  let branchRow: RxDBBranch;
+  let branchRow: AiaoRxBranch;
   /** 分叉点表的「内容」；只有点名提交的那一支会读它 */
   let forkPoints: CommitForkPoint[];
   let saved: InstanceType<EntityType>[];
@@ -55,7 +55,7 @@ describe('writeBranchRows', () => {
 
   beforeEach(() => {
     const database = createDatabase();
-    const plugin = new RxDBPluginWorkingTree(database);
+    const plugin = new AiaoRxPluginWorkingTree(database);
     contribution = plugin.system;
     // 本插件的系统表由它贡献，`instantiate()` 要它们已经进了 `config.entities`。
     database.use(() => plugin);
@@ -78,7 +78,7 @@ describe('writeBranchRows', () => {
     // （共享源 HEAD / 锚一个 branch_baseline）正是从它的 `parentId` / `fromChangeId` 上判的。
     // 这里给的是一条**无父**分支：本文件守的是「两行落没落下、代际怎么发」，
     // 继承什么归 `__tests__/version/switch-branch-working-tree.spec.ts`。
-    branchRow = entityManager.instantiate(RxDBBranch);
+    branchRow = entityManager.instantiate(AiaoRxBranch);
     branchRow.id = 'feature-x';
     branchRow.activated = false;
     branchRow.activeKey = null;
@@ -107,7 +107,7 @@ describe('writeBranchRows', () => {
       mutations: vi.fn(async () => []),
       getRepository: (EntityClass: unknown) =>
         (EntityClass === WorkingTreeActivationState ? activationRepository
-        : EntityClass === RxDBBranch ? branchRepository
+        : EntityClass === AiaoRxBranch ? branchRepository
         : EntityClass === CommitForkPoint ? { find: vi.fn(async () => forkPoints) }
         : { find: vi.fn(async () => []) }) as unknown as IRepository<EntityType>,
       saveMany: vi.fn(async (entities: InstanceType<EntityType>[]) => {

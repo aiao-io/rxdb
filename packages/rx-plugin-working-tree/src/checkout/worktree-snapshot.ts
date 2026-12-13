@@ -1,5 +1,5 @@
 /**
- * @fileoverview 建只读快照：另开一个只读 RxDB 实例，把主库的业务表与增量搬进去（US-313）。
+ * @fileoverview 建只读快照：另开一个只读 AiaoRx 实例，把主库的业务表与增量搬进去（US-313）。
  *
  * @remarks
  * 快照实例在主库事务之外先连好（建表、初始行都在那一步），主库只开一笔事务：
@@ -14,8 +14,8 @@
 
 import type {
   EntityType,
-  IRxDBAdapter,
-  LocalRxDBAdapter,
+  IAiaoRxAdapter,
+  LocalAiaoRxAdapter,
   MigrationType,
   SwitchVersionActions,
   TransactionExecutor,
@@ -23,13 +23,13 @@ import type {
   WorktreeSnapshotPage
 } from '@aiao/rx';
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxMigration,
   cloneEntityClasses,
   getEntityMetadata,
-  parseRxDBChangeKey,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBMigration,
+  parseAiaoRxChangeKey,
   SyncType
 } from '@aiao/rx';
 import { compute_switch_branch_actions, get_branch_max_change } from '@aiao/rx-plugin-history';
@@ -61,7 +61,7 @@ export interface WorktreeSnapshotSource {
  * @param adapter - 主库适配器
  * @throws {@link WorktreeUnavailableError} `unsupported_adapter`
  */
-export const assertSnapshotSource = (adapter: LocalRxDBAdapter): void => {
+export const assertSnapshotSource = (adapter: LocalAiaoRxAdapter): void => {
   if (typeof adapter.readWorktreeSnapshotPage === 'function') return;
   throw new WorktreeUnavailableError('unsupported_adapter', `主库的适配器 ${adapter.name} 读不出快照页`);
 };
@@ -83,7 +83,7 @@ const SNAPSHOT_TARGET_METHODS = [
  * 「删得掉」只问配置（`canDropStorage()`），在连接之前问：建得出却删不掉的快照库关闭时抛错、之后每次回收都报错，
  * 而先删一次来试会删掉还没验明身份的库。
  */
-const asSnapshotTarget = (adapter: IRxDBAdapter): LocalRxDBAdapter => {
+const asSnapshotTarget = (adapter: IAiaoRxAdapter): LocalAiaoRxAdapter => {
   const missing = SNAPSHOT_TARGET_METHODS.filter(method => typeof Reflect.get(adapter, method) !== 'function');
   if (missing.length > 0) {
     throw new WorktreeUnavailableError(
@@ -91,7 +91,7 @@ const asSnapshotTarget = (adapter: IRxDBAdapter): LocalRxDBAdapter => {
       `快照库的适配器 ${adapter.name} 没有 ${missing.join(' / ')}`
     );
   }
-  const target = adapter as LocalRxDBAdapter;
+  const target = adapter as LocalAiaoRxAdapter;
   if (!target.canDropStorage!()) {
     throw new WorktreeUnavailableError(
       'unsupported_adapter',
@@ -129,14 +129,14 @@ const snapshotMarkerMigration = (dbName: string): MigrationType => ({
  * @returns 未连接的快照实例
  */
 export const createSnapshotDatabase = (
-  mainAdapter: LocalRxDBAdapter,
+  mainAdapter: LocalAiaoRxAdapter,
   dbName: string,
   declared: readonly EntityType[],
   options: WorktreeOptions
-): RxDB => {
+): AiaoRx => {
   const entities = cloneEntityClasses([...declared], { log: false });
   const sync = { local: { adapter: mainAdapter.name }, type: SyncType.None } as const;
-  const snapshot = new RxDB({
+  const snapshot = new AiaoRx({
     dbName,
     entities,
     multiInstance: false,
@@ -166,7 +166,7 @@ export const createSnapshotDatabase = (
  * @param snapshot - {@link createSnapshotDatabase} 造的实例
  * @returns 快照库适配器
  */
-export const connectSnapshotDatabase = async (snapshot: RxDB): Promise<LocalRxDBAdapter> => {
+export const connectSnapshotDatabase = async (snapshot: AiaoRx): Promise<LocalAiaoRxAdapter> => {
   await snapshot.connect(snapshot.config.sync.local!.adapter);
   return firstValueFrom(snapshot.localAdapter$);
 };
@@ -185,16 +185,16 @@ export const connectSnapshotDatabase = async (snapshot: RxDB): Promise<LocalRxDB
  */
 export const importSnapshot = async (
   executor: TransactionExecutor,
-  mainAdapter: LocalRxDBAdapter,
-  snapshot: RxDB,
+  mainAdapter: LocalAiaoRxAdapter,
+  snapshot: AiaoRx,
   copied: readonly EntityType[],
   target: WorktreeTarget
 ): Promise<WorktreeSnapshotSource> => {
-  const changeRepository = executor.getRepository(RxDBChange);
+  const changeRepository = executor.getRepository(AiaoRxChange);
   // 来源是本事务那套表持有的分支（US-314 B1.4）：下面复制的业务表经 `executor.tableRef` 读的就是那套表，
   // 按主检出位激活的分支算增量，会把另一条分支的差异叠在这套表的数据上
   const { tableSet } = executor;
-  const [active] = await executor.getRepository(RxDBBranch).find({ where: tableSet.heldBranchWhere, limit: 1 });
+  const [active] = await executor.getRepository(AiaoRxBranch).find({ where: tableSet.heldBranchWhere, limit: 1 });
   if (!active) {
     throw new WorktreeUnavailableError(
       'branch_not_found',
@@ -231,7 +231,7 @@ export const importSnapshot = async (
  */
 const deltaOf = async (
   executor: TransactionExecutor,
-  mainAdapter: LocalRxDBAdapter,
+  mainAdapter: LocalAiaoRxAdapter,
   activeBranchId: string,
   target: WorktreeTarget
 ): Promise<SwitchVersionActions> => {
@@ -241,7 +241,7 @@ const deltaOf = async (
   }
   if (target.branchId === activeBranchId) return emptyActions();
   return compute_switch_branch_actions(
-    { branchRepository: executor.getRepository(RxDBBranch), changeRepository: executor.getRepository(RxDBChange) },
+    { branchRepository: executor.getRepository(AiaoRxBranch), changeRepository: executor.getRepository(AiaoRxChange) },
     target.branchId,
     activeBranchId
   );
@@ -265,8 +265,8 @@ const SNAPSHOT_COMPLETE_MARK = 'worktree-snapshot-complete';
  * @param snapshot - 快照实例
  * @param adapter - 快照库适配器
  */
-export const markSnapshotComplete = async (snapshot: RxDB, adapter: LocalRxDBAdapter): Promise<void> => {
-  const mark = snapshot.entityManager.instantiate(RxDBMigration);
+export const markSnapshotComplete = async (snapshot: AiaoRx, adapter: LocalAiaoRxAdapter): Promise<void> => {
+  const mark = snapshot.entityManager.instantiate(AiaoRxMigration);
   mark.name = SNAPSHOT_COMPLETE_MARK;
   mark.executedAt = new Date();
   // 经执行器写：快照实例是只读实例，公开写入口一律拒，导入快照的行也走同一条路
@@ -279,10 +279,10 @@ export const markSnapshotComplete = async (snapshot: RxDB, adapter: LocalRxDBAda
  * @param adapter - 已连接的快照库适配器
  * @returns 有哨兵；没有就是连接时新建出来的空库
  */
-export const isSnapshotComplete = async (adapter: LocalRxDBAdapter): Promise<boolean> => {
+export const isSnapshotComplete = async (adapter: LocalAiaoRxAdapter): Promise<boolean> => {
   const marks = await adapter.transaction(
     executor =>
-      executor.getRepository(RxDBMigration).find({
+      executor.getRepository(AiaoRxMigration).find({
         where: { combinator: 'and', rules: [{ field: 'name', operator: '=', value: SNAPSHOT_COMPLETE_MARK }] },
         limit: 1
       }),
@@ -296,13 +296,13 @@ export const isSnapshotComplete = async (adapter: LocalRxDBAdapter): Promise<boo
  *
  * @param adapter - 快照库适配器
  */
-export const sealSnapshot = async (adapter: LocalRxDBAdapter): Promise<void> => {
+export const sealSnapshot = async (adapter: LocalAiaoRxAdapter): Promise<void> => {
   await adapter.sealWorktreeReadOnly!();
   adapter.setWorkingTreeCaptureHook(createReadOnlyCaptureHook());
 };
 
 async function* readPages(
-  adapter: LocalRxDBAdapter,
+  adapter: LocalAiaoRxAdapter,
   executor: TransactionExecutor,
   EntityClass: EntityType
 ): AsyncIterable<WorktreeSnapshotPage> {
@@ -327,7 +327,7 @@ const onlyCopied = (actions: SwitchVersionActions, copied: readonly EntityType[]
   const keep = (entries: SwitchVersionActions['inserts']): SwitchVersionActions['inserts'] =>
     new Map(
       [...entries].filter(([key]) => {
-        const [namespace, name] = parseRxDBChangeKey(key);
+        const [namespace, name] = parseAiaoRxChangeKey(key);
         return identities.has(`${namespace}:${name}`);
       })
     );

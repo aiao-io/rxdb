@@ -65,7 +65,7 @@ const knowledge = {
         description: 'HTTP QueryCache',
         packages: ['@aiao/rx'],
         slots: {},
-        plugins: [{ factory: 'rxDBPluginHistory' }, { factory: 'rxDBPluginQueryCache' }],
+        plugins: [{ factory: 'aiaoRxPluginHistory' }, { factory: 'aiaoRxPluginQueryCache' }],
         timing: []
       }
     ]
@@ -117,7 +117,7 @@ test('retired packages and notes are marked; plugins render as an unordered set'
   const rendered = render();
   assert.match(rendered.index, /rxdb-adapter-desktop[\s\S]*?状态：已从仓库移除，`v1\.2\.3` 之后不再发布/);
   assert.match(rendered.index, /rx-adapter-pglite[\s\S]*?备注：仅 memory 存储/);
-  assert.match(rendered.index, /插件（顺序不限）：`rxDBPluginHistory`、`rxDBPluginQueryCache`/);
+  assert.match(rendered.index, /插件（顺序不限）：`aiaoRxPluginHistory`、`aiaoRxPluginQueryCache`/);
   assert.doesNotMatch(rendered.index, /→/);
 });
 

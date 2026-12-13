@@ -23,7 +23,7 @@
  * 下一次没声明的写会悄悄继承上一次的身份，而那正是 fail-closed 要拒绝的情形。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import type { TrustedWriteIntent } from './trusted-write-intent.js';
 import { TRUSTED_CALLSITE_REGISTRY, trustedCallsiteKey } from './trusted-write-intent.js';
 import type { WriteEntrance } from './write-entrance.js';
@@ -81,7 +81,7 @@ const DECLARED = new WeakMap<TrustedWriteScope, ResolvedTrustedWrite>();
  *
  * @param scope - 适配器实例（适配器级原语）或事务执行器（事务内原语）
  * @param declaration - 与登记表同一行的三段身份
- * @throws {@link RxDBError} 三段身份不在 {@link TRUSTED_CALLSITE_REGISTRY} 里时
+ * @throws {@link AiaoRxError} 三段身份不在 {@link TRUSTED_CALLSITE_REGISTRY} 里时
  *
  * @remarks
  * 未登记的身份**抛错而不是按未知入口放行**：放行的话，新增一个批量重写调用点只需要随手编一个
@@ -98,7 +98,7 @@ const DECLARED = new WeakMap<TrustedWriteScope, ResolvedTrustedWrite>();
 export function declareTrustedWrite(scope: TrustedWriteScope, declaration: TrustedWriteDeclaration): void {
   const entrance = ENTRANCE_BY_KEY.get(trustedCallsiteKey(declaration));
   if (!entrance) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `未登记的受信写调用点 ${declaration.file}·${declaration.symbol}·${declaration.intent}：` +
         '先把它加进 TRUSTED_CALLSITE_REGISTRY（epic-006「受信调用点登记表」），再声明意图。'
     );

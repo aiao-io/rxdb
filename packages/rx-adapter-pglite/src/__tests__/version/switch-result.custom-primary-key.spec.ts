@@ -10,19 +10,19 @@
  * 拉取回填关掉触发器、一条不记，回填后重挂的触发器照常记下本地写。仓库写入链路见 `../custom-primary-key.spec.ts`。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
+  type AiaoRxEntityId,
   Entity,
   EntityBase,
   PropertyType,
-  RxDB,
-  RxDBChange,
-  type RxDBEntityId,
   type SwitchVersionActions,
   type SwitchVersionChange,
   SyncType
 } from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import type { PGliteRepository } from '../../repository/PGliteRepository.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 @Entity({
@@ -111,8 +111,8 @@ const actionsOf = (part: Partial<SwitchVersionActions>): SwitchVersionActions =>
   updates: part.updates ?? new Map()
 });
 
-const UUID_ID: RxDBEntityId = '0193a2f0-0000-7000-8000-0000000000a1';
-const BIGINT_ID: RxDBEntityId = 9007199254740993n;
+const UUID_ID: AiaoRxEntityId = '0193a2f0-0000-7000-8000-0000000000a1';
+const BIGINT_ID: AiaoRxEntityId = 9007199254740993n;
 
 const cases = [
   {
@@ -166,11 +166,11 @@ const cases = [
 ];
 
 describe('版本切换 SQL：自定义主键列', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [
         SwitchCpkUuid,
@@ -182,8 +182,8 @@ describe('版本切换 SQL：自定义主键列', () => {
       ],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = (await rxdb.connect('pglite')) as RxDBAdapterPGlite;
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = (await rx.connect('pglite')) as AiaoRxAdapterPGlite;
   });
 
   // 记日志的表上 DELETE 会经触发器落变更行：整库清掉再重挂触发器，下一条用例从空的变更日志开始
@@ -192,7 +192,7 @@ describe('版本切换 SQL：自定义主键列', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   const labelsOf = async (table: string, column: string): Promise<Array<{ key: string; label: string }>> => {
@@ -202,8 +202,8 @@ describe('版本切换 SQL：自定义主键列', () => {
     return result.rows;
   };
 
-  const changesOf = async (entity: string): Promise<Array<Pick<RxDBChange, 'type' | 'entityId'>>> => {
-    const repository = adapter.getRepository<typeof RxDBChange, PGliteRepository<typeof RxDBChange>>(RxDBChange);
+  const changesOf = async (entity: string): Promise<Array<Pick<AiaoRxChange, 'type' | 'entityId'>>> => {
+    const repository = adapter.getRepository<typeof AiaoRxChange, PGliteRepository<typeof AiaoRxChange>>(AiaoRxChange);
     const changes = await repository.findAll({
       where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: entity }] },
       orderBy: [{ field: 'id', sort: 'asc' }]

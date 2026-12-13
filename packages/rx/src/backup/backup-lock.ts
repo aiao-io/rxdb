@@ -1,5 +1,5 @@
 /** 已获得的 Web Lock。 */
-export interface RxDBBackupHeldLock {
+export interface AiaoRxBackupHeldLock {
   /**
    * 释放锁，幂等。
    *
@@ -15,7 +15,7 @@ export interface RxDBBackupHeldLock {
  *
  * @returns 有 `navigator.locks` 时为 `true`
  */
-export const hasRxDBBackupWebLocks = (): boolean => typeof navigator !== 'undefined' && navigator.locks !== undefined;
+export const hasAiaoRxBackupWebLocks = (): boolean => typeof navigator !== 'undefined' && navigator.locks !== undefined;
 
 /**
  * 立即尝试获取锁，拿不到就返回 `null`，不排队。
@@ -31,8 +31,8 @@ export const hasRxDBBackupWebLocks = (): boolean => typeof navigator !== 'undefi
  * @param mode - `exclusive` 给恢复，`shared` 给正常连接
  * @returns 持有的锁，或 `null`
  */
-export const tryAcquireRxDBBackupLock = (name: string, mode: LockMode): Promise<RxDBBackupHeldLock | null> =>
-  new Promise<RxDBBackupHeldLock | null>((resolve, reject) => {
+export const tryAcquireAiaoRxBackupLock = (name: string, mode: LockMode): Promise<AiaoRxBackupHeldLock | null> =>
+  new Promise<AiaoRxBackupHeldLock | null>((resolve, reject) => {
     const settled: Promise<unknown> = navigator.locks.request(name, { mode, ifAvailable: true }, lock => {
       if (!lock) {
         resolve(null);

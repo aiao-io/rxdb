@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, type EntityType } from '@aiao/rx';
 import type { EntityFormData, EntityInstance, FormFieldConfig, FormMode } from '@aiao/rx-model';
-import { provideRxDB, type RxDBInput } from '@aiao/rx-vue';
+import { provideAiaoRx, type AiaoRxInput } from '@aiao/rx-vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ import EntityDetail from '../../entity-detail/EntityDetail.vue';
 import type { EntityDetailDialogData } from '../../entity-detail/entity-detail-types';
 import { ENTITY_DIALOG_CONTEXT } from '../../entity-dialog/dialog-context';
 import EntityList from '../../entity-list/EntityList.vue';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
 vi.mock('@visactor/vtable-editors', () => import('../testing/fake-vtable-editors'));
@@ -81,16 +81,16 @@ const formFields: FormFieldConfig[] = [
 ];
 
 const pendingDatabase = (kind: SourceKind) => {
-  const databaseRef = shallowRef<RxDB>();
-  let resolve!: (database: RxDB) => void;
-  const pending = new Promise<RxDB>(settle => (resolve = settle));
-  const source: RxDBInput<RxDB> =
+  const databaseRef = shallowRef<AiaoRx>();
+  let resolve!: (database: AiaoRx) => void;
+  const pending = new Promise<AiaoRx>(settle => (resolve = settle));
+  const source: AiaoRxInput<AiaoRx> =
     kind === 'Ref' ? databaseRef
     : kind === '异步工厂' ? async () => pending
     : pending;
   return {
     source,
-    settle(database: RxDB): void {
+    settle(database: AiaoRx): void {
       if (kind === 'Ref') databaseRef.value = database;
       else resolve(database);
     }
@@ -129,7 +129,7 @@ describe('EntityDetail 异步数据库就绪', () => {
   });
 
   async function createDatabase(entities: EntityType[] = [AsyncDetailParent, AsyncDetailChild]) {
-    const database = createInMemoryRxdb(entities);
+    const database = createInMemoryAiaoRx(entities);
     await database.connect(IN_MEMORY_ADAPTER_NAME);
     const destroy = vi.spyOn(database, 'destroy');
     disposeDatabases.push(async () => {
@@ -137,12 +137,12 @@ describe('EntityDetail 异步数据库就绪', () => {
       if (started?.type === 'return') await started.value;
       else await database.destroy();
     });
-    const adapter = (await firstValueFrom(database.localAdapter$)) as unknown as InMemoryRxDBAdapter;
+    const adapter = (await firstValueFrom(database.localAdapter$)) as unknown as InMemoryAiaoRxAdapter;
     return { database, adapter };
   }
 
   function renderDetail(
-    source: RxDBInput<RxDB>,
+    source: AiaoRxInput<AiaoRx>,
     overrides: Partial<EntityDetailDialogData> & { namespace?: string; name?: string } = {},
     { standalone = false }: { standalone?: boolean } = {}
   ) {
@@ -157,7 +157,7 @@ describe('EntityDetail 异步数据库就绪', () => {
         name: { type: String, default: undefined }
       },
       setup(props) {
-        provideRxDB(source);
+        provideAiaoRx(source);
         if (!standalone) provide(ENTITY_DIALOG_CONTEXT, { close: closed });
         const attrs = useAttrs();
         return () => h(EntityDetail, { ...attrs, ...props });
@@ -420,7 +420,7 @@ describe('EntityDetail 异步数据库就绪', () => {
   it('数据库引用切换时从旧库移除草稿，并只把新草稿保存到新库', async () => {
     const first = await createDatabase();
     const second = await createDatabase([AsyncDetailReplacement]);
-    const databaseRef = shallowRef<RxDB | undefined>(first.database);
+    const databaseRef = shallowRef<AiaoRx | undefined>(first.database);
     const removeOldDraft = vi.spyOn(first.database.entityManager, 'removeEntityCache');
     const { wrapper, detail, component } = renderDetail(databaseRef, { formData: { title: '旧库草稿' } });
     await vi.waitFor(() => expect(component.draftEntity).not.toBeNull());
@@ -521,7 +521,7 @@ describe('EntityDetail 异步数据库就绪', () => {
     const second = await createDatabase([AsyncDetailReplacement]);
     const original = first.database.entityManager.instantiate(AsyncDetailParent, { title: '旧库记录' });
     if (mode === 'edit') await original.save();
-    const databaseRef = shallowRef<RxDB | undefined>(first.database);
+    const databaseRef = shallowRef<AiaoRx | undefined>(first.database);
     const { wrapper, detail, component, closed } = renderDetail(databaseRef, {
       formMode: mode,
       entityId: mode === 'edit' ? original.id : undefined,

@@ -1,6 +1,6 @@
 import { getEntityStatus } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { Todo } from '@aiao/rx-test/entities';
 import {
   CheckboxEditorModule,
@@ -57,7 +57,7 @@ const ag_grid_dark = themeQuartz.withParams({
 });
 
 export function AgGridPage() {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { locale, t } = useI18n();
   const { currentThemeIsDark } = useTheme();
   const gridApiRef = useRef<GridApi | null>(null);
@@ -124,13 +124,13 @@ export function AgGridPage() {
     () => ({
       onCellValueChanged: event => {
         const updatedData = event.data as Todo;
-        // 保存修改（RxDB 会自动检测变化并更新数据库）
-        rxdb.entityManager.save(updatedData).catch(err => {
+        // 保存修改（AiaoRx 会自动检测变化并更新数据库）
+        rx.entityManager.save(updatedData).catch(err => {
           console.error('Failed to save todo:', err);
         });
       }
     }),
-    [rxdb]
+    [rx]
   );
 
   const onGridReady = (params: GridReadyEvent<Todo>) => {

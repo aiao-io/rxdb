@@ -26,11 +26,11 @@ import { useModelI18n } from '../../i18n';
 import { QueryDragDropHandler, QueryGroupComponent, type UIRuleGroup } from '../query-group/query-group.component';
 
 /**
- * RxDB 查询输出格式
+ * AiaoRx 查询输出格式
  */
-export interface RxDBQueryOutput<T> {
+export interface AiaoRxQueryOutput<T> {
   combinator: 'and' | 'or';
-  rules: Array<RxDBQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
+  rules: Array<AiaoRxQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
 }
 
 /**
@@ -175,7 +175,7 @@ export class QueryBuilderComponent<T extends object> implements OnDestroy {
   /**
    * 初始查询条件（可选）
    */
-  readonly initialQuery = input<RxDBQueryOutput<T>>();
+  readonly initialQuery = input<AiaoRxQueryOutput<T>>();
 
   /**
    * 最大嵌套层级（默认 5）
@@ -202,7 +202,7 @@ export class QueryBuilderComponent<T extends object> implements OnDestroy {
   /**
    * 查询条件变更事件
    */
-  readonly queryChange = output<RxDBQueryOutput<T>>();
+  readonly queryChange = output<AiaoRxQueryOutput<T>>();
 
   /**
    * 验证状态变更事件
@@ -279,7 +279,7 @@ export class QueryBuilderComponent<T extends object> implements OnDestroy {
       const initial = this.initialQuery();
       if (initial !== undefined && initial !== this.lastAppliedInitialQuery) {
         this.lastAppliedInitialQuery = initial;
-        this.service.fromRxDBQuery(initial as unknown as RuleGroup<T>);
+        this.service.fromAiaoRxQuery(initial as unknown as RuleGroup<T>);
       }
     });
 
@@ -287,8 +287,8 @@ export class QueryBuilderComponent<T extends object> implements OnDestroy {
     effect(() => {
       const group = this.rootGroup();
       if (group) {
-        const query = this.service.toRxDBQuery();
-        this.queryChange.emit(query as RxDBQueryOutput<T>);
+        const query = this.service.toAiaoRxQuery();
+        this.queryChange.emit(query as AiaoRxQueryOutput<T>);
       }
     });
 

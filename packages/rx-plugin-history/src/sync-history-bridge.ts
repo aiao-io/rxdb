@@ -36,7 +36,7 @@ export interface SyncHistoryBridge {
    *
    * @remarks
    * push 与 undo 唯一的会合点，主人是 {@link VersionManager} —— undo 侧经
-   * `rxdb.versionManager.pushInFlight` 读它，push 侧经本桥认领区间。
+   * `rx.versionManager.pushInFlight` 读它，push 侧经本桥认领区间。
    * 两边读的必须是同一个实例，见 {@link PushInFlightRegistry}。
    */
   readonly pushInFlight: PushInFlightRegistry;

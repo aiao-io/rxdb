@@ -29,7 +29,7 @@ import type {
  * 并在宿主组件销毁时自动释放 handle（通过 `DestroyRef`）。
  *
  * @remarks
- * 接受任何暴露 `search(query, options): SearchHandle` 的对象，兼容 `RxDB` 与
+ * 接受任何暴露 `search(query, options): SearchHandle` 的对象，兼容 `AiaoRx` 与
  * `RxCollection`。T030 运行时落地后无需修改绑定层。
  *
  * 命名与 React / Vue 绑定层保持一致（`useSearch`），也与本仓其余 Angular hook
@@ -101,7 +101,7 @@ function readUnlessUnbound<T>(read: () => T): { readonly value: T } | undefined 
  * onInput(e: Event) { this.search.query.set((e.target as HTMLInputElement).value); }
  * ```
  *
- * @param source - 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）；
+ * @param source - 暴露 `search()` 方法的数据源（`AiaoRx` / `RxCollection`）；
  *   接受普通值或 `Signal`，解析值变化时重建 handle
  * @param options - 单次调用级 {@link SearchOptions}；接受普通值或 `Signal`，
  *   语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle

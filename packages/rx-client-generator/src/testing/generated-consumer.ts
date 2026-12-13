@@ -60,7 +60,7 @@ const renderEntityBaseDeclaration =
   save: () => Promise<this>;
 }`;
 
-const renderRxDBDeclaration = (name: string): string => {
+const renderAiaoRxDeclaration = (name: string): string => {
   switch (name) {
     case 'ENTITY_STATIC_TYPES':
       return 'export declare const ENTITY_STATIC_TYPES: unique symbol;';
@@ -80,12 +80,12 @@ const renderRxDBDeclaration = (name: string): string => {
   }
 };
 
-const renderRxDBStub = (sourceFiles: readonly SourceFile[], coreReexports: ReadonlySet<string>): string => {
+const renderAiaoRxStub = (sourceFiles: readonly SourceFile[], coreReexports: ReadonlySet<string>): string => {
   const imports = collectImports(sourceFiles, RX_PACKAGE);
   // 插件基类 `extends EntityBase`：插件桩包要 import 得到它，核心桩包就必须导出它。
   const missing = [...coreReexports].filter(name => !imports.includes(name)).sort();
-  const declarations = [...missing, ...imports].map(renderRxDBDeclaration);
-  return ["import type { Observable } from 'rxjs';", 'export interface RxDB {}', ...declarations].join('\n');
+  const declarations = [...missing, ...imports].map(renderAiaoRxDeclaration);
+  return ["import type { Observable } from 'rxjs';", 'export interface AiaoRx {}', ...declarations].join('\n');
 };
 
 const renderPluginStub = (sourceFiles: readonly SourceFile[], stub: GeneratedConsumerPluginStub): string => {
@@ -96,7 +96,7 @@ const renderPluginStub = (sourceFiles: readonly SourceFile[], stub: GeneratedCon
     ...(reexports.length > 0 ?
       [`import type { ${reexports.join(', ')} } from '${RX_PACKAGE}';`, `export type { ${reexports.join(', ')} };`]
     : []),
-    ...imports.map(name => stub.declarations?.[name] ?? renderRxDBDeclaration(name))
+    ...imports.map(name => stub.declarations?.[name] ?? renderAiaoRxDeclaration(name))
   ].join('\n');
 };
 
@@ -144,7 +144,7 @@ export const compileGeneratedConsumer = async (
         })
     );
     await Promise.all([
-      writePackage(root, RX_PACKAGE, renderRxDBStub(sourceFiles, coreReexports)),
+      writePackage(root, RX_PACKAGE, renderAiaoRxStub(sourceFiles, coreReexports)),
       ...pluginStubs.map(stub => writePackage(root, stub.moduleSpecifier, renderPluginStub(sourceFiles, stub))),
       writePackage(root, 'rxjs', 'export interface Observable<T> { readonly value?: T; }'),
       writeFile(path.join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' })),

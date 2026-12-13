@@ -1,7 +1,7 @@
-import { RxDB, type RxDBIdentity } from '@aiao/rx';
+import { AiaoRx, type AiaoRxIdentity } from '@aiao/rx';
 import type { SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { teamDatabaseOptions, type TeamDatabaseOpenOptions, type TeamScope } from '@rx-admin-template/collaboration';
 import { appConfig } from '../app-config';
 import { ENTITIES } from '../entities/workbench-entities';
@@ -16,7 +16,7 @@ import { ENTITIES } from '../entities/workbench-entities';
  * - 库按协作包交给它的身份绑定（ADMIN-US-222）：库记下它属于谁，换了账号就打不开别人的团队库；
  * - `context.userId` 是作用域里的真实用户：团队任务里记录的创建者与提交作者都是他，不是匿名本机身份；
  * - 整库属于这个团队应用（库级作用域，ADMIN-US-224）：实体是业务实体的克隆，取库级作用域、增删改要 `edit`，
- *   三端实体列表按团队库的授权快照显隐新增、编辑与删除；注册清单里的原类没有规则。同一个实体类不能注册到两个 RxDB 实例，
+ *   三端实体列表按团队库的授权快照显隐新增、编辑与删除；注册清单里的原类没有规则。同一个实体类不能注册到两个 AiaoRx 实例，
  *   所以每次调用都克隆一份新的；
  * - 本地适配器是 sqlite-wasm（主线程 + IndexedDB，FTS5 可用），库级同步关闭、实体只存本地：团队库的数据只经协作命令交换，
  *   远端（Supabase）只用来核对身份、读授权快照，由协作包以全局会话的客户端登记；
@@ -33,12 +33,16 @@ import { ENTITIES } from '../entities/workbench-entities';
  * @param options - 协作包给的打开选项（ADMIN-US-246）：应用的数据模式比工作台新时以只读打开，原样交给 `teamDatabaseOptions()`。
  * @returns 尚未初始化的团队库。
  */
-export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity, options?: TeamDatabaseOpenOptions): RxDB {
-  const database = new RxDB(teamDatabaseOptions(appConfig.dbName, scope, identity, ENTITIES, 'sqlite-wasm', options));
-  database.use(rxDBPluginHistory);
-  if (options?.search !== false) database.use(rxDBPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 });
+export function createTeamDatabase(
+  scope: TeamScope,
+  identity: AiaoRxIdentity,
+  options?: TeamDatabaseOpenOptions
+): AiaoRx {
+  const database = new AiaoRx(teamDatabaseOptions(appConfig.dbName, scope, identity, ENTITIES, 'sqlite-wasm', options));
+  database.use(aiaoRxPluginHistory);
+  if (options?.search !== false) database.use(aiaoRxPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 });
   return database.adapter('sqlite-wasm', async db => {
-    const { RxDBAdapterSqlite } = await import('@aiao/rx-adapter-sqlite-wasm');
+    const { AiaoRxAdapterSqlite } = await import('@aiao/rx-adapter-sqlite-wasm');
     const options: SqliteOptions = {
       // 主线程 + IndexedDB：sqlite-wasm 构建自带 FTS5，全文搜索可用
       vfs: 'idb',
@@ -47,6 +51,6 @@ export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity, opt
       // （project.json assets），这里显式指向该地址。删除它的安全性本阶段无法用生产构建与端到端验证确认，保留（spec 保留断言）。
       wasmUrl: new URL('sqlite-wasm/wa-sqlite-async.wasm', document.baseURI).href
     };
-    return new RxDBAdapterSqlite(db, options);
+    return new AiaoRxAdapterSqlite(db, options);
   });
 }

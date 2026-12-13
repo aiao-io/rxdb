@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   Board,
   BOARD_I18N_NAMESPACE,
@@ -9,8 +9,8 @@ import {
   Task,
   TaskLabel
 } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { act, createEvent, fireEvent, screen } from '@testing-library/react';
 
 /**
@@ -30,18 +30,18 @@ export const boardI18nZhMock = (): {
 };
 
 /** 真实 PGlite 内存库 + 历史插件（可选搜索插件）。 */
-export const connectBoardDb = async (prefix: string, withSearch = false): Promise<RxDB> => {
-  const rxdb = new RxDB({
+export const connectBoardDb = async (prefix: string, withSearch = false): Promise<AiaoRx> => {
+  const rx = new AiaoRx({
     dbName: `${prefix}-${Math.random().toString(36).slice(2)}`,
     entities: [Board, Column, Task, BoardLabel, TaskLabel],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None },
     multiInstance: false
   });
-  rxdb.use(rxDBPluginHistory);
-  if (withSearch) rxdb.use(rxDBPluginSearch);
-  rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-  await rxdb.connect('pglite');
-  return rxdb;
+  rx.use(aiaoRxPluginHistory);
+  if (withSearch) rx.use(aiaoRxPluginSearch);
+  rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+  await rx.connect('pglite');
+  return rx;
 };
 
 /**

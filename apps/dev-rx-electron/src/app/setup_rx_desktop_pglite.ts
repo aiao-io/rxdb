@@ -1,13 +1,13 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
+  AiaoRxAdapterElectronPGlite,
   ELECTRON_PGLITE_ADAPTER_NAME,
   restoreElectronPGliteDatabase,
-  RxDBAdapterElectronPGlite,
   type ElectronPGliteOptions
 } from '@aiao/rx-adapter-electron/pglite';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_PGLITE_DB_NAME } from './db-names';
@@ -40,15 +40,15 @@ const PGLITE_OPTIONS: ElectronPGliteOptions = { dataDirectoryName: DESKTOP_PGLIT
  * 由 host 在其中重建集簇，不经过尚未连接的适配器实例。
  */
 export const archiveOps: BackupProbeArchiveOps = {
-  backup: async (rxdb, sink) =>
-    ((await rxdb.getAdapter(ELECTRON_PGLITE_ADAPTER_NAME)) as unknown as RxDBAdapterElectronPGlite).backup(sink),
-  restore: (rxdb, source) => restoreElectronPGliteDatabase(source, { rxdb, options: PGLITE_OPTIONS })
+  backup: async (rx, sink) =>
+    ((await rx.getAdapter(ELECTRON_PGLITE_ADAPTER_NAME)) as unknown as AiaoRxAdapterElectronPGlite).backup(sink),
+  restore: (rx, source) => restoreElectronPGliteDatabase(source, { rx, options: PGLITE_OPTIONS })
 };
 
 /**
- * 构建一个走主进程 PGlite 的 RxDB 单例（US-208）。
+ * 构建一个走主进程 PGlite 的 AiaoRx 单例（US-208）。
  *
- * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例
+ * @returns 已 `init()` 但**尚未 `connect()`** 的 AiaoRx 实例
  *
  * @remarks
  * 与 `setup_rx_desktop.ts` 同构，唯一的差别是本地适配器：那份把 SQL 交给主进程的
@@ -61,14 +61,14 @@ export const archiveOps: BackupProbeArchiveOps = {
  * 它在这里的作用是**可运行的接线范例**：宿主应用照抄这一份，把 `ELECTRON_ADAPTER_NAME`
  * 换成 `ELECTRON_PGLITE_ADAPTER_NAME` 即可。
  *
- * 也没有 `rxDBPluginStorage`：文件存储那条线与本地 SQL 引擎正交，桌面文件后端已经在
+ * 也没有 `aiaoRxPluginStorage`：文件存储那条线与本地 SQL 引擎正交，桌面文件后端已经在
  * SQLite 那份 demo 里验过，这里再挂一遍只会把两件事绑在一起。
  *
  * **本模块不调用 `inject()`**，理由与 `setup_rx_desktop.ts` 一致：它经由动态 `import()`
  * 加载，调用点已经在至少一个 `await` 之后，注入上下文那时已经离开。
  */
 export default () => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: DESKTOP_PGLITE_DATA_DIRECTORY,
     context: { userId: 'userId' },
     entities: [Todo, Task, MenuLarge, MenuSimple, FileNode, FileLarge, DesktopLaunch],
@@ -82,12 +82,11 @@ export default () => {
 
   // 不传 transport：适配器自己去全局键上找 preload 暴露的桥接，渲染进程因此拿不到、
   // 也不需要知道数据目录的物理路径（AC#5）。
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
-    .adapter(ELECTRON_PGLITE_ADAPTER_NAME, async db => new RxDBAdapterElectronPGlite(db, PGLITE_OPTIONS));
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
+    .adapter(ELECTRON_PGLITE_ADAPTER_NAME, async db => new AiaoRxAdapterElectronPGlite(db, PGLITE_OPTIONS));
 
-  rxdb.init();
-  return rxdb;
+  rx.init();
+  return rx;
 };

@@ -22,7 +22,7 @@
  * 那种批次不该为了「先把状态行读出来备用」付一次 IO。
  */
 
-import { getEntityMetadata, RxDBBranch, uuid, type EntityType } from '@aiao/rx';
+import { AiaoRxBranch, getEntityMetadata, uuid, type EntityType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   captureChanges,
@@ -89,7 +89,7 @@ describe('捕获热路径每批只发必要的那几条查询', () => {
 
     await captureBatch(scene, ['note-1', 'note-2', 'note-3']);
 
-    expect(findCountOf(scene, RxDBBranch)).toBe(1);
+    expect(findCountOf(scene, AiaoRxBranch)).toBe(1);
     expect(findCountOf(scene, WorkingTreeActivationState)).toBe(1);
   });
 

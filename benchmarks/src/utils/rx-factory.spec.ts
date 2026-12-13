@@ -9,7 +9,7 @@ const env = vi.hoisted(() => ({
 vi.mock('@aiao/utils', () => ({ checkOPFSAvailable: async () => env.opfsAvailable }));
 vi.mock('@aiao/rx-test/entities', () => ({ Todo: class Todo {} }));
 vi.mock('@aiao/rx', () => {
-  class RxDB {
+  class AiaoRx {
     readonly #factories = new Map<string, (db: unknown) => Promise<unknown>>();
     readonly disconnectAll = vi.fn(async () => void env.log.push('disconnect'));
     adapter(name: string, factory: (db: unknown) => Promise<unknown>): void {
@@ -20,13 +20,13 @@ vi.mock('@aiao/rx', () => {
       if (env.connectError) throw env.connectError;
     }
   }
-  return { RxDB, SyncType: { None: 'none' } };
+  return { AiaoRx, SyncType: { None: 'none' } };
 });
-vi.mock('@aiao/rx-adapter-pglite', () => ({ RxDBAdapterPGlite: class {} }));
-vi.mock('@aiao/rx-adapter-sqlite', () => ({ RxDBAdapterSqlite: class {} }));
-vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ RxDBAdapterSqlite: class {} }));
-vi.mock('@aiao/rx-adapter-sqliteai', () => ({ RxDBAdapterSqliteai: class {} }));
-vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ RxDBAdapterWaSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-pglite', () => ({ AiaoRxAdapterPGlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqlite', () => ({ AiaoRxAdapterSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ AiaoRxAdapterSqlite: class {} }));
+vi.mock('@aiao/rx-adapter-sqliteai', () => ({ AiaoRxAdapterSqliteai: class {} }));
+vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ AiaoRxAdapterWaSqlite: class {} }));
 
 class FakeWorker {
   static readonly created: FakeWorker[] = [];
@@ -59,7 +59,7 @@ const loadFactory = async () => {
   return import('./rx-factory');
 };
 
-describe('createRxDB 回收工厂自己创建的 Worker', () => {
+describe('createAiaoRx 回收工厂自己创建的 Worker', () => {
   beforeEach(() => {
     env.opfsAvailable = true;
     env.connectError = undefined;
@@ -77,14 +77,14 @@ describe('createRxDB 回收工厂自己创建的 Worker', () => {
   it.each(['wa-sqlite', 'sqlite-wasm', 'sqliteai', 'sqlite'] as const)(
     '%s（OPFS 可用）：dispose 先断开连接，再终止它的 dedicated Worker',
     async adapter => {
-      const { createRxDB } = await loadFactory();
-      const database = await createRxDB('bench', adapter);
+      const { createAiaoRx } = await loadFactory();
+      const database = await createAiaoRx('bench', adapter);
       expect(FakeWorker.created).toHaveLength(1);
       expect(FakeWorker.created[0].terminated).toBe(0);
 
       await database.dispose();
 
-      expect(database.rxdb.disconnectAll).toHaveBeenCalledOnce();
+      expect(database.rx.disconnectAll).toHaveBeenCalledOnce();
       expect(FakeWorker.created[0].terminated).toBe(1);
       expect(env.log).toEqual(['disconnect', `terminate:${FakeWorker.created[0].options.name}`]);
     }
@@ -94,8 +94,8 @@ describe('createRxDB 回收工厂自己创建的 Worker', () => {
     '%s（OPFS 不可用）：dispose 断开后关闭 SharedWorker 的根端口',
     async adapter => {
       env.opfsAvailable = false;
-      const { createRxDB } = await loadFactory();
-      const database = await createRxDB('bench', adapter);
+      const { createAiaoRx } = await loadFactory();
+      const database = await createAiaoRx('bench', adapter);
       expect(FakeWorker.created).toHaveLength(0);
       expect(FakeSharedWorker.created).toHaveLength(1);
 
@@ -107,10 +107,10 @@ describe('createRxDB 回收工厂自己创建的 Worker', () => {
   );
 
   it('两轮四个场景各建各 dispose：活着的 Worker 不随轮次增长', async () => {
-    const { createRxDB } = await loadFactory();
+    const { createAiaoRx } = await loadFactory();
     for (let round = 0; round < 2; round += 1) {
       for (const suite of ['throughput', 'latency', 'scalability', 'concurrency']) {
-        const database = await createRxDB(`run-${round}-${suite}`, 'wa-sqlite');
+        const database = await createAiaoRx(`run-${round}-${suite}`, 'wa-sqlite');
         await database.dispose();
       }
     }
@@ -120,17 +120,17 @@ describe('createRxDB 回收工厂自己创建的 Worker', () => {
 
   it('连接失败：已创建的 Worker 被终止，原错误照抛', async () => {
     env.connectError = new Error('adapter init failed');
-    const { createRxDB } = await loadFactory();
+    const { createAiaoRx } = await loadFactory();
 
-    await expect(createRxDB('bench', 'sqliteai')).rejects.toBe(env.connectError);
+    await expect(createAiaoRx('bench', 'sqliteai')).rejects.toBe(env.connectError);
 
     expect(FakeWorker.created).toHaveLength(1);
     expect(FakeWorker.created[0].terminated).toBe(1);
   });
 
   it('pglite 不创建 Worker，dispose 只断开连接', async () => {
-    const { createRxDB } = await loadFactory();
-    const database = await createRxDB('bench', 'pglite');
+    const { createAiaoRx } = await loadFactory();
+    const database = await createAiaoRx('bench', 'pglite');
 
     await database.dispose();
 

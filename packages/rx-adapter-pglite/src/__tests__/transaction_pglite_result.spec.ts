@@ -8,21 +8,21 @@
  * 参考：packages/rx-adapter-wa-sqlite/src/__tests__/transaction_sqlite_result.spec.ts
  */
 
-import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
+import { AiaoRx, SyncType, getEntityStatus } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
   PGliteExecuteResult,
   remove_entity_ids_from_cache,
   transaction_pglite_result
 } from '../transaction_pglite_result.js';
 describe('transaction_pglite_result', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       context: { userId: 'userId' },
       dbName: 'transaction-pglite-test-db',
       entities: [Todo],
@@ -33,14 +33,14 @@ describe('transaction_pglite_result', () => {
         type: SyncType.None
       }
     });
-    db.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('transaction_pglite_result', () => {
@@ -251,7 +251,7 @@ describe('transaction_pglite_result', () => {
       expect(state.removed).toBe(true);
 
       // 不存在的实体不应该被创建
-      const hasNonexistent = adapter.rxdb.entityManager.hasEntityRef(Todo, missingId);
+      const hasNonexistent = adapter.rx.entityManager.hasEntityRef(Todo, missingId);
       expect(hasNonexistent).toBe(false);
     });
   });

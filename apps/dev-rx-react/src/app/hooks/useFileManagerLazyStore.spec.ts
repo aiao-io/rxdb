@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { Storage } from 'happy-dom';
@@ -30,7 +30,7 @@ vi.mock('@aiao/rx-i18n-react', () => ({
 }));
 
 /**
- * 真实的 `SortableFileLarge` 构造函数走装饰器代理，没初始化 RxDB 就抛 `need init rxdb`。
+ * 真实的 `SortableFileLarge` 构造函数走装饰器代理，没初始化 AiaoRx 就抛 `need init rx`。
  * 本文件测的是 store **发了哪些查询、写了什么**，不是实体装配，所以换成同形状的替身。
  * 替身不声明 `sortOrder` 字段：store 若赋了它，`Object.keys` 里就会出现。
  */
@@ -90,14 +90,14 @@ const makeFile = (id: string, parentId: string | null, sortOrder: string, type: 
 
 /** 与 `useTreeMenuLazyStore.spec.ts` 同构的内存假仓储，说明见该文件。 */
 class FakeFileTable {
-  private rxdb: RxDB | null = null;
+  private rx: AiaoRx | null = null;
   rows: SortableFileLarge[] = [];
   readonly calls: QueryCall[] = [];
   /** `'engine'` 模拟引擎默认排序；`'insertion'` 按 `rows` 的写入顺序原样返回（见 `useTreeMenuLazyStore.spec.ts`）。 */
   queryOrder: 'engine' | 'insertion' = 'engine';
   /** `entityManager()` 返回的假实体管理器里的写方法，断言「发了哪些写」用。 */
   get writes() {
-    return (this.rxdb as unknown as { entityManager: Record<string, ReturnType<typeof vi.fn>> }).entityManager;
+    return (this.rx as unknown as { entityManager: Record<string, ReturnType<typeof vi.fn>> }).entityManager;
   }
 
   install(): void {
@@ -127,12 +127,12 @@ class FakeFileTable {
     return this.calls.filter(call => call.method === 'findAll' && (call.options.where?.rules?.length ?? 0) === 0);
   }
 
-  entityManager(): RxDB {
-    this.rxdb = this.buildEntityManager();
-    return this.rxdb;
+  entityManager(): AiaoRx {
+    this.rx = this.buildEntityManager();
+    return this.rx;
   }
 
-  private buildEntityManager(): RxDB {
+  private buildEntityManager(): AiaoRx {
     return {
       entityManager: {
         save: vi.fn(async (entity: SortableFileLarge) => {
@@ -146,7 +146,7 @@ class FakeFileTable {
           this.rows = this.rows.filter(row => !ids.has(row.id));
         })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
   }
 
   private descendantsOf(id: UUID): SortableFileLarge[] {
@@ -173,13 +173,13 @@ class FakeFileTable {
 
 describe('useFileManagerLazyStore', () => {
   let table: FakeFileTable;
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeEach(() => {
     vi.stubGlobal('localStorage', new Storage());
     table = new FakeFileTable();
     table.install();
-    rxdb = table.entityManager();
+    rx = table.entityManager();
   });
 
   afterEach(() => {
@@ -192,7 +192,7 @@ describe('useFileManagerLazyStore', () => {
     it('页面取所在文件夹名不必持有全表 —— store 暴露已加载节点', () => {
       table.rows = [makeFile('a', null, 'a0', 'folder'), makeFile('b', null, 'a1', 'file')];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       expect(result.current.getNode(toUuid('a'))?.name).toBe('节点 a');
       expect(result.current.getNode(toUuid('missing'))).toBeUndefined();
@@ -205,7 +205,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('c', 'a', 'a0', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.deleteAllFiles();
       });
@@ -224,7 +224,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('other', null, 'a1', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.showDeleteDialog(folder);
       });
@@ -245,7 +245,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('other', null, 'a1', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.toggleExpand(folder.id);
       });
@@ -264,7 +264,7 @@ describe('useFileManagerLazyStore', () => {
       const folder = makeFile('p', null, 'a0', 'folder');
       table.rows = [folder, makeFile('c1', 'p', 'a0', 'file'), makeFile('c2', 'p', 'a5', 'file')];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       table.calls.length = 0;
       await act(async () => {
         expect(await result.current.addChild(folder, '新文件夹', 'folder')).toBe(true);
@@ -284,7 +284,7 @@ describe('useFileManagerLazyStore', () => {
       const folder = makeFile('p', null, 'a0', 'folder');
       table.rows = [folder, makeFile('c1', 'p', 'a0', 'file')];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.toggleExpand(folder.id);
       });
@@ -307,7 +307,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('f1', null, 'a1', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.toggleExpand(folder.id);
       });
@@ -331,7 +331,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('c1', 'p', 'a1', 'folder')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       act(() => result.current.expandAll());
 
       expect(result.current.treeNodes.map(node => node.file.name)).toEqual(['节点 f2', '节点 p', '节点 c2', '节点 c1']);
@@ -341,7 +341,7 @@ describe('useFileManagerLazyStore', () => {
       table.queryOrder = 'insertion';
       table.rows = [makeFile('b', null, 'a0', 'file'), makeFile('a', null, 'a1', 'file')];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       act(() => result.current.changeSortMode(SortMode.NameAsc));
 
       expect(result.current.treeNodes.map(node => node.file.name)).toEqual(['节点 a', '节点 b']);
@@ -362,7 +362,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('c2', 'p', 'a2', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.toggleExpand(folder.id);
       });
@@ -385,7 +385,7 @@ describe('useFileManagerLazyStore', () => {
         makeFile('b', null, 'a2', 'file')
       ];
 
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       act(() => result.current.expandAll());
 
       expect(result.current.treeNodes.map(node => node.file.name)).toEqual(['节点 a', '节点 b']);
@@ -395,7 +395,7 @@ describe('useFileManagerLazyStore', () => {
 
   describe('新建与批量添加不写 sortOrder（US-031）', () => {
     it('根级依次新建文件夹 A、文件 X、文件夹 B：三次保存都只带业务字段，不读根节点，不带 sortOrder', async () => {
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       table.calls.length = 0;
 
       await act(async () => {
@@ -420,7 +420,7 @@ describe('useFileManagerLazyStore', () => {
 
     it('addManyFiles：整批一次 saveMany，批内节点不带 sortOrder，不以已加载的根节点作锚点', async () => {
       table.rows = [makeFile('r1', null, 'a0', 'file'), makeFile('r2', null, 'a1', 'folder')];
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.addManyFiles(100);
@@ -436,7 +436,7 @@ describe('useFileManagerLazyStore', () => {
 
     it('addManyFiles 失败：写入「批量添加失败」，不抛出，根订阅恢复，下一次操作可用', async () => {
       table.writes['saveMany'].mockRejectedValueOnce(new Error('唯一索引冲突'));
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       table.calls.length = 0;
 
       await act(async () => {
@@ -451,7 +451,7 @@ describe('useFileManagerLazyStore', () => {
     it('addRoot / addChild 保存失败：写入「新建失败」且不抛出，本地状态不被推进', async () => {
       const folder = makeFile('p', null, 'a0', 'folder');
       table.writes['save'].mockRejectedValue(new Error('唯一索引冲突'));
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         expect(await result.current.addRoot('重名', 'folder')).toBe(false);
@@ -473,7 +473,7 @@ describe('useFileManagerLazyStore', () => {
       const folder = makeFile('p', null, 'a0', 'folder');
       table.rows = [folder, makeFile('c1', 'p', 'a0', 'file')];
       table.writes['removeMany'].mockRejectedValueOnce(new Error('被外键拦下'));
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.showDeleteDialog(folder);
       });
@@ -487,7 +487,7 @@ describe('useFileManagerLazyStore', () => {
     });
 
     it('重命名失败：runWrite 把失败写入「重命名失败」', async () => {
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.runWrite('重命名', () => Promise.reject(new Error('同级重名')));
@@ -512,7 +512,7 @@ describe('useFileManagerLazyStore', () => {
 
     it('折叠文件夹（子节点未加载）：直接子项数与后代数取自库，级联警告不再是 0', async () => {
       const folder = seedCollapsedTree();
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.showDeleteDialog(folder);
@@ -526,7 +526,7 @@ describe('useFileManagerLazyStore', () => {
     it('库里没有子节点：影响数为 0', async () => {
       const leaf = makeFile('l', null, 'a0', 'file');
       table.rows = [leaf];
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.showDeleteDialog(leaf);
@@ -537,7 +537,7 @@ describe('useFileManagerLazyStore', () => {
 
     it('取消删除：影响数复位', async () => {
       const folder = seedCollapsedTree();
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.showDeleteDialog(folder);
       });
@@ -550,7 +550,7 @@ describe('useFileManagerLazyStore', () => {
 
     it('级联删除把对话框时取到的整棵子树经 removeMany 一次提交（子孙先于父）', async () => {
       const folder = seedCollapsedTree();
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.showDeleteDialog(folder);
       });
@@ -570,7 +570,7 @@ describe('useFileManagerLazyStore', () => {
       (SortableFileLarge as unknown as Record<string, unknown>)['findAll'] = vi.fn(() =>
         throwError(() => new Error('库不可读'))
       );
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.showDeleteDialog(folder);
@@ -585,7 +585,7 @@ describe('useFileManagerLazyStore', () => {
     it('addChild 保存往返期间用户展开了别的文件夹：该展开不被陈旧闭包覆盖', async () => {
       const [p, q] = [makeFile('p', null, 'a0', 'folder'), makeFile('q', null, 'a1', 'folder')];
       table.rows = [p, q, makeFile('qc', 'q', 'a0', 'file')];
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       let releaseSave: () => void = () => undefined;
       table.writes['save'].mockImplementationOnce(
         () =>
@@ -613,7 +613,7 @@ describe('useFileManagerLazyStore', () => {
     it('addChild 保存期间父节点已被展开：不重复订阅其子节点', async () => {
       const p = makeFile('p', null, 'a0', 'folder');
       table.rows = [p, makeFile('c1', 'p', 'a0', 'file')];
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       let releaseSave: () => void = () => undefined;
       table.writes['save'].mockImplementationOnce(
         () =>
@@ -647,7 +647,7 @@ describe('useFileManagerLazyStore', () => {
       const p = makeFile('p', null, 'a0', 'folder');
       const c = makeFile('c', 'p', 'a0', 'folder');
       table.rows = [p, c, makeFile('g', 'c', 'a0', 'file')];
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
       await act(async () => {
         await result.current.toggleExpand(p.id);
       });
@@ -675,7 +675,7 @@ describe('useFileManagerLazyStore', () => {
       (SortableFileLarge as unknown as Record<string, unknown>).findAll = vi.fn(() => roots$.asObservable());
       let finishSave: () => void = () => undefined;
       table.writes['saveMany'].mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
-      const { result, unmount } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result, unmount } = renderHook(() => useFileManagerLazyStore(rx));
 
       let adding: Promise<unknown> = Promise.resolve();
       act(() => {
@@ -695,7 +695,7 @@ describe('useFileManagerLazyStore', () => {
     it('deleteAllFiles 失败：写入「删除全部失败」，不抛出', async () => {
       table.rows = [makeFile('a', null, 'a0', 'file')];
       table.writes['removeMany'].mockRejectedValueOnce(new Error('被外键拦下'));
-      const { result } = renderHook(() => useFileManagerLazyStore(rxdb));
+      const { result } = renderHook(() => useFileManagerLazyStore(rx));
 
       await act(async () => {
         await result.current.deleteAllFiles();

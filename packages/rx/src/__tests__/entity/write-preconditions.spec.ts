@@ -11,6 +11,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import type { WorkingTreeCaptureHook } from '../../capture/capture-interceptor.js';
 import type { WorkingTreeWritePreconditionCheck } from '../../capture/write-preconditions.js';
 import { EntityBase } from '../../entity/entity-base.js';
@@ -20,8 +22,6 @@ import { getEntityMutations } from '../../entity/entity.utils.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
@@ -42,7 +42,7 @@ const ENTITIES: EntityType[] = [PreconditionNote];
 const EXPECTED = { branchId: 'main', activationRevision: 3 };
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   repository: IRepository<EntityType>;
   cleanup: () => Promise<void>;
@@ -61,7 +61,7 @@ const fakeHook = (reject?: Error) => {
 };
 
 const stored = (ctx: Context, title = 'stored'): PreconditionNote =>
-  ctx.rxdb.entityManager.createEntityRef(PreconditionNote, { id: uuid(), title, body: null } as never, {
+  ctx.rx.entityManager.createEntityRef(PreconditionNote, { id: uuid(), title, body: null } as never, {
     local: true,
     modified: false
   }) as PreconditionNote;
@@ -78,9 +78,9 @@ describe('写入前置条件：核心写入口（US-333）', () => {
   let ctx: Context;
 
   beforeEach(async () => {
-    const { rxdb, adapter, cleanup } = await createTestDB({ entities: ENTITIES });
+    const { rx, adapter, cleanup } = await createTestDB({ entities: ENTITIES });
     const repository = adapter.stubEntityRepository(PreconditionNote);
-    ctx = { rxdb, adapter, repository, cleanup };
+    ctx = { rx, adapter, repository, cleanup };
   });
 
   afterEach(async () => {
@@ -89,7 +89,7 @@ describe('写入前置条件：核心写入口（US-333）', () => {
   });
 
   const installHook = (hook: WorkingTreeCaptureHook): void => {
-    vi.spyOn(ctx.rxdb, 'workingTreeCaptureHook', 'get').mockReturnValue(hook);
+    vi.spyOn(ctx.rx, 'workingTreeCaptureHook', 'get').mockReturnValue(hook);
   };
 
   describe('AC#10 不表态时与今天逐字节一致', () => {
@@ -103,7 +103,7 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       const note = stored(ctx);
       note.title = 'changed';
 
-      await ctx.rxdb.entityManager.save(note, preconditions);
+      await ctx.rx.entityManager.save(note, preconditions);
 
       expect(calls).toHaveLength(0);
       expect(ctx.adapter.transaction).not.toHaveBeenCalled();
@@ -116,7 +116,7 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       const note = stored(ctx);
       note.title = 'changed';
 
-      await ctx.rxdb.entityManager.saveMany([note]);
+      await ctx.rx.entityManager.saveMany([note]);
 
       expect(calls).toHaveLength(0);
       expect(ctx.adapter.transaction).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe('写入前置条件：核心写入口（US-333）', () => {
         return entity;
       });
 
-      await ctx.rxdb.entityManager.save(note, { expectedBranch: EXPECTED, baselines: new Map([[note, baseline]]) });
+      await ctx.rx.entityManager.save(note, { expectedBranch: EXPECTED, baselines: new Map([[note, baseline]]) });
 
       expect(ctx.adapter.transaction).toHaveBeenCalledTimes(1);
       expect(checkedBeforeWrite, '核对没有排在业务写之前').toBe(true);
@@ -153,13 +153,10 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       installHook(hook);
       const write =
         operation === 'create' ?
-          ctx.rxdb.entityManager.save(
-            ctx.rxdb.entityManager.instantiate(PreconditionNote, { title: 'n', body: null }),
-            {
-              expectedBranch: EXPECTED
-            }
-          )
-        : ctx.rxdb.entityManager.remove(stored(ctx), { expectedBranch: EXPECTED });
+          ctx.rx.entityManager.save(ctx.rx.entityManager.instantiate(PreconditionNote, { title: 'n', body: null }), {
+            expectedBranch: EXPECTED
+          })
+        : ctx.rx.entityManager.remove(stored(ctx), { expectedBranch: EXPECTED });
 
       expect(await rejectionOf(write)).toBe(rejection);
       expect(calls[0].check.writes[0].operation).toBe(operation);
@@ -171,14 +168,14 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       const rejection = new Error('基线已变');
       const { hook, calls } = fakeHook(rejection);
       installHook(hook);
-      const created = ctx.rxdb.entityManager.instantiate(PreconditionNote, { title: 'new', body: null });
+      const created = ctx.rx.entityManager.instantiate(PreconditionNote, { title: 'new', body: null });
       const updated = stored(ctx, 'old');
       updated.title = 'edited';
       const removed = stored(ctx, 'gone');
       const options = getEntityMutations({ needSaveEntities: [updated, created], needRemoveEntities: [removed] });
 
       const error = await rejectionOf(
-        ctx.rxdb.entityManager.mutations(options, {
+        ctx.rx.entityManager.mutations(options, {
           expectedBranch: EXPECTED,
           baselines: new Map([[updated, { title: 'old' }]])
         })
@@ -202,9 +199,9 @@ describe('写入前置条件：核心写入口（US-333）', () => {
       const note = stored(ctx);
       note.title = 'changed';
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.save(note, { expectedBranch: EXPECTED }));
+      const error = await rejectionOf(ctx.rx.entityManager.save(note, { expectedBranch: EXPECTED }));
 
-      expect(error).toBeInstanceOf(RxDBError);
+      expect(error).toBeInstanceOf(AiaoRxError);
       expect((error as Error).message).toContain('启用提交能力');
       expect(ctx.repository.update).not.toHaveBeenCalled();
     });

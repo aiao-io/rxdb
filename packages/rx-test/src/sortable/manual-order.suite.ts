@@ -70,8 +70,8 @@ export function runManualOrderSuite(options: ManualOrderSuiteOptions): void {
       };
     });
 
-    const repository = () => database.rxdb.entityManager.getRepository(SortableItem);
-    const localAdapter = () => firstValueFrom(database.rxdb.localAdapter$);
+    const repository = () => database.rx.entityManager.getRepository(SortableItem);
+    const localAdapter = () => firstValueFrom(database.rx.localAdapter$);
 
     const item = (title: string, sortOrder?: string | null): SortableItem => {
       const row = new SortableItem();
@@ -94,7 +94,7 @@ export function runManualOrderSuite(options: ManualOrderSuiteOptions): void {
 
     /** 库里的真实键，按码点序：清掉实体缓存后从适配器直接读 */
     const readStored = async (): Promise<[string, string][]> => {
-      database.rxdb.entityManager.cleanAllCache();
+      database.rx.entityManager.cleanAllCache();
       const adapter = await localAdapter();
       const rows = await adapter.getRepository(SortableItem).find({ where: ALL, orderBy: [...CURSOR_ORDER_BY] });
       return rows.map(row => [row.title, row.sortOrder]);
@@ -127,7 +127,7 @@ export function runManualOrderSuite(options: ManualOrderSuiteOptions): void {
       it('缺键创建逐条与成批追加到尾部，显式合法键原样落库', async () => {
         await repository().create(item('first'));
         await item('second').save();
-        await database.rxdb.entityManager.saveMany([item('third'), item('fourth'), item('fifth')]);
+        await database.rx.entityManager.saveMany([item('third'), item('fourth'), item('fifth')]);
         await repository().create(item('head', 'Zz'));
 
         expect(await readStored()).toEqual([
@@ -183,7 +183,7 @@ export function runManualOrderSuite(options: ManualOrderSuiteOptions): void {
 
       beforeEach(async () => {
         seeded = KEYS.map(key => item(key, key));
-        await database.rxdb.entityManager.saveMany(seeded);
+        await database.rx.entityManager.saveMany(seeded);
       });
 
       const expected = (rows: readonly SortableItem[]) => titles([...rows].sort(byCodePoint));
@@ -191,7 +191,7 @@ export function runManualOrderSuite(options: ManualOrderSuiteOptions): void {
       it('初查与刷新都按码点序', async () => {
         expect(titles(await findAll())).toEqual(['Zz', 'a0', 'a0V', 'a0l', 'a1', 'aZ']);
         expect(titles(await findAll())).toEqual(expected(seeded));
-        database.rxdb.entityManager.cleanAllCache();
+        database.rx.entityManager.cleanAllCache();
         expect(titles(await findAll())).toEqual(expected(seeded));
       });
 

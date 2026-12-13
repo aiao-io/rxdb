@@ -1,5 +1,5 @@
 import { ENTITY_STATIC_TYPES } from '@aiao/rx';
-import type { RxDBResource, UseOptions } from '@aiao/rx-vue';
+import type { AiaoRxResource, UseOptions } from '@aiao/rx-vue';
 import { Observable, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
@@ -142,7 +142,7 @@ afterEach(() => {
 
 const hookContract = <T>(
   name: string,
-  create: (options: UseOptions<TreeOptions>) => RxDBResource<T>,
+  create: (options: UseOptions<TreeOptions>) => AiaoRxResource<T>,
   query: Mock<(options: TreeOptions) => Observable<T>>,
   sample: T,
   empty: T
@@ -253,8 +253,8 @@ it('真实组件 props 深改/替换与卸载释放四 hooks，实体保持原�
   queries.findAncestors.mockReturnValue(ancestors.stream);
   queries.countAncestors.mockReturnValue(ancestorCount.stream);
   const rootOptions = ref(initialOptions());
-  const resources: RxDBResource<TreeNode[]>[] = [];
-  const counts: RxDBResource<number>[] = [];
+  const resources: AiaoRxResource<TreeNode[]>[] = [];
+  const counts: AiaoRxResource<number>[] = [];
   const Consumer = defineComponent({
     props: { options: { type: Object as PropType<TreeOptions>, required: true } },
     setup(props) {

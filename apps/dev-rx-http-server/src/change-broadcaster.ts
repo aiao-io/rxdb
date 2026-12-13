@@ -2,7 +2,7 @@
  * 变更通知的事件驱动桥（US-216 B1）。
  *
  * @remarks
- * 把 RxDB 的 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个实体事件翻译成 SSE 广播，
+ * 把 AiaoRx 的 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个实体事件翻译成 SSE 广播，
  * 替代此前在写端点里**手动**调 `broadcastChange` 的做法（阶段 A）。结构收益在
  * D8：core 的 `dispatchEvent` 把事务内的实体事件缓冲到 `TRANSACTION_COMMIT` 才派发，
  * 「写入落库之后广播」这条协议语义由核心机制保证，不靠端点调用点再判一次。
@@ -21,10 +21,10 @@ import {
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
+  type AiaoRx,
   type EntityLocalCreatedEvent,
   type EntityLocalRemovedEvent,
-  type EntityLocalUpdatedEvent,
-  type RxDB
+  type EntityLocalUpdatedEvent
 } from '@aiao/rx';
 
 import { broadcastChange } from './change-feed.ts';
@@ -38,8 +38,8 @@ type EntityEvent = EntityLocalCreatedEvent | EntityLocalUpdatedEvent | EntityLoc
 export interface ChangeBroadcaster {
   /** 一次写入**成功后**调用：登记本次写入的 `x-client-id`（可缺省）。 */
   recordWrite(clientId: string | undefined): void;
-  /** 把实体事件监听器挂到给定的 RxDB 实例上。`reset` 换实例后须重新挂。 */
-  attach(rxdb: RxDB): void;
+  /** 把实体事件监听器挂到给定的 AiaoRx 实例上。`reset` 换实例后须重新挂。 */
+  attach(rx: AiaoRx): void;
 }
 
 /** 建桥。`subscribers` 是 SSE 连接名册（见 `change-subscribers.ts`）。 */
@@ -71,10 +71,10 @@ export const createChangeBroadcaster = (subscribers: ChangeSubscribers): ChangeB
       pendingClientIds.add(clientId);
       hasPendingWrite = true;
     },
-    attach: rxdb => {
-      rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, onEntityEvent);
-      rxdb.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, onEntityEvent);
-      rxdb.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, onEntityEvent);
+    attach: rx => {
+      rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, onEntityEvent);
+      rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, onEntityEvent);
+      rx.addEventListener(ENTITY_LOCAL_REMOVE_EVENT, onEntityEvent);
     }
   };
 };

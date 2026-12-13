@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import type { I18n } from '@aiao/rx-i18n';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
-import { useRxDB } from '@aiao/rx-vue';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
+import { useAiaoRx } from '@aiao/rx-vue';
 import {
   spaceAccessOf,
   SpaceRouteBridge,
@@ -288,16 +288,16 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支、权限或语言后重新登记；离开时注销', async () => {
     const unregister = vi.fn();
     mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
-    const plain = new RxDB({
+    const plain = new AiaoRx({
       dbName: 'space-page-spec-plain',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    const searchable = new RxDB({
+    const searchable = new AiaoRx({
       dbName: 'space-page-spec-search',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).use(rxDBPluginSearch);
+    }).use(aiaoRxPluginSearch);
     try {
       mocks.workbench.spaceDatabase = plain;
       mountPage();
@@ -435,11 +435,11 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   });
 });
 
-/** 实体页出口里的探针：读出最近的 provideRxDB 交给它的库名。 */
+/** 实体页出口里的探针：读出最近的 provideAiaoRx 交给它的库名。 */
 const EntityProbe = defineComponent({
   setup: () => {
-    const rxdb = useRxDB();
-    return () => h('p', { 'data-testid': 'entity-probe' }, rxdb.config.dbName);
+    const rx = useAiaoRx();
+    return () => h('p', { 'data-testid': 'entity-probe' }, rx.config.dbName);
   }
 });
 
@@ -447,7 +447,7 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
   let container: HTMLElement;
   let app: App | undefined;
   let router: Router;
-  let database: RxDB;
+  let database: AiaoRx;
 
   /** 实体页与变更请求两条路由：工作台布局经它判定出口是否渲染。 */
   function entityRouter(): Router {
@@ -464,7 +464,7 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
     router = entityRouter();
     container = document.createElement('div');
     document.body.append(container);
-    database = new RxDB({
+    database = new AiaoRx({
       dbName: 'space-page-spec-team',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }

@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
+import { AiaoRx, AiaoRxGrantSnapshot } from '@aiao/rx';
 import type { CatalogItem } from '@aiao/rx-test/entities';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -51,9 +51,9 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
  * @remarks 写入口出自引擎（US-234 阶段 B）：这里只给授权快照，能不能改由真的 `CatalogLocalWrites` 按 `CatalogItem` 的声明派生。
  */
 async function renderPanel(options: { signedIn: boolean; tenants: string[]; editable?: string[] }) {
-  const rxdb = { readOnly: false, entityManager: { instantiate: vi.fn() } };
+  const rx = { readOnly: false, entityManager: { instantiate: vi.fn() } };
   const editable = options.editable ?? options.tenants;
-  const snapshot = RxDBGrantSnapshot.known(
+  const snapshot = AiaoRxGrantSnapshot.known(
     options.tenants.map(tenantId => ({
       scope: `tenant:${tenantId}`,
       permissions: editable.includes(tenantId) ? ['read', 'edit'] : ['read']
@@ -69,7 +69,7 @@ async function renderPanel(options: { signedIn: boolean; tenants: string[]; edit
     imports: [CatalogSyncedPanel],
     providers: [
       CatalogLocalWrites,
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: DemoSession, useValue: { signedIn: options.signedIn, prepared: undefined } },
       {
         provide: CatalogRemoteState,

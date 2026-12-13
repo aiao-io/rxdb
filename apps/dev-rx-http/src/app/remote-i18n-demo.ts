@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { MessageEntry, messageId, RemoteMessageEntry } from '@aiao/rx-i18n';
 import { I18N, useI18n } from '@aiao/rx-i18n-angular';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -74,7 +74,7 @@ import { REMOTE_I18N_KEYS, REMOTE_I18N_NAMESPACE } from './remote-i18n';
 })
 export class RemoteI18nDemo {
   readonly #runtime = inject(I18N);
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #baseUrl = resolveApiBaseUrl(location.search);
   readonly i18n = useI18n();
   readonly keys = REMOTE_I18N_KEYS;
@@ -135,11 +135,11 @@ export class RemoteI18nDemo {
 
   async readLocalOverrides(): Promise<void> {
     await this.#run(async () => {
-      const rows = await this.#rxdb.localAdapterSync
+      const rows = await this.#rx.localAdapterSync
         .getRepository(MessageEntry)
         .find({ where: { combinator: 'and', rules: [] } });
       this.localCount.set(rows.length);
-      const remote = await this.#rxdb.localAdapterSync
+      const remote = await this.#rx.localAdapterSync
         .getRepository(RemoteMessageEntry)
         .find({ where: { combinator: 'and', rules: [] } });
       this.remoteCount.set(remote.length);

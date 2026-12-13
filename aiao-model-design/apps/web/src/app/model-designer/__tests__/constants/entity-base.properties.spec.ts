@@ -3,7 +3,7 @@ vi.mock('@aiao/rx-plugin-tree', () => vi.importMock('@aiao/rx'));
 import { describe, expect, it } from 'vitest';
 
 vi.mock('@aiao/rx', () => ({
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {},
   TreeAdjacencyListEntityBase: class {},

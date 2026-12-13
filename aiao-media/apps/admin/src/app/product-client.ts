@@ -143,7 +143,7 @@ export class ProductClient {
   }
 
   /**
-   * 把领域投影写入 RxDB 形状的投影表：先以 prepared 幂等插入提交与变更，再把仍是 prepared 的提交标记为 synced。
+   * 把领域投影写入 AiaoRx 形状的投影表：先以 prepared 幂等插入提交与变更，再把仍是 prepared 的提交标记为 synced。
    *
    * @remarks
    * 服务端触发器只接受客户端写 prepared、在变更到齐后改 synced；其余状态只由应用 / 回滚 RPC 推进。

@@ -1,4 +1,4 @@
-import * as RxDBCore from '@aiao/rx';
+import * as AiaoRxCore from '@aiao/rx';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -11,7 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { RxDBEntityChangeDirective } from '../index';
+import { AiaoRxEntityChangeDirective } from '../index';
 
 const mockEntity = {
   id: 'test-1',
@@ -19,9 +19,9 @@ const mockEntity = {
 };
 
 @Component({
-  selector: 'rxdb-test-host',
-  imports: [RxDBEntityChangeDirective],
-  template: ` <div [auditTime]="audit" [debounceTime]="debounce" [rxdbChangeDetector]="entity()"></div> `,
+  selector: 'rx-test-host',
+  imports: [AiaoRxEntityChangeDirective],
+  template: ` <div [auditTime]="audit" [debounceTime]="debounce" [rxChangeDetector]="entity()"></div> `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 class TestHostComponent {
@@ -30,18 +30,18 @@ class TestHostComponent {
   audit = 0;
 }
 
-describe('RxDBEntityChangeDirective', () => {
+describe('AiaoRxEntityChangeDirective', () => {
   let patches: Subject<void>;
   let errorHandler: { handleError: ReturnType<typeof vi.fn> };
-  let getEntityStatus: MockInstance<typeof RxDBCore.getEntityStatus>;
+  let getEntityStatus: MockInstance<typeof AiaoRxCore.getEntityStatus>;
 
   beforeEach(() => {
     vi.useFakeTimers();
     patches = new Subject<void>();
     errorHandler = { handleError: vi.fn() };
-    getEntityStatus = vi.spyOn(RxDBCore, 'getEntityStatus').mockReturnValue({
+    getEntityStatus = vi.spyOn(AiaoRxCore, 'getEntityStatus').mockReturnValue({
       patches$: patches.asObservable()
-    } as unknown as ReturnType<typeof RxDBCore.getEntityStatus>);
+    } as unknown as ReturnType<typeof AiaoRxCore.getEntityStatus>);
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), { provide: ErrorHandler, useValue: errorHandler }]
     });
@@ -63,7 +63,7 @@ describe('RxDBEntityChangeDirective', () => {
     }
     fixture.detectChanges();
     TestBed.flushEffects();
-    const element = fixture.debugElement.query(By.directive(RxDBEntityChangeDirective));
+    const element = fixture.debugElement.query(By.directive(AiaoRxEntityChangeDirective));
     const changeDetectorRef = element.injector.get(ChangeDetectorRef);
     const markForCheck = vi.spyOn(Object.getPrototypeOf(changeDetectorRef), 'markForCheck');
     markForCheck.mockClear();

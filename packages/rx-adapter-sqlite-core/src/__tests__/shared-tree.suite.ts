@@ -1,27 +1,27 @@
-import { RxDBError } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRxError } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { cleanup_db, expect_observable_sequence } from './test-utils.js';
 
 /** 树结构增量算法测试：树节点的增量更新与关系维护。 */
 export function treeIntegrationSuite(factory: AdapterFactory) {
   describe(`树结构增量算法测试 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [MenuLarge],
-        plugins: [rxDBPluginTree]
+        plugins: [aiaoRxPluginTree]
       });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -331,10 +331,10 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
 
           const injection = '1; DROP TABLE public$menu_large --' as unknown as number;
 
-          expect(() => MenuLarge.findDescendants({ entityId: root.id, level: injection })).toThrow(RxDBError);
-          expect(() => MenuLarge.countDescendants({ entityId: root.id, level: injection })).toThrow(RxDBError);
-          expect(() => MenuLarge.findAncestors({ entityId: root.id, level: injection })).toThrow(RxDBError);
-          expect(() => MenuLarge.countAncestors({ entityId: root.id, level: injection })).toThrow(RxDBError);
+          expect(() => MenuLarge.findDescendants({ entityId: root.id, level: injection })).toThrow(AiaoRxError);
+          expect(() => MenuLarge.countDescendants({ entityId: root.id, level: injection })).toThrow(AiaoRxError);
+          expect(() => MenuLarge.findAncestors({ entityId: root.id, level: injection })).toThrow(AiaoRxError);
+          expect(() => MenuLarge.countAncestors({ entityId: root.id, level: injection })).toThrow(AiaoRxError);
         });
       });
 
@@ -751,23 +751,23 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
     describe('树结构增量算法测试 - UPDATE 事件', () => {
       beforeEach(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
           entities: [MenuLarge],
-          plugins: [rxDBPluginTree]
+          plugins: [aiaoRxPluginTree]
         });
       });
 
       afterEach(async () => {
         if (adapter) {
-          await adapter.rxdb.disconnectAll();
+          await adapter.rx.disconnectAll();
         }
       });
 
       describe('findDescendants - UPDATE 增量更新', () => {
         it('更新实体字段值（不改变层级）应推送增量结果', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -804,7 +804,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('当节点脱离后代树时应从结果中移除', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -844,7 +844,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('当节点成为后代时应被增量添加', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -880,7 +880,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('level=1 时，移动到第二层的节点不应出现在结果中', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -927,7 +927,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('where 条件：字段更新使实体从不匹配变为匹配应被添加', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -967,7 +967,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('where 条件：裸字段（无 children. 前缀）过滤递归成员应正确工作', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -1009,7 +1009,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('不传 entityId：更新根节点字段应触发增量更新', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -1045,7 +1045,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('不传 entityId：更新子节点字段应触发增量更新', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -1084,7 +1084,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('不传 entityId：子节点层级变化应触发更新', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -1123,7 +1123,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('不传 entityId：根节点变为子节点应保持在结果中', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;
@@ -1159,7 +1159,7 @@ export function treeIntegrationSuite(factory: AdapterFactory) {
         });
 
         it('entityId 为 null：更新根节点应触发增量更新', async () => {
-          const repository = adapter.rxdb.entityManager.getRepository(MenuLarge) as unknown as Pick<
+          const repository = adapter.rx.entityManager.getRepository(MenuLarge) as unknown as Pick<
             typeof MenuLarge,
             'findDescendants'
           >;

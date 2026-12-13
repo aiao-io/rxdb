@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,7 +12,7 @@ import {
   LucidePlugZap as PlugZap,
   LucideRefreshCw as RefreshCw
 } from '@lucide/angular';
-import { RxDBConnectionState } from '../../rx-connection-state';
+import { AiaoRxConnectionState } from '../../rx-connection-state';
 import { DesktopLaunchService } from '../../services/desktop-launch.service';
 import type { AppVersions } from '../../services/tauri-contracts';
 import { TauriService } from '../../services/tauri.service';
@@ -42,9 +42,9 @@ const toErrorMessage = (error: unknown): string => {
 })
 export default class HomePage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly tauriService = inject(TauriService);
-  private readonly connectionState = inject(RxDBConnectionState);
+  private readonly connectionState = inject(AiaoRxConnectionState);
 
   /**
    * US-207 E9：本次运行**实际**选中的后端。
@@ -52,7 +52,7 @@ export default class HomePage implements OnInit {
    * @remarks
    * 这一对字段此前是模板里写死的两行字（`本地适配器 / wa-sqlite`），而它在 Tauri 窗口里
    * 永远是错的 —— 那里连的是宿主持有的原生 SQLite。现在直接读 `selectLocalBackend` 的判定
-   * 结果，与 `provideRxDB` 建库、initializer `connect()` 用的是**同一条**候选，
+   * 结果，与 `provideAiaoRx` 建库、initializer `connect()` 用的是**同一条**候选，
    * 「卡片写着 A、数据落在 B」因此不可能再出现。
    *
    * 不用 signal：一次运行内后端不会改变，判定结果由 `resolveLocalBackend` 记住。
@@ -94,7 +94,7 @@ export default class HomePage implements OnInit {
 
   ngOnInit(): void {
     // TAURI-01：initializer 阶段的连接失败先看。它现在不再中止 bootstrap，
-    // 而是落进 `RxDBConnectionState` —— 这块诊断面板因此第一次真正可达。
+    // 而是落进 `AiaoRxConnectionState` —— 这块诊断面板因此第一次真正可达。
     const bootstrapError = this.connectionState.$error();
     if (bootstrapError !== null) {
       this.databaseStatus.set('error');
@@ -103,7 +103,7 @@ export default class HomePage implements OnInit {
       return;
     }
 
-    this.rxdb.localAdapter$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.rx.localAdapter$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.databaseStatus.set('ready'),
       error: (error: unknown) => {
         this.databaseStatus.set('error');

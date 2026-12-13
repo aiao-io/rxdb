@@ -2,7 +2,7 @@ import type { EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import type { RelationFieldActionContext } from '@aiao/rx-model';
 import { EntityList } from '@aiao/rx-model-react';
-import { useCount, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useCount } from '@aiao/rx-react';
 import {
   locationGrants,
   recordFilterParam,
@@ -60,11 +60,11 @@ function ReadonlyEmptyState({ entity, here }: { readonly entity: EntityType; rea
  */
 export default function EntityListPage() {
   const { t } = useI18n();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const location = useLocation();
   const navigate = useNavigate();
   const { namespace = '', name = '' } = useParams();
-  const found = findWorkbenchEntity(rxdb.config.entities, namespace, name);
+  const found = findWorkbenchEntity(rx.config.entities, namespace, name);
   // 未保存状态报给协作界面，只读说明按工作台的授权快照
   const here = useSyncExternalStore(subscribeShellLocation, () => shellLocation.value);
   const [dirty, setDirty] = useState(false);

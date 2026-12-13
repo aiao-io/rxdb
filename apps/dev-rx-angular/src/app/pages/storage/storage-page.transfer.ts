@@ -1,10 +1,10 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { type FileMessage, fileError, fileMessage } from '@modules/demo-i18n/files';
 import { getUploadDirectory } from './storage-page.helpers';
 import { downloadEntriesAsZip } from './storage-page.zip';
 import type { StorageBrowserItem } from './utils/storage-utils';
 
-export type StoragePageTransferService = Pick<RxDB['storage'], 'download' | 'listEntries' | 'read' | 'upload'>;
+export type StoragePageTransferService = Pick<AiaoRx['storage'], 'download' | 'listEntries' | 'read' | 'upload'>;
 
 export interface StoragePageTransferHost {
   currentPath: () => string;

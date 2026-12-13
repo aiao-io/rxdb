@@ -6,7 +6,7 @@
  * 1. `syncBranches()` 落下的 metadata-only 分支，第一次 `switchBranch()` 就被完整物化并切过去；
  * 2. 网络失败、sync scope 漂移、分页中断都以稳定的 `BranchNotMaterializedError` 收场，
  *    来源分支保持 active、业务表一行不动；
- * 3. 中断之后重试（同进程，或重启之后换一个 RxDB 实例）从 durable staging 续传：
+ * 3. 中断之后重试（同进程，或重启之后换一个 AiaoRx 实例）从 durable staging 续传：
  *    冻结的水位不重算，已经落盘的页不重拉。
  *
  * 替身只在**远端**这一侧：本地 sqlite-wasm、工作树屏障、同步插件提供的来源全是真的。
@@ -14,32 +14,32 @@
  */
 import type {
   EntityType,
+  IAiaoRxAdapter,
   IRepository,
-  IRxDBAdapter,
   QueryCacheEntityMetadata,
   RemoteBranchInfo,
   RemoteChange,
   RuleGroup
 } from '@aiao/rx';
 import {
+  AiaoRx,
+  AiaoRxAdapterRemoteBase,
+  AiaoRxSync,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDB,
-  RxDBAdapterRemoteBase,
-  RxDBSync,
   SyncType,
   uuid
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rx-plugin-sync';
-import { BranchNotMaterializedError, rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync, RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginWorkingTree, BranchNotMaterializedError } from '@aiao/rx-plugin-working-tree';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
 const LOCAL_ADAPTER = 'sqlite-wasm';
 const REMOTE_ADAPTER = 'memory-remote';
@@ -113,7 +113,7 @@ interface PullCall {
  * 远端替身的全部状态
  *
  * @remarks
- * 抽成独立对象而不是挂在适配器实例上：重启用例要换一个 RxDB 实例（于是换一个适配器实例），
+ * 抽成独立对象而不是挂在适配器实例上：重启用例要换一个 AiaoRx 实例（于是换一个适配器实例），
  * 远端却必须还是同一个——计数器要跨两次启动累计，才能断言「重启之后没有重新冻结水位」。
  */
 interface RemoteState {
@@ -141,16 +141,16 @@ const matchesRepository = (change: RemoteChange, repositoryFilter: readonly stri
  *
  * 写入口一律 reject：物化只读远端，真被调到就是接线错了，不能让它静默通过。
  */
-class MemoryChangelogRemote extends RxDBAdapterRemoteBase implements IRxDBAdapter {
+class MemoryChangelogRemote extends AiaoRxAdapterRemoteBase implements IAiaoRxAdapter {
   readonly #state: RemoteState;
   readonly name = REMOTE_ADAPTER;
 
-  constructor(rxdb: RxDB, state: RemoteState) {
-    super(rxdb);
+  constructor(rx: AiaoRx, state: RemoteState) {
+    super(rx);
     this.#state = state;
   }
 
-  connect(): Promise<IRxDBAdapter> {
+  connect(): Promise<IAiaoRxAdapter> {
     return Promise.resolve(this);
   }
 
@@ -320,7 +320,7 @@ const rebuildRemote = (state: RemoteState): void => {
   );
 };
 
-const openDatabases = new Set<RxDB>();
+const openDatabases = new Set<AiaoRx>();
 
 interface OpenDatabaseOptions {
   readonly dbName: string;
@@ -343,38 +343,38 @@ const openDatabase = async ({
   state,
   persistent = false,
   enable = true
-}: OpenDatabaseOptions): Promise<RxDB> => {
-  const rxdb = new RxDB({
+}: OpenDatabaseOptions): Promise<AiaoRx> => {
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities: ENTITIES,
     sync: { type: SyncType.Full, local: { adapter: LOCAL_ADAPTER }, remote: { adapter: REMOTE_ADAPTER } }
   });
-  rxdb.use(rxDBPluginHistory);
-  rxdb.use(rxDBPluginSync);
-  rxdb.use(rxDBPluginWorkingTree);
-  rxdb.adapter(
+  rx.use(aiaoRxPluginHistory);
+  rx.use(aiaoRxPluginSync);
+  rx.use(aiaoRxPluginWorkingTree);
+  rx.adapter(
     LOCAL_ADAPTER,
     db =>
-      new RxDBAdapterSqlite(db, {
+      new AiaoRxAdapterSqlite(db, {
         vfs: persistent ? 'idb' : 'memory',
         batchTimeout: 1,
         wasmUrl: persistent ? sqliteWasmAsyncUrl : sqliteWasmUrl
       })
   );
-  rxdb.adapter(REMOTE_ADAPTER, db => new MemoryChangelogRemote(db, state));
-  openDatabases.add(rxdb);
+  rx.adapter(REMOTE_ADAPTER, db => new MemoryChangelogRemote(db, state));
+  openDatabases.add(rx);
 
-  await rxdb.connect(LOCAL_ADAPTER);
-  await rxdb.connect(REMOTE_ADAPTER);
-  await rxdb.versionManager.getCurrentBranch();
-  if (enable) await rxdb.workingTree.enable();
-  return rxdb;
+  await rx.connect(LOCAL_ADAPTER);
+  await rx.connect(REMOTE_ADAPTER);
+  await rx.versionManager.getCurrentBranch();
+  if (enable) await rx.workingTree.enable();
+  return rx;
 };
 
-const closeDatabase = async (rxdb: RxDB): Promise<void> => {
-  openDatabases.delete(rxdb);
-  await rxdb.disconnectAll();
+const closeDatabase = async (rx: AiaoRx): Promise<void> => {
+  openDatabases.delete(rx);
+  await rx.disconnectAll();
 };
 
 /**
@@ -385,26 +385,26 @@ const uniqueDbName = (): string => `bm-${Date.now()}-${Math.random().toString(36
 
 const ALL_ROWS = { combinator: 'and' as const, rules: [] };
 
-const readBranches = async (rxdb: RxDB) => {
-  const { branchRepository } = await rxdb.versionManager.getLocalRepositories();
+const readBranches = async (rx: AiaoRx) => {
+  const { branchRepository } = await rx.versionManager.getLocalRepositories();
   return branchRepository.find({ where: ALL_ROWS });
 };
 
-const activeBranchIdOf = async (rxdb: RxDB): Promise<string | undefined> =>
-  (await readBranches(rxdb)).find(branch => branch.activated)?.id;
+const activeBranchIdOf = async (rx: AiaoRx): Promise<string | undefined> =>
+  (await readBranches(rx)).find(branch => branch.activated)?.id;
 
-const noteTitlesOf = async (rxdb: RxDB): Promise<string[]> => {
-  const rows = await firstValueFrom(rxdb.entityManager.getRepository(MaterializedNote).find({ where: ALL_ROWS }));
+const noteTitlesOf = async (rx: AiaoRx): Promise<string[]> => {
+  const rows = await firstValueFrom(rx.entityManager.getRepository(MaterializedNote).find({ where: ALL_ROWS }));
   return rows.map(row => row.title).sort();
 };
 
-const tagLabelsOf = async (rxdb: RxDB): Promise<string[]> => {
-  const rows = await firstValueFrom(rxdb.entityManager.getRepository(MaterializedTag).find({ where: ALL_ROWS }));
+const tagLabelsOf = async (rx: AiaoRx): Promise<string[]> => {
+  const rows = await firstValueFrom(rx.entityManager.getRepository(MaterializedTag).find({ where: ALL_ROWS }));
   return rows.map(row => row.label).sort();
 };
 
-const memoBodiesOf = async (rxdb: RxDB): Promise<string[]> => {
-  const rows = await firstValueFrom(rxdb.entityManager.getRepository(FilteredMemo).find({ where: ALL_ROWS }));
+const memoBodiesOf = async (rx: AiaoRx): Promise<string[]> => {
+  const rows = await firstValueFrom(rx.entityManager.getRepository(FilteredMemo).find({ where: ALL_ROWS }));
   return rows.map(row => row.body).sort();
 };
 
@@ -416,8 +416,8 @@ const saveNote = async (title: string): Promise<MaterializedNote> => {
 };
 
 /** 某一行在本地变更日志里记在哪些分支上 */
-const changeBranchIdsOf = async (rxdb: RxDB, entityId: string): Promise<(string | undefined)[]> => {
-  const { changeRepository } = await rxdb.versionManager.getLocalRepositories();
+const changeBranchIdsOf = async (rx: AiaoRx, entityId: string): Promise<(string | undefined)[]> => {
+  const { changeRepository } = await rx.versionManager.getLocalRepositories();
   const changes = await changeRepository.find({ where: ALL_ROWS });
   return changes.filter(change => change.entityId === entityId).map(change => change.branchId);
 };
@@ -462,50 +462,50 @@ const firstPulledRepositoryOf = (state: RemoteState): string => {
 };
 
 /** 先 `syncBranches()`，并确认 `feature` 确实是以 metadata-only 形态落的库 */
-const syncMetadataOnlyFeature = async (rxdb: RxDB): Promise<void> => {
-  const result = await rxdb.syncManager.syncBranches();
+const syncMetadataOnlyFeature = async (rx: AiaoRx): Promise<void> => {
+  const result = await rx.syncManager.syncBranches();
   expect(result.created, 'syncBranches 没有落下远端分支').toBe(1);
-  const feature = (await readBranches(rxdb)).find(branch => branch.id === FEATURE_BRANCH_ID);
+  const feature = (await readBranches(rx)).find(branch => branch.id === FEATURE_BRANCH_ID);
   expect(feature, 'feature 分支没有落库').toMatchObject({ local: false, remote: true, activated: false });
 };
 
 /** 断言物化以「远端身份变了」拒绝：`source_failed`，`cause` 是同步插件的远端身份错误 */
-const expectRemoteBackendChanged = (rxdb: RxDB, error: BranchNotMaterializedError): void => {
+const expectRemoteBackendChanged = (rx: AiaoRx, error: BranchNotMaterializedError): void => {
   expect(error.reason).toBe('source_failed');
   expect(error.cause).toBeInstanceOf(RemoteBackendMismatchError);
   expect(error.cause).toMatchObject({ backendId: 'backend-b', boundBackendIds: ['backend-a'] });
-  expect(rxdb.syncState.snapshot.lastError).toBe(error.cause);
+  expect(rx.syncState.snapshot.lastError).toBe(error.cause);
 };
 
 /** 目标分支上的同步记录各自绑在哪个远端身份上 */
-const featureSyncBackendIdsOf = async (rxdb: RxDB): Promise<(string | null)[]> => {
-  const { adapter } = await rxdb.syncManager.getLocalRepositories();
-  const records = await adapter.getRepository(RxDBSync).find({ where: ALL_ROWS });
+const featureSyncBackendIdsOf = async (rx: AiaoRx): Promise<(string | null)[]> => {
+  const { adapter } = await rx.syncManager.getLocalRepositories();
+  const records = await adapter.getRepository(AiaoRxSync).find({ where: ALL_ROWS });
   return records.filter(record => record.branchId === FEATURE_BRANCH_ID).map(record => record.remoteBackendId);
 };
 
 describe('metadata-only 远端分支的首次物化（官方 sync + working-tree 装配）', () => {
   afterEach(async () => {
     memoFilter = VISIBLE_MEMOS;
-    for (const rxdb of [...openDatabases]) await closeDatabase(rxdb);
+    for (const rx of [...openDatabases]) await closeDatabase(rx);
   });
 
   it(
     'syncBranches 之后第一次 switchBranch 完整物化并切过去，切完的分支照常可写、可切回',
     async () => {
       const state = createRemoteState();
-      const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
+      const rx = await openDatabase({ dbName: uniqueDbName(), state });
       await saveNote('local-main');
-      await syncMetadataOnlyFeature(rxdb);
+      await syncMetadataOnlyFeature(rx);
 
-      await rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID);
+      await rx.versionManager.switchBranch(FEATURE_BRANCH_ID);
 
-      expect(await activeBranchIdOf(rxdb)).toBe(FEATURE_BRANCH_ID);
+      expect(await activeBranchIdOf(rx)).toBe(FEATURE_BRANCH_ID);
       // `remote-main` 在场是因为 feature 的祖先链整条都在 scope 里——与 `pull()` 的口径一致；
       // `local-main` 不在场是因为它是 main 上未推送的本地改动，切走时被回退。
-      expect(await noteTitlesOf(rxdb)).toEqual(['remote-feature', 'remote-main']);
-      expect(await tagLabelsOf(rxdb)).toEqual(['remote-tag']);
-      expect(await memoBodiesOf(rxdb)).toEqual(['visible']);
+      expect(await noteTitlesOf(rx)).toEqual(['remote-feature', 'remote-main']);
+      expect(await tagLabelsOf(rx)).toEqual(['remote-tag']);
+      expect(await memoBodiesOf(rx)).toEqual(['visible']);
       const memoPulls = state.pullCalls.filter(call => call.repository === repositoryKeyOf(FilteredMemo));
       expect(memoPulls.length, 'FilteredMemo 不在物化的 sync scope 里').toBeGreaterThan(0);
       expect(
@@ -515,12 +515,12 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
 
       // 物化出来的分支必须是一条正常分支：触发器按新 active 重建，新写入记在 feature 上。
       const featureNote = await saveNote('feature-local');
-      expect(await changeBranchIdsOf(rxdb, featureNote.id)).toEqual([FEATURE_BRANCH_ID]);
+      expect(await changeBranchIdsOf(rx, featureNote.id)).toEqual([FEATURE_BRANCH_ID]);
 
-      await rxdb.versionManager.switchBranch(MAIN_BRANCH_ID);
+      await rx.versionManager.switchBranch(MAIN_BRANCH_ID);
 
-      expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
-      const mainTitles = await noteTitlesOf(rxdb);
+      expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
+      const mainTitles = await noteTitlesOf(rx);
       expect(mainTitles).toContain('local-main');
       expect(mainTitles).not.toContain('feature-local');
       // 不断言 remote-* 行在 main 上的去留：拉取落下的行不进本地变更日志，
@@ -533,21 +533,21 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
     '拉取时网络失败：稳定地以 source_failed 拒绝，来源分支保持 active',
     async () => {
       const state = createRemoteState();
-      const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
+      const rx = await openDatabase({ dbName: uniqueDbName(), state });
       await saveNote('local-main');
-      await syncMetadataOnlyFeature(rxdb);
+      await syncMetadataOnlyFeature(rx);
       const failure = new TypeError('Failed to fetch');
       state.beforePull = () => {
         throw failure;
       };
 
-      const error = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+      const error = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
 
       expect(error.reason).toBe('source_failed');
       expect(error.branchId).toBe(FEATURE_BRANCH_ID);
       expect(error.cause).toBe(failure);
-      expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
-      expect(await noteTitlesOf(rxdb)).toEqual(['local-main']);
+      expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
+      expect(await noteTitlesOf(rx)).toEqual(['local-main']);
     },
     CASE_TIMEOUT
   );
@@ -556,8 +556,8 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
     'sync scope 在冻结之后漂移：屏障以 intent_drift 拒绝；漂移稳定之后重试会重新冻结并成功',
     async () => {
       const state = createRemoteState();
-      const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
-      await syncMetadataOnlyFeature(rxdb);
+      const rx = await openDatabase({ dbName: uniqueDbName(), state });
+      await syncMetadataOnlyFeature(rx);
       const DRIFTED: RuleGroup<Record<string, unknown>> = {
         combinator: 'and',
         rules: [{ field: 'body', operator: '=', value: 'drifted' }]
@@ -567,17 +567,17 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
         memoFilter = DRIFTED;
       };
 
-      const error = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+      const error = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
 
       expect(error.reason).toBe('intent_drift');
-      expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
-      expect(await noteTitlesOf(rxdb)).toEqual([]);
+      expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
+      expect(await noteTitlesOf(rx)).toEqual([]);
 
       state.beforePull = undefined;
       const freezesBeforeRetry = state.getChangeCountCalls;
-      await rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID);
+      await rx.versionManager.switchBranch(FEATURE_BRANCH_ID);
 
-      expect(await activeBranchIdOf(rxdb)).toBe(FEATURE_BRANCH_ID);
+      expect(await activeBranchIdOf(rx)).toBe(FEATURE_BRANCH_ID);
       expect(state.getChangeCountCalls, '漂移过的 staging 被原样续用了，没有重新冻结').toBeGreaterThan(
         freezesBeforeRetry
       );
@@ -591,25 +591,25 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
     '分页中断：以 source_failed 拒绝；重试从 staging 续传，不重算水位、不重拉已落盘的页',
     async () => {
       const state = createRemoteState();
-      const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
-      await syncMetadataOnlyFeature(rxdb);
+      const rx = await openDatabase({ dbName: uniqueDbName(), state });
+      await syncMetadataOnlyFeature(rx);
       const failure = failFirstPullOfSecondRepository(state);
 
-      const error = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+      const error = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
 
       expect(error.reason).toBe('source_failed');
       expect(error.cause).toBe(failure);
-      expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
+      expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
       const completedRepository = firstPulledRepositoryOf(state);
       const freezesBeforeRetry = state.getChangeCountCalls;
       const pullsBeforeRetry = state.pullCalls.length;
 
-      await rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID);
+      await rx.versionManager.switchBranch(FEATURE_BRANCH_ID);
 
-      expect(await activeBranchIdOf(rxdb)).toBe(FEATURE_BRANCH_ID);
-      expect(await noteTitlesOf(rxdb)).toEqual(['remote-feature', 'remote-main']);
-      expect(await tagLabelsOf(rxdb)).toEqual(['remote-tag']);
-      expect(await memoBodiesOf(rxdb)).toEqual(['visible']);
+      expect(await activeBranchIdOf(rx)).toBe(FEATURE_BRANCH_ID);
+      expect(await noteTitlesOf(rx)).toEqual(['remote-feature', 'remote-main']);
+      expect(await tagLabelsOf(rx)).toEqual(['remote-tag']);
+      expect(await memoBodiesOf(rx)).toEqual(['visible']);
       expect(state.getChangeCountCalls, '续传时重新冻结了水位').toBe(freezesBeforeRetry);
       const retriedRepositories = state.pullCalls.slice(pullsBeforeRetry).map(call => call.repository);
       expect(retriedRepositories, '续传把已落盘的那张表又拉了一遍').not.toContain(completedRepository);
@@ -655,31 +655,31 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
       '分页途中：重建之后拉到的页不落盘，切换以 source_failed 拒绝；改绑之后重试按新远端重新冻结',
       async () => {
         const state = createRemoteState();
-        const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
-        await syncMetadataOnlyFeature(rxdb);
+        const rx = await openDatabase({ dbName: uniqueDbName(), state });
+        await syncMetadataOnlyFeature(rx);
         const seen = new Set<string>();
         state.beforePull = call => {
           seen.add(call.repository);
           if (seen.size === 2 && state.backendId === 'backend-a') rebuildRemote(state);
         };
 
-        const error = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+        const error = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
 
-        expectRemoteBackendChanged(rxdb, error);
-        expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
-        expect(await noteTitlesOf(rxdb)).toEqual([]);
+        expectRemoteBackendChanged(rx, error);
+        expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
+        expect(await noteTitlesOf(rx)).toEqual([]);
 
         state.beforePull = undefined;
         const freezesBeforeRetry = state.getChangeCountCalls;
-        await rxdb.syncManager.rebindRemoteBackend();
-        await rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID);
+        await rx.syncManager.rebindRemoteBackend();
+        await rx.versionManager.switchBranch(FEATURE_BRANCH_ID);
 
-        expect(await activeBranchIdOf(rxdb)).toBe(FEATURE_BRANCH_ID);
+        expect(await activeBranchIdOf(rx)).toBe(FEATURE_BRANCH_ID);
         expect(state.getChangeCountCalls, '改绑之后续用了旧远端冻结的意图').toBeGreaterThan(freezesBeforeRetry);
-        expect(await noteTitlesOf(rxdb)).toEqual(['rebuilt-feature', 'rebuilt-main']);
-        expect(await tagLabelsOf(rxdb)).toEqual(['rebuilt-tag']);
-        expect(await memoBodiesOf(rxdb)).toEqual(['visible']);
-        expect(new Set(await featureSyncBackendIdsOf(rxdb))).toEqual(new Set(['backend-b']));
+        expect(await noteTitlesOf(rx)).toEqual(['rebuilt-feature', 'rebuilt-main']);
+        expect(await tagLabelsOf(rx)).toEqual(['rebuilt-tag']);
+        expect(await memoBodiesOf(rx)).toEqual(['visible']);
+        expect(new Set(await featureSyncBackendIdsOf(rx))).toEqual(new Set(['backend-b']));
       },
       CASE_TIMEOUT
     );
@@ -688,29 +688,29 @@ describe('metadata-only 远端分支的首次物化（官方 sync + working-tree
       '冻结之后、续拉之前：一页都不向新库要，切换以 source_failed 拒绝；改绑之后重试按新远端重新冻结',
       async () => {
         const state = createRemoteState();
-        const rxdb = await openDatabase({ dbName: uniqueDbName(), state });
-        await syncMetadataOnlyFeature(rxdb);
+        const rx = await openDatabase({ dbName: uniqueDbName(), state });
+        await syncMetadataOnlyFeature(rx);
         failFirstPullOfSecondRepository(state);
-        const interrupted = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+        const interrupted = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
         expect(interrupted.reason).toBe('source_failed');
         state.beforePull = undefined;
         rebuildRemote(state);
         const pullsBeforeResume = state.pullCalls.length;
 
-        const error = await expectNotMaterialized(rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID));
+        const error = await expectNotMaterialized(rx.versionManager.switchBranch(FEATURE_BRANCH_ID));
 
-        expectRemoteBackendChanged(rxdb, error);
+        expectRemoteBackendChanged(rx, error);
         expect(state.pullCalls.length, '拿旧远端的续拉游标去新库上拉了').toBe(pullsBeforeResume);
-        expect(await activeBranchIdOf(rxdb)).toBe(MAIN_BRANCH_ID);
+        expect(await activeBranchIdOf(rx)).toBe(MAIN_BRANCH_ID);
 
-        await rxdb.syncManager.rebindRemoteBackend();
-        await rxdb.versionManager.switchBranch(FEATURE_BRANCH_ID);
+        await rx.syncManager.rebindRemoteBackend();
+        await rx.versionManager.switchBranch(FEATURE_BRANCH_ID);
 
-        expect(await activeBranchIdOf(rxdb)).toBe(FEATURE_BRANCH_ID);
-        expect(await noteTitlesOf(rxdb)).toEqual(['rebuilt-feature', 'rebuilt-main']);
-        expect(await tagLabelsOf(rxdb)).toEqual(['rebuilt-tag']);
-        expect(await memoBodiesOf(rxdb)).toEqual(['visible']);
-        expect(new Set(await featureSyncBackendIdsOf(rxdb))).toEqual(new Set(['backend-b']));
+        expect(await activeBranchIdOf(rx)).toBe(FEATURE_BRANCH_ID);
+        expect(await noteTitlesOf(rx)).toEqual(['rebuilt-feature', 'rebuilt-main']);
+        expect(await tagLabelsOf(rx)).toEqual(['rebuilt-tag']);
+        expect(await memoBodiesOf(rx)).toEqual(['visible']);
+        expect(new Set(await featureSyncBackendIdsOf(rx))).toEqual(new Set(['backend-b']));
       },
       CASE_TIMEOUT
     );

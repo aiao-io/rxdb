@@ -7,7 +7,7 @@
  * 真后端上的整条路径由 `worktreeConformanceSuite` 验，未启用时的门禁由 `facade-capability-gate.spec.ts` 枚举。
  */
 
-import { InvalidBranchIdError, RxDBBranch, RxDBError } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxError, InvalidBranchIdError } from '@aiao/rx';
 import { assert_branch_id_free_on_remote, write_new_branch } from '@aiao/rx-plugin-history';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
@@ -28,14 +28,14 @@ vi.mock('@aiao/rx-plugin-history', async importOriginal => ({
 const FORK_POINT = { id: 'c1', branchId: 'main', changeId: 7 } as unknown as CommitForkPoint;
 
 let scene: WorkingTreeScene;
-let created: RxDBBranch;
+let created: AiaoRxBranch;
 /** 本场景没装历史插件：远端查重读的 `versionManager` 用一个记得住身份的替身，建好之后通知它重查分叉点（US-315） */
 const versionManager = { name: 'version-manager-stub', refreshChildForks: vi.fn() };
 
 beforeEach(() => {
   scene = createWorkingTreeScene();
   Object.defineProperty(scene.database, 'versionManager', { configurable: true, value: versionManager });
-  created = scene.database.entityManager.instantiate(RxDBBranch);
+  created = scene.database.entityManager.instantiate(AiaoRxBranch);
   created.id = 'from-commit';
   vi.mocked(planBranchFromCommit).mockResolvedValue({ ok: true, forkPoint: FORK_POINT });
   vi.mocked(assertBranchIdFreeLocally).mockResolvedValue(undefined);
@@ -111,7 +111,7 @@ describe('createBranchFromCommit', () => {
   });
 
   it('远端已有同名分支：抛远端查重的错，不写', async () => {
-    const taken = new RxDBError('Branch id (from-commit) already exists on remote');
+    const taken = new AiaoRxError('Branch id (from-commit) already exists on remote');
     vi.mocked(assert_branch_id_free_on_remote).mockRejectedValue(taken);
 
     await expect(scene.manager.createBranchFromCommit('from-commit', 'c1')).rejects.toBe(taken);

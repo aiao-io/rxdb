@@ -1,16 +1,16 @@
 import {
+  AiaoRxChange,
   EntityLocalRemovedEvent,
   getEntityMetadata,
-  type RxDB,
-  RxDBChange,
-  type RxDBEntityId,
-  type RxDBEntityLocalRemovedEventData
+  type AiaoRx,
+  type AiaoRxEntityId,
+  type AiaoRxEntityLocalRemovedEventData
 } from '@aiao/rx';
 
 /**
  * 不写变更日志的实体删行之后补派删除事件（US-222）。
  *
- * @param rxdb - 派事件的实例
+ * @param rx - 派事件的实例
  * @param entities - 刚删掉的实体（删行时手里就有的那几个）
  * @param recordAt - 事件时间
  *
@@ -23,9 +23,9 @@ import {
  *
  * 变更日志表自己除外：它的删除来自压缩与删分支，影响历史视图，不在这条修复里。
  */
-export const dispatch_unlogged_removals = (rxdb: RxDB, entities: Iterable<object>, recordAt: Date): void => {
-  const changeMetadata = getEntityMetadata(RxDBChange);
-  const events: RxDBEntityLocalRemovedEventData[] = [];
+export const dispatch_unlogged_removals = (rx: AiaoRx, entities: Iterable<object>, recordAt: Date): void => {
+  const changeMetadata = getEntityMetadata(AiaoRxChange);
+  const events: AiaoRxEntityLocalRemovedEventData[] = [];
   for (const entity of entities) {
     const metadata = getEntityMetadata(entity);
     if (metadata.log !== false || metadata === changeMetadata) continue;
@@ -33,11 +33,11 @@ export const dispatch_unlogged_removals = (rxdb: RxDB, entities: Iterable<object
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'DELETE',
-      id: (entity as { id: RxDBEntityId }).id,
+      id: (entity as { id: AiaoRxEntityId }).id,
       patch: null,
       inversePatch: { ...entity },
       recordAt
     });
   }
-  if (events.length > 0) rxdb.dispatchEvent(new EntityLocalRemovedEvent(events));
+  if (events.length > 0) rx.dispatchEvent(new EntityLocalRemovedEvent(events));
 };

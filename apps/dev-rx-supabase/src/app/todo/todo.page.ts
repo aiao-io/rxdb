@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useAction, useFindAll } from '@aiao/rx-angular';
 import { Todo, TodoStaticTypes } from '@aiao/rx-test/entities';
 import { nextMacroTask } from '@aiao/utils';
@@ -46,7 +46,7 @@ type TodoTab = 'all' | 'active' | 'completed';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export default class TodoPage implements AfterViewInit {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #scrollDispatcher = inject(ScrollDispatcher);
   readonly #destroyRef = inject(DestroyRef);
   readonly #toasts = inject(Toasts);
@@ -131,7 +131,7 @@ export default class TodoPage implements AfterViewInit {
 
   constructor() {
     // 撤销、重做与操作历史只作用于 Todo（无参 history() 是整库作用域，会撤到商品与订单）；推拉是整机的（epic-016）
-    const history = this.#rxdb.versionManager.history(Todo);
+    const history = this.#rx.versionManager.history(Todo);
     registerPageWorkbench({
       title: 'Todo',
       scopeLabel: '本页：Todo',
@@ -216,7 +216,7 @@ export default class TodoPage implements AfterViewInit {
   async clear_completed() {
     const completedTodos = this.$completed_todos();
     try {
-      await this.#rxdb.entityManager.removeMany(completedTodos);
+      await this.#rx.entityManager.removeMany(completedTodos);
     } catch (error) {
       completedTodos.forEach(todo => todo.reset());
       this.#fail(`清理已完成任务失败：${getErrorMessage(error, '未知错误')}`);
@@ -227,7 +227,7 @@ export default class TodoPage implements AfterViewInit {
     const completed = !this.$is_all_completed();
     const todos = this.todo_resource.value().filter(todo => todo.completed !== completed);
     try {
-      await persistCompletedBatch(todos, completed, entities => this.#rxdb.entityManager.saveMany(entities));
+      await persistCompletedBatch(todos, completed, entities => this.#rx.entityManager.saveMany(entities));
     } catch (error) {
       this.#fail(`批量更新任务失败：${getErrorMessage(error, '未知错误')}`);
     }
@@ -317,7 +317,7 @@ export default class TodoPage implements AfterViewInit {
     const titles = createTodoBatchTitles(total, crypto.randomUUID());
     const todos = titles.map(title => new Todo({ title }));
     try {
-      await this.#rxdb.entityManager.saveMany(todos);
+      await this.#rx.entityManager.saveMany(todos);
     } catch (error) {
       this.#fail(`批量新增任务失败：${getErrorMessage(error, '未知错误')}`);
     }

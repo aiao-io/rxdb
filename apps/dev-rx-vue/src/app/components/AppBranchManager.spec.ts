@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@aiao/rx-vue', () => ({
   useFindAll: () => mocks.branches,
-  useRxDB: () => ({ versionManager: { switchBranch: mocks.switchBranch, createBranch: vi.fn() } })
+  useAiaoRx: () => ({ versionManager: { switchBranch: mocks.switchBranch, createBranch: vi.fn() } })
 }));
 
 vi.mock('@aiao/rx-plugin-working-tree-vue', () => ({

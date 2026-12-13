@@ -22,7 +22,7 @@ const PLATFORM_TARGETS: Readonly<Record<BuildTargetPlatform, string>> = {
 /**
  * 只把 Taro 写死的 `es6` 抬到平台实测过的构建目标，用户自己设的值不动。
  *
- * RxDB 栈模块顶层就有 BigInt 字面量。Taro 4.3 官方模板带的 vite 4（esbuild 0.18）在 es6 下改写不了它们，构建直接失败；
+ * AiaoRx 栈模块顶层就有 BigInt 字面量。Taro 4.3 官方模板带的 vite 4（esbuild 0.18）在 es6 下改写不了它们，构建直接失败；
  * 新版 esbuild 会改写成 `BigInt("…")` 调用并告警。adapter 本就要求原生 `BigInt`，抬高目标不收窄支持面。
  * `enforce: 'post'` 排在 Taro 的 `config` 钩子之后，此时看到的仍是 `es6` 就说明没人改过。
  *

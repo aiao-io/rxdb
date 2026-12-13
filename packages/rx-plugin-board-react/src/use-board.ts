@@ -1,6 +1,6 @@
 'use client';
 
-import { type RxDB, type UUID } from '@aiao/rx';
+import { type AiaoRx, type UUID } from '@aiao/rx';
 import {
   assertBoardWritable,
   Board,
@@ -111,7 +111,7 @@ export interface UseBoardReturn {
   readonly selectBoard: (boardId: UUID) => void;
   /** 进入 / 退出恢复中（恢复编排由宿主驱动，本绑定只持状态）。 */
   readonly setRestoring: (value: boolean) => void;
-  /** 领域动作（首帧即完整，同一 `rxdb` 实例内引用稳定）。 */
+  /** 领域动作（首帧即完整，同一 `rx` 实例内引用稳定）。 */
   readonly actions: UseBoardActions;
 }
 
@@ -154,7 +154,7 @@ const defaultStorage = (): UseBoardStorage => {
 
 /** 领域服务、写入通知器与动作集合：构造无副作用，可在渲染期按实例创建。 */
 const createBoardServices = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   boardId$: BehaviorSubject<UUID | null>,
   restoring$: BehaviorSubject<boolean>
 ): {
@@ -163,13 +163,13 @@ const createBoardServices = (
   readonly actions: UseBoardActions;
 } => {
   const ctx = () => ({ boardId: boardId$.value, restoring: restoring$.value });
-  const domain = new BoardDomain(rxdb, ctx);
-  const deletes = new BoardDeleteService(rxdb, ctx);
-  const details = new BoardDetailService(rxdb, ctx);
-  const labelService = new BoardLabelService(rxdb, ctx);
+  const domain = new BoardDomain(rx, ctx);
+  const deletes = new BoardDeleteService(rx, ctx);
+  const details = new BoardDetailService(rx, ctx);
+  const labelService = new BoardLabelService(rx, ctx);
   const notifier = new BoardWriteNotifier();
-  const moves = new BoardMoveService(rxdb, ctx, notifier);
-  const sorts = new BoardColumnSortService(rxdb, ctx, notifier);
+  const moves = new BoardMoveService(rx, ctx, notifier);
+  const sorts = new BoardColumnSortService(rx, ctx, notifier);
   const actions: UseBoardActions = {
     createBoard: input => domain.createBoard(input),
     createColumn: input => domain.createColumn(input),
@@ -194,11 +194,11 @@ const createBoardServices = (
     executeLabelDelete: plan => labelService.executeLabelDelete(plan),
     undo: async () => {
       assertBoardWritable(ctx());
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
     },
     redo: async () => {
       assertBoardWritable(ctx());
-      await rxdb.versionManager.history().redo();
+      await rx.versionManager.history().redo();
     }
   };
   return { ctx, notifier, actions };
@@ -212,14 +212,14 @@ const shareLatest = <T>(source: Observable<T>): Observable<T> =>
  * 看板领域桥：React state + 动作集合。卸载时自动释放全部订阅。
  *
  * @remarks
- * 领域服务构造无副作用，在渲染期按 `rxdb` 实例创建：首帧返回的 `actions` 就是完整动作集
+ * 领域服务构造无副作用，在渲染期按 `rx` 实例创建：首帧返回的 `actions` 就是完整动作集
  * （子组件的 effect 先于本 hook 的 effect 执行，也能直接调用），与 Angular 构造期、Vue setup 期就绪对称。
  * 订阅只在 effect 里建立；搜索源随宿主注入的上游变化重建（搜索插件可以晚于看板装好）。
  *
- * @param rxdb - 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）
+ * @param rx - 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件）
  * @param options - 本地记录存储（默认 localStorage）
  */
-export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn {
+export function useBoard(rx: AiaoRx, options?: UseBoardOptions): UseBoardReturn {
   const defaultStorageRef = useRef<UseBoardStorage | null>(null);
   const storage = options?.storage ?? (defaultStorageRef.current ??= defaultStorage());
   const storageRef = useRef(storage);
@@ -246,15 +246,15 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
     restoring$: new BehaviorSubject<boolean>(false)
   });
   const { boardId$, restoring$ } = stateRef.current;
-  const services = useMemo(() => createBoardServices(rxdb, boardId$, restoring$), [rxdb, boardId$, restoring$]);
+  const services = useMemo(() => createBoardServices(rx, boardId$, restoring$), [rx, boardId$, restoring$]);
   const upstream = options?.search?.upstream;
   const searchSource = useMemo(
-    () => (upstream ? new BoardSearchSource(rxdb, services.ctx, upstream, {}) : null),
-    [rxdb, services, upstream]
+    () => (upstream ? new BoardSearchSource(rx, services.ctx, upstream, {}) : null),
+    [rx, services, upstream]
   );
 
   useEffect(() => {
-    const boardRepo = rxdb.entityManager.getRepository(Board);
+    const boardRepo = rx.entityManager.getRepository(Board);
 
     const subs = new Subscription();
     let boardsReady = false;
@@ -320,9 +320,9 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
       setTaskLabels(snapshot.taskLabels);
       settleRead();
     };
-    subs.add(boardId$.pipe(switchMap(boardId => observeBoardRead(rxdb, boardId))).subscribe(applyReadState));
+    subs.add(boardId$.pipe(switchMap(boardId => observeBoardRead(rx, boardId))).subscribe(applyReadState));
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     subs.add(history.undoCount$.subscribe({ next: setUndoCount, error: failRead }));
     subs.add(history.redoCount$.subscribe({ next: setRedoCount, error: failRead }));
     subs.add(
@@ -347,7 +347,7 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
 
     // 通知器随服务存活（重试读取只重建订阅），这里只退订、不 complete
     return () => subs.unsubscribe();
-  }, [readAttempt, rxdb, services, boardId$, restoring$]);
+  }, [readAttempt, rx, services, boardId$, restoring$]);
 
   const selectBoard = (boardId: UUID): void => {
     storageRef.current.set(LAST_BOARD_KEY, boardId);

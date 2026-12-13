@@ -1,4 +1,4 @@
-import { EntityType, getEntityId, RxDBEntityId, UpdateDataCache } from '@aiao/rx';
+import { AiaoRxEntityId, EntityType, getEntityId, UpdateDataCache } from '@aiao/rx';
 import { get_tree_parent_id } from './query-tree.utils.js';
 
 /**
@@ -6,7 +6,7 @@ import { get_tree_parent_id } from './query-tree.utils.js';
  */
 export interface TreeAncestorIdSet {
   /** 自目标向上、`maxLevel` 以内解析到的全部祖先 id */
-  ids: ReadonlySet<RxDBEntityId>;
+  ids: ReadonlySet<AiaoRxEntityId>;
   /**
    * 父链是否走到了尽头。
    *
@@ -52,7 +52,7 @@ export const resolveAncestorForCount = <T extends EntityType>(
 export class TreeHelper<T extends EntityType> {
   constructor(
     private cache: UpdateDataCache<T>,
-    private oldResultMap: Map<RxDBEntityId, InstanceType<T>>
+    private oldResultMap: Map<AiaoRxEntityId, InstanceType<T>>
   ) {}
 
   /**
@@ -70,7 +70,7 @@ export class TreeHelper<T extends EntityType> {
    * `cache.getSerializedUpdate` 给的是本批应用后的状态，与 `merge-update-tree.ts`
    * 孤儿复查里的 `resolveParent` 同口径。
    */
-  resolveParentEntity(id: RxDBEntityId): InstanceType<T> | undefined {
+  resolveParentEntity(id: AiaoRxEntityId): InstanceType<T> | undefined {
     // 本批更新后的状态优先
     const serialized = this.cache.getSerializedUpdate(id);
     if (serialized) {
@@ -93,22 +93,22 @@ export class TreeHelper<T extends EntityType> {
    */
   isEntityDescendant(
     entity: InstanceType<T>,
-    targetEntityId: RxDBEntityId | null | undefined
+    targetEntityId: AiaoRxEntityId | null | undefined
   ): { isDescendant: boolean; level: number } {
     // 特殊情况：当 targetEntityId 为 null 或 undefined 时，表示查询所有树
     // 此时所有节点都是有效的（包括根节点和子节点）
     if (targetEntityId === null || targetEntityId === undefined) {
       // 计算层级：根节点层级为 0，子节点层级根据到根节点的距离计算
-      let currentParentId = get_tree_parent_id<RxDBEntityId>(entity);
+      let currentParentId = get_tree_parent_id<AiaoRxEntityId>(entity);
       let level = 0;
-      const visited = new Set<RxDBEntityId>();
+      const visited = new Set<AiaoRxEntityId>();
 
       while (currentParentId !== null && !visited.has(currentParentId)) {
         level++;
         visited.add(currentParentId);
         const parent = this.resolveParentEntity(currentParentId);
         if (parent) {
-          currentParentId = get_tree_parent_id<RxDBEntityId>(parent);
+          currentParentId = get_tree_parent_id<AiaoRxEntityId>(parent);
         } else {
           break;
         }
@@ -117,8 +117,8 @@ export class TreeHelper<T extends EntityType> {
       return { isDescendant: true, level };
     }
 
-    let currentParentId = get_tree_parent_id<RxDBEntityId>(entity);
-    const visited = new Set<RxDBEntityId>(); // 防止循环引用
+    let currentParentId = get_tree_parent_id<AiaoRxEntityId>(entity);
+    const visited = new Set<AiaoRxEntityId>(); // 防止循环引用
     let currentLevel = 0;
 
     // 向上遍历父级链
@@ -133,7 +133,7 @@ export class TreeHelper<T extends EntityType> {
       // 解析并继续向上查找
       const parent = this.resolveParentEntity(currentParentId);
       if (parent) {
-        currentParentId = get_tree_parent_id<RxDBEntityId>(parent);
+        currentParentId = get_tree_parent_id<AiaoRxEntityId>(parent);
       } else {
         break; // 父实体不存在，停止遍历
       }
@@ -169,8 +169,8 @@ export class TreeHelper<T extends EntityType> {
       return false;
     }
 
-    let currentParentId = get_tree_parent_id<RxDBEntityId>(targetEntity);
-    const visited = new Set<RxDBEntityId>(); // 防止循环引用
+    let currentParentId = get_tree_parent_id<AiaoRxEntityId>(targetEntity);
+    const visited = new Set<AiaoRxEntityId>(); // 防止循环引用
     let level = 0; // 距目标实体的跳数：父节点为 1
 
     // 从目标实体向上遍历
@@ -189,7 +189,7 @@ export class TreeHelper<T extends EntityType> {
       // 解析并继续向上查找
       const parent = this.resolveParentEntity(currentParentId);
       if (parent) {
-        currentParentId = get_tree_parent_id<RxDBEntityId>(parent);
+        currentParentId = get_tree_parent_id<AiaoRxEntityId>(parent);
       } else {
         break; // 父实体不存在，停止遍历
       }
@@ -211,7 +211,7 @@ export class TreeHelper<T extends EntityType> {
    */
   isEntityDescendantForCount(
     entity: InstanceType<T> | null | undefined,
-    targetEntityId: RxDBEntityId | null | undefined
+    targetEntityId: AiaoRxEntityId | null | undefined
   ): boolean | undefined {
     if (!entity) {
       return undefined; // 实体不存在，无法判断
@@ -223,8 +223,8 @@ export class TreeHelper<T extends EntityType> {
       return true;
     }
 
-    let currentParentId = get_tree_parent_id<RxDBEntityId>(entity);
-    const visited = new Set<RxDBEntityId>(); // 防止循环引用
+    let currentParentId = get_tree_parent_id<AiaoRxEntityId>(entity);
+    const visited = new Set<AiaoRxEntityId>(); // 防止循环引用
 
     while (currentParentId !== null && !visited.has(currentParentId)) {
       // 找到目标实体，确认是后代
@@ -236,7 +236,7 @@ export class TreeHelper<T extends EntityType> {
       // 尝试从更新数据中获取父实体
       const parentEntity = this.cache.getSerializedUpdate(currentParentId);
       if (parentEntity) {
-        currentParentId = get_tree_parent_id<RxDBEntityId>(parentEntity);
+        currentParentId = get_tree_parent_id<AiaoRxEntityId>(parentEntity);
       } else {
         // 父实体不在更新数据中，无法继续追踪，返回 undefined
         return undefined;
@@ -266,15 +266,15 @@ export class TreeHelper<T extends EntityType> {
    */
   descendantDepthForCount(
     entity: InstanceType<T> | null | undefined,
-    targetEntityId: RxDBEntityId | null | undefined
+    targetEntityId: AiaoRxEntityId | null | undefined
   ): { isDescendant: boolean; depth: number } | undefined {
     if (!entity) {
       return undefined; // 实体不存在，无法判断
     }
 
     const findsWholeTree = targetEntityId === null || targetEntityId === undefined;
-    let currentParentId = get_tree_parent_id<RxDBEntityId>(entity);
-    const visited = new Set<RxDBEntityId>(); // 防止循环引用
+    let currentParentId = get_tree_parent_id<AiaoRxEntityId>(entity);
+    const visited = new Set<AiaoRxEntityId>(); // 防止循环引用
     let depth = 0;
 
     while (currentParentId !== null && !visited.has(currentParentId)) {
@@ -289,7 +289,7 @@ export class TreeHelper<T extends EntityType> {
       if (!parentEntity) {
         return undefined; // 父实体不在更新数据中，深度无从算起
       }
-      currentParentId = get_tree_parent_id<RxDBEntityId>(parentEntity);
+      currentParentId = get_tree_parent_id<AiaoRxEntityId>(parentEntity);
     }
 
     // 走到根节点：查全树时任何节点都算命中，深度即到根的距离；限定了目标则说明不是它的后代
@@ -317,8 +317,8 @@ export class TreeHelper<T extends EntityType> {
    */
   collectAncestorIdsForCount(targetEntity: InstanceType<T>, maxLevel?: number): TreeAncestorIdSet {
     // `ids` 同时充当 visited：祖先链上的节点两种身份完全重合，环用它一并兜住
-    const ids = new Set<RxDBEntityId>();
-    let currentParentId = get_tree_parent_id<RxDBEntityId>(targetEntity);
+    const ids = new Set<AiaoRxEntityId>();
+    let currentParentId = get_tree_parent_id<AiaoRxEntityId>(targetEntity);
     let level = 0; // 距目标实体的跳数：父节点为 1
 
     while (currentParentId !== null && !ids.has(currentParentId)) {
@@ -334,7 +334,7 @@ export class TreeHelper<T extends EntityType> {
       if (!parentEntity) {
         return { ids, complete: false }; // 父实体不在更新数据中，无法继续追踪
       }
-      currentParentId = get_tree_parent_id<RxDBEntityId>(parentEntity);
+      currentParentId = get_tree_parent_id<AiaoRxEntityId>(parentEntity);
     }
 
     return { ids, complete: true }; // 走到根节点，或被环截断

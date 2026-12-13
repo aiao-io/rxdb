@@ -7,26 +7,26 @@ import { memdbBackupHarness, memdbHarnessWithout, type MemdbRestoreCapability } 
 import {
   chunkedSource,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   PLAIN_ENTITIES,
   restoreInto,
   seedNotes,
   uniqueDbName,
-  type BackupRxDB
+  type BackupAiaoRx
 } from './sqlite-backup-fixture.js';
 
 const CAPABILITIES: readonly MemdbRestoreCapability[] = ['setChangeEventsMuted', 'describeBlankDatabase'];
 const KINDS: readonly SqliteBackupStorageKind[] = ['memory', 'persistent'];
 
 describe('memdb restore client capabilities', () => {
-  const opened: BackupRxDB[] = [];
+  const opened: BackupAiaoRx[] = [];
 
   afterEach(async () => {
     await Promise.all(opened.splice(0).map(db => db.close()));
   });
 
   const archive = async (): Promise<Uint8Array> => {
-    const source = createBackupRxDB(memdbBackupHarness, uniqueDbName('capability-src'), PLAIN_ENTITIES, 'memory');
+    const source = createBackupAiaoRx(memdbBackupHarness, uniqueDbName('capability-src'), PLAIN_ENTITIES, 'memory');
     opened.push(source);
     const adapter = await source.connect();
     await seedNotes(source.entities);
@@ -40,7 +40,7 @@ describe('memdb restore client capabilities', () => {
       it(`refuses a ${kind} target whose client has no ${missing}`, async () => {
         const bytes = await archive();
         const harness = memdbHarnessWithout(missing);
-        const target = createBackupRxDB(harness, uniqueDbName('capability-dst'), PLAIN_ENTITIES, kind);
+        const target = createBackupAiaoRx(harness, uniqueDbName('capability-dst'), PLAIN_ENTITIES, kind);
         opened.push(target);
         const { stream, probe } = chunkedSource(bytes);
         await expect(restoreInto(target, stream)).rejects.toMatchObject({

@@ -1,9 +1,9 @@
 import {
+  AiaoRxAdapterSqliteError,
   assertLoadOptionsTransferable,
   DEFAULT_BATCH_TIMEOUT,
   DEFAULT_CACHE_SIZE_KB,
   releaseComlinkProxy,
-  RxDBAdapterSqliteError,
   type SqliteBlankDatabase,
   type SqliteClientLike,
   validateSqliteNumericOption,
@@ -28,17 +28,17 @@ function validateTransport(options: WaSqliteOptions): void {
   const hasWorker = options.worker === true;
   const hasWorkerInstance = options.workerInstance !== undefined;
   if (hasWorker !== hasWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`worker` and `workerInstance` must be provided together');
+    throw new AiaoRxAdapterSqliteError('`worker` and `workerInstance` must be provided together');
   }
 
   const hasSharedWorker = options.sharedWorker === true;
   const hasSharedWorkerInstance = options.sharedWorkerInstance !== undefined;
   if (hasSharedWorker !== hasSharedWorkerInstance) {
-    throw new RxDBAdapterSqliteError('`sharedWorker` and `sharedWorkerInstance` must be provided together');
+    throw new AiaoRxAdapterSqliteError('`sharedWorker` and `sharedWorkerInstance` must be provided together');
   }
 
   if (hasWorker && hasSharedWorker) {
-    throw new RxDBAdapterSqliteError('Worker and SharedWorker transports are mutually exclusive');
+    throw new AiaoRxAdapterSqliteError('Worker and SharedWorker transports are mutually exclusive');
   }
 }
 

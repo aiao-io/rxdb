@@ -1,6 +1,6 @@
 import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, OPEN_WORKSPACE_FILE_METHOD, getDesktop } from '@aiao/orbit/desktop';
 import { getCurrentWindow } from '@aiao/orbit/window';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ApplicationRef,
@@ -30,12 +30,12 @@ import type { GitHubService } from '../workbench/git/github/github-service.js';
 import { createGitHubService } from '../workbench/git/github/github-service.js';
 import { loadMonacoEditor } from '../workbench/monaco-loader.js';
 import { mountWorkbench, type WorkbenchHandle } from '../workbench/mount.js';
-import { createRxDBWorkbenchCatalog } from '../workbench/rx-catalog.js';
+import { createAiaoRxWorkbenchCatalog } from '../workbench/rx-catalog.js';
 import { ORBIT_CLIENT } from './orbit-embedding';
 
 const CATALOG_TIMEOUT_MS = 10000;
 
-/** 应用根组件：把浏览器开发工作台挂到整页，并用 RxDB 保存项目目录元数据。 */
+/** 应用根组件：把浏览器开发工作台挂到整页，并用 AiaoRx 保存项目目录元数据。 */
 @Component({
   selector: 'app-root',
   template: `
@@ -68,7 +68,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private readonly platform = inject(PLATFORM_ID);
   private readonly pendingTasks = inject(PendingTasks);
   private readonly offlineCache = new AbortController();
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   /** 被 Aiao Desktop 嵌入时与桌面的连接（US-410），直接访问时为空。 */
   private readonly orbit = inject(ORBIT_CLIENT);
   private workbench?: WorkbenchHandle;
@@ -122,13 +122,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     let connected = false;
     try {
       connected = await firstValueFrom(
-        this.rxdb
+        this.rx
           .adapterConnected$('sqlite-wasm')
           .pipe(filter(Boolean), take(1), timeout({ first: CATALOG_TIMEOUT_MS, with: () => of(false) }))
       );
-      if (!connected) console.warn('RxDB adapter did not connect; project catalog will not persist');
+      if (!connected) console.warn('AiaoRx adapter did not connect; project catalog will not persist');
     } catch (error) {
-      console.warn('RxDB adapter failed to connect; project catalog will not persist', error);
+      console.warn('AiaoRx adapter failed to connect; project catalog will not persist', error);
     }
     if (this.destroyed) return;
     const github = createGitHubService();
@@ -158,7 +158,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.workbench = mountWorkbench(
       this.host.nativeElement,
       {
-        ...(connected ? { catalog: createRxDBWorkbenchCatalog(this.rxdb) } : {}),
+        ...(connected ? { catalog: createAiaoRxWorkbenchCatalog(this.rx) } : {}),
         ...(hostWindow ? { hostWindow } : {}),
         ...(desktop ? { desktopFiles: createDesktopFiles(desktop) } : {}),
         ...(shared ?

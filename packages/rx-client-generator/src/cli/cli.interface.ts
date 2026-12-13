@@ -1,14 +1,14 @@
 /**
- * @fileoverview RxDB Client Generator CLI 接口定义
+ * @fileoverview AiaoRx Client Generator CLI 接口定义
  * 命令行工具配置选项
  *
  * @module rx-client-generator/cli/interface
  */
 
-import { RxDBClientGeneratorOptions } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGeneratorOptions } from '../core/AiaoRxClientGenerator.js';
 
 /** CLI、Vite 插件与构建器共享的生成配置。 */
-export interface RxDBClientCLIentGeneratorOptions extends RxDBClientGeneratorOptions {
+export interface AiaoRxClientCLIentGeneratorOptions extends AiaoRxClientGeneratorOptions {
   /**
    * 实体源文件或 glob 模式列表。
    *
@@ -38,7 +38,7 @@ export interface RxDBClientCLIentGeneratorOptions extends RxDBClientGeneratorOpt
    *   `cli.ts` 的 `normalizeConfig` 只把相对路径改写成绝对路径（基准同样是配置文件目录），
    *   裸包/子路径/`#imports` 则原样保留字符串，实际解析被推迟到装载那一步，两者用的是
    *   同一个基准目录，只是生效时机不同。
-   * - Vite 插件（`plugins/vite.ts` 的 `rxdbClientGeneratorVitePlugin`）没有配置文件这一层：
+   * - Vite 插件（`plugins/vite.ts` 的 `rxClientGeneratorVitePlugin`）没有配置文件这一层：
    *   插件按**调用方（用户工程）的 `process.cwd()`** 建锚点（见 `plugins/vite.ts` 里的
    *   `repositoryGeneratorAnchor`），而不是「相对 `vite.config.*` 所在目录」——两者在项目
    *   根目录起服务时凑巧相同，但从别处（例如仓库根的脚本）起 Vite 时会对不上，用裸包/

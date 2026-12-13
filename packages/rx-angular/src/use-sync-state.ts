@@ -7,7 +7,7 @@
 import type { SyncConflict, SyncRejection } from '@aiao/rx';
 import { computed, Signal } from '@angular/core';
 import { toLazySignal } from 'ngxtension/to-lazy-signal';
-import { useRxDB } from './rx.provider';
+import { useAiaoRx } from './rx.provider';
 
 /**
  * {@link useSyncState} 的返回值。
@@ -40,7 +40,7 @@ export interface SyncStateResource {
  * 读取当前数据库的同步状态。
  *
  * @returns 见 {@link SyncStateResource}
- * @throws 没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
+ * @throws 没有 `provideAiaoRx`、数据库尚未就绪，或创建失败时抛错（与 `useAiaoRx` 同语义）
  *
  * @example
  * ```typescript
@@ -57,7 +57,7 @@ export interface SyncStateResource {
  * ```
  *
  * @remarks
- * **必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库，订阅也挂在当前
+ * **必须在 Angular 注入上下文中调用** —— 它经 `useAiaoRx()` 取库，订阅也挂在当前
  * `DestroyRef` 上，注入器销毁时自动退订。
  *
  * 数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」
@@ -69,7 +69,7 @@ export interface SyncStateResource {
  * @public
  */
 export const useSyncState = (): SyncStateResource => {
-  const { syncState } = useRxDB();
+  const { syncState } = useAiaoRx();
   const state = toLazySignal(syncState.state$, { initialValue: syncState.snapshot });
 
   return {

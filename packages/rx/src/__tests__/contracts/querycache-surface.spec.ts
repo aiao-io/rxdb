@@ -7,7 +7,7 @@
  * 这里把切线钉成运行期断言：引擎的**值**导出一个都不许在 `index.js` 上出现。
  *
  * 另一半同样重要 —— 留下的**契约**不许跟着走。`QueryCacheRemoteAdapter` 等七个类型
- * 与 `RxDBAdapterRemoteBase` 的 `fetchMetadata` / `findByIds` 同一性质：适配器照着实现的
+ * 与 `AiaoRxAdapterRemoteBase` 的 `fetchMetadata` / `findByIds` 同一性质：适配器照着实现的
  * 形状。它们一旦搬进插件，所有适配器包就得反向依赖一个可选插件才能编译。
  */
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -46,8 +46,8 @@ describe('US-025 B1：QueryCache 读引擎不在核心公开面上', () => {
   });
 
   it('接缝与护栏留在核心：引擎槽与缺插件错误仍然导得出', () => {
-    expect(api.RxDBMissingPluginError).toBeTypeOf('function');
-    expect(api.RxDB.prototype.queryCacheEngine).toBeTypeOf('function');
+    expect(api.AiaoRxMissingPluginError).toBeTypeOf('function');
+    expect(api.AiaoRx.prototype.queryCacheEngine).toBeTypeOf('function');
 
     expectTypeOf<QueryCacheEngineFactory['createSession']>().toBeFunction();
     expectTypeOf<QueryCacheSession<EntityType>>().toHaveProperty('createPrimary');
@@ -56,7 +56,7 @@ describe('US-025 B1：QueryCache 读引擎不在核心公开面上', () => {
   });
 
   it('适配器契约留在核心：七个类型照旧从 index 取得到', () => {
-    // 这几条的真正门禁是 `pnpm nx typecheck rxdb` —— 类型没导出时上面的 import 就编译不过
+    // 这几条的真正门禁是 `pnpm nx typecheck rx` —— 类型没导出时上面的 import 就编译不过
     expectTypeOf<QueryCacheEntity>().toExtend<{ id: string; updatedAt: string }>();
     expectTypeOf<QueryCacheRemoteAdapter>().toHaveProperty('fetchMetadata');
     expectTypeOf<QueryCacheLocalAdapter>().toHaveProperty('upsertMany');

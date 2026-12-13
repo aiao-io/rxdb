@@ -27,7 +27,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     });
 
     const item = async (): Promise<BomItem> => {
-      const value = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: uuid() });
+      const value = adapter.rx.entityManager.instantiate(BomItem, { itemNo: uuid() });
       await value.save();
       return value;
     };
@@ -35,7 +35,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     for (const effectiveFrom of [null, day('2020-01-01')]) {
       it(`released INSERT 仍校验生效日：${effectiveFrom?.toISOString() ?? '空'}`, async () => {
         const parent = await item();
-        const revision = adapter.rxdb.entityManager.instantiate(BomItemRevision, {
+        const revision = adapter.rx.entityManager.instantiate(BomItemRevision, {
           itemId: parent.id,
           revisionNo: uuid(),
           state: 'released',
@@ -47,7 +47,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
 
     it('released INSERT 接受合法未来生效日', async () => {
       const parent = await item();
-      const revision = adapter.rxdb.entityManager.instantiate(BomItemRevision, {
+      const revision = adapter.rx.entityManager.instantiate(BomItemRevision, {
         itemId: parent.id,
         revisionNo: uuid(),
         state: 'released',
@@ -59,12 +59,12 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
 
     for (const transition of ['publish', 'reschedule', 'cancel'] as const) {
       it(`ECN ${transition} 不得顺带改号`, async () => {
-        const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+        const ecn = adapter.rx.entityManager.instantiate(BomEcn, {
           ecnNo: uuid(),
           effectiveDate: day('2099-01-01')
         });
         await ecn.save();
-        const repository = adapter.rxdb.entityManager.getRepository(BomEcn);
+        const repository = adapter.rx.entityManager.getRepository(BomEcn);
         if (transition !== 'publish') await repository.update(ecn, { state: 'released' });
         const patch: Partial<BomEcn> =
           transition === 'reschedule' ?
@@ -164,11 +164,11 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
 
     it('ECN 发布不能用 NULL qty 绕过公式位号校验', async () => {
       const { headerId, leaf } = await base();
-      const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
+      const ecn = adapter.rx.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
       await ecn.save();
-      const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId, lineNo: 10, ecnInId: ecn.id });
+      const line = adapter.rx.entityManager.instantiate(BomLine, { headerId, lineNo: 10, ecnInId: ecn.id });
       await line.save();
-      const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+      const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
         lineId: line.id,
         childItemId: leaf.id,
         qtyFormula: '1+1',
@@ -178,7 +178,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         ecnInId: ecn.id
       });
       await occurrence.save();
-      await expect(adapter.rxdb.entityManager.getRepository(BomEcn).update(ecn, { state: 'released' })).rejects.toThrow(
+      await expect(adapter.rx.entityManager.getRepository(BomEcn).update(ecn, { state: 'released' })).rejects.toThrow(
         /位号/
       );
     });
@@ -234,9 +234,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       await loadHistory(adapter, first);
       const headerId = first.headerOverlays![0].headerId;
       const leafId = first.headerOverlays![0].lines![0].occurrences[0].childItemId;
-      const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
+      const ecn = adapter.rx.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
       await ecn.save();
-      await adapter.rxdb.entityManager
+      await adapter.rx.entityManager
         .instantiate(BomSubstituteGroup, {
           headerId,
           code: uuid(),
@@ -244,9 +244,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           ecnInId: ecn.id
         })
         .save();
-      const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId, lineNo: 30, ecnInId: ecn.id });
+      const line = adapter.rx.entityManager.instantiate(BomLine, { headerId, lineNo: 30, ecnInId: ecn.id });
       await line.save();
-      await adapter.rxdb.entityManager
+      await adapter.rx.entityManager
         .instantiate(BomLineOccurrence, {
           lineId: line.id,
           childItemId: leafId,
@@ -292,10 +292,10 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           }
         ]
       });
-      const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
+      const ecn = adapter.rx.entityManager.instantiate(BomEcn, { ecnNo: uuid(), effectiveDate: day('2099-01-01') });
       await ecn.save();
-      const target = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, { id: primaryId });
-      await adapter.rxdb.entityManager.getRepository(BomLineOccurrence).update(target, {
+      const target = adapter.rx.entityManager.instantiate(BomLineOccurrence, { id: primaryId });
+      await adapter.rx.entityManager.getRepository(BomLineOccurrence).update(target, {
         ecnOutId: ecn.id,
         effectiveTo: ecn.effectiveDate
       });
@@ -307,7 +307,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const { headerId, leaf } = await base(true);
         const batchNo = uuid();
         const invalid = adapter.transaction(async executor => {
-          const construct = adapter.rxdb.entityManager.instantiate.bind(adapter.rxdb.entityManager);
+          const construct = adapter.rx.entityManager.instantiate.bind(adapter.rx.entityManager);
           const batch = construct(BomHistoryBatch, { batchNo });
           await executor.getRepository(BomHistoryBatch).create(batch);
           const ecn = construct(BomEcn, { ecnNo: uuid(), effectiveDate: day('2021-01-01'), historyBatchNo: batchNo });

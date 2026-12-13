@@ -1,8 +1,8 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { build_rule_group_join_pg } from '../../query/join_sql.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 @Entity({
   name: 'JoinResidualParent',
@@ -32,24 +32,24 @@ class JoinResidualParent extends EntityBase {}
 class JoinResidualChild extends EntityBase {}
 
 describe('join_sql residual', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `join-residual-${Date.now()}`,
       entities: [TypeDemo, JoinResidualParent, JoinResidualChild],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('covers invalid json path, nested json, unknown fallthrough and relation flatmap', () => {

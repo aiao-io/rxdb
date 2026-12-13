@@ -56,19 +56,19 @@
  * US-319 起指纹是跨系统契约：交换的另一端（首个使用方是 Admin 的服务端，含 Supabase Edge Function）要复算它。
  * JavaScript 的那一端经 `@aiao/rx-plugin-working-tree/exchange` 拿到的就是本文件的三个函数，不照文档另写一份——
  * 文档那一节（插件页「内容指纹的规范化规则」）留给别的语言。于是本文件在那个子路径的模块闭包里：值导入只能有
- * `@aiao/rx`（`sha256Hex` 与 `RxDBError`），一条指向实体或运行时的值导入就把它们带进了服务端
+ * `@aiao/rx`（`sha256Hex` 与 `AiaoRxError`），一条指向实体或运行时的值导入就把它们带进了服务端
  * （`__tests__/exchange/exchange-entry-isolation.spec.ts` 守着）；`commit.entity.ts` 只能 `import type`。
  */
 
-import { RxDBError, sha256Hex } from '@aiao/rx';
+import { AiaoRxError, sha256Hex } from '@aiao/rx';
 import type { CommitExchangeRecord } from './commit-exchange.js';
 import type { CommitKind } from './commit.entity.js';
 
 /** 单元摘要的域分隔前缀；`v1` 是算法版本，换算法必须换它。 */
-const UNIT_DOMAIN = 'rxdb.commit.change-unit.v1';
+const UNIT_DOMAIN = 'rx.commit.change-unit.v1';
 
 /** commit 摘要的域分隔前缀；`v1` 是算法版本，换算法必须换它。 */
-const COMMIT_DOMAIN = 'rxdb.commit.content.v1';
+const COMMIT_DOMAIN = 'rx.commit.content.v1';
 
 /**
  * 变更单元的操作类型，与 `CommitChangeSet.operation` 同一取值域。
@@ -162,7 +162,7 @@ export interface CommitContentFingerprintInput {
 /** 规范化时报错要指出出错的位置，否则一个深层非法值只能靠二分查出来。 */
 const rejectValue = (path: string, value: unknown): never => {
   const kind = typeof value === 'object' ? (value?.constructor?.name ?? 'object') : typeof value;
-  throw new RxDBError(`变更单元的 ${path} 是 ${kind}，它落不进 JSON 列，不能参与内容指纹。`);
+  throw new AiaoRxError(`变更单元的 ${path} 是 ${kind}，它落不进 JSON 列，不能参与内容指纹。`);
 };
 
 /** 带长度前缀的原子，让拼接是单射的：没有它，`{ab:'c'}` 与 `{a:'bc'}` 是同一串字节。 */
@@ -209,7 +209,7 @@ const canonicalizeObject = (value: Record<string, unknown>, path: string): strin
  * @param value - 待编码的值
  * @param path - 出错时用于定位的路径，如 `patch.outer.list[1]`
  * @returns 自定界的规范串
- * @throws {@link RxDBError} 值落不进 JSON 列时
+ * @throws {@link AiaoRxError} 值落不进 JSON 列时
  */
 function canonicalize(value: unknown, path: string): string {
   if (value === null || value === undefined) return NOTHING;
@@ -236,7 +236,7 @@ const digest = (domain: string, payload: string): string =>
  *
  * @param content - 单元内容；只有 `CommitChangeSet` 落库的那九列参与
  * @returns 64 位小写 hex
- * @throws {@link RxDBError} `patch` / `inversePatch` 里有落不进 JSON 列的值时
+ * @throws {@link AiaoRxError} `patch` / `inversePatch` 里有落不进 JSON 列的值时
  *
  * @remarks
  * 形参刻意收窄成 {@link CommitChangeUnitContent}：传一个完整的 {@link CommitChangeUnit}
@@ -266,7 +266,7 @@ export const computeChangeUnitFingerprint = (content: CommitChangeUnitContent): 
  *
  * @param input - commit 的内容；`id` / `operationId` / `createdAt` **不在其中**
  * @returns 64 位小写 hex
- * @throws {@link RxDBError} 任一单元的 patch 里有落不进 JSON 列的值时
+ * @throws {@link AiaoRxError} 任一单元的 patch 里有落不进 JSON 列的值时
  *
  * @remarks
  * **`message` / `author` 必须是最终落库值。** `writeCommit()` 会把普通 commit 的消息
@@ -304,7 +304,7 @@ export const computeCommitContentFingerprint = (input: CommitContentFingerprintI
  * @param record - 交换记录里进指纹的五个字段；整条记录照传即可（结构子类型），`commitId` / `createdAt` /
  *   `contentFingerprint` 读不到，也就不可能被误算进去
  * @returns 64 位小写 hex
- * @throws {@link RxDBError} 任一单元的补丁里有落不进 JSON 列的值时
+ * @throws {@link AiaoRxError} 任一单元的补丁里有落不进 JSON 列的值时
  *
  * @remarks
  * 两边的字段名不同：交换记录叫 `authorId`（与 `CommitLogEntry` 同名），摘要的输入跟 `Commit` 实体的列叫 `author`。

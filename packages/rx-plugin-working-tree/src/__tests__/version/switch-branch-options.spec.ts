@@ -151,7 +151,7 @@ describe('requireClean 显式关闭等同于不表态（FR-017）', () => {
 
 // T127 补：`expectedActivationRevision` 此前在本端**一条用例都没有**——覆盖率上它是
 // `switch-branch-options.ts` 仅有的三个未覆盖分支。行为上更要紧：这个字段的失效方式是
-// 「写错了也不报错、只是静默不生效」，正是 `RxDBBranchSwitchPreconditions` 的 TSDoc 点名
+// 「写错了也不报错、只是静默不生效」，正是 `AiaoRxBranchSwitchPreconditions` 的 TSDoc 点名
 // 要靠类型挡住的那一类；而类型只挡得住拼写，挡不住判定本身被写反。
 describe('expectedActivationRevision 是切换时的代际 CAS（FR-020）', () => {
   it('与库里对不上时抛 StaleActiveBranchError，两边的 token 都带得出', async () => {
@@ -175,7 +175,7 @@ describe('expectedActivationRevision 是切换时的代际 CAS（FR-020）', () 
     // 于是错误里出现一个从未存在过的 token（B@3）——按 `expected.branchId` 定位问题的
     // 跨 realm 消费者会被指去查 B，而调用方从来不在 B 上。
     //
-    // 这一格填不出真值：公开入口 `RxDBBranchSwitchPreconditions` 只有
+    // 这一格填不出真值：公开入口 `AiaoRxBranchSwitchPreconditions` 只有
     // `{ requireClean, expectedActivationRevision }` 两个字段（还被一条「不多不少就这两个」的
     // 类型断言钉住），调用方从没说过自己在哪条分支。缺这一格也不影响判定：
     // `activationRevision` 是**库级单行**（`working-tree-activation-state`，每次切换 +1），

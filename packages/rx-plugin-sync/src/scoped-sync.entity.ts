@@ -9,7 +9,7 @@ import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
  */
 @Entity({
   namespace: 'rxdb',
-  name: 'RxDBSyncBucketProgress',
+  name: 'AiaoRxSyncBucketProgress',
   tableName: 'rxdb_sync_bucket_progress',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
@@ -39,7 +39,7 @@ import { Entity, PropertyType, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
     { name: 'repository', properties: ['namespace', 'entity', 'branchId'] }
   ]
 })
-export class RxDBSyncBucketProgress {
+export class AiaoRxSyncBucketProgress {
   /** 由作用域各字段算出的稳定 id */
   id!: string;
   /** 实体命名空间 */
@@ -80,7 +80,7 @@ export class RxDBSyncBucketProgress {
  */
 @Entity({
   namespace: 'rxdb',
-  name: 'RxDBSyncBucketRow',
+  name: 'AiaoRxSyncBucketRow',
   tableName: 'rxdb_sync_bucket_row',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
@@ -103,7 +103,7 @@ export class RxDBSyncBucketProgress {
     { name: 'entity', properties: ['namespace', 'entity', 'branchId', 'entityId'] }
   ]
 })
-export class RxDBSyncBucketRow {
+export class AiaoRxSyncBucketRow {
   /** 由作用域各字段与实体 id 算出的稳定 id */
   id!: string;
   /** 实体命名空间 */
@@ -116,7 +116,7 @@ export class RxDBSyncBucketRow {
   bucket!: string;
   /** 实体同步规则的指纹 */
   filterFingerprint!: string;
-  /** 实体 id 的身份键（`getRxDBEntityIdentityKey()`） */
+  /** 实体 id 的身份键（`getAiaoRxEntityIdentityKey()`） */
   entityId!: string;
   /** 最近一次在快照里见到它的快照标识；只由增量写入时为 `null` */
   snapshotRunId!: string | null;
@@ -127,12 +127,12 @@ export class RxDBSyncBucketRow {
  *
  * @remarks
  * 之后每次同步都核对，身份变了就停止同步并抛 `IdentityMismatchError`，没有改绑。
- * 写下这一行的同一个事务里先写核心的身份水位（`RxDB.bindIdentity`）：应用之后改为声明身份打开同一个库，
+ * 写下这一行的同一个事务里先写核心的身份水位（`AiaoRx.bindIdentity`）：应用之后改为声明身份打开同一个库，
  * 核心的打开守卫按这个身份核对（RV-01a2118227d9715ab33e8ef2556bb4b6）。
  */
 @Entity({
   namespace: 'rxdb',
-  name: 'RxDBSyncIdentityBinding',
+  name: 'AiaoRxSyncIdentityBinding',
   tableName: 'rxdb_sync_identity_binding',
   log: false,
   permissions: SYSTEM_ENTITY_PERMISSIONS,
@@ -144,7 +144,7 @@ export class RxDBSyncBucketRow {
     { name: 'updatedAt', type: PropertyType.date, default: () => new Date() }
   ]
 })
-export class RxDBSyncIdentityBinding {
+export class AiaoRxSyncIdentityBinding {
   /** 固定为 `'singleton'` */
   id!: string;
   /** 绑定身份的种类 */

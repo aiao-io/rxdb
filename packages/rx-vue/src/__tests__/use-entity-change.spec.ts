@@ -13,9 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue';
 import { useEntityChange } from '../use-entity-change';
 
-const rxdbMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
+const rxMocks = vi.hoisted(() => ({ getEntityStatus: vi.fn() }));
 
-vi.mock('@aiao/rx', () => ({ getEntityStatus: rxdbMocks.getEntityStatus }));
+vi.mock('@aiao/rx', () => ({ getEntityStatus: rxMocks.getEntityStatus }));
 
 interface MockEntity {
   id: string;
@@ -30,8 +30,8 @@ describe('useEntityChange（RVU-010）', () => {
     vi.useFakeTimers();
     patches = new Subject<void>();
     entity = { id: 'todo-1', title: 'first' };
-    rxdbMocks.getEntityStatus.mockReset();
-    rxdbMocks.getEntityStatus.mockReturnValue({ patches$: patches.asObservable() });
+    rxMocks.getEntityStatus.mockReset();
+    rxMocks.getEntityStatus.mockReturnValue({ patches$: patches.asObservable() });
   });
 
   afterEach(() => {
@@ -55,7 +55,7 @@ describe('useEntityChange（RVU-010）', () => {
   it('订阅当前实体的 patch 流', () => {
     const wrapper = mountHost(entity);
 
-    expect(rxdbMocks.getEntityStatus).toHaveBeenCalledWith(entity);
+    expect(rxMocks.getEntityStatus).toHaveBeenCalledWith(entity);
     expect(patches.observed).toBe(true);
     wrapper.unmount();
   });
@@ -187,7 +187,7 @@ describe('useEntityChange（RVU-010）', () => {
     it('实体为 undefined 时不建立订阅', () => {
       useEntityChange(shallowRef<MockEntity | undefined>(undefined) as never);
 
-      expect(rxdbMocks.getEntityStatus).not.toHaveBeenCalled();
+      expect(rxMocks.getEntityStatus).not.toHaveBeenCalled();
       expect(patches.observed).toBe(false);
     });
 
@@ -197,7 +197,7 @@ describe('useEntityChange（RVU-010）', () => {
       const source = shallowRef<MockEntity>(entity);
       const change = useEntityChange(source as never);
 
-      rxdbMocks.getEntityStatus.mockReturnValue({ patches$: otherPatches.asObservable() });
+      rxMocks.getEntityStatus.mockReturnValue({ patches$: otherPatches.asObservable() });
       source.value = other;
       await nextTick();
 
@@ -243,7 +243,7 @@ describe('useEntityChange（RVU-010）', () => {
       patches.error(new Error('boom'));
       expect(change.error.value).toBeDefined();
 
-      rxdbMocks.getEntityStatus.mockReturnValue({ patches$: new Subject<void>().asObservable() });
+      rxMocks.getEntityStatus.mockReturnValue({ patches$: new Subject<void>().asObservable() });
       source.value = { id: 'todo-3', title: 'fresh' };
       await nextTick();
 

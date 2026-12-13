@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { I18N, provideI18n, useI18n } from '@aiao/rx-i18n-angular';
 import { APP_BASE_HREF, PlatformLocation, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
@@ -80,7 +80,7 @@ export const appConfig: ApplicationConfig = {
         }
       })
     ),
-    provideRxDB(setup_rx),
+    provideAiaoRx(setup_rx),
     provideI18n(() => createDemoI18n(setup_rx())),
     {
       provide: HISTORY_SIDEBAR_PRESENTATION,

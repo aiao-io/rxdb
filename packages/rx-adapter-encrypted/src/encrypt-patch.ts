@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityPropertyMetadata, RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId, EntityMetadata, EntityPropertyMetadata } from '@aiao/rx';
 
 import type { Keyring } from './keyring.js';
 import { deserializeFromEnvelope, serializeForEnvelope } from './serialize.js';
@@ -6,7 +6,7 @@ import { deserializeFromEnvelope, serializeForEnvelope } from './serialize.js';
 /** undo/redo change patch 加解密所需的实体身份、主键和 keyring。 */
 export interface PatchWalkArgs {
   entity: EntityMetadata;
-  primaryKeyString: RxDBEntityId;
+  primaryKeyString: AiaoRxEntityId;
   patch: Record<string, unknown>;
   keyring: Keyring;
 }

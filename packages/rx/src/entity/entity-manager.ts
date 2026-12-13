@@ -1,17 +1,17 @@
 import { nextMicroTask } from '@aiao/utils';
 import { firstValueFrom } from 'rxjs';
+import { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError, AiaoRxReadOnlyError } from '../AiaoRxError.js';
 import type {
   WorkingTreeWritePreconditionCheck,
   WorkingTreeWritePreconditions
 } from '../capture/write-preconditions.js';
 import { Repository } from '../repository/Repository.js';
 import { RepositoryBase } from '../repository/RepositoryBase.js';
-import { RxDBMutationsMap } from '../rx-adapter.js';
+import { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { EntityLocalNewEvent, EntityLocalUpdatedEvent } from '../rx-events.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import { ENTITY_MANAGER, ENTITY_TYPE, PROXY, STATUS } from '../rx.private.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
 import {
   appendBatchSortOrders,
@@ -26,11 +26,11 @@ import { assertMutationsAllowed } from './entity-permissions.js';
 import { EntityStatusOptions } from './entity-status.interface.js';
 import { EntityStatus } from './entity-status.js';
 import {
+  AiaoRxEntityId,
   EntityInstanceType,
   EntityStaticType,
   EntityType,
-  EntityUpdateData,
-  RxDBEntityId
+  EntityUpdateData
 } from './entity.interface.js';
 import {
   getEntityMutations,
@@ -60,7 +60,7 @@ import {
  */
 
 /**
- * 把 {@link RxDBMutationsMap} 的一个桶摊平成实体数组。
+ * 把 {@link AiaoRxMutationsMap} 的一个桶摊平成实体数组。
  *
  * @remarks
  * 桶是 `Map<EntityType, Set<Entity>>`，逐条走仓储的路径不关心实体属于哪个类型
@@ -131,10 +131,10 @@ export class EntityManager {
    * 2. 设置实体关系处理
    * 3. 配置实体代理和删除检查
    *
-   * @param rxdb - RxDB实例，提供数据库访问和事件分发
+   * @param rx - AiaoRx实例，提供数据库访问和事件分发
    */
-  constructor(public readonly rxdb: RxDB) {
-    rxdb.repository('Repository', { class: Repository });
+  constructor(public readonly rx: AiaoRx) {
+    rx.repository('Repository', { class: Repository });
   }
 
   init() {
@@ -142,34 +142,34 @@ export class EntityManager {
     // 传实例的解析器：校验针对**生效**配置——实例覆盖、实体声明、库级默认三者择一。
     // 只看元数据会漏掉库级 QueryCache 的组合违规，也会让覆盖成纯本地的实体被原声明的 remote 卡住。
     const violations = validateEntityMetadataSet(
-      this.rxdb.config.entities.map(EntityType => getEntityMetadata(EntityType)),
-      this.rxdb.entitySync,
-      (repository, type) => this.rxdb.getRepositoryConfig(repository)?.unsupportedSyncTypes?.[type],
-      repository => this.rxdb.getRepositoryConfig(repository)?.unsupportedPermissionRules,
+      this.rx.config.entities.map(EntityType => getEntityMetadata(EntityType)),
+      this.rx.entitySync,
+      (repository, type) => this.rx.getRepositoryConfig(repository)?.unsupportedSyncTypes?.[type],
+      repository => this.rx.getRepositoryConfig(repository)?.unsupportedPermissionRules,
       // 取库级作用域的实体要求实例给出作用域键（US-039）
-      this.rxdb.config
+      this.rx.config
     );
     if (violations.length > 0) {
-      throw new RxDBError(formatMetadataViolations(violations));
+      throw new AiaoRxError(formatMetadataViolations(violations));
     }
 
     const boundTypes: EntityType[] = [];
     try {
       // 批量处理所有注册的实体类型
-      this.rxdb.config.entities.forEach(EntityType => {
+      this.rx.config.entities.forEach(EntityType => {
         const metadata = getEntityMetadata(EntityType);
         setRuntimeObjectKey(metadata, ENTITY_TYPE, EntityType);
-        const config = this.rxdb.getRepositoryConfig(metadata.repository);
+        const config = this.rx.getRepositoryConfig(metadata.repository);
         if (!config) {
           // 列出当前已注册的仓储名，而不是只说「没找到」：核心只自带 `Repository`，
           // `TreeRepository` 这类全由插件在 `install()` 里注册。不列出来，调用方分不清
-          // 自己是把名字拼错了，还是漏了一句 `rxdb.use(...)`。这里不点名具体包——
+          // 自己是把名字拼错了，还是漏了一句 `rx.use(...)`。这里不点名具体包——
           // 核心不认识任何插件，写死包名等于把刚拆出去的耦合又焊回来。
-          const registered = this.rxdb.getRepositoryNames();
-          throw new RxDBError(
+          const registered = this.rx.getRepositoryNames();
+          throw new AiaoRxError(
             `Repository '${metadata.repository}' not found for entity '${metadata.name}'. ` +
               `Registered repositories: ${registered.join(', ')}. ` +
-              `若该仓储由插件注册，请确认已调用 rxdb.use(...) 装上对应插件。`
+              `若该仓储由插件注册，请确认已调用 rx.use(...) 装上对应插件。`
           );
         }
 
@@ -239,10 +239,10 @@ export class EntityManager {
             inversePatch: null,
             recordAt: new Date(),
             // 新建的实体存下去会落在本实例挂的那套表上（US-314 B2.3）
-            ...this.rxdb.worktreeTableSet.eventTagOf(meta)
+            ...this.rx.worktreeTableSet.eventTagOf(meta)
           }
         ]);
-        this.rxdb.dispatchEvent(entity_new_event);
+        this.rx.dispatchEvent(entity_new_event);
       });
 
       return proxyEntity;
@@ -294,7 +294,7 @@ export class EntityManager {
    * @remarks
    * 解绑放在 finally：即便 {@link EntityManager.cleanAllCache} 因某个仓储销毁失败而抛错，
    * 实体类也必须解除与本管理器的绑定，否则下一个复用同一实体类的数据库会被
-   * 「registered with multiple RxDB instances」误挡。原始错误在解绑完成后原样重新抛出。
+   * 「registered with multiple AiaoRx instances」误挡。原始错误在解绑完成后原样重新抛出。
    *
    * 解绑对象是 `init()` 时实际绑定的实体类，而不是此刻的 `config.entities`：
    * 插件在作用域释放时摘掉的实体同样要解绑，否则实体类会永久绑在已拆掉的实例上。
@@ -412,7 +412,7 @@ export class EntityManager {
    *
    * @remarks
    * 由 `createEntityProxy` 的 `set` 拦截调用，覆盖两种情形：
-   * - **构造后才有身份**（主键无默认值，如 `RxDBBranch.id`）：此时旧槽不存在，只需登记新槽。
+   * - **构造后才有身份**（主键无默认值，如 `AiaoRxBranch.id`）：此时旧槽不存在，只需登记新槽。
    *   不补这一步，调用方手上的实例永远进不了身份缓存，后续 hydrate 会另造一个实例去更新，
    *   两个对象各持一份状态（RXD-070）。
    * - **主键改名**：旧槽必须清掉，否则按旧 id 查出来的实体 `id` 已经是新值，
@@ -420,7 +420,7 @@ export class EntityManager {
    *
    * 旧槽只在确实存着**这一个**实例时才删：同 id 的其他引用不该被本次改名波及。
    */
-  reindexEntityCache<T extends EntityType>(entity: InstanceType<T>, previousId: RxDBEntityId | undefined) {
+  reindexEntityCache<T extends EntityType>(entity: InstanceType<T>, previousId: AiaoRxEntityId | undefined) {
     const cache = this.#get_entity_cache_map(entity.constructor);
     if (previousId !== undefined && previousId !== null && cache.get(previousId) === entity) {
       cache.delete(previousId);
@@ -521,42 +521,42 @@ export class EntityManager {
   /**
    * 批量修改实体（创建/更新/删除）
    * @param options 批量修改选项
-   * @throws {@link RxDBReadOnlyError} 只读实例；一条都不写
+   * @throws {@link AiaoRxReadOnlyError} 只读实例；一条都不写
    * @throws {@link PermissionDeniedError} 批内有只许系统写的操作；或批内有规则形式的写、某一行的作用域上没有所需权限
    *   （US-029，前像与判定在写入的同一个事务里）；清单列出全部违规，一条都不写
    * @throws {@link SortOrderError} 手动排序键不合法，或缺键创建 / 改分组字段落在 remote-only / QueryCache 主端；一条都不写
    * @throws {@link WorktreeTableSetMismatchError} 批内有实体不是在本实例此刻挂的那套表上建出、读出的；一条都不写
-   * @throws {@link RxDBError} 带了前置条件而批次的主端不是本地版本化存储，或这个库没有启用提交能力；一条都不写
+   * @throws {@link AiaoRxError} 带了前置条件而批次的主端不是本地版本化存储，或这个库没有启用提交能力；一条都不写
    * @throws 带了前置条件时：预期分支不符，或批内有记录的基线已变（错误列出全部不符的条目），由能力插件抛出；一条都不写
    *
    * @param preconditions - 写入前置条件（US-333）；不给时写路径与今天逐字节一致。给了就在本地主适配器的一个事务里
    *   先核对、再判定规则、再整批写入
    */
-  async mutations<T extends EntityType>(options: RxDBMutationsMap<T>, preconditions?: WorkingTreeWritePreconditions) {
+  async mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>, preconditions?: WorkingTreeWritePreconditions) {
     // 只读实例在一切判定之前拒绝（US-313）：只读检出位的快照库是另一条线建立时刻的数据，写进去对不上那条线
-    if (this.rxdb.readOnly) throw new RxDBReadOnlyError('mutations');
+    if (this.rx.readOnly) throw new AiaoRxReadOnlyError('mutations');
     // 换挂之后旧的实体对象写不进另一套表（US-314 B2.4），与只读同一层、在一切写之前
-    assertMutationsTableSet(this.rxdb, options);
+    assertMutationsTableSet(this.rx, options);
     // 批量与单条共用同一个主适配器选择器：`Repository.primary$` 也走
     // `selectPrimaryAdapterKind`。此前批量硬等 `localAdapter$`，remote-only 配置下那条流
     // 永不发射，`firstValueFrom` 静默挂起——调用方拿到一个不会 settle 的 Promise。
     // 主端缺适配器或批内主端不一致时就地抛错，不再让它挂着。
     // 权限整批预检在选主端之前、任何写发出之前：一条违规整批拒绝（US-027）。
     // QueryCache 批次随后经门面逐条再判一次，结果相同，不必去重。
-    assertMutationsAllowed(options as RxDBMutationsMap);
+    assertMutationsAllowed(options as AiaoRxMutationsMap);
     // 显式排序键同样整批预检：QueryCache 批次逐条写，校验晚到一半就会留下半批（US-028）
-    assertMutationSortOrders(options as RxDBMutationsMap);
-    const EntityTypes = collectMutationEntityTypes(options as RxDBMutationsMap);
-    const primary = resolveBatchPrimaryAdapter(EntityTypes, this.rxdb.entitySync);
+    assertMutationSortOrders(options as AiaoRxMutationsMap);
+    const EntityTypes = collectMutationEntityTypes(options as AiaoRxMutationsMap);
+    const primary = resolveBatchPrimaryAdapter(EntityTypes, this.rx.entitySync);
     if (primary === null) return [];
-    const queryCache = isQueryCacheBatch(EntityTypes, this.rxdb.entitySync);
+    const queryCache = isQueryCacheBatch(EntityTypes, this.rx.entitySync);
     const check = planWritePreconditions(preconditions, given =>
-      preconditionedWritesOfMutations(options as RxDBMutationsMap, given)
+      preconditionedWritesOfMutations(options as AiaoRxMutationsMap, given)
     );
     if (check && (primary.kind === 'remote' || queryCache)) {
-      throw new RxDBError('批次的主端不是本地版本化存储：写入前置条件只能在本地写事务里核对');
+      throw new AiaoRxError('批次的主端不是本地版本化存储：写入前置条件只能在本地写事务里核对');
     }
-    if (needsSortOrderAppend(options as RxDBMutationsMap)) {
+    if (needsSortOrderAppend(options as AiaoRxMutationsMap)) {
       return this.#mutations_append_sort_orders(options, primary.kind === 'remote' || queryCache, check);
     }
     // 主端判定在前：这样「QueryCache + remote-only」报的是主端不一致，
@@ -564,9 +564,9 @@ export class EntityManager {
     if (queryCache) {
       return this.#mutations_query_cache(options);
     }
-    if (check || hasRuleWrites(options as RxDBMutationsMap)) return this.#mutations_guarded(options, check);
-    if (primary.kind === 'remote') return (await firstValueFrom(this.rxdb.remoteAdapter$)).mutations(options);
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    if (check || hasRuleWrites(options as AiaoRxMutationsMap)) return this.#mutations_guarded(options, check);
+    if (primary.kind === 'remote') return (await firstValueFrom(this.rx.remoteAdapter$)).mutations(options);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const writers = this.#mutation_writers(EntityTypes);
     // 没有门面实现批量写钩子时保持原路径；有则同一事务里由钩子包住写入（两本地后端的 mutations 本就如此实现）
     if (writers.length === 0) return adapter.mutations(options);
@@ -633,7 +633,7 @@ export class EntityManager {
     const EntityType = data.constructor as EntityType;
     // 多对多中间表的行 id 由两端派生（US-228），库里可能已经有同一对（关联过、只是没加载进内存）：
     // 走批量写，本地适配器遇到同 id 的行保留它、读回来交给这个实例，而不是报主键冲突
-    if (this.rxdb.schemaManager.isJunctionEntity(EntityType)) {
+    if (this.rx.schemaManager.isJunctionEntity(EntityType)) {
       await this.mutations(getEntityMutations({ needSaveEntities: [data], needRemoveEntities: [] }), preconditions);
       return data;
     }
@@ -673,7 +673,7 @@ export class EntityManager {
    * @param EntityType 实体类型
    * @param id 实体 ID
    * @param patch 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」）
-   * @throws {@link RxDBReadOnlyError} 只读实例（同步抛出，一个事件都不派发）
+   * @throws {@link AiaoRxReadOnlyError} 只读实例（同步抛出，一个事件都不派发）
    * @throws 已启用提交能力的库上、目标是版本化业务实体时，由捕获钩子抛出写拒绝错误；
    *   此时一条事件都不会派发
    *
@@ -686,11 +686,11 @@ export class EntityManager {
    * 再把结果送进门禁，等于核心侧留着半句捕获语义；捕获规则随插件走之后，那半句就成了第二份真相。
    * 现在交出去的只有实体身份与还没被调用的派发体。
    *
-   * 取钩子走 {@link RxDB.workingTreeCaptureHook} 而不是 `localAdapterSync`：后者在「没配本地
+   * 取钩子走 {@link AiaoRx.workingTreeCaptureHook} 而不是 `localAdapterSync`：后者在「没配本地
    * 适配器」与「还没连上」两种情形下抛错，而本方法今天在这两种库上都能调（它只派发事件）。
    * 给它们凭空加一个「未连接」异常，就违反了 FR-046 的零行为差异。
    *
-   * **跨 tab 契约。** 这条事件也会经 `RxDBTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
+   * **跨 tab 契约。** 这条事件也会经 `AiaoRxTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
    * 只含普通字段的快照（本 tab 里的订阅者收到的仍是原 `patch`）：
    * - 值是实体实例（或装着实体实例的数组）的关系属性**不随事件跨 tab** —— 实体实例是 Proxy，
    *   结构化克隆不了，到了另一个 tab 也只会是个冒充实体的普通对象。关系变化请**同时给出外键列**
@@ -705,7 +705,7 @@ export class EntityManager {
     patch: Readonly<Partial<InstanceType<T>>>
   ): void {
     const metadata = getEntityMetadata(EntityType);
-    if (this.rxdb.readOnly) throw new RxDBReadOnlyError('notifyExternalUpdate', metadata.name);
+    if (this.rx.readOnly) throw new AiaoRxReadOnlyError('notifyExternalUpdate', metadata.name);
     const event = new EntityLocalUpdatedEvent([
       {
         type: 'UPDATE',
@@ -716,16 +716,16 @@ export class EntityManager {
         inversePatch: {} as Readonly<Partial<InstanceType<T>>>,
         recordAt: new Date(),
         // 外部改的是本实例挂的那套表上的这一行（US-314 B2.3）
-        ...this.rxdb.worktreeTableSet.eventTagOf(metadata)
+        ...this.rx.worktreeTableSet.eventTagOf(metadata)
       }
     ]);
-    const hook = this.rxdb.workingTreeCaptureHook;
+    const hook = this.rx.workingTreeCaptureHook;
     // 没有钩子就是没启用提交能力：照常派发，行为与接入前逐字一致（FR-046）。
     if (!hook) {
-      this.rxdb.dispatchEvent(event);
+      this.rx.dispatchEvent(event);
       return;
     }
-    hook.gateExternalNotify(metadata.name, metadata.namespace, () => this.rxdb.dispatchEvent(event));
+    hook.gateExternalNotify(metadata.name, metadata.namespace, () => this.rx.dispatchEvent(event));
   }
 
   /**
@@ -742,9 +742,9 @@ export class EntityManager {
 
   /** 删除要不要走批量写入的事务：删它会让本地外键改写引用它的行，且写的是本地库（远端与 QueryCache 的删除不经本地外键） */
   #removes_in_transaction(EntityType: EntityType): boolean {
-    if (!this.rxdb.schemaManager.cascadesOnDelete(EntityType)) return false;
-    const primary = resolveBatchPrimaryAdapter([EntityType], this.rxdb.entitySync);
-    return primary?.kind === 'local' && !isQueryCacheBatch([EntityType], this.rxdb.entitySync);
+    if (!this.rx.schemaManager.cascadesOnDelete(EntityType)) return false;
+    const primary = resolveBatchPrimaryAdapter([EntityType], this.rx.entitySync);
+    return primary?.kind === 'local' && !isQueryCacheBatch([EntityType], this.rx.entitySync);
   }
 
   /**
@@ -753,30 +753,30 @@ export class EntityManager {
    * @param unsupported - 主端是 remote-only 或 QueryCache：本地只有序列子集，不能拿来算键
    */
   async #mutations_append_sort_orders<T extends EntityType>(
-    options: RxDBMutationsMap<T>,
+    options: AiaoRxMutationsMap<T>,
     unsupported: boolean,
     check: WorkingTreeWritePreconditionCheck | undefined
   ): Promise<InstanceType<T>[]> {
     if (unsupported) {
       throw new SortOrderError(
-        collectMutationEntityTypes(options as RxDBMutationsMap)
+        collectMutationEntityTypes(options as AiaoRxMutationsMap)
           .map(EntityType => getEntityMetadata(EntityType).name)
           .join(', '),
         'unsupportedPrimary',
         '缺排序键的创建与改分组字段只支持本地主适配器；remote-only / QueryCache 主端读不到完整序列'
       );
     }
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
-    const EntityTypes = collectMutationEntityTypes(options as RxDBMutationsMap);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
+    const EntityTypes = collectMutationEntityTypes(options as AiaoRxMutationsMap);
     // 事务回滚不撤销实例上的赋值：失败时撤回引擎赋上的键，重试才会重新追加
-    const restore = snapshotSortOrders(sortOrderAppendEntities(options as RxDBMutationsMap));
+    const restore = snapshotSortOrders(sortOrderAppendEntities(options as AiaoRxMutationsMap));
     try {
       return await adapter.transaction(async executor => {
-        assertMutationsTableSet(this.rxdb, options);
-        await assertWritePreconditionsIn(this.rxdb, executor, check);
+        assertMutationsTableSet(this.rx, options);
+        await assertWritePreconditionsIn(this.rx, executor, check);
         // 规则判定排在算键之前：被拒的批次不该先改实例上的排序键（US-029）
-        await assertMutationRules(executor, options as RxDBMutationsMap, this.rxdb.grants);
-        await appendBatchSortOrders(executor, options as RxDBMutationsMap);
+        await assertMutationRules(executor, options as AiaoRxMutationsMap, this.rx.grants);
+        await appendBatchSortOrders(executor, options as AiaoRxMutationsMap);
         return this.#write_mutations(executor, options, this.#mutation_writers(EntityTypes));
       });
     } catch (error) {
@@ -788,7 +788,7 @@ export class EntityManager {
   /** 批内实现了批量写钩子的门面仓储：只实例化注册类原型上声明了钩子的那些。 */
   #mutation_writers(EntityTypes: readonly EntityType[]): Repository<EntityType>[] {
     return EntityTypes.filter(EntityType => {
-      const config = this.rxdb.getRepositoryConfig(getEntityMetadata(EntityType).repository);
+      const config = this.rx.getRepositoryConfig(getEntityMetadata(EntityType).repository);
       return typeof config?.class.prototype.writeMutations === 'function';
     }).map(EntityType => this.#get_entity_repository(EntityType));
   }
@@ -796,7 +796,7 @@ export class EntityManager {
   /** 事务内执行一批写入：各门面的批量写钩子按实体类型顺序包住同一次 `executor.mutations`。 */
   #write_mutations<T extends EntityType>(
     executor: TransactionExecutor,
-    options: RxDBMutationsMap<T>,
+    options: AiaoRxMutationsMap<T>,
     writers: readonly Repository<EntityType>[]
   ): Promise<InstanceType<T>[]> {
     const write = writers.reduceRight<() => Promise<InstanceType<T>[]>>(
@@ -814,15 +814,15 @@ export class EntityManager {
    * 前像每个实体读一次，没有规则写时不读。任一行被拒，事务回滚，一条都没写。
    */
   async #mutations_guarded<T extends EntityType>(
-    options: RxDBMutationsMap<T>,
+    options: AiaoRxMutationsMap<T>,
     check: WorkingTreeWritePreconditionCheck | undefined
   ): Promise<InstanceType<T>[]> {
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     return adapter.transaction(async executor => {
-      assertMutationsTableSet(this.rxdb, options);
-      await assertWritePreconditionsIn(this.rxdb, executor, check);
-      await assertMutationRules(executor, options as RxDBMutationsMap, this.rxdb.grants);
-      const EntityTypes = collectMutationEntityTypes(options as RxDBMutationsMap);
+      assertMutationsTableSet(this.rx, options);
+      await assertWritePreconditionsIn(this.rx, executor, check);
+      await assertMutationRules(executor, options as AiaoRxMutationsMap, this.rx.grants);
+      const EntityTypes = collectMutationEntityTypes(options as AiaoRxMutationsMap);
       return this.#write_mutations(executor, options, this.#mutation_writers(EntityTypes));
     });
   }
@@ -837,7 +837,7 @@ export class EntityManager {
    * **本批不是原子的**：QueryCache 的写按实体逐条打远端，中途失败时前面几条已经写出去了。
    * 远端事务不在本引擎的控制范围内，与其假装原子，不如让失败原样上抛。
    */
-  async #mutations_query_cache<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
+  async #mutations_query_cache<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]> {
     const results: InstanceType<T>[] = [];
     // 新建直接走仓库，不经 `create()`：中间表的 `create()` 会转进批量写，回到这里就是无限递归
     for (const entity of flattenMutationEntities(options.create)) {
@@ -856,17 +856,17 @@ export class EntityManager {
    * @template RT 仓库类型
    * @param EntityType - 实体类型
    * @returns 实体仓库实例
-   * @throws {RxDBError} 如果仓库类型无效
+   * @throws {AiaoRxError} 如果仓库类型无效
    */
   #get_entity_repository<T extends EntityType, RT extends Repository<T>>(EntityType: T): RT {
     if (!this.#entity_repository_map.has(EntityType)) {
       const meta = getEntityMetadata(EntityType);
-      if (!meta) throw new RxDBError('meta not found');
-      const config = this.rxdb.getRepositoryConfig(meta.repository);
+      if (!meta) throw new AiaoRxError('meta not found');
+      const config = this.rx.getRepositoryConfig(meta.repository);
       if (!config) {
-        throw new RxDBError(`Repository '${meta.repository}' not found`);
+        throw new AiaoRxError(`Repository '${meta.repository}' not found`);
       }
-      const entityRepository = new config.class(this.rxdb, EntityType) as RT;
+      const entityRepository = new config.class(this.rx, EntityType) as RT;
       this.#entity_repository_map.set(EntityType, entityRepository);
       return entityRepository;
     }
@@ -901,7 +901,7 @@ export class EntityManager {
    */
   #init_entity<T extends EntityType>(entity: EntityInstanceType<T>, status?: EntityStatusOptions<T>) {
     setSafeObjectKey(entity, ENTITY_MANAGER, this);
-    const newStatus = new EntityStatus(this.rxdb, { target: entity, ...status });
+    const newStatus = new EntityStatus(this.rx, { target: entity, ...status });
     setSafeObjectWritableKey(entity, STATUS, newStatus);
     const proxyEntity = createEntityProxy(entity);
     setSafeObjectKey(newStatus, 'proxyTarget', proxyEntity);
@@ -934,15 +934,15 @@ const resolveEntityManager = (EntityType: EntityType): EntityManager => {
 
   const managers = entityManagers.get(EntityType);
   const entityName = getEntityMetadata(EntityType).name;
-  if (!managers || managers.size === 0) throw new RxDBError(`Entity '${entityName}' needs an initialized AiaoRX`);
+  if (!managers || managers.size === 0) throw new AiaoRxError(`Entity '${entityName}' needs an initialized AiaoRX`);
   if (managers.size === 1) return managers.values().next().value!;
   // 只读实例是可写实例旁边的视图（如只读检出位的快照实例，US-313）。两者共用的类——核心系统实体每个实例都登记——
   // 静态调用指的是可写的那个；可写的不止一个才是真歧义。一个可写的都没有（只剩几个只读实例）同样无从选，
-  // 照旧报多实例：「改用 rxdb.entityManager 或 repository」对只读实例一样成立
-  const writable = [...managers].filter(manager => !manager.rxdb.readOnly);
+  // 照旧报多实例：「改用 rx.entityManager 或 repository」对只读实例一样成立
+  const writable = [...managers].filter(manager => !manager.rx.readOnly);
   if (writable.length === 1) return writable[0];
-  throw new RxDBError(
-    `Entity '${entityName}' is registered with multiple AiaoRX instances; use rxdb.entityManager or repository`
+  throw new AiaoRxError(
+    `Entity '${entityName}' is registered with multiple AiaoRX instances; use rx.entityManager or repository`
   );
 };
 
@@ -978,6 +978,6 @@ const PROTOTYPE_METHODS: Record<string, (this: InstanceType<EntityType>) => unkn
 
 const getEntityManager = (entity: InstanceType<EntityType>): EntityManager => {
   const manager = (entity as unknown as { [ENTITY_MANAGER]?: EntityManager })[ENTITY_MANAGER];
-  if (!manager) throw new RxDBError('Entity is not attached to an initialized AiaoRX');
+  if (!manager) throw new AiaoRxError('Entity is not attached to an initialized AiaoRX');
   return manager;
 };

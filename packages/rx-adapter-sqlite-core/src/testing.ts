@@ -1,13 +1,13 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from './backup/sqlite-backup.interface.js';
 import type { DesktopHostTransport } from './desktop/desktop-sqlite-client.js';
-import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
 
 /**
- * 适配器清理的目标对象：清理回调只需拿到 RxDB 实例。
+ * 适配器清理的目标对象：清理回调只需拿到 AiaoRx 实例。
  */
 export interface AdapterCleanupTarget {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
 }
 
 /**
@@ -17,7 +17,7 @@ export interface AdapterCleanupTarget {
  * @remarks
  * `createAdapter()` 交出的实例**必须已装 `@aiao/rx-plugin-history`**：
  * `undoRedoSuite` / `versionBranchSuite` / `systemSchemaMigrationSuite` 直接读
- * `adapter.rxdb.versionManager`，而 `cleanup_db()` 每条用例后都要重置它的会话态。
+ * `adapter.rx.versionManager`，而 `cleanup_db()` 每条用例后都要重置它的会话态。
  * 历史 / 撤销重做 / 分支自 US-025 阶段 C 起不在核心里，工厂不 `use()` 就是没有。
  */
 export interface AdapterFactory {
@@ -50,10 +50,10 @@ export interface SqliteBackupUnsupportedConfiguration {
   /**
    * 按这种配置造一个 adapter。
    *
-   * @param rxdb - 绑定的实例
+   * @param rx - 绑定的实例
    * @returns adapter
    */
-  createAdapter(rxdb: RxDB): RxDBAdapterSqliteBase;
+  createAdapter(rx: AiaoRx): AiaoRxAdapterSqliteBase;
   /** 报 `unsupported_combination` 时 `details.field` 的值。 */
   readonly field: string;
 }
@@ -82,23 +82,23 @@ export interface SqliteBackupHarness {
   /**
    * 造一个尚未连接的 adapter。
    *
-   * @param rxdb - 绑定的实例
+   * @param rx - 绑定的实例
    * @param kind - 目标存储
    * @returns adapter
    */
-  createAdapter(rxdb: RxDB, kind: SqliteBackupStorageKind): RxDBAdapterSqliteBase;
+  createAdapter(rx: AiaoRx, kind: SqliteBackupStorageKind): AiaoRxAdapterSqliteBase;
   /**
-   * 造一个与 `createAdapter(rxdb, 'persistent')` 同库名、却落在另一个持久化位置的 adapter；
+   * 造一个与 `createAdapter(rx, 'persistent')` 同库名、却落在另一个持久化位置的 adapter；
    * {@link SqliteBackupHarness.storageKinds} 不含 `memory` 时必须提供。
    *
    * @remarks
    * 加密库的认证域就是库名：「恢复到同一认证域的新位置」需要库名相同、存储不同的两个 adapter。
    * 能开内存库的后端用内存库充当这个位置，不需要它。
    *
-   * @param rxdb - 绑定的实例
+   * @param rx - 绑定的实例
    * @returns adapter
    */
-  createRelocatedAdapter?(rxdb: RxDB): RxDBAdapterSqliteBase;
+  createRelocatedAdapter?(rx: AiaoRx): AiaoRxAdapterSqliteBase;
   /**
    * 备份矩阵之外的一种配置（AC#8）；该后端的每一种配置都在矩阵里时给出原因，
    * 相应用例整组跳过并把原因写进标题。
@@ -110,7 +110,7 @@ export interface SqliteBackupHarness {
    * @remarks
    * - `true`：编进了 FTS5，也能改写它的影子表。用 FTS5 虚表验证搜索对象的往返与虚表模块的兼容性判定。
    * - `false`：没编进（npm `wa-sqlite` 的预编译 wasm），不存在含虚表的归档，这两条断言不适用。
-   * - `{ shadowTablesRejected }`：编进了，但后端改不了影子表（见 `RxDBAdapterSqliteBase.shadowTablesWritable`），
+   * - `{ shadowTablesRejected }`：编进了，但后端改不了影子表（见 `AiaoRxAdapterSqliteBase.shadowTablesWritable`），
    *   含 FTS5 的库不在它的备份矩阵里；套件改为验证备份与恢复两侧都拒绝，值是原因，写进用例标题。
    */
   readonly fts5: boolean | { readonly shadowTablesRejected: string };
@@ -168,9 +168,9 @@ export interface SqliteBackupHarness {
   /**
    * 释放 `createAdapter` 为该实例开的外部资源（Worker 等）；在实例断开之后调用。
    *
-   * @param rxdb - 实例
+   * @param rx - 实例
    */
-  release?(rxdb: RxDB): void | Promise<void>;
+  release?(rx: AiaoRx): void | Promise<void>;
 }
 
 /** 强杀恢复的位置：读流中途、各阶段回调里，或恢复已经返回之后。 */
@@ -470,7 +470,7 @@ export const systemSchemaMigrationSuite = getSharedSuite(
   './__tests__/shared-system-schema-migration.suite.ts',
   'systemSchemaMigrationSuite'
 );
-export const rxdbAdapterSuite = getSharedSuite('./__tests__/shared-rx-adapter.suite.ts', 'rxdbAdapterSuite');
+export const rxAdapterSuite = getSharedSuite('./__tests__/shared-rx-adapter.suite.ts', 'rxdbAdapterSuite');
 export const sqliteClientBatchTimeoutSuite = getSharedSuite(
   './__tests__/shared-sqlite-client-batch-timeout.suite.ts',
   'sqliteClientBatchTimeoutSuite'

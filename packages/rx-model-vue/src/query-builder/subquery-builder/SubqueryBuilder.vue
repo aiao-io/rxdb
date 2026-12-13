@@ -67,7 +67,7 @@ watch(
     if (!initialQueryApplied) {
       if (initial) {
         initialQueryApplied = true;
-        service.fromRxDBQuery(initial);
+        service.fromAiaoRxQuery(initial);
       }
     }
   },
@@ -79,7 +79,7 @@ watch(
   rootGroup,
   group => {
     if (group) {
-      const query = service.toRxDBQuery();
+      const query = service.toAiaoRxQuery();
       if (!query.rules || query.rules.length === 0) {
         emit('queryChange', undefined);
       } else {
@@ -197,7 +197,7 @@ defineExpose({
     </div>
     <template v-else>
       <QueryGroup
-        class="rxdb-subquery-root-group"
+        class="rx-subquery-root-group"
         :depth="0"
         :fields="fields"
         :group="rootGroup!"
@@ -224,7 +224,7 @@ defineExpose({
 <style scoped>
 /* 等价 Angular 侧 `rx-query-group ::ng-deep > .rx-query-group { border: 0; padding: 0 }`：
    只去掉子查询根组的边框与内边距，不波及其内部嵌套组。 */
-.subquery-builder :deep(.rxdb-subquery-root-group) {
+.subquery-builder :deep(.rx-subquery-root-group) {
   border: 0;
   padding: 0;
 }

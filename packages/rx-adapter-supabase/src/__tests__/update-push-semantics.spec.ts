@@ -5,17 +5,17 @@
  * 客户端 A 只改一条 todo 的 `completed` 并推送；客户端 B 用独立连接读远端。
  * 期望 A 推送成功、水位线推进，B 看到 `completed` 已变而 `title` 不变。
  *
- * 客户端 B 用独立的 supabase-js 连接而不是第二个 RxDB 实例：实体 `save()` 绑定在全局 RxDB 上，
+ * 客户端 B 用独立的 supabase-js 连接而不是第二个 AiaoRx 实例：实体 `save()` 绑定在全局 AiaoRx 上，
  * 同一页面并存两个已连接实例会互相干扰；B 读到的远端行与变更日志就是它拉取时会收到的内容。
  */
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, LOCAL_RX_SYNC_TABLE } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -27,14 +27,14 @@ const PUSH_BUDGET_MS = 100;
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）', () => {
   const testPrefix = `update-push-${Date.now()}`;
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
-  let localAdapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
+  let localAdapter: AiaoRxAdapterWaSqlite;
   let clientB: SupabaseClient;
   const mergeDurations: number[] = [];
 
   async function readLastPushedChangeId(): Promise<number> {
-    const branch = await rxdb.versionManager.getCurrentBranch();
+    const branch = await rx.versionManager.getCurrentBranch();
     const result = await localAdapter.internalQuery(
       `SELECT lastPushedChangeId FROM ${LOCAL_RX_SYNC_TABLE} WHERE id = 'public:Todo:${branch.id}'`
     );
@@ -43,7 +43,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）
   }
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `update-push-test-${Date.now()}`,
       context: { userId: TEST_USER_ID },
       entities: [Todo],
@@ -53,17 +53,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）
         type: SyncType.None
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
-    await rxdb.connect('wa-sqlite');
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
-    localAdapter = (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite;
+    await rx.connect('wa-sqlite');
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
+    localAdapter = (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite;
 
     // 只计 mergeChanges 这一次 RPC 往返，排除本地 SQLite 的读写
     const mergeChanges = remoteAdapter.mergeChanges.bind(remoteAdapter);
@@ -88,13 +89,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('UPDATE 推送语义（US-220）
     todo.title = `${testPrefix}-toggle`;
     todo.completed = false;
     await todo.save();
-    await rxdb.syncManager.push();
+    await rx.syncManager.push();
     const watermarkAfterInsert = await readLastPushedChangeId();
 
     todo.completed = true;
     await todo.save();
     mergeDurations.length = 0;
-    await rxdb.syncManager.push();
+    await rx.syncManager.push();
 
     const pushDuration = mergeDurations.at(-1);
     console.info(`[US-220 SC-006] 单条修改推送耗时 ${pushDuration?.toFixed(1)} ms`);

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import type { RxDBEntityId } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe } from '@angular/common';
@@ -87,8 +87,8 @@ import { ENTITY_CLASS, HISTORY, TreeMenuLazyStore } from './tree-menu-lazy.store
     {
       provide: HISTORY,
       useFactory: () => {
-        const rxdb = inject(RxDB);
-        return rxdb.versionManager.history(SortableMenuLarge);
+        const rx = inject(AiaoRx);
+        return rx.versionManager.history(SortableMenuLarge);
       }
     }
   ]
@@ -156,21 +156,21 @@ export default class TreeMenuLazyPage extends TreeMenuDragDropBase<typeof Sortab
   /**
    * 检查节点是否正在加载
    */
-  isNodeLoading(nodeId: RxDBEntityId): boolean {
+  isNodeLoading(nodeId: AiaoRxEntityId): boolean {
     return this.store.loadingNodes().has(nodeId);
   }
 
   /**
    * 检查节点是否有错误
    */
-  getNodeError(nodeId: RxDBEntityId): Error | undefined {
+  getNodeError(nodeId: AiaoRxEntityId): Error | undefined {
     return this.store.nodeErrors().get(nodeId);
   }
 
   /**
    * 重试加载失败节点的子节点
    */
-  retryLoadChildren(nodeId: RxDBEntityId): void {
+  retryLoadChildren(nodeId: AiaoRxEntityId): void {
     this.store.retryLoadChildren(nodeId);
   }
 

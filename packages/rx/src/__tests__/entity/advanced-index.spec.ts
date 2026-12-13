@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   advancedIndexesOf,
   compileAdvancedIndex,
@@ -80,7 +80,7 @@ describe('声明式表达式与索引方法', () => {
       'postgres'
     );
     expect(result).toMatchObject({ method: 'gist', columns: ['score'], requiredExtensions: ['btree_gist'] });
-    expect(() => compileAdvancedIndex(storageMetadata(), { ...gin, method: 'gist' }, 'postgres')).toThrow(RxDBError);
+    expect(() => compileAdvancedIndex(storageMetadata(), { ...gin, method: 'gist' }, 'postgres')).toThrow(AiaoRxError);
   });
 
   it('原普通、normalized 唯一、条件唯一保持旧路径，只挑选新声明', () => {
@@ -108,7 +108,7 @@ describe('声明式表达式与索引方法', () => {
       { ...scalarIndex, where: { combinator: 'and', rules: [{ field: 'title', operator: 'notNull' }] }, unique: true }
     ];
     for (const index of invalid)
-      expect(() => compileAdvancedIndex(storageMetadata(), index, 'postgres')).toThrow(RxDBError);
+      expect(() => compileAdvancedIndex(storageMetadata(), index, 'postgres')).toThrow(AiaoRxError);
   });
 
   it('列引用不存在或被加密时拒绝，不拼出错误 SQL', () => {
@@ -123,7 +123,7 @@ describe('声明式表达式与索引方法', () => {
           },
           'postgres'
         )
-      ).toThrow(RxDBError);
+      ).toThrow(AiaoRxError);
     }
   });
 
@@ -155,6 +155,6 @@ describe('声明式表达式与索引方法', () => {
       { ...scalarIndex, dialects: ['unknown' as StorageDialect] }
     ];
     for (const index of invalid)
-      expect(() => compileAdvancedIndex(storageMetadata(), index, 'sqlite')).toThrow(RxDBError);
+      expect(() => compileAdvancedIndex(storageMetadata(), index, 'sqlite')).toThrow(AiaoRxError);
   });
 });

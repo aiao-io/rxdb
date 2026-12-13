@@ -1,17 +1,17 @@
-import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, encodeAiaoRxChangeEntityId, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import rx_adapter_switch_transaction_id from '../version/switch_transaction_id.js';
 
 describe('事务 ID 上下文', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   const dbName = `switch-tx-test-${Date.now()}`;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -21,17 +21,17 @@ describe('事务 ID 上下文', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('只生成一条参数化的 transaction-local setting，不生成 trigger DDL', () => {
@@ -47,10 +47,10 @@ describe('事务 ID 上下文', () => {
 
   it('日志事务把 executor ID 写入 change，且不改变当前分支', async () => {
     const branchId = 'feature-transaction-setting';
-    await rxdb.versionManager.createBranch(branchId);
-    await rxdb.versionManager.switchBranch(branchId);
+    await rx.versionManager.createBranch(branchId);
+    await rx.versionManager.switchBranch(branchId);
 
-    const user = rxdb.entityManager.instantiate(User);
+    const user = rx.entityManager.instantiate(User);
     user.name = 'Transaction Context User';
     user.age = 30;
     let transactionId = '';
@@ -62,7 +62,7 @@ describe('事务 ID 上下文', () => {
 
     const result = await adapter.query<{ branchId: string; transactionId: string | null }>(
       `SELECT "branchId", "transactionId" FROM "rxdb"."rxdb_change" WHERE "entityId" = $1`,
-      [encodeRxDBChangeEntityId(user.id)]
+      [encodeAiaoRxChangeEntityId(user.id)]
     );
 
     expect(result.rows).toEqual([{ branchId, transactionId }]);

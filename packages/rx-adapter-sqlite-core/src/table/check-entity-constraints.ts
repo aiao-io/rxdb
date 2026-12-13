@@ -25,13 +25,13 @@ import {
   getEntityMetadata,
   UNIQUE_INDEX_NAME_PREFIX
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteResult } from '../sqlite-core.interface.js';
 import { get_storage_object_name, get_table_name_by_metadata } from '../table-name-resolver.js';
 import { checkStorageDeclarationsSqlite, type StorageIndexCatalogEntry } from './check-storage-declarations.js';
 
 /** 漂移检查只读查询的最小接口：引导事务执行器门面（`execute` 落在当前事务里，返回原生结果）。 */
-type ConstraintCatalogQuerier = Pick<RxDBAdapterSqliteBase, never> & {
+type ConstraintCatalogQuerier = Pick<AiaoRxAdapterSqliteBase, never> & {
   execute(sql: string, bindings?: unknown[]): Promise<SqliteResult>;
 };
 
@@ -140,10 +140,10 @@ const actualObjectNames = async (
  *
  * @param adapter - 引导事务执行器门面：`connect()` 引导期内 `ready()` 等的是当前
  *   connect promise，直接走 `adapter.query()` 会等自己、永久挂起，所以本函数必须
- *   在 {@link RxDBAdapterSqliteBase.bootstrapTransaction} 里以执行器调用
+ *   在 {@link AiaoRxAdapterSqliteBase.bootstrapTransaction} 里以执行器调用
  * @param EntityTypes - 全部注册实体（含未声明 checks 的：删掉声明而未迁移的残留
  *   `ck_` 约束同样判为「多余」）
- * @throws {@link RxDBConstraintDriftError} 表缺失、或任一实体表出现缺失 / 多余的
+ * @throws {@link AiaoRxConstraintDriftError} 表缺失、或任一实体表出现缺失 / 多余的
  *   `ck_` / `uq_` / `ex_` 对象时（表缺失与约束漂移同口径 fail-fast，两后端一致）
  */
 export const check_entity_constraints_sqlite = async (

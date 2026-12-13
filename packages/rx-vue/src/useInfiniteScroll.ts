@@ -1,9 +1,9 @@
-import { EntityStaticType, EntityType, RxDBEntityId } from '@aiao/rx';
+import { AiaoRxEntityId, EntityStaticType, EntityType } from '@aiao/rx';
 import { cloneDeep, createQueryOptionsKey } from '@aiao/utils';
 import { type Observable, type Subscription } from 'rxjs';
 import { type ComputedRef, computed, isRef, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type UseOptions } from './hooks';
-import { injectRxDBRef } from './rx-vue';
+import { injectAiaoRxRef } from './rx-vue';
 import { toError } from './to-error';
 
 const DEFAULT_INFINITE_SCROLL_LIMIT = 100;
@@ -32,7 +32,7 @@ const hasFullPage = (received: number, limit: number | undefined): boolean => {
  * 因此 `id` 足以唯一标识一个游标位置。`InstanceType<T>` 上不结构化保证有 `id`，
  * 这里做局部收窄而不是把 `EntityType` 整条链加宽。Angular 与 React 侧同款。
  */
-const cursorId = (entity: unknown): RxDBEntityId | undefined => (entity as { id?: RxDBEntityId } | undefined)?.id;
+const cursorId = (entity: unknown): AiaoRxEntityId | undefined => (entity as { id?: AiaoRxEntityId } | undefined)?.id;
 
 /**
  * 一页活查询的句柄。
@@ -51,7 +51,7 @@ interface PageHandle<T> {
   readonly loadId: number | undefined;
 }
 
-const RX_NOT_PROVIDED_MESSAGE = 'AiaoRX not provided. Make sure to call provideRxDB() in parent component.';
+const RX_NOT_PROVIDED_MESSAGE = 'AiaoRX not provided. Make sure to call provideAiaoRx() in parent component.';
 
 interface CursorRepository<T extends EntityType> {
   findByCursor: (options: EntityStaticType<T, 'findByCursorOptions'>) => Observable<InstanceType<T>[]>;
@@ -76,7 +76,7 @@ const resolveOptions = <T extends object>(options: UseOptions<T>): T => {
  * 就能把状态机改成与实际订阅不符的样子，且下一次 `loadMore` 会毫无预警地覆盖回去。
  * 三端语义就此对齐：Angular 用 `asReadonly()`（RAN-009），React 直接返回值。
  *
- * 与基础 hooks 的 {@link RxDBResource} 不同，这里每个字段本身就是 `ComputedRef`，
+ * 与基础 hooks 的 {@link AiaoRxResource} 不同，这里每个字段本身就是 `ComputedRef`，
  * **解构是安全的**（`const { value, loadMore } = useInfiniteScroll(...)`）。
  *
  * @typeParam T - 实体实例类型。
@@ -122,7 +122,7 @@ export interface InfiniteScrollResource<T> {
  * @param EntityType 实体类。
  * @param options 带有游标分页的查询选项、响应式引用或 getter。
  * @returns 无限滚动数据与控制状态。
- * @throws {Error} 组件树上没有 `provideRxDB()` 时在 setup 阶段抛出。
+ * @throws {Error} 组件树上没有 `provideAiaoRx()` 时在 setup 阶段抛出。
  * @throws {TypeError} 选项含不可序列化的值（函数、`Symbol`、非游标的类实例）时，
  * 计算内容 key 的过程中抛出。游标实体本身是合法的，见 {@link createQueryOptionsKey}。
  *
@@ -135,7 +135,7 @@ export function useInfiniteScroll<T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findByCursorOptions'>>
 ): InfiniteScrollResource<InstanceType<T>> {
-  const databaseRef = injectRxDBRef();
+  const databaseRef = injectAiaoRxRef();
   if (!databaseRef) {
     throw new Error(RX_NOT_PROVIDED_MESSAGE);
   }
@@ -255,8 +255,8 @@ export function useInfiniteScroll<T extends EntityType>(
    * 只有它是最新一次加载时才结算 `isLoading`
    */
   const openPage = (index: number, cursor: InstanceType<T> | undefined, loadId: number | undefined): void => {
-    const rxdb = databaseRef.value;
-    if (!rxdb) {
+    const rx = databaseRef.value;
+    if (!rx) {
       return;
     }
 
@@ -283,7 +283,7 @@ export function useInfiniteScroll<T extends EntityType>(
     };
 
     try {
-      const repository = rxdb.entityManager.getRepository(EntityType) as unknown as CursorRepository<T>;
+      const repository = rx.entityManager.getRepository(EntityType) as unknown as CursorRepository<T>;
       subscription = repository.findByCursor(queryOptions).subscribe({
         next: result => {
           if (!isMounted.value || currentGeneration !== requestGeneration) {

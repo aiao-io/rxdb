@@ -1,10 +1,10 @@
-import type { EntityMetadata, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRxEntityId, EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { chunkByPgParamLimit, quoteIdentifier } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 interface DeleteStatement {
   sql: string;
-  params: RxDBEntityId[];
+  params: AiaoRxEntityId[];
 }
 
 /**
@@ -17,7 +17,7 @@ interface DeleteStatement {
 export default (
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet,
-  entities: Array<{ id: RxDBEntityId }>
+  entities: Array<{ id: AiaoRxEntityId }>
 ): DeleteStatement[] => {
   const tableName = getTableNameByMetadata(metadata, tableSet);
   const idColumn = quoteIdentifier(metadata.propertyMap.get('id')?.columnName ?? 'id');

@@ -10,7 +10,7 @@ const mockState = vi.hoisted(() => ({
 
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   TreeEntity: () => (target: unknown) => target,
   EntityBase: class {
@@ -56,7 +56,7 @@ vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => mockState.entities })
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DesignEntityService, resolveInitialNodePosition } from '../../services/design-entity.service';
 import { DesignIndexService } from '../../services/design-index.service';
 import { DesignPropertyService } from '../../services/design-property.service';
@@ -88,7 +88,7 @@ describe('DesignEntityService', () => {
       providers: [
         DesignEntityService,
         ModelValidatorService,
-        { provide: RxDB, useValue: { entityManager: { mutations: mockMutations } } },
+        { provide: AiaoRx, useValue: { entityManager: { mutations: mockMutations } } },
         { provide: DesignRelationService, useValue: mockRelationService },
         { provide: DesignPropertyService, useValue: { evictCache: vi.fn() } },
         { provide: DesignIndexService, useValue: { evictCache: vi.fn() } },

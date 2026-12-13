@@ -2,7 +2,7 @@ import {
   Entity,
   EntityBase,
   PropertyType,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   getEntityMetadata,
   type TransactionExecutor
 } from '@aiao/rx';
@@ -44,7 +44,7 @@ const schema = {
   getEntityType: (entity: string) => (entity === 'Slot' ? Slot : undefined),
   getEntityMetadata: (entity: string) => (entity === 'Slot' ? getEntityMetadata(Slot) : undefined)
 } as CommitBatchSchema;
-const id = encodeRxDBChangeEntityId('row');
+const id = encodeAiaoRxChangeEntityId('row');
 const patch = (active: boolean): WorkingTreeEntry =>
   ({
     entity: 'Slot',

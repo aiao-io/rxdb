@@ -45,7 +45,7 @@ export const CHANGE_FEED_BADGE_LABELS: Readonly<Record<ChangeFeedBadge, string>>
 /**
  * 徽标该显示哪一态。
  *
- * @param enabled - 启用意图（`RxDBAdapterHttp.changeFeedEnabled` 的镜像）
+ * @param enabled - 启用意图（`AiaoRxAdapterHttp.changeFeedEnabled` 的镜像）
  * @param connection - 适配器报来的连接状况
  * @returns 关着时恒为 `off`；开着时就是 `connection`
  *

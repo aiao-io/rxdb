@@ -5,15 +5,15 @@
  * epic-006「本地工作树与提交历史」的持久层一次性到位。**只有这一条**：
  * 10 张表的初始行分散成多条迁移，就没有任何一处能保证「要么全有要么全无」。
  *
- * 它随本包走、经 `RxDBSystemContribution.createMigrations()` 交给核心，与核心自带的
+ * 它随本包走、经 `AiaoRxSystemContribution.createMigrations()` 交给核心，与核心自带的
  * 系统迁移并进**同一条**链、同一张 `rxdb_migration`、同一把锁。名字里的 `0004-` 是发布时
  * 就钉死的历史编号（那时这条迁移还长在核心里），不是本包自己的序号——见
  * {@link WORKING_TREE_COMMITS_MIGRATION_NAME}。
  */
 
 import {
+  AiaoRxBranch,
   RX_CHANGE_CODEC_VERSION,
-  RxDBBranch,
   type EntityManager,
   type EntityType,
   type MigrationType,
@@ -96,14 +96,14 @@ export function createWorkingTreeCommitsInitialRows(
  * 而写入需要的是**实体实例**——`instantiate()` 挂在 {@link EntityManager} 上。改用裸 SQL 可以
  * 省掉这个形参，代价是六个后端的占位符方言（`$1` 与 `?`）要在这里分叉，那才是真正会腐烂的地方。
  *
- * **表不在这里建**。10 张表经 `RxDBSystemContribution.entities` 登记进核心的系统实体
- * 注册表，由 `createTables()`（新库）与 `RxDB.connect()` 的系统表补建（既有库）建出，
+ * **表不在这里建**。10 张表经 `AiaoRxSystemContribution.entities` 登记进核心的系统实体
+ * 注册表，由 `createTables()`（新库）与 `AiaoRx.connect()` 的系统表补建（既有库）建出，
  * 六个后端各自的建表器负责方言。两个后端的
  * `CREATE TABLE` 都**没有** `IF NOT EXISTS`，挡重复下发的是 `#ensureSystemTables` 里那次
  * `isTableExisted` 探测（见该方法的 `@remarks`）。
  * 本迁移只写 §8 第 2–3 步的初始行，并且**必须**排在水位线写下 `RX_SYSTEM_SCHEMA_WATERMARK`（`system/migration.ts`）
  * **之前**——顺序反了，这里一失败就会留下「标成当前版本、初始行却没写」的库：旧客户端被
- * `UnsupportedRxDBSystemVersionError` 拒之门外，新能力也没拿到。
+ * `UnsupportedAiaoRxSystemVersionError` 拒之门外，新能力也没拿到。
  *
  * **全有或全无**：整段只发一次 `saveMany`，任何一行失败都让错误穿出 `up()`。
  * 吞掉它的代价不是少几行数据——`runMigrations` 靠抛出来回滚整个引导事务，连同认领记录一起撤掉；
@@ -115,7 +115,7 @@ export function createWorkingTreeCommitsMigration(entityManager: EntityManager):
     async up(executor: TransactionExecutor): Promise<void> {
       // 读也必须走 executor 的仓库：事务体内经普通 adapter.query() 的读会排在自己这个
       // 事务后面（队列并发度 1），直接挂死。
-      const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+      const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
       await executor.saveMany(
         createWorkingTreeCommitsInitialRows(
           entityManager,
@@ -125,7 +125,7 @@ export function createWorkingTreeCommitsMigration(entityManager: EntityManager):
     },
     down(): Promise<void> {
       // 反向迁移唯一有意义的实现是删掉那 10 张表，也就是删掉用户的**全部提交历史**——
-      // 不可恢复，且没有任何入口需要它（RxDB 从不主动调 down()）。
+      // 不可恢复，且没有任何入口需要它（AiaoRx 从不主动调 down()）。
       // 空实现比抛错更糟：它会让调用方以为库已回到 v3，而表和数据都还在。
       return Promise.reject(
         new Error(

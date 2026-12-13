@@ -1,34 +1,34 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 // 从**包根**导入，而不是相对路径——这一组断言检验的正是「用户能不能具名」，
 // 绕过 index.ts 去读源文件就把要测的东西测没了。
+import type { AiaoRx } from '../../AiaoRx.js';
 import type { EntityManager } from '../../entity/entity-manager.js';
 import type { EntityStatus } from '../../entity/entity-status.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { createEntityProxy } from '../../entity/proxy.js';
-import type { EventListener, EntityStatus as PublicEntityStatus, QueryManager, RxDBConfig } from '../../index.js';
+import type { AiaoRxConfig, EventListener, EntityStatus as PublicEntityStatus, QueryManager } from '../../index.js';
 import type { Rule, RuleGroup } from '../../repository/query.interface.js';
 import type { RepositoryBase } from '../../repository/RepositoryBase.js';
 import type {
   AdapterRepositoryConstructor,
-  IRxDBAdapterOptions,
+  IAiaoRxAdapterOptions,
   RepositoryConstructor,
   RepositoryInstance,
   TransactionFun
 } from '../../rx-adapter.js';
-import { RxDBAdapterBase, RxDBAdapterLocalBase } from '../../rx-adapter.js';
-import type { RxDB } from '../../RxDB.js';
+import { AiaoRxAdapterBase, AiaoRxAdapterLocalBase } from '../../rx-adapter.js';
 
 class FirstEntity {}
 class SecondEntity {}
 
 class CoreRepository implements RepositoryInstance {
   constructor(
-    readonly rxdb: RxDB,
+    readonly rx: AiaoRx,
     readonly EntityType: EntityType
   ) {}
 }
 
-abstract class CompatibleLocalAdapter extends RxDBAdapterLocalBase {
+abstract class CompatibleLocalAdapter extends AiaoRxAdapterLocalBase {
   abstract override transaction(fun: TransactionFun): Promise<unknown>;
 
   abstract override createTables(EntityTypes: EntityType[], entities?: InstanceType<EntityType>[]): Promise<boolean>;
@@ -62,9 +62,9 @@ interface NamedAdapterOptions {
 
 const constructCoreRepository = (
   RepositoryClass: RepositoryConstructor<CoreRepository>,
-  rxdb: RxDB,
+  rx: AiaoRx,
   EntityType: EntityType
-): CoreRepository => new RepositoryClass(rxdb, EntityType);
+): CoreRepository => new RepositoryClass(rx, EntityType);
 
 const constructAdapterRepository = (
   RepositoryClass: AdapterRepositoryConstructor<CompatibleLocalAdapter, AdapterRepository>,
@@ -72,11 +72,11 @@ const constructAdapterRepository = (
   EntityType: EntityType
 ): AdapterRepository => new RepositoryClass(adapter, EntityType);
 
-const callTransaction = (adapter: Pick<RxDBAdapterLocalBase, 'transaction'>): Promise<number> =>
+const callTransaction = (adapter: Pick<AiaoRxAdapterLocalBase, 'transaction'>): Promise<number> =>
   adapter.transaction(async () => 42);
 
 const callCreateTables = (
-  adapter: Pick<RxDBAdapterLocalBase, 'createTables'>,
+  adapter: Pick<AiaoRxAdapterLocalBase, 'createTables'>,
   EntityTypes: EntityType[],
   entities: InstanceType<EntityType>[]
 ): Promise<boolean> => adapter.createTables(EntityTypes, entities);
@@ -129,7 +129,7 @@ const typedRuleGroup = {
 
 const erasedRuleGroup: RuleGroup = typedRuleGroup;
 const namedOptions: NamedAdapterOptions = { endpoint: 'https://example.test', retries: 2 };
-const publicOptions: IRxDBAdapterOptions = namedOptions;
+const publicOptions: IAiaoRxAdapterOptions = namedOptions;
 
 /**
  * 判定一个类型是否为 `any`
@@ -150,7 +150,7 @@ describe('public type compatibility', () => {
   it('keeps core and adapter repository constructors callable with two arguments', () => {
     expectTypeOf(constructCoreRepository).returns.toEqualTypeOf<CoreRepository>();
     expectTypeOf(constructAdapterRepository).returns.toEqualTypeOf<AdapterRepository>();
-    expect(RxDBAdapterBase).toBeDefined();
+    expect(AiaoRxAdapterBase).toBeDefined();
   });
 
   it('supports dynamic nested exists and typed RuleGroup erasure', () => {
@@ -178,8 +178,8 @@ describe('public type compatibility', () => {
     expectTypeOf<ReturnType<typeof createEntityProxy<typeof ProxiedEntity>>>().toEqualTypeOf<ProxiedEntity>();
 
     // ⚠️ 已知残留，**故意**断言成 `true`：`EntityManager.createEntityRef` 至今仍返回 `any`。
-    // `EntityManager` 不在 index.ts 的导出清单里，但 `RxDB.entityManager` 是 public 字段，
-    // 所以 `rxdb.entityManager.createEntityRef(...)` 确实是一处公共泄漏。
+    // `EntityManager` 不在 index.ts 的导出清单里，但 `AiaoRx.entityManager` 是 public 字段，
+    // 所以 `rx.entityManager.createEntityRef(...)` 确实是一处公共泄漏。
     //
     // 不修的理由是实测出来的，不是懒：给它标上返回类型会顺着
     // `QueryManager.#serialize` → `QueryTask.serialize` 一路推到 `query/merge_create.ts`，
@@ -203,7 +203,7 @@ describe('public type compatibility', () => {
     // 类型自身的形状由各自模块的测试负责。类型没导出时 `import type` 直接编译失败，
     // 这个 it 连带整个文件一起红——这就是它的红态。
     expectTypeOf<EventListener<string>>().not.toBeNever();
-    expectTypeOf<RxDBConfig>().not.toBeNever();
+    expectTypeOf<AiaoRxConfig>().not.toBeNever();
     expectTypeOf<QueryManager<typeof ProxiedEntity>>().not.toBeNever();
     expectTypeOf<PublicEntityStatus<typeof ProxiedEntity>>().not.toBeNever();
     // `VersionManager` 一族（`BulkSyncOptions` / `BulkSyncResult` / `RepositorySyncStatus` /
@@ -216,8 +216,8 @@ describe('public type compatibility', () => {
   });
 
   it('accepts named options and legacy local adapter overrides', () => {
-    expectTypeOf(publicOptions).toEqualTypeOf<IRxDBAdapterOptions>();
-    expectTypeOf<CompatibleLocalAdapter['transaction']>().toMatchTypeOf<RxDBAdapterLocalBase['transaction']>();
+    expectTypeOf(publicOptions).toEqualTypeOf<IAiaoRxAdapterOptions>();
+    expectTypeOf<CompatibleLocalAdapter['transaction']>().toMatchTypeOf<AiaoRxAdapterLocalBase['transaction']>();
     expectTypeOf(callTransaction).returns.toEqualTypeOf<Promise<number>>();
     expectTypeOf(callCreateTables).returns.toEqualTypeOf<Promise<boolean>>();
     expect(callCreateTables).toBeTypeOf('function');

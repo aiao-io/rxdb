@@ -6,25 +6,25 @@
  * `deleteDatabase` 会一直卡在 `blocked`。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
 });
 
 const createDatabase = async (store: 'idb' | 'memory') => {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `drop-storage-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterPGlite | undefined;
-  database.adapter('pglite', async db => (adapter = new RxDBAdapterPGlite(db, { store })));
+  let adapter: AiaoRxAdapterPGlite | undefined;
+  database.adapter('pglite', async db => (adapter = new AiaoRxAdapterPGlite(db, { store })));
   opened.push(database);
   await database.connect('pglite');
   return { database, adapter: adapter! };
@@ -32,7 +32,7 @@ const createDatabase = async (store: 'idb' | 'memory') => {
 
 const idbNames = async (): Promise<string[]> => (await indexedDB.databases()).map(info => info.name ?? '');
 
-describe('RxDBAdapterPGlite.dropStorage', () => {
+describe('AiaoRxAdapterPGlite.dropStorage', () => {
   it('idb：断开之后删掉 IndexedDB 库', async () => {
     const { database, adapter } = await createDatabase('idb');
     const name = `/pglite/${database.config.dbName}`;
@@ -64,15 +64,15 @@ describe('RxDBAdapterPGlite.dropStorage', () => {
 
   // 建快照库之前问一次：建得出却删不掉的快照库，关闭时回收不了
   it('canDropStorage：内存与 idb 删得掉；别的数据目录删不掉，dropStorage 也拒', async () => {
-    const instance = new RxDB({
+    const instance = new AiaoRx({
       dbName: 'can-drop-storage',
       entities: [],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    expect(new RxDBAdapterPGlite(instance, { store: 'memory' }).canDropStorage()).toBe(true);
-    expect(new RxDBAdapterPGlite(instance, { store: 'idb' }).canDropStorage()).toBe(true);
+    expect(new AiaoRxAdapterPGlite(instance, { store: 'memory' }).canDropStorage()).toBe(true);
+    expect(new AiaoRxAdapterPGlite(instance, { store: 'idb' }).canDropStorage()).toBe(true);
 
-    const elsewhere = new RxDBAdapterPGlite(instance, { dataDir: 'opfs-ahp://can-drop-storage' });
+    const elsewhere = new AiaoRxAdapterPGlite(instance, { dataDir: 'opfs-ahp://can-drop-storage' });
     expect(elsewhere.canDropStorage()).toBe(false);
     await expect(elsewhere.dropStorage()).rejects.toThrow(/不支持删除存储/);
   });

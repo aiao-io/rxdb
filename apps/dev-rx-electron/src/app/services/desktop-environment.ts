@@ -23,7 +23,7 @@ const DESKTOP_HOST_TRANSPORT_KEY = '__aiaoRxdbDesktopHost__';
  * 参数化而非直接读全局 `window`，与 Tauri demo 的 `isTauriRuntime` 同构 ——
  * 浏览器预览与 Electron 窗口两条分支都要能在单测里跑到。
  *
- * **探的是 RxDB 自己的那把钥匙，不是 `window.electron`。** 后者是本 demo 的业务 IPC 桥，
+ * **探的是 AiaoRx 自己的那把钥匙，不是 `window.electron`。** 后者是本 demo 的业务 IPC 桥，
  * 存在与否只说明 preload 跑过，说明不了「桌面适配器能不能工作」—— preload 少注册一条
  * `contextBridge` 就能让两者分家。探测用的键与后续 `resolveDesktopHostTransport()` 取用的
  * 是同一个（前者抄的字面量由单测钉住），判定与取用才不会各说各话。

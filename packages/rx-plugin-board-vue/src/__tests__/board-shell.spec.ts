@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   Board,
   BOARD_I18N_NAMESPACE,
@@ -14,7 +14,7 @@ import {
   type BoardShellRuntime
 } from '@aiao/rx-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -36,7 +36,7 @@ boardI18nMock.t = (key: string, params: Record<string, unknown> = {}): string =>
  * sqlite-wasm 上的真实恢复闭环在三端宿主与 demo 的 e2e。
  */
 describe('BoardShell（Vue 外壳）', () => {
-  const opened: RxDB[] = [];
+  const opened: AiaoRx[] = [];
   const mounted: VueWrapper[] = [];
 
   const memoryRuntime = (seed: Record<string, string> = {}): BoardShellRuntime => {
@@ -55,22 +55,22 @@ describe('BoardShell（Vue 外壳）', () => {
     };
   };
 
-  const createRxdb = (dbName: string): RxDB => {
-    const db = new RxDB({
+  const createAiaoRx = (dbName: string): AiaoRx => {
+    const db = new AiaoRx({
       dbName,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    db.use(rxDBPluginHistory);
-    db.adapter('pglite', rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+    db.use(aiaoRxPluginHistory);
+    db.adapter('pglite', rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
     opened.push(db);
     return db;
   };
 
   const mountShell = (overrides: Partial<BoardShellOptions> = {}) => {
     const options: BoardShellOptions = {
-      createRxdb,
+      createAiaoRx,
       adapterName: 'pglite',
       seed: seedReleaseBoardDataset,
       runtime: memoryRuntime(),
@@ -175,9 +175,9 @@ describe('BoardShell（Vue 外壳）', () => {
       config: { dbName: 'rxdb-board-restore-0@0_1' },
       connect: () => new Promise(() => undefined),
       disconnectAll: async () => undefined
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
     const switching = mountShell({
-      createRxdb: () => hanging,
+      createAiaoRx: () => hanging,
       runtime: {
         ...memoryRuntime({ [PENDING_SWITCH_KEY]: 'rxdb-board-restore-0' }),
         listDatabases: async () => ['rxdb-board-restore-0']

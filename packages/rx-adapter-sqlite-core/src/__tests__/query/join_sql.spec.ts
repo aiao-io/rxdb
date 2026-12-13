@@ -1,11 +1,11 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   EntityRelationManyToManyMetadata,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   WorktreeTableSet,
   type EntityType
@@ -23,6 +23,7 @@ import {
   User
 } from '@aiao/rx-test/shop';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import type { JoinContext, RelationPair } from '../../index.js';
 import {
   get_or_create_relation_alias,
@@ -32,9 +33,8 @@ import {
   try_process_relation_flatmap,
   try_resolve_relation_path
 } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 
-/** 自引用树实体（不注册进 RxDB，用于覆盖 findMappedRelation 未命中时的自引用回退分支） */
+/** 自引用树实体（不注册进 AiaoRx，用于覆盖 findMappedRelation 未命中时的自引用回退分支） */
 @Entity({
   name: 'JsTree',
   properties: [{ name: 'title', type: PropertyType.string, nullable: true }],
@@ -51,7 +51,7 @@ import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterS
 })
 class JsTree extends EntityBase {}
 
-/** 自引用一对一实体（不注册进 RxDB） */
+/** 自引用一对一实体（不注册进 AiaoRx） */
 @Entity({
   name: 'JsTwin',
   properties: [{ name: 'title', type: PropertyType.string, nullable: true }],
@@ -61,7 +61,7 @@ class JsTree extends EntityBase {}
 })
 class JsTwin extends EntityBase {}
 
-/** 映射实体不存在且非自引用的实体（不注册进 RxDB，用于覆盖 mappedRelation not found） */
+/** 映射实体不存在且非自引用的实体（不注册进 AiaoRx，用于覆盖 mappedRelation not found） */
 @Entity({
   name: 'JsOrphan',
   properties: [{ name: 'title', type: PropertyType.string, nullable: true }],
@@ -123,7 +123,7 @@ class JsProfile extends EntityBase {}
 })
 class JsAccount extends EntityBase {}
 
-class JoinSqlTestAdapter extends RxDBAdapterSqliteBase {
+class JoinSqlTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-join-sql-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -132,13 +132,13 @@ class JoinSqlTestAdapter extends RxDBAdapterSqliteBase {
 }
 
 const createAdapter = (entities: EntityType[]): JoinSqlTestAdapter => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'sqlite-core-join-sql',
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new JoinSqlTestAdapter(rxdb);
+  rx.schemaManager.init();
+  return new JoinSqlTestAdapter(rx);
 };
 
 const adapter = createAdapter([
@@ -320,7 +320,7 @@ describe('join_sql', () => {
       const context = createContext();
       const metadata = getEntityMetadata(OrderItem);
       const relation = metadata.relationMap.get('categories') as EntityRelationManyToManyMetadata;
-      const mappedRelation = adapter.rxdb.schemaManager.findMappedRelation(metadata, relation);
+      const mappedRelation = adapter.rx.schemaManager.findMappedRelation(metadata, relation);
 
       process_relation_joins(adapter, context, resolvePairs(OrderItem, ['categories', 'name'], 1), 'categories');
 

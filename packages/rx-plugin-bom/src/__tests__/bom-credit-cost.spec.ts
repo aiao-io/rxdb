@@ -21,7 +21,7 @@ interface CreditFixtureOptions {
 }
 
 const makeItem = async (adapter: BomTestAdapter, values: Partial<BomItem> = {}): Promise<BomItem> => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo: crypto.randomUUID(),
     stockUom: 'kg',
     ...values

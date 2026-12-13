@@ -1,6 +1,6 @@
 import { EntityStaticType, reorderTargetForMove, type UUID } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useFindAll } from '@aiao/rx-react';
 import { Task } from '@aiao/rx-test/entities';
 import { FixedRowDrag, type FixedRowDragState, type FixedRowDrop } from '@aiao/utils';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -21,7 +21,7 @@ const requiredElement = (element: HTMLElement | null, name: string): HTMLElement
 };
 
 export function TodoPage(): React.JSX.Element {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const fullHeaderRef = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function TodoPage(): React.JSX.Element {
   const [reorderError, setReorderError] = useState<string | null>(null);
 
   // History
-  const history = useMemo(() => rxdb.versionManager.history(Task), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(Task), [rx]);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
   const histories = useObservable(history.histories$, []);
@@ -95,7 +95,7 @@ export function TodoPage(): React.JSX.Element {
   }, [currentTab, completedSort]);
 
   const todoResource = useFindAll(Task, todoQueryOptions);
-  // P2-4：`RxDBResource.value` 非可选，`?? []` 是死代码；useMemo 随之退化成恒等映射。
+  // P2-4：`AiaoRxResource.value` 非可选，`?? []` 是死代码；useMemo 随之退化成恒等映射。
   const todos = todoResource.value;
 
   // 虚拟滚动
@@ -123,14 +123,14 @@ export function TodoPage(): React.JSX.Element {
       setReorderError(null);
       try {
         const target = reorderTargetForMove(ids, fromIndex, toIndex);
-        if (target) await rxdb.entityManager.getRepository(Task).reorder(id, target);
+        if (target) await rx.entityManager.getRepository(Task).reorder(id, target);
       } catch (error) {
         setReorderError(error instanceof Error ? error.message : String(error));
       } finally {
         setReorderPending(false);
       }
     },
-    [rxdb.entityManager]
+    [rx.entityManager]
   );
   // 拖拽控制器只建一次，经 ref 读最新的列表与 dropTodo；
   // 会话绑定起拖时的 id 序列，列表在拖拽中变了（活查询插入 / 删除、切 tab）就取消
@@ -277,15 +277,15 @@ export function TodoPage(): React.JSX.Element {
     });
 
     console.time('saveMany');
-    await rxdb.entityManager.saveMany(todosToUpdate);
+    await rx.entityManager.saveMany(todosToUpdate);
     console.timeEnd('saveMany');
-  }, [todos, isAllCompleted, rxdb.entityManager]);
+  }, [todos, isAllCompleted, rx.entityManager]);
 
   const clearCompleted = useCallback(async () => {
     console.time('removeMany');
-    await rxdb.entityManager.removeMany(completedTodos);
+    await rx.entityManager.removeMany(completedTodos);
     console.timeEnd('removeMany');
-  }, [completedTodos, rxdb.entityManager]);
+  }, [completedTodos, rx.entityManager]);
 
   const toggleCompletedSort = useCallback(() => {
     setCompletedSort(prev => (prev === 'asc' ? 'desc' : 'asc'));
@@ -345,13 +345,13 @@ export function TodoPage(): React.JSX.Element {
       }
       console.time('saveMany');
       try {
-        await rxdb.entityManager.saveMany(newTodos);
+        await rx.entityManager.saveMany(newTodos);
       } finally {
         console.timeEnd('saveMany');
         setAddingCount(null);
       }
     },
-    [rxdb.entityManager]
+    [rx.entityManager]
   );
 
   const undo = useCallback(() => {

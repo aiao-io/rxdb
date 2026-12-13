@@ -28,7 +28,7 @@ export const stripCliShebang = (code: string): string | null => {
  * 源码 shebang 留在入口里时，Rolldown 会把 `cli.js` 打成只有 shebang 的空壳
  *（Windows CI 实测约 0.02 kB），`node dist/cli.js` 以 0 退出、不生成任何文件。
  */
-export const rxdbClientGeneratorCliShebangPlugin = (): Plugin => ({
+export const rxClientGeneratorCliShebangPlugin = (): Plugin => ({
   name: 'rx-client-generator-cli-shebang',
   enforce: 'pre',
   transform(code, id) {

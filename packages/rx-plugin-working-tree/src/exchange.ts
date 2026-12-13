@@ -16,7 +16,7 @@
  * - `working-tree/import-batch.ts`：批次形状判定，`importCommits()` 的 `invalid_batch` 就是它判的；
  * - `commit/commit-exchange-json.ts`：`createdAt` 在 Date 与 ISO 串之间的严格编解码。
  *
- * 运行时唯一的外部依赖是 `@aiao/rx`（`sha256Hex` 与 `RxDBError`），它本来就是本包的 peer。类型从哪个模块来都无所谓：
+ * 运行时唯一的外部依赖是 `@aiao/rx`（`sha256Hex` 与 `AiaoRxError`），它本来就是本包的 peer。类型从哪个模块来都无所谓：
  * `export type` 在编译期擦除，`CommitExchangeRecord` 住在要读库的 `commit-exchange.ts` 里也不会把那个模块带进来。
  * 守这条的是 `__tests__/exchange/exchange-entry-isolation.spec.ts`：在一个干净的模块环境里只导入本入口，加载到的本包模块
  * 必须恰好是上面三个加本文件——往闭包里多拉一个实体或运行时模块，它就红。

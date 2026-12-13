@@ -1,17 +1,17 @@
 import {
-  decodeRxDBChangeEntityId,
+  AiaoRxError,
+  decodeAiaoRxChangeEntityId,
   getEntityMetadata,
   getEntityStatus,
-  RxDBError,
+  type AiaoRx,
   type EntityType,
-  type RxDB,
   type TransactionExecutor
 } from '@aiao/rx';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
 
 type Row = Readonly<Record<string, unknown>>;
 
-export type CommitBatchSchema = Pick<RxDB['schemaManager'], 'getEntityType' | 'getEntityMetadata'>;
+export type CommitBatchSchema = Pick<AiaoRx['schemaManager'], 'getEntityType' | 'getEntityMetadata'>;
 
 /** 读取增量补丁里省略的复合键字段。每类实体分页查询，使用提交事务内的当前值。 */
 export const readCommitBatchRows = async (
@@ -48,7 +48,7 @@ const readPage = async (
   entries: readonly WorkingTreeEntry[],
   result: Map<WorkingTreeEntry, Row>
 ): Promise<void> => {
-  const ids = new Map(entries.map(entry => [decodeRxDBChangeEntityId(entry.entityId), entry]));
+  const ids = new Map(entries.map(entry => [decodeAiaoRxChangeEntityId(entry.entityId), entry]));
   const rows = await executor.getRepository(type).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [...ids.keys()] }] },
     limit: entries.length
@@ -58,6 +58,6 @@ const readPage = async (
     if (entry) result.set(entry, getEntityStatus(row).origin as Row);
   }
   if (entries.some(entry => !result.has(entry))) {
-    throw new RxDBError(`拆分提交时找不到 ${entries[0].entity} 的当前行，无法补齐复合键`);
+    throw new AiaoRxError(`拆分提交时找不到 ${entries[0].entity} 的当前行，无法补齐复合键`);
   }
 };

@@ -1,14 +1,14 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityType, type IRxDBPlugin } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type EntityType, type IAiaoRxPlugin } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { P2PFileManifestEntity } from '../p2p-file-manifest.entity.js';
-import { RxDBPluginP2PFiles, rxDBPluginP2PFiles } from '../plugin.js';
+import { AiaoRxPluginP2PFiles, aiaoRxPluginP2PFiles } from '../plugin.js';
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 let sequence = 0;
 
-const createDatabase = (entities: EntityType[] = []): RxDB => {
+const createDatabase = (entities: EntityType[] = []): AiaoRx => {
   sequence += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `p2p-files-plugin-${sequence}`,
     entities,
     multiInstance: false,
@@ -29,7 +29,7 @@ afterEach(async () => {
 describe('P2P 文件插件', () => {
   it('use() 时把清单实体登记进本实例配置，init() 绑定到本实例', () => {
     const db = createDatabase();
-    db.use(rxDBPluginP2PFiles);
+    db.use(aiaoRxPluginP2PFiles);
     expect(db.config.entities).toContain(P2PFileManifestEntity as unknown as EntityType);
     db.init();
     const manifest = new P2PFileManifestEntity();
@@ -41,7 +41,7 @@ describe('P2P 文件插件', () => {
     let releaseSlow: (() => void) | undefined;
     let releases = 0;
     /** 只有第一纪元的撤销卡住，模拟重试时上一纪元还没释放完。 */
-    const slowRelease = (): IRxDBPlugin => ({
+    const slowRelease = (): IAiaoRxPlugin => ({
       name: 'slowRelease',
       lifecycle: 'scoped',
       install: scope => {
@@ -55,7 +55,7 @@ describe('P2P 文件插件', () => {
       }
     });
     db.use(slowRelease);
-    db.use(rxDBPluginP2PFiles);
+    db.use(aiaoRxPluginP2PFiles);
     vi.spyOn(db.schemaManager, 'init').mockImplementationOnce(() => {
       throw new Error('schema boom');
     });
@@ -74,18 +74,18 @@ describe('P2P 文件插件', () => {
   it('init() 之后才 use() 时直接报错，而不是留下一个没绑定、没建表的实体', () => {
     const db = createDatabase();
     db.init();
-    expect(() => db.use(rxDBPluginP2PFiles)).toThrow(/before connect\(\)/);
+    expect(() => db.use(aiaoRxPluginP2PFiles)).toThrow(/before connect\(\)/);
     expect(db.config.entities).not.toContain(P2PFileManifestEntity as unknown as EntityType);
   });
 
   it('上一个实例断连后，下一个实例独占清单实体', async () => {
     const first = createDatabase();
-    first.use(rxDBPluginP2PFiles);
+    first.use(aiaoRxPluginP2PFiles);
     first.init();
     await first.disconnectAll();
 
     const second = createDatabase();
-    second.use(rxDBPluginP2PFiles);
+    second.use(aiaoRxPluginP2PFiles);
     second.init();
 
     const manifest = new P2PFileManifestEntity();
@@ -94,9 +94,9 @@ describe('P2P 文件插件', () => {
 
   it('不重复登记宿主预先配置的实体，并提供插件工厂', () => {
     const db = createDatabase([P2PFileManifestEntity as unknown as EntityType]);
-    db.use(rxDBPluginP2PFiles);
+    db.use(aiaoRxPluginP2PFiles);
     expect(db.config.entities.filter(entity => entity === P2PFileManifestEntity)).toHaveLength(1);
-    expect(db.getPlugins('p2pFiles')[0]).toBeInstanceOf(RxDBPluginP2PFiles);
+    expect(db.getPlugins('p2pFiles')[0]).toBeInstanceOf(AiaoRxPluginP2PFiles);
   });
 
   it('实体元数据保留清单索引，可选列允许为空', () => {

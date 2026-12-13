@@ -26,11 +26,11 @@ export interface SqliteSuccessResult {
 export type SqliteResult = SqliteSuccessResult;
 
 /**
- * 把 SQLite 变更类型映射成 RxDB 变更事件字符串
+ * 把 SQLite 变更类型映射成 AiaoRx 变更事件字符串
  * @param eventType - SQLite 变更类型枚举值
  * @returns 变更事件字符串
  */
-export const getRxDBChangeEventType = (eventType: SQLiteChangeType): 'INSERT' | 'DELETE' | 'UPDATE' => {
+export const getAiaoRxChangeEventType = (eventType: SQLiteChangeType): 'INSERT' | 'DELETE' | 'UPDATE' => {
   switch (eventType) {
     case SQLiteChangeType.SQLITE_INSERT:
       return 'INSERT';
@@ -97,9 +97,9 @@ export type SqliteChangeErrorListener = (event: SqliteChangeErrorEvent) => void;
 export type SqliteDataType = 'NULL' | 'INTEGER' | 'REAL' | 'TEXT' | 'BLOB';
 
 /**
- * RxDB adapter 数据变更接口
+ * AiaoRx adapter 数据变更接口
  */
-export interface IRxDBAdapterDataChange {
+export interface IAiaoRxAdapterDataChange {
   rowIds: RowId[];
   recordAt: Date;
 }

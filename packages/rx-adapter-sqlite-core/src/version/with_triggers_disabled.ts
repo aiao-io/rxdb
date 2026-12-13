@@ -1,5 +1,5 @@
 import type { WorktreeTableSet } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
 import { generate_table_set_trigger_sql } from '../table/trigger_sql.js';
@@ -22,7 +22,7 @@ export type SqlExecutor = {
  * @param tx - 当前事务的执行器
  * @param tableSet - 本实例挂的表集：挂在可写检出位上时读的是那套表持有的分支（US-314 B1.4）
  * @returns 当前活跃分支 id
- * @throws {@link RxDBAdapterSqliteError} 元数据缺列或读不到任何分支时抛出，让事务回滚
+ * @throws {@link AiaoRxAdapterSqliteError} 元数据缺列或读不到任何分支时抛出，让事务回滚
  *
  * @remarks
  * **不能**走 `versionManager.getCurrentBranch()`：
@@ -52,7 +52,7 @@ export function readCurrentBranchId(tx: SqlExecutor, tableSet: WorktreeTableSet)
  * @param tableSet - 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下）
  * @returns `body` 的返回值
  * @throws 原样重抛 `body` 的错误——`body` 抛错但触发器重建成功时
- * @throws {@link RxDBAdapterSqliteError} 触发器重建阶段读不到当前分支时抛出（不论 `body` 是否成功，见下）
+ * @throws {@link AiaoRxAdapterSqliteError} 触发器重建阶段读不到当前分支时抛出（不论 `body` 是否成功，见下）
  * @throws {@link AggregateError} `body` 与触发器重建**都**失败时抛出：`errors` 为
  * `[bodyError, restoreError]`，`cause` 为 `bodyError`
  *
@@ -91,7 +91,7 @@ export function readCurrentBranchId(tx: SqlExecutor, tableSet: WorktreeTableSet)
  * ```
  */
 export async function withTriggersDisabled<T>(
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tx: SqlExecutor,
   body: () => Promise<T>,
   tableSet: WorktreeTableSet = adapter.tableSet

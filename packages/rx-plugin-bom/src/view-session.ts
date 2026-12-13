@@ -1,4 +1,4 @@
-import { deterministicStringify, type RxDB } from '@aiao/rx';
+import { deterministicStringify, type AiaoRx } from '@aiao/rx';
 import type { Subscription } from 'rxjs';
 import type { BomViewCommands, BomViewHandle, BomViewInput, BomViewState } from './view-types.js';
 
@@ -7,11 +7,11 @@ const inputIdentity = (input: BomViewInput): string =>
 
 /** 三框架共享挂载、输入去重和命令委托；工厂由框架层传入，状态以回调交付。 */
 export const createBomViewSession = (
-  create: (db: RxDB, input: BomViewInput) => BomViewHandle,
+  create: (db: AiaoRx, input: BomViewInput) => BomViewHandle,
   publish: (state: BomViewState) => void
 ) => {
   let active: BomViewHandle | null = null;
-  let activeDb: RxDB | null = null;
+  let activeDb: AiaoRx | null = null;
   let appliedInput: string | null = null;
   let subscription: Subscription | null = null;
 
@@ -31,7 +31,7 @@ export const createBomViewSession = (
     current().setInput(input);
     appliedInput = inputIdentity(input);
   };
-  const sync = (db: RxDB, input: BomViewInput): void => {
+  const sync = (db: AiaoRx, input: BomViewInput): void => {
     if (active !== null && db === activeDb) {
       if (appliedInput !== inputIdentity(input)) setInput(input);
       return;

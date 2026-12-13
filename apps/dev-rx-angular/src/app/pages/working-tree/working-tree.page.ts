@@ -1,4 +1,4 @@
-import { RxDB, RxDBBranch, type MergeStrategy } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, type MergeStrategy } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
@@ -144,7 +144,7 @@ const COMMIT_REJECTION_TEXT: Record<CommitValidationReason, string> = {
   ]
 })
 export default class WorkingTreePage implements OnInit {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   /** 只读请求的代号：对话框关掉或换了参数之后，迟到的结果不落进新状态。 */
   #mergePreviewRequest = 0;
   #compareRequest = 0;
@@ -161,7 +161,7 @@ export default class WorkingTreePage implements OnInit {
   /** 检出位：挂着哪一套（`mounted`）决定当前分支，下拉与对话框经它开、挂、删（US-314 C2） */
   readonly worktrees: WorktreesResource = useWorktrees();
 
-  readonly branches = useFindAll(RxDBBranch, {
+  readonly branches = useFindAll(AiaoRxBranch, {
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'createdAt', sort: 'asc' }]
   });
@@ -427,7 +427,7 @@ export default class WorkingTreePage implements OnInit {
     this.$worktreeCommandError.set(null);
     try {
       await this.worktreeCreation.run(request, {
-        createBranch: branchId => this.#rxdb.versionManager.createBranch(branchId),
+        createBranch: branchId => this.#rx.versionManager.createBranch(branchId),
         add: (branchId, options) => this.worktrees.add(branchId, options),
         mount: id => this.worktrees.mount(id)
       });
@@ -567,7 +567,7 @@ export default class WorkingTreePage implements OnInit {
    * 点行本身就是切换；合并在分支下拉底部，对比在 History 顶部。被持有的分支（当前分支、主检出位或别的检出位检出着的）删不掉，
    * 没有删除项。
    */
-  openBranchContextMenu(request: { target: RxDBBranch; event: MouseEvent }) {
+  openBranchContextMenu(request: { target: AiaoRxBranch; event: MouseEvent }) {
     request.event.preventDefault();
     const branch = request.target;
     const items: WorkingTreeContextMenuItem[] = [
@@ -891,7 +891,7 @@ export default class WorkingTreePage implements OnInit {
    */
   async openNewBranch(): Promise<void> {
     try {
-      const { entries } = await this.#rxdb.workingTree.listCommits({ limit: 1 });
+      const { entries } = await this.#rx.workingTree.listCommits({ limit: 1 });
       const head = entries[0];
       if (head === undefined) {
         this.showToast('error', `${this.$activeBranch()} has no commits to base a branch on yet.`);
@@ -1101,7 +1101,7 @@ export default class WorkingTreePage implements OnInit {
       if (!dialog || dialog.sourceBranchId === null) return;
       this.$mergeError.set(null);
       try {
-        const result = await this.#rxdb.versionManager.mergeBranch(dialog.sourceBranchId, {
+        const result = await this.#rx.versionManager.mergeBranch(dialog.sourceBranchId, {
           strategy: dialog.strategy,
           deleteSource: dialog.deleteSource
         });
@@ -1128,7 +1128,7 @@ export default class WorkingTreePage implements OnInit {
   compareWith(branchId: string) {
     const request = ++this.#compareRequest;
     this.$historyCompare.set({ branchId, comparison: { phase: 'loading' } });
-    void this.#rxdb.versionManager.compareBranches(this.$activeBranch(), branchId).then(
+    void this.#rx.versionManager.compareBranches(this.$activeBranch(), branchId).then(
       value => {
         if (request === this.#compareRequest)
           this.$historyCompare.set({ branchId, comparison: { phase: 'success', value } });
@@ -1186,7 +1186,7 @@ export default class WorkingTreePage implements OnInit {
   #loadMergePreview(sourceBranchId: string, strategy: MergeStrategy): void {
     const request = ++this.#mergePreviewRequest;
     this.$mergePreview.set({ phase: 'loading' });
-    void this.#rxdb.versionManager.previewMerge(sourceBranchId, { strategy }).then(
+    void this.#rx.versionManager.previewMerge(sourceBranchId, { strategy }).then(
       value => {
         if (request === this.#mergePreviewRequest) this.$mergePreview.set({ phase: 'success', value });
       },
@@ -1210,7 +1210,7 @@ export default class WorkingTreePage implements OnInit {
 
   async #performRemoveBranch(branchId: string): Promise<void> {
     try {
-      await this.#rxdb.versionManager.removeBranch(branchId);
+      await this.#rx.versionManager.removeBranch(branchId);
       this.$branchMenuOpen.set(false);
       // 删的正是 History 里在对比的那条：对比没有对象了，回到历史
       if (this.$historyCompare()?.branchId === branchId) this.clearCompare();

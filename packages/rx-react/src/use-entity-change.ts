@@ -73,7 +73,7 @@ const normalizeWindow = (duration: number | undefined): number =>
  * @param entity - 要监听的实体实例；为 `undefined` 时不建立订阅
  * @param options - 见 {@link EntityChangeOptions}
  * @returns 见 {@link EntityChangeResource}
- * @throws RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
+ * @throws AiaoRxError 传入的不是已挂载的 AiaoRx 实体实例时，由 `getEntityStatus` 抛出
  *
  * @example
  * ```tsx
@@ -93,7 +93,7 @@ const normalizeWindow = (duration: number | undefined): number =>
  * 订阅随组件卸载自动清理；实体或时间窗变化时先退订旧订阅再重建。
  * `revision` 跨实体切换**继续累加**（与 Vue 侧一致），只有 `error` 会复位。
  *
- * 三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+ * 三端等价实现：Angular 的 `AiaoRxEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
  * Vue 的 `useEntityChange`（`shallowRef` + `triggerRef`）。时间窗判定共用
  * `@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。
  *

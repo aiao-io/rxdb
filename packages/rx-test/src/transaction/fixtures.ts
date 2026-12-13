@@ -33,7 +33,7 @@ export class TransactionContractFailure extends EntityBase {
   label!: string;
 }
 
-/** 生成本次用例专属的空库名。首装路径只在 `RxDBMigration` 表不存在时才走。 */
+/** 生成本次用例专属的空库名。首装路径只在 `AiaoRxMigration` 表不存在时才走。 */
 export const freshDbName = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 

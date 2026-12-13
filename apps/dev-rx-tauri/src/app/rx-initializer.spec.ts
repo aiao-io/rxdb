@@ -1,26 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { BackupProbeMode, BackupProbeResult } from './backup-probe';
 import type { DevToolsProbeResult } from './devtools-probe';
-import { connectRxDB, startLocalDatabase, type LocalDatabaseStartup } from './rx-initializer';
+import { connectAiaoRx, startLocalDatabase, type LocalDatabaseStartup } from './rx-initializer';
 import type { SelfCheckOutcome } from './services/selfcheck-reporter';
 import type { StorageProbeResult } from './storage-probe';
 import type { WebviewProbeResult } from './webview-probe';
 
-describe('connectRxDB', () => {
+describe('connectAiaoRx', () => {
   /** US-210：适配器名由调用方给出，两个后端（wa-sqlite / desktop）走同一条连接路径。 */
   it.each(['wa-sqlite', 'desktop'])('waits for the %s connection', async adapterName => {
     const adapter = {};
     const connect = vi.fn().mockResolvedValue(adapter);
     const markFailed = vi.fn();
 
-    await expect(connectRxDB({ connect } as never, { markFailed }, adapterName)).resolves.toBeUndefined();
+    await expect(connectAiaoRx({ connect } as never, { markFailed }, adapterName)).resolves.toBeUndefined();
     expect(connect).toHaveBeenCalledWith(adapterName);
     expect(markFailed).not.toHaveBeenCalled();
   });
 
   /**
    * TAURI-01：这是白屏的根因。
-   * `provideAppInitializer(() => connectRxDB(inject(RxDB)))` 里 initializer 一旦 reject，
+   * `provideAppInitializer(() => connectAiaoRx(inject(AiaoRx)))` 里 initializer 一旦 reject，
    * Angular 会**中止 bootstrap** —— 组件树根本不渲染，`main.ts` 只有一句 console.error，
    * 用户看到的是一个空窗口。而 `home.page.html` 里那块 `@case ('error')` 的诊断面板
    * 恰恰**永远到不了**：它需要组件渲染出来才有机会显示。
@@ -32,7 +32,7 @@ describe('connectRxDB', () => {
     const connect = vi.fn().mockRejectedValue(failure);
     const markFailed = vi.fn();
 
-    await expect(connectRxDB({ connect } as never, { markFailed }, 'wa-sqlite')).resolves.toBeUndefined();
+    await expect(connectAiaoRx({ connect } as never, { markFailed }, 'wa-sqlite')).resolves.toBeUndefined();
     expect(markFailed).toHaveBeenCalledWith(failure);
   });
 });
@@ -324,7 +324,7 @@ describe('startLocalDatabase', () => {
   /**
    * US-207 E11：建库本身现在是异步的（后端实现走动态 `import()`），于是多了一种新的失败
    * 方式 —— chunk 取不回来。让它顺着 initializer 抛上去就退回了 TAURI-01 的白屏，而且这一次
-   * 连 `RxDBConnectionState` 都还没被写过，诊断面板里连个原因都没有；自检那条路径上则只剩
+   * 连 `AiaoRxConnectionState` 都还没被写过，诊断面板里连个原因都没有；自检那条路径上则只剩
    * 一次 60s 看门狗超时。
    */
   it('建库失败时不得让 bootstrap 中止，且要把根因同时写进状态与报告', async () => {

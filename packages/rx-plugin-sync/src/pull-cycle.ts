@@ -7,11 +7,11 @@
 import {
   getEntityMetadata,
   getSyncType,
-  type RemoteChange,
-  type RepositoryIdentifier,
   repositoryKey,
   resolvePullIneligibility,
-  type RxDB
+  type AiaoRx,
+  type RemoteChange,
+  type RepositoryIdentifier
 } from '@aiao/rx';
 import type { DependencyCycle, DependencyForeignKey, DependencyGraph } from './dependency-graph.js';
 
@@ -165,29 +165,29 @@ export async function closeCycleReferences(
 /**
  * 环上的这个成员为什么让环补不齐（US-038）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param repository - 环成员
  * @param bucketed - 远端把它登记为按授权分区同步
  * @returns 补不齐的原因；补得齐时为 `undefined`
  *
  * @remarks
  * - 按条件（`Filter`）或按授权分区同步的仓库逐仓、逐区拉取，凑不进同一个本地事务；
- * - 不能拉取（只存本地）或同步关着（`RxDBSync.enabled = false`）的仓库不在批量拉取的事务里：续拉把它的行补进这一轮、
+ * - 不能拉取（只存本地）或同步关着（`AiaoRxSync.enabled = false`）的仓库不在批量拉取的事务里：续拉把它的行补进这一轮、
  *   判定闭合，落库却只写可拉的成员，延迟外键在提交时失败、整批回滚，下一次拉取重演同一序列，永远拉不下来。
  */
 export async function cycleMemberPullDetail(
-  rxdb: RxDB,
+  rx: AiaoRx,
   repository: RepositoryIdentifier,
   bucketed: boolean
 ): Promise<string | undefined> {
   const key = repositoryKey(repository);
-  const metadata = rxdb.config.entities
+  const metadata = rx.config.entities
     .map(EntityType => getEntityMetadata(EntityType))
     .find(item => item.namespace === repository.namespace && item.name === repository.entity);
   if (!metadata) return undefined;
-  const syncType = getSyncType(metadata, rxdb.entitySync);
+  const syncType = getSyncType(metadata, rx.entitySync);
   if (bucketed || syncType === 'filter') return `${key} is synced by filter or by bucket`;
-  const ineligible = await resolvePullIneligibility(rxdb, repository.namespace, repository.entity, syncType);
+  const ineligible = await resolvePullIneligibility(rx, repository.namespace, repository.entity, syncType);
   return ineligible === undefined ? undefined : `${key} is not pulled into the local database: ${ineligible}`;
 }
 

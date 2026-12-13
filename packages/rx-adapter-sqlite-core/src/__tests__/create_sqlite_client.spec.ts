@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import type { SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 const releaseProxy = Symbol('Comlink.releaseProxy');
 const createEndpoint = Symbol('Comlink.endpoint');
@@ -37,14 +37,14 @@ describe('wrapWithComlink', () => {
   it('worker 缺少 workerInstance 时应该抛错', async () => {
     const { wrapWithComlink } = await import('../create_sqlite_client.js');
 
-    expect(() => wrapWithComlink(createClient(), { worker: true })).toThrow(RxDBAdapterSqliteError);
+    expect(() => wrapWithComlink(createClient(), { worker: true })).toThrow(AiaoRxAdapterSqliteError);
     expect(() => wrapWithComlink(createClient(), { worker: true })).toThrow('worker');
   });
 
   it('sharedWorker 缺少 sharedWorkerInstance 时应该抛错', async () => {
     const { wrapWithComlink } = await import('../create_sqlite_client.js');
 
-    expect(() => wrapWithComlink(createClient(), { sharedWorker: true })).toThrow(RxDBAdapterSqliteError);
+    expect(() => wrapWithComlink(createClient(), { sharedWorker: true })).toThrow(AiaoRxAdapterSqliteError);
     expect(() => wrapWithComlink(createClient(), { sharedWorker: true })).toThrow('sharedWorker');
   });
 
@@ -58,7 +58,7 @@ describe('wrapWithComlink', () => {
         sharedWorker: true,
         sharedWorkerInstance: { port: {} } as SharedWorker
       })
-    ).toThrow(RxDBAdapterSqliteError);
+    ).toThrow(AiaoRxAdapterSqliteError);
   });
 
   it('没有 transport 时不得声明 client 所有权', async () => {
@@ -241,7 +241,7 @@ describe('assertLoadOptionsTransferable', () => {
     const { assertLoadOptionsTransferable } = await import('../create_sqlite_client.js');
     const options = { worker: true, workerInstance: {} as Worker };
 
-    expect(() => assertLoadOptionsTransferable({ locateFile }, options)).toThrow(RxDBAdapterSqliteError);
+    expect(() => assertLoadOptionsTransferable({ locateFile }, options)).toThrow(AiaoRxAdapterSqliteError);
     expect(() => assertLoadOptionsTransferable({ locateFile }, options)).toThrow('locateFile');
     // 必须指出替代方案，否则调用方只能靠猜
     expect(() => assertLoadOptionsTransferable({ locateFile }, options)).toThrow('wasmPath');

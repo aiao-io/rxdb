@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -47,12 +47,12 @@ export class Account extends GraphEntityBase {
 }
 
 describe('无权有向图 - 关注关系网络', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let accountRepo: SqliteGraphRepository<typeof Account>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'directed_unweighted_' + Math.random().toString(36).substring(7),
       entities: [Account],
       sync: {
@@ -63,10 +63,10 @@ describe('无权有向图 - 关注关系网络', () => {
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     accountRepo = adapter.getRepository(Account);
   });
@@ -79,7 +79,7 @@ describe('无权有向图 - 关注关系网络', () => {
     it('关注是单向的（A 关注 B ≠ B 关注 A）', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob); // Alice 关注 Bob
 
@@ -122,7 +122,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(alice, bob); // Alice 关注 Bob
       await accountRepo.addEdge(charlie, alice); // Charlie 关注 Alice
@@ -141,7 +141,7 @@ describe('无权有向图 - 关注关系网络', () => {
     it('删除边只影响单向关系', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob); // Alice 关注 Bob
       await accountRepo.addEdge(bob, alice); // Bob 关注 Alice（互相关注）
@@ -171,7 +171,7 @@ describe('无权有向图 - 关注关系网络', () => {
     it('addEdge 不接受 weight 参数', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob);
 
@@ -191,7 +191,7 @@ describe('无权有向图 - 关注关系网络', () => {
     it('查询结果不包含 weight 信息', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob);
 
@@ -210,7 +210,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(alice, bob);
       await accountRepo.addEdge(alice, charlie);
@@ -230,7 +230,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter', verified: true });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(bob, alice);
       await accountRepo.addEdge(charlie, alice);
@@ -250,7 +250,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(alice, bob); // Alice 关注 Bob
       await accountRepo.addEdge(alice, charlie); // Alice 关注 Charlie
@@ -277,7 +277,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(alice, bob);
       await accountRepo.addEdge(bob, alice); // Alice 和 Bob 互相关注
@@ -309,7 +309,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
       const david = new Account({ username: 'david', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // Alice -> Bob -> Charlie -> David
       await accountRepo.addEdge(alice, bob);
@@ -332,7 +332,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter', verified: true });
       const bob = new Account({ username: 'bob', platform: 'twitter', verified: false });
       const charlie = new Account({ username: 'charlie', platform: 'twitter', verified: true });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(bob, alice);
       await accountRepo.addEdge(charlie, alice);
@@ -356,7 +356,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
       const david = new Account({ username: 'david', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // 影响力传播链：Alice -> Bob -> Charlie, Alice -> David
       await accountRepo.addEdge(alice, bob);
@@ -382,7 +382,7 @@ describe('无权有向图 - 关注关系网络', () => {
   describe('边界情况', () => {
     it('自环边场景（当前实现允许）', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       // 当前实现允许自环边
       await accountRepo.addEdge(alice, alice);
@@ -399,7 +399,7 @@ describe('无权有向图 - 关注关系网络', () => {
     it('重复关注应该幂等', async () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await accountRepo.addEdge(alice, bob);
       await accountRepo.addEdge(alice, bob); // 重复关注
@@ -415,7 +415,7 @@ describe('无权有向图 - 关注关系网络', () => {
 
     it('孤立账号没有关注也没有粉丝', async () => {
       const loner = new Account({ username: 'loner', platform: 'twitter' });
-      await rxdb.entityManager.save(loner);
+      await rx.entityManager.save(loner);
 
       const following = await accountRepo.findNeighbors({
         entityId: loner.id,
@@ -436,7 +436,7 @@ describe('无权有向图 - 关注关系网络', () => {
       const alice = new Account({ username: 'alice', platform: 'twitter' });
       const bob = new Account({ username: 'bob', platform: 'twitter' });
       const charlie = new Account({ username: 'charlie', platform: 'twitter' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await accountRepo.addEdge(bob, alice);
       await accountRepo.addEdge(charlie, alice);

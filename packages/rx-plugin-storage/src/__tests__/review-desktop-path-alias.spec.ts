@@ -1,14 +1,14 @@
 // @vitest-environment node
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterElectron, ELECTRON_ADAPTER_NAME, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
 import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createDesktopStorageFilesystem } from '../desktop.js';
-import { rxDBPluginStorage } from '../plugin.js';
+import { aiaoRxPluginStorage } from '../plugin.js';
 
 async function createNativeStorage() {
   const workspace = await mkdtemp(join(tmpdir(), 'rx-review-native-alias-'));
@@ -21,17 +21,14 @@ async function createNativeStorage() {
     request: payload => (payload.kind.startsWith('file.') ? files.handle(payload) : sqlite.handle(payload)),
     subscribe: () => () => undefined
   };
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `review-alias-${crypto.randomUUID()}`,
     entities: [],
     multiInstance: false,
     sync: { type: SyncType.None, local: { adapter: ELECTRON_ADAPTER_NAME } }
   });
-  db.adapter(
-    ELECTRON_ADAPTER_NAME,
-    rxdb => new RxDBAdapterElectron(rxdb, { transport, databaseName: 'review.sqlite3' })
-  );
-  db.use(rxDBPluginStorage, { rootDir: 'files', filesystem: createDesktopStorageFilesystem({ transport }) });
+  db.adapter(ELECTRON_ADAPTER_NAME, rx => new AiaoRxAdapterElectron(rx, { transport, databaseName: 'review.sqlite3' }));
+  db.use(aiaoRxPluginStorage, { rootDir: 'files', filesystem: createDesktopStorageFilesystem({ transport }) });
   try {
     await db.connect(ELECTRON_ADAPTER_NAME);
   } catch (error) {

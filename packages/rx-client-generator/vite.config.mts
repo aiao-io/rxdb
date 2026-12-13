@@ -4,7 +4,7 @@ import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import { rxdbClientGeneratorCliShebangPlugin } from './src/plugins/cli-shebang.js';
+import { rxClientGeneratorCliShebangPlugin } from './src/plugins/cli-shebang.js';
 
 const MIN_CLI_BUNDLE_BYTES = 500;
 
@@ -12,7 +12,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/packages/rx-client-generator',
   plugins: [
-    rxdbClientGeneratorCliShebangPlugin(),
+    rxClientGeneratorCliShebangPlugin(),
     {
       name: 'rx-client-generator-cli-size-guard',
       closeBundle() {

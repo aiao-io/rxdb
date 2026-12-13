@@ -1,10 +1,10 @@
 import type {
+  AiaoRxChange,
+  AiaoRxEvent,
+  AiaoRxMutationsMap,
   EntityType,
   IRepository,
   RawQueryResult,
-  RxDBChange,
-  RxDBEvent,
-  RxDBMutationsMap,
   SwitchVersionActions,
   TransactionExecutor,
   TransactionExecutorState,
@@ -12,9 +12,9 @@ import type {
 } from '@aiao/rx';
 import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
 import type { Results, Transaction } from '@electric-sql/pglite';
-import { RxdbAdapterPGliteError } from '../pglite.utils.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError } from '../pglite.utils.js';
 import rx_adapter_mutations from '../rx_adapter_mutations.js';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 /**
@@ -29,9 +29,9 @@ import { getTableNameByMetadata } from '../table-name-resolver.js';
  * 直接 `TypeError`）；`getRepository` 返回新建且不入缓存的仓库。
  */
 const createExecutorAdapterFacade = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   executor: PGliteTransactionExecutor
-): RxDBAdapterPGlite =>
+): AiaoRxAdapterPGlite =>
   new Proxy(adapter, {
     get(target, property) {
       if (property === 'query') {
@@ -55,7 +55,7 @@ const createExecutorAdapterFacade = (
       }
       if (property === 'dispatchAfterCommit') {
         // 事务里派的事件挂到本事务上：提交后才派、回滚丢弃（INC-002）
-        return (event: RxDBEvent): void => executor.dispatchAfterCommit(event);
+        return (event: AiaoRxEvent): void => executor.dispatchAfterCommit(event);
       }
       if (property === 'mergeChanges') {
         // `this` 必须绑到门面，否则内部 helper 的 query 走队列 —— 翻转后即自锁
@@ -78,11 +78,11 @@ const createExecutorAdapterFacade = (
  */
 export class PGliteTransactionExecutor implements TransactionExecutor {
   #state: TransactionExecutorState = 'active';
-  readonly #adapter: RxDBAdapterPGlite;
+  readonly #adapter: AiaoRxAdapterPGlite;
   readonly #tx: Transaction;
-  readonly #facade: RxDBAdapterPGlite;
+  readonly #facade: AiaoRxAdapterPGlite;
   readonly #repositories = new Map<EntityType, unknown>();
-  readonly #committedEvents: RxDBEvent[] = [];
+  readonly #committedEvents: AiaoRxEvent[] = [];
 
   readonly id: string;
 
@@ -100,11 +100,11 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
    *
    * @internal
    */
-  get adapter(): RxDBAdapterPGlite {
+  get adapter(): AiaoRxAdapterPGlite {
     return this.#facade;
   }
 
-  constructor(adapter: RxDBAdapterPGlite, tx: Transaction, id: string) {
+  constructor(adapter: AiaoRxAdapterPGlite, tx: Transaction, id: string) {
     this.id = id;
     this.#adapter = adapter;
     this.#tx = tx;
@@ -134,7 +134,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
   }
 
   /**
-   * PGlite 的物理表引用：`namespace` 是 schema，拼成 `"rxdb"."rxdb_change"`。
+   * PGlite 的物理表引用：`namespace` 是 schema，拼成 `"rx"."rxdb_change"`。
    *
    * @remarks
    * 与建表路径（`table/create_table_sql.ts`）取同一个 {@link getTableNameByMetadata}，
@@ -144,7 +144,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
     return getTableNameByMetadata(getEntityMetadata(EntityType), this.#adapter.tableSet);
   }
 
-  async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
+  async mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]> {
     this.#assertActive('mutations');
     return rx_adapter_mutations(this.#facade, options);
   }
@@ -170,7 +170,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
 
   async mergeChanges(
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers = false
   ): Promise<void> {
     this.#assertActive('mergeChanges');
@@ -191,7 +191,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
    *
    * @internal
    */
-  dispatchAfterCommit(event: RxDBEvent): void {
+  dispatchAfterCommit(event: AiaoRxEvent): void {
     this.#assertActive('dispatchAfterCommit');
     this.#committedEvents.push(event);
   }
@@ -203,7 +203,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
    *
    * @internal
    */
-  takeCommittedEvents(): RxDBEvent[] {
+  takeCommittedEvents(): AiaoRxEvent[] {
     return this.#committedEvents.splice(0);
   }
 
@@ -220,7 +220,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
 
   #assertActive(operation: string): void {
     if (this.#state === 'active') return;
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `TransactionExecutor(${this.id}).${operation}() called after the transaction was ${this.#state}. ` +
         `事务结束后 executor 不得再使用——需要新的写入请重新发起 transaction()。`
     );

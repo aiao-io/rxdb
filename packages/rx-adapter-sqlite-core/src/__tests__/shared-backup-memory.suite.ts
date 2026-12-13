@@ -21,7 +21,7 @@ import type {
 } from '../testing.js';
 import { backupMemoryTools } from './backup/backup-memory-tools.js';
 import {
-  createBackupRxDB,
+  createBackupAiaoRx,
   makeNote,
   PLAIN_ENTITIES,
   restoreInto,
@@ -49,7 +49,7 @@ const SQLITE_HOST_BUDGET: BackupMemoryBudget = {
 
 /** 写入 `mib` MiB 负载，返回库的逻辑字节数（`page_count` 已计入 WAL 里提交的页）。 */
 const seed = async (harness: SqliteBackupHarness, dbName: string, mib: number): Promise<number> => {
-  const db = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent');
+  const db = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent');
   const adapter = await db.connect();
   try {
     for (let index = 0; index < (mib * MIB) / backupMemoryTools.payloadBytes; index += 1) {
@@ -67,7 +67,7 @@ const seed = async (harness: SqliteBackupHarness, dbName: string, mib: number): 
 
 /** 在新起的 host 上空闲打开 `dbName`，返回实例与基线峰值。 */
 const openIdle = async (host: ForeignSqliteHost, dbName: string) => {
-  const db = createBackupRxDB(host.harness, dbName, PLAIN_ENTITIES, 'persistent');
+  const db = createBackupAiaoRx(host.harness, dbName, PLAIN_ENTITIES, 'persistent');
   const adapter = await db.connect();
   await adapter.internalQuery('SELECT count(*) FROM sqlite_schema');
   return { db, adapter, baseline: await host.peakRss() };
@@ -101,7 +101,7 @@ const measure = (
     try {
       const { db, baseline } = await openIdle(restoreHost, dbName);
       const targetName = uniqueDbName('backup-memory-target');
-      const target = createBackupRxDB(restoreHost.harness, targetName, PLAIN_ENTITIES, 'persistent');
+      const target = createBackupAiaoRx(restoreHost.harness, targetName, PLAIN_ENTITIES, 'persistent');
       const meter = backupMemoryTools.rendererMeter();
       await restoreInto(target, backupMemoryTools.fileSource(archive, meter));
       restore = { host: (await restoreHost.peakRss()) - baseline, renderer: meter.delta() };

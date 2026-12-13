@@ -3,7 +3,7 @@
  * 远端可达性判定：本地优先写入与联网回推的触发源。
  *
  * @remarks
- * **为什么不复用 `RxDB.connected$`**：那是**适配器生命周期**状态（某个 adapter 的
+ * **为什么不复用 `AiaoRx.connected$`**：那是**适配器生命周期**状态（某个 adapter 的
  * `connect()` 完成没有），不是网络可达性。HTTP 适配器的 `connect()` 不发任何网络请求，
  * 断网时它照样报 connected；change-feed 也明确拒绝把连接失败外泄成离线信号
  * （一条断掉的通知连接不代表离线，可能只是后端没实现该端点）。两者语义不同，
@@ -93,7 +93,7 @@ function resolveGlobalNavigatorOnLine(): (() => boolean) | undefined {
  * **宿主监听是按需挂的**：构造本身对宿主零副作用，要收 `online` / `offline` 事件得先
  * {@link ReachabilityMonitor.watch}。这两个事件唯一的消费者是同步链路，而同步随
  * `@aiao/rx-plugin-sync` 走（US-025 D2）—— 一个只配本地适配器、根本不同步的库不该因为
- * `new RxDB()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
+ * `new AiaoRx()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
  * 退避节拍只排给它的订阅方（见 {@link ReachabilityMonitor.watch}）—— 没人 watch() 时离线只是一个状态，
  * 不会在宿主上留一个每轮自续期的定时器。
  *
@@ -181,7 +181,7 @@ export class ReachabilityMonitor {
    * @example
    * ```typescript
    * // 插件作用域：装上时开始听，拆卸时自动摘掉
-   * scope.acquire(() => rxdb.reachability.watch(), 'sync:reachability');
+   * scope.acquire(() => rx.reachability.watch(), 'sync:reachability');
    * ```
    */
   watch(): () => void {

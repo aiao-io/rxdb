@@ -10,11 +10,11 @@
  * 留在核心；`remote.create` / `local.upsertMany` 的去向要一路走到 `QueryCacheEngine.create()`
  * 才发生，核心包不能 devDepend 插件包（Nx 项目图会出环），因此这一半搬到这里。
  */
-import type { IRxDBAdapter } from '@aiao/rx';
-import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType, UUID, uuid } from '@aiao/rx';
+import type { IAiaoRxAdapter } from '@aiao/rx';
+import { AiaoRx, Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, SyncType, UUID, uuid } from '@aiao/rx';
 import { Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
+import { AiaoRxQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
 import { noPendingWriteOutbox } from './fixtures/pending-writes.js';
 
 @Entity({
@@ -99,23 +99,23 @@ const dirtyEntity = <T extends { title: string }>(entity: T): T => {
   return entity;
 };
 
-const createDatabase = (dbName: string, entities: ConstructorParameters<typeof RxDB>[0]['entities']) => {
+const createDatabase = (dbName: string, entities: ConstructorParameters<typeof AiaoRx>[0]['entities']) => {
   const local = createLocalAdapter();
   const remote = createRemoteAdapter();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     entities,
     sync: { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } }
   });
-  rxdb.adapter('sqlite', () => local as unknown as IRxDBAdapter);
-  rxdb.adapter('supabase', () => remote as unknown as IRxDBAdapter);
-  // 直填槽位而不是 `rxdb.plugin(rxDBPluginQueryCache())`：本用例只跑到 `init()`，
+  rx.adapter('sqlite', () => local as unknown as IAiaoRxAdapter);
+  rx.adapter('supabase', () => remote as unknown as IAiaoRxAdapter);
+  // 直填槽位而不是 `rx.plugin(aiaoRxPluginQueryCache())`：本用例只跑到 `init()`，
   // 而插件安装排在 `connect()`（US-025 B1）。出站队列是第二个槽，归
   // `@aiao/rx-plugin-sync`（US-025 阶段 D）——本用例不验离线写，桩答空集即可。
-  rxdb.queryCacheEngine(new RxDBQueryCacheEngineFactory());
-  rxdb.queryCacheOutbox(noPendingWriteOutbox);
-  rxdb.init();
-  return { rxdb, local, remote };
+  rx.queryCacheEngine(new AiaoRxQueryCacheEngineFactory());
+  rx.queryCacheOutbox(noPendingWriteOutbox);
+  rx.init();
+  return { rx, local, remote };
 };
 
 describe('US-020 阶段 A：批量入口的 QueryCache 去向（经真引擎）', () => {
@@ -127,10 +127,10 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向（经真引擎）'
 
   // D3：纯 QueryCache 批次不得走 adapter.mutations() 直写——那条路写的是 local changelog
   it('D3 纯 QueryCache 批次走 remote-then-local，不碰 adapter.mutations', async () => {
-    const one = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }));
-    const two = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'b', id: uuid() }));
+    const one = dirtyEntity(ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }));
+    const two = dirtyEntity(ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'b', id: uuid() }));
 
-    await ctx.rxdb.entityManager.saveMany([one, two]);
+    await ctx.rx.entityManager.saveMany([one, two]);
 
     expect(ctx.local.mutations).not.toHaveBeenCalled();
     expect(ctx.remote.mutations).not.toHaveBeenCalled();
@@ -141,10 +141,10 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向（经真引擎）'
   // D3：已落本地的实体走 update 分桶，同样是 remote-then-local
   it('D3 纯 QueryCache 批量更新走 remote-then-local', async () => {
     const one = dirtyEntity(
-      ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }, { local: true })
+      ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }, { local: true })
     );
 
-    await ctx.rxdb.entityManager.saveMany([one]);
+    await ctx.rx.entityManager.saveMany([one]);
 
     expect(ctx.local.mutations).not.toHaveBeenCalled();
     expect(ctx.remote.update).toHaveBeenCalledTimes(1);
@@ -154,9 +154,9 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向（经真引擎）'
   // D3：批量删除同样走 QueryCacheEngine.delete
   it('D3 纯 QueryCache 批量删除走 remote-then-local', async () => {
     // 只有 `local: true` 的实体才进 remove 分桶：没落过库的实体没有可删的东西
-    const one = ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }, { local: true });
+    const one = ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }, { local: true });
 
-    await ctx.rxdb.entityManager.removeMany([one]);
+    await ctx.rx.entityManager.removeMany([one]);
 
     expect(ctx.local.mutations).not.toHaveBeenCalled();
     expect(ctx.remote.delete).toHaveBeenCalledTimes(1);
@@ -166,8 +166,8 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向（经真引擎）'
   // AC#6：远端写失败照常上抛，不被预检吞掉
   it('AC#6 预检通过后的远端失败原样上抛', async () => {
     ctx.remote.create.mockReturnValueOnce(new Observable(subscriber => subscriber.error(new Error('remote down'))));
-    const one = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }));
+    const one = dirtyEntity(ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'a', id: uuid() }));
 
-    await expect(ctx.rxdb.entityManager.saveMany([one])).rejects.toThrow('remote down');
+    await expect(ctx.rx.entityManager.saveMany([one])).rejects.toThrow('remote down');
   });
 });

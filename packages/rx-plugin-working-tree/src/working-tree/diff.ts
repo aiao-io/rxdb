@@ -24,7 +24,7 @@
  * `working-tree-patch-codec.ts` 与 `cold-replay.ts` 的事。
  */
 
-import { RxDBError, type TransactionExecutor } from '@aiao/rx';
+import { AiaoRxError, type TransactionExecutor } from '@aiao/rx';
 import { readWorkingTreeStateRow } from './capture-runtime.js';
 import type { WorkingTreeCommitLimit } from './commit-batches.js';
 import { WorkingTreeEntry } from './working-tree-entry.entity.js';
@@ -229,7 +229,7 @@ const groupByTransaction = (entries: readonly WorkingTreeDiffEntry[]): WorkingTr
  *
  * @param granularity - 本次要的粒度
  * @param options - 本次的可选项
- * @throws {@link RxDBError} 事务粒度下给了 `limit` 或 `cursor` 时
+ * @throws {@link AiaoRxError} 事务粒度下给了 `limit` 或 `cursor` 时
  *
  * @remarks
  * 游标走的是 `WorkingTreeEntry.id`，而**同一个事务的若干行在这个序上不相邻**：`id` 是建行
@@ -250,7 +250,7 @@ const groupByTransaction = (entries: readonly WorkingTreeDiffEntry[]): WorkingTr
 const assertPageableGranularity = (granularity: WorkingTreeDiffGranularity, options: WorkingTreeDiffOptions): void => {
   if (granularity !== 'transaction') return;
   if (options.limit === undefined && options.cursor === undefined) return;
-  throw new RxDBError(
+  throw new AiaoRxError(
     "granularity: 'transaction' 不支持 limit / cursor：分页游标走 WorkingTreeEntry.id，" +
       '而同一个事务的条目在这个序上不相邻，截断会给出不完整的事务组。' +
       "要分页请用 granularity: 'entity'，由调用方自己按 transactionId 收组。"
@@ -264,7 +264,7 @@ const assertPageableGranularity = (granularity: WorkingTreeDiffGranularity, opti
  * @param branchId - 要摊开的分支
  * @param options - 见 {@link WorkingTreeDiffOptions}
  * @returns 见 {@link WorkingTreeDiff}
- * @throws {@link RxDBError} 工作树状态行缺失时，或事务粒度下给了分页键时
+ * @throws {@link AiaoRxError} 工作树状态行缺失时，或事务粒度下给了分页键时
  *   （见 {@link assertPageableGranularity}）
  *
  * @remarks

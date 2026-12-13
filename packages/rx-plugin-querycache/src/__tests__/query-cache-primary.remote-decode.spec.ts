@@ -92,9 +92,9 @@ const setup = () => {
 };
 
 /*
- * 用裸对象而不是 `new DecodedRecipe()`：装饰器的构造函数要一个已初始化的 RxDB
- * （`need init rxdb`），而这套用例要验的是 `Object.assign` 那一刻写进去的**值**，
- * 与实体代理无关 —— 起一个真 RxDB 只会把被测边界埋进一堆无关装置里。
+ * 用裸对象而不是 `new DecodedRecipe()`：装饰器的构造函数要一个已初始化的 AiaoRx
+ * （`need init rx`），而这套用例要验的是 `Object.assign` 那一刻写进去的**值**，
+ * 与实体代理无关 —— 起一个真 AiaoRx 只会把被测边界埋进一堆无关装置里。
  */
 const draft = (): DecodedRecipe =>
   ({ id: 'r-1', title: '草稿', servings: 1, archived: false }) as unknown as DecodedRecipe;

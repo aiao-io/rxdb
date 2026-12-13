@@ -9,7 +9,7 @@ import { useModelI18n } from '../i18n.js';
  * 筛选弹层（内嵌 QueryBuilder）、级联新增与多对多选择模式、列头排序驱动 cursor orderBy 重查、
  * 手动排序实体的行拖放落库（US-028）。
  *
- * RxDB 经 `@aiao/rx-react` 的 `useRxDB` 获取（Angular DI 的等价物）。
+ * AiaoRx 经 `@aiao/rx-react` 的 `useAiaoRx` 获取（Angular DI 的等价物）。
  *
  * @module entity-list
  */
@@ -57,7 +57,7 @@ import {
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rx-model';
-import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rx-react';
+import { useAiaoRx, useInfiniteScroll, type InfiniteScrollResource } from '@aiao/rx-react';
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -75,11 +75,11 @@ import { Dialog } from '../dialog/dialog';
 import { EntityCreateDialog, EntityDetail, type EntityDetailDialogData } from '../entity-detail/entity-detail';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { QueryTable } from '../entity-table/query-table';
-import { QueryBuilder, type RxDBQueryOutput } from '../query-builder/query-builder/query-builder';
+import { QueryBuilder, type AiaoRxQueryOutput } from '../query-builder/query-builder/query-builder';
 import { ListViewSettings } from './list-view-settings';
 
 /**
- * RxDB 实体实例与筛选查询结构（共享类型，收敛到 `@aiao/rx-model` 统一透传）。
+ * AiaoRx 实体实例与筛选查询结构（共享类型，收敛到 `@aiao/rx-model` 统一透传）。
  */
 export type { EntityInstance, FilterQuery } from '@aiao/rx-model';
 
@@ -242,24 +242,24 @@ export function EntityList({
 }: EntityListProps): JSX.Element {
   const { t, runtime: modelI18n } = useModelI18n();
 
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
 
   const entityKey = `${namespace}:${name}`;
 
   // ── 实体注册表（Angular 侧构造时初始化）─────────────────────────────
   const entityClsMap = useMemo(() => {
     const map = new Map<string, EntityType>();
-    for (const cls of rxdb.config.entities) {
+    for (const cls of rx.config.entities) {
       const meta = getEntityMetadata(cls);
       map.set(`${meta.namespace}:${meta.name}`, cls);
     }
     return map;
-  }, [rxdb]);
+  }, [rx]);
 
   const modelInfoMap = useMemo(() => {
     void t;
     const map = new Map<string, ModelInfo>();
-    for (const cls of rxdb.config.entities) {
+    for (const cls of rx.config.entities) {
       const meta = localizeEntityMetadata(getEntityMetadata(cls), modelI18n);
       map.set(meta.name, {
         name: meta.name,
@@ -269,17 +269,17 @@ export function EntityList({
       });
     }
     return map;
-  }, [rxdb, modelI18n, t]);
+  }, [rx, modelI18n, t]);
 
   // ── 列表槽位：为配置内全部实体 + 它们的外键关联实体各维护一个活查询列表 ──
   // （Angular 侧 columnsCache 在构造时为每个实体的 FK 关系 eager 创建 InfiniteScrollingList）
   const listKeys = useMemo(() => {
     const keys = new Set<string>();
-    for (const cls of rxdb.config.entities) {
+    for (const cls of rx.config.entities) {
       const meta = getEntityMetadata(cls);
       keys.add(`${meta.namespace}:${meta.name}`);
       for (const relation of meta.foreignKeyRelationMap.values()) {
-        const relCls = [...rxdb.config.entities].find(c => getEntityMetadata(c).name === relation.mappedEntity);
+        const relCls = [...rx.config.entities].find(c => getEntityMetadata(c).name === relation.mappedEntity);
         if (relCls) {
           const relMeta = getEntityMetadata(relCls);
           keys.add(`${relMeta.namespace}:${relMeta.name}`);
@@ -287,7 +287,7 @@ export function EntityList({
       }
     }
     return [...keys];
-  }, [rxdb]);
+  }, [rx]);
 
   // ── 用户状态 ───────────────────────────────────────────────────────────
   const [viewState, setViewState] = useState(createListViewState);
@@ -383,15 +383,15 @@ export function EntityList({
   const entityCls = entityClsMap.has(entityKey) ? entityClsMap.get(entityKey) : undefined;
 
   /** 授权快照（US-029）：规则形式的新增、编辑、删除按它逐行派生，变化时不刷新页面即生效。 */
-  const [grants, setGrants] = useState(() => rxdb.grants.snapshot);
+  const [grants, setGrants] = useState(() => rx.grants.snapshot);
   useEffect(() => {
-    const subscription = rxdb.grants.snapshot$.subscribe(setGrants);
+    const subscription = rx.grants.snapshot$.subscribe(setGrants);
     return () => subscription.unsubscribe();
-  }, [rxdb]);
+  }, [rx]);
   /** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039）。 */
   const capabilityContext = useMemo(
-    () => ({ readOnly: rxdb.readOnly, grants, databaseScope: rxdb.grants.databaseScope }),
-    [rxdb, grants]
+    () => ({ readOnly: rx.readOnly, grants, databaseScope: rx.grants.databaseScope }),
+    [rx, grants]
   );
 
   /** 当前实体的界面能力，由 `permissions` 与授权快照派生（US-027 / US-029）；未注册实体无元数据可派生，为 `undefined`。 */
@@ -408,9 +408,9 @@ export function EntityList({
 
   // ── 历史 / 撤销重做（@aiao/rx-plugin-history 装配的 versionManager）──
   const vHistory = useMemo<HistoryScopeAPI>(() => {
-    const vm = (rxdb as unknown as { versionManager?: { history(): HistoryScopeAPI } }).versionManager;
+    const vm = (rx as unknown as { versionManager?: { history(): HistoryScopeAPI } }).versionManager;
     return vm?.history() ?? DEFAULT_HISTORY_FALLBACK;
-  }, [rxdb]);
+  }, [rx]);
 
   const [undoCount, setUndoCount] = useState(0);
   const [redoCount, setRedoCount] = useState(0);
@@ -563,7 +563,7 @@ export function EntityList({
   const columnsCache = useMemo(() => {
     t('common.actions');
     const cache = new Map<string, ColumnDefine[]>();
-    for (const cls of rxdb.config.entities) {
+    for (const cls of rx.config.entities) {
       const meta = getEntityMetadata(cls);
       cache.set(
         `${meta.namespace}:${meta.name}`,
@@ -591,7 +591,7 @@ export function EntityList({
       );
     }
     return cache;
-  }, [rxdb, entityClsMap, t, modelI18n, capabilityContext, actionsMaxWidth]);
+  }, [rx, entityClsMap, t, modelI18n, capabilityContext, actionsMaxWidth]);
 
   const baseTableColumns = useMemo<ColumnDefine[]>(() => {
     // 未注册实体无元数据可派生，不给删除
@@ -704,13 +704,13 @@ export function EntityList({
         [...updateGroups.entries()].map(([entityClass, items]) => [entityClass, items as Set<unknown>] as const)
       );
       try {
-        await rxdb.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
+        await rx.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
       } catch (error) {
         console.error(error);
         for (const [inst, prev] of prevMap) Object.assign(inst as Record<string, unknown>, prev);
       }
     },
-    [rxdb]
+    [rx]
   );
 
   /** 入队变更，微任务合并后落库（同一行多字段合入同一 UPDATE）。 */
@@ -933,7 +933,7 @@ export function EntityList({
         enabled:
           rowDragEnabledRef.current && pendingEditBatchesRef.current === 0 && !reorderPendingRef.current && !!cls,
         reorder: ({ id, prevId, nextId }) =>
-          rxdb.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
+          rx.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
         restore: () => queryTableRef.current?.restoreRecords(),
         setPending: pending => {
           reorderPendingRef.current = pending;
@@ -942,7 +942,7 @@ export function EntityList({
         setError: error => setReorderError(error === null ? null : errorMessage(error))
       });
     },
-    [rxdb]
+    [rx]
   );
 
   /** 列头排序点击：驱动 cursor orderBy 重查（VTable 客户端排序已禁用）。 */
@@ -1347,7 +1347,7 @@ export function EntityList({
           if (!open) cancelDelete();
         }}
       >
-        <AlertDialogBackdrop className='rxdb-dialog-backdrop' />
+        <AlertDialogBackdrop className='rx-dialog-backdrop' />
         <AlertDialogContent
           initialFocus='[data-delete-cancel]'
           className='entity-delete-confirm-dialog border-base-300 bg-base-100 rounded-box fixed top-1/2 left-1/2 w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 border p-4 shadow-xl'
@@ -1469,7 +1469,7 @@ function FilterPopover({
           <div className='flex min-h-0 flex-1 flex-col' data-rx-filter-body>
             <QueryBuilder
               fields={fields}
-              initialQuery={initialQuery as RxDBQueryOutput<Record<string, unknown>>}
+              initialQuery={initialQuery as AiaoRxQueryOutput<Record<string, unknown>>}
               onQueryChange={onQueryChange}
               onValidationChange={onValidationChange}
             />

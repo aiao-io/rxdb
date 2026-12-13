@@ -10,7 +10,7 @@
  * @module @aiao/rx-test/testing/search-demo-api
  */
 
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import { filter, firstValueFrom, tap, throwError, timeout } from 'rxjs';
 import { clearEntityRecords } from './clear-entity-records.js';
 import { withSeedLock } from './seed-lock.js';
@@ -37,7 +37,7 @@ const TERMINAL_SEARCH_STATES: ReadonlySet<string> = new Set<TerminalSearchState>
 const isTerminalSearchState = (value: string): value is TerminalSearchState => TERMINAL_SEARCH_STATES.has(value);
 
 /**
- * `@aiao/rx-plugin-search` 安装后挂到 RxDB 实例上的最小结构。
+ * `@aiao/rx-plugin-search` 安装后挂到 AiaoRx 实例上的最小结构。
  *
  * @remarks
  * RXT-003：这里刻意**不用** `declare module '@aiao/rx'`。module augmentation 是全局的，
@@ -45,7 +45,7 @@ const isTerminalSearchState = (value: string): value is TerminalSearchState => T
  * 虚假的 `db.search()` 类型（运行时并不存在），而且这份声明比真实 handle 少若干成员。
  * 权威声明属于 `packages/rx-plugin-search/src/plugin.ts`，本模块只做局部结构化断言。
  */
-interface SearchCapableRxDB {
+interface SearchCapableAiaoRx {
   search(
     query: string,
     options?: { pageSize?: number; debounce?: number; collections?: string[] }
@@ -66,7 +66,7 @@ export interface SearchDemoEntityDeps {
   /** Comment entity 构造器，需对应当前 db 注册的实体类。 */
   Comment: EntityType;
   /** reset() 调用时用来写入 fixture 种子数据的回调。 */
-  seedData: (db: RxDB) => Promise<void>;
+  seedData: (db: AiaoRx) => Promise<void>;
   /**
    * seed 之后等待框架计算属性沉淀的时长（毫秒）。
    *
@@ -128,10 +128,10 @@ interface ArticleLike extends ArticleDraft {
  * - 非浏览器环境（SSR / Node 测试）no-op。
  * - 同一 window 重复调用会覆盖前一次注册（demo 切换 adapter / db 时不会泄漏）。
  *
- * @param db 已 `init` 的 RxDB 实例
+ * @param db 已 `init` 的 AiaoRx 实例
  * @param deps Article / Comment entity 类与 seed 函数
  */
-export function installSearchDemoTestApi(db: RxDB, deps: SearchDemoEntityDeps): void {
+export function installSearchDemoTestApi(db: AiaoRx, deps: SearchDemoEntityDeps): void {
   if (typeof window === 'undefined') return;
 
   const { Article, Comment, seedData, settleMs = DEFAULT_SETTLE_MS } = deps;
@@ -187,7 +187,7 @@ export function installSearchDemoTestApi(db: RxDB, deps: SearchDemoEntityDeps): 
         return { id };
       }),
     runSearch: async (query: string, pageSize = 10, timeoutMs = DEFAULT_SEARCH_TIMEOUT_MS) => {
-      const handle = (db as unknown as SearchCapableRxDB).search(query, { pageSize, debounce: 0 });
+      const handle = (db as unknown as SearchCapableAiaoRx).search(query, { pageSize, debounce: 0 });
       let lastState = 'idle';
       try {
         const state = await firstValueFrom(

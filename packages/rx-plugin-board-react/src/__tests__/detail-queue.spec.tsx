@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import type { Board, BoardLabel, Column, Task, TaskDraftSnapshot } from '@aiao/rx-plugin-board';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -54,7 +54,7 @@ it('排队的截止日编辑始终写入入队时的任务', async () => {
     setRestoring: () => undefined,
     actions: { openSnapshot: async (id: UUID) => snap(id), saveTaskFields: save } as unknown as UseBoardActions
   } as UseBoardReturn;
-  const hook = renderHook(() => useBoardViewModel({ getPlugins: () => [] } as unknown as RxDB, undefined));
+  const hook = renderHook(() => useBoardViewModel({ getPlugins: () => [] } as unknown as AiaoRx, undefined));
   await act(async () => {
     await hook.result.current.detail.openDetail(a);
   });

@@ -1,5 +1,5 @@
-import { RxDB } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -87,7 +87,7 @@ function setup({
   gate
 }: Scenario = {}) {
   vi.stubEnv('DEV', false);
-  const rxdb = createDesktopDatabase('/');
+  const rx = createDesktopDatabase('/');
   const db = new FakeDesktopData();
   db.table(SystemPreference).seed(existing);
 
@@ -112,7 +112,7 @@ function setup({
     getRepository: repository,
     query: vi.fn(async () => ({ columns: ['name'], rows: [['original_path']], rowsAffected: 0 }))
   };
-  const adapter = Object.assign(Object.create(RxDBAdapterSqlite.prototype) as RxDBAdapterSqlite, {
+  const adapter = Object.assign(Object.create(AiaoRxAdapterSqlite.prototype) as AiaoRxAdapterSqlite, {
     connect: vi.fn(async () => {
       order.push('adapter.connect');
       await gate;
@@ -144,24 +144,21 @@ function setup({
     return probe;
   });
 
-  vi.spyOn(rxdb, 'getAdapter').mockResolvedValue((notSqlite ? { name: 'other' } : adapter) as never);
-  const connect = vi.spyOn(rxdb, 'connect').mockImplementation(async () => {
-    order.push('rxdb.connect');
+  vi.spyOn(rx, 'getAdapter').mockResolvedValue((notSqlite ? { name: 'other' } : adapter) as never);
+  const connect = vi.spyOn(rx, 'connect').mockImplementation(async () => {
+    order.push('rx.connect');
     return adapter as never;
   });
-  const storageInit = vi.spyOn(rxdb.storage, 'init').mockImplementation(async () => {
+  const storageInit = vi.spyOn(rx.storage, 'init').mockImplementation(async () => {
     order.push('storage.init');
   });
-  const instantiate = vi.spyOn(rxdb.entityManager, 'instantiate').mockImplementation(((
-    _type: unknown,
-    data: object
-  ) => ({
+  const instantiate = vi.spyOn(rx.entityManager, 'instantiate').mockImplementation(((_type: unknown, data: object) => ({
     ...data
   })) as never);
 
-  configureServices([DesktopData, { provide: RxDB, useValue: rxdb }]);
+  configureServices([DesktopData, { provide: AiaoRx, useValue: rx }]);
   const data = TestBed.inject(DesktopData);
-  return { data, rxdb, db, adapter, executor, inspector, order, writes, connect, storageInit, instantiate };
+  return { data, rx, db, adapter, executor, inspector, order, writes, connect, storageInit, instantiate };
 }
 
 /** 等 ready 落定（成功或失败），再让它上面登记的状态回调跑完。 */
@@ -231,7 +228,7 @@ describe('DesktopData 全新的库', () => {
     const { data, db, order, writes, adapter } = setup({ probe: PROBES.fresh });
     await settled(data);
 
-    expect(order.slice(0, 4)).toEqual(['adapter.connect', 'probe', 'rxdb.connect', 'storage.init']);
+    expect(order.slice(0, 4)).toEqual(['adapter.connect', 'probe', 'rx.connect', 'storage.init']);
     expect(data.state()).toBe('ready');
     expect(data.error()).toBeNull();
     expect(data.problem()).toBeNull();
@@ -782,29 +779,29 @@ describe('DesktopData 其余打不开的情况', () => {
 
 describe('DesktopData 写前守卫', () => {
   it('启动成功后启用守卫：之后每次写库前读版本记录', async () => {
-    const { data, rxdb, inspector } = setup();
+    const { data, rx, inspector } = setup();
     await settled(data);
 
     expect(inspector.readRecord).not.toHaveBeenCalled();
-    await schemaGuardOf(rxdb).assertWritable();
+    await schemaGuardOf(rx).assertWritable();
     expect(inspector.readRecord).toHaveBeenCalledTimes(1);
   });
 
   it('启动失败时守卫保持未启用', async () => {
-    const { data, rxdb, inspector } = setup({ probe: PROBES.tooNew });
+    const { data, rx, inspector } = setup({ probe: PROBES.tooNew });
     await settled(data);
 
-    await schemaGuardOf(rxdb).assertWritable();
+    await schemaGuardOf(rx).assertWritable();
     expect(inspector.readRecord).not.toHaveBeenCalled();
   });
 
   it('运行期间另一个标签页把库升级了：守卫拒绝写入，问题变成 stale', async () => {
-    const { data, rxdb, inspector } = setup();
+    const { data, rx, inspector } = setup();
     await settled(data);
     expect(data.problem()).toBeNull();
 
     inspector.readRecord.mockResolvedValue(record(NEWER));
-    await expect(schemaGuardOf(rxdb).assertWritable()).rejects.toBeInstanceOf(DesktopSchemaStaleError);
+    await expect(schemaGuardOf(rx).assertWritable()).rejects.toBeInstanceOf(DesktopSchemaStaleError);
     expect(data.problem()).toEqual({ kind: 'stale', found: NEWER, current: DESKTOP_SCHEMA_VERSION });
     expect(data.state()).toBe('ready');
   });
@@ -846,9 +843,9 @@ describe('DesktopData 读写入口', () => {
     expect(order.at(-1)).toBe('transaction');
   });
 
-  it('instantiate 交给 RxDB 的实体管理器，database 暴露底层 RxDB', async () => {
-    const { data, rxdb, instantiate } = setup();
-    expect(data.database).toBe(rxdb);
+  it('instantiate 交给 AiaoRx 的实体管理器，database 暴露底层 AiaoRx', async () => {
+    const { data, rx, instantiate } = setup();
+    expect(data.database).toBe(rx);
     expect(data.instantiate(WeatherCity, { name: 'Oslo' })).toEqual({ name: 'Oslo' });
     expect(instantiate).toHaveBeenLastCalledWith(WeatherCity, { name: 'Oslo' });
   });
@@ -944,7 +941,7 @@ describe('DesktopData.eraseLocalData', () => {
 describe('DesktopData 多标签页（ADESK-US-105）', () => {
   /**
    * 记录进出锁的 Web Locks 替身：只数桌面自己的锁（`aiao-desktop-` 开头），任务一进锁加一，出锁减一。
-   * RxDB 的主标签页选举也用 Web Locks 且整个页面生命周期都占着，不在统计里。
+   * AiaoRx 的主标签页选举也用 Web Locks 且整个页面生命周期都占着，不在统计里。
    */
   function trackLocks() {
     const state = { held: 0, requests: [] as string[] };
@@ -966,9 +963,9 @@ describe('DesktopData 多标签页（ADESK-US-105）', () => {
   }
 
   it('tabs 是 createDesktopDatabase 给这个库配的跨标签页协调，每个库一份', async () => {
-    const { data, rxdb } = setup({ probe: PROBES.current });
+    const { data, rx } = setup({ probe: PROBES.current });
     await settled(data);
-    expect(data.tabs).toBe(tabSyncOf(rxdb));
+    expect(data.tabs).toBe(tabSyncOf(rx));
     expect(data.tabs).toBeInstanceOf(TabSync);
   });
 
@@ -990,7 +987,7 @@ describe('DesktopData 多标签页（ADESK-US-105）', () => {
 
     expect(lock.requests).toEqual(['aiao-desktop-start', 'aiao-desktop-disk']);
     expect(held).toEqual({ connect: 1, upgrade: 2 });
-    expect(order.slice(0, 4)).toEqual(['adapter.connect', 'probe', 'rxdb.connect', 'storage.init']);
+    expect(order.slice(0, 4)).toEqual(['adapter.connect', 'probe', 'rx.connect', 'storage.init']);
     expect(lock.held).toBe(0);
   });
 

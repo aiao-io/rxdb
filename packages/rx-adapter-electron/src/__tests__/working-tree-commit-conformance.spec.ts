@@ -6,9 +6,9 @@
  * 写在这里**：一旦某个后端在本地加一条「它自己的」断言，六份就开始各测各的，而这套套件存在
  * 的理由恰恰是「六个后端对同一组语义给出同一个答案」。
  *
- * 库由本包既有的 {@link electronAdapterFactory} 建，不另写一份 `new RxDB(...)`：桌面路径要走
+ * 库由本包既有的 {@link electronAdapterFactory} 建，不另写一份 `new AiaoRx(...)`：桌面路径要走
  * 「客户端 → 协议校验 → host → `node:sqlite`」全程，连法写第二遍就意味着共享套件跑的链路与
- * 本包其余测试跑的链路可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rxdb`。
+ * 本包其余测试跑的链路可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rx`。
  *
  * `afterAll` 里那条 {@link electronHostDeliveryErrors} 断言不违反上面那句：它断言的是**测试
  * 宿主**没有吞掉变更事件，与工作树语义无关——host 的 `onDeliveryError` 是 best-effort，不会
@@ -22,7 +22,7 @@
  * 契约没有 teardown 钩子，于是回收落在调用点自己身上——文件级 `afterEach` 在套件内层钩子
  * 之后跑，把本条用例开过的库全部断开。
  *
- * **{@link rxDBPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
+ * **{@link aiaoRxPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
  * 建分支——US-025 把 `VersionManager` 从核心搬进了 `@aiao/rx-plugin-history`，核心上不再有
  * 这个成员。它不是被测对象，只是「新建一条分支」这个动作在今天唯一的入口；工作树的
  * `writeBranchRows` 贡献正是挂在那个动作上，缺了它 §2.2 两条用例拿到的是 `undefined`。
@@ -35,10 +35,10 @@
  * 而提交侧一条断言都用不到它。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   ConformanceNote,
   workingTreeCommitConformanceSuite,
@@ -57,7 +57,7 @@ const opened: AdapterCleanupTarget[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
-  for (const adapter of pending) await adapter.rxdb.disconnectAll();
+  for (const adapter of pending) await adapter.rx.disconnectAll();
 });
 
 afterAll(() => {
@@ -70,14 +70,14 @@ afterAll(() => {
 
 const context = {
   name: 'electron',
-  createDatabase: async (): Promise<RxDB> => {
+  createDatabase: async (): Promise<AiaoRx> => {
     const adapter = await electronAdapterFactory.createAdapter<AdapterCleanupTarget>({
       entities: [ConformanceNote],
-      plugins: [rxDBPluginHistory, rxDBPluginWorkingTree]
+      plugins: [aiaoRxPluginHistory, aiaoRxPluginWorkingTree]
     });
     opened.push(adapter);
-    await adapter.rxdb.workingTree.enable();
-    return adapter.rxdb;
+    await adapter.rx.workingTree.enable();
+    return adapter.rx;
   }
 };
 

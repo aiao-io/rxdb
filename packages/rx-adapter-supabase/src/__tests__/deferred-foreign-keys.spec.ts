@@ -4,10 +4,10 @@
  * @remarks
  * 全程 mock `client.rpc`，不连远端。服务端的三遍执行由 SQL 回归 `deferred-cycle` 覆盖，真栈由 `fk-cycle-sync.spec.ts` 覆盖。
  */
-import { compactChanges, type IRxDBChange, type RxDB } from '@aiao/rx';
+import { compactChanges, type AiaoRx, type IAiaoRxChange } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseConfigError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
 const ENTITIES = [
@@ -17,7 +17,7 @@ const ENTITIES = [
 
 function createAdapter() {
   const rpc = vi.fn();
-  const rxdb = {
+  const rx = {
     context: { userId: 'test-user', clientId: 'local-client' },
     ...syncedInstanceFields(),
     schemaManager: {
@@ -29,12 +29,12 @@ function createAdapter() {
       )
     },
     reachability: { report: vi.fn() }
-  } as unknown as RxDB;
-  const adapter = new RxDBAdapterSupabase(rxdb, { client: { rpc } as never });
+  } as unknown as AiaoRx;
+  const adapter = new AiaoRxAdapterSupabase(rx, { client: { rpc } as never });
   return { adapter, rpc };
 }
 
-const userChange: IRxDBChange = {
+const userChange: IAiaoRxChange = {
   id: 1,
   namespace: 'shop',
   entity: 'User',
@@ -47,7 +47,7 @@ const userChange: IRxDBChange = {
   createdAt: new Date('2026-01-01T00:00:00Z'),
   updatedAt: new Date('2026-01-01T00:00:00Z')
 };
-const cardChange: IRxDBChange = {
+const cardChange: IAiaoRxChange = {
   ...userChange,
   id: 2,
   entity: 'IdCard',
@@ -68,7 +68,7 @@ const applied = {
   status: 200
 };
 
-describe('RxDBAdapterSupabase 的延迟外键（US-038）', () => {
+describe('AiaoRxAdapterSupabase 的延迟外键（US-038）', () => {
   it('声明支持延迟外键', () => {
     expect(createAdapter().adapter.supportsDeferredForeignKeys).toBe(true);
   });

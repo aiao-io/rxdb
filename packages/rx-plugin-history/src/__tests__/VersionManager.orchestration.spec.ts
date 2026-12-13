@@ -7,11 +7,11 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   ENTITY_LOCAL_CREATE_EVENT,
   getEntityMetadata,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
@@ -28,7 +28,7 @@ type EventListener = (event: unknown) => void;
 const doubles = vi.hoisted(() => ({
   history: {
     instances: [] as unknown[],
-    constructed: vi.fn<(rxdb: unknown) => void>(),
+    constructed: vi.fn<(rx: unknown) => void>(),
     destroy: vi.fn<() => void>(),
     invalidateRedoStack: vi.fn<() => Promise<void>>(),
     isExecutingUndoRedo: vi.fn<() => boolean>(),
@@ -69,9 +69,9 @@ vi.mock('../HistoryManager.js', () => ({
       return doubles.history.currentUndoBranchId;
     }
 
-    constructor(rxdb: unknown) {
+    constructor(rx: unknown) {
       doubles.history.instances.push(this);
-      doubles.history.constructed(rxdb);
+      doubles.history.constructed(rx);
     }
 
     destroy(): void {
@@ -157,7 +157,7 @@ type AdapterStub = {
 
 type Harness = {
   manager: VersionManager;
-  rxdb: RxDB;
+  rx: AiaoRx;
   addEventListener: ReturnType<typeof vi.fn<(type: string, listener: EventListener) => void>>;
   removeEventListener: ReturnType<typeof vi.fn<(type: string, listener: EventListener) => void>>;
   dispatchEvent: ReturnType<typeof vi.fn<(event: { type: string }) => boolean>>;
@@ -187,10 +187,10 @@ function createHarness(): Harness {
   const remoteChangeRepository = createRepository();
   const localGetRepository = vi
     .fn<(entity: unknown) => unknown>()
-    .mockImplementation(entity => (entity === RxDBBranch ? localBranchRepository : localChangeRepository));
+    .mockImplementation(entity => (entity === AiaoRxBranch ? localBranchRepository : localChangeRepository));
   const remoteGetRepository = vi
     .fn<(entity: unknown) => unknown>()
-    .mockImplementation(entity => (entity === RxDBBranch ? remoteBranchRepository : remoteChangeRepository));
+    .mockImplementation(entity => (entity === AiaoRxBranch ? remoteBranchRepository : remoteChangeRepository));
   // 假适配器也得守契约：真适配器在动第一行之前必须 await `options.prepare`
   // （见 rx-adapter.ts › SwitchBranchOptions.prepare），不调的话 switchBranch 会当场拒绝这次切换。
   const localAdapter = {
@@ -201,7 +201,7 @@ function createHarness(): Harness {
     getRepository: remoteGetRepository,
     switchBranch: vi.fn(createSwitchBranchStub({ getRepository: remoteGetRepository }))
   };
-  const rxdb = {
+  const rx = {
     config: {
       entities: [],
       sync: {
@@ -220,12 +220,12 @@ function createHarness(): Harness {
     addEventListener,
     removeEventListener,
     dispatchEvent
-  } as unknown as RxDB;
-  const manager = new VersionManager(rxdb);
+  } as unknown as AiaoRx;
+  const manager = new VersionManager(rx);
 
   return {
     manager,
-    rxdb,
+    rx,
     addEventListener,
     removeEventListener,
     dispatchEvent,
@@ -274,7 +274,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
     harness.manager.init();
 
-    expect(doubles.history.constructed).toHaveBeenCalledWith(harness.rxdb);
+    expect(doubles.history.constructed).toHaveBeenCalledWith(harness.rx);
     expect(harness.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
 
     const localListener = getLocalCreateListener(harness.addEventListener);
@@ -437,15 +437,15 @@ describe('VersionManager 对协作模块的编排契约', () => {
       adapter: harness.remoteAdapter
     });
 
-    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(1, RxDBBranch);
-    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(2, RxDBChange);
-    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(1, RxDBBranch);
-    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(2, RxDBChange);
+    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(1, AiaoRxBranch);
+    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(2, AiaoRxChange);
+    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(1, AiaoRxBranch);
+    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(2, AiaoRxChange);
   });
 
   it('switches branches through production orchestration and rolls back failures', async () => {
     const harness = createHarness();
-    const currentBranch = Object.assign(Object.create(RxDBBranch.prototype) as InstanceType<typeof RxDBBranch>, {
+    const currentBranch = Object.assign(Object.create(AiaoRxBranch.prototype) as InstanceType<typeof AiaoRxBranch>, {
       id: 'main',
       activated: true
     });
@@ -495,7 +495,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
   it.each(['tableSet', 'branch'] as const)('计算增量期间 %s 改变时，拒绝旧计划', async changed => {
     const harness = createHarness();
-    const currentBranch = { id: 'main' } as RxDBBranch;
+    const currentBranch = { id: 'main' } as AiaoRxBranch;
     vi.spyOn(harness.manager, 'getCurrentBranch').mockResolvedValue(currentBranch);
     harness.localBranchRepository.find.mockResolvedValue([currentBranch]);
     const entered = Promise.withResolvers<void>();
@@ -508,7 +508,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
     const switching = harness.manager.switchBranch('target');
     await entered.promise;
     const tableSet = changed === 'tableSet' ? WorktreeTableSet.of('wt_planned', []) : WorktreeTableSet.MAIN;
-    Object.assign(harness.rxdb, { worktreeTableSet: tableSet });
+    Object.assign(harness.rx, { worktreeTableSet: tableSet });
     if (changed === 'branch') harness.localBranchRepository.find.mockResolvedValue([{ id: 'other' }]);
     let applied = false;
     harness.localAdapter.switchBranch.mockImplementationOnce(async ({ prepare }) => {
@@ -527,7 +527,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
   it('skips switching when the requested branch is already active', async () => {
     const harness = createHarness();
-    const currentBranch = Object.assign(Object.create(RxDBBranch.prototype) as InstanceType<typeof RxDBBranch>, {
+    const currentBranch = Object.assign(Object.create(AiaoRxBranch.prototype) as InstanceType<typeof AiaoRxBranch>, {
       id: 'main',
       activated: true
     });
@@ -542,7 +542,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
   it('commits merge results, preserves history for no-op merges, and rolls back errors', async () => {
     const harness = createHarness();
-    const currentBranch = Object.assign(Object.create(RxDBBranch.prototype) as InstanceType<typeof RxDBBranch>, {
+    const currentBranch = Object.assign(Object.create(AiaoRxBranch.prototype) as InstanceType<typeof AiaoRxBranch>, {
       id: 'main',
       activated: true
     });
@@ -586,7 +586,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
   it('rejects merge when the active branch lookup yields no branch', async () => {
     const { manager } = createHarness();
     vi.spyOn(manager, 'getCurrentBranch').mockImplementation(
-      async () => undefined as unknown as InstanceType<typeof RxDBBranch>
+      async () => undefined as unknown as InstanceType<typeof AiaoRxBranch>
     );
 
     await expect(manager.mergeBranch('feature')).rejects.toThrow('No active branch found');
@@ -595,7 +595,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
 
   it('compares and previews over the local repositories, with no events and no history reset', async () => {
     const harness = createHarness();
-    const currentBranch = Object.assign(Object.create(RxDBBranch.prototype) as InstanceType<typeof RxDBBranch>, {
+    const currentBranch = Object.assign(Object.create(AiaoRxBranch.prototype) as InstanceType<typeof AiaoRxBranch>, {
       id: 'main',
       activated: true
     });
@@ -634,14 +634,14 @@ describe('VersionManager 对协作模块的编排契约', () => {
     const member = getEntityMetadata(User);
     // Post 记日志、不是这套影子表的成员，与 QueryCache 同步的实体同一种处境
     const outside = getEntityMetadata(Post);
-    Object.assign(harness.rxdb, {
+    Object.assign(harness.rx, {
       worktreeTableSet: WorktreeTableSet.of('wt_compare', [User]),
       schemaManager: {
         getEntityMetadata: (entity: string, namespace: string) =>
           [member, outside].find(metadata => metadata.name === entity && metadata.namespace === namespace)
       }
     });
-    vi.spyOn(harness.manager, 'getCurrentBranch').mockResolvedValue({ id: 'held' } as RxDBBranch);
+    vi.spyOn(harness.manager, 'getCurrentBranch').mockResolvedValue({ id: 'held' } as AiaoRxBranch);
 
     await harness.manager.compareBranches('main', 'feature');
     await harness.manager.previewMerge('feature');
@@ -665,7 +665,7 @@ describe('VersionManager 对协作模块的编排契约', () => {
   it('rejects preview when the active branch lookup yields no branch', async () => {
     const { manager } = createHarness();
     vi.spyOn(manager, 'getCurrentBranch').mockImplementation(
-      async () => undefined as unknown as InstanceType<typeof RxDBBranch>
+      async () => undefined as unknown as InstanceType<typeof AiaoRxBranch>
     );
 
     await expect(manager.previewMerge('feature')).rejects.toThrow('No active branch found');

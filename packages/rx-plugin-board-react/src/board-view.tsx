@@ -15,8 +15,8 @@ import { useBoardViewModel } from './view/use-board-view-model.js';
 
 /** {@link BoardView} 的属性。 */
 export interface BoardViewProps {
-  /** 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）。 */
-  readonly rxdb: Parameters<typeof useBoard>[0];
+  /** 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件）。 */
+  readonly rx: Parameters<typeof useBoard>[0];
   /** 备份导出回调（US-537 编排由宿主接线；缺省展示占位提示）。Angular 绑定的同一输入名为 `exportBackup`。 */
   readonly onExportBackup?: () => void | Promise<void>;
 }
@@ -104,8 +104,8 @@ function BoardToast({ vm }: { readonly vm: BoardViewModel }): ReactNode {
  * 产物不自动注入，消费端在入口引入该子路径），
  * DOM 契约（类名 + data-testid）与 Angular / Vue 绑定同构。
  */
-export function BoardView({ rxdb, onExportBackup }: BoardViewProps): ReactNode {
-  const vm = useBoardViewModel(rxdb, onExportBackup);
+export function BoardView({ rx, onExportBackup }: BoardViewProps): ReactNode {
+  const vm = useBoardViewModel(rx, onExportBackup);
   const { core, drag, popover, detail, dialog } = vm;
   const { board } = core;
   return (

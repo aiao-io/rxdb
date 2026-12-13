@@ -78,7 +78,7 @@ describe('mapWaSqliteBackendToProviders', () => {
     const opfs = mapWaSqliteBackendToProviders('OPFSCoopSyncVFS', 'browser');
     const idb = mapWaSqliteBackendToProviders('IDBBatchAtomicVFS', 'browser');
 
-    // 两个后端的 database 都是 rxdb：操作与限额必须一致。
+    // 两个后端的 database 都是 rx：操作与限额必须一致。
     expect(opfs.database.operations).toEqual(idb.database.operations);
     expect(opfs.database.limits).toEqual(idb.database.limits);
 

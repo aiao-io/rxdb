@@ -111,7 +111,7 @@ describe('SettingsPage', () => {
 
   it('collects partial clear failures without reloading', async () => {
     hostAccess.respondWith({
-      rxdb: { success: false, error: 'rxdb failed' },
+      rx: { success: false, error: 'rxdb failed' },
       opfs: { success: false, error: 'opfs failed' },
       indexedDB: { success: false, error: 'idb failed' },
       localStorage: { success: false, error: 'storage failed' }
@@ -128,7 +128,7 @@ describe('SettingsPage', () => {
 
   it('reloads only after all critical stores clear successfully', async () => {
     hostAccess.respondWith({
-      rxdb: { success: true },
+      rx: { success: true },
       opfs: { success: true },
       indexedDB: { success: true },
       localStorage: { success: true }

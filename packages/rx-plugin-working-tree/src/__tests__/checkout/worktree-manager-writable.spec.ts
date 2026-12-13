@@ -1,20 +1,26 @@
 /**
- * @fileoverview `rxdb.workingTree.checkouts` 的可写检出位（US-314 B1.5）：一笔主库事务的编排、认领与回收。
+ * @fileoverview `rx.workingTree.checkouts` 的可写检出位（US-314 B1.5）：一笔主库事务的编排、认领与回收。
  *
  * @remarks
  * 建表集、播种与挂载换成替身，这里只验编排：持有分支与建表集在同一笔事务里、失败不留登记行也不占锁、
  * 认领握着锁、挂在它上面时先挂回主检出位、回收不靠快照库。真后端上的语义由 `worktreeConformanceSuite` 验。
  */
 
-import type { EntityType, IRxDBChange, LocalRxDBAdapter, RxDB as RxDBInstance, TransactionExecutor } from '@aiao/rx';
+import type {
+  AiaoRx as AiaoRxInstance,
+  EntityType,
+  IAiaoRxChange,
+  LocalAiaoRxAdapter,
+  TransactionExecutor
+} from '@aiao/rx';
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
   Entity,
   EntityBase,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getRxDBChangeKey,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
   SyncType,
   uuid,
   WorktreeBranchHeldError,
@@ -27,7 +33,7 @@ import { holdWorktreeLock, worktreeLockName } from '../../checkout/worktree-lock
 import { WorktreeManager, type WorktreeTransactionRunner } from '../../checkout/worktree-manager.js';
 import { tableSetSuffixOf } from '../../checkout/worktree-writable.js';
 import { Worktree } from '../../checkout/worktree.entity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { classifyBranchMaterialization } from '../../working-tree/branch-materialization.js';
 import { assertSwitchTargetIntact } from '../../working-tree/switch-branch-options.js';
 import { WorkingTreeActivationState } from '../../working-tree/working-tree-activation-state.entity.js';
@@ -57,7 +63,7 @@ type Row = Record<string, unknown>;
 const matches = (row: Row, where: { rules: { field: string; value: unknown }[] }): boolean =>
   where.rules.every(rule => row[rule.field] === rule.value);
 
-const databases: RxDBInstance[] = [];
+const databases: AiaoRxInstance[] = [];
 let rows: Worktree[];
 /** 每套表的激活态行（US-314 B2.2）：与登记行分开收 */
 let activations: WorkingTreeActivationState[];
@@ -65,18 +71,18 @@ let branches: Row[];
 let createWorktreeTableSet: ReturnType<typeof vi.fn>;
 let dropWorktreeTableSet: ReturnType<typeof vi.fn>;
 let runEnabled: WorktreeTransactionRunner;
-let main: RxDBInstance;
+let main: AiaoRxInstance;
 let mounted: WorktreeTableSet;
 
 /** 主实例：装了工作树插件，不连接；换挂换成记下挂了哪一套 */
-const createMain = (): RxDBInstance => {
-  const database = new RxDB({
+const createMain = (): AiaoRxInstance => {
+  const database = new AiaoRx({
     dbName: `checkout-writable-${Math.random().toString(36).slice(2)}`,
     entities: [WritableNote],
     sync: { local: { adapter: 'mock' }, type: SyncType.None }
   });
   database.adapter('mock', db => createMockAdapter(db));
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   databases.push(database);
   vi.spyOn(database, 'worktreeTableSet', 'get').mockImplementation(() => mounted);
@@ -88,7 +94,7 @@ const createMain = (): RxDBInstance => {
 
 const noteKey = (id: string): string => {
   const { namespace, name } = getEntityMetadata(WritableNote);
-  return getRxDBChangeKey({ namespace, entity: name, entityId: id } as IRxDBChange);
+  return getAiaoRxChangeKey({ namespace, entity: name, entityId: id } as IAiaoRxChange);
 };
 
 beforeEach(() => {
@@ -108,13 +114,13 @@ beforeEach(() => {
       return entities;
     }),
     getRepository: (EntityClass: EntityType) => {
-      if (EntityClass === RxDBBranch) {
+      if (EntityClass === AiaoRxBranch) {
         return {
           find: async ({ where }: { where: never }) => branches.filter(row => matches(row, where)),
           update: async (row: Row, patch: Row) => Object.assign(row, patch)
         };
       }
-      if (EntityClass === RxDBChange) return { find: async () => [] };
+      if (EntityClass === AiaoRxChange) return { find: async () => [] };
       if (EntityClass === WorkingTreeActivationState) {
         return {
           find: async ({ where }: { where: never }) => activations.filter(row => matches(row as unknown as Row, where)),
@@ -136,19 +142,19 @@ beforeEach(() => {
   } as unknown as TransactionExecutor;
   createWorktreeTableSet = vi.fn(async () => undefined);
   dropWorktreeTableSet = vi.fn(async () => undefined);
-  const adapter = { name: 'mock', createWorktreeTableSet, dropWorktreeTableSet } as unknown as LocalRxDBAdapter;
+  const adapter = { name: 'mock', createWorktreeTableSet, dropWorktreeTableSet } as unknown as LocalAiaoRxAdapter;
   runEnabled = run => run(executor, adapter);
   main = createMain();
   vi.mocked(classifyBranchMaterialization).mockResolvedValue({ kind: 'materialized', ref: {} as never });
   vi.mocked(assertSwitchTargetIntact).mockResolvedValue(undefined);
   vi.mocked(get_branch_max_change).mockImplementation(async (_repository, branchId) =>
-    branchId === 'main' ? ({ id: 4 } as RxDBChange) : ({ id: 9 } as RxDBChange)
+    branchId === 'main' ? ({ id: 4 } as AiaoRxChange) : ({ id: 9 } as AiaoRxChange)
   );
   vi.mocked(compute_switch_branch_actions).mockResolvedValue({
     inserts: new Map([
       [noteKey('n1'), { patch: { id: 'n1' }, inversePatch: null }],
       [
-        getRxDBChangeKey({ namespace: 'rxdb', entity: 'RxDBBranch', entityId: 'x' } as IRxDBChange),
+        getAiaoRxChangeKey({ namespace: 'rxdb', entity: 'RxDBBranch', entityId: 'x' } as IAiaoRxChange),
         { patch: {}, inversePatch: null }
       ]
     ]),
@@ -167,7 +173,7 @@ const managerOf = (configured = false): WorktreeManager =>
   new WorktreeManager(
     main,
     run => runEnabled(run),
-    configured ? { adapter: () => ({}) as LocalRxDBAdapter } : undefined
+    configured ? { adapter: () => ({}) as LocalAiaoRxAdapter } : undefined
   );
 
 /** 锁此刻有没有人握着：试拿一次，拿到就马上还 */
@@ -251,7 +257,7 @@ describe('WorktreeManager.add', () => {
   });
 
   it('适配器建不了表集：unsupported_adapter', async () => {
-    const bare = { name: 'bare' } as unknown as LocalRxDBAdapter;
+    const bare = { name: 'bare' } as unknown as LocalAiaoRxAdapter;
     const executor = await new Promise<TransactionExecutor>(resolve => void runEnabled(async e => resolve(e)));
     runEnabled = run => run(executor, bare);
 
@@ -439,14 +445,14 @@ describe('WorktreeManager.prune：可写检出位', () => {
 
 describe('销毁时收尾可写检出位', () => {
   it('停止时也中止仍在等待本地适配器的命令', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `pending-checkout-${uuid()}`,
       entities: [WritableNote],
       multiInstance: false,
       sync: { local: { adapter: 'mock' }, type: SyncType.None }
     });
     database.adapter('mock', db => createMockAdapter(db));
-    database.use(rxDBPluginWorkingTree);
+    database.use(aiaoRxPluginWorkingTree);
     databases.push(database);
     let settled = false;
     const adding = database.workingTree.checkouts.add('feature').catch(() => {

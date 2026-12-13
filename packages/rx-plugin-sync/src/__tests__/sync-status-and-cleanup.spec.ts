@@ -1,16 +1,16 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   type EntityMetadata,
   type EntityType,
+  getAiaoRxEntityIdentityKey,
   getEntityMetadata,
-  getRxDBEntityIdentityKey,
   type OperatorName,
   type Rule,
   type RuleGroup,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SwitchVersionActions,
   type SyncOptions,
   SyncType
@@ -67,7 +67,7 @@ interface RemoteCount {
 
 interface StatusHarnessOptions {
   entities: EntityType[];
-  syncRecords?: ReadonlyMap<string, RxDBSync>;
+  syncRecords?: ReadonlyMap<string, AiaoRxSync>;
   changeCounts?: ReadonlyMap<string, number>;
   remoteCounts?: ReadonlyMap<string, RemoteCount>;
   remoteConfigured?: boolean;
@@ -76,7 +76,7 @@ interface StatusHarnessOptions {
   syncOverrides?: SyncOverridePairs;
 }
 
-type SyncFind = (options: QueryOptions) => Promise<RxDBSync[]>;
+type SyncFind = (options: QueryOptions) => Promise<AiaoRxSync[]>;
 /** 待推数按记录数分两次数：外层是「那批待推变更 AND transactionId 条件」，分组计数带 `groupBy` */
 interface ChangeCountOptions {
   where: { combinator: 'and'; rules: [NonNullable<QueryOptions['where']>, unknown] };
@@ -86,7 +86,7 @@ interface ChangeCountOptions {
 type ChangeCount = (options: ChangeCountOptions) => Promise<number>;
 type GetChangeCount = (sinceId: number, repositoryFilter?: string[], branchId?: string) => Promise<RemoteCount>;
 
-/** 实例覆盖：`[实体, 生效配置]`，以元数据为键传入，与 `RxDB` 构造时 `snapshotSyncOverrides` 产出的索引同口径 */
+/** 实例覆盖：`[实体, 生效配置]`，以元数据为键传入，与 `AiaoRx` 构造时 `snapshotSyncOverrides` 产出的索引同口径 */
 type SyncOverridePairs = ReadonlyArray<readonly [EntityType, SyncOptions]>;
 
 const createResolver = (sync: SyncOptions | undefined, overrides: SyncOverridePairs = []) =>
@@ -106,8 +106,8 @@ function createEntityType(name: string, sync?: SyncOptions, namespace = 'public'
   return CoverageEntity as EntityType;
 }
 
-function createSyncRecord(entity: string, branchId: string, overrides: Partial<RxDBSync> = {}): RxDBSync {
-  return Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, {
+function createSyncRecord(entity: string, branchId: string, overrides: Partial<AiaoRxSync> = {}): AiaoRxSync {
+  return Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, {
     id: `public:${entity}:${branchId}`,
     namespace: 'public',
     entity,
@@ -156,12 +156,12 @@ function createStatusHarness(options: StatusHarnessOptions) {
   // `find` 答待拉数里「本库推上去的远端 id」（US-233）：这些用例没有推过
   const changeRepository = { count: changeCount, find: vi.fn(async () => []) };
   // 远端计数覆盖整条祖先链，`getAncestorBranchIds` 会沿 parentId 上溯；本文件的分支都挂在 main 下
-  const branchFind = vi.fn(async (): Promise<RxDBBranch[]> => [{ id: branchId, parentId: 'main' } as RxDBBranch]);
+  const branchFind = vi.fn(async (): Promise<AiaoRxBranch[]> => [{ id: branchId, parentId: 'main' } as AiaoRxBranch]);
   const branchRepository = { find: branchFind };
   const getRepository = vi.fn((EntityClass: unknown) => {
-    if (EntityClass === RxDBSync) return syncRepository;
-    if (EntityClass === RxDBChange) return changeRepository;
-    if (EntityClass === RxDBBranch) return branchRepository;
+    if (EntityClass === AiaoRxSync) return syncRepository;
+    if (EntityClass === AiaoRxChange) return changeRepository;
+    if (EntityClass === AiaoRxBranch) return branchRepository;
     throw new Error('Unexpected repository request');
   });
   const localAdapter = { getRepository };
@@ -184,19 +184,19 @@ function createStatusHarness(options: StatusHarnessOptions) {
   const getCurrentBranch = vi.fn(async () => ({ id: branchId }));
   const getLocalRepositories = vi.fn(async () => ({ adapter: localAdapter }));
   const getRemoteRepositories = vi.fn(async () => ({ adapter: remoteAdapter }));
-  const rxdb = {
+  const rx = {
     entitySync: createResolver(options.globalSync, options.syncOverrides),
     config: {
       entities: options.entities,
       sync: options.globalSync
     },
     syncManager: {
-      rxdb: noIdentityDeclared,
+      rx: noIdentityDeclared,
       getCurrentBranch,
       getLocalRepositories,
       getRemoteRepositories
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   return {
     changeCount,
@@ -204,7 +204,7 @@ function createStatusHarness(options: StatusHarnessOptions) {
     getCurrentBranch,
     getLocalRepositories,
     getRemoteRepositories,
-    rxdb,
+    rx,
     syncFind
   };
 }
@@ -237,9 +237,9 @@ function createCleanupHarness(options: CleanupHarnessOptions = {}) {
   const entities = options.entities ?? [createEntityType('Other', LOCAL_SYNC), Entity];
   const find = vi.fn<CleanupFind>(async () => options.records ?? []);
   const repository = { find };
-  // cleanup 会另查 RxDBChange 以确认候选没有未推送变更；本套用例不构造未推送记录
+  // cleanup 会另查 AiaoRxChange 以确认候选没有未推送变更；本套用例不构造未推送记录
   const changeRepository = { find: vi.fn(async () => []) };
-  const getRepository = vi.fn((EntityType: unknown) => (EntityType === RxDBChange ? changeRepository : repository));
+  const getRepository = vi.fn((EntityType: unknown) => (EntityType === AiaoRxChange ? changeRepository : repository));
   const mergeChanges = vi.fn<MergeChanges>(async () => undefined);
   // 复核 + 保护性检查 + 删除必须同事务，harness 需提供 transaction
   // C2：事务回调收到 executor；替身把 getRepository / mergeChanges 转发回本 mock 适配器
@@ -249,7 +249,7 @@ function createCleanupHarness(options: CleanupHarnessOptions = {}) {
   const adapter = { getRepository, mergeChanges, transaction };
   const getLocalRepositories = vi.fn(async () => ({ adapter }));
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createResolver(undefined, options.override ? [[Entity, options.override]] : []),
       config: {
         entities,
@@ -316,7 +316,7 @@ describe('仓库同步状态查询', () => {
     const noneEntity = createEntityType('AuditLog', NONE_SYNC);
     const lastPushedAt = new Date('2026-06-01T01:00:00.000Z');
     const lastPulledAt = new Date('2026-06-02T02:00:00.000Z');
-    const syncRecords = new Map<string, RxDBSync>([
+    const syncRecords = new Map<string, AiaoRxSync>([
       [
         `public:FilteredOrder:${branchId}`,
         createSyncRecord('FilteredOrder', branchId, {
@@ -356,7 +356,7 @@ describe('仓库同步状态查询', () => {
       syncRecords
     });
 
-    const statuses = await getAllRepositorySyncStatus(harness.rxdb);
+    const statuses = await getAllRepositorySyncStatus(harness.rx);
 
     expect(statuses).toEqual([
       {
@@ -427,14 +427,14 @@ describe('仓库同步状态查询', () => {
       ])
     );
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'FilteredOrder')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'FilteredOrder')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'FilteredOrder' },
       remoteLatestChangeId: 9,
       localLastPullRemoteChangeId: 9,
       pendingCount: 0,
       hasUpdates: false
     });
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'RemoteFeed')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'RemoteFeed')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'RemoteFeed' },
       remoteLatestChangeId: 3,
       localLastPullRemoteChangeId: null,
@@ -442,7 +442,7 @@ describe('仓库同步状态查询', () => {
       hasUpdates: true
     });
 
-    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rxdb, { syncType: [] }))).toEqual([
+    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rx, { syncType: [] }))).toEqual([
       'FilteredOrder',
       'RemoteFeed',
       'LocalDraft',
@@ -450,7 +450,7 @@ describe('仓库同步状态查询', () => {
     ]);
     expect(
       repositoryNames(
-        await getAllRepositorySyncStatus(harness.rxdb, {
+        await getAllRepositorySyncStatus(harness.rx, {
           syncType: ['filter', 'remote'],
           enabled: true,
           hasPendingChanges: true
@@ -459,41 +459,41 @@ describe('仓库同步状态查询', () => {
     ).toEqual(['FilteredOrder', 'RemoteFeed']);
     expect(
       repositoryNames(
-        await getAllRepositorySyncStatus(harness.rxdb, {
+        await getAllRepositorySyncStatus(harness.rx, {
           enabled: false,
           hasPendingChanges: false
         })
       )
     ).toEqual(['LocalDraft', 'AuditLog']);
-    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rxdb, { hasPendingChanges: true }))).toEqual([
+    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rx, { hasPendingChanges: true }))).toEqual([
       'FilteredOrder',
       'RemoteFeed'
     ]);
-    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rxdb, { hasPendingChanges: false }))).toEqual([
+    expect(repositoryNames(await getAllRepositorySyncStatus(harness.rx, { hasPendingChanges: false }))).toEqual([
       'LocalDraft',
       'AuditLog'
     ]);
-    await expect(getAllRepositorySyncStatus(harness.rxdb, { syncType: ['full'] })).resolves.toEqual([]);
+    await expect(getAllRepositorySyncStatus(harness.rx, { syncType: ['full'] })).resolves.toEqual([]);
   });
 
   it('covers empty, local-only, missing-entity, and remote failure boundaries', async () => {
     const emptyHarness = createStatusHarness({ entities: [] });
-    await expect(getAllRepositorySyncStatus(emptyHarness.rxdb)).resolves.toEqual([]);
+    await expect(getAllRepositorySyncStatus(emptyHarness.rx)).resolves.toEqual([]);
 
     const otherNamespace = createEntityType('Wanted', FULL_SYNC, 'private');
     const otherEntity = createEntityType('Other', FULL_SYNC);
     const missingHarness = createStatusHarness({ entities: [otherNamespace, otherEntity] });
-    await expect(getRepositorySyncStatus(missingHarness.rxdb, 'public', 'Wanted')).rejects.toThrow(
+    await expect(getRepositorySyncStatus(missingHarness.rx, 'public', 'Wanted')).rejects.toThrow(
       'Entity not found: public.Wanted'
     );
-    await expect(checkRepositoryUpdates(missingHarness.rxdb, 'public', 'Wanted')).rejects.toThrow(
+    await expect(checkRepositoryUpdates(missingHarness.rx, 'public', 'Wanted')).rejects.toThrow(
       'Entity not found: public.Wanted'
     );
     expect(missingHarness.getCurrentBranch).not.toHaveBeenCalled();
 
     const localEntity = createEntityType('DeviceDraft', LOCAL_SYNC);
     const localHarness = createStatusHarness({ entities: [localEntity] });
-    await expect(checkRepositoryUpdates(localHarness.rxdb, 'public', 'DeviceDraft')).resolves.toEqual({
+    await expect(checkRepositoryUpdates(localHarness.rx, 'public', 'DeviceDraft')).resolves.toEqual({
       repository: { namespace: 'public', entity: 'DeviceDraft' },
       remoteLatestChangeId: 0,
       localLastPullRemoteChangeId: null,
@@ -511,11 +511,11 @@ describe('仓库同步状态查询', () => {
       entities: [filterEntity],
       remoteConfigured: false
     });
-    await expect(checkRepositoryUpdates(unavailableHarness.rxdb, 'public', 'UnavailableRemote')).rejects.toThrow(
+    await expect(checkRepositoryUpdates(unavailableHarness.rx, 'public', 'UnavailableRemote')).rejects.toThrow(
       'Remote adapter not configured'
     );
 
-    await expect(getRepositorySyncStatus(unavailableHarness.rxdb, 'public', 'UnavailableRemote')).rejects.toThrow(
+    await expect(getRepositorySyncStatus(unavailableHarness.rx, 'public', 'UnavailableRemote')).rejects.toThrow(
       'Remote adapter not configured'
     );
   });
@@ -529,7 +529,7 @@ describe('仓库同步状态查询', () => {
       remoteCounts: new Map([['public:InheritedSync', { count: 1, latestChangeId: 4 }]])
     });
 
-    await expect(getRepositorySyncStatus(harness.rxdb, 'public', 'InheritedSync')).resolves.toMatchObject({
+    await expect(getRepositorySyncStatus(harness.rx, 'public', 'InheritedSync')).resolves.toMatchObject({
       syncType: 'full',
       enabled: true,
       lastPushedChangeId: null,
@@ -554,7 +554,7 @@ describe('US-026 AC#10：状态统计与清理认实例覆盖后的生效策略'
       syncOverrides: [[Overridden, FULL_SYNC]]
     });
 
-    await expect(getRepositorySyncStatus(harness.rxdb, 'public', 'Overridden')).resolves.toMatchObject({
+    await expect(getRepositorySyncStatus(harness.rx, 'public', 'Overridden')).resolves.toMatchObject({
       syncType: 'full',
       pullableCount: 2
     });
@@ -565,7 +565,7 @@ describe('US-026 AC#10：状态统计与清理认实例覆盖后的生效策略'
     const Overridden = createEntityType('Overridden', FULL_SYNC);
     const harness = createStatusHarness({ entities: [Overridden], syncOverrides: [[Overridden, LOCAL_SYNC]] });
 
-    await expect(checkRepositoryUpdates(harness.rxdb, 'public', 'Overridden')).resolves.toMatchObject({
+    await expect(checkRepositoryUpdates(harness.rx, 'public', 'Overridden')).resolves.toMatchObject({
       hasUpdates: false,
       pendingCount: 0
     });
@@ -663,8 +663,8 @@ describe('过期记录清理', () => {
     expect(harness.mergeChanges).toHaveBeenCalledTimes(1);
     const [actions, localChanges, disableTriggers] = harness.mergeChanges.mock.calls[0];
     expect([...actions.deletes]).toEqual([
-      [`public:Order:${getRxDBEntityIdentityKey('expired-1')}`, { patch: null, inversePatch: null }],
-      [`public:Order:${getRxDBEntityIdentityKey('expired-2')}`, { patch: null, inversePatch: null }]
+      [`public:Order:${getAiaoRxEntityIdentityKey('expired-1')}`, { patch: null, inversePatch: null }],
+      [`public:Order:${getAiaoRxEntityIdentityKey('expired-2')}`, { patch: null, inversePatch: null }]
     ]);
     expect(actions.updates.size).toBe(0);
     expect(actions.inserts.size).toBe(0);

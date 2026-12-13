@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
+import { reorderTargetForDrop, type AiaoRxEntityId, type ReorderTarget } from '@aiao/rx';
 
 /** 落点相对目标行的位置：上方、下方、拖进。 */
 export type TreeDropPosition = 'before' | 'after' | 'into';
@@ -93,8 +93,8 @@ export function treeDropPosition(
 }
 
 interface TreeNodeRef {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /**
@@ -107,7 +107,7 @@ interface TreeNodeRef {
  * @param items - 含目标祖先链的节点集合
  */
 export function isTargetInMovedSubtree(
-  movedId: RxDBEntityId,
+  movedId: AiaoRxEntityId,
   target: TreeNodeRef,
   items: readonly TreeNodeRef[]
 ): boolean {

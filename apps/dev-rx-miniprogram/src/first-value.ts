@@ -1,7 +1,7 @@
 /**
  * @fileoverview 取 observable 的第一个值，代替 rxjs 的 `firstValueFrom`。
  *
- * 页面静态引用的模块不能 import rxjs：支付宝构建要求 RxDB 栈（含 rxjs）只经动态 `import()` 可达
+ * 页面静态引用的模块不能 import rxjs：支付宝构建要求 AiaoRx 栈（含 rxjs）只经动态 `import()` 可达
  * （`config/lazy-chunk-vite-plugin.ts`），这里只按结构约束 observable。
  */
 
@@ -10,7 +10,7 @@ export interface SubscriptionLike {
   unsubscribe(): void;
 }
 
-/** observable 的最小结构，RxDB 查询返回的 `Observable` 满足它。 */
+/** observable 的最小结构，AiaoRx 查询返回的 `Observable` 满足它。 */
 export interface ObservableLike<T> {
   subscribe(observer: { next(value: T): void; error(reason: unknown): void; complete(): void }): SubscriptionLike;
 }

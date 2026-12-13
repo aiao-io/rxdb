@@ -11,19 +11,19 @@
 import { describe, expect, it } from 'vitest';
 import packageJson from '../../package.json';
 import {
+  AiaoRxAdapterDesktopError,
+  assertDesktopSqliteStorage,
+  assertValidDesktopDatabaseName,
   DEFAULT_DATABASE_SUFFIX,
   DESKTOP_HOST_PROTOCOL_VERSION,
   DESKTOP_HOST_TRANSPORT_KEY,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
   DesktopSqliteClient,
-  RxDBAdapterDesktopError,
-  assertDesktopSqliteStorage,
-  assertValidDesktopDatabaseName,
+  isAiaoRxAdapterDesktopErrorCode,
   isDesktopHostFileRequestKind,
   isDesktopPgliteDirectoryStorage,
   isDesktopPgliteRequestKind,
   isDesktopSqliteFileStorage,
-  isRxDBAdapterDesktopErrorCode,
   parseDesktopHostRequest,
   parseDesktopPgliteRequest,
   resolveDesktopHostTransport,
@@ -39,7 +39,7 @@ const DESKTOP_ONLY_VALUE_EXPORTS = [
   'DESKTOP_HOST_TRANSPORT_KEY',
   'DESKTOP_PGLITE_PROTOCOL_VERSION',
   'DesktopSqliteClient',
-  'RxDBAdapterDesktopError',
+  'AiaoRxAdapterDesktopError',
   'assertDesktopSqliteStorage',
   'assertValidDesktopDatabaseName',
   'parseDesktopHostRequest',
@@ -92,8 +92,8 @@ describe('desktop-host subpath', () => {
     // 存储联合与错误类型
     expect(isDesktopSqliteFileStorage({ engine: 'sqlite', databaseName: 'a.sqlite3' })).toBe(true);
     expect(isDesktopPgliteDirectoryStorage({ engine: 'pglite', dataDirectoryName: 'pgdata' })).toBe(true);
-    expect(isRxDBAdapterDesktopErrorCode('protocol_violation')).toBe(true);
-    expect(new RxDBAdapterDesktopError('open_failed', 'boom').code).toBe('open_failed');
+    expect(isAiaoRxAdapterDesktopErrorCode('protocol_violation')).toBe(true);
+    expect(new AiaoRxAdapterDesktopError('open_failed', 'boom').code).toBe('open_failed');
   });
 
   it('re-exports the checks as live bindings rather than copies', () => {

@@ -1,14 +1,14 @@
-import { EntityType, RxDB, RxDBOptions, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, AiaoRxOptions, EntityType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
 import { i18nEntities } from '@aiao/rx-i18n';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
 import { SqliteGraphRepository } from '@aiao/rx-plugin-graph/sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
@@ -24,7 +24,7 @@ export const DEMO_ENTITIES: readonly EntityType[] = [...ENTITIES, ...shop_entiti
 /** demo 搜索插件配置。 */
 export const SEARCH_PLUGIN_CONFIG = { debounce: 300, pageSize: 20, snippetLength: 64 } as const;
 
-/** demo 的 RxDB adapter 名。 */
+/** demo 的 AiaoRx adapter 名。 */
 export const DEMO_ADAPTER_NAME = 'sqlite-wasm' as const;
 
 /**
@@ -39,13 +39,13 @@ export function getSqliteWasmUrl(baseHref: string, vfs: 'opfs' | 'idb'): string 
 }
 
 /**
- * demo 的 RxDB 构造参数。
+ * demo 的 AiaoRx 构造参数。
  *
- * @param dbName - 原始库名（RxDB 自己追加 `@<后缀>`）
+ * @param dbName - 原始库名（AiaoRx 自己追加 `@<后缀>`）
  * @param entities - 实体列表；同一页面里的第二个实例要传克隆的实体类
  * @returns 构造参数
  */
-export function demoRxDBOptions(dbName: string, entities: readonly EntityType[] = DEMO_ENTITIES): RxDBOptions {
+export function demoAiaoRxOptions(dbName: string, entities: readonly EntityType[] = DEMO_ENTITIES): AiaoRxOptions {
   return {
     dbName,
     context: { userId: 'userId' },
@@ -60,33 +60,32 @@ export function demoRxDBOptions(dbName: string, entities: readonly EntityType[] 
 }
 
 /**
- * 给 demo 的 RxDB 实例装上插件链与 `sqlite-wasm` adapter。
+ * 给 demo 的 AiaoRx 实例装上插件链与 `sqlite-wasm` adapter。
  *
- * @param rxdb - 尚未 `init()` 的实例
+ * @param rx - 尚未 `init()` 的实例
  * @param createOptions - adapter 首次被取用时调用，返回存储参数（graph 仓库由这里注入）
  * @returns 同一个实例
  */
-export function useDemoPlugins(rxdb: RxDB, createOptions: () => Promise<SqliteOptions>): RxDB {
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginStorage)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginWorkspace)
+export function useDemoPlugins(rx: AiaoRx, createOptions: () => Promise<SqliteOptions>): AiaoRx {
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginStorage)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginWorkspace)
     // 只装不手动启用：`workingTree.enable()` 是数据库级的一次性开关（v1 无 `disable()`），
     // 按在这里等于替所有 demo 页做了这个决定。空库由启动时的 `enableIfEmpty()` 自动启用
     // （见 setup 里 `rxdb.init()` 之后那一行）；有内容的库保持未启用，启用走 /working-tree 面板的显式点击。
-    .use(rxDBPluginWorkingTree)
+    .use(aiaoRxPluginWorkingTree)
     .adapter(
       DEMO_ADAPTER_NAME,
       async db =>
-        new RxDBAdapterSqlite(
+        new AiaoRxAdapterSqlite(
           db,
           withSqliteWasmRepository(await createOptions(), GRAPH_REPOSITORY_NAME, SqliteGraphRepository)
         )
     );
-  rxdb.use(rxDBPluginSearch, SEARCH_PLUGIN_CONFIG);
-  return rxdb;
+  rx.use(aiaoRxPluginSearch, SEARCH_PLUGIN_CONFIG);
+  return rx;
 }
 
 /**
@@ -100,10 +99,10 @@ export function mainThreadIdbOptions(baseHref: string): SqliteOptions {
 }
 
 /**
- * 同一页面里与 dev 应用同配置的第二个 RxDB 实例，走主线程 IDB 连接。
+ * 同一页面里与 dev 应用同配置的第二个 AiaoRx 实例，走主线程 IDB 连接。
  *
  * @remarks
- * 实体类是模块单例，一个类只能绑定一个 RxDB 实例，所以这里用克隆的实体类；`multiInstance: false`
+ * 实体类是模块单例，一个类只能绑定一个 AiaoRx 实例，所以这里用克隆的实体类；`multiInstance: false`
  * 不与主实例互发跨标签页事件。返回的实例已 `init()`，尚未 `connect()`：失败现场归档在 `connect()` 后
  * 调 `backup()`，导入在 `connect()` 前调 `restore()`。用完由调用方 `destroy()`。
  *
@@ -111,12 +110,12 @@ export function mainThreadIdbOptions(baseHref: string): SqliteOptions {
  * @param baseHref - 应用的 `APP_BASE_HREF`
  * @returns 已初始化的实例
  */
-export function createMainThreadIdbRxDB(dbName: string, baseHref: string): RxDB {
-  const rxdb = new RxDB({
-    ...demoRxDBOptions(dbName, cloneEntityClasses([...DEMO_ENTITIES])),
+export function createMainThreadIdbAiaoRx(dbName: string, baseHref: string): AiaoRx {
+  const rx = new AiaoRx({
+    ...demoAiaoRxOptions(dbName, cloneEntityClasses([...DEMO_ENTITIES])),
     multiInstance: false
   });
-  useDemoPlugins(rxdb, async () => mainThreadIdbOptions(baseHref));
-  rxdb.init();
-  return rxdb;
+  useDemoPlugins(rx, async () => mainThreadIdbOptions(baseHref));
+  rx.init();
+  return rx;
 }

@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { SYSTEM_ENTITY_PERMISSIONS } from '../entity/entity-permissions.js';
 import { Entity } from '../entity/entity.decorator.js';
-import { ENTITY_STATIC_TYPES, RelationEntityObservable, RxDBEntityId, UUID } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, ENTITY_STATIC_TYPES, RelationEntityObservable, UUID } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind } from '../entity/metadata-options.interface.js';
 import {
   CountOptions,
@@ -12,9 +12,9 @@ import {
   FindOptions
 } from '../repository/query-options.interface.js';
 import type { RemoteChangeRejection } from '../rx-adapter.js';
-import { RxDBBranch } from './branch.js';
-import { IRxDBChange } from './system.interface.js';
-import { RxDBChangeOrderByField, RxDBChangeRuleGroup, RxDBChangeStaticTypes } from './types.js';
+import { AiaoRxBranch } from './branch.js';
+import { IAiaoRxChange } from './system.interface.js';
+import { AiaoRxChangeOrderByField, AiaoRxChangeRuleGroup, AiaoRxChangeStaticTypes } from './types.js';
 
 /**
  * 数据库变更记录
@@ -137,8 +137,8 @@ import { RxDBChangeOrderByField, RxDBChangeRuleGroup, RxDBChangeStaticTypes } fr
     }
   ]
 })
-export class RxDBChange implements IRxDBChange {
-  static [ENTITY_STATIC_TYPES]: RxDBChangeStaticTypes;
+export class AiaoRxChange implements IAiaoRxChange {
+  static [ENTITY_STATIC_TYPES]: AiaoRxChangeStaticTypes;
 
   /**
    * id
@@ -156,7 +156,7 @@ export class RxDBChange implements IRxDBChange {
    *
    * @remarks
    * 推送提交事务里随回执写入：远端回执 `status: 'rejected'` 时置为当时时间，否则保持 `null`。
-   * 与 {@link RxDBChange.remoteId} 互斥——同一行最多其一非空，被拒的变更永远拿不到远端 ID。
+   * 与 {@link AiaoRxChange.remoteId} 互斥——同一行最多其一非空，被拒的变更永远拿不到远端 ID。
    * 系统模式 7 才有这一列，6 及以前的旧行迁移后为 `null`，不回填。
    */
   rejectedAt?: Date | null;
@@ -165,7 +165,7 @@ export class RxDBChange implements IRxDBChange {
    * 远端拒绝这条本地变更的原因，形状同远端回执里的拒绝详情
    *
    * @remarks
-   * 与 {@link RxDBChange.rejectedAt} 同时写入、同时为空。
+   * 与 {@link AiaoRxChange.rejectedAt} 同时写入、同时为空。
    */
   rejection?: RemoteChangeRejection | null;
   /**
@@ -181,7 +181,7 @@ export class RxDBChange implements IRxDBChange {
   /**
    * 实体 ID
    */
-  entityId!: RxDBEntityId;
+  entityId!: AiaoRxEntityId;
 
   /**
    * 分支 id
@@ -405,17 +405,17 @@ export class RxDBChange implements IRxDBChange {
    * ```ts
    * // 场景 4: 审计查询示例
    * // 查询所有当前已撤销的变更：
-   * // SELECT * FROM RxDBChange WHERE revertChangeId IS NOT NULL
+   * // SELECT * FROM AiaoRxChange WHERE revertChangeId IS NOT NULL
    *
    * // 查询所有曾被撤销过的变更（包括已恢复的）：
-   * // SELECT * FROM RxDBChange WHERE revertChangedAt IS NOT NULL
+   * // SELECT * FROM AiaoRxChange WHERE revertChangedAt IS NOT NULL
    *
    * // 查询曾被撤销但已恢复的变更：
-   * // SELECT * FROM RxDBChange
+   * // SELECT * FROM AiaoRxChange
    * // WHERE revertChangedAt IS NOT NULL AND revertChangeId IS NULL
    *
    * // 查询在特定时间段内被撤销的变更：
-   * // SELECT * FROM RxDBChange
+   * // SELECT * FROM AiaoRxChange
    * // WHERE revertChangedAt BETWEEN '2025-01-11T09:00:00Z' AND '2025-01-11T11:00:00Z'
    * ```
    *
@@ -688,7 +688,7 @@ export class RxDBChange implements IRxDBChange {
    * ```ts
    * // 场景 4: 查询示例
    * // 查询所有可 redo 的变更（未废弃）：
-   * RxDBChange.findAll({
+   * AiaoRxChange.findAll({
    *   where: {
    *     combinator: 'and',
    *     rules: [
@@ -699,7 +699,7 @@ export class RxDBChange implements IRxDBChange {
    * });
    *
    * // 查询所有已废弃的 redo 机会（审计用途）：
-   * RxDBChange.findAll({
+   * AiaoRxChange.findAll({
    *   where: {
    *     combinator: 'and',
    *     rules: [
@@ -717,7 +717,7 @@ export class RxDBChange implements IRxDBChange {
   /**
    * 所属分支
    */
-  declare branch$: RelationEntityObservable<typeof RxDBBranch>;
+  declare branch$: RelationEntityObservable<typeof AiaoRxBranch>;
 
   /**
    * count 查询
@@ -725,7 +725,7 @@ export class RxDBChange implements IRxDBChange {
    * @example
    * ```ts
    * // 统计所有变更记录数量
-   * RxDBChange.count({
+   * AiaoRxChange.count({
    *   where: {
    *     combinator: 'and',
    *     rules: []
@@ -733,7 +733,7 @@ export class RxDBChange implements IRxDBChange {
    * }).subscribe();
    *
    * // 统计特定实体的变更数量
-   * RxDBChange.count({
+   * AiaoRxChange.count({
    *   where: {
    *     combinator: 'and',
    *     rules: [{ field: 'entity', operator: '=', value: 'User' }]
@@ -741,7 +741,7 @@ export class RxDBChange implements IRxDBChange {
    * }).subscribe();
    * ```
    */
-  declare static count: (options: CountOptions<typeof RxDBChange, RxDBChangeRuleGroup>) => Observable<number>;
+  declare static count: (options: CountOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup>) => Observable<number>;
 
   /**
    * find 查询
@@ -749,7 +749,7 @@ export class RxDBChange implements IRxDBChange {
    * @example
    * ```ts
    * // 查询所有变更记录
-   * RxDBChange.find({
+   * AiaoRxChange.find({
    *   where: {
    *     combinator: 'and',
    *     rules: []
@@ -759,8 +759,8 @@ export class RxDBChange implements IRxDBChange {
    *
    */
   declare static find: (
-    options: FindOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>
-  ) => Observable<RxDBChange[]>;
+    options: FindOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>
+  ) => Observable<AiaoRxChange[]>;
 
   /**
    * findAll 查询
@@ -768,7 +768,7 @@ export class RxDBChange implements IRxDBChange {
    * @example
    * ```ts
    * // 查询所有变更记录(按 ID 排序)
-   * RxDBChange.findAll({
+   * AiaoRxChange.findAll({
    *   where: {
    *     combinator: 'and',
    *     rules: []
@@ -778,22 +778,22 @@ export class RxDBChange implements IRxDBChange {
    * ```
    */
   declare static findAll: (
-    options: FindAllOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>
-  ) => Observable<RxDBChange[]>;
+    options: FindAllOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>
+  ) => Observable<AiaoRxChange[]>;
   /**
    * findByCursor 查询
    * @param options 查询选项
    */
   declare static findByCursor: (
-    options: FindByCursorOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>
-  ) => Observable<RxDBChange[]>;
+    options: FindByCursorOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>
+  ) => Observable<AiaoRxChange[]>;
   /**
    * findOne 查询
    * @param options 查询选项
    * @example
    * ```ts
    * // 查询最新的变更记录
-   * RxDBChange.findOne({
+   * AiaoRxChange.findOne({
    *   where: {
    *     combinator: 'and',
    *     rules: []
@@ -803,15 +803,15 @@ export class RxDBChange implements IRxDBChange {
    * ```
    */
   declare static findOne: (
-    options: FindOneOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>
-  ) => Observable<RxDBChange | null>;
+    options: FindOneOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>
+  ) => Observable<AiaoRxChange | null>;
   /**
    * findOneOrFail 查询
    * @param options 查询选项
    * @example
    * ```ts
    * // 查询指定 ID 的变更(不存在则抛出错误)
-   * RxDBChange.findOneOrFail({
+   * AiaoRxChange.findOneOrFail({
    *   where: {
    *     combinator: 'and',
    *     rules: [{ field: 'id', operator: '=', value: 123 }]
@@ -820,16 +820,16 @@ export class RxDBChange implements IRxDBChange {
    * ```
    */
   declare static findOneOrFail: (
-    options: FindOneOrFailOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>
-  ) => Observable<RxDBChange>;
+    options: FindOneOrFailOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>
+  ) => Observable<AiaoRxChange>;
   /**
    * get 查询
    * @param options 查询选项
    * @example
    * ```ts
    * // 根据主键 ID 获取变更记录
-   * RxDBChange.get(123).subscribe();
+   * AiaoRxChange.get(123).subscribe();
    * ```
    */
-  declare static get: (options: number) => Observable<RxDBChange>;
+  declare static get: (options: number) => Observable<AiaoRxChange>;
 }

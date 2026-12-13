@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
@@ -50,14 +50,14 @@ vi.mock('../workbench/git/github/github-session-store.js', () => {
 let editor: { update(value: string, language: string): void; layout(): void; focus(): void; dispose(): void };
 
 const connected = new Subject<boolean>();
-const mockRxDB = () => ({
+const mockAiaoRx = () => ({
   adapterConnected$: () => connected,
   entityManager: { getRepository: vi.fn(() => ({ findAll: vi.fn(() => of([])) })) }
 });
 
 function createComponentFixture() {
   TestBed.configureTestingModule({
-    providers: [{ provide: RxDB, useValue: mockRxDB() }]
+    providers: [{ provide: AiaoRx, useValue: mockAiaoRx() }]
   });
   const fixture = TestBed.createComponent(AppComponent);
   return fixture;
@@ -112,7 +112,7 @@ describe('被 Aiao Desktop 嵌入时向桌面报告（US-410）', () => {
   function embeddedFixture(client: ReturnType<typeof desktop>) {
     TestBed.configureTestingModule({
       providers: [
-        { provide: RxDB, useValue: mockRxDB() },
+        { provide: AiaoRx, useValue: mockAiaoRx() },
         { provide: ORBIT_CLIENT, useValue: client }
       ]
     });
@@ -347,7 +347,7 @@ describe('AppComponent workbench mount', () => {
   it('does not start browser workers during server rendering', () => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: RxDB, useValue: { adapterConnected$: () => of(true) } },
+        { provide: AiaoRx, useValue: { adapterConnected$: () => of(true) } },
         { provide: PLATFORM_ID, useValue: 'server' }
       ]
     });

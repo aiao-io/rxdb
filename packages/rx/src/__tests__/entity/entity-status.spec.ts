@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDB } from '../../RxDB.js';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { EntityPatch, IEntityStatus } from '../../entity/entity-status.interface.js';
 import { EntityStatus } from '../../entity/entity-status.js';
@@ -12,12 +12,12 @@ import {
   RelationKind,
   SyncType
 } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityStatus, uuid } from '../../rx-utils.js';
-import { getRxDBEntityIdentityKey } from '../../system/change-codec.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { getAiaoRxEntityIdentityKey } from '../../system/change-codec.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('EntityStatus', () => {
   @Entity({
@@ -99,11 +99,11 @@ describe('EntityStatus', () => {
     setSafeObjectKey(status, 'proxyTarget', target);
   };
 
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'entity-status-test',
         entities: [TestEntity, RelatedEntity, TestRelatedJunction, DeepValueEntity],
         sync: {
@@ -114,7 +114,7 @@ describe('EntityStatus', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -143,9 +143,9 @@ describe('EntityStatus', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   describe('事务状态检查点', () => {
@@ -221,14 +221,14 @@ describe('EntityStatus', () => {
       const generatedId = uuid();
       const settle = status.checkpoint();
       status.replace({ id: generatedId });
-      rxdb.entityManager.reindexEntityCache(entity, originalId);
-      expect(rxdb.entityManager.getEntityRef(TestEntity, generatedId)).toBe(entity);
+      rx.entityManager.reindexEntityCache(entity, originalId);
+      expect(rx.entityManager.getEntityRef(TestEntity, generatedId)).toBe(entity);
 
       settle(false);
 
       expect(entity.id).toBe(originalId);
-      expect(rxdb.entityManager.getEntityRef(TestEntity, generatedId)).toBeUndefined();
-      expect(rxdb.entityManager.getEntityRef(TestEntity, originalId)).toBe(entity);
+      expect(rx.entityManager.getEntityRef(TestEntity, generatedId)).toBeUndefined();
+      expect(rx.entityManager.getEntityRef(TestEntity, originalId)).toBe(entity);
     });
 
     it('成功提交保留回填结果，收尾函数不能再次回滚', () => {
@@ -256,7 +256,7 @@ describe('EntityStatus', () => {
         modified: false
       };
 
-      const status = new EntityStatus(rxdb, statusData);
+      const status = new EntityStatus(rx, statusData);
 
       expect(status).toBeDefined();
       expect(status).toBeInstanceOf(EntityStatus);
@@ -268,7 +268,7 @@ describe('EntityStatus', () => {
         target: entity
       };
 
-      const status = new EntityStatus(rxdb, statusData);
+      const status = new EntityStatus(rx, statusData);
 
       expect(status.local).toBe(false);
       expect(status.remote).toBe(false);
@@ -281,7 +281,7 @@ describe('EntityStatus', () => {
         target: entity
       };
 
-      const status = new EntityStatus(rxdb, statusData);
+      const status = new EntityStatus(rx, statusData);
 
       expect(status.origin).toEqual(entity);
       expect(status.origin.title).toBe('Test');
@@ -294,7 +294,7 @@ describe('EntityStatus', () => {
         target: entity
       };
 
-      const status = new EntityStatus(rxdb, statusData);
+      const status = new EntityStatus(rx, statusData);
 
       expect(status.patches).toBeDefined();
       expect(status.patches).toHaveLength(0);
@@ -315,7 +315,7 @@ describe('EntityStatus', () => {
         patches: customPatches
       };
 
-      const status = new EntityStatus(rxdb, statusData);
+      const status = new EntityStatus(rx, statusData);
 
       expect(status.patches).toHaveLength(1);
     });
@@ -324,7 +324,7 @@ describe('EntityStatus', () => {
   describe('modified property', () => {
     it('should get modified state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, {
+      const status = new EntityStatus(rx, {
         target: entity,
         modified: true
       });
@@ -334,7 +334,7 @@ describe('EntityStatus', () => {
 
     it('should set modified state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, {
+      const status = new EntityStatus(rx, {
         target: entity,
         modified: false
       });
@@ -346,7 +346,7 @@ describe('EntityStatus', () => {
 
     it('should clear patch cache when modified is set', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       // 模拟 proxyTarget。
       setProxyTarget(status, entity);
@@ -367,14 +367,14 @@ describe('EntityStatus', () => {
   describe('removed property', () => {
     it('should get removed state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       expect(status.removed).toBe(false);
     });
 
     it('should set removed state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       status.removed = true;
 
@@ -385,7 +385,7 @@ describe('EntityStatus', () => {
   describe('remote property', () => {
     it('should get remote state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, {
+      const status = new EntityStatus(rx, {
         target: entity,
         remote: true
       });
@@ -395,7 +395,7 @@ describe('EntityStatus', () => {
 
     it('should set remote state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       status.remote = true;
 
@@ -406,7 +406,7 @@ describe('EntityStatus', () => {
   describe('local property', () => {
     it('should get local state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, {
+      const status = new EntityStatus(rx, {
         target: entity,
         local: true
       });
@@ -416,7 +416,7 @@ describe('EntityStatus', () => {
 
     it('should set local state', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       status.local = true;
 
@@ -427,7 +427,7 @@ describe('EntityStatus', () => {
   describe('origin property', () => {
     it('should get origin data', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Original', count: 10 });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       expect(status.origin.title).toBe('Original');
       expect(status.origin.count).toBe(10);
@@ -435,7 +435,7 @@ describe('EntityStatus', () => {
 
     it('should set origin data', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       status.origin = { title: 'New Origin', count: 20 };
 
@@ -446,7 +446,7 @@ describe('EntityStatus', () => {
     it('should be independent from target', () => {
       const entityId = uuid();
       const entity = new TestEntity({ id: entityId, title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       // 修改 origin 不应影响 target。
       status.origin.title = 'Modified Origin';
@@ -458,7 +458,7 @@ describe('EntityStatus', () => {
   describe('patch property', () => {
     it('should calculate patch based on changes', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test', count: 5 });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟 proxyTarget。
       const modifiedEntity = { ...entity, title: 'Modified' };
       setProxyTarget(status, modifiedEntity);
@@ -477,7 +477,7 @@ describe('EntityStatus', () => {
 
     it('should cache patch result', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟 proxyTarget。
       setProxyTarget(status, entity);
 
@@ -494,7 +494,7 @@ describe('EntityStatus', () => {
         publishedAt: new Date('2024-01-01'),
         meta: { tags: ['a'] }
       });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
       status.markChanged('publishedAt');
       status.markChanged('meta');
@@ -512,7 +512,7 @@ describe('EntityStatus', () => {
         publishedAt: new Date('2024-01-02'),
         meta: { tags: ['b'] }
       });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
       status.markChanged('publishedAt');
       status.markChanged('meta');
@@ -528,7 +528,7 @@ describe('EntityStatus', () => {
 
   describe('更新回填', () => {
     it.each(['赋值撤回', 'reset撤回'])('%s在保存结果到达后仍可再次提交', mode => {
-      const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before' });
+      const entity = rx.entityManager.instantiate(TestEntity, { title: 'before' });
       const status = getEntityStatus(entity);
       status.replace({ title: 'before' });
       entity.title = 'submitted';
@@ -544,7 +544,7 @@ describe('EntityStatus', () => {
     });
 
     it('直接补丁不要求先改实体，失败结束后同一补丁可用新起点重试', () => {
-      const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before' });
+      const entity = rx.entityManager.instantiate(TestEntity, { title: 'before' });
       const status = getEntityStatus(entity);
       status.replace({ title: 'before' });
       const patch = { title: 'submitted' };
@@ -562,7 +562,7 @@ describe('EntityStatus', () => {
     });
 
     it('reset 之前的编辑不保护之后直接补丁写入的旧值', () => {
-      const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before' });
+      const entity = rx.entityManager.instantiate(TestEntity, { title: 'before' });
       const status = getEntityStatus(entity);
       status.replace({ title: 'before' });
       entity.title = 'discarded';
@@ -579,7 +579,7 @@ describe('EntityStatus', () => {
     });
 
     it('直接补丁写入期间编辑后回到调用值，不被当作从未编辑', () => {
-      const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before' });
+      const entity = rx.entityManager.instantiate(TestEntity, { title: 'before' });
       const status = getEntityStatus(entity);
       status.replace({ title: 'before' });
       const pending = status.prepareUpdate({ title: 'submitted' });
@@ -593,7 +593,7 @@ describe('EntityStatus', () => {
     });
 
     it('普通查询回填仍按真实patch合并，不获得更新的撤回保护', () => {
-      const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before' });
+      const entity = rx.entityManager.instantiate(TestEntity, { title: 'before' });
       const status = getEntityStatus(entity);
       status.replace({ title: 'before' });
       const pending = status.prepareUpdate({ title: 'submitted' });
@@ -612,7 +612,7 @@ describe('EntityStatus', () => {
       const T2 = new Date('2026-01-01T00:00:02.000Z');
 
       const savedEntity = () => {
-        const entity = rxdb.entityManager.instantiate(TestEntity, { title: 'before', count: 0 });
+        const entity = rx.entityManager.instantiate(TestEntity, { title: 'before', count: 0 });
         const status = getEntityStatus(entity);
         status.replace({ title: 'before', count: 0, updatedAt: T0 });
         return { entity, status };
@@ -729,7 +729,7 @@ describe('EntityStatus', () => {
     it('should return inverse of current patch', () => {
       const entityId = uuid();
       const entity = new TestEntity({ id: entityId, title: 'Original', count: 5 });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟带变更的 proxyTarget。
       const modifiedEntity = { ...entity, title: 'Modified', count: 10 };
       setProxyTarget(status, modifiedEntity);
@@ -749,7 +749,7 @@ describe('EntityStatus', () => {
     it('无真实变更时 patch / inversePatch 返回 {}（类型签名不再含 | null）', () => {
       const entityId = uuid();
       const entity = new TestEntity({ id: entityId, title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟与 origin 相同的 proxyTarget。
       setProxyTarget(status, { ...entity });
       status.origin = { ...entity };
@@ -771,7 +771,7 @@ describe('EntityStatus', () => {
       const entityId = uuid();
       const updatedAt = new Date('2024-01-01');
       const entity = new TestEntity({ id: entityId, title: 'Test', updatedAt });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const fingerprint = status.fingerprint;
 
@@ -782,7 +782,7 @@ describe('EntityStatus', () => {
       expect(parts[0]).toBeDefined();
       expect(parts[1]).toBeDefined();
       // 验证其中包含 target 的 id 和 updatedAt 时间戳。
-      expect(parts[0]).toBe(getRxDBEntityIdentityKey(status.target.id));
+      expect(parts[0]).toBe(getAiaoRxEntityIdentityKey(status.target.id));
       expect(parts[1]).toBe(status.target.updatedAt?.getTime().toString());
       // 第三段是内容修订号，未经修改的实体从 0 起。
       expect(parts[2]).toBe('0');
@@ -790,7 +790,7 @@ describe('EntityStatus', () => {
 
     it('should cache fingerprint value', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test', updatedAt: new Date() });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const fp1 = status.fingerprint;
       const fp2 = status.fingerprint;
@@ -802,7 +802,7 @@ describe('EntityStatus', () => {
       const updatedAt = new Date('2024-01-01');
       const fingerprints = [1, 1n, '1'].map(id => {
         const entity = new TestEntity({ id: id as never, title: 'typed-id', updatedAt });
-        return new EntityStatus(rxdb, { target: entity }).fingerprint;
+        return new EntityStatus(rx, { target: entity }).fingerprint;
       });
 
       expect(new Set(fingerprints).size).toBe(3);
@@ -810,7 +810,7 @@ describe('EntityStatus', () => {
 
     it('should clear fingerprint when modified is set', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test', updatedAt: new Date(1000) });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       // 访问 fingerprint 以生成并缓存它。
       const fp1 = status.fingerprint;
@@ -835,7 +835,7 @@ describe('EntityStatus', () => {
     // 下面几条把这套非对称契约固定：改值路径全都不推进，只有外部入口推进。
     //
     // 走 `replace` 的用例必须用实体自带的 status（`getEntityStatus`）而不是另建一个
-    // `new EntityStatus(rxdb, { target: entity })`：`new TestEntity()` 返回的是**代理**，
+    // `new EntityStatus(rx, { target: entity })`：`new TestEntity()` 返回的是**代理**，
     // 而 `replace()` 里的 `structuredClone(this.target)` 克隆不了 Proxy（DataCloneError）。
     // 生产路径上 target 存的是代理背后的原始对象，本来就没有这个问题。
     it('replace 本身不推进修订号：查询结果回填不得让查询自激（RXD-052）', () => {
@@ -870,7 +870,7 @@ describe('EntityStatus', () => {
     it('mergeExternal 本身不推进修订号：脏实体的 computed 列回填走的也是它（RXD-052）', () => {
       const updatedAt = new Date('2024-01-01');
       const entity = new TestEntity({ id: uuid(), title: 'old', updatedAt });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       const before = status.fingerprint;
 
       // 适配器回填时先经 proxy 写 computed 列把实体标脏，随后就分流到 mergeExternal
@@ -882,7 +882,7 @@ describe('EntityStatus', () => {
 
     it('本地编辑（modified）不推进修订号：适配器写 computed 列走的也是这条 setter（RXD-052）', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test', updatedAt: new Date('2024-01-01') });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       const before = status.fingerprint;
 
       status.modified = true;
@@ -909,7 +909,7 @@ describe('EntityStatus', () => {
   describe('patches$ observable', () => {
     it('should be defined', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       expect(status.patches$).toBeDefined();
       expect(typeof status.patches$.subscribe).toBe('function');
@@ -917,7 +917,7 @@ describe('EntityStatus', () => {
 
     it('should be observable', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       // 验证 patches$ 是 observable。
       expect(status.patches$).toBeDefined();
@@ -933,7 +933,7 @@ describe('EntityStatus', () => {
       const entityId = uuid();
       const entity = new TestEntity({ id: entityId, title: 'Original', count: 5 });
       const modifiedEntity = { ...entity, title: 'Modified', count: 10 };
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟 proxyTarget。
       setProxyTarget(status, modifiedEntity);
 
@@ -947,7 +947,7 @@ describe('EntityStatus', () => {
 
     it('should clear modified flag', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity, modified: true });
+      const status = new EntityStatus(rx, { target: entity, modified: true });
       setProxyTarget(status, entity);
 
       status.reset();
@@ -957,7 +957,7 @@ describe('EntityStatus', () => {
 
     it('should clear patches array', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       // 添加一些补丁。
@@ -973,11 +973,11 @@ describe('EntityStatus', () => {
 
   describe('reset 完整性与 patch 历史（RXD-013）', () => {
     it('reset 无法清除水合时缺失、构造后才新增的属性（origin 从未包含该 key）', () => {
-      // rxdb.entityManager.createEntityRef 是 repository.createEntityRef() 背后的真实水合路径：
+      // rx.entityManager.createEntityRef 是 repository.createEntityRef() 背后的真实水合路径：
       // Object.create(EntityType.prototype) + Object.assign(entity, data)，不经过构造函数，
       // 也不会跑 fillDefaultValue —— data 里没给的字段在 entity 上完全不存在这个 key（不是
       // undefined，是压根没有这个 own key），origin 也是照这个稀疏对象克隆的。
-      const entity = rxdb.entityManager.createEntityRef(TestEntity, {
+      const entity = rx.entityManager.createEntityRef(TestEntity, {
         id: uuid(),
         title: 'Original'
       });
@@ -993,7 +993,7 @@ describe('EntityStatus', () => {
     });
 
     it('reset 未抑制此前已排队的 microtask，其触发的 checkChange 会补发一条空 patch', async () => {
-      const entity = rxdb.entityManager.createEntityRef(TestEntity, {
+      const entity = rx.entityManager.createEntityRef(TestEntity, {
         id: uuid(),
         title: 'Original'
       });
@@ -1014,7 +1014,7 @@ describe('EntityStatus', () => {
 
     it('_patches 历史有界，超出上限后丢弃最旧记录而非无界增长', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       // 与生产实现的上限保持一致（entity-status.ts 内部常量）；
@@ -1031,7 +1031,7 @@ describe('EntityStatus', () => {
   describe('checkChange method', () => {
     it('should create patch record', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Original' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       const modifiedEntity = { ...entity, title: 'Modified' };
       setProxyTarget(status, modifiedEntity);
       status.origin = { ...entity };
@@ -1045,7 +1045,7 @@ describe('EntityStatus', () => {
 
     it('should use custom recordAt date', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       const customDate = new Date('2024-06-01');
@@ -1056,7 +1056,7 @@ describe('EntityStatus', () => {
 
     it('should record timestamp', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       status.checkChange();
@@ -1067,7 +1067,7 @@ describe('EntityStatus', () => {
 
     it('should emit patches through observable', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       return new Promise<void>(resolve => {
@@ -1082,7 +1082,7 @@ describe('EntityStatus', () => {
 
     it('should create snapshot on first change', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Original', count: 5 });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, { ...entity });
       status.origin = { ...entity };
 
@@ -1095,7 +1095,7 @@ describe('EntityStatus', () => {
 
     it('should accumulate multiple patches', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       status.checkChange();
@@ -1109,7 +1109,7 @@ describe('EntityStatus', () => {
   describe('getRelationCache method', () => {
     it('should return existing cache for relation name', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const relation = { name: 'testRelation', kind: RelationKind.ONE_TO_MANY } as EntityRelationMetadata;
       const cache1 = status.getRelationCache(relation);
@@ -1124,7 +1124,7 @@ describe('EntityStatus', () => {
 
     it('should create new cache if not exists', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const relation = { name: 'newRelation', kind: RelationKind.MANY_TO_ONE } as EntityRelationMetadata;
       const cache = status.getRelationCache(relation);
@@ -1137,7 +1137,7 @@ describe('EntityStatus', () => {
 
     it('should create separate caches for different relation names', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const relationA = { name: 'relationA', kind: RelationKind.ONE_TO_MANY } as EntityRelationMetadata;
       const relationB = { name: 'relationB', kind: RelationKind.MANY_TO_ONE } as EntityRelationMetadata;
@@ -1156,7 +1156,7 @@ describe('EntityStatus', () => {
   describe('addRelationEntity method', () => {
     it('should add entity to relation cache for default relation', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relation = {
@@ -1176,11 +1176,11 @@ describe('EntityStatus', () => {
 
     it('should handle MANY_TO_MANY relationship', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
-      const relatedStatus = new EntityStatus(rxdb, { target: related });
+      const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
       // 为关联实体附加状态，供 getEntityStatus 使用。
       Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
@@ -1210,11 +1210,11 @@ describe('EntityStatus', () => {
 
     it('should not add duplicate MANY_TO_MANY relationship', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
-      const relatedStatus = new EntityStatus(rxdb, { target: related });
+      const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
       Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
         value: relatedStatus,
@@ -1244,11 +1244,11 @@ describe('EntityStatus', () => {
 
     it('should create junction entity if not exists', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
-      const relatedStatus = new EntityStatus(rxdb, { target: related });
+      const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
       Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
         value: relatedStatus,
@@ -1277,7 +1277,7 @@ describe('EntityStatus', () => {
   describe('removeRelationEntity method', () => {
     it('should remove entity from relation cache', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relation = {
@@ -1299,7 +1299,7 @@ describe('EntityStatus', () => {
 
     it('should handle removing non-existent entity', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relation = {
@@ -1315,11 +1315,11 @@ describe('EntityStatus', () => {
 
     it('should remove MANY_TO_MANY relationship including junction entity', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       setProxyTarget(status, entity);
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
-      const relatedStatus = new EntityStatus(rxdb, { target: related });
+      const relatedStatus = new EntityStatus(rx, { target: related });
       setProxyTarget(relatedStatus, related);
       Object.defineProperty(related, Symbol.for('rxdb_entity_status'), {
         value: relatedStatus,
@@ -1354,7 +1354,7 @@ describe('EntityStatus', () => {
 
     it('should handle removing MANY_TO_MANY when junction not found', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
       const relation: EntityRelationMetadata = {
@@ -1375,7 +1375,7 @@ describe('EntityStatus', () => {
   describe('getNeedSaveEntities method', () => {
     it('should return array with current entity', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const entities = status.getNeedSaveEntities();
 
@@ -1385,7 +1385,7 @@ describe('EntityStatus', () => {
 
     it('should include modified relation entities', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const related = new RelatedEntity({ id: uuid(), name: 'Related' });
 
@@ -1406,7 +1406,7 @@ describe('EntityStatus', () => {
 
     it('should return at least the main entity', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
       // 模拟 proxyTarget。
       setProxyTarget(status, entity);
 
@@ -1431,7 +1431,7 @@ describe('EntityStatus', () => {
 
     it('should return unique entities', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const entities = status.getNeedSaveEntities();
       const uniqueEntities = new Set(entities);
@@ -1443,7 +1443,7 @@ describe('EntityStatus', () => {
   describe('Non-enumerable properties', () => {
     it('should not enumerate internal properties', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const keys = Object.keys(status);
 
@@ -1459,7 +1459,7 @@ describe('EntityStatus', () => {
 
     it('should make internal properties non-configurable', () => {
       const entity = new TestEntity({ id: uuid(), title: 'Test' });
-      const status = new EntityStatus(rxdb, { target: entity });
+      const status = new EntityStatus(rx, { target: entity });
 
       const descriptor = Object.getOwnPropertyDescriptor(status, '_local');
 
@@ -1471,7 +1471,7 @@ describe('EntityStatus', () => {
     it('replace() 不应清除 _removed 标志（保留用户的删除意图）', () => {
       // 使用 plain object 作为 target，避免装饰器实体在 structuredClone 上的不兼容
       const target = { id: uuid(), title: 'Test', count: 0, active: true } as unknown as TestEntity;
-      const status = new EntityStatus<typeof TestEntity>(rxdb, { target });
+      const status = new EntityStatus<typeof TestEntity>(rx, { target });
 
       // 用户主动标记删除
       status.removed = true;

@@ -9,20 +9,20 @@ const since = new Date('2026-01-01T00:00:00Z');
 const context = { bomType: 'ebom' as const, orgId: 'impact-boundaries', asOfDate: new Date('2099-01-01T00:00:00Z') };
 
 const makeItem = async (adapter: BomTestAdapter) => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: crypto.randomUUID(), stockUom: 'kg' });
+  const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: crypto.randomUUID(), stockUom: 'kg' });
   await item.save();
   return item;
 };
 
 const addChange = async (adapter: BomTestAdapter, headerId: string, child: BomItem) => {
-  const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+  const ecn = adapter.rx.entityManager.instantiate(BomEcn, {
     ecnNo: crypto.randomUUID(),
     effectiveDate: context.asOfDate
   });
   await ecn.save();
-  const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId, lineNo: 100, ecnInId: ecn.id });
+  const line = adapter.rx.entityManager.instantiate(BomLine, { headerId, lineNo: 100, ecnInId: ecn.id });
   await line.save();
-  const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+  const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
     lineId: line.id,
     childItemId: child.id,
     qty: '1',

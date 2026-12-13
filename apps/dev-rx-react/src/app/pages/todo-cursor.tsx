@@ -1,4 +1,4 @@
-import { useInfiniteScroll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useInfiniteScroll } from '@aiao/rx-react';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, Pen, Plus, X } from 'lucide-react';
@@ -9,8 +9,8 @@ const ITEM_SIZE = 32;
 const PAGE_SIZE = 50;
 
 export function TodoCursorPage() {
-  const rxdb = useRxDB();
-  const todoRepository = useMemo(() => rxdb.entityManager.getRepository(Todo), [rxdb]);
+  const rx = useAiaoRx();
+  const todoRepository = useMemo(() => rx.entityManager.getRepository(Todo), [rx]);
   const [title, setTitle] = useState('');
   const [currentTab, setCurrentTab] = useState<'all' | 'active' | 'completed'>('all');
   const [completedSort, setCompletedSort] = useState<'asc' | 'desc'>('asc');
@@ -208,7 +208,7 @@ export function TodoCursorPage() {
           todo.title = `test-${timestamp}-${i}`;
           todos.push(todo);
         }
-        await rxdb.entityManager.saveMany(todos);
+        await rx.entityManager.saveMany(todos);
         resource.refresh();
       } finally {
         setLoadingActions(prev => {
@@ -218,7 +218,7 @@ export function TodoCursorPage() {
         });
       }
     },
-    [rxdb, resource]
+    [rx, resource]
   );
 
   return (

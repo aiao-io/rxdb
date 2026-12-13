@@ -32,7 +32,7 @@ export const isCommitChangeSetPageEmpty = (page: CommitChangeSetPage): boolean =
  * @param codec - 解码用的元数据解析上下文；不需要 at-rest 判定器（本函数不判、也不解密）
  * @param commitId - 要读的 commit id
  * @returns 见 {@link CommitChangeSetPage}
- * @throws {@link RxDBError} 该 commit 不存在时
+ * @throws {@link AiaoRxError} 该 commit 不存在时
  */
 export const readCommitChangeSetPage = async (
   executor: TransactionExecutor,

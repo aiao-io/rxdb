@@ -1,30 +1,30 @@
 import {
+  AiaoRx,
   EntityLocalCreatedEvent,
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
-  RxDB,
   SyncType,
   WorktreeBranchHeldError,
   WorktreeTableSet,
+  type AiaoRxEntityLocalUpdatedEventData,
   type EntityType,
-  type RxDBEntityLocalUpdatedEventData,
   type SwitchBranchOptions,
   type SwitchVersionActions
 } from '@aiao/rx';
 import { describe, expect, it, vi, type Mock } from 'vitest';
-import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase, SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { SQLITE_NOW_ISO_SQL } from '../../sqlite-core.utils.js';
 import { generateSwitchBranchSql, switch_branch } from '../../version/switch_branch.js';
 import { Todo } from '../fixtures/Todo.js';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-switch-branch',
   entities: [Todo],
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-rxdb.entityManager.init();
+rx.schemaManager.init();
+rx.entityManager.init();
 
 const successResult = (
   sql: string,
@@ -99,14 +99,14 @@ const createSwitchAdapter = (options: SwitchAdapterOptions = {}) => {
       run(Object.assign(client, { tableSet: adapter.tableSet, adapter })),
     encryptionContext: { keyring: null, namespace: 'switch-branch-test' },
     cacheRowIdEntity: () => undefined,
-    rxdb: {
-      config: options.entities ? { entities: options.entities } : rxdb.config,
-      schemaManager: rxdb.schemaManager,
-      entityManager: rxdb.entityManager,
-      context: rxdb.context,
+    rx: {
+      config: options.entities ? { entities: options.entities } : rx.config,
+      schemaManager: rx.schemaManager,
+      entityManager: rx.entityManager,
+      context: rx.context,
       dispatchEvent: (event: unknown) => dispatched.push(event)
     }
-  } as unknown as RxDBAdapterSqliteBase;
+  } as unknown as AiaoRxAdapterSqliteBase;
 
   return { adapter, calls, dispatched };
 };
@@ -174,7 +174,7 @@ describe('generateSwitchBranchSql', () => {
     const { adapter } = createSwitchAdapter();
     const sql = generateSwitchBranchSql(adapter, 'main');
 
-    // RxDBBranch 等系统表 log: false，不应重建触发器
+    // AiaoRxBranch 等系统表 log: false，不应重建触发器
     expect(sql).not.toContain('"rxdb$rxdb_branch_insert"');
   });
 
@@ -239,7 +239,7 @@ describe('switch_branch', () => {
 
     expect(dispatched).toHaveLength(1);
     expect(dispatched[0]).toBeInstanceOf(EntityLocalUpdatedEvent);
-    const events = (dispatched[0] as { entities: RxDBEntityLocalUpdatedEventData[] }).entities;
+    const events = (dispatched[0] as { entities: AiaoRxEntityLocalUpdatedEventData[] }).entities;
     expect(events).toHaveLength(3);
     expect(events[0].inversePatch).toMatchObject({ activated: 0 });
     expect(events[1].inversePatch).toMatchObject({ activated: 1 });
@@ -267,7 +267,7 @@ describe('switch_branch', () => {
     expect(branchCalls[1].sql).toContain(`activeKey = '*active*'`);
 
     expect(dispatched).toHaveLength(1);
-    const events = (dispatched[0] as { entities: RxDBEntityLocalUpdatedEventData[] }).entities;
+    const events = (dispatched[0] as { entities: AiaoRxEntityLocalUpdatedEventData[] }).entities;
     expect(events.map(event => event.id)).toEqual(['main', 'feature']);
   });
 
@@ -285,7 +285,7 @@ describe('switch_branch', () => {
       deletes: new Map([['public:Todo:todo-9', { patch: null, inversePatch: { title: 'old' } }]]),
       inserts: new Map([['public:Todo:todo-1', { patch: { title: 'T1' }, inversePatch: null }]]),
       updates: new Map([['public:Todo:todo-2', { patch: { title: 'T2' }, inversePatch: { title: 'T2-old' } }]]),
-      updateRxDBChangeSequence: 42
+      updateAiaoRxChangeSequence: 42
     } as unknown as SwitchVersionActions;
 
     await switch_branch(adapter, { ...switchOptions('feature'), actions });
@@ -317,7 +317,7 @@ describe('switch_branch', () => {
 
     // 两条断言各管一件事：
     // 1. **原样抛出**——前置校验的拒绝是调用方的领域错误（`WorkingTreeDirtyError` 之类），
-    //    包成 RxDBAdapterSqliteError 会让调用方的 `instanceof` 全部落空。
+    //    包成 AiaoRxAdapterSqliteError 会让调用方的 `instanceof` 全部落空。
     // 2. **一条写都没发**——只断错误类型的话，一个「先删触发器再校验」的实现照样能过，
     //    而那正是两事务版本留下的那个窗口。排在它前面的只有一次只读：目标分支有没有被持有。
     await expect(switch_branch(adapter, options)).rejects.toBe(rejection);

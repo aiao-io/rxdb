@@ -1,7 +1,7 @@
 import { EntityType } from '../entity/entity.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalUpdatedEventData } from '../rx-events.js';
 import { handleFindAllUpdate, handleFindOneUpdate } from './merge-update-basic.js';
 import { applyExternalEntityUpdate, foldUpdate, prepareIncrementalUpdate } from './merge-update.utils.js';
 import { query_need_refresh_update } from './need_refresh_update.js';
@@ -39,7 +39,7 @@ import { separateEntities } from './query-relation.utils.js';
  * @param task 查询任务
  * @param data 本任务实体类型的更新事件（与 merge_create / merge_remove 同口径，不含同批的关系实体事件）
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalUpdatedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalUpdatedEventData<T>[]) => {
   const { cache, classification } = prepareIncrementalUpdate(task, data);
 
   switch (task.type) {
@@ -70,7 +70,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
  * @param task - 目标 `get` 任务
  * @param update - 命中目标 id 的更新事件，同批多条已合成一条
  */
-const applyGetUpdate = <T extends EntityType>(task: QueryTask<T>, update: RxDBEntityLocalUpdatedEventData<T>) => {
+const applyGetUpdate = <T extends EntityType>(task: QueryTask<T>, update: AiaoRxEntityLocalUpdatedEventData<T>) => {
   if (task.result && typeof task.result === 'object') {
     const currentResult = task.result as InstanceType<T>;
     applyExternalEntityUpdate(currentResult, update.patch);
@@ -100,7 +100,7 @@ const applyGetUpdate = <T extends EntityType>(task: QueryTask<T>, update: RxDBEn
  * @param task 查询任务
  * @param entities 更新的实体事件数据
  */
-export default <T extends EntityType>(task: QueryTask<T>, entities: RxDBEntityLocalUpdatedEventData<T>[]) => {
+export default <T extends EntityType>(task: QueryTask<T>, entities: AiaoRxEntityLocalUpdatedEventData<T>[]) => {
   // 与 merge_create 的同款守卫：首个权威结果尚未落地时不做增量——此刻 resultEntitySet
   // 还是空的，findAll 的增量合并会把事件负载当成完整结果发射，订阅者第一眼看到的是
   // 只含「被更新那几行」的残缺答案。变更事件按批次投递、还可能跨进程（Tauri 的 stdio

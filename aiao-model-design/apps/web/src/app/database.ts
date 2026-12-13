@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import {
   AgentBranch,
   AgentConversation,
@@ -13,12 +13,12 @@ import {
 } from './model-designer/models/index.js';
 
 /** 创建并连接设计器的持久化本地数据库。 */
-export async function createDesignerDatabase(): Promise<RxDB> {
-  const [{ RxDBAdapterSqlite }, { rxDBPluginHistory }] = await Promise.all([
+export async function createDesignerDatabase(): Promise<AiaoRx> {
+  const [{ AiaoRxAdapterSqlite }, { aiaoRxPluginHistory }] = await Promise.all([
     import('@aiao/rx-adapter-sqlite-wasm'),
     import('@aiao/rx-plugin-history')
   ]);
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: 'aiao-model-design',
     context: { userId: 'local-designer' },
     entities: [
@@ -35,11 +35,11 @@ export async function createDesignerDatabase(): Promise<RxDB> {
     sync: { type: SyncType.None, local: { adapter: 'sqlite-wasm' } }
   });
   database
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
     .adapter(
       'sqlite-wasm',
-      db => new RxDBAdapterSqlite(db, { vfs: 'idb', wasmUrl: '/sqlite-wasm/wa-sqlite-async.wasm' })
+      db => new AiaoRxAdapterSqlite(db, { vfs: 'idb', wasmUrl: '/sqlite-wasm/wa-sqlite-async.wasm' })
     );
   database.init();
   await database.connect('sqlite-wasm');

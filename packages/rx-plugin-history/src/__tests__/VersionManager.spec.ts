@@ -1,13 +1,13 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   Entity,
   ENTITY_LOCAL_CREATE_EVENT,
   EntityBase,
   PropertyType,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   takeDeclaredWrite,
   TRANSACTION_BEGIN,
   TRANSACTION_COMMIT,
@@ -56,7 +56,7 @@ type ChangeRepositoryMock = {
 type AdapterMock = {
   switchBranch: ReturnType<typeof vi.fn>;
   mergeChanges: ReturnType<typeof vi.fn>;
-  getRxDBChangeSequence: ReturnType<typeof vi.fn>;
+  getAiaoRxChangeSequence: ReturnType<typeof vi.fn>;
   // 这一格不能用裸 `vi.fn`：它要被原样交给 `createSwitchBranchStub` / `createTransactionExecutorStub`
   // 当仓库宿主用，宿主那边要的是一个可调用签名，而 `ReturnType<typeof vi.fn>` 是不可调用的联合。
   getRepository: Mock<(EntityType: EntityType) => unknown>;
@@ -87,11 +87,11 @@ function getLocalCreateHandler(addEventListener: AddEventListenerMock): LocalCre
   return call[1];
 }
 
-const createRxDBChangeEvent = (id: number): LocalCreateEventStub => ({
+const createAiaoRxChangeEvent = (id: number): LocalCreateEventStub => ({
   entities: [{ namespace: 'rxdb', entity: 'RxDBChange', id }]
 });
 
-const createChange = (id: number, entityId: string): RxDBChange =>
+const createChange = (id: number, entityId: string): AiaoRxChange =>
   ({
     id,
     namespace: 'public',
@@ -107,7 +107,7 @@ const createChange = (id: number, entityId: string): RxDBChange =>
     redoInvalidatedAt: null,
     createdAt: new Date('2099-01-01T00:00:00.000Z'),
     updatedAt: new Date('2099-01-01T00:00:00.000Z')
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
 // RXD-028：用真实装饰实体而不是裸类——restoreEntity 需要读实体元数据来校验
 // change 的身份（namespace/entity）与传入实体一致
@@ -136,7 +136,7 @@ function getHistoryManagerForTest(manager: VersionManager): VersionManagerHistor
 }
 
 describe('VersionManager', () => {
-  let mockRxDB: RxDB;
+  let mockAiaoRx: AiaoRx;
   let mockBranchRepository: BranchRepositoryMock;
   let mockChangeRepository: ChangeRepositoryMock;
   let mockAdapter: AdapterMock;
@@ -161,15 +161,15 @@ describe('VersionManager', () => {
     };
 
     const getRepository = vi.fn(entity => {
-      if (entity === RxDBBranch) return mockBranchRepository;
-      if (entity === RxDBChange) return mockChangeRepository;
+      if (entity === AiaoRxBranch) return mockBranchRepository;
+      if (entity === AiaoRxChange) return mockChangeRepository;
       return null;
     });
     const mergeChanges = vi.fn().mockResolvedValue(undefined);
     mockAdapter = {
       switchBranch: vi.fn(createSwitchBranchStub({ getRepository })),
       mergeChanges,
-      getRxDBChangeSequence: vi.fn().mockResolvedValue(100),
+      getAiaoRxChangeSequence: vi.fn().mockResolvedValue(100),
       getRepository,
       // `getCurrentBranch` 的冷路径（查不到激活分支）现在开事务；事务内的仓库转发回同一组 mock。
       // `mergeChanges` 也要转发：`restore_entity` 自己开事务、按执行器声明受信意图
@@ -177,7 +177,7 @@ describe('VersionManager', () => {
       transaction: createTransactionStub({ getRepository, mergeChanges: mergeChanges as never })
     };
 
-    mockRxDB = {
+    mockAiaoRx = {
       options: {
         sync: {
           local: {
@@ -205,8 +205,8 @@ describe('VersionManager', () => {
       entityManager: {
         instantiate: vi.fn(EntityType => Object.create(EntityType.prototype)),
         getRepository: vi.fn(entity => {
-          if (entity === RxDBBranch) return mockBranchRepository;
-          if (entity === RxDBChange) return mockChangeRepository;
+          if (entity === AiaoRxBranch) return mockBranchRepository;
+          if (entity === AiaoRxChange) return mockChangeRepository;
           return null;
         })
       },
@@ -217,10 +217,10 @@ describe('VersionManager', () => {
       addEventListener: addEventListenerMock,
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    versionManager = new VersionManager(mockRxDB);
-    (mockRxDB as unknown as { versionManager: VersionManager }).versionManager = versionManager;
+    versionManager = new VersionManager(mockAiaoRx);
+    (mockAiaoRx as unknown as { versionManager: VersionManager }).versionManager = versionManager;
     historyManagerForTest = getHistoryManagerForTest(versionManager);
   });
 
@@ -228,7 +228,7 @@ describe('VersionManager', () => {
     it('should register ENTITY_LOCAL_CREATE_EVENT event listener', async () => {
       versionManager.init();
 
-      expect(mockRxDB.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
+      expect(mockAiaoRx.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
     });
 
     it('should invalidate redo stack on RxDBChange creation', async () => {
@@ -316,9 +316,9 @@ describe('VersionManager', () => {
         changes.filter(change => change.revertChangeId == null).sort((a, b) => b.id - a.id)
       );
       mockAdapter.getRepository.mockImplementation(entity => {
-        if (entity === RxDBBranch) return mockBranchRepository;
-        if (entity === RxDBChange) return mockChangeRepository;
-        if (entity === RxDBSync) return syncRepository;
+        if (entity === AiaoRxBranch) return mockBranchRepository;
+        if (entity === AiaoRxChange) return mockChangeRepository;
+        if (entity === AiaoRxSync) return syncRepository;
         return null;
       });
       mockAdapter.switchBranch.mockImplementation(async ({ actions }: SwitchBranchInvocation) => {
@@ -334,8 +334,8 @@ describe('VersionManager', () => {
       vi.spyOn(historyManagerForTest, 'invalidateRedoStack').mockResolvedValue(undefined);
       historyManagerForTest.clearUndoHistory();
 
-      eventHandler(createRxDBChangeEvent(51));
-      eventHandler(createRxDBChangeEvent(52));
+      eventHandler(createAiaoRxChangeEvent(51));
+      eventHandler(createAiaoRxChangeEvent(52));
 
       await versionManager.history().undo();
       await versionManager.history().undo();
@@ -350,9 +350,9 @@ describe('VersionManager', () => {
       const syncRepository = { find: vi.fn().mockResolvedValue([]) };
       mockBranchRepository.findOne.mockReturnValue(of({ id: 'main', activated: true }));
       mockAdapter.getRepository.mockImplementation(entity => {
-        if (entity === RxDBBranch) return mockBranchRepository;
-        if (entity === RxDBChange) return mockChangeRepository;
-        if (entity === RxDBSync) return syncRepository;
+        if (entity === AiaoRxBranch) return mockBranchRepository;
+        if (entity === AiaoRxChange) return mockChangeRepository;
+        if (entity === AiaoRxSync) return syncRepository;
         return null;
       });
       mockChangeRepository.findAll.mockReturnValue(of([change]));
@@ -388,7 +388,7 @@ describe('VersionManager', () => {
       const reinitializedLocalCreate = localCreateListeners.at(-1)?.[1];
       if (!reinitializedLocalCreate)
         throw new Error('reinitialized ENTITY_LOCAL_CREATE_EVENT listener was not registered');
-      reinitializedLocalCreate(createRxDBChangeEvent(change.id));
+      reinitializedLocalCreate(createAiaoRxChangeEvent(change.id));
 
       await expect(firstValueFrom(reinitializedHistory.histories$)).resolves.toEqual([
         expect.objectContaining({ changeId: change.id })
@@ -534,12 +534,12 @@ describe('VersionManager', () => {
 
       await versionManager.switchBranch('feature');
 
-      expect(mockRxDB.dispatchEvent).toHaveBeenCalledTimes(2);
-      expect(mockRxDB.dispatchEvent).toHaveBeenNthCalledWith(
+      expect(mockAiaoRx.dispatchEvent).toHaveBeenCalledTimes(2);
+      expect(mockAiaoRx.dispatchEvent).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({ type: 'SWITCH_BRANCH_BEGIN' })
       );
-      expect(mockRxDB.dispatchEvent).toHaveBeenNthCalledWith(
+      expect(mockAiaoRx.dispatchEvent).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({ type: 'SWITCH_BRANCH_COMMIT' })
       );
@@ -570,7 +570,9 @@ describe('VersionManager', () => {
 
       await expect(versionManager.switchBranch('feature')).rejects.toThrow('Switch failed');
 
-      expect(mockRxDB.dispatchEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'SWITCH_BRANCH_ROLLBACK' }));
+      expect(mockAiaoRx.dispatchEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SWITCH_BRANCH_ROLLBACK' })
+      );
     });
 
     // RXD-026：undo session 按分支存放后，视图曾只跟着 current_branch$ 这条响应式查询走。
@@ -595,8 +597,8 @@ describe('VersionManager', () => {
       );
       // 活跃分支订阅在构造时就取值，必须在建 VersionManager 之前备好 main
       mockBranchRepository.findOne.mockReturnValue(of(branches[0]));
-      const manager = new VersionManager(mockRxDB);
-      (mockRxDB as unknown as { versionManager: VersionManager }).versionManager = manager;
+      const manager = new VersionManager(mockAiaoRx);
+      (mockAiaoRx as unknown as { versionManager: VersionManager }).versionManager = manager;
       const historyManager = getHistoryManagerForTest(manager);
 
       const mainGeneration = historyManager.undoSessionGeneration;
@@ -622,7 +624,7 @@ describe('VersionManager', () => {
        */
       const contributePrepare = () => {
         const prepareBranchSwitch = vi.fn().mockResolvedValue(undefined);
-        (mockRxDB as unknown as { systemContributions: unknown[] }).systemContributions = [
+        (mockAiaoRx as unknown as { systemContributions: unknown[] }).systemContributions = [
           {
             prepareBranchSwitch,
             takeOverBranchSwitch: vi.fn().mockResolvedValue('not_applicable'),
@@ -696,7 +698,7 @@ describe('VersionManager', () => {
      * 「接管成立」这条路径上没有切换事务，于是「失败诊断落在事务之外」这句话在它身上
      * 才有意义，而分开写的话没有任何一条用例会同时走到这两处。
      */
-    describe('接管与失败诊断（RxDBSystemContribution）', () => {
+    describe('接管与失败诊断（AiaoRxSystemContribution）', () => {
       /**
        * 装 n 个贡献方，第 i 个的 `takeOverBranchSwitch` 答 `verdicts[i]`。
        *
@@ -714,7 +716,7 @@ describe('VersionManager', () => {
           takeOverBranchSwitch: vi.fn().mockResolvedValue(verdict),
           settleBranchSwitchFailure: vi.fn().mockResolvedValue(undefined)
         }));
-        (mockRxDB as unknown as { systemContributions: unknown[] }).systemContributions = contributions;
+        (mockAiaoRx as unknown as { systemContributions: unknown[] }).systemContributions = contributions;
         return contributions;
       };
 
@@ -773,8 +775,8 @@ describe('VersionManager', () => {
         // 少了的话 redo 栈里留着来源分支的项，而 undo 视图还停在来源分支上。
         expect(clearRedoStack).toHaveBeenCalled();
         expect(setUndoBranch).toHaveBeenCalledWith('feature');
-        expect(mockRxDB.dispatchEvent).toHaveBeenCalledTimes(2);
-        expect(mockRxDB.dispatchEvent).toHaveBeenNthCalledWith(
+        expect(mockAiaoRx.dispatchEvent).toHaveBeenCalledTimes(2);
+        expect(mockAiaoRx.dispatchEvent).toHaveBeenNthCalledWith(
           2,
           expect.objectContaining({ type: 'SWITCH_BRANCH_COMMIT' })
         );
@@ -813,7 +815,7 @@ describe('VersionManager', () => {
         });
         // 顺序是这条契约的全部：判定失败发生在那笔注定回滚的事务里，写在里面的标记会跟着
         // 一起消失，所以诊断只能在回滚之后、用自己的一笔事务落盘。
-        const dispatchOrder = (mockRxDB.dispatchEvent as Mock).mock.invocationCallOrder.at(-1) as number;
+        const dispatchOrder = (mockAiaoRx.dispatchEvent as Mock).mock.invocationCallOrder.at(-1) as number;
         expect(contribution.settleBranchSwitchFailure.mock.invocationCallOrder[0]).toBeGreaterThan(dispatchOrder);
       });
 
@@ -876,7 +878,7 @@ describe('VersionManager', () => {
   // 装饰实体的构造函数要求已初始化的 EntityManager；单测用 mock 的 instantiate
   // 走与生产同一个入口，避免直接 Object.create 制造非法运行时对象
   const instantiate = <T>(Ctor: new () => T): T =>
-    (mockRxDB.entityManager as unknown as { instantiate: (c: unknown) => T }).instantiate(Ctor);
+    (mockAiaoRx.entityManager as unknown as { instantiate: (c: unknown) => T }).instantiate(Ctor);
 
   describe('restoreEntity', () => {
     it('should restore a deleted entity from RxDBChange inversePatch', async () => {
@@ -897,8 +899,8 @@ describe('VersionManager', () => {
         find: vi.fn().mockResolvedValue([{ id: 'entity-1', name: 'restored' }])
       };
       mockAdapter.getRepository.mockImplementation((entity: unknown) => {
-        if (entity === RxDBBranch) return mockBranchRepository;
-        if (entity === RxDBChange) return mockChangeRepository;
+        if (entity === AiaoRxBranch) return mockBranchRepository;
+        if (entity === AiaoRxChange) return mockChangeRepository;
         return mockEntityRepo;
       });
 
@@ -982,8 +984,8 @@ describe('VersionManager', () => {
       mockBranchRepository.find.mockResolvedValue([{ id: 'main' }]);
       const emptyRepo = { find: vi.fn().mockResolvedValue([]) };
       mockAdapter.getRepository.mockImplementation((entity: unknown) => {
-        if (entity === RxDBBranch) return mockBranchRepository;
-        if (entity === RxDBChange) return mockChangeRepository;
+        if (entity === AiaoRxBranch) return mockBranchRepository;
+        if (entity === AiaoRxChange) return mockChangeRepository;
         return emptyRepo;
       });
 

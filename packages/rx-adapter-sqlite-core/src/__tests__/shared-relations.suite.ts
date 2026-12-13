@@ -13,7 +13,7 @@ import {
 import { Category, ENTITIES, IdCard, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
 @Entity({
@@ -52,14 +52,14 @@ class SuiteDetachChild extends EntityBase {
 /** 关系集成测试：多实体间关系（one-to-many/many-to-one）的读写与查询。 */
 export function relationIntegrationSuite(factory: AdapterFactory) {
   describe(`关系集成测试 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [...ENTITIES] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [...ENTITIES] });
     });
 
     afterAll(async () => {
-      await adapter.rxdb.disconnectAll();
+      await adapter.rx.disconnectAll();
     });
 
     // =========================================================================
@@ -232,7 +232,7 @@ export function relationIntegrationSuite(factory: AdapterFactory) {
           });
           await stored.save();
           // 内存里不再有这一行：例如别的设备推上来、本机刚拉到，还没被任何查询加载
-          adapter.rxdb.entityManager.removeEntityCache(stored);
+          adapter.rx.entityManager.removeEntityCache(stored);
 
           await orderItem.categories$.add(category);
           await orderItem.save();
@@ -756,16 +756,16 @@ export function relationIntegrationSuite(factory: AdapterFactory) {
   });
 
   describe(`一对多集合解绑后保存所属实体 [${factory.name}]`, () => {
-    let detachAdapter: RxDBAdapterSqliteBase;
+    let detachAdapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      detachAdapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      detachAdapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [SuiteDetachParent, SuiteDetachChild]
       });
     });
 
     afterAll(async () => {
-      await detachAdapter.rxdb.disconnectAll();
+      await detachAdapter.rx.disconnectAll();
     });
 
     it('children$.remove(child) 后保存父实体，子实体外键置空落库，重新读取不再关联', async () => {
@@ -780,7 +780,7 @@ export function relationIntegrationSuite(factory: AdapterFactory) {
       parent.children$.remove(child);
       await parent.save();
 
-      detachAdapter.rxdb.entityManager.cleanAllCache();
+      detachAdapter.rx.entityManager.cleanAllCache();
       detachAdapter.cleanAllCache();
       const restored = await firstValueFrom(SuiteDetachChild.get(child.id));
       expect(restored.parentId).toBeNull();

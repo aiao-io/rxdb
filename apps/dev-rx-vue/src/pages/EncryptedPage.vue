@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import { AdapterEncryptionFacade } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { Lock, LockOpen, Plus, RefreshCw, Trash2 } from '@lucide/vue';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { computed, markRaw, onMounted, onUnmounted, ref } from 'vue';
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const { t } = useI18n();
 
 let encFacade: AdapterEncryptionFacade | null = null;
@@ -33,7 +33,7 @@ async function loadUsers() {
   isLoading.value = true;
   error.value = null;
   try {
-    const repo = rxdb.entityManager.getRepository(EncryptedUser);
+    const repo = rx.entityManager.getRepository(EncryptedUser);
     users.value = (await firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }))).map(user =>
       markRaw(user)
     );
@@ -44,7 +44,7 @@ async function loadUsers() {
   }
 }
 
-async function bindEncryption(adapter: RxDBAdapterSqlite): Promise<AdapterEncryptionFacade> {
+async function bindEncryption(adapter: AiaoRxAdapterSqlite): Promise<AdapterEncryptionFacade> {
   const facade = adapter.encryption;
   encFacade = facade;
   isLocked.value = facade.isLocked;
@@ -65,7 +65,7 @@ async function bindEncryption(adapter: RxDBAdapterSqlite): Promise<AdapterEncryp
 
 onMounted(async () => {
   try {
-    const adapter = (await rxdb.connect('sqlite-wasm')) as RxDBAdapterSqlite;
+    const adapter = (await rx.connect('sqlite-wasm')) as AiaoRxAdapterSqlite;
     if (disposed) return;
     await bindEncryption(adapter);
   } catch (err) {
@@ -83,7 +83,7 @@ async function handleUnlock() {
   if (!passphrase.value.trim()) return;
   error.value = null;
   try {
-    const facade = encFacade ?? (await bindEncryption((await rxdb.connect('sqlite-wasm')) as RxDBAdapterSqlite));
+    const facade = encFacade ?? (await bindEncryption((await rx.connect('sqlite-wasm')) as AiaoRxAdapterSqlite));
     await facade.unlock({ passphrase: passphrase.value });
     isLocked.value = facade.isLocked;
     isFirstTime.value = false;

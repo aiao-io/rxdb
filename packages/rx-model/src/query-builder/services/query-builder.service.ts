@@ -34,7 +34,7 @@ export interface QueryBuilderServiceOptions<T = Record<string, unknown>> {
   initialState?: QueryBuilderState<T>;
 
   /**
-   * 初始 RxDB Query
+   * 初始 AiaoRx Query
    */
   initialQuery?: RuleGroup<T>;
 
@@ -128,7 +128,7 @@ export class QueryBuilderService<T = Record<string, unknown>> {
   readonly validation$: Observable<ValidationResult>;
 
   /**
-   * RxDB Query 格式的 Observable
+   * AiaoRx Query 格式的 Observable
    */
   readonly query$: Observable<RuleGroup<T>>;
 
@@ -157,7 +157,7 @@ export class QueryBuilderService<T = Record<string, unknown>> {
     if (options.initialState) {
       initialState = options.initialState;
     } else if (options.initialQuery) {
-      initialState = this.queryConverter.fromRxDBQuery(options.initialQuery);
+      initialState = this.queryConverter.fromAiaoRxQuery(options.initialQuery);
     } else if (options.config?.initialQuery) {
       initialState = { rootGroup: options.config.initialQuery };
     } else {
@@ -182,7 +182,7 @@ export class QueryBuilderService<T = Record<string, unknown>> {
     );
 
     this.query$ = this.state$.pipe(
-      map(state => this.queryConverter.toRxDBQuery(state)),
+      map(state => this.queryConverter.toAiaoRxQuery(state)),
       distinctUntilChanged((a, b) => structuralEqual(a, b))
     );
   }
@@ -386,20 +386,20 @@ export class QueryBuilderService<T = Record<string, unknown>> {
   // ==================== 转换方法 ====================
 
   /**
-   * 获取 RxDB Query 格式
+   * 获取 AiaoRx Query 格式
    */
-  toRxDBQuery(): RuleGroup<T> {
-    return this.queryConverter.toRxDBQuery(this.getState());
+  toAiaoRxQuery(): RuleGroup<T> {
+    return this.queryConverter.toAiaoRxQuery(this.getState());
   }
 
   /**
-   * 从 RxDB Query 加载
+   * 从 AiaoRx Query 加载
    *
    * 同时接受 RuleGroup（无 id）和 QueryBuilderRuleGroup（有 id）。
    * 内部会重新分配 id，原始 id 会被忽略。
    */
-  fromRxDBQuery(query: RuleGroup<T> | QueryBuilderRuleGroup<T>): void {
-    const state = this.queryConverter.fromRxDBQuery(query as RuleGroup<T>);
+  fromAiaoRxQuery(query: RuleGroup<T> | QueryBuilderRuleGroup<T>): void {
+    const state = this.queryConverter.fromAiaoRxQuery(query as RuleGroup<T>);
     this.stateSubject.next(state);
   }
 

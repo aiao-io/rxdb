@@ -1,16 +1,16 @@
 /**
- * @fileoverview RxDB 变更记录（RxDBChange）的字段编码工具
+ * @fileoverview AiaoRx 变更记录（AiaoRxChange）的字段编码工具
  *
  * 同步层在磁盘 / Supabase 上落地的 `patch` / `entityId` 字段并不是裸
  * JS 值 —— `bigint` 在 JSON 里会丢精度，`Uint8Array` 在结构化克隆里会被
  * 转成普通对象，字符串 ID 还得留出独立空间以防它与"前缀化后的编码 ID"
- * 撞键。本文件统一这些编/解码规则，让 `RxDBChange` 能在不同适配器之间
+ * 撞键。本文件统一这些编/解码规则，让 `AiaoRxChange` 能在不同适配器之间
  * 一致地穿梭。
  *
  * 不变量：
  *
  * - `codecVersion` + `schemaVersion` 永远同行升级；任意一个对不上
- *   立刻抛 {@link UnsupportedRxDBChangeVersionError}，避免"读旧格式
+ *   立刻抛 {@link UnsupportedAiaoRxChangeVersionError}，避免"读旧格式
  *   当成新格式"造成的静默错误。
  * - 字符串 ID 走原始值通道，非字符串 ID 用一个**无效 UTF-8 前缀**的字节
  *   序列包裹，让 AES-GCM 的 AAD 与身份键对它们有同样的安全强度。
@@ -19,7 +19,7 @@
  *   锁定这一点（`change-codec.spec.ts`）。
  */
 
-import type { RxDBEntityId } from '../entity/entity.interface.js';
+import type { AiaoRxEntityId } from '../entity/entity.interface.js';
 import { PropertyType } from '../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
 
@@ -28,7 +28,7 @@ import type { EntityMetadata } from '../entity/metadata.interface.js';
  *
  * 任何对外序列化结构（`{codecVersion, schemaVersion, type, value}`）都会带这两个版本，
  * 与 {@link RX_CHANGE_CODEC_VERSION} 不一致时一律视为不兼容、抛出
- * {@link UnsupportedRxDBChangeVersionError}。
+ * {@link UnsupportedAiaoRxChangeVersionError}。
  */
 export const RX_CHANGE_CODEC_VERSION = 1 as const;
 export const RX_CHANGE_SCHEMA_VERSION = 1 as const;
@@ -93,8 +93,8 @@ type EncodedEntityId = Readonly<{
  * 入参收成 `unknown` 是因为数据可能来自任意来源（用户手工录入、外部系统导入），
  * 接住非 number 的输入比假装版本总是 number 更安全。
  */
-export class UnsupportedRxDBChangeVersionError extends Error {
-  override readonly name = 'UnsupportedRxDBChangeVersionError';
+export class UnsupportedAiaoRxChangeVersionError extends Error {
+  override readonly name = 'UnsupportedAiaoRxChangeVersionError';
 
   constructor(codecVersion: unknown, schemaVersion: unknown) {
     super(
@@ -104,17 +104,17 @@ export class UnsupportedRxDBChangeVersionError extends Error {
 }
 
 /**
- * `encodeRxDBEntityIdentity` 的字节格式版本对不上当前进程时抛出。
+ * `encodeAiaoRxEntityIdentity` 的字节格式版本对不上当前进程时抛出。
  *
- * 与 {@link UnsupportedRxDBChangeVersionError} 是**两条独立的版本轴**：那个管信封结构
+ * 与 {@link UnsupportedAiaoRxChangeVersionError} 是**两条独立的版本轴**：那个管信封结构
  * `{codecVersion, schemaVersion, type, value}`，这个管 identity 的字节布局
  * （magic + version + type tag + payload）。两者当前都取 1，纯属巧合，不要合并。
  *
- * 消息格式与 `UnsupportedRxDBSystemVersionError` 对齐（`stored=` / `supported=`），
+ * 消息格式与 `UnsupportedAiaoRxSystemVersionError` 对齐（`stored=` / `supported=`），
  * 让三条轴的报错在日志里长得一样、好对比。
  */
-export class UnsupportedRxDBEntityIdentityVersionError extends Error {
-  override readonly name = 'UnsupportedRxDBEntityIdentityVersionError';
+export class UnsupportedAiaoRxEntityIdentityVersionError extends Error {
+  override readonly name = 'UnsupportedAiaoRxEntityIdentityVersionError';
 
   constructor(actualVersion: unknown, supportedVersion: number) {
     super(
@@ -126,13 +126,13 @@ export class UnsupportedRxDBEntityIdentityVersionError extends Error {
 /**
  * 断言某个 envelope 上的版本字段对得上当前进程支持的版本。
  *
- * 一旦对不上立刻抛 {@link UnsupportedRxDBChangeVersionError}，
+ * 一旦对不上立刻抛 {@link UnsupportedAiaoRxChangeVersionError}，
  * 而不是返回 boolean —— 因为 `false` 在外部往往被忽略，让旧格式
  * 静默通过解码路径会让数据后续 crash 在更远的地方。
  */
 const assertSupportedVersion = (value: { codecVersion?: unknown; schemaVersion?: unknown }): void => {
   if (value.codecVersion !== RX_CHANGE_CODEC_VERSION || value.schemaVersion !== RX_CHANGE_SCHEMA_VERSION) {
-    throw new UnsupportedRxDBChangeVersionError(value.codecVersion, value.schemaVersion);
+    throw new UnsupportedAiaoRxChangeVersionError(value.codecVersion, value.schemaVersion);
   }
 };
 
@@ -213,7 +213,7 @@ type ChangeSpecialPropertyType = typeof PropertyType.bigint | typeof PropertyTyp
  * `encryptionContext.resolveEntityMetadata` 引用**同一个**类型，而不是各自声明一份
  * 结构相同的匿名签名——结构相同的类型改起来不会互相报错，改漂了也没人知道。
  */
-export type RxDBChangeEntityMetadataResolver = (entity: string, namespace: string) => EntityMetadata | undefined;
+export type AiaoRxChangeEntityMetadataResolver = (entity: string, namespace: string) => EntityMetadata | undefined;
 
 const isChangeSpecialPropertyType = (type: unknown): type is ChangeSpecialPropertyType =>
   type === PropertyType.bigint || type === PropertyType.binary;
@@ -221,7 +221,7 @@ const isChangeSpecialPropertyType = (type: unknown): type is ChangeSpecialProper
 const getChangePropertyMetadata = (
   metadata: EntityMetadata,
   key: string,
-  resolveEntityMetadata?: RxDBChangeEntityMetadataResolver
+  resolveEntityMetadata?: AiaoRxChangeEntityMetadataResolver
 ) => {
   const property = metadata.propertyMap.get(key);
   if (property || !resolveEntityMetadata) return property;
@@ -279,7 +279,7 @@ const decodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
     return copyBinary(value);
   }
   if (encoded.type !== type) {
-    throw new TypeError(`RxDB change value type mismatch: expected ${type}, received ${encoded.type}`);
+    throw new TypeError(`AiaoRx change value type mismatch: expected ${type}, received ${encoded.type}`);
   }
   return encoded.type === 'bigint' ? BigInt(encoded.value) : hexToBytes(encoded.value);
 };
@@ -299,10 +299,10 @@ const decodeSpecialValue = (type: ChangeSpecialPropertyType, value: unknown): un
  *
  * 返回值是 `patch` 的浅拷贝，原对象不会被改动，方便在事务上下文里继续使用入参。
  */
-export const encodeRxDBChangePatch = (
+export const encodeAiaoRxChangePatch = (
   metadata: EntityMetadata,
   patch: Readonly<Record<string, unknown>> | null | undefined,
-  resolveEntityMetadata?: RxDBChangeEntityMetadataResolver
+  resolveEntityMetadata?: AiaoRxChangeEntityMetadataResolver
 ): Record<string, unknown> | null => {
   if (patch == null) return null;
   const result: Record<string, unknown> = { ...patch };
@@ -316,15 +316,15 @@ export const encodeRxDBChangePatch = (
 };
 
 /**
- * {@link encodeRxDBChangePatch} 的逆运算；语义、列过滤规则完全对称。
+ * {@link encodeAiaoRxChangePatch} 的逆运算；语义、列过滤规则完全对称。
  *
- * 不存在的 envelope 走"legacy"分支：老 RxDB 把 `bigint` / `binary` 直接落 JSON，
+ * 不存在的 envelope 走"legacy"分支：老 AiaoRx 把 `bigint` / `binary` 直接落 JSON，
  * 读端按 JS 类型反射还原。
  */
-export const decodeRxDBChangePatch = (
+export const decodeAiaoRxChangePatch = (
   metadata: EntityMetadata,
   patch: Readonly<Record<string, unknown>> | null | undefined,
-  resolveEntityMetadata?: RxDBChangeEntityMetadataResolver
+  resolveEntityMetadata?: AiaoRxChangeEntityMetadataResolver
 ): Record<string, unknown> | null => {
   if (patch == null) return null;
   const result: Record<string, unknown> = { ...patch };
@@ -338,16 +338,16 @@ export const decodeRxDBChangePatch = (
 };
 
 /**
- * 把 `RxDBEntityId` 包成带有版本号的字符串。**所有** id 一律包信封 —— string /
+ * 把 `AiaoRxEntityId` 包成带有版本号的字符串。**所有** id 一律包信封 —— string /
  * number / bigint 都带前缀、版本号与类型 tag，靠 tag 在反序列化时区分。
  *
- * （「字符串走原始通道」是 {@link getRxDBChangeEntityIdQueryValues} 的行为，不是这里的。）
+ * （「字符串走原始通道」是 {@link getAiaoRxChangeEntityIdQueryValues} 的行为，不是这里的。）
  *
  * 加上前缀 {@link RX_CHANGE_ENTITY_ID_PREFIX} 是为了**防止碰撞**：
  * `1` 和 `'1'` 在某些 NoSQL 存储里会合并成同一个 JSON key，
  * 加上前缀后两个都会被独立编码。
  */
-export const encodeRxDBChangeEntityId = (id: RxDBEntityId): string => {
+export const encodeAiaoRxChangeEntityId = (id: AiaoRxEntityId): string => {
   const encoded: EncodedEntityId = {
     codecVersion: RX_CHANGE_CODEC_VERSION,
     schemaVersion: RX_CHANGE_SCHEMA_VERSION,
@@ -367,20 +367,20 @@ export const encodeRxDBChangeEntityId = (id: RxDBEntityId): string => {
  * （历史数据只有原值，新写入则是编码形式），IN 列表需要兼容两者
  * 否则会漏掉新格式的记录。
  */
-export const getRxDBChangeEntityIdQueryValues = (ids: readonly RxDBEntityId[]): string[] => {
+export const getAiaoRxChangeEntityIdQueryValues = (ids: readonly AiaoRxEntityId[]): string[] => {
   const values = new Set<string>();
   for (const id of ids) {
     if (typeof id === 'string') values.add(id);
-    values.add(encodeRxDBChangeEntityId(id));
+    values.add(encodeAiaoRxChangeEntityId(id));
   }
   return [...values];
 };
 
 /**
- * {@link encodeRxDBChangeEntityId} 的反序列化。无前缀视为"未被编码过"，
- * 直接返回原值（兼容老 RxDB 数据）。
+ * {@link encodeAiaoRxChangeEntityId} 的反序列化。无前缀视为"未被编码过"，
+ * 直接返回原值（兼容老 AiaoRx 数据）。
  */
-export const decodeRxDBChangeEntityId = (value: unknown): RxDBEntityId => {
+export const decodeAiaoRxChangeEntityId = (value: unknown): AiaoRxEntityId => {
   if (typeof value === 'number' || typeof value === 'bigint') return value;
   if (typeof value !== 'string') throw new TypeError('Invalid AiaoRX change entityId');
   if (!value.startsWith(RX_CHANGE_ENTITY_ID_PREFIX)) return value;
@@ -428,9 +428,9 @@ const concatBytes = (prefix: Uint8Array, payload: Uint8Array): Uint8Array => {
  *
  * 用例：
  * 1. 加密 adapter 把这段字节作为 AES-GCM 的 AAD，参与完整性校验；
- * 2. {@link getRxDBEntityIdentityKey} 再把它 hex 化，得到稳定的"身份键"字符串。
+ * 2. {@link getAiaoRxEntityIdentityKey} 再把它 hex 化，得到稳定的"身份键"字符串。
  */
-export const encodeRxDBEntityIdentity = (id: RxDBEntityId): Uint8Array => {
+export const encodeAiaoRxEntityIdentity = (id: AiaoRxEntityId): Uint8Array => {
   if (typeof id === 'string') return new TextEncoder().encode(id);
   if (typeof id === 'number' && !Number.isFinite(id)) throw new TypeError('AiaoRX entity number id must be finite');
   const type = typeof id === 'number' ? IDENTITY_NUMBER : IDENTITY_BIGINT;
@@ -439,7 +439,7 @@ export const encodeRxDBEntityIdentity = (id: RxDBEntityId): Uint8Array => {
 };
 
 /**
- * {@link encodeRxDBEntityIdentity} 的反序列化。
+ * {@link encodeAiaoRxEntityIdentity} 的反序列化。
  *
  * 靠前缀而非外部 schema 区分两类 ID：字节流以魔数 `0xFF 0x52 0x58` 开头即为
  * 数值 / bigint，否则整段按 UTF-8 字符串解。`0xFF` 在 UTF-8 里是非法首字节，
@@ -448,15 +448,15 @@ export const encodeRxDBEntityIdentity = (id: RxDBEntityId): Uint8Array => {
  * 解码器带 `fatal: true`：非法 UTF-8 直接抛，而不是静默替换成 U+FFFD ——
  * 身份键错一个字符就会指向另一条记录，静默降级比抛错危险得多。
  *
- * @param encoded - {@link encodeRxDBEntityIdentity} 产出的字节
- * @throws {UnsupportedRxDBEntityIdentityVersionError} 魔数对上但版本字节不是当前支持的版本
+ * @param encoded - {@link encodeAiaoRxEntityIdentity} 产出的字节
+ * @throws {UnsupportedAiaoRxEntityIdentityVersionError} 魔数对上但版本字节不是当前支持的版本
  * @throws {TypeError} 类型字节无法识别，或数值 payload 不是有限数
  */
-export const decodeRxDBEntityIdentity = (encoded: Uint8Array): RxDBEntityId => {
+export const decodeAiaoRxEntityIdentity = (encoded: Uint8Array): AiaoRxEntityId => {
   const isTyped = encoded.byteLength >= 5 && IDENTITY_MAGIC.every((byte, index) => encoded[index] === byte);
   if (!isTyped) return identityTextDecoderInstance().decode(encoded);
   const version = encoded[3];
-  if (version !== IDENTITY_VERSION) throw new UnsupportedRxDBEntityIdentityVersionError(version, IDENTITY_VERSION);
+  if (version !== IDENTITY_VERSION) throw new UnsupportedAiaoRxEntityIdentityVersionError(version, IDENTITY_VERSION);
   const payload = identityTextDecoderInstance().decode(encoded.subarray(5));
   if (encoded[4] === IDENTITY_BIGINT) return BigInt(payload);
   if (encoded[4] === IDENTITY_NUMBER) {
@@ -473,15 +473,15 @@ export const decodeRxDBEntityIdentity = (encoded: Uint8Array): RxDBEntityId => {
  * 用作加密 adapter 的目录分桶主键（`Map<identityKey, encryptedData>`）。
  * 不会与原始 ID 撞键 —— 前缀是固定的非空字符串，绝不可能出现在合法 ID 里。
  */
-export const getRxDBEntityIdentityKey = (id: RxDBEntityId): string =>
-  IDENTITY_KEY_PREFIX + bytesToHex(encodeRxDBEntityIdentity(id));
+export const getAiaoRxEntityIdentityKey = (id: AiaoRxEntityId): string =>
+  IDENTITY_KEY_PREFIX + bytesToHex(encodeAiaoRxEntityIdentity(id));
 
 /**
- * {@link getRxDBEntityIdentityKey} 的逆运算；不带前缀时视为"非身份键"，
- * 原样返回 —— 这样 `parseRxDBEntityIdentityKey(decodeRxDBEntityIdentityKey(x)) === x`
+ * {@link getAiaoRxEntityIdentityKey} 的逆运算；不带前缀时视为"非身份键"，
+ * 原样返回 —— 这样 `parseAiaoRxEntityIdentityKey(decodeAiaoRxEntityIdentityKey(x)) === x`
  * 对任意字符串 `x` 都不抛错，调用方可以无条件来回转。
  */
-export const parseRxDBEntityIdentityKey = (key: string): RxDBEntityId => {
+export const parseAiaoRxEntityIdentityKey = (key: string): AiaoRxEntityId => {
   if (!key.startsWith(IDENTITY_KEY_PREFIX)) return key;
-  return decodeRxDBEntityIdentity(hexToBytes(key.slice(IDENTITY_KEY_PREFIX.length)));
+  return decodeAiaoRxEntityIdentity(hexToBytes(key.slice(IDENTITY_KEY_PREFIX.length)));
 };

@@ -9,7 +9,7 @@ export type ReplaySessionStatus = 'recording' | 'stopped' | 'truncated';
  * 录制会话（表 `replay_session`），只存在于录制库。
  *
  * @remarks
- * 应用不应直接读写本实体，一律经 `rxdb.replay`。`bytes` / `eventCount` / `nextSeq` / `lastEventAt`
+ * 应用不应直接读写本实体，一律经 `rx.replay`。`bytes` / `eventCount` / `nextSeq` / `lastEventAt`
  * 只在写事件行的同一事务里推进。
  */
 @Entity({
@@ -91,6 +91,6 @@ export class ReplayEventRecord {
 }
 
 /**
- * 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。
+ * 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new AiaoRx({ entities })`。
  */
 export const REPLAY_ENTITIES: readonly EntityType[] = [ReplaySessionRecord, ReplayEventRecord];

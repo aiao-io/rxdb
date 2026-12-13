@@ -135,14 +135,14 @@ export class QueryBuilderController<T = Record<string, unknown>> {
     this.#assertWritable();
     this.#service.clear();
   }
-  /** 载入 RxDB 查询并由现有转换器分配规则 ID。 */
-  fromRxDBQuery(query: RuleGroup<T> | QueryBuilderRuleGroup<T>): void {
+  /** 载入 AiaoRx 查询并由现有转换器分配规则 ID。 */
+  fromAiaoRxQuery(query: RuleGroup<T> | QueryBuilderRuleGroup<T>): void {
     this.#assertWritable();
-    this.#service.fromRxDBQuery(cloneStructured(query));
+    this.#service.fromAiaoRxQuery(cloneStructured(query));
   }
-  /** 将当前状态转换为 RxDB 查询并返回隔离副本。 */
-  toRxDBQuery(): RuleGroup<T> {
-    return cloneStructured(this.#service.toRxDBQuery());
+  /** 将当前状态转换为 AiaoRx 查询并返回隔离副本。 */
+  toAiaoRxQuery(): RuleGroup<T> {
+    return cloneStructured(this.#service.toAiaoRxQuery());
   }
   /** 校验当前规则树并返回字段定位错误。 */
   validate(): ValidationResult {
@@ -163,7 +163,7 @@ export class QueryBuilderController<T = Record<string, unknown>> {
     return {
       state: cloneStructured(this.#service.getState()),
       fields: cloneStructured(this.#service.getFields()),
-      query: cloneStructured(this.#service.toRxDBQuery()),
+      query: cloneStructured(this.#service.toAiaoRxQuery()),
       validation: cloneStructured(validation),
       valid: validation.valid,
       readonly: this.#readonly

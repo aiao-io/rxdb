@@ -1,25 +1,25 @@
 /**
  * 增量合并按事件负载的形态取值，不按负载里的 `type`。
  *
- * 适配器派发 `RxDBChange` 元事件时（sqlite-core `build_rxdb_change_meta_event`），负载的 `type`
+ * 适配器派发 `AiaoRxChange` 元事件时（sqlite-core `build_rxdb_change_meta_event`），负载的 `type`
  * 写的是这条变更行记录的业务操作（`INSERT` / `UPDATE` / `DELETE`），不是这条元事件本身：
  * 记录一次业务删除的变更行，它的 CREATE 元事件 `type` 是 `'DELETE'`，而 `patch` 是完整的变更行、
  * `inversePatch` 是 `null`（CREATE 的负载契约）。`QueryManager.#serialize` 若按 `type` 取
  * `inversePatch`，合并进活查询的就是一个只有 `id` 的实体，历史插件读 `createdAt.getTime()` 直接抛错。
  *
- * RV-01a1ba9150a27dc994910d10e82f80b1 之后普通实体（含 `RxDBChange`）的本表 CREATE 走 JS 增量合并，
+ * RV-01a1ba9150a27dc994910d10e82f80b1 之后普通实体（含 `AiaoRxChange`）的本表 CREATE 走 JS 增量合并，
  * 这条从前被一律整查绕开的路径才真正走到。
  */
 import type { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rx-events.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxChange } from '../../system/change.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { TEST_ENTITIES } from '../fixtures/test-entities.js';
 
-let database: RxDB;
+let database: AiaoRx;
 let adapter: MockLocalAdapter;
 const subscriptions: Subscription[] = [];
 const tick = (): Promise<void> => new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -30,7 +30,7 @@ beforeEach(async () => {
     callback({ didTimeout: false, timeRemaining: () => 50 } as IdleDeadline);
     return 1;
   });
-  database = new RxDB({
+  database = new AiaoRx({
     dbName: `change-meta-event-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: TEST_ENTITIES,
     multiInstance: false,
@@ -69,11 +69,11 @@ const deleteChangeRow = (id: number) => ({
 });
 
 const watchChanges = async () => {
-  adapter.stubEntityRepository(RxDBChange, []);
-  const seen: InstanceType<typeof RxDBChange>[][] = [];
+  adapter.stubEntityRepository(AiaoRxChange, []);
+  const seen: InstanceType<typeof AiaoRxChange>[][] = [];
   subscriptions.push(
     database.entityManager
-      .getRepository(RxDBChange)
+      .getRepository(AiaoRxChange)
       .findAll({ where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: 'Post' }] } })
       .subscribe(rows => seen.push(rows))
   );
@@ -130,7 +130,7 @@ describe('RxDBChange 元事件的增量合并', () => {
     );
     await tick();
 
-    const updated = database.entityManager.getEntityRef(RxDBChange, 8);
+    const updated = database.entityManager.getEntityRef(AiaoRxChange, 8);
     expect(updated).toBe(cached);
     expect(updated?.redoInvalidatedAt).toEqual(reverted);
     expect(updated?.createdAt).toBeInstanceOf(Date);

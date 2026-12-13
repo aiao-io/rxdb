@@ -7,7 +7,7 @@
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 /**
- * 适配器在 `RxDBAdapters` 注册表中的名字。
+ * 适配器在 `AiaoRxAdapters` 注册表中的名字。
  *
  * @remarks
  * 与 `sqlite-electron` 并列，同一个 Electron 运行时上两个适配器可以同时注册
@@ -28,7 +28,7 @@ export const ADAPTER_NAME = 'pglite-electron' as const;
  */
 export const DEFAULT_DATA_DIRECTORY_SUFFIX = '-pgdata';
 
-/** {@link RxDBAdapterElectronPGlite} 的构造选项。 */
+/** {@link AiaoRxAdapterElectronPGlite} 的构造选项。 */
 export interface ElectronPGliteOptions {
   /**
    * 传输层；省略时从 `globalThis` 上读取 preload 注入的那一份。
@@ -70,7 +70,7 @@ export interface ElectronPGliteOptions {
  * 适配器连接与恢复入口必须算出同一个名字：恢复写进的目录就是之后 `connect` 打开的目录，两处各写一遍
  * 默认规则迟早会分叉。
  *
- * @param dbName - `rxdb.config.dbName`
+ * @param dbName - `rx.config.dbName`
  * @param options - 适配器选项；只读取 `dataDirectoryName`
  * @returns 显式给出的名字，否则为 `<dbName>-pgdata`；不做校验
  */

@@ -1,11 +1,11 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { Injectable } from '@angular/core';
 import { resolveTreeDrop, type TreeDropDecision } from '../../../shared/tree-drop';
 import { DropMode } from '../models/drag-drop-types';
 
 interface DraggableMenu {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
 }
 
 /**
@@ -33,9 +33,9 @@ export class MenuDragDropService {
     targetItem: T,
     dropMode: DropMode,
     allMenus: readonly T[]
-  ): TreeDropDecision<RxDBEntityId> {
+  ): TreeDropDecision<AiaoRxEntityId> {
     const targetParentId = targetItem.parentId ?? null;
-    return resolveTreeDrop<RxDBEntityId>({
+    return resolveTreeDrop<AiaoRxEntityId>({
       movedId: draggedItem.id,
       target: { id: targetItem.id, parentId: targetParentId, isFolder: true },
       position: dropMode,
@@ -63,7 +63,7 @@ export class MenuDragDropService {
         return true;
       }
 
-      const parentId: RxDBEntityId = currentItem.parentId;
+      const parentId: AiaoRxEntityId = currentItem.parentId;
       currentItem = allMenus.find(m => m.id === parentId);
     }
 
@@ -71,7 +71,7 @@ export class MenuDragDropService {
   }
 
   /** 某个父节点下完整的子节点序列（按 `allMenus` 的顺序，根组的父节点为 `null`）。 */
-  private groupIdsOf(parentId: RxDBEntityId | null, allMenus: readonly DraggableMenu[]): RxDBEntityId[] {
+  private groupIdsOf(parentId: AiaoRxEntityId | null, allMenus: readonly DraggableMenu[]): AiaoRxEntityId[] {
     return allMenus.filter(m => (m.parentId ?? null) === parentId).map(m => m.id);
   }
 }

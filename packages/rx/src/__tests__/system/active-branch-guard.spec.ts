@@ -23,10 +23,10 @@ import {
   resolveSingleActiveBranch,
   WorktreeBranchHeldError
 } from '../../system/active-branch-guard.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 
-type BranchRow = Partial<RxDBBranch>;
+type BranchRow = Partial<AiaoRxBranch>;
 
 /**
  * 造一个只认「按 `activated` 查」与「按 `id` 查」两种谓词的分支仓库 + 事务执行器。
@@ -50,7 +50,7 @@ const createExecutor = (rows: BranchRow[]) => {
 
 /** `activateMainBranch` 只用 `host.entityManager.instantiate` */
 const createHost = (): ActiveBranchEntityHost =>
-  ({ entityManager: { instantiate: () => ({}) as RxDBBranch } }) as unknown as { entityManager: EntityManager };
+  ({ entityManager: { instantiate: () => ({}) as AiaoRxBranch } }) as unknown as { entityManager: EntityManager };
 
 const activeRow = (id: string): BranchRow => ({ id, activated: true, activeKey: ACTIVE_BRANCH_KEY });
 

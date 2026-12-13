@@ -115,7 +115,7 @@ for (const backend of BACKENDS) {
     });
 
     const attrDef = (data: Partial<BomAttrDef>): BomAttrDef =>
-      adapter.rxdb.entityManager.instantiate(BomAttrDef, {
+      adapter.rx.entityManager.instantiate(BomAttrDef, {
         code: `c-${rand()}`,
         dataType: 'string',
         appliesTo: 'item',
@@ -161,7 +161,7 @@ for (const backend of BACKENDS) {
           appliesTo: 'item',
           enumValues: 'not json'
         });
-        const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `p24-${rand()}`, ext: '{"grade":"x"}' });
+        const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `p24-${rand()}`, ext: '{"grade":"x"}' });
         const broken = await failureOf(item.save());
         expect(broken).toBeInstanceOf(BomExtAttrError);
         expect(String((broken as Error).message)).toMatch(/grade.*item.*enumValues/);
@@ -183,7 +183,7 @@ for (const backend of BACKENDS) {
           appliesTo: 'bom_header',
           enumValues: null
         });
-        const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `p3-${rand()}` });
+        const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `p3-${rand()}` });
         await expect(item.save()).resolves.toBeDefined();
         await loadHistory(adapter, {
           batchNo: `batch-${rand()}`,
@@ -198,7 +198,7 @@ for (const backend of BACKENDS) {
             )
           ).rows[0][0]
         );
-        const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+        const header = adapter.rx.entityManager.instantiate(BomHeader, {
           parentRevisionId: revisionId,
           bomType: 'ebom',
           orgId: 'org-x'
@@ -240,14 +240,14 @@ for (const backend of BACKENDS) {
     it('P2-3：创建与更新的字典读取同写入一个事务——字典随后变必填时写入已先提交（可串行化）', async () => {
       const adapter = await createBomTestAdapter(backend);
       try {
-        const def = adapter.rxdb.entityManager.instantiate(BomAttrDef, {
+        const def = adapter.rx.entityManager.instantiate(BomAttrDef, {
           code: 'grade',
           dataType: 'string',
           appliesTo: 'item',
           required: false
         });
         await def.save();
-        const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `p23-${rand()}` });
+        const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `p23-${rand()}` });
         const create = armDictionaryChange(adapter, def.id, async executor => {
           const rows = await executor.query(
             `SELECT COUNT(*) FROM ${dialect.table('item')} WHERE "id" = ${dialect.placeholder(0)}`,
@@ -351,7 +351,7 @@ for (const backend of BACKENDS) {
     });
 
     const newItem = async (): Promise<BomItem> => {
-      const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: `scope-${rand()}` });
+      const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: `scope-${rand()}` });
       await item.save();
       return item;
     };
@@ -371,7 +371,7 @@ for (const backend of BACKENDS) {
     };
 
     const draftHeader = async (revisionId: string, bomType: 'ebom' | 'mbom', orgId: string): Promise<BomHeader> => {
-      const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+      const header = adapter.rx.entityManager.instantiate(BomHeader, {
         parentRevisionId: revisionId,
         bomType,
         orgId
@@ -381,7 +381,7 @@ for (const backend of BACKENDS) {
     };
 
     const scopeOf = (orgId: string, ebom: BomHeader, mbom: BomHeader): BomMapScope =>
-      adapter.rxdb.entityManager.instantiate(BomMapScope, {
+      adapter.rx.entityManager.instantiate(BomMapScope, {
         orgId,
         ebomRootHeaderId: ebom.id,
         mbomRootHeaderId: mbom.id

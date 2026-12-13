@@ -8,8 +8,8 @@ import {
   PropertyType,
   RelationKind
 } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
-import { INVALID_QUERY_ERROR_CODE, quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError, INVALID_QUERY_ERROR_CODE, quoteIdentifier } from '../pglite.utils.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import { type FieldAlias, jsonAccessor } from './json_accessor.js';
 
@@ -53,7 +53,7 @@ const visit_query_fields = (value: unknown, visit: (field: string) => void): voi
 
 const assert_safe_json_path = (parts: string[]): void => {
   if (parts.some(part => !SAFE_JSON_PATH_SEGMENT.test(part))) {
-    throw new RxdbAdapterPGliteError(`Invalid JSON path: ${parts.join('.')}`, INVALID_QUERY_ERROR_CODE);
+    throw new AiaoRxAdapterPGliteError(`Invalid JSON path: ${parts.join('.')}`, INVALID_QUERY_ERROR_CODE);
   }
 };
 
@@ -92,7 +92,7 @@ export const get_or_create_relation_alias = (context: JoinContext, relationKey: 
  * 尝试将关系路径解析为一系列关系配对（RelationPair）
  */
 export const try_resolve_relation_path = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   entityMetadata: EntityMetadata,
   parts: string[],
   cut: number
@@ -105,7 +105,7 @@ export const try_resolve_relation_path = (
     if (!metaWalker?.relationMap.has(relName)) return { relPairs: [] };
     const rel = metaWalker.relationMap.get(relName)!;
     relPairs.push({ metadata: metaWalker, relation: rel });
-    metaWalker = adapter.rxdb.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
+    metaWalker = adapter.rx.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
   }
 
   return { metaWalker, relPairs };
@@ -120,7 +120,7 @@ export const try_resolve_relation_path = (
  * 详见 SQLite 适配器中 `_try_process_top_level_flatmap` 的文档说明。
  */
 export const try_process_relation_flatmap = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   strValue: string,
@@ -157,13 +157,13 @@ export const try_process_relation_flatmap = (
  * 处理一条关系链上的所有 JOIN
  */
 export const process_relation_joins = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   context: JoinContext,
   relations: RelationPair[],
   joinTableName: string
 ): void => {
   relations.forEach(({ metadata, relation }, index) => {
-    let mappedRelation = adapter.rxdb.schemaManager.findMappedRelation(metadata, relation);
+    let mappedRelation = adapter.rx.schemaManager.findMappedRelation(metadata, relation);
 
     // 处理自引用关系（树结构）
     if (!mappedRelation) {
@@ -181,7 +181,7 @@ export const process_relation_joins = (
       }
     }
 
-    if (!mappedRelation) throw new RxdbAdapterPGliteError('mappedRelation not found');
+    if (!mappedRelation) throw new AiaoRxAdapterPGliteError('mappedRelation not found');
 
     const relationKey = get_relation_key(relations, joinTableName, relation);
     const uniqueAlias = get_or_create_relation_alias(context, relationKey);
@@ -342,7 +342,7 @@ export const format_table_alias = (alias: string): string => (alias === MAIN_TAB
  * 根据规则组构建 JOIN SQL 以及字段别名映射表
  */
 export const build_rule_group_join_pg = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   entityMetadata: EntityMetadata,
   ruleGroup: unknown
 ): { joinSQL: string; fieldAliasMap: Map<string, FieldAlias> } => {
@@ -373,7 +373,7 @@ export const build_rule_group_join_pg = (
  * 处理带点的字段：可能是关系路径，也可能是 keyValue 展开
  */
 const process_dotted_field = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   context: JoinContext,
   entityMetadata: EntityMetadata,
   strValue: string
@@ -382,7 +382,7 @@ const process_dotted_field = (
 
   // 尝试作为关系路径解析
   try {
-    const result = adapter.rxdb.schemaManager.getFieldRelations(entityMetadata, strValue);
+    const result = adapter.rx.schemaManager.getFieldRelations(entityMetadata, strValue);
     if (result.isForeignKey) {
       const index = entityMetadata.foreignKeyNames.indexOf(result.propertyName);
       const columnName = entityMetadata.foreignKeyColumnNames[index] ?? result.propertyName;

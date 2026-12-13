@@ -1,11 +1,11 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import { defineComponent, h, type Component } from 'vue';
-import { provideRxDB, type RxDBInput } from '../rx-vue';
+import { provideAiaoRx, type AiaoRxInput } from '../rx-vue';
 
-export const createRxDBProviderHarness = (database: RxDBInput<RxDB>, child: Component): Component =>
+export const createAiaoRxProviderHarness = (database: AiaoRxInput<AiaoRx>, child: Component): Component =>
   defineComponent({
     setup() {
-      provideRxDB(database);
+      provideAiaoRx(database);
       return () => h(child);
     }
   });

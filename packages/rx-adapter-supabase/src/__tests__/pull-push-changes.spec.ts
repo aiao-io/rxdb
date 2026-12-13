@@ -1,23 +1,23 @@
 /**
  * Supabase 适配器 Pull/Push 测试（TDD Red Phase）
  *
- * 测试 RxDBAdapterSupabase 的 pullChanges 和 pushChanges 方法
+ * 测试 AiaoRxAdapterSupabase 的 pullChanges 和 pushChanges 方法
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
 const TEST_USER_ID = '00000000-0000-0000-0000-000000000088';
 
 // 缺少 Supabase 测试环境时由构造或连接阶段直接失败
-describe('RxDBAdapterSupabase Pull/Push', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterSupabase;
+describe('AiaoRxAdapterSupabase Pull/Push', () => {
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterSupabase;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       context: { userId: TEST_USER_ID },
       dbName: 'test-push-db',
       entities: [Todo],
@@ -30,16 +30,16 @@ describe('RxDBAdapterSupabase Pull/Push', () => {
     });
 
     // 注册 Supabase 远程适配器
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
   });
 
@@ -198,7 +198,7 @@ describe('RxDBAdapterSupabase Pull/Push', () => {
       const { data } = await adapter.client.from('todos').select('*').eq('id', todoId).maybeSingle();
       expect(data).toBeNull();
 
-      // 清理 RxDBChange
+      // 清理 AiaoRxChange
       await getSupabaseServiceRoleClient().from('rxdb_change').delete().eq('entityId', todoId);
     });
 
@@ -220,7 +220,7 @@ describe('RxDBAdapterSupabase Pull/Push', () => {
 
       await adapter.mergeChanges(actions);
 
-      // 验证 RxDBChange 表有记录
+      // 验证 AiaoRxChange 表有记录
       const { data: changeRecords } = await adapter.client
         .from('rxdb_change')
         .select('*')
@@ -263,7 +263,7 @@ describe('RxDBAdapterSupabase Pull/Push', () => {
     it('repositoryFilter 支持多个实体', async () => {
       const sinceId = 0;
       // 如果有其他实体（如 User），可以测试多实体过滤。
-      // 裸名只指 public（RV-01a1bb299b62），系统实体 `RxDBBranch` 在 `rxdb` 命名空间下，必须写限定名
+      // 裸名只指 public（RV-01a1bb299b62），系统实体 `AiaoRxBranch` 在 `rx` 命名空间下，必须写限定名
       const result = await adapter.pullChanges(sinceId, 100, ['Todo', 'rxdb:RxDBBranch']);
 
       // 所有返回的变更必须在过滤列表中

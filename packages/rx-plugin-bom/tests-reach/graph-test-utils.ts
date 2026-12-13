@@ -22,7 +22,7 @@ export const seedReachGraph = async (adapter: BomTestAdapter, shape: Graph) => {
   const ids = new Map(graph.items.map(key => [key, deterministicId(`reach-scale:${key}`)]));
   const revisions = new Map(graph.items.map(key => [key, deterministicId(`reach-scale:revision:${key}`)]));
   for (const key of graph.items) {
-    await adapter.rxdb.entityManager.instantiate(BomItem, { id: ids.get(key)!, itemNo: `REACH-SCALE-${key}` }).save();
+    await adapter.rx.entityManager.instantiate(BomItem, { id: ids.get(key)!, itemNo: `REACH-SCALE-${key}` }).save();
   }
   const headers = new Map<string, HistoryHeaderInput>();
   for (const [index, [parent, child]] of graph.edges.entries()) {
@@ -68,7 +68,7 @@ export const seedDraftReachGraph = async (adapter: BomTestAdapter, shape: Graph)
   const occurrences = shape.edges.map((_, index) => deterministicId(`reach-draft:occurrence:${index}`));
   const effectiveFrom = new Date('2026-01-01T00:00:00.000Z');
   for (const key of shape.items) {
-    await adapter.rxdb.entityManager.instantiate(BomItem, { id: ids.get(key)!, itemNo: `REACH-DRAFT-${key}` }).save();
+    await adapter.rx.entityManager.instantiate(BomItem, { id: ids.get(key)!, itemNo: `REACH-DRAFT-${key}` }).save();
   }
   await loadHistory(adapter, {
     batchNo: 'reach-draft-graph',
@@ -80,7 +80,7 @@ export const seedDraftReachGraph = async (adapter: BomTestAdapter, shape: Graph)
     })),
     headers: []
   });
-  const { entityManager } = adapter.rxdb;
+  const { entityManager } = adapter.rx;
   await adapter.transaction(async executor => {
     const headers = new Map<string, BomHeader>();
     const headerOf = async (parent: string): Promise<BomHeader> => {
@@ -115,13 +115,13 @@ export const seedDraftReachGraph = async (adapter: BomTestAdapter, shape: Graph)
 
 /** 创建独立草稿逻辑行，计时只包含随后发生项的存储判定。 */
 export const newReachLine = async (adapter: BomTestAdapter, revisionId: string): Promise<BomLine> => {
-  const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+  const header = adapter.rx.entityManager.instantiate(BomHeader, {
     parentRevisionId: revisionId,
     bomType: 'ebom',
     orgId: 'reach-scale'
   });
   await header.save();
-  const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
+  const line = adapter.rx.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
   await line.save();
   return line;
 };

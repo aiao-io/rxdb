@@ -1,12 +1,13 @@
 /**
  * 查询编译错误必须带 {@link INVALID_QUERY_ERROR_CODE}。
  *
- * `RxdbAdapterPGliteError` 同时承载「调用方给的查询不合法」与「适配器内部出错」两类失败，
+ * `AiaoRxAdapterPGliteError` 同时承载「调用方给的查询不合法」与「适配器内部出错」两类失败，
  * 上层（如 HTTP 服务端）只能靠 `code` 把它们分开：没有码就只能整类当成客户端错误，
  * 于是内部 bug 以 4xx 回给客户端。这份 spec 钉住「查询编译路径上的每一处抛出都带码」。
  */
 
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
@@ -14,14 +15,13 @@ import {
   PropertyType,
   RelationKind,
   type RuleGroup,
-  RxDB,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { INVALID_QUERY_ERROR_CODE, RxdbAdapterPGliteError } from '../../pglite.utils.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError, INVALID_QUERY_ERROR_CODE } from '../../pglite.utils.js';
 import { build_rule_group_join_pg } from '../../query/join_sql.js';
 import { buildRuleGroupPG, generate_count_sql, generate_find_sql } from '../../query/query_sql.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 @Entity({
   name: 'PGliteQueryErrorCodeParent',
@@ -50,15 +50,15 @@ class PGliteQueryErrorCodeParent extends EntityBase {}
 })
 class PGliteQueryErrorCodeChild extends EntityBase {}
 
-const createAdapter = (): RxDBAdapterPGlite => {
-  const rxdb = new RxDB({
+const createAdapter = (): AiaoRxAdapterPGlite => {
+  const rx = new AiaoRx({
     context: {},
     dbName: 'pglite-query-error-code',
     entities: [PGliteQueryErrorCodeParent, PGliteQueryErrorCodeChild],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  rx.schemaManager.init();
+  return new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 };
 
 const metadata = () => getEntityMetadata(PGliteQueryErrorCodeChild);
@@ -152,12 +152,12 @@ describe('查询编译错误码', () => {
   ])('%s → INVALID_QUERY', (_label, run) => {
     const error = captureThrown(run);
 
-    expect(error).toBeInstanceOf(RxdbAdapterPGliteError);
-    expect((error as RxdbAdapterPGliteError).code).toBe(INVALID_QUERY_ERROR_CODE);
+    expect(error).toBeInstanceOf(AiaoRxAdapterPGliteError);
+    expect((error as AiaoRxAdapterPGliteError).code).toBe(INVALID_QUERY_ERROR_CODE);
   });
 
   it('适配器内部失败不得带查询码（否则会被上层当成客户端错误）', () => {
-    const internal = new RxdbAdapterPGliteError('Unsupported repository type: whatever');
+    const internal = new AiaoRxAdapterPGliteError('Unsupported repository type: whatever');
 
     expect(internal.code).not.toBe(INVALID_QUERY_ERROR_CODE);
   });

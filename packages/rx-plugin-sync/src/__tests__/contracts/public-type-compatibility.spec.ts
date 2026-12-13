@@ -13,7 +13,7 @@ import type {
 
 describe('@aiao/rx-plugin-sync 的公开类型必须可具名', () => {
   it('exposes every type reachable from a public signature', () => {
-    // 这七个都出现在用户拿得到的签名上（`RxDB.syncManager` 由本包经 `declare module`
+    // 这七个都出现在用户拿得到的签名上（`AiaoRx.syncManager` 由本包经 `declare module`
     // 挂上去，它的方法签名再引用其余六个），所以它们必须进本包 index.ts 的桶。
     // 后果否则是：用户接得到值、写不出类型，只能退回 `any` 或者自己抄一份结构。
     //

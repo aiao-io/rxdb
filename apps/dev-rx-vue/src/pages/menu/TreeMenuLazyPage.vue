@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useObservable } from '@vueuse/rxjs';
 import {
@@ -28,19 +28,19 @@ import { useTreeMenuLazyStore } from '../../app/composables/useTreeMenuLazyStore
 import { pairVirtualRows } from '../../app/utils/virtual-rows';
 import { useShowHistory } from '../../app/composables/useShowHistory';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const { t } = useI18n();
 const { showHistory } = useShowHistory();
 const newTitle = ref('');
 const loadingActions = ref<Set<string>>(new Set());
 const parentRef = ref<HTMLElement | null>(null);
 
-const history = computed(() => rxdb.versionManager.history(SortableMenuLarge));
+const history = computed(() => rx.versionManager.history(SortableMenuLarge));
 const histories = useObservable(history.value.histories$, { initialValue: [] });
 const undoCount = useObservable(history.value.undoCount$, { initialValue: 0 });
 const redoCount = useObservable(history.value.redoCount$, { initialValue: 0 });
 
-const store = useTreeMenuLazyStore(rxdb);
+const store = useTreeMenuLazyStore(rx);
 const selectedParent = computed(() => {
   const selectedParentId = store.selectedParentId.value;
   return store.loadedNodes.value.find(menu => menu.id === selectedParentId);
@@ -53,7 +53,7 @@ const focusMenuTitleInput = () => {
 // 拖放判环用 store 的拖放快照：常规模式是已加载节点（包含 visible 节点与其祖先链），搜索时是搜索全集，
 // 不再开第二份全表订阅，避免 lazy 模式名存实亡；前后放置的邻居取同一来源里目标所在父节点的整组子节点，不取可见行。
 const dragDrop = useDragDrop<SortableMenuLarge>(store.dragNodes, {
-  repository: rxdb.entityManager.getRepository(SortableMenuLarge),
+  repository: rx.entityManager.getRepository(SortableMenuLarge),
   guardWrite: store.guardWrite,
   groupIds: store.siblingIds
 });

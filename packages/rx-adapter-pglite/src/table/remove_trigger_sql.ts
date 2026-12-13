@@ -1,6 +1,6 @@
 import type { EntityMetadata, WorktreeTableSet } from '@aiao/rx';
 import { getEntityMetadata } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getChangeTriggerFunctionName, getTableNameByMetadata } from '../table-name-resolver.js';
 import { hasChangeTriggerInTableSet } from './trigger_sql.js';
 
@@ -59,10 +59,10 @@ export function remove_trigger_sql(entityMetadata: EntityMetadata, tableSet: Wor
  * }
  * ```
  */
-export function remove_all_triggers_sql(adapter: RxDBAdapterPGlite, tableSet: WorktreeTableSet): string {
+export function remove_all_triggers_sql(adapter: AiaoRxAdapterPGlite, tableSet: WorktreeTableSet): string {
   const sqlParts: string[] = [];
 
-  adapter.rxdb.config.entities.forEach(EntityType => {
+  adapter.rx.config.entities.forEach(EntityType => {
     const metadata = getEntityMetadata(EntityType);
 
     // 只删这套表里挂着触发器的实体：记日志、且影子表集只算成员（见 hasChangeTriggerInTableSet）

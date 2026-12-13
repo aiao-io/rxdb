@@ -5,7 +5,7 @@ import type { SearchResult } from '@aiao/rx-plugin-search';
 import { useSearch } from '@aiao/rx-plugin-search-vue';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { firstValueFrom } from 'rxjs';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import SearchCreateModal from './search/components/SearchCreateModal.vue';
@@ -55,7 +55,7 @@ function buildMutationToken(prefix: string, query: string): string {
  * React (`apps/dev-rx-react/src/app/pages/search.tsx`) 共享 seed
  * (`@aiao/rx-test` `SEARCH_PARITY_*`)。
  */
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const { t } = useI18n();
 
 // ----- Scope -----
@@ -91,7 +91,7 @@ const {
   loadMore: loadMoreResults,
   clear: clearSearchHandle,
   retry: retrySearchHandle
-} = useSearch(rxdb, () => ({
+} = useSearch(rx, () => ({
   collections: activeCollections.value,
   debounce: 300,
   pageSize: SEARCH_DEMO_PAGE_SIZE,
@@ -142,7 +142,7 @@ const resultAnnouncement = computed(() => {
 
 // ----- Helpers -----
 async function listEntities<T extends EntityType>(Type: T): Promise<InstanceType<T>[]> {
-  const repo = rxdb.entityManager.getRepository(Type);
+  const repo = rx.entityManager.getRepository(Type);
   return firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
 }
 
@@ -169,9 +169,9 @@ async function seed() {
   if (seeding.value) return;
   seeding.value = true;
   try {
-    await withSeedLock(rxdb, async () => {
-      const articleRepo = rxdb.entityManager.getRepository(Article);
-      const commentRepo = rxdb.entityManager.getRepository(Comment);
+    await withSeedLock(rx, async () => {
+      const articleRepo = rx.entityManager.getRepository(Article);
+      const commentRepo = rx.entityManager.getRepository(Comment);
       const [existingArticles, existingComments] = await Promise.all([
         firstValueFrom(articleRepo.findAll({ where: { combinator: 'and', rules: [] } })),
         firstValueFrom(commentRepo.findAll({ where: { combinator: 'and', rules: [] } }))
@@ -276,7 +276,7 @@ async function createArticle(input: {
 }) {
   await runMutation(async () => {
     const article = new Article({ ...input, tags: [...input.tags] });
-    await rxdb.entityManager.getRepository(Article).create(article);
+    await rx.entityManager.getRepository(Article).create(article);
     await refreshCounts();
     mutationMessage.value = t('page.search.createdArticle', { id: article.id });
   });
@@ -285,7 +285,7 @@ async function createArticle(input: {
 async function createComment(input: { articleId: string; content: string; authorName: string }) {
   await runMutation(async () => {
     const comment = new Comment(input);
-    await rxdb.entityManager.getRepository(Comment).create(comment);
+    await rx.entityManager.getRepository(Comment).create(comment);
     await refreshCounts();
     mutationMessage.value = t('page.search.createdComment', { id: comment.id });
   });

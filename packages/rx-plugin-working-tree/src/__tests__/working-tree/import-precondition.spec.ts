@@ -12,7 +12,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import { isEqual } from '@aiao/utils';
 import { describe, expect, it } from 'vitest';
 import type { CommitWriteContext } from '../../commit/commit-context.js';
@@ -226,7 +226,7 @@ class PreImageInherited extends EntityBase {}
 const INHERITED = getEntityMetadata(PreImageInherited);
 
 // 注册进一个库：读业务行时按元数据取回实体类（`getEntityType`），那个反向引用是库初始化时挂上的
-new RxDB({
+new AiaoRx({
   dbName: 'pre-image-inherited',
   entities: [PreImageInherited],
   sync: { local: { adapter: 'local' }, type: SyncType.None }

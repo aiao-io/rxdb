@@ -71,7 +71,7 @@ export function visualizeWhitespace(text) {
 /**
  * 用 commitizen 的 type / scope 构造首行校验正则。
  *
- * 锚点是关键：`^…$` 保证 `chore(rxdb): x` 之外的前后缀（`[skip ci] fix(rxdb): x`）
+ * 锚点是关键：`^…$` 保证 `chore(rx): x` 之外的前后缀（`[skip ci] fix(rx): x`）
  * 不会被放行。scope 用 `(?:a|b)` 而非捕获组，避免调用方误用编号分组。
  *
  * @param {{value: string}[]} types commitizen 的 type 列表

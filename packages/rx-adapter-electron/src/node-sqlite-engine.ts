@@ -22,7 +22,10 @@ import {
   type SqliteData,
   type SqliteResult
 } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterDesktopError, type RxDBAdapterDesktopErrorCode } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import {
+  AiaoRxAdapterDesktopError,
+  type AiaoRxAdapterDesktopErrorCode
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { constants, DatabaseSync, type SQLInputValue, type SQLOutputValue, type StatementSync } from 'node:sqlite';
 import { splitSqliteScript } from './sqlite-script.js';
 
@@ -66,7 +69,7 @@ const NOTIFY_OPERATIONS = [
 ] as const;
 
 /** SQLite 主结果码 → 桌面错误码。未列出的一律算语句自身失败。 */
-const SQLITE_ERROR_CODES = new Map<number, RxDBAdapterDesktopErrorCode>([
+const SQLITE_ERROR_CODES = new Map<number, AiaoRxAdapterDesktopErrorCode>([
   [3, 'permission_denied'], // SQLITE_PERM
   [8, 'permission_denied'], // SQLITE_READONLY
   [23, 'permission_denied'], // SQLITE_AUTH
@@ -128,7 +131,7 @@ const readErrcode = (error: unknown): number | undefined => {
   return typeof errcode === 'number' ? errcode : undefined;
 };
 
-const classify = (error: unknown, fallback: RxDBAdapterDesktopErrorCode): RxDBAdapterDesktopErrorCode => {
+const classify = (error: unknown, fallback: AiaoRxAdapterDesktopErrorCode): AiaoRxAdapterDesktopErrorCode => {
   const errcode = readErrcode(error);
   if (errcode === undefined) return fallback;
   return SQLITE_ERROR_CODES.get(errcode) ?? fallback;
@@ -153,7 +156,7 @@ const notifyArguments = (
   rowId: SQLOutputValue
 ): [SQLiteChangeType, string, bigint] => {
   if (typeof type !== 'bigint' || typeof tableName !== 'string' || typeof rowId !== 'bigint') {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'host_internal_error',
       `the notify trigger passed (${typeof type}, ${typeof tableName}, ${typeof rowId}) instead of (bigint, string, bigint)`
     );
@@ -246,7 +249,7 @@ export class NodeSqliteEngine {
    *
    * @param options - 引擎配置
    * @returns 已完成初始化、已装好变更通知的引擎
-   * @throws {@link RxDBAdapterDesktopError} code 为 `open_failed` / `permission_denied` / `database_corrupted`
+   * @throws {@link AiaoRxAdapterDesktopError} code 为 `open_failed` / `permission_denied` / `database_corrupted`
    */
   static open(options: NodeSqliteEngineOptions): NodeSqliteEngine {
     let db: DatabaseSync;
@@ -255,7 +258,7 @@ export class NodeSqliteEngine {
       // 不能让它直接改写影子表或 schema 把库文件改坏。代价是恢复不了含影子表的库，备份侧因此整体拒绝这类库。
       db = new DatabaseSync(options.filePath, { defensive: true });
     } catch (error) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         classify(error, 'open_failed'),
         `failed to open desktop database ${options.dbName}: ${messageOf(error)}`,
         { cause: error }
@@ -269,7 +272,7 @@ export class NodeSqliteEngine {
       return engine;
     } catch (error) {
       db.close();
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         classify(error, 'open_failed'),
         `failed to initialize desktop database ${options.dbName}: ${messageOf(error)}`,
         { cause: error }
@@ -290,14 +293,14 @@ export class NodeSqliteEngine {
    * @param sql - 待执行的 SQL
    * @param bindings - 位置绑定参数
    * @returns 与 sqlite 核心一致的执行结果
-   * @throws {@link RxDBAdapterDesktopError} 会话已关闭、多语句带参、或 SQL 执行失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已关闭、多语句带参、或 SQL 执行失败时
    */
   execute(sql: string, bindings: readonly SQLiteCompatibleType[] = []): SqliteResult {
     this.#assertOpen();
     const startedAt = performance.now();
     const statements = splitSqliteScript(sql);
     if (statements.length > 1 && bindings.length > 0) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'protocol_violation',
         `multi statement scripts cannot carry bindings, got ${bindings.length} for SQL "${sql}"`
       );
@@ -395,7 +398,7 @@ export class NodeSqliteEngine {
 
   #assertOpen(): void {
     if (this.#closed) {
-      throw new RxDBAdapterDesktopError('session_closed', `desktop database ${this.#dbName} is already closed`);
+      throw new AiaoRxAdapterDesktopError('session_closed', `desktop database ${this.#dbName} is already closed`);
     }
   }
 
@@ -463,8 +466,8 @@ export class NodeSqliteEngine {
     return this.#changes();
   }
 
-  #statementError(sql: string, error: unknown): RxDBAdapterDesktopError {
-    return new RxDBAdapterDesktopError(
+  #statementError(sql: string, error: unknown): AiaoRxAdapterDesktopError {
+    return new AiaoRxAdapterDesktopError(
       classify(error, 'statement_failed'),
       `desktop database ${this.#dbName} failed for SQL "${sql}": ${messageOf(error)}`,
       { cause: error }

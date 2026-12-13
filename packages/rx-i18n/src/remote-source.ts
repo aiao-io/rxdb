@@ -1,4 +1,4 @@
-import { isNetworkError, SyncType, type FindOptions, type ReachabilityMonitor, type RxDB } from '@aiao/rx';
+import { isNetworkError, SyncType, type AiaoRx, type FindOptions, type ReachabilityMonitor } from '@aiao/rx';
 import { catchError, defer, merge, Observable, of, switchMap, throwError } from 'rxjs';
 import { RemoteMessageEntry } from './entities.js';
 
@@ -43,16 +43,16 @@ export const createRemoteCatalogSource = (options: RemoteCatalogSourceOptions): 
 
 /**
  * 订阅远端目录实体，纯本地策略不获取网络监视资源。
- * @param rxdb - 已初始化的宿主数据库。
+ * @param rx - 已初始化的宿主数据库。
  * @returns 远端目录的响应式查询结果。
  */
-export const observeRemoteMessages = (rxdb: RxDB): Observable<RemoteMessageEntry[]> => {
-  const repository = rxdb.entityManager.getRepository(RemoteMessageEntry);
+export const observeRemoteMessages = (rx: AiaoRx): Observable<RemoteMessageEntry[]> => {
+  const repository = rx.entityManager.getRepository(RemoteMessageEntry);
   const query = () => repository.findAll(QUERY);
   if (repository.sync.type !== SyncType.QueryCache) return query();
   return createRemoteCatalogSource({
     query,
-    local: () => rxdb.localAdapterSync.getRepository(RemoteMessageEntry).find({ where: QUERY.where }),
-    reachability: rxdb.reachability
+    local: () => rx.localAdapterSync.getRepository(RemoteMessageEntry).find({ where: QUERY.where }),
+    reachability: rx.reachability
   });
 };

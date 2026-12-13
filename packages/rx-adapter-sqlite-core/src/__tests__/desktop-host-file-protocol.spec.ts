@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterDesktopError } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError } from '../desktop/desktop-error.js';
 import {
   DESKTOP_HOST_MAX_FILE_CHUNK_BYTES,
   DESKTOP_HOST_MAX_PATH_LENGTH,
@@ -58,7 +58,7 @@ describe('parseDesktopHostFileRequest', () => {
 
   it('rejects sqlite request kinds', () => {
     expect(() => parseDesktopHostFileRequest({ kind: 'execute', sessionId, sql: 'SELECT 1' })).toThrowError(
-      RxDBAdapterDesktopError
+      AiaoRxAdapterDesktopError
     );
     expect(() => parseDesktopHostFileRequest({ kind: 'execute', sessionId, sql: 'SELECT 1' })).toThrowError(
       /protocol_violation/

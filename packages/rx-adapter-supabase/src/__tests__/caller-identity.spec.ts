@@ -2,18 +2,18 @@
  * @fileoverview 适配器报告「当前调用者是谁」（US-035）。
  *
  * @remarks
- * 声明了 `RxDBOptions.identity` 的实例，每次与远端交换数据之前都问它一次，对不上就停下。所以这里要钉住的是：
+ * 声明了 `AiaoRxOptions.identity` 的实例，每次与远端交换数据之前都问它一次，对不上就停下。所以这里要钉住的是：
  *
  * - 答案取自**此刻**的令牌，不缓存：会话可能在两次请求之间换了主人；
  * - 与 PostgREST 实际收到的是同一个令牌：经 `realtime.setAuth()` 取，不碰 `client.auth`——
  *   客户端配了 `accessToken` 选项时，supabase-js 对 `client.auth` 的任何访问都抛错，而本套件的测试客户端就是这么配的；
- * - 令牌不属于已登录用户时是 `anon`，与 `RxDBOptions.identity.subject` 的未登录口径一致。
+ * - 令牌不属于已登录用户时是 `anon`，与 `AiaoRxOptions.identity.subject` 的未登录口径一致。
  */
 
-import { RX_ANONYMOUS_SUBJECT, type RxDB } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, type AiaoRx } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseConfigError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { testJwt } from './realtime-test-tokens.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
@@ -26,7 +26,7 @@ const createAdapter = (accessTokenValue: string | null) => {
   // 故意不给 `auth`：配了 accessToken 选项的客户端就是这个形状，访问它会抛
   const client = { realtime };
   // 同步插件绑定本地库时才问 syncIdentity()：桩实例里得有实体经 Supabase 同步（US-238）
-  const adapter = new RxDBAdapterSupabase(syncedInstanceFields() as unknown as RxDB, {
+  const adapter = new AiaoRxAdapterSupabase(syncedInstanceFields() as unknown as AiaoRx, {
     client: client as never,
     supabaseUrl: SCOPE
   });
@@ -113,7 +113,7 @@ describe('身份的 scope', () => {
   it('客户端报得出项目 URL：以它为准，按 origin 归一', async () => {
     const realtime = { setAuth: vi.fn(async () => undefined), accessTokenValue: testJwt({ role: 'anon' }) };
     const client = { realtime, supabaseUrl: 'https://project-a.supabase.co/' };
-    const adapter = new RxDBAdapterSupabase({} as RxDB, { client: client as never });
+    const adapter = new AiaoRxAdapterSupabase({} as AiaoRx, { client: client as never });
 
     await expect(adapter.callerIdentity()).resolves.toEqual({ scope: SCOPE, subject: RX_ANONYMOUS_SUBJECT });
   });
@@ -122,12 +122,15 @@ describe('身份的 scope', () => {
     const realtime = { setAuth: vi.fn(async () => undefined), accessTokenValue: null };
     const client = { realtime, supabaseUrl: 'https://project-b.supabase.co' };
 
-    expect(() => new RxDBAdapterSupabase({} as RxDB, { client: client as never, supabaseUrl: SCOPE })).toThrow(
+    expect(() => new AiaoRxAdapterSupabase({} as AiaoRx, { client: client as never, supabaseUrl: SCOPE })).toThrow(
       SupabaseConfigError
     );
     expect(
       () =>
-        new RxDBAdapterSupabase({} as RxDB, { client: client as never, supabaseUrl: 'https://project-b.supabase.co/' })
+        new AiaoRxAdapterSupabase({} as AiaoRx, {
+          client: client as never,
+          supabaseUrl: 'https://project-b.supabase.co/'
+        })
     ).not.toThrow();
   });
 });

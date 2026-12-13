@@ -4,7 +4,7 @@ import type { EntityFieldConfig, EntityFieldType } from './entity-field.utils.js
 import { modelText, type ModelI18n } from './i18n.js';
 
 /**
- * RxDB Model 实体值处理工具模块
+ * AiaoRx Model 实体值处理工具模块
  * 提供实体字段值的解析、格式化、验证等功能
  * @module entity-value.utils
  */

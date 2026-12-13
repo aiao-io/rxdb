@@ -29,12 +29,12 @@ function settledCount(source: Observable<number>): Promise<number> {
 const scopeOf = (teamId: string): TeamScope => ({ userId, teamId, appId: 'assets' });
 
 function assetType(space: TeamDatabase): EntityType {
-  return space.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+  return space.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
 }
 
 /** 把前 `count` 条资产（按名称排序）的状态改成 `status`，返回改了哪些。 */
 async function edit(space: TeamDatabase, status: string, count = 1): Promise<string[]> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const rows = await firstValueFrom(
     repository.find({
       where: { combinator: 'and', rules: [] },
@@ -43,13 +43,13 @@ async function edit(space: TeamDatabase, status: string, count = 1): Promise<str
     })
   );
   for (const row of rows) (row as unknown as { status: string }).status = status;
-  await space.rxdb.entityManager.saveMany(rows);
+  await space.rx.entityManager.saveMany(rows);
   return rows.map(row => (row as unknown as { id: string }).id);
 }
 
 /** 资产的状态快照（按 id）。 */
 async function statuses(space: TeamDatabase): Promise<Record<string, string>> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const rows = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] }, limit: 1000 }));
   return Object.fromEntries(
     rows.map(row => {
@@ -73,7 +73,7 @@ export async function v7Prepare(options: {
     const created = await space.tree.createBranchFromCommit('work', trunk.head!);
     if (!created.ok) throw new Error(`branch rejected: ${created.reason}`);
     await space.switchBranch('work');
-    const versions = space.rxdb.versionManager!;
+    const versions = space.rx.versionManager!;
     const reset = () => {
       if (options.reset !== false) versions.resetSessionState();
     };
@@ -122,7 +122,7 @@ export async function v7Check(options: {
   const space = await openSpace(scopeOf(options.teamId), 'v7');
   try {
     if (options.branch) await space.switchBranch(options.branch);
-    const versions = space.rxdb.versionManager!;
+    const versions = space.rx.versionManager!;
     if (options.resetOnOpen) versions.resetSessionState();
     const history = versions.history();
     const undoCount = await settledCount(history.undoCount$);

@@ -66,7 +66,7 @@ function request(port, target, { method = 'GET', host = `127.0.0.1:${port}`, ori
 describe('开发导航页', () => {
   it('列出三端入口（工作台与本机数据）、后端服务与常用命令，不留占位符', async () => {
     const html = await renderDashboard(values);
-    assert.match(html, /<title>RxDB Admin Template 开发导航<\/title>/);
+    assert.match(html, /<title>AiaoRx Admin Template 开发导航<\/title>/);
     for (const app of apps) {
       assert.ok(html.includes(`href="http://127.0.0.1:${app.port}/"`), app.id);
       assert.ok(html.includes(`href="http://127.0.0.1:${app.port}/local"`), app.id);

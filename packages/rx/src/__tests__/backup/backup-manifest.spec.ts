@@ -7,26 +7,26 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { RxDBBackupError, type RxDBBackupErrorCode } from '../../backup/backup-error.js';
-import { assertRxDBBackupCompatible, parseRxDBBackupManifest } from '../../backup/backup-manifest.js';
-import type { RxDBBackupCompatibility } from '../../backup/backup.interface.js';
+import { AiaoRxBackupError, type AiaoRxBackupErrorCode } from '../../backup/backup-error.js';
+import { assertAiaoRxBackupCompatible, parseAiaoRxBackupManifest } from '../../backup/backup-manifest.js';
+import type { AiaoRxBackupCompatibility } from '../../backup/backup.interface.js';
 import { RX_BACKUP_SCOPE } from '../../backup/backup.interface.js';
 import { sampleManifest } from './fixtures/archive.js';
 
-const expectThrows = (fn: () => unknown, code: RxDBBackupErrorCode, field?: string) => {
+const expectThrows = (fn: () => unknown, code: AiaoRxBackupErrorCode, field?: string) => {
   let caught: unknown;
   try {
     fn();
   } catch (error) {
     caught = error;
   }
-  expect(caught).toBeInstanceOf(RxDBBackupError);
-  expect((caught as RxDBBackupError).code).toBe(code);
-  expect((caught as RxDBBackupError).details.field).toBe(field);
-  return caught as RxDBBackupError;
+  expect(caught).toBeInstanceOf(AiaoRxBackupError);
+  expect((caught as AiaoRxBackupError).code).toBe(code);
+  expect((caught as AiaoRxBackupError).details.field).toBe(field);
+  return caught as AiaoRxBackupError;
 };
 
-const target = (overrides: Partial<RxDBBackupCompatibility> = {}): RxDBBackupCompatibility => ({
+const target = (overrides: Partial<AiaoRxBackupCompatibility> = {}): AiaoRxBackupCompatibility => ({
   adapterName: 'pglite',
   engine: 'postgres',
   engineCompatibility: 'postgres-17',
@@ -54,9 +54,9 @@ const edited = (path: string, ...value: [unknown?]): unknown => {
   return clone;
 };
 
-describe('parseRxDBBackupManifest', () => {
+describe('parseAiaoRxBackupManifest', () => {
   it('合法 manifest 原样返回', () => {
-    expect(parseRxDBBackupManifest(structuredClone(sampleManifest()))).toEqual(sampleManifest());
+    expect(parseAiaoRxBackupManifest(structuredClone(sampleManifest()))).toEqual(sampleManifest());
   });
 
   it('范围声明与冻结常量一致（AC#14）', () => {
@@ -85,7 +85,7 @@ describe('parseRxDBBackupManifest', () => {
     'schemaFingerprint',
     'encryption'
   ])('缺少 %s', path => {
-    expectThrows(() => parseRxDBBackupManifest(edited(path)), 'incompatible_archive', path);
+    expectThrows(() => parseAiaoRxBackupManifest(edited(path)), 'incompatible_archive', path);
   });
 
   it.each<[string, string, unknown]>([
@@ -100,17 +100,17 @@ describe('parseRxDBBackupManifest', () => {
     ['encryption.authDomain', 'encryption', { authDomain: 1 }],
     ['createdAt', 'createdAt', 'yesterday']
   ])('%s 取值非法', (field, path, value) => {
-    expectThrows(() => parseRxDBBackupManifest(edited(path, value)), 'incompatible_archive', field);
+    expectThrows(() => parseAiaoRxBackupManifest(edited(path, value)), 'incompatible_archive', field);
   });
 
   it.each([null, 'x', 1, []])('根不是对象：%j', value => {
-    expectThrows(() => parseRxDBBackupManifest(value), 'incompatible_archive', 'manifest');
+    expectThrows(() => parseAiaoRxBackupManifest(value), 'incompatible_archive', 'manifest');
   });
 });
 
-describe('assertRxDBBackupCompatible', () => {
+describe('assertAiaoRxBackupCompatible', () => {
   it('完全一致时通过', () => {
-    expect(() => assertRxDBBackupCompatible(sampleManifest(), target())).not.toThrow();
+    expect(() => assertAiaoRxBackupCompatible(sampleManifest(), target())).not.toThrow();
   });
 
   it('只记录不比较：AiaoRX 版本、引擎完整版本、源存储后端、创建时间', () => {
@@ -119,10 +119,10 @@ describe('assertRxDBBackupCompatible', () => {
       adapter: { ...sampleManifest().adapter, engineVersion: '17.9', storage: 'idb' },
       createdAt: '2000-01-01T00:00:00.000Z'
     });
-    expect(() => assertRxDBBackupCompatible(manifest, target())).not.toThrow();
+    expect(() => assertAiaoRxBackupCompatible(manifest, target())).not.toThrow();
   });
 
-  it.each<[string, Partial<RxDBBackupCompatibility>]>([
+  it.each<[string, Partial<AiaoRxBackupCompatibility>]>([
     ['adapter.name', { adapterName: 'sqlite' }],
     ['adapter.engine', { engine: 'sqlite' }],
     ['adapter.engineCompatibility', { engineCompatibility: 'postgres-18' }],
@@ -132,7 +132,7 @@ describe('assertRxDBBackupCompatible', () => {
     ['schemaFingerprint', { schemaFingerprint: 'e'.repeat(64) }]
   ])('%s 不匹配', (field, overrides) => {
     const error = expectThrows(
-      () => assertRxDBBackupCompatible(sampleManifest(), target(overrides)),
+      () => assertAiaoRxBackupCompatible(sampleManifest(), target(overrides)),
       'incompatible_archive',
       field
     );
@@ -142,14 +142,17 @@ describe('assertRxDBBackupCompatible', () => {
 
   it('目标多出的扩展不影响兼容', () => {
     expect(() =>
-      assertRxDBBackupCompatible(sampleManifest({ adapter: { ...sampleManifest().adapter, extensions: [] } }), target())
+      assertAiaoRxBackupCompatible(
+        sampleManifest({ adapter: { ...sampleManifest().adapter, extensions: [] } }),
+        target()
+      )
     ).not.toThrow();
   });
 
   it('认证域不同报 auth_domain_mismatch（AC#13）', () => {
     const manifest = sampleManifest({ encryption: { authDomain: 'notes@0_1' } });
     expectThrows(
-      () => assertRxDBBackupCompatible(manifest, target({ authDomain: 'other@0_1' })),
+      () => assertAiaoRxBackupCompatible(manifest, target({ authDomain: 'other@0_1' })),
       'auth_domain_mismatch',
       'encryption.authDomain'
     );
@@ -157,14 +160,14 @@ describe('assertRxDBBackupCompatible', () => {
 
   it('认证域相同即可，与物理位置无关', () => {
     const manifest = sampleManifest({ encryption: { authDomain: 'notes@0_1' } });
-    expect(() => assertRxDBBackupCompatible(manifest, target({ authDomain: 'notes@0_1' }))).not.toThrow();
+    expect(() => assertAiaoRxBackupCompatible(manifest, target({ authDomain: 'notes@0_1' }))).not.toThrow();
   });
 
   it('一边加密一边不加密', () => {
     const encrypted = sampleManifest({ encryption: { authDomain: 'notes@0_1' } });
-    expectThrows(() => assertRxDBBackupCompatible(encrypted, target()), 'incompatible_archive', 'encryption');
+    expectThrows(() => assertAiaoRxBackupCompatible(encrypted, target()), 'incompatible_archive', 'encryption');
     expectThrows(
-      () => assertRxDBBackupCompatible(sampleManifest(), target({ authDomain: 'notes@0_1' })),
+      () => assertAiaoRxBackupCompatible(sampleManifest(), target({ authDomain: 'notes@0_1' })),
       'incompatible_archive',
       'encryption'
     );

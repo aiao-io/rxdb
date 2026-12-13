@@ -1,4 +1,5 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   EntityMetadata,
@@ -6,11 +7,10 @@ import {
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { buildRuleGroupPG, generate_count_sql, generate_find_sql } from '../../query/query_sql.js';
 
 @Entity({
@@ -41,15 +41,15 @@ class QueryResidualParent extends EntityBase {}
 })
 class QueryResidualChild extends EntityBase {}
 
-const createAdapter = (): RxDBAdapterPGlite => {
-  const rxdb = new RxDB({
+const createAdapter = (): AiaoRxAdapterPGlite => {
+  const rx = new AiaoRx({
     context: {},
     dbName: `query-sql-residual-${Date.now()}`,
     entities: [QueryResidualParent, QueryResidualChild],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  return new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+  rx.schemaManager.init();
+  return new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 };
 
 describe('query_sql residual branches', () => {

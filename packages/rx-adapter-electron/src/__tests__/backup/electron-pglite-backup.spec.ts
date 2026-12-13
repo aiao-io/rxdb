@@ -6,7 +6,7 @@
  * adapter 把 host 的能力如实写进归档、把 host 的拒绝归一成备份契约的错误码，并且在拒绝时
  * 不碰调用方的输出流。
  */
-import { RX_BACKUP_FORMAT, RxDBBackupError, type RxDB } from '@aiao/rx';
+import { AiaoRxBackupError, RX_BACKUP_FORMAT, type AiaoRx } from '@aiao/rx';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DesktopPGliteClient } from '../../pglite/desktop-pglite-client.js';
@@ -14,7 +14,7 @@ import type { ElectronPGliteOptions } from '../../pglite/pglite-adapter.interfac
 import {
   backupErrorCode,
   collectingSink,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   deferred,
   makeNote,
   PGLITE_TEST_TIMEOUT,
@@ -36,12 +36,12 @@ beforeAll(preparePgliteTemplate, 60_000);
 afterAll(removePgliteTemplate);
 
 let backupHost: BackupHost | undefined;
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 const clients: DesktopPGliteClient[] = [];
 
 afterEach(async () => {
   for (const client of clients.splice(0)) await client.forceClose().catch(() => undefined);
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   await backupHost?.stop();
   backupHost = undefined;
 });
@@ -56,14 +56,14 @@ const connectSource = async (
   options: Omit<ElectronPGliteOptions, 'transport'> = {},
   transport: DesktopHostTransport = host.transportFor(OWNER)
 ) => {
-  const source = createElectronBackupRxDB(uniqueDbName('electron-pg-src'), PLAIN_ENTITIES, { transport, ...options });
-  opened.push(source.rxdb);
+  const source = createElectronBackupAiaoRx(uniqueDbName('electron-pg-src'), PLAIN_ENTITIES, { transport, ...options });
+  opened.push(source.rx);
   const adapter = await source.connect();
   await seedNotes(source.entities);
   return { source, adapter };
 };
 
-describe('RxDBAdapterElectronPGlite.backup', { timeout: PGLITE_TEST_TIMEOUT }, () => {
+describe('AiaoRxAdapterElectronPGlite.backup', { timeout: PGLITE_TEST_TIMEOUT }, () => {
   it('records the host data directory and the extensions the host loads', async () => {
     const host = start({ extensions: ['vector', 'pg_trgm', 'vector'] });
     const { adapter } = await connectSource(host);
@@ -92,8 +92,8 @@ describe('RxDBAdapterElectronPGlite.backup', { timeout: PGLITE_TEST_TIMEOUT }, (
 
     const error = await adapter.backup(out.sink).catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBBackupError);
-    expect((error as RxDBBackupError).code).toBe('unsupported_combination');
+    expect(error).toBeInstanceOf(AiaoRxBackupError);
+    expect((error as AiaoRxBackupError).code).toBe('unsupported_combination');
     // AC#8：不支持的组合不产生任何输出，也不替调用方 abort 一条它还打算用的流。
     expect(out.sink.locked).toBe(false);
     expect(out.aborted()).toBe(false);

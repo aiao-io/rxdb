@@ -4,7 +4,7 @@
  */
 
 import type { EntityBaseType, EntityMetadata, EntityType } from '@aiao/rx';
-import { SqliteRepository, type RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { SqliteRepository, type AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { createGraphQueryResult } from '../graph-query-result.js';
 import {
   EdgeFilterOptions,
@@ -101,7 +101,7 @@ export class SqliteGraphRepository<
     return this.metadata.features?.graph?.type === 'undirected-graph';
   }
 
-  constructor(adapter: RxDBAdapterSqliteBase, EntityType: EntityType) {
+  constructor(adapter: AiaoRxAdapterSqliteBase, EntityType: EntityType) {
     super(adapter, EntityType as T);
   }
 

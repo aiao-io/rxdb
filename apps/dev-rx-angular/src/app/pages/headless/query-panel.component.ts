@@ -30,7 +30,7 @@ import { QueryGroupComponent } from './query-group.component';
       <div class="hl-actions">
         <button
           [disabled]="!builder.snapshot().valid"
-          (click)="apply.emit(builder.controller.toRxDBQuery())"
+          (click)="apply.emit(builder.controller.toAiaoRxQuery())"
           type="button"
         >
           {{ 'page.headless.applyFilter' | i18n }}
@@ -53,6 +53,6 @@ export class QueryPanelComponent {
 
   protected clear(): void {
     this.builder.controller.clear();
-    this.apply.emit(this.builder.controller.toRxDBQuery());
+    this.apply.emit(this.builder.controller.toAiaoRxQuery());
   }
 }

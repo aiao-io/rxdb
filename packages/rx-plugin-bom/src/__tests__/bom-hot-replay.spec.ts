@@ -8,8 +8,8 @@ import {
   type UUID
 } from '@aiao/rx';
 import { restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BOM_ENTITIES, BomAttrDef, BomItem } from '../entities.js';
@@ -36,7 +36,7 @@ const profile = (key = 'rohs_status'): EntityStorageOverride[] => [
   }
 ];
 const readRows = async (adapter: BomTestAdapter) => {
-  const metadata = getEntityStorageMetadata(adapter.rxdb, BomItem);
+  const metadata = getEntityStorageMetadata(adapter.rx, BomItem);
   const column = compileGeneratedColumn(
     metadata,
     metadata.generatedColumnMap.get('rohs_hot')!,
@@ -53,12 +53,12 @@ const readRows = async (adapter: BomTestAdapter) => {
   ).rows;
 };
 const define = async (adapter: BomTestAdapter, code = 'rohs_status') => {
-  const definition = adapter.rxdb.entityManager.instantiate(BomAttrDef, {
+  const definition = adapter.rx.entityManager.instantiate(BomAttrDef, {
     code,
     dataType: 'string',
     appliesTo: 'item'
   });
-  await adapter.rxdb.entityManager.getRepository(BomAttrDef).create(definition);
+  await adapter.rx.entityManager.getRepository(BomAttrDef).create(definition);
 };
 
 for (const backend of ['wa-sqlite', 'pglite'] as const) {
@@ -66,11 +66,11 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     it('单条/saveMany/导入/undo/redo/分支/远端应用只重放 ext，日志不包含派生列', async () => {
       const adapter = await createBomTestAdapter(backend, BOM_ENTITIES, {
         entityStorage: profile(),
-        configure: db => db.use(rxDBPluginHistory)
+        configure: db => db.use(aiaoRxPluginHistory)
       });
       try {
         await define(adapter);
-        const db = adapter.rxdb;
+        const db = adapter.rx;
         const first = db.entityManager.instantiate(BomItem, { itemNo: 'a', ext: '{"rohs_status":"yes"}' });
         const second = db.entityManager.instantiate(BomItem, { itemNo: 'b', ext: '{"rohs_status":"no"}' });
         const warning = vi.spyOn(console, 'warn');
@@ -147,11 +147,11 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       });
       try {
         await define(source);
-        const row = source.rxdb.entityManager.instantiate(BomItem, {
+        const row = source.rx.entityManager.instantiate(BomItem, {
           itemNo: 'backup',
           ext: '{"rohs_status":"before"}'
         });
-        await source.rxdb.entityManager.getRepository(BomItem).create(row);
+        await source.rx.entityManager.getRepository(BomItem).create(row);
         const before = await readRows(source);
         const chunks: Uint8Array[] = [];
         await source.backup(
@@ -168,12 +168,12 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             controller.close();
           }
         });
-        if (target instanceof RxDBAdapterWaSqlite) await target.restore(stream);
-        else await restorePGliteDatabase(stream, { rxdb: target.rxdb, options: { store: 'idb' } });
-        await target.rxdb.connect(backend);
+        if (target instanceof AiaoRxAdapterWaSqlite) await target.restore(stream);
+        else await restorePGliteDatabase(stream, { rx: target.rx, options: { store: 'idb' } });
+        await target.rx.connect(backend);
         expect(await readRows(target)).toEqual(before);
         await expect(target.checkEntityConstraints([BomItem])).resolves.toBeUndefined();
-        const repository = target.rxdb.entityManager.getRepository(BomItem);
+        const repository = target.rx.entityManager.getRepository(BomItem);
         const restored = await firstValueFrom(repository.get(row.id));
         await repository.update(restored, { ext: '{"rohs_status":"after"}' });
         expect((await readRows(target))[0][2]).toBe('after');
@@ -192,8 +192,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         await define(second, 'other');
         const rowId = deterministicId(`two-active-${backend}`);
         const seed = async (adapter: BomTestAdapter, ext: string) => {
-          const row = adapter.rxdb.entityManager.instantiate(BomItem, { id: rowId as UUID, itemNo: 'same', ext });
-          await adapter.rxdb.entityManager.getRepository(BomItem).create(row);
+          const row = adapter.rx.entityManager.instantiate(BomItem, { id: rowId as UUID, itemNo: 'same', ext });
+          await adapter.rx.entityManager.getRepository(BomItem).create(row);
         };
         await seed(first, '{"rohs_status":"first"}');
         await seed(second, '{"other":"second"}');

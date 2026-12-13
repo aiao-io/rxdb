@@ -1,6 +1,6 @@
-import { RxDB, type EntityType, type RxDBIdentity } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, type AiaoRxIdentity, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { join } from 'node:path';
 import { teamAccessScope } from '../model.js';
@@ -12,7 +12,7 @@ import { teamDatabaseOptions, type TeamScope } from './team-database.js';
  */
 
 /** 单测里团队库的身份：后端标识固定，主体是作用域里的用户（与生产里会话给出的口径相同，ADMIN-US-222）。 */
-export function teamIdentity(scope: TeamScope): RxDBIdentity {
+export function teamIdentity(scope: TeamScope): AiaoRxIdentity {
   return { scope: 'https://team.test', subject: scope.userId };
 }
 
@@ -24,14 +24,14 @@ export function teamIdentity(scope: TeamScope): RxDBIdentity {
  */
 export function pgliteTeamFactory(entities: readonly EntityType[], directory?: string) {
   const prefix = `test-${Math.random().toString(36).slice(2)}`;
-  return (scope: TeamScope, identity: RxDBIdentity): RxDB => {
-    const database = new RxDB(teamDatabaseOptions(prefix, scope, identity, entities, 'pglite'));
+  return (scope: TeamScope, identity: AiaoRxIdentity): AiaoRx => {
+    const database = new AiaoRx(teamDatabaseOptions(prefix, scope, identity, entities, 'pglite'));
     const dbName = database.config.dbName;
     const options =
       directory === undefined ?
         { store: 'memory' as const }
       : { dataDir: join(directory, dbName.replaceAll(':', '_')) };
-    return database.use(rxDBPluginHistory).adapter('pglite', async db => new RxDBAdapterPGlite(db, options));
+    return database.use(aiaoRxPluginHistory).adapter('pglite', async db => new AiaoRxAdapterPGlite(db, options));
   };
 }
 

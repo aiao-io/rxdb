@@ -1,13 +1,13 @@
 import {
+  AiaoRxChange,
+  AiaoRxSync,
   Entity,
   EntityBase,
-  getRxDBChangeKey,
-  getRxDBEntityIdentityKey,
-  parseRxDBChangeKey,
+  getAiaoRxChangeKey,
+  getAiaoRxEntityIdentityKey,
+  parseAiaoRxChangeKey,
   PropertyType,
   RelationKind,
-  RxDBChange,
-  RxDBSync,
   WorktreeTableSet,
   type EntityType,
   type RemoteChange,
@@ -15,10 +15,10 @@ import {
   type SwitchVersionActions
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBBucketCleanupBlockedError } from '../bucket-cleanup-blocked-error.js';
+import { AiaoRxBucketCleanupBlockedError } from '../bucket-cleanup-blocked-error.js';
 import { pullBucketedRepositoryIfSupported } from '../bucketed-pull.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
-import { RxDBSyncBucketProgress, RxDBSyncBucketRow } from '../scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow } from '../scoped-sync.entity.js';
 import { filterFingerprint } from '../scoped-sync.js';
 import type { SyncManager } from '../SyncManager.js';
 
@@ -63,7 +63,7 @@ interface HarnessOptions {
   snapshotRows: Record<string, Record<string, unknown>[]>;
   changes: Record<string, RemoteChange[]>;
   snapshotPoint?: number;
-  localChanges?: RxDBChange[];
+  localChanges?: AiaoRxChange[];
   entities?: Record<string, unknown>[];
 }
 
@@ -77,13 +77,13 @@ interface BucketHarness {
     pullBucketSnapshot: ReturnType<typeof vi.fn>;
     pullBucketChanges: ReturnType<typeof vi.fn>;
   };
-  repoSync: RxDBSync;
-  progress: RxDBSyncBucketProgress[];
-  mappings: RxDBSyncBucketRow[];
+  repoSync: AiaoRxSync;
+  progress: AiaoRxSyncBucketProgress[];
+  mappings: AiaoRxSyncBucketRow[];
   entities: Record<string, unknown>[];
   /** 引用分区行的本地行（{@link BucketPullChild}） */
   children: Record<string, unknown>[];
-  changes: RxDBChange[];
+  changes: AiaoRxChange[];
   localAdapter: {
     executor: { tableSet: WorktreeTableSet };
   };
@@ -91,8 +91,8 @@ interface BucketHarness {
 
 const identityKey = (value: unknown): string => String(value);
 
-const createSyncRecord = (): RxDBSync =>
-  Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, {
+const createSyncRecord = (): AiaoRxSync =>
+  Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, {
     id: 'public:BucketPullItem:main',
     namespace: 'public',
     entity: 'BucketPullItem',
@@ -146,16 +146,16 @@ const snapshotPage = (
 
 const createHarness = (options: HarnessOptions): BucketHarness => {
   const repoSync = createSyncRecord();
-  const progress: RxDBSyncBucketProgress[] = [];
-  const mappings: RxDBSyncBucketRow[] = [];
+  const progress: AiaoRxSyncBucketProgress[] = [];
+  const mappings: AiaoRxSyncBucketRow[] = [];
   const changes = [...(options.localChanges ?? [])];
   const entities = [...(options.entities ?? [])];
   const children: Record<string, unknown>[] = [];
   const allRows = (EntityType: unknown): unknown[] => {
-    if (EntityType === RxDBSyncBucketProgress) return progress;
-    if (EntityType === RxDBSyncBucketRow) return mappings;
-    if (EntityType === RxDBChange) return changes;
-    if (EntityType === RxDBSync) return [repoSync];
+    if (EntityType === AiaoRxSyncBucketProgress) return progress;
+    if (EntityType === AiaoRxSyncBucketRow) return mappings;
+    if (EntityType === AiaoRxChange) return changes;
+    if (EntityType === AiaoRxSync) return [repoSync];
     if (EntityType === BucketPullItem) return entities;
     if (EntityType === BucketPullChild) return children;
     throw new Error('Unexpected repository request');
@@ -216,7 +216,7 @@ const createHarness = (options: HarnessOptions): BucketHarness => {
 
   const mergeChanges = vi.fn(async (actions: SwitchVersionActions) => {
     const apply = (key: string, patch: Record<string, unknown> | null, operation: 'upsert' | 'delete') => {
-      const [, , entityId] = parseRxDBChangeKey(key);
+      const [, , entityId] = parseAiaoRxChangeKey(key);
       const index = entities.findIndex(entity => identityKey(entity['id']) === identityKey(entityId));
       if (operation === 'delete') {
         // 与真实本地库一致：被 RESTRICT 外键引用的行删不掉，整个事务失败
@@ -273,7 +273,7 @@ const createHarness = (options: HarnessOptions): BucketHarness => {
   };
 
   const sm = {
-    rxdb: {
+    rx: {
       config: { entities: [BucketPullItem, BucketPullChild] },
       context: { clientId: 'client-test' },
       entityManager: {
@@ -503,7 +503,7 @@ describe('bucketed pull', () => {
   });
 
   it('存在未推送本地变更时跳过远端删除', async () => {
-    const localChange = Object.assign(Object.create(RxDBChange.prototype) as RxDBChange, {
+    const localChange = Object.assign(Object.create(AiaoRxChange.prototype) as AiaoRxChange, {
       id: 1,
       namespace: 'public',
       entity: 'BucketPullItem',
@@ -530,7 +530,7 @@ describe('bucketed pull', () => {
     await pull(harness);
 
     expect(harness.entities).toEqual([{ ...row('item'), value: 'local' }]);
-    expect(getRxDBChangeKey(localChange)).toContain('BucketPullItem');
+    expect(getAiaoRxChangeKey(localChange)).toContain('BucketPullItem');
   });
 
   it('一个分区失败时其他分区继续推进，失败分区下次可续拉', async () => {
@@ -600,7 +600,7 @@ describe('bucketed pull', () => {
     });
     await pull(harness);
     harness.changes.push(
-      Object.assign(Object.create(RxDBChange.prototype) as RxDBChange, {
+      Object.assign(Object.create(AiaoRxChange.prototype) as AiaoRxChange, {
         id: 1,
         namespace: 'public',
         entity: 'BucketPullItem',
@@ -704,7 +704,7 @@ describe('bucketed pull', () => {
       harness.adapter.getCallerBuckets.mockResolvedValue(['public']);
       const revoked = await pull(harness);
 
-      expect(revoked?.failures.map(failure => failure.error)).toEqual([expect.any(RxDBBucketCleanupBlockedError)]);
+      expect(revoked?.failures.map(failure => failure.error)).toEqual([expect.any(AiaoRxBucketCleanupBlockedError)]);
       expect(revoked?.failures[0].error).toMatchObject({
         bucket: 'tenant:1',
         entityIds: ['t1'],
@@ -712,7 +712,7 @@ describe('bucketed pull', () => {
       });
       expect(harness.entities.map(item => item['id']).sort()).toEqual(['p', 't1']);
       expect(harness.mappings.filter(item => item.bucket === 'tenant:1').map(item => item.entityId)).toEqual([
-        getRxDBEntityIdentityKey('t1')
+        getAiaoRxEntityIdentityKey('t1')
       ]);
       expect(harness.progress.map(item => item.bucket).sort()).toEqual(['public', 'tenant:1']);
 
@@ -741,11 +741,11 @@ describe('bucketed pull', () => {
 
       const result = await pull(harness, undefined, 10);
 
-      expect(result?.failures.map(failure => failure.error)).toEqual([expect.any(RxDBBucketCleanupBlockedError)]);
+      expect(result?.failures.map(failure => failure.error)).toEqual([expect.any(AiaoRxBucketCleanupBlockedError)]);
       expect(harness.entities.map(item => item['id']).sort()).toEqual(['a', 'b']);
       expect(harness.entities.find(item => item['id'] === 'b')?.['value']).toBe('updated');
       expect(harness.mappings.map(item => item.entityId).sort()).toEqual(
-        ['a', 'b'].map(getRxDBEntityIdentityKey).sort()
+        ['a', 'b'].map(getAiaoRxEntityIdentityKey).sort()
       );
       expect(harness.progress[0]).toMatchObject({ cursor: 3, snapshotComplete: true });
     });
@@ -861,7 +861,7 @@ describe('bucketed pull', () => {
       const revoked = await pull(harness);
 
       expect(revoked).toMatchObject({ applied: 1, historyInvalidated: true });
-      expect(revoked?.failures.map(item => item.error)).toEqual([expect.any(RxDBBucketCleanupBlockedError)]);
+      expect(revoked?.failures.map(item => item.error)).toEqual([expect.any(AiaoRxBucketCleanupBlockedError)]);
       expect(harness.entities.map(item => item['id']).sort()).toEqual(['p', 't1']);
     });
   });

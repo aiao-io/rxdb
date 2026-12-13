@@ -82,7 +82,7 @@ export function Dialog({
         if (!next) close();
       }}
     >
-      <DialogBackdrop className='rxdb-dialog-backdrop' />
+      <DialogBackdrop className='rx-dialog-backdrop' />
       <DialogContent
         ref={paneRef}
         aria-labelledby={titleId}

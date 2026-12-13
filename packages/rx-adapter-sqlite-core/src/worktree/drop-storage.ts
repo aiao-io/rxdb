@@ -7,7 +7,7 @@
  */
 
 import { OPFS_OPEN_RETRY_DELAYS_MS } from '../opfs-open-retry.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 /** 退避时长（毫秒），与 OPFS 打开重试同一组：句柄通常在百毫秒内放开。 */
 const OPFS_REMOVE_RETRY_DELAYS_MS = OPFS_OPEN_RETRY_DELAYS_MS;
@@ -21,7 +21,7 @@ const wait = (ms: number): Promise<void> => new Promise(resolve => setTimeout(re
  * 删一个 IndexedDB 库；库不存在时什么都不做。
  *
  * @param name - IndexedDB 库名
- * @throws {@link RxDBAdapterSqliteError} 库被别的连接挡住超过宽限期；或删除本身失败
+ * @throws {@link AiaoRxAdapterSqliteError} 库被别的连接挡住超过宽限期；或删除本身失败
  */
 export const deleteIndexedDatabase = (name: string): Promise<void> =>
   new Promise<void>((resolve, reject) => {
@@ -33,11 +33,13 @@ export const deleteIndexedDatabase = (name: string): Promise<void> =>
     };
     request.onerror = () => {
       clearTimeout(timer);
-      reject(new RxDBAdapterSqliteError(`IndexedDB database "${name}" could not be deleted`, { cause: request.error }));
+      reject(
+        new AiaoRxAdapterSqliteError(`IndexedDB database "${name}" could not be deleted`, { cause: request.error })
+      );
     };
     request.onblocked = () => {
       timer = setTimeout(
-        () => reject(new RxDBAdapterSqliteError(`IndexedDB database "${name}" is still open elsewhere`)),
+        () => reject(new AiaoRxAdapterSqliteError(`IndexedDB database "${name}" is still open elsewhere`)),
         IDB_BLOCKED_GRACE_MS
       );
     };
@@ -50,7 +52,7 @@ const isDomError = (error: unknown, ...names: readonly string[]): boolean =>
  * 删 OPFS 根目录下的一组文件；不存在的跳过。
  *
  * @param names - 文件名（库文件与它的日志旁文件）
- * @throws {@link RxDBAdapterSqliteError} 重试用尽仍被占用；原错误挂在 `cause` 上
+ * @throws {@link AiaoRxAdapterSqliteError} 重试用尽仍被占用；原错误挂在 `cause` 上
  *
  * @remarks
  * 断开之后同步访问句柄要等 VFS 关文件、或持有它的 Worker 退出才放开，这中间 `removeEntry` 报
@@ -68,7 +70,7 @@ export const removeOpfsFiles = async (names: readonly string[]): Promise<void> =
         const busy = isDomError(error, 'NoModificationAllowedError', 'InvalidModificationError');
         if (!busy) throw error;
         if (attempt >= OPFS_REMOVE_RETRY_DELAYS_MS.length) {
-          throw new RxDBAdapterSqliteError(`OPFS file "${name}" is still held by another context`, { cause: error });
+          throw new AiaoRxAdapterSqliteError(`OPFS file "${name}" is still held by another context`, { cause: error });
         }
         await wait(OPFS_REMOVE_RETRY_DELAYS_MS[attempt]);
       }

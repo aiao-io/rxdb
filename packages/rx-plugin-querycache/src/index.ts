@@ -9,9 +9,9 @@
  *
  * @example
  * ```ts
- * import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+ * import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
  *
- * rxdb.use(rxDBPluginQueryCache);
+ * rx.use(aiaoRxPluginQueryCache);
  * ```
  */
 export * from './plugin.js';
@@ -19,10 +19,10 @@ export * from './plugin.js';
 // ---------------------------------------------------------------------------
 // 桶里只有插件本身与下面这一个类。
 //
-// 读路径的其余实现——`RxDBQueryCacheEngineFactory`、`QueryCachePrimaryRepository`、
+// 读路径的其余实现——`AiaoRxQueryCacheEngineFactory`、`QueryCachePrimaryRepository`、
 // `createQueryCachePrimary`、`assertQueryCacheCapabilities`、`QueryCacheSyncMemo`、
 // `queryCacheFingerprint`、`DEFAULT_QUERY_CACHE_SYNC_STALE_TIME` 与三个随行类型——
-// 一律不出桶：它们是 `rxdb.use(rxDBPluginQueryCache)` 之后由插件自己装配的，
+// 一律不出桶：它们是 `rx.use(aiaoRxPluginQueryCache)` 之后由插件自己装配的，
 // 包内引用全走相对路径，外部一个消费者都没有。`export *` 把它们摆上公开面，
 // 等于在 1.0 之前就替用户冻结了一批只会随读路径重构而改的内部形状——
 // 到那时删一个名字就是 breaking change，得配迁移说明。

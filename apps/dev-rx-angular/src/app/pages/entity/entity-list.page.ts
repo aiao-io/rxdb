@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { EntityListComponent } from '@aiao/rx-model-angular';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { findGrantDemoTarget } from './grant-demo';
@@ -40,8 +40,8 @@ export function parseFixedQuery(raw: string | undefined): FixedQuery | undefined
   host: { class: 'page-host flex h-full flex-col bg-base-100' }
 })
 export default class EntityListPage {
-  // 注入 RxDB 以初始化本地数据库（首次查询经适配器 ready() 自动 connect）
-  rxdb = inject(RxDB);
+  // 注入 AiaoRx 以初始化本地数据库（首次查询经适配器 ready() 自动 connect）
+  rx = inject(AiaoRx);
 
   /** 路由参数 :namespace / :name（withComponentInputBinding 自动绑定） */
   readonly namespace = input.required<string>();
@@ -49,5 +49,5 @@ export default class EntityListPage {
   /** 查询参数 `fixedQuery`：列表的固定查询 */
   readonly fixedQuery = input<FixedQuery | undefined, string | undefined>(undefined, { transform: parseFixedQuery });
   /** 演示实体 `TenantNote`：列表上方出授权快照演示面板 */
-  readonly grantDemo = computed(() => findGrantDemoTarget(this.rxdb.config.entities, this.namespace(), this.name()));
+  readonly grantDemo = computed(() => findGrantDemoTarget(this.rx.config.entities, this.namespace(), this.name()));
 }

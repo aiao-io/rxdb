@@ -3,28 +3,28 @@
  * US-217 AC#14：启用本插件、库里引用着外置文件时，数据库备份只含数据库。
  *
  * @remarks
- * 跑在真实的桌面组合上：renderer 侧 `RxDBAdapterElectron` 经直连传输打到 `node:sqlite` host，文件内容经桌面文件 host
+ * 跑在真实的桌面组合上：renderer 侧 `AiaoRxAdapterElectron` 经直连传输打到 `node:sqlite` host，文件内容经桌面文件 host
  * 落在同一个工作区的 `rxdb-files/` 下——这正是「拷一个目录就带走全部应用数据」的布局，也是最容易把数据库备份误当成
  * 应用备份的地方。用例从三处核对范围：备份结果、归档里的 manifest 与条目、以及恢复到新位置之后文件本体是否还在。
  */
 import {
+  AiaoRx,
+  AiaoRxBackupArchiveReader,
   RX_BACKUP_SCOPE,
-  RxDB,
-  RxDBBackupArchiveReader,
   SyncType,
-  type RxDBBackupEntryHeader,
-  type RxDBBackupManifest
+  type AiaoRxBackupEntryHeader,
+  type AiaoRxBackupManifest
 } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRxAdapterElectron, ELECTRON_ADAPTER_NAME } from '@aiao/rx-adapter-electron';
 import { createElectronFileHost, createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDesktopStorageFilesystem } from '../desktop.js';
-import { rxDBPluginStorage } from '../plugin.js';
+import { aiaoRxPluginStorage } from '../plugin.js';
 
 const DB_NAME = 'backup-scope';
 const FILES_DIRECTORY = 'rxdb-files';
@@ -35,8 +35,8 @@ const CONTENT_SENTINEL = 'EXTERNAL-FILE-CONTENT-7f3a9c';
 /** 一个工作区上的桌面应用：库文件与外置文件同在 `root` 下。 */
 interface DesktopApp {
   readonly root: string;
-  readonly rxdb: RxDB;
-  readonly adapter: () => Promise<RxDBAdapterSqliteBase>;
+  readonly rx: AiaoRx;
+  readonly adapter: () => Promise<AiaoRxAdapterSqliteBase>;
   readonly close: () => Promise<void>;
 }
 
@@ -69,31 +69,31 @@ const openDesktopApp = (root: string): DesktopApp => {
     }
   });
   const fileHost = createElectronFileHost({ resolveStorageRoot: () => join(root, FILES_DIRECTORY) });
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: DB_NAME,
     context: { userId: 'backup-scope-user' },
     entities: [],
     sync: { local: { adapter: ELECTRON_ADAPTER_NAME }, type: SyncType.None }
   })
-    .use(rxDBPluginStorage, {
+    .use(aiaoRxPluginStorage, {
       rootDir: 'files',
       filesystem: createDesktopStorageFilesystem({ transport: directTransport(payload => fileHost.handle(payload)) })
     })
     .adapter(
       ELECTRON_ADAPTER_NAME,
       async db =>
-        new RxDBAdapterElectron(db, {
+        new AiaoRxAdapterElectron(db, {
           transport: directTransport(payload => sqliteHost.handle(payload)),
           batchTimeout: 1
         })
     );
-  rxdb.init();
+  rx.init();
   return {
     root,
-    rxdb,
-    adapter: async () => (await rxdb.getAdapter(ELECTRON_ADAPTER_NAME)) as unknown as RxDBAdapterSqliteBase,
+    rx,
+    adapter: async () => (await rx.getAdapter(ELECTRON_ADAPTER_NAME)) as unknown as AiaoRxAdapterSqliteBase,
     close: async () => {
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       sqliteHost.closeAll();
       fileHost.closeAll();
     }
@@ -102,8 +102,8 @@ const openDesktopApp = (root: string): DesktopApp => {
 
 /** 连接后取文件服务。 */
 const connectedStorage = async (app: DesktopApp) => {
-  await app.rxdb.connect(ELECTRON_ADAPTER_NAME);
-  const storage = app.rxdb.storage;
+  await app.rx.connect(ELECTRON_ADAPTER_NAME);
+  const storage = app.rx.storage;
   if (storage === undefined) throw new Error('storage plugin did not attach');
   return storage;
 };
@@ -120,10 +120,10 @@ const collectingSink = () => {
 /** 解开归档：manifest 与全部条目头，读到结束标记（即摘要校验通过）为止。 */
 const readArchive = async (
   archive: Uint8Array<ArrayBuffer>
-): Promise<{ manifest: RxDBBackupManifest; entries: RxDBBackupEntryHeader[] }> => {
-  const reader = new RxDBBackupArchiveReader(new Blob([archive]).stream().getReader());
+): Promise<{ manifest: AiaoRxBackupManifest; entries: AiaoRxBackupEntryHeader[] }> => {
+  const reader = new AiaoRxBackupArchiveReader(new Blob([archive]).stream().getReader());
   const manifest = await reader.readManifest();
-  const entries: RxDBBackupEntryHeader[] = [];
+  const entries: AiaoRxBackupEntryHeader[] = [];
   for (let item = await reader.next(); item.type !== 'end'; item = await reader.next()) {
     if (item.type === 'entry') entries.push(item.header);
   }

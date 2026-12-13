@@ -1,4 +1,4 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import {
   createBomView,
   createBomViewSession,
@@ -28,7 +28,7 @@ export interface BomViewBinding {
  * @param input - 完整解析上下文、目标、计划量、预算与公式参数
  * @returns 普通状态快照与共享命令，卸载时释放订阅和控制器
  */
-export const useBomView = (db: RxDB, input: BomViewInput): BomViewBinding => {
+export const useBomView = (db: AiaoRx, input: BomViewInput): BomViewBinding => {
   const [state, setState] = useState(initialBomViewState);
   const session = useMemo(() => createBomViewSession(createBomView, setState), []);
   const inputKey = session.inputIdentity(input);

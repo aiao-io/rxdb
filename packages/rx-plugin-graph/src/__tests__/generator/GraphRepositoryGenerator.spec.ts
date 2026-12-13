@@ -1,5 +1,5 @@
 import { type EntityType, getEntityMetadata, PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator } from '@aiao/rx-client-generator';
+import { AiaoRxClientGenerator } from '@aiao/rx-client-generator';
 import { describe, expect, it } from 'vitest';
 import { GraphEntity } from '../../@GraphEntity.js';
 import { GraphEntityBase } from '../../GraphEntityBase.js';
@@ -89,7 +89,7 @@ class BasicGraphNode extends GraphEntityBase {}
 class FullGraphNode extends GraphEntityBase {}
 
 const generateGraphEntity = (EntityType: EntityType): string => {
-  const generator = new RxDBClientGenerator({ relationQueryDeep: 10 });
+  const generator = new AiaoRxClientGenerator({ relationQueryDeep: 10 });
   generator.addEntity(EntityType);
   generator.registerRepositoryGenerator(new GraphRepositoryGenerator());
   generator.exec();
@@ -103,7 +103,7 @@ const generateGraphEntity = (EntityType: EntityType): string => {
 
 describe('graph', () => {
   it('Person', { timeout: 30000 }, () => {
-    const generator = new RxDBClientGenerator({
+    const generator = new AiaoRxClientGenerator({
       relationQueryDeep: 10
     });
     generator.addEntity(Person);
@@ -234,9 +234,9 @@ describe('graph', () => {
        */
       declare module "@aiao/rx" {
         /**
-         * RxDB
+         * AiaoRx
          */
-        interface RxDB {
+        interface AiaoRx {
           /**
            * 用户
            */
@@ -470,7 +470,7 @@ describe('graph', () => {
   });
 
   it('Workflow（properties-only 图的 addEdge 参数位置必须与运行时 ABI 一致，GRAPH-004）', { timeout: 30000 }, () => {
-    const generator = new RxDBClientGenerator({ relationQueryDeep: 10 });
+    const generator = new AiaoRxClientGenerator({ relationQueryDeep: 10 });
     generator.addEntity(Workflow);
     generator.registerRepositoryGenerator(new GraphRepositoryGenerator());
     generator.exec();

@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind, RxDB } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 import { createBootstrapScript, createMemoryStorage } from '@aiao/rx-admin';
 import { teamDatabaseName } from '@rx-admin-template/collaboration';
 import { validateSpaceAccess, validateWorkbenchDeclarations } from '@rx-admin-template/collaboration/auth';
@@ -179,8 +179,8 @@ describe('注册实体进工作台的启动期校验（ADMIN-US-246 AC#2，三�
   });
 
   it('注册清单有误时工作台副本的模块一导入就失败：错误在创建任何数据库实例之前抛出，应用不带着错误配置运行', async () => {
-    const init = vi.spyOn(RxDB.prototype, 'init');
-    const connect = vi.spyOn(RxDB.prototype, 'connect');
+    const init = vi.spyOn(AiaoRx.prototype, 'init');
+    const connect = vi.spyOn(AiaoRx.prototype, 'connect');
     vi.resetModules();
     vi.doMock('./entities/planning-entities', () => ({ PLANNING_ENTITIES: [FixtureSettings] }));
     try {

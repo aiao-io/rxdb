@@ -14,8 +14,8 @@ import {
   type EntityRelationMetadata,
   type EntityRelationOneToOneMetadata
 } from '@aiao/rx';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
-import { getEntityPropertyTsType, getKeyValuePreciseType } from '../core/RxDBClientGenerator.utils.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
+import { getEntityPropertyTsType, getKeyValuePreciseType } from '../core/AiaoRxClientGenerator.utils.js';
 
 /**
  * 单条查询规则的类型描述。
@@ -169,7 +169,7 @@ const entity_property_rules = (metadata: EntityMetadata, patch: PatchData[] = []
  * 处理外键规则
  */
 const processForeignKeyRules = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata,
   result: RuleTypeData[],
   patch: PatchData[]
@@ -228,7 +228,7 @@ const shouldSkipRelation = (
  * 处理关系规则（递归）
  */
 const processRelationRules = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata,
   firstMetadata: EntityMetadata,
   ignoreKeys: string[],
@@ -287,7 +287,7 @@ const processRelationRules = (
  * ```
  */
 export const generateEntityRules = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata,
   firstMetadata?: EntityMetadata,
   ignoreKeys: string[] = [],

@@ -29,7 +29,7 @@ describe('评审复验：旧响应不能回滚已经确认的 QueryCache 写', (
     } finally {
       gate.release();
       await reading;
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -49,7 +49,7 @@ describe('评审复验：旧响应不能回滚已经确认的 QueryCache 写', (
     } finally {
       gate.release();
       await reading;
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -65,7 +65,7 @@ describe('评审复验：旧响应不能回滚已经确认的 QueryCache 写', (
       expect(ctx.remoteRows.get('a')?.title).toBe(NEW_ROW.title);
       expect(ctx.localRows.get('a')?.title).toBe(NEW_ROW.title);
     } finally {
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 });
@@ -119,7 +119,7 @@ describe('评审复验：反序到达的在线写回执不能覆盖更晚发出�
     } finally {
       held.deliver();
       await updating.catch(() => undefined);
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -135,7 +135,7 @@ describe('评审复验：反序到达的在线写回执不能覆盖更晚发出�
     const updating = ctx.repository.update(entity, { title: 'late-update' });
     try {
       await held.sent;
-      ctx.rxdb.reachability.report(new TypeError('Failed to fetch'));
+      ctx.rx.reachability.report(new TypeError('Failed to fetch'));
       await ctx.repository.remove(entity);
       expect(localRepository.remove).toHaveBeenCalledTimes(1);
       expect(ctx.localRows.has('a')).toBe(false);
@@ -147,7 +147,7 @@ describe('评审复验：反序到达的在线写回执不能覆盖更晚发出�
     } finally {
       held.deliver();
       await updating.catch(() => undefined);
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 
@@ -176,7 +176,7 @@ describe('评审复验：反序到达的在线写回执不能覆盖更晚发出�
       pull.release();
       await updating.catch(() => undefined);
       await reading.catch(() => undefined);
-      await ctx.rxdb.destroy();
+      await ctx.rx.destroy();
     }
   });
 });

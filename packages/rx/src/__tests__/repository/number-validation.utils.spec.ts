@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as core from '../../index.js';
-import { assertOptionalNonNegativeSafeInteger, RxDBError } from '../../index.js';
+import { AiaoRxError, assertOptionalNonNegativeSafeInteger } from '../../index.js';
 
 describe('assertOptionalNonNegativeSafeInteger', () => {
   it('未提供时透传 undefined，不赋予领域默认值', () => {
@@ -12,11 +12,11 @@ describe('assertOptionalNonNegativeSafeInteger', () => {
   });
 
   it.each([-1, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, '1 OR 1=1', null, true])(
-    '非法值 %s 抛出调用方指定的 RxDBError',
+    '非法值 %s 抛出调用方指定的 AiaoRxError',
     value => {
       const message = `invalid bound: ${String(value)}`;
       const validate = () => assertOptionalNonNegativeSafeInteger(value as number, message);
-      expect(validate).toThrow(RxDBError);
+      expect(validate).toThrow(AiaoRxError);
       expect(validate).toThrow(message);
     }
   );

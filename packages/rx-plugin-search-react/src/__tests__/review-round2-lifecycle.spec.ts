@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import {
+  aiaoRxPluginSearch,
   createSearchHandle,
-  rxDBPluginSearch,
   searchOptionsEqual,
   type PerformSearch,
   type SearchPage
@@ -107,8 +107,8 @@ function makeProtocol() {
   return { results, state, error, hasMore, destroy, handle };
 }
 
-function database(name: string): RxDB {
-  return new RxDB({
+function database(name: string): AiaoRx {
+  return new AiaoRx({
     dbName: name,
     entities: [],
     multiInstance: false,
@@ -307,7 +307,7 @@ describe('第二轮评审：真实 SearchHandle 与 React 生命周期', () => {
 
   it.each(['missing-plugin', 'not-installed'] as const)('真实 AiaoRX 的 %s 不伪装 empty，交给异常边界', async mode => {
     const db = database(`review-round2-search-${mode}`);
-    if (mode === 'not-installed') db.use(rxDBPluginSearch);
+    if (mode === 'not-installed') db.use(aiaoRxPluginSearch);
     const caught = vi.fn();
     try {
       render(createElement(SearchBoundary, null, createElement(BindingProbe, { source: db })), {

@@ -6,9 +6,9 @@
  * 不会绕回 `system-entities.ts`，也就不会在模块初始化的顺序里撞上还没定义好的实体类。
  */
 
+import { AiaoRxError } from '../AiaoRxError.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import { RxDBError } from '../RxDBError.js';
 import { sha256Hex } from '../system/sha256.js';
 
 /**
@@ -64,7 +64,7 @@ const encode = (value: unknown, ancestors: Set<object>): string => {
   const leaf = encodeLeaf(value);
   if (leaf !== undefined) return leaf;
   const node = value as object;
-  if (ancestors.has(node)) throw new RxDBError('Schema fingerprint input contains a cycle');
+  if (ancestors.has(node)) throw new AiaoRxError('Schema fingerprint input contains a cycle');
   ancestors.add(node);
   const body =
     Array.isArray(node) ?
@@ -95,7 +95,7 @@ const encodeObject = (node: Record<string, unknown>, ancestors: Set<object>): st
  *
  * @param value - 任意值
  * @returns 规范化 JSON 文本
- * @throws RxDBError 输入含循环引用
+ * @throws AiaoRxError 输入含循环引用
  * @internal
  */
 export const canonicalSchemaJson = (value: unknown): string => encode(value, new Set());

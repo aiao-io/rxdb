@@ -11,7 +11,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rx';
-import { getEntityColumnName, quoteSqlIdentifier, RxDBError } from '@aiao/rx';
+import { AiaoRxError, getEntityColumnName, quoteSqlIdentifier } from '@aiao/rx';
 
 /**
  * 造一个「取列名并加引号」的取数器。
@@ -29,6 +29,6 @@ export const createColumnOf =
   <F extends string>(entityName: string) =>
   (metadata: EntityMetadata, field: F): string => {
     const columnName = getEntityColumnName(metadata, field);
-    if (!columnName) throw new RxDBError(`${entityName} 元数据里没有 '${field}' 对应的列`);
+    if (!columnName) throw new AiaoRxError(`${entityName} 元数据里没有 '${field}' 对应的列`);
     return quoteSqlIdentifier(columnName);
   };

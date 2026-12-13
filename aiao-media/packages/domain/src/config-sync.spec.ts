@@ -33,7 +33,7 @@ describe('media configuration sync plan', () => {
     expect(() => assertMediaConfigSyncEntities(MEDIA_CONFIG_SYNC_ENTITIES)).not.toThrow();
   });
 
-  it('refuses RxDB internal system entities even when they are listed explicitly', () => {
+  it('refuses AiaoRx internal system entities even when they are listed explicitly', () => {
     expect(CORE_SYSTEM_ENTITIES.length).toBeGreaterThan(0);
     for (const entity of CORE_SYSTEM_ENTITIES) {
       expect(() => assertMediaConfigSyncEntities([entity])).toThrow(/系统实体/);
@@ -45,7 +45,7 @@ describe('media configuration sync plan', () => {
   it('refuses entities that are not part of the configuration sync boundary', () => {
     // 草稿 / 作品同步记录是另一条同步链路的业务实体，不能顺手混进配置同步。
     expect(() => assertMediaConfigSyncEntities([MediaSyncRecord])).toThrow(/不在配置同步范围/);
-    expect(() => assertMediaConfigSyncEntities([class NotAnEntity {}])).toThrow(/不是 RxDB 实体/);
+    expect(() => assertMediaConfigSyncEntities([class NotAnEntity {}])).toThrow(/不是 AiaoRx 实体/);
     expect(() => assertMediaConfigSyncEntities([MediaPromptTemplate, MediaPromptTemplate])).toThrow(/重复/);
   });
 

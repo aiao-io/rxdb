@@ -1,11 +1,11 @@
 import {
+  AiaoRxUniqueViolationError,
   EntityStaticType,
   EntityType,
   FindOptions,
   getEntityMetadata,
   getEntityStatus,
   IRepository,
-  RxDBUniqueViolationError,
   toStorageConstraintViolationError,
   tryGetEntityStatus
 } from '@aiao/rx';
@@ -14,7 +14,7 @@ import { generate_entity_insert_sql } from '../entity/insert_sql.js';
 import { update_sql as generate_entity_update_sql } from '../entity/update_sql.js';
 import { count_sql as generate_query_count_sql } from '../query/count_sql.js';
 import { find_sql as generate_query_find_sql } from '../query/find_sql.js';
-import { getMonotonicUpdatedAt, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, getMonotonicUpdatedAt } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import { dispatch_unlogged_removals } from '../unlogged-removal-events.js';
 import { SqliteRepositoryBase } from './SqliteRepositoryBase.js';
@@ -31,7 +31,7 @@ export class SqliteRepository<T extends EntityType> extends SqliteRepositoryBase
       }
     };
     const d = await this.findOne(query);
-    if (!d) throw new RxDBAdapterSqliteError(`Entity (${id}) not found`);
+    if (!d) throw new AiaoRxAdapterSqliteError(`Entity (${id}) not found`);
     return d;
   }
 
@@ -76,7 +76,7 @@ export class SqliteRepository<T extends EntityType> extends SqliteRepositoryBase
     // 插件写系统表（迁移记录等）传进来的是没挂载的普通对象：没有编辑序号可记，也没有缓存实例要收尾
     const mark = tryGetEntityStatus(entity)?.writeMark(submitted);
     const { sql, params } = await generate_entity_insert_sql(this.metadata, this.adapter.tableSet, entity, {
-      ...this.rxdb.context,
+      ...this.rx.context,
       encryption: this.adapter.encryptionContext
     });
     let result;
@@ -93,7 +93,7 @@ export class SqliteRepository<T extends EntityType> extends SqliteRepositoryBase
     const pending = tryGetEntityStatus(entity)?.prepareUpdate(patch);
     try {
       const { sql, params } = await generate_entity_update_sql(this.metadata, this.adapter.tableSet, entity, patch, {
-        ...this.rxdb.context,
+        ...this.rx.context,
         encryption: this.adapter.encryptionContext,
         updatedAt: getMonotonicUpdatedAt(entity)
       });
@@ -122,12 +122,12 @@ export class SqliteRepository<T extends EntityType> extends SqliteRepositoryBase
     if (status.local === true) {
       const { sql, params } = generate_entity_delete_sql(this.metadata, this.adapter.tableSet, entity);
       await this.adapter.writeQuery(sql, params);
-      dispatch_unlogged_removals(this.adapter.rxdb, [entity], new Date());
+      dispatch_unlogged_removals(this.adapter.rx, [entity], new Date());
       _update_entity_status();
       return entity;
     }
     const meta = getEntityMetadata(entity);
-    throw new RxDBAdapterSqliteError(`Remove Error${meta.name}(${entity.id}) not saved local.`);
+    throw new AiaoRxAdapterSqliteError(`Remove Error${meta.name}(${entity.id}) not saved local.`);
   }
 
   #normalizeWriteError(error: unknown, entity: InstanceType<T>): unknown {
@@ -138,7 +138,7 @@ export class SqliteRepository<T extends EntityType> extends SqliteRepositoryBase
       const field =
         conflict?.startsWith(prefix) ? metadata.columnNameToPropertyName.get(conflict.slice(prefix.length)) : undefined;
       if (field !== undefined && metadata.propertyMap.get(field)?.unique) {
-        return new RxDBUniqueViolationError(metadata.namespace, metadata.name, field, error);
+        return new AiaoRxUniqueViolationError(metadata.namespace, metadata.name, field, error);
       }
     }
     return toStorageConstraintViolationError(error, this.metadata, [entity as unknown as Record<string, unknown>]);

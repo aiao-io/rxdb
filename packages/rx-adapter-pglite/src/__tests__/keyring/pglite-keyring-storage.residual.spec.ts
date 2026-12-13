@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { PgliteKeyringStorage } from '../../keyring/pglite-keyring-storage.js';
-import type { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 describe('PgliteKeyringStorage residual', () => {
   it('maps empty/nullish rows to null and only maps unique violations as singleton conflicts', async () => {
@@ -12,7 +12,7 @@ describe('PgliteKeyringStorage residual', () => {
       .mockResolvedValueOnce({ rows: [], fields: [], affectedRows: 0 })
       .mockRejectedValueOnce(uniqueViolation);
 
-    const adapter = { internalQuery, writeQuery } as unknown as RxDBAdapterPGlite;
+    const adapter = { internalQuery, writeQuery } as unknown as AiaoRxAdapterPGlite;
     const storage = new PgliteKeyringStorage(adapter);
 
     await expect(storage.readSingleton()).resolves.toBeNull();
@@ -37,7 +37,7 @@ describe('PgliteKeyringStorage residual', () => {
     Reflect.set(connectionFailure, 'code', '08006');
     const writeQuery = vi.fn().mockResolvedValueOnce({ rows: [], fields: [], affectedRows: 0 });
     writeQuery.mockRejectedValueOnce(connectionFailure);
-    const storage = new PgliteKeyringStorage({ writeQuery } as unknown as RxDBAdapterPGlite);
+    const storage = new PgliteKeyringStorage({ writeQuery } as unknown as AiaoRxAdapterPGlite);
 
     await expect(
       storage.writeSingleton({
@@ -58,7 +58,7 @@ describe('PgliteKeyringStorage residual', () => {
     const wrapped = new Error('error: duplicate key value violates unique constraint "rxdb_db_keyring_pkey"');
     const writeQuery = vi.fn().mockResolvedValueOnce({ rows: [], fields: [], affectedRows: 0 });
     writeQuery.mockRejectedValueOnce(wrapped);
-    const storage = new PgliteKeyringStorage({ writeQuery } as unknown as RxDBAdapterPGlite);
+    const storage = new PgliteKeyringStorage({ writeQuery } as unknown as AiaoRxAdapterPGlite);
 
     await expect(
       storage.writeSingleton({

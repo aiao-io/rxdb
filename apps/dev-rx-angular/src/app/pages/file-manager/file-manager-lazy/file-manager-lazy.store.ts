@@ -1,5 +1,5 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { resolveUiLocale } from '@aiao/rx-i18n';
 import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { computed, inject, Injectable, InjectionToken, OnDestroy, signal } from '@angular/core';
@@ -119,7 +119,7 @@ export class TreeFileLazyStore<C extends FileTreeEntityConstructor>
   });
 
   constructor() {
-    const rxdb = inject(RxDB);
+    const rx = inject(AiaoRx);
     const pathValidator = inject(FilePathValidatorService);
     const searchService = inject(FileSearchService);
     const dragDropService = inject(FileDragDropService);
@@ -129,7 +129,7 @@ export class TreeFileLazyStore<C extends FileTreeEntityConstructor>
     const uiLocale = () => i18n?.locale() ?? resolveUiLocale(globalThis.navigator?.language);
 
     const dummyResource = { value: computed(() => this.visibleNodes()) };
-    super(rxdb, pathValidator, dragDropService, dummyResource, entityClass, history, uiLocale);
+    super(rx, pathValidator, dragDropService, dummyResource, entityClass, history, uiLocale);
     this.searchService = searchService;
     this.initRootSubscription();
   }
@@ -245,7 +245,7 @@ export class TreeFileLazyStore<C extends FileTreeEntityConstructor>
     // 2. Generate and save files
     const newFiles = generateBatchFiles(count, () => this.createEntity());
     try {
-      await this.rxdb.entityManager.saveMany<C>(newFiles);
+      await this.rx.entityManager.saveMany<C>(newFiles);
     } finally {
       if (!this.destroyed) this.resubscribeAfterBatch();
     }

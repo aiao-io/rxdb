@@ -11,14 +11,14 @@
  */
 import type { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { EntityLocalCreatedEvent } from '../../rx-events.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxChange } from '../../system/change.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { TEST_ENTITIES } from '../fixtures/test-entities.js';
 
-let database: RxDB;
+let database: AiaoRx;
 let adapter: MockLocalAdapter;
 const subscriptions: Subscription[] = [];
 const tick = (): Promise<void> => new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -28,7 +28,7 @@ beforeEach(async () => {
     callback({ didTimeout: false, timeRemaining: () => 50 } as IdleDeadline);
     return 1;
   });
-  database = new RxDB({
+  database = new AiaoRx({
     dbName: `event-date-payload-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     entities: TEST_ENTITIES,
     multiInstance: false,
@@ -67,11 +67,11 @@ const jsonChangeRow = (id: number) => ({
 });
 
 const watchChanges = async () => {
-  adapter.stubEntityRepository(RxDBChange, []);
-  const seen: InstanceType<typeof RxDBChange>[][] = [];
+  adapter.stubEntityRepository(AiaoRxChange, []);
+  const seen: InstanceType<typeof AiaoRxChange>[][] = [];
   subscriptions.push(
     database.entityManager
-      .getRepository(RxDBChange)
+      .getRepository(AiaoRxChange)
       .findAll({ where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: 'Post' }] } })
       .subscribe(rows => seen.push(rows))
   );

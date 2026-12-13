@@ -5,7 +5,7 @@ import {
   MediaProviderPolicy,
   type MediaConfigCommitEnvelope
 } from '@aiao-media/domain';
-import { RxDBBranch, type EntityType, type RxDB, type UUID } from '@aiao/rx';
+import { AiaoRxBranch, type AiaoRx, type EntityType, type UUID } from '@aiao/rx';
 import { EntityListComponent } from '@aiao/rx-model-angular';
 import type { MergePreview } from '@aiao/rx-plugin-history';
 import {
@@ -41,7 +41,7 @@ import {
   type AdminConfigCommitView,
   type AdminConfigPermission
 } from './admin-config-status';
-import { AdminConfigDatabaseHost, normalizeAdminUserId } from './admin-rxdb';
+import { AdminConfigDatabaseHost, normalizeAdminUserId } from './admin-rx';
 import { ProductRequestError, type ProductClient, type RemoteConfigCommitStatus } from './product-client';
 
 type ConfigName = 'MediaPromptTemplate' | 'MediaProviderPolicy';
@@ -131,7 +131,7 @@ export function toAdminConfigCommitView(
 }
 
 /**
- * Admin 配置页面：本机 RxDB 是唯一的显示与编辑状态，经变更日志按工作区同步；
+ * Admin 配置页面：本机 AiaoRx 是唯一的显示与编辑状态，经变更日志按工作区同步；
  * 本机修改经工作树提交后生成领域投影，由服务端 RPC 应用。
  */
 @Component({
@@ -810,7 +810,7 @@ export class AdminConfigModelComponent {
   }
 
   /** 先拉取再导入旧草稿：只补本机与工作区都没有的标识，不覆盖已有修改。 */
-  private async synchronize(client: ProductClient, database: RxDB, workspaceId: UUID): Promise<void> {
+  private async synchronize(client: ProductClient, database: AiaoRx, workspaceId: UUID): Promise<void> {
     if (this.offline()) {
       this.syncState.set('offline');
       return;
@@ -836,7 +836,7 @@ export class AdminConfigModelComponent {
     await this.synchronize(this.client(), this.host.require(), workspaceId as UUID);
   }
 
-  private watchLocal(database: RxDB, workspaceId: UUID): void {
+  private watchLocal(database: AiaoRx, workspaceId: UUID): void {
     const repository = database.entityManager.getRepository(CONFIG_TYPES[this.name()]);
     this.subscriptions.push(
       repository
@@ -850,12 +850,12 @@ export class AdminConfigModelComponent {
   }
 
   /** 未提交修改只计配置内容；应用后写回的 revision 是簿记，不提示管理员提交。 */
-  private async refreshPending(database: RxDB): Promise<void> {
+  private async refreshPending(database: AiaoRx): Promise<void> {
     const diff = await database.workingTree.diff();
     this.pendingChanges.set(diff.entries.filter(isConfigContentUnit).length);
   }
 
-  private async ensureWorkingTreeClean(database: RxDB): Promise<boolean> {
+  private async ensureWorkingTreeClean(database: AiaoRx): Promise<boolean> {
     try {
       const status = await database.workingTree.status();
       this.activeBranchId.set(status.branchId);
@@ -880,9 +880,9 @@ export class AdminConfigModelComponent {
     }
   }
 
-  private async refreshBranches(database: RxDB): Promise<void> {
+  private async refreshBranches(database: AiaoRx): Promise<void> {
     const branches = await firstValueFrom(
-      database.entityManager.getRepository(RxDBBranch).findAll({
+      database.entityManager.getRepository(AiaoRxBranch).findAll({
         where: { combinator: 'and', rules: [] },
         orderBy: [{ field: 'id', sort: 'asc' }]
       })
@@ -893,7 +893,7 @@ export class AdminConfigModelComponent {
     this.workingTreeStateClean.set(status.clean && !status.restoring && !status.conflicted);
   }
 
-  private async afterBranchChange(database: RxDB): Promise<void> {
+  private async afterBranchChange(database: AiaoRx): Promise<void> {
     await this.refreshBranches(database);
     await this.refreshPending(database);
     this.clearMergePreview();
@@ -904,7 +904,7 @@ export class AdminConfigModelComponent {
     }
   }
 
-  private startProjection(database: RxDB, client: ProductClient, identity: string, workspaceId: UUID): void {
+  private startProjection(database: AiaoRx, client: ProductClient, identity: string, workspaceId: UUID): void {
     if (this.projection) return;
     this.projection = createAdminConfigProjection({
       workingTree: database.workingTree,
@@ -955,7 +955,7 @@ export class AdminConfigModelComponent {
   }
 
   private async readEntity(
-    database: RxDB,
+    database: AiaoRx,
     entity: string,
     entityId: string,
     workspaceId: UUID
@@ -994,7 +994,7 @@ export class AdminConfigModelComponent {
   }
 
   /** 旧版后台的草稿只作一次性导入：本机已有同一标识时跳过，绝不覆盖。 */
-  private async seedLegacyDrafts(client: ProductClient, database: RxDB, workspaceId: UUID): Promise<void> {
+  private async seedLegacyDrafts(client: ProductClient, database: AiaoRx, workspaceId: UUID): Promise<void> {
     const content = (await client.admin('content')) as ContentPage;
     const kind = this.name() === 'MediaPromptTemplate' ? 'template' : 'provider-policy';
     const type = CONFIG_TYPES[this.name()];

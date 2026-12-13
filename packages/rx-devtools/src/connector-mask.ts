@@ -4,7 +4,7 @@ import { isRecord } from './internal/guards.js';
 import { maskEncryptedFields } from './serializer.js';
 
 const EVENT_ENTITY_FIELDS = ['patch', 'inversePatch', 'data'] as const;
-/** Conflict 里承载变更记录的两侧，各自形如 `IRxDBChange`（带 entity 与 patch/inversePatch）。 */
+/** Conflict 里承载变更记录的两侧，各自形如 `IAiaoRxChange`（带 entity 与 patch/inversePatch）。 */
 const CONFLICT_CHANGE_FIELDS = ['local', 'remote'] as const;
 
 /** 遮罩所需的实体身份与加密字段索引。 */

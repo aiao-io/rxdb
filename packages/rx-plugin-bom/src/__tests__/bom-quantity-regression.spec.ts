@@ -25,7 +25,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     });
 
     const item = async (): Promise<BomItem> => {
-      const value = adapter.rxdb.entityManager.instantiate(BomItem, {
+      const value = adapter.rx.entityManager.instantiate(BomItem, {
         itemNo: crypto.randomUUID(),
         unitPrice: '10',
         priceCurrency: 'CNY'
@@ -35,15 +35,15 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
     };
 
     const condition = async (): Promise<{ id: string; code: string }> => {
-      const feature = adapter.rxdb.entityManager.instantiate(BomConfigChar, {
+      const feature = adapter.rx.entityManager.instantiate(BomConfigChar, {
         code: `C${crypto.randomUUID().replaceAll('-', '')}`,
         orgId: context.orgId
       });
       await feature.save();
       for (const value of ['red', 'blue']) {
-        await adapter.rxdb.entityManager.instantiate(BomConfigCharValue, { charId: feature.id, value }).save();
+        await adapter.rx.entityManager.instantiate(BomConfigCharValue, { charId: feature.id, value }).save();
       }
-      const value = adapter.rxdb.entityManager.instantiate(BomConfigCondition, {
+      const value = adapter.rx.entityManager.instantiate(BomConfigCondition, {
         orgId: context.orgId,
         grammarVersion: '1',
         expression: `${feature.code} = red`

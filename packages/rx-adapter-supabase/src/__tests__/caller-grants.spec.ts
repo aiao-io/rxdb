@@ -1,15 +1,15 @@
 /**
- * @fileoverview `RxDBAdapterSupabase.callerGrants()`（US-029 阶段 C）—— 桩客户端，不连真栈
+ * @fileoverview `AiaoRxAdapterSupabase.callerGrants()`（US-029 阶段 C）—— 桩客户端，不连真栈
  *
  * @remarks
  * 只验应答的映射：成功的行映射成 `{ scope, permissions }`；服务端没部署 `rxdb_caller_grants()` 时 PostgREST 回
  * `PGRST202`（真栈上的这一形状由 `caller-grants-source.spec.ts` 实测），映射成指向部署文档的配置错误；形状不对报数据错误。
  * 真实的授权裁决（成员表、RLS）在真栈用例里验。
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 
 const PGRST202 = {
   code: 'PGRST202',
@@ -20,21 +20,21 @@ const PGRST202 = {
 };
 
 const createAdapter = (response: { data: unknown; error: unknown; status?: number }) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `caller-grants-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { type: SyncType.None, remote: { adapter: 'supabase' } }
   });
   const rpc = vi.fn(async () => ({ status: 200, ...response }));
   const realtime = { setAuth: vi.fn(async () => undefined), accessTokenValue: null };
-  const adapter = new RxDBAdapterSupabase(rxdb, {
+  const adapter = new AiaoRxAdapterSupabase(rx, {
     client: { rpc, realtime } as never,
     supabaseUrl: 'https://project-a.supabase.co'
   });
   return { adapter, rpc };
 };
 
-describe('RxDBAdapterSupabase.callerGrants()（US-029）', () => {
+describe('AiaoRxAdapterSupabase.callerGrants()（US-029）', () => {
   it('读 rxdb_caller_grants()，每行映射成 { scope, permissions }', async () => {
     const { adapter, rpc } = createAdapter({
       data: [

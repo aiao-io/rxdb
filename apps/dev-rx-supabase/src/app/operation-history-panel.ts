@@ -1,4 +1,4 @@
-import { type HistoryItem, RxDB } from '@aiao/rx';
+import { type HistoryItem, AiaoRx } from '@aiao/rx';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -68,12 +68,12 @@ const CHIP_LABELS: Readonly<Record<HistoryChip, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OperationHistoryPanel {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #remoteSync = inject(RemoteSyncState);
 
   /** 还在待推送集合里的变更 id；本地模式没有推送，不标 */
   readonly #pendingIds = toSignal(
-    this.#rxdb.versionManager.pushableHistories$.pipe(
+    this.#rx.versionManager.pushableHistories$.pipe(
       map(items => new Set(items.flatMap(item => item.changes.map(change => change.id))))
     ),
     { initialValue: new Set<number>() }

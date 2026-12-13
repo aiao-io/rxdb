@@ -9,18 +9,18 @@
  * 只在入口 URL 带 `backup-probe=<mode>` 时挂出——那个参数由主进程读 `DEV_RX_BACKUP_PROBE` 追加
  * （`main.utils.ts` 的 `resolveEntryUrl`），正常启动的应用上不存在这个全局。
  *
- * 结果一律是可判别的结构而不是异常：跨过 `page.evaluate` 的异常只剩一句文本，`RxDBBackupError.code` 就丢了。
+ * 结果一律是可判别的结构而不是异常：跨过 `page.evaluate` 的异常只剩一句文本，`AiaoRxBackupError.code` 就丢了。
  *
  * @module backup-probe
  */
 
 import {
-  isRxDBBackupError,
-  type RxDB,
-  type RxDBBackupManifest,
-  type RxDBBackupResult,
-  type RxDBBackupScope,
-  type RxDBRestoreResult
+  isAiaoRxBackupError,
+  type AiaoRx,
+  type AiaoRxBackupManifest,
+  type AiaoRxBackupResult,
+  type AiaoRxBackupScope,
+  type AiaoRxRestoreResult
 } from '@aiao/rx';
 
 /** 探针在页面全局上的键名；e2e 的 `backup-restore.spec.ts` 写同一份字面量。 */
@@ -38,12 +38,12 @@ export type BackupProbeMode = 'backup' | 'restore';
 /** 选中的后端怎样备份与恢复；两个桌面建库模块各给一份。 */
 export interface BackupProbeArchiveOps {
   /** 把已连接的库写成一份归档。 */
-  backup(rxdb: RxDB, sink: WritableStream<Uint8Array>): Promise<RxDBBackupResult>;
+  backup(rx: AiaoRx, sink: WritableStream<Uint8Array>): Promise<AiaoRxBackupResult>;
   /** 把归档恢复进尚未连接的库。 */
-  restore(rxdb: RxDB, source: ReadableStream<Uint8Array>): Promise<RxDBRestoreResult>;
+  restore(rx: AiaoRx, source: ReadableStream<Uint8Array>): Promise<AiaoRxRestoreResult>;
 }
 
-/** 操作失败：`code` 是 `RxDBBackupError.code`，其它错误取错误名。 */
+/** 操作失败：`code` 是 `AiaoRxBackupError.code`，其它错误取错误名。 */
 export interface BackupProbeFailure {
   readonly status: 'failed';
   readonly code: string;
@@ -57,14 +57,14 @@ export type BackupProbeBackupOutcome =
       /** 整份归档，base64。 */
       readonly archive: string;
       readonly byteLength: number;
-      readonly scope: RxDBBackupScope;
-      readonly manifest: RxDBBackupManifest;
+      readonly scope: AiaoRxBackupScope;
+      readonly manifest: AiaoRxBackupManifest;
     }
   | BackupProbeFailure;
 
 /** 一次恢复的结果。 */
 export type BackupProbeRestoreOutcome =
-  | { readonly status: 'ok'; readonly scope: RxDBBackupScope; readonly manifest: RxDBBackupManifest }
+  | { readonly status: 'ok'; readonly scope: AiaoRxBackupScope; readonly manifest: AiaoRxBackupManifest }
   | BackupProbeFailure;
 
 /** 挂在 {@link BACKUP_PROBE_KEY} 上的探针。 */
@@ -101,7 +101,7 @@ export const backupProbeMode = (runtime: unknown): BackupProbeMode | undefined =
 };
 
 const failure = (error: unknown): BackupProbeFailure => {
-  if (isRxDBBackupError(error)) return { status: 'failed', code: error.code, message: error.message };
+  if (isAiaoRxBackupError(error)) return { status: 'failed', code: error.code, message: error.message };
   if (error instanceof Error) return { status: 'failed', code: error.name, message: error.message };
   return { status: 'failed', code: 'unknown', message: String(error) };
 };
@@ -133,7 +133,7 @@ const chunkedSource = (bytes: Uint8Array): ReadableStream<Uint8Array> => {
   });
 };
 
-const backupOf = (database: RxDB, ops: BackupProbeArchiveOps) => async (): Promise<BackupProbeBackupOutcome> => {
+const backupOf = (database: AiaoRx, ops: BackupProbeArchiveOps) => async (): Promise<BackupProbeBackupOutcome> => {
   const chunks: Uint8Array[] = [];
   try {
     const result = await ops.backup(
@@ -164,7 +164,7 @@ const backupOf = (database: RxDB, ops: BackupProbeArchiveOps) => async (): Promi
 export const installBackupProbe = (
   runtime: object,
   mode: BackupProbeMode,
-  database: RxDB,
+  database: AiaoRx,
   ops: BackupProbeArchiveOps
 ): Promise<void> => {
   const backup = backupOf(database, ops);

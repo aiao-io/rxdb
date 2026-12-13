@@ -35,7 +35,7 @@ describe('demoSyncOverrides', () => {
   });
 
   it('订单项—分类的中间表跟着两端（US-228）：访客只存本地，登录身份全量同步', () => {
-    // 与 setup_rx_wa-sqlite.ts 的库级配置相同；中间表由 RxDB 在 init() 时生成，这里按名字与两端模拟它
+    // 与 setup_rx_wa-sqlite.ts 的库级配置相同；中间表由 AiaoRx 在 init() 时生成，这里按名字与两端模拟它
     const databaseSync: SyncOptions = {
       type: SyncType.Full,
       local: { adapter: 'wa-sqlite' },

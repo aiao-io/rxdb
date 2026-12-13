@@ -4,7 +4,7 @@
  * @remarks
  * 本目录与 `@aiao/rx-plugin-working-tree` 的分界不是文件数量，而是**谁改它**：
  *
- * - 这里的东西随**核心的写原语**变——多一个 `RxDBAdapterLocalBase` 写方法、挂载点换一种包法，
+ * - 这里的东西随**核心的写原语**变——多一个 `AiaoRxAdapterLocalBase` 写方法、挂载点换一种包法，
  *   改的是这里。它们归核心，因为 `setWorkingTreeCaptureHook()` 就在核心的适配器基类上，
  *   搬走等于核心反向依赖插件。
  * - 插件那一侧的东西随**捕获规则**变——哪些表受保护、一次写算不算净变更、

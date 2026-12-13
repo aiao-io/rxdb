@@ -14,12 +14,12 @@ import {
   type WorktreeTableSet
 } from '@aiao/rx';
 import { isFunction } from '@aiao/utils';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import {
+  AiaoRxAdapterSqliteError,
+  aiaoRxColumnTypeToSqliteType,
   get_sql_value,
   quote_sql_identifier,
-  RxDBAdapterSqliteError,
-  rxDBColumnTypeToSqliteType,
   SQLITE_NOW_ISO_SQL,
   transformValueJsToSqlite
 } from '../sqlite-core.utils.js';
@@ -55,7 +55,7 @@ const normalize_index_column = (quotedColumn: string, normalized: boolean | unde
  * @returns
  */
 const create_table_column_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet
 ) => {
@@ -67,7 +67,7 @@ const create_table_column_sql = (
 
   metadata.propertyMap.forEach(property => {
     const columnName = property.columnName;
-    let columnSQL = `${quote_sql_identifier(columnName)} ${rxDBColumnTypeToSqliteType(property)}`;
+    let columnSQL = `${quote_sql_identifier(columnName)} ${aiaoRxColumnTypeToSqliteType(property)}`;
 
     // 主键
     if (property.type === PropertyType.integer && property.primary) {
@@ -162,18 +162,18 @@ const create_table_column_sql = (
   metadata.relationMap.forEach(relation => {
     if (relation.kind === RelationKind.ONE_TO_ONE || relation.kind === RelationKind.MANY_TO_ONE) {
       const columnName = relation.columnName;
-      const mappedMetadata = adapter.rxdb.schemaManager.getEntityMetadata(
+      const mappedMetadata = adapter.rx.schemaManager.getEntityMetadata(
         relation.mappedEntity,
         relation.mappedNamespace
       );
 
       const idProperty = mappedMetadata?.propertyMap.get('id');
       if (!mappedMetadata || !idProperty) {
-        throw new RxDBAdapterSqliteError(
+        throw new AiaoRxAdapterSqliteError(
           `关系 ${metadata.name}.${relation.name} 的映射实体 ${relation.mappedEntity} 缺少 id 属性元数据，无法确定外键列类型`
         );
       }
-      const fkColumnType = rxDBColumnTypeToSqliteType(idProperty);
+      const fkColumnType = aiaoRxColumnTypeToSqliteType(idProperty);
 
       // SET NULL 约束时，字段必须允许为 NULL，否则 SQLite 置空会失败
       const mustBeNullable = relation.onDelete === 'SET NULL' || relation.onUpdate === 'SET NULL';
@@ -222,25 +222,25 @@ const create_table_column_sql = (
   });
 
   for (const foreignKey of metadata.foreignKeys ?? []) {
-    const mappedMetadata = adapter.rxdb.schemaManager.getEntityMetadata(
+    const mappedMetadata = adapter.rx.schemaManager.getEntityMetadata(
       foreignKey.mappedEntity,
       foreignKey.mappedNamespace
     );
     if (!mappedMetadata) {
-      throw new RxDBAdapterSqliteError(
+      throw new AiaoRxAdapterSqliteError(
         `实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到引用实体 ${foreignKey.mappedEntity}`
       );
     }
     const columns = foreignKey.properties.map(property => {
       const column = getEntityColumnName(metadata, property);
       if (!column)
-        throw new RxDBAdapterSqliteError(`实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到字段 ${property}`);
+        throw new AiaoRxAdapterSqliteError(`实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到字段 ${property}`);
       return quote_sql_identifier(column);
     });
     const mappedColumns = foreignKey.mappedProperties.map(property => {
       const column = getEntityColumnName(mappedMetadata, property);
       if (!column) {
-        throw new RxDBAdapterSqliteError(
+        throw new AiaoRxAdapterSqliteError(
           `实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到引用字段 ${foreignKey.mappedEntity}.${property}`
         );
       }
@@ -265,7 +265,7 @@ const create_table_column_sql = (
     runSQL += need_column_sql.map(sql => `\n${sql}`).join(',');
     runSQL += '\n);';
   } else {
-    throw new RxDBAdapterSqliteError('columns is empty!');
+    throw new AiaoRxAdapterSqliteError('columns is empty!');
   }
 
   // 添加 columns 里的唯一约束
@@ -335,7 +335,7 @@ const create_table_column_sql = (
  * @param tableSet 建在哪一套业务表里
  */
 export const create_table_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet
 ) => {

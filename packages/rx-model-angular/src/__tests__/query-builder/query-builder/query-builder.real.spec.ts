@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   QueryBuilderComponent,
-  type RxDBQueryOutput
+  type AiaoRxQueryOutput
 } from '../../../query-builder/query-builder/query-builder.component';
 
 /**
@@ -22,9 +22,9 @@ const FIELDS: FieldMetadata[] = [
 ];
 
 describe('QueryBuilderComponent（真实组件）', () => {
-  function render(inputs: Partial<{ fields: FieldMetadata[]; initialQuery: RxDBQueryOutput<object> }> = {}) {
+  function render(inputs: Partial<{ fields: FieldMetadata[]; initialQuery: AiaoRxQueryOutput<object> }> = {}) {
     const fixture = TestBed.createComponent<QueryBuilderComponent<object>>(QueryBuilderComponent);
-    const emitted: Array<RxDBQueryOutput<object>> = [];
+    const emitted: Array<AiaoRxQueryOutput<object>> = [];
     fixture.componentInstance.queryChange.subscribe(q => emitted.push(q));
     fixture.componentRef.setInput('fields', inputs.fields ?? FIELDS);
     if (inputs.initialQuery) fixture.componentRef.setInput('initialQuery', inputs.initialQuery);
@@ -207,7 +207,7 @@ describe('QueryBuilderComponent（真实组件）', () => {
       initialQuery: {
         combinator: 'and',
         rules: [{ field: 'title', operator: '=', value: 'hello' }]
-      } as RxDBQueryOutput<object>
+      } as AiaoRxQueryOutput<object>
     });
 
     expect(component.hasRules()).toBe(true);
@@ -216,7 +216,7 @@ describe('QueryBuilderComponent（真实组件）', () => {
 
   it('宿主换了 initialQuery 引用：载入新查询并只对外发一次，同一引用再设置不覆盖用户编辑', () => {
     const titleQuery = (value: string) =>
-      ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as RxDBQueryOutput<object>;
+      ({ combinator: 'and', rules: [{ field: 'title', operator: '=', value }] }) as AiaoRxQueryOutput<object>;
     const replaced = titleQuery('replaced');
     const { fixture, component, emitted } = render({ initialQuery: titleQuery('hello') });
     const before = emitted.length;
@@ -243,12 +243,12 @@ describe('QueryBuilderComponent（真实组件）', () => {
     const TITLE_OK = {
       combinator: 'and',
       rules: [{ field: 'title', operator: '=', value: 'ok' }]
-    } as RxDBQueryOutput<object>;
+    } as AiaoRxQueryOutput<object>;
     const SCHEMA: SchemaInfo = { entityName: 'Post', fields: [FIELDS[0]] };
 
     function renderWith(inputs: { fields?: FieldMetadata[]; schema?: SchemaInfo }) {
       const fixture = TestBed.createComponent<QueryBuilderComponent<object>>(QueryBuilderComponent);
-      const queries: Array<RxDBQueryOutput<object>> = [];
+      const queries: Array<AiaoRxQueryOutput<object>> = [];
       const validations: ValidationResult[] = [];
       fixture.componentInstance.queryChange.subscribe(query => queries.push(query));
       fixture.componentInstance.validationChange.subscribe(result => validations.push(result));

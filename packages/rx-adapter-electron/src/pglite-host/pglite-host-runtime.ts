@@ -4,7 +4,7 @@
  * @module pglite-host/pglite-host-runtime
  */
 
-import { RxDBAdapterDesktopError, type DesktopPgliteQueryResult } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError, type DesktopPgliteQueryResult } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 /** 一条语句的结果；`ElectronPgliteRuntime` 与 PGlite 的 `Results` 在此结构相容。 */
 export interface ElectronPgliteRuntimeResult {
@@ -71,14 +71,14 @@ export const toWireResult = (result: ElectronPgliteRuntimeResult): DesktopPglite
  *
  * @param run - 执行语句
  * @returns 语句结果
- * @throws {@link RxDBAdapterDesktopError} 语句失败时为 `statement_failed`；已经是桌面错误的原样透传
+ * @throws {@link AiaoRxAdapterDesktopError} 语句失败时为 `statement_failed`；已经是桌面错误的原样透传
  */
 export const runStatement = async <T>(run: () => Promise<T>): Promise<T> => {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof RxDBAdapterDesktopError) throw error;
-    throw new RxDBAdapterDesktopError('statement_failed', error instanceof Error ? error.message : String(error), {
+    if (error instanceof AiaoRxAdapterDesktopError) throw error;
+    throw new AiaoRxAdapterDesktopError('statement_failed', error instanceof Error ? error.message : String(error), {
       cause: error
     });
   }
@@ -124,7 +124,7 @@ const raceTimeout = async <T>(promise: Promise<T>, ms: number): Promise<T | type
  * @param runtime - 运行时
  * @param timeout - 等待连接空闲的上限（毫秒）
  * @returns 已挂起的事务
- * @throws {@link RxDBAdapterDesktopError} `transaction_unavailable`：到期时连接仍被别的事务占着
+ * @throws {@link AiaoRxAdapterDesktopError} `transaction_unavailable`：到期时连接仍被别的事务占着
  */
 export const suspendTransaction = async (
   runtime: ElectronPgliteRuntime,
@@ -155,9 +155,9 @@ export const suspendTransaction = async (
     // 而现场看起来只是「数据库不响应」。reject 让它一进 callback 就抛，
     // PGlite 随即回滚这条空事务并交还连接。
     settle.reject(
-      new RxDBAdapterDesktopError('transaction_unavailable', 'the begin that opened this transaction timed out')
+      new AiaoRxAdapterDesktopError('transaction_unavailable', 'the begin that opened this transaction timed out')
     );
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'transaction_unavailable',
       `waited ${timeout}ms for the PGlite connection but another transaction still holds it`
     );

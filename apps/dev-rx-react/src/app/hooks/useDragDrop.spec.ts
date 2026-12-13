@@ -1,4 +1,4 @@
-import { type RxDBEntityId, SortOrderError, type UUID } from '@aiao/rx';
+import { type AiaoRxEntityId, SortOrderError, type UUID } from '@aiao/rx';
 import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,7 +53,7 @@ const useHarness = (items: TestNode[], options: Omit<DragDropOptions<TestNode>, 
   return { ...dragDrop, writeError };
 };
 
-const makeRepository = () => ({ reorder: vi.fn((_id: RxDBEntityId, _target: unknown) => Promise.resolve()) });
+const makeRepository = () => ({ reorder: vi.fn((_id: AiaoRxEntityId, _target: unknown) => Promise.resolve()) });
 
 type Harness = ReturnType<typeof renderHook<ReturnType<typeof useHarness>, unknown>>['result'];
 
@@ -115,7 +115,7 @@ describe('useDragDrop', () => {
       const folder = makeNode('f', null, 'folder');
       const dragged = makeNode('d', null, 'file');
       const repository = makeRepository();
-      const getGroupIds = vi.fn(() => [] as RxDBEntityId[]);
+      const getGroupIds = vi.fn(() => [] as AiaoRxEntityId[]);
       const onExpandFolder = vi.fn();
 
       const { result } = renderHook(() => useHarness([folder, dragged], { isFolder, repository, getGroupIds }));
@@ -138,7 +138,9 @@ describe('useDragDrop', () => {
         makeNode('x', null, 'folder')
       ];
       const repository = makeRepository();
-      const getGroupIds = vi.fn((parentId: RxDBEntityId | null) => (parentId === null ? [a.id, b.id, c.id, x.id] : []));
+      const getGroupIds = vi.fn((parentId: AiaoRxEntityId | null) =>
+        parentId === null ? [a.id, b.id, c.id, x.id] : []
+      );
 
       const { result } = renderHook(() => useHarness([a, c, x], { isFolder, repository, getGroupIds }));
       await dragAndDrop(result, x, a, 28);
@@ -180,7 +182,7 @@ describe('useDragDrop', () => {
       const repository = makeRepository();
       // 悬停那次判定正常，放下那次抛错
       const getGroupIds = vi
-        .fn<(parentId: RxDBEntityId | null) => readonly RxDBEntityId[]>()
+        .fn<(parentId: AiaoRxEntityId | null) => readonly AiaoRxEntityId[]>()
         .mockReturnValueOnce([a.id, b.id])
         .mockImplementation(() => {
           throw new Error('父节点的子节点尚未加载');

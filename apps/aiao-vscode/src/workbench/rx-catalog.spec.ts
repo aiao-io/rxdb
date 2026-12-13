@@ -1,10 +1,10 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { Orientation, type SerializedDockview } from 'dockview-core';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { githubProjectInfo } from './catalog.js';
 import {
-  createRxDBWorkbenchCatalog,
+  createAiaoRxWorkbenchCatalog,
   WorkbenchLayoutState,
   WorkbenchLocalState,
   WorkbenchProject,
@@ -12,15 +12,15 @@ import {
   WorkbenchSessionState
 } from './rx-catalog.js';
 
-describe('RxDB workbench project catalog', () => {
+describe('AiaoRx workbench project catalog', () => {
   it('maps repository entities to catalog entries in the supplied database', async () => {
     const record = { id: 'project', name: 'name', template: 'vue', entry: 'src/main.ts', lastOpenedAt: 3 };
     const repository = { findAll: vi.fn(() => of([record])) };
     const getRepository = vi.fn((entity: unknown) =>
       entity === WorkbenchRemoteProject ? { findAll: vi.fn(() => of([])) } : repository
     );
-    const db = { entityManager: { getRepository } } as unknown as RxDB;
-    expect(await createRxDBWorkbenchCatalog(db).list()).toEqual([
+    const db = { entityManager: { getRepository } } as unknown as AiaoRx;
+    expect(await createAiaoRxWorkbenchCatalog(db).list()).toEqual([
       { id: 'project', name: 'name', template: 'vue', entry: 'src/main.ts', updatedAt: 3 }
     ]);
     expect(getRepository).toHaveBeenCalledWith(WorkbenchProject);
@@ -38,8 +38,8 @@ describe('RxDB workbench project catalog', () => {
     };
     const instantiate = vi.fn(() => record);
     const repository = { findOne: vi.fn().mockReturnValueOnce(of(record)).mockReturnValueOnce(of(undefined)) };
-    const db = { entityManager: { instantiate, getRepository: () => repository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { instantiate, getRepository: () => repository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     const info = { id: 'project', name: 'new name', template: 'react' as const, entry: 'src/main.tsx', updatedAt: 5 };
     await catalog.put(info);
     expect(record.name).toBe('new name');
@@ -59,8 +59,8 @@ describe('RxDB workbench project catalog', () => {
       findAll: () => throwError(() => new Error('database unavailable')),
       findOne: () => throwError(() => new Error('lookup failed'))
     };
-    const db = { entityManager: { instantiate, getRepository: () => repository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { instantiate, getRepository: () => repository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     await expect(catalog.list()).rejects.toThrow('database unavailable');
     await expect(
       catalog.put({ id: 'p', name: 'p', template: 'vanilla', entry: 'main.ts', updatedAt: 1 })
@@ -89,8 +89,8 @@ describe('RxDB workbench project catalog', () => {
       return { findAll: () => of([]), findOne: () => of(undefined) };
     });
     const instantiate = vi.fn(() => record);
-    const db = { entityManager: { instantiate, getRepository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { instantiate, getRepository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     await expect(catalog.getState('project')).resolves.toBeNull();
     await expect(catalog.getState('project')).resolves.toEqual({ tabs: ['src/main.ts'], activePath: 'src/main.ts' });
     await catalog.putState('project', { tabs: ['src/label.ts'], activePath: 'src/label.ts' });
@@ -112,8 +112,8 @@ describe('RxDB workbench project catalog', () => {
       entityManager: {
         getRepository: (entity: unknown) => (entity === WorkbenchLocalState ? localRepository : { findOne: legacyFind })
       }
-    } as unknown as RxDB;
-    expect(await createRxDBWorkbenchCatalog(db).getState('project')).toEqual(value);
+    } as unknown as AiaoRx;
+    expect(await createAiaoRxWorkbenchCatalog(db).getState('project')).toEqual(value);
     expect(legacyFind).not.toHaveBeenCalled();
   });
 
@@ -124,8 +124,8 @@ describe('RxDB workbench project catalog', () => {
       entityManager: {
         getRepository: (entity: unknown) => (entity === WorkbenchLocalState ? localRepository : { findOne: legacyFind })
       }
-    } as unknown as RxDB;
-    await expect(createRxDBWorkbenchCatalog(db).getState('project')).rejects.toThrow('草稿损坏');
+    } as unknown as AiaoRx;
+    await expect(createAiaoRxWorkbenchCatalog(db).getState('project')).rejects.toThrow('草稿损坏');
     expect(legacyFind).not.toHaveBeenCalled();
   });
 
@@ -133,8 +133,8 @@ describe('RxDB workbench project catalog', () => {
     const preferences = { indentUnit: '    ', alwaysShowScmActions: true };
     const record = { value: preferences, lastTouchedAt: 0, save: vi.fn(async () => undefined) };
     const localRepository = { findOne: vi.fn(() => of(record)) };
-    const db = { entityManager: { getRepository: () => localRepository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { getRepository: () => localRepository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     // 旧版记录没有运行方式，读出时按 WebContainer 补齐
     expect(await catalog.getPreferences()).toEqual({
       ...preferences,
@@ -182,8 +182,8 @@ describe('RxDB workbench project catalog', () => {
       return { findAll: () => of([]), findOne: () => of(undefined) };
     });
     const instantiate = vi.fn(() => record);
-    const db = { entityManager: { instantiate, getRepository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { instantiate, getRepository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     await expect(catalog.getLayout('project')).resolves.toBeNull();
     await catalog.putLayout('project', layout);
     expect(instantiate).toHaveBeenCalledWith(WorkbenchLayoutState, { id: 'project' });
@@ -212,8 +212,8 @@ describe('RxDB workbench project catalog', () => {
     const getRepository = vi.fn((entity: unknown) =>
       entity === WorkbenchRemoteProject ? remoteRepository : localRepository
     );
-    const db = { entityManager: { getRepository } } as unknown as RxDB;
-    await expect(createRxDBWorkbenchCatalog(db).list()).resolves.toEqual([
+    const db = { entityManager: { getRepository } } as unknown as AiaoRx;
+    await expect(createAiaoRxWorkbenchCatalog(db).list()).resolves.toEqual([
       { id: 'local', name: 'n', template: 'react', entry: 'e', updatedAt: 1 },
       {
         id: 'github:octo/repo@main',
@@ -239,8 +239,8 @@ describe('RxDB workbench project catalog', () => {
       entityManager: {
         getRepository: (entity: unknown) => ({ findAll: () => of(entity === WorkbenchRemoteProject ? [record] : []) })
       }
-    } as unknown as RxDB;
-    await expect(createRxDBWorkbenchCatalog(db).list()).resolves.toEqual([
+    } as unknown as AiaoRx;
+    await expect(createAiaoRxWorkbenchCatalog(db).list()).resolves.toEqual([
       { ...githubProjectInfo('octo', 'repo', 'main', 7), name: '我的远程项目' }
     ]);
   });
@@ -260,8 +260,8 @@ describe('RxDB workbench project catalog', () => {
       entity === WorkbenchRemoteProject ? remoteRepository : { findOne: vi.fn(() => of(undefined)) }
     );
     const instantiate = vi.fn(() => record);
-    const db = { entityManager: { instantiate, getRepository } } as unknown as RxDB;
-    const catalog = createRxDBWorkbenchCatalog(db);
+    const db = { entityManager: { instantiate, getRepository } } as unknown as AiaoRx;
+    const catalog = createAiaoRxWorkbenchCatalog(db);
     await catalog.put(githubProjectInfo('octo', 'repo', 'main', 9));
     expect(instantiate).toHaveBeenCalledWith(WorkbenchRemoteProject, { id: 'github:octo/repo@main' });
     expect(record.name).toBe('octo/repo');

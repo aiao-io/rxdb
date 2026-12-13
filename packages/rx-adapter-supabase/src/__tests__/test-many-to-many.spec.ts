@@ -4,10 +4,10 @@
  * 验证 Supabase 适配器对中间表的操作
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Category, ENTITIES, Order, OrderItem, User } from '@aiao/rx-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -15,8 +15,8 @@ const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || '';
 const SUPABASE_KEY = import.meta.env['VITE_SUPABASE_KEY'] || '';
 
 describe('MANY_TO_MANY 关系测试 (Supabase)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterSupabase;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterSupabase;
   let tablesExist = false;
 
   // 仓库。
@@ -34,7 +34,7 @@ describe('MANY_TO_MANY 关系测试 (Supabase)', () => {
       throw new Error('VITE_SUPABASE_URL 和 VITE_SUPABASE_KEY 必须配置');
     }
 
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'supabase-m2m-test',
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -44,17 +44,17 @@ describe('MANY_TO_MANY 关系测试 (Supabase)', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
-    await rxdb.connect('supabase');
-    rxdb.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
+    await rx.connect('supabase');
+    rx.init();
 
     // 获取 repositories
     userRepo = adapter.getRepository(User) as unknown as SupabaseRepository<typeof User>;

@@ -8,13 +8,13 @@
  * 只有容器形态不同 —— React 是渲染快照，Angular 是 `Signal`，Vue 是 `ComputedRef`。
  *
  * 断言打在**真的** `createWorkingTreeCommands` 接出来的状态机上，桩只桩到
- * `RxDB.workingTree` 那一层：这一层要证明的是「界面看到的相位对不对」，而不是
+ * `AiaoRx.workingTree` 那一层：这一层要证明的是「界面看到的相位对不对」，而不是
  * 「有没有人喊了一声 commit」。桩用手控的 deferred 而不是立即 resolve 的 promise，
  * 否则 `loading` 相位在断言之前就已经过去了 —— 而 §4 要求的正是它可观测。
  *
  * **本文件覆盖 tri-framework-api.md §3 清单十项，十项到齐。** `restore()` / `restoreSession()`
  * 由 T110 接到本端；最后一项 `switchBranch` 的 `WorkingTreeSwitchBranchOptions` 由 T123 接上 ——
- * 它的桩落在 `RxDB.versionManager` 而不是 `workingTree`（contracts/core-api.md §6 把它钉在
+ * 它的桩落在 `AiaoRx.versionManager` 而不是 `workingTree`（contracts/core-api.md §6 把它钉在
  * `VersionManager` 上），三端入口因此都改成收整个库。末尾的清单守卫把这件事写成断言而不是
  * 注释：哪一项现在该在、哪一项现在不该在，都由 `deliveredIn` 一列说了算 —— `switchBranch`
  * 那一行今天就是被它逼着从「不该有」翻成「该有」的，而不是被想起来的。
@@ -24,7 +24,7 @@
  * 去调用一个什么都不校验的桩。留在本文件里的是三端**真正**不同的那一半 —— 容器形态与挂载
  * 方式。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import {
   CommitValidationError,
   WorkingTreeDirtyError,
@@ -51,19 +51,19 @@ import {
   sessionWith,
   statusWith
 } from '@aiao/rx-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { act, cleanup, renderHook, type RenderHookResult } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useWorkingTree, type WorkingTreeResource } from '../use-working-tree.js';
 
-const renderWithProvider = (rxdb: RxDB): RenderHookResult<WorkingTreeResource, unknown> =>
+const renderWithProvider = (rx: AiaoRx): RenderHookResult<WorkingTreeResource, unknown> =>
   renderHook(() => useWorkingTree(), {
-    wrapper: ({ children }) => <RxDBProvider db={rxdb}>{children}</RxDBProvider>
+    wrapper: ({ children }) => <AiaoRxProvider db={rx}>{children}</AiaoRxProvider>
   });
 
 const createFixture = () => {
-  const { workingTree, versionManager, rxdb } = createWorkingTreeHookStubs();
-  const rendered = renderWithProvider(rxdb);
+  const { workingTree, versionManager, rx } = createWorkingTreeHookStubs();
+  const rendered = renderWithProvider(rx);
   // 方法引用跨 render 稳定，状态字段不稳定 —— 读状态必须每次重新取 `result.current`。
   return { workingTree, versionManager, tree: () => rendered.result.current };
 };

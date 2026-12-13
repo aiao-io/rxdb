@@ -1,22 +1,22 @@
 import {
+  AiaoRx,
+  AiaoRxChange,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDB,
-  RxDBChange,
   SyncType,
   uuid,
   type EntityType,
   type MigrationType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { cloneEntityClasses } from '@aiao/rx/testing';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
 @Entity({ name: 'UpgradeOld', tableName: 'upgrade_old', properties: [{ name: 'title', type: PropertyType.string }] })
 class UpgradeOld extends EntityBase {
@@ -40,44 +40,44 @@ interface OpenOptions {
  * @remarks
  * sqlite 侧每个带日志的事务开头都会按 `config.entities` 的**全部**实体重建变更触发器
  * （`#run_transaction` → `generate_table_set_trigger_sql`）。既有库上新实体的表要等到
- * `RxDB.#ensureEntityTables`（在系统迁移与接入方迁移**之后**）才补建，所以迁移那次事务
+ * `AiaoRx.#ensureEntityTables`（在系统迁移与接入方迁移**之后**）才补建，所以迁移那次事务
  * 若写日志，就会对一张还不存在的表 `CREATE TRIGGER`，整条 `connect()` 以
  * `no such table` 失败。工作树插件贡献了系统迁移，装了它的库每次 `connect()` 都会开这次事务
  * ——US-031 在 demo 既有库上加四张可排序树表时，打开即挂。
  *
- * 必须用持久 vfs：首装（`RxDBMigration` 表不存在）走的是一次性建全表，碰不到补建路径。
+ * 必须用持久 vfs：首装（`AiaoRxMigration` 表不存在）走的是一次性建全表，碰不到补建路径。
  */
 const open = async ({ entities, migrations, workingTree }: OpenOptions, dbName: string) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'userId' },
     entities,
     migrations,
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginHistory);
-  if (workingTree) rxdb.use(rxDBPluginWorkingTree);
-  rxdb.adapter(
+  rx.use(aiaoRxPluginHistory);
+  if (workingTree) rx.use(aiaoRxPluginWorkingTree);
+  rx.adapter(
     'sqlite-wasm',
-    async db => new RxDBAdapterSqlite(db, { vfs: 'idb', batchTimeout: 1, wasmUrl: sqliteWasmAsyncUrl })
+    async db => new AiaoRxAdapterSqlite(db, { vfs: 'idb', batchTimeout: 1, wasmUrl: sqliteWasmAsyncUrl })
   );
-  databases.push(rxdb);
-  await rxdb.connect('sqlite-wasm');
-  return rxdb;
+  databases.push(rx);
+  await rx.connect('sqlite-wasm');
+  return rx;
 };
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
 /** 工作树插件后加的两张系统表：只读检出位的登记表（US-313）与提交的分叉点（US-314） */
-const laterWorkingTreeTables = (rxdb: RxDB) =>
-  rxdb.systemEntities.filter(EntityClass =>
+const laterWorkingTreeTables = (rx: AiaoRx) =>
+  rx.systemEntities.filter(EntityClass =>
     ['Worktree', 'CommitForkPoint'].includes(getEntityMetadata(EntityClass).name)
   );
 
 /** 提交工作树里的全部改动，交回提交 id。 */
-const commitAll = async (rxdb: RxDB, message: string): Promise<string> => {
-  const status = await rxdb.workingTree.status();
-  const result = await rxdb.workingTree.commit(message, {
+const commitAll = async (rx: AiaoRx, message: string): Promise<string> => {
+  const status = await rx.workingTree.status();
+  const result = await rx.workingTree.commit(message, {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
     expectedHeadRevision: status.headRevision,
     expectedWorkingTreeRevision: status.workingTreeRevision,
@@ -162,7 +162,7 @@ describe('既有库补建新实体表', () => {
     const second = await open({ entities: [Old, New], migrations: [migration] }, dbName);
 
     const changes = await firstValueFrom(
-      second.entityManager.getRepository(RxDBChange).find({
+      second.entityManager.getRepository(AiaoRxChange).find({
         where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: getEntityMetadata(Old).name }] }
       })
     );
@@ -173,16 +173,16 @@ describe('既有库补建新实体表', () => {
 });
 
 /** 当前分支（或挂着的检出位）上一个实体的全部 `title`，排好序。 */
-const titlesOf = async (rxdb: RxDB, EntityClass: EntityType): Promise<string[]> => {
+const titlesOf = async (rx: AiaoRx, EntityClass: EntityType): Promise<string[]> => {
   const rows = await firstValueFrom(
-    rxdb.entityManager.getRepository(EntityClass).findAll({ where: { combinator: 'and', rules: [] } })
+    rx.entityManager.getRepository(EntityClass).findAll({ where: { combinator: 'and', rules: [] } })
   );
   return rows.map(item => String((item as { title?: unknown }).title)).sort();
 };
 
 /** 三个捕获位：导入与放弃修改的凭据。 */
-const credentialsOf = async (rxdb: RxDB) => {
-  const status = await rxdb.workingTree.status();
+const credentialsOf = async (rx: AiaoRx) => {
+  const status = await rx.workingTree.status();
   return {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
     expectedHeadRevision: status.headRevision,
@@ -193,10 +193,10 @@ const credentialsOf = async (rxdb: RxDB) => {
 /** 升级前的库：只注册旧实体、启用版本能力、主干上存过一个版本（一行旧实体）。 */
 const seededBeforeUpgrade = async (dbName: string) => {
   const [Old] = cloneEntityClasses([UpgradeOld]);
-  const rxdb = await open({ entities: [Old], workingTree: true }, dbName);
-  await rxdb.workingTree.enable();
-  await rxdb.entityManager.getRepository(Old).create(Object.assign(new Old(), { title: 'base' }));
-  return { rxdb, Old, base: await commitAll(rxdb, 'base') };
+  const rx = await open({ entities: [Old], workingTree: true }, dbName);
+  await rx.workingTree.enable();
+  await rx.entityManager.getRepository(Old).create(Object.assign(new Old(), { title: 'base' }));
+  return { rx, Old, base: await commitAll(rx, 'base') };
 };
 
 /**
@@ -204,16 +204,16 @@ const seededBeforeUpgrade = async (dbName: string) => {
  *
  * @remarks
  * 前一个实例切过分支时，`disconnectAll()` 返回之后 idb VFS 还要稍等才放开库文件的写锁，紧接着在同一页面重开，连接开头的
- * `BEGIN EXCLUSIVE` 会以 `RxDBSystemMigrationLockError` 失败（核心按设计不重试）。与工作台副本的打开例程一样稍后整体重来
+ * `BEGIN EXCLUSIVE` 会以 `AiaoRxSystemMigrationLockError` 失败（核心按设计不重试）。与工作台副本的打开例程一样稍后整体重来
  * （协作包 `openTeamDatabase()` 的 `retryBusy`），每次换一份新克隆的实体类：失败的那个实例还登记着上一份。
  */
 const reopenUpgraded = async (dbName: string) => {
   for (let attempt = 0; ; attempt++) {
     const [Old, New] = cloneEntityClasses([UpgradeOld, UpgradeNew]);
     try {
-      return { rxdb: await open({ entities: [Old, New], workingTree: true }, dbName), Old, New };
+      return { rx: await open({ entities: [Old, New], workingTree: true }, dbName), Old, New };
     } catch (error) {
-      if (attempt >= 20 || !(error instanceof Error) || error.name !== 'RxDBSystemMigrationLockError') throw error;
+      if (attempt >= 20 || !(error instanceof Error) || error.name !== 'AiaoRxSystemMigrationLockError') throw error;
       await new Promise(resolve => setTimeout(resolve, 100));
     }
   }
@@ -233,109 +233,108 @@ describe('启用了版本能力的既有库补建新实体表之后', () => {
   it('切分支：升级前带未提交修改的分支切过去修改原样，在上面写新实体后切回主干再切回，两条分支互不影响', async () => {
     const dbName = newDbName();
     const first = await seededBeforeUpgrade(dbName);
-    await expect(first.rxdb.workingTree.createBranchFromCommit('feature', first.base)).resolves.toMatchObject({
+    await expect(first.rx.workingTree.createBranchFromCommit('feature', first.base)).resolves.toMatchObject({
       ok: true
     });
-    await first.rxdb.versionManager.switchBranch('feature');
-    await first.rxdb.entityManager
-      .getRepository(first.Old)
-      .create(Object.assign(new first.Old(), { title: 'feature' }));
-    await first.rxdb.versionManager.switchBranch('main');
-    await first.rxdb.disconnectAll();
+    await first.rx.versionManager.switchBranch('feature');
+    await first.rx.entityManager.getRepository(first.Old).create(Object.assign(new first.Old(), { title: 'feature' }));
+    await first.rx.versionManager.switchBranch('main');
+    await first.rx.disconnectAll();
 
-    const { rxdb, Old, New } = await reopenUpgraded(dbName);
-    await rxdb.versionManager.switchBranch('feature');
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 1 });
-    expect(await titlesOf(rxdb, Old)).toEqual(['base', 'feature']);
-    await rxdb.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'feature-new' }));
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 2 });
+    const { rx, Old, New } = await reopenUpgraded(dbName);
+    await rx.versionManager.switchBranch('feature');
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 1 });
+    expect(await titlesOf(rx, Old)).toEqual(['base', 'feature']);
+    await rx.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'feature-new' }));
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 2 });
 
-    await rxdb.versionManager.switchBranch('main');
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
-    expect(await titlesOf(rxdb, Old)).toEqual(['base']);
-    expect(await titlesOf(rxdb, New)).toEqual([]);
+    await rx.versionManager.switchBranch('main');
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
+    expect(await titlesOf(rx, Old)).toEqual(['base']);
+    expect(await titlesOf(rx, New)).toEqual([]);
 
-    await rxdb.versionManager.switchBranch('feature');
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 2 });
-    expect(await titlesOf(rxdb, New)).toEqual(['feature-new']);
+    await rx.versionManager.switchBranch('feature');
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'feature', entryCount: 2 });
+    expect(await titlesOf(rx, New)).toEqual(['feature-new']);
   });
 
   it('导入：另一个库含新实体的版本快进导入，新实体的行落进补建的表，工作树干净', async () => {
     const dbName = newDbName();
     const first = await seededBeforeUpgrade(dbName);
-    const history = (await first.rxdb.workingTree.exportCommits({})).commits;
-    await first.rxdb.disconnectAll();
+    const history = (await first.rx.workingTree.exportCommits({})).commits;
+    await first.rx.disconnectAll();
 
     // 另一台设备（新版本）：首次载入同一段历史，再存一个含新实体与旧实体修改的版本
     const other = await reopenUpgraded(newDbName());
-    await other.rxdb.workingTree.enable();
-    await expect(other.rxdb.workingTree.importCommits(history, await credentialsOf(other.rxdb))).resolves.toMatchObject(
-      { ok: true, headCommitId: first.base }
-    );
-    await other.rxdb.entityManager.getRepository(other.New).create(Object.assign(new other.New(), { title: 'n' }));
-    await other.rxdb.entityManager.getRepository(other.Old).create(Object.assign(new other.Old(), { title: 'o' }));
-    const next = await commitAll(other.rxdb, 'with-new');
-    const incoming = (await other.rxdb.workingTree.exportCommits({ afterCommitId: first.base })).commits;
+    await other.rx.workingTree.enable();
+    await expect(other.rx.workingTree.importCommits(history, await credentialsOf(other.rx))).resolves.toMatchObject({
+      ok: true,
+      headCommitId: first.base
+    });
+    await other.rx.entityManager.getRepository(other.New).create(Object.assign(new other.New(), { title: 'n' }));
+    await other.rx.entityManager.getRepository(other.Old).create(Object.assign(new other.Old(), { title: 'o' }));
+    const next = await commitAll(other.rx, 'with-new');
+    const incoming = (await other.rx.workingTree.exportCommits({ afterCommitId: first.base })).commits;
     expect(incoming.map(commit => commit.commitId)).toEqual([next]);
 
-    const { rxdb, Old, New } = await reopenUpgraded(dbName);
-    await expect(rxdb.workingTree.importCommits(incoming, await credentialsOf(rxdb))).resolves.toMatchObject({
+    const { rx, Old, New } = await reopenUpgraded(dbName);
+    await expect(rx.workingTree.importCommits(incoming, await credentialsOf(rx))).resolves.toMatchObject({
       ok: true,
       headCommitId: next
     });
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
-    expect(await titlesOf(rxdb, New)).toEqual(['n']);
-    expect(await titlesOf(rxdb, Old)).toEqual(['base', 'o']);
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
+    expect(await titlesOf(rx, New)).toEqual(['n']);
+    expect(await titlesOf(rx, Old)).toEqual(['base', 'o']);
   });
 
   it('放弃修改：主干上新旧实体的未提交修改一起退回版本头，补建的表回到空', async () => {
     const dbName = newDbName();
     const first = await seededBeforeUpgrade(dbName);
-    await first.rxdb.disconnectAll();
+    await first.rx.disconnectAll();
 
-    const { rxdb, Old, New } = await reopenUpgraded(dbName);
-    await rxdb.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'discard-me' }));
+    const { rx, Old, New } = await reopenUpgraded(dbName);
+    await rx.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'discard-me' }));
     const [base] = await firstValueFrom(
-      rxdb.entityManager.getRepository(Old).findAll({ where: { combinator: 'and', rules: [] } })
+      rx.entityManager.getRepository(Old).findAll({ where: { combinator: 'and', rules: [] } })
     );
-    await rxdb.entityManager.getRepository(Old).update(base, { title: 'renamed' });
-    expect(await rxdb.workingTree.status()).toMatchObject({ entryCount: 2 });
+    await rx.entityManager.getRepository(Old).update(base, { title: 'renamed' });
+    expect(await rx.workingTree.status()).toMatchObject({ entryCount: 2 });
 
-    await expect(rxdb.workingTree.discard(await credentialsOf(rxdb))).resolves.toMatchObject({
+    await expect(rx.workingTree.discard(await credentialsOf(rx))).resolves.toMatchObject({
       ok: true,
       discardedCount: 2
     });
-    expect(await rxdb.workingTree.status()).toMatchObject({ entryCount: 0 });
-    expect(await titlesOf(rxdb, Old)).toEqual(['base']);
-    expect(await titlesOf(rxdb, New)).toEqual([]);
+    expect(await rx.workingTree.status()).toMatchObject({ entryCount: 0 });
+    expect(await titlesOf(rx, Old)).toEqual(['base']);
+    expect(await titlesOf(rx, New)).toEqual([]);
   });
 
   it('挂上已有可写检出位：升级前带未提交修改的检出位按新结构重建，修改原样，新实体在检出位里可写', async () => {
     const dbName = newDbName();
     const first = await seededBeforeUpgrade(dbName);
-    await expect(first.rxdb.workingTree.createBranchFromCommit('wt', first.base)).resolves.toMatchObject({ ok: true });
-    const worktree = await first.rxdb.workingTree.checkouts.add('wt');
-    await first.rxdb.workingTree.checkouts.mount(worktree.id);
-    await first.rxdb.entityManager.getRepository(first.Old).create(Object.assign(new first.Old(), { title: 'wt' }));
-    expect(await first.rxdb.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 1 });
-    await first.rxdb.workingTree.checkouts.release(worktree.id);
-    await first.rxdb.disconnectAll();
+    await expect(first.rx.workingTree.createBranchFromCommit('wt', first.base)).resolves.toMatchObject({ ok: true });
+    const worktree = await first.rx.workingTree.checkouts.add('wt');
+    await first.rx.workingTree.checkouts.mount(worktree.id);
+    await first.rx.entityManager.getRepository(first.Old).create(Object.assign(new first.Old(), { title: 'wt' }));
+    expect(await first.rx.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 1 });
+    await first.rx.workingTree.checkouts.release(worktree.id);
+    await first.rx.disconnectAll();
 
-    const { rxdb, Old, New } = await reopenUpgraded(dbName);
-    const checkouts = rxdb.workingTree.checkouts;
+    const { rx, Old, New } = await reopenUpgraded(dbName);
+    const checkouts = rx.workingTree.checkouts;
     expect((await checkouts.list()).find(item => item.id === worktree.id)?.schemaFingerprint).toBe(
       worktree.schemaFingerprint
     );
     await checkouts.mount(worktree.id);
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 1 });
-    expect(await titlesOf(rxdb, Old)).toEqual(['base', 'wt']);
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 1 });
+    expect(await titlesOf(rx, Old)).toEqual(['base', 'wt']);
     expect((await checkouts.list()).find(item => item.id === worktree.id)?.schemaFingerprint).not.toBe(
       worktree.schemaFingerprint
     );
-    await rxdb.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'wt-new' }));
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 2 });
+    await rx.entityManager.getRepository(New).create(Object.assign(new New(), { title: 'wt-new' }));
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'wt', entryCount: 2 });
     await checkouts.release(worktree.id);
-    expect(await rxdb.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
-    expect(await titlesOf(rxdb, New)).toEqual([]);
+    expect(await rx.workingTree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
+    expect(await titlesOf(rx, New)).toEqual([]);
   });
 });

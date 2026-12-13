@@ -1,4 +1,4 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 
 /**
  * 备份 / 恢复的稳定错误分类（US-217 公共契约）。
@@ -24,7 +24,7 @@ import { RxDBError } from '../RxDBError.js';
  * | `lock_timeout` | 等待一致性锁超时（例如在事务回调内调用备份） |
  * | `invalid_state` | adapter 未连接、正在关闭等无法执行操作的状态 |
  */
-export type RxDBBackupErrorCode =
+export type AiaoRxBackupErrorCode =
   | 'unsupported_combination'
   | 'incompatible_archive'
   | 'auth_domain_mismatch'
@@ -44,8 +44,8 @@ export type RxDBBackupErrorCode =
 /**
  * 备份错误的结构化细节。
  */
-export interface RxDBBackupErrorDetails {
-  /** 出问题的元数据字段或格式位置，例如 `rxdb.systemSchemaVersion`、`sha256`。 */
+export interface AiaoRxBackupErrorDetails {
+  /** 出问题的元数据字段或格式位置，例如 `rx.systemSchemaVersion`、`sha256`。 */
   readonly field?: string;
   /** 目标期望的值。 */
   readonly expected?: unknown;
@@ -61,36 +61,36 @@ export interface RxDBBackupErrorDetails {
  * try {
  *   await restorePGliteDatabase(source, target);
  * } catch (error) {
- *   if (error instanceof RxDBBackupError && error.code === 'restore_incomplete') {
+ *   if (error instanceof AiaoRxBackupError && error.code === 'restore_incomplete') {
  *     await cleanupIncompletePGliteRestore(target);
  *   }
  * }
  * ```
  */
-export class RxDBBackupError extends RxDBError {
+export class AiaoRxBackupError extends AiaoRxError {
   /** 结构化细节，可能为空对象。 */
-  readonly details: RxDBBackupErrorDetails;
+  readonly details: AiaoRxBackupErrorDetails;
 
   constructor(
     /** 稳定错误分类。 */
-    readonly code: RxDBBackupErrorCode,
+    readonly code: AiaoRxBackupErrorCode,
     message: string,
-    options: { details?: RxDBBackupErrorDetails; cause?: unknown } = {}
+    options: { details?: AiaoRxBackupErrorDetails; cause?: unknown } = {}
   ) {
     super(message);
-    this.name = 'RxDBBackupError';
+    this.name = 'AiaoRxBackupError';
     this.details = options.details ?? {};
     if (options.cause !== undefined) this.cause = options.cause;
-    Object.setPrototypeOf(this, RxDBBackupError.prototype);
+    Object.setPrototypeOf(this, AiaoRxBackupError.prototype);
   }
 }
 
 /**
- * 判断一个值是否为指定 code 的 {@link RxDBBackupError}。
+ * 判断一个值是否为指定 code 的 {@link AiaoRxBackupError}。
  *
  * @param error - 任意捕获值
  * @param code - 期望的分类；省略时只判断类型
  * @returns 类型守卫
  */
-export const isRxDBBackupError = (error: unknown, code?: RxDBBackupErrorCode): error is RxDBBackupError =>
-  error instanceof RxDBBackupError && (code === undefined || error.code === code);
+export const isAiaoRxBackupError = (error: unknown, code?: AiaoRxBackupErrorCode): error is AiaoRxBackupError =>
+  error instanceof AiaoRxBackupError && (code === undefined || error.code === code);

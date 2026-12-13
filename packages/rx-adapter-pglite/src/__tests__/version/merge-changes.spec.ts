@@ -1,7 +1,7 @@
-import { RxDB, RxDBChange, SwitchVersionActions, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxChange, SwitchVersionActions, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 /**
@@ -15,8 +15,8 @@ const change = (patch: Partial<Todo> | null, inversePatch: Partial<Todo> | null 
 const uuid = () => crypto.randomUUID();
 
 describe('mergeChanges', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   const find_all_todos = async () => {
     // 使用 internalQuery 绕过缓存，直接从数据库读取
@@ -25,13 +25,13 @@ describe('mergeChanges', () => {
   };
 
   const find_all_changes = async () =>
-    await adapter.getRepository(RxDBChange).find({
+    await adapter.getRepository(AiaoRxChange).find({
       where: { combinator: 'and', rules: [] },
       limit: Number.MAX_SAFE_INTEGER
     });
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -42,19 +42,19 @@ describe('mergeChanges', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterEach(async () => await cleanup_db(adapter));
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('基础功能', () => {
@@ -151,7 +151,7 @@ describe('mergeChanges', () => {
 
       const changes = await find_all_changes();
       expect(changes.length).toBeGreaterThan(0);
-      expect(changes.some((c: RxDBChange) => c.entityId === todoId)).toBe(true);
+      expect(changes.some((c: AiaoRxChange) => c.entityId === todoId)).toBe(true);
     });
 
     it('disableTriggers=true 不会生成 RxDBChange 记录', async () => {
@@ -170,7 +170,7 @@ describe('mergeChanges', () => {
       await adapter.mergeChanges(actions, undefined, true);
 
       const changes = await find_all_changes();
-      expect(changes.filter((c: RxDBChange) => c.entityId === todoId)).toHaveLength(0);
+      expect(changes.filter((c: AiaoRxChange) => c.entityId === todoId)).toHaveLength(0);
     });
   });
 

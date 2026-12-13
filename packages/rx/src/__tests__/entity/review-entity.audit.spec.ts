@@ -1,6 +1,6 @@
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDB } from '../../RxDB.js';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type {
@@ -12,7 +12,7 @@ import type {
 import { fillDefaultValue, getNeedRemoveEntities } from '../../entity/entity.utils.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import type { AiaoRxMutationsMap, IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus, uuid } from '../../rx-utils.js';
 
 @Entity({
@@ -60,19 +60,19 @@ class ReviewOwner extends EntityBase {
 })
 class ReviewTag extends EntityBase {}
 
-const openDatabases: RxDB[] = [];
+const openDatabases: AiaoRx[] = [];
 function setup() {
-  const db = new RxDB({
+  const db = new AiaoRx({
     dbName: `review-entity-${uuid()}`,
     entities: [ReviewParent, ReviewChild, ReviewOwner, ReviewTag],
     sync: { type: SyncType.None, local: { adapter: 'review' } }
   });
-  db.adapter('review', () => ({ disconnect: async () => undefined }) as unknown as IRxDBAdapter);
+  db.adapter('review', () => ({ disconnect: async () => undefined }) as unknown as IAiaoRxAdapter);
   db.init();
   openDatabases.push(db);
   return db;
 }
-function manyToMany(db: RxDB) {
+function manyToMany(db: AiaoRx) {
   const owner = db.entityManager.createEntityRef(ReviewOwner, { id: uuid() }, { local: true });
   const tag = db.entityManager.createEntityRef(ReviewTag, { id: uuid() }, { local: true });
   const relation = getEntityMetadata(ReviewOwner).relationMap.get('tags');
@@ -135,7 +135,7 @@ describe('review entity audit', () => {
     expect(getNeedRemoveEntities([owner])).toEqual([junction]);
     const mutations = vi.spyOn(db.entityManager, 'mutations').mockResolvedValue([]);
     await db.entityManager.saveMany([owner]);
-    const submitted = mutations.mock.calls[0][0] as RxDBMutationsMap;
+    const submitted = mutations.mock.calls[0][0] as AiaoRxMutationsMap;
     expect([...submitted.remove.values()].flatMap(entities => [...entities])).toContain(junction);
   });
 

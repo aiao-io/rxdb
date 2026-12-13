@@ -1,5 +1,5 @@
 /**
- * @fileoverview T032 红测试：`RxDB.workingTree` 入口恒存在，未启用时每个成员以
+ * @fileoverview T032 红测试：`AiaoRx.workingTree` 入口恒存在，未启用时每个成员以
  * `commit_capability_disabled` 拒绝（契约见 `contracts/core-api.md` §1）。
  *
  * @remarks
@@ -29,7 +29,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RX_CHANGE_CODEC_VERSION, RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, AiaoRxChange, RX_CHANGE_CODEC_VERSION, SyncType } from '@aiao/rx';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { CommitBranchRef } from '../../commit/commit-branch-ref.entity.js';
@@ -42,7 +42,7 @@ import {
 import type { CommitCapabilityInfo } from '../../commit/commit-capability.js';
 import { CommitErrorCode } from '../../commit/commit-error-codes.js';
 import { Commit } from '../../commit/commit.entity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import {
   WorkingTreeCapabilityDisabledError,
   WorkingTreeManager,
@@ -59,7 +59,7 @@ import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-se
  * 其中任一个受门禁管辖都会变成「只有启用的库才能查自己启没启用」。
  *
  * 2026-09-26 之前这里还有两个装配期接线（登记与取分支物化来源）。来源槽位已搬到核心
- * `rxdb.branchMaterializationSource()`——同步插件与本插件互不依赖，槽位只能落在两者共同的
+ * `rx.branchMaterializationSource()`——同步插件与本插件互不依赖，槽位只能落在两者共同的
  * 下游——门面上于是不再有任何豁免于门禁的非能力成员。
  */
 const UNGATED_MEMBERS = ['isEnabled', 'enable', 'enableIfEmpty'] as const;
@@ -82,7 +82,7 @@ class ProbeWorkingTreeManager extends WorkingTreeManager {
 }
 
 interface Scene {
-  readonly database: RxDB;
+  readonly database: AiaoRx;
   readonly adapter: MockLocalAdapter;
   readonly manager: ProbeWorkingTreeManager;
   readonly probe: ReturnType<typeof createCommitGraphProbe>;
@@ -102,7 +102,7 @@ interface Scene {
  * `enable-migration.spec.ts`，两处各测一遍只会让同一条实现有两个互不同步的判据。
  */
 function createScene(capability: { enabled: boolean } | null): Scene {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-working-tree-facade-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -112,7 +112,7 @@ function createScene(capability: { enabled: boolean } | null): Scene {
   // `use()` 必须排在 `init()` 之前：带系统贡献的插件晚于 `init()` 注册会被核心当场拒掉
   // （贡献赶不上建表）。挂 `database.workingTree` 这件事本身发生在插件**构造器**里，
   // 于是这一行同时给下面「多次读取是同一个实例」那条用例备好了入口。
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
 
   // rowsAffected=1：`enable()` 这一支要能走到「CAS 命中」，否则 T031 会因为
@@ -129,14 +129,14 @@ function createScene(capability: { enabled: boolean } | null): Scene {
     probe.seed(CommitCapabilityState, [row]);
   }
 
-  const branch = database.entityManager.instantiate(RxDBBranch);
+  const branch = database.entityManager.instantiate(AiaoRxBranch);
   branch.id = 'main';
   branch.activated = true;
   branch.local = true;
   branch.remote = false;
   branch.parentId = null;
   branch.fromChangeId = null;
-  probe.seed(RxDBBranch, [branch]);
+  probe.seed(AiaoRxBranch, [branch]);
 
   const ref = database.entityManager.instantiate(CommitBranchRef);
   ref.id = branch.id;
@@ -170,7 +170,7 @@ async function rejectionOf(value: unknown): Promise<unknown> {
 
 describe('workingTree 入口恒存在（contracts/core-api.md §1）', () => {
   it('use() 之后、init() 之前就已经在，且不是 undefined', () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `rxdb-working-tree-entry-${Math.random().toString(36).slice(2)}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -179,7 +179,7 @@ describe('workingTree 入口恒存在（contracts/core-api.md §1）', () => {
     // 仍是**构建期**属性（装没装本包、有没有 `use()` 这一行），不是连接纪元的函数。
     // 所以挂载留在插件**构造器**里——`use()` 同步求值插件工厂，入口当场就在；
     // 挪进 `install()` 就会变成「`init()` 之后才有」，那才是真的把它降级成纪元属性。
-    database.use(rxDBPluginWorkingTree);
+    database.use(aiaoRxPluginWorkingTree);
 
     // `readonly workingTree?: WorkingTreeManager` 的代价不是 `?.` 难看：
     // `database.workingTree?.commit(msg)` 在未启用的库上静默求值为 undefined，
@@ -292,13 +292,13 @@ describe('enableIfEmpty：空库自动启用，有内容的库一行不写', () 
 
   it('非空 → not_empty：能力位不动、一行不写、不装捕获', async () => {
     const { database, manager, adapter, probe } = createScene({ enabled: false });
-    const change = database.entityManager.instantiate(RxDBChange);
+    const change = database.entityManager.instantiate(AiaoRxChange);
     change.id = 1;
     change.namespace = 'app';
     change.entity = 'Todo';
     change.entityId = 'todo-1';
     change.type = 'INSERT';
-    probe.seed(RxDBChange, [change]);
+    probe.seed(AiaoRxChange, [change]);
     const installSpy = vi.spyOn(adapter, 'setWorkingTreeCaptureHook');
 
     const result = await manager.enableIfEmpty();

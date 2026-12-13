@@ -6,7 +6,7 @@
  * 3. 写入口全关的原因：只读实例，或有规则形式的操作而快照还没取到；
  * 4. 待建的行：作用域取草稿上的作用域属性值，与写入口判 create（看新行）同口径，给新建表单选作用域用。
  */
-import { RxDBGrantSnapshot, type EntityMetadata } from '@aiao/rx';
+import { AiaoRxGrantSnapshot, type EntityMetadata } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   deriveCreateCapability,
@@ -25,7 +25,7 @@ const scoped = (permissions: EntityMetadata['permissions']): Declared => ({ acce
 const ALL_EDIT = scoped({ create: EDIT, update: EDIT, delete: EDIT });
 
 /** a 可编辑、b 只读；另有调用者自己 user 区的 edit（Supabase 平台默认），它不该让 tenant 实体开新增 */
-const GRANTS = RxDBGrantSnapshot.known(
+const GRANTS = AiaoRxGrantSnapshot.known(
   [
     { scope: 'tenant:a', permissions: ['read', 'edit'] },
     { scope: 'tenant:b', permissions: ['read'] },
@@ -35,7 +35,7 @@ const GRANTS = RxDBGrantSnapshot.known(
   new Date(0)
 );
 
-const ONLY_READ = RxDBGrantSnapshot.known(
+const ONLY_READ = AiaoRxGrantSnapshot.known(
   [
     { scope: 'tenant:a', permissions: ['read'] },
     { scope: 'user:u1', permissions: ['read', 'edit'] }
@@ -62,7 +62,7 @@ describe('deriveEntityCapabilities：规则形式（US-029）', () => {
   });
 
   it.each([
-    ['快照未取到', RxDBGrantSnapshot.UNKNOWN],
+    ['快照未取到', AiaoRxGrantSnapshot.UNKNOWN],
     ['没传快照', undefined]
   ])('%s：规则形式的操作一律关闭', (_label, grants) => {
     expect(deriveEntityCapabilities(ALL_EDIT, { grants })).toEqual({
@@ -118,7 +118,9 @@ describe('deriveRowCapabilities（US-029）', () => {
   });
 
   it('快照未取到：原因是授权未知', () => {
-    expect(deriveRowCapabilities(ALL_EDIT, { id: '1', tenantId: 'a' }, { grants: RxDBGrantSnapshot.UNKNOWN })).toEqual({
+    expect(
+      deriveRowCapabilities(ALL_EDIT, { id: '1', tenantId: 'a' }, { grants: AiaoRxGrantSnapshot.UNKNOWN })
+    ).toEqual({
       canEdit: false,
       canDelete: false,
       editReason: 'grants-unknown',
@@ -163,7 +165,7 @@ describe('deriveWriteBlockedReason（US-029 AC#20）', () => {
   });
 
   it.each([
-    ['快照未取到', RxDBGrantSnapshot.UNKNOWN],
+    ['快照未取到', AiaoRxGrantSnapshot.UNKNOWN],
     ['没传快照', undefined]
   ])('有规则形式的操作而%s：授权未知', (_label, grants) => {
     expect(deriveWriteBlockedReason(ALL_EDIT, { grants })).toBe('grants-unknown');
@@ -171,7 +173,9 @@ describe('deriveWriteBlockedReason（US-029 AC#20）', () => {
 
   it('快照已取到、或实体没有规则：没有全关的原因', () => {
     expect(deriveWriteBlockedReason(ALL_EDIT, { grants: ONLY_READ })).toBeUndefined();
-    expect(deriveWriteBlockedReason({ permissions: undefined }, { grants: RxDBGrantSnapshot.UNKNOWN })).toBeUndefined();
+    expect(
+      deriveWriteBlockedReason({ permissions: undefined }, { grants: AiaoRxGrantSnapshot.UNKNOWN })
+    ).toBeUndefined();
   });
 });
 
@@ -186,7 +190,7 @@ describe('deriveCreateCapability（US-029 / US-234 阶段 B）', () => {
   });
 
   it('快照未取到、只读实例：不能建，原因与按行一致', () => {
-    expect(deriveCreateCapability(ALL_EDIT, { tenantId: 'a' }, { grants: RxDBGrantSnapshot.UNKNOWN })).toEqual({
+    expect(deriveCreateCapability(ALL_EDIT, { tenantId: 'a' }, { grants: AiaoRxGrantSnapshot.UNKNOWN })).toEqual({
       canCreate: false,
       createReason: 'grants-unknown'
     });

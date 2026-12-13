@@ -9,8 +9,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRxQueryCacheCapabilityError, NetworkOfflineError } from '../../AiaoRxError.js';
 import { isNetworkError } from '../../repository/network-error.js';
-import { NetworkOfflineError, RxDBQueryCacheCapabilityError } from '../../RxDBError.js';
 
 /** 构造带 errno `code` 的 Node 风格错误 */
 const errnoError = (code: string): Error => Object.assign(new Error(code), { code });
@@ -55,7 +55,7 @@ describe('isNetworkError（US-020 AC#16）', () => {
     });
 
     it('AiaoRX 自身的业务错误', () => {
-      expect(isNetworkError(new RxDBQueryCacheCapabilityError('Todo', 'local', ['upsertMany']))).toBe(false);
+      expect(isNetworkError(new AiaoRxQueryCacheCapabilityError('Todo', 'local', ['upsertMany']))).toBe(false);
     });
 
     it('AbortError —— 调用方主动取消，不是离线', () => {

@@ -1,4 +1,11 @@
-import { EntityStaticType, getRxDBChangeKey, RxDBBranch, RxDBChange, RxDBError, SwitchVersionActions } from '@aiao/rx';
+import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
+  EntityStaticType,
+  getAiaoRxChangeKey,
+  SwitchVersionActions
+} from '@aiao/rx';
 import { find_switch_branch_step } from './find-switch-branch-step.js';
 import { VersionManager } from './VersionManager.js';
 /**
@@ -27,7 +34,7 @@ export interface SwitchBranchActionReaders {
      * @param options - 查询选项
      * @returns 命中的分支行
      */
-    find(options: EntityStaticType<typeof RxDBBranch, 'findOptions'>): Promise<RxDBBranch[]>;
+    find(options: EntityStaticType<typeof AiaoRxBranch, 'findOptions'>): Promise<AiaoRxBranch[]>;
   };
 
   /** 读变更行；见 {@link BranchChangeReader} */
@@ -68,11 +75,11 @@ export const compute_switch_branch_actions = async (
     limit: Number.MAX_SAFE_INTEGER
   });
   const current_branch = all_branches.find(b => b.id === sourceBranchId);
-  if (!current_branch) throw new RxDBError(`Branch (${sourceBranchId}) not found`);
+  if (!current_branch) throw new AiaoRxError(`Branch (${sourceBranchId}) not found`);
   const next_branch = all_branches.find(b => b.id === branchId);
-  if (!next_branch) throw new RxDBError(`Branch (${branchId}) not found`);
+  if (!next_branch) throw new AiaoRxError(`Branch (${branchId}) not found`);
   if (current_branch.id === next_branch.id) {
-    throw new RxDBError('Cannot switch to the same branch');
+    throw new AiaoRxError('Cannot switch to the same branch');
   }
 
   return compute_branch_transition_actions(
@@ -88,7 +95,7 @@ export const compute_switch_branch_actions = async (
  *
  * @param branchRepository - 见 {@link SwitchBranchActionReaders.branchRepository}
  * @returns 分支 id
- * @throws {@link RxDBError} 一条激活分支都没有时
+ * @throws {@link AiaoRxError} 一条激活分支都没有时
  */
 const activeBranchIdOf = async (branchRepository: SwitchBranchActionReaders['branchRepository']): Promise<string> => {
   const [active] = await branchRepository.find({
@@ -98,7 +105,7 @@ const activeBranchIdOf = async (branchRepository: SwitchBranchActionReaders['bra
     },
     limit: 1
   });
-  if (!active) throw new RxDBError('Current branch not found');
+  if (!active) throw new AiaoRxError('Current branch not found');
   return active.id;
 };
 
@@ -109,7 +116,7 @@ const activeBranchIdOf = async (branchRepository: SwitchBranchActionReaders['bra
  */
 export interface BranchPoint {
   /** 分支行 */
-  readonly branch: RxDBBranch;
+  readonly branch: AiaoRxBranch;
   /** 停在哪条变更上；`null` 即停在这条分支的分叉点（它一条自有变更都还没有） */
   readonly changeId: number | null;
 }
@@ -125,7 +132,7 @@ export interface BranchPoint {
  */
 export const branch_tip_point = async (
   changeRepository: BranchChangeReader,
-  branch: RxDBBranch
+  branch: AiaoRxBranch
 ): Promise<BranchPoint> => ({
   branch,
   changeId: (await get_branch_max_change(changeRepository, branch.id))?.id ?? null
@@ -153,7 +160,7 @@ export const branch_tip_point = async (
  */
 export const compute_branch_transition_actions = async (
   changeRepository: BranchChangeReader,
-  branches: RxDBBranch[],
+  branches: AiaoRxBranch[],
   from: BranchPoint,
   to: BranchPoint
 ): Promise<SwitchVersionActions> => {
@@ -182,7 +189,7 @@ export const compute_branch_transition_actions = async (
     const minId = Math.min(fromChangeId, toChangeId);
     const maxId = Math.max(fromChangeId, toChangeId);
 
-    const options: EntityStaticType<typeof RxDBChange, 'findAllOptions'> = {
+    const options: EntityStaticType<typeof AiaoRxChange, 'findAllOptions'> = {
       where: {
         combinator: 'and',
         rules: [
@@ -220,7 +227,7 @@ export const compute_branch_transition_actions = async (
  * @param changes 需要计算的 changes
  * @param actions 现有的操作结果
  */
-const patch_all = (changes: RxDBChange[], actions?: SwitchVersionActions) =>
+const patch_all = (changes: AiaoRxChange[], actions?: SwitchVersionActions) =>
   get_switch_version_actions(changes, true, actions);
 
 /**
@@ -228,7 +235,7 @@ const patch_all = (changes: RxDBChange[], actions?: SwitchVersionActions) =>
  * @param changes 需要计算的 changes
  * @param actions 现有的操作结果
  */
-const inverse_patch_all = (changes: RxDBChange[], actions?: SwitchVersionActions) =>
+const inverse_patch_all = (changes: AiaoRxChange[], actions?: SwitchVersionActions) =>
   get_switch_version_actions(changes, false, actions);
 
 /**
@@ -246,7 +253,7 @@ const inverse_patch_all = (changes: RxDBChange[], actions?: SwitchVersionActions
  * @internal
  */
 export const get_switch_version_actions = (
-  changes: RxDBChange[],
+  changes: AiaoRxChange[],
   isPatch: boolean,
   actions: SwitchVersionActions = {
     deletes: new Map(),
@@ -257,7 +264,7 @@ export const get_switch_version_actions = (
   if (isPatch) {
     const need_changes = [...changes].sort((a, b) => a.id - b.id);
     for (const change of need_changes) {
-      const changeKey = getRxDBChangeKey(change);
+      const changeKey = getAiaoRxChangeKey(change);
       switch (change.type) {
         case 'INSERT':
           // 浅拷贝：actions 不得持有 change.patch 的引用，否则后续 Object.assign 合并会原地
@@ -301,7 +308,7 @@ export const get_switch_version_actions = (
   } else {
     const need_changes = [...changes].sort((a, b) => b.id - a.id);
     for (const change of need_changes) {
-      const changeKey = getRxDBChangeKey(change);
+      const changeKey = getAiaoRxChangeKey(change);
       switch (change.type) {
         case 'INSERT':
           // 浅拷贝的理由同正向分支：actions 不得持有 change 的补丁引用，
@@ -355,9 +362,9 @@ export const get_switch_version_actions = (
  *
  * @remarks
  * 写成结构化的最小接口而不是直接用本地仓库类型，是为了让 {@link get_branch_max_change}
- * 同时接得住事务执行器给出的 `IRepository<typeof RxDBChange>`——`enable-migration.ts`
+ * 同时接得住事务执行器给出的 `IRepository<typeof AiaoRxChange>`——`enable-migration.ts`
  * 跑在事务里，拿不到本地仓库。两边的 `find` 入参本就是同一个类型
- * （`RxDBChangeStaticTypes['findOptions']`），所以这不是放宽，只是把已有的共同点写出来。
+ * （`AiaoRxChangeStaticTypes['findOptions']`），所以这不是放宽，只是把已有的共同点写出来。
  */
 export interface BranchChangeReader {
   /**
@@ -366,7 +373,7 @@ export interface BranchChangeReader {
    * @param options - 查询选项
    * @returns 命中的变更行
    */
-  find(options: EntityStaticType<typeof RxDBChange, 'findOptions'>): Promise<RxDBChange[]>;
+  find(options: EntityStaticType<typeof AiaoRxChange, 'findOptions'>): Promise<AiaoRxChange[]>;
 }
 
 /**
@@ -386,7 +393,7 @@ export interface BranchChangeReader {
 export const get_branch_max_change = async (
   changeRepository: BranchChangeReader,
   branchId: string
-): Promise<RxDBChange | undefined> => {
+): Promise<AiaoRxChange | undefined> => {
   const changes = await changeRepository.find({
     where: {
       combinator: 'and',

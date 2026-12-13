@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { EntityDetail, type EntityFormData } from '@aiao/rx-model-vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-// 注入 RxDB 以初始化本地数据库
-injectRxDB();
+// 注入 AiaoRx 以初始化本地数据库
+injectAiaoRx();
 
 /** 路由参数 :namespace / :name / :entityId */
 const route = useRoute();

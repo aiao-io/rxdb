@@ -2,18 +2,18 @@
  * 测试：验证多个同类型关系的缓存清理不会相互影响
  * 使用 User 和 IdCard 实体测试
  */
-import { getEntityStatus, RxDB, SyncType, type EntityRelationMetadata } from '@aiao/rx';
+import { AiaoRx, getEntityStatus, SyncType, type EntityRelationMetadata } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 describe('多个同类型关系的缓存清理测试', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -23,16 +23,16 @@ describe('多个同类型关系的缓存清理测试', () => {
       }
     });
 
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('设置 idCardId = null 不应该影响其他关系数据', async () => {

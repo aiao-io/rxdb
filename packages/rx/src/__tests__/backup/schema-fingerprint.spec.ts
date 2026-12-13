@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canonicalSchemaJson,
-  computeRxDBSchemaFingerprint,
+  computeAiaoRxSchemaFingerprint,
   schemaFingerprintInput
 } from '../../backup/schema-fingerprint.js';
 import { EntityBase } from '../../entity/entity-base.js';
@@ -66,35 +66,35 @@ class FingerprintNoteDefault extends EntityBase {}
 @Entity({ name: 'FingerprintTag', namespace: 'fp', properties: [{ name: 'label', type: PropertyType.string }] })
 class FingerprintTag extends EntityBase {}
 
-describe('computeRxDBSchemaFingerprint', () => {
+describe('computeAiaoRxSchemaFingerprint', () => {
   it('输出 64 位十六进制且确定', () => {
-    const first = computeRxDBSchemaFingerprint([FingerprintNote, FingerprintTag]);
+    const first = computeAiaoRxSchemaFingerprint([FingerprintNote, FingerprintTag]);
     expect(first).toMatch(/^[0-9a-f]{64}$/);
-    expect(computeRxDBSchemaFingerprint([FingerprintNote, FingerprintTag])).toBe(first);
+    expect(computeAiaoRxSchemaFingerprint([FingerprintNote, FingerprintTag])).toBe(first);
   });
 
   it('与实体声明顺序无关', () => {
-    expect(computeRxDBSchemaFingerprint([FingerprintTag, FingerprintNote])).toBe(
-      computeRxDBSchemaFingerprint([FingerprintNote, FingerprintTag])
+    expect(computeAiaoRxSchemaFingerprint([FingerprintTag, FingerprintNote])).toBe(
+      computeAiaoRxSchemaFingerprint([FingerprintNote, FingerprintTag])
     );
   });
 
   it('忽略系统实体：由 systemSchemaVersion 单独把关', () => {
-    expect(computeRxDBSchemaFingerprint([...CORE_SYSTEM_ENTITIES, FingerprintNote])).toBe(
-      computeRxDBSchemaFingerprint([FingerprintNote])
+    expect(computeAiaoRxSchemaFingerprint([...CORE_SYSTEM_ENTITIES, FingerprintNote])).toBe(
+      computeAiaoRxSchemaFingerprint([FingerprintNote])
     );
   });
 
   it('实体集合变化则指纹变化', () => {
-    expect(computeRxDBSchemaFingerprint([FingerprintNote])).not.toBe(
-      computeRxDBSchemaFingerprint([FingerprintNote, FingerprintTag])
+    expect(computeAiaoRxSchemaFingerprint([FingerprintNote])).not.toBe(
+      computeAiaoRxSchemaFingerprint([FingerprintNote, FingerprintTag])
     );
-    expect(computeRxDBSchemaFingerprint([])).toMatch(/^[0-9a-f]{64}$/);
+    expect(computeAiaoRxSchemaFingerprint([])).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('命名空间参与指纹', () => {
-    expect(computeRxDBSchemaFingerprint([FingerprintNoteRelabelled])).not.toBe(
-      computeRxDBSchemaFingerprint([FingerprintNote])
+    expect(computeAiaoRxSchemaFingerprint([FingerprintNoteRelabelled])).not.toBe(
+      computeAiaoRxSchemaFingerprint([FingerprintNote])
     );
   });
 

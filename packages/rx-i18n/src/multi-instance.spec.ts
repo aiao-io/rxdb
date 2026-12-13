@@ -1,5 +1,5 @@
-import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { AiaoRx, ENTITY_LOCAL_UPDATE_EVENT, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,14 +29,14 @@ async function openSharedDatabase(multiInstance: boolean) {
   };
   const dbName = `i18n-shared-${crypto.randomUUID()}`;
   const create = () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName,
       multiInstance,
       entities: i18nEntities(),
       context: { userId: 'i18n' },
       sync: { type: SyncType.None, local: { adapter: 'sqlite-electron' } }
     });
-    db.adapter('sqlite-electron', rxdb => new RxDBAdapterElectron(rxdb, { databaseName: 'shared.sqlite3', transport }));
+    db.adapter('sqlite-electron', rx => new AiaoRxAdapterElectron(rx, { databaseName: 'shared.sqlite3', transport }));
     return db;
   };
   const databases = [create(), create()];
@@ -61,7 +61,7 @@ async function openSharedDatabase(multiInstance: boolean) {
 describe('同库双实例的语言偏好', () => {
   it('schema 就绪、偏好表为空时并发首次初始化只创建一行，并通过既有网关跟随', async () => {
     const shared = await openSharedDatabase(true);
-    const [a, b] = shared.databases.map(rxdb => new I18n({ rxdb, deviceLocale: 'zh-Hans' }));
+    const [a, b] = shared.databases.map(rx => new I18n({ rx, deviceLocale: 'zh-Hans' }));
     try {
       expect(await shared.databases[0].localAdapterSync.getRepository(I18nSettings).find({ where: ALL })).toHaveLength(
         0
@@ -81,8 +81,8 @@ describe('同库双实例的语言偏好', () => {
 
   it('multiInstance:false 不接收其他实例通知，重新打开运行时仍读取持久偏好', async () => {
     const shared = await openSharedDatabase(false);
-    const [a, b] = shared.databases.map(rxdb => new I18n({ rxdb, deviceLocale: 'zh-Hans' }));
-    const restarted = new I18n({ rxdb: shared.databases[1], deviceLocale: 'zh-Hans' });
+    const [a, b] = shared.databases.map(rx => new I18n({ rx, deviceLocale: 'zh-Hans' }));
+    const restarted = new I18n({ rx: shared.databases[1], deviceLocale: 'zh-Hans' });
     const received = vi.fn();
     shared.databases[1].addEventListener(ENTITY_LOCAL_UPDATE_EVENT, received);
     try {

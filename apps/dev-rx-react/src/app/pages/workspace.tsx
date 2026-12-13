@@ -1,7 +1,7 @@
-import { type RxDB } from '@aiao/rx';
+import { type AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import { type WorkspaceCacheEntry } from '@aiao/rx-plugin-workspace';
-import { useCount, useFind, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useCount, useFind } from '@aiao/rx-react';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import {
   formatWorkspaceDate,
@@ -24,9 +24,9 @@ const TODO_PAGE_SIZE = 20;
  */
 const TODO_DELETE_BATCH_SIZE = 200;
 
-// P1-5：插件自己已经 `declare module '@aiao/rx' { interface RxDB { workspace: RxDBPluginWorkspace } }`，
-// `useRxDB()` 上的 `.workspace` 本来就是有类型的。原先这里手写了一份 `WorkspaceApi` 结构类型
-// 再 `as WorkspaceRxDB` 断言上去 —— 断言会盖掉真类型，插件改签名时这份副本不会报错，
+// P1-5：插件自己已经 `declare module '@aiao/rx' { interface AiaoRx { workspace: AiaoRxPluginWorkspace } }`，
+// `useAiaoRx()` 上的 `.workspace` 本来就是有类型的。原先这里手写了一份 `WorkspaceApi` 结构类型
+// 再 `as WorkspaceAiaoRx` 断言上去 —— 断言会盖掉真类型，插件改签名时这份副本不会报错，
 // 只会在运行时对不上。类型直接从插件取。
 type WorkspaceEntry = WorkspaceCacheEntry;
 
@@ -48,7 +48,7 @@ function createdAtOf(entry: WorkspaceEntry): Date | string | null {
   return createdAt instanceof Date || typeof createdAt === 'string' ? createdAt : null;
 }
 
-function listTodoWorkspaceEntries(workspace: RxDB['workspace']): WorkspaceEntry[] {
+function listTodoWorkspaceEntries(workspace: AiaoRx['workspace']): WorkspaceEntry[] {
   return workspace
     .list()
     .filter(entry => entry.entity === 'Todo')
@@ -56,7 +56,7 @@ function listTodoWorkspaceEntries(workspace: RxDB['workspace']): WorkspaceEntry[
 }
 
 export default function WorkspacePage() {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { locale, t, formatNumber } = useI18n();
 
   const titleOf = useCallback(
@@ -93,7 +93,7 @@ export default function WorkspacePage() {
 
   // P2-4：见 todo.tsx 中的同名说明。
   const savedTodos = savedTodosResource.value;
-  const initialWorkspaceEntries = useMemo(() => listTodoWorkspaceEntries(rxdb.workspace), [rxdb]);
+  const initialWorkspaceEntries = useMemo(() => listTodoWorkspaceEntries(rx.workspace), [rx]);
   const [workspaceEntries, setWorkspaceEntries] = useState<WorkspaceEntry[]>(initialWorkspaceEntries);
   const [recoveredIds, setRecoveredIds] = useState<Set<string>>(new Set());
   const [activeDraftId, setActiveDraftId] = useState<string | null>(initialWorkspaceEntries[0]?.id ?? null);
@@ -109,8 +109,8 @@ export default function WorkspacePage() {
   }, [activeDraftId]);
 
   const readWorkspaceEntries = useCallback(() => {
-    return listTodoWorkspaceEntries(rxdb.workspace);
-  }, [rxdb]);
+    return listTodoWorkspaceEntries(rx.workspace);
+  }, [rx]);
 
   const refreshWorkspace = useCallback(
     (preferredId: string | null = activeDraftIdRef.current) => {
@@ -127,25 +127,25 @@ export default function WorkspacePage() {
   const syncWorkspace = useCallback(
     async (preferredId: string | null = activeDraftIdRef.current) => {
       await Promise.resolve();
-      await rxdb.workspace.flush();
+      await rx.workspace.flush();
       refreshWorkspace(preferredId);
     },
-    [refreshWorkspace, rxdb]
+    [refreshWorkspace, rx]
   );
 
   const restoreWorkspaceEntries = useCallback(async () => {
     try {
-      await rxdb.workspace.ready;
+      await rx.workspace.ready;
       const restoredEntries = readWorkspaceEntries();
       setRecoveredIds(new Set(restoredEntries.map(entry => entry.id)));
       refreshWorkspace(activeDraftIdRef.current ?? restoredEntries[0]?.id ?? null);
     } catch (error) {
       setNotice(workspaceError('page.workspace.errorLoad', error));
     }
-  }, [readWorkspaceEntries, refreshWorkspace, rxdb]);
+  }, [readWorkspaceEntries, refreshWorkspace, rx]);
 
   useEffect(() => {
-    const subscription = rxdb.workspace.changes$.subscribe(() => {
+    const subscription = rx.workspace.changes$.subscribe(() => {
       refreshWorkspace(activeDraftIdRef.current);
     });
 
@@ -154,20 +154,20 @@ export default function WorkspacePage() {
     });
 
     return () => subscription.unsubscribe();
-  }, [refreshWorkspace, restoreWorkspaceEntries, rxdb]);
+  }, [refreshWorkspace, restoreWorkspaceEntries, rx]);
 
   const resolveDraft = useCallback(
     (entry: WorkspaceEntry): Todo | null => {
       return (
-        rxdb.entityManager.getEntityRef(Todo, entry.id as Todo['id']) ??
-        rxdb.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: Todo['id'] }, {
+        rx.entityManager.getEntityRef(Todo, entry.id as Todo['id']) ??
+        rx.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: Todo['id'] }, {
           local: false,
           remote: false,
           modified: true
         })
       );
     },
-    [rxdb]
+    [rx]
   );
 
   const activeDraftEntry = useMemo(() => {
@@ -222,7 +222,7 @@ export default function WorkspacePage() {
     async (entry: WorkspaceEntry) => {
       setBusy(true);
       try {
-        const discarded = rxdb.workspace.discard(entry.cacheId);
+        const discarded = rx.workspace.discard(entry.cacheId);
         await syncWorkspace(activeDraftIdRef.current === entry.id ? null : activeDraftIdRef.current);
         setNotice({
           key: discarded ? 'page.workspace.noticeDiscarded' : 'page.workspace.errorMissingDraft',
@@ -233,7 +233,7 @@ export default function WorkspacePage() {
         setBusy(false);
       }
     },
-    [rxdb, syncWorkspace, titleOf]
+    [rx, syncWorkspace, titleOf]
   );
 
   /**
@@ -250,9 +250,9 @@ export default function WorkspacePage() {
       // 游标没推进说明这一批根本没删掉，继续循环就是死循环，宁可把失败抛给调用方。
       if (batch[0].id === lastBatchHeadId) throw new Error(t('page.workspace.deleteStalled'));
       lastBatchHeadId = batch[0].id;
-      await rxdb.entityManager.removeMany(batch);
+      await rx.entityManager.removeMany(batch);
     }
-  }, [rxdb, t]);
+  }, [rx, t]);
 
   const clearSavedTodos = useCallback(async () => {
     if (savedTodoTotal === 0) return;
@@ -273,7 +273,7 @@ export default function WorkspacePage() {
     setBusy(true);
     try {
       for (const entry of readWorkspaceEntries()) {
-        rxdb.workspace.discard(entry.cacheId);
+        rx.workspace.discard(entry.cacheId);
       }
       await syncWorkspace(null);
 
@@ -287,7 +287,7 @@ export default function WorkspacePage() {
     } finally {
       setBusy(false);
     }
-  }, [deleteAllTodos, readWorkspaceEntries, rxdb, syncWorkspace]);
+  }, [deleteAllTodos, readWorkspaceEntries, rx, syncWorkspace]);
 
   return (
     <div className='page-host flex h-full flex-col overflow-hidden'>

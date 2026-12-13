@@ -19,7 +19,7 @@ describe('QueryConverter', () => {
     converter = createQueryConverter<TestEntity>();
   });
 
-  describe('toRxDBQuery', () => {
+  describe('toAiaoRxQuery', () => {
     it('应该转换简单规则', () => {
       const state: QueryBuilderState<TestEntity> = {
         rootGroup: {
@@ -29,13 +29,13 @@ describe('QueryConverter', () => {
         }
       };
 
-      const query = converter.toRxDBQuery(state);
+      const query = converter.toAiaoRxQuery(state);
 
       expect(query.combinator).toBe('and');
       expect(query.rules).toHaveLength(1);
 
       const rule = query.rules[0];
-      expect('id' in rule).toBe(false); // RxDB Query 没有 id
+      expect('id' in rule).toBe(false); // AiaoRx Query 没有 id
       expect('field' in rule && rule.field).toBe('name');
       expect('operator' in rule && rule.operator).toBe('=');
       expect('value' in rule && rule.value).toBe('test');
@@ -60,7 +60,7 @@ describe('QueryConverter', () => {
         }
       };
 
-      const query = converter.toRxDBQuery(state);
+      const query = converter.toAiaoRxQuery(state);
 
       expect(query.rules).toHaveLength(2);
 
@@ -88,7 +88,7 @@ describe('QueryConverter', () => {
         }
       };
 
-      const query = converter.toRxDBQuery(state);
+      const query = converter.toAiaoRxQuery(state);
 
       const hasId = (obj: unknown): boolean => {
         if (typeof obj !== 'object' || obj === null) return false;
@@ -103,9 +103,9 @@ describe('QueryConverter', () => {
     });
   });
 
-  describe('fromRxDBQuery', () => {
+  describe('fromAiaoRxQuery', () => {
     it('应该转换简单查询', () => {
-      const state = converter.fromRxDBQuery({
+      const state = converter.fromAiaoRxQuery({
         combinator: 'and',
         rules: [{ field: 'name', operator: '=', value: 'test' }]
       });
@@ -119,7 +119,7 @@ describe('QueryConverter', () => {
     });
 
     it('应该转换嵌套查询', () => {
-      const state = converter.fromRxDBQuery({
+      const state = converter.fromAiaoRxQuery({
         combinator: 'or',
         rules: [
           { field: 'name', operator: 'contains', value: 'test' },
@@ -143,7 +143,7 @@ describe('QueryConverter', () => {
     });
 
     it('应该为所有项生成唯一 id', () => {
-      const state = converter.fromRxDBQuery({
+      const state = converter.fromAiaoRxQuery({
         combinator: 'and',
         rules: [
           { field: 'name', operator: '=', value: 'a' },
@@ -177,9 +177,9 @@ describe('QueryConverter', () => {
         }
       };
 
-      // QueryBuilder -> RxDB -> QueryBuilder
-      const rxdbQuery = converter.toRxDBQuery(originalState);
-      const restoredState = converter.fromRxDBQuery(rxdbQuery);
+      // QueryBuilder -> AiaoRx -> QueryBuilder
+      const rxQuery = converter.toAiaoRxQuery(originalState);
+      const restoredState = converter.fromAiaoRxQuery(rxQuery);
 
       // 验证结构一致（id 会不同）
       expect(restoredState.rootGroup.combinator).toBe(originalState.rootGroup.combinator);
@@ -194,7 +194,7 @@ describe('QueryConverter', () => {
         idGenerator: () => `custom-${++counter}`
       });
 
-      const state = customConverter.fromRxDBQuery({
+      const state = customConverter.fromAiaoRxQuery({
         combinator: 'and',
         rules: [{ field: 'name', operator: '=', value: 'test' }]
       });

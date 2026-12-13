@@ -1,25 +1,25 @@
 import {
+  AiaoRx,
+  AiaoRxChange,
   Entity,
   EntityBase,
   getEntityMetadata,
   OnDeleteAction,
   PropertyType,
   RelationKind,
-  RxDB,
-  RxDBChange,
   SyncType,
   transitionMetadata,
   WorktreeTableSet,
   type FindOptions
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import {
+  aiaoRxColumnTypeToPGliteType,
+  aiaoRxColumnTypeToPGliteTypeIndexName,
   getEntityObjectFromResult,
-  rxDBColumnTypeToPGliteType,
-  rxDBColumnTypeToPGliteTypeIndexName,
   transformEntityValueToSql,
   transformValueJsToPGlite,
   transformValuePGliteToJs
@@ -31,8 +31,8 @@ import create_table_sql from '../table/create_table_sql.js';
 
 const adapterStub = {
   tableSet: WorktreeTableSet.MAIN,
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterPGlite;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterPGlite;
 let binaryFactoryCalls = 0;
 
 const createBinaryDefault = (): Uint8Array => {
@@ -54,10 +54,10 @@ describe('PGlite bigint/binary contract', () => {
   it('maps schema and index operator classes exhaustively', () => {
     const bigintProperty = metadata.propertyMap.get('amount')!;
     const binaryProperty = metadata.propertyMap.get('payload')!;
-    expect(rxDBColumnTypeToPGliteType(bigintProperty)).toBe('bigint');
-    expect(rxDBColumnTypeToPGliteType(binaryProperty)).toBe('bytea');
-    expect(rxDBColumnTypeToPGliteTypeIndexName(bigintProperty)).toBe('int8_ops');
-    expect(rxDBColumnTypeToPGliteTypeIndexName(binaryProperty)).toBe('bytea_ops');
+    expect(aiaoRxColumnTypeToPGliteType(bigintProperty)).toBe('bigint');
+    expect(aiaoRxColumnTypeToPGliteType(binaryProperty)).toBe('bytea');
+    expect(aiaoRxColumnTypeToPGliteTypeIndexName(bigintProperty)).toBe('int8_ops');
+    expect(aiaoRxColumnTypeToPGliteTypeIndexName(binaryProperty)).toBe('bytea_ops');
 
     const sql = create_table_sql(adapterStub, metadata, WorktreeTableSet.MAIN);
     expect(sql).toContain('"id" bigint PRIMARY KEY');
@@ -66,11 +66,11 @@ describe('PGlite bigint/binary contract', () => {
     expect(sql).toContain('"payload" bytea_ops');
     expect(sql).toContain('("amount" int8_ops, "payload" bytea_ops)');
 
-    expect(() => rxDBColumnTypeToPGliteType({ ...bigintProperty, type: 'unsupported' } as never)).toThrow(
+    expect(() => aiaoRxColumnTypeToPGliteType({ ...bigintProperty, type: 'unsupported' } as never)).toThrow(
       /not support/
     );
     expect(() =>
-      rxDBColumnTypeToPGliteType({ ...bigintProperty, type: 'unsupported', encrypted: true } as never)
+      aiaoRxColumnTypeToPGliteType({ ...bigintProperty, type: 'unsupported', encrypted: true } as never)
     ).toThrow(/not support/);
   });
 
@@ -202,12 +202,12 @@ describe('PGlite bigint/binary contract', () => {
     });
     const relationAdapter = {
       tableSet: WorktreeTableSet.MAIN,
-      rxdb: {
+      rx: {
         schemaManager: {
           getEntityMetadata: (name: string) => (name === parent.name ? parent : undefined)
         }
       }
-    } as unknown as RxDBAdapterPGlite;
+    } as unknown as AiaoRxAdapterPGlite;
 
     expect(create_table_sql(relationAdapter, child, WorktreeTableSet.MAIN)).toContain('"parentId" bigint NOT NULL');
     const resolveEntityMetadata = (name: string) => (name === parent.name ? parent : undefined);
@@ -367,11 +367,11 @@ class PGliteBigIntM2MRight extends EntityBase<bigint> {
 }
 
 describe.sequential('PGlite bigint/binary integration', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `pglite-bigint-binary-${Date.now()}`,
       entities: [
         PGliteBigIntBinaryRoundTrip,
@@ -383,14 +383,14 @@ describe.sequential('PGlite bigint/binary integration', () => {
       ],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
-    adapter = await rxdb.getAdapter('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
+    adapter = await rx.getAdapter('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('round-trips bigint boundaries and the current binary view', async () => {
@@ -470,7 +470,7 @@ describe.sequential('PGlite bigint/binary integration', () => {
       `INSERT INTO ${getTableNameByMetadata(metadata, WorktreeTableSet.MAIN)} ("id", "amount", "payload", "constantPayload", "generatedPayload", "createdAt", "updatedAt") VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [directId, directId, new Uint8Array([5]), new Uint8Array([1, 2]), new Uint8Array([3, 4]), now, now]
     );
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const direct = await firstValueFrom(PGliteBigIntBinaryRoundTrip.get(directId));
     expect(direct.fixed).toBe(7n);
     expect(typeof direct.fixed).toBe('bigint');
@@ -486,7 +486,7 @@ describe.sequential('PGlite bigint/binary integration', () => {
       record.payload = new Uint8Array([index]);
       return record;
     });
-    await rxdb.entityManager.saveMany(records);
+    await rx.entityManager.saveMany(records);
 
     const options = {
       where: {
@@ -611,7 +611,7 @@ describe.sequential('PGlite bigint/binary integration', () => {
     await child.save();
 
     const changes = await adapter
-      .getRepository<typeof RxDBChange, PGliteRepository<typeof RxDBChange>>(RxDBChange)
+      .getRepository<typeof AiaoRxChange, PGliteRepository<typeof AiaoRxChange>>(AiaoRxChange)
       .findAll({
         where: {
           combinator: 'and',
@@ -626,7 +626,7 @@ describe.sequential('PGlite bigint/binary integration', () => {
     expect(updated?.inversePatch?.['parentId']).toBe(unsafeParentId);
     expect(updated?.patch?.['parentId']).toBe(safeParentId);
 
-    const history = rxdb.versionManager.history(child);
+    const history = rx.versionManager.history(child);
     await firstValueFrom(history.undoHistories$);
     await history.undo();
     expect((await firstValueFrom(PGliteBigIntRelationChild.get(child.id))).parentId).toBe(unsafeParentId);
@@ -673,7 +673,7 @@ describe.sequential('PGlite bigint/binary integration', () => {
 
   it('records INSERT/UPDATE/DELETE changes without losing typed values', async () => {
     const id = (1n << 63n) - 1n;
-    const repository = adapter.getRepository<typeof RxDBChange, PGliteRepository<typeof RxDBChange>>(RxDBChange);
+    const repository = adapter.getRepository<typeof AiaoRxChange, PGliteRepository<typeof AiaoRxChange>>(AiaoRxChange);
     const findChanges = () =>
       repository.findAll({
         where: {

@@ -2,7 +2,7 @@ import type { EntityType } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import type { SearchResult } from '@aiao/rx-plugin-search';
 import { useSearch } from '@aiao/rx-plugin-search-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { createLockedSeeder } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -50,7 +50,7 @@ function buildMutationToken(prefix: string, query: string): string {
  * (`@aiao/rx-test` `SEARCH_PARITY_*`)。
  */
 export default function SearchPage(): React.JSX.Element {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
 
   // ----- Scope -----
@@ -92,7 +92,7 @@ export default function SearchPage(): React.JSX.Element {
     loadMore,
     clear: clearSearchHandle,
     retry: retrySearchHandle
-  } = useSearch(rxdb, {
+  } = useSearch(rx, {
     collections: activeCollections,
     debounce: 300,
     pageSize: SEARCH_DEMO_PAGE_SIZE,
@@ -147,10 +147,10 @@ export default function SearchPage(): React.JSX.Element {
   // ----- Helpers -----
   const listEntities = useCallback(
     async <T extends EntityType>(Type: T): Promise<InstanceType<T>[]> => {
-      const repo = rxdb.entityManager.getRepository(Type);
+      const repo = rx.entityManager.getRepository(Type);
       return firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
     },
-    [rxdb]
+    [rx]
   );
 
   const refreshCounts = useCallback(
@@ -182,14 +182,14 @@ export default function SearchPage(): React.JSX.Element {
       if (isCancelled()) return;
       setSeeding(true);
       try {
-        await createLockedSeeder(rxdb, seedSearchParityData)();
+        await createLockedSeeder(rx, seedSearchParityData)();
         if (isCancelled()) return;
         await refreshCounts(isCancelled);
       } finally {
         if (!isCancelled()) setSeeding(false);
       }
     },
-    [rxdb, refreshCounts]
+    [rx, refreshCounts]
   );
 
   useEffect(() => {
@@ -282,24 +282,24 @@ export default function SearchPage(): React.JSX.Element {
     }) => {
       await runMutation(async () => {
         const article = new Article({ ...input, tags: [...input.tags] });
-        await rxdb.entityManager.getRepository(Article).create(article);
+        await rx.entityManager.getRepository(Article).create(article);
         await refreshCounts();
         setMutationMessage(t('page.search.createdArticle', { id: article.id }));
       });
     },
-    [runMutation, rxdb, refreshCounts, t]
+    [runMutation, rx, refreshCounts, t]
   );
 
   const createComment = useCallback(
     async (input: { articleId: string; content: string; authorName: string }) => {
       await runMutation(async () => {
         const comment = new Comment(input);
-        await rxdb.entityManager.getRepository(Comment).create(comment);
+        await rx.entityManager.getRepository(Comment).create(comment);
         await refreshCounts();
         setMutationMessage(t('page.search.createdComment', { id: comment.id }));
       });
     },
-    [runMutation, rxdb, refreshCounts, t]
+    [runMutation, rx, refreshCounts, t]
   );
 
   const updateArticle = useCallback(

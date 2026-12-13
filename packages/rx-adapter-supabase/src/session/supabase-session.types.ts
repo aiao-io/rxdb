@@ -1,7 +1,7 @@
 /**
  * @fileoverview 会话层（US-237）的公开类型。
  */
-import type { RxDBIdentity } from '@aiao/rx';
+import type { AiaoRxIdentity } from '@aiao/rx';
 import type { AuthError, Session, SupabaseClient, SupabaseClientOptions } from '@supabase/supabase-js';
 
 /**
@@ -16,7 +16,7 @@ export type SupabaseSessionStatus = 'starting' | 'signed-in' | 'visitor' | 'sign
 
 /** 登录用户。 */
 export interface SupabaseSessionUser {
-  /** 用户 id，即 `RxDBIdentity.subject` */
+  /** 用户 id，即 `AiaoRxIdentity.subject` */
   readonly id: string;
   /** 邮箱；匿名用户没有 */
   readonly email: string | null;
@@ -32,7 +32,7 @@ export interface SupabaseSessionSnapshot {
    * 本机库的身份：登录用户是 `{ scope, subject: 用户 id }`，访客是 `subject` 为 `anon` 的那一个，未登录为 `null`。
    * `scope` 与适配器 `callerIdentity()` 报告的逐字相同。
    */
-  readonly identity: RxDBIdentity | null;
+  readonly identity: AiaoRxIdentity | null;
   /** 登录用户；访客与未登录为 `null` */
   readonly user: SupabaseSessionUser | null;
   /** 当前身份由一次成功的 Auth 往来确认；离线、连不上 Auth 或按本机记录沿用时为 `false` */

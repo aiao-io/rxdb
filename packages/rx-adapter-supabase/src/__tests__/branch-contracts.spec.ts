@@ -1,7 +1,7 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { syncedInstanceFields } from './synced-instance.js';
 
 interface QueryResponse {
@@ -10,7 +10,7 @@ interface QueryResponse {
   count?: number | null;
 }
 
-function createRxdb(): RxDB {
+function createAiaoRx(): AiaoRx {
   return {
     context: { clientId: 'branch-contract-client' },
     ...syncedInstanceFields(),
@@ -18,11 +18,11 @@ function createRxdb(): RxDB {
     dispatchEvent: vi.fn(),
     // 适配器每次往返都往这儿报结局；本套件不判可达性，用桩避免真 monitor 的退避定时器漏进下个用例
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
-function createAdapter(client: Record<string, unknown>): RxDBAdapterSupabase {
-  return new RxDBAdapterSupabase(createRxdb(), { client: client as never, rlsCheck: false });
+function createAdapter(client: Record<string, unknown>): AiaoRxAdapterSupabase {
+  return new AiaoRxAdapterSupabase(createAiaoRx(), { client: client as never, rlsCheck: false });
 }
 
 function resolvedQuery(response: QueryResponse) {

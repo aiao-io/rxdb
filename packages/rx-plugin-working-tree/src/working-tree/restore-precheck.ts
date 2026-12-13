@@ -28,7 +28,7 @@
  */
 
 import type { EntityMetadata, TransactionExecutor } from '@aiao/rx';
-import { RX_CHANGE_CODEC_VERSION, RxDBError } from '@aiao/rx';
+import { AiaoRxError, RX_CHANGE_CODEC_VERSION } from '@aiao/rx';
 import { resolveFirstParentReplayPath } from '../commit/commit-ancestry.js';
 import { CommitChangeSet } from '../commit/commit-change-set.entity.js';
 import { readCommitBranchRef } from '../commit/list-commits.js';
@@ -298,7 +298,7 @@ export const findFirstReplayIncompatibility = async (
  * @param codec - 元数据解析上下文，见 {@link WorkingTreePatchCodecContext}
  * @param target - 恢复目标，见 {@link WorkingTreeRestoreTarget}
  * @returns 见 {@link RestoreCompatibility}
- * @throws {@link RxDBError} 目标不在当前分支 HEAD 的第一父链上（不可达，或只在合并进来的侧枝上）
+ * @throws {@link AiaoRxError} 目标不在当前分支 HEAD 的第一父链上（不可达，或只在合并进来的侧枝上）
  *
  * @remarks
  * **本函数一个字节都不写。** 「检查」这个词本身就是只读的承诺；顺手写一行状态的话，它就没法
@@ -319,7 +319,7 @@ export const checkRestoreCompatibility = async (
   const ref = await readCommitBranchRef(executor, token.branchId);
   const path = await selectRestoreReplayPath(executor, ref.headCommitId, target.commitId);
   if (!path) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Commit '${target.commitId}' is not on the first-parent chain of branch '${token.branchId}' HEAD; ` +
         'callers must reject unreachable and side-branch targets before running the restore precheck.'
     );

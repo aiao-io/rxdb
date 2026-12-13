@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { focusModalTab } from '@aiao/rx-plugin-board';
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -104,11 +104,11 @@ const useGlobalListeners = (model: ModelGetter): void => {
 /**
  * 看板视图模型：组装各区域，区域之间经 {@link ModelGetter} 互相调用。
  *
- * @param rxdb - 已连接的看板 RxDB 实例
+ * @param rx - 已连接的看板 AiaoRx 实例
  * @param exportBackup - 宿主接线的备份导出回调
  */
 export const useBoardViewModel = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   exportBackup: (() => void | Promise<void>) | undefined
 ): BoardViewModel => {
   const latest = useRef<BoardViewModel | null>(null);
@@ -116,7 +116,7 @@ export const useBoardViewModel = (
     if (latest.current === null) throw new Error('看板视图模型尚未就绪');
     return latest.current;
   }, []);
-  const core = useViewCore(rxdb, exportBackup);
+  const core = useViewCore(rx, exportBackup);
   const data = useBoardData(core);
   const vm: BoardViewModel = {
     core,

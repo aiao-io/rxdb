@@ -1,12 +1,12 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { ReplayEventRecord } from '../entities.js';
-import { rxDBPluginReplay } from '../plugin.js';
+import { aiaoRxPluginReplay } from '../plugin.js';
 import { createAppDb, createRecordingDbFactory } from './fixtures/dbs.js';
 
-const apps: RxDB[] = [];
+const apps: AiaoRx[] = [];
 const roots: HTMLElement[] = [];
 const SECRET = 'review-consent-secret';
 
@@ -14,7 +14,7 @@ async function createRecording(maskAllInputs?: boolean) {
   const recording = createRecordingDbFactory();
   const app = createAppDb();
   apps.push(app);
-  app.use(rxDBPluginReplay, {
+  app.use(aiaoRxPluginReplay, {
     createRecordingDb: recording.factory,
     flush: { intervalMs: 60_000, maxEvents: 1_000 },
     record: maskAllInputs === undefined ? undefined : { maskAllInputs }

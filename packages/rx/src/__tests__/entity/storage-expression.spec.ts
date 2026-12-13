@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   compileStorageExpression,
   type JsonScalarStorageExpression,
@@ -102,7 +102,7 @@ describe('声明式 JSON 存储表达式', () => {
     for (const dialect of ['sqlite', 'postgres'] as const) {
       expect(() =>
         compileStorageExpression(storageMetadata(), expression as unknown as StorageExpression, dialect)
-      ).toThrow(RxDBError);
+      ).toThrow(AiaoRxError);
     }
   });
 
@@ -125,6 +125,6 @@ describe('声明式 JSON 存储表达式', () => {
   });
 
   it('未知方言明确拒绝，不能按其中一种后端编译', () => {
-    expect(() => compileStorageExpression(storageMetadata(), scalar, 'unknown' as StorageDialect)).toThrow(RxDBError);
+    expect(() => compileStorageExpression(storageMetadata(), scalar, 'unknown' as StorageDialect)).toThrow(AiaoRxError);
   });
 });

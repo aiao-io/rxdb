@@ -1,4 +1,4 @@
-import { getEntityMutations, SortOrderError, type HistoryScopeAPI, type RxDB } from '@aiao/rx';
+import { getEntityMutations, SortOrderError, type AiaoRx, type HistoryScopeAPI } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
@@ -24,7 +24,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
 /** `treeNodes` 只读 menuResource / expandedMenuIds / searchKeyword，其余构造参数用不到。 */
 const makeStore = (menus: SortableMenuSimple[], searchService: MenuSearchService) =>
   new TreeMenuStore<typeof SortableMenuSimple>(
-    {} as RxDB,
+    {} as AiaoRx,
     {} as PathValidatorService,
     searchService,
     { value: signal(menus) },
@@ -207,7 +207,7 @@ const makeActionStore = (
     redo: vi.fn(async () => undefined)
   };
   const store = new TreeMenuStore<typeof SortableMenuSimple>(
-    { entityManager } as unknown as RxDB,
+    { entityManager } as unknown as AiaoRx,
     pathValidator as unknown as PathValidatorService,
     new MenuSearchService(),
     { value: signal(menus) },
@@ -501,7 +501,7 @@ const makeDragStore = (menus: SortableMenuSimple[], reorderImpl?: (id: string, t
   const getRepository = vi.fn(() => ({ reorder }));
   const history = { undo: vi.fn(), redo: vi.fn() } as unknown as HistoryScopeAPI;
   const store = new TreeMenuDragDropStore<typeof SortableMenuSimple>(
-    { entityManager: { getRepository } } as unknown as RxDB,
+    { entityManager: { getRepository } } as unknown as AiaoRx,
     {} as PathValidatorService,
     new MenuSearchService(),
     new MenuDragDropService(),

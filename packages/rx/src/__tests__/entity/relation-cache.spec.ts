@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDB } from '../../RxDB.js';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityData, EntityType } from '../../entity/entity.interface.js';
@@ -14,7 +14,7 @@ import {
   SyncType
 } from '../../entity/metadata-options.interface.js';
 import { EntityRelationCache } from '../../entity/relation-cache.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
 
 describe('EntityRelationCache', () => {
@@ -92,7 +92,7 @@ describe('EntityRelationCache', () => {
 
   type EntityDataConstructor = new (data: EntityData) => InstanceType<EntityType>;
 
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   const requireManyToManyRelation = (EntityClass: EntityType, name: string): EntityRelationManyToManyMetadata => {
     const relation = getEntityMetadata(EntityClass).relationMap.get(name);
@@ -145,7 +145,7 @@ describe('EntityRelationCache', () => {
   };
 
   beforeAll(() => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'relation-cache-test',
       entities: [RelationCacheOwner, RelationCacheTag, RelationCacheUnmapped, RelationCacheManualJunction],
       sync: {
@@ -153,7 +153,7 @@ describe('EntityRelationCache', () => {
         type: SyncType.None
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -164,13 +164,13 @@ describe('EntityRelationCache', () => {
             findAll: () => of([]),
             get: () => of(null)
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('未访问关系时，外部回填不读取关系目标', () => {

@@ -29,7 +29,7 @@ import { SystemPreference } from './system-preference.entity';
 export const DESKTOP_ENTITIES: readonly EntityType[] = [
   SystemPreference,
   DesktopFile,
-  /* i18n 语言偏好与目录实体（US-132）：必须早于 RxDB.init() 注册。 */
+  /* i18n 语言偏好与目录实体（US-132）：必须早于 AiaoRx.init() 注册。 */
   ...i18nEntities(),
   ...NOTES_ENTITIES,
   ...REMINDERS_ENTITIES,

@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
-import { BOM_ENTITIES, bomErrorText, rxDBPluginBom, type BomViewInput, type BomViewState } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { BOM_ENTITIES, aiaoRxPluginBom, bomErrorText, type BomViewInput, type BomViewState } from '@aiao/rx-plugin-bom';
 import { BomLineEditor, BomTree, useBomView, type BomViewBinding } from '@aiao/rx-plugin-bom-angular';
 import {
   BOM_VIEW_FIXTURE_DATES,
@@ -26,7 +26,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 
 interface BomDemoSession {
-  db: RxDB;
+  db: AiaoRx;
   fixture: BomViewFixture;
 }
 
@@ -65,17 +65,17 @@ const demoStyles = `
 @media (max-width: 720px) { .bom-demo-panels { grid-template-columns: 1fr; } }
 `;
 
-const createDatabase = (): RxDB => {
-  const db = new RxDB({
+const createDatabase = (): AiaoRx => {
+  const db = new AiaoRx({
     dbName: `bom-a-${crypto.randomUUID()}`,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  db.use(rxDBPluginBom);
+  db.use(aiaoRxPluginBom);
   db.adapter(
     'wa-sqlite',
     database =>
-      new RxDBAdapterWaSqlite(database, {
+      new AiaoRxAdapterWaSqlite(database, {
         vfs: 'MemoryAsyncVFS',
         async: true,
         worker: false,
@@ -100,7 +100,7 @@ const createDatabase = (): RxDB => {
   `
 })
 class BomDemoPanels implements OnInit, OnDestroy {
-  readonly db = input.required<RxDB>();
+  readonly db = input.required<AiaoRx>();
   readonly query = input.required<BomViewInput>();
   readonly viewChange = output<BomViewBinding | null>();
   readonly view = useBomView(this.db, this.query);

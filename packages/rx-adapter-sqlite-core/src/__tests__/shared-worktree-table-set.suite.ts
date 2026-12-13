@@ -1,26 +1,26 @@
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRxBranch,
+  AiaoRxChange,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
   Entity,
   EntityBase,
-  type IRxDBChange,
+  type IAiaoRxChange,
   PropertyType,
-  RxDBBranch,
-  RxDBChange,
   WorktreeBranchHeldError,
   WorktreeTableSet,
   WorktreeTableSetMismatchError,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
+  getAiaoRxChangeKey,
   getEntityMetadata,
-  getEntityStatus,
-  getRxDBChangeKey
+  getEntityStatus
 } from '@aiao/rx';
 import { filter, firstValueFrom, skip } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { handle_rxdb_change } from '../handle_rx_change.js';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
@@ -71,15 +71,15 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
   describe.sequential(`Worktree table set [${factory.name}]`, () => {
     const heldBranch = 'held';
     const tableSet = WorktreeTableSet.of('wt_probe', [Todo]);
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     const tableOf = (set: WorktreeTableSet): string =>
       quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(Todo), set));
     const branchTable = quote_sql_identifier(
-      get_table_name_by_metadata(getEntityMetadata(RxDBBranch), WorktreeTableSet.MAIN)
+      get_table_name_by_metadata(getEntityMetadata(AiaoRxBranch), WorktreeTableSet.MAIN)
     );
     const changeTable = quote_sql_identifier(
-      get_table_name_by_metadata(getEntityMetadata(RxDBChange), WorktreeTableSet.MAIN)
+      get_table_name_by_metadata(getEntityMetadata(AiaoRxChange), WorktreeTableSet.MAIN)
     );
 
     const readRows = async (sql: string, params?: SQLiteCompatibleType[]): Promise<unknown[][]> =>
@@ -98,7 +98,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
 
     const branchesOfChanges = async (id: string): Promise<unknown[]> =>
       (
-        await readRows(`SELECT "branchId" FROM ${changeTable} WHERE "entityId" = ?`, [encodeRxDBChangeEntityId(id)])
+        await readRows(`SELECT "branchId" FROM ${changeTable} WHERE "entityId" = ?`, [encodeAiaoRxChangeEntityId(id)])
       ).map(row => row[0]);
 
     const titlesOf = async (set: WorktreeTableSet): Promise<unknown[]> =>
@@ -135,7 +135,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
 
     /** 建一条分支，让 `set` 持有它（写持有键） */
     const holdBranchFor = async (set: WorktreeTableSet, branchId: string): Promise<void> => {
-      await adapter.rxdb.versionManager.createBranch(branchId);
+      await adapter.rx.versionManager.createBranch(branchId);
       await adapter.internalQuery(`UPDATE ${branchTable} SET "activeKey" = ? WHERE "id" = ?`, [
         set.holderKey,
         branchId
@@ -148,20 +148,20 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
     /** 一行 Todo 的变更键：`<命名空间>:<实体>:<身份键>` */
     const todoKey = (id: string): string => {
       const { namespace, name } = getEntityMetadata(Todo);
-      return getRxDBChangeKey({ namespace, entity: name, entityId: id } as IRxDBChange);
+      return getAiaoRxChangeKey({ namespace, entity: name, entityId: id } as IAiaoRxChange);
     };
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo, WorktreeSeqNote] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo, WorktreeSeqNote] });
     });
 
     afterAll(async () => {
-      if (adapter) await adapter.rxdb.disconnectAll();
+      if (adapter) await adapter.rx.disconnectAll();
     });
 
     // 每条用例自己开一套：持有分支、持有键、表集。清库连同影子表集一起删（cleanup_db）。
     beforeEach(async () => {
-      await adapter.rxdb.versionManager.createBranch(heldBranch);
+      await adapter.rx.versionManager.createBranch(heldBranch);
       await adapter.internalQuery(`UPDATE ${branchTable} SET "activeKey" = ? WHERE "id" = ?`, [
         tableSet.holderKey,
         heldBranch
@@ -181,12 +181,12 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       expect(await branchesOfChanges(mainId)).toEqual(['main']);
       expect(
         await readRows(`SELECT "tableSetSuffix" FROM ${changeTable} WHERE "entityId" = ?`, [
-          encodeRxDBChangeEntityId(shadowId)
+          encodeAiaoRxChangeEntityId(shadowId)
         ])
       ).toEqual([[tableSet.suffix]]);
       expect(
         await readRows(`SELECT "tableSetSuffix" FROM ${changeTable} WHERE "entityId" = ?`, [
-          encodeRxDBChangeEntityId(mainId)
+          encodeAiaoRxChangeEntityId(mainId)
         ])
       ).toEqual([[null]]);
       expect(await titlesOf(tableSet)).toEqual(['shadow']);
@@ -218,7 +218,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       const todo = new Todo();
       todo.title = 'undo-me';
       await todo.save();
-      const history = adapter.rxdb.versionManager.history();
+      const history = adapter.rx.versionManager.history();
       // 撤销会话每条用例都被清空过，靠这里的本地写入异步恢复：等它可撤销了再撤
       await expect.poll(() => firstValueFrom(history.undoCount$)).toBe(1);
 
@@ -233,8 +233,8 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
     });
 
     it('主检出位真切分支：只重挂主表集，影子表的触发器还挂在持有分支', async () => {
-      await adapter.rxdb.versionManager.createBranch('feature');
-      await adapter.rxdb.versionManager.switchBranch('feature');
+      await adapter.rx.versionManager.createBranch('feature');
+      await adapter.rx.versionManager.switchBranch('feature');
 
       expect(await branchesOfChanges(await rawInsert(tableSet, 'shadow'))).toEqual([heldBranch]);
       expect(await branchesOfChanges(await rawInsert(WorktreeTableSet.MAIN, 'main'))).toEqual(['feature']);
@@ -274,16 +274,16 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
     });
 
     it('列举表集：配置里实体的主表名恰好以表集后缀的形状结尾，不算一套影子表', async () => {
-      const lookalike = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [WorktreeLookalike] });
+      const lookalike = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [WorktreeLookalike] });
       try {
         expect(await list_worktree_table_set_suffixes(lookalike)).toEqual([]);
       } finally {
-        await lookalike.rxdb.disconnectAll();
+        await lookalike.rx.disconnectAll();
       }
     });
 
     it('删除表集时保留同后缀的主表及其数据', async () => {
-      const lookalike = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [WorktreeLookalike] });
+      const lookalike = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [WorktreeLookalike] });
       try {
         await lookalike.internalQuery(
           'INSERT INTO "public$wt_lookalike" ("id", "title", "createdAt", "updatedAt") VALUES (?, ?, ?, ?)',
@@ -293,7 +293,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         const result = await lookalike.internalQuery('SELECT "title" FROM "public$wt_lookalike"');
         expect(result.results.flatMap(row => row.rows)).toEqual([['keep']]);
       } finally {
-        await lookalike.rxdb.disconnectAll();
+        await lookalike.rx.disconnectAll();
       }
     });
 
@@ -301,7 +301,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       await expect(create_worktree_table_set(adapter, WorktreeTableSet.MAIN, 'main')).rejects.toThrow(/主表集/);
       await expect(drop_worktree_table_set(adapter, WorktreeTableSet.MAIN)).rejects.toThrow(/主表集/);
       await expect(
-        create_worktree_table_set(adapter, WorktreeTableSet.of('wt_branch', [RxDBBranch]), heldBranch)
+        create_worktree_table_set(adapter, WorktreeTableSet.of('wt_branch', [AiaoRxBranch]), heldBranch)
       ).rejects.toThrow(/变更日志/);
     });
 
@@ -338,7 +338,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         const stray = WorktreeTableSet.of('wt_stray', [Todo]);
         await holdBranchFor(stray, 'stray-held');
         const { namespace, name } = getEntityMetadata(WorktreeSeqNote);
-        const outside = getRxDBChangeKey({ namespace, entity: name, entityId: 1 } as IRxDBChange);
+        const outside = getAiaoRxChangeKey({ namespace, entity: name, entityId: 1 } as IAiaoRxChange);
 
         await expect(
           create_worktree_table_set(adapter, stray, 'stray-held', {
@@ -385,7 +385,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         await release.promise;
       }, false);
       await entered.promise;
-      const mounting = adapter.rxdb.mountWorktreeTableSet(tableSet);
+      const mounting = adapter.rx.mountWorktreeTableSet(tableSet);
       let prepared = false;
       const switching = adapter.switchBranch({
         branchId: 'target',
@@ -407,7 +407,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
           [heldBranch]
         ]);
       } finally {
-        await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+        await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       }
     });
 
@@ -424,15 +424,15 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
           await release.promise;
         }, false);
         await entered.promise;
-        const mounting = adapter.rxdb.mountWorktreeTableSet(tableSet);
+        const mounting = adapter.rx.mountWorktreeTableSet(tableSet);
         todo.title = 'main-edit';
         const draft = new Todo({ title: 'draft' });
         const writes = {
           save: () => todo.save(),
           remove: () => todo.remove(),
           create: () => draft.save(),
-          saveMany: () => adapter.rxdb.entityManager.saveMany([todo]),
-          removeMany: () => adapter.rxdb.entityManager.removeMany([todo])
+          saveMany: () => adapter.rx.entityManager.saveMany([todo]),
+          removeMany: () => adapter.rx.entityManager.removeMany([todo])
         };
         const saving = writes[operation]();
         release.resolve();
@@ -444,7 +444,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
           expect(await titlesOf(tableSet)).toEqual(['original']);
           expect(await titlesOf(WorktreeTableSet.MAIN)).toEqual(['original']);
         } finally {
-          await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+          await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
         }
       }
     );
@@ -463,12 +463,12 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         await release.promise;
       }, false);
       await entered.promise;
-      const mounting = adapter.rxdb.mountWorktreeTableSet(tableSet);
+      const mounting = adapter.rx.mountWorktreeTableSet(tableSet);
       const options = { where: { combinator: 'and' as const, rules: [] } };
       const reading =
         mode === 'adapter' ?
           adapter.getRepository(Todo).find(options)
-        : firstValueFrom(adapter.rxdb.entityManager.getRepository(Todo).findAll(options));
+        : firstValueFrom(adapter.rx.entityManager.getRepository(Todo).findAll(options));
       release.resolve();
       try {
         const [, , rows] = await Promise.all([blocking, mounting, reading]);
@@ -476,17 +476,17 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
           { title: 'original', suffix: tableSet.suffix }
         ]);
         rows[0].title = `${rows[0].title}-edited`;
-        await adapter.rxdb.entityManager.saveMany(rows);
+        await adapter.rx.entityManager.saveMany(rows);
         expect(await titlesOf(tableSet)).toEqual(['original-edited']);
         expect(await titlesOf(WorktreeTableSet.MAIN)).toEqual(['main-only']);
       } finally {
-        await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+        await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       }
     });
 
     it.each(['disconnect', 'disconnectAll'] as const)('%s 等待影子事务结束后才复位挂载', async operation => {
-      const isolated = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
-      const database = isolated.rxdb;
+      const isolated = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
+      const database = isolated.rx;
       try {
         const saved = await isolated
           .getRepository(Todo)
@@ -538,18 +538,18 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       const listener = (event: { entities: { entity: string; id: unknown; tableSetSuffix?: string }[] }) => {
         seen.push(...event.entities.filter(entity => entity.entity === 'Todo'));
       };
-      adapter.rxdb.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+      adapter.rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
       try {
         await handle_rxdb_change(adapter, {
           type: SQLiteChangeType.SQLITE_INSERT,
-          dbName: adapter.rxdb.config.dbName,
+          dbName: adapter.rx.config.dbName,
           tableName: 'rxdb$rxdb_change',
           rowIds: [BigInt(String(changeId))],
           recordAt: new Date()
         });
         expect(seen).toContainEqual(expect.objectContaining({ id, tableSetSuffix: tableSet.suffix }));
       } finally {
-        adapter.rxdb.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+        adapter.rx.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
       }
     });
 
@@ -558,7 +558,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       const titlesThroughRepository = async (): Promise<string[]> =>
         (
           await firstValueFrom(
-            adapter.rxdb.entityManager.getRepository(Todo).findAll({ where: { combinator: 'and', rules: [] } })
+            adapter.rx.entityManager.getRepository(Todo).findAll({ where: { combinator: 'and', rules: [] } })
           )
         )
           .map(todo => todo.title)
@@ -566,7 +566,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
 
       // 先挂回主表集再清库：外层的清库删的就是这套影子表
       afterEach(async () => {
-        await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+        await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
       });
 
       /** 开始收某类事件里 Todo 的那几条（id 与写在哪套表上），收到的放进返回的数组，`stop()` 摘掉监听 */
@@ -579,8 +579,8 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
               .filter(entity => entity.entity === name)
               .map(({ id, tableSetSuffix }) => ({ id, tableSetSuffix }))
           );
-        adapter.rxdb.addEventListener(type, listener as never);
-        return { seen, stop: () => adapter.rxdb.removeEventListener(type, listener as never) };
+        adapter.rx.addEventListener(type, listener as never);
+        return { seen, stop: () => adapter.rx.removeEventListener(type, listener as never) };
       };
 
       // 本地实体事件按表集打标（US-314 B2.3）：写在影子表上的带后缀，主表上的不带，形状与从前逐字相同
@@ -603,9 +603,9 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       });
 
       it('检出位里切分支派出的事件带后缀', async () => {
-        const versionManager = adapter.rxdb.versionManager;
+        const versionManager = adapter.rx.versionManager;
         await rawInsert(WorktreeTableSet.MAIN, 'main-stays');
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         await versionManager.createBranch('feature');
         await versionManager.switchBranch('feature');
         const featureOnly = await rawInsert(tableSet, 'on-feature');
@@ -629,11 +629,11 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         todo.title = 'cached';
         await todo.save();
         const cachedAtSignal: boolean[] = [];
-        const subscription = adapter.rxdb.worktreeTableSet$
+        const subscription = adapter.rx.worktreeTableSet$
           .pipe(skip(1))
-          .subscribe(() => cachedAtSignal.push(adapter.rxdb.entityManager.hasEntityRef(Todo, todo.id)));
+          .subscribe(() => cachedAtSignal.push(adapter.rx.entityManager.hasEntityRef(Todo, todo.id)));
 
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         subscription.unsubscribe();
 
         expect(cachedAtSignal).toEqual([false]);
@@ -642,7 +642,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       // 检出位里合并只合这套表的成员（US-314 B2.1）：`WorktreeSeqNote` 记日志、不是这套影子表的成员，照合会落回主表、
       // 记在主检出位的分支名下（与 QueryCache 同步的实体同一种处境）
       it('挂在检出位上合并：只合这套表的成员，非成员的变更不落主表、不进日志', async () => {
-        const versionManager = adapter.rxdb.versionManager;
+        const versionManager = adapter.rx.versionManager;
         const seqTable = quote_sql_identifier(
           get_table_name_by_metadata(getEntityMetadata(WorktreeSeqNote), WorktreeTableSet.MAIN)
         );
@@ -658,7 +658,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         ]);
         await versionManager.switchBranch('main');
 
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         const before = await countChanges();
         const result = await versionManager.mergeBranch('merge-src');
 
@@ -671,7 +671,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       // 检出位里的分支对比与切分支、合并同一口径（US-312 AC#3）：`WorktreeSeqNote` 不是这套影子表的成员，
       // 检出位里切分支不动它，对比也不列它
       it('挂在检出位上对比：只列这套表的成员，与检出位里切过去读到的一致', async () => {
-        const versionManager = adapter.rxdb.versionManager;
+        const versionManager = adapter.rx.versionManager;
         const seqTable = quote_sql_identifier(
           get_table_name_by_metadata(getEntityMetadata(WorktreeSeqNote), WorktreeTableSet.MAIN)
         );
@@ -687,7 +687,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         ]);
         await versionManager.switchBranch('main');
 
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         const { entries } = await versionManager.compareBranches(heldBranch, 'compare-src');
 
         expect(entries.map(({ entity, operation, patch }) => [entity, operation, patch?.['title']])).toEqual([
@@ -702,7 +702,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       // 否则回填被记进主分支的日志，挂回主检出位后出站队列把它当离线写推回远端（US-314 B2.1）。
       // `WorktreeSeqNote` 记日志、不是这套影子表的成员，落回主表，与 QueryCache 的表同一种处境。
       it('挂在检出位上写 QueryCache：主表的行不进变更日志，主表与影子表的触发器都照旧挂在各自的分支', async () => {
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         const before = await countChanges();
 
         await firstValueFrom(
@@ -720,9 +720,9 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       it('挂上之后读写落在影子表、记在持有分支，当前分支是持有分支；挂回主表集一切照旧', async () => {
         await rawInsert(WorktreeTableSet.MAIN, 'main-row');
 
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
 
-        expect((await adapter.rxdb.versionManager.getCurrentBranch()).id).toBe(heldBranch);
+        expect((await adapter.rx.versionManager.getCurrentBranch()).id).toBe(heldBranch);
         const todo = new Todo();
         todo.title = 'in-worktree';
         await todo.save();
@@ -731,9 +731,9 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         expect(await branchesOfChanges(todo.id)).toEqual([heldBranch]);
         expect(await titlesThroughRepository()).toEqual(['in-worktree']);
 
-        await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+        await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
 
-        expect((await adapter.rxdb.versionManager.getCurrentBranch()).id).toBe('main');
+        expect((await adapter.rx.versionManager.getCurrentBranch()).id).toBe('main');
         expect(await titlesThroughRepository()).toEqual(['main-row']);
       });
 
@@ -741,15 +741,15 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
         await rawInsert(WorktreeTableSet.MAIN, 'main-row');
         await rawInsert(tableSet, 'shadow-row');
         let latest: string[] = [];
-        const subscription = adapter.rxdb.entityManager
+        const subscription = adapter.rx.entityManager
           .getRepository(Todo)
           .findAll({ where: { combinator: 'and', rules: [] } })
           .subscribe(rows => (latest = rows.map(row => row.title).sort()));
         try {
           await expect.poll(() => latest).toEqual(['main-row']);
-          await adapter.rxdb.mountWorktreeTableSet(tableSet);
+          await adapter.rx.mountWorktreeTableSet(tableSet);
           await expect.poll(() => latest).toEqual(['shadow-row']);
-          await adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+          await adapter.rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
           await expect.poll(() => latest).toEqual(['main-row']);
         } finally {
           subscription.unsubscribe();
@@ -758,11 +758,11 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
 
       it('撤销 / 重做撤的是影子表里的写，主表集不动', async () => {
         await rawInsert(WorktreeTableSet.MAIN, 'main-row');
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         const todo = new Todo();
         todo.title = 'undo-in-worktree';
         await todo.save();
-        const history = adapter.rxdb.versionManager.history();
+        const history = adapter.rx.versionManager.history();
         // 撤销会话跟着当前分支换到了持有分支，靠这里的本地写入异步恢复：等它可撤销了再撤
         await expect.poll(() => firstValueFrom(history.undoCount$)).toBe(1);
 
@@ -778,8 +778,8 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       // 检出位里切分支（US-314 B2.2）：放开原分支、持有目标分支，只动这套影子表与分支表上这两行的持有键；
       // 主检出位那一行（activated 与哨兵）一格不动，原分支上没提交的改动留在原分支（设计指点 4）
       it('挂在检出位上切分支：只动这套表与持有键，主检出位的行不动；之后的写记在新分支，切回来改动还在', async () => {
-        const versionManager = adapter.rxdb.versionManager;
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        const versionManager = adapter.rx.versionManager;
+        await adapter.rx.mountWorktreeTableSet(tableSet);
         const heldOnly = await rawInsert(tableSet, 'on-held');
         await versionManager.createBranch('feature');
 
@@ -807,9 +807,9 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       });
 
       it('挂在检出位上切到被占的分支：主检出位的当前分支、别的检出位持有的，都一行不动地拒绝', async () => {
-        const versionManager = adapter.rxdb.versionManager;
+        const versionManager = adapter.rx.versionManager;
         await holdBranchFor(WorktreeTableSet.of('wt_other', [Todo]), 'other-held');
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
 
         const written = await branchWritesDuring(async () => {
           await expect(versionManager.switchBranch('main')).rejects.toBeInstanceOf(WorktreeBranchHeldError);
@@ -822,18 +822,16 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
 
       // 建分支在事务里取「当前分支」做父分支：挂在可写检出位上时是持有分支，不是主检出位激活的那一条
       it('挂在可写检出位上建分支：父分支是持有分支', async () => {
-        await adapter.rxdb.mountWorktreeTableSet(tableSet);
+        await adapter.rx.mountWorktreeTableSet(tableSet);
 
-        const branch = await adapter.rxdb.versionManager.createBranch('from-worktree');
+        const branch = await adapter.rx.versionManager.createBranch('from-worktree');
 
         expect(branch.parentId).toBe(heldBranch);
       });
 
       it('没有持有分支的表集挂不上', async () => {
-        await expect(adapter.rxdb.mountWorktreeTableSet(WorktreeTableSet.of('wt_none', [Todo]))).rejects.toThrow(
-          /持有/
-        );
-        expect(adapter.rxdb.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
+        await expect(adapter.rx.mountWorktreeTableSet(WorktreeTableSet.of('wt_none', [Todo]))).rejects.toThrow(/持有/);
+        expect(adapter.rx.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
       });
     });
   });

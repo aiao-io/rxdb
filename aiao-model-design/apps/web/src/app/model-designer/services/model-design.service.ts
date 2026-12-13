@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { DEFAULT_MODEL_NAME, generateCopyName } from '../constants/naming';
@@ -96,7 +96,7 @@ function toIndexSnapshot(idx: DesignIndex): DesignIndexSnapshot {
  */
 @Injectable({ providedIn: 'root' })
 export class ModelDesignService {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #entitiesQuery = useFindAll(DesignEntity, { where: { combinator: 'and', rules: [] } });
   readonly #propertiesQuery = useFindAll(DesignProperty, { where: { combinator: 'and', rules: [] } });
   readonly #relationsQuery = useFindAll(DesignRelation, { where: { combinator: 'and', rules: [] } });
@@ -216,7 +216,7 @@ export class ModelDesignService {
     const cloned = cloneDesignSnapshot(...this.#snapshotOf(id));
     const createMap = this.#buildCreateMap(cloned, design.id);
     if (createMap.size) {
-      await this.#rxdb.entityManager.mutations({ create: createMap, update: new Map(), remove: new Map() });
+      await this.#rx.entityManager.mutations({ create: createMap, update: new Map(), remove: new Map() });
     }
 
     return design;
@@ -250,7 +250,7 @@ export class ModelDesignService {
 
   /** 将克隆快照转换为按实体类型分组的 create Map，克隆实体额外写入所属 modelDesignId */
   #buildCreateMap(cloned: ClonedSnapshot, modelDesignId: string): Map<unknown, Set<unknown>> {
-    const em: CloneEntityManager = this.#rxdb.entityManager;
+    const em: CloneEntityManager = this.#rx.entityManager;
     const createMap = new Map<unknown, Set<unknown>>();
 
     if (cloned.entities.length) {

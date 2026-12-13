@@ -1,7 +1,7 @@
 import type { AdapterRepositoryConstructor } from '@aiao/rx';
 import type { UnlockOptions } from '@aiao/rx-adapter-encrypted';
 import type { Observable } from 'rxjs';
-import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 import { SQLiteChangeType } from './sqlite-backend.interface.js';
 import type { SQLiteCompatibleType, SqliteChangeEvent, SqliteResult } from './sqlite-core.interface.js';
 
@@ -96,7 +96,7 @@ export interface SqliteBlankDatabase {
  * SQLite 适配器的基础选项（与后端无关）。
  */
 export interface SqliteBaseOptions {
-  repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
+  repositories?: Record<string, AdapterRepositoryConstructor<AiaoRxAdapterSqliteBase>>;
 }
 
 /**

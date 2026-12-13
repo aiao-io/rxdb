@@ -1,19 +1,19 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   type EntityType,
   type SyncOptions
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseUnsupportedPropertyTypeError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 import { SIGNED_IN_TOKEN } from './realtime-test-tokens.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -138,17 +138,17 @@ function createAdapter(entities: EntityType[], sync: SyncOptions = LOCAL_ONLY) {
     channel: vi.fn(() => channelInstance),
     realtime: { setAuth: vi.fn(async () => undefined), accessTokenValue: SIGNED_IN_TOKEN }
   };
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'supabase-unsupported-property-types',
     entities,
     sync
   });
-  const adapter = new RxDBAdapterSupabase(rxdb, {
+  const adapter = new AiaoRxAdapterSupabase(rx, {
     client: client as never,
     rlsCheck: false
   });
 
-  return { adapter, client, rxdb };
+  return { adapter, client, rx };
 }
 
 describe('Supabase unsupported property types', () => {
@@ -217,7 +217,7 @@ describe('Supabase unsupported property types', () => {
       removeChannel: vi.fn(async () => undefined),
       realtime: { setAuth: vi.fn(async () => undefined), accessTokenValue: SIGNED_IN_TOKEN }
     };
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `supabase-local-bigint-binary-${Date.now()}`,
       entities: [LocalBinaryRecord, SupportedSupabaseRecord],
       sync: {
@@ -226,42 +226,42 @@ describe('Supabase unsupported property types', () => {
         remote: { adapter: 'supabase' }
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
           wasmPath: asyncWasmPath
         })
     );
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: client as never,
           rlsCheck: false
         })
     );
 
     try {
-      await rxdb.connect('wa-sqlite');
-      await rxdb.connect('supabase');
+      await rx.connect('wa-sqlite');
+      await rx.connect('supabase');
       const source = new Uint8Array([9, 0, 255, 8]);
       const record = new LocalBinaryRecord();
       record.amount = 9_007_199_254_740_993n;
       record.payload = source.subarray(1, 3);
       await record.save();
       source.fill(7);
-      rxdb.entityManager.cleanAllCache();
+      rx.entityManager.cleanAllCache();
 
       const restored = await firstValueFrom(LocalBinaryRecord.get(record.id));
       expect(restored.amount).toBe(9_007_199_254_740_993n);
       expect(restored.payload).toEqual(new Uint8Array([0, 255]));
       expect(client.channel).toHaveBeenCalledTimes(1);
     } finally {
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   });
 
@@ -276,7 +276,7 @@ describe('Supabase unsupported property types', () => {
   it('rejects a remote bigint foreign key through connect and repository bypass', async () => {
     const entities = [LocalBigIntParent, SupabaseBigIntForeignKeyChild];
     const connected = createAdapter(entities);
-    connected.rxdb.schemaManager.init();
+    connected.rx.schemaManager.init();
 
     await expect(connected.adapter.connect()).rejects.toMatchObject({
       name: 'SupabaseUnsupportedPropertyTypeError',
@@ -289,7 +289,7 @@ describe('Supabase unsupported property types', () => {
     expect(connected.client.channel).not.toHaveBeenCalled();
 
     const bypassed = createAdapter(entities);
-    bypassed.rxdb.schemaManager.init();
+    bypassed.rx.schemaManager.init();
     expect(() => bypassed.adapter.getRepository(SupabaseBigIntForeignKeyChild)).toThrow(
       SupabaseUnsupportedPropertyTypeError
     );

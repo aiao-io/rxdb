@@ -1,15 +1,15 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 describe('findByCursor 增量算法测试', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -17,16 +17,16 @@ describe('findByCursor 增量算法测试', () => {
         type: SyncType.None
       }
     });
-    db.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    db.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterEach(async () => await cleanup_db(adapter));
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('场景1: after 游标 + 创建新实体 - 新实体应该出现在结果集中', async () => {
@@ -36,7 +36,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_1_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -111,7 +111,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_2_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -186,7 +186,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_3_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -259,7 +259,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_4_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -313,7 +313,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_5_${(i * 10).toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -330,7 +330,7 @@ describe('findByCursor 增量算法测试', () => {
             todo.title = `cursor_test_5_${num.toString().padStart(2, '0')}`;
             newTodos.push(todo);
           }
-          await rxdb.entityManager.saveMany(newTodos);
+          await rx.entityManager.saveMany(newTodos);
         }
       },
       {
@@ -392,7 +392,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_6_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -448,7 +448,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `cursor_test_7_${i.toString().padStart(2, '0')}`;
       initialTodos.push(todo);
     }
-    await rxdb.entityManager.saveMany(initialTodos);
+    await rx.entityManager.saveMany(initialTodos);
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -523,7 +523,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `debug_desc_${i.toString().padStart(2, '0')}`;
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
     await new Promise(resolve => setTimeout(resolve, 100));
 
     return new Promise<void>((resolve, reject) => {
@@ -565,7 +565,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `debug_after_${i.toString().padStart(2, '0')}`;
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
     await new Promise(resolve => setTimeout(resolve, 100));
 
     return new Promise<void>((resolve, reject) => {
@@ -602,7 +602,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `debug_create_${i.toString().padStart(2, '0')}`;
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
     await new Promise(resolve => setTimeout(resolve, 100));
 
     const newTodo = new Todo();
@@ -649,7 +649,7 @@ describe('findByCursor 增量算法测试', () => {
       todo.title = `debug_reactive_${i.toString().padStart(2, '0')}`;
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
     await new Promise(resolve => setTimeout(resolve, 100));
 
     let callCount = 0;

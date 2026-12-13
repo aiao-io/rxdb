@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import { SupabaseConfigError } from './errors.js';
 import { resolve_supabase_schema } from './schema.utils.js';
 
@@ -10,11 +10,11 @@ export interface EntityScope {
   tableName: string;
 }
 
-/** 返回当前 RxDB 配置中的唯一实体作用域。 */
-export function getConfiguredEntityScopes(rxdb: RxDB): EntityScope[] {
+/** 返回当前 AiaoRx 配置中的唯一实体作用域。 */
+export function getConfiguredEntityScopes(rx: AiaoRx): EntityScope[] {
   const scopes = new Map<string, EntityScope>();
 
-  for (const EntityType of rxdb.config.entities) {
+  for (const EntityType of rx.config.entities) {
     const metadata = getEntityMetadata(EntityType);
     const namespace = metadata.namespace || 'public';
     const scope = {
@@ -41,16 +41,16 @@ export function getConfiguredEntityScopes(rxdb: RxDB): EntityScope[] {
  * `namespace` 时拼出的裸名按 public 解析，正是该接口约定的默认命名空间。
  * 以冒号开头的名字整体当裸名，不拆出一个空命名空间。
  *
- * @param rxdb - 当前 RxDB 实例
+ * @param rx - 当前 AiaoRx 实例
  * @param identifier - public 实体的裸名，或 `namespace:entity` 形式的限定名
  * @returns 命中的作用域
  * @throws {SupabaseConfigError} 对应命名空间下没有这个实体（含用裸名指非 public 实体）
  */
-export function resolveEntityScope(rxdb: RxDB, identifier: string): EntityScope {
+export function resolveEntityScope(rx: AiaoRx, identifier: string): EntityScope {
   const separatorIndex = identifier.indexOf(':');
   const namespace = separatorIndex > 0 ? identifier.slice(0, separatorIndex) : 'public';
   const entity = separatorIndex > 0 ? identifier.slice(separatorIndex + 1) : identifier;
-  const scope = getConfiguredEntityScopes(rxdb).find(item => item.namespace === namespace && item.entity === entity);
+  const scope = getConfiguredEntityScopes(rx).find(item => item.namespace === namespace && item.entity === entity);
   if (!scope) {
     throw new SupabaseConfigError(
       `Entity "${identifier}" is not configured in namespace "${namespace}"; bare names resolve to "public", write other namespaces as "namespace:entity"`
@@ -60,7 +60,7 @@ export function resolveEntityScope(rxdb: RxDB, identifier: string): EntityScope 
 }
 
 /** 判断逻辑 namespace + entity 是否属于当前配置。 */
-export function isConfiguredEntityScope(rxdb: RxDB, namespace: string | undefined, entity: string): boolean {
+export function isConfiguredEntityScope(rx: AiaoRx, namespace: string | undefined, entity: string): boolean {
   const logicalNamespace = namespace || 'public';
-  return getConfiguredEntityScopes(rxdb).some(scope => scope.namespace === logicalNamespace && scope.entity === entity);
+  return getConfiguredEntityScopes(rx).some(scope => scope.namespace === logicalNamespace && scope.entity === entity);
 }

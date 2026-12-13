@@ -41,7 +41,7 @@ export const assertNonNegativeSafeInt = (name: string, value: number | undefined
 /**
  * 校验一组搜索选项里的全部数值字段。
  *
- * @param source - 出错信息里标明来源（如 `SearchOptions` / `rxDBPluginSearch options`）
+ * @param source - 出错信息里标明来源（如 `SearchOptions` / `aiaoRxPluginSearch options`）
  * @param options - 待校验的选项对象
  */
 export const assertSearchNumericOptions = (

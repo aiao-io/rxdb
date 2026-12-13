@@ -11,7 +11,7 @@
  */
 
 import {
-  RxDBAdapterDesktopError,
+  AiaoRxAdapterDesktopError,
   type DesktopPgliteDataDirEntry,
   type DesktopPgliteDataDirItem,
   type DesktopPgliteQueryResult,
@@ -64,7 +64,7 @@ export interface PgliteRestoreCoordinator {
   /**
    * 处理一条恢复请求。
    *
-   * @throws {@link RxDBAdapterDesktopError} 失败以桌面错误抛出，由 host 统一转成错误应答
+   * @throws {@link AiaoRxAdapterDesktopError} 失败以桌面错误抛出，由 host 统一转成错误应答
    */
   handle(request: DesktopPgliteRestoreRequest, ownerId: number): Promise<DesktopPgliteResponse>;
   /** 打断某个窗口名下的全部恢复：关资源、交还独占，**保留**恢复标记（AC#11）。 */
@@ -109,19 +109,19 @@ interface RestoreEntry {
  */
 const CORRUPTING_ERRNOS: ReadonlySet<string> = new Set(['EEXIST', 'ENOENT', 'ENOTDIR']);
 
-const corrupted = (detail: string, options?: ErrorOptions): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError('database_corrupted', detail, options);
+const corrupted = (detail: string, options?: ErrorOptions): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError('database_corrupted', detail, options);
 
-const toWriteError = (error: unknown): RxDBAdapterDesktopError => {
-  if (error instanceof RxDBAdapterDesktopError) return error;
+const toWriteError = (error: unknown): AiaoRxAdapterDesktopError => {
+  if (error instanceof AiaoRxAdapterDesktopError) return error;
   if (!CORRUPTING_ERRNOS.has(errnoOf(error) ?? '')) {
     return toHostIoError(error, 'failed to write the restored PGlite data directory');
   }
   return corrupted('the archive does not describe a valid directory tree', { cause: error });
 };
 
-const outOfOrder = (entry: RestoreEntry, kind: RestoreStepRequest['kind']): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError('protocol_violation', `${kind} is not allowed while the restore is ${entry.stage}`);
+const outOfOrder = (entry: RestoreEntry, kind: RestoreStepRequest['kind']): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError('protocol_violation', `${kind} is not allowed while the restore is ${entry.stage}`);
 
 const expectStage = (entry: RestoreEntry, stage: RestoreStage, kind: RestoreStepRequest['kind']): void => {
   if (entry.stage !== stage) throw outOfOrder(entry, kind);
@@ -170,7 +170,7 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
 
   const claimTarget = async (name: string, directory: string): Promise<PgliteDirectoryLock> => {
     if ((await options.isInUse(name)) || reserved.has(name)) {
-      throw new RxDBAdapterDesktopError('database_busy', `"${name}" is open or being restored in this host`);
+      throw new AiaoRxAdapterDesktopError('database_busy', `"${name}" is open or being restored in this host`);
     }
     reserved.add(name);
     try {
@@ -192,7 +192,7 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
       await removePgliteDataDirectory(directory);
       lock.clearRestoring();
     } catch (error) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'cleanup_pending',
         `the incomplete restore of "${name}" could not be removed; run pg.restore.cleanup to retry`,
         { cause: error }
@@ -206,13 +206,13 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
     const lock = await claimTarget(name, directory);
     try {
       if (lock.hasMarker()) {
-        throw new RxDBAdapterDesktopError(
+        throw new AiaoRxAdapterDesktopError(
           'restore_incomplete',
           `a restore of "${name}" did not finish; run pg.restore.cleanup first`
         );
       }
       if (!(await isEmptyOrMissing(directory))) {
-        throw new RxDBAdapterDesktopError('target_not_empty', `"${name}" already holds data`);
+        throw new AiaoRxAdapterDesktopError('target_not_empty', `"${name}" already holds data`);
       }
     } catch (error) {
       releaseTarget(name, lock);
@@ -251,10 +251,13 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
   const requireEntry = (restoreId: string, ownerId: number): RestoreEntry => {
     const entry = entries.get(restoreId);
     if (entry === undefined) {
-      throw new RxDBAdapterDesktopError('transaction_not_found', `restore ${restoreId} is unknown or already finished`);
+      throw new AiaoRxAdapterDesktopError(
+        'transaction_not_found',
+        `restore ${restoreId} is unknown or already finished`
+      );
     }
     if (entry.owner !== ownerId) {
-      throw new RxDBAdapterDesktopError('permission_denied', `restore ${restoreId} belongs to another window`);
+      throw new AiaoRxAdapterDesktopError('permission_denied', `restore ${restoreId} belongs to another window`);
     }
     return entry;
   };
@@ -262,7 +265,7 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
   const runStep = <T>(entry: RestoreEntry, run: () => Promise<T>): Promise<T> => {
     const result = entry.tail.then(() => {
       if (entry.finished) {
-        throw new RxDBAdapterDesktopError('transaction_not_found', `restore ${entry.id} is already finished`);
+        throw new AiaoRxAdapterDesktopError('transaction_not_found', `restore ${entry.id} is already finished`);
       }
       return run();
     });
@@ -286,7 +289,7 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
     try {
       await run();
     } catch (error) {
-      if (!(error instanceof RxDBAdapterDesktopError && error.code === 'protocol_violation')) {
+      if (!(error instanceof AiaoRxAdapterDesktopError && error.code === 'protocol_violation')) {
         entry.stage = 'failed';
         await releaseResources(entry);
       }
@@ -424,7 +427,7 @@ export const createPgliteRestoreCoordinator = (options: PgliteRestoreCoordinator
         return { kind: 'pg.restore.abort' };
       default: {
         const _exhaustive: never = request;
-        throw new RxDBAdapterDesktopError(
+        throw new AiaoRxAdapterDesktopError(
           'protocol_violation',
           `unsupported restore request kind: ${String((_exhaustive as { kind?: unknown }).kind)}`
         );

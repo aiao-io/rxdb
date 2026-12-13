@@ -117,7 +117,7 @@ export const createSearchBackend = (id: SearchBackendId): SearchBackend =>
 /**
  * 解析当前 adapter 对应的搜索后端；不可用即抛。
  *
- * @param adapter - `rxdb.config.sync.local.adapter` 读出的 adapter key
+ * @param adapter - `rx.config.sync.local.adapter` 读出的 adapter key
  * @returns 后端实例
  * @throws {SearchUnsupportedAdapterError} adapter 未登记或登记为 `unverified`
  * @public

@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx, type EntityType } from '@aiao/rx';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rx-plugin-working-tree/exchange';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -180,8 +180,8 @@ function canonical(records: Records): string {
   return JSON.stringify(rows);
 }
 
-const typeOf = (rxdb: RxDB, entity: string): EntityType =>
-  rxdb.config.entities.find(type => getEntityMetadata(type).name === entity)!;
+const typeOf = (rx: AiaoRx, entity: string): EntityType =>
+  rx.config.entities.find(type => getEntityMetadata(type).name === entity)!;
 
 /** 本机团队库：导入服务端主干到当前头，在头上建分支并切过去。 */
 async function localSpace(): Promise<{ space: TeamDatabase; branch: string }> {
@@ -217,9 +217,9 @@ async function localSpace(): Promise<{ space: TeamDatabase; branch: string }> {
 
 /** 把合并结果相对 T 的差异作为一批写进当前分支：新增、按字段修改、删除在同一次 `mutations` 里，整批成功或整批不写。 */
 async function writeDiff(space: TeamDatabase, target: Records, merged: Records): Promise<void> {
-  const rxdb = space.rxdb;
+  const rx = space.rx;
   const batch = { create: new Map(), update: new Map(), remove: new Map() } as Parameters<
-    typeof rxdb.entityManager.mutations
+    typeof rx.entityManager.mutations
   >[0];
   const add = (kind: 'create' | 'update' | 'remove', type: EntityType, instance: unknown) => {
     const set = batch[kind].get(type) ?? new Set();
@@ -230,13 +230,13 @@ async function writeDiff(space: TeamDatabase, target: Records, merged: Records):
     const before = target[id];
     const after = merged[id];
     if (before && after && canonical({ [id]: before }) === canonical({ [id]: after })) continue;
-    const type = typeOf(rxdb, (after ?? before).entity);
+    const type = typeOf(rx, (after ?? before).entity);
     if (!before) {
       const fields = Object.fromEntries(Object.entries(after.fields).filter(([field]) => !system(after.entity, field)));
-      add('create', type, rxdb.entityManager.instantiate(type, { ...fields, id } as never));
+      add('create', type, rx.entityManager.instantiate(type, { ...fields, id } as never));
       continue;
     }
-    const found = await firstValueFrom(rxdb.entityManager.getRepository(type).get(id as never));
+    const found = await firstValueFrom(rx.entityManager.getRepository(type).get(id as never));
     if (!after) {
       add('remove', type, found);
       continue;
@@ -245,7 +245,7 @@ async function writeDiff(space: TeamDatabase, target: Records, merged: Records):
       if (!system(after.entity, field)) Object.assign(found as object, { [field]: value });
     add('update', type, found);
   }
-  await rxdb.entityManager.mutations(batch);
+  await rx.entityManager.mutations(batch);
 }
 
 /**
@@ -286,13 +286,13 @@ async function compare(
       const status = await space.tree.status();
       expect(status.branchId).toBe(branch);
       expect(status.entryCount).toBe(0);
-      const stored = await readLocalRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
+      const stored = await readLocalRecords(space.rx, space.rx.config.entities, assetSchema);
       expect(canonical(stored)).toBe(canonical(target));
       outcome['replay'] = 'refused-by-checks';
       return outcome;
     }
     await writeDiff(space, target, local.records);
-    const stored = await readLocalRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
+    const stored = await readLocalRecords(space.rx, space.rx.config.entities, assetSchema);
     expect(canonical(stored), `${name}: replayed records`).toBe(canonical(server.records));
     outcome['replay'] = 'written';
     // 推送重放后的分支：存成版本、导出、作为新任务上传并生成合并预览

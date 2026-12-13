@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { provideI18n } from '@aiao/rx-i18n-vue';
-import { provideRxDB } from '@aiao/rx-vue';
+import { provideAiaoRx } from '@aiao/rx-vue';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import { RouterView, useRouter } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
@@ -15,7 +15,7 @@ import { createDemoI18n } from './rx/i18n';
 import setup_rx from './rx/setup_rx_sqlite-wasm';
 
 const db = setup_rx();
-provideRxDB(db);
+provideAiaoRx(db);
 const i18n = createDemoI18n(db);
 provideI18n(i18n);
 const ready = ref(false);

@@ -16,15 +16,15 @@ import {
 } from '@aiao/rx-adapter-encrypted';
 import { describe, expect, it } from 'vitest';
 import {
+  AiaoRxAdapterPGliteError,
+  aiaoRxColumnTypeToPGliteType,
+  aiaoRxColumnTypeToPGliteTypeIndexName,
   getEntityObjectFromResult,
   getSqlValue,
   getSqlWithParams,
   getTableColumnIndexName,
   normalizeCreateEntity,
   normalizeUpdateEntity,
-  RxdbAdapterPGliteError,
-  rxDBColumnTypeToPGliteType,
-  rxDBColumnTypeToPGliteTypeIndexName,
   transformEntityValuePGliteToJs,
   transformEntityValueToSql,
   transformValueJsToPGlite,
@@ -55,13 +55,13 @@ class EncryptedRecord extends EntityBase {}
 const createEncryptedMetadata = (): EntityMetadata => getEntityMetadata(EncryptedRecord);
 
 describe('pglite.utils', () => {
-  describe('RxdbAdapterPGliteError', () => {
+  describe('AiaoRxAdapterPGliteError', () => {
     it('should create error with correct name', async () => {
-      const error = new RxdbAdapterPGliteError('test error');
-      expect(error.name).toBe('RxdbAdapterPGliteError');
+      const error = new AiaoRxAdapterPGliteError('test error');
+      expect(error.name).toBe('AiaoRxAdapterPGliteError');
       expect(error.message).toBe('test error');
       expect(error instanceof Error).toBe(true);
-      expect(error instanceof RxdbAdapterPGliteError).toBe(true);
+      expect(error instanceof AiaoRxAdapterPGliteError).toBe(true);
     });
   });
 
@@ -83,20 +83,20 @@ describe('pglite.utils', () => {
     });
   });
 
-  describe('rxDBColumnTypeToPGliteType', () => {
+  describe('aiaoRxColumnTypeToPGliteType', () => {
     it('should convert uuid type', async () => {
       const property = { type: PropertyType.uuid } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('uuid');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('uuid');
     });
 
     it('should convert string type', async () => {
       const property = { type: PropertyType.string } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('varchar');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('varchar');
     });
 
     it('should convert json type', async () => {
       const property = { type: PropertyType.json } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('jsonb');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('jsonb');
     });
 
     // PropertyType.number 的运行时表示就是 JS number（IEEE 754 双精度）。
@@ -104,32 +104,32 @@ describe('pglite.utils', () => {
     // numeric 买不到任何真实精度，只让列类型对「类型系统能承载什么」说了谎。
     it('should convert number type to double precision (matches JS number semantics)', async () => {
       const property = { type: PropertyType.number } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('double precision');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('double precision');
     });
 
     it('should convert numberArray type to double precision[]', async () => {
       const property = { type: PropertyType.numberArray } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('double precision[]');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('double precision[]');
     });
 
     it('should convert integer type', async () => {
       const property = { type: PropertyType.integer } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('integer');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('integer');
     });
 
     it('should convert boolean type', async () => {
       const property = { type: PropertyType.boolean } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('boolean');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('boolean');
     });
 
     it('should convert date type', async () => {
       const property = { type: PropertyType.date } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('timestamptz');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('timestamptz');
     });
 
     it('should convert enum type', async () => {
       const property = { type: PropertyType.enum } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteType(property)).toBe('varchar');
+      expect(aiaoRxColumnTypeToPGliteType(property)).toBe('varchar');
     });
 
     it('should throw error for unsupported type', async () => {
@@ -139,45 +139,45 @@ describe('pglite.utils', () => {
         type: PropertyType.string
       } satisfies EntityPropertyMetadata;
       Object.defineProperty(property, 'type', { value: 'unknown' });
-      expect(() => rxDBColumnTypeToPGliteType(property)).toThrow(RxdbAdapterPGliteError);
-      expect(() => rxDBColumnTypeToPGliteType(property)).toThrow("type 'unknown' not support");
+      expect(() => aiaoRxColumnTypeToPGliteType(property)).toThrow(AiaoRxAdapterPGliteError);
+      expect(() => aiaoRxColumnTypeToPGliteType(property)).toThrow("type 'unknown' not support");
     });
   });
 
-  describe('rxDBColumnTypeToPGliteTypeIndexName', () => {
+  describe('aiaoRxColumnTypeToPGliteTypeIndexName', () => {
     it('should return uuid_ops for uuid type', async () => {
       const property = { type: PropertyType.uuid } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('uuid_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('uuid_ops');
     });
 
     it('should return bpchar_ops for string type', async () => {
       const property = { type: PropertyType.string } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('bpchar_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('bpchar_ops');
     });
 
     it('should return bpchar_ops for enum type', async () => {
       const property = { type: PropertyType.enum } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('bpchar_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('bpchar_ops');
     });
 
     it('should return jsonb_ops for json type', async () => {
       const property = { type: PropertyType.json } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('jsonb_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('jsonb_ops');
     });
 
     it('should return float8_ops for number type', async () => {
       const property = { type: PropertyType.number } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('float8_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('float8_ops');
     });
 
     it('should return int4_ops for integer type', async () => {
       const property = { type: PropertyType.integer } as EntityPropertyMetadata;
-      expect(rxDBColumnTypeToPGliteTypeIndexName(property)).toBe('int4_ops');
+      expect(aiaoRxColumnTypeToPGliteTypeIndexName(property)).toBe('int4_ops');
     });
 
     it('should throw error for unsupported type', async () => {
       const property = { type: PropertyType.boolean } as EntityPropertyMetadata;
-      expect(() => rxDBColumnTypeToPGliteTypeIndexName(property)).toThrow(RxdbAdapterPGliteError);
+      expect(() => aiaoRxColumnTypeToPGliteTypeIndexName(property)).toThrow(AiaoRxAdapterPGliteError);
     });
   });
 
@@ -557,7 +557,7 @@ describe('pglite.utils', () => {
     it('should throw error for out of range parameter', async () => {
       const sql = 'SELECT * FROM users WHERE id = $2';
       const params = ['123'];
-      expect(() => getSqlWithParams(sql, params)).toThrow(RxdbAdapterPGliteError);
+      expect(() => getSqlWithParams(sql, params)).toThrow(AiaoRxAdapterPGliteError);
       expect(() => getSqlWithParams(sql, params)).toThrow('Parameter index 2 out of range');
     });
 

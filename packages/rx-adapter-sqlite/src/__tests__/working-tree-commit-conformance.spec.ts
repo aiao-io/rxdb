@@ -7,9 +7,9 @@
  * 恰恰是「六个后端对同一组语义给出同一个答案」。这里只负责两件事：造一个已启用的库，
  * 以及在用例之间把它关掉。
  *
- * 库由本包既有的 {@link sqliteOfficialFactory} 建，不另写一份 `new RxDB(...)`：连法（VFS / worker /
+ * 库由本包既有的 {@link sqliteOfficialFactory} 建，不另写一份 `new AiaoRx(...)`：连法（VFS / worker /
  * host / 选项）是这个后端的属性，写第二遍就意味着共享套件跑的后端与本包其余测试跑的后端
- * 可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rxdb`。
+ * 可以在无人察觉的情况下分岔。工厂交还的是**适配器**，数据库取它的 `rx`。
  *
  * 契约（`suite-context.ts`）要求每次调用都交出一个**全新**实例，所以这里不复用同一个库；
  * 契约没有 teardown 钩子，于是回收落在调用点自己身上——文件级 `afterEach` 在套件内层钩子
@@ -17,7 +17,7 @@
  * `AdapterFactory` 上本就是可选成员）：本包今天有没有定义它是会变的，而漏掉它的代价是
  * worker 泄漏到文件结束。
  *
- * **{@link rxDBPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
+ * **{@link aiaoRxPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
  * 建分支——US-025 把 `VersionManager` 从核心搬进了 `@aiao/rx-plugin-history`，核心上不再有
  * 这个成员。它不是被测对象，只是「新建一条分支」这个动作在今天唯一的入口；工作树的
  * `writeBranchRows` 贡献正是挂在那个动作上，缺了它 §2.2 两条用例拿到的是 `undefined`。
@@ -30,10 +30,10 @@
  * 而提交侧一条断言都用不到它。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   ConformanceNote,
   workingTreeCommitConformanceSuite,
@@ -49,21 +49,21 @@ const opened: AdapterCleanupTarget[] = [];
 afterEach(async () => {
   const pending = opened.splice(0);
   for (const adapter of pending) {
-    await adapter.rxdb.disconnectAll();
+    await adapter.rx.disconnectAll();
     await sqliteOfficialFactory.cleanupAdapter?.(adapter);
   }
 });
 
 const context = {
   name: 'sqlite',
-  createDatabase: async (): Promise<RxDB> => {
+  createDatabase: async (): Promise<AiaoRx> => {
     const adapter = await sqliteOfficialFactory.createAdapter<AdapterCleanupTarget>({
       entities: [ConformanceNote],
-      plugins: [rxDBPluginHistory, rxDBPluginWorkingTree]
+      plugins: [aiaoRxPluginHistory, aiaoRxPluginWorkingTree]
     });
     opened.push(adapter);
-    await adapter.rxdb.workingTree.enable();
-    return adapter.rxdb;
+    await adapter.rx.workingTree.enable();
+    return adapter.rx;
   }
 };
 

@@ -1,7 +1,7 @@
 import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-react';
 import { useEntityDetail } from '@aiao/rx-model-react/headless';
 import type { EntityDetailControllerOptions } from '@aiao/rx-model/headless';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   buildEditFields,
@@ -34,14 +34,14 @@ export function DetailDialog({
   const creating = data.mode === 'create';
   const { t } = useI18n();
   const i18n = useI18nRuntime();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   // 弹窗每次打开都是新实例：系统字段名按打开时的应用语言翻译，新建的基线来自实例化的草稿
   const options = useMemo<EntityDetailControllerOptions>(
     () =>
       data.mode === 'create' ?
-        { fields: createFields, mode: 'create', tabs: detailTabs.slice(0, 1), i18n, data: createBlankArticle(rxdb) }
+        { fields: createFields, mode: 'create', tabs: detailTabs.slice(0, 1), i18n, data: createBlankArticle(rx) }
       : { fields: buildEditFields(i18n), mode: 'edit', tabs: detailTabs, i18n, entity: data.record },
-    [data, i18n, rxdb]
+    [data, i18n, rx]
   );
   const { controller, snapshot } = useEntityDetail(options);
   const inputs = useFieldInputs(controller.form);

@@ -4,10 +4,10 @@
  * 判定在 `EntityStatus.prepareUpdate().apply`；这里验证适配器把解码后的 RETURNING 行交给它：
  * UPDATE 已提交、回填尚未合入时，另一个来源的更晚写入先合进了缓存，回填不得把它连同 updatedAt 盖回旧值。
  */
-import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, type EntityUpdateData, getEntityStatus, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { SqliteRepository } from '../../repository/SqliteRepository.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { Todo } from '../fixtures/Todo.js';
 
@@ -16,14 +16,14 @@ const CREATED_AT = '2026-01-01T00:00:00.000Z';
 const SAVED_AT = '2026-01-02T00:00:00.000Z';
 const EXTERNAL_AT = '2026-01-03T00:00:00.000Z';
 
-class WriteBackTestAdapter extends RxDBAdapterSqliteBase {
+class WriteBackTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-stale-write-back-test';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly onWrite: (sql: string) => SqliteSuccessResult
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   override async writeQuery(sql: string): Promise<SqliteSuccessResult> {
@@ -37,14 +37,14 @@ class WriteBackTestAdapter extends RxDBAdapterSqliteBase {
 
 describe('SqliteRepository.update 回填行陈旧', () => {
   it('写入提交后先合入的更晚外部写不被 RETURNING 旧行回退，本次写入的字段照常推进基线', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'sqlite-core-stale-write-back',
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    rxdb.entityManager.init();
-    const entity = rxdb.entityManager.createEntityRef(
+    rx.schemaManager.init();
+    rx.entityManager.init();
+    const entity = rx.entityManager.createEntityRef(
       Todo,
       {
         id: TODO_ID,
@@ -55,7 +55,7 @@ describe('SqliteRepository.update 回填行陈旧', () => {
       } as EntityUpdateData<typeof Todo>,
       { local: true, modified: false }
     );
-    const adapter = new WriteBackTestAdapter(rxdb, sql => {
+    const adapter = new WriteBackTestAdapter(rx, sql => {
       // RETURNING 捕获的是提交那一刻的整行；回填之前，另一个来源改了 completed 并先合进缓存
       getEntityStatus(entity).applyExternal({ completed: true, updatedAt: new Date(EXTERNAL_AT) });
       return {

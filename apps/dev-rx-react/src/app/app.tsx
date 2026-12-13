@@ -1,5 +1,5 @@
 import { I18nProvider, useI18n } from '@aiao/rx-i18n-react';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
@@ -93,12 +93,12 @@ export default function App() {
     );
 
   return (
-    <RxDBProvider db={db}>
+    <AiaoRxProvider db={db}>
       <I18nProvider value={i18n}>
         <AppServiceProvider>
           <AppLayout />
         </AppServiceProvider>
       </I18nProvider>
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }

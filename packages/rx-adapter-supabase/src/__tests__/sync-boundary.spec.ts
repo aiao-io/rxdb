@@ -7,16 +7,16 @@
  * 3. 同一实体的多次变更
  * 4. 空操作和错误恢复
  *
- * 注意：RxDB 是单例模式，测试使用唯一的 dbName 避免干扰
+ * 注意：AiaoRx 是单例模式，测试使用唯一的 dbName 避免干扰
  */
-import { RxDB, RxDBChange, RxDBSync, SyncType, uuid, type UUID } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, AiaoRxSync, SyncType, uuid, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -24,10 +24,10 @@ const TEST_USER_ID = '00000000-0000-0000-0000-000000000003';
 
 describe('Push/Pull 边界行为测试', () => {
   const testPrefix = `boundary-${Date.now()}`;
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
 
-  async function cleanupRemoteData(adapter: RxDBAdapterSupabase) {
+  async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
       // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -62,7 +62,7 @@ describe('Push/Pull 边界行为测试', () => {
   }
 
   /**
-   * pushableCount$ 是异步重算的：本地写入 → RxDBChange 活查询 → #updatePushableCount()
+   * pushableCount$ 是异步重算的：本地写入 → AiaoRxChange 活查询 → #updatePushableCount()
    * （connected$ / localAdapter$ / branch / repoSync / count 一串 await）→ 发射。
    * 固定 sleep 会在高负载下抢在重算落地之前读到上一次的值，必须轮询到收敛。
    */
@@ -70,7 +70,7 @@ describe('Push/Pull 边界行为测试', () => {
     try {
       await vi.waitFor(
         async () => {
-          expect(await firstValueFrom(rxdb.versionManager.pushableCount$)).toBe(expected);
+          expect(await firstValueFrom(rx.versionManager.pushableCount$)).toBe(expected);
         },
         { timeout: 5000, interval: 25 }
       );
@@ -84,12 +84,12 @@ describe('Push/Pull 边界行为测试', () => {
    * 区分「重算没被触发」（直查计数已是期望值）与「变更行不满足条件」（remoteId / revertChangeId 被写）。
    */
   async function describePushableState(): Promise<string> {
-    const localAdapter = await firstValueFrom(rxdb.localAdapter$);
-    const branch = await rxdb.versionManager.getCurrentBranch();
-    const repoSyncs = await localAdapter.getRepository(RxDBSync).find({
+    const localAdapter = await firstValueFrom(rx.localAdapter$);
+    const branch = await rx.versionManager.getCurrentBranch();
+    const repoSyncs = await localAdapter.getRepository(AiaoRxSync).find({
       where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch.id }] }
     });
-    const changes = await localAdapter.getRepository(RxDBChange).find({
+    const changes = await localAdapter.getRepository(AiaoRxChange).find({
       where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch.id }] },
       orderBy: [{ field: 'id', sort: 'desc' }],
       limit: 10
@@ -103,7 +103,7 @@ describe('Push/Pull 边界行为测试', () => {
     }));
     return JSON.stringify(
       {
-        pushableCount: await firstValueFrom(rxdb.versionManager.pushableCount$),
+        pushableCount: await firstValueFrom(rx.versionManager.pushableCount$),
         repoSyncs: repoSyncs.map(({ id, lastPushedChangeId }) => ({ id, lastPushedChangeId })),
         recentChanges: rows
       },
@@ -113,7 +113,7 @@ describe('Push/Pull 边界行为测试', () => {
   }
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `boundary-test-${Date.now()}`,
       context: { userId: TEST_USER_ID },
       entities: [Todo],
@@ -124,10 +124,10 @@ describe('Push/Pull 边界行为测试', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -135,10 +135,10 @@ describe('Push/Pull 边界行为测试', () => {
         })
     );
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
@@ -147,11 +147,11 @@ describe('Push/Pull 边界行为测试', () => {
     // `@aiao/rx-plugin-sync`，而 `pushableCount$` 这类历史侧状态仍归
     // `@aiao/rx-plugin-history`。同步插件 `inject: ['plugin:history']`，两个都得装。
     // 必须早于 `connect()` —— `connect()` 内部才调 `init()`，插件在那一刻装上。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
-    await rxdb.connect('wa-sqlite');
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    await rx.connect('wa-sqlite');
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await cleanupRemoteData(remoteAdapter);
   });
 
@@ -175,7 +175,7 @@ describe('Push/Pull 边界行为测试', () => {
         todos.push(todo);
       }
 
-      const result = await rxdb.syncManager.push();
+      const result = await rx.syncManager.push();
       expect(result.pushed).toBeGreaterThanOrEqual(1);
 
       // 验证远程数据
@@ -186,7 +186,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     it('pull 多条数据应该全部成功', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 远程创建多条数据
       const remoteIds: UUID[] = [];
@@ -196,7 +196,7 @@ describe('Push/Pull 边界行为测试', () => {
         remoteIds.push(id);
       }
 
-      const result = await rxdb.syncManager.pull();
+      const result = await rx.syncManager.pull();
       expect(result.pulled).toBeGreaterThanOrEqual(5);
 
       // 验证本地数据
@@ -222,7 +222,7 @@ describe('Push/Pull 边界行为测试', () => {
       await todo2.save();
 
       // 快速连续 push（不等待第一个完成）
-      const results = await Promise.all([rxdb.syncManager.push(), rxdb.syncManager.push()]);
+      const results = await Promise.all([rx.syncManager.push(), rx.syncManager.push()]);
 
       // 至少有一个 push 应该成功推送数据
       const totalPushed = results.reduce((sum, r) => sum + r.pushed, 0);
@@ -236,7 +236,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     it('push 和 pull 交替执行应该正确处理', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 本地创建
       const localTodo = new Todo();
@@ -244,14 +244,14 @@ describe('Push/Pull 边界行为测试', () => {
       await localTodo.save();
 
       // 先 push 本地数据
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
 
-      // push 之后再创建远程数据（这样远程 RxDBChange.id 会大于 lastPullRemoteChangeId）
+      // push 之后再创建远程数据（这样远程 AiaoRxChange.id 会大于 lastPullRemoteChangeId）
       const remoteId = crypto.randomUUID();
       await insertRemoteData({ id: remoteId, title: `${testPrefix}-interleave-remote` });
 
       // 然后 pull 远程数据
-      const pullResult = await rxdb.syncManager.pull();
+      const pullResult = await rx.syncManager.pull();
 
       expect(pushResult.pushed).toBeGreaterThanOrEqual(1);
       expect(pullResult.pulled).toBeGreaterThanOrEqual(1);
@@ -280,7 +280,7 @@ describe('Push/Pull 边界行为测试', () => {
         await todo.save();
       }
 
-      const result = await rxdb.syncManager.push();
+      const result = await rx.syncManager.push();
       // TODO: 压缩优化 - 目前每次 save() 都生成新 change
       // INSERT + 9 UPDATE = 10 原始，理想情况应该压缩为 1 INSERT
       expect(result.originalCount).toBeGreaterThanOrEqual(10);
@@ -292,7 +292,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     it('创建→删除→重新创建同 ID 应该正确处理', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 使用固定 ID
       const fixedId = crypto.randomUUID();
@@ -307,7 +307,7 @@ describe('Push/Pull 边界行为测试', () => {
       await todo1.remove();
 
       // 由于 INSERT→DELETE 压缩为空，push 应该是 0
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
       expect(pushResult.pushed).toBe(0);
     });
   });
@@ -317,7 +317,7 @@ describe('Push/Pull 边界行为测试', () => {
   // ========================================
   describe('pushableCount$ 精确性', () => {
     it('创建多条数据后 pushableCount$ 应该准确', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
       // push 推进 lastPushedChangeId，基线必须先归零再计增量
       await expectPushableCount(0);
 
@@ -333,7 +333,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     it('更新数据后 pushableCount$ 应该增加', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       const todo = new Todo();
       todo.title = `${testPrefix}-count-update-1`;
@@ -348,7 +348,7 @@ describe('Push/Pull 边界行为测试', () => {
     });
 
     it('删除数据后 pushableCount$ 应该增加', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       const todo = new Todo();
       todo.title = `${testPrefix}-count-delete-1`;
@@ -374,7 +374,7 @@ describe('Push/Pull 边界行为测试', () => {
       const remoteId = crypto.randomUUID();
       await insertRemoteData({ id: remoteId, title: `${testPrefix}-sync-remote` });
 
-      const result = await rxdb.syncManager.sync();
+      const result = await rx.syncManager.sync();
 
       expect(result.pullResult.pulled).toBeGreaterThanOrEqual(1);
       expect(result.pushResult.pushed).toBeGreaterThanOrEqual(1);

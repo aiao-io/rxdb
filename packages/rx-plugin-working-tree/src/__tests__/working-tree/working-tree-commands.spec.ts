@@ -21,11 +21,11 @@
  *
  * 桩的形状从 T123 起是 `{ workingTree, versionManager }` 而不再是裸 `workingTree`：
  * 清单第十一项 `switchBranch` 挂在 `versionManager` 上（contracts/core-api.md §6），
- * 命令层因此收整个库。桩到两个门面**而不是**让 spec 自己造一份 `RxDB`——
+ * 命令层因此收整个库。桩到两个门面**而不是**让 spec 自己造一份 `AiaoRx`——
  * 本层只用得到这两个属性，多桩出来的每一个都会变成一处与真库无关的约束。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitCapabilityInfo } from '../../commit/commit-capability.js';
 import type { CommitChangeSetPage } from '../../commit/commit-changes.js';
@@ -181,7 +181,7 @@ const untouchedKeys = (
     key => !touched.includes(key) && states[key].phase !== 'idle'
   );
 
-/** 桩到 `RxDB.workingTree` / `RxDB.versionManager` 那一层；再往下是命令自己的事，不在本文件重测。 */
+/** 桩到 `AiaoRx.workingTree` / `AiaoRx.versionManager` 那一层；再往下是命令自己的事，不在本文件重测。 */
 const createFixture = () => {
   const states: MutableAsyncStates = { ...WORKING_TREE_INITIAL_ASYNC_STATES };
   // 相位流水账：既记「进了哪一格」也记「什么相位」，用来钉住**次序**——
@@ -231,7 +231,7 @@ const createFixture = () => {
       versionManagerReads += 1;
       return versionManager;
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   const commands = createWorkingTreeCommands(database, patch);
   return {
@@ -1094,9 +1094,9 @@ describe('同一格上的并发请求：只有最新那一次能写终态', () =
 describe('库上没装工作树插件时，建入口这一步就抛', () => {
   it('`workingTree` 缺席时抛在建入口这一步，而不是等第一次 status() 炸在命令层里面', () => {
     // 类型这一层拦不住：`declare module` 把 `workingTree` 声明成非可选，而模块增强是**全局**的——
-    // 程序里任何一个包 import 过本插件，整个程序里的 `RxDB.workingTree` 就都非可选了，
-    // 包括那些从没 `use(rxDBPluginWorkingTree)` 过的库。编译期一声不吭，运行时给 `undefined`。
-    const database = { versionManager: {} } as unknown as RxDB;
+    // 程序里任何一个包 import 过本插件，整个程序里的 `AiaoRx.workingTree` 就都非可选了，
+    // 包括那些从没 `use(aiaoRxPluginWorkingTree)` 过的库。编译期一声不吭，运行时给 `undefined`。
+    const database = { versionManager: {} } as unknown as AiaoRx;
 
     expect(() => createWorkingTreeCommands(database, () => undefined)).toThrow(/rxDBPluginWorkingTree/);
   });

@@ -44,7 +44,7 @@ const valuesCsv = (fields: readonly FtsField[], alias: 'NEW' | 'OLD', valueWrapp
  *
  * 使用 `OLD.<f> IS NOT NEW.<f>`（NULL-safe），减少非 searchable 字段更新时的写放大。
  * 对 stringArray 字段直接比较 JSON 文本——业务侧若用同义但不同序列化的 JSON 写入
- * 仍会被视为变更，由调用方保证序列化稳定（与 RxDB 默认行为一致）。
+ * 仍会被视为变更，由调用方保证序列化稳定（与 AiaoRx 默认行为一致）。
  */
 const buildUpdateGuard = (fields: readonly FtsField[]): string =>
   fields.map(f => `OLD.${quote_sql_identifier(f.name)} IS NOT NEW.${quote_sql_identifier(f.name)}`).join(' OR ');

@@ -25,7 +25,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
     });
 
     const item = async (): Promise<BomItem> => {
-      const entity = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: uuid() });
+      const entity = adapter.rx.entityManager.instantiate(BomItem, { itemNo: uuid() });
       await entity.save();
       return entity;
     };
@@ -91,7 +91,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
           }
         ]
       });
-      const scope = adapter.rxdb.entityManager.instantiate(BomMapScope, {
+      const scope = adapter.rx.entityManager.instantiate(BomMapScope, {
         orgId: 'org-x',
         ebomRootHeaderId: ebom,
         mbomRootHeaderId: mbom
@@ -132,7 +132,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
       let externalQueries = 0;
       const scoped: BomLocalAdapter = {
         name: adapter.name,
-        rxdb: adapter.rxdb,
+        rx: adapter.rx,
         rawQuery: async (sql, params) => {
           externalQueries += 1;
           return adapter.rawQuery(sql, params);
@@ -262,8 +262,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
       '%s 补装不得借用另一开启历史批次的 ECN，拒绝后整批回滚',
       async mode => {
         const input = await overlay(mode === 'line' ? 'line' : 'occurrence');
-        const foreignBatch = adapter.rxdb.entityManager.instantiate(BomHistoryBatch, { batchNo: uuid() });
-        const foreignEcn = adapter.rxdb.entityManager.instantiate(BomEcn, {
+        const foreignBatch = adapter.rx.entityManager.instantiate(BomHistoryBatch, { batchNo: uuid() });
+        const foreignEcn = adapter.rx.entityManager.instantiate(BomEcn, {
           ecnNo: uuid(),
           effectiveDate: day('2022-01-01'),
           historyBatchNo: foreignBatch.batchNo
@@ -310,7 +310,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
             [foreignEcn.id]
           )
         ).toEqual([['released', foreignBatch.batchNo]]);
-        await adapter.rxdb.entityManager.getRepository(BomHistoryBatch).update(foreignBatch, { state: 'closed' });
+        await adapter.rx.entityManager.getRepository(BomHistoryBatch).update(foreignBatch, { state: 'closed' });
       }
     );
 
@@ -323,7 +323,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as BomTestBackend[]) {
         revisions: [{ id: revisionId, itemId: root.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
         headers: []
       });
-      const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+      const header = adapter.rx.entityManager.instantiate(BomHeader, {
         parentRevisionId: revisionId,
         bomType: 'ebom',
         orgId: 'org-x'

@@ -1,9 +1,9 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   assertUsableBranchId,
   InvalidBranchIdError,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   type IRepository
 } from '@aiao/rx';
 import { toLocalFromChangeId } from './branch-change-id.js';
@@ -109,7 +109,7 @@ function isUsableBranchId(branchId: string): boolean {
  * @param remoteBranches - 远端原样交回的分支数组，顺序不可信
  * @param localIds - 已在本地的分支 id，它们可以充当父
  * @returns 父一定排在子前面的新数组
- * @throws RxDBError 存在父分支缺失或互相成环的记录时。整批放弃优于留下孤儿：
+ * @throws AiaoRxError 存在父分支缺失或互相成环的记录时。整批放弃优于留下孤儿：
  * 孤儿会被切分支时的「父节点缺失即当作到根」静默吞掉，损坏无声。
  */
 function sortBranchesParentFirst<T extends RemoteBranchRow>(remoteBranches: T[], localIds: Set<string>): T[] {
@@ -141,7 +141,7 @@ function sortBranchesParentFirst<T extends RemoteBranchRow>(remoteBranches: T[],
         return `'${branch.id}' -> '${String(parentId)}' (${reason})`;
       })
       .join(', ');
-    throw new RxDBError(`syncBranches: 远端分支拓扑无法解析，整批放弃：${detail}`);
+    throw new AiaoRxError(`syncBranches: 远端分支拓扑无法解析，整批放弃：${detail}`);
   }
 
   return sorted;
@@ -180,8 +180,8 @@ export async function syncBranches(sm: SyncManager): Promise<SyncBranchesResult>
   const { adapter } = await sm.getLocalRepositories();
 
   return adapter.transaction(async executor => {
-    const branchRepository = executor.getRepository(RxDBBranch) as unknown as IRepository<typeof RxDBBranch>;
-    const changeRepository = executor.getRepository(RxDBChange) as unknown as IRepository<typeof RxDBChange>;
+    const branchRepository = executor.getRepository(AiaoRxBranch) as unknown as IRepository<typeof AiaoRxBranch>;
+    const changeRepository = executor.getRepository(AiaoRxChange) as unknown as IRepository<typeof AiaoRxChange>;
 
     const localBranches = await branchRepository.find({
       where: { combinator: 'and', rules: [] }
@@ -261,7 +261,7 @@ export async function syncBranches(sm: SyncManager): Promise<SyncBranchesResult>
         remote: true,
         fromChangeId,
         parentId: remote.parentId ?? null
-      } as InstanceType<typeof RxDBBranch>);
+      } as InstanceType<typeof AiaoRxBranch>);
       created++;
     }
 

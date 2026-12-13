@@ -1,27 +1,33 @@
-import type { RxDB, RxDBBackupManifest, RxDBBackupOptions, RxDBBackupResult, RxDBBackupTrailer } from '@aiao/rx';
+import type {
+  AiaoRx,
+  AiaoRxBackupManifest,
+  AiaoRxBackupOptions,
+  AiaoRxBackupResult,
+  AiaoRxBackupTrailer
+} from '@aiao/rx';
 import {
+  AiaoRxBackupArchiveWriter,
+  AiaoRxBackupError,
   classifyBackupIoError,
-  getRxDBBackupAuthDomain,
-  getRxDBBackupConstraintFingerprint,
-  getRxDBBackupSchemaFingerprint,
-  runRxDBBackupWhenQueued,
+  getAiaoRxBackupAuthDomain,
+  getAiaoRxBackupConstraintFingerprint,
+  getAiaoRxBackupSchemaFingerprint,
+  runAiaoRxBackupWhenQueued,
   RX_BACKUP_FORMAT,
   RX_BACKUP_FORMAT_VERSION,
-  RX_BACKUP_SCOPE,
-  RxDBBackupArchiveWriter,
-  RxDBBackupError
+  RX_BACKUP_SCOPE
 } from '@aiao/rx';
 import type { AsyncQueueExecutor } from '@aiao/utils';
 import type { IPGliteClient } from '../PGliteClient.js';
 import { PGLITE_BACKUP_ENGINE, readPGliteEngineInfo, readPGliteSystemVersionState } from './pglite-backup-compat.js';
 import { writeDataDirSnapshot } from './pglite-data-dir.js';
 
-/** {@link RxDBBackupOptions.lockTimeoutMs} 的默认值。 */
+/** {@link AiaoRxBackupOptions.lockTimeoutMs} 的默认值。 */
 export const PGLITE_BACKUP_LOCK_TIMEOUT_MS = 30_000;
 
 /** 备份一次需要的全部上下文。 */
 export interface PGliteBackupInput {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   /** 写进 manifest 的 adapter 标识；恢复只接受同一标识的归档。 */
   readonly adapterName: string;
   readonly client: IPGliteClient;
@@ -36,16 +42,16 @@ const snapshot = async (
   input: PGliteBackupInput,
   writer: WritableStreamDefaultWriter<Uint8Array>,
   signal: AbortSignal | undefined
-): Promise<{ trailer: RxDBBackupTrailer; manifest: RxDBBackupManifest }> => {
-  const { client, rxdb } = input;
+): Promise<{ trailer: AiaoRxBackupTrailer; manifest: AiaoRxBackupManifest }> => {
+  const { client, rx } = input;
   const snapshotDataDir = client.snapshotDataDir?.bind(client);
   if (!snapshotDataDir) {
-    throw new RxDBBackupError('unsupported_combination', 'The current PGlite client cannot read its data directory');
+    throw new AiaoRxBackupError('unsupported_combination', 'The current PGlite client cannot read its data directory');
   }
   const engine = await readPGliteEngineInfo(client);
   const versions = await readPGliteSystemVersionState(client);
-  const authDomain = getRxDBBackupAuthDomain(rxdb);
-  const manifest: RxDBBackupManifest = {
+  const authDomain = getAiaoRxBackupAuthDomain(rx);
+  const manifest: AiaoRxBackupManifest = {
     format: RX_BACKUP_FORMAT,
     formatVersion: RX_BACKUP_FORMAT_VERSION,
     createdAt: new Date().toISOString(),
@@ -59,16 +65,16 @@ const snapshot = async (
       storage: input.storage
     },
     rxdb: {
-      version: rxdb.version,
+      version: rx.version,
       systemSchemaVersion: versions.schemaVersion,
       changeCodecVersion: versions.codecVersion
     },
-    schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
-    constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
+    schemaFingerprint: getAiaoRxBackupSchemaFingerprint(rx),
+    constraintFingerprint: getAiaoRxBackupConstraintFingerprint(rx),
     encryption: authDomain === null ? null : { authDomain }
   };
   const trailer = await snapshotDataDir(async items => {
-    const archive = new RxDBBackupArchiveWriter(writer, signal);
+    const archive = new AiaoRxBackupArchiveWriter(writer, signal);
     await archive.writeManifest(manifest);
     await writeDataDirSnapshot(items, archive);
     return archive.finish();
@@ -87,12 +93,12 @@ const snapshot = async (
 export const writePGliteBackup = async (
   input: PGliteBackupInput,
   sink: WritableStream<Uint8Array>,
-  options: RxDBBackupOptions
-): Promise<RxDBBackupResult> => {
+  options: AiaoRxBackupOptions
+): Promise<AiaoRxBackupResult> => {
   const signal = options.signal;
   const writer = sink.getWriter();
   try {
-    const { trailer, manifest } = await runRxDBBackupWhenQueued(input.queue, () => snapshot(input, writer, signal), {
+    const { trailer, manifest } = await runAiaoRxBackupWhenQueued(input.queue, () => snapshot(input, writer, signal), {
       signal,
       timeoutMs: options.lockTimeoutMs ?? PGLITE_BACKUP_LOCK_TIMEOUT_MS,
       label: 'PGlite backup'

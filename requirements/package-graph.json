@@ -276,8 +276,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginBom",
-        "factory": "rxDBPluginBom"
+        "class": "AiaoRxPluginBom",
+        "factory": "aiaoRxPluginBom"
       }
     },
     {
@@ -337,8 +337,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginGraph",
-        "factory": "rxDBPluginGraph"
+        "class": "AiaoRxPluginGraph",
+        "factory": "aiaoRxPluginGraph"
       }
     },
     {
@@ -350,8 +350,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginHistory",
-        "factory": "rxDBPluginHistory"
+        "class": "AiaoRxPluginHistory",
+        "factory": "aiaoRxPluginHistory"
       }
     },
     {
@@ -363,8 +363,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginP2PFiles",
-        "factory": "rxDBPluginP2PFiles"
+        "class": "AiaoRxPluginP2PFiles",
+        "factory": "aiaoRxPluginP2PFiles"
       }
     },
     {
@@ -376,8 +376,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginQueryCache",
-        "factory": "rxDBPluginQueryCache"
+        "class": "AiaoRxPluginQueryCache",
+        "factory": "aiaoRxPluginQueryCache"
       }
     },
     {
@@ -389,8 +389,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginReplay",
-        "factory": "rxDBPluginReplay"
+        "class": "AiaoRxPluginReplay",
+        "factory": "aiaoRxPluginReplay"
       }
     },
     {
@@ -426,8 +426,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginSearch",
-        "factory": "rxDBPluginSearch"
+        "class": "AiaoRxPluginSearch",
+        "factory": "aiaoRxPluginSearch"
       }
     },
     {
@@ -463,8 +463,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginStorage",
-        "factory": "rxDBPluginStorage"
+        "class": "AiaoRxPluginStorage",
+        "factory": "aiaoRxPluginStorage"
       }
     },
     {
@@ -476,8 +476,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginSync",
-        "factory": "rxDBPluginSync"
+        "class": "AiaoRxPluginSync",
+        "factory": "aiaoRxPluginSync"
       }
     },
     {
@@ -489,8 +489,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginTree",
-        "factory": "rxDBPluginTree"
+        "class": "AiaoRxPluginTree",
+        "factory": "aiaoRxPluginTree"
       }
     },
     {
@@ -526,8 +526,8 @@
       "framework": null,
       "plugin": {
         "source": "src/plugin.ts",
-        "class": "RxDBPluginWorkingTree",
-        "factory": "rxDBPluginWorkingTree"
+        "class": "AiaoRxPluginWorkingTree",
+        "factory": "aiaoRxPluginWorkingTree"
       }
     },
     {
@@ -562,9 +562,9 @@
       "slots": [],
       "framework": null,
       "plugin": {
-        "source": "src/RxDBPluginWorkspace.ts",
-        "class": "RxDBPluginWorkspace",
-        "factory": "rxDBPluginWorkspace"
+        "source": "src/AiaoRxPluginWorkspace.ts",
+        "class": "AiaoRxPluginWorkspace",
+        "factory": "aiaoRxPluginWorkspace"
       }
     },
     {

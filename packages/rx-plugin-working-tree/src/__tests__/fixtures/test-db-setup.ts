@@ -13,17 +13,17 @@
  * 两份的分工是清楚的：核心那一份**不认识任何一个插件实体**（它的能力行是由用例经
  * `stubEntityRepository()` 现场登记的）；这一份认识 {@link CommitCapabilityState}，因为
  * 那张表就在本包里。所以两边不是逐字复制，改动也不必同步——真正要一起改的只有
- * {@link MockLocalAdapter} 随 {@link RxDBAdapterLocalBase} 抽象成员变动的那部分，
+ * {@link MockLocalAdapter} 随 {@link AiaoRxAdapterLocalBase} 抽象成员变动的那部分，
  * 而那种变动在两边都是**编译错误**，不会静默漂移。
  */
 
-import type { EntityType, IRepository, RxDBChange, SwitchVersionActions, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRxChange, EntityType, IRepository, SwitchVersionActions, TransactionExecutor } from '@aiao/rx';
 import {
-  type IRxDBAdapter,
+  AiaoRx,
+  AiaoRxAdapterLocalBase,
+  type AiaoRxMutationsMap,
+  type IAiaoRxAdapter,
   RX_CHANGE_CODEC_VERSION,
-  RxDB,
-  RxDBAdapterLocalBase,
-  type RxDBMutationsMap,
   type SwitchBranchOptions,
   type TransactionFun
 } from '@aiao/rx';
@@ -59,7 +59,7 @@ function createStubRepository(rows: InstanceType<EntityType>[] = []): IRepositor
  *
  * @remarks
  * 这是「只保留形状、不保留存储」的唯一例外，理由是**缺这一行不等于空结果，而是一个错误**：
- * `readCommitCapability` 在读不到时抛 `RxDBError`，于是替身若照常返回 `[]`，每一条走
+ * `readCommitCapability` 在读不到时抛 `AiaoRxError`，于是替身若照常返回 `[]`，每一条走
  * 本地引导的用例都会在握手那一步炸掉——炸的还是一个与被测行为毫无关系的原因。
  *
  * 真库里这一行由 `createWorkingTreeCommitsInitialRows` 随建表写入，`enabled` 同样是
@@ -67,7 +67,7 @@ function createStubRepository(rows: InstanceType<EntityType>[] = []): IRepositor
  *
  * 写成**对象字面量**而不是 `new CommitCapabilityState()`：装饰器给实体装了一对访问器，
  * 它们在读写时要解析 `EntityManager`，而这一行是在适配器的字段初始化里造的——
- * 那时 `rxdb.init()` 还没跑，构造出来的实例一碰就抛「needs an initialized RxDB」。
+ * 那时 `rx.init()` 还没跑，构造出来的实例一碰就抛「needs an initialized AiaoRx」。
  * 字面量不经过访问器，而返回类型仍是实体本身，字段少一个照样编译失败。
  */
 export const createCapabilityStateRow = (): CommitCapabilityState => ({
@@ -83,7 +83,7 @@ export const createCapabilityStateRow = (): CommitCapabilityState => ({
  * unit 层用的本地适配器替身。
  *
  * @remarks
- * **它是 {@link RxDBAdapterLocalBase} 的真子类，而不是一个被 `as unknown as IRxDBAdapter`
+ * **它是 {@link AiaoRxAdapterLocalBase} 的真子类，而不是一个被 `as unknown as IAiaoRxAdapter`
  * 强行认领的对象字面量。** 这一条是本文件唯一重要的设计决定：
  *
  * - 强转版本长期实现着 `create` / `update` / `remove` / `findOne` / `findMany` / `count`
@@ -101,7 +101,7 @@ export const createCapabilityStateRow = (): CommitCapabilityState => ({
  * 不实现可选的 `rawQuery` —— 它在接口里就是可选的，而 `Repository.rawQuery()` 在适配器
  * 没有它时抛「not supported」。补一个假的等于把那条路径永久遮住。
  */
-export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapter {
+export class MockLocalAdapter extends AiaoRxAdapterLocalBase implements IAiaoRxAdapter {
   /**
    * 所有 `getRepository()` 调用共享同一个仓库桩。
    *
@@ -117,7 +117,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 
   name = 'mock';
 
-  connect: Mock<() => Promise<IRxDBAdapter>> = vi.fn(async () => this);
+  connect: Mock<() => Promise<IAiaoRxAdapter>> = vi.fn(async () => this);
 
   disconnect = vi.fn<() => Promise<void>>(async () => undefined);
 
@@ -131,12 +131,12 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 
   switchBranch = vi.fn<(options: SwitchBranchOptions) => Promise<void>>(async () => undefined);
 
-  getRxDBChangeSequence = vi.fn<() => Promise<number>>(async () => 0);
+  getAiaoRxChangeSequence = vi.fn<() => Promise<number>>(async () => 0);
 
   mergeChanges = vi.fn<
     (
       actions: SwitchVersionActions,
-      localChanges?: Omit<RxDBChange, 'id'>[],
+      localChanges?: Omit<AiaoRxChange, 'id'>[],
       disableTriggers?: boolean
     ) => Promise<number | void>
   >(async () => undefined);
@@ -155,7 +155,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
     async entities => entities
   );
 
-  mutations = vi.fn<(options: RxDBMutationsMap<EntityType>) => Promise<InstanceType<EntityType>[]>>(async options =>
+  mutations = vi.fn<(options: AiaoRxMutationsMap<EntityType>) => Promise<InstanceType<EntityType>[]>>(async options =>
     [...options.create.values(), ...options.update.values(), ...options.remove.values()].flatMap(set => [...set])
   );
 
@@ -167,13 +167,13 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
    * `Mock<T>` 把调用签名重写成 `(...args: MockParameters<T>) => MockReturnType<T>` ——
    * 泛型在这一步就被抹平了，任何 `Mock<…>` 都不可能满足一个返回 `RT` 的成员。
    *
-   * 所以这里把两半拼起来：调用签名取**真接口上的那一个**（`IRxDBAdapter['getRepository']`，
+   * 所以这里把两半拼起来：调用签名取**真接口上的那一个**（`IAiaoRxAdapter['getRepository']`，
    * 接口一改这里就崩），mock 那套方法取 `Mock<…>`。转换发生在两个描述同一个值的类型之间，
-   * 不是拿它盖住某个缺失的成员 —— 与被删掉的 `as unknown as IRxDBAdapter` 完全是两回事。
+   * 不是拿它盖住某个缺失的成员 —— 与被删掉的 `as unknown as IAiaoRxAdapter` 完全是两回事。
    */
-  getRepository: IRxDBAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>> = vi.fn(
+  getRepository: IAiaoRxAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>> = vi.fn(
     EntityType => (EntityType === CommitCapabilityState ? this.#capabilityRepository : this.#repository)
-  ) as IRxDBAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>>;
+  ) as IAiaoRxAdapter['getRepository'] & Mock<(EntityType: EntityType) => IRepository<EntityType>>;
 
   /**
    * 事务替身：把回调放进一个最小 {@link TransactionExecutor} 里同步跑掉，不做任何隔离。
@@ -189,7 +189,7 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
       tableSet: this.tableSet,
       query: vi.fn(async () => ({ rowsAffected: 0, rows: [], columns: [] })),
       tableRef: fakeTableRef,
-      mutations: options => this.mutations(options as RxDBMutationsMap<EntityType>),
+      mutations: options => this.mutations(options as AiaoRxMutationsMap<EntityType>),
       getRepository: EntityType => this.getRepository(EntityType),
       saveMany: entities => this.saveMany(entities),
       removeMany: entities => this.removeMany(entities),
@@ -205,14 +205,14 @@ export class MockLocalAdapter extends RxDBAdapterLocalBase implements IRxDBAdapt
 /**
  * 创建假适配器。
  *
- * @param rxdb - 该适配器所属的数据库实例
+ * @param rx - 该适配器所属的数据库实例
  *
  * @remarks
- * `rxdb` 是**必填**的，因为 {@link RxDBAdapterLocalBase} 的构造函数就要它，而真适配器
- * 一律经 `AdapterFactory`（`rxdb.adapter(name, db => new XxxAdapter(db))`）拿到同一个实例。
- * 替身自己造一个占位数据库会让 `adapter.rxdb` 指向一个谁都没在用的对象 —— 那比 `undefined`
+ * `rx` 是**必填**的，因为 {@link AiaoRxAdapterLocalBase} 的构造函数就要它，而真适配器
+ * 一律经 `AdapterFactory`（`rx.adapter(name, db => new XxxAdapter(db))`）拿到同一个实例。
+ * 替身自己造一个占位数据库会让 `adapter.rx` 指向一个谁都没在用的对象 —— 那比 `undefined`
  * 更难查。注册时照真适配器的写法传工厂参数即可：`db => createMockAdapter(db)`。
  */
-export function createMockAdapter(rxdb: RxDB): MockLocalAdapter {
-  return new MockLocalAdapter(rxdb);
+export function createMockAdapter(rx: AiaoRx): MockLocalAdapter {
+  return new MockLocalAdapter(rx);
 }

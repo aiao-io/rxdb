@@ -1,4 +1,4 @@
-import type { RxDBGrant } from '@aiao/rx';
+import type { AiaoRxGrant } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,7 +22,7 @@ const TENANTS = [
 ];
 
 /** Bob：极光百货的管理员，在星河零售当员工 */
-const BOB_GRANTS: RxDBGrant[] = [
+const BOB_GRANTS: AiaoRxGrant[] = [
   { scope: 'tenant:jiguang', permissions: ['read', 'edit', 'manage'] },
   { scope: 'tenant:xinghe', permissions: ['read'] },
   { scope: 'user:u-bob', permissions: ['read', 'edit'] }
@@ -42,7 +42,7 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
 }
 
-async function renderPanel(grants: RxDBGrant[] = BOB_GRANTS) {
+async function renderPanel(grants: AiaoRxGrant[] = BOB_GRANTS) {
   const managed = signal(['jiguang']);
   // 引擎的授权快照只在内容变了才发布：改的是别人的角色，自己的授权不变，能管理的租户也不变
   const refresh = vi.fn(async () => undefined);

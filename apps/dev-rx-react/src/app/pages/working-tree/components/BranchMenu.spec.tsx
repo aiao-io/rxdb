@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WorkingTreeBranchMenu } from './BranchMenu';
@@ -12,14 +12,14 @@ vi.mock('@aiao/rx-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => ke
 
 const shadow = WorktreeTableSet.of('wt_x', []);
 
-const branch = (id: string, activeKey: string | null): RxDBBranch =>
+const branch = (id: string, activeKey: string | null): AiaoRxBranch =>
   ({
     id,
     activeKey,
     activated: activeKey === WorktreeTableSet.MAIN.holderKey,
     createdAt: new Date(0),
     updatedAt: new Date(0)
-  }) as unknown as RxDBBranch;
+  }) as unknown as AiaoRxBranch;
 
 /** 搭一个展开着的分支下拉：挂在检出位上，当前分支是 feature（`activated` 为假）。 */
 const renderMenu = () => {

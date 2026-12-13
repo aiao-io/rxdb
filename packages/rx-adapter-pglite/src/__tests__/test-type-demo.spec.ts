@@ -1,8 +1,8 @@
-import { getEntityMetadata, RxDB, SyncType, type EntityMetadata } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType, type EntityMetadata } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { buildRuleGroupPG, generate_find_sql } from '../query/query_sql.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 describe('TypeDemo JSONB operators (PostgreSQL-specific)', () => {
   let typeDemoMeta: EntityMetadata;
 
@@ -127,14 +127,14 @@ describe('TypeDemo PostgreSQL-specific optimizations', () => {
   });
 
   it('generates LIMIT/OFFSET queries', () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       context: {},
       dbName: 'type-demo-query-sql',
       entities: [TypeDemo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.schemaManager.init();
-    const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });
+    rx.schemaManager.init();
+    const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
     const result = generate_find_sql(adapter, getEntityMetadata(TypeDemo), {
       where: { combinator: 'and', rules: [] },
       orderBy: [{ field: 'id', sort: 'asc' }],

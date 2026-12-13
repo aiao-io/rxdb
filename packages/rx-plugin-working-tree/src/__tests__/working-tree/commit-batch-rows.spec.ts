@@ -2,7 +2,7 @@ import {
   Entity,
   EntityBase,
   PropertyType,
-  encodeRxDBChangeEntityId,
+  encodeAiaoRxChangeEntityId,
   getEntityMetadata,
   type EntityType,
   type TransactionExecutor
@@ -71,7 +71,7 @@ const changed = (
   id: string | number | bigint,
   operation: WorkingTreeEntry['operation'] = 'update'
 ): WorkingTreeEntry =>
-  ({ entity, entityId: encodeRxDBChangeEntityId(id), namespace: 'app', operation }) as WorkingTreeEntry;
+  ({ entity, entityId: encodeAiaoRxChangeEntityId(id), namespace: 'app', operation }) as WorkingTreeEntry;
 
 type Find = (options: {
   where: { rules: { value: readonly unknown[] }[] };

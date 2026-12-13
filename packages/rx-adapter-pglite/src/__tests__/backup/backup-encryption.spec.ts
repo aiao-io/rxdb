@@ -5,32 +5,32 @@
  * 「解压后的全部载荷」：归档本身不压缩，数据目录文件（含 WAL）按原字节写入，所以直接在归档字节里
  * 搜索即可覆盖全部载荷。对照归档把同一哨兵写进非加密列，证明这种搜索确实能发现明文。
  */
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { restorePGliteDatabase } from '../../backup/restore-pglite-database.js';
 import type { PGliteClientOptions } from '../../pglite.interface.js';
-import type { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import {
   BACKUP_PASSPHRASE,
   backupErrorCode,
   chunkedSource,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   ENCRYPTED_ENTITIES,
   idbTargetState,
   makeNote,
   PLAIN_ENTITIES,
   uniqueDbName,
-  type BackupRxDB,
+  type BackupAiaoRx,
   type BackupSecret
 } from './backup-test-fixture.js';
 
 const SENTINEL = 'SENTINEL-plaintext-4b1d9e';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
 });
 
 const encoder = new TextEncoder();
@@ -52,10 +52,10 @@ interface KeyringRow {
   verifier: unknown;
 }
 
-const readKeyring = async (adapter: RxDBAdapterPGlite): Promise<KeyringRow[]> =>
+const readKeyring = async (adapter: AiaoRxAdapterPGlite): Promise<KeyringRow[]> =>
   (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rxdb_db_keyring')).rows;
 
-const secretsOf = async (adapter: RxDBAdapterPGlite, entities: BackupRxDB['entities']): Promise<string[]> => {
+const secretsOf = async (adapter: AiaoRxAdapterPGlite, entities: BackupAiaoRx['entities']): Promise<string[]> => {
   const rows = await adapter.getRepository(entities[0] as typeof BackupSecret).find({
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'label', sort: 'asc' }]
@@ -65,8 +65,8 @@ const secretsOf = async (adapter: RxDBAdapterPGlite, entities: BackupRxDB['entit
 
 /** 建一个含哨兵密文的加密库并备份；`locked` 决定备份时 keyring 的状态。 */
 const encryptedBackup = async (dbName: string, locked: boolean) => {
-  const source = createBackupRxDB(dbName, ENCRYPTED_ENTITIES, { store: 'memory' });
-  opened.push(source.rxdb);
+  const source = createBackupAiaoRx(dbName, ENCRYPTED_ENTITIES, { store: 'memory' });
+  opened.push(source.rx);
   const adapter = await source.connect();
   await adapter.encryption.unlock({ passphrase: BACKUP_PASSPHRASE });
   const Secret = source.entities[0] as typeof BackupSecret;
@@ -78,7 +78,7 @@ const encryptedBackup = async (dbName: string, locked: boolean) => {
   const keyring = await readKeyring(adapter);
   const out = collectingSink();
   const result = await adapter.backup(out.sink);
-  await source.rxdb.disconnectAll();
+  await source.rx.disconnectAll();
   return { archive: out.bytes(), result, keyring };
 };
 
@@ -93,8 +93,8 @@ describe('PGlite backup never contains plaintext or keys (AC#4)', () => {
   }
 
   it('detects the sentinel in a control archive that stores it as plaintext', async () => {
-    const source = createBackupRxDB(uniqueDbName('backup-enc-ctl'), PLAIN_ENTITIES, { store: 'memory' });
-    opened.push(source.rxdb);
+    const source = createBackupAiaoRx(uniqueDbName('backup-enc-ctl'), PLAIN_ENTITIES, { store: 'memory' });
+    opened.push(source.rx);
     const adapter = await source.connect();
     const note = makeNote(source.entities, 'control');
     note.remark = SENTINEL;
@@ -114,9 +114,9 @@ describe('PGlite restore keeps the encryption domain intact (AC#4 / AC#13)', () 
     it(`restores into a new ${label} location locked, with the keyring metadata unchanged`, async () => {
       const dbName = uniqueDbName('backup-enc');
       const { archive, keyring } = await encryptedBackup(dbName, true);
-      const target = createBackupRxDB(dbName, ENCRYPTED_ENTITIES, { store });
+      const target = createBackupAiaoRx(dbName, ENCRYPTED_ENTITIES, { store });
       const { database } = await restorePGliteDatabase(chunkedSource(archive).stream, target);
-      opened.push(target.rxdb);
+      opened.push(target.rx);
       const adapter = await target.connect(database);
 
       expect(keyring).toHaveLength(1);
@@ -132,7 +132,7 @@ describe('PGlite restore keeps the encryption domain intact (AC#4 / AC#13)', () 
 
   it('rejects a target with a different authentication domain before writing', async () => {
     const { archive } = await encryptedBackup(uniqueDbName('backup-enc'), true);
-    const target = createBackupRxDB(uniqueDbName('backup-enc-other'), ENCRYPTED_ENTITIES, { store: 'idb' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-enc-other'), ENCRYPTED_ENTITIES, { store: 'idb' });
     const { stream, probe } = chunkedSource(archive);
     expect(await backupErrorCode(restorePGliteDatabase(stream, target))).toBe('auth_domain_mismatch');
     expect(probe.pulledBytes).toBeLessThan(archive.byteLength);
@@ -141,7 +141,7 @@ describe('PGlite restore keeps the encryption domain intact (AC#4 / AC#13)', () 
 
   it('rejects restoring an encrypted archive into an unencrypted schema', async () => {
     const { archive } = await encryptedBackup(uniqueDbName('backup-enc'), true);
-    const target = createBackupRxDB(uniqueDbName('backup-enc-plain'), PLAIN_ENTITIES, { store: 'memory' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-enc-plain'), PLAIN_ENTITIES, { store: 'memory' });
     expect(await backupErrorCode(restorePGliteDatabase(chunkedSource(archive).stream, target))).toBe(
       'incompatible_archive'
     );

@@ -1,7 +1,7 @@
-import type { EntityType, IEntity, IRxDBAdapterOptions, RepositoryBase } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { EntityType, IAiaoRxAdapterOptions, IEntity, RepositoryBase } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
-/** 任意符合 RxDB 基础实体契约的构造器。 */
+/** 任意符合 AiaoRx 基础实体契约的构造器。 */
 type AnyEntityType = EntityType & (new (...args: never[]) => IEntity);
 
 /** 支持的虚拟文件系统类型。 */
@@ -16,7 +16,7 @@ export type SupportVFS =
   | 'OPFSCoopSyncVFS'
   | 'OPFSWriteAheadVFS';
 
-interface SqliteOptionsBase extends IRxDBAdapterOptions {
+interface SqliteOptionsBase extends IAiaoRxAdapterOptions {
   vfs?: SupportVFS;
   /**
    * 加载哪个 wasm 构建：`true` = asyncify（`wa-sqlite-async.wasm`），`false` = 同步（`wa-sqlite.wasm`）。
@@ -69,7 +69,7 @@ interface SqliteOptionsBase extends IRxDBAdapterOptions {
 
 /** SQLite 仓库构造函数类型。 */
 export type WaSqliteRepositoryConstructor<T extends RepositoryBase<AnyEntityType>> = new (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   EntityType: EntityType
 ) => T;
 

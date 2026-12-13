@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type RxDBEvent, type UUID } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type AiaoRxEvent, type UUID } from '@aiao/rx';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 import { configureLocalAdapter, localAdapterName } from '../platform/local-backend';
 import { localRepository } from './local-repository';
@@ -42,12 +42,12 @@ function registryModels() {
 /** 全局本机命名空间索引；不保存会话、供应商凭据或文件内容。 */
 export class WorkspaceRegistryStore {
   private constructor(
-    private readonly db: RxDB,
+    private readonly db: AiaoRx,
     private readonly types: ReturnType<typeof registryModels>
   ) {}
   static async open(): Promise<WorkspaceRegistryStore> {
     const types = registryModels();
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: 'aiao-media-workspaces-v1',
       context: { userId: '00000000-0000-4000-8000-000000000000' },
       entities: [types.Group, types.Alias],
@@ -84,7 +84,7 @@ export class WorkspaceRegistryStore {
   async write(rootId: string, payload: string, revision: number | null): Promise<void> {
     const state = JSON.parse(payload) as WorkspaceRegistryState;
     const adapter = await firstValueFrom(this.db.localAdapter$),
-      events: RxDBEvent[] = [];
+      events: AiaoRxEvent[] = [];
     await adapter.transaction(async executor => {
       const groups = localRepository(this.types.Group, executor.getRepository(this.types.Group), event =>
         events.push(event)

@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { filter, firstValueFrom, ReplaySubject, timeout } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { BomItem, createBomView } from '../index.js';
@@ -9,17 +9,17 @@ import { createBomTestAdapter, disposeBomTestAdapter, type BomTestBackend } from
 
 const withFixture = async (
   backend: BomTestBackend,
-  run: (db: RxDB, fixture: BomViewFixture) => Promise<void>
+  run: (db: AiaoRx, fixture: BomViewFixture) => Promise<void>
 ): Promise<void> => {
   const adapter = await createBomTestAdapter(backend);
   try {
-    await run(adapter.rxdb, await loadBomViewFixture(adapter.rxdb));
+    await run(adapter.rx, await loadBomViewFixture(adapter.rx));
   } finally {
     await disposeBomTestAdapter(adapter);
   }
 };
 
-const observe = (db: RxDB, input: BomViewInput) => {
+const observe = (db: AiaoRx, input: BomViewInput) => {
   const values: BomViewSnapshot[] = [];
   const changes = new ReplaySubject<BomViewSnapshot>(1);
   const subscription = db.bom.watchView(input).subscribe({
@@ -42,7 +42,7 @@ const observe = (db: RxDB, input: BomViewInput) => {
   };
 };
 
-const read = async (db: RxDB, input: BomViewInput): Promise<BomViewSnapshot> => {
+const read = async (db: AiaoRx, input: BomViewInput): Promise<BomViewSnapshot> => {
   const recorded = observe(db, input);
   try {
     return await recorded.next();
@@ -66,7 +66,7 @@ const showRoot = async (view: BomViewHandle): Promise<BomViewState> => {
 };
 
 /** 根有备选 1/2、备选 2 引用只有一张头的子装配；返回根、子装配与叶子的物料 id。 */
-const loadAlternativeSubtree = async (db: RxDB) => {
+const loadAlternativeSubtree = async (db: AiaoRx) => {
   const id = (key: string) => deterministicId(`bom-view-alternative-subtree:${key}`);
   const stamp = new Date(BOM_VIEW_FIXTURE_DATES.baseline);
   const audit = { createdAt: stamp, updatedAt: stamp };

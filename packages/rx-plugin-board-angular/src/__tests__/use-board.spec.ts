@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,7 @@ import { LAST_BOARD_KEY, useBoard, type UseBoardReturn } from '../use-board.js';
  * 切板过滤、动作透传与恢复中门禁。
  */
 describe('useBoard（Angular 桥接）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let board: UseBoardReturn;
 
   const waitFor = async (probe: () => boolean, label: string, timeoutMs = 5000): Promise<void> => {
@@ -26,18 +26,18 @@ describe('useBoard（Angular 桥接）', () => {
   };
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-ng-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       // happy-dom 无 BroadcastChannel；多页面网关语义归 demo e2e 验收
       multiInstance: false
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     board = TestBed.runInInjectionContext(() =>
-      useBoard(rxdb, {
+      useBoard(rx, {
         storage: { get: () => null, set: () => undefined }
       })
     );
@@ -45,7 +45,7 @@ describe('useBoard（Angular 桥接）', () => {
 
   afterEach(async () => {
     vi.unstubAllGlobals();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('删除当前板重新选中有效板，清空后重建仍自动打开', async () => {
@@ -170,11 +170,11 @@ describe('useBoard（Angular 桥接）', () => {
     });
     const first = await board.actions.createBoard({ title: '第一块' });
     const second = await board.actions.createBoard({ title: '第二块' });
-    const mounted = TestBed.runInInjectionContext(() => useBoard(rxdb));
+    const mounted = TestBed.runInInjectionContext(() => useBoard(rx));
     await waitFor(() => mounted.currentBoardId() === first.id, '首次选板');
     mounted.selectBoard(second.id);
     expect(values.get(LAST_BOARD_KEY)).toBe(second.id);
-    const reopened = TestBed.runInInjectionContext(() => useBoard(rxdb));
+    const reopened = TestBed.runInInjectionContext(() => useBoard(rx));
     await waitFor(() => reopened.currentBoardId() === second.id, '重建绑定保留选板');
     expect(reopened.currentBoardId()).toBe(second.id);
   });
@@ -221,7 +221,7 @@ describe('useBoard（Angular 桥接）', () => {
 
     // 已显示中的刷新失败：活查询先给出数据再报错
     const live = new Subject<Column[]>();
-    const failing = vi.spyOn(rxdb.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
+    const failing = vi.spyOn(rx.entityManager.getRepository(Column), 'findAll').mockReturnValueOnce(live);
     board.retryReads();
     live.next([column]);
     await waitFor(() => board.columns().length === 1 && !board.loading(), '刷新出数据');

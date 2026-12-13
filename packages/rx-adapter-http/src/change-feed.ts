@@ -349,7 +349,7 @@ export class HttpChangeFeed {
       });
       return;
     }
-    // 两边都没有 clientId 时**不算**自回声：`context.clientId` 由 `RxDB.init()` 生成，
+    // 两边都没有 clientId 时**不算**自回声：`context.clientId` 由 `AiaoRx.init()` 生成，
     // 没跑过 init() 的实例上它是 undefined，拿 undefined === undefined 当命中，
     // 会让这类场景一条通知都收不到
     const suppressed = notification.clientId !== undefined && notification.clientId === this.#host.clientId();

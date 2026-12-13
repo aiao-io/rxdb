@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -54,12 +54,12 @@ export class Person extends GraphEntityBase {
 }
 
 describe('Graph Demo - Social Network', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let personRepo: SqliteGraphRepository<typeof Person>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_demo_' + Math.random().toString(36).substring(7),
       entities: [Person],
       sync: {
@@ -70,10 +70,10 @@ describe('Graph Demo - Social Network', () => {
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     personRepo = adapter.getRepository(Person);
   });
@@ -85,7 +85,7 @@ describe('Graph Demo - Social Network', () => {
   describe('基础功能测试', () => {
     it('应创建用户节点', async () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Beijing', bio: 'Software Engineer' });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       const found = await personRepo.find({
         where: {
@@ -101,7 +101,7 @@ describe('Graph Demo - Social Network', () => {
     it('应使用 addEdge 创建关注关系', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 5);
 
@@ -120,7 +120,7 @@ describe('Graph Demo - Social Network', () => {
     it('应使用 removeEdge 删除关系', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 5);
       await personRepo.removeEdge(alice, bob);
@@ -138,7 +138,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(alice, charlie, 5);
@@ -158,7 +158,7 @@ describe('Graph Demo - Social Network', () => {
     it('应查询反向邻居 (direction=in)', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 3);
 
@@ -176,7 +176,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(charlie, alice, 5);
@@ -197,7 +197,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(bob, charlie, 4);
@@ -219,7 +219,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Beijing' });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Shanghai' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Beijing' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(alice, charlie, 5);
@@ -238,7 +238,7 @@ describe('Graph Demo - Social Network', () => {
     it('level=0 应返回空数组（不查询邻居）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 3);
 
@@ -258,7 +258,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(alice, charlie, 5);
@@ -274,7 +274,7 @@ describe('Graph Demo - Social Network', () => {
 
     it('level=0 时应返回 0（不包含起始节点）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       const count = await personRepo.countNeighbors({
         entityId: alice.id,
@@ -289,7 +289,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Shanghai' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Beijing' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(alice, charlie, 5);
@@ -310,7 +310,7 @@ describe('Graph Demo - Social Network', () => {
     it('level=0 应返回空数组，where 条件不影响结果', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -330,7 +330,7 @@ describe('Graph Demo - Social Network', () => {
     it('应查找直接路径', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 3);
 
@@ -352,7 +352,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 3);
       await personRepo.addEdge(bob, charlie, 4);
@@ -375,7 +375,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // 路径1: Alice -> Bob -> David
       await personRepo.addEdge(alice, bob, 2);
@@ -400,7 +400,7 @@ describe('Graph Demo - Social Network', () => {
     it('不存在路径时应返回空数组', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       const paths = await personRepo.findPaths({
         fromId: alice.id,
@@ -416,7 +416,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       // 创建环: Alice -> Bob -> Charlie -> Alice
       await personRepo.addEdge(alice, bob, 1);
@@ -455,7 +455,7 @@ describe('Graph Demo - Social Network', () => {
     it('addEdge 不提供 weight 参数', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob);
 
@@ -473,7 +473,7 @@ describe('Graph Demo - Social Network', () => {
     it('addEdge 替换现有边（INSERT OR REPLACE）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 5);
       await personRepo.addEdge(alice, bob, 10); // 替换权重
@@ -491,7 +491,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Beijing' });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Shanghai' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Beijing' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 1);
       await personRepo.addEdge(bob, charlie, 1);
@@ -516,7 +516,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Beijing' });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Beijing' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Shanghai' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 1);
       await personRepo.addEdge(bob, charlie, 1);
@@ -542,7 +542,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Shanghai' });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Beijing' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Beijing' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 1);
       await personRepo.addEdge(bob, charlie, 1);
@@ -565,7 +565,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths 直连路径无中间节点时 where 不应生效（GRAPH-005）', async () => {
       const alice = new Person({ name: 'Alice', age: 28, city: 'Shanghai' });
       const bob = new Person({ name: 'Bob', age: 30, city: 'Guangzhou' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -589,7 +589,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 1);
       await personRepo.addEdge(bob, charlie, 1);
@@ -610,7 +610,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths direction=both 双向查询', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -629,7 +629,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths 无权重的边处理', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       // 不提供权重
       await personRepo.addEdge(alice, bob);
@@ -653,7 +653,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30, city: 'Shanghai', bio: 'Product Manager' });
       const charlie = new Person({ name: 'Charlie', age: 25, city: 'Guangzhou', bio: 'Designer' });
       const david = new Person({ name: 'David', age: 32, city: 'Shenzhen', bio: 'Data Scientist' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // 创建关注关系（边）- 使用 addEdge API
       // Alice 关注 Bob 和 Charlie
@@ -688,7 +688,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 10); // 高权重
       await personRepo.addEdge(alice, charlie, 1); // 低权重
@@ -714,7 +714,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       await personRepo.addEdge(alice, bob, 2); // 低权重
       await personRepo.addEdge(alice, charlie, 5); // 中权重
@@ -738,7 +738,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       await personRepo.addEdge(alice, bob, 2);
       await personRepo.addEdge(alice, charlie, 5);
@@ -762,7 +762,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       await personRepo.addEdge(alice, bob, 2);
       await personRepo.addEdge(alice, charlie, 5);
@@ -784,7 +784,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 2);
       await personRepo.addEdge(alice, charlie, 9);
@@ -805,7 +805,7 @@ describe('Graph Demo - Social Network', () => {
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
       const david = new Person({ name: 'David', age: 32 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // 路径1: Alice -> Bob -> David (权重: 2 + 3 = 5)
       await personRepo.addEdge(alice, bob, 2);
@@ -836,7 +836,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 2);
       await personRepo.addEdge(alice, charlie, 9);
@@ -854,7 +854,7 @@ describe('Graph Demo - Social Network', () => {
     it('edgeWhere 无匹配边应返回空结果', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 2);
 
@@ -873,7 +873,7 @@ describe('Graph Demo - Social Network', () => {
     it('findNeighbors level 负数应规范化为 1（返回 1 跳邻居）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 3);
 
@@ -892,7 +892,7 @@ describe('Graph Demo - Social Network', () => {
     it('findNeighbors level 超大值应限制为 100', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -911,7 +911,7 @@ describe('Graph Demo - Social Network', () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
       const charlie = new Person({ name: 'Charlie', age: 25 });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await personRepo.addEdge(alice, bob, 1);
       await personRepo.addEdge(bob, charlie, 1);
@@ -931,7 +931,7 @@ describe('Graph Demo - Social Network', () => {
     it('findNeighbors 不提供 direction 应默认为 both', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -951,7 +951,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths maxDepth 负数应规范化为 1（无法找到路径）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -972,7 +972,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths maxDepth 零值应规范化为 1（无法找到路径）', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -992,7 +992,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths maxDepth 超大值应限制为 100', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -1009,7 +1009,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths 不提供 maxDepth 应默认为 10', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 
@@ -1026,7 +1026,7 @@ describe('Graph Demo - Social Network', () => {
     it('findPaths 不提供 direction 应默认为 both', async () => {
       const alice = new Person({ name: 'Alice', age: 28 });
       const bob = new Person({ name: 'Bob', age: 30 });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await personRepo.addEdge(alice, bob, 1);
 

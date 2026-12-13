@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { act, renderHook } from '@testing-library/react';
 import { BehaviorSubject, Observable, of } from 'rxjs';
@@ -44,7 +44,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
 }));
 
 /**
- * 真实的 `SortableMenuLarge` 构造函数走装饰器代理，没初始化 RxDB 就抛 `need init rxdb`。
+ * 真实的 `SortableMenuLarge` 构造函数走装饰器代理，没初始化 AiaoRx 就抛 `need init rx`。
  * 本文件测的是 store **发了哪些查询、写了什么**，不是实体装配，所以换成同形状的替身。
  * 替身不声明 `sortOrder` 字段：store 若赋了它，`Object.keys` 里就会出现。
  */
@@ -114,7 +114,7 @@ const makeMenu = (id: string, parentId: string | null, sortOrder: string): Sorta
  * `find` 天然带 limit，因此有界。
  */
 class FakeMenuTable {
-  private rxdb: RxDB | null = null;
+  private rx: AiaoRx | null = null;
   rows: SortableMenuLarge[] = [];
   readonly calls: QueryCall[] = [];
   /**
@@ -124,7 +124,7 @@ class FakeMenuTable {
   queryOrder: 'engine' | 'insertion' = 'engine';
   /** `entityManager()` 返回的假实体管理器里的写方法，断言「发了哪些写」用。 */
   get writes() {
-    return (this.rxdb as unknown as { entityManager: Record<string, ReturnType<typeof vi.fn>> }).entityManager;
+    return (this.rx as unknown as { entityManager: Record<string, ReturnType<typeof vi.fn>> }).entityManager;
   }
 
   install(): void {
@@ -155,12 +155,12 @@ class FakeMenuTable {
     return this.calls.filter(call => call.method === 'findAll' && (call.options.where?.rules?.length ?? 0) === 0);
   }
 
-  entityManager(): RxDB {
-    this.rxdb = this.buildEntityManager();
-    return this.rxdb;
+  entityManager(): AiaoRx {
+    this.rx = this.buildEntityManager();
+    return this.rx;
   }
 
-  private buildEntityManager(): RxDB {
+  private buildEntityManager(): AiaoRx {
     return {
       entityManager: {
         save: vi.fn(async (entity: SortableMenuLarge) => {
@@ -175,7 +175,7 @@ class FakeMenuTable {
         }),
         mutations: vi.fn((): Promise<void> => Promise.resolve())
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
   }
 
   private descendantsOf(id: UUID): SortableMenuLarge[] {
@@ -202,12 +202,12 @@ class FakeMenuTable {
 
 describe('useTreeMenuLazyStore', () => {
   let table: FakeMenuTable;
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeEach(() => {
     table = new FakeMenuTable();
     table.install();
-    rxdb = table.entityManager();
+    rx = table.entityManager();
     vi.mocked(generateBatchMenus).mockReset().mockReturnValue([]);
     mocks.getEntityMutations.mockClear();
   });
@@ -233,7 +233,7 @@ describe('useTreeMenuLazyStore', () => {
       findRoots: vi.fn(() => of([]))
     };
 
-    const { rerender } = renderHook(({ source }) => useTreeMenuLazyStore(rxdb, source), {
+    const { rerender } = renderHook(({ source }) => useTreeMenuLazyStore(rx, source), {
       initialProps: { source: firstSource }
     });
     rerender({ source: secondSource });
@@ -249,7 +249,7 @@ describe('useTreeMenuLazyStore', () => {
       (parent as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [parent, makeMenu('c1', 'p', 'a0')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.toggleExpand(parent.id);
       });
@@ -276,7 +276,7 @@ describe('useTreeMenuLazyStore', () => {
         makeMenu('r1', null, 'a1')
       ];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.toggleExpand(parent.id);
       });
@@ -295,7 +295,7 @@ describe('useTreeMenuLazyStore', () => {
       (parent as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [parent, makeMenu('r', null, 'a1'), makeMenu('c1', 'p', 'a0'), makeMenu('c2', 'p', 'a1')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       expect(() => result.current.getGroupIds(parent.id)).toThrow('尚未加载');
       await act(async () => {
         await result.current.toggleExpand(parent.id);
@@ -315,7 +315,7 @@ describe('useTreeMenuLazyStore', () => {
     it('页面取父节点标题不必持有全表 —— store 暴露已加载节点', () => {
       table.rows = [makeMenu('a', null, 'a0'), makeMenu('b', null, 'a1')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
 
       expect(result.current.getNode(toUuid('a'))?.title).toBe('菜单 a');
       expect(result.current.getNode(toUuid('missing'))).toBeUndefined();
@@ -324,7 +324,7 @@ describe('useTreeMenuLazyStore', () => {
     it('deleteAllMenus() 不接受数组也要能删空整表', async () => {
       table.rows = [makeMenu('a', null, 'a0'), makeMenu('b', null, 'a1'), makeMenu('c', 'a', 'a0')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteAllMenus();
       });
@@ -338,7 +338,7 @@ describe('useTreeMenuLazyStore', () => {
       const batch = [makeMenu('n1', null, ''), makeMenu('n2', 'n1', '')];
       vi.mocked(generateBatchMenus).mockReturnValue(batch);
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       table.calls.length = 0;
       await act(async () => {
         await result.current.addManyMenus(5);
@@ -354,7 +354,7 @@ describe('useTreeMenuLazyStore', () => {
       vi.mocked(generateBatchMenus).mockReturnValue([makeMenu('n1', null, '')]);
       table.writes['saveMany'].mockRejectedValueOnce(new Error('唯一索引冲突'));
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.addManyMenus(1);
       });
@@ -367,7 +367,7 @@ describe('useTreeMenuLazyStore', () => {
       (parent as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [parent, makeMenu('c1', 'p', 'a0'), makeMenu('g1', 'c1', 'a0'), makeMenu('other', null, 'a1')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -384,7 +384,7 @@ describe('useTreeMenuLazyStore', () => {
       (parent as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [parent, makeMenu('c1', 'p', 'a0'), makeMenu('c2', 'p', 'a5'), makeMenu('other', null, 'a1')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.toggleExpand(parent.id);
       });
@@ -404,7 +404,7 @@ describe('useTreeMenuLazyStore', () => {
       (parent as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [parent, makeMenu('c1', 'p', 'a0'), makeMenu('c2', 'p', 'a5')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       table.calls.length = 0;
       await act(async () => {
         expect(await result.current.addChild(parent, '新子菜单')).toBe(true);
@@ -424,7 +424,7 @@ describe('useTreeMenuLazyStore', () => {
     it('addRoot 不查同级、不写 sortOrder', async () => {
       table.rows = [makeMenu('a', null, 'a0')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       table.calls.length = 0;
       await act(async () => {
         expect(await result.current.addRoot('新根')).toBe(true);
@@ -442,7 +442,7 @@ describe('useTreeMenuLazyStore', () => {
       const parent = makeMenu('p', null, 'a0');
       table.writes['save'].mockRejectedValue(new Error('唯一索引冲突'));
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         expect(await result.current.addRoot('重名')).toBe(false);
       });
@@ -458,7 +458,7 @@ describe('useTreeMenuLazyStore', () => {
     });
 
     it('重命名失败：runWrite 把失败写入「重命名失败」', async () => {
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
 
       await act(async () => {
         await result.current.runWrite('重命名', () => Promise.reject(new Error('同级重名')));
@@ -472,7 +472,7 @@ describe('useTreeMenuLazyStore', () => {
       table.rows = [parent, makeMenu('c1', 'p', 'a0')];
       table.writes['removeMany'].mockRejectedValueOnce(new Error('被外键拦下'));
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -490,7 +490,7 @@ describe('useTreeMenuLazyStore', () => {
       const collapsed = makeMenu('p', null, 'a0');
       table.rows = [collapsed, makeMenu('c1', 'p', 'a0'), makeMenu('c2', 'p', 'a1')];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(collapsed);
       });
@@ -504,7 +504,7 @@ describe('useTreeMenuLazyStore', () => {
       const leaf = makeMenu('leaf', null, 'a0');
       table.rows = [leaf];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(leaf);
       });
@@ -518,7 +518,7 @@ describe('useTreeMenuLazyStore', () => {
       leaf.remove = vi.fn(() => Promise.reject(new Error('远端拒绝删除')));
       table.rows = [leaf];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(leaf);
       });
@@ -533,7 +533,7 @@ describe('useTreeMenuLazyStore', () => {
       const c2 = makeMenu('c2', 'p', 'a1');
       table.rows = [grand, parent, c1, c2];
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -560,7 +560,7 @@ describe('useTreeMenuLazyStore', () => {
       table.rows = [parent, child];
       table.writes['mutations'].mockRejectedValueOnce(new Error('事务回滚'));
 
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.deleteMenu(parent);
       });
@@ -591,7 +591,7 @@ describe('useTreeMenuLazyStore', () => {
       const [p, q] = [makeMenu('p', null, 'a0'), makeMenu('q', null, 'a1')];
       (q as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [p, q, makeMenu('qc', 'q', 'a0')];
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       const gate = holdNextSave();
 
       let adding: Promise<boolean> = Promise.resolve(false);
@@ -614,7 +614,7 @@ describe('useTreeMenuLazyStore', () => {
       const p = makeMenu('p', null, 'a0');
       (p as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [p, makeMenu('c1', 'p', 'a0')];
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       const gate = holdNextSave();
 
       let adding: Promise<boolean> = Promise.resolve(false);
@@ -655,7 +655,7 @@ describe('useTreeMenuLazyStore', () => {
       (p as { hasChildren?: boolean }).hasChildren = true;
       (c as { hasChildren?: boolean }).hasChildren = true;
       table.rows = [p, c, makeMenu('g', 'c', 'a0')];
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       await act(async () => {
         await result.current.toggleExpand(p.id);
       });
@@ -681,7 +681,7 @@ describe('useTreeMenuLazyStore', () => {
     it('展开全部之后批量添加：全量订阅保留，之后的写入继续回流', async () => {
       table.rows = [makeMenu('a', null, 'a0'), makeMenu('b', 'a', 'a0')];
       const all$ = liveAllQuery();
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       act(() => result.current.expandAll());
 
       await act(async () => {
@@ -699,7 +699,7 @@ describe('useTreeMenuLazyStore', () => {
       const all$ = liveAllQuery();
       let finishSave: () => void = () => undefined;
       table.writes['saveMany'].mockImplementationOnce(() => new Promise<void>(resolve => (finishSave = resolve)));
-      const { result, unmount } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result, unmount } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
       act(() => result.current.expandAll());
 
       let adding: Promise<unknown> = Promise.resolve();
@@ -720,7 +720,7 @@ describe('useTreeMenuLazyStore', () => {
     it('deleteAllMenus 失败：写入「删除全部失败」，不抛出', async () => {
       table.rows = [makeMenu('a', null, 'a0')];
       table.writes['removeMany'].mockRejectedValueOnce(new Error('被外键拦下'));
-      const { result } = renderHook(() => useTreeMenuLazyStore(rxdb, menuLargeTreeSource));
+      const { result } = renderHook(() => useTreeMenuLazyStore(rx, menuLargeTreeSource));
 
       await act(async () => {
         await result.current.deleteAllMenus();

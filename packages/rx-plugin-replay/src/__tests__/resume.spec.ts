@@ -7,7 +7,7 @@
  * `sessionStorage` 里一份暂存。写暂存的那一半另在同一纪元里断言。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { eventWithTime } from '@rrweb/types';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,7 +15,7 @@ import path from 'node:path';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseReplayMarker, REPLAY_MARKER_TAGS } from '../markers.js';
-import { rxDBPluginReplay } from '../plugin.js';
+import { aiaoRxPluginReplay } from '../plugin.js';
 import { replayStashKey, type ReplayStash } from '../resume.js';
 import { ReplayStore, type ReplayStoredSession } from '../store.js';
 import type { ReplayState } from '../types.js';
@@ -33,7 +33,7 @@ vi.mock('rrweb', () => ({
 const FLUSH = { intervalMs: 60_000, maxEvents: 1_000 };
 const LIMITS = { sessionBytes: 1024 * 1024, storeBytes: 4 * 1024 * 1024 };
 
-let app: RxDB | undefined;
+let app: AiaoRx | undefined;
 let dataDir: string;
 
 beforeEach(async () => {
@@ -72,20 +72,20 @@ const inspect = (sessionId: string): Promise<{ session: ReplayStoredSession | nu
 
 const connectApp = async (factory = createPersistentRecordingDbFactory(dataDir).factory, limits = LIMITS) => {
   app = createAppDb();
-  app.use(rxDBPluginReplay, { createRecordingDb: factory, flush: FLUSH, limits });
+  app.use(aiaoRxPluginReplay, { createRecordingDb: factory, flush: FLUSH, limits });
   await app.connect('pglite');
   return app;
 };
 
-const stateOf = (db: RxDB, kind: ReplayState['kind']) =>
+const stateOf = (db: AiaoRx, kind: ReplayState['kind']) =>
   firstValueFrom(db.replay.state$.pipe(filter(state => state.kind === kind)));
 
-const stashKey = (db: RxDB): string => replayStashKey(db.config.dbName);
+const stashKey = (db: AiaoRx): string => replayStashKey(db.config.dbName);
 
 /** 摆一份上一页的暂存。键名取决于应用库名，所以先建库、后摆暂存、再 `connect()`。 */
 const prepareApp = (storage: MemoryStorage, stash: unknown, limits = LIMITS) => {
   app = createAppDb();
-  app.use(rxDBPluginReplay, {
+  app.use(aiaoRxPluginReplay, {
     createRecordingDb: createPersistentRecordingDbFactory(dataDir).factory,
     flush: FLUSH,
     limits
@@ -196,7 +196,7 @@ describe('安装时认领暂存', () => {
     const page = stubPage();
     app = createAppDb();
     const { factory, created } = createRecordingDbFactory();
-    app.use(rxDBPluginReplay, { createRecordingDb: factory, flush: FLUSH });
+    app.use(aiaoRxPluginReplay, { createRecordingDb: factory, flush: FLUSH });
     page.storage.setItem(stashKey(app), JSON.stringify({ v: 1, sessionId: 's9' }));
 
     await app.connect('pglite');
@@ -252,7 +252,7 @@ describe('安装时认领暂存', () => {
     await db.connect('pglite');
 
     await expect(db.replay.start()).rejects.toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'already_recording' })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'already_recording' })
     );
     expect(await firstValueFrom(db.replay.state$)).toEqual({ kind: 'recording', sessionId });
   });

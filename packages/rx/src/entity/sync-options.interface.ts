@@ -48,7 +48,7 @@ export enum SyncType {
    * 靠 `limit` 收窄会造成拉取放大（用 `find` 的 `onSyncStats.remoteCount` 观测）。
    *
    * 两侧适配器需具备 QueryCache 能力（本地 `getMetadataByIds` / `upsertMany` / `deleteByIds`，
-   * 远端 `fetchMetadata` / `findByIds`）；缺失时构造仓储即抛 `RxDBQueryCacheCapabilityError`。
+   * 远端 `fetchMetadata` / `findByIds`）；缺失时构造仓储即抛 `AiaoRxQueryCacheCapabilityError`。
    */
   QueryCache = 'QueryCache',
 

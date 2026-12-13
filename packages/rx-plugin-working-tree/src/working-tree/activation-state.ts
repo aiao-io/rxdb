@@ -22,7 +22,7 @@
  */
 
 import type { EntityManager, TransactionExecutor, WorktreeTableSet } from '@aiao/rx';
-import { getEntityMetadata, RxDBError, sqlStringLiteral } from '@aiao/rx';
+import { AiaoRxError, getEntityMetadata, sqlStringLiteral } from '@aiao/rx';
 import { createColumnOf } from '../entity-column.js';
 import {
   WORKING_TREE_ACTIVATION_STATE_ID,
@@ -113,7 +113,7 @@ export function createWorkingTreeActivationRow(
  *
  * @param executor - 当前事务执行器
  * @returns 激活态视图
- * @throws {@link RxDBError} 激活态行缺失时
+ * @throws {@link AiaoRxError} 激活态行缺失时
  *
  * @remarks
  * 按**常量主键**过滤，不取 `find()` 的第一条：单行表上「第一行」永远正确，要到某次
@@ -135,7 +135,7 @@ export const readWorkingTreeActivationState = async (
       })
     )[0];
   const global = await rowOf(WORKING_TREE_ACTIVATION_STATE_ID);
-  if (!global) throw new RxDBError(MISSING_ACTIVATION_ROW);
+  if (!global) throw new AiaoRxError(MISSING_ACTIVATION_ROW);
   const { tableSet } = executor;
   if (tableSet.isMain) {
     return { activationRevision: global.activationRevision, branchGenerationSeq: global.branchGenerationSeq };
@@ -143,7 +143,7 @@ export const readWorkingTreeActivationState = async (
   const own = await rowOf(activationStateIdOf(tableSet));
   // 这套表的行缺失只有一种来由：检出位是 B2.2 之前的开发构建开的（那时只有一行）。不补行：
   // 补一个 0 出来，同一个检出位上先前签出的凭据就可能对上一个凭空编出来的号
-  if (!own) throw new RxDBError(`可写检出位（表集 ${tableSet.suffix}）的激活态行缺失：删掉这个检出位再开一个`);
+  if (!own) throw new AiaoRxError(`可写检出位（表集 ${tableSet.suffix}）的激活态行缺失：删掉这个检出位再开一个`);
   return { activationRevision: own.activationRevision, branchGenerationSeq: global.branchGenerationSeq };
 };
 
@@ -205,7 +205,7 @@ const buildBranchGenerationRead = (tableRef: string): string => {
  *
  * @param rows - {@link buildBranchGenerationRead} 的返回行
  * @returns 本次发放到的代际号
- * @throws {@link RxDBError} 行数不是 1、或那一格不是整数时
+ * @throws {@link AiaoRxError} 行数不是 1、或那一格不是整数时
  *
  * @remarks
  * 形状不对就抛，不挑一个能用的出来：这一格要么是库刚发放的号，要么什么都不是。
@@ -213,9 +213,9 @@ const buildBranchGenerationRead = (tableRef: string): string => {
  * `CommitBranchRef.generation` 落库，而代际是**不可变**列，落错之后没有第二次机会。
  */
 const readSingleGeneration = (rows: readonly unknown[][]): number => {
-  if (rows.length !== 1) throw new RxDBError(generationReadbackMessage(`读回 ${rows.length} 行`));
+  if (rows.length !== 1) throw new AiaoRxError(generationReadbackMessage(`读回 ${rows.length} 行`));
   const [[value]] = rows;
-  if (!Number.isInteger(value)) throw new RxDBError(generationReadbackMessage(`读回的值是 ${String(value)}`));
+  if (!Number.isInteger(value)) throw new AiaoRxError(generationReadbackMessage(`读回的值是 ${String(value)}`));
   return value as number;
 };
 
@@ -247,7 +247,7 @@ const allocationMissMessage = (rowsAffected: number): string =>
  *
  * @param executor - **调用方那个写事务**的执行器；发放与新分支落库必须同属一个事务
  * @returns 本次发放的代际号，首次发放为 1
- * @throws {@link RxDBError} 单例行不存在、或不止一行（`rowsAffected !== 1`）时
+ * @throws {@link AiaoRxError} 单例行不存在、或不止一行（`rowsAffected !== 1`）时
  *
  * @remarks
  * **加法在库里做，不在 JS 里做**（见 {@link buildBranchGenerationAdvance}）。这里曾经是一次
@@ -274,7 +274,7 @@ const allocationMissMessage = (rowsAffected: number): string =>
 export const allocateBranchGeneration = async (executor: TransactionExecutor): Promise<number> => {
   const tableRef = executor.tableRef(WorkingTreeActivationState);
   const { rowsAffected } = await executor.query(buildBranchGenerationAdvance(tableRef));
-  if (rowsAffected !== 1) throw new RxDBError(allocationMissMessage(rowsAffected));
+  if (rowsAffected !== 1) throw new AiaoRxError(allocationMissMessage(rowsAffected));
   const { rows } = await executor.query(buildBranchGenerationRead(tableRef));
   return readSingleGeneration(rows);
 };

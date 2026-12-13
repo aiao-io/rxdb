@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, nextTick } from 'vue';
 import RemoteCachePage from './RemoteCachePage.vue';
 
-const holder = vi.hoisted(() => ({ rxdb: null as unknown }));
+const holder = vi.hoisted(() => ({ rx: null as unknown }));
 
-vi.mock('@aiao/rx-vue', () => ({ useRxDB: () => holder.rxdb }));
+vi.mock('@aiao/rx-vue', () => ({ useAiaoRx: () => holder.rx }));
 // 本 spec 只关心预览地址的生命周期，不关心文案；恒等 t 免去挂载时的 I18n provider。
 vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
@@ -69,7 +69,7 @@ describe('RemoteCachePage 预览地址的生命周期', () => {
 
   beforeEach(() => {
     fake = createStorage();
-    holder.rxdb = { storage: fake.storage };
+    holder.rx = { storage: fake.storage };
   });
 
   it('列表还没返回就离开页面：之后不再分配预览地址', async () => {

@@ -1,5 +1,5 @@
 import type { ModelOp, ModelSnapshot } from '@aiao-model-design/model-ops';
-import { RxDB, type UUID } from '@aiao/rx';
+import { AiaoRx, type UUID } from '@aiao/rx';
 import { inject, Injectable } from '@angular/core';
 import type { ChatSessionPersistedState } from '@trigger.dev/sdk/chat';
 import type { UIMessage } from 'ai';
@@ -52,7 +52,7 @@ function toRecord(row: AgentConversation): ConversationRecord {
  */
 @Injectable()
 export class AgentConversationRepository {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
 
   async list(modelDesignId: string): Promise<ConversationRecord[]> {
     const where = {
@@ -64,7 +64,7 @@ export class AgentConversationRepository {
   }
 
   async create(modelDesignId: string, name: string): Promise<ConversationRecord> {
-    const row = this.#rxdb.entityManager.instantiate(AgentConversation, {
+    const row = this.#rx.entityManager.instantiate(AgentConversation, {
       name,
       modelDesignId,
       transcript: { messages: [] },
@@ -106,7 +106,7 @@ export class AgentConversationRepository {
   }
 
   async saveBranch(record: AiBranchRecord): Promise<void> {
-    const row = this.#rxdb.entityManager.instantiate(AgentBranch, {
+    const row = this.#rx.entityManager.instantiate(AgentBranch, {
       ...record,
       forkBase: record.forkBase as unknown as Record<string, unknown>
     });
@@ -127,16 +127,16 @@ export class AgentConversationRepository {
   }
 }
 
-/** 读模型快照、写智能体操作，绑定当前 RxDB 实例。 */
+/** 读模型快照、写智能体操作，绑定当前 AiaoRx 实例。 */
 @Injectable()
 export class AgentModelStore {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
 
   snapshot(modelDesignId: string): Promise<ModelSnapshot> {
     return loadModelSnapshot(modelDesignId);
   }
 
   write(modelDesignId: string, ops: readonly ModelOp[]): Promise<void> {
-    return writeModelOps(this.#rxdb, modelDesignId, ops);
+    return writeModelOps(this.#rx, modelDesignId, ops);
   }
 }

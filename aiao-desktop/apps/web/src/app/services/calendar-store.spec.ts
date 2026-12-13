@@ -231,9 +231,9 @@ describe('日历的初始数据', () => {
         })
       })
     };
-    const rxdb = { entityManager: { instantiate: (_type: unknown, data: object) => ({ ...data }) } };
+    const rx = { entityManager: { instantiate: (_type: unknown, data: object) => ({ ...data }) } };
 
-    await CALENDAR_SEED.run(executor as never, rxdb as never);
+    await CALENDAR_SEED.run(executor as never, rx as never);
     expect(CALENDAR_SEED).toMatchObject({ domain: 'calendar', version: 1 });
     const lists = created.filter(item => item.type === CalendarListRow);
     const events = created.filter(item => item.type === CalendarEventRow);

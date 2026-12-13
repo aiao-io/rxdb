@@ -1,15 +1,15 @@
-import type { RxDB, RxDBBackupManifest, RxDBBackupTrailer, RxDBRestoreResult } from '@aiao/rx';
+import type { AiaoRx, AiaoRxBackupManifest, AiaoRxBackupTrailer, AiaoRxRestoreResult } from '@aiao/rx';
 import {
-  assertRxDBBackupCompatible,
-  assertRxDBRestoreIdentity,
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupError,
+  assertAiaoRxBackupCompatible,
+  assertAiaoRxRestoreIdentity,
   classifyBackupIoError,
-  hasRxDBBackupWebLocks,
-  isRxDBBackupError,
-  RxDBBackupArchiveReader,
-  RxDBBackupError,
-  tryAcquireRxDBBackupLock,
-  type RxDBBackupEntryHeader,
-  type RxDBBackupHeldLock
+  hasAiaoRxBackupWebLocks,
+  isAiaoRxBackupError,
+  tryAcquireAiaoRxBackupLock,
+  type AiaoRxBackupEntryHeader,
+  type AiaoRxBackupHeldLock
 } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { releaseComlinkProxy } from '../create_sqlite_client.js';
@@ -51,7 +51,7 @@ import { listSqliteObjects, matchesSqliteBlankDatabase } from './sqlite-blank-da
 /** 恢复一次需要的全部上下文，由 adapter 提供。 */
 export interface SqliteRestoreInput {
   /** 目标实例：会被 `init()`，但必须尚未连接。 */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly adapterName: string;
   readonly storage: SqliteSupportedBackupStorage;
   /** 按 adapter 当前配置打开目标库的一个新连接。 */
@@ -62,7 +62,7 @@ export interface SqliteRestoreInput {
 
 /** {@link restoreSqliteDatabase} 的结果。 */
 export interface SqliteRestoreOutcome {
-  readonly result: RxDBRestoreResult;
+  readonly result: AiaoRxRestoreResult;
   /** 内存目标恢复出来的连接（变更事件已恢复采集），由 adapter 接管；持久化目标为空。 */
   readonly client?: SqliteClientLike;
 }
@@ -73,18 +73,22 @@ const MARKER = quote_sql_identifier(SQLITE_RESTORE_MARKER_TABLE);
 /** 抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let decoder: TextDecoder | undefined;
 
-const corrupt = (message: string, field: string, expected?: unknown, actual?: unknown): RxDBBackupError =>
-  new RxDBBackupError('corrupt_archive', message, { details: { field, expected, actual } });
+const corrupt = (message: string, field: string, expected?: unknown, actual?: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError('corrupt_archive', message, { details: { field, expected, actual } });
 
 const throwIfAborted = (signal: AbortSignal | undefined): void => {
-  if (signal?.aborted) throw new RxDBBackupError('aborted', 'SQLite restore was aborted', { cause: signal.reason });
+  if (signal?.aborted) throw new AiaoRxBackupError('aborted', 'SQLite restore was aborted', { cause: signal.reason });
 };
 
 const requireWebLocks = (operation: string): void => {
-  if (hasRxDBBackupWebLocks()) return;
-  throw new RxDBBackupError('unsupported_combination', `SQLite ${operation} to persistent storage requires Web Locks`, {
-    details: { field: 'navigator.locks' }
-  });
+  if (hasAiaoRxBackupWebLocks()) return;
+  throw new AiaoRxBackupError(
+    'unsupported_combination',
+    `SQLite ${operation} to persistent storage requires Web Locks`,
+    {
+      details: { field: 'navigator.locks' }
+    }
+  );
 };
 
 /**
@@ -93,17 +97,17 @@ const requireWebLocks = (operation: string): void => {
  * @remarks
  * `connected$` 是 BehaviorSubject 派生流，订阅时同步给出当前值。
  */
-const assertTargetDisconnected = async (rxdb: RxDB): Promise<void> => {
-  if (!(await firstValueFrom(rxdb.connected$))) return;
-  throw new RxDBBackupError('target_busy', `AiaoRX "${rxdb.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rxdb.config.dbName }
+const assertTargetDisconnected = async (rx: AiaoRx): Promise<void> => {
+  if (!(await firstValueFrom(rx.connected$))) return;
+  throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
+    details: { field: 'rxdb', actual: rx.config.dbName }
   });
 };
 
-const acquireExclusive = async (storageKey: string): Promise<RxDBBackupHeldLock> => {
-  const lock = await tryAcquireRxDBBackupLock(sqliteStorageLockName(storageKey), 'exclusive');
+const acquireExclusive = async (storageKey: string): Promise<AiaoRxBackupHeldLock> => {
+  const lock = await tryAcquireAiaoRxBackupLock(sqliteStorageLockName(storageKey), 'exclusive');
   if (lock) return lock;
-  throw new RxDBBackupError('target_busy', `SQLite storage "${storageKey}" is in use`, {
+  throw new AiaoRxBackupError('target_busy', `SQLite storage "${storageKey}" is in use`, {
     details: { field: 'storage', actual: storageKey }
   });
 };
@@ -130,8 +134,8 @@ const disconnectQuietly = async (client: SqliteClientLike): Promise<void> => {
   releaseComlinkProxy(client);
 };
 
-const notEmpty = (storage: SqliteSupportedBackupStorage): RxDBBackupError =>
-  new RxDBBackupError('target_not_empty', `SQLite storage "${storage.label}" already contains a database`, {
+const notEmpty = (storage: SqliteSupportedBackupStorage): AiaoRxBackupError =>
+  new AiaoRxBackupError('target_not_empty', `SQLite storage "${storage.label}" already contains a database`, {
     details: { field: 'storage', actual: storage.label }
   });
 
@@ -149,7 +153,7 @@ const assertTargetEmpty = async (
 ): Promise<void> => {
   const objects = await listSqliteObjects(client);
   if (objects.includes(`table:${SQLITE_RESTORE_MARKER_TABLE}`)) {
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'restore_incomplete',
       `A previous restore into "${storage.label}" did not finish; call cleanupIncompleteRestore()`,
       { details: { field: 'storage', actual: storage.label } }
@@ -158,8 +162,8 @@ const assertTargetEmpty = async (
   if (!(await matchesSqliteBlankDatabase(client, blank))) throw notEmpty(storage);
 };
 
-const unsupportedClient = (adapterName: string, field: string): RxDBBackupError =>
-  new RxDBBackupError('unsupported_combination', `SQLite client of "${adapterName}" cannot restore`, {
+const unsupportedClient = (adapterName: string, field: string): AiaoRxBackupError =>
+  new AiaoRxBackupError('unsupported_combination', `SQLite client of "${adapterName}" cannot restore`, {
     details: { field }
   });
 
@@ -214,14 +218,14 @@ const openTarget = async (input: SqliteRestoreInput): Promise<SqliteClientLike> 
 
 /** 读下一个条目头；归档已结束时为 `null`，结束标记挂在 `trailer` 上。 */
 const nextEntry = async (
-  reader: RxDBBackupArchiveReader
-): Promise<{ header: RxDBBackupEntryHeader } | { trailer: RxDBBackupTrailer }> => {
+  reader: AiaoRxBackupArchiveReader
+): Promise<{ header: AiaoRxBackupEntryHeader } | { trailer: AiaoRxBackupTrailer }> => {
   const item = await reader.next();
   if (item.type === 'data') throw corrupt('Backup archive data frame outside an entry', 'frame');
   return item.type === 'entry' ? { header: item.header } : { trailer: item.trailer };
 };
 
-const readEntryText = async (reader: RxDBBackupArchiveReader, header: RxDBBackupEntryHeader): Promise<string> => {
+const readEntryText = async (reader: AiaoRxBackupArchiveReader, header: AiaoRxBackupEntryHeader): Promise<string> => {
   if (header.kind !== 'file' || header.size > SQLITE_BACKUP_MAX_ENTRY_BYTES) {
     throw corrupt(
       `Backup entry "${header.path}" is not a SQLite archive file`,
@@ -240,11 +244,11 @@ const readEntryText = async (reader: RxDBBackupArchiveReader, header: RxDBBackup
   try {
     return (decoder ??= new TextDecoder('utf-8', { fatal: true })).decode(data);
   } catch (error) {
-    throw new RxDBBackupError('corrupt_archive', `Backup entry "${header.path}" is not UTF-8`, { cause: error });
+    throw new AiaoRxBackupError('corrupt_archive', `Backup entry "${header.path}" is not UTF-8`, { cause: error });
   }
 };
 
-const readJsonEntry = async (reader: RxDBBackupArchiveReader, path: string): Promise<unknown> => {
+const readJsonEntry = async (reader: AiaoRxBackupArchiveReader, path: string): Promise<unknown> => {
   const next = await nextEntry(reader);
   if (!('header' in next) || next.header.path !== path) {
     throw corrupt(`Backup archive is missing "${path}"`, 'path', path, 'header' in next ? next.header.path : null);
@@ -253,17 +257,17 @@ const readJsonEntry = async (reader: RxDBBackupArchiveReader, path: string): Pro
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new RxDBBackupError('corrupt_archive', `Backup entry "${path}" is not JSON`, { cause: error });
+    throw new AiaoRxBackupError('corrupt_archive', `Backup entry "${path}" is not JSON`, { cause: error });
   }
 };
 
 /** 归档结构用到的虚表模块必须恰好是 manifest 声明的那些：兼容性判定只看 manifest。 */
-const assertArchiveModules = (schema: SqliteBackupSchema, manifest: RxDBBackupManifest): void => {
+const assertArchiveModules = (schema: SqliteBackupSchema, manifest: AiaoRxBackupManifest): void => {
   let modules: string[];
   try {
     modules = sqliteArchiveExtensions(schema);
   } catch (error) {
-    throw new RxDBBackupError('corrupt_archive', 'Backup schema contains an unreadable virtual table', {
+    throw new AiaoRxBackupError('corrupt_archive', 'Backup schema contains an unreadable virtual table', {
       cause: error
     });
   }
@@ -275,9 +279,9 @@ const assertArchiveModules = (schema: SqliteBackupSchema, manifest: RxDBBackupMa
 
 interface RestoreSession {
   /** 恢复目标的实例：提交之前按它声明的身份核对恢复出来的库（US-040）。 */
-  readonly target: RxDB;
-  readonly reader: RxDBBackupArchiveReader;
-  readonly manifest: RxDBBackupManifest;
+  readonly target: AiaoRx;
+  readonly reader: AiaoRxBackupArchiveReader;
+  readonly manifest: AiaoRxBackupManifest;
   readonly schema: SqliteBackupSchema;
   readonly signal: AbortSignal | undefined;
 }
@@ -296,17 +300,17 @@ const openSession = async (
   options: SqliteRestoreOptions
 ): Promise<RestoreSession> => {
   const { signal, sourceAdapterName } = options;
-  const expected = await sqliteTargetCompatibility(input.rxdb, input.adapterName, client);
+  const expected = await sqliteTargetCompatibility(input.rx, input.adapterName, client);
   throwIfAborted(signal);
-  const reader = new RxDBBackupArchiveReader(source, signal);
+  const reader = new AiaoRxBackupArchiveReader(source, signal);
   const manifest = await reader.readManifest();
   const compatibility =
     sourceAdapterName === manifest.adapter.name ? { ...expected, adapterName: sourceAdapterName } : expected;
-  assertRxDBBackupCompatible(manifest, compatibility);
+  assertAiaoRxBackupCompatible(manifest, compatibility);
   const schema = parseSqliteBackupSchema(await readJsonEntry(reader, SQLITE_BACKUP_SCHEMA_ENTRY));
   assertArchiveModules(schema, manifest);
   if (!input.shadowTablesWritable) assertNoSqliteShadowTables(schema, input.adapterName);
-  return { target: input.rxdb, reader, manifest, schema, signal };
+  return { target: input.rx, reader, manifest, schema, signal };
 };
 
 // ─── 写入目标 ────────────────────────────────────────────────────────────────
@@ -332,7 +336,7 @@ const createTables = async (client: SqliteClientLike, schema: SqliteBackupSchema
     const actual = await readSqliteDumpColumns(client, table.name);
     if (actual.join('\n') === table.columns.join('\n')) continue;
     const code = table.kind === 'shadow' ? 'incompatible_archive' : 'corrupt_archive';
-    throw new RxDBBackupError(code, `Restored table "${table.name}" has a different column layout`, {
+    throw new AiaoRxBackupError(code, `Restored table "${table.name}" has a different column layout`, {
       details: { field: `columns.${table.name}`, expected: table.columns, actual }
     });
   }
@@ -353,7 +357,7 @@ const insertRows = async (
   session: RestoreSession,
   schema: SqliteBackupSchema,
   rows: number[]
-): Promise<RxDBBackupEntryHeader> => {
+): Promise<AiaoRxBackupEntryHeader> => {
   let last = { table: -1, seq: -1 };
   for (;;) {
     throwIfAborted(session.signal);
@@ -414,10 +418,10 @@ const writeSequencesAndHeader = async (client: SqliteClientLike, schema: SqliteB
 
 const readSummary = async (
   session: RestoreSession,
-  header: RxDBBackupEntryHeader,
+  header: AiaoRxBackupEntryHeader,
   schema: SqliteBackupSchema,
   rows: readonly number[]
-): Promise<RxDBBackupTrailer> => {
+): Promise<AiaoRxBackupTrailer> => {
   if (header.path !== SQLITE_BACKUP_SUMMARY_ENTRY) {
     throw corrupt('Backup archive contains an unexpected entry', 'path', SQLITE_BACKUP_SUMMARY_ENTRY, header.path);
   }
@@ -425,8 +429,8 @@ const readSummary = async (
   try {
     parsed = JSON.parse(await readEntryText(session.reader, header));
   } catch (error) {
-    if (isRxDBBackupError(error)) throw error;
-    throw new RxDBBackupError('corrupt_archive', 'Backup summary is not JSON', { cause: error });
+    if (isAiaoRxBackupError(error)) throw error;
+    throw new AiaoRxBackupError('corrupt_archive', 'Backup summary is not JSON', { cause: error });
   }
   const summary = parseSqliteBackupSummary(parsed, schema.tables.length);
   if (summary.rows.join(',') !== rows.join(','))
@@ -443,11 +447,11 @@ const readSummary = async (
  * 恢复出来的库绑定的身份必须与目标实例声明的一致（US-040）：别人的备份不进当前身份的库。
  * 迁移表只有几行，整表读出交给核心判定，水位行的格式只在核心里。
  */
-const assertIdentity = async (client: SqliteClientLike, target: RxDB): Promise<void> => {
-  assertRxDBRestoreIdentity(target, await readSqliteMigrationNames(client, 'corrupt_archive'));
+const assertIdentity = async (client: SqliteClientLike, target: AiaoRx): Promise<void> => {
+  assertAiaoRxRestoreIdentity(target, await readSqliteMigrationNames(client, 'corrupt_archive'));
 };
 
-const assertVersions = async (client: SqliteClientLike, manifest: RxDBBackupManifest): Promise<void> => {
+const assertVersions = async (client: SqliteClientLike, manifest: AiaoRxBackupManifest): Promise<void> => {
   const state = await readSqliteSystemVersionState(client, 'corrupt_archive');
   if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
     throw corrupt(
@@ -546,7 +550,7 @@ const writeTarget = async (
   client: SqliteClientLike,
   session: RestoreSession,
   options: SqliteRestoreOptions
-): Promise<RxDBBackupTrailer> => {
+): Promise<AiaoRxBackupTrailer> => {
   const { schema } = session;
   // 目标此刻恰好是引擎新建的空库；引擎自建的对象由归档里的那一份整体取代
   await dropUserObjects(client, [SQLITE_RESTORE_MARKER_TABLE]);
@@ -584,7 +588,7 @@ const commitTarget = async (
   client: SqliteClientLike,
   session: RestoreSession,
   options: SqliteRestoreOptions
-): Promise<RxDBBackupTrailer> => {
+): Promise<AiaoRxBackupTrailer> => {
   await beginRestoreTransaction(client);
   try {
     const trailer = await writeTarget(client, session, options);
@@ -597,7 +601,7 @@ const commitTarget = async (
   }
 };
 
-const resultOf = (trailer: RxDBBackupTrailer, manifest: RxDBBackupManifest): RxDBRestoreResult => ({
+const resultOf = (trailer: AiaoRxBackupTrailer, manifest: AiaoRxBackupManifest): AiaoRxRestoreResult => ({
   ...trailer,
   manifest,
   scope: manifest.scope
@@ -657,7 +661,7 @@ const discardTarget = async (client: SqliteClientLike, cause: unknown): Promise<
   try {
     await wipeTarget(client);
   } catch (cleanupError) {
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'cleanup_pending',
       'SQLite restore failed and its partial data could not be removed; call cleanupIncompleteRestore()',
       { cause: new AggregateError([cause, cleanupError], 'Restore and cleanup both failed') }
@@ -669,8 +673,8 @@ const discardTarget = async (client: SqliteClientLike, cause: unknown): Promise<
 };
 
 /** 数据与标记都已提交，只是连接没关掉：调用方该重连使用，而不是再恢复一遍（目标已不空）。 */
-const closeFailed = (error: unknown): RxDBBackupError =>
-  new RxDBBackupError(
+const closeFailed = (error: unknown): AiaoRxBackupError =>
+  new AiaoRxBackupError(
     classifyBackupIoError(error, 'close').code,
     'The SQLite database was fully restored and verified; only closing its connection failed. ' +
       'Reconnect to use it instead of restoring again',
@@ -685,9 +689,9 @@ const restorePersistentLocked = async (
   source: ReadableStreamDefaultReader<Uint8Array>,
   input: SqliteRestoreInput,
   options: SqliteRestoreOptions
-): Promise<RxDBRestoreResult> => {
+): Promise<AiaoRxRestoreResult> => {
   const client = await openTarget(input);
-  let result: RxDBRestoreResult;
+  let result: AiaoRxRestoreResult;
   try {
     const session = await openSession(source, input, client, options);
     await archiveSql(client, `CREATE TABLE ${MARKER} (started_at TEXT NOT NULL)`);
@@ -745,7 +749,7 @@ const restoreToPersistent = async (
  * @param input - adapter 上下文
  * @param options - 取消信号与阶段回调
  * @returns 结束标记、manifest，以及内存目标的连接
- * @throws RxDBBackupError 见 {@link RxDBBackupErrorCode}；`cleanup_pending` 表示失败后连清理也没做完
+ * @throws AiaoRxBackupError 见 {@link AiaoRxBackupErrorCode}；`cleanup_pending` 表示失败后连清理也没做完
  */
 export const restoreSqliteDatabase = async (
   source: ReadableStream<Uint8Array>,
@@ -755,7 +759,7 @@ export const restoreSqliteDatabase = async (
   const sourceReader = source.getReader();
   try {
     throwIfAborted(options.signal);
-    await assertTargetDisconnected(input.rxdb);
+    await assertTargetDisconnected(input.rx);
     const outcome =
       input.storage.kind === 'memory' ?
         await restoreToMemory(sourceReader, input, options)
@@ -769,10 +773,10 @@ export const restoreSqliteDatabase = async (
 };
 
 /** 存储层的失败（含打不开目标）都意味着残留还在，统一报 `cleanup_pending`；其余已分类的错误原样抛。 */
-const cleanupFailed = (storageKey: string, error: unknown): RxDBBackupError =>
-  isRxDBBackupError(error) && error.code !== 'io_error' && error.code !== 'storage_full' ?
+const cleanupFailed = (storageKey: string, error: unknown): AiaoRxBackupError =>
+  isAiaoRxBackupError(error) && error.code !== 'io_error' && error.code !== 'storage_full' ?
     error
-  : new RxDBBackupError('cleanup_pending', `Failed to clean up the incomplete restore of "${storageKey}"`, {
+  : new AiaoRxBackupError('cleanup_pending', `Failed to clean up the incomplete restore of "${storageKey}"`, {
       cause: error
     });
 
@@ -800,7 +804,7 @@ const cleanupLocked = async (input: SqliteRestoreInput, storageKey: string): Pro
  *
  * @param input - adapter 上下文
  * @returns 确实清理了残留时为 `true`
- * @throws RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
+ * @throws AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
  */
 export const cleanupIncompleteSqliteRestore = async (input: SqliteRestoreInput): Promise<boolean> => {
   if (input.storage.kind === 'memory') return false;

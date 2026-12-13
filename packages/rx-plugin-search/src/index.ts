@@ -1,5 +1,5 @@
 /**
- * rx-plugin-search - RxDB 全局搜索插件
+ * rx-plugin-search - AiaoRx 全局搜索插件
  *
  * 为标注 `searchable: true` 字段的 collection 提供响应式全文检索。
  *
@@ -49,7 +49,7 @@ export { createSearchHandle } from './core/search-handle.js';
 export type { CreateSearchHandleOptions, PerformSearch, SearchPage } from './core/search-handle.js';
 export { createSearchState } from './core/search-state.js';
 export type { SearchStateMachine, SearchStateSnapshot } from './core/search-state.js';
-export { RxDBPluginSearch, rxDBPluginSearch } from './plugin.js';
+export { AiaoRxPluginSearch, aiaoRxPluginSearch } from './plugin.js';
 export {
   SearchBackendCapabilityError,
   SearchEncryptedFieldError,

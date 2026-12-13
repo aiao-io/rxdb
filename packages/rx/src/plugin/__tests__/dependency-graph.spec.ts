@@ -2,13 +2,13 @@
  * 插件依赖图的纯函数层（US-015 阶段 B：AC#14 歧义裁决、AC#16 环检测、AC#13 拓扑序）。
  *
  * 为什么单独测这一层：环检测与歧义裁决发生在**安装规划阶段**——`reconcile()` 之前、
- * 任何 `install()` 之前。经 `RxDB` 测只能看到「抛了」，看不到「抛的时候图算到哪一步」；
+ * 任何 `install()` 之前。经 `AiaoRx` 测只能看到「抛了」，看不到「抛的时候图算到哪一步」；
  * 而「无 `plugin:*` 声明时拓扑序必须逐项等于插入序」这条 US-014 回归底线，
  * 更是只有把排序函数单独摆出来才钉得住。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../../RxDBError.js';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../../rx-plugin.js';
+import { AiaoRxPluginAmbiguousDependencyError, AiaoRxPluginDependencyCycleError } from '../../AiaoRxError.js';
+import type { AiaoRxPluginDependency, IAiaoRxPlugin } from '../../rx-plugin.js';
 import {
   assertPluginDependencyGraph,
   resolveUniqueProvider,
@@ -16,12 +16,12 @@ import {
   type PluginNameIndex
 } from '../dependency-graph.js';
 
-class GraphTestPlugin implements IRxDBPlugin {
+class GraphTestPlugin implements IAiaoRxPlugin {
   readonly lifecycle = 'scoped' as const;
   readonly name: Uncapitalize<string>;
-  readonly inject?: readonly RxDBPluginDependency[];
+  readonly inject?: readonly AiaoRxPluginDependency[];
 
-  constructor(name: Uncapitalize<string>, inject?: readonly RxDBPluginDependency[]) {
+  constructor(name: Uncapitalize<string>, inject?: readonly AiaoRxPluginDependency[]) {
     this.name = name;
     this.inject = inject;
   }
@@ -35,8 +35,8 @@ class GraphTestPlugin implements IRxDBPlugin {
 class RivalTestPlugin extends GraphTestPlugin {}
 
 /** 按插件的 `name` 建索引，语义与宿主 `#plugin_by_name` 一致（同名保留全部候选） */
-function indexOf(...plugins: readonly IRxDBPlugin[]): PluginNameIndex {
-  const index = new Map<string, IRxDBPlugin[]>();
+function indexOf(...plugins: readonly IAiaoRxPlugin[]): PluginNameIndex {
+  const index = new Map<string, IAiaoRxPlugin[]>();
   for (const plugin of plugins) {
     const bucket = index.get(plugin.name);
     if (bucket === undefined) index.set(plugin.name, [plugin]);
@@ -59,7 +59,7 @@ describe('resolveUniqueProvider —— 名字 → 唯一提供方', () => {
   it('两个同名候选时抛歧义错误，并列出全部候选（AC#14）', () => {
     const index = indexOf(new GraphTestPlugin('search'), new RivalTestPlugin('search'));
 
-    expect(() => resolveUniqueProvider(index, 'plugin:search')).toThrow(RxDBPluginAmbiguousDependencyError);
+    expect(() => resolveUniqueProvider(index, 'plugin:search')).toThrow(AiaoRxPluginAmbiguousDependencyError);
     try {
       resolveUniqueProvider(index, 'plugin:search');
     } catch (error) {
@@ -89,7 +89,9 @@ describe('assertPluginDependencyGraph —— 安装规划阶段的两道闸', ()
       new GraphTestPlugin('consumer', ['plugin:search'])
     ];
 
-    expect(() => assertPluginDependencyGraph(plugins, indexOf(...plugins))).toThrow(RxDBPluginAmbiguousDependencyError);
+    expect(() => assertPluginDependencyGraph(plugins, indexOf(...plugins))).toThrow(
+      AiaoRxPluginAmbiguousDependencyError
+    );
   });
 
   it('依赖不存在的插件 —— 不抛（AC#15 走等待 + 一次 warn，不是规划期错误）', () => {
@@ -118,7 +120,7 @@ describe('assertPluginDependencyGraph —— 安装规划阶段的两道闸', ()
   it('二元环 a ↔ b —— 抛环检测错误，信息给出完整环路径（AC#16）', () => {
     const plugins = [new GraphTestPlugin('a', ['plugin:b']), new GraphTestPlugin('b', ['plugin:a'])];
 
-    expect(() => assertPluginDependencyGraph(plugins, indexOf(...plugins))).toThrow(RxDBPluginDependencyCycleError);
+    expect(() => assertPluginDependencyGraph(plugins, indexOf(...plugins))).toThrow(AiaoRxPluginDependencyCycleError);
     try {
       assertPluginDependencyGraph(plugins, indexOf(...plugins));
     } catch (error) {

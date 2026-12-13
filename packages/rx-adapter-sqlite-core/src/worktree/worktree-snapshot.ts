@@ -17,7 +17,7 @@ import type {
   WorktreeSnapshotTable
 } from '@aiao/rx';
 import { getEntityMetadata } from '@aiao/rx';
-import { chunkBySqliteBindLimit, quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, chunkBySqliteBindLimit, quote_sql_identifier } from '../sqlite-core.utils.js';
 
 /** 页里的行：列名与按列排的原值。 */
 interface SqliteSnapshotRows {
@@ -61,7 +61,7 @@ export const readSnapshotPage = async (
 const sqliteRowsOf = (page: WorktreeSnapshotPage, metadata: EntityMetadata): SqliteSnapshotRows => {
   const rows = page.rows as Partial<SqliteSnapshotRows> | null;
   if (rows && Array.isArray(rows.columns) && Array.isArray(rows.values)) return rows as SqliteSnapshotRows;
-  throw new RxDBAdapterSqliteError(`${metadata.name} 的快照页不是 SQLite 系读出的形状：主库与快照库必须是同一种后端`);
+  throw new AiaoRxAdapterSqliteError(`${metadata.name} 的快照页不是 SQLite 系读出的形状：主库与快照库必须是同一种后端`);
 };
 
 /** 快照表每一列在页里的下标；页里缺快照表的列就是两边结构对不上。 */
@@ -73,7 +73,7 @@ const columnIndexesOf = (
   targetColumns.map(column => {
     const index = rows.columns.indexOf(column);
     if (index === -1) {
-      throw new RxDBAdapterSqliteError(`主库的 ${metadata.name} 表没有快照表的列 ${column}：两边的实体结构不一致`);
+      throw new AiaoRxAdapterSqliteError(`主库的 ${metadata.name} 表没有快照表的列 ${column}：两边的实体结构不一致`);
     }
     return index;
   });

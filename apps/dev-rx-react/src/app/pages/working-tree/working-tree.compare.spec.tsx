@@ -96,7 +96,7 @@ vi.mock('@aiao/rx-plugin-working-tree-react', () => ({
   })
 }));
 vi.mock('@aiao/rx-react', () => ({
-  useRxDB: () => harness.database,
+  useAiaoRx: () => harness.database,
   useFindAll: () => ({
     value: [
       { id: 'main', activated: true, activeKey: '*active*' },

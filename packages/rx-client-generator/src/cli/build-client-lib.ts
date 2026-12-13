@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB Client 生成库构建器
+ * @fileoverview AiaoRx Client 生成库构建器
  * 核心构建逻辑：分析实体文件、生成代码、写入输出目录
  *
  * @module rx-client-generator/cli/build-client-lib
@@ -16,9 +16,9 @@ import {
   writeFileSync
 } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import analyzeFile, { createAnalysisProject } from './analyze-file.js';
-import type { RxDBClientCLIentGeneratorOptions } from './cli.interface.js';
+import type { AiaoRxClientCLIentGeneratorOptions } from './cli.interface.js';
 import findFiles from './find-files.js';
 import { resolvePhysicalPath } from './out-dir.js';
 import { loadRepositoryGenerators, registerRepositoryGenerators } from './repository-generators.js';
@@ -187,7 +187,7 @@ const writeOutputs = (outDir: string, outputs: OutputFile[]): void => {
 };
 
 const buildOnce = async (
-  options: RxDBClientCLIentGeneratorOptions,
+  options: AiaoRxClientCLIentGeneratorOptions,
   // 默认值在调用时才求值，不是模块加载时冻结的单例——没有配置文件概念的调用方
   // （这里默认走 Vite 插件既有语义）仍按宿主 cwd 解析，但每次调用各自现算，
   // 不再是一处全局单例同时服务两种不同语义的调用方。
@@ -214,7 +214,7 @@ const buildOnce = async (
   const loadedGenerators = await loadRepositoryGenerators(repositoryGenerators, repositoryGeneratorAnchor);
   const files = await findFiles(entities, { allowEmpty });
   const project = createAnalysisProject(files);
-  const generator = new RxDBClientGenerator(generatorOptions);
+  const generator = new AiaoRxClientGenerator(generatorOptions);
   registerRepositoryGenerators(generator, loadedGenerators);
 
   for (const file of files) {
@@ -251,7 +251,7 @@ const buildOnce = async (
  *   不应该指望某个隐藏的全局锚点替自己做对。
  */
 const buildClientLibrary = (
-  options: RxDBClientCLIentGeneratorOptions,
+  options: AiaoRxClientCLIentGeneratorOptions,
   repositoryGeneratorAnchor: string = resolve(process.cwd(), 'rx-client-generator.js')
 ): Promise<void> => {
   // 队列键必须是**物理**目录：词法路径下，指向同一物理目录的两个软链别名（含输出目录尚不存在、

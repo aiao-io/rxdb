@@ -1,5 +1,5 @@
 import { type EntityMetadataOptions, PropertyType } from '@aiao/rx';
-import { RxDBClientGenerator, type SourceFile } from '@aiao/rx-client-generator';
+import { AiaoRxClientGenerator, type SourceFile } from '@aiao/rx-client-generator';
 import { TreeRepositoryGenerator } from '@aiao/rx-plugin-tree/generator';
 
 export interface GeneratorSourceState {
@@ -41,7 +41,7 @@ export function generateSourceState(json: string): GeneratorSourceState {
   if (!json) return { sources: [], error: null };
 
   try {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     // 树的代码生成由插件包提供，生成器包只内置普通 Repository（RV-015）；Menu 示例离不开它
     generator.registerRepositoryGenerator(new TreeRepositoryGenerator());
     generator.addEntity(JSON.parse(json));

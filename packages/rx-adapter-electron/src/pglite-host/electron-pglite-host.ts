@@ -16,9 +16,9 @@
  */
 
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
   parseDesktopPgliteRequest,
-  RxDBAdapterDesktopError,
   type DesktopPgliteBackupBeginRequest,
   type DesktopPgliteBackupCursorRequest,
   type DesktopPgliteDataDirItem,
@@ -229,7 +229,7 @@ type DesktopPgliteBackupRequest =
   | DesktopPgliteRestoreRequest;
 
 const toErrorResponse = (error: unknown): DesktopPgliteResponse => {
-  if (error instanceof RxDBAdapterDesktopError) {
+  if (error instanceof AiaoRxAdapterDesktopError) {
     return { kind: 'error', code: error.code, message: error.detail };
   }
   return {
@@ -239,8 +239,8 @@ const toErrorResponse = (error: unknown): DesktopPgliteResponse => {
   };
 };
 
-const openFailed = (dataDirectoryName: string, cause: unknown): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError(
+const openFailed = (dataDirectoryName: string, cause: unknown): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError(
     'open_failed',
     `the application could not open a PGlite runtime for ${dataDirectoryName}`,
     {
@@ -317,7 +317,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
     if (!marked) return lock;
     lock.release();
     // 半恢复的目录一旦被 PGlite 打开，缺的文件会被当成「本来就没有」，于是连上一个看似正常的坏库（AC#11）。
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'restore_incomplete',
       `a restore of "${dataDirectoryName}" did not finish; run pg.restore.cleanup before connecting`
     );
@@ -397,10 +397,10 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
   const requireSession = (sessionId: string, ownerId: number): SessionEntry => {
     const session = sessions.get(sessionId);
     if (!session) {
-      throw new RxDBAdapterDesktopError('session_closed', `session ${sessionId} is not open on this host`);
+      throw new AiaoRxAdapterDesktopError('session_closed', `session ${sessionId} is not open on this host`);
     }
     if (session.owner !== ownerId) {
-      throw new RxDBAdapterDesktopError('permission_denied', `session ${sessionId} belongs to another window`);
+      throw new AiaoRxAdapterDesktopError('permission_denied', `session ${sessionId} belongs to another window`);
     }
     return session;
   };
@@ -408,7 +408,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
   const requireRuntime = async (session: SessionEntry): Promise<ElectronPgliteRuntime> => {
     const instance = instances.get(session.dataDirectoryName);
     if (!instance) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'host_internal_error',
         `session references a released instance for ${session.dataDirectoryName}`
       );
@@ -427,7 +427,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
   const requireTransaction = (transactionId: string, sessionId: string): TransactionEntry => {
     const entry = transactions.get(transactionId);
     if (!entry || entry.sessionId !== sessionId) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'transaction_not_found',
         `transaction ${transactionId} is unknown, already finished, or not owned by session ${sessionId}`
       );
@@ -458,8 +458,8 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
       (error: unknown) => error
     );
     if (failure || commitError === undefined) return undefined;
-    if (commitError instanceof RxDBAdapterDesktopError) return commitError;
-    return new RxDBAdapterDesktopError(
+    if (commitError instanceof AiaoRxAdapterDesktopError) return commitError;
+    return new AiaoRxAdapterDesktopError(
       'statement_failed',
       commitError instanceof Error ? commitError.message : String(commitError),
       { cause: commitError }
@@ -473,7 +473,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
     const { dataDirectoryName } = request.storage;
     while (closing.has(dataDirectoryName)) await closing.get(dataDirectoryName);
     if (support?.restores.isReserved(dataDirectoryName)) {
-      throw new RxDBAdapterDesktopError('restore_in_progress', `"${dataDirectoryName}" is being restored`);
+      throw new AiaoRxAdapterDesktopError('restore_in_progress', `"${dataDirectoryName}" is being restored`);
     }
     // 从上面的检查到登记实例之间没有 await：并发的恢复要么已经占了名字，要么会看见这个实例。
     const instance = instances.get(dataDirectoryName) ?? createInstance(dataDirectoryName);
@@ -518,7 +518,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
   const rollbackSessionTransactions = async (sessionId: string, reason: string): Promise<number> => {
     const doomed = [...transactions.entries()].filter(([, entry]) => entry.sessionId === sessionId).map(([id]) => id);
     for (const transactionId of doomed) {
-      await settle(transactionId, new RxDBAdapterDesktopError('transaction_not_found', reason));
+      await settle(transactionId, new AiaoRxAdapterDesktopError('transaction_not_found', reason));
     }
     return doomed.length;
   };
@@ -568,7 +568,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
     requireSession(request.sessionId, ownerId);
     requireTransaction(request.transactionId, request.sessionId);
     const failure =
-      request.kind === 'pg.rollback' ? new RxDBAdapterDesktopError('write_aborted', 'rollback requested') : null;
+      request.kind === 'pg.rollback' ? new AiaoRxAdapterDesktopError('write_aborted', 'rollback requested') : null;
     const commitError = await settle(request.transactionId, failure);
     // COMMIT 失败时事务已经被 PostgreSQL 回滚干净，这里只需把原因如实回给调用方——
     // 无条件回成功等于让上层把「一条都没写进去」当成「写完了」。
@@ -584,14 +584,14 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
     const result = await runStatement(() => runtime.query('SELECT version() AS version'));
     const value = result.rows[0]?.['version'];
     if (typeof value !== 'string') {
-      throw new RxDBAdapterDesktopError('host_internal_error', 'PostgreSQL did not report a version string');
+      throw new AiaoRxAdapterDesktopError('host_internal_error', 'PostgreSQL did not report a version string');
     }
     return { kind: 'pg.version', result: value };
   };
 
   const requireBackupSupport = (): BackupSupport => {
     if (support === undefined) {
-      throw new RxDBAdapterDesktopError('unsupported_operation', 'this host was created without backup support');
+      throw new AiaoRxAdapterDesktopError('unsupported_operation', 'this host was created without backup support');
     }
     return support;
   };
@@ -602,7 +602,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
     try {
       probe = await backup.options.createProbeRuntime();
     } catch (error) {
-      throw new RxDBAdapterDesktopError('open_failed', 'the application could not start the PGlite probe runtime', {
+      throw new AiaoRxAdapterDesktopError('open_failed', 'the application could not start the PGlite probe runtime', {
         cause: error
       });
     }
@@ -610,7 +610,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
       const result = await runStatement(() => probe.query('SHOW server_version'));
       const serverVersion = result.rows[0]?.['server_version'];
       if (typeof serverVersion !== 'string' || serverVersion === '') {
-        throw new RxDBAdapterDesktopError('host_internal_error', 'PostgreSQL did not report server_version');
+        throw new AiaoRxAdapterDesktopError('host_internal_error', 'PostgreSQL did not report server_version');
       }
       return { serverVersion, extensions: backup.extensions };
     } finally {
@@ -644,13 +644,13 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
       // 数据文件。目录树因此就是提交边界上的一致快照：在途事务要么已提交，要么还在排队（AC#16）。
       await runStatement(() => held.tx.query('CHECKPOINT'));
       if (!(await hasPgVersion(directory))) {
-        throw new RxDBAdapterDesktopError(
+        throw new AiaoRxAdapterDesktopError(
           'host_internal_error',
           `resolveDataDirectory does not point at the data directory of "${session.dataDirectoryName}"`
         );
       }
     } catch (error) {
-      held.settle.reject(new RxDBAdapterDesktopError('write_aborted', 'the snapshot was aborted'));
+      held.settle.reject(new AiaoRxAdapterDesktopError('write_aborted', 'the snapshot was aborted'));
       await held.finished.catch(() => undefined);
       throw error;
     }
@@ -663,7 +663,7 @@ export function createElectronPgliteHost(options: ElectronPgliteHostOptions): El
   const requireBackup = (backupId: string, sessionId: string): BackupEntry => {
     const entry = backups.get(backupId);
     if (!entry || entry.sessionId !== sessionId) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'transaction_not_found',
         `backup ${backupId} is unknown, already finished, or not owned by session ${sessionId}`
       );

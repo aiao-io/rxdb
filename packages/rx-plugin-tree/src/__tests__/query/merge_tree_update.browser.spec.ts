@@ -1,4 +1,4 @@
-import { ENTITY_STATIC_TYPES, QueryTask, type RxDBEntityLocalUpdatedEventData } from '@aiao/rx';
+import { ENTITY_STATIC_TYPES, QueryTask, type AiaoRxEntityLocalUpdatedEventData } from '@aiao/rx';
 import { collectEmissions, createHarnessQueryTask, type HarnessTaskOptions } from '@aiao/rx/testing';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,7 @@ describe('query_merge_tree_update_cache - UPDATE 事件的树形查询', () => {
 
   type TestEntityType = typeof TestEntity;
   type TestEntityData = InstanceType<TestEntityType>;
-  type UpdateEvent = RxDBEntityLocalUpdatedEventData<TestEntityType>;
+  type UpdateEvent = AiaoRxEntityLocalUpdatedEventData<TestEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(

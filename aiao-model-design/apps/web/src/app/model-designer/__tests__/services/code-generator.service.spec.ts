@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@aiao/rx', () => ({
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {},
   PropertyType: { string: 'string', number: 'number', integer: 'integer', boolean: 'boolean' },
@@ -32,7 +32,7 @@ const mockGeneratorState = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/rx-client-generator', () => ({
-  RxDBClientGenerator: class {
+  AiaoRxClientGenerator: class {
     addEntity(opts: unknown) {
       mockGeneratorState.addEntityCalls.push(opts);
     }

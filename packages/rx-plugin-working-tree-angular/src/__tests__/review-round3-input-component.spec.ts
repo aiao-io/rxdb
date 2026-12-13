@@ -1,4 +1,4 @@
-import { provideRxDB, useRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx, useAiaoRx } from '@aiao/rx-angular';
 import type { WorkingTreeDiff, WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
 import { createWorkingTreeHookStubs, deferred, diffWith, statusWith } from '@aiao/rx-plugin-working-tree/testing';
 import {
@@ -33,7 +33,7 @@ import { useWorkingTree } from '../index.js';
 })
 class RequiredWorkingTreePanel {
   readonly branchId = input.required<string>();
-  readonly database = useRxDB();
+  readonly database = useAiaoRx();
   readonly tree = useWorkingTree();
   lastSwitch?: Promise<void>;
 
@@ -78,7 +78,7 @@ const configure = () => {
   const stubs = createWorkingTreeHookStubs();
   TestBed.configureTestingModule({
     imports: [RequiredWorkingTreePanel, WorkingTreeInputParent],
-    providers: [provideZonelessChangeDetection(), provideRxDB(stubs.rxdb)],
+    providers: [provideZonelessChangeDetection(), provideAiaoRx(stubs.rx)],
     errorOnUnknownProperties: true
   });
   return stubs;
@@ -129,10 +129,10 @@ describe('R3-04 required signal 输入与真实父模板归属', () => {
   });
 
   it('父模板首帧绑定 required signal，真实 provider 与 hook 创建都不发 IO', () => {
-    const { rxdb, workingTree, versionManager, fixture, panel } = mountParent();
+    const { rx, workingTree, versionManager, fixture, panel } = mountParent();
     expect(panel.branchId()).toBe('main');
     expect(text(fixture.nativeElement, 'branch')).toBe('main');
-    expect(panel.database).toBe(rxdb);
+    expect(panel.database).toBe(rx);
     expect(text(fixture.nativeElement, 'phase')).toBe('idle');
     expect(text(fixture.nativeElement, 'switch-phase')).toBe('idle');
     expect(workingTree.status).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe('R3-04 required signal 输入与真实父模板归属', () => {
   });
 
   it('父 signal 来回更新真实输入和 DOM，不切库、不切分支、不重算旧 diff', async () => {
-    const { rxdb, workingTree, versionManager, fixture, panel } = mountParent();
+    const { rx, workingTree, versionManager, fixture, panel } = mountParent();
     workingTree.diff.mockResolvedValue(branchDiff('main'));
     await panel.tree.diff();
     await fixture.whenStable();
@@ -152,7 +152,7 @@ describe('R3-04 required signal 输入与真实父模板归属', () => {
     expect(panel.branchId()).toBe('feature');
     expect(text(fixture.nativeElement, 'branch')).toBe('feature');
     expect(panel.tree.diffState()).toBe(before);
-    expect(panel.database).toBe(rxdb);
+    expect(panel.database).toBe(rx);
     fixture.componentInstance.branchId.set('main');
     await fixture.whenStable();
     expect(panel.branchId()).toBe('main');

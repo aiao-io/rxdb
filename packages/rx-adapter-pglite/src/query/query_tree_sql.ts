@@ -1,8 +1,8 @@
 import { assertOptionalNonNegativeSafeInteger, EntityMetadata, EntityRelationManyToOneMetadata } from '@aiao/rx';
 import type { FindTreeOptions } from '@aiao/rx-plugin-tree';
 import type { SetOptional } from 'type-fest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { quoteIdentifier } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 import type { FieldAlias } from './json_accessor.js';
 import { buildRuleGroupPG, GenerateSqlResult, metadata_resolver } from './query_sql.js';
@@ -42,7 +42,7 @@ interface TreeOptions extends SetOptional<FindTreeOptions, 'entityId'> {
  * 生成树查询 SQL (使用 PostgreSQL 的递归 CTE)
  */
 export const generate_tree_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: TreeOptions
 ): GenerateSqlResult => {
@@ -50,7 +50,7 @@ export const generate_tree_sql = (
   validateEncryptedQuery(
     metadata,
     { where: rule_group },
-    (name, namespace) => adapter.rxdb.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace),
+    (name, namespace) => adapter.rx.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace),
     field => (field.startsWith('children.') ? field.slice('children.'.length) : field)
   );
   // `== null` 而非 `!entityId`：整数主键 `0`（以及 `''`）是合法 id，
@@ -166,7 +166,7 @@ SELECT ${select} FROM __children${isCount ? '' : ' ORDER BY level, id'};`;
  * 查询子孙节点
  */
 export const generate_entity_find_descendants_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: FindTreeOptions
 ) =>
@@ -180,7 +180,7 @@ export const generate_entity_find_descendants_sql = (
  * 查询子孙节点数量
  */
 export const generate_entity_count_descendants_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: FindTreeOptions
 ) => generate_tree_sql(adapter, metadata, { ...options, isFindDescendants: true, isCount: true });
@@ -189,7 +189,7 @@ export const generate_entity_count_descendants_sql = (
  * 查询祖先节点
  */
 export const generate_entity_find_ancestors_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: FindTreeOptions
 ) =>
@@ -203,7 +203,7 @@ export const generate_entity_find_ancestors_sql = (
  * 查询祖先节点数量
  */
 export const generate_entity_count_ancestors_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   options: FindTreeOptions
 ) => generate_tree_sql(adapter, metadata, { ...options, isFindDescendants: false, isCount: true });

@@ -7,18 +7,18 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { computeRxDBSchemaFingerprint } from '../../backup/schema-fingerprint.js';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
+import { computeAiaoRxSchemaFingerprint } from '../../backup/schema-fingerprint.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityGeneratedColumnMetadataOptions } from '../../entity/generated-column.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityStorageOverride } from '../../entity/storage-override.js';
-import type { IRxDBPlugin } from '../../rx-plugin.js';
+import type { IAiaoRxPlugin } from '../../rx-plugin.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import { ACTIVE_BRANCH_KEY } from '../../system/active-branch-guard.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 
@@ -54,7 +54,7 @@ describe('WorktreeTableSet', () => {
     expect(WorktreeTableSet.MAIN.suffix).toBeNull();
     expect(WorktreeTableSet.MAIN.isMain).toBe(true);
     expect(WorktreeTableSet.MAIN.has(getEntityMetadata(Todo))).toBe(false);
-    expect(WorktreeTableSet.MAIN.has(getEntityMetadata(RxDBBranch))).toBe(false);
+    expect(WorktreeTableSet.MAIN.has(getEntityMetadata(AiaoRxBranch))).toBe(false);
   });
 
   it('可写检出位的表集只给登记过的实体建副本', () => {
@@ -63,7 +63,7 @@ describe('WorktreeTableSet', () => {
     expect(set.suffix).toBe('wt_a1');
     expect(set.isMain).toBe(false);
     expect(set.has(getEntityMetadata(Todo))).toBe(true);
-    expect(set.has(getEntityMetadata(RxDBBranch))).toBe(false);
+    expect(set.has(getEntityMetadata(AiaoRxBranch))).toBe(false);
   });
 
   it('按实体身份（命名空间 + 实体名）认，不按表名：两个命名空间下同表名的实体各算各的', () => {
@@ -75,7 +75,7 @@ describe('WorktreeTableSet', () => {
   it.each(['', 'a1', 'wt_', 'wt_A1', 'wt_a-1', 'wt_a$1', 'wt_0123456789abc', 'WT_a1'])(
     '后缀必须是 wt_ 加 1～12 位小写字母或数字，否则拒绝：%j',
     suffix => {
-      expect(() => WorktreeTableSet.of(suffix, [Todo])).toThrow(RxDBError);
+      expect(() => WorktreeTableSet.of(suffix, [Todo])).toThrow(AiaoRxError);
     }
   );
 
@@ -211,8 +211,8 @@ describe('WorktreeTableSet.schemaFingerprintOf（US-314 B2.6）', () => {
     const unlogged = defineFingerprintTodo({ log: false });
     const checked = defineFingerprintTodo({ checked: true });
 
-    expect(computeRxDBSchemaFingerprint([unlogged])).toBe(computeRxDBSchemaFingerprint([plain]));
-    expect(computeRxDBSchemaFingerprint([checked])).toBe(computeRxDBSchemaFingerprint([plain]));
+    expect(computeAiaoRxSchemaFingerprint([unlogged])).toBe(computeAiaoRxSchemaFingerprint([plain]));
+    expect(computeAiaoRxSchemaFingerprint([checked])).toBe(computeAiaoRxSchemaFingerprint([plain]));
     expect(WorktreeTableSet.schemaFingerprintOf([unlogged])).not.toBe(WorktreeTableSet.schemaFingerprintOf([plain]));
     expect(WorktreeTableSet.schemaFingerprintOf([checked])).not.toBe(WorktreeTableSet.schemaFingerprintOf([plain]));
   });
@@ -223,7 +223,7 @@ describe('WorktreeTableSet.schemaFingerprintOf（US-314 B2.6）', () => {
     const generated = defineFingerprintTodo({ generatedKey: 'status' });
     const regenerated = defineFingerprintTodo({ generatedKey: 'grade' });
 
-    expect(computeRxDBSchemaFingerprint([generated])).toBe(computeRxDBSchemaFingerprint([plain]));
+    expect(computeAiaoRxSchemaFingerprint([generated])).toBe(computeAiaoRxSchemaFingerprint([plain]));
     expect(WorktreeTableSet.schemaFingerprintOf([generated])).not.toBe(WorktreeTableSet.schemaFingerprintOf([plain]));
     expect(WorktreeTableSet.schemaFingerprintOf([regenerated])).not.toBe(
       WorktreeTableSet.schemaFingerprintOf([generated])
@@ -231,10 +231,10 @@ describe('WorktreeTableSet.schemaFingerprintOf（US-314 B2.6）', () => {
   });
 });
 
-describe('RxDB.worktreeTableSetFingerprint（US-314 B2.6）', () => {
+describe('AiaoRx.worktreeTableSetFingerprint（US-314 B2.6）', () => {
   const tableSet = WorktreeTableSet.of('wt_print', [Todo]);
-  const createRxdb = (entityStorage?: readonly EntityStorageOverride[]) =>
-    new RxDB({
+  const createAiaoRx = (entityStorage?: readonly EntityStorageOverride[]) =>
+    new AiaoRx({
       dbName: `worktree-fingerprint-${Math.random().toString(36).slice(2)}`,
       entities: [Todo, Note, StorageItem],
       ...(entityStorage === undefined ? {} : { entityStorage }),
@@ -246,27 +246,29 @@ describe('RxDB.worktreeTableSetFingerprint（US-314 B2.6）', () => {
     expression: { kind: 'jsonScalar', property: 'ext', key, dataType: 'string' }
   });
   const withFingerprint =
-    (name: Uncapitalize<string>, fingerprint: (set: WorktreeTableSet) => string) => (): IRxDBPlugin => ({
+    (name: Uncapitalize<string>, fingerprint: (set: WorktreeTableSet) => string) => (): IAiaoRxPlugin => ({
       name,
       install: () => undefined,
       worktreeTableSet: { created: async () => undefined, fingerprint }
     });
 
   it('没有插件声明钩子时只看成员实体的结构：非成员改了不算', () => {
-    expect(createRxdb().worktreeTableSetFingerprint(tableSet)).toBe(createRxdb().worktreeTableSetFingerprint(tableSet));
-    const withOtherMembers = createRxdb().worktreeTableSetFingerprint(WorktreeTableSet.of('wt_print', [Todo, Note]));
-    expect(withOtherMembers).not.toBe(createRxdb().worktreeTableSetFingerprint(tableSet));
+    expect(createAiaoRx().worktreeTableSetFingerprint(tableSet)).toBe(
+      createAiaoRx().worktreeTableSetFingerprint(tableSet)
+    );
+    const withOtherMembers = createAiaoRx().worktreeTableSetFingerprint(WorktreeTableSet.of('wt_print', [Todo, Note]));
+    expect(withOtherMembers).not.toBe(createAiaoRx().worktreeTableSetFingerprint(tableSet));
   });
 
   it('并上各插件钩子的指纹：钩子交出的是同一个表集，插件的指纹变了它就变，与 use() 的顺序无关', () => {
     const seen: WorktreeTableSet[] = [];
-    const first = createRxdb();
+    const first = createAiaoRx();
     first.use(withFingerprint('alpha', set => (seen.push(set), 'a1')));
     first.use(withFingerprint('beta', () => 'b1'));
-    const reordered = createRxdb();
+    const reordered = createAiaoRx();
     reordered.use(withFingerprint('beta', () => 'b1'));
     reordered.use(withFingerprint('alpha', () => 'a1'));
-    const changed = createRxdb();
+    const changed = createAiaoRx();
     changed.use(withFingerprint('alpha', () => 'a2'));
     changed.use(withFingerprint('beta', () => 'b1'));
 
@@ -275,16 +277,16 @@ describe('RxDB.worktreeTableSetFingerprint（US-314 B2.6）', () => {
     expect(seen).toEqual([tableSet]);
     expect(reordered.worktreeTableSetFingerprint(tableSet)).toBe(fingerprint);
     expect(changed.worktreeTableSetFingerprint(tableSet)).not.toBe(fingerprint);
-    expect(createRxdb().worktreeTableSetFingerprint(tableSet)).not.toBe(fingerprint);
+    expect(createAiaoRx().worktreeTableSetFingerprint(tableSet)).not.toBe(fingerprint);
   });
 
   // 影子表与主表一样按实例生效的存储元数据建：只改实例级存储声明，已开的检出位也得整套重建，不然影子表缺列、缺索引
   it('只改 entityStorage：成员多一条生成列、改了生成列的表达式、多一条高级索引，指纹都会变', () => {
     const storageSet = WorktreeTableSet.of('wt_print', [StorageItem]);
-    const plain = createRxdb().worktreeTableSetFingerprint(storageSet);
-    const generated = createRxdb([{ entity: StorageItem, generatedColumns: [hot('status')] }]);
-    const regenerated = createRxdb([{ entity: StorageItem, generatedColumns: [hot('grade')] }]);
-    const indexed = createRxdb([
+    const plain = createAiaoRx().worktreeTableSetFingerprint(storageSet);
+    const generated = createAiaoRx([{ entity: StorageItem, generatedColumns: [hot('status')] }]);
+    const regenerated = createAiaoRx([{ entity: StorageItem, generatedColumns: [hot('grade')] }]);
+    const indexed = createAiaoRx([
       { entity: StorageItem, generatedColumns: [hot('status')], indexes: [{ name: 'hot_lookup', properties: ['hot'] }] }
     ]);
 
@@ -299,16 +301,16 @@ describe('RxDB.worktreeTableSetFingerprint（US-314 B2.6）', () => {
     // 改前开检出位时记在登记行上的值
     const recorded = 'f4cc3d8346151805aae66e02d0b3419d60045f9650aac29525d4f1b4b2a8547c';
 
-    expect(createRxdb().worktreeTableSetFingerprint(tableSet)).toBe(recorded);
+    expect(createAiaoRx().worktreeTableSetFingerprint(tableSet)).toBe(recorded);
     expect(
-      createRxdb([{ entity: StorageItem, generatedColumns: [hot('status')] }]).worktreeTableSetFingerprint(tableSet)
+      createAiaoRx([{ entity: StorageItem, generatedColumns: [hot('status')] }]).worktreeTableSetFingerprint(tableSet)
     ).toBe(recorded);
   });
 });
 
-describe('RxDB.notifyWorktreeTableSetCreated', () => {
-  const createRxdb = () =>
-    new RxDB({
+describe('AiaoRx.notifyWorktreeTableSetCreated', () => {
+  const createAiaoRx = () =>
+    new AiaoRx({
       dbName: `worktree-hooks-${Math.random().toString(36).slice(2)}`,
       entities: [Todo],
       sync: { local: { adapter: 'noop' }, type: SyncType.None }
@@ -317,9 +319,9 @@ describe('RxDB.notifyWorktreeTableSetCreated', () => {
   const tableSet = WorktreeTableSet.of('wt_hooks', [Todo]);
 
   it('按 use() 的顺序调各插件的钩子，交出同一个执行器与表集；没声明钩子的插件跳过', async () => {
-    const rxdb = createRxdb();
+    const rx = createAiaoRx();
     const calls: unknown[][] = [];
-    const withHook = (name: Uncapitalize<string>) => (): IRxDBPlugin => ({
+    const withHook = (name: Uncapitalize<string>) => (): IAiaoRxPlugin => ({
       name,
       install: () => undefined,
       worktreeTableSet: {
@@ -329,11 +331,11 @@ describe('RxDB.notifyWorktreeTableSetCreated', () => {
         fingerprint: () => name
       }
     });
-    rxdb.use(withHook('first'));
-    rxdb.use((): IRxDBPlugin => ({ name: 'plain', install: () => undefined }));
-    rxdb.use(withHook('second'));
+    rx.use(withHook('first'));
+    rx.use((): IAiaoRxPlugin => ({ name: 'plain', install: () => undefined }));
+    rx.use(withHook('second'));
 
-    await rxdb.notifyWorktreeTableSetCreated(executor, tableSet);
+    await rx.notifyWorktreeTableSetCreated(executor, tableSet);
 
     expect(calls).toEqual([
       ['first', executor, tableSet],
@@ -342,15 +344,15 @@ describe('RxDB.notifyWorktreeTableSetCreated', () => {
   });
 
   it('钩子抛错原样冒出，后面的插件不再调：建表集的那笔事务随之回滚', async () => {
-    const rxdb = createRxdb();
+    const rx = createAiaoRx();
     const boom = new Error('附属对象建不出来');
     const later: string[] = [];
-    rxdb.use((): IRxDBPlugin => ({
+    rx.use((): IAiaoRxPlugin => ({
       name: 'failing',
       install: () => undefined,
       worktreeTableSet: { created: () => Promise.reject(boom), fingerprint: () => 'failing' }
     }));
-    rxdb.use((): IRxDBPlugin => ({
+    rx.use((): IAiaoRxPlugin => ({
       name: 'later',
       install: () => undefined,
       worktreeTableSet: {
@@ -361,7 +363,7 @@ describe('RxDB.notifyWorktreeTableSetCreated', () => {
       }
     }));
 
-    await expect(rxdb.notifyWorktreeTableSetCreated(executor, tableSet)).rejects.toBe(boom);
+    await expect(rx.notifyWorktreeTableSetCreated(executor, tableSet)).rejects.toBe(boom);
     expect(later).toEqual([]);
   });
 });

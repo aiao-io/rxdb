@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import type { SupabaseEntityHistoryItem } from '@aiao/rx-adapter-supabase';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -43,7 +43,7 @@ function render(getEntityHistory: () => Promise<SupabaseEntityHistoryItem[]>) {
   TestBed.configureTestingModule({
     imports: [CatalogItemHistory],
     providers: [
-      { provide: RxDB, useValue: { getAdapter: vi.fn(() => Promise.resolve(remote)) } },
+      { provide: AiaoRx, useValue: { getAdapter: vi.fn(() => Promise.resolve(remote)) } },
       { provide: DemoSession, useValue: { prepared: { session: { subject: ME } } } }
     ]
   });

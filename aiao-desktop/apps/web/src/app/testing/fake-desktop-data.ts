@@ -38,7 +38,7 @@ const compare = (a: unknown, b: unknown): number =>
   : 1;
 
 /**
- * 内存里的仓储，形状与 RxDB 仓储里被服务用到的子集一致（`find`、`create`、`update`、`remove`）。
+ * 内存里的仓储，形状与 AiaoRx 仓储里被服务用到的子集一致（`find`、`create`、`update`、`remove`）。
  * `rows$` 在每次写入后推送整张表，供替身的 `Entity.findAll` 当活查询用。
  */
 export class FakeRepository<T extends object = Row> {
@@ -81,7 +81,7 @@ export class FakeRepository<T extends object = Row> {
     return row;
   }
 
-  /** 与 RxDB 一致：就地改实体并返回同一个实例（调用方拿旧实例读字段会读到新值）。 */
+  /** 与 AiaoRx 一致：就地改实体并返回同一个实例（调用方拿旧实例读字段会读到新值）。 */
   async update(entity: T, patch: Partial<T>): Promise<T> {
     const id = (entity as Row)['id'];
     this.assertUnique({ ...entity, ...patch });

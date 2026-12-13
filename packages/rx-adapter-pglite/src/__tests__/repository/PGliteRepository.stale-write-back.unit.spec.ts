@@ -6,18 +6,18 @@
  * 用替身适配器而不是真引擎：真引擎写入后的 NOTIFY 回刷会重读库，时序决定它是否把回退「修好」，用例就不确定了。
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   type EntityUpdateData,
   getEntityStatus,
   PropertyType,
-  RxDB,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { PGliteRepository } from '../../repository/PGliteRepository.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 
 const TODO_ID = '00000000-0000-4000-8000-000000000001';
 const CREATED_AT = new Date('2026-01-01T00:00:00.000Z');
@@ -38,13 +38,13 @@ class StaleWriteBackTodo extends EntityBase {
 
 describe('PGliteRepository.update 回填行陈旧', () => {
   it('写入提交后先合入的更晚外部写不被 RETURNING 旧行回退，本次写入的字段照常推进基线', async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `pglite-stale-write-back-${Date.now()}`,
       entities: [StaleWriteBackTodo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
-    const entity = rxdb.entityManager.createEntityRef(
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' })).init();
+    const entity = rx.entityManager.createEntityRef(
       StaleWriteBackTodo,
       {
         id: TODO_ID,
@@ -56,7 +56,7 @@ describe('PGliteRepository.update 回填行陈旧', () => {
       { local: true, modified: false }
     );
     const adapter = {
-      rxdb,
+      rx,
       tableSet: WorktreeTableSet.MAIN,
       encryptionContext: undefined,
       writeQuery: async () => {

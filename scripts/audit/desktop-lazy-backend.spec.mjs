@@ -69,7 +69,7 @@ const healthyDist = () => ({
   ].join('\n'),
   'chunk-app.js': 'export const bootstrap=()=>1;',
   'chunk-desktop.js': [
-    'class RxDBAdapterDesktopError extends Error{}',
+    'class AiaoRxAdapterDesktopError extends Error{}',
     'const codes=["host_unavailable","protocol_violation","session_closed","unsupported_runtime_engine"];',
     'const ops=["file.writeBegin","file.writeChunk","file.lockAcquire"];'
   ].join('\n'),
@@ -147,8 +147,8 @@ test('桌面实现被摇进首屏 chunk 时失败，并点名是哪个标记哪�
   // 复刻实测过的那次回归：主 chunk 里从 barrel 取了个常量，barrel 表层的错误类型
   // 跟着进了首屏 —— 而 `file.*` 那层在更深的模块里，纹丝不动。
   files['main.js'] = `import{e}from"./chunk-leaked.js";\n${files['main.js']}`;
-  files['chunk-leaked.js'] = 'export class RxDBAdapterDesktopError extends Error{}';
-  files['chunk-desktop.js'] = files['chunk-desktop.js'].replace('class RxDBAdapterDesktopError extends Error{}', '');
+  files['chunk-leaked.js'] = 'export class AiaoRxAdapterDesktopError extends Error{}';
+  files['chunk-desktop.js'] = files['chunk-desktop.js'].replace('class AiaoRxAdapterDesktopError extends Error{}', '');
   const dist = await makeDist(files);
 
   await assert.rejects(
@@ -182,7 +182,7 @@ test('首屏图里没有任何动态 import() 时失败', async () => {
     // 单独暴露"没有动态 import"这一种失败。
     'chunk-all.js': 'export const noop=1;',
     'chunk-orphan.js': [
-      'class RxDBAdapterDesktopError extends Error{}',
+      'class AiaoRxAdapterDesktopError extends Error{}',
       'const codes=["host_unavailable","protocol_violation","session_closed","unsupported_runtime_engine"];',
       'const ops=["file.writeBegin","file.writeChunk","file.lockAcquire"];',
       'const wasm="wa-sqlite-async.wasm";'
@@ -193,7 +193,7 @@ test('首屏图里没有任何动态 import() 时失败', async () => {
 });
 
 const ALL_MARKERS_SOURCE = [
-  'class RxDBAdapterDesktopError extends Error{}',
+  'class AiaoRxAdapterDesktopError extends Error{}',
   'const codes=["host_unavailable","protocol_violation","session_closed","unsupported_runtime_engine"];',
   'const ops=["file.writeBegin","file.writeChunk","file.lockAcquire"];',
   'const wasm="wa-sqlite-async.wasm";'

@@ -26,8 +26,8 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 由四段拼成，少一段就指到一个不存在的路径上：
  * - `rxdb-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
  *   **不叫 `databases`**：那个名字归 Chromium，里面的文件每次启动都会被它清掉（详见该常量的注释）
- * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
- * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
+ * - `desktop_demo` —— demo 传给 `AiaoRx` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
+ * - `@0_1` —— `AiaoRx` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
  * - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
  *
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把
@@ -93,7 +93,7 @@ async function withPackagedApp<T>(userDataDir: string, use: (page: Page) => Prom
  */
 async function readLaunchCount(page: Page): Promise<string> {
   const status = page.getByTestId('rx-status');
-  // 先等它离开「连接中」，而不是直接等 rxdb-launch-count：
+  // 先等它离开「连接中」，而不是直接等 rx-launch-count：
   // 后者在失败态下压根不渲染，超时只会报一句「找不到元素」，把真正的原因盖掉。
   await expect(status).not.toHaveText(/连接中/, { timeout: 60000 });
 
@@ -102,7 +102,7 @@ async function readLaunchCount(page: Page): Promise<string> {
 
   await expect(status).toHaveText(/已连接/);
   await expect(page.getByTestId('rx-backend')).toHaveText(DESKTOP_ADAPTER_NAME);
-  return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
+  return (await page.getByTestId('rx-launch-count').textContent()) ?? '';
 }
 
 test.describe('打包产物的桌面 SQLite 持久化', () => {

@@ -1,10 +1,10 @@
 import {
+  AiaoRxBackupError,
   RX_BACKUP_SCOPE,
-  RxDBBackupError,
-  type RxDB,
-  type RxDBBackupManifest,
-  type RxDBBackupResult,
-  type RxDBRestoreResult
+  type AiaoRx,
+  type AiaoRxBackupManifest,
+  type AiaoRxBackupResult,
+  type AiaoRxRestoreResult
 } from '@aiao/rx';
 import {
   BACKUP_PROBE_KEY,
@@ -15,9 +15,9 @@ import {
 } from './backup-probe';
 
 /** 探针只转交结果，不解读 manifest 的内容；给一份形状对得上的即可。 */
-const MANIFEST = { scope: RX_BACKUP_SCOPE } as unknown as RxDBBackupManifest;
-const RESULT = { manifest: MANIFEST, scope: RX_BACKUP_SCOPE } as unknown as RxDBBackupResult & RxDBRestoreResult;
-const DATABASE = {} as RxDB;
+const MANIFEST = { scope: RX_BACKUP_SCOPE } as unknown as AiaoRxBackupManifest;
+const RESULT = { manifest: MANIFEST, scope: RX_BACKUP_SCOPE } as unknown as AiaoRxBackupResult & AiaoRxRestoreResult;
+const DATABASE = {} as AiaoRx;
 
 /** 跨过恢复读块大小的负载：解码后必须逐字节回到 `ops.restore` 手里。 */
 const ARCHIVE = Uint8Array.from({ length: 200_000 }, (_, index) => (index * 31) % 256);
@@ -101,7 +101,7 @@ describe('installBackupProbe', () => {
       runtime,
       'backup',
       DATABASE,
-      failingOps(new RxDBBackupError('target_busy', 'busy', { details: { field: 'x' } }))
+      failingOps(new AiaoRxBackupError('target_busy', 'busy', { details: { field: 'x' } }))
     );
     expect(await probeOf(runtime).backup()).toEqual({ status: 'failed', code: 'target_busy', message: 'busy' });
   });
@@ -150,7 +150,7 @@ describe('installBackupProbe', () => {
 
   it('restore 失败：探针交回错误码，连接闸门带着同一个错误拒绝', async () => {
     const runtime: Record<string, unknown> = {};
-    const error = new RxDBBackupError('target_not_empty', 'not empty', { details: { field: 'x' } });
+    const error = new AiaoRxBackupError('target_not_empty', 'not empty', { details: { field: 'x' } });
     const gate = installBackupProbe(runtime, 'restore', DATABASE, failingOps(error));
     const rejected = expect(gate).rejects.toBe(error);
 

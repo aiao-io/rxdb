@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
  * setup_rx_wa-sqlite.ts 的接线门禁（US-905 AC#6 强制档）。
  *
  * @remarks
- * 这个模块的 `default()` 要建真 RxDB、开真 worker，单测环境跑不动；它要守的接线
+ * 这个模块的 `default()` 要建真 AiaoRx、开真 worker，单测环境跑不动；它要守的接线
  * 只有三处，而且写坏后只在打包窗口里以「档位没生效」的形态暴露 —— 所以像
  * `setup_rx.spec.ts` 的按需加载门禁一样走**静态**断言。决策逻辑本身是纯函数，
  * 在 `wa-sqlite-backend.spec.ts` 里有行为级测试，这里只钉接线。
@@ -40,7 +40,7 @@ describe('US-905 强制 VFS 档的 wa-sqlite 接线', () => {
     const source = stripTsComments(read('setup_rx_wa-sqlite.ts'));
     expect(source).toContain("await import('./opfs-worker-filesystem')");
     expect(source).toMatch(/createOpfsWorkerFilesystem\(\)/);
-    expect(source).toMatch(/\.use\(rxDBPluginStorage, storageOptions\)/);
+    expect(source).toMatch(/\.use\(aiaoRxPluginStorage, storageOptions\)/);
     expect(source).not.toMatch(/^import .*opfs-worker-filesystem/m);
   });
 

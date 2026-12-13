@@ -4,9 +4,9 @@
  * @remarks
  * 七个协议端点 + 一组 `__control` 开关，全部跑在 `node:http` 上。
  *
- * 阶段 B：协议端点（读+写）全部走 RxDB 的 `Repository` / `EntityManager`（pglite 文件落盘），
+ * 阶段 B：协议端点（读+写）全部走 AiaoRx 的 `Repository` / `EntityManager`（pglite 文件落盘），
  * 替代 `db.ts` 的 `node:sqlite` 直接路径；`node:sqlite` 文件与「双库桥」整体退役。
- * SSE 变更通知由 `rxdb.addEventListener(ENTITY_LOCAL_*)` 驱动（见 `change-broadcaster.ts`）。
+ * SSE 变更通知由 `rx.addEventListener(ENTITY_LOCAL_*)` 驱动（见 `change-broadcaster.ts`）。
  *
  * 中间件的**顺序**是有讲究的，每一条都对应故事里的一条验收：
  *
@@ -50,13 +50,13 @@ import {
   readObject,
   updateRecipe
 } from './recipes-repository.ts';
-import type { RxdbRecipeStore } from './rx-store.ts';
+import type { AiaoRxRecipeStore } from './rx-store.ts';
 import {
-  clearRxdbStore,
-  createRxdbRecipeStore,
-  deleteRxdbDataDir,
-  isEmptyRxdbStore,
-  seedRxdbStore
+  clearAiaoRxStore,
+  createAiaoRxRecipeStore,
+  deleteAiaoRxDataDir,
+  isEmptyAiaoRxStore,
+  seedAiaoRxStore
 } from './rx-store.ts';
 import { seedRows } from './seed.ts';
 
@@ -136,7 +136,7 @@ const sendConditional = (request: IncomingMessage, response: ServerResponse, pay
 const handleMetadata = async (
   request: IncomingMessage,
   response: ServerResponse,
-  getStore: () => RxdbRecipeStore,
+  getStore: () => AiaoRxRecipeStore,
   state: DemoState,
   pageModeParam: string | null
 ): Promise<void> => {
@@ -160,7 +160,7 @@ const handleMetadata = async (
  * 一次写入**成功后**登记发起方 clientId，供事件桥回显。
  *
  * @remarks
- * 广播本身由 `rxdb.addEventListener` 在事务提交后驱动（`change-broadcaster.ts`）；
+ * 广播本身由 `rx.addEventListener` 在事务提交后驱动（`change-broadcaster.ts`）；
  * 这里只把「这次写是哪个 client 发的」记进事件桥的 FIFO，失败路径不会走到这里，
  * 因此不会泄漏 clientId 给下一条写。
  */
@@ -179,7 +179,7 @@ const recordWrite = (request: IncomingMessage, broadcaster: ChangeBroadcaster): 
 const routeProtocol = async (
   request: IncomingMessage,
   response: ServerResponse,
-  getStore: () => RxdbRecipeStore,
+  getStore: () => AiaoRxRecipeStore,
   state: DemoState,
   segments: string[],
   pageModeParam: string | null,
@@ -246,7 +246,7 @@ const routeProtocol = async (
 const routeMessages = async (
   request: IncomingMessage,
   response: ServerResponse,
-  getStore: () => RxdbRecipeStore,
+  getStore: () => AiaoRxRecipeStore,
   segments: string[],
   subscribers: ChangeSubscribers
 ): Promise<void> => {
@@ -299,9 +299,9 @@ const routeMessages = async (
  * 建服务器。
  *
  * @remarks
- * 阶段 B 起是**单库**：只有一份 RxDB pglite 数据目录，既是七个协议端点的数据面，
+ * 阶段 B 起是**单库**：只有一份 AiaoRx pglite 数据目录，既是七个协议端点的数据面，
  * 也是 `__control/reset` / `clear` 操作的对象。`reset` 从「删 node:sqlite 文件重建」
- * 变为「销毁 RxDB 实例 → 删 `dataDir` → 重建 → 经引擎写种子」，事件桥在换实例后重新挂。
+ * 变为「销毁 AiaoRx 实例 → 删 `dataDir` → 重建 → 经引擎写种子」，事件桥在换实例后重新挂。
  *
  * store 句柄放在闭包的 `let`：`reseed` 会把它整个换掉，之后拿到的得是换过之后的那个。
  */
@@ -309,23 +309,23 @@ export const createDemoServer = async (options: DemoServerOptions): Promise<Demo
   const subscribers = createChangeSubscribers();
   const broadcaster = createChangeBroadcaster(subscribers);
 
-  let store = await createRxdbRecipeStore(options.dataDir);
-  broadcaster.attach(store.rxdb);
+  let store = await createAiaoRxRecipeStore(options.dataDir);
+  broadcaster.attach(store.rx);
   // 空库自动补一次种子：重启进程后 dataDir 仍在、数据不空，就不会重写。
-  if (await isEmptyRxdbStore(store)) await seedRxdbStore(store, seedRows(SEED_ROW_COUNT));
+  if (await isEmptyAiaoRxStore(store)) await seedAiaoRxStore(store, seedRows(SEED_ROW_COUNT));
   const state = createDemoState(options.exposeEtag);
 
   const actions: ControlActions = {
     reseed: async (): Promise<number> => {
       await store.destroy();
-      deleteRxdbDataDir(options.dataDir);
-      store = await createRxdbRecipeStore(options.dataDir);
-      broadcaster.attach(store.rxdb);
-      const count = await seedRxdbStore(store, seedRows(SEED_ROW_COUNT));
+      deleteAiaoRxDataDir(options.dataDir);
+      store = await createAiaoRxRecipeStore(options.dataDir);
+      broadcaster.attach(store.rx);
+      const count = await seedAiaoRxStore(store, seedRows(SEED_ROW_COUNT));
       broadcastChange(subscribers, REMOTE_MESSAGE_ENTITY, undefined, 'i18n');
       return count;
     },
-    clear: async (): Promise<number> => clearRxdbStore(store)
+    clear: async (): Promise<number> => clearAiaoRxStore(store)
   };
 
   const server = createHttpServer((request, response) => {
@@ -375,7 +375,7 @@ const handleUncaughtDispatchError = (response: ServerResponse, error: unknown): 
 const dispatch = async (
   request: IncomingMessage,
   response: ServerResponse,
-  getStore: () => RxdbRecipeStore,
+  getStore: () => AiaoRxRecipeStore,
   state: DemoState,
   controlEnabled: boolean,
   actions: ControlActions,
@@ -504,7 +504,7 @@ const runControl = async (
 const runProtocol = async (
   request: IncomingMessage,
   response: ServerResponse,
-  getStore: () => RxdbRecipeStore,
+  getStore: () => AiaoRxRecipeStore,
   state: DemoState,
   segments: string[],
   pageModeParam: string | null,

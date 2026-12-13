@@ -1,4 +1,4 @@
-import { type RxDB, type UUID } from '@aiao/rx';
+import { type AiaoRx, type UUID } from '@aiao/rx';
 import {
   assertBoardWritable,
   Board,
@@ -169,10 +169,10 @@ const bind = <T>(
 /**
  * 看板领域桥：数据 signal + 动作集合。必须在注入上下文中调用（内部 `inject(DestroyRef)`）。
  *
- * @param rxdb - 已连接的看板 RxDB 实例（实体含 board 命名空间五实体）
+ * @param rx - 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体）
  * @param options - 本地记录存储（默认 localStorage）
  */
-export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn {
+export function useBoard(rx: AiaoRx, options?: UseBoardOptions): UseBoardReturn {
   const destroyRef = inject(DestroyRef);
   const storage: UseBoardStorage = options?.storage ?? defaultStorage();
 
@@ -196,16 +196,16 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
   const writeEvent = signal<{ readonly kind: string; readonly reason?: string } | null>(null);
 
   const ctx = () => ({ boardId: boardId$.value, restoring: restoring$.value });
-  const searchSource = options?.search ? new BoardSearchSource(rxdb, ctx, options.search.upstream, {}) : null;
-  const domain = new BoardDomain(rxdb, ctx);
-  const deletes = new BoardDeleteService(rxdb, ctx);
-  const details = new BoardDetailService(rxdb, ctx);
-  const labelService = new BoardLabelService(rxdb, ctx);
+  const searchSource = options?.search ? new BoardSearchSource(rx, ctx, options.search.upstream, {}) : null;
+  const domain = new BoardDomain(rx, ctx);
+  const deletes = new BoardDeleteService(rx, ctx);
+  const details = new BoardDetailService(rx, ctx);
+  const labelService = new BoardLabelService(rx, ctx);
   const notifier = new BoardWriteNotifier();
-  const moves = new BoardMoveService(rxdb, ctx, notifier);
-  const sorts = new BoardColumnSortService(rxdb, ctx, notifier);
+  const moves = new BoardMoveService(rx, ctx, notifier);
+  const sorts = new BoardColumnSortService(rx, ctx, notifier);
 
-  const boardRepo = rxdb.entityManager.getRepository(Board);
+  const boardRepo = rx.entityManager.getRepository(Board);
 
   const subs = new Subscription();
   let boardsReady = false;
@@ -287,12 +287,12 @@ export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn 
   };
   subs.add(
     combineLatest([boardId$, readAttempt$])
-      .pipe(switchMap(([boardId]) => observeBoardRead(rxdb, boardId)))
+      .pipe(switchMap(([boardId]) => observeBoardRead(rx, boardId)))
       .subscribe(applyReadState)
   );
 
   // 撤销 / 重做计数（数据库级历史，跨实体一次保存一个事务）
-  const history = rxdb.versionManager.history();
+  const history = rx.versionManager.history();
   bind(history.undoCount$, undoCount, subs, failRead);
   bind(history.redoCount$, redoCount, subs, failRead);
   subs.add(

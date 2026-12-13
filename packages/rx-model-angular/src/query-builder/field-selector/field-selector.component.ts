@@ -16,11 +16,11 @@ import { TreeSelectComponent } from '../tree-select/tree-select.component';
  * 2. 通过 NgComponentOutlet 注入：传入 `fieldChangeFn` 回调 input
  */
 @Component({
-  selector: 'rxdb-field-selector',
+  selector: 'rx-field-selector',
   standalone: true,
   imports: [TreeSelectComponent],
   template: `
-    <rxdb-tree-select
+    <rx-tree-select
       [nodes]="fieldTree()"
       [placeholder]="placeholder() ?? t('query.selectField')"
       [selected]="selectedField()"

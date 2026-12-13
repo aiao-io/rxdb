@@ -1,4 +1,4 @@
-import { RxDB, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, WorktreeTableSet } from '@aiao/rx';
 import type { CommitLogEntry, CommitLogPage, WorkingTreeQueryState, Worktree } from '@aiao/rx-plugin-working-tree';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -92,7 +92,7 @@ beforeEach(async () => {
   harness.compareBranches.mockResolvedValue(harness.comparison('dirty'));
   await TestBed.configureTestingModule({
     imports: [WorkingTreePage],
-    providers: [{ provide: RxDB, useValue: harness.database }]
+    providers: [{ provide: AiaoRx, useValue: harness.database }]
   })
     .overrideComponent(WorkingTreePage, { set: { template: '', imports: [] } })
     .compileComponents();

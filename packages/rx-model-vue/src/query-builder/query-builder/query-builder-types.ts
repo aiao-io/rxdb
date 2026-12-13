@@ -1,7 +1,7 @@
 /**
- * RxDB 查询输出格式（对齐 Angular 侧 `RxDBQueryOutput`）。
+ * AiaoRx 查询输出格式（对齐 Angular 侧 `AiaoRxQueryOutput`）。
  */
-export interface RxDBQueryOutput<T> {
+export interface AiaoRxQueryOutput<T> {
   combinator: 'and' | 'or';
-  rules: Array<RxDBQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
+  rules: Array<AiaoRxQueryOutput<T> | { field: keyof T & string; operator: string; value: unknown }>;
 }

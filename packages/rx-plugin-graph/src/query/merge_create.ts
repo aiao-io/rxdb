@@ -1,9 +1,9 @@
 import {
+  AiaoRxEntityLocalCreatedEventData,
   EntityType,
   queryNeedRefreshCreate,
   QueryTask,
-  RefreshMatchRules,
-  RxDBEntityLocalCreatedEventData
+  RefreshMatchRules
 } from '@aiao/rx';
 import { GRAPH_QUERY_TYPES } from '../constants.js';
 import { touchesEdgeTable, touchesNodeTable } from './touches_edge_table.js';
@@ -20,7 +20,7 @@ const REFRESH_RULES: RefreshMatchRules = [
 
 export const merge_create = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalCreatedEventData<T>[]
+  entities: AiaoRxEntityLocalCreatedEventData<T>[]
 ) => {
   if (!GRAPH_QUERY_TYPES.has(task.type)) return;
   // 本图的边表或节点表上的任何创建一律全量刷新，不论 where 与新建的行对不对得上：

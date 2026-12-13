@@ -2,7 +2,7 @@
  * @fileoverview raw 写通道的**接缝**：能力位为假就放行，为真就转交给捕获运行时。
  *
  * @remarks
- * `rawQuery?()` 是 `IRxDBAdapter` 上的**可选方法**，核心包没法像四个挂载点那样替适配器包住它
+ * `rawQuery?()` 是 `IAiaoRxAdapter` 上的**可选方法**，核心包没法像四个挂载点那样替适配器包住它
  * （见 `capture-interceptor.ts` 的 @fileoverview）。于是 adapter-contract.md §2 的形态是：
  * 各适配器在自己的 `rawQuery` 实现里调一句 {@link gateRawWrite}，其余一概不管。
  *
@@ -38,7 +38,7 @@ export interface RawWriteGate {
  * 某个适配器实例当前的 raw 写判定上下文（adapter-contract.md §2）
  *
  * @remarks
- * 由 `RxDBAdapterLocalBase.workingTreeRawWriteContext` 交出，适配器原样转给 {@link gateRawWrite}，
+ * 由 `AiaoRxAdapterLocalBase.workingTreeRawWriteContext` 交出，适配器原样转给 {@link gateRawWrite}，
  * 中途不拆开、不补字段。六个适配器需要写对的因此只有「把它转给门」这一句，
  * 「能力位怎么算」「判定去哪找」两个真正容易写歪的问题一次都不会落到它们头上。
  */
@@ -60,7 +60,7 @@ export type RawWriteContext =
  *
  * @typeParam T - 语句执行体的返回类型；门禁原样透传，不做任何包装
  * @param sql - 待判定的语句原文
- * @param context - 取自 `RxDBAdapterLocalBase.workingTreeRawWriteContext`
+ * @param context - 取自 `AiaoRxAdapterLocalBase.workingTreeRawWriteContext`
  * @param execute - **还没被调用的**语句执行体
  * @returns `execute()` 的返回值本身
  * @throws 已启用提交能力且判定落在拒绝上时抛出；此时 `execute` 一次都不会被调用

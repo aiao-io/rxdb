@@ -1,20 +1,20 @@
 /**
  * 安装时序回归。
  *
- * 本文件原来守的是插件**自己**等依赖那一套：先 `rxdb.connect(localAdapterName)`，
+ * 本文件原来守的是插件**自己**等依赖那一套：先 `rx.connect(localAdapterName)`，
  * 再 `firstValueFrom(adapterConnected$(localAdapterName))`，靠「等的是按适配器的信号
  * 而不是聚合的 `connected$`」避免把 FTS DDL 打在还没建出来的主表上。
  *
  * US-015 之后这段等待整体交给了宿主：插件声明 `inject: ['adapter:local']`，
  * `install()` 被调用即代表引导链跑完。时序保证因此从「插件等对了信号」变成
  * 「宿主装晚了才装」，宿主侧的证据在
- * [RxDB.plugin-inject.spec.ts](../../../rx/src/__tests__/RxDB.plugin-inject.spec.ts) AC#2。
+ * [AiaoRx.plugin-inject.spec.ts](../../../rx/src/__tests__/RxDB.plugin-inject.spec.ts) AC#2。
  *
  * 留在这一层的是两条**结构性**保证，它们不依赖任何时序约定：
  *  1. 插件不再触碰 `connect()` / `adapterConnected$`——死锁的两条边少了一条；
  *  2. FTS DDL 只走 `bootstrapTransaction`，不碰会自等 `connect()` 的 `adapter.rawQuery` / repo。
  */
-import { Entity, EntityBase, PropertyType, type RxDB, WorktreeTableSet } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, WorktreeTableSet, type AiaoRx } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -66,7 +66,7 @@ vi.mock('../core/search-engine.js', async () => {
   };
 });
 
-import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
+import { AiaoRxPluginSearch, aiaoRxPluginSearch } from '../plugin.js';
 import { disposeScopes, installScoped } from './scoped-install.js';
 
 @Entity({
@@ -111,7 +111,7 @@ describe('search plugin install ordering', () => {
     };
     const connect = vi.fn(async () => adapter);
     const adapterConnected$ = vi.fn();
-    const fakeRxdb = {
+    const fakeAiaoRx = {
       config: {
         // 同时配上 remote：宿主的 `inject` 解析只认 local 那一个键，配了 remote 不影响判定
         sync: { local: { adapter: 'sqlite-wasm' }, remote: { adapter: 'supabase' } },
@@ -125,13 +125,13 @@ describe('search plugin install ordering', () => {
       adapterConnected$,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    const plugin = rxDBPluginSearch(fakeRxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const plugin = aiaoRxPluginSearch(fakeAiaoRx, { debounce: 0 }) as AiaoRxPluginSearch;
     installScoped(plugin);
 
     // 在 ready 之前建的 handle：FTS 落库后必须被唤醒重查，否则首屏永久空
-    const handle = fakeRxdb.search('alpha');
+    const handle = fakeAiaoRx.search('alpha');
     const emissions: string[][] = [];
     const sub = handle.results$.subscribe((results: readonly Readonly<SearchResult>[]) => {
       emissions.push(results.map(result => result.id));
@@ -171,7 +171,7 @@ describe('search plugin install ordering', () => {
       };
     });
 
-    // 插件外的常规入口在 connect() 结算之前一律挂起：`RxDB.connect()` 此刻还卡在
+    // 插件外的常规入口在 connect() 结算之前一律挂起：`AiaoRx.connect()` 此刻还卡在
     // `#await_plugin_installs`，任何 `ready()` → 等 connect() 的调用都是等自己
     const hangForever = () => new Promise<never>(() => undefined);
     const rawQuery = vi.fn(hangForever);
@@ -190,7 +190,7 @@ describe('search plugin install ordering', () => {
         ) => fn({ query: installQuery, getRepository: () => installRepository })
       )
     };
-    const fakeRxdb = {
+    const fakeAiaoRx = {
       config: { sync: { local: { adapter: 'sqlite-wasm' } }, entities: [FakeArticle] },
       localAdapterSync: adapter,
       worktreeTableSet: WorktreeTableSet.MAIN,
@@ -198,9 +198,9 @@ describe('search plugin install ordering', () => {
       getPlugins: vi.fn(() => []),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn()
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    const plugin = rxDBPluginSearch(fakeRxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const plugin = aiaoRxPluginSearch(fakeAiaoRx, { debounce: 0 }) as AiaoRxPluginSearch;
     installScoped(plugin);
 
     const hung = await Promise.race([

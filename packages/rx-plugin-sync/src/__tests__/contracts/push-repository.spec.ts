@@ -1,5 +1,8 @@
-import type { EntityType, IRepository, RxDBEvent } from '@aiao/rx';
+import type { AiaoRxEvent, EntityType, IRepository } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   EntityBase,
@@ -7,9 +10,6 @@ import {
   RepositorySyncBeginEvent,
   RepositorySyncCompleteEvent,
   RepositorySyncErrorEvent,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   SyncType,
   WorktreeTableSet,
   type SyncOptions
@@ -22,7 +22,7 @@ import { createBranchRepositoryStub } from '../fixtures/branch-repository-stub.j
 import { emptyPushInFlight } from '../fixtures/push-inflight.js';
 import { User } from '../fixtures/test-entities.js';
 
-type DispatchEvent = (event: RxDBEvent) => void;
+type DispatchEvent = (event: AiaoRxEvent) => void;
 
 type ValidationHarnessOptions = {
   sync?: SyncOptions;
@@ -47,24 +47,24 @@ class PushContractMetadataFull extends EntityBase {
 
 function createValidationHarness(options: ValidationHarnessOptions = {}) {
   const dispatchEvent = vi.fn<DispatchEvent>();
-  // RXD-029：有推送资格的仓库还要过 `RxDBSync.enabled` 这一关，而读开关要用本地库。
+  // RXD-029：有推送资格的仓库还要过 `AiaoRxSync.enabled` 这一关，而读开关要用本地库。
   // 这里给一个空表（查不到记录 ⇒ 视为启用），让用例仍旧停在它想验的那个错误上。
   // syncType 就不合格的仓库根本走不到这一步，因此那几条用例照样不需要本地库。
-  const syncRepo = { find: vi.fn(async () => [] as RxDBSync[]) } as unknown as IRepository<typeof RxDBSync>;
+  const syncRepo = { find: vi.fn(async () => [] as AiaoRxSync[]) } as unknown as IRepository<typeof AiaoRxSync>;
   const branchRepo = createBranchRepositoryStub();
   // `getLocalSystemRepositories()` 一次解析三张系统表里的两张（branch + change），
   // 即便调用方只用得上分支——所以 change 也得答得出来，哪怕本用例一行都不读它。
-  const changeRepo = { find: vi.fn(async () => [] as RxDBChange[]) } as unknown as IRepository<typeof RxDBChange>;
+  const changeRepo = { find: vi.fn(async () => [] as AiaoRxChange[]) } as unknown as IRepository<typeof AiaoRxChange>;
   const localAdapter = {
     getRepository: (EntityClass: EntityType): unknown => {
-      if (EntityClass === RxDBSync) return syncRepo;
-      if (EntityClass === RxDBBranch) return branchRepo;
-      if (EntityClass === RxDBChange) return changeRepo;
+      if (EntityClass === AiaoRxSync) return syncRepo;
+      if (EntityClass === AiaoRxBranch) return branchRepo;
+      if (EntityClass === AiaoRxChange) return changeRepo;
       throw new Error('Unexpected repository request');
     }
   };
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver(options.sync),
       config: {
         entities: options.entities ?? [User],
@@ -89,7 +89,7 @@ function createValidationHarness(options: ValidationHarnessOptions = {}) {
 
 function createEmptyPushHarness() {
   const dispatchEvent = vi.fn<DispatchEvent>();
-  const syncRecord = Object.create(RxDBSync.prototype) as RxDBSync;
+  const syncRecord = Object.create(AiaoRxSync.prototype) as AiaoRxSync;
   syncRecord.id = 'public:User:main';
   syncRecord.namespace = 'public';
   syncRecord.entity = 'User';
@@ -105,27 +105,27 @@ function createEmptyPushHarness() {
 
   const syncRepo = {
     find: vi.fn(async () => [syncRecord]),
-    create: vi.fn(async (record: RxDBSync) => record),
-    update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => {
+    create: vi.fn(async (record: AiaoRxSync) => record),
+    update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => {
       Object.assign(record, patch);
       return record;
     })
-  } as unknown as IRepository<typeof RxDBSync>;
+  } as unknown as IRepository<typeof AiaoRxSync>;
   const changeRepo = {
     find: vi.fn(async () => [])
-  } as unknown as IRepository<typeof RxDBChange>;
+  } as unknown as IRepository<typeof AiaoRxChange>;
   const branchRepo = createBranchRepositoryStub();
   const getRepository = vi.fn((EntityClass: EntityType): unknown => {
-    if (EntityClass === RxDBSync) return syncRepo;
-    if (EntityClass === RxDBChange) return changeRepo;
-    if (EntityClass === RxDBBranch) return branchRepo;
+    if (EntityClass === AiaoRxSync) return syncRepo;
+    if (EntityClass === AiaoRxChange) return changeRepo;
+    if (EntityClass === AiaoRxBranch) return branchRepo;
     throw new Error(`Unexpected repository: ${EntityClass.name}`);
   });
   const localAdapter = { getRepository };
   const remoteAdapter = { mergeChanges: vi.fn() };
 
   const vm = {
-    rxdb: {
+    rx: {
       entitySync: createEntitySyncResolver(fullSync()),
       config: { entities: [User], sync: fullSync() },
       context: { clientId: 'contract-client' },

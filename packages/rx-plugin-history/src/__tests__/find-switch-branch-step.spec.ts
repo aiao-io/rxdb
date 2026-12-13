@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { find_switch_branch_step, SwitchBranchStep } from '../find-switch-branch-step.js';
 
@@ -8,7 +8,7 @@ let data_index = 1;
  * 创建模拟的分支对象
  * @param data 部分分支数据
  */
-const createMockBranch = (data: Partial<RxDBBranch>): RxDBBranch => {
+const createMockBranch = (data: Partial<AiaoRxBranch>): AiaoRxBranch => {
   data_index++;
   return {
     activated: false,
@@ -19,7 +19,7 @@ const createMockBranch = (data: Partial<RxDBBranch>): RxDBBranch => {
     createdAt: new Date(data_index),
     updatedAt: new Date(data_index),
     ...data
-  } as RxDBBranch;
+  } as AiaoRxBranch;
 };
 
 /**

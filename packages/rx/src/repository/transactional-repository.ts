@@ -1,6 +1,6 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { assertMountedTableSet } from '../entity/worktree-table-set-guard.js';
-import type { RxDBAdapterLocalBase } from '../rx-adapter.js';
+import type { AiaoRxAdapterLocalBase } from '../rx-adapter.js';
 import { getEntityStatus } from '../rx-utils.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 
@@ -44,7 +44,7 @@ const checkpointEntity = (executor: TransactionExecutor, entity: object): void =
  * @returns 包装后的原仓库
  */
 export function transactionalRepository<T extends EntityType, R extends object>(
-  adapter: Pick<RxDBAdapterLocalBase, 'rxdb' | 'runInTransaction'>,
+  adapter: Pick<AiaoRxAdapterLocalBase, 'rx' | 'runInTransaction'>,
   EntityType: T,
   repository: R
 ): R {
@@ -53,7 +53,7 @@ export function transactionalRepository<T extends EntityType, R extends object>(
     Reflect.set(repository, operation, (...args: unknown[]) =>
       adapter.runInTransaction(async executor => {
         if (WRITES.has(operation)) {
-          assertMountedTableSet(adapter.rxdb, [args[0] as object]);
+          assertMountedTableSet(adapter.rx, [args[0] as object]);
           checkpointEntity(executor, args[0] as object);
         }
         const scoped = executor.getRepository(EntityType);

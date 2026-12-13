@@ -1,4 +1,4 @@
-import type { IRxDBChange } from '../system/system.interface.js';
+import type { IAiaoRxChange } from '../system/system.interface.js';
 
 /**
  * 冲突信息
@@ -14,12 +14,12 @@ export interface Conflict {
   /**
    * 本地变更
    */
-  local: IRxDBChange;
+  local: IAiaoRxChange;
 
   /**
    * 远程变更
    */
-  remote: IRxDBChange;
+  remote: IAiaoRxChange;
 
   /**
    * 共同祖先数据（用于三方合并，可选）

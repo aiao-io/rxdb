@@ -1,4 +1,4 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { handleBomTreeKey } from '../view-navigation.js';
@@ -11,7 +11,7 @@ const input: BomViewInput = {
   target: { parentItemId: 'root' },
   plannedQty: { value: '1', uom: 'pcs' }
 };
-const database = () => new RxDB({ dbName: crypto.randomUUID(), entities: [], sync: { type: SyncType.None } });
+const database = () => new AiaoRx({ dbName: crypto.randomUUID(), entities: [], sync: { type: SyncType.None } });
 const probe = () => {
   const state = new BehaviorSubject(initialBomViewState());
   const handle: BomViewHandle = {

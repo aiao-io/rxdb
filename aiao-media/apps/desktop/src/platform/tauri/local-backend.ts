@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-tauri';
 import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
 import { invoke } from '@tauri-apps/api/core';
@@ -41,10 +41,10 @@ export async function persistNativeProfile(profileId: string): Promise<void> {
   await invoke('media_profile', { candidate: profileId, update: true });
 }
 /** 数据库和原图共享受限的应用宿主传输。 */
-export async function configureLocalAdapter(db: RxDB): Promise<void> {
-  const { RxDBAdapterTauri } = await import('@aiao/rx-adapter-tauri');
+export async function configureLocalAdapter(db: AiaoRx): Promise<void> {
+  const { AiaoRxAdapterTauri } = await import('@aiao/rx-adapter-tauri');
   const channel = await sharedTransport();
-  db.adapter(localAdapterName, host => new RxDBAdapterTauri(host, { transport: channel }));
+  db.adapter(localAdapterName, host => new AiaoRxAdapterTauri(host, { transport: channel }));
 }
 /** 原图保存在应用数据目录，目录名与备份标识保持稳定。 */
 export async function localFilesystem(rootDir: string): Promise<StorageFilesystem> {

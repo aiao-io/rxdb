@@ -1,17 +1,17 @@
 import {
-  getRxDBIdentityDatabaseName,
+  AiaoRxError,
+  AiaoRxIdentityMismatchError,
+  getAiaoRxIdentityDatabaseName,
   RX_ANONYMOUS_SUBJECT,
-  RxDBError,
-  RxDBIdentityMismatchError,
   sha256Hex,
+  type AiaoRxIdentity,
   type RemoteChange,
   type RepositoryIdentifier,
-  type RuleGroup,
-  type RxDBIdentity
+  type RuleGroup
 } from '@aiao/rx';
 
-/** 同步插件绑定本地库时用的身份，与核心的 `RxDBIdentity` 同形状 */
-export type ScopedSyncIdentity = RxDBIdentity;
+/** 同步插件绑定本地库时用的身份，与核心的 `AiaoRxIdentity` 同形状 */
+export type ScopedSyncIdentity = AiaoRxIdentity;
 
 /**
  * 能报告「本地库该绑定给谁」的远端适配器
@@ -103,7 +103,7 @@ export interface ScopedSyncAdapter {
    * @remarks
    * 待拉数靠它：日志 id 是全库共用的序列，拿快照点减游标会把别的实体、别的区的变更都算进来。
    * 不按客户端标识排除自己推的：那个标识每次启动都换，刷新之后认不出上一次会话推的。调用方拿本地记下的
-   * 远端 id（推送回执写的 `RxDBChange.remoteId`）按 `ids` 再问一次落在这个区的有几条，两次相减。
+   * 远端 id（推送回执写的 `AiaoRxChange.remoteId`）按 `ids` 再问一次落在这个区的有几条，两次相减。
    */
   getBucketChangeCount(
     namespace: string,
@@ -229,7 +229,7 @@ export interface PendingChangeProbe {
   /** 游标：只数 id 大于它的日志 */
   readonly afterId: number;
 
-  /** 本库推上去的远端 id（推送回执写下的 `RxDBChange.remoteId`）：落在范围里的不算 */
+  /** 本库推上去的远端 id（推送回执写下的 `AiaoRxChange.remoteId`）：落在范围里的不算 */
   readonly excludeIds: readonly number[];
 }
 
@@ -275,13 +275,13 @@ export function scopedIdentityKind(identity: ScopedSyncIdentity): ScopedIdentity
  * 本地库绑定的身份与当前会话的身份对不上
  *
  * @remarks
- * 是核心 `RxDBIdentityMismatchError`（`source: 'database'`）的子类：库绑定在声明的身份上时，
+ * 是核心 `AiaoRxIdentityMismatchError`（`source: 'database'`）的子类：库绑定在声明的身份上时，
  * 会话对不上由核心先拦下、抛核心的类；没有声明身份时由本插件按第一次同步时的会话绑定，对不上抛这个子类。
  * 第一次按会话绑定时库已由核心绑定给别的身份（曾以别的身份声明打开），抛的同样是核心的类。
  * 应用按核心的类 catch 就能接住两种情况；需要区分 anon 与登录用户时读这里多出的两个种类字段。
  * 同步停在原地，不发远端请求，本地数据不动。
  */
-export class IdentityMismatchError extends RxDBIdentityMismatchError {
+export class IdentityMismatchError extends AiaoRxIdentityMismatchError {
   constructor(
     /** 本地库绑定的身份种类 */
     readonly boundIdentityKind: ScopedIdentityKind,
@@ -314,13 +314,13 @@ export function identityFingerprint(identity: ScopedSyncIdentity): string {
  *
  * @param baseName - 应用自己的库名，首尾空白会被去掉
  * @param identity - 调用者身份
- * @returns 与 `getRxDBIdentityDatabaseName()` 相同的结果
- * @throws {@link RxDBError} 基础名为空
+ * @returns 与 `getAiaoRxIdentityDatabaseName()` 相同的结果
+ * @throws {@link AiaoRxError} 基础名为空
  */
 export function scopedDatabaseName(baseName: string, identity: ScopedSyncIdentity): string {
   const normalized = baseName.trim();
-  if (normalized.length === 0) throw new RxDBError('A non-empty base database name is required.');
-  return getRxDBIdentityDatabaseName(normalized, identity);
+  if (normalized.length === 0) throw new AiaoRxError('A non-empty base database name is required.');
+  return getAiaoRxIdentityDatabaseName(normalized, identity);
 }
 
 /**

@@ -28,8 +28,8 @@
 export const RX_CAPABILITY_WATERMARK_PREFIX = '__rxdb_capability__:' as const;
 
 /** 一次能力认领：谁（`packageSpecifier`）在这个库上启用了哪个能力（`capability`）的哪一版。 */
-export interface RxDBCapabilityClaim {
-  /** 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值 */
+export interface AiaoRxCapabilityClaim {
+  /** 能力名，与贡献它的插件的 `IAiaoRxPlugin.name` 同值 */
   readonly capability: string;
 
   /** 能力版本，正整数；比对由认领方自己负责（核心只管「有没有人认领」） */
@@ -40,8 +40,8 @@ export interface RxDBCapabilityClaim {
 }
 
 /** 带前缀、但读不出三元组的水位行。 */
-export class MalformedRxDBCapabilityWatermarkError extends Error {
-  override readonly name = 'MalformedRxDBCapabilityWatermarkError';
+export class MalformedAiaoRxCapabilityWatermarkError extends Error {
+  override readonly name = 'MalformedAiaoRxCapabilityWatermarkError';
 
   constructor(
     readonly watermarkName: string,
@@ -52,10 +52,10 @@ export class MalformedRxDBCapabilityWatermarkError extends Error {
 }
 
 /** 库里有能力行、本进程却没有任何插件认领它。 */
-export class UnclaimedRxDBCapabilityError extends Error {
-  override readonly name = 'UnclaimedRxDBCapabilityError';
+export class UnclaimedAiaoRxCapabilityError extends Error {
+  override readonly name = 'UnclaimedAiaoRxCapabilityError';
 
-  constructor(readonly claims: readonly RxDBCapabilityClaim[]) {
+  constructor(readonly claims: readonly AiaoRxCapabilityClaim[]) {
     super(
       '这个数据库启用了当前进程未认领的 AiaoRX 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：\n' +
         claims.map(claim => `  - ${claim.capability} v${claim.version} —— 安装 ${claim.packageSpecifier}`).join('\n')
@@ -69,7 +69,7 @@ export class UnclaimedRxDBCapabilityError extends Error {
  * @param claim - 能力、版本与包说明符
  * @returns `rxdb_migration."name"` 的行名
  */
-export function capabilityWatermarkName(claim: RxDBCapabilityClaim): string {
+export function capabilityWatermarkName(claim: AiaoRxCapabilityClaim): string {
   return `${RX_CAPABILITY_WATERMARK_PREFIX}${claim.capability}:${claim.version}:${claim.packageSpecifier}`;
 }
 
@@ -78,7 +78,7 @@ export function capabilityWatermarkName(claim: RxDBCapabilityClaim): string {
  *
  * @param name - `rxdb_migration."name"` 的一行
  * @returns 不带能力前缀时为 `undefined`
- * @throws {@link MalformedRxDBCapabilityWatermarkError} 带前缀但三段读不出来时
+ * @throws {@link MalformedAiaoRxCapabilityWatermarkError} 带前缀但三段读不出来时
  *
  * @remarks
  * 只切前两个 `:`，第三段整体保留——包说明符里合法地含 `:`（`https://host:8443/x`、
@@ -87,24 +87,24 @@ export function capabilityWatermarkName(claim: RxDBCapabilityClaim): string {
  * 带前缀却读不懂时**抛错而不是返回 `undefined`**：后者会把「新版本写的新格式」降级成
  * 「不认识，跳过」，而跳过正是这道守卫存在的唯一失败形态。
  */
-export function parseCapabilityWatermark(name: string): RxDBCapabilityClaim | undefined {
+export function parseCapabilityWatermark(name: string): AiaoRxCapabilityClaim | undefined {
   if (!name.startsWith(RX_CAPABILITY_WATERMARK_PREFIX)) return undefined;
 
   const body = name.slice(RX_CAPABILITY_WATERMARK_PREFIX.length);
   const capabilityEnd = body.indexOf(':');
   const versionEnd = capabilityEnd === -1 ? -1 : body.indexOf(':', capabilityEnd + 1);
   if (versionEnd === -1) {
-    throw new MalformedRxDBCapabilityWatermarkError(name, 'expected <capability>:<version>:<packageSpecifier>');
+    throw new MalformedAiaoRxCapabilityWatermarkError(name, 'expected <capability>:<version>:<packageSpecifier>');
   }
 
   const capability = body.slice(0, capabilityEnd);
   const version = Number(body.slice(capabilityEnd + 1, versionEnd));
   const packageSpecifier = body.slice(versionEnd + 1);
 
-  if (!capability) throw new MalformedRxDBCapabilityWatermarkError(name, 'capability is empty');
-  if (!packageSpecifier) throw new MalformedRxDBCapabilityWatermarkError(name, 'package specifier is empty');
+  if (!capability) throw new MalformedAiaoRxCapabilityWatermarkError(name, 'capability is empty');
+  if (!packageSpecifier) throw new MalformedAiaoRxCapabilityWatermarkError(name, 'package specifier is empty');
   if (!Number.isSafeInteger(version) || version < 1) {
-    throw new MalformedRxDBCapabilityWatermarkError(name, 'version is not a positive integer');
+    throw new MalformedAiaoRxCapabilityWatermarkError(name, 'version is not a positive integer');
   }
 
   return { capability, version, packageSpecifier };
@@ -115,7 +115,7 @@ export function parseCapabilityWatermark(name: string): RxDBCapabilityClaim | un
  *
  * @param migrationNames - 库里 `rxdb_migration` 的全部行名
  * @param claimedCapabilities - 本进程已注册的能力名
- * @throws {@link UnclaimedRxDBCapabilityError} 存在无人认领的能力时
+ * @throws {@link UnclaimedAiaoRxCapabilityError} 存在无人认领的能力时
  *
  * @remarks
  * 只按**能力名**判定认领与否；版本不等归认领方自己的 fail-closed（插件比核心更清楚自己
@@ -128,7 +128,7 @@ export function assertClaimedCapabilities(
   migrationNames: readonly string[],
   claimedCapabilities: ReadonlySet<string>
 ): void {
-  const unclaimed = new Map<string, RxDBCapabilityClaim>();
+  const unclaimed = new Map<string, AiaoRxCapabilityClaim>();
 
   for (const name of migrationNames) {
     const claim = parseCapabilityWatermark(name);
@@ -138,5 +138,5 @@ export function assertClaimedCapabilities(
     if (!seen || seen.version < claim.version) unclaimed.set(claim.capability, claim);
   }
 
-  if (unclaimed.size > 0) throw new UnclaimedRxDBCapabilityError([...unclaimed.values()]);
+  if (unclaimed.size > 0) throw new UnclaimedAiaoRxCapabilityError([...unclaimed.values()]);
 }

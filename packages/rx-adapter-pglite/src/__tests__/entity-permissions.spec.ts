@@ -10,6 +10,7 @@
  */
 
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   type EntityPropertyMetadataOptions,
@@ -18,11 +19,10 @@ import {
   PropertyType,
   type RelationEntityObservable,
   RelationKind,
-  RxDB,
   SyncType
 } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 import { generateDbName } from './test-utils.js';
 
 const TITLE: EntityPropertyMetadataOptions[] = [{ name: 'title', type: PropertyType.string }];
@@ -79,23 +79,23 @@ const TABLES = new Map<EntityType, string>([
 ]);
 
 describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       context: { userId: 'test-user' },
       entities: [PermFolder, PermNote, PermLedger, PermArchive],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   const draft = <T extends TitledType>(EntityType: T, title = 'draft'): InstanceType<T> => {
@@ -134,9 +134,9 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
 
   describe('AC#6 单条入口被拒后库里原样', () => {
     it.each([
-      ['门面 Repository.create()', (e: PermLedger) => rxdb.entityManager.getRepository(PermLedger).create(e)],
-      ['EntityManager.create()', (e: PermLedger) => rxdb.entityManager.create(e)],
-      ['EntityManager.save()', (e: PermLedger) => rxdb.entityManager.save(e)],
+      ['门面 Repository.create()', (e: PermLedger) => rx.entityManager.getRepository(PermLedger).create(e)],
+      ['EntityManager.create()', (e: PermLedger) => rx.entityManager.create(e)],
+      ['EntityManager.save()', (e: PermLedger) => rx.entityManager.save(e)],
       ['实体实例 save()', (e: PermLedger) => e.save()]
     ])('%s：被拒的 create 不留新行', async (_label, run) => {
       const ledger = draft(PermLedger);
@@ -148,10 +148,10 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
     it.each([
       [
         '门面 Repository.update()',
-        (e: PermFolder) => rxdb.entityManager.getRepository(PermFolder).update(e, { title: 'changed' })
+        (e: PermFolder) => rx.entityManager.getRepository(PermFolder).update(e, { title: 'changed' })
       ],
-      ['EntityManager.update()', (e: PermFolder) => rxdb.entityManager.update(e)],
-      ['EntityManager.save()', (e: PermFolder) => rxdb.entityManager.save(e)],
+      ['EntityManager.update()', (e: PermFolder) => rx.entityManager.update(e)],
+      ['EntityManager.save()', (e: PermFolder) => rx.entityManager.save(e)],
       ['实体实例 save()', (e: PermFolder) => e.save()]
     ])('%s：被拒的 update 后行原样', async (_label, run) => {
       const folder = await seed(PermFolder);
@@ -162,8 +162,8 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
     });
 
     it.each([
-      ['门面 Repository.remove()', (e: PermArchive) => rxdb.entityManager.getRepository(PermArchive).remove(e)],
-      ['EntityManager.remove()', (e: PermArchive) => rxdb.entityManager.remove(e)],
+      ['门面 Repository.remove()', (e: PermArchive) => rx.entityManager.getRepository(PermArchive).remove(e)],
+      ['EntityManager.remove()', (e: PermArchive) => rx.entityManager.remove(e)],
       ['实体实例 remove()', (e: PermArchive) => e.remove()]
     ])('%s：被拒的 remove 后行仍在', async (_label, run) => {
       const archive = await seed(PermArchive);
@@ -180,7 +180,7 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
       folder.title = 'changed';
       const ledger = draft(PermLedger);
 
-      const error = await rejectionOf(rxdb.entityManager.saveMany([note, folder, ledger] as EntityBase[]));
+      const error = await rejectionOf(rx.entityManager.saveMany([note, folder, ledger] as EntityBase[]));
 
       expect((error as PermissionDeniedError).violations.map(v => `${v.entity}:${v.operation}`)).toEqual([
         'PermLedger:create',
@@ -195,7 +195,7 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
       const note = await seed(PermNote);
       const archive = await seed(PermArchive);
 
-      const error = await rejectionOf(rxdb.entityManager.removeMany([note, archive] as EntityBase[]));
+      const error = await rejectionOf(rx.entityManager.removeMany([note, archive] as EntityBase[]));
 
       expect(error).toBeInstanceOf(PermissionDeniedError);
       expect(await titleInDb(PermNote, note.id)).toBe('seed');
@@ -208,7 +208,7 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
       folder.title = 'changed';
 
       const error = await rejectionOf(
-        rxdb.entityManager.mutations({
+        rx.entityManager.mutations({
           create: new Map<EntityType, Set<EntityBase>>([[PermNote, new Set([note])]]),
           update: new Map<EntityType, Set<EntityBase>>([[PermFolder, new Set([folder])]]),
           remove: new Map()
@@ -264,7 +264,7 @@ describe('US-027 阶段 B：公开写入口判定（PGlite）', () => {
       const folder = await seed(PermFolder);
 
       await (
-        await rxdb.getAdapter('pglite')
+        await rx.getAdapter('pglite')
       ).transaction(executor => executor.getRepository(PermFolder).update(folder, { title: 'by-executor' }));
 
       expect(await titleInDb(PermFolder, folder.id)).toBe('by-executor');

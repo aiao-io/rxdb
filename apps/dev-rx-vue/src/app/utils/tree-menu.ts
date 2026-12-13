@@ -1,9 +1,9 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { collectSearchPath } from './tree-search';
 
 export interface TreeMenuItem {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
   title: string;
 }
 
@@ -17,8 +17,8 @@ export interface TreeMenuNode<T extends TreeMenuItem> {
 export type ResolveHasChildren<T extends TreeMenuItem> = (menu: T, children: readonly T[]) => boolean;
 
 /** 按父节点分组，组内保持输入（查询）顺序：手动顺序只来自引擎的默认排序。 */
-function createChildrenMap<T extends TreeMenuItem>(menus: readonly T[]): Map<RxDBEntityId | null, T[]> {
-  const childrenMap = new Map<RxDBEntityId | null, T[]>();
+function createChildrenMap<T extends TreeMenuItem>(menus: readonly T[]): Map<AiaoRxEntityId | null, T[]> {
+  const childrenMap = new Map<AiaoRxEntityId | null, T[]>();
   for (const menu of menus) {
     const parentId = menu.parentId ?? null;
     const children = childrenMap.get(parentId) ?? [];
@@ -33,7 +33,7 @@ function createChildrenMap<T extends TreeMenuItem>(menus: readonly T[]): Map<RxD
  */
 export function buildTreeMenuNodes<T extends TreeMenuItem>(
   menus: readonly T[],
-  expandedIds: ReadonlySet<RxDBEntityId>,
+  expandedIds: ReadonlySet<AiaoRxEntityId>,
   searchKeyword: string,
   resolveHasChildren: ResolveHasChildren<T> = (_menu, children) => children.length > 0
 ): TreeMenuNode<T>[] {

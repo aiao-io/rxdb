@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AiaoRxEntityLocalCreatedEventData,
+  AiaoRxEntityLocalNewEventData,
+  AiaoRxEntityLocalRemovedEventData,
+  AiaoRxEntityLocalUpdatedEventData,
+  AiaoRxEntityRemoteCreatedEventData,
+  AiaoRxEntityRemoteRemovedEventData,
+  AiaoRxEntityRemoteUpdatedEventData,
   ConflictDetectedEvent,
   ConflictPendingEvent,
   ENTITY_LOCAL_CREATE_EVENT,
@@ -16,13 +23,6 @@ import {
   EntityRemoteCreatedEvent,
   EntityRemoteRemovedEvent,
   EntityRemoteUpdatedEvent,
-  RxDBEntityLocalCreatedEventData,
-  RxDBEntityLocalNewEventData,
-  RxDBEntityLocalRemovedEventData,
-  RxDBEntityLocalUpdatedEventData,
-  RxDBEntityRemoteCreatedEventData,
-  RxDBEntityRemoteRemovedEventData,
-  RxDBEntityRemoteUpdatedEventData,
   SYNC_COMPLETE_EVENT,
   SYNC_ERROR_EVENT,
   SyncCompleteEvent,
@@ -34,9 +34,9 @@ import {
   TransactionCommitEvent,
   TransactionRollbackEvent
 } from '../rx-events.js';
-import { IRxDBChange } from '../system/system.interface.js';
+import { IAiaoRxChange } from '../system/system.interface.js';
 
-const createChange = (id: number, type: IRxDBChange['type'], entityId: string): IRxDBChange => ({
+const createChange = (id: number, type: IAiaoRxChange['type'], entityId: string): IAiaoRxChange => ({
   id,
   namespace: 'public',
   entity: 'User',
@@ -61,7 +61,7 @@ describe('rx-events', () => {
 
   describe('EntityLocalNewEvent', () => {
     it('应创建实体初始化事件', () => {
-      const eventData: RxDBEntityLocalNewEventData[] = [
+      const eventData: AiaoRxEntityLocalNewEventData[] = [
         {
           type: 'NEW',
           namespace: 'test',
@@ -85,7 +85,7 @@ describe('rx-events', () => {
     });
 
     it('应处理多个实体', () => {
-      const eventData: RxDBEntityLocalNewEventData[] = [
+      const eventData: AiaoRxEntityLocalNewEventData[] = [
         {
           type: 'NEW',
           namespace: 'test',
@@ -113,7 +113,7 @@ describe('rx-events', () => {
 
   describe('EntityLocalCreatedEvent', () => {
     it('应创建实体创建事件', () => {
-      const eventData: RxDBEntityLocalCreatedEventData[] = [
+      const eventData: AiaoRxEntityLocalCreatedEventData[] = [
         {
           type: 'INSERT',
           namespace: 'test',
@@ -138,7 +138,7 @@ describe('rx-events', () => {
         age: 30
       };
 
-      const eventData: RxDBEntityLocalCreatedEventData[] = [
+      const eventData: AiaoRxEntityLocalCreatedEventData[] = [
         {
           type: 'INSERT',
           namespace: 'test',
@@ -157,7 +157,7 @@ describe('rx-events', () => {
 
   describe('EntityLocalUpdatedEvent', () => {
     it('应创建实体更新事件', () => {
-      const eventData: RxDBEntityLocalUpdatedEventData[] = [
+      const eventData: AiaoRxEntityLocalUpdatedEventData[] = [
         {
           type: 'UPDATE',
           namespace: 'test',
@@ -175,7 +175,7 @@ describe('rx-events', () => {
     });
 
     it('应包含正向和反向补丁', () => {
-      const eventData: RxDBEntityLocalUpdatedEventData[] = [
+      const eventData: AiaoRxEntityLocalUpdatedEventData[] = [
         {
           type: 'UPDATE',
           namespace: 'test',
@@ -193,7 +193,7 @@ describe('rx-events', () => {
     });
 
     it('应支持部分字段更新', () => {
-      const eventData: RxDBEntityLocalUpdatedEventData[] = [
+      const eventData: AiaoRxEntityLocalUpdatedEventData[] = [
         {
           type: 'UPDATE',
           namespace: 'test',
@@ -212,7 +212,7 @@ describe('rx-events', () => {
 
   describe('EntityLocalRemovedEvent', () => {
     it('应创建实体删除事件', () => {
-      const eventData: RxDBEntityLocalRemovedEventData[] = [
+      const eventData: AiaoRxEntityLocalRemovedEventData[] = [
         {
           type: 'DELETE',
           namespace: 'test',
@@ -230,7 +230,7 @@ describe('rx-events', () => {
     });
 
     it('删除事件的 patch 应为 null', () => {
-      const eventData: RxDBEntityLocalRemovedEventData[] = [
+      const eventData: AiaoRxEntityLocalRemovedEventData[] = [
         {
           type: 'DELETE',
           namespace: 'test',
@@ -254,7 +254,7 @@ describe('rx-events', () => {
         age: 30
       };
 
-      const eventData: RxDBEntityLocalRemovedEventData[] = [
+      const eventData: AiaoRxEntityLocalRemovedEventData[] = [
         {
           type: 'DELETE',
           namespace: 'test',
@@ -330,7 +330,7 @@ describe('rx-events', () => {
 
   describe('事件数据接口', () => {
     it('应正确标识不同类型的事件数据', () => {
-      const newData: RxDBEntityLocalNewEventData = {
+      const newData: AiaoRxEntityLocalNewEventData = {
         type: 'NEW',
         namespace: 'test',
         entity: 'User',
@@ -340,7 +340,7 @@ describe('rx-events', () => {
         recordAt: new Date()
       };
 
-      const createdData: RxDBEntityLocalCreatedEventData = {
+      const createdData: AiaoRxEntityLocalCreatedEventData = {
         type: 'INSERT',
         namespace: 'test',
         entity: 'User',
@@ -350,7 +350,7 @@ describe('rx-events', () => {
         recordAt: new Date()
       };
 
-      const updatedData: RxDBEntityLocalUpdatedEventData = {
+      const updatedData: AiaoRxEntityLocalUpdatedEventData = {
         type: 'UPDATE',
         namespace: 'test',
         entity: 'User',
@@ -360,7 +360,7 @@ describe('rx-events', () => {
         recordAt: new Date()
       };
 
-      const removedData: RxDBEntityLocalRemovedEventData = {
+      const removedData: AiaoRxEntityLocalRemovedEventData = {
         type: 'DELETE',
         namespace: 'test',
         entity: 'User',
@@ -378,7 +378,7 @@ describe('rx-events', () => {
 
     it('应包含必要的元数据', () => {
       const now = new Date();
-      const eventData: RxDBEntityLocalCreatedEventData = {
+      const eventData: AiaoRxEntityLocalCreatedEventData = {
         type: 'INSERT',
         namespace: 'myapp',
         entity: 'User',
@@ -397,7 +397,7 @@ describe('rx-events', () => {
 
   describe('批量操作事件', () => {
     it('应支持批量创建', () => {
-      const eventData: RxDBEntityLocalCreatedEventData[] = Array.from({ length: 10 }, (_, i) => ({
+      const eventData: AiaoRxEntityLocalCreatedEventData[] = Array.from({ length: 10 }, (_, i) => ({
         type: 'INSERT',
         namespace: 'test',
         entity: 'User',
@@ -412,7 +412,7 @@ describe('rx-events', () => {
     });
 
     it('应支持批量更新', () => {
-      const eventData: RxDBEntityLocalUpdatedEventData[] = Array.from({ length: 5 }, (_, i) => ({
+      const eventData: AiaoRxEntityLocalUpdatedEventData[] = Array.from({ length: 5 }, (_, i) => ({
         type: 'UPDATE',
         namespace: 'test',
         entity: 'User',
@@ -427,7 +427,7 @@ describe('rx-events', () => {
     });
 
     it('应支持批量删除', () => {
-      const eventData: RxDBEntityLocalRemovedEventData[] = Array.from({ length: 3 }, (_, i) => ({
+      const eventData: AiaoRxEntityLocalRemovedEventData[] = Array.from({ length: 3 }, (_, i) => ({
         type: 'DELETE',
         namespace: 'test',
         entity: 'User',
@@ -450,7 +450,7 @@ describe('rx-events', () => {
     });
 
     it('应创建远程创建事件', () => {
-      const eventData: RxDBEntityRemoteCreatedEventData[] = [
+      const eventData: AiaoRxEntityRemoteCreatedEventData[] = [
         {
           type: 'INSERT',
           namespace: 'test',
@@ -468,7 +468,7 @@ describe('rx-events', () => {
     });
 
     it('应创建远程更新事件', () => {
-      const eventData: RxDBEntityRemoteUpdatedEventData[] = [
+      const eventData: AiaoRxEntityRemoteUpdatedEventData[] = [
         {
           type: 'UPDATE',
           namespace: 'test',
@@ -485,7 +485,7 @@ describe('rx-events', () => {
     });
 
     it('应创建远程删除事件', () => {
-      const eventData: RxDBEntityRemoteRemovedEventData[] = [
+      const eventData: AiaoRxEntityRemoteRemovedEventData[] = [
         {
           type: 'DELETE',
           namespace: 'test',

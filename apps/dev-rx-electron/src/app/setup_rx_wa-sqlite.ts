@@ -1,9 +1,9 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { connectWithOpfsFallback } from './connect-wa-sqlite-adapter';
@@ -11,9 +11,9 @@ import { WEB_PREVIEW_DB_NAME } from './db-names';
 import { DesktopLaunch } from './desktop-launch.entity';
 
 /**
- * 构建渲染进程内的 RxDB 单例（wa-sqlite / OPFS，无远端同步）。
+ * 构建渲染进程内的 AiaoRx 单例（wa-sqlite / OPFS，无远端同步）。
  *
- * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例；连接由 `LocalDatabaseService` 负责
+ * @returns 已 `init()` 但**尚未 `connect()`** 的 AiaoRx 实例；连接由 `LocalDatabaseService` 负责
  *
  * @remarks
  * 这条分支只在 preload **没有**注入桌面桥接时被选中 —— 也就是 `nx serve dev-rx-electron`
@@ -21,8 +21,8 @@ import { DesktopLaunch } from './desktop-launch.entity';
  *
  * **本模块不调用 `inject()`。** 它经由动态 `import()` 加载（US-207 E11），调用点已经在
  * 至少一个 `await` 之后 —— 注入上下文那时已经离开，`inject()` 会以 NG0203 失败。
- * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideRxDB` 工厂里，在 `await` 之前执行；
- * 连接与拆卸则分别归 `LocalDatabaseService` 与 `provideRxDB` 自己（工厂产出的实例由它负责销毁）。
+ * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideAiaoRx` 工厂里，在 `await` 之前执行；
+ * 连接与拆卸则分别归 `LocalDatabaseService` 与 `provideAiaoRx` 自己（工厂产出的实例由它负责销毁）。
  *
  * 模块级单例也一并去掉了：唯一的调用点是 `setup_rx.ts` 的 `localDatabase()`，
  * 那里已经把建库 Promise 记住了。两层缓存等于两个「哪个才是本 app 的实例」的答案。
@@ -35,7 +35,7 @@ export default () => {
   // 生产 file: 下是 index.html 所在目录，两者都指向真正的产物位置。
   const wasmBase = new URL('wa-sqlite/', document.baseURI).href;
 
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: WEB_PREVIEW_DB_NAME,
     context: { userId: 'userId' },
     // `DesktopLaunch` 两个后端都注册，理由见 `setup_rx_desktop.ts` 同一处。
@@ -53,15 +53,14 @@ export default () => {
   });
 
   // US-504：浏览器预览下 storage 落回插件默认的 OPFS 后端。不装的话 `/storage` 页在
-  // `nx serve` 里会直接炸在 `rxdb.storage` 上 —— 而这个 demo 想让人看见的恰恰是
+  // `nx serve` 里会直接炸在 `rx.storage` 上 —— 而这个 demo 想让人看见的恰恰是
   // 「同一个页面、同一套 API，换掉的只是文件落在哪」。
   // 刻意不显式写 rootDir：桌面路径那个常量是给主进程的物理布局用的，
   // 搬到这条 OPFS 路径上只会多出一处需要同步、却没有任何东西去核对的配置。
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginStorage)
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginStorage)
     .adapter('wa-sqlite', async db => {
       let opfsWorker: Worker | undefined;
       const available = await checkOPFSAvailable();
@@ -82,7 +81,7 @@ export default () => {
             workerOwnership: 'client',
             wasmPath: `${wasmBase}wa-sqlite.wasm`
           };
-          return new RxDBAdapterWaSqlite(db, options);
+          return new AiaoRxAdapterWaSqlite(db, options);
         },
         () => {
           const options: WaSqliteOptions = {
@@ -95,7 +94,7 @@ export default () => {
             workerOwnership: 'client',
             wasmPath: `${wasmBase}wa-sqlite-async.wasm`
           };
-          return new RxDBAdapterWaSqlite(db, options);
+          return new AiaoRxAdapterWaSqlite(db, options);
         },
         error => {
           opfsWorker?.terminate();
@@ -104,6 +103,6 @@ export default () => {
       );
     });
 
-  rxdb.init();
-  return rxdb;
+  rx.init();
+  return rx;
 };

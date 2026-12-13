@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { inject } from '@angular/core';
 import { CanActivateFn, Route, UrlMatcher, UrlSegment } from '@angular/router';
 import { connectLocalAdapter } from './rx/db-connection';
@@ -16,7 +16,7 @@ import { connectLocalAdapter } from './rx/db-connection';
  * 连不上时导航被拒，失败由 {@link connectLocalAdapter} 登记、应用壳显示。
  */
 const connectBeforeEnter: CanActivateFn = async () => {
-  await connectLocalAdapter(inject(RxDB));
+  await connectLocalAdapter(inject(AiaoRx));
   return true;
 };
 

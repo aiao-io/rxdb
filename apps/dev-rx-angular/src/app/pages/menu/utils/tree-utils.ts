@@ -1,9 +1,9 @@
-import type { RxDBEntityId } from '@aiao/rx';
+import type { AiaoRxEntityId } from '@aiao/rx';
 import { randomString } from '@aiao/utils';
 
 export interface MenuNode {
-  id: RxDBEntityId;
-  parentId?: RxDBEntityId | null;
+  id: AiaoRxEntityId;
+  parentId?: AiaoRxEntityId | null;
   sortOrder?: string | null;
 }
 
@@ -38,10 +38,10 @@ export function generateBatchMenus<T extends MenuEntity>(total: number, createEn
   const batchToken = newBatchToken();
   const maxDepth = 7;
   const menus: T[] = [];
-  const depths = new Map<RxDBEntityId | null, number>([[null, 0]]);
+  const depths = new Map<AiaoRxEntityId | null, number>([[null, 0]]);
 
-  const parentIds: (RxDBEntityId | null)[] = [null];
-  const createdMenusMap = new Map<RxDBEntityId, T>();
+  const parentIds: (AiaoRxEntityId | null)[] = [null];
+  const createdMenusMap = new Map<AiaoRxEntityId, T>();
 
   for (let i = 0; i < total; i++) {
     let parentId = parentIds[Math.floor(Math.random() * parentIds.length)];
@@ -76,8 +76,8 @@ export function generateBatchMenus<T extends MenuEntity>(total: number, createEn
 /**
  * 递归计算所有后代节点数量
  */
-export function countDescendants(menuId: RxDBEntityId, allMenus: MenuNode[]): number {
-  const childrenMap = new Map<RxDBEntityId | null, MenuNode[]>();
+export function countDescendants(menuId: AiaoRxEntityId, allMenus: MenuNode[]): number {
+  const childrenMap = new Map<AiaoRxEntityId | null, MenuNode[]>();
   allMenus.forEach(menu => {
     const pid = menu.parentId ?? null;
     if (!childrenMap.has(pid)) {
@@ -87,7 +87,7 @@ export function countDescendants(menuId: RxDBEntityId, allMenus: MenuNode[]): nu
   });
 
   let count = 0;
-  const queue: RxDBEntityId[] = [menuId];
+  const queue: AiaoRxEntityId[] = [menuId];
   let head = 0;
 
   while (head < queue.length) {
@@ -104,8 +104,8 @@ export function countDescendants(menuId: RxDBEntityId, allMenus: MenuNode[]): nu
 /**
  * 递归收集所有后代节点ID
  */
-export function collectDescendants(menuId: RxDBEntityId, allMenus: MenuNode[]): Set<RxDBEntityId> {
-  const childrenMap = new Map<RxDBEntityId | null, MenuNode[]>();
+export function collectDescendants(menuId: AiaoRxEntityId, allMenus: MenuNode[]): Set<AiaoRxEntityId> {
+  const childrenMap = new Map<AiaoRxEntityId | null, MenuNode[]>();
   allMenus.forEach(menu => {
     const pid = menu.parentId ?? null;
     if (!childrenMap.has(pid)) {
@@ -114,8 +114,8 @@ export function collectDescendants(menuId: RxDBEntityId, allMenus: MenuNode[]): 
     childrenMap.get(pid)!.push(menu);
   });
 
-  const descendantIds = new Set<RxDBEntityId>();
-  const queue: RxDBEntityId[] = [menuId];
+  const descendantIds = new Set<AiaoRxEntityId>();
+  const queue: AiaoRxEntityId[] = [menuId];
   let head = 0;
 
   while (head < queue.length) {

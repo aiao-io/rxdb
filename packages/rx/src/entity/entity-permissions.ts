@@ -5,8 +5,8 @@
  * 系统表声明完整性断言，以及公开写入口的判定原语与 {@link PermissionDeniedError}。
  */
 
-import { RxDBError } from '../RxDBError.js';
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { AiaoRxError } from '../AiaoRxError.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata } from '../rx-utils.js';
 import type {
   EntityAccessScopeOptions,
@@ -15,7 +15,7 @@ import type {
   EntityOperationRule,
   EntityPermissionOptions
 } from './entity-options.interface.js';
-import type { EntityType, RxDBEntityId } from './entity.interface.js';
+import type { AiaoRxEntityId, EntityType } from './entity.interface.js';
 import { isPlainRecord } from './json-safe.js';
 import type { EntityMetadataOptions } from './metadata-options.interface.js';
 import type { EntityMetadata } from './metadata.interface.js';
@@ -27,7 +27,7 @@ export const ENTITY_OPERATIONS: readonly EntityOperation[] = ['create', 'update'
  * 系统表的权限声明：三操作都只许系统写
  *
  * @remarks
- * 核心与插件贡献的系统表都必须显式写上它（或逐键等价的字面量），`RxDB.init()` 会逐表核对，
+ * 核心与插件贡献的系统表都必须显式写上它（或逐键等价的字面量），`AiaoRx.init()` 会逐表核对，
  * 见 {@link assertSystemEntityPermissions}。
  */
 export const SYSTEM_ENTITY_PERMISSIONS = {
@@ -80,7 +80,7 @@ export interface EntityPropertyAccessScope extends Required<EntityAccessScopeOpt
   readonly kind: 'property';
 }
 
-/** 库级作用域（US-039）：库里每一行都属于实例的 `RxDBOptions.access.scope`，作用域键由实例给出 */
+/** 库级作用域（US-039）：库里每一行都属于实例的 `AiaoRxOptions.access.scope`，作用域键由实例给出 */
 export interface EntityDatabaseAccessScope {
   readonly kind: 'database';
 }
@@ -98,7 +98,7 @@ const DATABASE_ACCESS_SCOPE: EntityDatabaseAccessScope = Object.freeze({ kind: '
  *   整条原型链都没声明 `access` 时为 `undefined`
  *
  * @remarks
- * 库级作用域的键不在实体元数据里：它属于打开库的那个实例（`rxdb.grants.databaseScope`）。
+ * 库级作用域的键不在实体元数据里：它属于打开库的那个实例（`rx.grants.databaseScope`）。
  */
 export const getEntityAccessScope = (metadata: Pick<EntityMetadata, 'access'>): EntityAccessScope | undefined => {
   const scope = metadata.access?.scope;
@@ -124,17 +124,17 @@ const describeAccess = (access: unknown): string =>
 /**
  * 校验实例的库级作用域选项（US-039）：恰好一个 `scope` 键、值是非空字符串
  *
- * @param access - `RxDBOptions.access`
- * @throws {@link RxDBError} 形状不对
+ * @param access - `AiaoRxOptions.access`
+ * @throws {@link AiaoRxError} 形状不对
  *
  * @internal
  */
-export function assertRxDBAccessOptions(access: unknown): asserts access is { readonly scope: string } {
+export function assertAiaoRxAccessOptions(access: unknown): asserts access is { readonly scope: string } {
   const keys = isPlainRecord(access) ? Object.keys(access) : [];
   const scope = isPlainRecord(access) ? access['scope'] : undefined;
   if (keys.length === 1 && typeof scope === 'string' && scope.length > 0) return;
-  throw new RxDBError(
-    `RxDBOptions.access must be { scope } with one non-empty string, e.g. { scope: 'team:<teamId>' }; got ${describeAccess(access)}`
+  throw new AiaoRxError(
+    `AiaoRxOptions.access must be { scope } with one non-empty string, e.g. { scope: 'team:<teamId>' }; got ${describeAccess(access)}`
   );
 }
 
@@ -195,7 +195,7 @@ export type PermissionRuleViolationReason = 'missing-permission' | 'grants-unkno
  */
 export interface PermissionRuleViolation extends PermissionViolation {
   /** 被拒的行 */
-  readonly id: RxDBEntityId;
+  readonly id: AiaoRxEntityId;
   /** 行的作用域键；作用域属性没有值时为 `null` */
   readonly scope: string | null;
   /** 所需的成员权限 */
@@ -247,7 +247,7 @@ const lineOf = (violation: PermissionViolation): string => {
  * @example
  * ```typescript
  * try {
- *   await rxdb.entityManager.saveMany(entities);
+ *   await rx.entityManager.saveMany(entities);
  * } catch (error) {
  *   if (error instanceof PermissionDeniedError) {
  *     const denied = error.violations.filter(isPermissionRuleViolation).map(v => `${v.entity}#${v.id} ${v.scope}`);
@@ -258,7 +258,7 @@ const lineOf = (violation: PermissionViolation): string => {
  * }
  * ```
  */
-export class PermissionDeniedError extends RxDBError {
+export class PermissionDeniedError extends AiaoRxError {
   constructor(
     /**
      * 本次调用的全部违规，按 create / update / delete 排序：`'system'` 的同一实体同一操作只出现一次，
@@ -306,8 +306,8 @@ export const assertEntityOperationAllowed = (EntityType: EntityType, operation: 
  * 只读元数据、同步完成，所以在任何写发出之前就有结论——与 QueryCache 批次逐条写、
  * 本身不原子这件事无关。空集合的组不算：没有要写的行，就没有要拒绝的写。
  */
-export const assertMutationsAllowed = (options: RxDBMutationsMap): void => {
-  const buckets: readonly (readonly [EntityOperation, RxDBMutationsMap['create']])[] = [
+export const assertMutationsAllowed = (options: AiaoRxMutationsMap): void => {
+  const buckets: readonly (readonly [EntityOperation, AiaoRxMutationsMap['create']])[] = [
     ['create', options.create],
     ['update', options.update],
     ['delete', options.remove]
@@ -325,7 +325,7 @@ export const assertMutationsAllowed = (options: RxDBMutationsMap): void => {
  * 断言每张系统表三个写操作都声明为 `'system'`
  *
  * @param systemEntities - 本实例的系统表清单（核心五张 + 插件贡献）
- * @throws {@link RxDBError} 有表漏声明，消息点名每张表与它缺的操作
+ * @throws {@link AiaoRxError} 有表漏声明，消息点名每张表与它缺的操作
  *
  * @remarks
  * 系统表靠的是**显式声明**而不是「是系统表就自动收紧」：自动收紧会让插件作者看不出自己的表
@@ -339,7 +339,7 @@ export const assertSystemEntityPermissions = (systemEntities: readonly EntityTyp
     return missing.length === 0 ? [] : [`  ${metadata.namespace}.${metadata.name}: ${missing.join('、')}`];
   });
   if (problems.length === 0) return;
-  throw new RxDBError(
+  throw new AiaoRxError(
     [`系统表的三个写操作都必须声明为 'system'（permissions: SYSTEM_ENTITY_PERMISSIONS），以下表缺：`, ...problems].join(
       '\n'
     )

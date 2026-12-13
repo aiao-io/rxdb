@@ -3,7 +3,7 @@ import { Oo1ClientBase, type Oo1ClientLoadOptions } from '../Oo1ClientBase.js';
 import type { Oo1Database, Oo1Static } from '../oo1-types.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SqliteChangeEvent } from '../sqlite-core.interface.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 type UpdateHook = (userCtx: number, op: number, dbName: string, tableName: string, rowId: number | bigint) => void;
 
@@ -180,7 +180,7 @@ describe('Oo1ClientBase', () => {
     it('初始化 SQL 执行失败时应该清理连接并允许重新初始化', async () => {
       const { runtime, client } = createClient({ execError: new Error('pragma failed') });
 
-      await expect(client.init('mydb')).rejects.toBeInstanceOf(RxDBAdapterSqliteError);
+      await expect(client.init('mydb')).rejects.toBeInstanceOf(AiaoRxAdapterSqliteError);
       expect(runtime.dbs[0].closed).toBe(true);
       // 失败清理阶段会注册一次 noop update hook；触发它应该不产生任何事件
       expect(runtime.getHookSetCount()).toBe(1);
@@ -196,13 +196,13 @@ describe('Oo1ClientBase', () => {
   });
 
   describe('参数校验', () => {
-    it('batchTimeout 为负数时应该抛出 RxDBAdapterSqliteError', async () => {
+    it('batchTimeout 为负数时应该抛出 AiaoRxAdapterSqliteError', async () => {
       const { client } = createClient();
 
       await expect(client.init('mydb', { batchTimeout: -1 })).rejects.toThrow(/options\.batchTimeout/);
     });
 
-    it('cacheSizeKb 为 0 时应该抛出 RxDBAdapterSqliteError', async () => {
+    it('cacheSizeKb 为 0 时应该抛出 AiaoRxAdapterSqliteError', async () => {
       const { client } = createClient();
 
       await expect(client.init('mydb', { cacheSizeKb: 0 })).rejects.toThrow(/options\.cacheSizeKb/);
@@ -211,7 +211,7 @@ describe('Oo1ClientBase', () => {
     it('参数校验失败后应该可以用合法参数重新初始化', async () => {
       const { runtime, client } = createClient();
 
-      await expect(client.init('mydb', { batchTimeout: 1.5 })).rejects.toBeInstanceOf(RxDBAdapterSqliteError);
+      await expect(client.init('mydb', { batchTimeout: 1.5 })).rejects.toBeInstanceOf(AiaoRxAdapterSqliteError);
       await client.init('mydb', { batchTimeout: 0, cacheSizeKb: 1024 });
 
       expect(runtime.dbs[0].execSqls[0]).toContain('PRAGMA cache_size = -1024');
@@ -233,7 +233,7 @@ describe('Oo1ClientBase', () => {
     it('opfs 模式下 dbName 含分隔符时应该拒绝而不是归一化', async () => {
       const { runtime, client } = createClient();
 
-      await expect(client.init('my/db', { opfs: true })).rejects.toThrow(RxDBAdapterSqliteError);
+      await expect(client.init('my/db', { opfs: true })).rejects.toThrow(AiaoRxAdapterSqliteError);
       expect(runtime.opfsDbs).toHaveLength(0);
     });
 
@@ -290,20 +290,20 @@ describe('Oo1ClientBase', () => {
     it('init 之前 execute 应该抛出具名的未初始化错误', async () => {
       const { client } = createClient();
 
-      await expect(client.execute('SELECT 1')).rejects.toBeInstanceOf(RxDBAdapterSqliteError);
+      await expect(client.execute('SELECT 1')).rejects.toBeInstanceOf(AiaoRxAdapterSqliteError);
       await expect(client.execute('SELECT 1')).rejects.toThrow(/has not been initialized/);
     });
 
     it('init 之前 version() 也应该抛出未初始化错误而不是 TypeError', async () => {
       const { client } = createClient();
 
-      await expect(client.version()).rejects.toBeInstanceOf(RxDBAdapterSqliteError);
+      await expect(client.version()).rejects.toBeInstanceOf(AiaoRxAdapterSqliteError);
     });
 
     it('init 失败后 execute 应该仍报未初始化而不是已断开', async () => {
       const { client } = createClient({ execError: new Error('pragma failed') });
 
-      await expect(client.init('mydb')).rejects.toBeInstanceOf(RxDBAdapterSqliteError);
+      await expect(client.init('mydb')).rejects.toBeInstanceOf(AiaoRxAdapterSqliteError);
       await expect(client.execute('SELECT 1')).rejects.toThrow(/has not been initialized/);
     });
 

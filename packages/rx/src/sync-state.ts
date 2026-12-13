@@ -8,7 +8,7 @@
  * 真正的 DB 读取留在各自的归属模块里（可达性在 `network/reachability.ts`，
  * changelog 待推数在 `@aiao/rx-plugin-history` 的 `HistoryManager`，QueryCache 出站数在
  * `@aiao/rx-plugin-sync` 的 `query-cache-outbox.ts`）。
- * 这样这一层可以用普通 Subject 完整测出来，不必搭一整个 RxDB。
+ * 这样这一层可以用普通 Subject 完整测出来，不必搭一整个 AiaoRx。
  */
 
 import { BehaviorSubject, combineLatest, type Observable, Subject, Subscription } from 'rxjs';
@@ -69,7 +69,7 @@ export interface SyncRejectionReport {
 export interface SyncRejection extends SyncRejectionReport {
   /** 推送提交时刻 */
   at: Date;
-  /** 该实体被一并标为被拒的本地变更 id（`RxDBChange.id`） */
+  /** 该实体被一并标为被拒的本地变更 id（`AiaoRxChange.id`） */
   changeIds: readonly number[];
 }
 
@@ -98,7 +98,7 @@ export interface SyncState {
    *
    * @remarks
    * 与 {@link SyncState.lastConflict} 同理不会被后续成功清空；下一轮有被拒时整体替换，不合并。
-   * 跨重启的完整列表查 `RxDBChange` 中 `rejectedAt` 不为空的行。
+   * 跨重启的完整列表查 `AiaoRxChange` 中 `rejectedAt` 不为空的行。
    */
   lastRejections: readonly SyncRejection[];
 }
@@ -156,7 +156,7 @@ const toError = (error: unknown): Error => (error instanceof Error ? error : new
  *
  * @example
  * ```ts
- * const sub = rxdb.syncState.state$.subscribe(state => {
+ * const sub = rx.syncState.state$.subscribe(state => {
  *   banner.textContent = state.online ? `待推 ${state.pendingCount}` : '离线';
  * });
  * ```

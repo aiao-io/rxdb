@@ -1,8 +1,8 @@
-import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
+import { AiaoRx, AiaoRxPluginBase, IAiaoRxPlugin, Plugin } from '@aiao/rx';
 import { P2PFileManifestEntity } from './p2p-file-manifest.entity.js';
 
 /** P2P 文件插件没有选项：它只登记清单实体，不建立任何网络连接。 */
-export type RxDBPluginP2PFilesOptions = object;
+export type AiaoRxPluginP2PFilesOptions = object;
 
 /**
  * P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。
@@ -12,22 +12,22 @@ export type RxDBPluginP2PFilesOptions = object;
  * `init()` 失败后立刻重试时，安装会推迟到上一纪元释放完成之后，那时实体已经绑定完毕。
  * 实体留在本实例配置里跨连接纪元复用，断连时由实体管理器按绑定记录解绑。
  */
-export class RxDBPluginP2PFiles extends RxDBPluginBase implements IRxDBPlugin {
+export class AiaoRxPluginP2PFiles extends AiaoRxPluginBase implements IAiaoRxPlugin {
   /** 作用域式生命周期：不需要 `destroy()`。 */
   readonly lifecycle = 'scoped' as const;
   /** 插件名。 */
   name: Uncapitalize<string> = 'p2pFiles';
 
   /**
-   * @param rxdb - 要登记清单实体的数据库实例
+   * @param rx - 要登记清单实体的数据库实例
    * @throws Error 实例已经 `init()`（已调用过 `connect()`）
    */
-  constructor(rxdb: RxDB) {
-    super(rxdb);
-    if (rxdb.initialized) {
-      throw new Error('rxDBPluginP2PFiles must be used before connect(): entities are bound when AiaoRX initializes');
+  constructor(rx: AiaoRx) {
+    super(rx);
+    if (rx.initialized) {
+      throw new Error('aiaoRxPluginP2PFiles must be used before connect(): entities are bound when AiaoRX initializes');
     }
-    const entities = rxdb.config.entities as RxDB['config']['entities'];
+    const entities = rx.config.entities as AiaoRx['config']['entities'];
     if (!entities.includes(P2PFileManifestEntity)) entities.push(P2PFileManifestEntity);
   }
 
@@ -37,5 +37,5 @@ export class RxDBPluginP2PFiles extends RxDBPluginBase implements IRxDBPlugin {
   }
 }
 
-/** 安装 P2P 文件插件；必须在 `connect()` 之前调用 `rxdb.use()`。 */
-export const rxDBPluginP2PFiles: Plugin<RxDBPluginP2PFilesOptions> = (db: RxDB) => new RxDBPluginP2PFiles(db);
+/** 安装 P2P 文件插件；必须在 `connect()` 之前调用 `rx.use()`。 */
+export const aiaoRxPluginP2PFiles: Plugin<AiaoRxPluginP2PFilesOptions> = (db: AiaoRx) => new AiaoRxPluginP2PFiles(db);

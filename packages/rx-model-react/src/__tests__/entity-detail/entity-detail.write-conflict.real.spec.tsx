@@ -1,22 +1,22 @@
 /**
- * EntityDetail 写入冲突（US-547）—— 真实组件 + 真实 RxDB 写入口。
+ * EntityDetail 写入冲突（US-547）—— 真实组件 + 真实 AiaoRx 写入口。
  *
  * 库是内存适配器，写入前置条件能力由 {@link enableFakeWritePreconditions} 装上：预期分支是一枚可切换的令牌，
  * 记录基线交给能力插件真实的判据在内存表上判。「另一个标签页」直接改内存表里的那一行。
  * 用例名与断言与 Angular / Vue 两端逐条相同。
  */
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, type EntityType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, type EntityType } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { I18nProvider } from '@aiao/rx-i18n-react';
 import type { FormFieldConfig } from '@aiao/rx-model';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityDetail } from '../../entity-detail/entity-detail';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, type InMemoryRxDBAdapter } from '../testing/in-memory-rx';
+import { createInMemoryAiaoRx, IN_MEMORY_ADAPTER_NAME, type InMemoryAiaoRxAdapter } from '../testing/in-memory-rx';
 import { enableFakeWritePreconditions, type FakeWritePreconditions } from '../testing/write-precondition-capability';
 
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -44,22 +44,22 @@ const FIELDS: FormFieldConfig[] = [
 ];
 
 describe('EntityDetail 写入冲突（US-547）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let fake: FakeWritePreconditions;
 
-  // 实体类只能绑定一个 RxDB 实例：整个文件共用一个库，用例之间清业务数据
+  // 实体类只能绑定一个 AiaoRx 实例：整个文件共用一个库，用例之间清业务数据
   beforeAll(async () => {
-    rxdb = createInMemoryRxdb([ConflictNote as unknown as EntityType]);
-    await rxdb.connect(IN_MEMORY_ADAPTER_NAME);
+    rx = createInMemoryAiaoRx([ConflictNote as unknown as EntityType]);
+    await rx.connect(IN_MEMORY_ADAPTER_NAME);
   });
 
   afterAll(async () => {
-    await rxdb.destroy();
+    await rx.destroy();
   });
 
   beforeEach(async () => {
-    ((await firstValueFrom(rxdb.localAdapter$)) as unknown as InMemoryRxDBAdapter).resetData();
-    fake = enableFakeWritePreconditions(rxdb);
+    ((await firstValueFrom(rx.localAdapter$)) as unknown as InMemoryAiaoRxAdapter).resetData();
+    fake = enableFakeWritePreconditions(rx);
   });
 
   afterEach(() => {
@@ -67,13 +67,13 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   });
 
   const stored = async (values: Partial<ConflictNote>): Promise<ConflictNote> => {
-    const note = rxdb.entityManager.instantiate(ConflictNote as unknown as EntityType, {
+    const note = rx.entityManager.instantiate(ConflictNote as unknown as EntityType, {
       title: 'X',
       body: null,
       count: null,
       ...values
     }) as unknown as ConflictNote;
-    await rxdb.entityManager.save(note as never);
+    await rx.entityManager.save(note as never);
     return note;
   };
 
@@ -81,7 +81,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
     const closed = vi.fn();
     const view = render(
       wrap(
-        <RxDBProvider db={rxdb}>
+        <AiaoRxProvider db={rx}>
           <EntityDetail
             entityId={note.id}
             formFields={FIELDS}
@@ -89,7 +89,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
             metadata={getEntityMetadata(ConflictNote)}
             onFormSubmitted={closed}
           />
-        </RxDBProvider>
+        </AiaoRxProvider>
       )
     );
     await waitFor(() => expect(input(view.container, 'title').value).toBe(note.title));
@@ -241,7 +241,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   it('AC#6 表单打开期间库换了分支（新建）：被拒，写明原因，草稿没有落库', async () => {
     const created = vi.fn();
     const view = render(
-      <RxDBProvider db={rxdb}>
+      <AiaoRxProvider db={rx}>
         <EntityDetail
           formData={{}}
           formFields={FIELDS}
@@ -249,7 +249,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
           metadata={getEntityMetadata(ConflictNote)}
           onFormCreated={created}
         />
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     await waitFor(() => expect(input(view.container, 'title')).toBeTruthy());
     type(view.container, 'title', '新建的');
@@ -285,7 +285,7 @@ describe('EntityDetail 写入冲突（US-547）', () => {
   it('AC#8 其它写入错误沿用现有呈现：原文进错误行，不进入冲突区', async () => {
     const note = await stored({ title: 'X' });
     const { container } = await renderEdit(note);
-    vi.spyOn(rxdb.entityManager, 'save').mockRejectedValueOnce(new Error('没有写权限'));
+    vi.spyOn(rx.entityManager, 'save').mockRejectedValueOnce(new Error('没有写权限'));
 
     type(container, 'title', 'Y');
     fireEvent.click(formSave(container));

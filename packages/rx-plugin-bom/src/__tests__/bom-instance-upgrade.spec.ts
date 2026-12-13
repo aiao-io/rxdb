@@ -83,8 +83,8 @@ describe('实例表的既有持久库升级 [wa-sqlite]', () => {
       expect(Number((await rows(local, 'SELECT COUNT(*) FROM "bom$bom_instance_node"'))[0][0])).toBe(5);
       expect(await explodeBom(local, CONTEXT, TARGET, QUANTITY)).toEqual(persisted.explosion);
       const options = { asOfDate: new Date('2026-10-17T00:00:00.000Z') };
-      const first = await upgraded.rxdb.bom.expandInstance(deterministicId('instance:SC-100:SN-001'), options);
-      const second = await upgraded.rxdb.bom.expandInstance(deterministicId('instance:SC-100:SN-002'), options);
+      const first = await upgraded.rx.bom.expandInstance(deterministicId('instance:SC-100:SN-001'), options);
+      const second = await upgraded.rx.bom.expandInstance(deterministicId('instance:SC-100:SN-002'), options);
       expect(first.nodes).toHaveLength(2);
       expect(second.nodes).toHaveLength(3);
       expect(first.truncated || second.truncated).toBe(false);
@@ -102,7 +102,7 @@ describe('实例表的既有持久库升级 [wa-sqlite]', () => {
       expect((await rows(local, `SELECT "id" FROM "bom$bom_line_occurrence" WHERE "id" = '${sourceId}'`))[0][0]).toBe(
         sourceId
       );
-      expect(await upgraded.rxdb.bom.expandInstance(second.rootId, options)).toEqual(second);
+      expect(await upgraded.rx.bom.expandInstance(second.rootId, options)).toEqual(second);
       expect(await rows(local, 'PRAGMA foreign_key_check')).toEqual([]);
     } finally {
       await disposeBomTestAdapter(upgraded);

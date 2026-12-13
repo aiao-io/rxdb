@@ -1,7 +1,7 @@
-import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, type EntityUpdateData, getEntityStatus, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { SqliteRepositoryBase } from '../../repository/SqliteRepositoryBase.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { Todo } from '../fixtures/Todo.js';
 
@@ -12,15 +12,15 @@ interface RecordedQuery {
 
 type QueryHandler = (sql: string, params?: SQLiteCompatibleType[]) => Promise<SqliteSuccessResult>;
 
-class RepositoryTestAdapter extends RxDBAdapterSqliteBase {
+class RepositoryTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-repository-base-test';
   readonly queryCalls: RecordedQuery[] = [];
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly queryHandler: QueryHandler
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   override query(sql: string, params?: SQLiteCompatibleType[]): Promise<SqliteSuccessResult> {
@@ -33,15 +33,15 @@ class RepositoryTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const createRxdb = (dbName: string): RxDB => {
-  const rxdb = new RxDB({
+const createAiaoRx = (dbName: string): AiaoRx => {
+  const rx = new AiaoRx({
     dbName,
     entities: [Todo],
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
-  rxdb.schemaManager.init();
-  rxdb.entityManager.init();
-  return rxdb;
+  rx.schemaManager.init();
+  rx.entityManager.init();
+  return rx;
 };
 
 const ISO = '2026-01-01T00:00:00.000Z';
@@ -53,8 +53,8 @@ const todoRowsResult = (sql: string, rows: (string | number)[][]): SqliteSuccess
   results: [{ columns: ['__rowid', 'id', 'title', 'completed', 'createdAt', 'updatedAt'], rows }]
 });
 
-const createTodoRef = (rxdb: RxDB, id: string, title: string) =>
-  rxdb.entityManager.createEntityRef(
+const createTodoRef = (rx: AiaoRx, id: string, title: string) =>
+  rx.entityManager.createEntityRef(
     Todo,
     { id, title, completed: false, createdAt: new Date(ISO), updatedAt: new Date(ISO) } as EntityUpdateData<
       typeof Todo
@@ -64,11 +64,11 @@ const createTodoRef = (rxdb: RxDB, id: string, title: string) =>
 
 describe('SqliteRepositoryBase', () => {
   it('findByRowIds 全部缓存命中时不回库', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-cache-hit');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql => todoRowsResult(sql, []));
+    const rx = createAiaoRx('sqlite-core-repo-base-cache-hit');
+    const adapter = new RepositoryTestAdapter(rx, async sql => todoRowsResult(sql, []));
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const first = createTodoRef(rxdb, 'todo-1', 'first');
-    const second = createTodoRef(rxdb, 'todo-2', 'second');
+    const first = createTodoRef(rx, 'todo-1', 'first');
+    const second = createTodoRef(rx, 'todo-2', 'second');
     adapter.cacheRowIdEntity(1n, first);
     adapter.cacheRowIdEntity(2n, second);
 
@@ -79,12 +79,12 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 强制刷新时回查 UPDATE 行并原位刷新 identity cache', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-force-refresh');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-repo-base-force-refresh');
+    const adapter = new RepositoryTestAdapter(rx, async sql =>
       todoRowsResult(sql, [[1, 'todo-1', 'fresh', 1, ISO, '2026-01-01T00:00:01.000Z']])
     );
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const cached = createTodoRef(rxdb, 'todo-1', 'stale');
+    const cached = createTodoRef(rx, 'todo-1', 'stale');
     adapter.cacheRowIdEntity(1n, cached);
 
     const entities = await repository.findByRowIds([1n], true);
@@ -97,12 +97,12 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 强制刷新时保留未保存字段并同步其他数据库字段', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-force-refresh-dirty');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-repo-base-force-refresh-dirty');
+    const adapter = new RepositoryTestAdapter(rx, async sql =>
       todoRowsResult(sql, [[1, 'todo-1', 'db-title', 1, ISO, '2026-01-01T00:00:01.000Z']])
     );
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const cached = createTodoRef(rxdb, 'todo-1', 'persisted');
+    const cached = createTodoRef(rx, 'todo-1', 'persisted');
     adapter.cacheRowIdEntity(1n, cached);
     cached.title = 'draft';
 
@@ -118,10 +118,10 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 强制刷新查询不到行时不返回陈旧缓存', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-force-refresh-missing');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql => todoRowsResult(sql, []));
+    const rx = createAiaoRx('sqlite-core-repo-base-force-refresh-missing');
+    const adapter = new RepositoryTestAdapter(rx, async sql => todoRowsResult(sql, []));
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const cached = createTodoRef(rxdb, 'todo-1', 'stale');
+    const cached = createTodoRef(rx, 'todo-1', 'stale');
     adapter.cacheRowIdEntity(1n, cached);
 
     const entities = await repository.findByRowIds([1n], true);
@@ -131,12 +131,12 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 只回查缺失行并按入参顺序返回', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-partial');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-repo-base-partial');
+    const adapter = new RepositoryTestAdapter(rx, async sql =>
       todoRowsResult(sql, [[2, 'todo-2', 'second', 0, ISO, ISO]])
     );
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const first = createTodoRef(rxdb, 'todo-1', 'first');
+    const first = createTodoRef(rx, 'todo-1', 'first');
     adapter.cacheRowIdEntity(1n, first);
 
     const entities = await repository.findByRowIds([2n, 1n, 99n]);
@@ -147,12 +147,12 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 对已标记 removed 的缓存实体回库重查', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-removed');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql =>
+    const rx = createAiaoRx('sqlite-core-repo-base-removed');
+    const adapter = new RepositoryTestAdapter(rx, async sql =>
       todoRowsResult(sql, [[1, 'todo-1', 'reborn', 0, ISO, ISO]])
     );
     const repository = new SqliteRepositoryBase(adapter, Todo);
-    const cached = createTodoRef(rxdb, 'todo-1', 'first');
+    const cached = createTodoRef(rx, 'todo-1', 'first');
     adapter.cacheRowIdEntity(1n, cached);
     getEntityStatus(cached).removed = true;
 
@@ -164,8 +164,8 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('findByRowIds 超出绑定上限时分片回库', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-chunk');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql => todoRowsResult(sql, []));
+    const rx = createAiaoRx('sqlite-core-repo-base-chunk');
+    const adapter = new RepositoryTestAdapter(rx, async sql => todoRowsResult(sql, []));
     const repository = new SqliteRepositoryBase(adapter, Todo);
     const rowIds = Array.from({ length: 1000 }, (_, index) => BigInt(index + 1));
 
@@ -178,8 +178,8 @@ describe('SqliteRepositoryBase', () => {
   });
 
   it('addQueryCache 委托 transaction_sqlite_result 转换结果', async () => {
-    const rxdb = createRxdb('sqlite-core-repo-base-add-cache');
-    const adapter = new RepositoryTestAdapter(rxdb, async sql => todoRowsResult(sql, []));
+    const rx = createAiaoRx('sqlite-core-repo-base-add-cache');
+    const adapter = new RepositoryTestAdapter(rx, async sql => todoRowsResult(sql, []));
     const repository = new SqliteRepositoryBase(adapter, Todo);
 
     const entities = await repository.addQueryCache(todoRowsResult('SELECT', [[5, 'todo-5', 'five', 1, ISO, ISO]]));

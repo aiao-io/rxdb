@@ -6,13 +6,13 @@
  * 会同步抛 `DataCloneError`，跨 tab 通知也就送不出去。这里用真实的 BroadcastChannel 收消息。
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { GATEWAY_MESSAGE_ENTITY_EVENT, type GatewayMessage } from '../../gateway/gateway.interface.js';
-import { RxDB } from '../../RxDB.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import { Post, TEST_ENTITIES, User } from '../fixtures/test-entities.js';
 
-let database: RxDB | undefined;
+let database: AiaoRx | undefined;
 let listener: BroadcastChannel | undefined;
 
 afterEach(async () => {
@@ -25,7 +25,7 @@ afterEach(async () => {
 /** 建一个开着多实例网关的库，并在同名频道上旁听网关发出的消息。 */
 const openWithListener = async () => {
   const dbName = `gateway-entity-payload-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  database = new RxDB({ dbName, entities: TEST_ENTITIES, sync: { local: { adapter: 'mock' }, type: SyncType.None } });
+  database = new AiaoRx({ dbName, entities: TEST_ENTITIES, sync: { local: { adapter: 'mock' }, type: SyncType.None } });
   database.adapter('mock', db => createMockAdapter(db));
   await database.connect('mock');
   const received: GatewayMessage[] = [];

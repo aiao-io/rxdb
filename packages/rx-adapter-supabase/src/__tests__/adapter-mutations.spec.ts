@@ -9,19 +9,19 @@
  * - 这些测试使用 repository 创建初始数据，确保数据库字段正确填充
  */
 
-import { RxDB, SyncType, type EntityType, type RxDBMutationsMap } from '@aiao/rx';
+import { AiaoRx, SyncType, type AiaoRxMutationsMap, type EntityType } from '@aiao/rx';
 import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
 describe('Supabase Adapter Mutations', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let tableExists = false;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `mutations-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -31,16 +31,16 @@ describe('Supabase Adapter Mutations', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     // 检查 User 表是否存在
@@ -55,7 +55,7 @@ describe('Supabase Adapter Mutations', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) {
+    if (rx) {
       await adapter.disconnect();
     }
   });
@@ -228,7 +228,7 @@ describe('Supabase Adapter Mutations', () => {
         user.name = `Mutations-Create-Single-${Date.now()}`;
         user.age = 25;
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map([[User, new Set([user])]]),
           update: new Map(),
           remove: new Map()
@@ -251,7 +251,7 @@ describe('Supabase Adapter Mutations', () => {
           return user;
         });
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map([[User, new Set(users)]]),
           update: new Map(),
           remove: new Map()
@@ -273,7 +273,7 @@ describe('Supabase Adapter Mutations', () => {
         const category = new Category();
         category.name = `Mutations-MultiType-Cat-${Date.now()}`;
 
-        const mutations: RxDBMutationsMap<EntityType> = {
+        const mutations: AiaoRxMutationsMap<EntityType> = {
           create: new Map([
             [User, new Set([user])],
             [Category, new Set([category])]
@@ -304,7 +304,7 @@ describe('Supabase Adapter Mutations', () => {
         user.name = 'Mutations-Update-Modified';
         user.age = 30;
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map([[User, new Set([user])]]),
           remove: new Map()
@@ -336,7 +336,7 @@ describe('Supabase Adapter Mutations', () => {
           user.age = 30 + i;
         });
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map([[User, new Set(users)]]),
           remove: new Map()
@@ -363,7 +363,7 @@ describe('Supabase Adapter Mutations', () => {
         await adapter.saveMany([user]);
 
         // 删除
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map(),
           remove: new Map([[User, new Set([user])]])
@@ -395,7 +395,7 @@ describe('Supabase Adapter Mutations', () => {
         await adapter.saveMany(users);
 
         // 删除
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map(),
           remove: new Map([[User, new Set(users)]])
@@ -430,7 +430,7 @@ describe('Supabase Adapter Mutations', () => {
         toUpdate.age = 35;
 
         // 执行混合操作
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map([[User, new Set([toCreate])]]),
           update: new Map([[User, new Set([toUpdate])]]),
           remove: new Map([[User, new Set([toRemove])]])
@@ -481,7 +481,7 @@ describe('Supabase Adapter Mutations', () => {
         user.name = `Mutations-OnlyCreate-${Date.now()}`;
         user.age = 25;
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map([[User, new Set([user])]]),
           update: new Map(),
           remove: new Map()
@@ -502,7 +502,7 @@ describe('Supabase Adapter Mutations', () => {
 
         user.name = 'OnlyUpdate-Modified';
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map([[User, new Set([user])]]),
           remove: new Map()
@@ -522,7 +522,7 @@ describe('Supabase Adapter Mutations', () => {
         user.age = 25;
         await adapter.saveMany([user]);
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map(),
           update: new Map(),
           remove: new Map([[User, new Set([user])]])
@@ -540,7 +540,7 @@ describe('Supabase Adapter Mutations', () => {
           return user;
         });
 
-        const mutations: RxDBMutationsMap<typeof User> = {
+        const mutations: AiaoRxMutationsMap<typeof User> = {
           create: new Map([[User, new Set(users)]]),
           update: new Map(),
           remove: new Map()

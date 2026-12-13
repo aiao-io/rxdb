@@ -9,7 +9,7 @@
  * 本包要守的是**传过去的是不是原件**：选项与结果原样交出，两边的口径才不会漂。
  */
 
-import { RxDB, RxDBBranch, RxDBChange, RxDBError, RxDBPartialSyncError, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, AiaoRxChange, AiaoRxError, AiaoRxPartialSyncError, WorktreeTableSet } from '@aiao/rx';
 import { NEVER, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncManager } from '../SyncManager.js';
@@ -108,7 +108,7 @@ type Bridge = ReturnType<typeof createBridge>;
 
 type Harness = {
   manager: SyncManager;
-  rxdb: RxDB;
+  rx: AiaoRx;
   history: Bridge;
   localAdapter: AdapterStub;
   remoteAdapter: AdapterStub;
@@ -135,14 +135,14 @@ function createHarness(entities: unknown[] = []): Harness {
   const localAdapter = {
     getRepository: vi
       .fn<(entity: unknown) => unknown>()
-      .mockImplementation(entity => (entity === RxDBBranch ? localBranchRepository : localChangeRepository))
+      .mockImplementation(entity => (entity === AiaoRxBranch ? localBranchRepository : localChangeRepository))
   };
   const remoteAdapter = {
     getRepository: vi
       .fn<(entity: unknown) => unknown>()
-      .mockImplementation(entity => (entity === RxDBBranch ? remoteBranchRepository : remoteChangeRepository))
+      .mockImplementation(entity => (entity === AiaoRxBranch ? remoteBranchRepository : remoteChangeRepository))
   };
-  const rxdb = {
+  const rx = {
     config: {
       entities,
       sync: {
@@ -159,13 +159,13 @@ function createHarness(entities: unknown[] = []): Harness {
     grants: { refresh: vi.fn<() => Promise<void>>() },
     addEventListener: vi.fn(),
     removeEventListener: vi.fn()
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const history = createBridge();
-  const manager = new SyncManager(rxdb, history as unknown as SyncManager['history']);
+  const manager = new SyncManager(rx, history as unknown as SyncManager['history']);
 
   return {
     manager,
-    rxdb,
+    rx,
     history,
     localAdapter,
     remoteAdapter,
@@ -234,17 +234,17 @@ describe('SyncManager 对协作模块的编排契约', () => {
 
   // 断连或销毁实例时插件拆掉管理器。之后还在等适配器的在途操作（响应晚到的拉取）不能悬着：
   // 这个管理器不会再有属于它的连接
-  it('destroy 之后，还在等适配器的在途操作与之后的调用都以 RxDBError 结束', async () => {
+  it('destroy 之后，还在等适配器的在途操作与之后的调用都以 AiaoRxError 结束', async () => {
     const harness = createHarness();
-    Object.assign(harness.rxdb, { localAdapter$: NEVER, remoteAdapter$: NEVER });
+    Object.assign(harness.rx, { localAdapter$: NEVER, remoteAdapter$: NEVER });
 
     const waitingLocal = harness.manager.getLocalRepositories();
     const waitingRemote = harness.manager.getRemoteRepositories();
     harness.manager.destroy();
 
-    await expect(waitingLocal).rejects.toBeInstanceOf(RxDBError);
-    await expect(waitingRemote).rejects.toBeInstanceOf(RxDBError);
-    await expect(harness.manager.getRemoteRepositories()).rejects.toBeInstanceOf(RxDBError);
+    await expect(waitingLocal).rejects.toBeInstanceOf(AiaoRxError);
+    await expect(waitingRemote).rejects.toBeInstanceOf(AiaoRxError);
+    await expect(harness.manager.getRemoteRepositories()).rejects.toBeInstanceOf(AiaoRxError);
   });
 
   it('适配器在本纪元内就绪：照常交出系统表仓库', async () => {
@@ -273,7 +273,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
     await expect(harness.manager.refreshPullableCount()).resolves.toBe(7);
 
     expect(harness.history.beginPullableSettlement).toHaveBeenCalledOnce();
-    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledWith(harness.rxdb);
+    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledWith(harness.rx);
     expect(harness.history.reconcilePullableCount).toHaveBeenCalledWith(7, 7);
   });
 
@@ -359,11 +359,11 @@ describe('SyncManager 对协作模块的编排契约', () => {
   it('settles the already-applied portion of a partial pull failure', async () => {
     const { manager, history } = createHarness();
     doubles.delegates.pull.mockRejectedValue(
-      new RxDBPartialSyncError(createPullResult(4), new Error('second repository failed'))
+      new AiaoRxPartialSyncError(createPullResult(4), new Error('second repository failed'))
     );
 
     await expect(manager.pull({ repositoryFilter: ['public:Todo', 'public:Tag'] })).rejects.toBeInstanceOf(
-      RxDBPartialSyncError
+      AiaoRxPartialSyncError
     );
 
     expect(history.settleAbortedPull).toHaveBeenCalledWith(7, 4);
@@ -569,10 +569,10 @@ describe('SyncManager 对协作模块的编排契约', () => {
 
     expect(doubles.delegates.syncBranches).toHaveBeenCalledWith(harness.manager);
     expect(doubles.delegates.cleanupExpired).toHaveBeenCalledWith(harness.manager, 'public', 'Todo', { dryRun: true });
-    expect(doubles.delegates.checkRepositoryUpdates).toHaveBeenCalledWith(harness.rxdb, 'public', 'Todo');
-    expect(doubles.delegates.getRepositorySyncStatus).toHaveBeenCalledWith(harness.rxdb, 'public', 'Todo');
-    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledWith(harness.rxdb, { enabled: true });
-    expect(doubles.delegates.bulkSync).toHaveBeenCalledWith(harness.rxdb, {
+    expect(doubles.delegates.checkRepositoryUpdates).toHaveBeenCalledWith(harness.rx, 'public', 'Todo');
+    expect(doubles.delegates.getRepositorySyncStatus).toHaveBeenCalledWith(harness.rx, 'public', 'Todo');
+    expect(doubles.delegates.getAllRepositorySyncStatus).toHaveBeenCalledWith(harness.rx, { enabled: true });
+    expect(doubles.delegates.bulkSync).toHaveBeenCalledWith(harness.rx, {
       operation: 'pull',
       repositories: [{ namespace: 'public', entity: 'Todo' }],
       concurrent: true,
@@ -583,7 +583,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
   // 依赖图与拓扑排序是纯函数，替身只会把「真的排出这个顺序了吗」换成「真的调了这个函数吗」。
   // 这里跑真实现，断言排出来的图与顺序本身。
   it('从已注册实体算出真实依赖图与拉取顺序', () => {
-    const { manager } = createHarness([RxDBBranch]);
+    const { manager } = createHarness([AiaoRxBranch]);
 
     const graph = manager.getRepositoryDependencyGraph();
     expect(graph.has('rxdb:RxDBBranch')).toBe(true);
@@ -605,10 +605,10 @@ describe('SyncManager 对协作模块的编排契约', () => {
       adapter: harness.remoteAdapter
     });
 
-    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(1, RxDBBranch);
-    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(2, RxDBChange);
-    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(1, RxDBBranch);
-    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(2, RxDBChange);
+    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(1, AiaoRxBranch);
+    expect(harness.localAdapter.getRepository).toHaveBeenNthCalledWith(2, AiaoRxChange);
+    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(1, AiaoRxBranch);
+    expect(harness.remoteAdapter.getRepository).toHaveBeenNthCalledWith(2, AiaoRxChange);
   });
 
   describe('undo 边界与部分失败', () => {
@@ -619,9 +619,9 @@ describe('SyncManager 对协作模块的编排契约', () => {
     it('部分失败但只推进了水位线时不动 undo 边界', async () => {
       const { manager, history } = createHarness();
       const untouched = { ...createPullResult(2), applied: 0, compacted: 2, historyInvalidated: false };
-      doubles.delegates.pull.mockRejectedValue(new RxDBPartialSyncError(untouched, new Error('repo pull failed')));
+      doubles.delegates.pull.mockRejectedValue(new AiaoRxPartialSyncError(untouched, new Error('repo pull failed')));
 
-      await expect(manager.pull()).rejects.toBeInstanceOf(RxDBPartialSyncError);
+      await expect(manager.pull()).rejects.toBeInstanceOf(AiaoRxPartialSyncError);
 
       expect(history.settleAbortedPull).toHaveBeenCalledWith(7, 2);
       expect(history.clearUndoHistory).not.toHaveBeenCalled();
@@ -656,7 +656,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
         historyInvalidated,
         failures: []
       };
-      const partialError = new RxDBPartialSyncError(partial, new Error('round 2 failed'));
+      const partialError = new AiaoRxPartialSyncError(partial, new Error('round 2 failed'));
       doubles.delegates.pullRepository.mockRejectedValue(partialError);
 
       await expect(manager.pullRepository('public', 'Todo')).rejects.toBe(partialError);
@@ -694,7 +694,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
     // 重新制造本地/远端分叉。
     it('bulkSync 里失败仓库携带的 partial 进度也要推进 undo 边界', async () => {
       const { manager, history } = createHarness();
-      const partialError = new RxDBPartialSyncError(
+      const partialError = new AiaoRxPartialSyncError(
         {
           pullResult: { pulled: 4, compacted: 0, applied: 4, hasMore: false },
           persistedProgress: true,
@@ -722,7 +722,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
     ])('sync 的 pull 阶段部分失败且%s时清空 %d 次 undo 历史', async (_label, historyInvalidated, expected) => {
       const { manager, history } = createHarness();
       const partial = { ...createPullResult(4), applied: historyInvalidated ? 4 : 0, historyInvalidated };
-      const partialError = new RxDBPartialSyncError(partial, new Error('round 2 failed'));
+      const partialError = new AiaoRxPartialSyncError(partial, new Error('round 2 failed'));
       doubles.delegates.pull.mockRejectedValue(partialError);
 
       await expect(manager.sync()).rejects.toBe(partialError);
@@ -767,7 +767,7 @@ describe('SyncManager 对协作模块的编排契约', () => {
         persistedProgress: true,
         historyInvalidated
       };
-      const partialError = new RxDBPartialSyncError(partial, new Error('push batch 2 failed'));
+      const partialError = new AiaoRxPartialSyncError(partial, new Error('push batch 2 failed'));
       doubles.delegates.syncRepository.mockRejectedValue(partialError);
 
       await expect(manager.syncRepository('public', 'Todo')).rejects.toBe(partialError);
@@ -949,7 +949,7 @@ describe('远端身份', () => {
 
   it.each(EXCHANGES)('$operation 远端身份对不上时停在门口，下游一步都不跑', async ({ delegate, call }) => {
     const harness = createHarness();
-    const mismatch = new RxDBError('remote backend changed');
+    const mismatch = new AiaoRxError('remote backend changed');
     doubles.remoteBackend.bind.mockRejectedValue(mismatch);
 
     await expect(call(harness.manager)).rejects.toBe(mismatch);
@@ -967,7 +967,7 @@ describe('远端身份', () => {
 
     await call(harness.manager).catch(() => undefined);
 
-    const refresh = vi.mocked(harness.rxdb.grants.refresh);
+    const refresh = vi.mocked(harness.rx.grants.refresh);
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(refresh.mock.invocationCallOrder[0]).toBeLessThan(doubles.delegates[delegate].mock.invocationCallOrder[0]);
   });
@@ -975,8 +975,8 @@ describe('远端身份', () => {
   it.each(EXCHANGES)('$operation 刷新授权失败时停在门口，下游一步都不跑', async ({ delegate, call }) => {
     const harness = createHarness();
     doubles.remoteBackend.bind.mockResolvedValue('backend-a');
-    const failure = new RxDBError('rxdb_caller_grants() is missing');
-    vi.mocked(harness.rxdb.grants.refresh).mockRejectedValue(failure);
+    const failure = new AiaoRxError('rxdb_caller_grants() is missing');
+    vi.mocked(harness.rx.grants.refresh).mockRejectedValue(failure);
 
     await expect(call(harness.manager)).rejects.toBe(failure);
 
@@ -991,12 +991,12 @@ describe('远端身份', () => {
     await harness.manager.checkRepositoryUpdates('public', 'Todo');
     await harness.manager.getAllRepositorySyncStatus();
 
-    expect(harness.rxdb.grants.refresh).not.toHaveBeenCalled();
+    expect(harness.rx.grants.refresh).not.toHaveBeenCalled();
   });
 
   it('没配远端时不核对', async () => {
     const harness = createHarness();
-    Object.assign(harness.rxdb.config, { sync: { local: { adapter: 'local' } } });
+    Object.assign(harness.rx.config, { sync: { local: { adapter: 'local' } } });
     doubles.delegates.bulkSync.mockResolvedValue({ results: [] });
 
     await harness.manager.bulkSync();
@@ -1032,7 +1032,7 @@ describe('远端身份', () => {
 
   it('rebindRemoteBackend 在可写检出位上一进门就拒绝', async () => {
     const harness = createHarness();
-    Object.assign(harness.rxdb, { worktreeTableSet: WorktreeTableSet.of('wt_a1', []) });
+    Object.assign(harness.rx, { worktreeTableSet: WorktreeTableSet.of('wt_a1', []) });
 
     await expect(harness.manager.rebindRemoteBackend()).rejects.toThrow(/^rebindRemoteBackend: .*可写检出位/);
 
@@ -1044,7 +1044,7 @@ describe('挂在可写检出位上的实例不同步（US-314 B1.4）', () => {
   const SHADOW = WorktreeTableSet.of('wt_a1', []);
 
   const mount = (harness: Harness, tableSet: WorktreeTableSet): void => {
-    Object.assign(harness.rxdb, { worktreeTableSet: tableSet });
+    Object.assign(harness.rx, { worktreeTableSet: tableSet });
   };
 
   type Delegate = keyof typeof doubles.delegates;
@@ -1086,7 +1086,7 @@ describe('挂在可写检出位上的实例不同步（US-314 B1.4）', () => {
 
     const error: unknown = await call(harness.manager).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBError);
+    expect(error).toBeInstanceOf(AiaoRxError);
     expect((error as Error).message).toMatch(new RegExp(`^${operation}: .*可写检出位.*wt_a1`));
     expect(doubles.delegates[delegate]).not.toHaveBeenCalled();
     expect(harness.history.syncing).not.toHaveBeenCalled();

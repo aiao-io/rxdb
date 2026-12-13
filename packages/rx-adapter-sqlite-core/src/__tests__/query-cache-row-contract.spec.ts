@@ -2,9 +2,9 @@ import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, tran
 import { runQueryCacheRowContractSuite } from '@aiao/rx-test/query-cache-contract';
 import { describe, expect, it } from 'vitest';
 import {
+  AiaoRxQueryCacheRowContractError,
   assertQueryCacheRowContract,
-  requiredQueryCacheColumns,
-  RxDBQueryCacheRowContractError
+  requiredQueryCacheColumns
 } from '../query-cache-row-contract.js';
 
 @Entity({
@@ -173,7 +173,7 @@ describe('assertQueryCacheRowContract —— 缺非空列（AC#1）', () => {
   it('远端行缺 createdAt 时抛出可诊断错误，而不是让 SQLite 报约束失败', () => {
     const rows = [{ id: '1111', title: 'Pasta', updatedAt: '2026-08-01T00:00:00.000Z' }];
 
-    expect(() => assertQueryCacheRowContract('QcRecipe', rows, metadata)).toThrow(RxDBQueryCacheRowContractError);
+    expect(() => assertQueryCacheRowContract('QcRecipe', rows, metadata)).toThrow(AiaoRxQueryCacheRowContractError);
   });
 
   it('错误消息点名实体、缺失列、非空来由，并说明为什么不就地补默认值', () => {
@@ -248,7 +248,7 @@ describe('assertQueryCacheRowContract —— 异构行集（AC#4）', () => {
   it('第 1 行带 tag、第 2 行不带时报错，不按首行列集把第 2 行绑成 undefined', () => {
     const rows = [{ ...fullRow('1'), tag: 'x' }, fullRow('2')];
 
-    expect(() => assertQueryCacheRowContract('QcRecipe', rows, metadata)).toThrow(RxDBQueryCacheRowContractError);
+    expect(() => assertQueryCacheRowContract('QcRecipe', rows, metadata)).toThrow(AiaoRxQueryCacheRowContractError);
   });
 
   it('异构缺列的措辞与非空缺列不同 —— 它的成因是同批其他行带了这个键', () => {
@@ -280,7 +280,7 @@ describe('assertQueryCacheRowContract —— 边界', () => {
     // 那种情况下「本地表的非空列集」无从算起，但「首行列集绑住整批」这条风险照旧。
     expect(() => assertQueryCacheRowContract('raw_table', [{ id: '1' }], undefined)).not.toThrow();
     expect(() => assertQueryCacheRowContract('raw_table', [{ id: '1', extra: 'x' }, { id: '2' }], undefined)).toThrow(
-      RxDBQueryCacheRowContractError
+      AiaoRxQueryCacheRowContractError
     );
   });
 
@@ -309,5 +309,5 @@ runQueryCacheRowContractSuite({
   name: 'sqlite-core',
   requiredQueryCacheColumns,
   assertQueryCacheRowContract,
-  ErrorClass: RxDBQueryCacheRowContractError
+  ErrorClass: AiaoRxQueryCacheRowContractError
 });

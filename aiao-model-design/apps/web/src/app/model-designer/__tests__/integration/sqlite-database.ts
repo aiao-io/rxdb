@@ -1,7 +1,7 @@
-import { RxDB, SyncType, type EntityType } from '@aiao/rx';
-import { RxDBAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
+import { AiaoRx, SyncType, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterElectron, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 /** 用当前仓库的 SQLite 宿主验证原设计器实体和查询。 */
 export async function createTestDatabase(
   entities: EntityType[]
-): Promise<{ database: RxDB; dispose: () => Promise<void> }> {
+): Promise<{ database: AiaoRx; dispose: () => Promise<void> }> {
   const directory = mkdtempSync(join(tmpdir(), 'aiao-model-design-'));
   const listeners = new Set<(message: unknown) => void>();
   const host = createElectronSqliteHost({
@@ -25,12 +25,12 @@ export async function createTestDatabase(
       return () => listeners.delete(listener);
     }
   };
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: 'designer-integration',
     entities,
     sync: { type: SyncType.None, local: { adapter: 'sqlite-electron' } }
   });
-  database.use(rxDBPluginTree).adapter('sqlite-electron', db => new RxDBAdapterElectron(db, { transport }));
+  database.use(aiaoRxPluginTree).adapter('sqlite-electron', db => new AiaoRxAdapterElectron(db, { transport }));
   await database.connect('sqlite-electron');
   return {
     database,

@@ -4,14 +4,14 @@
  * @remarks
  * `config.entities` 是**活数组**：`SchemaManager.init()` 补系统实体、插件 `install()`
  * push 自己的实体、`disconnectAll()` 的作用域回收又把它 splice 掉。连接器过去在
- * `init()` 拍一张快照就再也不更新，于是「先 devtools 后 RxDB.init」的应用连
- * `RxDBBranch` 都看不见。本 spec 锁住注册表跟随该数组的行为。
+ * `init()` 拍一张快照就再也不更新，于是「先 devtools 后 AiaoRx.init」的应用连
+ * `AiaoRxBranch` 都看不见。本 spec 锁住注册表跟随该数组的行为。
  */
 import type { EntityType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createEntityRegistry } from '../connector-entity-info.js';
 import type { GetEntityMetadataFn } from '../connector-types.js';
-import { createMockRxDB } from './fixtures/mock-rx.js';
+import { createMockAiaoRx } from './fixtures/mock-rx.js';
 
 class Alpha {}
 class Beta {}
@@ -27,15 +27,15 @@ const metadataOf: GetEntityMetadataFn = entity => {
 
 /** 造一个只关心 `config.entities` 的夹具，并把该数组原样交回给用例操作。 */
 function createRegistryFixture(initial: EntityType[]) {
-  const rxdb = createMockRxDB({ config: { entities: initial } });
+  const rx = createMockAiaoRx({ config: { entities: initial } });
   const getMetadata = vi.fn(metadataOf);
-  return { rxdb, getMetadata, entities: rxdb.config.entities };
+  return { rx, getMetadata, entities: rx.config.entities };
 }
 
 describe('createEntityRegistry', () => {
   it('首次 sync 反映当前 config.entities', () => {
-    const { rxdb, getMetadata } = createRegistryFixture([Alpha]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata } = createRegistryFixture([Alpha]);
+    const registry = createEntityRegistry(rx, getMetadata);
 
     const index = registry.sync();
 
@@ -45,8 +45,8 @@ describe('createEntityRegistry', () => {
   });
 
   it('init 之后 push 进来的实体必须可见（插件实体 / 系统实体的真实时序）', () => {
-    const { rxdb, getMetadata, entities } = createRegistryFixture([Alpha]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata, entities } = createRegistryFixture([Alpha]);
+    const registry = createEntityRegistry(rx, getMetadata);
     registry.sync();
 
     entities.push(Beta);
@@ -57,8 +57,8 @@ describe('createEntityRegistry', () => {
   });
 
   it('被 splice 掉的实体必须消失（disconnectAll 的作用域回收）', () => {
-    const { rxdb, getMetadata, entities } = createRegistryFixture([Alpha, Beta]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata, entities } = createRegistryFixture([Alpha, Beta]);
+    const registry = createEntityRegistry(rx, getMetadata);
     registry.sync();
 
     entities.splice(entities.indexOf(Beta), 1);
@@ -69,8 +69,8 @@ describe('createEntityRegistry', () => {
   });
 
   it('数组未变时不重算：返回同一对象，且不再调用 getEntityMetadata', () => {
-    const { rxdb, getMetadata } = createRegistryFixture([Alpha, Beta]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata } = createRegistryFixture([Alpha, Beta]);
+    const registry = createEntityRegistry(rx, getMetadata);
 
     const first = registry.sync();
     const callsAfterFirst = getMetadata.mock.calls.length;
@@ -81,8 +81,8 @@ describe('createEntityRegistry', () => {
   });
 
   it('长度不变但内容已换时必须重算（先 push 后 splice 的同步段）', () => {
-    const { rxdb, getMetadata, entities } = createRegistryFixture([Alpha, Beta]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata, entities } = createRegistryFixture([Alpha, Beta]);
+    const registry = createEntityRegistry(rx, getMetadata);
     registry.sync();
 
     // 一次同步段内两件事都发生：插件 push 了 Gamma，另一处把 Beta 摘走。
@@ -96,7 +96,7 @@ describe('createEntityRegistry', () => {
   });
 
   it('模型投影只保留可渲染字段，不把 Map、函数、默认值和约束带上 wire', () => {
-    const rxdb = createMockRxDB({ config: { entities: [Alpha] } });
+    const rx = createMockAiaoRx({ config: { entities: [Alpha] } });
     const getMetadata: GetEntityMetadataFn = () => ({
       name: 'Alpha',
       namespace: 'a',
@@ -119,7 +119,7 @@ describe('createEntityRegistry', () => {
       encryptedPropertyMap: new Map()
     });
 
-    const model = createEntityRegistry(rxdb, getMetadata).sync().modelMap.get('a:Alpha');
+    const model = createEntityRegistry(rx, getMetadata).sync().modelMap.get('a:Alpha');
 
     expect(model).toEqual({
       displayName: '甲',
@@ -142,8 +142,8 @@ describe('createEntityRegistry', () => {
 
   it('没有元数据的类被跳过，不进索引', () => {
     class Undecorated {}
-    const { rxdb, getMetadata } = createRegistryFixture([Alpha, Undecorated]);
-    const registry = createEntityRegistry(rxdb, getMetadata);
+    const { rx, getMetadata } = createRegistryFixture([Alpha, Undecorated]);
+    const registry = createEntityRegistry(rx, getMetadata);
 
     const index = registry.sync();
 

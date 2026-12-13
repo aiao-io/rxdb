@@ -1,6 +1,6 @@
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBError } from '../../RxDBError.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import type { EntityManager } from '../../entity/entity-manager.js';
 import type {
   EntityType,
@@ -183,7 +183,7 @@ const createEntityManager = (
     return repository;
   });
   const em = {
-    rxdb: { schemaManager: { getEntityType } },
+    rx: { schemaManager: { getEntityType } },
     getRepository
   } as unknown as EntityManager;
 
@@ -217,7 +217,7 @@ describe('关系访问器：安装校验、流与记忆化', () => {
     const { em, getEntityType, getRepository } = createEntityManager(undefined, repository);
     const install = () => relationHelper(MANY_TO_ONE_RELATION, Source, em);
 
-    expect(install).toThrow(RxDBError);
+    expect(install).toThrow(AiaoRxError);
     expect(install).toThrow('mapped entity not found: Target');
     expect(getEntityType).toHaveBeenCalledTimes(2);
     expect(getEntityType).toHaveBeenLastCalledWith('Target', 'public');
@@ -233,7 +233,7 @@ describe('关系访问器：安装校验、流与记忆化', () => {
     } as unknown as EntityRelationMetadata;
     const install = () => relationHelper(invalidRelation, Source, em);
 
-    expect(install).toThrow(RxDBError);
+    expect(install).toThrow(AiaoRxError);
     expect(install).toThrow('unsupported relation kind: unknown');
   });
 
@@ -482,7 +482,7 @@ describe('关系访问器：安装校验、流与记忆化', () => {
 
     relationHelper(invalidRelation, Source, em);
 
-    expect(() => source.tags$).toThrow(RxDBError);
+    expect(() => source.tags$).toThrow(AiaoRxError);
     expect(() => source.tags$).toThrow('junction entity not found');
   });
 });

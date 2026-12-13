@@ -4,30 +4,30 @@
  * 本机库按工作台的配置建（`createWorkbenchDatabase()` 的库名、身份、审计用户、实体与只存本地；活动索引与全文搜索两个插件
  * 只支持 SQLite 方言，Node 里的 PGlite 装不上，换绑与它们无关，这里不装），两个空间库按 `teamDatabaseOptions()` 建（协作包的
  * PGlite 团队库工厂，与应用的 `createTeamDatabase` 同一份配置，只是本地适配器换成 Node 里能跑的 PGlite）并经协作包的
- * `openTeamDatabase()` 打开。库都落在临时目录，空间库关闭后重开读到同一份数据。空间路由的布局组件进入时打开空间库、以嵌套的 `RxDBProvider`
+ * `openTeamDatabase()` 打开。库都落在临时目录，空间库关闭后重开读到同一份数据。空间路由的布局组件进入时打开空间库、以嵌套的 `AiaoRxProvider`
  * 覆盖子树注入的库，离开时关闭（`destroy()`）。在本机数据与两个空间之间往返切换 20 次，每处：列表读到的是该路由的库、
  * 关联选择器的候选来自该库、详情对话框读到该库的记录、保存的新记录落进该库，另两个库的内容不变。
  *
  * 只是验证原型：不接进应用的路由，结论写进 `requirements/plans/sync-workbench-validation-verification.md`。
  */
 import {
+  AiaoRx,
+  getAiaoRxIdentityDatabaseName,
   getEntityMetadata,
-  getRxDBIdentityDatabaseName,
-  RxDB,
   SyncType,
-  type EntityType,
-  type RxDBIdentity
+  type AiaoRxIdentity,
+  type EntityType
 } from '@aiao/rx';
 import { I18nProvider } from '@aiao/rx-i18n-react';
 import { EntityList } from '@aiao/rx-model-react';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { RxDBProvider } from '@aiao/rx-react';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import type { TeamScope } from '@rx-admin-template/collaboration';
 import {
+  AiaoRxAdapterPGlite,
   grantsSession,
   openTeamDatabase,
   pgliteTeamFactory,
-  RxDBAdapterPGlite,
   type TeamDatabase
 } from '@rx-admin-template/collaboration/testing';
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
@@ -50,14 +50,14 @@ const ANONYMOUS_LOCAL_USER_ID = 'userId';
 /** 往返切换的次数（V1 的通过口径）。 */
 const ROUNDS = 20;
 const USER = 'v1-user';
-const identity: RxDBIdentity = { scope: 'https://team.test', subject: USER };
+const identity: AiaoRxIdentity = { scope: 'https://team.test', subject: USER };
 const spaces: Record<string, TeamScope> = {
   a: { userId: USER, teamId: 'team-a', appId: 'assets' },
   b: { userId: USER, teamId: 'team-b', appId: 'assets' }
 };
 
 let directory = '';
-let local: RxDB;
+let local: AiaoRx;
 /** 每次进入空间打开的空间库，按打开顺序。 */
 const opened: { space: string; team: TeamDatabase; grants: ReturnType<typeof grantsSession> }[] = [];
 
@@ -65,17 +65,17 @@ const opened: { space: string; team: TeamDatabase; grants: ReturnType<typeof gra
 let teamFactory: ReturnType<typeof pgliteTeamFactory>;
 
 /** 本机库：工作台的配置去掉只支持 SQLite 的活动索引与全文搜索插件（见文件头）。 */
-function workbenchDatabase(): RxDB {
-  const database = new RxDB({
-    dbName: getRxDBIdentityDatabaseName('v1-workbench', identity),
+function workbenchDatabase(): AiaoRx {
+  const database = new AiaoRx({
+    dbName: getAiaoRxIdentityDatabaseName('v1-workbench', identity),
     identity,
     context: { userId: ANONYMOUS_LOCAL_USER_ID },
     entities: [...ENTITIES],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
   return database
-    .use(rxDBPluginHistory)
-    .adapter('pglite', async db => new RxDBAdapterPGlite(db, { dataDir: join(directory, 'workbench') }));
+    .use(aiaoRxPluginHistory)
+    .adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { dataDir: join(directory, 'workbench') }));
 }
 
 /** 打开一个空间库：应用的团队库工厂 + 协作包的打开例程，授权来源是给出 read 与 edit 的桩会话。 */
@@ -107,9 +107,9 @@ function SpaceLayout() {
   }, [space]);
   if (!team) return <p data-testid='space-loading' />;
   return (
-    <RxDBProvider db={team.rxdb}>
+    <AiaoRxProvider db={team.rx}>
       <Outlet />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 
@@ -129,22 +129,22 @@ const placePath = (place: Place, entity = 'Asset') =>
   place === 'local' ? `/local/${entity}` : `/s/${place}/${entity}`;
 
 /** 某处的库：本机库，或这个空间当前打开着的空间库。 */
-function databaseOf(place: Place): RxDB {
+function databaseOf(place: Place): AiaoRx {
   if (place === 'local') return local;
   const team = [...opened].reverse().find(item => item.space === place);
   if (!team) throw new Error(`space ${place} not opened`);
-  return team.team.rxdb;
+  return team.team.rx;
 }
 
 /** 库里注册的某个实体类（克隆的类名与原类不同，按元数据里的实体名找）。 */
-function entityOf(database: RxDB, entity: string): EntityType {
+function entityOf(database: AiaoRx, entity: string): EntityType {
   const type = database.config.entities.find(item => getEntityMetadata(item).name === entity);
   if (!type) throw new Error(`entity ${entity} not registered`);
   return type;
 }
 
 /** 库里某个实体全部记录的指定字段（按 id 排序），经该库自己的实体类读取。 */
-async function rows(database: RxDB, entity: string, field: string): Promise<string[]> {
+async function rows(database: AiaoRx, entity: string, field: string): Promise<string[]> {
   const type = entityOf(database, entity);
   const repository = database.entityManager.getRepository(type);
   const all = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }));
@@ -152,7 +152,7 @@ async function rows(database: RxDB, entity: string, field: string): Promise<stri
 }
 
 /** 在库里写一条分类与一条资产作为种子（每处各不相同，便于辨认读到的是哪个库）。 */
-async function seed(database: RxDB, label: string): Promise<void> {
+async function seed(database: AiaoRx, label: string): Promise<void> {
   const [Category, Asset] = ['AssetCategory', 'Asset'].map(
     entity =>
       entityOf(database, entity) as unknown as new (value: Record<string, unknown>) => {
@@ -174,7 +174,7 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
     await seed(local, 'local');
     for (const space of Object.keys(spaces)) {
       const team = await openSpace(space);
-      await seed(team.rxdb, space);
+      await seed(team.rx, space);
       await team.close();
     }
   }, 120_000);
@@ -195,11 +195,11 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
       { initialEntries: [placePath('local')] }
     );
     const { container } = render(
-      <RxDBProvider db={local}>
+      <AiaoRxProvider db={local}>
         <I18nProvider value={createWorkbenchI18n()}>
           <RouterProvider router={router} />
         </I18nProvider>
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     const order: Place[] = ['local', 'a', 'b'];
     const saved: Record<Place, string[]> = { local: [], a: [], b: [] };
@@ -214,15 +214,15 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
       });
       const database = databaseOf(place);
       // 切走之后上一个空间库已关闭
-      if (previous && previous.rxdb !== database) {
-        await expect(previous.rxdb.connect('pglite')).rejects.toThrow(/destroyed/);
+      if (previous && previous.rx !== database) {
+        await expect(previous.rx.connect('pglite')).rejects.toThrow(/destroyed/);
         previous = undefined;
       }
       if (place !== 'local') {
         const same = opened.filter(item => item.space === place);
         // 每次进入都克隆出一套新的实体类
         if (same.length > 1)
-          expect(same.at(-1)!.team.rxdb.config.entities[0]).not.toBe(same.at(-2)!.team.rxdb.config.entities[0]);
+          expect(same.at(-1)!.team.rx.config.entities[0]).not.toBe(same.at(-2)!.team.rx.config.entities[0]);
         previous = same.at(-1)!.team;
       }
       const expected = [`${place}-资产`, ...saved[place]].sort();
@@ -292,15 +292,15 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
   it('补充观测（ADMIN-US-233）：编辑对话框开着时授权快照失去 edit，对话框保留到保存时被拒还是直接关闭', async () => {
     const team = await openSpace('a');
     const { grants } = opened.at(-1)!;
-    const before = await rows(team.rxdb, 'Asset', 'name');
+    const before = await rows(team.rx, 'Asset', 'name');
     const { container, unmount } = render(
-      <RxDBProvider db={team.rxdb}>
+      <AiaoRxProvider db={team.rx}>
         <I18nProvider value={createWorkbenchI18n()}>
           <div style={{ height: '32rem' }}>
             <EntityList namespace='assets' name='Asset' />
           </div>
         </I18nProvider>
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     await waitFor(() => expect(getListTablesIn(container)[0]?.records.length).toBeGreaterThan(0));
     fireEvent.click([...container.querySelectorAll('button')].find(button => button.textContent?.includes('+ 新增'))!);
@@ -333,7 +333,7 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
     }
     console.info(`ADMIN-US-233 observation (react): ${JSON.stringify({ dialogKeptAfterRevoke: kept, saveOutcome })}`);
     // 不论哪种呈现，降权之后都不能写进库
-    expect(await rows(team.rxdb, 'Asset', 'name')).toEqual(before);
+    expect(await rows(team.rx, 'Asset', 'name')).toEqual(before);
     unmount();
     await team.close();
   }, 120_000);

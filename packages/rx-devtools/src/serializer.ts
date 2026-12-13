@@ -7,14 +7,14 @@ export const DEVTOOLS_WIRE_VERSION = 1 as const;
 
 /** 仅供 DevTools wire protocol 使用的精确 bigint 表示。 */
 export interface DevToolsBigIntValue {
-  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
+  $rx: typeof DEVTOOLS_WIRE_VERSION;
   type: 'bigint';
   value: string;
 }
 
 /** 仅供 DevTools wire protocol 使用的二进制表示。 */
 export interface DevToolsBinaryValue {
-  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
+  $rx: typeof DEVTOOLS_WIRE_VERSION;
   type: 'binary';
   encoding: 'base64url';
   value: string;
@@ -23,7 +23,7 @@ export interface DevToolsBinaryValue {
 
 /** 仅供 DevTools wire protocol 使用的非法 Date 表示。 */
 export interface DevToolsInvalidDateValue {
-  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
+  $rx: typeof DEVTOOLS_WIRE_VERSION;
   type: 'invalid-date';
 }
 
@@ -111,7 +111,7 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
 
   if (type === 'bigint') {
     return {
-      $rxdb: DEVTOOLS_WIRE_VERSION,
+      $rx: DEVTOOLS_WIRE_VERSION,
       type: 'bigint',
       value: String(obj)
     } satisfies DevToolsBigIntValue;
@@ -122,11 +122,11 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
   }
 
   if (obj instanceof Date) {
-    // `new Date('x').toISOString()` 抛 RangeError。序列化跑在 RxDB 的 event listener 里，
+    // `new Date('x').toISOString()` 抛 RangeError。序列化跑在 AiaoRx 的 event listener 里，
     // 抛出去会打断整条事件派发 —— 一个坏时间戳让整个事件到不了 DevTools。
     // 非法时间给一个确定的、可诊断的表示，不抛。
     if (Number.isNaN(obj.getTime())) {
-      return { $rxdb: DEVTOOLS_WIRE_VERSION, type: 'invalid-date' } satisfies DevToolsInvalidDateValue;
+      return { $rx: DEVTOOLS_WIRE_VERSION, type: 'invalid-date' } satisfies DevToolsInvalidDateValue;
     }
     return obj.toISOString();
   }
@@ -134,7 +134,7 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
   if (obj instanceof Uint8Array) {
     const bytes = new Uint8Array(obj);
     return {
-      $rxdb: DEVTOOLS_WIRE_VERSION,
+      $rx: DEVTOOLS_WIRE_VERSION,
       type: 'binary',
       encoding: 'base64url',
       value: toBase64Url(bytes),
@@ -176,7 +176,7 @@ function serializeObject(obj: unknown, path: Set<object>): unknown {
   // message / stack 是不可枚举的自有属性，Object.keys 拿不到；同步失败事件里
   // error 是唯一有价值的字段，退化成 {} 等于调试工具在最关键的路径上什么都不说。
   //
-  // `cause` 同理且更关键：适配器把底层驱动异常包成 RxDBError 时，最接近根因的诊断
+  // `cause` 同理且更关键：适配器把底层驱动异常包成 AiaoRxError 时，最接近根因的诊断
   // 全在 cause 链上。走同一个 safeSerialize + 同一条 path，成环的 cause
   // （`a.cause = b; b.cause = a`）会降级为 '[Circular]' 而不是爆栈。
   if (obj instanceof Error) {
@@ -217,7 +217,7 @@ export function serializeDevToolsValue(value: unknown): unknown {
 }
 
 /**
- * 序列化 RxDB 事件
+ * 序列化 AiaoRx 事件
  */
 export function serialize(event: { type: string } & Record<string, unknown>, sequence: number): SerializedEvent {
   const eventObj = event as Record<string, unknown>;

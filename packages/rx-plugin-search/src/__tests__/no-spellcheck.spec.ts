@@ -2,8 +2,8 @@
  * T084 [P] [US1] — FR-015 拼写纠错回归测（先红）
  *
  * 断言：
- *  (a) 全文搜索不引入任何拼写纠错；`search('rxdb')` 的编译产物只命中精确 + 前缀，
- *      不会扩展到 'rxdb123' 这类无关变体（前缀匹配与拼写纠错的边界）。
+ *  (a) 全文搜索不引入任何拼写纠错；`search('rx')` 的编译产物只命中精确 + 前缀，
+ *      不会扩展到 'rx123' 这类无关变体（前缀匹配与拼写纠错的边界）。
  *  (b) FTS5 tokenizer 配置中未开启 `spellfix`、`spellfix1` 或任何外部纠错模块。
  *
  * @see requirements/stories/future/US-702-full-text-search.md
@@ -19,14 +19,14 @@ describe('FR-015: 不启用拼写纠错', () => {
     it('"rxdb" 编译产物只含精确 + 前缀，不命中 "rxdb123" 之外的非前缀变体', () => {
       const c = compile('rxdb');
       expect(c).not.toBeNull();
-      // FTS5 前缀匹配语义：rxdb* 会命中 rxdb / rxdb1 / rxdb123 等以 rxdb 开头者，
-      // 但 spec 关心的是“拼写纠错（如 rxbd → rxdb）”不应被启用 —— 编译产物不能含
+      // FTS5 前缀匹配语义：rx* 会命中 rx / rx1 / rx123 等以 rx 开头者，
+      // 但 spec 关心的是“拼写纠错（如 rxbd → rx）”不应被启用 —— 编译产物不能含
       // NEAR / fuzzy / editdist3 等纠错算子。
       expect(c?.match).not.toMatch(/NEAR/i);
       expect(c?.match).not.toMatch(/editdist3/i);
       expect(c?.match).not.toMatch(/spellfix/i);
       expect(c?.match).not.toMatch(/fuzzy/i);
-      // 必须严格是 ("rxdb" OR "rxdb"*) 形态
+      // 必须严格是 ("rx" OR "rx"*) 形态
       expect(c?.match).toBe('("rxdb" OR "rxdb"*)');
     });
 

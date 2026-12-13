@@ -1,4 +1,4 @@
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
 import { I18n, resolveUiLocale, type MessageCatalog, type UiLocale } from '@aiao/rx-i18n';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
@@ -54,10 +54,10 @@ export function resolveDemoInitialLocale(): {
   };
 }
 
-export function createDemoI18n(rxdb: RxDB): I18n {
+export function createDemoI18n(rx: AiaoRx): I18n {
   const { deviceLocale, hostLocale } = resolveDemoInitialLocale();
   const i18n = new I18n({
-    rxdb,
+    rx,
     deviceLocale,
     hostLocale,
     catalogs: [
@@ -81,6 +81,6 @@ export function createDemoI18n(rxdb: RxDB): I18n {
       ...demoMessages
     ]
   });
-  getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n, mutationPolicy: 'allow' });
+  getDevToolsConnector().init(rx, getEntityMetadata, { i18n, mutationPolicy: 'allow' });
   return i18n;
 }

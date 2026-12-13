@@ -1,5 +1,5 @@
 import type { EntityStaticType } from '@aiao/rx';
-import { useRepositoryQuery, type RxDBResource, type UseOptions } from '@aiao/rx-angular';
+import { useRepositoryQuery, type AiaoRxResource, type UseOptions } from '@aiao/rx-angular';
 import type { TreeEntityType } from '@aiao/rx-plugin-tree';
 
 /**
@@ -23,7 +23,7 @@ import type { TreeEntityType } from '@aiao/rx-plugin-tree';
 export const useFindDescendants = <T extends TreeEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findDescendantsOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findDescendantsOptions'>, InstanceType<T>[]>(
     EntityType,
     'findDescendants',
@@ -41,7 +41,7 @@ export const useFindDescendants = <T extends TreeEntityType>(
 export const useCountDescendants = <T extends TreeEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'countDescendantsOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'countDescendantsOptions'>, number>(
     EntityType,
     'countDescendants',
@@ -59,7 +59,7 @@ export const useCountDescendants = <T extends TreeEntityType>(
 export const useFindAncestors = <T extends TreeEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findAncestorsOptions'>>
-): RxDBResource<InstanceType<T>[]> =>
+): AiaoRxResource<InstanceType<T>[]> =>
   useRepositoryQuery<T, EntityStaticType<T, 'findAncestorsOptions'>, InstanceType<T>[]>(
     EntityType,
     'findAncestors',
@@ -77,5 +77,5 @@ export const useFindAncestors = <T extends TreeEntityType>(
 export const useCountAncestors = <T extends TreeEntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'countAncestorsOptions'>>
-): RxDBResource<number> =>
+): AiaoRxResource<number> =>
   useRepositoryQuery<T, EntityStaticType<T, 'countAncestorsOptions'>, number>(EntityType, 'countAncestors', 0, options);

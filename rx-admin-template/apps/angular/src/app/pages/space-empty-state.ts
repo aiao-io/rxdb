@@ -1,5 +1,5 @@
 import type { EntityType } from '@aiao/rx';
-import { useCount, type RxDBResource } from '@aiao/rx-angular';
+import { useCount, type AiaoRxResource } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import {
   Component,
@@ -37,7 +37,7 @@ const ALL_RECORDS = { where: { combinator: 'and' as const, rules: [] } };
 })
 export class SpaceEmptyStateComponent implements OnInit {
   private readonly injector = inject(Injector);
-  private readonly count = signal<RxDBResource<number> | null>(null);
+  private readonly count = signal<AiaoRxResource<number> | null>(null);
   /** 当前实体 */
   readonly entity = input.required<EntityType>();
   /** 外壳的位置信号（工作台） */

@@ -14,14 +14,14 @@ import {
   EntityLocalRemovedEvent,
   EntityLocalUpdatedEvent,
   getEntityStatus,
+  type AiaoRxEntityLocalCreatedEventData,
+  type AiaoRxEntityLocalRemovedEventData,
+  type AiaoRxEntityLocalUpdatedEventData,
   type EntityStaticType,
-  type EntityType,
-  type RxDBEntityLocalCreatedEventData,
-  type RxDBEntityLocalRemovedEventData,
-  type RxDBEntityLocalUpdatedEventData
+  type EntityType
 } from '@aiao/rx';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getEntityObjectFromResult, quoteIdentifier } from '../pglite.utils.js';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';
 import { remove_entity_ids_from_cache, type PGliteExecuteResult } from '../transaction_pglite_result.js';
 import type { QueryCacheTarget } from './query_cache_target.js';
@@ -70,7 +70,7 @@ export const readQueryCacheRows = async (
 };
 
 const decode = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   target: QueryCacheTarget,
   rows: readonly EntityRow[]
 ): Promise<DecodedRow[]> =>
@@ -81,8 +81,8 @@ const decode = async (
     }))
   );
 
-const entityTypeOf = (adapter: RxDBAdapterPGlite, target: QueryCacheTarget): EntityType | undefined =>
-  adapter.rxdb.schemaManager.getEntityType(target.metadata.name, target.metadata.namespace);
+const entityTypeOf = (adapter: AiaoRxAdapterPGlite, target: QueryCacheTarget): EntityType | undefined =>
+  adapter.rx.schemaManager.getEntityType(target.metadata.name, target.metadata.namespace);
 
 /**
  * 回填提交之后：把实体缓存里已有的实例刷成新值，再派发 INSERT / UPDATE 事件。
@@ -103,7 +103,7 @@ const entityTypeOf = (adapter: RxDBAdapterPGlite, target: QueryCacheTarget): Ent
  * 换成远端值并清空 patch，全程没有保存动作、也没有冲突提示。
  */
 export const settleQueryCacheUpsert = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   target: QueryCacheTarget,
   before: PGliteExecuteResult,
   after: PGliteExecuteResult
@@ -112,7 +112,7 @@ export const settleQueryCacheUpsert = async (
   const EntityType = entityTypeOf(adapter, target);
   if (EntityType) {
     for (const { image } of written) {
-      const entity = adapter.rxdb.entityManager.getEntityRef(EntityType, image.id);
+      const entity = adapter.rx.entityManager.getEntityRef(EntityType, image.id);
       if (!entity) continue;
       const status = getEntityStatus(entity);
       status.applyExternal(image as Partial<InstanceType<EntityType>>);
@@ -121,8 +121,8 @@ export const settleQueryCacheUpsert = async (
   }
 
   const previous = new Map((await decode(adapter, target, before.rows)).map(({ image }) => [String(image.id), image]));
-  const created: RxDBEntityLocalCreatedEventData[] = [];
-  const updated: RxDBEntityLocalUpdatedEventData[] = [];
+  const created: AiaoRxEntityLocalCreatedEventData[] = [];
+  const updated: AiaoRxEntityLocalUpdatedEventData[] = [];
   for (const { image } of written) {
     const base = {
       namespace: target.metadata.namespace,
@@ -137,8 +137,8 @@ export const settleQueryCacheUpsert = async (
       created.push({ ...base, type: 'INSERT', patch: image as unknown as EntityFull, inversePatch: null });
     }
   }
-  if (created.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalCreatedEvent(created));
-  if (updated.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalUpdatedEvent(updated));
+  if (created.length > 0) adapter.rx.dispatchEvent(new EntityLocalCreatedEvent(created));
+  if (updated.length > 0) adapter.rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
 };
 
 /**
@@ -153,7 +153,7 @@ export const settleQueryCacheUpsert = async (
  * 带条件的查询拿它比 `where`，空对象会把所有查询判成「与我无关」，行删了列表却不动。
  */
 export const settleQueryCacheRemove = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   target: QueryCacheTarget,
   before: PGliteExecuteResult
 ): Promise<void> => {
@@ -167,7 +167,7 @@ export const settleQueryCacheRemove = async (
     );
   }
 
-  const removed: RxDBEntityLocalRemovedEventData[] = deleted.map(({ image }) => ({
+  const removed: AiaoRxEntityLocalRemovedEventData[] = deleted.map(({ image }) => ({
     namespace: target.metadata.namespace,
     entity: target.metadata.name,
     type: 'DELETE',
@@ -176,5 +176,5 @@ export const settleQueryCacheRemove = async (
     inversePatch: image as EntityPatch,
     recordAt: new Date()
   }));
-  if (removed.length > 0) adapter.rxdb.dispatchEvent(new EntityLocalRemovedEvent(removed));
+  if (removed.length > 0) adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(removed));
 };

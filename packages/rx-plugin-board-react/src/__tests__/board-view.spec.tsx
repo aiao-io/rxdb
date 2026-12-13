@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BoardDomain, matchAll, readFirst, RESTORING_MARKER_KEY, Task } from '@aiao/rx-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -32,7 +32,7 @@ vi.mock('../board-i18n.js', async () => {
  * 与 Angular 同名用例同组验收语义。真实拖拽、axe 与跨页恢复在 demo e2e。
  */
 describe('BoardView（React 视图，看板 v2）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeEach(async () => {
     vi.stubGlobal(
@@ -44,7 +44,7 @@ describe('BoardView（React 视图，看板 v2）', () => {
       vi.fn(() => false)
     );
     vi.stubGlobal('localStorage', memoryStorage());
-    rxdb = await connectBoardDb('board-view-react');
+    rx = await connectBoardDb('board-view-react');
   });
 
   afterEach(async () => {
@@ -53,7 +53,7 @@ describe('BoardView（React 视图，看板 v2）', () => {
     expect(window.confirm).not.toHaveBeenCalled();
     cleanup();
     vi.unstubAllGlobals();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   /** 选中项（逐项读 option.selected，与 e2e 的 `option:checked` 同口径；happy-dom 的 selectedOptions 偶发滞后）。 */
@@ -61,13 +61,13 @@ describe('BoardView（React 视图，看板 v2）', () => {
     [...select.options].find(option => option.selected)?.textContent ?? null;
 
   const mountSeeded = async (): Promise<void> => {
-    await seedReleaseBoardDataset(rxdb);
-    render(<BoardView rxdb={rxdb} />);
+    await seedReleaseBoardDataset(rx);
+    render(<BoardView rx={rx} />);
     await waitFor(() => expect(allByTestId('task-card')).toHaveLength(12), { timeout: 5000 });
   };
 
   it('空库渲染空态；种子渲染板 / 列 / 任务，标签在标签对话框里', async () => {
-    const empty = render(<BoardView rxdb={rxdb} />);
+    const empty = render(<BoardView rx={rx} />);
     expect(await screen.findByTestId('empty-board')).toBeTruthy();
     expect(screen.getByText('还没有看板')).toBeTruthy();
     empty.unmount();
@@ -82,7 +82,7 @@ describe('BoardView（React 视图，看板 v2）', () => {
   });
 
   it('新建看板 / 列 / 任务全程就地输入；建任务后输入框保持打开以便连续录入', async () => {
-    render(<BoardView rxdb={rxdb} />);
+    render(<BoardView rx={rx} />);
     fireEvent.click(await screen.findByTestId('create-board-empty'));
     typeInto(byTestId('board-composer-input'), '看板 A', 'Enter');
     await waitFor(() => expect(screen.queryByTestId('create-column')).not.toBeNull());
@@ -180,7 +180,7 @@ describe('BoardView（React 视图，看板 v2）', () => {
     card.focus();
     fireEvent.keyDown(card, { key: 'ArrowUp', altKey: true });
     await waitFor(() => expect(titlesIn(columnByTitle('To do'))[0]).toBe('写发布说明'));
-    const tasks = await readFirst(rxdb.entityManager.getRepository(Task).find({ where: matchAll() }));
+    const tasks = await readFirst(rx.entityManager.getRepository(Task).find({ where: matchAll() }));
     const todo = tasks.find(task => task.title === '修复登录 bug')!.columnId;
     expect(tasks.filter(task => task.columnId === todo).map(task => task.title)[0]).toBe('写发布说明');
     await waitFor(() =>
@@ -223,12 +223,12 @@ describe('BoardView（React 视图，看板 v2）', () => {
     fireEvent.click(within(columnByTitle('To do'), 'column-menu-trigger'));
     fireEvent.click(byTestId('column-delete'));
     expect((await screen.findByTestId('confirm-delete')).textContent).toContain('5 个任务');
-    const todo = (await readFirst(rxdb.entityManager.getRepository(Task).find({ where: matchAll() }))).find(
+    const todo = (await readFirst(rx.entityManager.getRepository(Task).find({ where: matchAll() }))).find(
       task => task.title === '修复登录 bug'
     )!.columnId;
     const boardId = (byTestId('board-selector') as HTMLSelectElement).value as Task['id'];
     await act(async () => {
-      await new BoardDomain(rxdb, () => ({ boardId, restoring: false })).createTask({
+      await new BoardDomain(rx, () => ({ boardId, restoring: false })).createTask({
         columnId: todo,
         title: '确认后新增'
       });
@@ -237,12 +237,12 @@ describe('BoardView（React 视图，看板 v2）', () => {
     fireEvent.click(byTestId('confirm-delete-yes'));
     await screen.findByTestId('board-notice');
     expect(allByTestId('column')).toHaveLength(4);
-    expect(await readFirst(rxdb.entityManager.getRepository(Task).find({ where: matchAll() }))).toHaveLength(21);
+    expect(await readFirst(rx.entityManager.getRepository(Task).find({ where: matchAll() }))).toHaveLength(21);
   });
 
   it('导出备份只受写门禁限制：空库也能导出', async () => {
     const exportBackup = vi.fn(async () => undefined);
-    render(<BoardView rxdb={rxdb} onExportBackup={exportBackup} />);
+    render(<BoardView rx={rx} onExportBackup={exportBackup} />);
     await screen.findByTestId('empty-board');
     fireEvent.click(byTestId('board-menu-trigger'));
     expect(isDisabled(byTestId('export-backup'))).toBe(false);

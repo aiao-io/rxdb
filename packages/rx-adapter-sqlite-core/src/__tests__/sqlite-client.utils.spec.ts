@@ -5,7 +5,7 @@ import {
   get_persistent_db_file_name,
   validateSqliteNumericOption
 } from '../sqlite-client.utils.js';
-import { RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError } from '../sqlite-core.utils.js';
 
 describe('sqlite-client.utils', () => {
   describe('validateSqliteNumericOption', () => {
@@ -39,14 +39,14 @@ describe('sqlite-client.utils', () => {
     it.each([' app/main ', 'app\\cache', 'a/b', 'a\\b', '/leading', 'trailing/'])(
       'rejects database names containing path separators: %s',
       dbName => {
-        expect(() => get_persistent_db_file_name(dbName)).toThrow(RxDBAdapterSqliteError);
+        expect(() => get_persistent_db_file_name(dbName)).toThrow(AiaoRxAdapterSqliteError);
         expect(() => get_persistent_db_file_name(dbName)).toThrow(/path separator/);
       }
     );
 
     it('does not silently map distinct names onto one file', () => {
       expect(get_persistent_db_file_name('a_b')).toBe('/a_b.sqlite3');
-      expect(() => get_persistent_db_file_name('a/b')).toThrow(RxDBAdapterSqliteError);
+      expect(() => get_persistent_db_file_name('a/b')).toThrow(AiaoRxAdapterSqliteError);
     });
   });
 

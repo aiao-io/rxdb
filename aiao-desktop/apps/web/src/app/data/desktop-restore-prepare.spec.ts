@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import type { AiaoRx } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SEED_VERSION } from '../disk/disk-volume';
@@ -31,7 +31,7 @@ async function fixture() {
   const files = vi.fn<() => Promise<AuditedDesktopFile[]>>(async () => [
     { id: 'file', name: 'fixture', parentId: null, type: 'file', contentId: 'stored', size: 4 }
   ]);
-  const adapter = Object.assign(Object.create(RxDBAdapterSqlite.prototype) as RxDBAdapterSqlite, {
+  const adapter = Object.assign(Object.create(AiaoRxAdapterSqlite.prototype) as AiaoRxAdapterSqlite, {
     restore,
     connect: vi.fn(async () => order('connect-target')),
     getRepository: vi.fn((entity: unknown) => ({ find: entity === SystemPreference ? prefs : files }))
@@ -77,9 +77,9 @@ async function fixture() {
     writer,
     phases,
     written: () => written,
-    run: (input = archive, found: RxDBAdapterSqlite = adapter) =>
+    run: (input = archive, found: AiaoRxAdapterSqlite = adapter) =>
       prepareDesktopGeneration(
-        database as unknown as RxDB,
+        database as unknown as AiaoRx,
         found,
         fs as unknown as Parameters<typeof prepareDesktopGeneration>[2],
         input
@@ -108,7 +108,7 @@ describe('恢复代际的共同准备阶段', () => {
   it('损坏归档和非 SQLite 适配器都不写入临时库', async () => {
     const test = await fixture();
     await expect(test.run(new Blob(['bad']))).rejects.toThrow();
-    await expect(test.run(test.archive, {} as RxDBAdapterSqlite)).rejects.toThrow('restore adapter');
+    await expect(test.run(test.archive, {} as AiaoRxAdapterSqlite)).rejects.toThrow('restore adapter');
     expect(test.restore).not.toHaveBeenCalled();
   });
 

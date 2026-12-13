@@ -1,10 +1,10 @@
 import {
+  AiaoRxError,
   type EntityType,
   RepositorySyncBeginEvent,
   RepositorySyncCompleteEvent,
   RepositorySyncErrorEvent,
-  type RepositorySyncType,
-  RxDBError
+  type RepositorySyncType
 } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PullRepositoryResult } from '../pull-repository.js';
@@ -48,7 +48,7 @@ vi.mock('../push-repository.js', async importOriginal => ({
 
 // `getSyncType` 随 `sync-contract/` 留在了核心（US-025 阶段 C），而 `sync-repository.ts`
 // 是从包根导入它的 —— 于是替身只能挂在包根上。铺开原模块再覆盖这一个符号，
-// 其余导出（事件类、`RxDBError`……）保持同一份引用，`instanceof` 断言不受影响。
+// 其余导出（事件类、`AiaoRxError`……）保持同一份引用，`instanceof` 断言不受影响。
 vi.mock('@aiao/rx', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rx')>()),
   getSyncType: mocks.getSyncType
@@ -90,7 +90,7 @@ const createSyncManager = (entities: EntityType[] = [SyncEntity]) => {
   const dispatchEvent =
     vi.fn<(event: RepositorySyncBeginEvent | RepositorySyncCompleteEvent | RepositorySyncErrorEvent) => void>();
   const vm = {
-    rxdb: {
+    rx: {
       config: { entities },
       dispatchEvent
     }
@@ -116,8 +116,9 @@ describe('syncRepository runtime boundaries', () => {
     expect(dispatchEvent.mock.calls[0]?.[0]).toBeInstanceOf(RepositorySyncBeginEvent);
     const errorEvent = dispatchEvent.mock.calls[1]?.[0];
     expect(errorEvent).toBeInstanceOf(RepositorySyncErrorEvent);
-    if (!(errorEvent instanceof RepositorySyncErrorEvent)) throw new RxDBError('Expected repository sync error event');
-    expect(errorEvent.error).toBeInstanceOf(RxDBError);
+    if (!(errorEvent instanceof RepositorySyncErrorEvent))
+      throw new AiaoRxError('Expected repository sync error event');
+    expect(errorEvent.error).toBeInstanceOf(AiaoRxError);
   });
 
   // 'local' 的定义是「SyncType.None + 只配了 local adapter、没有 remote」——
@@ -188,7 +189,7 @@ describe('syncRepository runtime boundaries', () => {
     const completeEvent = dispatchEvent.mock.calls[1]?.[0];
     expect(completeEvent).toBeInstanceOf(RepositorySyncCompleteEvent);
     if (!(completeEvent instanceof RepositorySyncCompleteEvent)) {
-      throw new RxDBError('Expected repository sync complete event');
+      throw new AiaoRxError('Expected repository sync complete event');
     }
     expect(completeEvent.result).toEqual({
       pulled: 2,

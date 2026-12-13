@@ -1,11 +1,11 @@
-import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
-import type { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, getEntityMetadata, PropertyType, SyncType, uuid } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import type { GraphWhere } from '../graph-repository.interface.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { generate_entity_find_neighbors_sql } from '../sqlite/query_graph_sql.js';
 import type { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
@@ -39,19 +39,19 @@ const NODE_TABLE = 'public$CpkGraphNode';
 const EDGE_TABLE = 'public$CpkGraphNode_edges';
 
 describe('自定义主键列的图查询（RV-084 P3-2）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let repo: SqliteGraphRepository<typeof CpkGraphNode>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `graph_custom_pk_${Math.random().toString(36).slice(2)}`,
       entities: [CpkGraphNode],
       sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
     });
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
     repo = adapter.getRepository(CpkGraphNode);
   });
 
@@ -60,7 +60,7 @@ describe('自定义主键列的图查询（RV-084 P3-2）', () => {
   });
 
   afterAll(async () => {
-    await rxdb.disconnect('wa-sqlite');
+    await rx.disconnect('wa-sqlite');
   });
 
   /** A → B → C 一条链，边权依次为 1、2 */
@@ -68,7 +68,7 @@ describe('自定义主键列的图查询（RV-084 P3-2）', () => {
     const a = new CpkGraphNode({ label: 'A' });
     const b = new CpkGraphNode({ label: 'B' });
     const c = new CpkGraphNode({ label: 'C' });
-    await rxdb.entityManager.saveMany([a, b, c]);
+    await rx.entityManager.saveMany([a, b, c]);
     await repo.addEdge(a, b, 1);
     await repo.addEdge(b, c, 2);
     return [a, b, c];
@@ -124,7 +124,7 @@ describe('自定义主键列的图查询（RV-084 P3-2）', () => {
     const [a] = await seedChain();
     const runLevelZero = async (where?: GraphWhere<typeof CpkGraphNode>) => {
       const { sql, params } = generate_entity_find_neighbors_sql(
-        adapter as unknown as RxDBAdapterSqliteBase,
+        adapter as unknown as AiaoRxAdapterSqliteBase,
         getEntityMetadata(CpkGraphNode),
         { entityId: a.id, level: 0, where }
       );

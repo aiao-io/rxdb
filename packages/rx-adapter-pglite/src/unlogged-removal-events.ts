@@ -1,11 +1,11 @@
 import {
+  AiaoRxChange,
   EntityLocalRemovedEvent,
   getEntityMetadata,
-  RxDBChange,
-  type RxDBEntityId,
-  type RxDBEntityLocalRemovedEventData
+  type AiaoRxEntityId,
+  type AiaoRxEntityLocalRemovedEventData
 } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 
 /**
  * 不写变更日志的实体删行之后补派删除事件（US-222）。
@@ -21,19 +21,19 @@ import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
  * 删行的三条路（批量写入、仓库的单删、`removeMany`）手上都有被删的实体，直接派。`NOTIFY` 那条路因此跳过这些表的删除，
  * 不再自己派。
  *
- * 事件在删行这一刻组好（`inversePatch` 是删行时的快照），什么时候派交给 {@link RxDBAdapterPGlite.dispatchAfterCommit}：
+ * 事件在删行这一刻组好（`inversePatch` 是删行时的快照），什么时候派交给 {@link AiaoRxAdapterPGlite.dispatchAfterCommit}：
  * PGlite 不派核心的事务事件，核心不会把事务里派的事件排进队列（INC-002）。删完当场派的话，事务随后回滚、
  * 或 COMMIT 报延迟外键违约，行还在而删除已经通知出去了。
  *
  * 变更日志表自己除外：它的删除来自压缩与删分支，影响历史视图，不在这条修复里。
  */
 export const dispatchUnloggedRemovals = (
-  adapter: Pick<RxDBAdapterPGlite, 'dispatchAfterCommit'>,
+  adapter: Pick<AiaoRxAdapterPGlite, 'dispatchAfterCommit'>,
   entities: Iterable<object>,
   recordAt: Date
 ): void => {
-  const changeMetadata = getEntityMetadata(RxDBChange);
-  const events: RxDBEntityLocalRemovedEventData[] = [];
+  const changeMetadata = getEntityMetadata(AiaoRxChange);
+  const events: AiaoRxEntityLocalRemovedEventData[] = [];
   for (const entity of entities) {
     const metadata = getEntityMetadata(entity);
     if (metadata.log !== false || metadata === changeMetadata) continue;
@@ -41,7 +41,7 @@ export const dispatchUnloggedRemovals = (
       namespace: metadata.namespace,
       entity: metadata.name,
       type: 'DELETE',
-      id: (entity as { id: RxDBEntityId }).id,
+      id: (entity as { id: AiaoRxEntityId }).id,
       patch: null,
       inversePatch: { ...entity },
       recordAt

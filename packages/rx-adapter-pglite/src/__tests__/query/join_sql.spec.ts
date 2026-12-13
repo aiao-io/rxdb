@@ -1,4 +1,4 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rx';
 import {
   Attribute,
   AttributeValue,
@@ -12,7 +12,7 @@ import {
   User
 } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import {
   build_rule_group_join_pg,
   JoinContext,
@@ -138,11 +138,11 @@ class PgCustomKeyParent extends EntityBase {}
 class PgCustomKeyChild extends EntityBase {}
 
 describe('join_sql 关系处理 (PGlite)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `test-join-sql-pg-${Date.now()}`,
       context: {},
       entities: [
@@ -169,20 +169,20 @@ describe('join_sql 关系处理 (PGlite)', () => {
       ],
       sync: { type: SyncType.None, local: { adapter: 'pglite' } }
     });
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('try_resolve_relation_path', () => {
     it('应该处理无效的关系路径', () => {
-      const metadata = rxdb.schemaManager.getEntityMetadata('PgTestEntity1', 'public');
+      const metadata = rx.schemaManager.getEntityMetadata('PgTestEntity1', 'public');
 
       const result = try_resolve_relation_path(adapter, metadata!, ['invalidRelation', 'field'], 1);
 
@@ -191,7 +191,7 @@ describe('join_sql 关系处理 (PGlite)', () => {
     });
 
     it('应该正确解析有效的关系路径', () => {
-      const metadata = rxdb.schemaManager.getEntityMetadata('PgTestEntity2', 'public');
+      const metadata = rx.schemaManager.getEntityMetadata('PgTestEntity2', 'public');
 
       const result = try_resolve_relation_path(adapter, metadata!, ['other', 'title'], 1);
 
@@ -203,7 +203,7 @@ describe('join_sql 关系处理 (PGlite)', () => {
 
   describe('try_process_relation_flatmap', () => {
     it('应该处理关系上的 keyValue 字段', () => {
-      const metadata = rxdb.schemaManager.getEntityMetadata('PgTestEntity3', 'public');
+      const metadata = rx.schemaManager.getEntityMetadata('PgTestEntity3', 'public');
       const context: JoinContext = {
         joinMap: new Map(),
         usedAliases: new Set(),
@@ -227,7 +227,7 @@ describe('join_sql 关系处理 (PGlite)', () => {
     });
 
     it('应该在没有 keyValue 字段时返回 false', () => {
-      const metadata = rxdb.schemaManager.getEntityMetadata('PgTestEntity4', 'public');
+      const metadata = rx.schemaManager.getEntityMetadata('PgTestEntity4', 'public');
       const context: JoinContext = {
         joinMap: new Map(),
         usedAliases: new Set(),

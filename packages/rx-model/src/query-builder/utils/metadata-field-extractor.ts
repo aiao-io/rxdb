@@ -13,7 +13,7 @@ export interface ModelInfo {
 
   /** 实体类构造函数 */
   entityClass: new (...args: never[]) => unknown;
-  /** RxDB 实体元数据 */
+  /** AiaoRx 实体元数据 */
   metadata: EntityMetadata;
 }
 
@@ -54,7 +54,7 @@ const DEFAULT_SYSTEM_FIELDS = ['id', 'createdAt', 'updatedAt', 'createdBy', 'upd
 /**
  * 将 PropertyType 映射到 FieldMetadata 的 type
  *
- * @param type - RxDB 属性类型
+ * @param type - AiaoRx 属性类型
  * @returns QueryBuilder 属性类型
  *
  * @example

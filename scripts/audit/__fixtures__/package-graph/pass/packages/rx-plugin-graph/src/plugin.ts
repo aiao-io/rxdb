@@ -1,5 +1,5 @@
-export class RxDBPluginGraph {
+export class AiaoRxPluginGraph {
   name = 'graph';
   readonly inject = [] as const;
 }
-export const rxDBPluginGraph = () => new RxDBPluginGraph();
+export const aiaoRxPluginGraph = () => new AiaoRxPluginGraph();

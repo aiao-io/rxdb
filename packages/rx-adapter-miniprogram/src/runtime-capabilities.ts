@@ -8,7 +8,7 @@ import { resolveMiniProgramRuntimeGlobal } from './runtime-global.js';
 import type { MiniProgramRuntimeSource } from './runtime-source.js';
 import { readMiniProgramRuntimeSources } from './runtime-source.js';
 
-/** 小程序运行 RxDB 所需的一项能力。 */
+/** 小程序运行 AiaoRx 所需的一项能力。 */
 export interface MiniProgramRuntimeCapability {
   readonly name: string;
   readonly available: boolean;
@@ -95,7 +95,7 @@ export function assertMiniProgramHostCapabilities(
 }
 
 /**
- * 检查小程序逻辑层运行完整 RxDB/wa-sqlite 所需的能力。
+ * 检查小程序逻辑层运行完整 AiaoRx/wa-sqlite 所需的能力。
  *
  * 平台相关能力名取自宿主（微信为 `WXWebAssembly.instantiate` / `wx.*`）；
  * 未知平台 id 直接抛 `MiniProgramUnknownPlatformError`。

@@ -18,7 +18,7 @@
  * 命名：`ex_` + 表名 + `name` + 规范化定义 8 位哈希；定义含 namespace——SQLite 触发器名是库级的。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { quoteSqlIdentifier } from '../system/sql-literal.js';
 import { storageConstraintName } from './constraint-name.js';
 import type { EntityMetadata } from './metadata.interface.js';
@@ -128,23 +128,23 @@ const RANGE_KINDS: ReadonlyMap<string, ExclusionRangeKind> = new Map([
 const resolveEqualColumn = (metadata: EntityMetadata, field: string, subject: string): CompiledExclusionColumn => {
   const label = `${subject} 的相等列 '${field}'`;
   if (typeof field !== 'string' || field.includes('.')) {
-    throw new RxDBError(`${label} 非法：只允许实体自身的列，不支持关系路径`);
+    throw new AiaoRxError(`${label} 非法：只允许实体自身的列，不支持关系路径`);
   }
   const property = metadata.propertyMap.get(field);
   if (property) {
     if (!EQUAL_PROPERTY_TYPES.has(property.type)) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `${label} 是 ${property.type} 列：只接受 ${Array.from(EQUAL_PROPERTY_TYPES).join(' / ')}（两后端相等语义一致的类型）`
       );
     }
     if ((property as { encrypted?: boolean }).encrypted) {
-      throw new RxDBError(`${label} 是加密列：比较的是密文`);
+      throw new AiaoRxError(`${label} 是加密列：比较的是密文`);
     }
     return { field, column: property.columnName };
   }
   const foreignKeyIndex = metadata.foreignKeyNames.indexOf(field);
   if (foreignKeyIndex >= 0) return { field, column: metadata.foreignKeyColumnNames[foreignKeyIndex] };
-  throw new RxDBError(`${label} 引用了不存在的字段`);
+  throw new AiaoRxError(`${label} 引用了不存在的字段`);
 };
 
 /** 区间端点解析：只认实体自身的时间类 / 整数属性。 */
@@ -155,14 +155,14 @@ const resolveRangeEndpoint = (
 ): { column: CompiledExclusionColumn; kind: ExclusionRangeKind } => {
   const property = typeof field === 'string' ? metadata.propertyMap.get(field) : undefined;
   if (!property) {
-    throw new RxDBError(`${label} 引用了不存在的字段：'${String(field)}'（区间端点只接受实体自身属性）`);
+    throw new AiaoRxError(`${label} 引用了不存在的字段：'${String(field)}'（区间端点只接受实体自身属性）`);
   }
   const kind = RANGE_KINDS.get(property.type);
   if (!kind) {
-    throw new RxDBError(`${label} '${field}' 是 ${property.type} 列：区间维只接受 date / integer / bigint`);
+    throw new AiaoRxError(`${label} '${field}' 是 ${property.type} 列：区间维只接受 date / integer / bigint`);
   }
   if ((property as { encrypted?: boolean }).encrypted) {
-    throw new RxDBError(`${label} '${field}' 是加密列：密文不能做区间比较`);
+    throw new AiaoRxError(`${label} '${field}' 是加密列：密文不能做区间比较`);
   }
   return { column: { field, column: property.columnName }, kind };
 };
@@ -174,15 +174,15 @@ const compileRange = (
   label: string
 ): CompiledExclusionRange => {
   if (range === null || typeof range !== 'object') {
-    throw new RxDBError(`${label} 必须是 { from, to, bounds } 对象`);
+    throw new AiaoRxError(`${label} 必须是 { from, to, bounds } 对象`);
   }
   if (!(EXCLUSION_BOUNDS as readonly string[]).includes(range.bounds)) {
-    throw new RxDBError(`${label} 的 bounds 非法：${JSON.stringify(range.bounds)}，只能是 '[)' / '[]'`);
+    throw new AiaoRxError(`${label} 的 bounds 非法：${JSON.stringify(range.bounds)}，只能是 '[)' / '[]'`);
   }
   const from = resolveRangeEndpoint(metadata, range.from, `${label} 的 from`);
   const to = resolveRangeEndpoint(metadata, range.to, `${label} 的 to`);
   if (from.kind !== to.kind) {
-    throw new RxDBError(`${label} 的起止列类型不一致：'${range.from}' 是 ${from.kind}、'${range.to}' 是 ${to.kind}`);
+    throw new AiaoRxError(`${label} 的起止列类型不一致：'${range.from}' 是 ${from.kind}、'${range.to}' 是 ${to.kind}`);
   }
   return { from: from.column, to: to.column, bounds: range.bounds, kind: from.kind };
 };
@@ -192,7 +192,7 @@ const assertDistinctColumns = (columns: readonly CompiledExclusionColumn[], subj
   const seen = new Set<string>();
   for (const { field, column } of columns) {
     if (seen.has(column)) {
-      throw new RxDBError(`${subject} 的列 '${field}' 出现了不止一次：相等列与区间端点必须两两不同`);
+      throw new AiaoRxError(`${subject} 的列 '${field}' 出现了不止一次：相等列与区间端点必须两两不同`);
     }
     seen.add(column);
   }
@@ -241,7 +241,7 @@ export const exclusionRangeExpressionPG = (range: CompiledExclusionRange): strin
  * @param metadata - `transitionMetadata()` 产出的实体元数据
  * @param exclusion - 区间排他声明
  * @returns 确定性约束名、相等列与区间维
- * @throws {@link RxDBError} 相等列 / 区间维为空、列不存在或类型不符、`bounds` 非法、
+ * @throws {@link AiaoRxError} 相等列 / 区间维为空、列不存在或类型不符、`bounds` 非法、
  *   同一列重复出现、`name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#15）
  */
 export const compileExclusionConstraint = (
@@ -250,10 +250,10 @@ export const compileExclusionConstraint = (
 ): CompiledExclusionConstraint => {
   const subject = `区间排他 ${exclusion.name}`;
   if (!Array.isArray(exclusion.equal) || exclusion.equal.length === 0) {
-    throw new RxDBError(`${subject} 的 equal 至少一列：没有相等列的排他会把整表当成一组`);
+    throw new AiaoRxError(`${subject} 的 equal 至少一列：没有相等列的排他会把整表当成一组`);
   }
   if (!Array.isArray(exclusion.ranges) || exclusion.ranges.length === 0) {
-    throw new RxDBError(`${subject} 的 ranges 至少一维`);
+    throw new AiaoRxError(`${subject} 的 ranges 至少一维`);
   }
   const equal = exclusion.equal.map(field => resolveEqualColumn(metadata, field, subject));
   const ranges = exclusion.ranges.map((range, index) =>

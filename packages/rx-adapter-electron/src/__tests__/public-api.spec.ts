@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -12,21 +12,21 @@ import {
   parseDesktopHostRequest
 } from '../host.js';
 import {
+  AiaoRxAdapterDesktopError,
+  AiaoRxAdapterElectron,
   DESKTOP_DEFAULT_DATABASE_SUFFIX,
   DESKTOP_HOST_PROTOCOL_VERSION,
   DESKTOP_HOST_TRANSPORT_KEY,
   DesktopSqliteClient,
   ELECTRON_ADAPTER_NAME,
   resolveDesktopHostTransport,
-  RxDBAdapterDesktopError,
-  RxDBAdapterElectron,
   type DesktopHostTransport,
   type DesktopOptions
 } from '../index.js';
 import {
+  AiaoRxAdapterElectronPGlite,
   cleanupIncompleteElectronPGliteRestore,
   restoreElectronPGliteDatabase,
-  RxDBAdapterElectronPGlite,
   type ElectronPGliteOptions,
   type ElectronPGliteRestoreTarget,
   type PGliteRestoreOptions,
@@ -76,10 +76,10 @@ describe('renderer entry', () => {
     expect(DESKTOP_DEFAULT_DATABASE_SUFFIX).toBe('.sqlite3');
     expect(DESKTOP_HOST_PROTOCOL_VERSION).toBe(2);
     expect(DESKTOP_HOST_TRANSPORT_KEY).toBe('__aiaoRxdbDesktopHost__');
-    expect(typeof RxDBAdapterElectron).toBe('function');
+    expect(typeof AiaoRxAdapterElectron).toBe('function');
     expect(typeof DesktopSqliteClient).toBe('function');
     expect(typeof resolveDesktopHostTransport).toBe('function');
-    expect(typeof RxDBAdapterDesktopError).toBe('function');
+    expect(typeof AiaoRxAdapterDesktopError).toBe('function');
     expectTypeOf<DesktopOptions>().toMatchTypeOf<object>();
     expectTypeOf<DesktopHostTransport>().toMatchTypeOf<object>();
   });
@@ -127,11 +127,11 @@ describe('host entry', () => {
 describe('pglite entry', () => {
   // US-217：恢复的目标还没连接、没有 adapter 可调，恢复与清理只能从入口直接拿到
   it('exposes the restore and cleanup functions next to the adapter', () => {
-    expect(typeof RxDBAdapterElectronPGlite).toBe('function');
+    expect(typeof AiaoRxAdapterElectronPGlite).toBe('function');
     expect(typeof restoreElectronPGliteDatabase).toBe('function');
     expect(typeof cleanupIncompleteElectronPGliteRestore).toBe('function');
     expectTypeOf<ElectronPGliteRestoreTarget>().toEqualTypeOf<{
-      readonly rxdb: RxDB;
+      readonly rx: AiaoRx;
       readonly options: ElectronPGliteOptions;
     }>();
     expectTypeOf(restoreElectronPGliteDatabase).parameter(2).toEqualTypeOf<PGliteRestoreOptions | undefined>();

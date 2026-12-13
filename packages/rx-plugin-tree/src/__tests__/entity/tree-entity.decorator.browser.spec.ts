@@ -1,8 +1,8 @@
-import { getEntityMetadata, PropertyType, RxDB, SyncType, uuid, type IRxDBAdapter } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, PropertyType, SyncType, uuid, type IAiaoRxAdapter } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { TreeAdjacencyListEntityBase } from '../../entity/tree-entity-base.js';
 import { TreeEntity } from '../../entity/tree-entity.decorator.js';
-import { rxDBPluginTree } from '../../plugin.js';
+import { aiaoRxPluginTree } from '../../plugin.js';
 
 describe('@TreeEntity', () => {
   @TreeEntity({
@@ -17,7 +17,7 @@ describe('@TreeEntity', () => {
   class Menu extends TreeAdjacencyListEntityBase {}
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'Menu',
       entities: [Menu],
       sync: {
@@ -27,7 +27,7 @@ describe('@TreeEntity', () => {
         type: SyncType.None
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -56,12 +56,12 @@ describe('@TreeEntity', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
     // `TreeRepository` 自 US-025 阶段 E 起由本插件在 `install()` 里注册，核心不再自带；
     // 不装这一句，`init()` 会在解析 `@TreeEntity` 的 `repository` 时直接抛「仓储未注册」。
-    rxdb.use(rxDBPluginTree);
-    rxdb.init();
+    rx.use(aiaoRxPluginTree);
+    rx.init();
   });
 
   it('通过类获取 metadata 正确', async () => {

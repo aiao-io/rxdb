@@ -880,7 +880,7 @@ export class TeamTasks {
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = await this.attach(scopeOf(context));
       await database.switchBranch(this.entryOf(context).branchId);
-      if (options.renewForms) await renewEntityWriteExpectations(database.rxdb, { anyBranch: true });
+      if (options.renewForms) await renewEntityWriteExpectations(database.rx, { anyBranch: true });
       return this.read(database, context);
     });
   }

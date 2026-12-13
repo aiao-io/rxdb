@@ -5,8 +5,8 @@
  */
 
 import { isArray, isFunction } from '@aiao/utils';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { tryGetEntityMetadata } from '../rx-utils.js';
-import { RxDBError } from '../RxDBError.js';
 import { EntityCheckMetadata } from './check-constraint.js';
 import { mergeEntityPermissions } from './entity-permissions.js';
 import { AbstractEntityType, EntityType } from './entity.interface.js';
@@ -105,7 +105,7 @@ const collectGeneratedColumns = (
 ): void => {
   if ('propertyMap' in options) {
     const parent = options as EntityMetadata;
-    if (!(parent.generatedColumnMap instanceof Map)) throw new RxDBError('已规范化父元数据缺少 generatedColumnMap');
+    if (!(parent.generatedColumnMap instanceof Map)) throw new AiaoRxError('已规范化父元数据缺少 generatedColumnMap');
     parent.generatedColumnMap.forEach((column, name) => columns.set(name, cloneGeneratedColumn(column)));
     return;
   }

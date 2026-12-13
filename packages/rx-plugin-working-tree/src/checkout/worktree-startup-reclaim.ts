@@ -8,8 +8,8 @@
  * 且它的锁此刻没人持有）才在连上之后回收。孤儿通常只在标签页关掉或崩掉之后出现，那时这笔事务换来的是真的清理。
  */
 
-import type { LocalRxDBAdapter, TransactionExecutor } from '@aiao/rx';
-import { RxDBBranch, WorktreeTableSet } from '@aiao/rx';
+import type { LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
+import { AiaoRxBranch, WorktreeTableSet } from '@aiao/rx';
 import { WorkingTreeActivationState } from '../working-tree/working-tree-activation-state.entity.js';
 import { worktreeLockName } from './worktree-locks.js';
 import { isCheckoutTableSetSuffix } from './worktree-writable.js';
@@ -31,7 +31,7 @@ export const isReclaimCandidate = (record: Pick<Worktree, 'owner' | 'state'>): b
  * @returns 持有键
  */
 export const readHeldKeys = async (executor: TransactionExecutor): Promise<Set<string>> => {
-  const branches = await executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+  const branches = await executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
   return new Set(branches.flatMap(branch => (typeof branch.activeKey === 'string' ? [branch.activeKey] : [])));
 };
 
@@ -87,7 +87,7 @@ export interface StartupReclaimFindings {
  */
 export const findReclaimCandidates = async (
   executor: TransactionExecutor,
-  adapter: Pick<LocalRxDBAdapter, 'listWorktreeTableSetSuffixes'>,
+  adapter: Pick<LocalAiaoRxAdapter, 'listWorktreeTableSetSuffixes'>,
   snapshotsConfigured: boolean
 ): Promise<StartupReclaimFindings> => {
   const records = await executor.getRepository(Worktree).find({ where: { combinator: 'and', rules: [] } });
@@ -116,7 +116,7 @@ export const findReclaimCandidates = async (
  */
 export const findOrphanTableSets = async (
   executor: TransactionExecutor,
-  adapter: Pick<LocalRxDBAdapter, 'listWorktreeTableSetSuffixes'>,
+  adapter: Pick<LocalAiaoRxAdapter, 'listWorktreeTableSetSuffixes'>,
   records: readonly Pick<Worktree, 'tableSetSuffix'>[],
   heldKeys: ReadonlySet<string>
 ): Promise<string[]> => {

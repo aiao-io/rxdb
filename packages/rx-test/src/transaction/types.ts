@@ -3,7 +3,7 @@
  *
  * @remarks
  * 设计见 `code-reviews/transaction-executor-design.md`。套件覆盖三个契约：
- * - **C1 就绪门**：等待 `RxDB.connect()` 不得发生在串行队列的临界区内
+ * - **C1 就绪门**：等待 `AiaoRx.connect()` 不得发生在串行队列的临界区内
  * - **C2 事务作用域**：事务身份由显式 executor 表示，外部写入永不被卷入他人事务
  * - **C3 引导事务**：首装的建表与 migration 水位线在同一事务内提交
  *
@@ -12,7 +12,7 @@
  *
  * 套件只声明运行断言所需的 executor 最小结构，避免绑定具体适配器的扩展方法。
  */
-import type { EntityType, MigrationType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType, MigrationType } from '@aiao/rx';
 
 /**
  * 一次事务的作用域句柄（设计文档 §4）。
@@ -52,8 +52,8 @@ export interface TransactionSuiteDatabaseOptions {
 /** 工厂交回给套件的一次性数据库句柄。 */
 export interface TransactionSuiteDatabase {
   /** 尚未 `connect()` 的实例 —— 套件自己调用 connect 才能观察引导期行为。 */
-  readonly rxdb: RxDB;
-  /** 本地适配器在 `rxdb.adapter()` 中注册用的名字。 */
+  readonly rx: AiaoRx;
+  /** 本地适配器在 `rx.adapter()` 中注册用的名字。 */
   readonly adapterName: string;
   /**
    * 取本地适配器的事务面。仅在 `connect()` 成功后调用。
@@ -80,7 +80,7 @@ export interface TransactionSuiteFactory {
   readonly name: string;
   /** 建一个未连接的数据库。 */
   createDatabase(options: TransactionSuiteDatabaseOptions): Promise<TransactionSuiteDatabase>;
-  /** 创建只连接物理适配器、不初始化 RxDB 活查询的引导事务探针。 */
+  /** 创建只连接物理适配器、不初始化 AiaoRx 活查询的引导事务探针。 */
   createBootstrapProbe(options: { readonly dbName: string; readonly entities: readonly EntityType[] }): Promise<{
     createTables(EntityTypes: EntityType[], entities: InstanceType<EntityType>[]): Promise<boolean>;
     tableExists(EntityType: EntityType): Promise<boolean>;

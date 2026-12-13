@@ -10,7 +10,7 @@
 import { firstValueFrom, toArray } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NetworkOfflineError } from '../../RxDBError.js';
+import { NetworkOfflineError } from '../../AiaoRxError.js';
 import { ReachabilityMonitor, type ReachabilityOptions } from '../../network/reachability.js';
 
 const networkError = (): Error => Object.assign(new Error('connect failed'), { code: 'ECONNREFUSED' });
@@ -150,7 +150,7 @@ describe('ReachabilityMonitor', () => {
       expect(monitor.online).toBe(false);
     });
 
-    // 节拍与 watch() 的引用计数同生共死。`RxDB` 对每个实例都急切构造监视器，不装同步插件的
+    // 节拍与 watch() 的引用计数同生共死。`AiaoRx` 对每个实例都急切构造监视器，不装同步插件的
     // 应用永远不会 watch()：离线开局或一次网络错误就让节拍按 maxDelayMs 空转到页面关闭。
     describe('没人 watch() 时不排节拍', () => {
       it('构造期就离线', () => {
@@ -207,7 +207,7 @@ describe('ReachabilityMonitor', () => {
       return { listeners, add, remove };
     };
 
-    // US-025 D2：没有订阅者的时候，构造一个 `RxDB` 不该在宿主上留下任何东西。
+    // US-025 D2：没有订阅者的时候，构造一个 `AiaoRx` 不该在宿主上留下任何东西。
     // 核心自己不消费这两个事件 —— 消费者是 `@aiao/rx-plugin-sync` 的同步监听器。
     it('不 watch() 就不挂监听：构造本身对宿主零副作用', () => {
       const { listeners, add } = withListeners();

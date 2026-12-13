@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 import { fileError, fileMessage, type FileMessage } from '@modules/demo-i18n/files';
 import { zipSync, type Zippable } from 'fflate';
@@ -38,7 +38,7 @@ function ensureZipDirectory(zipTree: Zippable, pathItems: string[]): Zippable {
 }
 
 async function addEntryToZip(
-  rxdb: RxDB,
+  rx: AiaoRx,
   zipTree: Zippable,
   entry: StorageBrowserItem,
   zipPathItems: string[]
@@ -48,7 +48,7 @@ async function addEntryToZip(
       return 0;
     }
 
-    const blob = await rxdb.storage.read(entry.meta.id);
+    const blob = await rx.storage.read(entry.meta.id);
     const parentDirectory = ensureZipDirectory(zipTree, zipPathItems.slice(0, -1));
     const fileName = zipPathItems[zipPathItems.length - 1];
     parentDirectory[fileName] = new Uint8Array(await blob.arrayBuffer());
@@ -56,11 +56,11 @@ async function addEntryToZip(
   }
 
   ensureZipDirectory(zipTree, zipPathItems);
-  const childEntries = await rxdb.storage.listEntries({ path: entry.path });
+  const childEntries = await rx.storage.listEntries({ path: entry.path });
   let fileCount = 0;
 
   for (const childEntry of childEntries) {
-    fileCount += await addEntryToZip(rxdb, zipTree, mapStorageEntry(childEntry), [...zipPathItems, childEntry.name]);
+    fileCount += await addEntryToZip(rx, zipTree, mapStorageEntry(childEntry), [...zipPathItems, childEntry.name]);
   }
 
   return fileCount;
@@ -99,12 +99,12 @@ async function downloadBlob(blob: Blob, suggestedName: string): Promise<void> {
   }
 }
 
-async function downloadEntriesAsZip(rxdb: RxDB, items: StorageBrowserItem[], suggestedName: string): Promise<number> {
+async function downloadEntriesAsZip(rx: AiaoRx, items: StorageBrowserItem[], suggestedName: string): Promise<number> {
   const zipTree: Zippable = {};
   let fileCount = 0;
 
   for (const entry of items) {
-    fileCount += await addEntryToZip(rxdb, zipTree, entry, [entry.name]);
+    fileCount += await addEntryToZip(rx, zipTree, entry, [entry.name]);
   }
 
   const zipData = zipSync(zipTree, { level: 6 });
@@ -121,7 +121,7 @@ interface UploadResolver {
 }
 
 interface StorageTransferDeps {
-  rxdb: RxDB;
+  rx: AiaoRx;
   currentPath: () => string;
   findExistingFileEntry: (fileName: string, directoryPath: string) => StorageBrowserItem | null;
   refresh: (path?: string) => Promise<void>;
@@ -159,7 +159,7 @@ export function useStorageTransfer(deps: StorageTransferDeps) {
       }
 
       try {
-        await current.rxdb.storage.upload(file, { path, overwrite });
+        await current.rx.storage.upload(file, { path, overwrite });
         successCount++;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -213,7 +213,7 @@ export function useStorageTransfer(deps: StorageTransferDeps) {
       }
 
       try {
-        await current.rxdb.storage.upload(file, { path: targetDirectory, overwrite });
+        await current.rx.storage.upload(file, { path: targetDirectory, overwrite });
         successCount++;
       } catch {
         failedCount++;
@@ -242,7 +242,7 @@ export function useStorageTransfer(deps: StorageTransferDeps) {
       current.showToast(fileMessage('file.preparingFile', { name: entry.name }), 'info');
 
       try {
-        const fileCount = await downloadEntriesAsZip(current.rxdb, [entry], `${entry.name}.zip`);
+        const fileCount = await downloadEntriesAsZip(current.rx, [entry], `${entry.name}.zip`);
         current.showToast(
           fileCount === 0 ?
             fileMessage('file.downloadedEmptyFolder', { name: entry.name })
@@ -261,7 +261,7 @@ export function useStorageTransfer(deps: StorageTransferDeps) {
     }
 
     try {
-      await current.rxdb.storage.download(entry.meta.id);
+      await current.rx.storage.download(entry.meta.id);
     } catch (err) {
       current.showToast(fileError('file.downloadFailed', err), 'error');
     }
@@ -284,7 +284,7 @@ export function useStorageTransfer(deps: StorageTransferDeps) {
       current.showToast(fileMessage('file.preparingItems', { count: selectedEntries.length }), 'info');
 
       try {
-        const fileCount = await downloadEntriesAsZip(current.rxdb, selectedEntries, `${folderName}.zip`);
+        const fileCount = await downloadEntriesAsZip(current.rx, selectedEntries, `${folderName}.zip`);
         current.showToast(
           fileCount === 0 ?
             fileMessage('file.downloadedEmptyFolders', { count: selectedEntries.length })

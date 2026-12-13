@@ -1,16 +1,16 @@
 /**
- * @fileoverview 既有库接通（`RxDBSystemContribution.bootstrapExisting`）的连接期行为。
+ * @fileoverview 既有库接通（`AiaoRxSystemContribution.bootstrapExisting`）的连接期行为。
  *
  * @remarks
- * 这一组用例原本住在核心的 `RxDB.connect-lifecycle.spec.ts`
+ * 这一组用例原本住在核心的 `AiaoRx.connect-lifecycle.spec.ts`
  * （`describe('连接握手校验 active 分支基数（FR-048）')`），跟着实现搬过来：
- * 握手曾经是 `RxDB.#assertActiveBranchCardinality`，抽包后核心那个私有方法整个没了，
+ * 握手曾经是 `AiaoRx.#assertActiveBranchCardinality`，抽包后核心那个私有方法整个没了，
  * 判定改由本包的贡献在 `bootstrapExisting` 里做。断言面一个字没改——改的只是**谁在被测**。
  *
  * 为什么必须搬而不是留在核心：核心今天已经读不到 `CommitCapabilityState`，
  * 「提交能力启没启用」这一问在包外没有答案，留下的用例只能靠断言一个它够不着的副作用来活。
  *
- * FR-048 的运行期那一半：schema 只拦得住「至多一个」（`RxDBBranch.activeKey` 可空唯一列），
+ * FR-048 的运行期那一半：schema 只拦得住「至多一个」（`AiaoRxBranch.activeKey` 可空唯一列），
  * 「至少一个」是空表也满足的条件，任何列约束都表达不了，只能在连接时判。
  * 判定放在**提交能力已启用**之后：未启用的库不该被一个它还没进入的语义拦在门外。
  *
@@ -22,22 +22,22 @@
 
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRx,
+  AiaoRxBranch,
   AmbiguousActiveBranchError,
   NoActiveBranchError,
-  RxDB,
-  RxDBBranch,
   SyncType,
   type EntityType
 } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createCapabilityStateRow, createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseSequence = 0;
 
-const disposeDatabase = async (database: RxDB): Promise<void> => {
+const disposeDatabase = async (database: AiaoRx): Promise<void> => {
   databases.delete(database);
   await database.disconnectAll();
 };
@@ -78,7 +78,7 @@ const createActiveBranch = (id: string) =>
     activeKey: ACTIVE_BRANCH_KEY,
     local: true,
     remote: false
-  }) satisfies Partial<RxDBBranch>;
+  }) satisfies Partial<AiaoRxBranch>;
 
 /** 只替换点名实体的仓库，其余原样走 fixture 的默认桩。 */
 const stubRepositories = (adapter: MockLocalAdapter, rows: ReadonlyMap<EntityType, object[]>): void => {
@@ -107,9 +107,9 @@ const stubRepositories = (adapter: MockLocalAdapter, rows: ReadonlyMap<EntityTyp
  *   这不是为了绕开什么：「零 active」「两行 active」本来就只可能是别人留下的状态，
  *   首装路径那一行 `main` 是同一次 `createTables` 刚写下的。
  */
-const createDatabaseWith = (rows: ReadonlyMap<EntityType, object[]>): RxDB => {
+const createDatabaseWith = (rows: ReadonlyMap<EntityType, object[]>): AiaoRx => {
   databaseSequence += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rx-plugin-bootstrap-existing-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -118,7 +118,7 @@ const createDatabaseWith = (rows: ReadonlyMap<EntityType, object[]>): RxDB => {
   vi.mocked(adapter.isTableExisted).mockResolvedValue(true);
   stubRepositories(adapter, rows);
   database.adapter('local', () => adapter);
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   databases.add(database);
   return database;
@@ -129,7 +129,7 @@ describe('既有库接通时校验 active 分支基数（FR-048）', () => {
     const database = createDatabaseWith(
       new Map<EntityType, object[]>([
         [CommitCapabilityState, [createEnabledCapability()]],
-        [RxDBBranch, []]
+        [AiaoRxBranch, []]
       ])
     );
 
@@ -140,7 +140,7 @@ describe('既有库接通时校验 active 分支基数（FR-048）', () => {
     const database = createDatabaseWith(
       new Map<EntityType, object[]>([
         [CommitCapabilityState, [createEnabledCapability()]],
-        [RxDBBranch, [createActiveBranch('feature-x'), createActiveBranch('main')]]
+        [AiaoRxBranch, [createActiveBranch('feature-x'), createActiveBranch('main')]]
       ])
     );
 
@@ -151,7 +151,7 @@ describe('既有库接通时校验 active 分支基数（FR-048）', () => {
     const database = createDatabaseWith(
       new Map<EntityType, object[]>([
         [CommitCapabilityState, [createEnabledCapability()]],
-        [RxDBBranch, [createActiveBranch('main')]]
+        [AiaoRxBranch, [createActiveBranch('main')]]
       ])
     );
 
@@ -163,7 +163,7 @@ describe('既有库接通时校验 active 分支基数（FR-048）', () => {
   // 这一条才是「门」本身：未启用的库连一行分支都没有也得连得上，否则新不变量会把
   // 所有还没启用提交能力的既有库挡在外面——FR-048 的措辞是「启用后 MUST 保证」。
   it('未启用提交能力的库不被这个不变量拦住', async () => {
-    const database = createDatabaseWith(new Map<EntityType, object[]>([[RxDBBranch, []]]));
+    const database = createDatabaseWith(new Map<EntityType, object[]>([[AiaoRxBranch, []]]));
 
     await expect(database.connect('local')).resolves.toBeDefined();
 

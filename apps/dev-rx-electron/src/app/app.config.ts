@@ -1,4 +1,4 @@
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { APP_BASE_HREF, isPlatformBrowser, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import localeZh from '@angular/common/locales/zh-Hans';
@@ -73,16 +73,16 @@ export const appConfig: ApplicationConfig = {
         skipInitialTransition: true
       })
     ),
-    // ELEC-11：这里原先跟着一个手写的 app initializer 去强行注入一次 RxDB。
-    // 当时 `provideRxDB` 只是个惰性 `useFactory`，而首页只读连接状态信号、并不注入
-    // RxDB，工厂于是永不执行，状态卡永久停在「连接中…」：没有 worker、没有 wasm 请求、
-    // 也没有任何报错，一个纯粹的假象。现在 `provideRxDB` 自带 initializer（先建 holder
+    // ELEC-11：这里原先跟着一个手写的 app initializer 去强行注入一次 AiaoRx。
+    // 当时 `provideAiaoRx` 只是个惰性 `useFactory`，而首页只读连接状态信号、并不注入
+    // AiaoRx，工厂于是永不执行，状态卡永久停在「连接中…」：没有 worker、没有 wasm 请求、
+    // 也没有任何报错，一个纯粹的假象。现在 `provideAiaoRx` 自带 initializer（先建 holder
     // 触发工厂，再等 source 就绪），bootstrap 阶段必然实例化，这里不必再补一刀。
     //
     // US-207 E11：候选的 `create` 走动态 `import()`，所以这个工厂是**异步**的。
     // 浏览器运行时那道闸必须留在**这里**——`inject()` 一旦跨过 `await` 就离开注入上下文，
     // 在 NG0203 面前，把它写进 `setup_rx_*.ts` 只会换来一句与存储毫无关系的报错。
-    provideRxDB(() => {
+    provideAiaoRx(() => {
       if (!isPlatformBrowser(inject(PLATFORM_ID))) throw new Error('dev-rx-electron requires a browser runtime');
       return localDatabase();
     }),

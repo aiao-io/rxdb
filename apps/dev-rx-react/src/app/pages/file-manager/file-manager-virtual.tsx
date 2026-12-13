@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useFindAll } from '@aiao/rx-react';
 import { SortableFileNode } from '@aiao/rx-test/entities';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -46,8 +46,8 @@ import { formatFileName } from './utils/file-name';
 const isFolderNode = (node: SortableFileNode): boolean => node.type === 'folder';
 
 export function FileManagerVirtualPage() {
-  const rxdb = useRxDB();
-  const fileRepository = useMemo(() => rxdb.entityManager.getRepository(SortableFileNode), [rxdb]);
+  const rx = useAiaoRx();
+  const fileRepository = useMemo(() => rx.entityManager.getRepository(SortableFileNode), [rx]);
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useShowHistory();
   const [newName, setNewName] = useState('');
@@ -62,7 +62,7 @@ export function FileManagerVirtualPage() {
     where: { combinator: 'and', rules: [] }
   });
 
-  const history = useMemo(() => rxdb.versionManager.history(SortableFileNode), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(SortableFileNode), [rx]);
   const histories = useObservable(history.histories$, []);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
@@ -98,7 +98,7 @@ export function FileManagerVirtualPage() {
       setLoadingActions(prev => new Set(prev).add(actionKey));
       try {
         // 整批一次 saveMany，生成器不写 sortOrder：排序键由引擎追加到各父节点组末尾
-        await runWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchFiles(count, SortableFileNode)));
+        await runWrite('批量添加', () => rx.entityManager.saveMany(generateBatchFiles(count, SortableFileNode)));
       } finally {
         setLoadingActions(prev => {
           const next = new Set(prev);
@@ -107,13 +107,13 @@ export function FileManagerVirtualPage() {
         });
       }
     },
-    [rxdb, runWrite]
+    [rx, runWrite]
   );
 
   // 删除所有文件
   const handleDeleteAll = useCallback(async () => {
-    await runWrite('删除全部', () => rxdb.entityManager.removeMany(files));
-  }, [rxdb, files, runWrite]);
+    await runWrite('删除全部', () => rx.entityManager.removeMany(files));
+  }, [rx, files, runWrite]);
 
   // 保存编辑
   const handleSave = useCallback(

@@ -14,7 +14,7 @@
  * @module backup-probe
  */
 
-import type { RxDB, RxDBBackupResult, RxDBBackupScope, RxDBRestoreResult } from '@aiao/rx';
+import type { AiaoRx, AiaoRxBackupResult, AiaoRxBackupScope, AiaoRxRestoreResult } from '@aiao/rx';
 
 /**
  * 探针模式；字面量与 `selfcheck.rs` 的 `BackupProbeMode`（serde `camelCase`）逐字对应。
@@ -34,9 +34,9 @@ export interface BackupProbeResult {
   /** 经流写出（或读入）的归档字节数。 */
   readonly byteLength: number;
   /** API 结果上的范围声明（AC#14）。 */
-  readonly scope: RxDBBackupScope;
+  readonly scope: AiaoRxBackupScope;
   /** 归档 manifest 里的范围声明（AC#14）。 */
-  readonly manifestScope: RxDBBackupScope;
+  readonly manifestScope: AiaoRxBackupScope;
 }
 
 /** 归档所在的那条通道：真实实现是 Rust 侧的两条自检命令，单测里是一段内存。 */
@@ -47,15 +47,15 @@ export interface BackupArchiveChannel {
   append(chunk: Uint8Array): Promise<void>;
 }
 
-/** 探针用得到的那一小块 RxDB 表面：按名字取到本地适配器。 */
-export type BackupProbeDatabase = Pick<RxDB, 'getAdapter'>;
+/** 探针用得到的那一小块 AiaoRx 表面：按名字取到本地适配器。 */
+export type BackupProbeDatabase = Pick<AiaoRx, 'getAdapter'>;
 
 /** 选中的后端怎样备份与恢复；桌面建库模块（`setup_rx_desktop.ts`）给出真实的一份。 */
 export interface BackupProbeArchiveOps {
   /** 把已连接的库写成一份归档。 */
-  backup(database: BackupProbeDatabase, sink: WritableStream<Uint8Array>): Promise<RxDBBackupResult>;
+  backup(database: BackupProbeDatabase, sink: WritableStream<Uint8Array>): Promise<AiaoRxBackupResult>;
   /** 把归档恢复进尚未连接的库。 */
-  restore(database: BackupProbeDatabase, source: ReadableStream<Uint8Array>): Promise<RxDBRestoreResult>;
+  restore(database: BackupProbeDatabase, source: ReadableStream<Uint8Array>): Promise<AiaoRxRestoreResult>;
 }
 
 /** 恢复时每次向通道要的块大小，与桌面 host 的流帧同一量级；Rust 侧单次读上限是 1 MiB。 */
@@ -64,7 +64,7 @@ export const ARCHIVE_CHUNK_BYTES = 64 * 1024;
 const describe = (
   mode: BackupProbeMode,
   byteLength: number,
-  result: RxDBBackupResult | RxDBRestoreResult
+  result: AiaoRxBackupResult | AiaoRxRestoreResult
 ): BackupProbeResult => ({ mode, byteLength, scope: result.scope, manifestScope: result.manifest.scope });
 
 /**

@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@aiao/rx-react', () => ({
-  useRxDB: () => ({
+  useAiaoRx: () => ({
     versionManager: {
       switchBranch: mocks.switchBranch,
       createBranch: mocks.createBranch

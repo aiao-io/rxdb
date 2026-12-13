@@ -5,20 +5,20 @@
  */
 
 import {
-  assertRxDBBackupCompatible,
-  getRxDBBackupAuthDomain,
-  getRxDBBackupConstraintFingerprint,
-  getRxDBBackupSchemaFingerprint,
+  AiaoRxBackupArchiveReader,
+  AiaoRxBackupError,
+  assertAiaoRxBackupCompatible,
+  getAiaoRxBackupAuthDomain,
+  getAiaoRxBackupConstraintFingerprint,
+  getAiaoRxBackupSchemaFingerprint,
   RX_CHANGE_CODEC_VERSION,
   RX_SYSTEM_SCHEMA_VERSION,
-  RxDBBackupArchiveReader,
-  RxDBBackupError,
-  type RxDB,
-  type RxDBBackupCompatibility,
-  type RxDBBackupEntryHeader,
-  type RxDBBackupManifest,
-  type RxDBBackupTrailer,
-  type RxDBRestoreResult
+  type AiaoRx,
+  type AiaoRxBackupCompatibility,
+  type AiaoRxBackupEntryHeader,
+  type AiaoRxBackupManifest,
+  type AiaoRxBackupTrailer,
+  type AiaoRxRestoreResult
 } from '@aiao/rx';
 import {
   PGLITE_BACKUP_ENGINE,
@@ -28,13 +28,13 @@ import {
   type PGliteRestoreOptions
 } from '@aiao/rx-adapter-pglite';
 import {
+  AiaoRxAdapterDesktopError,
   assertDesktopPgliteResponse,
   assertValidDesktopDatabaseName,
   parseDesktopPgliteBackupItem,
   parseDesktopPgliteEngineResult,
   parseDesktopPgliteHandshakeResult,
   resolveDesktopHostTransport,
-  RxDBAdapterDesktopError,
   type DesktopHostTransport,
   type DesktopPgliteDataDirItem,
   type DesktopPgliteEngineResult,
@@ -47,22 +47,22 @@ import { toElectronPGliteBackupError } from './electron-pglite-backup-error.js';
 import { ADAPTER_NAME, resolveDataDirectoryName, type ElectronPGliteOptions } from './pglite-adapter.interface.js';
 
 /**
- * 恢复目标：一个**尚未连接**的 RxDB 实例，加上它将来连接时交给
- * {@link RxDBAdapterElectronPGlite} 的同一份选项。
+ * 恢复目标：一个**尚未连接**的 AiaoRx 实例，加上它将来连接时交给
+ * {@link AiaoRxAdapterElectronPGlite} 的同一份选项。
  *
  * @remarks
  * 数据目录名、传输层、实体结构指纹与加密认证域都按这份配置判定；与之后连接时的选项不一致，
  * 恢复出来的库就会落在另一个目录，或者被判成不兼容。
  */
 export interface ElectronPGliteRestoreTarget {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly options: ElectronPGliteOptions;
 }
 
 type RestoreStepKind = Exclude<DesktopPgliteRestoreStepRequest['kind'], 'pg.restore.abort'>;
 
-const aborted = (signal: AbortSignal): RxDBBackupError =>
-  new RxDBBackupError('aborted', 'Desktop PGlite restore was aborted', { cause: signal.reason });
+const aborted = (signal: AbortSignal): AiaoRxBackupError =>
+  new AiaoRxBackupError('aborted', 'Desktop PGlite restore was aborted', { cause: signal.reason });
 
 const throwIfAborted = (signal: AbortSignal | undefined): void => {
   if (signal?.aborted) throw aborted(signal);
@@ -74,16 +74,16 @@ const throwIfAborted = (signal: AbortSignal | undefined): void => {
  * @remarks
  * `connected$` 是 BehaviorSubject 派生流，订阅时同步给出当前值；本包不依赖 rxjs，直接订阅一次再退订。
  */
-const assertTargetDisconnected = (rxdb: RxDB): void => {
+const assertTargetDisconnected = (rx: AiaoRx): void => {
   let connected = false;
-  rxdb.connected$
+  rx.connected$
     .subscribe(value => {
       connected = value;
     })
     .unsubscribe();
   if (!connected) return;
-  throw new RxDBBackupError('target_busy', `AiaoRX "${rxdb.config.dbName}" is already connected`, {
-    details: { field: 'rxdb', actual: rxdb.config.dbName }
+  throw new AiaoRxBackupError('target_busy', `AiaoRX "${rx.config.dbName}" is already connected`, {
+    details: { field: 'rxdb', actual: rx.config.dbName }
   });
 };
 
@@ -105,8 +105,8 @@ const engineOf = async (transport: DesktopHostTransport): Promise<DesktopPgliteE
  * 目标库此时还不存在，引擎版本与扩展只能问 host：它回答的是将来打开这个目录的那个运行时。
  * 目标实例会被 `init()`（计算实体集合），但不会连接。
  */
-const targetCompatibility = (rxdb: RxDB, engine: DesktopPgliteEngineResult): RxDBBackupCompatibility => {
-  rxdb.init();
+const targetCompatibility = (rx: AiaoRx, engine: DesktopPgliteEngineResult): AiaoRxBackupCompatibility => {
+  rx.init();
   return {
     adapterName: ADAPTER_NAME,
     engine: PGLITE_BACKUP_ENGINE,
@@ -114,9 +114,9 @@ const targetCompatibility = (rxdb: RxDB, engine: DesktopPgliteEngineResult): RxD
     extensions: engine.extensions,
     systemSchemaVersion: RX_SYSTEM_SCHEMA_VERSION,
     changeCodecVersion: RX_CHANGE_CODEC_VERSION,
-    schemaFingerprint: getRxDBBackupSchemaFingerprint(rxdb),
-    constraintFingerprint: getRxDBBackupConstraintFingerprint(rxdb),
-    authDomain: getRxDBBackupAuthDomain(rxdb)
+    schemaFingerprint: getAiaoRxBackupSchemaFingerprint(rx),
+    constraintFingerprint: getAiaoRxBackupConstraintFingerprint(rx),
+    authDomain: getAiaoRxBackupAuthDomain(rx)
   };
 };
 
@@ -173,7 +173,7 @@ const beginHostRestore = async (transport: DesktopHostTransport, dataDirectoryNa
  * 文件。由本 adapter 备份出来的归档必然满足（备份方向走同一套校验），不满足只能是归档被改过，
  * 所以在发给 host 之前按损坏拒绝，而不是让 host 以协议错误拒绝后被误判成「组合不支持」。
  */
-const toHostEntry = (header: RxDBBackupEntryHeader): DesktopPgliteDataDirItem => {
+const toHostEntry = (header: AiaoRxBackupEntryHeader): DesktopPgliteDataDirItem => {
   const item: DesktopPgliteDataDirItem = {
     type: 'entry',
     header: { path: header.path, kind: header.kind, size: header.size }
@@ -181,7 +181,7 @@ const toHostEntry = (header: RxDBBackupEntryHeader): DesktopPgliteDataDirItem =>
   try {
     parseDesktopPgliteBackupItem(item);
   } catch (error) {
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'corrupt_archive',
       `Archive entry ${JSON.stringify(header.path)} cannot be restored into a desktop data directory`,
       { details: { field: 'path', actual: header.path }, cause: error }
@@ -209,7 +209,7 @@ const ownedChunk = (bytes: Uint8Array): Uint8Array<ArrayBuffer> =>
  * 每一项都等 host 确认写入之后才读下一项：读取节奏跟着 host 的磁盘走，内存里最多停留一个数据帧，
  * 与归档大小无关（AC#9、AC#21）。
  */
-const writeArchive = async (archive: RxDBBackupArchiveReader, host: HostRestore): Promise<RxDBBackupTrailer> => {
+const writeArchive = async (archive: AiaoRxBackupArchiveReader, host: HostRestore): Promise<AiaoRxBackupTrailer> => {
   let item = await archive.next();
   while (item.type !== 'end') {
     await host.write(
@@ -227,16 +227,16 @@ const writeArchive = async (archive: RxDBBackupArchiveReader, host: HostRestore)
  * 校验语句在一个摘要正确的库上执行失败（比如缺系统表），说明归档里装的不是 manifest 声明的那个库，
  * 与浏览器端「PostgreSQL 起不来」同样归为损坏。
  */
-const verifyOnHost = async (host: HostRestore, manifest: RxDBBackupManifest, rxdb: RxDB): Promise<void> => {
+const verifyOnHost = async (host: HostRestore, manifest: AiaoRxBackupManifest, rx: AiaoRx): Promise<void> => {
   const db: PGliteQueryable = {
     query: async <T>(sql: string, params: unknown[] = []) =>
       toDesktopPGliteResults<T>(await host.query(sql, params as readonly DesktopPgliteParam[]))
   };
   try {
-    await verifyPGliteRestored(db, manifest, rxdb);
+    await verifyPGliteRestored(db, manifest, rx);
   } catch (error) {
-    if (!(error instanceof RxDBAdapterDesktopError && error.code === 'statement_failed')) throw error;
-    throw new RxDBBackupError('corrupt_archive', 'Restored database cannot answer the verification queries', {
+    if (!(error instanceof AiaoRxAdapterDesktopError && error.code === 'statement_failed')) throw error;
+    throw new AiaoRxBackupError('corrupt_archive', 'Restored database cannot answer the verification queries', {
       cause: error
     });
   }
@@ -245,10 +245,10 @@ const verifyOnHost = async (host: HostRestore, manifest: RxDBBackupManifest, rxd
 /** 恢复运行时：独占已取得，归档读到了 manifest 并判定兼容。 */
 interface RestoreSession {
   /** 恢复目标的实例：校验时按它声明的身份核对恢复出来的库（US-040）。 */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly host: HostRestore;
-  readonly archive: RxDBBackupArchiveReader;
-  readonly manifest: RxDBBackupManifest;
+  readonly archive: AiaoRxBackupArchiveReader;
+  readonly manifest: AiaoRxBackupManifest;
   readonly options: PGliteRestoreOptions;
 }
 
@@ -259,7 +259,7 @@ interface RestoreSession {
  * 顺序与浏览器端的 IndexedDB 目标一致：标记 → 写入 → 启动 → 校验 → 落盘 → 删标记。标记之后到
  * 删标记之前任何一刻进程被杀，下一次打开都会以 `restore_incomplete` 拒绝，而不是把半截库当成正常库。
  */
-const runRestore = async (session: RestoreSession): Promise<RxDBBackupTrailer> => {
+const runRestore = async (session: RestoreSession): Promise<AiaoRxBackupTrailer> => {
   const { host, archive, options } = session;
   await host.step('pg.restore.prepare');
   await options.onStage?.('marker-written');
@@ -268,7 +268,7 @@ const runRestore = async (session: RestoreSession): Promise<RxDBBackupTrailer> =
   await host.step('pg.restore.open');
   await options.onStage?.('files-written');
   throwIfAborted(options.signal);
-  await verifyOnHost(host, session.manifest, session.rxdb);
+  await verifyOnHost(host, session.manifest, session.rx);
   await options.onStage?.('verified');
   throwIfAborted(options.signal);
   await host.step('pg.restore.persist');
@@ -298,9 +298,9 @@ const abandon = async (
     const both = new AggregateError([cause, cleanupError], 'Restore and cleanup both failed');
     if (!marked) {
       const failure = toElectronPGliteBackupError(cause, dataDirectoryName, 'restore');
-      throw new RxDBBackupError(failure.code, failure.message, { details: failure.details, cause: both });
+      throw new AiaoRxBackupError(failure.code, failure.message, { details: failure.details, cause: both });
     }
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'cleanup_pending',
       `Desktop PGlite restore failed and its partial data could not be removed; call cleanupIncompleteElectronPGliteRestore()`,
       {
@@ -317,20 +317,20 @@ const restoreOnHost = async (
   target: ElectronPGliteRestoreTarget,
   dataDirectoryName: string,
   options: PGliteRestoreOptions
-): Promise<RxDBRestoreResult> => {
+): Promise<AiaoRxRestoreResult> => {
   const transport = target.options.transport ?? resolveDesktopHostTransport();
   await handshake(transport);
-  const expected = targetCompatibility(target.rxdb, await engineOf(transport));
+  const expected = targetCompatibility(target.rx, await engineOf(transport));
   throwIfAborted(options.signal);
   const host = await beginHostRestore(transport, dataDirectoryName);
   let marked = false;
   try {
-    const archive = new RxDBBackupArchiveReader(sourceReader, options.signal);
+    const archive = new AiaoRxBackupArchiveReader(sourceReader, options.signal);
     const manifest = await archive.readManifest();
-    assertRxDBBackupCompatible(manifest, expected);
+    assertAiaoRxBackupCompatible(manifest, expected);
     // 从这里起 host 可能已经写下未完成标记（请求发出去了、应答却没回来也算）。
     marked = true;
-    const trailer = await runRestore({ rxdb: target.rxdb, host, archive, manifest, options });
+    const trailer = await runRestore({ rx: target.rx, host, archive, manifest, options });
     return { ...trailer, manifest, scope: manifest.scope };
   } catch (error) {
     return abandon(host, marked, dataDirectoryName, error);
@@ -338,12 +338,12 @@ const restoreOnHost = async (
 };
 
 /**
- * 把 {@link RxDBAdapterElectronPGlite.backup} 产出的归档恢复进 host 上的一个新数据目录。
+ * 把 {@link AiaoRxAdapterElectronPGlite.backup} 产出的归档恢复进 host 上的一个新数据目录。
  *
  * @remarks
  * 只写入**空**目标，不做合并或覆盖。步骤：
  *
- * 1. 在读取归档之前拒绝已连接的目标实例（`target_busy`，`details.field` 为 `rxdb`）、协议版本不一致
+ * 1. 在读取归档之前拒绝已连接的目标实例（`target_busy`，`details.field` 为 `rx`）、协议版本不一致
  *    或未启用备份的 host（`unsupported_combination`）。
  * 2. host **先**取得目录的独占权，**再**检查未完成标记与空状态；独占一直保持到提交或失败处理结束，
  *    期间其他窗口的 `connect`、其他恢复与清理请求都被拒绝。
@@ -364,29 +364,29 @@ const restoreOnHost = async (
  * @param target - 尚未连接的目标实例与其 adapter 选项
  * @param options - 取消信号与阶段回调；四个阶段都会触发
  * @returns 结束标记（条目数、字节数、SHA-256）、manifest 与范围
- * @throws RxDBBackupError `target_busy` / `target_not_empty` / `restore_in_progress` / `restore_incomplete` /
+ * @throws AiaoRxBackupError `target_busy` / `target_not_empty` / `restore_in_progress` / `restore_incomplete` /
  * `unsupported_combination` / `incompatible_archive` / `auth_domain_mismatch` / `corrupt_archive` /
  * `truncated_archive` / `aborted` / `io_error` / `storage_full` / `cleanup_pending`
  *
  * @example
  * ```typescript
- * const target = { rxdb, options: {} };
+ * const target = { rx, options: {} };
  * await restoreElectronPGliteDatabase(file.stream(), target);
- * rxdb.adapter(ELECTRON_PGLITE_ADAPTER_NAME, db => new RxDBAdapterElectronPGlite(db, target.options));
- * await rxdb.connect(ELECTRON_PGLITE_ADAPTER_NAME);
+ * rx.adapter(ELECTRON_PGLITE_ADAPTER_NAME, db => new AiaoRxAdapterElectronPGlite(db, target.options));
+ * await rx.connect(ELECTRON_PGLITE_ADAPTER_NAME);
  * ```
  */
 export const restoreElectronPGliteDatabase = async (
   source: ReadableStream<Uint8Array>,
   target: ElectronPGliteRestoreTarget,
   options: PGliteRestoreOptions = {}
-): Promise<RxDBRestoreResult> => {
+): Promise<AiaoRxRestoreResult> => {
   const sourceReader = source.getReader();
-  const dataDirectoryName = resolveDataDirectoryName(target.rxdb.config.dbName, target.options);
+  const dataDirectoryName = resolveDataDirectoryName(target.rx.config.dbName, target.options);
   try {
     throwIfAborted(options.signal);
     assertValidDesktopDatabaseName(dataDirectoryName);
-    assertTargetDisconnected(target.rxdb);
+    assertTargetDisconnected(target.rx);
     const result = await restoreOnHost(sourceReader, target, dataDirectoryName, options);
     sourceReader.releaseLock();
     return result;
@@ -405,10 +405,10 @@ export const restoreElectronPGliteDatabase = async (
  *
  * @param target - 恢复时使用的同一个目标
  * @returns 确实清理了残留时为 `true`
- * @throws RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
+ * @throws AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
  */
 export const cleanupIncompleteElectronPGliteRestore = async (target: ElectronPGliteRestoreTarget): Promise<boolean> => {
-  const dataDirectoryName = resolveDataDirectoryName(target.rxdb.config.dbName, target.options);
+  const dataDirectoryName = resolveDataDirectoryName(target.rx.config.dbName, target.options);
   try {
     assertValidDesktopDatabaseName(dataDirectoryName);
     const transport = target.options.transport ?? resolveDesktopHostTransport();
@@ -421,7 +421,7 @@ export const cleanupIncompleteElectronPGliteRestore = async (target: ElectronPGl
   } catch (error) {
     const mapped = toElectronPGliteBackupError(error, dataDirectoryName, 'restore');
     if (mapped.code !== 'io_error') throw mapped;
-    throw new RxDBBackupError(
+    throw new AiaoRxBackupError(
       'cleanup_pending',
       `Failed to clean up the incomplete restore of "${dataDirectoryName}"`,
       {

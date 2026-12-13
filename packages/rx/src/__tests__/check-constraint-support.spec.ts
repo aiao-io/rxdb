@@ -10,15 +10,15 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../AiaoRx.js';
 import {
+  AiaoRxLocalAdapterCapabilityError,
   Entity,
   EntityBase,
   PropertyType,
-  RxDBLocalAdapterCapabilityError,
   SyncType,
   type EntityType
 } from '../index.js';
-import { RxDB } from '../RxDB.js';
 import { createMockAdapter, MockLocalAdapter } from './fixtures/test-db-setup.js';
 
 @Entity({
@@ -85,7 +85,7 @@ class PlainSupportItem extends EntityBase {
  * 运行时赋值即可，无需子类化——子类化会因泛型仓库映射的反变把
  * `DriftCapableMockAdapter` 与 `MockLocalAdapter` 判成不兼容）。
  */
-const makeDriftCapable = (db: RxDB): { adapter: MockLocalAdapter; check: ReturnType<typeof vi.fn> } => {
+const makeDriftCapable = (db: AiaoRx): { adapter: MockLocalAdapter; check: ReturnType<typeof vi.fn> } => {
   const adapter = createMockAdapter(db);
   const check = vi.fn<(EntityTypes: EntityType[]) => Promise<void>>();
   check.mockResolvedValue(undefined);
@@ -93,10 +93,10 @@ const makeDriftCapable = (db: RxDB): { adapter: MockLocalAdapter; check: ReturnT
   return { adapter, check };
 };
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 
-const createDatabase = (entities: EntityType[], adapterFactory: (db: RxDB) => MockLocalAdapter): RxDB => {
-  const database = new RxDB({
+const createDatabase = (entities: EntityType[], adapterFactory: (db: AiaoRx) => MockLocalAdapter): AiaoRx => {
+  const database = new AiaoRx({
     dbName: `check-support-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     entities,
     sync: { local: { adapter: 'local' }, type: SyncType.None }
@@ -125,8 +125,8 @@ describe('AC#6 适配器不支持声明式存储约束时 init 报错', () => {
       await database.connect('local');
       expect.unreachable('应当抛出能力错误');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBLocalAdapterCapabilityError);
-      const capabilityError = error as RxDBLocalAdapterCapabilityError;
+      expect(error).toBeInstanceOf(AiaoRxLocalAdapterCapabilityError);
+      const capabilityError = error as AiaoRxLocalAdapterCapabilityError;
       expect(capabilityError.adapterName).toBe('local');
       expect(capabilityError.missing).toEqual(['checkEntityConstraints']);
     }
@@ -139,12 +139,12 @@ describe('AC#6 适配器不支持声明式存储约束时 init 报错', () => {
     ['条件唯一索引（where）', ConditionalUniqueSupportItem]
   ])('只声明了%s的实体同样要求漂移检查能力', async (_label, Item) => {
     const database = createDatabase([Item as EntityType], db => createMockAdapter(db));
-    await expect(database.connect('local')).rejects.toBeInstanceOf(RxDBLocalAdapterCapabilityError);
+    await expect(database.connect('local')).rejects.toBeInstanceOf(AiaoRxLocalAdapterCapabilityError);
   });
 
   it('远端适配器（无本地 DDL）注册了主存储在它上面、声明 checks 的实体 → connect 抛错点名实体，不建连接', async () => {
     let mockAdapter: MockLocalAdapter | undefined;
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `check-support-remote-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       entities: [CheckedSupportItem as EntityType],
       sync: { remote: { adapter: 'remote' }, type: SyncType.None }
@@ -161,7 +161,7 @@ describe('AC#6 适配器不支持声明式存储约束时 init 报错', () => {
   });
 
   it('「本地 + 远端同步」的实体由本地适配器承担约束：连接远端适配器不因约束声明报错', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `check-support-sync-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       entities: [CheckedSupportItem as EntityType, ExclusionSupportItem as EntityType],
       sync: { local: { adapter: 'local' }, remote: { adapter: 'remote' }, type: SyncType.Full }
@@ -181,14 +181,14 @@ describe('AC#6 适配器不支持声明式存储约束时 init 报错', () => {
     await expect(database.connect('local')).resolves.toBeDefined();
     expect(capable).toBeDefined();
     expect(capable!.check).toHaveBeenCalledTimes(1);
-    // config.entities 含核心注入的系统实体（RxDBChange 等），断言只认自己的两个
+    // config.entities 含核心注入的系统实体（AiaoRxChange 等），断言只认自己的两个
     expect(capable!.check.mock.calls[0][0]).toEqual(
       expect.arrayContaining([CheckedSupportItem as EntityType, PlainSupportItem as EntityType])
     );
   });
 
   it('漂移检查抛错时 connect 失败（既有库与声明不一致的端到端形态）', async () => {
-    const database2 = new RxDB({
+    const database2 = new AiaoRx({
       dbName: `check-support-drift-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       entities: [CheckedSupportItem as EntityType],
       sync: { local: { adapter: 'local' }, type: SyncType.None }

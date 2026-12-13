@@ -1,4 +1,4 @@
-import type { RxDB, RxDBEntityId } from '@aiao/rx';
+import type { AiaoRx, AiaoRxEntityId } from '@aiao/rx';
 import { useI18nOptional } from '@aiao/rx-i18n-vue';
 import { SortableFileNode } from '@aiao/rx-test/entities';
 import { computed, ref, type Ref } from 'vue';
@@ -24,13 +24,13 @@ export interface DeleteImpact {
   descendantsCount: number;
 }
 
-export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) {
+export function useFileManagerStore(files: Ref<SortableFileNode[]>, rx: AiaoRx) {
   const i18n = useI18nOptional();
   const uiLocale = computed(() => i18n?.locale.value ?? 'zh-CN');
-  const expandedIds = ref<Set<RxDBEntityId>>(new Set());
-  const editingId = ref<RxDBEntityId | null>(null);
-  const selectedId = ref<RxDBEntityId | null>(null);
-  const selectedFolderId = ref<RxDBEntityId | null>(null);
+  const expandedIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const editingId = ref<AiaoRxEntityId | null>(null);
+  const selectedId = ref<AiaoRxEntityId | null>(null);
+  const selectedFolderId = ref<AiaoRxEntityId | null>(null);
   const searchKeyword = ref('');
   const pathConflict = ref<PathConflict | null>(null);
   const fileToDelete = ref<SortableFileNode | null>(null);
@@ -66,7 +66,7 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
   const deleteImpact = computed<DeleteImpact>(() => {
     if (!fileToDelete.value) return { childrenCount: 0, descendantsCount: 0 };
 
-    const countDescendants = (parentId: RxDBEntityId): number => {
+    const countDescendants = (parentId: AiaoRxEntityId): number => {
       const children = files.value.filter(f => f.parentId === parentId);
       let count = children.length;
       children.forEach(child => {
@@ -84,7 +84,7 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
   // 构建树节点列表
   const treeNodes = computed<FileTreeNode[]>(() => {
     const nodes: FileTreeNode[] = [];
-    const childrenMap = new Map<RxDBEntityId | null, SortableFileNode[]>();
+    const childrenMap = new Map<AiaoRxEntityId | null, SortableFileNode[]>();
 
     // 构建 children 映射
     files.value.forEach(file => {
@@ -105,7 +105,7 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
       searchKeyword.value ? collectSearchPath(files.value, file => matchedFileIds.value.has(file.id)) : null;
 
     // 递归构建节点
-    const buildNodes = (parentId: RxDBEntityId | null, level: number) => {
+    const buildNodes = (parentId: AiaoRxEntityId | null, level: number) => {
       const children = childrenMap.get(parentId) || [];
       const sorted = sortFiles(children);
 
@@ -133,7 +133,7 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
     return nodes;
   });
 
-  const toggleExpand = (fileId: RxDBEntityId) => {
+  const toggleExpand = (fileId: AiaoRxEntityId) => {
     const next = new Set(expandedIds.value);
     if (next.has(fileId)) {
       next.delete(fileId);
@@ -152,7 +152,7 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
     expandedIds.value = new Set();
   };
 
-  const startEdit = (fileId: RxDBEntityId) => {
+  const startEdit = (fileId: AiaoRxEntityId) => {
     editingId.value = fileId;
   };
 
@@ -229,10 +229,10 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
 
   // 批量添加：整批一次 saveMany，生成器不写 sortOrder
   const addManyFiles = (count: number) =>
-    guardWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchFiles(count, SortableFileNode)));
+    guardWrite('批量添加', () => rx.entityManager.saveMany(generateBatchFiles(count, SortableFileNode)));
 
   // 递归删除节点及其全部后代
-  const removeWithDescendants = async (id: RxDBEntityId) => {
+  const removeWithDescendants = async (id: AiaoRxEntityId) => {
     const children = files.value.filter(f => f.parentId === id);
     for (const child of children) {
       await removeWithDescendants(child.id);
@@ -244,14 +244,14 @@ export function useFileManagerStore(files: Ref<SortableFileNode[]>, rxdb: RxDB) 
   };
 
   // 删除所有文件：页内错误提示，不留未处理拒绝
-  const deleteAllFiles = () => guardWrite('删除全部', () => rxdb.entityManager.removeMany(files.value));
+  const deleteAllFiles = () => guardWrite('删除全部', () => rx.entityManager.removeMany(files.value));
 
   const clearPathConflict = () => {
     pathConflict.value = null;
   };
 
   // 父文件夹选择
-  const selectFolder = (folderId: RxDBEntityId) => {
+  const selectFolder = (folderId: AiaoRxEntityId) => {
     selectedFolderId.value = folderId;
   };
 

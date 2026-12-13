@@ -1,4 +1,4 @@
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import { of, startWith, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { installSearchDemoTestApi, type SearchDemoEntityDeps } from '../../testing/search-demo-api.js';
@@ -34,7 +34,7 @@ afterEach(() => {
 describe('installSearchDemoTestApi', () => {
   it('does nothing during SSR', () => {
     vi.stubGlobal('window', undefined);
-    const db = {} as RxDB;
+    const db = {} as AiaoRx;
 
     expect(() => installSearchDemoTestApi(db, defaultDeps)).not.toThrow();
   });
@@ -58,7 +58,7 @@ describe('installSearchDemoTestApi', () => {
         }),
         removeMany
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, deps);
     const reset = getInstalledApi().reset();
@@ -81,7 +81,7 @@ describe('installSearchDemoTestApi', () => {
         getRepository: () => ({ findAll: () => of([]) }),
         removeMany: vi.fn(async () => undefined)
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
     const deps: SearchDemoEntityDeps = {
       ...defaultDeps,
       seedData: async () => {
@@ -112,7 +112,7 @@ describe('installSearchDemoTestApi', () => {
         getRepository: () => ({ findAll: () => of([]) }),
         removeMany: vi.fn(async () => undefined)
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, { ...defaultDeps, settleMs: 0 });
     const reset = getInstalledApi().reset();
@@ -139,7 +139,7 @@ describe('installSearchDemoTestApi', () => {
         getRepository: () => ({ create, findAll }),
         removeMany: vi.fn(async () => undefined)
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, {
       ...defaultDeps,
@@ -187,7 +187,7 @@ describe('installSearchDemoTestApi', () => {
           }
         })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
     const api = getInstalledApi();
@@ -206,7 +206,7 @@ describe('installSearchDemoTestApi', () => {
       entityManager: {
         getRepository: () => ({ findAll: () => of([article]) })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
     const api = getInstalledApi();
@@ -223,7 +223,7 @@ describe('installSearchDemoTestApi', () => {
       entityManager: {
         getRepository: () => ({ findAll: () => of([]) })
       }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
     const api = getInstalledApi();
@@ -242,7 +242,7 @@ describe('installSearchDemoTestApi', () => {
     const db = {
       entityManager: { getRepository: () => ({}) },
       search
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 
@@ -260,7 +260,7 @@ describe('installSearchDemoTestApi', () => {
     const db = {
       entityManager: { getRepository: () => ({}) },
       search
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 
@@ -279,7 +279,7 @@ describe('installSearchDemoTestApi', () => {
         results$: of([]),
         destroy
       })
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 
@@ -297,7 +297,7 @@ describe('installSearchDemoTestApi', () => {
         results$: throwError(() => failure),
         destroy
       })
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 
@@ -317,7 +317,7 @@ describe('installSearchDemoTestApi', () => {
         results$: of([]),
         destroy
       })
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 
@@ -337,7 +337,7 @@ describe('installSearchDemoTestApi', () => {
         results$: of([]),
         destroy
       })
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
     installSearchDemoTestApi(db, defaultDeps);
 

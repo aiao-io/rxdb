@@ -77,7 +77,7 @@ test.describe('e2e 失败现场归档', () => {
     expect(after).toEqual(before);
     expect(before.tables[TODO_PAGE_TABLE]).toBe(2);
     expect(summary).toMatchObject({
-      format: 'aiao-rxdb-e2e-failure-summary',
+      format: 'aiao-rx-e2e-failure-summary',
       version: 1,
       testStatus: 'passed',
       page: 'original',

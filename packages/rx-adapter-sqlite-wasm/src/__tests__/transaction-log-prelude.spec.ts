@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 
 /**
  * 门禁：**事务日志序幕不得经过适配器队列**。
@@ -28,22 +28,22 @@ class TxPreludeNote extends EntityBase {
 }
 
 describe('事务日志序幕不得经过队列', () => {
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   const createDatabase = () => {
-    let adapter: RxDBAdapterSqlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterSqlite | undefined;
+    const rx = new AiaoRx({
       dbName: `tx-prelude-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       context: { userId: 'userId' },
       entities: [TxPreludeNote],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    rxdb.adapter('sqlite-wasm', async database => {
-      adapter = new RxDBAdapterSqlite(database, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl });
+    rx.adapter('sqlite-wasm', async database => {
+      adapter = new AiaoRxAdapterSqlite(database, { vfs: 'memory', batchTimeout: 1, wasmUrl: sqliteWasmUrl });
       return adapter;
     });
-    databases.push(rxdb);
-    return { rxdb, getAdapter: () => adapter! };
+    databases.push(rx);
+    return { rx, getAdapter: () => adapter! };
   };
 
   afterEach(async () => {
@@ -52,16 +52,16 @@ describe('事务日志序幕不得经过队列', () => {
   });
 
   it('transactionLog=true 的空事务必须能返回，不得自等待', async () => {
-    const { rxdb, getAdapter } = createDatabase();
-    await rxdb.connect('sqlite-wasm');
+    const { rx, getAdapter } = createDatabase();
+    await rx.connect('sqlite-wasm');
 
     // transactionLog 默认 true —— 这正是会触发分支读的那条路径
     await expect(getAdapter().transaction(async () => 'done')).resolves.toBe('done');
   }, 15000);
 
   it('连续多个默认事务不得互相堵死', async () => {
-    const { rxdb, getAdapter } = createDatabase();
-    await rxdb.connect('sqlite-wasm');
+    const { rx, getAdapter } = createDatabase();
+    await rx.connect('sqlite-wasm');
     const adapter = getAdapter();
 
     const results = await Promise.all([

@@ -209,7 +209,7 @@ describe('generate_table_trigger_sql - 元数据字符串转义', () => {
     expect(sql).not.toContain('json(NEW."secretPayload")');
   });
 
-  // SQLC-011：加密列在库里是 TEXT 信封（sqlite-core.utils.ts 的 rxDBColumnTypeToSqliteType 强制 TEXT），
+  // SQLC-011：加密列在库里是 TEXT 信封（sqlite-core.utils.ts 的 aiaoRxColumnTypeToSqliteType 强制 TEXT），
   // boolean 分支的 `CASE WHEN col = 1` 拿信封串去比 1 恒假 → patch 里写成 0（明文 false），
   // 密文与真值一起丢失。加密列在 trigger 里必须是不透明 TEXT，原样透传。
   it('加密 boolean 原样透传，不做 0/1 归一', () => {

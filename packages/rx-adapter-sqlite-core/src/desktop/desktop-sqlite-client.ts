@@ -4,11 +4,11 @@
  * @module desktop-sqlite-client
  */
 
-import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
+import type { SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SqliteChangeEvent, SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import type { SqliteBlankDatabase } from '../sqlite-core.types.js';
-import { RxDBAdapterDesktopError } from './desktop-error.js';
+import { AiaoRxAdapterDesktopError } from './desktop-error.js';
 import {
   assertDesktopHostResponse,
   parseDesktopHostChangeEvent,
@@ -100,12 +100,12 @@ const isDesktopHostTransport = (value: unknown): value is DesktopHostTransport =
  * 与其让它带着一个缺方法的对象跑到第一次变更推送时才炸，不如在连接前就拦下来。
  *
  * @returns preload 暴露的传输层
- * @throws {@link RxDBAdapterDesktopError} 未注入或桥接不完整时抛 `host_unavailable`
+ * @throws {@link AiaoRxAdapterDesktopError} 未注入或桥接不完整时抛 `host_unavailable`
  */
 export function resolveDesktopHostTransport(): DesktopHostTransport {
   const injected = (globalThis as Record<string, unknown>)[DESKTOP_HOST_TRANSPORT_KEY];
   if (!isDesktopHostTransport(injected)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'host_unavailable',
       `no desktop host transport is exposed on globalThis.${DESKTOP_HOST_TRANSPORT_KEY}; ` +
         `the preload script must contextBridge.exposeInMainWorld it before AiaoRX connects`
@@ -158,7 +158,7 @@ const reportOutOfBand = (error: unknown): void => {
  * 这里**不做**任何「那就退回去直接 open」的兜底——版本号存在的意义正是不许降级。
  *
  * @param transport - 传输层
- * @throws {@link RxDBAdapterDesktopError} 两端版本不一致、或 host 根本不认识握手时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} 两端版本不一致、或 host 根本不认识握手时抛 `protocol_violation`
  */
 const negotiateProtocolVersion = async (transport: DesktopHostTransport): Promise<void> => {
   const response = assertDesktopHostResponse('handshake', await transport.request({ kind: 'handshake' }));
@@ -183,7 +183,7 @@ const negotiateProtocolVersion = async (transport: DesktopHostTransport): Promis
  * @param transport - 传输层
  * @param result - host 回的未校验 `open` 结果
  * @returns 校验通过的打开结果
- * @throws {@link RxDBAdapterDesktopError} 结果非法或协议版本不匹配时，抛出解析给出的原始错误
+ * @throws {@link AiaoRxAdapterDesktopError} 结果非法或协议版本不匹配时，抛出解析给出的原始错误
  */
 const parseOpenResultOrClose = async (
   transport: DesktopHostTransport,
@@ -206,7 +206,7 @@ const parseOpenResultOrClose = async (
 /** 没注入传输层就报 `host_unavailable`：往下走只会在第一次请求时炸出一个与原因无关的 `TypeError`。 */
 const assertTransportInjected = (transport: DesktopHostTransport): void => {
   if (!isDesktopHostTransport(transport)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'host_unavailable',
       'no desktop host transport was injected; the preload script must expose one before AiaoRX connects'
     );
@@ -217,9 +217,9 @@ const assertTransportInjected = (transport: DesktopHostTransport): void => {
 const channelFailure =
   (payload: DesktopHostRequest) =>
   (error: unknown): never => {
-    if (error instanceof RxDBAdapterDesktopError) throw error;
+    if (error instanceof AiaoRxAdapterDesktopError) throw error;
     const message = error instanceof Error ? error.message : String(error);
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'host_unavailable',
       `desktop host request "${payload.kind}" failed on the channel: ${message}`,
       { cause: error }
@@ -230,7 +230,7 @@ const channelFailure =
  * 通过桌面 host 访问本地 SQLite 文件的客户端。
  *
  * @remarks
- * 它满足 `SqliteClientLike`，因此 `RxDBAdapterSqliteBase` 里的查询、事务、分支切换
+ * 它满足 `SqliteClientLike`，因此 `AiaoRxAdapterSqliteBase` 里的查询、事务、分支切换
  * 与系统 schema 迁移全部原样复用——桌面路径不是另一套实现，
  * 只是同一份契约换了条传输通道。
  */
@@ -286,7 +286,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * @param storage - 桌面存储配置
    * @param options - 可选行为参数
    * @returns 已连接的客户端
-   * @throws {@link RxDBAdapterDesktopError} 未注入传输层、配置非法或 host 打开失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 未注入传输层、配置非法或 host 打开失败时
    */
   static async connect(
     transport: DesktopHostTransport,
@@ -323,7 +323,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * @param transport - 由 preload 或 worker 桥接提供的传输层
    * @param storage - 要删的库
    * @returns 库文件此前在不在
-   * @throws {@link RxDBAdapterDesktopError} 未注入传输层、配置非法、通道失败；host 上还有会话开着这个库时抛 `database_busy`
+   * @throws {@link AiaoRxAdapterDesktopError} 未注入传输层、配置非法、通道失败；host 上还有会话开着这个库时抛 `database_busy`
    */
   static async drop(transport: DesktopHostTransport, storage: DesktopSqliteFileStorage): Promise<boolean> {
     assertTransportInjected(transport);
@@ -341,7 +341,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * @param sql - 待执行的 SQL
    * @param bindings - 位置绑定参数
    * @returns 与本地 SQLite 后端形状一致的执行结果
-   * @throws {@link RxDBAdapterDesktopError} 会话已断开，或 host 报告执行失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已断开，或 host 报告执行失败时
    */
   async execute(sql: string, bindings: SQLiteCompatibleType[] = []): Promise<SqliteResult> {
     this.#assertOpen();
@@ -408,7 +408,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * 攒 rowId、把整批搬过 IPC，开销随库的大小线性增长。
    *
    * @param muted - `true` 时 host 不再采集本会话的变更
-   * @throws {@link RxDBAdapterDesktopError} 会话已断开，或 host 拒绝请求时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已断开，或 host 拒绝请求时
    */
   async setChangeEventsMuted(muted: boolean): Promise<void> {
     this.#assertOpen();
@@ -445,7 +445,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * 静默当成已关闭，也不会自动重试——句柄是否释放没有第二个判据，装作成功只会把
    * 「文件仍被占用」推迟到更难定位的地方爆炸。
    *
-   * @throws {@link RxDBAdapterDesktopError} host 拒绝或未能关闭该会话时
+   * @throws {@link AiaoRxAdapterDesktopError} host 拒绝或未能关闭该会话时
    */
   async disconnect(): Promise<void> {
     this.#disconnectPromise ??= this.#runDisconnect();
@@ -463,7 +463,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
    * 再没有第二个人能关掉它。同步的 `subscribe()` 抛错与异步的 `subscriptionReady()` 拒绝是同一个
    * 连接阶段：自定义传输层的 `subscribe` 同样可能当场失败，漏掉它就是一条无人认领的 host 会话。
    *
-   * @throws {@link RxDBAdapterDesktopError} 通道注册失败时抛 `host_unavailable`，
+   * @throws {@link AiaoRxAdapterDesktopError} 通道注册失败时抛 `host_unavailable`，
    *   原始原因挂在 `cause` 上
    */
   async #subscribe(): Promise<void> {
@@ -473,7 +473,7 @@ export class DesktopSqliteClient implements SqliteClientLike {
       return;
     } catch (error) {
       const closeFailure = await this.#abandonSession();
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'host_unavailable',
         `desktop session ${this.#sessionId} could not subscribe to host change events` +
           (closeFailure ? `; closing the half-open session also failed: ${String(closeFailure)}` : ''),
@@ -544,7 +544,10 @@ export class DesktopSqliteClient implements SqliteClientLike {
 
   #assertOpen(): void {
     if (this.#closed) {
-      throw new RxDBAdapterDesktopError('session_closed', `desktop session ${this.#sessionId} is already disconnected`);
+      throw new AiaoRxAdapterDesktopError(
+        'session_closed',
+        `desktop session ${this.#sessionId} is already disconnected`
+      );
     }
   }
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-vue';
 import { useEntityForm } from '@aiao/rx-model-vue/headless';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { ref } from 'vue';
 import { createBlankArticle, createFields, errorMessage } from './article-model';
 import FieldRow from './FieldRow.vue';
@@ -14,7 +14,7 @@ const { t } = useI18n();
 /** 新建文章表单：字段、校验与提交都来自 `useEntityForm`，控件与布局是本页自己的；校验文案用应用的 i18n 运行时。 */
 const options = {
   fields: createFields,
-  data: createBlankArticle(injectRxDB()!),
+  data: createBlankArticle(injectAiaoRx()!),
   mode: 'create' as const,
   i18n: useI18nRuntime()
 };

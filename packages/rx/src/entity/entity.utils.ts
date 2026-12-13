@@ -4,9 +4,9 @@
  */
 
 import { isFunction } from '@aiao/utils';
-import { RxDBMutationsMap } from '../rx-adapter.js';
+import { AiaoRxError } from '../AiaoRxError.js';
+import { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityStatus } from '../rx-utils.js';
-import { RxDBError } from '../RxDBError.js';
 import { EntityData, EntityInstanceType, EntityType } from './entity.interface.js';
 import { PropertyType } from './metadata-options.interface.js';
 import { EntityMetadata } from './metadata.interface.js';
@@ -48,7 +48,7 @@ export const setSafeObjectKey = <T extends object>(object: T, key: string | symb
 
 /**
  * 设置可重绑定的运行时属性
- * 供 EntityManager 在不同 RxDB 实例之间重复绑定实体类时使用
+ * 供 EntityManager 在不同 AiaoRx 实例之间重复绑定实体类时使用
  */
 export const setRuntimeObjectKey = <T extends object>(object: T, key: string | symbol, value: unknown) =>
   Object.defineProperty(object, key, {
@@ -176,7 +176,7 @@ const DATABASE_SIDE_TIMESTAMP_DEFAULT = 'CURRENT_TIMESTAMP';
  * {@link DATABASE_SIDE_TIMESTAMP_DEFAULT} 被跳过，该属性保持未赋值。这不是优化，是正确性：
  * 把这个字符串填进 `date` 属性，它会一路原样走到 INSERT ——
  * PGlite 报 `22007 invalid input syntax for type timestamp with time zone`，
- * `RxDB.connect()` 在建表阶段就炸；SQLite 是动态类型，照单收下这段文本，
+ * `AiaoRx.connect()` 在建表阶段就炸；SQLite 是动态类型，照单收下这段文本，
  * 读回来 `new Date('CURRENT_TIMESTAMP')` 是 Invalid Date → `null`，一声不响地丢掉时间戳。
  *
  * 跳过之后该属性不出现在 INSERT 列清单里（两个适配器的 `normalizeCreateEntity` 都按
@@ -322,7 +322,7 @@ export const normalizeUpdateEntity = (metadata: EntityMetadata, entity: EntityDa
     // 注册。能跑到这里的 relation 必然已经过了那道校验，不用在业务代码里再防一次。
     const { columnName } = relation as { columnName?: string };
     if (!columnName) {
-      throw new RxDBError(`${metadata.namespace}:${metadata.name} 的外键关系 '${key}' 缺少 columnName`);
+      throw new AiaoRxError(`${metadata.namespace}:${metadata.name} 的外键关系 '${key}' 缺少 columnName`);
     }
     result[columnName] = entity[key];
   }
@@ -337,7 +337,7 @@ export const normalizeUpdateEntity = (metadata: EntityMetadata, entity: EntityDa
  * @param entity - 待写入的实体实例或数据对象
  * @returns 以数据库列名为键的待写入字段
  *
- * @throws {@link RxDBError} 外键关系缺少 `columnName` 时
+ * @throws {@link AiaoRxError} 外键关系缺少 `columnName` 时
  *
  * @remarks
  * 与 {@link normalizeUpdateEntity} 是同一件事的两侧，两点**故意**不同：
@@ -376,7 +376,7 @@ export const normalizeCreateEntity = (metadata: EntityMetadata, entity: object):
     // normalizeUpdateEntity 对应位置的注释。
     const { columnName } = relation as { columnName?: string };
     if (!columnName) {
-      throw new RxDBError(`${metadata.namespace}:${metadata.name} 的外键关系 '${key}' 缺少 columnName`);
+      throw new AiaoRxError(`${metadata.namespace}:${metadata.name} 的外键关系 '${key}' 缺少 columnName`);
     }
     result[columnName] = value;
   }
@@ -468,7 +468,7 @@ export interface EntityMutationsOptions<T extends EntityType = EntityType> {
  */
 export const getEntityMutations = <T extends EntityType = EntityType>(
   options: EntityMutationsOptions<T>
-): RxDBMutationsMap<T> => {
+): AiaoRxMutationsMap<T> => {
   const { needSaveEntities, needRemoveEntities } = options;
   const need_create_entities_map = new Map<T, Set<InstanceType<T>>>();
   const need_update_entities_map = new Map<T, Set<InstanceType<T>>>();
@@ -493,7 +493,7 @@ export const getEntityMutations = <T extends EntityType = EntityType>(
     const status = getEntityStatus(entity);
     if (status.local) {
       // 删除桶装的是**关系另一侧**的实体（Junction），构造器与根实体 `T` 无关——所以 key 一直要断言成 `T`。
-      // 值也是同一回事：`RxDBMutationsMap.remove` 现在写着 `Set<InstanceType<T>>`，只因为
+      // 值也是同一回事：`AiaoRxMutationsMap.remove` 现在写着 `Set<InstanceType<T>>`，只因为
       // `InstanceType<EntityType>` 恒等于 `any`，才把这处错配一路吞到了适配器层。
       // 把 `remove` 的元素类型改对要连带改动全部适配器的 `mutations()` 实现，不在本轮范围内。
       addToGroup(need_delete_entities_map, entity.constructor as T, entity as InstanceType<T>);

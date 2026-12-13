@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../data/seeds';
 import { SEED_CALENDARS, SEED_EVENTS } from './calendar-data';
@@ -9,15 +9,15 @@ import { CalendarEventRow, CalendarListRow } from './calendar.entities';
 export const CALENDAR_SEED: DataSeed = {
   domain: 'calendar',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const lists = executor.getRepository(CalendarListRow);
     for (const [position, calendar] of SEED_CALENDARS.entries()) {
       const { id: key, name, c: color, on: visible } = calendar;
-      await lists.create(rxdb.entityManager.instantiate(CalendarListRow, { key, name, color, visible, position }));
+      await lists.create(rx.entityManager.instantiate(CalendarListRow, { key, name, color, visible, position }));
     }
     const events = executor.getRepository(CalendarEventRow);
     for (const draft of SEED_EVENTS) {
-      await events.create(rxdb.entityManager.instantiate(CalendarEventRow, fieldsOf(draft)));
+      await events.create(rx.entityManager.instantiate(CalendarEventRow, fieldsOf(draft)));
     }
   }
 };

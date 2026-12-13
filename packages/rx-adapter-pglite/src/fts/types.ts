@@ -10,7 +10,7 @@
  * 数组列的**物理**存储形态。
  *
  * 适配器对 `PropertyType.stringArray` 生成的是原生 `text[]`
- * （见 `rxDBColumnTypeToPGliteType`），因此默认值就是 `'text[]'`。
+ * （见 `aiaoRxColumnTypeToPGliteType`），因此默认值就是 `'text[]'`。
  * 只有调用方自己把列建成 JSONB 时才需要显式指定 `'jsonb'`（PGL-007）。
  *
  * @public

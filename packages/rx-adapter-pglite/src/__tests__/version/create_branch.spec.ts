@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('分支创建 (createBranch)', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('分支创建 (createBranch)', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -38,7 +38,7 @@ describe('分支创建 (createBranch)', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('从有数据的主分支创建新分支', async () => {
@@ -47,7 +47,7 @@ describe('分支创建 (createBranch)', () => {
     todo.title = '1';
     await todo.save();
     // 创建新分支
-    const result = await rxdb.versionManager.createBranch('branch_01');
+    const result = await rx.versionManager.createBranch('branch_01');
     expect(result).contain({
       activated: false,
       id: 'branch_01',
@@ -60,7 +60,7 @@ describe('分支创建 (createBranch)', () => {
 
   it('从空的主分支创建新分支', async () => {
     // 在没有数据的情况下创建新分支
-    const result = await rxdb.versionManager.createBranch('branch_01');
+    const result = await rx.versionManager.createBranch('branch_01');
     expect(result).contain({
       activated: false,
       id: 'branch_01',

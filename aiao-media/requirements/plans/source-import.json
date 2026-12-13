@@ -1227,7 +1227,7 @@
     {
       "source": "scripts/prepare-rxdb-assets.mjs",
       "sha256": "2ff06a24fa07241854f046c88fbdaca2eb16beafd188f1ddb1b90d646a4ade76",
-      "destination": "aiao-media/apps/web/scripts/prepare-rxdb-assets.mjs",
+      "destination": "aiao-media/apps/web/scripts/prepare-rx-assets.mjs",
       "disposition": "imported"
     },
     {

@@ -1,8 +1,8 @@
-import type { EntityUpdateData, IRxDBAdapter, QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
-import { Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import type { EntityUpdateData, IAiaoRxAdapter, QueryCacheEntityMetadata, RuleGroup } from '@aiao/rx';
+import { AiaoRx, Entity, ENTITY_STATIC_TYPES, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { defer, of, Subject } from 'rxjs';
 import { vi } from 'vitest';
-import { RxDBQueryCacheEngineFactory } from '../../query-cache-engine.factory.js';
+import { AiaoRxQueryCacheEngineFactory } from '../../query-cache-engine.factory.js';
 import { noPendingWriteOutbox } from './pending-writes.js';
 
 @Entity({
@@ -27,17 +27,17 @@ export const ALL: RuleGroup<ReviewCachedArticle> = { combinator: 'and', rules: [
 
 let sequence = 0;
 
-/** 使用实际 RxDB / Repository / QueryManager / 插件工厂；两侧存储与远端响应时序是接缝。 */
+/** 使用实际 AiaoRx / Repository / QueryManager / 插件工厂；两侧存储与远端响应时序是接缝。 */
 export const createReviewQueryCache = (initial: ReviewRow = OLD_ROW) => {
   const localRows = new Map([[initial.id, { ...initial }]]);
   const remoteRows = new Map([[OLD_ROW.id, { ...OLD_ROW }]]);
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `ReviewQueryCache${++sequence}`,
     entities: [ReviewCachedArticle],
     sync: { type: SyncType.QueryCache, local: { adapter: 'local' }, remote: { adapter: 'remote' } }
   });
   const toEntity = (data: ReviewRow) =>
-    rxdb.entityManager.createEntityRef(
+    rx.entityManager.createEntityRef(
       ReviewCachedArticle,
       data as unknown as EntityUpdateData<typeof ReviewCachedArticle>,
       { local: true }
@@ -94,13 +94,13 @@ export const createReviewQueryCache = (initial: ReviewRow = OLD_ROW) => {
       })
     )
   };
-  rxdb.adapter('local', () => local as unknown as IRxDBAdapter);
-  rxdb.adapter('remote', () => remote as unknown as IRxDBAdapter);
-  rxdb.queryCacheEngine(new RxDBQueryCacheEngineFactory());
-  rxdb.queryCacheOutbox(noPendingWriteOutbox);
-  rxdb.init();
-  const repository = rxdb.entityManager.getRepository(ReviewCachedArticle);
-  return { rxdb, repository, local, localRows, remote, remoteRows, toEntity };
+  rx.adapter('local', () => local as unknown as IAiaoRxAdapter);
+  rx.adapter('remote', () => remote as unknown as IAiaoRxAdapter);
+  rx.queryCacheEngine(new AiaoRxQueryCacheEngineFactory());
+  rx.queryCacheOutbox(noPendingWriteOutbox);
+  rx.init();
+  const repository = rx.entityManager.getRepository(ReviewCachedArticle);
+  return { rx, repository, local, localRows, remote, remoteRows, toEntity };
 };
 
 /** 远端读取已经取到旧快照，只推迟响应交付；不通过睡眠猜测并发顺序。 */

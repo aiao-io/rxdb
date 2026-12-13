@@ -7,10 +7,10 @@
 
 import { EntityMetadata, RelationKind } from '@aiao/rx';
 import { unionBy } from '@aiao/utils';
+import { AiaoRxClientGenerator, REPOSITORY_TYPE_REPOSITORY } from '../core/AiaoRxClientGenerator.js';
+import { addEntityBaseNamedImport } from '../core/AiaoRxClientGenerator.utils.js';
 import { validateGeneratedClassMembers } from '../core/generated-symbols.js';
 import { describeMissingGeneratorForRepository } from '../core/known-repository-generators.js';
-import { REPOSITORY_TYPE_REPOSITORY, RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
-import { addEntityBaseNamedImport } from '../core/RxDBClientGenerator.utils.js';
 import type {
   MethodDeclarationStructure,
   OptionalKind,
@@ -43,12 +43,12 @@ const getMethodSignature = (method: OptionalKind<MethodDeclarationStructure>): s
  * 生成一个实体的类型文件
  */
 export const generateEntityDefinition = (
-  generator: RxDBClientGenerator,
+  generator: AiaoRxClientGenerator,
   metadata: EntityMetadata,
   file: SourceFile
 ) => {
-  // 从 rxdb 到入的依赖
-  const rxdbNamedImports = new Set<string>();
+  // 从 rx 到入的依赖
+  const rxNamedImports = new Set<string>();
   const namedImportsByModule = new Map<string, Set<string>>();
   // 关系递归中引用到的对端实体类型名（split 模式下需从 ./<对端>.js 导入）
   const siblingNamedImports = new Map<string, Set<string>>();
@@ -71,7 +71,7 @@ export const generateEntityDefinition = (
     );
   }
   const addEntityBaseImport = (name: string): void =>
-    addEntityBaseNamedImport(namedImportsByModule, rxdbNamedImports, repoGenerator.entityBaseModuleSpecifier, name);
+    addEntityBaseNamedImport(namedImportsByModule, rxNamedImports, repoGenerator.entityBaseModuleSpecifier, name);
 
   // 类。
   const extendClassImport = metadata.extends[0] || '';
@@ -145,7 +145,7 @@ export const generateEntityDefinition = (
   classProperties.push(staticTypesProperty);
   memberSources.set(staticTypesProperty, `entity "${className}" static types member`);
 
-  rxdbNamedImports.add('ENTITY_STATIC_TYPES');
+  rxNamedImports.add('ENTITY_STATIC_TYPES');
 
   // 构造函数接口
   const staticTypesInterface = file.addInterface({
@@ -160,7 +160,7 @@ export const generateEntityDefinition = (
     classProperties,
     file,
     metadata,
-    rxdbNamedImports
+    rxNamedImports
   });
   const generatedProperties = [
     ...metadata.properties.map(property => `entity property "${metadata.name}.${property.name}"`),
@@ -179,7 +179,7 @@ export const generateEntityDefinition = (
   generateEntityRelations({
     classProperties,
     metadata,
-    rxdbNamedImports,
+    rxNamedImports,
     generator,
     initDataInterface
   });
@@ -205,7 +205,7 @@ export const generateEntityDefinition = (
         metadata,
         classProperties,
         classMethods,
-        rxdbNamedImports,
+        rxNamedImports,
         namedImportsByModule,
         siblingNamedImports,
         generator,
@@ -223,7 +223,7 @@ export const generateEntityDefinition = (
     metadata,
     classProperties,
     classMethods,
-    rxdbNamedImports,
+    rxNamedImports,
     namedImportsByModule,
     siblingNamedImports,
     generator,
@@ -268,7 +268,7 @@ export const generateEntityDefinition = (
   classDecl.addMethods(unionClassMethods);
 
   return {
-    rxdbNamedImports,
+    rxNamedImports,
     namedImportsByModule,
     siblingNamedImports
   };

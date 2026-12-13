@@ -2,7 +2,7 @@ import { WorktreeTableSet, type EntityMetadata, type EntityPropertyMetadata } fr
 import type { Results } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 
-import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../../pglite.utils.js';
 import {
   readCurrentBranchId,
   resolveBranchColumns,
@@ -44,11 +44,11 @@ describe('resolveBranchColumns', () => {
   it('元数据缺 `activated` 属性时抛，而不是退回字面量 `activated`', () => {
     // 猜一个默认列名等于在元数据已经对不上的时候照样把 SQL 发下去：猜对了什么都没发生，
     // 猜错了拿回来的是 PG 的 `column does not exist`——把「元数据装配坏了」伪装成「SQL 写错了」。
-    expect(() => resolveBranchColumns(metadataWith(['id']))).toThrow(RxdbAdapterPGliteError);
+    expect(() => resolveBranchColumns(metadataWith(['id']))).toThrow(AiaoRxAdapterPGliteError);
   });
 
   it('元数据缺 `id` 属性时同样抛', () => {
-    expect(() => resolveBranchColumns(metadataWith(['activated']))).toThrow(RxdbAdapterPGliteError);
+    expect(() => resolveBranchColumns(metadataWith(['activated']))).toThrow(AiaoRxAdapterPGliteError);
   });
 
   it('两个属性齐备时取的是元数据里的物理列名，不是属性名', () => {
@@ -76,7 +76,7 @@ describe('readCurrentBranchId', () => {
 
   it('两问都空时抛，让事务回滚', async () => {
     // 读不到分支就无法重建触发器；吞掉它等于提交一个永久没有触发器的库。
-    await expect(readCurrentBranchId(reader([]), WorktreeTableSet.MAIN)).rejects.toThrow(RxdbAdapterPGliteError);
+    await expect(readCurrentBranchId(reader([]), WorktreeTableSet.MAIN)).rejects.toThrow(AiaoRxAdapterPGliteError);
   });
 
   // 挂在可写检出位上（US-314 B1.4）：当前分支是那套表持有的分支，按持有键查；不看 `activated`，也不回退 main

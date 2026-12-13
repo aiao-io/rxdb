@@ -1,4 +1,4 @@
-import { EntityStaticType, EntityType, RxDB, RxDBEntityId } from '@aiao/rx';
+import { AiaoRx, AiaoRxEntityId, EntityStaticType, EntityType } from '@aiao/rx';
 import { cloneDeep, nextMicroTask } from '@aiao/utils';
 import { computed, DestroyRef, effect, EffectRef, inject, signal, untracked } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
@@ -26,7 +26,7 @@ const hasFullPage = (received: number, limit: number): boolean => limit > 0 && r
  * 因此 `id` 足以唯一标识一个游标位置。`InstanceType<T>` 上不结构化保证有 `id`，
  * 这里做局部收窄而不是把 `EntityType` 整条链加宽。React 与 Vue 侧同款。
  */
-const cursorId = (entity: unknown): RxDBEntityId | undefined => (entity as { id?: RxDBEntityId } | undefined)?.id;
+const cursorId = (entity: unknown): AiaoRxEntityId | undefined => (entity as { id?: AiaoRxEntityId } | undefined)?.id;
 
 /**
  * 选项是响应式读取器（工厂函数）而不是静态值。
@@ -131,12 +131,12 @@ export class InfiniteScrollingList<T extends EntityType> {
   );
 
   /**
-   * @param rxdb - RxDB 实例
+   * @param rx - AiaoRx 实例
    * @param EntityType - 实体构造器
    * @param options - 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载
    */
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly EntityType: T,
     private readonly options: InfiniteScrollOptions<T>
   ) {
@@ -242,7 +242,7 @@ export class InfiniteScrollingList<T extends EntityType> {
       const subscription = new Subscription();
       this.#pages[index] = { cursor, subscription, request };
 
-      const repository = this.rxdb.entityManager.getRepository(this.EntityType) as unknown as CursorRepository<T>;
+      const repository = this.rx.entityManager.getRepository(this.EntityType) as unknown as CursorRepository<T>;
       subscription.add(
         repository.findByCursor(options).subscribe({
           next: result => {

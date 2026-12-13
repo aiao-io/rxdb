@@ -4,19 +4,19 @@
  * @module services/desktop-launch.service
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { DesktopLaunch } from '../desktop-launch.entity';
 
 /**
- * {@link DesktopLaunchService.record} 用得到的那一小块 RxDB 表面。
+ * {@link DesktopLaunchService.record} 用得到的那一小块 AiaoRx 表面。
  *
  * @remarks
- * 写成 `Pick` 而不是 `RxDB`，是为了让「谁给的库」这件事在类型上就说得清：
+ * 写成 `Pick` 而不是 `AiaoRx`，是为了让「谁给的库」这件事在类型上就说得清：
  * 本服务不去注入器里找库，只用调用方 `await` 出来的那一个。
  */
-export type LaunchRecordDatabase = Pick<RxDB, 'entityManager'>;
+export type LaunchRecordDatabase = Pick<AiaoRx, 'entityManager'>;
 
 /**
  * 累计启动次数的记录者。
@@ -34,11 +34,11 @@ export type LaunchRecordDatabase = Pick<RxDB, 'entityManager'>;
  * 服务自己在构造时开跑的话，注入它的任何一个组件都会成为一次隐式的启动记录，
  * 而组件的构造时机与连接完成之间没有任何顺序保证。
  *
- * # 为什么库是**参数**而不是 `inject(RxDB)`（TAURI-07）
+ * # 为什么库是**参数**而不是 `inject(AiaoRx)`（TAURI-07）
  *
- * `provideRxDB` 的 source 自 US-207 E11 起是异步的（后端走动态 `import()`），未就绪时
- * `inject(RxDB)` 会抛「AiaoRX is not ready yet」。而拉起本服务的那个 initializer 与
- * `provideRxDB` 自带的 initializer 是**并发**跑的 —— 字段上写 `inject(RxDB)` 的话，
+ * `provideAiaoRx` 的 source 自 US-207 E11 起是异步的（后端走动态 `import()`），未就绪时
+ * `inject(AiaoRx)` 会抛「AiaoRX is not ready yet」。而拉起本服务的那个 initializer 与
+ * `provideAiaoRx` 自带的 initializer 是**并发**跑的 —— 字段上写 `inject(AiaoRx)` 的话，
  * 服务在构造那一刻就抛，整条「建库→连接→记一次启动→上报」连第一行都到不了：
  * 自检结论永远不上报，宿主侧只剩 60s 看门狗超时，报告里写着「renderer 从没上报」，
  * 真正的原因一个字都不会出现。

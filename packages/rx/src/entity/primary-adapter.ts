@@ -5,17 +5,17 @@
  * @remarks
  * 这条规则原本有两份实现，且互不相同：
  * - 单条 `save()` 走 {@link Repository} 的 `primary$`，判据是 `!local && !!remote → remote`，
- *   并且用的是**实体自己的** `sync`（`metadata.sync || rxdb.config.sync`）；
- * - 批量 `saveMany()/removeMany()/mutations()` 硬等 `rxdb.localAdapter$`，只看数据库级配置。
+ *   并且用的是**实体自己的** `sync`（`metadata.sync || rx.config.sync`）；
+ * - 批量 `saveMany()/removeMany()/mutations()` 硬等 `rx.localAdapter$`，只看数据库级配置。
  *
  * 于是 remote-only 配置下批量入口挂死在一条永不发射的流上，而 per-entity 声明 remote-only 的
  * 实体更会出现「单条写远端、批量写本地」这种同一份数据分裂到两个库的情况。
  *
  * 判定逻辑只在这里写一次，`Repository` 与 `EntityManager` 都从这里取。
  */
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { AiaoRxError, AiaoRxMixedVersionedCacheTransactionError } from '../AiaoRxError.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import { RxDBError, RxDBMixedVersionedCacheTransactionError } from '../RxDBError.js';
 import { toEntitySyncResolver, type EntitySyncResolver } from '../sync-contract/entity-sync-resolver.js';
 import type { EntityType } from './entity.interface.js';
 import { SyncType, type SyncOptions } from './metadata-options.interface.js';
@@ -60,7 +60,7 @@ export function selectPrimaryAdapter(sync: SyncOptions | undefined): PrimaryAdap
  * 取实体生效的同步配置。
  *
  * @param EntityType - 实体类
- * @param source - 实例的解析器 `rxdb.entitySync`（含实例覆盖）；传数据库级 `sync` 时
+ * @param source - 实例的解析器 `rx.entitySync`（含实例覆盖）；传数据库级 `sync` 时
  *   只按「实体元数据优先于数据库级配置」解析，不认识任何实例覆盖
  */
 export function getEntitySync(
@@ -75,7 +75,7 @@ export function getEntitySync(
  *
  * @param options - 批量修改选项
  */
-export function collectMutationEntityTypes(options: RxDBMutationsMap): EntityType[] {
+export function collectMutationEntityTypes(options: AiaoRxMutationsMap): EntityType[] {
   const types = new Set<EntityType>();
   for (const bucket of [options.create, options.update, options.remove]) {
     for (const EntityType of bucket.keys()) types.add(EntityType as EntityType);
@@ -87,10 +87,10 @@ export function collectMutationEntityTypes(options: RxDBMutationsMap): EntityTyp
  * 为一整批实体解析共同的主适配器。
  *
  * @param EntityTypes - 本批涉及的实体类型
- * @param source - 实例的解析器 `rxdb.entitySync`；传数据库级 `sync` 时不认识实例覆盖
+ * @param source - 实例的解析器 `rx.entitySync`；传数据库级 `sync` 时不认识实例覆盖
  * @returns 全批共用的主适配器；空批返回 `null`
- * @throws {@link RxDBMixedPrimaryAdapterError} 批内实体的主适配器不一致
- * @throws {@link RxDBMissingPrimaryAdapterError} 主端没有配置适配器
+ * @throws {@link AiaoRxMixedPrimaryAdapterError} 批内实体的主适配器不一致
+ * @throws {@link AiaoRxMissingPrimaryAdapterError} 主端没有配置适配器
  *
  * @remarks
  * 一次 `mutations()` 是一个原子事务，跨适配器无法保证原子性。主端不一致时拆成两次写入
@@ -107,14 +107,14 @@ export function resolveBatchPrimaryAdapter(
 
   const kinds = new Set(selections.map(entry => entry.kind));
   if (kinds.size > 1) {
-    throw new RxDBMixedPrimaryAdapterError(
+    throw new AiaoRxMixedPrimaryAdapterError(
       selections.map(entry => ({ entity: entityLabel(entry.EntityType), kind: entry.kind }))
     );
   }
 
   const resolved = selections.flatMap(({ kind, adapter }) => (adapter ? [{ kind, adapter }] : []));
   if (resolved.length < selections.length) {
-    throw new RxDBMissingPrimaryAdapterError(
+    throw new AiaoRxMissingPrimaryAdapterError(
       selections[0].kind,
       selections.filter(entry => !entry.adapter).map(entry => entityLabel(entry.EntityType))
     );
@@ -129,7 +129,7 @@ const adapterOf = (sync: SyncOptions | undefined, kind: PrimaryAdapterKind): str
  * 一个实体的写入落点：主端按生效配置判定，适配器名缺省时取数据库级同侧的那个。
  *
  * @remarks
- * 写入实际经 `rxdb.localAdapter$` / `remoteAdapter$` 落地，这两条流只认数据库级 `sync` 里的适配器；
+ * 写入实际经 `rx.localAdapter$` / `remoteAdapter$` 落地，这两条流只认数据库级 `sync` 里的适配器；
  * 单条 `save()` 的 `Repository.primary$` 也是按主端选这两条流。`{ type: SyncType.None }` 这类两侧都没声明的
  * 覆盖只是不同步，写入照样落到数据库级的那一侧——只按实体自己的配置找适配器名，纯同类批量会误报缺适配器，
  * 混进一个继承库级配置的实体又被它放行。适配器名逐个实体判，不拿批内别的实体顶。
@@ -144,9 +144,9 @@ const entityPrimaryAdapter = (EntityType: EntityType, resolver: EntitySyncResolv
  * 判定一批修改是否走 QueryCache 的写路径。
  *
  * @param EntityTypes - 本批涉及的实体类型
- * @param source - 实例的解析器 `rxdb.entitySync`；传数据库级 `sync` 时不认识实例覆盖
+ * @param source - 实例的解析器 `rx.entitySync`；传数据库级 `sync` 时不认识实例覆盖
  * @returns `true` 表示整批都是 QueryCache 实体，须走 remote-then-local
- * @throws {@link RxDBMixedVersionedCacheTransactionError} 批内混有 QueryCache 与非 QueryCache 实体
+ * @throws {@link AiaoRxMixedVersionedCacheTransactionError} 批内混有 QueryCache 与非 QueryCache 实体
  *
  * @remarks
  * QueryCache 的写不是「落到哪一侧」的问题，因此它不进 {@link selectPrimaryAdapterKind}——
@@ -158,7 +158,7 @@ const entityPrimaryAdapter = (EntityType: EntityType, resolver: EntitySyncResolv
  * 可丢弃缓存，拆开执行只会得到「一半进了变更历史、一半没有」。
  *
  * 调用点须先跑 {@link resolveBatchPrimaryAdapter}：那样「QueryCache + remote-only」报的是更准确的
- * {@link RxDBMixedPrimaryAdapterError}，而不是被这里当成「版本化实体」。
+ * {@link AiaoRxMixedPrimaryAdapterError}，而不是被这里当成「版本化实体」。
  */
 export function isQueryCacheBatch(
   EntityTypes: readonly EntityType[],
@@ -172,7 +172,7 @@ export function isQueryCacheBatch(
     (isCache ? cacheEntities : versionedEntities).push(entityLabel(EntityType));
   }
   if (cacheEntities.length > 0 && versionedEntities.length > 0) {
-    throw new RxDBMixedVersionedCacheTransactionError(cacheEntities, versionedEntities);
+    throw new AiaoRxMixedVersionedCacheTransactionError(cacheEntities, versionedEntities);
   }
   return cacheEntities.length > 0;
 }
@@ -198,15 +198,15 @@ export interface PrimaryAdapterAssignment {
  * @remarks
  * 只能由调用方决定怎么拆——按主端分批各自写，或改配置让它们落到同一侧。
  */
-export class RxDBMixedPrimaryAdapterError extends RxDBError {
+export class AiaoRxMixedPrimaryAdapterError extends AiaoRxError {
   constructor(readonly assignments: readonly PrimaryAdapterAssignment[]) {
     super(
       `Batch mutations must target a single primary adapter, but this batch mixes them: ` +
         `${assignments.map(entry => `${entry.entity}→${entry.kind}`).join(', ')}. ` +
         `Split the batch by primary adapter, or align the entities' sync configuration.`
     );
-    this.name = 'RxDBMixedPrimaryAdapterError';
-    Object.setPrototypeOf(this, RxDBMixedPrimaryAdapterError.prototype);
+    this.name = 'AiaoRxMixedPrimaryAdapterError';
+    Object.setPrototypeOf(this, AiaoRxMixedPrimaryAdapterError.prototype);
   }
 }
 
@@ -217,16 +217,16 @@ export class RxDBMixedPrimaryAdapterError extends RxDBError {
  * 这条错误替代的是「永远不 settle 的 Promise」：主端的适配器流永不发射时，
  * `firstValueFrom` 会静默挂起，调用方既没有结果也没有错误可查。
  */
-export class RxDBMissingPrimaryAdapterError extends RxDBError {
+export class AiaoRxMissingPrimaryAdapterError extends AiaoRxError {
   constructor(
     readonly kind: PrimaryAdapterKind,
     readonly entityNames: readonly string[]
   ) {
     super(
       `No ${kind} adapter is configured for ${entityNames.join(', ') || 'this batch'}; ` +
-        `configure \`sync.${kind}.adapter\` (on the entity or on RxDB) before writing.`
+        `configure \`sync.${kind}.adapter\` (on the entity or on AiaoRx) before writing.`
     );
-    this.name = 'RxDBMissingPrimaryAdapterError';
-    Object.setPrototypeOf(this, RxDBMissingPrimaryAdapterError.prototype);
+    this.name = 'AiaoRxMissingPrimaryAdapterError';
+    Object.setPrototypeOf(this, AiaoRxMissingPrimaryAdapterError.prototype);
   }
 }

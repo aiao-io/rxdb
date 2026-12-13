@@ -11,13 +11,13 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { uuid } from '../../rx-utils.js';
-import type { RxDB } from '../../RxDB.js';
 import { WorktreeTableSet, WorktreeTableSetMismatchError } from '../../system/worktree-table-set.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
@@ -39,7 +39,7 @@ const ENTITIES: EntityType[] = [GuardedNote, SharedLookup];
 const CHECKOUT = WorktreeTableSet.of('wt_guard', [GuardedNote]);
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   repositories: IRepository<EntityType>[];
   cleanup: () => Promise<void>;
@@ -47,7 +47,7 @@ interface Context {
 
 /** 让实例看起来挂在 `tableSet` 上（只换 `worktreeTableSet` 这一个读数） */
 const mount = (ctx: Context, tableSet: WorktreeTableSet): void => {
-  vi.spyOn(ctx.rxdb, 'worktreeTableSet', 'get').mockReturnValue(tableSet);
+  vi.spyOn(ctx.rx, 'worktreeTableSet', 'get').mockReturnValue(tableSet);
 };
 
 const fresh = (title = 'fresh'): GuardedNote => {
@@ -57,7 +57,7 @@ const fresh = (title = 'fresh'): GuardedNote => {
 };
 
 const stored = <T extends EntityType>(ctx: Context, EntityType: T): InstanceType<T> =>
-  ctx.rxdb.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored' } as never, {
+  ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored' } as never, {
     local: true,
     modified: false
   }) as InstanceType<T>;
@@ -74,9 +74,9 @@ describe('换挂之后旧的实体对象保存被拒（US-314 B2.4）', () => {
   let ctx: Context;
 
   beforeEach(async () => {
-    const { rxdb, adapter, cleanup } = await createTestDB({ entities: ENTITIES });
+    const { rx, adapter, cleanup } = await createTestDB({ entities: ENTITIES });
     const repositories = ENTITIES.map(entity => adapter.stubEntityRepository(entity));
-    ctx = { rxdb, adapter, repositories, cleanup };
+    ctx = { rx, adapter, repositories, cleanup };
   });
 
   afterEach(async () => {
@@ -86,9 +86,9 @@ describe('换挂之后旧的实体对象保存被拒（US-314 B2.4）', () => {
 
   it.each<[string, (c: Context, note: GuardedNote) => Promise<unknown>]>([
     ['实体实例 save()（新建）', (_c, note) => note.save()],
-    ['EntityManager.save()', (c, note) => c.rxdb.entityManager.save(note)],
-    ['EntityManager.saveMany()', (c, note) => c.rxdb.entityManager.saveMany([note])],
-    ['门面 Repository.create()', (c, note) => c.rxdb.entityManager.getRepository(GuardedNote).create(note)]
+    ['EntityManager.save()', (c, note) => c.rx.entityManager.save(note)],
+    ['EntityManager.saveMany()', (c, note) => c.rx.entityManager.saveMany([note])],
+    ['门面 Repository.create()', (c, note) => c.rx.entityManager.getRepository(GuardedNote).create(note)]
   ])('主检出位上新建的实体，挂到检出位之后 %s 被拒，一条写都没发出', async (_label, run) => {
     const note = fresh();
     mount(ctx, CHECKOUT);
@@ -108,11 +108,11 @@ describe('换挂之后旧的实体对象保存被拒（US-314 B2.4）', () => {
   it.each<[string, (c: Context, note: GuardedNote) => Promise<unknown>]>([
     [
       '门面 Repository.update()',
-      (c, note) => c.rxdb.entityManager.getRepository(GuardedNote).update(note, { title: 'x' })
+      (c, note) => c.rx.entityManager.getRepository(GuardedNote).update(note, { title: 'x' })
     ],
-    ['门面 Repository.remove()', (c, note) => c.rxdb.entityManager.getRepository(GuardedNote).remove(note)],
-    ['EntityManager.remove()', (c, note) => c.rxdb.entityManager.remove(note)],
-    ['EntityManager.removeMany()', (c, note) => c.rxdb.entityManager.removeMany([note])]
+    ['门面 Repository.remove()', (c, note) => c.rx.entityManager.getRepository(GuardedNote).remove(note)],
+    ['EntityManager.remove()', (c, note) => c.rx.entityManager.remove(note)],
+    ['EntityManager.removeMany()', (c, note) => c.rx.entityManager.removeMany([note])]
   ])('主表上读出的实体，挂到检出位之后 %s 被拒', async (_label, run) => {
     const note = stored(ctx, GuardedNote);
     mount(ctx, CHECKOUT);
@@ -141,7 +141,7 @@ describe('换挂之后旧的实体对象保存被拒（US-314 B2.4）', () => {
     mount(ctx, CHECKOUT);
     const after = fresh('换挂之后建的');
 
-    const error = await rejectionOf(() => ctx.rxdb.entityManager.saveMany([after, before]));
+    const error = await rejectionOf(() => ctx.rx.entityManager.saveMany([after, before]));
 
     expect(error).toBeInstanceOf(WorktreeTableSetMismatchError);
     expect(ctx.adapter.mutations).not.toHaveBeenCalled();

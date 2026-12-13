@@ -9,7 +9,7 @@ import {
 } from '@modules/demo-i18n/files';
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import { Database, TriangleAlert, Upload } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -35,7 +35,7 @@ const { t, locale } = useI18n();
 
 type ViewMode = 'list' | 'grid';
 
-const rxdb = injectRxDB()!;
+const rx = injectAiaoRx()!;
 const router = useRouter();
 const route = useRoute();
 const toast = useToast();
@@ -72,7 +72,7 @@ const confirmDialog = ref<{ show: boolean; message: string | FileMessage; resolv
 });
 const showNewFolder = ref(false);
 
-const browser = useStorageBrowser(rxdb);
+const browser = useStorageBrowser(rx);
 const entries = computed(() => orderFileEntries(browser.entries.value, locale.value));
 const initialization = useStorageInitialization({
   checkAvailability: checkOPFSAvailable,
@@ -83,7 +83,7 @@ const initialization = useStorageInitialization({
 });
 const selection = useStorageSelection(entries);
 const transfer = useStorageTransfer({
-  rxdb,
+  rx,
   currentPath: () => browser.currentPath.value,
   findExistingFileEntry: browser.findExistingFileEntry,
   refresh: () => browser.refresh(browser.currentPath.value),
@@ -186,7 +186,7 @@ async function handleDelete(entry: StorageBrowserItem): Promise<void> {
 
 async function handleCreateFolder(name: string): Promise<void> {
   try {
-    await rxdb.storage.createDirectory(name, { path: browser.currentPath.value });
+    await rx.storage.createDirectory(name, { path: browser.currentPath.value });
     showNewFolder.value = false;
     toast.success(fileMessage('file.folderCreated'));
     await browser.refresh(browser.currentPath.value);
@@ -201,9 +201,9 @@ async function handleRename(newName: string): Promise<void> {
 
   try {
     if (entry.kind === 'file' && entry.meta) {
-      await rxdb.storage.rename(entry.meta.id, newName);
+      await rx.storage.rename(entry.meta.id, newName);
     } else {
-      await rxdb.storage.renameDirectory(entry.path, newName);
+      await rx.storage.renameDirectory(entry.path, newName);
     }
     renameDialog.value = { show: false, entry: null };
     toast.success(fileMessage('file.renameSuccess'));
@@ -249,7 +249,7 @@ async function onClearAll(): Promise<void> {
   if (!confirmed) return;
 
   try {
-    await rxdb.storage.clear('/');
+    await rx.storage.clear('/');
     selection.clearSelection();
     previewEntry.value = null;
     toast.success(fileMessage('file.clearSuccess'));

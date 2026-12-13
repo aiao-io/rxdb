@@ -1,7 +1,7 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, SyncType } from '@aiao/rx';
 import {
+  AiaoRxAdapterTauri,
   createTauriHostTransport,
-  RxDBAdapterTauri,
   TAURI_ADAPTER_NAME,
   type DesktopHostTransport
 } from '@aiao/rx-adapter-tauri';
@@ -15,16 +15,16 @@ import {
   type DevToolsMutationPolicy,
   type DevToolsSnapshotSource
 } from '@aiao/rx-devtools';
-import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginStorage, type RxDBStoragePluginOptions } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginStorage, type AiaoRxStoragePluginOptions } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 import { createDevToolsDesktopFilesystem } from '@aiao/rx-plugin-storage/devtools-desktop';
 import {
   createDevToolsStorageSnapshotPorts,
   type DevToolsStorageSnapshotPorts
 } from '@aiao/rx-plugin-storage/devtools-desktop-snapshot';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { invoke } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
@@ -172,7 +172,7 @@ export const connectScenarioClockAdvance = async (
  * 桌面文件后端的 storage 插件选项。
  *
  * @param transport - 与 Rust 宿主通信的传输层，**必须显式传入**
- * @returns 可直接交给 `rxdb.use(rxDBPluginStorage, ...)` 的选项
+ * @returns 可直接交给 `rx.use(aiaoRxPluginStorage, ...)` 的选项
  *
  * @remarks
  * 单独导出是为了可测：Electron 侧写的是无参的 `createDesktopStorageFilesystem()`，
@@ -180,7 +180,7 @@ export const connectScenarioClockAdvance = async (
  * 这一层，`invoke` / `listen` 是 renderer 直接 import 的模块。故障因此不在接线处暴露，
  * 而要等到用户第一次点上传才以 `host_unavailable` 冒出来。
  */
-export const createDesktopStorageOptions = (transport: DesktopHostTransport): RxDBStoragePluginOptions => ({
+export const createDesktopStorageOptions = (transport: DesktopHostTransport): AiaoRxStoragePluginOptions => ({
   rootDir: DESKTOP_STORAGE_ROOT_DIR,
   filesystem: createDesktopStorageFilesystem({ transport })
 });
@@ -199,7 +199,7 @@ export interface DesktopDevToolsProvidersOptions {
    * 取文件存储服务；**延迟调用**。
    *
    * @remarks
-   * 传函数而不是实例：`rxdb.storage` 要等 `connect()` 才挂上，而 connector 在 `init()` 时
+   * 传函数而不是实例：`rx.storage` 要等 `connect()` 才挂上，而 connector 在 `init()` 时
    * 就已经装配好了。这里先读一次存起来的话，快照拿到的是一个还没连上的 storage。
    */
   readonly getStorage: () => DevToolsStorageSnapshotPorts['storage'];
@@ -226,8 +226,8 @@ export interface DesktopDevToolsProvidersOptions {
  *    挂起写入与锁，而一把没放掉的独占锁会让后来者的 `lockAcquire` 永远等下去。用
  *    `pagehide` 而不是 `beforeunload`：后者在 WKWebView 上不可靠。`dispose()` 幂等。
  *
- * 单独导出是为了可测：装配点在 `default` 里要先建一个真 RxDB 才够得着，而这里要验的
- * 三件事（走的是注入的 transport、runtime 三处一致、刷新时释放会话）与 RxDB 无关。
+ * 单独导出是为了可测：装配点在 `default` 里要先建一个真 AiaoRx 才够得着，而这里要验的
+ * 三件事（走的是注入的 transport、runtime 三处一致、刷新时释放会话）与 AiaoRx 无关。
  */
 export const createDesktopDevToolsProviders = (options: DesktopDevToolsProvidersOptions) => {
   const filesystem = createDevToolsDesktopFilesystem({
@@ -260,8 +260,8 @@ export const createDesktopDevToolsProviders = (options: DesktopDevToolsProviders
 };
 
 /** 已注册的 Tauri SQLite 适配器；备份时是已连接的那个，恢复时是尚未连接的那个。 */
-const tauriAdapterOf = async (rxdb: BackupProbeDatabase): Promise<RxDBAdapterTauri> =>
-  (await rxdb.getAdapter(TAURI_ADAPTER_NAME)) as unknown as RxDBAdapterTauri;
+const tauriAdapterOf = async (rx: BackupProbeDatabase): Promise<AiaoRxAdapterTauri> =>
+  (await rx.getAdapter(TAURI_ADAPTER_NAME)) as unknown as AiaoRxAdapterTauri;
 
 /**
  * 本后端的备份与恢复（US-217 AC#18：打包 smoke 的探针经它走真实的 host 快照与流传输）。
@@ -271,14 +271,14 @@ const tauriAdapterOf = async (rxdb: BackupProbeDatabase): Promise<RxDBAdapterTau
  * 探针在 `restore` 模式下正是把连接压到恢复成功之后。
  */
 export const archiveOps: BackupProbeArchiveOps = {
-  backup: async (rxdb, sink) => (await tauriAdapterOf(rxdb)).backup(sink),
-  restore: async (rxdb, source) => (await tauriAdapterOf(rxdb)).restore(source)
+  backup: async (rx, sink) => (await tauriAdapterOf(rx)).backup(sink),
+  restore: async (rx, source) => (await tauriAdapterOf(rx)).restore(source)
 };
 
 /**
- * 构建本 app 的 RxDB 单例（Tauri 宿主持有的应用作用域 SQLite 文件，无远端同步）。
+ * 构建本 app 的 AiaoRx 单例（Tauri 宿主持有的应用作用域 SQLite 文件，无远端同步）。
  *
- * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例；连接由 `connectRxDB` 负责
+ * @returns 已 `init()` 但**尚未 `connect()`** 的 AiaoRx 实例；连接由 `connectAiaoRx` 负责
  *
  * @remarks
  * US-210：与 `setup_rx_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
@@ -293,14 +293,14 @@ export const archiveOps: BackupProbeArchiveOps = {
  *
  * **本模块不调用 `inject()`。** 它经由动态 `import()` 加载（US-207 E11），调用点已经在
  * 至少一个 `await` 之后 —— 注入上下文那时已经离开，`inject()` 会以 NG0203 失败。
- * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideRxDB` 工厂里，在 `await` 之前执行；
- * 连接与拆卸则分别归 `startLocalDatabase` 与 `provideRxDB` 自己（工厂产出的实例由它负责销毁）。
+ * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideAiaoRx` 工厂里，在 `await` 之前执行；
+ * 连接与拆卸则分别归 `startLocalDatabase` 与 `provideAiaoRx` 自己（工厂产出的实例由它负责销毁）。
  *
  * 模块级单例也一并去掉了：唯一的调用点是 `setup_rx.ts` 的 `localDatabase()`，
  * 那里已经把建库 Promise 记住了。两层缓存等于两个「哪个才是本 app 的实例」的答案。
  */
 export default async () => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: DESKTOP_DEMO_DB_NAME,
     context: { userId: 'userId' },
     // `DesktopLaunch` 两个后端都要注册：AC#1 的判据是跨进程累计计数，而计数只有在
@@ -336,21 +336,20 @@ export default async () => {
   // US-505：文件内容也交给 Rust 宿主写成应用数据目录下的原生文件。`use()` 必须排在
   // `init()` 之前 —— 插件的 install() 是往 `config.entities` 里追加 StorageFileMeta，
   // init() 之后再追加，建表那一步早已跑完，metadata 表不会存在。
-  rxdb
-    .use(rxDBPluginGraph)
-    .use(rxDBPluginHistory)
-    .use(rxDBPluginTree)
-    .use(rxDBPluginStorage, createDesktopStorageOptions(transport))
-    .adapter(TAURI_ADAPTER_NAME, async db => new RxDBAdapterTauri(db, { transport }));
+  rx.use(aiaoRxPluginGraph)
+    .use(aiaoRxPluginHistory)
+    .use(aiaoRxPluginTree)
+    .use(aiaoRxPluginStorage, createDesktopStorageOptions(transport))
+    .adapter(TAURI_ADAPTER_NAME, async db => new AiaoRxAdapterTauri(db, { transport }));
 
-  rxdb.init();
+  rx.init();
 
   // US-905 阶段 2：把页内 connector 接到 Tauri transport 与**真实**原生后端。
   // 授权档与阶段 1 档位由 Rust 侧的注入脚本在页面脚本之前放好，展开进来即可 ——
   // 缺省时是空对象，交回库默认档。源档 = fake 时 provider 换整份 fake registry（AC#2）。
   const devtoolsConfig = devToolsRuntimeConfig();
   const providers = await resolveDevToolsProviders(devtoolsConfig.providerSource, devtoolsConfig.snapshotScenario, () =>
-    createDesktopDevToolsProviders({ transport, getStorage: () => rxdb.storage })
+    createDesktopDevToolsProviders({ transport, getStorage: () => rx.storage })
   );
   // expired 档的 idle 到期由驱动经事件**显式推进**（fake-provider-gear.ts 的 createScenarioClock），
   // 推进执行完回执驱动，驱动收到回执才发翻页请求：0 ms 真实计时器与下一次翻页请求谁先到 store
@@ -362,10 +361,10 @@ export default async () => {
   const devtools = getDevToolsConnector({
     ...devtoolsConfig,
     transport: createTauriConnectorTransport(),
-    // storage 延迟取：`rxdb.storage` 要等 `connect()` 才挂上，而这里还在 `init()` 之后一步。
+    // storage 延迟取：`rx.storage` 要等 `connect()` 才挂上，而这里还在 `init()` 之后一步。
     providers
   });
-  devtools.init(rxdb, getEntityMetadata);
+  devtools.init(rx, getEntityMetadata);
 
-  return rxdb;
+  return rx;
 };

@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { act, cleanup, configure, render, renderHook, waitFor } from '@testing-library/react';
 import { Activity, useLayoutEffect, type PropsWithChildren } from 'react';
 import { flushSync } from 'react-dom';
@@ -6,21 +6,21 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as publicApi from '../index';
 import {
-  makeRxDBProvider,
-  RxDBProvider,
-  useHasRxDBProvider,
-  useRxDB,
-  useRxDBOptional,
-  type RxDBSource
+  AiaoRxProvider,
+  makeAiaoRxProvider,
+  useAiaoRx,
+  useAiaoRxOptional,
+  useHasAiaoRxProvider,
+  type AiaoRxSource
 } from '../rx-react';
 
-const contextDatabase = { name: 'context-database' } as unknown as RxDB;
-const directDatabase = { name: 'direct-database' } as unknown as RxDB;
+const contextDatabase = { name: 'context-database' } as unknown as AiaoRx;
+const directDatabase = { name: 'direct-database' } as unknown as AiaoRx;
 
 /** 带可观测 `destroy` 的假库，用来断言所有权规则。 */
 const makeFakeDatabase = (name: string) => {
   const destroy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  return { database: { name, destroy } as unknown as RxDB, destroy };
+  return { database: { name, destroy } as unknown as AiaoRx, destroy };
 };
 
 /** 由测试决定 settle 时机的 promise。 */
@@ -33,10 +33,10 @@ const deferred = <T,>() => {
 /** 让已排队的微任务与一轮宏任务全部跑完（租约断开推迟一个微任务，解析链也要几拍）。 */
 const drain = () => act(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
 
-/** `useRxDB()` 的结果，或它抛出的异常。 */
-const useRxDBOutcome = (): unknown => {
+/** `useAiaoRx()` 的结果，或它抛出的异常。 */
+const useAiaoRxOutcome = (): unknown => {
   try {
-    return useRxDB();
+    return useAiaoRx();
   } catch (error) {
     return error;
   }
@@ -49,7 +49,7 @@ const useRxDBOutcome = (): unknown => {
  * 只等被动 effect 跑完再检查会漏掉首帧：子树的 layout effect 已经能拿着那一帧的库去订阅、去写。
  */
 function LayoutProbe({ record }: { record: (outcome: unknown) => void }) {
-  const outcome = useRxDBOutcome();
+  const outcome = useAiaoRxOutcome();
   useLayoutEffect(() => {
     record(outcome);
   });
@@ -59,8 +59,8 @@ function LayoutProbe({ record }: { record: (outcome: unknown) => void }) {
 const messageOf = (outcome: unknown): string | undefined => (outcome instanceof Error ? outcome.message : undefined);
 
 const wrap =
-  (db: RxDBSource<RxDB>) =>
-  ({ children }: PropsWithChildren) => <RxDBProvider db={db}>{children}</RxDBProvider>;
+  (db: AiaoRxSource<AiaoRx>) =>
+  ({ children }: PropsWithChildren) => <AiaoRxProvider db={db}>{children}</AiaoRxProvider>;
 
 /**
  * 打开 RTL 的根级 `StrictMode`。
@@ -78,62 +78,66 @@ const useRootStrictMode = (): void => {
 
 afterEach(cleanup);
 
-describe('makeRxDBProvider', () => {
+describe('makeAiaoRxProvider', () => {
   it('returns the context database through a real provider', () => {
-    const Provider = ({ children }: PropsWithChildren) => <RxDBProvider db={contextDatabase}>{children}</RxDBProvider>;
-    const { result } = renderHook(() => useRxDB(), { wrapper: Provider });
+    const Provider = ({ children }: PropsWithChildren) => (
+      <AiaoRxProvider db={contextDatabase}>{children}</AiaoRxProvider>
+    );
+    const { result } = renderHook(() => useAiaoRx(), { wrapper: Provider });
 
     expect(result.current).toBe(contextDatabase);
   });
 
   it('prefers an explicitly supplied database', () => {
-    const Provider = ({ children }: PropsWithChildren) => <RxDBProvider db={contextDatabase}>{children}</RxDBProvider>;
-    const { result } = renderHook(() => useRxDB(directDatabase), { wrapper: Provider });
+    const Provider = ({ children }: PropsWithChildren) => (
+      <AiaoRxProvider db={contextDatabase}>{children}</AiaoRxProvider>
+    );
+    const { result } = renderHook(() => useAiaoRx(directDatabase), { wrapper: Provider });
 
     expect(result.current).toBe(directDatabase);
   });
 
   it('throws when neither an argument nor provider value exists', () => {
-    expect(() => renderHook(() => useRxDB())).toThrow('No AiaoRX instance found, use RxDBProvider to provide one');
+    expect(() => renderHook(() => useAiaoRx())).toThrow('No AiaoRX instance found, use AiaoRxProvider to provide one');
   });
 
-  // RRE-008：README 明确「RxDBProvider 必须接收已创建的数据库」，
-  // 但 `db?: T` 让 `<RxDBProvider>` 合法编译，子树要到 `useRxDB()` 才运行时抛错，
-  // 文案还反过来提示用户「use RxDBProvider」—— 而他们正用着 Provider。
+  // RRE-008：README 明确「AiaoRxProvider 必须接收已创建的数据库」，
+  // 但 `db?: T` 让 `<AiaoRxProvider>` 合法编译，子树要到 `useAiaoRx()` 才运行时抛错，
+  // 文案还反过来提示用户「use AiaoRxProvider」—— 而他们正用着 Provider。
   // 契约应由类型在编译期拒绝，而不是等运行时。
   it('rejects a provider without a database at compile time', () => {
     // @ts-expect-error db 是必填项：缺少它必须编译失败
-    const WrapperWithoutDb = ({ children }: PropsWithChildren) => <RxDBProvider>{children}</RxDBProvider>;
+    const WrapperWithoutDb = ({ children }: PropsWithChildren) => <AiaoRxProvider>{children}</AiaoRxProvider>;
 
     // 绕过类型检查后的运行时文案也不再把人指回 Provider —— 用户明明正用着它。
-    expect(() => renderHook(() => useRxDB(), { wrapper: WrapperWithoutDb })).toThrow(
-      'RxDBProvider received no database'
+    expect(() => renderHook(() => useAiaoRx(), { wrapper: WrapperWithoutDb })).toThrow(
+      'AiaoRxProvider received no database'
     );
   });
 
   it('creates isolated typed provider pairs', () => {
-    const pair = makeRxDBProvider<RxDB>();
+    const pair = makeAiaoRxProvider<AiaoRx>();
     const Provider = ({ children }: PropsWithChildren) => (
-      <pair.RxDBProvider db={contextDatabase}>{children}</pair.RxDBProvider>
+      <pair.AiaoRxProvider db={contextDatabase}>{children}</pair.AiaoRxProvider>
     );
-    const { result } = renderHook(() => pair.useRxDB(), { wrapper: Provider });
+    const { result } = renderHook(() => pair.useAiaoRx(), { wrapper: Provider });
 
     expect(result.current).toBe(contextDatabase);
   });
 });
 
-// 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => AiaoRX | Promise<RxDB>)`，
-// 读取分 useRxDB（未就绪抛错）与 useRxDBOptional（未就绪返回 undefined）两条。
+// 三框架统一异步契约：provider 收 `AiaoRx | Promise<AiaoRx> | (() => AiaoRX | Promise<AiaoRx>)`，
+// 读取分 useAiaoRx（未就绪抛错）与 useAiaoRxOptional（未就绪返回 undefined）两条。
 describe('异步 source', () => {
   it('exposes a ready instance synchronously on the first render', () => {
-    const { result } = renderHook(() => useRxDBOptional(), { wrapper: wrap(contextDatabase) });
+    const { result } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(contextDatabase) });
 
     expect(result.current).toBe(contextDatabase);
   });
 
   it('resolves a factory returning a promise', async () => {
     const { database } = makeFakeDatabase('async-factory');
-    const { result } = renderHook(() => useRxDBOptional(), { wrapper: wrap(() => Promise.resolve(database)) });
+    const { result } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(() => Promise.resolve(database)) });
 
     expect(result.current).toBeUndefined();
     await waitFor(() => expect(result.current).toBe(database));
@@ -141,26 +145,26 @@ describe('异步 source', () => {
 
   it('resolves a bare promise', async () => {
     const { database } = makeFakeDatabase('async-promise');
-    const { result } = renderHook(() => useRxDBOptional(), { wrapper: wrap(Promise.resolve(database)) });
+    const { result } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(Promise.resolve(database)) });
 
     await waitFor(() => expect(result.current).toBe(database));
   });
 
-  it('throws a resolving-specific message from useRxDB before the source settles', () => {
+  it('throws a resolving-specific message from useAiaoRx before the source settles', () => {
     const { database } = makeFakeDatabase('pending');
 
-    expect(() => renderHook(() => useRxDB(), { wrapper: wrap(() => Promise.resolve(database)) })).toThrow(
+    expect(() => renderHook(() => useAiaoRx(), { wrapper: wrap(() => Promise.resolve(database)) })).toThrow(
       'AiaoRX is not ready yet'
     );
   });
 
-  it('rethrows the original creation error from useRxDB', async () => {
+  it('rethrows the original creation error from useAiaoRx', async () => {
     const failure = new Error('storage unavailable');
     // 创建异常原样抛出，不包一层 —— 与 Angular 侧 require() 同语义。
     const { result } = renderHook(
       () => {
         try {
-          return { db: useRxDB(), error: undefined as unknown };
+          return { db: useAiaoRx(), error: undefined as unknown };
         } catch (error) {
           return { db: undefined, error };
         }
@@ -172,13 +176,13 @@ describe('异步 source', () => {
   });
 
   // 同步抛出的工厂走的必须是同一条路径。不接住的话异常从 effect 里逃出去，掀掉最近的
-  // error boundary —— 而 `useRxDBOptional` 承诺的是 loading/error 态。三端逐字对齐。
+  // error boundary —— 而 `useAiaoRxOptional` 承诺的是 loading/error 态。三端逐字对齐。
   it('routes a synchronously thrown factory error to the same failure slot', async () => {
     const failure = new Error('storage unavailable');
     const { result } = renderHook(
       () => {
         try {
-          return { db: useRxDB(), error: undefined as unknown };
+          return { db: useAiaoRx(), error: undefined as unknown };
         } catch (error) {
           return { db: undefined, error };
         }
@@ -194,11 +198,11 @@ describe('异步 source', () => {
   });
 });
 
-// useRxDBOptional 在「没有 Provider」与「有 Provider 但还没就绪」时都是 undefined；组件要在
+// useAiaoRxOptional 在「没有 Provider」与「有 Provider 但还没就绪」时都是 undefined；组件要在
 // 「独立使用、直接透传」与「等数据库就绪」之间分路，只能再问一句 Provider 在不在 —— 与库的状态无关。
-describe('useHasRxDBProvider', () => {
+describe('useHasAiaoRxProvider', () => {
   /** 同一次渲染里读两样：Provider 在不在、库就绪没有。 */
-  const useProbe = () => ({ hasProvider: useHasRxDBProvider(), database: useRxDBOptional() });
+  const useProbe = () => ({ hasProvider: useHasAiaoRxProvider(), database: useAiaoRxOptional() });
 
   it('没有 Provider 时为 false', () => {
     const { result } = renderHook(useProbe);
@@ -213,7 +217,7 @@ describe('useHasRxDBProvider', () => {
   });
 
   it('未决 Promise：库还没到也为 true', () => {
-    const { result } = renderHook(useProbe, { wrapper: wrap(deferred<RxDB>().promise) });
+    const { result } = renderHook(useProbe, { wrapper: wrap(deferred<AiaoRx>().promise) });
 
     expect(result.current).toEqual({ hasProvider: true, database: undefined });
   });
@@ -228,7 +232,7 @@ describe('useHasRxDBProvider', () => {
 
   it('创建失败：仍为 true', async () => {
     const failure = new Error('storage unavailable');
-    const { result } = renderHook(() => ({ hasProvider: useHasRxDBProvider(), outcome: useRxDBOutcome() }), {
+    const { result } = renderHook(() => ({ hasProvider: useHasAiaoRxProvider(), outcome: useAiaoRxOutcome() }), {
       wrapper: wrap(() => Promise.reject(failure))
     });
 
@@ -236,12 +240,12 @@ describe('useHasRxDBProvider', () => {
     expect(result.current.hasProvider).toBe(true);
   });
 
-  it('makeRxDBProvider 的各套互相隔离：只认同一套 context 里的 Provider', () => {
-    const first = makeRxDBProvider<RxDB>();
-    const second = makeRxDBProvider<RxDB>();
-    const useEverySet = () => [first.useHasRxDBProvider(), second.useHasRxDBProvider(), useHasRxDBProvider()];
+  it('makeAiaoRxProvider 的各套互相隔离：只认同一套 context 里的 Provider', () => {
+    const first = makeAiaoRxProvider<AiaoRx>();
+    const second = makeAiaoRxProvider<AiaoRx>();
+    const useEverySet = () => [first.useHasAiaoRxProvider(), second.useHasAiaoRxProvider(), useHasAiaoRxProvider()];
     const FirstProvider = ({ children }: PropsWithChildren) => (
-      <first.RxDBProvider db={contextDatabase}>{children}</first.RxDBProvider>
+      <first.AiaoRxProvider db={contextDatabase}>{children}</first.AiaoRxProvider>
     );
 
     expect(renderHook(useEverySet, { wrapper: FirstProvider }).result.current).toEqual([true, false, false]);
@@ -256,7 +260,7 @@ describe('生命周期所有权', () => {
   // `StrictMode` 下是同一批同步提交，只有等过那一拍才知道还有没有人来接手（见 `closeLease`）。
   it('disconnects a database it created itself', async () => {
     const { database, destroy } = makeFakeDatabase('owned');
-    const { result, unmount } = renderHook(() => useRxDBOptional(), { wrapper: wrap(() => database) });
+    const { result, unmount } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(() => database) });
 
     await waitFor(() => expect(result.current).toBe(database));
     unmount();
@@ -266,7 +270,7 @@ describe('生命周期所有权', () => {
 
   it('leaves a caller-supplied instance alone', () => {
     const { database, destroy } = makeFakeDatabase('caller-owned');
-    const { unmount } = renderHook(() => useRxDBOptional(), { wrapper: wrap(database) });
+    const { unmount } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(database) });
 
     unmount();
 
@@ -275,9 +279,9 @@ describe('生命周期所有权', () => {
 
   it('disconnects a database that settles after unmount', async () => {
     const { database, destroy } = makeFakeDatabase('late');
-    let settle: (value: RxDB) => void = () => undefined;
-    const pending = new Promise<RxDB>(resolve => (settle = resolve));
-    const { unmount } = renderHook(() => useRxDBOptional(), { wrapper: wrap(() => pending) });
+    let settle: (value: AiaoRx) => void = () => undefined;
+    const pending = new Promise<AiaoRx>(resolve => (settle = resolve));
+    const { unmount } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(() => pending) });
 
     unmount();
     settle(database);
@@ -300,7 +304,7 @@ describe('StrictMode 双挂载', () => {
 
   it('keeps the instance alive across the remount', async () => {
     const { database, destroy } = makeFakeDatabase('shared');
-    const { result } = renderHook(() => useRxDBOptional(), { wrapper: wrap(() => database) });
+    const { result } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(() => database) });
 
     await waitFor(() => expect(result.current).toBe(database));
 
@@ -312,7 +316,7 @@ describe('StrictMode 双挂载', () => {
   it('resolves the source once across the remount', async () => {
     const { database } = makeFakeDatabase('once');
     const source = vi.fn(() => database);
-    const { result } = renderHook(() => useRxDBOptional(), { wrapper: wrap(source) });
+    const { result } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(source) });
 
     await waitFor(() => expect(result.current).toBe(database));
 
@@ -322,7 +326,7 @@ describe('StrictMode 双挂载', () => {
   // 双挂载不改变所有权：真正卸载时，工厂造出来的库仍然由 provider 负责断开。
   it('still disconnects what it created once the tree really unmounts', async () => {
     const { database, destroy } = makeFakeDatabase('strict-owned');
-    const { result, unmount } = renderHook(() => useRxDBOptional(), { wrapper: wrap(() => database) });
+    const { result, unmount } = renderHook(() => useAiaoRxOptional(), { wrapper: wrap(() => database) });
 
     await waitFor(() => expect(result.current).toBe(database));
     unmount();
@@ -339,16 +343,16 @@ describe('StrictMode 双挂载', () => {
  * 都早于那一步 —— 首帧拿到旧库，订阅就先落在错误的实例上。
  */
 describe('切换 source 的首个提交', () => {
-  const tree = (db: RxDBSource<RxDB>, record: (outcome: unknown) => void) => (
-    <RxDBProvider db={db}>
+  const tree = (db: AiaoRxSource<AiaoRx>, record: (outcome: unknown) => void) => (
+    <AiaoRxProvider db={db}>
       <LayoutProbe record={record} />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 
   it('A 已解析 → B 挂起：首个提交即为未就绪，不再交出 A', async () => {
     const a = makeFakeDatabase('A');
     const sourceA = Promise.resolve(a.database);
-    const sourceB = deferred<RxDB>().promise;
+    const sourceB = deferred<AiaoRx>().promise;
     const record = vi.fn();
     const view = render(tree(sourceA, record));
     await waitFor(() => expect(record).toHaveBeenLastCalledWith(a.database));
@@ -377,8 +381,8 @@ describe('切换 source 的首个提交', () => {
   it('A/B 反序解析：B 先到、A 后到，A 的结果永不出现', async () => {
     const a = makeFakeDatabase('A');
     const b = makeFakeDatabase('B');
-    const sourceA = deferred<RxDB>();
-    const sourceB = deferred<RxDB>();
+    const sourceA = deferred<AiaoRx>();
+    const sourceB = deferred<AiaoRx>();
     const record = vi.fn();
     const view = render(tree(sourceA.promise, record));
     view.rerender(tree(sourceB.promise, record));
@@ -397,8 +401,8 @@ describe('切换 source 的首个提交', () => {
   // 与新 source 在同一次渲染里相遇。只有结果带着 source 身份，渲染才认得出它不属于 B。
   it('A 的迟到结果与换成 B 同批提交：B 的首个提交仍为未就绪', async () => {
     const a = makeFakeDatabase('A');
-    const sourceA = deferred<RxDB>();
-    const sourceB = deferred<RxDB>().promise;
+    const sourceA = deferred<AiaoRx>();
+    const sourceB = deferred<AiaoRx>().promise;
     const record = vi.fn();
     const view = render(tree(sourceA.promise, record));
     record.mockClear();
@@ -420,7 +424,7 @@ describe('切换 source 的首个提交', () => {
     const view = render(tree(sourceA, record));
     await waitFor(() => expect(record).toHaveBeenLastCalledWith(a.database));
 
-    view.rerender(tree(deferred<RxDB>().promise, record));
+    view.rerender(tree(deferred<AiaoRx>().promise, record));
     await waitFor(() => expect(a.destroy).toHaveBeenCalledTimes(1));
     record.mockClear();
     view.rerender(tree(sourceA, record));
@@ -437,7 +441,7 @@ describe('切换 source 的首个提交', () => {
     const view = render(tree(sourceA, record));
     await waitFor(() => expect(record).toHaveBeenLastCalledWith(a.database));
 
-    view.rerender(tree(deferred<RxDB>().promise, record));
+    view.rerender(tree(deferred<AiaoRx>().promise, record));
     view.rerender(tree(sourceA, record));
     await drain();
 
@@ -451,7 +455,7 @@ describe('切换 source 的首个提交', () => {
     const view = render(tree(x.database, record));
     record.mockClear();
 
-    view.rerender(tree(() => deferred<RxDB>().promise, record));
+    view.rerender(tree(() => deferred<AiaoRx>().promise, record));
 
     expect(record.mock.calls.map(([outcome]) => messageOf(outcome))).toEqual([
       expect.stringContaining('AiaoRX is not ready yet')
@@ -469,11 +473,11 @@ describe('切换 source 的首个提交', () => {
  */
 describe('<Activity> 隐藏再显示', () => {
   type ActivityMode = 'hidden' | 'visible';
-  const tree = (db: RxDBSource<RxDB>, mode: ActivityMode, record: (outcome: unknown) => void) => (
+  const tree = (db: AiaoRxSource<AiaoRx>, mode: ActivityMode, record: (outcome: unknown) => void) => (
     <Activity mode={mode}>
-      <RxDBProvider db={db}>
+      <AiaoRxProvider db={db}>
         <LayoutProbe record={record} />
-      </RxDBProvider>
+      </AiaoRxProvider>
     </Activity>
   );
   const RELEASED_PROMISE = 'cannot reopen a Promise source';
@@ -537,7 +541,7 @@ describe('<Activity> 隐藏再显示', () => {
 
   it('稳定 Promise 未解析时隐藏：到货即销毁，重显后也不交出它', async () => {
     const { database, destroy } = makeFakeDatabase('late');
-    const source = deferred<RxDB>();
+    const source = deferred<AiaoRx>();
     const record = vi.fn();
     const view = render(tree(source.promise, 'visible', record));
 
@@ -614,7 +618,7 @@ describe('<Activity> 隐藏再显示', () => {
   it('对照 · 每次新建库的工厂：隐藏销毁旧库，重显重新求值交出新库，卸载回收新库', async () => {
     const first = makeFakeDatabase('first');
     const second = makeFakeDatabase('second');
-    const source = vi.fn<() => RxDB>().mockReturnValueOnce(first.database).mockReturnValueOnce(second.database);
+    const source = vi.fn<() => AiaoRx>().mockReturnValueOnce(first.database).mockReturnValueOnce(second.database);
     const record = vi.fn();
     const view = render(tree(source, 'visible', record));
     await waitFor(() => expect(record).toHaveBeenLastCalledWith(first.database));
@@ -653,11 +657,11 @@ describe('<Activity> 隐藏再显示', () => {
 describe('named exports', () => {
   it('exports provider factories, hooks, and infinite scroll without claiming defaults', () => {
     expect(publicApi).toMatchObject({
-      makeRxDBProvider,
-      RxDBProvider,
-      useRxDB,
-      useRxDBOptional,
-      useHasRxDBProvider,
+      makeAiaoRxProvider,
+      AiaoRxProvider,
+      useAiaoRx,
+      useAiaoRxOptional,
+      useHasAiaoRxProvider,
       useInfiniteScroll: expect.any(Function),
       useFind: expect.any(Function),
       useRepositoryQuery: expect.any(Function)

@@ -82,7 +82,7 @@ export interface CollaborationOptions {
   /** 实体与字段在只读面板（共享数据、提交与候选）上的标签（中文原文，经词条表翻译）；不传则实体显示实体名、字段显示清单里声明的显示名。 */
   labels?: CollaborationLabels;
   /**
-   * 团队库工厂（ADMIN-US-221）：按「用户 × 团队 × 应用」返回尚未初始化的 RxDB，约定见 {@link TeamDatabaseFactory}。
+   * 团队库工厂（ADMIN-US-221）：按「用户 × 团队 × 应用」返回尚未初始化的 AiaoRx，约定见 {@link TeamDatabaseFactory}。
    * 协作包在第一次打开任务时打开它（装上 working-tree 并在空库上启用），切换团队、退出或锁定时关闭。
    */
   createTeamDatabase: TeamDatabaseFactory;

@@ -17,7 +17,7 @@ type CacheCleaner = {
 };
 
 type CacheOwner = {
-  rxdb?: {
+  rx?: {
     entityManager?: CacheCleaner;
   };
   cleanAllCache?: () => void | Promise<void>;
@@ -51,7 +51,7 @@ export type SqliteCleanupOptions<TTx extends SqliteTransactionLike = SqliteTrans
    * 补回「新库形态」里除 main 分支行以外的那半截：各系统能力贡献的初始行。
    *
    * @remarks
-   * 新库形态由 `RxDB.createTables()` 定义 —— main 分支行**加上**
+   * 新库形态由 `AiaoRx.createTables()` 定义 —— main 分支行**加上**
    * `systemContributions.flatMap(c => c.createInitialRows(...))`。逐表 DELETE 把后半截
    * 一并清掉了，不补回来，装了 `@aiao/rx-plugin-working-tree` 这类插件的库在清库后
    * 第一次 `createBranch()` 就会因为读不到工作树单例行直接抛错。
@@ -94,7 +94,7 @@ const DEFAULT_INSERT_MAIN_BRANCH_SQL = `INSERT INTO "rxdb$rxdb_branch" (id,activ
  * 默认清哪些表。
  *
  * @remarks
- * 只放过 SQLite 自己的内部表（`sqlite_*`）。`rxdb$` 系统表**必须**清：
+ * 只放过 SQLite 自己的内部表（`sqlite_*`）。`rx$` 系统表**必须**清：
  * `rxdb$rxdb_change` 留着会把上一个测试的 undo/redo 历史带进下一个测试；
  * `rxdb$rxdb_branch` 清完由 {@link DEFAULT_INSERT_MAIN_BRANCH_SQL} 补回 main 分支。
  */
@@ -165,12 +165,12 @@ const getSqliteTableNames = (
 const quoteIdentifier = (identifier: string): string => `"${identifier.replaceAll('"', '""')}"`;
 
 const cleanAdapterCaches = async (adapter: CacheOwner): Promise<void> => {
-  await adapter.rxdb?.entityManager?.cleanAllCache?.();
+  await adapter.rx?.entityManager?.cleanAllCache?.();
   await adapter.cleanAllCache?.();
 };
 
 /**
- * 重置基于 SQLite 的测试适配器，默认不删除 SQLite、RxDB 系统或虚表存储。
+ * 重置基于 SQLite 的测试适配器，默认不删除 SQLite、AiaoRx 系统或虚表存储。
  *
  * @throws {Error} 清理配置内部不一致时抛出：清空 `rxdb$rxdb_branch` 却没给
  * `resetToMainBranchSql`；或提供了 {@link SqliteCleanupOptions.restoreInitialRows}

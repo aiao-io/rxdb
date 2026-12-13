@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 export const RELEASE_DIR = join(__dirname, '../../../dist/apps/dev-rx-electron/release');
 
 /** `productName`，与 electron-builder.json / package.json 一致。 */
-const PRODUCT_NAME = 'DevRxDBElectron';
+const PRODUCT_NAME = 'DevAiaoRxElectron';
 
 /** 发布形态的扩展构建产物，与 `apps/rx-devtools-extension/vite.config.ts` 的默认 `outDir` 一致。 */
 export const EXTENSION_DIST = join(__dirname, '../../rx-devtools-extension/dist');
@@ -108,7 +108,7 @@ export function resolveExecutable(): string {
  *   Electron renderer.bundle.js script failed to run
  *   TypeError: object null is not iterable (cannot read property Symbol(Symbol.iterator))
  * 处中断 —— 页面自己的脚本一行都没执行，`chrome.devtools.panels.create` 从未被调用，
- * RxDB 面板压根不会进 tab 条。表征极具误导性：`chrome.devtools` / `panels.create` 在那个帧里
+ * AiaoRx 面板压根不会进 tab 条。表征极具误导性：`chrome.devtools` / `panels.create` 在那个帧里
  * 探起来一切正常，只有 `devtoolsPageState.readyState` 停在 `loading`、`document.scripts` 为空
  * 露了馅。macOS 上加 `--no-sandbox` 能一比一复现同一组红，去掉就全绿 —— 与平台无关，就是这个开关。
  *

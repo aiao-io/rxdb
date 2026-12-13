@@ -12,24 +12,24 @@
 
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rx-adapter.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
+import type { IAiaoRxAdapter } from '../../rx-adapter.js';
 import {
-  getRxDBIdentityKey,
+  AiaoRxIdentityMismatchError,
+  getAiaoRxIdentityKey,
   identityWatermarkName,
   RX_ANONYMOUS_SUBJECT,
   RX_IDENTITY_CLAIM_NAME,
   RX_IDENTITY_WATERMARK_PREFIX,
-  RxDBIdentityMismatchError,
-  type RxDBIdentity
+  type AiaoRxIdentity
 } from '../../system/identity-binding.js';
-import { RxDBMigration } from '../../system/migration.js';
+import { AiaoRxMigration } from '../../system/migration.js';
 
 /** 上一个身份留在库里的业务行：被拒之后绝不能经任何仓储读出来 */
 const LEFTOVER_ROW = { id: 'row-left-by-the-previous-identity', title: 'secret' };
@@ -43,8 +43,8 @@ const SCOPE = 'https://project-a.supabase.co';
 const USER_A = '00000000-0000-4000-8000-0000000000a1';
 const USER_B = '00000000-0000-4000-8000-0000000000b2';
 
-const identityOf = (subject: string): RxDBIdentity => ({ scope: SCOPE, subject });
-const nameOf = (subject: string): string => identityWatermarkName(getRxDBIdentityKey(identityOf(subject)));
+const identityOf = (subject: string): AiaoRxIdentity => ({ scope: SCOPE, subject });
+const nameOf = (subject: string): string => identityWatermarkName(getAiaoRxIdentityKey(identityOf(subject)));
 
 /**
  * 会持久化迁移表的本地适配器替身。
@@ -53,10 +53,10 @@ const nameOf = (subject: string): string => identityWatermarkName(getRxDBIdentit
  * 同一个实例在多次 `connect()` 之间共用 {@link MemoryLocalAdapter.names}，就是「同一个物理库」。
  * 其余仓库一律空：本文件只关心 `rxdb_migration`。
  */
-class MemoryLocalAdapter implements IRxDBAdapter {
+class MemoryLocalAdapter implements IAiaoRxAdapter {
   readonly name = 'identity-binding-memory';
   readonly names: string[] = [];
-  /** 迁移表是否已经建过：`isTableExisted(RxDBMigration)` 的答案 */
+  /** 迁移表是否已经建过：`isTableExisted(AiaoRxMigration)` 的答案 */
   tablesCreated = false;
   createTablesCalls = 0;
   /** 探针实体的仓储被读了几次：被拒之后仓储一次都不该碰到适配器 */
@@ -84,7 +84,7 @@ class MemoryLocalAdapter implements IRxDBAdapter {
     // no-op
   }
 
-  async connect(): Promise<IRxDBAdapter> {
+  async connect(): Promise<IAiaoRxAdapter> {
     return this;
   }
 
@@ -120,7 +120,7 @@ class MemoryLocalAdapter implements IRxDBAdapter {
     this.createTablesCalls += 1;
     this.tablesCreated = true;
     for (const entity of entities) {
-      if (entity instanceof RxDBMigration) this.names.push(entity.name);
+      if (entity instanceof AiaoRxMigration) this.names.push(entity.name);
     }
     return true;
   }
@@ -147,12 +147,12 @@ class MemoryLocalAdapter implements IRxDBAdapter {
   }
 
   #repositoryFor<T extends EntityType>(EntityType: unknown): IRepository<T> {
-    if (EntityType === RxDBMigration) {
+    if (EntityType === AiaoRxMigration) {
       return {
         find: async () => this.names.map(name => ({ name })) as InstanceType<T>[],
         count: async () => this.names.length,
         create: async entity => {
-          const name = (entity as unknown as RxDBMigration).name;
+          const name = (entity as unknown as AiaoRxMigration).name;
           this.beforeCreate?.(name);
           if (this.names.includes(name)) {
             throw Object.assign(new Error(`UNIQUE constraint failed: rxdb_migration.name (${name})`), {
@@ -181,12 +181,12 @@ class MemoryLocalAdapter implements IRxDBAdapter {
   }
 }
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseIndex = 0;
 
-const open = (adapter: MemoryLocalAdapter, identity?: RxDBIdentity, entities: EntityType[] = []): RxDB => {
+const open = (adapter: MemoryLocalAdapter, identity?: AiaoRxIdentity, entities: EntityType[] = []): AiaoRx => {
   databaseIndex += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `identity-binding-${databaseIndex}`,
     entities,
     sync: { local: { adapter: adapter.name }, type: SyncType.None },
@@ -246,11 +246,11 @@ describe('既有库：换了身份', () => {
 
     const error = await database.connect(adapter.name).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(error).toMatchObject({
       source: 'database',
-      clientKey: getRxDBIdentityKey(identityOf(USER_B)),
-      foundKeys: [getRxDBIdentityKey(identityOf(USER_A))]
+      clientKey: getAiaoRxIdentityKey(identityOf(USER_B)),
+      foundKeys: [getAiaoRxIdentityKey(identityOf(USER_A))]
     });
     expect(adapter.createTablesCalls).toBe(0);
     expect(adapter.appended).toEqual([]);
@@ -262,7 +262,7 @@ describe('既有库：换了身份', () => {
   it('被拒之后查询任意仓储：读不到上一个身份留下的行', async () => {
     const adapter = new MemoryLocalAdapter([nameOf(USER_A)]);
     const database = open(adapter, identityOf(USER_B), [IdentityProbe]);
-    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
 
     const find = firstValueFrom(
       database.entityManager.getRepository(IdentityProbe).find({ where: { combinator: 'and', rules: [] } })
@@ -296,8 +296,8 @@ describe('既有库：换了身份', () => {
     const adapter = new MemoryLocalAdapter([nameOf(USER_A)]);
     const database = open(adapter, identityOf(USER_B));
 
-    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
-    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
+    await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(adapter.appended).toEqual([]);
   });
 
@@ -305,16 +305,16 @@ describe('既有库：换了身份', () => {
     const adapter = new MemoryLocalAdapter([nameOf(RX_ANONYMOUS_SUBJECT)]);
 
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
     expect(adapter.appended).toEqual([]);
   });
 
   it('同一个用户在另一个后端：也是另一个身份，拒绝', async () => {
     const adapter = new MemoryLocalAdapter([nameOf(USER_A)]);
-    const otherBackend: RxDBIdentity = { scope: 'https://project-b.supabase.co', subject: USER_A };
+    const otherBackend: AiaoRxIdentity = { scope: 'https://project-b.supabase.co', subject: USER_A };
 
-    await expect(open(adapter, otherBackend).connect(adapter.name)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(open(adapter, otherBackend).connect(adapter.name)).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
   });
 });
 
@@ -353,7 +353,7 @@ describe('本功能之前建的库：没有绑定', () => {
     expect(identityRows(adapter.appended)).toEqual([nameOf(USER_A)]);
 
     await expect(open(adapter, identityOf(USER_B)).connect(adapter.name)).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
   });
@@ -372,7 +372,7 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
     };
 
     await expect(open(adapter, identityOf(USER_B)).connect(adapter.name)).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
 
     expect(raced).toBe(true);
@@ -404,7 +404,7 @@ describe('两个身份同时第一次打开本功能之前建的库', () => {
 // 只写插件自己那一行的话，应用之后改为声明身份打开同一个库，核心看不到绑定，会把装着上一个身份数据的库
 // 就地绑给打开它的那个身份：原主人从此打不开，新身份读得到原主人的数据
 describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
-  const bindAs = (database: RxDB, adapter: MemoryLocalAdapter, subject: string) =>
+  const bindAs = (database: AiaoRx, adapter: MemoryLocalAdapter, subject: string) =>
     adapter.bootstrapTransaction(executor => database.bindIdentity(executor as never, identityOf(subject)));
 
   it('之后以别的身份声明打开被拒，以这个身份声明打开照常连接', async () => {
@@ -417,7 +417,7 @@ describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
     expect(adapter.names).toContain(RX_IDENTITY_CLAIM_NAME);
     await expect(open(adapter, identityOf(USER_B)).connect(adapter.name)).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
     await expect(open(adapter, identityOf(USER_A)).connect(adapter.name)).resolves.toBe(adapter);
     expect(identityRows(adapter.names)).toEqual([nameOf(USER_A)]);
@@ -444,11 +444,11 @@ describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
 
     const error = await bindAs(undeclared, adapter, USER_B).catch((rejection: unknown) => rejection);
 
-    expect(error).toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(error).toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(error).toMatchObject({
       source: 'database',
-      clientKey: getRxDBIdentityKey(identityOf(USER_B)),
-      foundKeys: [getRxDBIdentityKey(identityOf(USER_A))]
+      clientKey: getAiaoRxIdentityKey(identityOf(USER_B)),
+      foundKeys: [getAiaoRxIdentityKey(identityOf(USER_A))]
     });
     expect(adapter.appended).toEqual(appendedBeforeBind);
   });
@@ -462,7 +462,7 @@ describe('没声明身份时按会话写下的绑定（bindIdentity）', () => {
       adapter.bootstrapTransaction(executor =>
         undeclared.bindIdentity(executor as never, { scope: SCOPE, subject: '' })
       )
-    ).rejects.toBeInstanceOf(RxDBError);
+    ).rejects.toBeInstanceOf(AiaoRxError);
     expect(identityRows(adapter.names)).toEqual([]);
   });
 });
@@ -488,18 +488,18 @@ describe('身份声明本身', () => {
   it('形状不对在构造时就拒绝，不等到连接', () => {
     expect(
       () =>
-        new RxDB({
+        new AiaoRx({
           dbName: 'identity-binding-invalid',
           entities: [],
           sync: { type: SyncType.None },
           identity: { scope: '', subject: USER_A }
         })
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 
   it('构造时取自有副本：之后改动调用方的对象，不影响本实例', () => {
     const declared = { scope: SCOPE, subject: USER_A };
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: 'identity-binding-copy',
       entities: [],
       sync: { type: SyncType.None },

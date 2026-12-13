@@ -9,7 +9,7 @@
  */
 
 import type { SetRequired } from 'type-fest';
-import type { EntityType, RxDBEntityId } from './entity.interface.js';
+import type { AiaoRxEntityId, EntityType } from './entity.interface.js';
 
 /**
  * 关系接受的字段基础值对象接口
@@ -293,7 +293,7 @@ interface EntityRelationOneToOneMetadataOptions extends EntityRelationMetadataBa
   /**
    * 默认值
    */
-  default?: RxDBEntityId | (() => RxDBEntityId);
+  default?: AiaoRxEntityId | (() => AiaoRxEntityId);
   /**
    * 关系不接受 `format`：单值/多值只由 `kind` 表达
    */
@@ -383,7 +383,7 @@ interface EntityRelationManyToOneMetadataOptions extends EntityRelationMetadataB
   /**
    * 默认值
    */
-  default?: RxDBEntityId | (() => RxDBEntityId);
+  default?: AiaoRxEntityId | (() => AiaoRxEntityId);
   /**
    * 关系不接受 `format`：单值/多值只由 `kind` 表达
    */

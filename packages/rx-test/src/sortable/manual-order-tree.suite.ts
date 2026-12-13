@@ -32,9 +32,9 @@ const NODE_ORDER_BY = [
  * @param database - 外层 `beforeEach` 建好的当前用例数据库
  */
 export function describeManualOrderTree(database: () => ManualOrderSuiteDatabase): void {
-  const rxdb = () => database().rxdb;
-  const localAdapter = () => firstValueFrom(rxdb().localAdapter$);
-  const nodes = () => rxdb().entityManager.getRepository(SortableNode);
+  const rx = () => database().rx;
+  const localAdapter = () => firstValueFrom(rx().localAdapter$);
+  const nodes = () => rx().entityManager.getRepository(SortableNode);
 
   describe('树形分组：自引用外键 parentId（US-031）', () => {
     const node = (title: string, parent: SortableNode | null, sortOrder?: string): SortableNode => {
@@ -57,7 +57,7 @@ export function describeManualOrderTree(database: () => ManualOrderSuiteDatabase
 
     /** 库里的真实键，按默认排序：清掉实体缓存后从适配器直接读 */
     const readStored = async (): Promise<StoredNode[]> => {
-      rxdb().entityManager.cleanAllCache();
+      rx().entityManager.cleanAllCache();
       const adapter = await localAdapter();
       const rows = await adapter.getRepository(SortableNode).find({ where: ALL, orderBy: [...NODE_ORDER_BY] });
       const titleOf = new Map<string, string>(rows.map(row => [row.id, row.title]));
@@ -117,7 +117,7 @@ export function describeManualOrderTree(database: () => ManualOrderSuiteDatabase
         node('n5', n4),
         node('z', roots.R1)
       ];
-      await rxdb().entityManager.saveMany(batch);
+      await rx().entityManager.saveMany(batch);
       const stored = await readStored();
       expect(childrenOf(stored, null).map(([title]) => title)).toEqual(['R0', 'R1', 'n1', 'y', 'n4']);
       expect(childrenOf(stored, 'n1').map(([title]) => title)).toEqual(['n2', 'n3']);
@@ -135,7 +135,7 @@ export function describeManualOrderTree(database: () => ManualOrderSuiteDatabase
       );
       const removed = await firstValueFrom(nodes().get(target.id));
       for (const child of promoted) child.parentId = target.parentId;
-      await rxdb().entityManager.mutations(
+      await rx().entityManager.mutations(
         getEntityMutations({ needSaveEntities: promoted, needRemoveEntities: [removed] })
       );
     };

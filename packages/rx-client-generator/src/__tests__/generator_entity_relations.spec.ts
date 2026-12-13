@@ -7,13 +7,13 @@
  */
 import { PropertyType, RelationKind } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { Project, SourceFile } from '../core/ts-morph-browser.js';
 import { generateEntityDefinition } from '../generators/entity-definition.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
 
 // 公共辅助：通过 addEntity 注册并返回完整初始化的 EntityMetadata
-const addSimpleEntity = (generator: RxDBClientGenerator, name: Capitalize<string>) => {
+const addSimpleEntity = (generator: AiaoRxClientGenerator, name: Capitalize<string>) => {
   generator.addEntity({
     name,
     namespace: 'public',
@@ -34,7 +34,7 @@ describe('generator_entity_relations — InitData 关系字段注入', () => {
   });
 
   it('MANY_TO_ONE：外键 xxxId 应出现在 InitData 中（非 nullable）', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addSimpleEntity(generator, 'Author');
     generator.addEntity({
       name: 'Post',
@@ -70,7 +70,7 @@ describe('generator_entity_relations — InitData 关系字段注入', () => {
   });
 
   it('MANY_TO_ONE：nullable 时外键类型应为 UUID | null', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addSimpleEntity(generator, 'Department');
     generator.addEntity({
       name: 'Employee',
@@ -103,7 +103,7 @@ describe('generator_entity_relations — InitData 关系字段注入', () => {
   });
 
   it('ONE_TO_ONE（当前实体持有外键）：外键 xxxId 应出现在 InitData 中', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addSimpleEntity(generator, 'User');
     generator.addEntity({
       name: 'Profile',
@@ -136,7 +136,7 @@ describe('generator_entity_relations — InitData 关系字段注入', () => {
   });
 
   it('ONE_TO_MANY：InitData 中不应出现任何关系字段', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addSimpleEntity(generator, 'Post');
     generator.addEntity({
       name: 'Author',
@@ -173,7 +173,7 @@ describe('generator_entity_relations — InitData 关系字段注入', () => {
 
 describe('generator_entity_relations — generated consumer types', () => {
   it('ONE_TO_MANY uses the related entity constructor type', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Author',
       namespace: 'public',
@@ -227,7 +227,7 @@ describe('generator_entity_relations — generated consumer types', () => {
   });
 
   it('MANY_TO_MANY uses the related entity constructor type', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Student',
       namespace: 'public',
@@ -281,7 +281,7 @@ describe('generator_entity_relations — generated consumer types', () => {
 
   it('escapes multiline relation display names in generated JSDoc', async () => {
     const unsafeDisplayName = 'safe*/\nexport declare const injected: true;';
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Author',
       namespace: 'public',

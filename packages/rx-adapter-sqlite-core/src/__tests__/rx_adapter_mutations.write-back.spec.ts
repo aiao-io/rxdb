@@ -1,17 +1,17 @@
 import {
+  AiaoRx,
+  type AiaoRxMutationsMap,
   Entity,
   EntityBase,
   type EntityUpdateData,
   getEntityStatus,
   PropertyType,
   RelationKind,
-  RxDB,
-  type RxDBMutationsMap,
   SyncType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
 import { rx_adapter_mutations } from '../rx_adapter_mutations.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { Todo } from './fixtures/Todo.js';
 
@@ -50,14 +50,14 @@ class WriteBackBigChild extends EntityBase {
 
 type QueryHandler = (sql: string, params?: SQLiteCompatibleType[]) => Promise<SqliteSuccessResult>;
 
-class MutationTestAdapter extends RxDBAdapterSqliteBase {
+class MutationTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-mutation-write-back-test';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly queryHandler: QueryHandler
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   override query(sql: string, params?: SQLiteCompatibleType[]): Promise<SqliteSuccessResult> {
@@ -77,15 +77,15 @@ const createDatabase = (
   dbName: string,
   entities: (typeof Todo | typeof WriteBackBigParent | typeof WriteBackBigChild)[]
 ) => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None },
     multiInstance: false
   });
-  rxdb.schemaManager.init();
-  rxdb.entityManager.init();
-  return rxdb;
+  rx.schemaManager.init();
+  rx.entityManager.init();
+  return rx;
 };
 
 const todoRows = (sql: string, rows: SQLiteCompatibleType[][]): SqliteSuccessResult => ({
@@ -101,7 +101,7 @@ const mutationsOf = <T extends typeof Todo | typeof WriteBackBigChild>(
   kind: 'create' | 'update',
   EntityType: T,
   entities: InstanceType<T>[]
-): RxDBMutationsMap<T> => ({
+): AiaoRxMutationsMap<T> => ({
   create: kind === 'create' ? new Map([[EntityType, new Set(entities)]]) : new Map(),
   update: kind === 'update' ? new Map([[EntityType, new Set(entities)]]) : new Map(),
   remove: new Map()
@@ -109,8 +109,8 @@ const mutationsOf = <T extends typeof Todo | typeof WriteBackBigChild>(
 
 describe('rx_adapter_mutations 批量写入后的回填', () => {
   it('批量更新执行期间对同一字段的新输入在回查回填后保留，modified 仍为 true', async () => {
-    const rxdb = createDatabase('sqlite-batch-write-back-update', [Todo]);
-    const todo = rxdb.entityManager.createEntityRef(
+    const rx = createDatabase('sqlite-batch-write-back-update', [Todo]);
+    const todo = rx.entityManager.createEntityRef(
       Todo,
       {
         id: 'todo',
@@ -122,7 +122,7 @@ describe('rx_adapter_mutations 批量写入后的回填', () => {
       { local: true, modified: false }
     );
     todo.title = 'submitted';
-    const adapter = new MutationTestAdapter(rxdb, async sql => {
+    const adapter = new MutationTestAdapter(rx, async sql => {
       if (sql.startsWith('UPDATE ')) {
         todo.title = 'typed while saving';
         return written(sql);
@@ -141,11 +141,11 @@ describe('rx_adapter_mutations 批量写入后的回填', () => {
   });
 
   it('批量创建执行期间的新输入在回查回填后保留', async () => {
-    const rxdb = createDatabase('sqlite-batch-write-back-create', [Todo]);
-    const todo = rxdb.entityManager.createEntityRef(Todo, { id: 'todo', title: 'draft' } as EntityUpdateData<
+    const rx = createDatabase('sqlite-batch-write-back-create', [Todo]);
+    const todo = rx.entityManager.createEntityRef(Todo, { id: 'todo', title: 'draft' } as EntityUpdateData<
       typeof Todo
     >);
-    const adapter = new MutationTestAdapter(rxdb, async sql => {
+    const adapter = new MutationTestAdapter(rx, async sql => {
       if (sql.startsWith('INSERT ')) {
         todo.title = 'typed after insert';
         return written(sql);
@@ -167,8 +167,8 @@ describe('rx_adapter_mutations 批量写入后的回填', () => {
 
     /** 本批要写的实例 `batch` 已被同 id 的 `cached` 顶掉缓存槽，回查按缓存槽命中 `cached` */
     const setup = (dbName: string) => {
-      const rxdb = createDatabase(dbName, [Todo]);
-      const em = rxdb.entityManager;
+      const rx = createDatabase(dbName, [Todo]);
+      const em = rx.entityManager;
       const data = {
         id: TODO_ID,
         title: 'original',
@@ -181,7 +181,7 @@ describe('rx_adapter_mutations 批量写入后的回填', () => {
       em.removeEntityCache(batch);
       const cached = em.createEntityRef(Todo, data, { local: true, modified: false });
       expect(em.getEntityRef(Todo, TODO_ID)).toBe(cached);
-      const adapter = new MutationTestAdapter(rxdb, async sql =>
+      const adapter = new MutationTestAdapter(rx, async sql =>
         sql.startsWith('UPDATE ') ? written(sql) : todoRows(sql, [[TODO_ID, 'submitted', 0, CREATED, WRITTEN]])
       );
       return { adapter, batch, cached };
@@ -219,13 +219,13 @@ describe('rx_adapter_mutations 批量写入后的回填', () => {
   });
 
   it('回查拿到安全整数形态的 bigint 外键时按目标主键类型解码，回填后仍是 bigint', async () => {
-    const rxdb = createDatabase('sqlite-batch-write-back-bigint-fk', [WriteBackBigParent, WriteBackBigChild]);
-    const child = rxdb.entityManager.createEntityRef(WriteBackBigChild, {
+    const rx = createDatabase('sqlite-batch-write-back-bigint-fk', [WriteBackBigParent, WriteBackBigChild]);
+    const child = rx.entityManager.createEntityRef(WriteBackBigChild, {
       id: 'child',
       title: 'child',
       parentId: 1n
     } as EntityUpdateData<typeof WriteBackBigChild>);
-    const adapter = new MutationTestAdapter(rxdb, async sql => {
+    const adapter = new MutationTestAdapter(rx, async sql => {
       if (sql.startsWith('INSERT ')) return written(sql);
       return {
         sql,

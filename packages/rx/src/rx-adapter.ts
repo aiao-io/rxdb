@@ -1,21 +1,21 @@
 import type { Observable } from 'rxjs';
+import { AiaoRx } from './AiaoRx.js';
+import { AiaoRxError } from './AiaoRxError.js';
 import type { WorkingTreeCaptureHook } from './capture/capture-interceptor.js';
 import { installWorkingTreeCapture, uninstallWorkingTreeCapture } from './capture/capture-interceptor.js';
 import type { RawWriteContext } from './capture/raw-write-gate.js';
 import { EntityType } from './entity/entity.interface.js';
 import type { QueryCacheEntityMetadata } from './entity/metadata-options.interface.js';
 import type { EntityMetadata } from './entity/metadata.interface.js';
-import type { RxDBGrant } from './grants/grant-snapshot.js';
+import type { AiaoRxGrant } from './grants/grant-snapshot.js';
 import type { RuleGroup } from './repository/query.interface.js';
 import { IRepository } from './repository/repository.interface.js';
 import type { Repository } from './repository/Repository.js';
 import { settleRepositoryTransaction, transactionalRepository } from './repository/transactional-repository.js';
-import { RxDB } from './RxDB.js';
-import { RxDBError } from './RxDBError.js';
 import { SwitchVersionActions } from './sync-contract/VersionManager.interface.js';
-import { RxDBChange } from './system/change.js';
-import type { RxDBIdentity } from './system/identity-binding.js';
-import { IRxDBChange, RemoteChange } from './system/system.interface.js';
+import { AiaoRxChange } from './system/change.js';
+import type { AiaoRxIdentity } from './system/identity-binding.js';
+import { IAiaoRxChange, RemoteChange } from './system/system.interface.js';
 import type { WorktreeTableSet, WorktreeTableSetSeed } from './system/worktree-table-set.js';
 import type { TransactionExecutor } from './transaction/transaction-executor.interface.js';
 import type {
@@ -60,7 +60,7 @@ export interface RemoteMergeResult {
  * 单条源变更的远端处理结果
  *
  * @remarks
- * `localId` 对应调用 `mergeChanges` 时传入的本地变更 id（即 {@link RxDBChange.id}）。
+ * `localId` 对应调用 `mergeChanges` 时传入的本地变更 id（即 {@link AiaoRxChange.id}）。
  * `applied` 带上远端分配的 `remoteId`——本地变更在推送前就已落盘，带的是本地自增 id，
  * 而远端有自己的一套，拿到映射才能把本地变更日志标上 `remoteId`，后续拉取时据此认出
  * 「这条是我自己推上去的」而不是当成新的远端变更再落一遍。`rejected` 带上拒绝详情。
@@ -109,31 +109,31 @@ export interface RepositoryInstance<T extends EntityType = EntityType> {
 }
 
 /**
- * 门面仓储的构造器类型（由 `RxDB.repository()` 登记）
+ * 门面仓储的构造器类型（由 `AiaoRx.repository()` 登记）
  *
  * @remarks
  * 两条构造签名不是重载而是**放宽手段**：第一条 `new (...args: never[])` 让带额外泛型形参的
  * 仓储子类也能赋值进来（那些子类的构造参数与第二条并不精确相同），第二条声明真正的调用形态。
  * 参数是 `never[]` 而不是 `any[]`，因此它只放宽赋值、不放宽调用——没人能真的按第一条构造。
  *
- * 与 {@link AdapterRepositoryConstructor} 的区别在于**第一个参数**：门面仓储拿 {@link RxDB}，
+ * 与 {@link AdapterRepositoryConstructor} 的区别在于**第一个参数**：门面仓储拿 {@link AiaoRx}，
  * 适配器仓储拿适配器实例。两条轴各自注册，不要混用。
  */
 export interface RepositoryConstructor<RT extends RepositoryInstance = RepositoryInstance> {
   new (...args: never[]): RT;
-  new (rxdb: RxDB, EntityType: RT['EntityType']): RT;
+  new (rx: AiaoRx, EntityType: RT['EntityType']): RT;
 }
 
 /**
- * 适配器仓储的构造器类型（由 `RxDBAdapterBase.repository()` 登记）
+ * 适配器仓储的构造器类型（由 `AiaoRxAdapterBase.repository()` 登记）
  *
  * @remarks
  * 与 {@link RepositoryConstructor} 是**两条平行的轴**：门面轴决定 `getRepository(E)` 返回什么类，
- * 适配器轴决定那个类底下由谁执行 SQL。`Adapter` 形参默认 `RxDBAdapterBase`，
+ * 适配器轴决定那个类底下由谁执行 SQL。`Adapter` 形参默认 `AiaoRxAdapterBase`，
  * 适配器包传自己的类进来，于是自定义仓储能直接用到该适配器的私有能力而不必向下转型。
  */
 export type AdapterRepositoryConstructor<
-  Adapter extends { readonly rxdb: RxDB } = RxDBAdapterBase,
+  Adapter extends { readonly rx: AiaoRx } = AiaoRxAdapterBase,
   RT extends RepositoryInstance = RepositoryInstance
 > = new (adapter: Adapter, EntityType: EntityType) => RT;
 
@@ -147,7 +147,7 @@ export type AdapterRepositoryConstructor<
  * 三组的执行顺序由适配器决定而不是由本结构表达——外键约束要求建在引用之前、删在被引用之后，
  * 那是适配器 `mutations()` 实现的职责。
  */
-export interface RxDBMutationsMap<T extends EntityType = EntityType> {
+export interface AiaoRxMutationsMap<T extends EntityType = EntityType> {
   create: Map<T, Set<InstanceType<T>>>;
   remove: Map<T, Set<InstanceType<T>>>;
   update: Map<T, Set<InstanceType<T>>>;
@@ -220,7 +220,7 @@ export interface SwitchBranchOptions {
    * 校验说「干净」，窗口里的一次写让它变脏，切换照样完成。放进这里之后，
    * 「校验通过」与「切换完成」不再是两件可以分开发生的事。
    *
-   * 做成必填而不是 `?`，与 `RxDBSystemContribution` 九个贡献点一个都不带 `?` 是同一条理由：
+   * 做成必填而不是 `?`，与 `AiaoRxSystemContribution` 九个贡献点一个都不带 `?` 是同一条理由：
    * `?` 让「不需要」与「忘了」变成同一种东西，而这里忘了的症状是切换照常成功、只是没校验过。
    * 真的不需要校验的调用点（历史回放只借本方法批量套用 actions，从不改分支）写一个显式空实现，
    * 那一行是一句「我确实不需要」。
@@ -249,7 +249,7 @@ export const SKIP_BRANCH_SWITCH_PREPARE: SwitchBranchOptions['prepare'] = async 
 };
 
 /**
- * {@link IRxDBAdapter.rawQuery} 的返回形态
+ * {@link IAiaoRxAdapter.rawQuery} 的返回形态
  *
  * @remarks
  * 行是**二维数组**而不是对象数组：裸查询的列名由 SQL 自己决定，适配器没有元数据可据以命名，
@@ -264,10 +264,10 @@ export interface RawQueryResult {
 }
 
 /**
- * RxDB 数据库适配器接口
+ * AiaoRx 数据库适配器接口
  */
-export interface IRxDBAdapter {
-  /** 适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人 */
+export interface IAiaoRxAdapter {
+  /** 适配器名，与 `AiaoRx.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人 */
   readonly name: string;
 
   /**
@@ -276,16 +276,16 @@ export interface IRxDBAdapter {
    * @returns 自身，便于链式使用
    *
    * @remarks
-   * 建表与系统迁移都在这里发生（见 `isCurrentRxDBSystemVersion`），因此它可能很慢，
-   * 也可能因为库比本进程新而抛 `UnsupportedRxDBSystemVersionError`。
+   * 建表与系统迁移都在这里发生（见 `isCurrentAiaoRxSystemVersion`），因此它可能很慢，
+   * 也可能因为库比本进程新而抛 `UnsupportedAiaoRxSystemVersionError`。
    */
-  connect(): Promise<IRxDBAdapter>;
+  connect(): Promise<IAiaoRxAdapter>;
 
   /**
    * 断开连接并释放底层句柄。
    *
    * @remarks
-   * 与 `RxDB.destroy()` 不同，断开是**可逆**的：同一个适配器实例之后还能再 `connect()`。
+   * 与 `AiaoRx.destroy()` 不同，断开是**可逆**的：同一个适配器实例之后还能再 `connect()`。
    * 实现须幂等——未连接时调用是空操作而不是抛错。
    */
   disconnect(): Promise<void>;
@@ -294,7 +294,7 @@ export interface IRxDBAdapter {
    * 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
    *
    * @remarks
-   * 与系统表水位号（`RX_SYSTEM_SCHEMA_VERSION`）无关，那是 RxDB 自己的号。
+   * 与系统表水位号（`RX_SYSTEM_SCHEMA_VERSION`）无关，那是 AiaoRx 自己的号。
    */
   version(): Promise<string>;
 
@@ -303,7 +303,7 @@ export interface IRxDBAdapter {
    *
    * @remarks
    * 返回的是适配器轴的仓储（见 {@link AdapterRepositoryConstructor}），
-   * 与用户通常拿到的门面仓储 `RxDB.getRepository()` 不是同一个对象。
+   * 与用户通常拿到的门面仓储 `AiaoRx.getRepository()` 不是同一个对象。
    */
   getRepository<T extends EntityType, RT extends IRepository<T> = IRepository<T>>(EntityType: T): RT;
 
@@ -324,7 +324,7 @@ export interface IRxDBAdapter {
   /**
    * 批量修改实体（创建/更新/删除）
    */
-  mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]>;
+  mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]>;
 
   /**
    * 该实体对应的表在库里是否已存在。
@@ -341,7 +341,7 @@ export interface IRxDBAdapter {
    * **可选方法**，这一点有后果：核心包没法像四个写原语那样替适配器包住它，
    * 于是启用提交能力的库上，raw 写的门禁只能由各适配器自己的实现调用
    * `gateRawWrite(sql, ctx, …)` 来完成（`ctx` 取自
-   * {@link RxDBAdapterLocalBase.workingTreeRawWriteContext}）。漏掉那一句
+   * {@link AiaoRxAdapterLocalBase.workingTreeRawWriteContext}）。漏掉那一句
    * 等于这条路径上的写全部绕过变更捕获。
    *
    * 走这里的写不经过实体 Proxy，因此也不会产生实体事件，缓存里的实例不会自动刷新。
@@ -356,31 +356,31 @@ export interface IRxDBAdapter {
  * `localAdapter$` 这一支发出的对象同时满足两者，调用方也总是两边的成员混着用，
  * 因此「交集」才是这条链上的真实类型，而不是某一半。
  *
- * 给它一个名字而不是在每处签名里重抄 `IRxDBAdapter & RxDBAdapterLocalBase`，除了少抄
+ * 给它一个名字而不是在每处签名里重抄 `IAiaoRxAdapter & AiaoRxAdapterLocalBase`，除了少抄
  * 二十遍，还有一条编译期的硬理由：这个交集会经**推断**出来的返回类型跨包传播，而匿名
  * 交集在下游包做声明发射时没法经 `@aiao/rx` 命名——`@aiao/source` 条件把裸说明符解析
  * 到 `src/index.ts`，发射器于是退回一条指向 `packages/rx/src/` 的相对路径，把核心包源码
  * 拽进下游的编译程序（ng-packagr 给每个入口点强制 `rootDir`，当场判 TS6059）。具名别名
  * 让发射器有一个可经 barrel 命名的符号，逃逸不再发生。
  */
-export type LocalRxDBAdapter = IRxDBAdapter & RxDBAdapterLocalBase;
+export type LocalAiaoRxAdapter = IAiaoRxAdapter & AiaoRxAdapterLocalBase;
 
 /**
  * 远端适配器的完整形态：接口契约 + 远端基类能力。
  *
  * @remarks
- * 与 {@link LocalRxDBAdapter} 对称，存在理由相同。
+ * 与 {@link LocalAiaoRxAdapter} 对称，存在理由相同。
  */
-export type RemoteRxDBAdapter = IRxDBAdapter & RxDBAdapterRemoteBase;
+export type RemoteAiaoRxAdapter = IAiaoRxAdapter & AiaoRxAdapterRemoteBase;
 
 /**
  * 数据库适配器基类
  */
-export abstract class RxDBAdapterBase {
+export abstract class AiaoRxAdapterBase {
   protected readonly repository_map = new Map<string, AdapterRepositoryConstructor<this>>();
   protected readonly repository_cache = new Map<EntityType, RepositoryInstance>();
 
-  constructor(public readonly rxdb: RxDB) {}
+  constructor(public readonly rx: AiaoRx) {}
 
   public abstract getRepository<T extends EntityType, RT extends IRepository<T> = IRepository<T>>(EntityType: T): RT;
 
@@ -424,11 +424,11 @@ const CAPABILITY_DISABLED_RAW_WRITE_CONTEXT: RawWriteContext = Object.freeze({ c
 /**
  * 数据库适配器基类（本地）
  */
-export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
+export abstract class AiaoRxAdapterLocalBase extends AiaoRxAdapterBase {
   #workingTreeCaptureHook: WorkingTreeCaptureHook | undefined;
 
   /**
-   * 启用态的 raw 写判定上下文；与 {@link RxDBAdapterLocalBase.workingTreeCaptureHook} 同生同灭。
+   * 启用态的 raw 写判定上下文；与 {@link AiaoRxAdapterLocalBase.workingTreeCaptureHook} 同生同灭。
    *
    * @remarks
    * 建在装载那一刻而不是每次取值：取值器在**每一条 raw 语句**上被调用，而这个对象不持有
@@ -450,13 +450,13 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 本适配器当前的 raw 写判定上下文（adapter-contract.md §2）
    *
    * @remarks
-   * `rawQuery?()` 是这张接口上的**可选方法**（见上方 `IRxDBAdapter`），核心包没法像四个挂载点
+   * `rawQuery?()` 是这张接口上的**可选方法**（见上方 `IAiaoRxAdapter`），核心包没法像四个挂载点
    * 那样替适配器包住它——判定只能由各适配器自己的 `rawQuery` 实现调用 `gateRawWrite(sql, ctx, …)`。
    * 那句调用要的 `ctx` 由这里交出来，于是六个适配器需要写对的只有「把它转给判定」这一句，
    * 「能力位怎么算」「域从哪来」两个真正容易写歪的问题一次都不会落到它们头上。
    *
    * 能力位直接由**捕获运行时装没装上**决定，不另存一个布尔：运行时只在能力位为真时被装上
-   * （`RxDB.connect()` 读到真、或 `workingTree.enable()` 刚翻开）。再存一份就是第二份真相，
+   * （`AiaoRx.connect()` 读到真、或 `workingTree.enable()` 刚翻开）。再存一份就是第二份真相，
    * 而两份不同步的后果是单向的——门禁以为没开，raw 写全部放行。上下文对象本身在
    * `setWorkingTreeCaptureHook()` 里与运行时**同一句赋值**建好，不是每次取值新建：取值器在每条
    * raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那一处一起变，「装了新运行时却
@@ -476,12 +476,12 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 本实例挂的那一套业务表（US-314 库内影子表）
    *
    * @remarks
-   * 存在 RxDB 实例上（{@link RxDB.worktreeTableSet}），这里只是转读：一个实例同一时刻只挂一套表，
+   * 存在 AiaoRx 实例上（{@link AiaoRx.worktreeTableSet}），这里只是转读：一个实例同一时刻只挂一套表，
    * 适配器再存一份就是第二份真相。读写业务表的 SQL 都按它解析物理名；系统表、QueryCache 这类没有副本的实体
    * 无论挂哪一套都落主表集。
    */
   get tableSet(): WorktreeTableSet {
-    return this.rxdb.worktreeTableSet;
+    return this.rx.worktreeTableSet;
   }
 
   /**
@@ -494,7 +494,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 写晚一次（在业务写之后才校验 token）都没有任何东西能发现，而那正是 §2「判定实现只有
    * 一份」要排除的形态。
    *
-   * 调用方是 `RxDB.connect()`（确认能力位为真之后）与 `workingTree.enable()`（翻位成功
+   * 调用方是 `AiaoRx.connect()`（确认能力位为真之后）与 `workingTree.enable()`（翻位成功
    * 之后）。未启用的库上一次都不会被调用，于是四个写原语连一层转发都没有。
    *
    * 幂等：已经装过就先卸下再装，不会叠成两层。
@@ -523,7 +523,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * @returns 是加密后的落库形态时为 `true`
    *
    * @remarks
-   * **缺席是契约允许的形态**，与 {@link RxDBAdapterLocalBase.reconcileEntityIndexes} 同一
+   * **缺席是契约允许的形态**，与 {@link AiaoRxAdapterLocalBase.reconcileEntityIndexes} 同一
    * 口径：不支持列加密的适配器不实现它。缺席**不等于放行**——调用方（提交写路径）拿不到
    * 判定器却确实有加密列要判时，fail-closed 地抛错，而不是跳过检查。
    *
@@ -532,7 +532,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 一个 `PropertyType.string` 的加密列，明文与密文都是字符串，核心自己猜形状等于装一个
    * 会看走眼的门卫。
    *
-   * 与 {@link RxDBAdapterLocalBase.setWorkingTreeCaptureHook} 同属「可选能力槽位」：核心
+   * 与 {@link AiaoRxAdapterLocalBase.setWorkingTreeCaptureHook} 同属「可选能力槽位」：核心
    * 只声明位置与语义，不替六个后端决定有没有。
    */
   isEncryptedAtRest?(value: unknown): boolean;
@@ -541,7 +541,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 本实例换挂表集之后调用（US-314 B1.4）：清掉本适配器按物理表记的缓存。默认无事可做。
    *
    * @remarks
-   * 由 {@link RxDB.mountWorktreeTableSet} 在换挂的那个事务里调。SQLite 系的行号缓存按物理表记，换了一套表，
+   * 由 {@link AiaoRx.mountWorktreeTableSet} 在换挂的那个事务里调。SQLite 系的行号缓存按物理表记，换了一套表，
    * 同一个行号指的就是另一行。
    *
    * @internal
@@ -566,7 +566,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * `namespace$table` 写成默认）只是把抄规则这件事从插件挪到核心，而且从此没有任何一个
    * 后端会因为忘了覆写而被发现——它会一直拿着别人的规则算自己的表名。
    *
-   * **有默认实现而不是 `abstract`**，与 {@link RxDBAdapterLocalBase.migrateSystemSchema}
+   * **有默认实现而不是 `abstract`**，与 {@link AiaoRxAdapterLocalBase.migrateSystemSchema}
    * 同一口径：这是一次对既有基类的扩展，`abstract` 会让仓外每一个自建适配器在升级时直接
    * 编译不过，而它们里面**不折叠命名空间的那一批本来就是对的**。代价是「忘了覆写」与
    * 「确实不需要」在类型上同形；折叠命名空间的后端（sqlite 家族）必须自己覆写。
@@ -579,7 +579,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
   }
 
   /**
-   * 在应用迁移或仓储运行前升级 RxDB 拥有的表。
+   * 在应用迁移或仓储运行前升级 AiaoRx 拥有的表。
    * 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
    */
   migrateSystemSchema(): Promise<void> {
@@ -604,7 +604,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * // ✅ 经执行器取得仓储，所有读写属于本事务。
    * await adapter.transaction(async executor => {
    *   const repository = executor.getRepository(Note);
-   *   const note = adapter.rxdb.entityManager.instantiate(Note);
+   *   const note = adapter.rx.entityManager.instantiate(Note);
    *   note.label = 'ready';
    *   const created = await repository.create(note);
    *   await repository.update(created, { label: 'done' });
@@ -637,7 +637,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * // ✅ 经执行器取得仓储，所有读写属于本事务。
    * await adapter.transaction(async executor => {
    *   const repository = executor.getRepository(Note);
-   *   const note = adapter.rxdb.entityManager.instantiate(Note);
+   *   const note = adapter.rx.entityManager.instantiate(Note);
    *   note.label = 'ready';
    *   const created = await repository.create(note);
    *   await repository.update(created, { label: 'done' });
@@ -663,10 +663,10 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    *
    * @remarks
    * 与 {@link transaction} 的唯一区别是**跳过「引导已完成」就绪门**。适配器的就绪门等的正是
-   * `RxDB.connect()`，而引导期的调用方就在那个 promise 里面 —— 走 {@link transaction} 会等自己，
+   * `AiaoRx.connect()`，而引导期的调用方就在那个 promise 里面 —— 走 {@link transaction} 会等自己，
    * 永久挂起。此时表可能尚未建出，调用方自己负责顺序。
    *
-   * 调用方限于两类：`RxDB.connect()` 自身的引导链路（水位线、建表、迁移），以及
+   * 调用方限于两类：`AiaoRx.connect()` 自身的引导链路（水位线、建表、迁移），以及
    * **在 `connect()` 内部被安装的插件**（它们的 `install()` 同样跑在那条 promise 里，
    * 见 `@aiao/rx-plugin-search` 的 FTS 安装）。业务代码一律用 {@link transaction}。
    *
@@ -702,11 +702,11 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
   }
 
   /**
-   * 关闭**引导窗**：`RxDB.connect()` 完成建表后调用一次。
+   * 关闭**引导窗**：`AiaoRx.connect()` 完成建表后调用一次。
    *
    * @remarks
    * 自带就绪门的适配器（SQLite family / PGlite）在引导窗内让 `query()` / `rawQuery()` /
-   * `createTables()` 跳过就绪门 —— 那道门等的正是尚未 settle 的 `RxDB.connect()`。
+   * `createTables()` 跳过就绪门 —— 那道门等的正是尚未 settle 的 `AiaoRx.connect()`。
    * 本方法把状态翻到 `ready`，此后所有入口一律走正常的就绪等待。
    * 没有就绪门的 adapter 保持默认的 no-op 实现。
    *
@@ -723,10 +723,10 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
 
   /**
    * 只读漂移检查：实体元数据声明的存储约束与库里的实际约束不一致时抛
-   * {@link RxDBConstraintDriftError}，列出缺失与多余的约束名（US-030 AC#10）。
+   * {@link AiaoRxConstraintDriftError}，列出缺失与多余的约束名（US-030 AC#10）。
    *
    * @remarks
-   * 与 {@link RxDBAdapterLocalBase.reconcileEntityIndexes} 同一时机调用（用户迁移与
+   * 与 {@link AiaoRxAdapterLocalBase.reconcileEntityIndexes} 同一时机调用（用户迁移与
    * 缺表补建之后），但**只读、不自动补建**——补建由用户写进 `migrations`。
    * 比对只纳入 `ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他三类对象。
    *
@@ -746,8 +746,8 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * @returns 一页存储形态的行，加密列保持信封、不解密
    *
    * @remarks
-   * 与 {@link RxDBAdapterLocalBase.importWorktreeSnapshot} 成对：页里的行只有同一种适配器认得。
-   * 与 {@link RxDBAdapterLocalBase.isEncryptedAtRest} 同属可选能力槽位：缺席是契约允许的形态，
+   * 与 {@link AiaoRxAdapterLocalBase.importWorktreeSnapshot} 成对：页里的行只有同一种适配器认得。
+   * 与 {@link AiaoRxAdapterLocalBase.isEncryptedAtRest} 同属可选能力槽位：缺席是契约允许的形态，
    * 工作树插件在这样的后端上打开检出位时报不支持。
    */
   readWorktreeSnapshotPage?(
@@ -777,7 +777,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 信封的 AAD 绑定库名，快照库的密文是主库信封的逐字节拷贝，只有主库的密钥环解得开。
    * 在本适配器第一次连接之前调用。共用的是同一个对象：在快照实例上 `lock()` 也会锁住主库。
    */
-  adoptWorktreeEncryption?(source: LocalRxDBAdapter): void;
+  adoptWorktreeEncryption?(source: LocalAiaoRxAdapter): void;
 
   /**
    * 把本适配器的库封成只读（只读检出位，US-313）：此后的写语句在引擎层被拒。
@@ -797,7 +797,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * @throws 本适配器还连着时抛错：先断开，再删
    *
    * @remarks
-   * 存储位置与连接时同一套推导（`rxdb.config.dbName` 加适配器选项），库不存在时什么都不做。
+   * 存储位置与连接时同一套推导（`rx.config.dbName` 加适配器选项），库不存在时什么都不做。
    * 内存库断开即无，这里也是空操作。删掉的东西找不回来：调用方要先确认没有别的上下文还在用这个库。
    */
   dropStorage?(): Promise<void>;
@@ -822,7 +822,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    *
    * @remarks
    * 主表集的行原样复制（存储形态，不解密）、自增序列对齐、叠上增量，都不记变更日志、不派发事件；
-   * 最后把成员表的变更触发器挂到持有分支。与 {@link RxDBAdapterLocalBase.readWorktreeSnapshotPage} 同属可选能力槽位：
+   * 最后把成员表的变更触发器挂到持有分支。与 {@link AiaoRxAdapterLocalBase.readWorktreeSnapshotPage} 同属可选能力槽位：
    * 缺席时工作树插件打开可写检出位报不支持。
    */
   createWorktreeTableSet?(
@@ -851,13 +851,13 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * @remarks
    * 孤儿回收要知道哪些表集还在，包括登记行已经没了的，所以按目录找、不按登记表。物理名的形状归适配器（SQLite 系认表名末尾、
    * PGlite 认 schema 名末尾）；配置里实体的主表恰好长成后缀的形状时不算，删它就是删主表。
-   * 与 {@link RxDBAdapterLocalBase.createWorktreeTableSet} 同属可写检出位的可选能力槽位。
+   * 与 {@link AiaoRxAdapterLocalBase.createWorktreeTableSet} 同属可写检出位的可选能力槽位。
    */
   listWorktreeTableSetSuffixes?(executor: TransactionExecutor): Promise<readonly string[]>;
 
   abstract switchBranch(options: SwitchBranchOptions): Promise<void>;
 
-  abstract getRxDBChangeSequence(): Promise<number>;
+  abstract getAiaoRxChangeSequence(): Promise<number>;
 
   /**
    * 应用压缩后的变更到本地实体表
@@ -866,16 +866,16 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    * 1. 将 actions 转换为 SQL 操作
    * 2. 在事务中：
    *    a) 执行 SQL 操作实体表（INSERT/UPDATE/DELETE）
-   *    b) 批量插入 localChanges 到 RxDBChange 表（用于历史追踪）
+   *    b) 批量插入 localChanges 到 AiaoRxChange 表（用于历史追踪）
    * 3. 发送本地事件通知 UI 更新
    *
    * @param actions - 压缩后的变更操作集合（从远程 pull 来的）
-   * @param localChanges - 需要保存到本地 RxDBChange 表的记录（可选）
-   * @param disableTriggers - 是否禁用触发器（用于 pull 等操作，避免创建 RxDBChange）
+   * @param localChanges - 需要保存到本地 AiaoRxChange 表的记录（可选）
+   * @param disableTriggers - 是否禁用触发器（用于 pull 等操作，避免创建 AiaoRxChange）
    */
   abstract mergeChanges(
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers?: boolean
   ): Promise<number | void>;
 
@@ -960,18 +960,18 @@ export interface RemoteDeferredForeignKey {
   readonly property: string;
 }
 
-/** {@link RxDBAdapterRemoteBase.mergeChanges} 的可选项 */
+/** {@link AiaoRxAdapterRemoteBase.mergeChanges} 的可选项 */
 export interface RemoteMergeOptions {
   /**
    * 先写空、同一请求里再补写的外键属性
    *
    * @remarks
-   * 只发给声明了 {@link RxDBAdapterRemoteBase.supportsDeferredForeignKeys} 的适配器，且只在本批确有要补写的值时才带。
+   * 只发给声明了 {@link AiaoRxAdapterRemoteBase.supportsDeferredForeignKeys} 的适配器，且只在本批确有要补写的值时才带。
    */
   readonly deferredForeignKeys?: readonly RemoteDeferredForeignKey[];
 }
 
-export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
+export abstract class AiaoRxAdapterRemoteBase extends AiaoRxAdapterBase {
   /**
    * 能否在同一个请求里先把外键写空、再补写（{@link RemoteMergeOptions.deferredForeignKeys}，US-038）
    *
@@ -990,7 +990,7 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
    * @remarks
    * 拉取游标是远端 change id，只在同一个远端库里单调。远端重建或变更日志被清空重新计数之后，
    * 旧客户端的游标会越过新库的全部 id，拉取静默拉空。同步插件把这个值和游标存在同一行
-   * （`RxDBSync.remoteBackendId`），与远端交换数据之前先比对，对不上就停止同步。
+   * （`AiaoRxSync.remoteBackendId`），与远端交换数据之前先比对，对不上就停止同步。
    *
    * 远端重建与变更日志清空都必须换一个新值，不能拿连接地址、项目名这类重建后不变的东西代替。
    * 不支持变更日志同步的适配器直接抛不支持错误，不要返回占位值。
@@ -1000,21 +1000,21 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
   /**
    * 当前调用者的身份：这个适配器此刻是以谁的名义和远端说话
    *
-   * @returns 当前后端 scope 与当前调用者 subject；必须与应用声明的 `RxDBOptions.identity` 同口径
-   * @throws {@link RxDBError} 适配器不报告调用者身份（基类的默认行为）
+   * @returns 当前后端 scope 与当前调用者 subject；必须与应用声明的 `AiaoRxOptions.identity` 同口径
+   * @throws {@link AiaoRxError} 适配器不报告调用者身份（基类的默认行为）
    *
    * @remarks
-   * 声明了 `RxDBOptions.identity` 的实例，在每次与远端交换数据之前问它一次，对不上就停下。
+   * 声明了 `AiaoRxOptions.identity` 的实例，在每次与远端交换数据之前问它一次，对不上就停下。
    * 因此要回答**此刻**的调用者而不是连接时的：会话令牌可能在两次请求之间换了主人。实现应当只读本地已有的会话状态，
    * 不要为它单独发网络请求。
    *
    * 不是抽象方法：只有声明了身份的实例才会问它，不支持它的适配器照常使用；
    * 声明了身份却问到不支持的适配器时，抛错而不是当作通过——无法核对就等于没有这道防线。
    */
-  async callerIdentity(): Promise<RxDBIdentity> {
-    throw new RxDBError(
+  async callerIdentity(): Promise<AiaoRxIdentity> {
+    throw new AiaoRxError(
       `${this.constructor.name} does not report the caller identity (callerIdentity()), ` +
-        'so RxDBOptions.identity cannot be verified against this remote adapter.'
+        'so AiaoRxOptions.identity cannot be verified against this remote adapter.'
     );
   }
 
@@ -1024,15 +1024,15 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
    * @returns 调用者在每个作用域上的权限；没有任何权限时为空数组
    *
    * @remarks
-   * 实现了它，这个远端就是授权快照（`rxdb.grants`）的来源：有实体声明了作用域（`access`）时，远端连接时、
-   * 同步每一轮进门时与 `rxdb.grants.refresh()` 都问它一次（之前先核对调用者身份），应用不能再自己设入。
+   * 实现了它，这个远端就是授权快照（`rx.grants`）的来源：有实体声明了作用域（`access`）时，远端连接时、
+   * 同步每一轮进门时与 `rx.grants.refresh()` 都问它一次（之前先核对调用者身份），应用不能再自己设入。
    * 没有实体声明作用域时一次都不问，没部署对应服务端函数的旧服务端照常可用。
    *
    * 授权必须来自服务端按当前会话的裁决（Supabase 读 `rxdb_caller_grants()`），不能取自令牌里的声明：
    * 成员关系改了，下一次请求就该生效。读不到时抛错：服务端没部署对应函数这类配置错误让连接失败，
    * 连不上远端（离线）时核心沿用上次的快照。
    */
-  callerGrants?(): Promise<readonly RxDBGrant[]>;
+  callerGrants?(): Promise<readonly AiaoRxGrant[]>;
 
   /**
    * 从远程拉取变更记录
@@ -1089,7 +1089,7 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
    * @param branchId - 分支 ID（用于在远程变更记录中设置 branchId）
    * @param changes - 完整的原始变更记录（可选，用于保留完整的变更历史）
    * @param options - 可选项：先写空、再补写的外键（只发给声明了 {@link supportsDeferredForeignKeys} 的实现）
-   * @returns 创建的远程 RxDBChange 的最大 ID（用于更新 lastPullRemoteChangeId）
+   * @returns 创建的远程 AiaoRxChange 的最大 ID（用于更新 lastPullRemoteChangeId）
    *
    * @remarks
    * 提供 `changes` 时，实现必须以客户端 ID 和本地 change ID 作为幂等键。相同批次重试时不得重复执行
@@ -1098,7 +1098,7 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
   abstract mergeChanges(
     actions: SwitchVersionActions,
     branchId?: string,
-    changes?: IRxDBChange[],
+    changes?: IAiaoRxChange[],
     options?: RemoteMergeOptions
   ): Promise<RemoteMergeResult>;
 
@@ -1176,7 +1176,7 @@ export abstract class RxDBAdapterRemoteBase extends RxDBAdapterBase {
    * ```
    *
    * @remarks
-   * 与 {@link RxDBAdapter.fetchMetadata} 同契约：**恰好发射一次**（`ids` 分块查询要合并后再发，
+   * 与 {@link AiaoRxAdapter.fetchMetadata} 同契约：**恰好发射一次**（`ids` 分块查询要合并后再发，
    * 调用方同样用 `forkJoin`）并 `complete`；传输失败要抛能被 `isNetworkError` 判 `true` 的错误。
    */
   abstract findByIds<T>(entityName: string, ids: string[]): Observable<T[]>;
@@ -1202,19 +1202,19 @@ export interface RemoteBranchInfo {
 /**
  * 适配器基础配置
  */
-export type IRxDBAdapterOptions = object;
+export type IAiaoRxAdapterOptions = object;
 
 /**
- * 适配器工厂：`RxDB.adapter()` 登记的就是它，而不是已经建好的适配器实例
+ * 适配器工厂：`AiaoRx.adapter()` 登记的就是它，而不是已经建好的适配器实例
  *
  * @remarks
- * 登记工厂而非实例，是为了让适配器的构造推迟到 `RxDB.connect()`——建实例往往要打开文件、
+ * 登记工厂而非实例，是为了让适配器的构造推迟到 `AiaoRx.connect()`——建实例往往要打开文件、
  * 申请 OPFS 句柄、加载 WASM，这些都不该在模块求值期发生。
  *
  * 返回值允许同步也允许 `Promise`，于是需要 `await import()` 懒加载 WASM 的适配器
  * 和纯同步构造的适配器共用一条登记路径。
  */
-export type AdapterFactory = (rxDB: RxDB) => Promise<IRxDBAdapter> | IRxDBAdapter;
+export type AdapterFactory = (aiaoRx: AiaoRx) => Promise<IAiaoRxAdapter> | IAiaoRxAdapter;
 
 /**
  * 已注册适配器的类型注册表
@@ -1224,32 +1224,32 @@ export type AdapterFactory = (rxDB: RxDB) => Promise<IRxDBAdapter> | IRxDBAdapte
  * 与实现类合并进来（`rx-adapter-sqlite` / `-sqlite-wasm` / `-wa-sqlite` /
  * `-pglite` / `-sqliteai` 五个包都这么做）。
  *
- * 此前这里带着 `[name: string]: IRxDBAdapter` 索引签名，
- * 于是 `keyof RxDBAdapters` 恒为 `string`、`RxDBAdapters[K]` 恒为 `IRxDBAdapter` ——
+ * 此前这里带着 `[name: string]: IAiaoRxAdapter` 索引签名，
+ * 于是 `keyof AiaoRxAdapters` 恒为 `string`、`AiaoRxAdapters[K]` 恒为 `IAiaoRxAdapter` ——
  * 那五处 `declare module` **一个都没生效**，`getAdapter('sqlite')` 永远只能拿到基接口。
  * 索引签名已删除；「名字可以是任意字符串」这件事改由
- * {@link RxDBAdapterName} 和 `getAdapter` 的宽松重载承担。
+ * {@link AiaoRxAdapterName} 和 `getAdapter` 的宽松重载承担。
  *
  * @example
  * ```ts
  * declare module '@aiao/rx' {
- *   interface RxDBAdapters {
- *     sqlite: RxDBAdapterSqlite;
+ *   interface AiaoRxAdapters {
+ *     sqlite: AiaoRxAdapterSqlite;
  *   }
  * }
  * ```
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface, @typescript-eslint/no-empty-object-type -- 声明合并注册表，空是它的正确初始状态
-export interface RxDBAdapters {}
+export interface AiaoRxAdapters {}
 
 /**
  * 适配器名称
  *
  * @remarks
  * `(string & {})` 那一支让任意字符串都能传（未注册类型的适配器照样可用），
- * 同时保留 {@link RxDBAdapters} 已注册键的自动补全 —— 直接写 `string` 会把补全全吃掉。
+ * 同时保留 {@link AiaoRxAdapters} 已注册键的自动补全 —— 直接写 `string` 会把补全全吃掉。
  */
-export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
+export type AiaoRxAdapterName = keyof AiaoRxAdapters | (string & {});
 
 /**
  * 已注册门面仓储的类型注册表
@@ -1260,9 +1260,9 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
  * 插件包用 `declare module '@aiao/rx'` 把自己的门面合并进来，与核心那项同为一等公民
  * （`TreeRepository` 就来自 `@aiao/rx-plugin-tree`）。
  *
- * 与 {@link RxDBAdapters} 同一套模板，同一个禁忌：**绝不能加索引签名**。
- * 一旦加上，`keyof RxDBRepositories` 就塌成 `string`，所有 `declare module` 静默失效。
- * 「名字可以是任意字符串」这件事由 {@link RxDBRepositoryName} 的 `(string & {})` 那一支承担。
+ * 与 {@link AiaoRxAdapters} 同一套模板，同一个禁忌：**绝不能加索引签名**。
+ * 一旦加上，`keyof AiaoRxRepositories` 就塌成 `string`，所有 `declare module` 静默失效。
+ * 「名字可以是任意字符串」这件事由 {@link AiaoRxRepositoryName} 的 `(string & {})` 那一支承担。
  *
  * 值写成 `typeof X`（构造器类型）而非实例类型：三个门面的类型形参都无默认值，
  * 实例类型在这里写不出来，而注册表要的本来就是「哪个类」。
@@ -1270,13 +1270,13 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
  * @example
  * ```ts
  * declare module '@aiao/rx' {
- *   interface RxDBRepositories {
+ *   interface AiaoRxRepositories {
  *     GraphRepository: typeof GraphRepository;
  *   }
  * }
  * ```
  */
-export interface RxDBRepositories {
+export interface AiaoRxRepositories {
   Repository: typeof Repository;
 }
 
@@ -1285,9 +1285,9 @@ export interface RxDBRepositories {
  *
  * @remarks
  * `(string & {})` 那一支让未注册类型的门面名照样传得进 `@Entity({ repository })`，
- * 同时保留 {@link RxDBRepositories} 已注册键的自动补全。
+ * 同时保留 {@link AiaoRxRepositories} 已注册键的自动补全。
  *
- * 类型放宽**不代表**运行期放宽：名字没经 `RxDB.repository()` 登记过，
+ * 类型放宽**不代表**运行期放宽：名字没经 `AiaoRx.repository()` 登记过，
  * `EntityManager.init()` 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错。
  */
-export type RxDBRepositoryName = keyof RxDBRepositories | (string & {});
+export type AiaoRxRepositoryName = keyof AiaoRxRepositories | (string & {});

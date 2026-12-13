@@ -2,7 +2,7 @@
  * @fileoverview 写入前置条件的**形状**（US-333）：预期分支与记录基线。
  *
  * @remarks
- * 与 `RxDBBranchSwitchPreconditions` 同一个分工：字段的形状在核心，字段的含义在能力插件。
+ * 与 `AiaoRxBranchSwitchPreconditions` 同一个分工：字段的形状在核心，字段的含义在能力插件。
  * 核心只做两件事——把调用方给的前置条件连同这次要写的行交给
  * {@link WorkingTreeCaptureHook.assertWritePreconditions}，并保证那次调用落在业务写的**同一个事务**里、
  * 排在业务写之前。「预期分支对不对得上」要读工作树的激活行，「基线之后有没有被改过」要读业务表并按字段比，
@@ -11,7 +11,7 @@
  * 不带前置条件（`undefined`，或两个字段都没给）时写路径与没有本功能时逐字节一致：不开新事务、不发新读。
  */
 
-import type { EntityType, RxDBEntityId } from '../entity/entity.interface.js';
+import type { AiaoRxEntityId, EntityType } from '../entity/entity.interface.js';
 
 /**
  * 调用方预期写入落在的分支
@@ -75,7 +75,7 @@ export interface WorkingTreePreconditionedWrite {
   readonly entity: object;
 
   /** 实体主键 */
-  readonly id: RxDBEntityId;
+  readonly id: AiaoRxEntityId;
 
   /** 这次要写下去的字段 */
   readonly values: Readonly<Record<string, unknown>>;

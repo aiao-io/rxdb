@@ -6,7 +6,7 @@
  */
 
 import type { WorkingTreeWriteHost } from '@aiao/rx';
-import { RxDBReadOnlyError } from '@aiao/rx';
+import { AiaoRxReadOnlyError } from '@aiao/rx';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createReadOnlyCaptureHook } from '../../checkout/read-only-capture-hook.js';
@@ -30,7 +30,7 @@ describe('createReadOnlyCaptureHook', () => {
 
     await expect(
       hook.interceptMergeChanges(host, next, { deletes: new Map(), updates: new Map(), inserts: new Map() })
-    ).rejects.toBeInstanceOf(RxDBReadOnlyError);
+    ).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
     await expect(hook.interceptSwitchBranch(host, next, {} as never)).rejects.toThrow(/switchBranch/);
     expect(next).not.toHaveBeenCalled();
   });
@@ -71,7 +71,7 @@ describe('createReadOnlyCaptureHook', () => {
     const hook = createReadOnlyCaptureHook();
     const execute = vi.fn(async () => 'rows');
 
-    await expect(hook.gateRawWrite(sql, execute)).rejects.toBeInstanceOf(RxDBReadOnlyError);
+    await expect(hook.gateRawWrite(sql, execute)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
     expect(execute).not.toHaveBeenCalled();
   });
 

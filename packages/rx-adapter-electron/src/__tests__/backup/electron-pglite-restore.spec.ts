@@ -9,7 +9,7 @@
  *
  * 身份绑定（US-040）：校验在 host 的私有实例上执行，库里绑定了别的身份时同样在提交之前拒绝。
  */
-import { isRxDBBackupError, type RxDB, type RxDBIdentity } from '@aiao/rx';
+import { isAiaoRxBackupError, type AiaoRx, type AiaoRxIdentity } from '@aiao/rx';
 import { existsSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -20,7 +20,7 @@ import {
   backupErrorCode,
   chunkedSource,
   collectingSink,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   expectWritable,
   makeNote,
@@ -45,10 +45,10 @@ beforeAll(preparePgliteTemplate, 60_000);
 afterAll(removePgliteTemplate);
 
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   // 后起的 host 可能沿用先起的根目录：倒序关，删目录时上面不再有打开的运行时。
   for (const host of hosts.splice(0).reverse()) await host.stop();
 });
@@ -60,31 +60,31 @@ const start = (options?: BackupHostOptions): BackupHost => {
 };
 
 /** 在一台独立的 host 上播种并备份，随后连 host 带根目录一起删掉；给了身份时源库绑定到它。 */
-const backupSeeded = async (options: BackupHostOptions = {}, identity?: RxDBIdentity) => {
+const backupSeeded = async (options: BackupHostOptions = {}, identity?: AiaoRxIdentity) => {
   const host = start(options);
-  const source = createElectronBackupRxDB(
+  const source = createElectronBackupAiaoRx(
     uniqueDbName('electron-pg-src'),
     PLAIN_ENTITIES,
     { transport: host.transportFor(OWNER) },
     identity
   );
-  opened.push(source.rxdb);
+  opened.push(source.rx);
   const adapter = await source.connect();
   await seedNotes(source.entities);
   const out = collectingSink();
   const result = await adapter.backup(out.sink);
   const changes = await readChanges(adapter);
   const objects = await readObjects(adapter);
-  await source.rxdb.disconnectAll();
+  await source.rx.disconnectAll();
   await host.stop();
   return { bytes: out.bytes(), result, changes, objects, sourceRoot: host.root };
 };
 
 /** 目标 host 上一个尚未连接的实例；给了身份时它声明这个身份。 */
-const targetOn = (host: BackupHost, dbName = uniqueDbName('electron-pg-dst'), identity?: RxDBIdentity) => {
-  const target = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) }, identity);
-  opened.push(target.rxdb);
-  return { target, dataDirectoryName: dataDirectoryNameOf(target.rxdb) };
+const targetOn = (host: BackupHost, dbName = uniqueDbName('electron-pg-dst'), identity?: AiaoRxIdentity) => {
+  const target = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport: host.transportFor(OWNER) }, identity);
+  opened.push(target.rx);
+  return { target, dataDirectoryName: dataDirectoryNameOf(target.rx) };
 };
 
 describe('restoreElectronPGliteDatabase round-trip', { timeout: PGLITE_TEST_TIMEOUT }, () => {
@@ -117,7 +117,7 @@ describe('restoreElectronPGliteDatabase round-trip', { timeout: PGLITE_TEST_TIME
 
     // 退出应用再启动：关掉 host（数据目录留着），在同一根目录上起新 host，用新实例重新连接。
     const changesBeforeRestart = await readChanges(adapter);
-    await target.rxdb.disconnectAll();
+    await target.rx.disconnectAll();
     await host.close();
     const restarted = start({ root: host.root });
     const reopened = targetOn(restarted, dbName).target;
@@ -148,8 +148,8 @@ describe('restoreElectronPGliteDatabase round-trip', { timeout: PGLITE_TEST_TIME
 
     const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-    expect(isRxDBBackupError(error) && error.code).toBe('target_busy');
-    expect(isRxDBBackupError(error) && error.details).toEqual({ field: 'rxdb', actual: target.rxdb.config.dbName });
+    expect(isAiaoRxBackupError(error) && error.code).toBe('target_busy');
+    expect(isAiaoRxBackupError(error) && error.details).toEqual({ field: 'rxdb', actual: target.rx.config.dbName });
     expect(source.probe.pulledBytes).toBe(0);
     expect(source.probe.cancelled).toBe(true);
     // 已连接的实例不受影响。
@@ -181,8 +181,8 @@ describe('restoreElectronPGliteDatabase round-trip', { timeout: PGLITE_TEST_TIME
 });
 
 describe('restoreElectronPGliteDatabase identity binding (US-040)', { timeout: PGLITE_TEST_TIMEOUT }, () => {
-  const alice: RxDBIdentity = { scope: 'https://backup.test', subject: 'alice' };
-  const bob: RxDBIdentity = { scope: 'https://backup.test', subject: 'bob' };
+  const alice: AiaoRxIdentity = { scope: 'https://backup.test', subject: 'alice' };
+  const bob: AiaoRxIdentity = { scope: 'https://backup.test', subject: 'bob' };
 
   it('refuses an archive bound to another identity before committing; the target stays empty and opens as its own identity', async () => {
     const { bytes } = await backupSeeded({}, alice);
@@ -193,8 +193,8 @@ describe('restoreElectronPGliteDatabase identity binding (US-040)', { timeout: P
       (caught: unknown) => caught
     );
 
-    expect(isRxDBBackupError(error) && error.code).toBe('incompatible_archive');
-    expect(isRxDBBackupError(error) && error.details.field).toBe('identity');
+    expect(isAiaoRxBackupError(error) && error.code).toBe('incompatible_archive');
+    expect(isAiaoRxBackupError(error) && error.details.field).toBe('identity');
     expect(host.host.openRestoreCount).toBe(0);
     expect(await host.targetState(dataDirectoryName)).toEqual({ empty: true, marker: false });
     const adapter = await target.connect();

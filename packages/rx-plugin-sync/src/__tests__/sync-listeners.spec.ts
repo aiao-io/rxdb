@@ -1,4 +1,9 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  type AiaoRxEntityRemoteCreatedEventData,
+  AiaoRxMigration,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   ENTITY_REMOTE_CREATE_EVENT,
@@ -11,11 +16,6 @@ import {
   EntityRemoteUpdatedEvent,
   PropertyType,
   type ReachabilityMonitor,
-  RxDBBranch,
-  RxDBChange,
-  type RxDBEntityRemoteCreatedEventData,
-  RxDBMigration,
-  RxDBSync,
   type SyncOptions,
   SyncStateHub,
   SyncType,
@@ -35,7 +35,7 @@ import { detachedReachability } from './fixtures/reachability.js';
 // 出站队列随 US-025 阶段 D 搬进本包，于是替身也回到相对路径上 —— `vi.mock` 认的是
 // **被测模块写下的说明符**，而 `sync-listeners.ts` 现在写的就是 `./query-cache-outbox.js`。
 // 整模块替掉即可，本文件不用它的其余成员（阶段 D 之前它挂在包根上，替身得连同
-// `@Entity` / `RxDBChange` / `SyncStateHub` 一起透传，那份 passthrough 也随之作废）。
+// `@Entity` / `AiaoRxChange` / `SyncStateHub` 一起透传，那份 passthrough 也随之作废）。
 // 用函数声明而不是 const：`vi.hoisted` 的回调会被提升到 import 之前执行，那时 const 还没初始化，
 // 而函数声明在模块实例化阶段就已就位。
 function makeOutboxResult(namespace: string, entity: string): QueryCacheOutboxResult {
@@ -178,7 +178,7 @@ type SyncListenerHarness = {
 type RemoteEventCase = {
   eventName: string;
   label: string;
-  create: (entities: RxDBEntityRemoteCreatedEventData[]) => RemoteEntityEvent;
+  create: (entities: AiaoRxEntityRemoteCreatedEventData[]) => RemoteEntityEvent;
 };
 
 const REMOTE_EVENT_CASES: readonly RemoteEventCase[] = [
@@ -203,7 +203,7 @@ const createRemoteEntity = (
   type: 'INSERT' | 'UPDATE' | 'DELETE',
   id: string,
   branchId?: string
-): RxDBEntityRemoteCreatedEventData => ({
+): AiaoRxEntityRemoteCreatedEventData => ({
   type,
   namespace: 'app',
   entity: 'Todo',
@@ -265,7 +265,7 @@ const createHarness = (options: HarnessOptions = {}): SyncListenerHarness => {
     options.hasRemoteAdapter === false ?
       undefined
     : (options.sync ?? ({ remote: { adapter: 'remote' } } as SyncOptions));
-  const rxdb = {
+  const rx = {
     entitySync: createEntitySyncResolver(configSync),
     config: configSync === undefined ? { entities } : { entities, sync: configSync },
     connected$: connected$.asObservable(),
@@ -281,7 +281,7 @@ const createHarness = (options: HarnessOptions = {}): SyncListenerHarness => {
   // 历史侧只借一张窄接口（US-025 阶段 D 的 `SyncHistoryBridge`），远端事件链路上被用到的
   // 只有累加待拉数这一项，其余成员这条链一次都不碰 —— 补齐它们只会让替身看起来比契约还宽。
   const syncManager = {
-    rxdb,
+    rx,
     syncBranches,
     push,
     getCurrentBranch,
@@ -519,7 +519,7 @@ describe('setupSyncListeners 联网回推', () => {
   it('注入的系统实体不进 flush 名单', async () => {
     createHarness({
       connected: true,
-      entities: [CachedRecipe, RxDBBranch, RxDBChange, RxDBMigration, RxDBSync],
+      entities: [CachedRecipe, AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync],
       sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });
 
@@ -533,7 +533,7 @@ describe('setupSyncListeners 联网回推', () => {
   it('继承库级 sync 的业务实体仍然走 REST 重放', async () => {
     createHarness({
       connected: true,
-      entities: [InheritedTodo, RxDBBranch, RxDBChange, RxDBMigration, RxDBSync],
+      entities: [InheritedTodo, AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync],
       sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });
 

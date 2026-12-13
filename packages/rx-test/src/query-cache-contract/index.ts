@@ -14,7 +14,7 @@
  *   name: 'pglite',
  *   requiredQueryCacheColumns,
  *   assertQueryCacheRowContract,
- *   ErrorClass: RxDBQueryCacheRowContractError
+ *   ErrorClass: AiaoRxQueryCacheRowContractError
  * });
  * ```
  *

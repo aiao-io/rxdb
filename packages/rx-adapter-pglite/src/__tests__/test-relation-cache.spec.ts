@@ -1,13 +1,13 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 
 const delay = (ms = 50) => new Promise(resolve => setTimeout(resolve, ms));
 
 describe('PGlite relation query coverage', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   const createUserWithIdCard = async (
     name: string,
@@ -30,7 +30,7 @@ describe('PGlite relation query coverage', () => {
   };
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `relation-query-pglite-${Date.now()}`,
       context: { userId: 'relation-test-user' },
       entities: [...ENTITIES],
@@ -42,12 +42,12 @@ describe('PGlite relation query coverage', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('finds users by related IdCard code', async () => {

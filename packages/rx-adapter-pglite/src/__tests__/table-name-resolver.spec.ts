@@ -7,7 +7,7 @@
  * `CREATE OR REPLACE` 会把主表集那份（写死了 main 分支 id）静默盖掉。
  */
 
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBranch, Entity, EntityBase, getEntityMetadata, PropertyType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   getChangeTriggerFunctionName,
@@ -36,7 +36,7 @@ class Boundary extends EntityBase {
 }
 
 const todo = getEntityMetadata(Todo);
-const branch = getEntityMetadata(RxDBBranch);
+const branch = getEntityMetadata(AiaoRxBranch);
 const shadow = WorktreeTableSet.of('wt_a1', [Todo]);
 
 describe('PGlite 表名解析器：主表集与引入检出位之前逐字相同', () => {

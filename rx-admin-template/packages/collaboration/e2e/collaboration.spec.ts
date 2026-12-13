@@ -1419,10 +1419,10 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
 });
 
 /**
- * 记下页面打到这个 Supabase 项目上 RxDB 接口的请求（`/rest/v1/rpc/rxdb_*` 与 `/rest/v1/rxdb_*`，记成 `rpc/<函数>` 或表名），
- * 以及 Realtime 上 RxDB 变更频道（`rxdb:` 开头的主题）的订阅帧。协作自己的频道是 `collab:` 开头的，不算在内。
+ * 记下页面打到这个 Supabase 项目上 AiaoRx 接口的请求（`/rest/v1/rpc/rxdb_*` 与 `/rest/v1/rxdb_*`，记成 `rpc/<函数>` 或表名），
+ * 以及 Realtime 上 AiaoRx 变更频道（`rxdb:` 开头的主题）的订阅帧。协作自己的频道是 `collab:` 开头的，不算在内。
  */
-function rxdbTraffic(page: Page, fixture: Fixture) {
+function rxTraffic(page: Page, fixture: Fixture) {
   const origin = new URL(fixture.supabaseUrl).origin;
   const calls: string[] = [];
   const joins: string[] = [];
@@ -1455,7 +1455,7 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
   await enterWorkbench(page);
   const context = await browser.newContext({ baseURL });
   const member = await context.newPage();
-  const traffic = rxdbTraffic(member, fixture);
+  const traffic = rxTraffic(member, fixture);
   await login(member, fixture.reviewer);
   await accept(member, fixture, baseURL);
   await act(page, fixture, {
@@ -1478,7 +1478,7 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
     _readonly: undefined
   });
   await actionIcon(member, 'delete-action', row);
-  // AC#6：连接团队库只调授权函数：没有日志表自检、分区查询与直写入口，也不订阅 RxDB 的变更频道
+  // AC#6：连接团队库只调授权函数：没有日志表自检、分区查询与直写入口，也不订阅 AiaoRx 的变更频道
   const granted = traffic.calls();
   expect(granted.length).toBeGreaterThan(0);
   expect(new Set(granted)).toEqual(new Set(['rpc/rxdb_caller_grants']));

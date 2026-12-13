@@ -1,18 +1,18 @@
 /**
- * US-217 AC#1 / AC#2 / AC#14 / AC#15 / AC#17：备份 → 恢复 → 目标 RxDB 正常连接、读写。
+ * US-217 AC#1 / AC#2 / AC#14 / AC#15 / AC#17：备份 → 恢复 → 目标 AiaoRx 正常连接、读写。
  *
  * @remarks
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
  * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
-import { RX_BACKUP_FORMAT, RxDBIdentityMismatchError, type RxDBIdentity } from '@aiao/rx';
+import { AiaoRxIdentityMismatchError, RX_BACKUP_FORMAT, type AiaoRxIdentity } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteBackupEngineObjects, SqliteBackupHarness } from '../testing.js';
 import {
   chunkedSource,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   hasMemoryStorage,
   makeNote,
   memoryCaseTitle,
@@ -26,14 +26,14 @@ import {
   SEEDED_NOTES,
   seedNotes,
   uniqueDbName,
+  type BackupAiaoRx,
   type BackupAuthor,
   type BackupLocation,
-  type BackupRxDB,
   type ChangeRow
 } from './backup/sqlite-backup-fixture.js';
 
 /** FTS5 虚表里的全部行；虚表的影子表由引擎维护，恢复后能按词查回才算搜索对象可用。 */
-const readSearchHits = async (adapter: RxDBAdapterSqliteBase): Promise<unknown[][]> =>
+const readSearchHits = async (adapter: AiaoRxAdapterSqliteBase): Promise<unknown[][]> =>
   rowsOf(await adapter.query(`SELECT body FROM backup_fts WHERE backup_fts MATCH 'restorable' ORDER BY rowid`));
 
 /**
@@ -49,14 +49,14 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
   const kinds = harness.storageKinds;
   const scratch = scratchLocation(harness);
   describe(`${harness.adapterName} backup → restore round-trip`, () => {
-    const opened: BackupRxDB[] = [];
+    const opened: BackupAiaoRx[] = [];
 
     afterEach(async () => {
       await Promise.all(opened.splice(0).map(db => db.close()));
     });
 
-    const open = (prefix: string, location: BackupLocation, dbName = uniqueDbName(prefix)): BackupRxDB => {
-      const db = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, location);
+    const open = (prefix: string, location: BackupLocation, dbName = uniqueDbName(prefix)): BackupAiaoRx => {
+      const db = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, location);
       opened.push(db);
       return db;
     };
@@ -77,8 +77,8 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
 
     /** 恢复出来的库可以继续写：唯一约束、外键动作都还在，新变更接着原有历史记账。 */
     const expectWritable = async (
-      target: BackupRxDB,
-      adapter: RxDBAdapterSqliteBase,
+      target: BackupAiaoRx,
+      adapter: AiaoRxAdapterSqliteBase,
       before: ChangeRow[]
     ): Promise<void> => {
       const [Author] = target.entities as [typeof BackupAuthor];
@@ -248,12 +248,12 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
     });
 
     describe('identity binding (US-040)', () => {
-      const alice: RxDBIdentity = { scope: 'https://backup.test', subject: 'alice' };
-      const bob: RxDBIdentity = { scope: 'https://backup.test', subject: 'bob' };
+      const alice: AiaoRxIdentity = { scope: 'https://backup.test', subject: 'alice' };
+      const bob: AiaoRxIdentity = { scope: 'https://backup.test', subject: 'bob' };
 
       /** 以给定身份（不给即不声明身份）打开并播种一个源库，返回它的归档字节。 */
-      const backupAs = async (identity?: RxDBIdentity): Promise<Uint8Array> => {
-        const source = createBackupRxDB(
+      const backupAs = async (identity?: AiaoRxIdentity): Promise<Uint8Array> => {
+        const source = createBackupAiaoRx(
           harness,
           uniqueDbName('backup-identity-src'),
           PLAIN_ENTITIES,
@@ -269,9 +269,9 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
       };
 
       /** 以给定身份在一个新的持久化目标上恢复并连接。 */
-      const restoreAs = async (archive: Uint8Array, identity?: RxDBIdentity) => {
+      const restoreAs = async (archive: Uint8Array, identity?: AiaoRxIdentity) => {
         const dbName = uniqueDbName('backup-identity-dst');
-        const target = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent', identity);
+        const target = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent', identity);
         opened.push(target);
         await restoreInto(target, chunkedSource(archive).stream);
         return { target, dbName, adapter: await target.connect() };
@@ -286,9 +286,9 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
         const { target, dbName, adapter } = await restoreAs(await backupAs(), bob);
         expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
         await target.close();
-        const stranger = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent', alice);
+        const stranger = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent', alice);
         opened.push(stranger);
-        await expect(stranger.connect()).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+        await expect(stranger.connect()).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
       });
 
       it('restores a bound archive into a target that declares no identity', async () => {

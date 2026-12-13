@@ -1,5 +1,5 @@
-import type { HistoryScopeAPI, RxDBEntityId } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import type { AiaoRxEntityId, HistoryScopeAPI } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { computed, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { promoteChildrenAndRemove } from '../../../shared/promote-children';
@@ -23,12 +23,12 @@ const NO_DELETE_IMPACT: DeleteImpact = { childrenCount: 0, descendantsCount: 0 }
 export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   // Internal State
   protected autoExpandTimer: ReturnType<typeof setTimeout> | null = null;
-  protected autoExpandTargetId: RxDBEntityId | null = null;
+  protected autoExpandTargetId: AiaoRxEntityId | null = null;
 
   // State Signals
-  readonly expandedMenuIds = signal<Set<RxDBEntityId>>(new Set());
-  readonly editingMenuId = signal<RxDBEntityId | null>(null);
-  readonly selectedParentId = signal<RxDBEntityId | null>(null);
+  readonly expandedMenuIds = signal<Set<AiaoRxEntityId>>(new Set());
+  readonly editingMenuId = signal<AiaoRxEntityId | null>(null);
+  readonly selectedParentId = signal<AiaoRxEntityId | null>(null);
   readonly menuToDelete = signal<TreeMenuInstance<C> | null>(null);
   readonly pathConflictWarning = signal<PathConflict | null>(null);
   readonly searchKeyword = signal<string>('');
@@ -36,7 +36,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   // Computed Properties
   readonly matchedMenuIds = computed(() => {
     const keyword = this.searchKeyword();
-    if (!keyword) return new Set<RxDBEntityId>();
+    if (!keyword) return new Set<AiaoRxEntityId>();
     return this.searchService.filterTreeNodes(this.menuResource.value(), keyword);
   });
 
@@ -50,7 +50,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     if (expandedCount === 0) return false;
 
     const menus = this.menuResource.value();
-    const parentIds = new Set<RxDBEntityId>(menus.map(m => m.parentId).filter(id => id != null));
+    const parentIds = new Set<AiaoRxEntityId>(menus.map(m => m.parentId).filter(id => id != null));
     return expandedCount >= parentIds.size;
   });
 
@@ -65,7 +65,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     const nodes: TreeNode<TreeMenuInstance<C>>[] = [];
 
     // 构建映射表；数组即查询顺序（引擎的默认排序），组内不再自己排序
-    const childrenMap = new Map<RxDBEntityId | null, TreeMenuInstance<C>[]>();
+    const childrenMap = new Map<AiaoRxEntityId | null, TreeMenuInstance<C>[]>();
     menus.forEach(menu => {
       const parentId = menu.parentId ?? null;
       if (!childrenMap.has(parentId)) {
@@ -85,7 +85,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     const visibleIds = ancestorIds ? new Set([...matchedIds, ...ancestorIds]) : null;
 
     // 递归构建树节点
-    const buildNodes = (parentId: RxDBEntityId | null, level: number) => {
+    const buildNodes = (parentId: AiaoRxEntityId | null, level: number) => {
       const children = childrenMap.get(parentId) || [];
 
       children.forEach(menu => {
@@ -117,7 +117,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   });
 
   constructor(
-    protected rxdb: RxDB,
+    protected rx: AiaoRx,
     protected pathValidator: PathValidatorService,
     protected searchService: MenuSearchService,
     protected menuResource: { value: Signal<TreeMenuInstance<C>[]> },
@@ -136,7 +136,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
       this.expandedMenuIds.set(new Set());
     } else {
       const menus = this.menuResource.value();
-      const parentIds = new Set<RxDBEntityId>(menus.map(m => m.parentId).filter(id => id != null));
+      const parentIds = new Set<AiaoRxEntityId>(menus.map(m => m.parentId).filter(id => id != null));
       this.expandedMenuIds.set(parentIds);
     }
   }
@@ -153,7 +153,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     });
   }
 
-  selectParent(menuId: RxDBEntityId): void {
+  selectParent(menuId: AiaoRxEntityId): void {
     this.selectedParentId.set(menuId);
     this.expandedMenuIds.update(expanded => {
       const newExpanded = new Set(expanded);
@@ -216,7 +216,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     return true;
   }
 
-  startEdit(menuId: RxDBEntityId): void {
+  startEdit(menuId: AiaoRxEntityId): void {
     this.editingMenuId.set(menuId);
   }
 
@@ -264,7 +264,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
 
     // findDescendants 含节点自身
     const menusToRemove = await this.findSubtree(menu.id);
-    await this.rxdb.entityManager.removeMany(menusToRemove);
+    await this.rx.entityManager.removeMany(menusToRemove);
     this.closeDeleteDialog();
   }
 
@@ -280,7 +280,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
     if (!menu) return;
 
     const children = await this.findChildren(menu.id);
-    await promoteChildrenAndRemove(this.rxdb, menu, children);
+    await promoteChildrenAndRemove(this.rx, menu, children);
     this.closeDeleteDialog();
   }
 
@@ -301,12 +301,12 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   async add_many_menu(total: number) {
     // 一次 saveMany，节点不带 sortOrder：引擎按批内顺序把各 parentId 组追加到末尾
     const menus = generateBatchMenus(total, () => this.createEntity());
-    await this.rxdb.entityManager.saveMany<C>(menus);
+    await this.rx.entityManager.saveMany<C>(menus);
   }
 
   async deleteAllMenus() {
     const allMenus = this.menuResource.value();
-    await this.rxdb.entityManager.removeMany<C>(allMenus);
+    await this.rx.entityManager.removeMany<C>(allMenus);
   }
 
   // Helpers
@@ -328,7 +328,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   }
 
   /** 库里某节点的直接子节点（引擎默认排序，即手动顺序）。 */
-  private findChildren(parentId: RxDBEntityId): Promise<TreeMenuInstance<C>[]> {
+  private findChildren(parentId: AiaoRxEntityId): Promise<TreeMenuInstance<C>[]> {
     return firstValueFrom(
       this.entityClass.findAll({
         where: { combinator: 'and', rules: [{ field: 'parentId', operator: '=', value: parentId }] }
@@ -337,7 +337,7 @@ export class TreeMenuStore<C extends TreeMenuEntityConstructor> {
   }
 
   /** 库里某节点的子树：节点自身加全部后代。 */
-  private findSubtree(entityId: RxDBEntityId): Promise<TreeMenuInstance<C>[]> {
+  private findSubtree(entityId: AiaoRxEntityId): Promise<TreeMenuInstance<C>[]> {
     return firstValueFrom(this.entityClass.findDescendants({ entityId }));
   }
 }
@@ -353,18 +353,18 @@ export class TreeMenuDragDropStore<C extends TreeMenuEntityConstructor> extends 
   readonly highlightedMenuIds = computed(() => {
     const state = this.dragDropState();
     if (state.targetItemId === null || !state.isValidTarget || state.dropMode !== 'into') {
-      return new Set<RxDBEntityId>();
+      return new Set<AiaoRxEntityId>();
     }
 
     const allMenus = this.menuResource.value();
     const targetMenu = allMenus.find(m => m.id === state.targetItemId);
-    if (!targetMenu) return new Set<RxDBEntityId>();
+    if (!targetMenu) return new Set<AiaoRxEntityId>();
 
     return collectDescendants(targetMenu.id, allMenus);
   });
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     pathValidator: PathValidatorService,
     searchService: MenuSearchService,
     protected dragDropService: MenuDragDropService,
@@ -372,12 +372,12 @@ export class TreeMenuDragDropStore<C extends TreeMenuEntityConstructor> extends 
     entityClass: C,
     history: HistoryScopeAPI
   ) {
-    super(rxdb, pathValidator, searchService, menuResource, entityClass, history);
+    super(rx, pathValidator, searchService, menuResource, entityClass, history);
   }
 
   // Drag & Drop Logic
 
-  onDragStart(menuId: RxDBEntityId): void {
+  onDragStart(menuId: AiaoRxEntityId): void {
     this.dragDropState.update(state => ({
       ...state,
       draggedItemId: menuId,
@@ -469,7 +469,7 @@ export class TreeMenuDragDropStore<C extends TreeMenuEntityConstructor> extends 
     if (decision.kind !== 'reorder') return;
 
     const dropLogic = async (): Promise<void> => {
-      await reorderTreeNode(this.rxdb, this.entityClass, draggedMenu.id, decision.target);
+      await reorderTreeNode(this.rx, this.entityClass, draggedMenu.id, decision.target);
     };
     const startTransition: ViewTransitionStarter | undefined =
       'startViewTransition' in document ? update => document.startViewTransition(update) : undefined;
@@ -485,7 +485,7 @@ export class TreeMenuDragDropStore<C extends TreeMenuEntityConstructor> extends 
   }
 
   /** 拖进节点成功后展开目标；懒加载页覆盖它，同时订阅目标的子节点。 */
-  protected expandDropTarget(targetId: RxDBEntityId): void {
+  protected expandDropTarget(targetId: AiaoRxEntityId): void {
     this.expandedMenuIds.update(ids => new Set(ids).add(targetId));
   }
 

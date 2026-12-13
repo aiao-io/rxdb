@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDBSync 实体定义
+ * @fileoverview AiaoRxSync 实体定义
  * 用于追踪每个 repository 在每个分支上的同步状态
  */
 
@@ -15,8 +15,8 @@ import {
   FindOneOrFailOptions,
   FindOptions
 } from '../repository/query-options.interface.js';
-import { RxDBBranch } from './branch.js';
-import { RxDBSyncOrderByField, RxDBSyncRuleGroup } from './types.js';
+import { AiaoRxBranch } from './branch.js';
+import { AiaoRxSyncOrderByField, AiaoRxSyncRuleGroup } from './types.js';
 
 /**
  * Repository 同步元数据表
@@ -123,7 +123,7 @@ import { RxDBSyncOrderByField, RxDBSyncRuleGroup } from './types.js';
     }
   ]
 })
-export class RxDBSync {
+export class AiaoRxSync {
   /**
    * 主键ID
    * 格式: {namespace}:{entity}:{branchId}
@@ -180,7 +180,7 @@ export class RxDBSync {
   lastPullRemoteChangeId!: number | null;
 
   /**
-   * 本行游标所属的远端身份（`RxDBAdapterRemoteBase.backendId()` 的返回值）
+   * 本行游标所属的远端身份（`AiaoRxAdapterRemoteBase.backendId()` 的返回值）
    *
    * @remarks
    * 远端 change id 只在同一个远端库里单调：远端重建后 id 从头计数，旧游标会越过新库的全部 id，
@@ -207,35 +207,35 @@ export class RxDBSync {
   /**
    * 关联分支
    */
-  branch?: RxDBBranch;
+  branch?: AiaoRxBranch;
 
   // 静态方法（由 EntityManager 自动注入）
   declare static find: (
-    options: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>
-  ) => Observable<RxDBSync[]>;
+    options: FindOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>
+  ) => Observable<AiaoRxSync[]>;
 
   declare static findAll: (
-    options: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>
-  ) => Observable<RxDBSync[]>;
+    options: FindAllOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>
+  ) => Observable<AiaoRxSync[]>;
 
   declare static findOne: (
-    options: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>
-  ) => Observable<RxDBSync | null>;
+    options: FindOneOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>
+  ) => Observable<AiaoRxSync | null>;
 
   declare static findOneOrFail: (
-    options: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>
-  ) => Observable<RxDBSync>;
+    options: FindOneOrFailOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>
+  ) => Observable<AiaoRxSync>;
 
   declare static findByCursor: (
-    options: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>
-  ) => Observable<RxDBSync[]>;
+    options: FindByCursorOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup, AiaoRxSyncOrderByField>
+  ) => Observable<AiaoRxSync[]>;
 
-  declare static count: (options: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>) => Observable<number>;
+  declare static count: (options: CountOptions<typeof AiaoRxSync, AiaoRxSyncRuleGroup>) => Observable<number>;
 
   /**
    * 删除
    */
-  declare remove: () => Promise<RxDBSync>;
+  declare remove: () => Promise<AiaoRxSync>;
   /**
    * 重置数据
    */
@@ -243,5 +243,5 @@ export class RxDBSync {
   /**
    * 保存
    */
-  declare save: () => Promise<RxDBSync>;
+  declare save: () => Promise<AiaoRxSync>;
 }

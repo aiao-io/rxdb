@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB Graph 插件
+ * @fileoverview AiaoRx Graph 插件
  * 图数据库插件，提供图结构数据存储和查询能力
  *
  * 主要功能：

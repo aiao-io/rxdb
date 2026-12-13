@@ -6,13 +6,13 @@
  *
  * 需要运行: docker/start.sh 启动本地 Supabase
  */
-import { Entity, EntityBase, PropertyType, RxDB, RxDBSync, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxSync, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { cleanupSqliteAdapter, createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -39,9 +39,9 @@ class TodoSync extends EntityBase {
 }
 
 describe('Repository-Level Sync Integration', () => {
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
-  let localAdapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
+  let localAdapter: AiaoRxAdapterWaSqlite;
 
   /**
    * 清理远程测试数据
@@ -68,7 +68,7 @@ describe('Repository-Level Sync Integration', () => {
 
   /**
    * 模拟"另一个客户端"创建远程数据
-   * 直接插入 Todo 和对应的 RxDBChange 记录
+   * 直接插入 Todo 和对应的 AiaoRxChange 记录
    */
   async function createRemoteTodo(title: string, completed = false) {
     const id = crypto.randomUUID();
@@ -106,7 +106,7 @@ describe('Repository-Level Sync Integration', () => {
   }
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `repo-sync-test-${Date.now()}`,
       context: { userId: '00000000-0000-0000-0000-000000000001' },
       entities: [TodoSync],
@@ -117,10 +117,10 @@ describe('Repository-Level Sync Integration', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -128,10 +128,10 @@ describe('Repository-Level Sync Integration', () => {
         })
     );
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
@@ -140,15 +140,15 @@ describe('Repository-Level Sync Integration', () => {
     // `@aiao/rx-plugin-sync`，而 `pushableCount$` 这类历史侧状态仍归
     // `@aiao/rx-plugin-history`。同步插件 `inject: ['plugin:history']`，两个都得装。
     // 必须早于 `connect()` —— `connect()` 内部才调 `init()`，插件在那一刻装上。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
     // 连接本地 SQLite（会自动创建所有表）
-    await rxdb.connect('wa-sqlite');
+    await rx.connect('wa-sqlite');
 
     // 获取适配器实例
-    localAdapter = (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite;
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    localAdapter = (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
 
     // 清理旧数据
     await cleanupRemoteData();
@@ -167,7 +167,7 @@ describe('Repository-Level Sync Integration', () => {
   afterAll(async () => {
     await cleanupRemoteData();
     await cleanupLocalData();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   describe('pullRepository()', () => {
@@ -180,7 +180,7 @@ describe('Repository-Level Sync Integration', () => {
       const remoteTodo = await createRemoteTodo('Remote Todo for Pull Test', false);
 
       // 2. 当前客户端调用 pullRepository
-      const result = await rxdb.syncManager.pullRepository('public', 'Todo');
+      const result = await rx.syncManager.pullRepository('public', 'Todo');
 
       // 3. 验证结果
       expect(result.repository.namespace).toBe('public');
@@ -199,7 +199,7 @@ describe('Repository-Level Sync Integration', () => {
       // 确保远程没有数据
       await cleanupRemoteData();
 
-      const result = await rxdb.syncManager.pullRepository('public', 'Todo');
+      const result = await rx.syncManager.pullRepository('public', 'Todo');
 
       expect(result.pulled).toBe(0);
       expect(result.applied).toBe(0);
@@ -217,7 +217,7 @@ describe('Repository-Level Sync Integration', () => {
       }
 
       // 只拉取 2 条
-      const result = await rxdb.syncManager.pullRepository('public', 'Todo', {
+      const result = await rx.syncManager.pullRepository('public', 'Todo', {
         limit: 2
       });
 
@@ -238,7 +238,7 @@ describe('Repository-Level Sync Integration', () => {
       await localTodo.save();
 
       // 2. 调用 pushRepository
-      const result = await rxdb.syncManager.pushRepository('public', 'Todo');
+      const result = await rx.syncManager.pushRepository('public', 'Todo');
 
       // 3. 验证结果
       expect(result.repository.namespace).toBe('public');
@@ -257,7 +257,7 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 确保没有待推送的变更
-      const result = await rxdb.syncManager.pushRepository('public', 'Todo');
+      const result = await rx.syncManager.pushRepository('public', 'Todo');
 
       expect(result.pushed).toBe(0);
       expect(result.failed).toBe(0);
@@ -278,7 +278,7 @@ describe('Repository-Level Sync Integration', () => {
       await todo.remove();
 
       // 推送
-      const result = await rxdb.syncManager.pushRepository('public', 'Todo');
+      const result = await rx.syncManager.pushRepository('public', 'Todo');
 
       // 应该没有推送（因为变更被压缩了）
       expect(result.originalCount).toBeGreaterThan(0); // 有原始变更
@@ -302,7 +302,7 @@ describe('Repository-Level Sync Integration', () => {
       await localTodo.save();
 
       // 3. 同步
-      const result = await rxdb.syncManager.syncRepository('public', 'Todo');
+      const result = await rx.syncManager.syncRepository('public', 'Todo');
 
       // 4. 验证 pull 结果
       expect(result.pullResult.pulled).toBeGreaterThan(0);
@@ -335,13 +335,13 @@ describe('Repository-Level Sync Integration', () => {
         operations.push(event.direction); // 'sync', 'pull' 或 'push'
       };
 
-      rxdb.addEventListener('REPOSITORY_SYNC_BEGIN', syncListener);
+      rx.addEventListener('REPOSITORY_SYNC_BEGIN', syncListener);
 
       // 执行同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       // 清理监听器
-      rxdb.removeEventListener('REPOSITORY_SYNC_BEGIN', syncListener);
+      rx.removeEventListener('REPOSITORY_SYNC_BEGIN', syncListener);
 
       // 验证执行顺序：应该是 ['sync', 'pull', 'push']
       expect(operations.length).toBeGreaterThanOrEqual(3);
@@ -357,15 +357,15 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 先拉取一次，建立 checkpoint
-      await rxdb.syncManager.pullRepository('public', 'Todo');
+      await rx.syncManager.pullRepository('public', 'Todo');
 
-      // 在远程创建新数据（使用辅助函数同时创建 Todo 和 RxDBChange）
+      // 在远程创建新数据（使用辅助函数同时创建 Todo 和 AiaoRxChange）
       await createRemoteTodo('New Todo 1', false);
       await createRemoteTodo('New Todo 2', false);
       await createRemoteTodo('New Todo 3', false);
 
       // 检查更新
-      const result = await rxdb.syncManager.checkRepositoryUpdates('public', 'Todo');
+      const result = await rx.syncManager.checkRepositoryUpdates('public', 'Todo');
 
       expect(result.repository.namespace).toBe('public');
       expect(result.repository.entity).toBe('Todo');
@@ -380,10 +380,10 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 执行一次同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       // 查询状态
-      const status = await rxdb.syncManager.getRepositorySyncStatus('public', 'Todo');
+      const status = await rx.syncManager.getRepositorySyncStatus('public', 'Todo');
 
       expect(status.repository.namespace).toBe('public');
       expect(status.repository.entity).toBe('Todo');
@@ -397,7 +397,7 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 先同步一次
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       // 本地创建新数据
       const newTodo = new TodoSync();
@@ -409,7 +409,7 @@ describe('Repository-Level Sync Integration', () => {
       await createRemoteTodo('New Remote Todo', false);
 
       // 查询状态
-      const status = await rxdb.syncManager.getRepositorySyncStatus('public', 'Todo');
+      const status = await rx.syncManager.getRepositorySyncStatus('public', 'Todo');
 
       expect(status.pushableCount).toBeGreaterThan(0); // 有本地未推送的变更
       expect(status.pullableCount).toBeGreaterThan(0); // 有远程未拉取的变更
@@ -422,10 +422,10 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 执行同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       // 查询所有状态
-      const statuses = await rxdb.syncManager.getAllRepositorySyncStatus();
+      const statuses = await rx.syncManager.getAllRepositorySyncStatus();
 
       expect(Array.isArray(statuses)).toBe(true);
       expect(statuses.length).toBeGreaterThan(0);
@@ -439,9 +439,9 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupRemoteData();
       await cleanupLocalData();
 
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
-      const statuses = await rxdb.syncManager.getAllRepositorySyncStatus({
+      const statuses = await rx.syncManager.getAllRepositorySyncStatus({
         syncType: ['full']
       });
 
@@ -455,13 +455,13 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupLocalData();
 
       // 执行同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
-      // 查询本地 RxDBSync 表
-      const branch = await rxdb.versionManager.getCurrentBranch();
+      // 查询本地 AiaoRxSync 表
+      const branch = await rx.versionManager.getCurrentBranch();
       const repoSyncId = `public:Todo:${branch.id}`;
 
-      const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+      const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
       const syncRecords = await repoSyncRepo.find({
         where: {
           combinator: 'and',
@@ -482,12 +482,12 @@ describe('Repository-Level Sync Integration', () => {
       await cleanupRemoteData();
       await cleanupLocalData();
 
-      const branch = await rxdb.versionManager.getCurrentBranch();
+      const branch = await rx.versionManager.getCurrentBranch();
       const repoSyncId = `public:Todo:${branch.id}`;
-      const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+      const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
 
       // 第一次同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       const firstSyncResults = await repoSyncRepo.find({
         where: {
@@ -504,7 +504,7 @@ describe('Repository-Level Sync Integration', () => {
       await new Promise(resolve => setTimeout(resolve, 100));
 
       // 第二次同步
-      await rxdb.syncManager.syncRepository('public', 'Todo');
+      await rx.syncManager.syncRepository('public', 'Todo');
 
       const secondSyncResults = await repoSyncRepo.find({
         where: {
@@ -529,7 +529,7 @@ describe('Repository-Level Sync Integration', () => {
   describe('错误处理', () => {
     it('pullRepository 应该在远程连接失败时抛出错误', async () => {
       // 尝试从不存在的 namespace 拉取数据应该抛出错误
-      await expect(rxdb.syncManager.pullRepository('nonexistent', 'Todo')).rejects.toThrow();
+      await expect(rx.syncManager.pullRepository('nonexistent', 'Todo')).rejects.toThrow();
     });
   });
 });

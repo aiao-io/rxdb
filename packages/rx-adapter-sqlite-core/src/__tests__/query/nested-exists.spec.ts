@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
   WorktreeTableSet,
   type EntityMetadata,
@@ -15,8 +15,8 @@ import {
 } from '@aiao/rx';
 import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import { find_sql, generate_entity_find_descendants_sql, get_table_name_by_metadata } from '../../index.js';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
 import { createRealSqliteDatabase, type RealSqliteDatabase } from '../fixtures/real-sqlite.js';
 
 @Entity({
@@ -107,7 +107,7 @@ class NeGroup extends EntityBase {}
 })
 class NeMenu extends TreeAdjacencyListEntityBase {}
 
-class NestedExistsTestAdapter extends RxDBAdapterSqliteBase {
+class NestedExistsTestAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-nested-exists-test';
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -116,13 +116,13 @@ class NestedExistsTestAdapter extends RxDBAdapterSqliteBase {
 }
 
 const ENTITIES = [NeAuthor, NeProfile, NePost, NeComment, NeTag, NeGroup, NeMenu];
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'sqlite-core-nested-exists',
   entities: ENTITIES,
   sync: { local: { adapter: 'noop' }, type: SyncType.None }
 });
-rxdb.schemaManager.init();
-const adapter = new NestedExistsTestAdapter(rxdb);
+rx.schemaManager.init();
+const adapter = new NestedExistsTestAdapter(rx);
 
 const tableOf = (metadata: EntityMetadata): string => get_table_name_by_metadata(metadata, WorktreeTableSet.MAIN);
 
@@ -170,7 +170,7 @@ const rules = (...items: unknown[]): RuleGroup => ({ combinator: 'and', rules: i
 
 beforeAll(async () => {
   db = await createRealSqliteDatabase();
-  const metadataList = [...ENTITIES, ...rxdb.schemaManager.generatedEntities].map(type => getEntityMetadata(type));
+  const metadataList = [...ENTITIES, ...rx.schemaManager.generatedEntities].map(type => getEntityMetadata(type));
   for (const metadata of metadataList) {
     db.exec(
       `CREATE TABLE "${tableOf(metadata)}" (${columnsOf(metadata)

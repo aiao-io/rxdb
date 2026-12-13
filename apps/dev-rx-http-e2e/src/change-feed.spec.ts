@@ -60,8 +60,8 @@ const RECOVER_TIMEOUT_MS = 10_000;
  * @remarks
  * 只有一个：`Recipe`（`setup_rx_http.ts` 的 `entities: [Recipe]`）。
  *
- * 这个数字**不等于** `rxdb.config.entities.length`：`SchemaManager.init()` 还会往里补四张
- * 系统表（`RxDBBranch` / `RxDBChange` / `RxDBMigration` / `RxDBSync`）。它们不带自己的
+ * 这个数字**不等于** `rx.config.entities.length`：`SchemaManager.init()` 还会往里补四张
+ * 系统表（`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxMigration` / `AiaoRxSync`）。它们不带自己的
  * `sync`，因此跟随库级配置——而 QueryCache 强制库级两端都配，`remote.adapter` 于是
  * 也是 `http`。适配器若只按「远端适配器名对得上」来挑订阅实体，这四张簿记表会一起被订上，
  * 接通一次就变成五轮全量失效、五次 `/metadata`，其中四次问的是后端压根没有的表。

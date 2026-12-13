@@ -1,4 +1,4 @@
-import { executeOo1Helper, type Oo1Database, RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError, executeOo1Helper, type Oo1Database } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it, vi } from 'vitest';
 
 const CLIENT = 'sqlite';
@@ -25,7 +25,7 @@ describe('executeOo1Helper (sqlite)', () => {
     return { db, statement, finalizeSpy };
   }
 
-  it('prepare 失败时应该包装成 RxDBAdapterSqliteError', () => {
+  it('prepare 失败时应该包装成 AiaoRxAdapterSqliteError', () => {
     const db = {
       prepare: vi.fn(() => {
         throw new Error('prepare failed');
@@ -35,11 +35,11 @@ describe('executeOo1Helper (sqlite)', () => {
       close: vi.fn(),
       createFunction: vi.fn().mockReturnThis()
     } as unknown as Oo1Database;
-    expect(() => executeHelper(db, 'SELECT 1')).toThrow(RxDBAdapterSqliteError);
+    expect(() => executeHelper(db, 'SELECT 1')).toThrow(AiaoRxAdapterSqliteError);
     expect(() => executeHelper(db, 'SELECT 1')).toThrow('prepare() failed');
   });
 
-  it('exec 失败时应该包装成 RxDBAdapterSqliteError', () => {
+  it('exec 失败时应该包装成 AiaoRxAdapterSqliteError', () => {
     const db = {
       prepare: vi.fn(),
       exec: vi.fn(() => {
@@ -49,7 +49,7 @@ describe('executeOo1Helper (sqlite)', () => {
       close: vi.fn(),
       createFunction: vi.fn().mockReturnThis()
     } as unknown as Oo1Database;
-    expect(() => executeHelper(db, 'INSERT INTO users VALUES (?)', ['Alice'])).toThrow(RxDBAdapterSqliteError);
+    expect(() => executeHelper(db, 'INSERT INTO users VALUES (?)', ['Alice'])).toThrow(AiaoRxAdapterSqliteError);
     expect(() => executeHelper(db, 'INSERT INTO users VALUES (?)', ['Alice'])).toThrow('execute() failed');
   });
 
@@ -58,7 +58,7 @@ describe('executeOo1Helper (sqlite)', () => {
     statement.bind.mockImplementation(() => {
       throw new Error('bind failed');
     });
-    expect(() => executeHelper(db, 'SELECT id FROM users WHERE id = ?', [1])).toThrow(RxDBAdapterSqliteError);
+    expect(() => executeHelper(db, 'SELECT id FROM users WHERE id = ?', [1])).toThrow(AiaoRxAdapterSqliteError);
     expect(finalizeSpy).toHaveBeenCalledTimes(1);
   });
 });

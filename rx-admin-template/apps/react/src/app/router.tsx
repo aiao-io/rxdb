@@ -59,7 +59,7 @@ export const routes: RouteObject[] = [
         children: [
           // 站点根落到概览（ADMIN-US-247 AC#10）；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
           { index: true, Component: WorkbenchIndex },
-          // 实体页（ADMIN-US-238）：库来自工作台布局的 RxDBProvider（工作台库）
+          // 实体页（ADMIN-US-238）：库来自工作台布局的 AiaoRxProvider（工作台库）
           entityRoutes(),
           ...deliveredSpaceRoutes
             .filter(route => route.section !== 'entities')

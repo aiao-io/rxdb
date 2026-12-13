@@ -10,12 +10,12 @@
  * 后者会把某一种具体的分页实现锁成契约。
  */
 
-import { type RuleGroup, RxDB, SyncType, type UUID } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType, type RuleGroup, type UUID } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 
@@ -31,7 +31,7 @@ const INSERT_CHUNK = 400;
 const LONG_RUNNING_MS = 120_000;
 
 describe('SUPA-004 / SUPA-005 — 超过 PostgREST max-rows 的结果集', () => {
-  let adapter: RxDBAdapterSupabase;
+  let adapter: AiaoRxAdapterSupabase;
   let treeRepository: SupabaseTreeRepository<typeof MenuLarge>;
   /** MenuLarge 的 `idType` 是 `UUID`，直接喂给 `entityId` */
   let rootId: UUID;
@@ -39,19 +39,19 @@ describe('SUPA-004 / SUPA-005 — 超过 PostgREST max-rows 的结果集', () =>
   const titlePrefix = `wide-${Date.now()}`;
 
   beforeAll(async () => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `pagination-truncation-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [MenuLarge],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.init();
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.init();
 
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
     treeRepository = adapter.getRepository(MenuLarge) as SupabaseTreeRepository<typeof MenuLarge>;
 

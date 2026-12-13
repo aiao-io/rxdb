@@ -10,7 +10,7 @@ const mockState = vi.hoisted(() => ({
 
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {
     [key: string]: unknown;
@@ -53,7 +53,7 @@ vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => mockState.indexes })
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DesignIndexService } from '../../services/design-index.service';
 
 describe('DesignIndexService', () => {
@@ -66,7 +66,7 @@ describe('DesignIndexService', () => {
     TestBed.configureTestingModule({
       providers: [
         DesignIndexService,
-        { provide: RxDB, useValue: { entityManager: { mutations: mockState.mutationsSpy } } }
+        { provide: AiaoRx, useValue: { entityManager: { mutations: mockState.mutationsSpy } } }
       ]
     });
 

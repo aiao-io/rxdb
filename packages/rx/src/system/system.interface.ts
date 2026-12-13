@@ -1,13 +1,13 @@
-import { RxDBEntityId, UUID } from '../entity/entity.interface.js';
+import { AiaoRxEntityId, UUID } from '../entity/entity.interface.js';
 
 /**
  * 远程更改数据接口
  */
-export interface IRxDBChange {
+export interface IAiaoRxChange {
   id: number;
   namespace: string;
   entity: string;
-  entityId: RxDBEntityId;
+  entityId: AiaoRxEntityId;
   branchId?: string;
   type: 'INSERT' | 'UPDATE' | 'DELETE';
   patch?: Record<string, unknown> | null;
@@ -24,6 +24,6 @@ export interface IRxDBChange {
 /**
  * 远程更改数据接口
  */
-export interface RemoteChange extends IRxDBChange {
+export interface RemoteChange extends IAiaoRxChange {
   id: number;
 }

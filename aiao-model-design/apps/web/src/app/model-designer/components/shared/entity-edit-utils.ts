@@ -37,7 +37,7 @@ export function buildInheritedRelations(extendsBase: Signal<string>) {
 /**
  * Shallow-clone an entity preserving prototype chain.
  * Guarantees a new reference so Angular input signals detect changes
- * even when RxDB mutates the original object in-place (e.g. undo/redo).
+ * even when AiaoRx mutates the original object in-place (e.g. undo/redo).
  *
  * **Warning**: This is a shallow clone only — nested objects/arrays are shared
  * by reference. Do not use on entities with mutable nested properties.

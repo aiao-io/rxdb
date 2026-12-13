@@ -1,6 +1,6 @@
 import { type IRepository, type SwitchVersionActions, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase, SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SqliteResult } from '../../sqlite-core.interface.js';
 import { SqliteTransactionExecutor } from '../../transaction/SqliteTransactionExecutor.js';
 import { Todo } from '../fixtures/Todo.js';
@@ -24,7 +24,7 @@ const createAdapterFake = () => {
       return this;
     }),
     marker: 'plain-value'
-  } as unknown as RxDBAdapterSqliteBase;
+  } as unknown as AiaoRxAdapterSqliteBase;
   return { adapter, repository };
 };
 

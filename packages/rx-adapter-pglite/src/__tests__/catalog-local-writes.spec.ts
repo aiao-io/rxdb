@@ -8,19 +8,19 @@
  *
  * 商品声明了按租户的成员写权限（US-234 阶段 B）：脚本化远端不报告授权，快照由应用设入本租户的 `edit`。
  */
-import { type RemoteChange, RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, type RemoteChange, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { newScript, type RemoteScript, SCRIPTED_REMOTE_ADAPTER, ScriptedRemote } from './scripted-remote-fixture.js';
 
 const TENANT = 'xinghe';
 const REMOTE_AT = '2026-11-20T08:00:00.000Z';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
@@ -28,8 +28,8 @@ afterEach(async () => {
 });
 
 /** 商品按 `SyncType.Filter` 同步：本租户的商品全部同步（远端替身不求值条件） */
-const createDatabase = async (script: RemoteScript): Promise<RxDB> => {
-  const database = new RxDB({
+const createDatabase = async (script: RemoteScript): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName: `catalog-local-writes-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     context: { userId: 'us034-alice' },
     entities: [CatalogItem],
@@ -48,10 +48,10 @@ const createDatabase = async (script: RemoteScript): Promise<RxDB> => {
       }
     ]
   });
-  database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+  database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
   database.adapter(SCRIPTED_REMOTE_ADAPTER, async db => new ScriptedRemote(db, script));
-  database.use(rxDBPluginSync);
-  database.use(rxDBPluginHistory);
+  database.use(aiaoRxPluginSync);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('pglite');
   await database.connect(SCRIPTED_REMOTE_ADAPTER);
@@ -100,21 +100,21 @@ const remoteItem = (id: number, entityId: string, fields: Partial<CatalogItem>):
   updatedAt: new Date(REMOTE_AT)
 });
 
-const localItems = async (database: RxDB): Promise<CatalogItem[]> => {
+const localItems = async (database: AiaoRx): Promise<CatalogItem[]> => {
   const adapter = await database.getAdapter('pglite');
   return adapter.getRepository(CatalogItem).find({ where: { combinator: 'and', rules: [] } });
 };
 
-const localItem = async (database: RxDB, id: string): Promise<CatalogItem | undefined> =>
+const localItem = async (database: AiaoRx, id: string): Promise<CatalogItem | undefined> =>
   (await localItems(database)).find(item => item.id === id);
 
-const catalogChanges = async (database: RxDB): Promise<RxDBChange[]> => {
+const catalogChanges = async (database: AiaoRx): Promise<AiaoRxChange[]> => {
   const adapter = await database.getAdapter('pglite');
-  const changes = await adapter.getRepository(RxDBChange).find({ where: { combinator: 'and', rules: [] } });
+  const changes = await adapter.getRepository(AiaoRxChange).find({ where: { combinator: 'and', rules: [] } });
   return changes.filter(change => change.entity === 'CatalogItem').sort((left, right) => left.id - right.id);
 };
 
-const pushableCount = async (database: RxDB): Promise<number> =>
+const pushableCount = async (database: AiaoRx): Promise<number> =>
   (await database.syncManager.getRepositorySyncStatus('public', 'CatalogItem')).pushableCount;
 
 /** 订阅一条计数流，返回它最新的值；断言用 `vi.waitFor` 等它追上 */

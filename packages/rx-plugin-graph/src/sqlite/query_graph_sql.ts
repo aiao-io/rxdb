@@ -4,7 +4,7 @@
  */
 
 import { EntityMetadata, RuleGroup } from '@aiao/rx';
-import { GenerateSqlResult, ROWID, type RxDBAdapterSqliteBase, buildRuleGroup } from '@aiao/rx-adapter-sqlite-core';
+import { buildRuleGroup, GenerateSqlResult, ROWID, type AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
 import { GRAPH_DEFAULT_RESULT_LIMIT, GRAPH_MAX_PATH_EXPANSIONS } from '../constants.js';
 import {
@@ -46,7 +46,7 @@ const normalize_rule_group = (rule_group: unknown): RuleGroup | undefined => {
 const build_rule_group_sql = (
   rule_group: unknown,
   metadata: EntityMetadata,
-  adapter: RxDBAdapterSqliteBase
+  adapter: AiaoRxAdapterSqliteBase
 ): string | undefined => {
   const group = normalize_rule_group(rule_group);
   if (!group) return undefined;
@@ -251,7 +251,7 @@ const resolve_effective_direction = (metadata: EntityMetadata, direction: string
  * - 排序：level 升序 → weight 升序 → id 升序
  */
 export const generate_entity_find_neighbors_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   options: FindNeighborsOptions
 ): GenerateSqlResult => {
@@ -341,7 +341,7 @@ LIMIT ?;`;
  * - 递归阶段按 `(id, level)` 去重，最终按最短层级归并节点
  */
 export const generate_entity_count_neighbors_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   options: FindNeighborsOptions
 ): GenerateSqlResult => {
@@ -404,7 +404,7 @@ ${where_clause};`;
  * - 返回路径节点、边、长度和总权重信息
  */
 export const generate_entity_find_paths_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   options: FindPathsOptions
 ): GenerateSqlResult => {

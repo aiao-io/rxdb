@@ -1,5 +1,7 @@
 import { firstValueFrom, NEVER, Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { ENTITY_STATIC_TYPES, EntityType } from '../../entity/entity.interface.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import type { FindByCursorOptions, FindOneOptions, FindOptions } from '../../repository/query-options.interface.js';
@@ -8,8 +10,6 @@ import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { Repository } from '../../repository/Repository.js';
 import { deterministicStringify, getEntityStatus } from '../../rx-utils.js';
 import { METADATA, STATUS } from '../../rx.private.js';
-import type { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
@@ -45,8 +45,8 @@ class StubQueryManager<T extends EntityType> {
 }
 
 class TestRepository extends Repository<TestEntityCtor> {
-  constructor(rxdb: RxDB, local$: Observable<LocalRepo>, queryManager: StubQueryManager<TestEntityCtor>) {
-    super(rxdb, TestEntity);
+  constructor(rx: AiaoRx, local$: Observable<LocalRepo>, queryManager: StubQueryManager<TestEntityCtor>) {
+    super(rx, TestEntity);
     Object.assign(this, { local$, queryManager });
   }
 }
@@ -63,7 +63,7 @@ type Setup = {
   repository: TestRepository;
   localRepo: LocalRepo;
   queryManager: StubQueryManager<TestEntityCtor>;
-  rxdb: RxDB;
+  rx: AiaoRx;
 };
 
 const createEntity = (id: string, extra: Partial<TestEntity> = {}): TestEntity => {
@@ -113,7 +113,7 @@ const setupRepository = (): Setup => {
     restoreEntity: vi.fn()
   };
 
-  const rxdb = {
+  const rx = {
     localAdapter$: of(localAdapter),
     remoteAdapter$: NEVER,
     worktreeTableSet: WorktreeTableSet.MAIN,
@@ -135,12 +135,12 @@ const setupRepository = (): Setup => {
     entityManager: {
       createEntityRef: vi.fn((_entityType: EntityType, entity: TestEntity) => entity)
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   const queryManager = new StubQueryManager<TestEntityCtor>();
-  const repository = new TestRepository(rxdb, of(localRepo), queryManager);
+  const repository = new TestRepository(rx, of(localRepo), queryManager);
 
-  return { repository, localRepo, queryManager, rxdb };
+  return { repository, localRepo, queryManager, rx };
 };
 
 const baseWhere = (): RuleGroup<TestEntity> => ({ combinator: 'and', rules: [] });
@@ -249,7 +249,7 @@ describe('Repository', () => {
         where,
         orderBy: []
       } as unknown as FindByCursorOptions<TestEntityCtor>)
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 
   it('findByCursor 在 orderBy 未以 id 结尾时抛出错误', () => {
@@ -351,7 +351,7 @@ describe('Repository', () => {
     ['Infinity', Number.POSITIVE_INFINITY],
     ['超出安全整数', Number.MAX_SAFE_INTEGER + 1]
   ])('limit 为%s时快速失败', (_label, limit) => {
-    it('findByCursor 抛 RxDBError 且不下发适配器', () => {
+    it('findByCursor 抛 AiaoRxError 且不下发适配器', () => {
       const { repository, localRepo } = setupRepository();
       localRepo.find.mockResolvedValue([]);
 
@@ -364,15 +364,15 @@ describe('Repository', () => {
           ],
           limit
         } as FindByCursorOptions<TestEntityCtor>)
-      ).toThrow(RxDBError);
+      ).toThrow(AiaoRxError);
       expect(localRepo.find).not.toHaveBeenCalled();
     });
 
-    it('find 抛 RxDBError 且不下发适配器', () => {
+    it('find 抛 AiaoRxError 且不下发适配器', () => {
       const { repository, localRepo } = setupRepository();
       localRepo.find.mockResolvedValue([]);
 
-      expect(() => repository.find({ where: baseWhere(), limit } as FindOptions<TestEntityCtor>)).toThrow(RxDBError);
+      expect(() => repository.find({ where: baseWhere(), limit } as FindOptions<TestEntityCtor>)).toThrow(AiaoRxError);
       expect(localRepo.find).not.toHaveBeenCalled();
     });
   });
@@ -381,7 +381,9 @@ describe('Repository', () => {
     const { repository, localRepo } = setupRepository();
     localRepo.find.mockResolvedValue([]);
 
-    expect(() => repository.find({ where: baseWhere(), offset: -1 } as FindOptions<TestEntityCtor>)).toThrow(RxDBError);
+    expect(() => repository.find({ where: baseWhere(), offset: -1 } as FindOptions<TestEntityCtor>)).toThrow(
+      AiaoRxError
+    );
     expect(localRepo.find).not.toHaveBeenCalled();
   });
 
@@ -595,7 +597,7 @@ describe('Repository', () => {
     const { repository, localRepo } = setupRepository();
     localRepo.find.mockResolvedValue([]);
 
-    await expect(firstValueFrom(repository.get('missing-id'))).rejects.toBeInstanceOf(RxDBError);
+    await expect(firstValueFrom(repository.get('missing-id'))).rejects.toBeInstanceOf(AiaoRxError);
   });
 
   it('findOneOrFail 在未找到实体时抛出包含 where 条件的错误信息', async () => {

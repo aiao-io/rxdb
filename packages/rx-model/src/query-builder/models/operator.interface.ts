@@ -8,7 +8,7 @@ import type { PropertyType } from './query-builder-state.js';
  */
 export interface OperatorDefinition {
   /**
-   * 操作符键值（使用 RxDB 的 OperatorName）
+   * 操作符键值（使用 AiaoRx 的 OperatorName）
    */
   key: OperatorName;
 
@@ -37,7 +37,7 @@ export interface OperatorDefinition {
 }
 
 /**
- * 操作符类型（直接复用 RxDB 定义）
+ * 操作符类型（直接复用 AiaoRx 定义）
  */
 export type QueryBuilderOperator = OperatorName;
 

@@ -7,17 +7,17 @@
  * 归档字节里搜索即可覆盖全部载荷；对照归档把同一哨兵写进非加密列，证明这种搜索确实能发现明文。源 host 备份完
  * 就连根目录一起删掉，恢复只依赖归档字节。用例与浏览器侧 `backup-encryption.spec.ts` 逐条对齐。
  */
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterElectronPGlite } from '../../pglite/AiaoRxAdapterElectronPGlite.js';
 import { restoreElectronPGliteDatabase } from '../../pglite/restore-electron-pglite-database.js';
-import type { RxDBAdapterElectronPGlite } from '../../pglite/RxDBAdapterElectronPGlite.js';
 import {
   BACKUP_PASSPHRASE,
   backupErrorCode,
   chunkedSource,
   collectingSink,
   containsBytes,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   ENCRYPTED_ENTITIES,
   makeNote,
@@ -38,10 +38,10 @@ beforeAll(preparePgliteTemplate, 60_000);
 afterAll(removePgliteTemplate);
 
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
   for (const host of hosts.splice(0)) await host.stop();
 });
 
@@ -58,16 +58,16 @@ interface KeyringRow {
   verifier: unknown;
 }
 
-const readKeyring = async (adapter: RxDBAdapterElectronPGlite): Promise<KeyringRow[]> =>
+const readKeyring = async (adapter: AiaoRxAdapterElectronPGlite): Promise<KeyringRow[]> =>
   (await adapter.query<KeyringRow>('SELECT kdf, salt, kid, verifier FROM rxdb_db_keyring')).rows;
 
 /** 加密列在库里的原始值：不经 keyring，读到的是密文信封。 */
-const readCiphertexts = async (adapter: RxDBAdapterElectronPGlite): Promise<string[]> =>
+const readCiphertexts = async (adapter: AiaoRxAdapterElectronPGlite): Promise<string[]> =>
   (await adapter.query<{ secret: string }>('SELECT secret FROM "public"."BackupSecret" ORDER BY label')).rows.map(
     row => row.secret
   );
 
-const secretsOf = async (adapter: RxDBAdapterElectronPGlite, entities: EntityType[]): Promise<string[]> => {
+const secretsOf = async (adapter: AiaoRxAdapterElectronPGlite, entities: EntityType[]): Promise<string[]> => {
   const rows = await adapter.getRepository(entities[0] as typeof BackupSecret).find({
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'label', sort: 'asc' }]
@@ -84,7 +84,7 @@ const secretsOf = async (adapter: RxDBAdapterElectronPGlite, entities: EntityTyp
  */
 const encryptedBackup = async (dbName: string, locked: boolean) => {
   const host = startBackupHost();
-  const source = createElectronBackupRxDB(dbName, ENCRYPTED_ENTITIES, { transport: host.transportFor(OWNER) });
+  const source = createElectronBackupAiaoRx(dbName, ENCRYPTED_ENTITIES, { transport: host.transportFor(OWNER) });
   try {
     const adapter = await source.connect();
     await adapter.encryption.unlock({ passphrase: BACKUP_PASSPHRASE });
@@ -100,7 +100,7 @@ const encryptedBackup = async (dbName: string, locked: boolean) => {
     const result = await adapter.backup(out.sink);
     return { archive: out.bytes(), result, keyring, ciphertexts };
   } finally {
-    await source.rxdb.disconnectAll();
+    await source.rx.disconnectAll();
     await host.stop();
   }
 };
@@ -121,10 +121,10 @@ describe('Electron PGlite backup never contains plaintext or keys (AC#4)', { tim
 
   it('detects the sentinel in a control archive that stores it as plaintext', async () => {
     const host = start();
-    const source = createElectronBackupRxDB(uniqueDbName('electron-pg-enc-ctl'), PLAIN_ENTITIES, {
+    const source = createElectronBackupAiaoRx(uniqueDbName('electron-pg-enc-ctl'), PLAIN_ENTITIES, {
       transport: host.transportFor(OWNER)
     });
-    opened.push(source.rxdb);
+    opened.push(source.rx);
     const adapter = await source.connect();
     const note = makeNote(source.entities, 'control');
     note.remark = SENTINEL;
@@ -143,8 +143,8 @@ describe(
       const dbName = uniqueDbName('electron-pg-enc');
       const { archive, keyring, ciphertexts } = await encryptedBackup(dbName, true);
       const host = start();
-      const target = createElectronBackupRxDB(dbName, ENCRYPTED_ENTITIES, { transport: host.transportFor(OWNER) });
-      opened.push(target.rxdb);
+      const target = createElectronBackupAiaoRx(dbName, ENCRYPTED_ENTITIES, { transport: host.transportFor(OWNER) });
+      opened.push(target.rx);
 
       await restoreElectronPGliteDatabase(chunkedSource(archive).stream, target);
       const adapter = await target.connect();
@@ -166,30 +166,30 @@ describe(
     it('rejects a target with a different authentication domain before writing', async () => {
       const { archive } = await encryptedBackup(uniqueDbName('electron-pg-enc'), true);
       const host = start();
-      const target = createElectronBackupRxDB(uniqueDbName('electron-pg-enc-other'), ENCRYPTED_ENTITIES, {
+      const target = createElectronBackupAiaoRx(uniqueDbName('electron-pg-enc-other'), ENCRYPTED_ENTITIES, {
         transport: host.transportFor(OWNER)
       });
-      opened.push(target.rxdb);
+      opened.push(target.rx);
       const { stream, probe } = chunkedSource(archive);
 
       expect(await backupErrorCode(restoreElectronPGliteDatabase(stream, target))).toBe('auth_domain_mismatch');
       // 只读到 manifest 就拒绝：不写入、不尝试用目标的认证域重新加密。
       expect(probe.pulledBytes).toBeLessThan(archive.byteLength);
-      expect(await host.targetState(dataDirectoryNameOf(target.rxdb))).toEqual({ empty: true, marker: false });
+      expect(await host.targetState(dataDirectoryNameOf(target.rx))).toEqual({ empty: true, marker: false });
     });
 
     it('rejects restoring an encrypted archive into an unencrypted schema', async () => {
       const { archive } = await encryptedBackup(uniqueDbName('electron-pg-enc'), true);
       const host = start();
-      const target = createElectronBackupRxDB(uniqueDbName('electron-pg-enc-plain'), PLAIN_ENTITIES, {
+      const target = createElectronBackupAiaoRx(uniqueDbName('electron-pg-enc-plain'), PLAIN_ENTITIES, {
         transport: host.transportFor(OWNER)
       });
-      opened.push(target.rxdb);
+      opened.push(target.rx);
 
       expect(await backupErrorCode(restoreElectronPGliteDatabase(chunkedSource(archive).stream, target))).toBe(
         'incompatible_archive'
       );
-      expect(await host.targetState(dataDirectoryNameOf(target.rxdb))).toEqual({ empty: true, marker: false });
+      expect(await host.targetState(dataDirectoryNameOf(target.rx))).toEqual({ empty: true, marker: false });
     });
   }
 );

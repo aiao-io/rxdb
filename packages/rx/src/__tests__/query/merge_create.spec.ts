@@ -5,7 +5,7 @@ import { ENTITY_STATIC_TYPES, type EntityType } from '../../entity/entity.interf
 import query_merge_create_cache_impl from '../../query/merge_create.js';
 import type { CountOptions } from '../../repository/query-options.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalCreatedEventData } from '../../rx-events.js';
+import type { AiaoRxEntityLocalCreatedEventData } from '../../rx-events.js';
 import { METADATA } from '../../rx.private.js';
 import {
   collectEmissions,
@@ -23,7 +23,7 @@ describe('query_merge_create_cache', () => {
 
   type TestEntityType = typeof TestEntity;
   type TestEntityData = InstanceType<TestEntityType>;
-  type CreatedEvent = RxDBEntityLocalCreatedEventData<TestEntityType>;
+  type CreatedEvent = AiaoRxEntityLocalCreatedEventData<TestEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(
@@ -32,7 +32,7 @@ describe('query_merge_create_cache', () => {
 
   const query_merge_create_cache = <T extends EntityType, RT>(
     task: QueryTask<T, RT>,
-    events: RxDBEntityLocalCreatedEventData<T>[]
+    events: AiaoRxEntityLocalCreatedEventData<T>[]
   ): void => {
     query_merge_create_cache_impl(task as unknown as QueryTask<T>, events);
   };
@@ -1661,7 +1661,7 @@ describe('query_merge_create_cache', () => {
       collectEmissions(task);
 
       // 创建关系实体事件 (IdCard)，ownerId 指向结果集中的 user1
-      const idCardEntity: RxDBEntityLocalCreatedEventData<typeof UserEntity> = {
+      const idCardEntity: AiaoRxEntityLocalCreatedEventData<typeof UserEntity> = {
         type: 'INSERT',
         namespace: 'test',
         entity: 'IdCard',
@@ -1818,7 +1818,7 @@ describe('query_merge_create_cache', () => {
         parentId: 'menu-parent-1',
         active: true
       });
-      const childMenuEntity: RxDBEntityLocalCreatedEventData<typeof Menu> = {
+      const childMenuEntity: AiaoRxEntityLocalCreatedEventData<typeof Menu> = {
         type: 'INSERT',
         namespace: 'test',
         entity: 'Menu',

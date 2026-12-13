@@ -3,7 +3,7 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import { transactionalRepository } from '../../repository/transactional-repository.js';
-import { RxDBBranch } from '../../system/branch.js';
+import { AiaoRxBranch } from '../../system/branch.js';
 import { WorktreeTableSet, WorktreeTableSetMismatchError } from '../../system/worktree-table-set.js';
 import { createMockAdapter, createTestDB } from '../fixtures/test-db-setup.js';
 
@@ -27,7 +27,7 @@ describe('公开仓库的事务边界', () => {
   });
 
   it.each(['create', 'update', 'remove'] as const)('%s 在排队之后检查来源，旧实体不进入执行器仓库', async operation => {
-    const { rxdb, adapter } = context;
+    const { rx, adapter } = context;
     const entity = new TransactionalNote({ title: 'main' });
     const scoped = adapter.stubEntityRepository(TransactionalNote);
     const repository = transactionalRepository(adapter, TransactionalNote, { ...scoped });
@@ -40,7 +40,7 @@ describe('公开仓库的事务边界', () => {
 
     const writing =
       operation === 'update' ? repository.update(entity, { title: 'edit' }) : repository[operation](entity);
-    vi.spyOn(rxdb, 'worktreeTableSet', 'get').mockReturnValue(shadow);
+    vi.spyOn(rx, 'worktreeTableSet', 'get').mockReturnValue(shadow);
     release.resolve();
 
     await expect(writing).rejects.toBeInstanceOf(WorktreeTableSetMismatchError);
@@ -83,22 +83,22 @@ describe('公开仓库的事务边界', () => {
   });
 
   it('另一个适配器关闭失败时，仍等本地连接结束再复位挂载', async () => {
-    const { rxdb, adapter } = context;
-    await rxdb.connect('sqlite');
-    adapter.stubEntityRepository(RxDBBranch, [rxdb.entityManager.instantiate(RxDBBranch, { id: 'held' })]);
-    await rxdb.mountWorktreeTableSet(shadow);
-    const failing = createMockAdapter(rxdb);
+    const { rx, adapter } = context;
+    await rx.connect('sqlite');
+    adapter.stubEntityRepository(AiaoRxBranch, [rx.entityManager.instantiate(AiaoRxBranch, { id: 'held' })]);
+    await rx.mountWorktreeTableSet(shadow);
+    const failing = createMockAdapter(rx);
     failing.disconnect.mockRejectedValue(new Error('remote close failed'));
-    rxdb.adapter('other', () => failing);
-    await rxdb.getAdapter('other');
+    rx.adapter('other', () => failing);
+    await rx.getAdapter('other');
     let duringClose: WorktreeTableSet | undefined;
     adapter.disconnect.mockImplementation(async () => {
       await new Promise<void>(resolve => setTimeout(resolve, 0));
-      duringClose = rxdb.worktreeTableSet;
+      duringClose = rx.worktreeTableSet;
     });
 
-    await expect(rxdb.disconnectAll()).rejects.toThrow('remote close failed');
+    await expect(rx.disconnectAll()).rejects.toThrow('remote close failed');
     expect(duringClose).toBe(shadow);
-    expect(rxdb.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
+    expect(rx.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
   });
 });

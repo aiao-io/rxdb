@@ -1,5 +1,5 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import {
   Board,
   BOARD_I18N_NAMESPACE,
@@ -11,7 +11,7 @@ import {
   TaskLabel
 } from '@aiao/rx-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { flushPromises, mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,11 +42,11 @@ interface BoardViewVm {
  * 与 Angular / React 同组验收语义。真实拖拽、axe 与跨页恢复在 demo e2e。
  */
 describe('BoardView（Vue 视图，看板 v2）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   const mounted: VueWrapper[] = [];
 
   const mountView = (): VueWrapper => {
-    const wrapper = mount(BoardView, { props: { rxdb }, attachTo: document.body });
+    const wrapper = mount(BoardView, { props: { rx }, attachTo: document.body });
     mounted.push(wrapper);
     return wrapper;
   };
@@ -66,7 +66,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
   };
 
   const mountSeeded = async (): Promise<VueWrapper> => {
-    await seedReleaseBoardDataset(rxdb);
+    await seedReleaseBoardDataset(rx);
     const wrapper = mountView();
     await vi.waitFor(() => expect($$(wrapper, 'task-card')).toHaveLength(12));
     return wrapper;
@@ -75,15 +75,15 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
   beforeEach(async () => {
     vi.stubGlobal('prompt', vi.fn());
     vi.stubGlobal('confirm', vi.fn());
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-view-vue-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None },
       multiInstance: false
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
   });
 
   afterEach(async () => {
@@ -93,7 +93,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
     for (const wrapper of mounted.splice(0)) wrapper.unmount();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   it('空库渲染空态；种子渲染板 / 列 / 任务，标签在标签对话框里', async () => {
@@ -153,7 +153,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
     await vi.waitFor(() => expect(card().findAll('[data-testid="card-label"]')).toHaveLength(2));
     await vi.waitFor(() => expect(texts(wrapper, 'detail-label')).toEqual(['核心', '文档']));
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     await vi.waitFor(() => expect(vm.undoCount).toBeGreaterThanOrEqual(3));
     await history.undo();
     await vi.waitFor(() => expect(card().findAll('[data-testid="card-label"]')).toHaveLength(1));
@@ -209,7 +209,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
     await $(wrapper, 'column-delete').trigger('click');
     await vi.waitFor(() => expect($(wrapper, 'confirm-delete').exists()).toBe(true));
     const selector = wrapper.get('[data-testid="board-selector"]').element as HTMLSelectElement;
-    const domain = new BoardDomain(rxdb, () => ({ boardId: selector.value as Board['id'], restoring: false }));
+    const domain = new BoardDomain(rx, () => ({ boardId: selector.value as Board['id'], restoring: false }));
     await domain.createTask({ columnId: column.attributes('data-column-id') as Column['id'], title: '后来新增的任务' });
     await $(wrapper, 'confirm-delete-yes').trigger('click');
     await vi.waitFor(() => expect($(wrapper, 'board-notice').text()).toContain('重新确认'));
@@ -218,7 +218,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
   });
 
   it('删除最后一块板后仍能在空态撤销并恢复板', async () => {
-    const domain = new BoardDomain(rxdb, () => ({ boardId: null, restoring: false }));
+    const domain = new BoardDomain(rx, () => ({ boardId: null, restoring: false }));
     await domain.createBoard({ title: '唯一板' });
     const wrapper = mountView();
     await vi.waitFor(() => expect($(wrapper, 'rename-board').text()).toBe('唯一板'));
@@ -243,7 +243,7 @@ describe('BoardView（Vue 视图，看板 v2）', () => {
     card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(texts(wrapper, 'task-title')[0]).toBe('写发布说明'));
     const tasks = await firstValueFrom(
-      rxdb.entityManager.getRepository(Task).find({ where: { combinator: 'and', rules: [] } })
+      rx.entityManager.getRepository(Task).find({ where: { combinator: 'and', rules: [] } })
     );
     const todo = columnWith(wrapper, 'To do').attributes('data-column-id');
     expect(tasks.filter(task => task.columnId === todo).map(task => task.title)[0]).toBe('写发布说明');

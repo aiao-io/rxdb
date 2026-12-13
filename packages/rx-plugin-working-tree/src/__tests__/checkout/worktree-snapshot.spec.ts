@@ -7,10 +7,10 @@
  */
 
 import type {
+  AiaoRx,
   EntityType,
-  LocalRxDBAdapter,
+  LocalAiaoRxAdapter,
   Plugin,
-  RxDB,
   SwitchVersionActions,
   TransactionExecutor,
   WorktreeSnapshotImport,
@@ -18,12 +18,12 @@ import type {
 } from '@aiao/rx';
 import {
   ACTIVE_BRANCH_KEY,
+  AiaoRxBranch,
+  AiaoRx as AiaoRxClass,
+  AiaoRxMigration,
   Entity,
   EntityBase,
   getEntityMetadata,
-  RxDBBranch,
-  RxDB as RxDBClass,
-  RxDBMigration,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
@@ -58,31 +58,31 @@ class SnapshotOther extends EntityBase {}
 
 /** 带全部快照原语的替身适配器。 */
 class SnapshotCapableAdapter extends MockLocalAdapter {
-  override readWorktreeSnapshotPage = vi.fn<NonNullable<LocalRxDBAdapter['readWorktreeSnapshotPage']>>();
-  override importWorktreeSnapshot = vi.fn<NonNullable<LocalRxDBAdapter['importWorktreeSnapshot']>>(
+  override readWorktreeSnapshotPage = vi.fn<NonNullable<LocalAiaoRxAdapter['readWorktreeSnapshotPage']>>();
+  override importWorktreeSnapshot = vi.fn<NonNullable<LocalAiaoRxAdapter['importWorktreeSnapshot']>>(
     async () => undefined
   );
-  override adoptWorktreeEncryption = vi.fn<NonNullable<LocalRxDBAdapter['adoptWorktreeEncryption']>>();
-  override sealWorktreeReadOnly = vi.fn<NonNullable<LocalRxDBAdapter['sealWorktreeReadOnly']>>(async () => undefined);
-  override dropStorage = vi.fn<NonNullable<LocalRxDBAdapter['dropStorage']>>(async () => undefined);
-  override canDropStorage = vi.fn<NonNullable<LocalRxDBAdapter['canDropStorage']>>(() => true);
+  override adoptWorktreeEncryption = vi.fn<NonNullable<LocalAiaoRxAdapter['adoptWorktreeEncryption']>>();
+  override sealWorktreeReadOnly = vi.fn<NonNullable<LocalAiaoRxAdapter['sealWorktreeReadOnly']>>(async () => undefined);
+  override dropStorage = vi.fn<NonNullable<LocalAiaoRxAdapter['dropStorage']>>(async () => undefined);
+  override canDropStorage = vi.fn<NonNullable<LocalAiaoRxAdapter['canDropStorage']>>(() => true);
 }
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 afterEach(async () => {
   vi.clearAllMocks();
   for (const database of opened.splice(0)) await database.disconnectAll();
 });
 
-const mainAdapterNamed = (name: string): LocalRxDBAdapter => {
-  const host = new RxDBClass({
+const mainAdapterNamed = (name: string): LocalAiaoRxAdapter => {
+  const host = new AiaoRxClass({
     dbName: 'snapshot-main',
     entities: [],
     sync: { local: { adapter: name }, type: SyncType.None }
   });
   const adapter = new SnapshotCapableAdapter(host);
   adapter.name = name;
-  return adapter as unknown as LocalRxDBAdapter;
+  return adapter as unknown as LocalAiaoRxAdapter;
 };
 
 const reasonOf = async (promise: Promise<unknown>): Promise<string | undefined> => {
@@ -96,7 +96,7 @@ const reasonOf = async (promise: Promise<unknown>): Promise<string | undefined> 
 
 describe('assertSnapshotSource', () => {
   it('主库适配器读不出快照页：unsupported_adapter', () => {
-    expect(() => assertSnapshotSource({ name: 'bare' } as LocalRxDBAdapter)).toThrow(WorktreeUnavailableError);
+    expect(() => assertSnapshotSource({ name: 'bare' } as LocalAiaoRxAdapter)).toThrow(WorktreeUnavailableError);
     expect(() => assertSnapshotSource(mainAdapterNamed('mock'))).not.toThrow();
   });
 });
@@ -141,7 +141,7 @@ describe('createSnapshotDatabase', () => {
       adapter: db => {
         const adapter = new SnapshotCapableAdapter(db);
         adapter.name = 'other';
-        return adapter as unknown as LocalRxDBAdapter;
+        return adapter as unknown as LocalAiaoRxAdapter;
       }
     });
     opened.push(snapshot);
@@ -151,7 +151,7 @@ describe('createSnapshotDatabase', () => {
 
   it('快照适配器缺原语：unsupported_adapter', async () => {
     const snapshot = createSnapshotDatabase(mainAdapterNamed('mock'), 'main~wt~4', [SnapshotNote], {
-      adapter: db => new MockLocalAdapter(db) as unknown as LocalRxDBAdapter
+      adapter: db => new MockLocalAdapter(db) as unknown as LocalAiaoRxAdapter
     });
     opened.push(snapshot);
 
@@ -165,7 +165,7 @@ describe('createSnapshotDatabase', () => {
       adapter: db => {
         created = new SnapshotCapableAdapter(db);
         created.canDropStorage.mockReturnValue(false);
-        return created as unknown as LocalRxDBAdapter;
+        return created as unknown as LocalAiaoRxAdapter;
       }
     });
     opened.push(snapshot);
@@ -182,7 +182,7 @@ describe('createSnapshotDatabase', () => {
     const snapshot = createSnapshotDatabase(main, 'main~wt~5', [SnapshotNote], {
       adapter: async db => {
         created = new SnapshotCapableAdapter(db);
-        return created as unknown as LocalRxDBAdapter;
+        return created as unknown as LocalAiaoRxAdapter;
       }
     });
     opened.push(snapshot);
@@ -201,7 +201,7 @@ describe('快照库建完的哨兵', () => {
     const snapshot = createSnapshotDatabase(mainAdapterNamed('mock'), dbName, [SnapshotNote], {
       adapter: async db => {
         created = new SnapshotCapableAdapter(db);
-        return created as unknown as LocalRxDBAdapter;
+        return created as unknown as LocalAiaoRxAdapter;
       }
     });
     opened.push(snapshot);
@@ -217,7 +217,7 @@ describe('快照库建完的哨兵', () => {
     expect(created.transaction).toHaveBeenCalledWith(expect.any(Function), false);
     const [[saved]] = created.saveMany.mock.calls;
     expect(saved).toHaveLength(1);
-    expect(saved[0]).toBeInstanceOf(RxDBMigration);
+    expect(saved[0]).toBeInstanceOf(AiaoRxMigration);
     expect(saved[0]).toMatchObject({ name: 'worktree-snapshot-complete' });
   });
 
@@ -225,7 +225,7 @@ describe('快照库建完的哨兵', () => {
     const { adapter, created } = await connected('main~wt~7');
     const find = vi.fn<(options: unknown) => Promise<unknown[]>>(async () => []);
     created.getRepository.mockImplementation(EntityClass => {
-      expect(EntityClass).toBe(RxDBMigration);
+      expect(EntityClass).toBe(AiaoRxMigration);
       return { find } as never;
     });
 
@@ -255,17 +255,17 @@ describe('importSnapshot', () => {
       tableSet,
       getRepository: (EntityClass: EntityType) => ({
         find: async (options: { where: { rules: { field: string; value: unknown }[] } }) =>
-          EntityClass === RxDBBranch ?
+          EntityClass === AiaoRxBranch ?
             branches.filter(row => options.where.rules.every(rule => Reflect.get(row, rule.field) === rule.value))
           : []
       })
     }) as unknown as TransactionExecutor;
 
-  const snapshotWith = (adapter: SnapshotCapableAdapter): RxDB =>
+  const snapshotWith = (adapter: SnapshotCapableAdapter): AiaoRx =>
     ({
       localAdapter$: of(adapter),
       schemaManager: { getEntityType: (name: string) => (name === 'SnapshotNote' ? SnapshotNote : undefined) }
-    }) as unknown as RxDB;
+    }) as unknown as AiaoRx;
 
   const consume = async (input: WorktreeSnapshotImport) => {
     const tables: [EntityType, WorktreeSnapshotPage[]][] = [];
@@ -282,7 +282,7 @@ describe('importSnapshot', () => {
     main.readWorktreeSnapshotPage
       .mockResolvedValueOnce({ rows: ['a'], count: 1, next: 1 })
       .mockResolvedValueOnce({ rows: [], count: 0, next: null });
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
     let imported: Awaited<ReturnType<typeof consume>> | undefined;
     target.importWorktreeSnapshot.mockImplementation(async input => {
       imported = await consume(input);
@@ -290,7 +290,7 @@ describe('importSnapshot', () => {
 
     const source = await importSnapshot(
       executorWith(branchRows),
-      main as unknown as LocalRxDBAdapter,
+      main as unknown as LocalAiaoRxAdapter,
       snapshotWith(target),
       [SnapshotNote],
       { branchId: 'main' }
@@ -325,11 +325,11 @@ describe('importSnapshot', () => {
       ])
     };
     vi.mocked(compute_switch_branch_actions).mockResolvedValue(actions);
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
 
     await importSnapshot(
       executorWith(branchRows),
-      main as unknown as LocalRxDBAdapter,
+      main as unknown as LocalAiaoRxAdapter,
       snapshotWith(target),
       [SnapshotNote],
       { branchId: 'feature' }
@@ -348,7 +348,7 @@ describe('importSnapshot', () => {
     const tableSet = WorktreeTableSet.of('wt_snap', [SnapshotNote]);
     const main = mainAdapterNamed('mock') as unknown as SnapshotCapableAdapter;
     main.readWorktreeSnapshotPage.mockResolvedValue({ rows: [], count: 0, next: null });
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
     const branches = [
       { id: 'main', activated: true, activeKey: ACTIVE_BRANCH_KEY },
       { id: 'feature', activated: false, activeKey: tableSet.holderKey }
@@ -356,7 +356,7 @@ describe('importSnapshot', () => {
 
     const source = await importSnapshot(
       executorWith(branches, tableSet),
-      main as unknown as LocalRxDBAdapter,
+      main as unknown as LocalAiaoRxAdapter,
       snapshotWith(target),
       [SnapshotNote],
       { branchId: 'feature' }
@@ -375,7 +375,7 @@ describe('importSnapshot', () => {
       updates: new Map(),
       inserts: new Map()
     });
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
     const branches = [
       { id: 'main', activated: true, activeKey: ACTIVE_BRANCH_KEY },
       { id: 'feature', activated: false, activeKey: tableSet.holderKey },
@@ -384,7 +384,7 @@ describe('importSnapshot', () => {
 
     const source = await importSnapshot(
       executorWith(branches, tableSet),
-      main as unknown as LocalRxDBAdapter,
+      main as unknown as LocalAiaoRxAdapter,
       snapshotWith(target),
       [SnapshotNote],
       { branchId: 'other' }
@@ -396,7 +396,7 @@ describe('importSnapshot', () => {
 
   it('挂在可写检出位上而持有分支不见了：branch_not_found', async () => {
     const main = mainAdapterNamed('mock');
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
     const tableSet = WorktreeTableSet.of('wt_snap', [SnapshotNote]);
 
     expect(
@@ -410,7 +410,7 @@ describe('importSnapshot', () => {
 
   it('主库没有 active 分支：branch_not_found', async () => {
     const main = mainAdapterNamed('mock');
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
 
     expect(
       await reasonOf(importSnapshot(executorWith([]), main, snapshotWith(target), [SnapshotNote], { branchId: 'main' }))
@@ -430,19 +430,19 @@ describe('importSnapshot 的提交视图', () => {
       updates: new Map([[`${namespace}:SnapshotNote:1`, { patch: { title: 'a' }, inversePatch: { title: 'b' } }]]),
       inserts: new Map()
     });
-    const target = new SnapshotCapableAdapter(main.rxdb);
+    const target = new SnapshotCapableAdapter(main.rx);
     const executor = {
       tableSet: WorktreeTableSet.MAIN,
       getRepository: (EntityClass: EntityType) => ({
-        find: async () => (EntityClass === RxDBBranch ? [{ id: 'main', activated: true }] : [])
+        find: async () => (EntityClass === AiaoRxBranch ? [{ id: 'main', activated: true }] : [])
       })
     } as unknown as TransactionExecutor;
     const snapshot = {
       localAdapter$: of(target),
       schemaManager: { getEntityType: () => SnapshotNote }
-    } as unknown as RxDB;
+    } as unknown as AiaoRx;
 
-    const source = await importSnapshot(executor, main as unknown as LocalRxDBAdapter, snapshot, [SnapshotNote], {
+    const source = await importSnapshot(executor, main as unknown as LocalAiaoRxAdapter, snapshot, [SnapshotNote], {
       commitId: 'c1'
     });
 
@@ -460,7 +460,7 @@ describe('sealSnapshot', () => {
     const adapter = mainAdapterNamed('mock') as unknown as SnapshotCapableAdapter;
     const install = vi.spyOn(adapter, 'setWorkingTreeCaptureHook');
 
-    await sealSnapshot(adapter as unknown as LocalRxDBAdapter);
+    await sealSnapshot(adapter as unknown as LocalAiaoRxAdapter);
 
     expect(adapter.sealWorktreeReadOnly).toHaveBeenCalledTimes(1);
     expect(install).toHaveBeenCalledTimes(1);

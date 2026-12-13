@@ -6,14 +6,21 @@
  */
 
 import {
+  type AiaoRxAdapterRemoteBase,
+  AiaoRxChange,
+  AiaoRxChangeRuleGroup,
+  AiaoRxDependencyFailedError,
+  AiaoRxError,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   assertSingleActiveBranch,
   compactChanges,
   declareTrustedWrite,
   type EntityType,
+  getAiaoRxChangeEntityIdQueryValues,
+  getAiaoRxChangeKey,
   getEntityMetadata,
   getOrCreateSyncRecord,
-  getRxDBChangeEntityIdQueryValues,
-  getRxDBChangeKey,
   getSyncType,
   IRepository,
   type PushRepositoryResult,
@@ -25,13 +32,6 @@ import {
   RepositorySyncCompleteEvent,
   RepositorySyncErrorEvent,
   resolvePushIneligibility,
-  type RxDBAdapterRemoteBase,
-  RxDBChange,
-  RxDBChangeRuleGroup,
-  RxDBDependencyFailedError,
-  RxDBError,
-  RxDBPartialSyncError,
-  RxDBSync,
   type SwitchVersionActions,
   type SwitchVersionChange,
   type SyncFailure,
@@ -50,7 +50,7 @@ import {
   type DependencyGraph,
   type RepositoryIdentifier
 } from './dependency-graph.js';
-import { RxDBForeignKeyCycleError } from './foreign-key-cycle-error.js';
+import { AiaoRxForeignKeyCycleError } from './foreign-key-cycle-error.js';
 import { planCycleBatches } from './push-cycle.js';
 import { instantiateSyncRecord } from './remote-backend.js';
 import { assertSyncOnMainCheckout } from './sync-manager.utils.js';
@@ -110,10 +110,10 @@ function assertBatchSize(batchSize: number): void {
  * `SyncRepositoryResult` 都没有它们，不会误判。
  *
  * @param error - 任意异常
- * @returns 携带的推送结果；异常不是 `RxDBPartialSyncError` 或负载形状不符时返回 `undefined`
+ * @returns 携带的推送结果；异常不是 `AiaoRxPartialSyncError` 或负载形状不符时返回 `undefined`
  */
 export function partialPushProgressOf(error: Error): PushRepositoryResult | undefined {
-  if (!(error instanceof RxDBPartialSyncError)) return undefined;
+  if (!(error instanceof AiaoRxPartialSyncError)) return undefined;
   const result: unknown = error.result;
   if (!result || typeof result !== 'object') return undefined;
   const candidate = result as Partial<PushRepositoryResult>;
@@ -135,7 +135,7 @@ export function partialPushProgressOf(error: Error): PushRepositoryResult | unde
  * - `pushed === 0`：一条都没到远端，包一层只会让调用方多剥一层，直接抛原始错误
  *   （与 `pull.ts` / `pull-batch.ts` 的既有约定一致）；
  * - `pushed > 0`：这些条目已经落在远端且**不会**因为本次抛错而回滚，
- *   正是 {@link RxDBPartialSyncError} 的语义，进度挂在 `result` 上交出去。
+ *   正是 {@link AiaoRxPartialSyncError} 的语义，进度挂在 `result` 上交出去。
  *
  * @param result - 失败的推送结果，`success` 必须为 `false`
  * @throws 恒抛
@@ -146,11 +146,11 @@ function throwPushFailure(result: PushRepositoryResult): never {
   // `success: false` 必然带 error（提交失败、远端失败、依赖阻断三条路径都会写）。
   // 真出现缺失只可能是内部状态坏了，不能静默当成功。
   if (!error) {
-    throw new RxDBError(`Internal error: repository ${repositoryKey(result.repository)} failed without an error`);
+    throw new AiaoRxError(`Internal error: repository ${repositoryKey(result.repository)} failed without an error`);
   }
 
   if (result.pushed === 0) throw error;
-  throw new RxDBPartialSyncError<PushRepositoryResult>(result, error);
+  throw new AiaoRxPartialSyncError<PushRepositoryResult>(result, error);
 }
 
 /**
@@ -190,10 +190,10 @@ export async function pushRepository(
   rejectionSink?: SyncRejection[]
 ): Promise<PushRepositoryResult> {
   const opts = resolvePushRepositoryOptions(options);
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 触发开始事件
-  rxdb.dispatchEvent(new RepositorySyncBeginEvent('push', namespace, entity, opts.includeRelated));
+  rx.dispatchEvent(new RepositorySyncBeginEvent('push', namespace, entity, opts.includeRelated));
 
   // 本轮 push 认领的「在飞」区间；undo 据此把还在往返途中的变更当成已推。
   // 从哪条路径提前返回都会经下面那个 finally，认领不会泄漏。
@@ -215,7 +215,7 @@ export async function pushRepository(
     }
 
     // 触发完成事件
-    rxdb.dispatchEvent(
+    rx.dispatchEvent(
       new RepositorySyncCompleteEvent('push', namespace, entity, {
         pushed: result.pushed,
         compacted: result.compacted,
@@ -226,7 +226,7 @@ export async function pushRepository(
     return result;
   } catch (error) {
     // 触发错误事件
-    rxdb.dispatchEvent(new RepositorySyncErrorEvent('push', namespace, entity, error as Error));
+    rx.dispatchEvent(new RepositorySyncErrorEvent('push', namespace, entity, error as Error));
     throw error;
   } finally {
     inFlight.release();
@@ -245,29 +245,24 @@ async function _pushRepositoryImpl(
   rejections: SyncRejection[]
 ): Promise<PushRepositoryResult> {
   // 验证仓库是否存在
-  const EntityType = sm.rxdb.config.entities.find(e => {
+  const EntityType = sm.rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
 
   if (!EntityType) {
-    throw new RxDBError(`Entity not found: ${namespace}:${entity}`);
+    throw new AiaoRxError(`Entity not found: ${namespace}:${entity}`);
   }
 
   const metadata = getEntityMetadata(EntityType);
 
   // 检查同步类型（支持全局配置回退）。资格判定与级联路径共用 `resolvePushIneligibility`，
   // 避免两条路径各写一份而漂移。
-  // 同一处叠加 `RxDBSync.enabled`（此前推送路径从不读它）
-  const ineligible = await resolvePushIneligibility(
-    sm.rxdb,
-    namespace,
-    entity,
-    getSyncType(metadata, sm.rxdb.entitySync)
-  );
+  // 同一处叠加 `AiaoRxSync.enabled`（此前推送路径从不读它）
+  const ineligible = await resolvePushIneligibility(sm.rx, namespace, entity, getSyncType(metadata, sm.rx.entitySync));
 
   if (ineligible) {
-    throw new RxDBError(`Cannot push repository ${namespace}:${entity}: ${ineligible}.`);
+    throw new AiaoRxError(`Cannot push repository ${namespace}:${entity}: ${ineligible}.`);
   }
 
   // 处理级联推送
@@ -296,10 +291,10 @@ async function pushWithCascade(
   inFlight: PushInFlightSession,
   rejections: SyncRejection[]
 ): Promise<PushRepositoryResult> {
-  const graph = buildDependencyGraph(sm.rxdb.config.entities.map(e => getEntityMetadata(e)));
+  const graph = buildDependencyGraph(sm.rx.config.entities.map(e => getEntityMetadata(e)));
   const targetKey = `${namespace}:${entity}`;
   if (!graph.has(targetKey)) {
-    throw new RxDBError(`Repository ${namespace}:${entity} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${namespace}:${entity} not found in dependency graph`);
   }
 
   const results = await runCascade(
@@ -314,7 +309,7 @@ async function pushWithCascade(
   // 返回目标仓库结果，并附带相关仓库的结果
   const targetResult = results.find(result => repositoryKey(result.repository) === targetKey);
   if (!targetResult) {
-    throw new RxDBError(`Internal error: target repository result not found`);
+    throw new AiaoRxError(`Internal error: target repository result not found`);
   }
 
   targetResult.relatedResults = results.filter(r => r !== targetResult);
@@ -359,7 +354,7 @@ export async function pushRepositories(
 
   const opts = resolvePushRepositoryOptions(options);
   assertBatchSize(opts.batchSize);
-  const graph = buildDependencyGraph(sm.rxdb.config.entities.map(e => getEntityMetadata(e)));
+  const graph = buildDependencyGraph(sm.rx.config.entities.map(e => getEntityMetadata(e)));
   const requested = repositories.map(repositoryKey);
   const repoKeys = opts.includeRelated ? collectConnectedRepositories(graph, requested) : new Set(requested);
 
@@ -454,7 +449,7 @@ async function runCascade(
   const insertOrder = orderRepos('INSERT').map(repo => {
     const node = nodes.get(repositoryKey(repo));
     // 每个相位都会遍历全部仓库，节点必然已建好
-    if (!node) throw new RxDBError(`Internal error: cascade node missing for ${repositoryKey(repo)}`);
+    if (!node) throw new AiaoRxError(`Internal error: cascade node missing for ${repositoryKey(repo)}`);
     return node;
   });
   // 未定案的仓库一起提交：被拒对齐的删除要子先父后、恢复要父先子后，逐仓各开一个事务做不到
@@ -466,7 +461,7 @@ async function runCascade(
 
   return insertOrder.map(node => {
     const result = node.result ?? committed.get(node.plan!);
-    if (!result) throw new RxDBError(`Internal error: push result missing for ${repositoryKey(node.repo)}`);
+    if (!result) throw new AiaoRxError(`Internal error: push result missing for ${repositoryKey(node.repo)}`);
     return result;
   });
 }
@@ -543,7 +538,7 @@ function settleBlocked(
   cause: Error,
   failedRepos: Map<string, Error>
 ): void {
-  const error = new RxDBDependencyFailedError(node.repo, dependency, cause);
+  const error = new AiaoRxDependencyFailedError(node.repo, dependency, cause);
   node.result = {
     ...blockedPushProgress(node.plan),
     repository: node.repo,
@@ -659,7 +654,7 @@ async function runCyclePhase(
     // 断不开：环上有资格推的仓库都失败（包括这一轮恰好没有变更的成员），下游由依赖闸门挡下
     for (const node of active) {
       if (node.result?.skipped !== undefined && node.result.success) continue;
-      failCycleNode(node, new RxDBForeignKeyCycleError(node.repo, unit.cycle, 'unbreakable'), failedRepos);
+      failCycleNode(node, new AiaoRxForeignKeyCycleError(node.repo, unit.cycle, 'unbreakable'), failedRepos);
     }
     return;
   }
@@ -669,7 +664,7 @@ async function runCyclePhase(
 }
 
 /** 环上的一个仓库以环的原因失败：已规划的按计划交出进度，没有计划的计数全为 0 */
-function failCycleNode(node: CascadeNode, error: RxDBForeignKeyCycleError, failedRepos: Map<string, Error>): void {
+function failCycleNode(node: CascadeNode, error: AiaoRxForeignKeyCycleError, failedRepos: Map<string, Error>): void {
   node.result =
     node.plan ?
       pushRepositoryResult(node.plan, node.plan.pushed, 0, error)
@@ -725,7 +720,7 @@ async function pushCyclePlans(
   if (deferredNeeded.length > 0 && !remoteAdapter.supportsDeferredForeignKeys) {
     const detail = `needs ${[...new Set(deferredNeeded.map(key => `${key.namespace}.${key.entity}.${key.property}`))].join(', ')}`;
     for (const node of planned) {
-      node.plan!.error = new RxDBForeignKeyCycleError(node.repo, unit.cycle, 'remote-unsupported', detail);
+      node.plan!.error = new AiaoRxForeignKeyCycleError(node.repo, unit.cycle, 'remote-unsupported', detail);
     }
     return;
   }
@@ -733,7 +728,7 @@ async function pushCyclePlans(
   for (const batch of batches) {
     const entries = batch.entries.map(item => item.entry);
     try {
-      assertSyncOnMainCheckout(sm.rxdb.worktreeTableSet, 'pushRepository');
+      assertSyncOnMainCheckout(sm.rx.worktreeTableSet, 'pushRepository');
       const options = batch.deferredForeignKeys.length > 0 ? { deferredForeignKeys: batch.deferredForeignKeys } : {};
       const classified = await mergePushBatch(remoteAdapter, batch.branchId, entries, options);
       distributeCycleReceipts(entries, owners, classified);
@@ -752,7 +747,7 @@ function distributeCycleReceipts(
   owners: ReadonlyMap<CompactedPushEntry, RepositoryPushPlan>,
   classified: ClassifiedPushBatch
 ): void {
-  const planOfChange = new Map<RxDBChange, RepositoryPushPlan>();
+  const planOfChange = new Map<AiaoRxChange, RepositoryPushPlan>();
   for (const entry of entries) for (const change of entry.sourceChanges) planOfChange.set(change, owners.get(entry)!);
   const rejectedEntries = new Set(classified.rejected.map(rejected => rejected.entry));
   for (const { change, remoteId } of classified.applied)
@@ -775,22 +770,22 @@ function distributeCycleReceipts(
  * @internal
  */
 async function cascadeNodeIneligibility(sm: SyncManager, repo: RepositoryIdentifier): Promise<string | undefined> {
-  const EntityType = sm.rxdb.config.entities.find(e => {
+  const EntityType = sm.rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === repo.namespace && meta.name === repo.entity;
   });
 
   // 依赖图由 `config.entities` 构建，节点必然能反查回实体类
   if (!EntityType) {
-    throw new RxDBError(`Internal error: entity not found for cascade node ${repositoryKey(repo)}`);
+    throw new AiaoRxError(`Internal error: entity not found for cascade node ${repositoryKey(repo)}`);
   }
 
   // 关联仓被单独关掉时同样跳过 —— 级联不是绕开开关的后门
   return resolvePushIneligibility(
-    sm.rxdb,
+    sm.rx,
     repo.namespace,
     repo.entity,
-    getSyncType(getEntityMetadata(EntityType), sm.rxdb.entitySync)
+    getSyncType(getEntityMetadata(EntityType), sm.rx.entitySync)
   );
 }
 
@@ -843,12 +838,12 @@ interface CompactedPushEntry {
   actionKind: CompactedActionKind;
   key: string;
   action: SwitchVersionChange;
-  sourceChanges: RxDBChange[];
+  sourceChanges: AiaoRxChange[];
 }
 
 interface CompactedPushBatch {
   actions: SwitchVersionActions;
-  sourceChanges: RxDBChange[];
+  sourceChanges: AiaoRxChange[];
 }
 
 /**
@@ -894,12 +889,12 @@ const ALL_ACTION_KINDS: ReadonlySet<CompactedActionKind> = new Set<CompactedActi
  *
  * @internal
  */
-function compactPushEntriesByBranch(localChanges: RxDBChange[], branchIds: readonly string[]): CompactedPushEntry[] {
-  const changesByBranch = new Map<string, RxDBChange[]>();
+function compactPushEntriesByBranch(localChanges: AiaoRxChange[], branchIds: readonly string[]): CompactedPushEntry[] {
+  const changesByBranch = new Map<string, AiaoRxChange[]>();
   for (const change of localChanges) {
     const { branchId } = change;
     // 查询按 branchId =/IN 过滤，NULL 分支的行进不来；走到这里说明查询与本函数的约定被打破
-    if (branchId === undefined) throw new RxDBError(`Internal error: unpushed change ${change.id} has no branchId`);
+    if (branchId === undefined) throw new AiaoRxError(`Internal error: unpushed change ${change.id} has no branchId`);
     const group = changesByBranch.get(branchId) ?? [];
     group.push(change);
     changesByBranch.set(branchId, group);
@@ -911,7 +906,7 @@ function compactPushEntriesByBranch(localChanges: RxDBChange[], branchIds: reado
 }
 
 /** 单个分支内的压缩：与分组前的逻辑相同，只是范围限定在这一个分支的变更上。 */
-function compactBranchChanges(branchId: string, changes: RxDBChange[]): CompactedPushEntry[] {
+function compactBranchChanges(branchId: string, changes: AiaoRxChange[]): CompactedPushEntry[] {
   const actions: SwitchVersionActions = { deletes: new Map(), updates: new Map(), inserts: new Map() };
   compactChanges(
     changes.map(c => ({
@@ -933,12 +928,12 @@ function compactBranchChanges(branchId: string, changes: RxDBChange[]): Compacte
 
 function buildCompactedPushEntries(
   branchId: string,
-  localChanges: RxDBChange[],
+  localChanges: AiaoRxChange[],
   actions: SwitchVersionActions
 ): CompactedPushEntry[] {
-  const changesByKey = new Map<string, RxDBChange[]>();
+  const changesByKey = new Map<string, AiaoRxChange[]>();
   for (const change of localChanges) {
-    const key = getRxDBChangeKey(change);
+    const key = getAiaoRxChangeKey(change);
     const groupedChanges = changesByKey.get(key) ?? [];
     groupedChanges.push(change);
     changesByKey.set(key, groupedChanges);
@@ -949,7 +944,7 @@ function buildCompactedPushEntries(
     for (const [key, action] of entries) {
       const sourceChanges = changesByKey.get(key);
       if (!sourceChanges?.length) {
-        throw new RxDBError(`Missing source changes for compacted action: ${key}`);
+        throw new AiaoRxError(`Missing source changes for compacted action: ${key}`);
       }
 
       pushEntries.push({
@@ -975,7 +970,7 @@ function createCompactedPushBatch(entries: CompactedPushEntry[]): CompactedPushB
     updates: new Map(),
     inserts: new Map()
   };
-  const sourceChanges: RxDBChange[] = [];
+  const sourceChanges: AiaoRxChange[] = [];
 
   for (const entry of entries) {
     actions[entry.actionKind].set(entry.key, entry.action);
@@ -999,23 +994,23 @@ function createCompactedPushBatch(entries: CompactedPushEntry[]): CompactedPushB
  * 整轮必须失败、水位线不能推进（AC#14、FR-017）。检查先于任何本地写入，
  * 因此失败时本地不会留下任何 `remoteId`。
  */
-function assertMergeResultCoversBatch(results: RemoteChangeResult[], sourceChanges: RxDBChange[]): void {
+function assertMergeResultCoversBatch(results: RemoteChangeResult[], sourceChanges: AiaoRxChange[]): void {
   const expectedLocalIds = new Set(sourceChanges.map(change => change.id));
   const seenLocalIds = new Set<number>();
 
   for (const result of results) {
     if (!expectedLocalIds.has(result.localId)) {
-      throw new RxDBError(`Remote merge result references unknown local change: ${result.localId}`);
+      throw new AiaoRxError(`Remote merge result references unknown local change: ${result.localId}`);
     }
     if (seenLocalIds.has(result.localId)) {
-      throw new RxDBError(`Remote merge result duplicates local change: ${result.localId}`);
+      throw new AiaoRxError(`Remote merge result duplicates local change: ${result.localId}`);
     }
     seenLocalIds.add(result.localId);
   }
 
   if (seenLocalIds.size !== expectedLocalIds.size) {
     const missing = [...expectedLocalIds].filter(localId => !seenLocalIds.has(localId));
-    throw new RxDBError(`Remote merge result missing local changes: ${missing.join(', ')}`);
+    throw new AiaoRxError(`Remote merge result missing local changes: ${missing.join(', ')}`);
   }
 }
 
@@ -1035,7 +1030,7 @@ interface RejectedPushEntry {
  * @internal
  */
 interface ClassifiedPushBatch {
-  readonly applied: Array<{ change: RxDBChange; remoteId: number }>;
+  readonly applied: Array<{ change: AiaoRxChange; remoteId: number }>;
   readonly rejected: RejectedPushEntry[];
 }
 
@@ -1056,7 +1051,7 @@ function entryRejection(
   const statuses = entry.sourceChanges.map(change => {
     const result = resultByLocalId.get(change.id);
     // 覆盖检查已确保本批每条源变更都恰有一项回执
-    if (!result) throw new RxDBError(`Remote merge result missing local changes: ${change.id}`);
+    if (!result) throw new AiaoRxError(`Remote merge result missing local changes: ${change.id}`);
     return result;
   });
   const rejected = statuses.find(
@@ -1064,13 +1059,13 @@ function entryRejection(
   );
   if (!rejected) return undefined;
   if (statuses.some(result => result.status === 'applied')) {
-    throw new RxDBError(`Remote merge result splits entity ${entry.key}: some source changes applied, some rejected`);
+    throw new AiaoRxError(`Remote merge result splits entity ${entry.key}: some source changes applied, some rejected`);
   }
   return rejected.rejection;
 }
 
 async function mergePushBatch(
-  remoteAdapter: RxDBAdapterRemoteBase,
+  remoteAdapter: AiaoRxAdapterRemoteBase,
   branchId: string,
   entries: CompactedPushEntry[],
   options?: RemoteMergeOptions
@@ -1095,7 +1090,7 @@ async function mergePushBatch(
     if (result.status !== 'applied') continue;
     const change = changeByLocalId.get(result.localId);
     // 覆盖检查已确保 result.localId ∈ 本批源变更
-    if (!change) throw new RxDBError(`Remote merge result references unknown local change: ${result.localId}`);
+    if (!change) throw new AiaoRxError(`Remote merge result references unknown local change: ${result.localId}`);
     classified.applied.push({ change, remoteId: result.remoteId });
   }
   return classified;
@@ -1115,10 +1110,10 @@ interface RepositoryPushPlan {
   readonly repository: RepositoryIdentifier;
   readonly entityType: EntityType;
   readonly entries: CompactedPushEntry[];
-  readonly localChanges: RxDBChange[];
-  readonly repoSync: RxDBSync;
+  readonly localChanges: AiaoRxChange[];
+  readonly repoSync: AiaoRxSync;
   readonly localAdapter: Awaited<ReturnType<SyncManager['getLocalRepositories']>>['adapter'];
-  readonly remoteAdapter: RxDBAdapterRemoteBase;
+  readonly remoteAdapter: AiaoRxAdapterRemoteBase;
   readonly branchId: string;
   /** 规划时的 {@link SyncManager.branchSwitchGeneration}；提交时据此识别远端往返期间的分支切换。 */
   readonly branchGeneration: number;
@@ -1128,7 +1123,7 @@ interface RepositoryPushPlan {
   /** 各相位累积被远端接受（applied）的条目数；被拒的不算。 */
   pushed: number;
   /** 各相位累积拿到的远端 id，最终一并落库。 */
-  readonly remoteIdsByChange: Map<RxDBChange, number>;
+  readonly remoteIdsByChange: Map<AiaoRxChange, number>;
   /** 各相位累积被远端拒绝的条目，最终与远端 id 同一个事务落库。 */
   readonly rejectedEntries: RejectedPushEntry[];
   error?: Error;
@@ -1148,35 +1143,35 @@ async function planRepositoryPush(
   entity: string,
   inFlight: PushInFlightSession
 ): Promise<RepositoryPushPlan | { emptyResult: PushRepositoryResult }> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 验证远端适配器
-  const remoteAdapterName = rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) {
-    throw new RxDBError('Remote adapter not configured.');
+    throw new AiaoRxError('Remote adapter not configured.');
   }
 
   await sm.getRemoteRepositories(); // 确保远端已配置
   const { adapter: localAdapter } = await sm.getLocalRepositories();
 
-  assertSyncOnMainCheckout(rxdb.worktreeTableSet, 'pushRepository');
+  assertSyncOnMainCheckout(rx.worktreeTableSet, 'pushRepository');
   // 代际先于分支读取：两者之间若插进一次切换，提交时代际对不上，宁可多拒一轮也不错配
   const branchGeneration = sm.branchSwitchGeneration;
   // 获取当前分支
   const branch = await sm.getCurrentBranch();
-  assertSyncOnMainCheckout(rxdb.worktreeTableSet, 'pushRepository', branch);
+  assertSyncOnMainCheckout(rx.worktreeTableSet, 'pushRepository', branch);
 
-  // 获取或创建 RxDBSync 记录
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  // 获取或创建 AiaoRxSync 记录
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
 
-  const EntityType = sm.rxdb.config.entities.find(e => {
+  const EntityType = sm.rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
   // 调用方（单仓入口 / 级联资格闸门）已按同一条件确认过实体存在
-  if (!EntityType) throw new RxDBError(`Entity not found: ${namespace}:${entity}`);
+  if (!EntityType) throw new AiaoRxError(`Entity not found: ${namespace}:${entity}`);
   const metadata = getEntityMetadata(EntityType);
-  const syncType = getSyncType(metadata, sm.rxdb.entitySync);
+  const syncType = getSyncType(metadata, sm.rx.entitySync);
 
   const repoSync = await getOrCreateSyncRecord(
     repoSyncRepo,
@@ -1210,7 +1205,7 @@ async function planRepositoryPush(
     if (watermark === null || ancestorWatermark < watermark) watermark = ancestorWatermark;
   }
 
-  const changeRepo = localAdapter.getRepository(RxDBChange);
+  const changeRepo = localAdapter.getRepository(AiaoRxChange);
   const selected = await queryUnpushedChanges(changeRepo, branchIds, watermark, namespace, [entity]);
   if (selected.length === 0) {
     return { emptyResult: { ...emptyPushProgress(), repository: { namespace, entity } } };
@@ -1283,7 +1278,7 @@ async function planRepositoryPush(
     effectiveCount,
     compacted,
     pushed: 0,
-    remoteIdsByChange: new Map<RxDBChange, number>(),
+    remoteIdsByChange: new Map<AiaoRxChange, number>(),
     rejectedEntries: []
   };
 }
@@ -1313,7 +1308,7 @@ async function pushPlanEntries(
 
   for (const { branchId, entries: batchEntries } of splitPushBatches(entries, batchSize)) {
     try {
-      assertSyncOnMainCheckout(sm.rxdb.worktreeTableSet, 'pushRepository');
+      assertSyncOnMainCheckout(sm.rx.worktreeTableSet, 'pushRepository');
       const classified = await mergePushBatch(plan.remoteAdapter, branchId, batchEntries);
       for (const { change, remoteId } of classified.applied) {
         plan.remoteIdsByChange.set(change, remoteId);
@@ -1484,7 +1479,7 @@ async function persistPushReceipts(sm: SyncManager, plans: readonly RepositoryPu
       for (const { removals } of [...alignments].reverse()) await alignRejectedEntities(executor, removals);
       for (const { restores } of alignments) await alignRejectedEntities(executor, restores);
       for (const plan of plans) {
-        await executor.getRepository(RxDBSync).update(plan.repoSync, {
+        await executor.getRepository(AiaoRxSync).update(plan.repoSync, {
           lastPushedChangeId: maxPlanChangeId(plan),
           lastPushedAt: pushedAt,
           updatedAt: pushedAt
@@ -1504,7 +1499,7 @@ async function persistPushReceipts(sm: SyncManager, plans: readonly RepositoryPu
  *
  * @internal
  */
-function pushTouchedChanges(plan: RepositoryPushPlan): RxDBChange[] {
+function pushTouchedChanges(plan: RepositoryPushPlan): AiaoRxChange[] {
   return [...plan.remoteIdsByChange.keys(), ...plan.rejectedEntries.flatMap(({ entry }) => entry.sourceChanges)];
 }
 
@@ -1593,7 +1588,7 @@ async function assertPlansOnActiveBranch(
   const generation = sm.branchSwitchGeneration;
   const stale = plans.find(plan => plan.branchId !== active.id || plan.branchGeneration !== generation);
   if (stale) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Branch switched while pushing ${repositoryKey(stale.repository)} from branch ${stale.branchId}; ` +
         `rejected receipts are not applied to active branch ${active.id}.`
     );
@@ -1669,7 +1664,7 @@ async function collectRejectionAlignment(
   if (plan.rejectedEntries.length === 0) return alignment;
 
   const { namespace, entity } = plan.repository;
-  const newerPending = await executor.getRepository(RxDBChange).find({
+  const newerPending = await executor.getRepository(AiaoRxChange).find({
     where: {
       combinator: 'and',
       rules: [
@@ -1678,7 +1673,7 @@ async function collectRejectionAlignment(
         {
           field: 'entityId',
           operator: 'in',
-          value: getRxDBChangeEntityIdQueryValues(
+          value: getAiaoRxChangeEntityIdQueryValues(
             plan.rejectedEntries.map(({ rejection }) => rejection.entity.entityId)
           )
         },
@@ -1689,7 +1684,7 @@ async function collectRejectionAlignment(
       ]
     } as never
   });
-  const skipped = new Set(newerPending.map(change => getRxDBChangeKey(change)));
+  const skipped = new Set(newerPending.map(change => getAiaoRxChangeKey(change)));
 
   for (const { entry, rejection } of plan.rejectedEntries) {
     if (!skipped.has(entry.key)) addAlignmentAction(alignment, entry, remoteRows.get(rejectedRowKey(rejection)));
@@ -1702,7 +1697,7 @@ async function collectRejectionAlignment(
  *
  * @remarks
  * 走 `executor.mergeChanges(…, true)` 关触发器写入：对齐是「把远端投影抄回本地」，不是一次用户改动，
- * 不能产生 `RxDBChange`，否则下一轮会把远端拒绝过的值又推一次。
+ * 不能产生 `AiaoRxChange`，否则下一轮会把远端拒绝过的值又推一次。
  * 受信写入声明是一次性的，每次 `mergeChanges` 前都要重新声明。
  *
  * @internal
@@ -1780,7 +1775,7 @@ function toSyncRejections(rejectedEntries: readonly RejectedPushEntry[], at: Dat
  * @internal
  */
 export function reportPushRejections(sm: SyncManager, rejections: readonly SyncRejection[]): void {
-  if (rejections.length > 0) sm.rxdb.syncState.reportRejections(rejections);
+  if (rejections.length > 0) sm.rx.syncState.reportRejections(rejections);
 }
 
 /**
@@ -1803,14 +1798,14 @@ async function pushSingleRepository(
 
   await pushPlanEntries(sm, planned, ALL_ACTION_KINDS, options.batchSize);
   const result = (await commitPushPlans(sm, [planned], rejections)).get(planned);
-  if (!result) throw new RxDBError(`Internal error: push result missing for ${namespace}:${entity}`);
+  if (!result) throw new AiaoRxError(`Internal error: push result missing for ${namespace}:${entity}`);
   // 与级联路径同一个失败出口，见 throwPushFailure 的 @remarks
   if (!result.success) throwPushFailure(result);
   return result;
 }
 
 /** 一组变更里最大的 change id（调用方保证非空） */
-const maxChangeIdOf = (changes: readonly RxDBChange[]): number =>
+const maxChangeIdOf = (changes: readonly AiaoRxChange[]): number =>
   changes.reduce((max, change) => (change.id > max ? change.id : max), changes[0].id);
 
 /**
@@ -1821,14 +1816,14 @@ const maxChangeIdOf = (changes: readonly RxDBChange[]): number =>
  * @internal
  */
 async function queryUnpushedChanges(
-  changeRepo: IRepository<typeof RxDBChange>,
+  changeRepo: IRepository<typeof AiaoRxChange>,
   branchIds: string[],
   lastPushedChangeId: number | null,
   namespace: string,
   entityFilter: string[],
   atMostChangeId?: number
-): Promise<RxDBChange[]> {
-  const baseRules: RxDBChangeRuleGroup['rules'] = [
+): Promise<AiaoRxChange[]> {
+  const baseRules: AiaoRxChangeRuleGroup['rules'] = [
     { field: 'revertChangeId', operator: '=', value: null },
     { field: 'remoteId', operator: '=', value: null },
     // 被拒变更（rejectedAt 非空）的 remoteId 也一直是 null，但它永远不会再被推送，

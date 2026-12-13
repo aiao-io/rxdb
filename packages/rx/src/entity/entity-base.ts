@@ -1,7 +1,7 @@
 /**
  * @fileoverview 实体基类定义文件
  *
- * 所有 RxDB 实体必须继承的"形状契约"基类。它承担三件事：
+ * 所有 AiaoRx 实体必须继承的"形状契约"基类。它承担三件事：
  *
  * 1. **统一基础字段**（`id` / `createdAt` / `updatedAt` / `createdBy` / `updatedBy`）
  *    —— 这五个字段在每个实体上都有，由基类的元数据预先声明，业务子类不用再写。
@@ -27,7 +27,7 @@ import type {
 } from '../repository/query-options.interface.js';
 import { uuid } from '../rx-utils.js';
 import { Entity } from './entity.decorator.js';
-import { IEntity, RxDBEntityId, UUID } from './entity.interface.js';
+import { AiaoRxEntityId, IEntity, UUID } from './entity.interface.js';
 import { entityDefaultNow } from './entity.utils.js';
 import { EntityMetadataOptions, PropertyType } from './metadata-options.interface.js';
 
@@ -97,7 +97,7 @@ export const ENTITY_BASE_METADATA_OPTIONS: EntityMetadataOptions = {
  * @implements {IEntity} 实现实体接口
  */
 @Entity(ENTITY_BASE_METADATA_OPTIONS)
-export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEntity {
+export abstract class EntityBase<Id extends AiaoRxEntityId = UUID> implements IEntity {
   /**
    * 实体唯一标识符
    * 自动生成的UUID，作为主键
@@ -133,14 +133,14 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param id - 实体的唯一标识符
    * @returns Observable 包装的实体实例
    */
-  declare static get: <T extends EntityBase<RxDBEntityId>>(this: new () => T, id: T['id']) => Observable<T>;
+  declare static get: <T extends EntityBase<AiaoRxEntityId>>(this: new () => T, id: T['id']) => Observable<T>;
 
   /**
    * 查找一个实体
    * @param options - 查询选项，包含 where 条件
    * @returns Observable 包装的实体实例或 null
    */
-  declare static findOne: <T extends EntityBase<RxDBEntityId>>(
+  declare static findOne: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindOneOptions<new () => T>
   ) => Observable<T | null>;
@@ -150,7 +150,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param options - 查询选项，包含 where 条件
    * @returns Observable 包装的实体实例
    */
-  declare static findOneOrFail: <T extends EntityBase<RxDBEntityId>>(
+  declare static findOneOrFail: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindOneOrFailOptions<new () => T>
   ) => Observable<T>;
@@ -160,7 +160,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param options - 查询选项，包含 where 条件、limit、offset 等
    * @returns Observable 包装的实体实例数组
    */
-  declare static find: <T extends EntityBase<RxDBEntityId>>(
+  declare static find: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindOptions<new () => T>
   ) => Observable<T[]>;
@@ -170,7 +170,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param options - 查询选项，包含 where 条件和排序（不限制数量）
    * @returns Observable 包装的实体实例数组
    */
-  declare static findAll: <T extends EntityBase<RxDBEntityId>>(
+  declare static findAll: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindAllOptions<new () => T>
   ) => Observable<T[]>;
@@ -180,7 +180,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param options - 游标分页选项，包含 orderBy、before/after 游标
    * @returns Observable 包装的实体实例数组
    */
-  declare static findByCursor: <T extends EntityBase<RxDBEntityId>>(
+  declare static findByCursor: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: FindByCursorOptions<new () => T>
   ) => Observable<T[]>;
@@ -190,7 +190,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @param options - 查询选项，包含 where 条件
    * @returns Observable 包装的数量
    */
-  declare static count: <T extends EntityBase<RxDBEntityId>>(
+  declare static count: <T extends EntityBase<AiaoRxEntityId>>(
     this: new () => T,
     options: CountOptions<new () => T>
   ) => Observable<number>;
@@ -209,7 +209,7 @@ export abstract class EntityBase<Id extends RxDBEntityId = UUID> implements IEnt
    * @remarks
    * 本入口不持有事务执行器，会重新进入适配器队列。
    * 事务回调中等待本方法会等待当前事务结束；请改用 {@link TransactionExecutor.getRepository}。
-   * 完整正反例见 {@link RxDBAdapterLocalBase.transaction}。
+   * 完整正反例见 {@link AiaoRxAdapterLocalBase.transaction}。
    */
   declare save: () => Promise<this>;
 

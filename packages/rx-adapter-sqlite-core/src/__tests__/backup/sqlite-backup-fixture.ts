@@ -9,21 +9,21 @@
  * {@link cloneEntityClasses} 的克隆；克隆保留元数据，两边算出的结构指纹一致。
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
-  isRxDBBackupError,
+  isAiaoRxBackupError,
   OnDeleteAction,
   PropertyType,
   RelationKind,
-  RxDB,
   SyncType,
-  type EntityType,
-  type RxDBIdentity
+  type AiaoRxIdentity,
+  type EntityType
 } from '@aiao/rx';
 import { cloneEntityClasses } from '@aiao/rx/testing';
 import { releaseProxy } from 'comlink';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import { releaseComlinkProxy, sqliteStorageLockName } from '../../index.js';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SqliteResult } from '../../sqlite-core.interface.js';
 import type { SqliteClientLike } from '../../sqlite-core.types.js';
 import type {
@@ -147,22 +147,22 @@ export const scratchLocation = (harness: SqliteBackupHarness): BackupLocation =>
 export const memoryCaseTitle = (harness: SqliteBackupHarness, title: string): string =>
   hasMemoryStorage(harness) ? title : `${title} — not applicable: ${harness.adapterName} has no memory storage`;
 
-const adapterAt = (harness: SqliteBackupHarness, rxdb: RxDB, location: BackupLocation): RxDBAdapterSqliteBase => {
-  if (location !== 'relocated') return harness.createAdapter(rxdb, location);
+const adapterAt = (harness: SqliteBackupHarness, rx: AiaoRx, location: BackupLocation): AiaoRxAdapterSqliteBase => {
+  if (location !== 'relocated') return harness.createAdapter(rx, location);
   if (!harness.createRelocatedAdapter) {
     throw new Error(`${harness.adapterName} backup harness declares no memory storage but no relocated location`);
   }
-  return harness.createRelocatedAdapter(rxdb);
+  return harness.createRelocatedAdapter(rx);
 };
 
 /** 已注册 adapter、尚未连接的实例，连同它自己那份实体克隆。 */
-export interface BackupRxDB {
-  readonly rxdb: RxDB;
+export interface BackupAiaoRx {
+  readonly rx: AiaoRx;
   readonly entities: EntityType[];
   /** 取出（必要时创建）尚未连接的 adapter；恢复要在它上面、在连接之前调用。 */
-  adapter(): Promise<RxDBAdapterSqliteBase>;
+  adapter(): Promise<AiaoRxAdapterSqliteBase>;
   /** 连接并返回 adapter。 */
-  connect(): Promise<RxDBAdapterSqliteBase>;
+  connect(): Promise<AiaoRxAdapterSqliteBase>;
   /** 断开并释放后端资源；可重复调用。 */
   close(): Promise<void>;
 }
@@ -177,38 +177,38 @@ export interface BackupRxDB {
  * @param identity - 实例声明的身份（US-035）；不给时不启用身份绑定
  * @returns 实例、克隆后的实体与生命周期入口
  */
-export const createBackupRxDB = (
+export const createBackupAiaoRx = (
   harness: SqliteBackupHarness,
   dbName: string,
   entities: EntityType[],
   location: BackupLocation,
-  identity?: RxDBIdentity
-): BackupRxDB => {
+  identity?: AiaoRxIdentity
+): BackupAiaoRx => {
   const cloned = cloneEntityClasses(entities);
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     ...(identity ? { identity } : {}),
     context: { userId: 'backup-user' },
     entities: cloned,
     sync: { local: { adapter: harness.adapterName }, type: SyncType.None }
   });
-  rxdb.adapter(harness.adapterName, db => adapterAt(harness, db, location));
-  const adapter = async () => (await rxdb.getAdapter(harness.adapterName)) as RxDBAdapterSqliteBase;
+  rx.adapter(harness.adapterName, db => adapterAt(harness, db, location));
+  const adapter = async () => (await rx.getAdapter(harness.adapterName)) as AiaoRxAdapterSqliteBase;
   let closed = false;
   return {
-    rxdb,
+    rx,
     entities: cloned,
     adapter,
     async connect() {
       const connected = await adapter();
-      await rxdb.connect(harness.adapterName);
+      await rx.connect(harness.adapterName);
       return connected;
     },
     async close() {
       if (closed) return;
       closed = true;
-      await rxdb.disconnectAll();
-      await harness.release?.(rxdb);
+      await rx.disconnectAll();
+      await harness.release?.(rx);
     }
   };
 };
@@ -222,9 +222,9 @@ export const createBackupRxDB = (
  * @returns 恢复结果
  */
 export const restoreInto = async (
-  target: BackupRxDB,
+  target: BackupAiaoRx,
   source: ReadableStream<Uint8Array>,
-  options?: Parameters<RxDBAdapterSqliteBase['restore']>[1]
+  options?: Parameters<AiaoRxAdapterSqliteBase['restore']>[1]
 ) => (await target.adapter()).restore(source, options);
 
 // ─── 流 ──────────────────────────────────────────────────────────────────────
@@ -386,7 +386,7 @@ export const SEEDED_NOTES: readonly SeededNote[] = [
 /**
  * 写入种子数据。
  *
- * @param entities - {@link createBackupRxDB} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
+ * @param entities - {@link createBackupAiaoRx} 返回的克隆（顺序同 {@link PLAIN_ENTITIES}）
  */
 export const seedNotes = async (entities: EntityType[]): Promise<void> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
@@ -433,7 +433,7 @@ export const makeNote = (entities: EntityType[], title: string): BackupNote => {
  * @param entities - 该实例的实体克隆
  * @returns 读回的笔记
  */
-export const readNotes = async (adapter: RxDBAdapterSqliteBase, entities: EntityType[]): Promise<SeededNote[]> => {
+export const readNotes = async (adapter: AiaoRxAdapterSqliteBase, entities: EntityType[]): Promise<SeededNote[]> => {
   const [Author, Note] = entities as [typeof BackupAuthor, typeof BackupNote];
   const authors = await adapter.getRepository(Author).find({ where: { combinator: 'and', rules: [] } });
   const authorNames = new Map<string, string>(authors.map(author => [author.id, author.name]));
@@ -464,7 +464,7 @@ export const backupErrorCode = async (promise: Promise<unknown>): Promise<unknow
     (error: unknown) => ({ error })
   );
   if (!('error' in outcome)) return outcome;
-  return isRxDBBackupError(outcome.error) ? outcome.error.code : outcome.error;
+  return isAiaoRxBackupError(outcome.error) ? outcome.error.code : outcome.error;
 };
 
 // ─── 读库 ────────────────────────────────────────────────────────────────────
@@ -496,7 +496,7 @@ export interface ChangeRow {
  * @param adapter - 已连接的 adapter
  * @returns 按 id 排序的历史
  */
-export const readChanges = async (adapter: RxDBAdapterSqliteBase): Promise<ChangeRow[]> =>
+export const readChanges = async (adapter: AiaoRxAdapterSqliteBase): Promise<ChangeRow[]> =>
   rowsOf(await adapter.query('SELECT id, type, entity, entityId, patch FROM "rxdb$rxdb_change" ORDER BY id')).map(
     ([id, type, entity, entityId, patch]) => ({
       id: Number(id),
@@ -508,7 +508,7 @@ export const readChanges = async (adapter: RxDBAdapterSqliteBase): Promise<Chang
   );
 
 /** 用户对象（索引、触发器、视图）：恢复必须原样带回这些数据库对象。 */
-export const readObjects = async (adapter: RxDBAdapterSqliteBase): Promise<string[]> =>
+export const readObjects = async (adapter: AiaoRxAdapterSqliteBase): Promise<string[]> =>
   rowsOf(
     await adapter.query(
       `SELECT type || ':' || name || ':' || coalesce(sql, '') FROM sqlite_schema
@@ -546,13 +546,13 @@ export const withRawClient = async <T>(
   dbName: string,
   use: (client: SqliteClientLike) => Promise<T>
 ): Promise<T> => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'backup-probe' },
     entities: [],
     sync: { local: { adapter: harness.adapterName }, type: SyncType.None }
   });
-  const adapter = harness.createAdapter(rxdb, 'persistent');
+  const adapter = harness.createAdapter(rx, 'persistent');
   try {
     const client = await adapter['createClient']();
     try {
@@ -562,7 +562,7 @@ export const withRawClient = async <T>(
       releaseComlinkProxy(client);
     }
   } finally {
-    await harness.release?.(rxdb);
+    await harness.release?.(rx);
   }
 };
 
@@ -613,18 +613,18 @@ export const writeRestoreMarker = (harness: SqliteBackupHarness, dbName: string)
  * @returns 连接与恢复两侧共用的 Web Lock 名
  */
 export const storageLockNameOf = async (harness: SqliteBackupHarness, dbName: string): Promise<string> => {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName,
     context: { userId: 'backup-probe' },
     entities: [],
     sync: { local: { adapter: harness.adapterName }, type: SyncType.None }
   });
   try {
-    const storage = harness.createAdapter(rxdb, 'persistent')['backupStorage']();
+    const storage = harness.createAdapter(rx, 'persistent')['backupStorage']();
     if (storage.kind !== 'persistent') throw new Error(`${harness.adapterName} declares no persistent backup storage`);
     return sqliteStorageLockName(storage.storageKey);
   } finally {
-    await harness.release?.(rxdb);
+    await harness.release?.(rx);
   }
 };
 
@@ -648,7 +648,7 @@ export type SqlOverride = (sql: string) => Error | string | undefined;
  * @param adapter - 尚未连接的 adapter
  * @param override - 故障或改写判定
  */
-export const interceptSql = (adapter: RxDBAdapterSqliteBase, override: SqlOverride): void => {
+export const interceptSql = (adapter: AiaoRxAdapterSqliteBase, override: SqlOverride): void => {
   const createClient = adapter['createClient'].bind(adapter);
   adapter['createClient'] = async () => {
     const client = await createClient();
@@ -711,7 +711,7 @@ const restoreUntil = async (
   stop: (point: RestoreInterruptPoint) => Promise<never>
 ): Promise<never> => {
   const { archive, dbName, stopAt } = request;
-  const target = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, 'persistent');
+  const target = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, 'persistent');
   const half = archive.byteLength / 2;
   const { stream } = chunkedSource(archive, 1024, async pulled => {
     if (stopAt === 'streaming' && pulled > half) await stop(stopAt);

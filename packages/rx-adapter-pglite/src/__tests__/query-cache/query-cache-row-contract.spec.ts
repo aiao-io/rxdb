@@ -13,18 +13,18 @@
 import { PropertyType, RelationKind, transitionMetadata } from '@aiao/rx';
 import { runQueryCacheRowContractSuite } from '@aiao/rx-test/query-cache-contract';
 import { describe, expect, it } from 'vitest';
-import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
+import { AiaoRxAdapterPGliteError } from '../../pglite.utils.js';
 import {
+  AiaoRxQueryCacheRowContractError,
   assertQueryCacheRowContract,
-  requiredQueryCacheColumns,
-  RxDBQueryCacheRowContractError
+  requiredQueryCacheColumns
 } from '../../query-cache/query_cache_row_contract.js';
 
 runQueryCacheRowContractSuite({
   name: 'pglite',
   requiredQueryCacheColumns,
   assertQueryCacheRowContract,
-  ErrorClass: RxDBQueryCacheRowContractError
+  ErrorClass: AiaoRxQueryCacheRowContractError
 });
 
 describe('PGL-013 requiredQueryCacheColumns —— PG 专属判据', () => {
@@ -157,7 +157,7 @@ describe('PGL-013 assertQueryCacheRowContract —— PG 专属判据', () => {
 
   it('缺 id 的远端行被拒 —— 不是让 PostgreSQL 去报 null value in column "id"', () => {
     expect(() => assertQueryCacheRowContract('QcPgArticle', [{ title: 't' }], metadata)).toThrow(
-      RxDBQueryCacheRowContractError
+      AiaoRxQueryCacheRowContractError
     );
   });
 
@@ -231,11 +231,11 @@ describe('PGL-013 assertQueryCacheRowContract —— PG 专属判据', () => {
     expect(message).toContain('缺 title');
   });
 
-  it('契约错误仍是本适配器的错误 —— 既有 catch (RxdbAdapterPGliteError) 不会漏掉它', () => {
+  it('契约错误仍是本适配器的错误 —— 既有 catch (AiaoRxAdapterPGliteError) 不会漏掉它', () => {
     // 两个后端各有自己的契约错误类（pglite 不依赖 sqlite-core），因此它必须继续落在
     // **本包**的错误族里；跨后端识别靠 `name`，由共享套件钉死。
     expect(() => assertQueryCacheRowContract('QcPgArticle', [{ title: 't' }], metadata)).toThrow(
-      RxdbAdapterPGliteError
+      AiaoRxAdapterPGliteError
     );
   });
 });

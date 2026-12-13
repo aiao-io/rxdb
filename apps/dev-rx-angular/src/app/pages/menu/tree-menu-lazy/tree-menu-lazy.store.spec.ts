@@ -1,5 +1,5 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
@@ -91,7 +91,7 @@ describe('TreeMenuLazyStore', () => {
         MenuDragDropService,
         PathValidatorService,
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: { entityManager: { saveMany: vi.fn(), getRepository: vi.fn(() => ({ reorder })) } }
         },
         { provide: ENTITY_CLASS, useValue: TestMenuEntityClass },

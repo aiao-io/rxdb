@@ -194,7 +194,7 @@ test.describe('Electron 43 MV3 扩展可行性（US-904 阶段 A）', () => {
       devtoolsPageState: Record<string, unknown>;
       devToolsConsole: { level: string; message: string }[];
     };
-    // 断言「选中的是 RxDB」而不是「tab 条里原本有 RxDB」：面板可能还没 `panels.create` 登记，
+    // 断言「选中的是 AiaoRx」而不是「tab 条里原本有 AiaoRx」：面板可能还没 `panels.create` 登记，
     // 也可能因 tab 条放不下被收进溢出下拉、从 DOM 里消失（那个下拉在 Electron 下是原生菜单，
     // 脚本点不到）。这两种都不影响「下一个面板」快捷键循环 —— 它遍历完整 tab 数组。
     // 选中项只能从 `.main-tabbed-pane` 那条 tab 条上读（探针的 `MAIN_TABS`）：DevTools 里有三条

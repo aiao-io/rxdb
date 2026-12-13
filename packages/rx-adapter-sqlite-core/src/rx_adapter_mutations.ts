@@ -1,19 +1,19 @@
 import {
+  AiaoRxMutationsMap,
   EntityStaticType,
   EntityType,
   getEntityMetadata,
   getEntityStatus,
   getEntityStorageMetadata,
   planMutationWrites,
-  RxDBMutationsMap,
   toStorageConstraintViolationError
 } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 import { generate_entity_deletes_sql } from './entity/deletes_sql.js';
 import { generate_entity_inserts_sql, get_insert_column_count } from './entity/inserts_sql.js';
 import { update_sql as generate_entity_update_sql } from './entity/update_sql.js';
 import { generate_sql } from './query/query_sql.js';
 import { MAIN_TABLE_ALIAS } from './query/query_sql.utils.js';
-import type { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
 import {
   chunkBySqliteBindLimit,
   get_primary_key_column,
@@ -27,12 +27,12 @@ import { get_table_name_by_metadata } from './table-name-resolver.js';
 import { dispatch_unlogged_removals } from './unlogged-removal-events.js';
 
 export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
-  adapter: RxDBAdapterSqliteBase,
-  mutations: RxDBMutationsMap<T>
+  adapter: AiaoRxAdapterSqliteBase,
+  mutations: AiaoRxMutationsMap<T>
 ): Promise<InstanceType<T>[]> => {
   const entity_instance_map = new Map<T, Map<EntityStaticType<T, 'idType'>, InstanceType<T>>>();
   const now = new Date();
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   const all_entities = new Set<InstanceType<T>>();
 
   // 每个实体这次的提交记录（提交值 + 提交时的编辑序号）：回查回填按它收尾，执行期间的新输入留作未保存改动
@@ -72,7 +72,7 @@ export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
     entityType: T,
     sqliteSuccessResult: Awaited<ReturnType<typeof adapter.query>>
   ) => {
-    const metadata = getEntityStorageMetadata(adapter.rxdb, entityType);
+    const metadata = getEntityStorageMetadata(adapter.rx, entityType);
 
     // 结果集里的列名是物理列名，主键列可被 columnName 改写（SQLC-014）
     const primaryKeyColumn = get_primary_key_column(metadata);
@@ -134,7 +134,7 @@ export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
     const meta = getEntityMetadata(EntityType);
     // 多对多中间表的行 id 由两端派生（US-228）：库里已有同一对（关联过、只是没加载进内存）时保留那一行，
     // 下面按 id 读回来交给这个实例
-    const ignoreExisting = adapter.rxdb.schemaManager.isJunctionEntity(meta);
+    const ignoreExisting = adapter.rx.schemaManager.isJunctionEntity(meta);
 
     for (const entitiesChunk of chunkBySqliteBindLimit(entities, get_insert_column_count(meta))) {
       for (const entity of entitiesChunk) remember_submission(entity, { ...entity });
@@ -142,7 +142,7 @@ export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
         meta,
         adapter.tableSet,
         entitiesChunk,
-        adapter.rxdb.context,
+        adapter.rx.context,
         adapter.encryptionContext,
         { ignoreExisting }
       );
@@ -182,7 +182,7 @@ export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
       if (Object.keys(normalizeUpdateEntity(meta, patch)).length === 0) continue;
 
       const updateResult = await generate_entity_update_sql(meta, adapter.tableSet, entity, patch, {
-        ...adapter.rxdb.context,
+        ...adapter.rx.context,
         encryption: adapter.encryptionContext,
         returning: false,
         updatedAt: getMonotonicUpdatedAt(entity, now)
@@ -219,7 +219,7 @@ export const rx_adapter_mutations = async <T extends EntityType = EntityType>(
   }
   // 在下面标 removed、清缓存之前取快照：事件里的 inversePatch 要的是删之前的值
   dispatch_unlogged_removals(
-    adapter.rxdb,
+    adapter.rx,
     [...mutations.remove.values()].flatMap(entities => [...entities]),
     now
   );

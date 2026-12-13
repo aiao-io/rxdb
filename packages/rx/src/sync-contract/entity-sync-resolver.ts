@@ -25,10 +25,10 @@ export type EntitySyncTarget = EntityType | EntityMetadata;
  * 元数据校验、仓储构造、批量写路由、推拉调度、同步状态）都经它取值 —— 各自回读
  * `metadata.sync` 的那一刻，同一个实体就会在不同子系统里归属两种策略。
  *
- * 每个 RxDB 实例持有自己的一份（{@link RxDB.entitySync}），覆盖只对该实例生效。
+ * 每个 AiaoRx 实例持有自己的一份（{@link AiaoRx.entitySync}），覆盖只对该实例生效。
  */
 export interface EntitySyncResolver {
-  /** 数据库级默认 `sync`（`rxdb.config.sync`） */
+  /** 数据库级默认 `sync`（`rx.config.sync`） */
   readonly databaseSync: SyncOptions | undefined;
 
   /**
@@ -64,7 +64,7 @@ const metadataOf = (target: EntitySyncTarget): EntityMetadata =>
  * 查多对多中间表的两端（US-228）
  *
  * @remarks
- * 返回 `undefined` 表示不是中间表。RxDB 传 `schemaManager.junctionEndpointsOf`：中间表在 `init()` 时才生成，
+ * 返回 `undefined` 表示不是中间表。AiaoRx 传 `schemaManager.junctionEndpointsOf`：中间表在 `init()` 时才生成，
  * 解析器在那之前就建好了，所以每次解析时现查。
  */
 export type JunctionEndpointsLookup = (metadata: EntityMetadata) => readonly EntityMetadata[] | undefined;
@@ -91,7 +91,7 @@ const overrideKey = ({ namespace, name }: EntityMetadata): string => `${namespac
  *
  * @example
  * ```ts
- * const resolver = createEntitySyncResolver(rxdb.config.sync);
+ * const resolver = createEntitySyncResolver(rx.config.sync);
  * resolver.resolveType(Todo); // 'full'
  * ```
  */
@@ -145,7 +145,7 @@ export function isEntitySyncResolver(
  * @remarks
  * 公开函数（`validateEntityMetadata`、`buildPushableRepositoryRules` 等）原来收
  * `databaseSync: SyncOptions`。参数类型放宽成两者之一，旧调用照常编译、行为逐字不变；
- * 新调用传 `rxdb.entitySync` 就用上实例覆盖。
+ * 新调用传 `rx.entitySync` 就用上实例覆盖。
  */
 export function toEntitySyncResolver(source: SyncOptions | EntitySyncResolver | undefined): EntitySyncResolver {
   return isEntitySyncResolver(source) ? source : createEntitySyncResolver(source);

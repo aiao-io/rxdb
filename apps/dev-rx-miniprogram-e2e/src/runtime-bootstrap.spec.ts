@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 import { readRandomSource, RUNTIME_SOURCE_MARKER } from './runtime-probes';
 
 /**
- * US-209 的核心验收：适配器能在**真实微信运行时**上把 RxDB 需要的同步能力补齐。
+ * US-209 的核心验收：适配器能在**真实微信运行时**上把 AiaoRx 需要的同步能力补齐。
  *
  * 这几条是单元测试原理上做不到的——Vitest 里的 `wx` 是我们自己写的桩，
  * 它当然满足我们自己的期望。只有开发者工具里的真 `wx` 能证明桥接确实成立。

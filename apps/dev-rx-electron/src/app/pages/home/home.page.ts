@@ -1,7 +1,7 @@
-import { RxDB, SWITCH_BRANCH_COMMIT } from '@aiao/rx';
+import { AiaoRx, SWITCH_BRANCH_COMMIT } from '@aiao/rx';
 import { JsonPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { dispatchEveryRxDBEvent } from '../../devtools-event-probe';
+import { dispatchEveryAiaoRxEvent } from '../../devtools-event-probe';
 import { DemoResult, ElectronService } from '../../services/electron.service';
 import { LocalDatabaseService } from '../../services/local-database.service';
 
@@ -23,8 +23,8 @@ export default class HomePage implements OnInit, OnDestroy {
   private localDatabase = inject(LocalDatabaseService);
   private electronService = inject(ElectronService);
 
-  /** 应用自己的 RxDB 实例；事件探针必须发在它上面，发在别处面板一条都收不到。 */
-  private rxdb = inject(RxDB);
+  /** 应用自己的 AiaoRx 实例；事件探针必须发在它上面，发在别处面板一条都收不到。 */
+  private rx = inject(AiaoRx);
 
   isElectron = signal(false);
   platform = signal<string | undefined>(undefined);
@@ -50,21 +50,21 @@ export default class HomePage implements OnInit, OnDestroy {
   dbName = this.localDatabase.dbName;
 
   /** ELEC-11：本地适配器的连接状态，失败时在页面上给出可见反馈。 */
-  rxdbStatus = this.localDatabase.status;
+  rxStatus = this.localDatabase.status;
 
   /** 累计启动次数。重启后 +1，就说明数据确实落在了进程外的文件里。 */
-  rxdbLaunchCount = this.localDatabase.launchCount;
+  rxLaunchCount = this.localDatabase.launchCount;
 
   /** 连接失败时的错误文案；其余状态下为 `null`。 */
-  rxdbErrorMessage = this.localDatabase.errorMessage;
+  rxErrorMessage = this.localDatabase.errorMessage;
 
   /**
-   * 逐类派发全部 RxDB 事件后，已派发的类型数（未点过为 `null`）。
+   * 逐类派发全部 AiaoRx 事件后，已派发的类型数（未点过为 `null`）。
    *
    * @remarks
    * US-904 阶段 D AC#46：DevTools 面板要能显示**全部** `RX_EVENT_TYPES`，
    * 而本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` 这些永远不会自然发生。
-   * 这个按钮是唯一能把事件全集送上真实链路的入口，见 {@link dispatchEveryRxDBEvent}。
+   * 这个按钮是唯一能把事件全集送上真实链路的入口，见 {@link dispatchEveryAiaoRxEvent}。
    */
   readonly dispatchedEventTypes = signal<number | null>(null);
 
@@ -89,16 +89,16 @@ export default class HomePage implements OnInit, OnDestroy {
     void this.refreshCurrentBranch();
     // 分支可能被**应用之外**的东西切走（DevTools 面板就是一个），所以读数跟着事件走
     // 而不是只在进页面时读一次——否则页面会一直显示一个已经不成立的分支名。
-    this.rxdb.addEventListener(SWITCH_BRANCH_COMMIT, this.onBranchSwitched);
+    this.rx.addEventListener(SWITCH_BRANCH_COMMIT, this.onBranchSwitched);
   }
 
   ngOnDestroy(): void {
-    this.rxdb.removeEventListener(SWITCH_BRANCH_COMMIT, this.onBranchSwitched);
+    this.rx.removeEventListener(SWITCH_BRANCH_COMMIT, this.onBranchSwitched);
   }
 
-  /** 在应用自己的 RxDB 实例上逐类派发一遍全部事件。 */
+  /** 在应用自己的 AiaoRx 实例上逐类派发一遍全部事件。 */
   dispatchAllEvents(): void {
-    this.dispatchedEventTypes.set(dispatchEveryRxDBEvent(this.rxdb).length);
+    this.dispatchedEventTypes.set(dispatchEveryAiaoRxEvent(this.rx).length);
   }
 
   async testIPC(): Promise<void> {
@@ -120,14 +120,14 @@ export default class HomePage implements OnInit, OnDestroy {
    * 分支切换时重读 {@link currentBranch}。
    *
    * @remarks
-   * 存成字段是为了销毁时能原样摘掉：RxDB 实例由根注入器持有、活得比页面长，
+   * 存成字段是为了销毁时能原样摘掉：AiaoRx 实例由根注入器持有、活得比页面长，
    * 不摘的话每进一次首页就多挂一个，旧页面随之被它一直引用，每次切分支都替所有旧页面各查一遍。
    */
   private readonly onBranchSwitched = (): void => void this.refreshCurrentBranch();
 
   /** 从 `versionManager` 读一次当前分支，写进 {@link currentBranch}。 */
   private async refreshCurrentBranch(): Promise<void> {
-    const branch = await this.rxdb.versionManager.getCurrentBranch();
+    const branch = await this.rx.versionManager.getCurrentBranch();
     this.currentBranch.set(branch?.id ?? null);
   }
 }

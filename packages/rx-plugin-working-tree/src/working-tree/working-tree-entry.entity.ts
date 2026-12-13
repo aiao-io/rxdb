@@ -1,10 +1,10 @@
 /**
  * @fileoverview `WorkingTreeEntry` 实体定义（data-model.md §2.7）
  *
- * 未提交变更单元：**独立完整**复制 patch / inversePatch，不复用也不只引用 `RxDBChange`。
+ * 未提交变更单元：**独立完整**复制 patch / inversePatch，不复用也不只引用 `AiaoRxChange`。
  */
 
-import { Entity, OnDeleteAction, PropertyType, RelationKind, RxDBBranch, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
+import { AiaoRxBranch, Entity, OnDeleteAction, PropertyType, RelationKind, SYSTEM_ENTITY_PERMISSIONS } from '@aiao/rx';
 
 /**
  * 未提交变更单元（一行 = 一个分支上的一个实体身份）
@@ -204,5 +204,5 @@ export class WorkingTreeEntry {
    * `this.branch = undefined`，于是每一行实例都带一个从没被赋值过的 `branch` 自有属性，
    * `Object.keys(row)` 因此永远比真实列多一个。关系由 ORM 按需挂载，不占这个位置。
    */
-  declare branch?: RxDBBranch;
+  declare branch?: AiaoRxBranch;
 }

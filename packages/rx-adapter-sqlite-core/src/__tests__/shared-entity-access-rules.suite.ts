@@ -1,4 +1,7 @@
 import {
+  AiaoRxChange,
+  AiaoRxGrantSnapshot,
+  AiaoRxGrantState,
   Entity,
   EntityBase,
   type EntityPropertyMetadataOptions,
@@ -9,13 +12,10 @@ import {
   PermissionDeniedError,
   PropertyType,
   RelationKind,
-  RxDBChange,
-  RxDBGrantSnapshot,
-  RxDBGrantState,
   WorktreeTableSet
 } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import type { AdapterFactory } from './adapter-factory.js';
@@ -43,7 +43,7 @@ const GRANTS = [
 const tableOf = (EntityType: EntityType): string =>
   quote_sql_identifier(get_table_name_by_metadata(getEntityMetadata(EntityType), WorktreeTableSet.MAIN));
 
-const rowsOf = async (adapter: RxDBAdapterSqliteBase, sql: string, params: unknown[] = []): Promise<unknown[][]> =>
+const rowsOf = async (adapter: AiaoRxAdapterSqliteBase, sql: string, params: unknown[] = []): Promise<unknown[][]> =>
   (await adapter.internalQuery(sql, params)).results.flatMap(item => item.rows);
 
 const rejectionOf = (write: Promise<unknown>): Promise<PermissionDeniedError> =>
@@ -103,10 +103,10 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
     }
 
     const ENTITIES = [AccessFolder, AccessItem];
-    let adapter: RxDBAdapterSqliteBase | undefined;
+    let adapter: AiaoRxAdapterSqliteBase | undefined;
 
-    const open = async (persistent = false): Promise<RxDBAdapterSqliteBase> => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: ENTITIES, persistent });
+    const open = async (persistent = false): Promise<AiaoRxAdapterSqliteBase> => {
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: ENTITIES, persistent });
       return adapter;
     };
 
@@ -115,21 +115,21 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       const current = adapter;
       adapter = undefined;
       try {
-        await current.rxdb.disconnectAll();
+        await current.rx.disconnectAll();
       } finally {
         await factory.cleanupAdapter?.(current);
       }
     });
 
-    const draft = (db: RxDBAdapterSqliteBase, tenantId: string, title = 'draft'): AccessItem => {
-      const item = db.rxdb.entityManager.instantiate(AccessItem);
+    const draft = (db: AiaoRxAdapterSqliteBase, tenantId: string, title = 'draft'): AccessItem => {
+      const item = db.rx.entityManager.instantiate(AccessItem);
       item.title = title;
       item.tenantId = tenantId;
       return item;
     };
 
     /** 经适配器落库：系统写，不判定 */
-    const seed = async (db: RxDBAdapterSqliteBase, tenantId: string, fields: object = {}): Promise<AccessItem> => {
+    const seed = async (db: AiaoRxAdapterSqliteBase, tenantId: string, fields: object = {}): Promise<AccessItem> => {
       const item = Object.assign(draft(db, tenantId, 'seed'), fields);
       await db.mutations({
         create: new Map<EntityType, Set<EntityBase>>([[AccessItem, new Set([item])]]),
@@ -139,11 +139,11 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       return item;
     };
 
-    const rowOf = async (db: RxDBAdapterSqliteBase, id: string): Promise<unknown[] | undefined> =>
+    const rowOf = async (db: AiaoRxAdapterSqliteBase, id: string): Promise<unknown[] | undefined> =>
       (await rowsOf(db, `SELECT "title", "tenantId" FROM ${tableOf(AccessItem)} WHERE "id" = ?`, [id]))[0];
 
-    const changeCount = async (db: RxDBAdapterSqliteBase): Promise<number> =>
-      Number((await rowsOf(db, `SELECT count(*) FROM ${tableOf(RxDBChange)}`))[0][0]);
+    const changeCount = async (db: AiaoRxAdapterSqliteBase): Promise<number> =>
+      Number((await rowsOf(db, `SELECT count(*) FROM ${tableOf(AiaoRxChange)}`))[0][0]);
 
     it(
       'AC#4 快照未取到：三操作都以授权未知被拒，没有新行、行不变、仍在，没有新的变更日志',
@@ -172,8 +172,8 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#5 a 可编辑、b 只读：a 的增删改落库，b 的被拒且库里原样',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(GRANTS);
-        const repository = db.rxdb.entityManager.getRepository(AccessItem);
+        await db.rx.grants.set(GRANTS);
+        const repository = db.rx.entityManager.getRepository(AccessItem);
         const createdA = draft(db, 'a', 'created');
         const updatedA = await seed(db, 'a');
         const removedA = await seed(db, 'a');
@@ -208,7 +208,7 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#6 / AC#7 换租户两边都判；库里已被移到 b、内存实例还以为在 a 也按前像拒绝',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(GRANTS);
+        await db.rx.grants.set(GRANTS);
         const moved = await seed(db, 'a');
         const stale = await seed(db, 'a');
         moved.tenantId = 'b';
@@ -227,19 +227,19 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#8 批量：任一行被拒整批不写，超过 100 行时排在最后的只读行也判到',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(GRANTS);
+        await db.rx.grants.set(GRANTS);
         const rows: AccessItem[] = [];
         for (let index = 0; index < 101; index++) rows.push(await seed(db, 'a'));
         const last = await seed(db, 'b');
         const fresh = draft(db, 'a');
         for (const row of [...rows, last]) row.title = 'changed';
 
-        const error = await rejectionOf(db.rxdb.entityManager.saveMany([...rows, fresh, last]));
+        const error = await rejectionOf(db.rx.entityManager.saveMany([...rows, fresh, last]));
 
         expect(error.violations.filter(isPermissionRuleViolation).map(v => v.id)).toEqual([last.id]);
         expect(await rowOf(db, rows[0].id)).toEqual(['seed', 'a']);
         expect(await rowOf(db, fresh.id)).toBeUndefined();
-        await rejectionOf(db.rxdb.entityManager.removeMany([rows[0], last]));
+        await rejectionOf(db.rx.entityManager.removeMany([rows[0], last]));
         expect(await rowOf(db, rows[0].id)).toEqual(['seed', 'a']);
       },
       SUITE_DEADLINE_MS
@@ -249,7 +249,7 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#9 系统写不判定：适配器直写、撤销重做降权之前的修改、外键级联都照常落库',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(GRANTS);
+        await db.rx.grants.set(GRANTS);
         const direct = await seed(db, 'b');
         direct.title = 'by-adapter';
         await db.mutations({
@@ -257,7 +257,7 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
           update: new Map<EntityType, Set<EntityBase>>([[AccessItem, new Set([direct])]]),
           remove: new Map()
         });
-        const folder = db.rxdb.entityManager.instantiate(AccessFolder);
+        const folder = db.rx.entityManager.instantiate(AccessFolder);
         folder.title = 'folder';
         await folder.save();
         const child = await seed(db, 'b', { folderId: folder.id });
@@ -266,8 +266,8 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
         edited.title = 'edited';
         await edited.save();
 
-        await db.rxdb.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
-        const history = db.rxdb.versionManager.history(AccessItem);
+        await db.rx.grants.set([{ scope: 'tenant:a', permissions: ['read'] }]);
+        const history = db.rx.versionManager.history(AccessItem);
         await history.undo();
         const undone = await rowOf(db, edited.id);
         await history.redo();
@@ -285,24 +285,24 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#10 / AC#11 快照随库走：重连读回库里的那一行；快照变化立即生效',
       async () => {
         let db = await open(true);
-        await db.rxdb.grants.set(GRANTS);
+        await db.rx.grants.set(GRANTS);
         await draft(db, 'a').save();
         // 库里的那一行才是真相：直接改掉它，重连之后的快照必须跟着变
-        await db.internalQuery(`UPDATE ${tableOf(RxDBGrantState)} SET "grants" = ?`, [
+        await db.internalQuery(`UPDATE ${tableOf(AiaoRxGrantState)} SET "grants" = ?`, [
           JSON.stringify([{ scope: 'tenant:a', permissions: ['read'] }])
         ]);
-        const rxdb = db.rxdb;
-        await rxdb.disconnectAll();
-        db = (await rxdb.connect(factory.name)) as RxDBAdapterSqliteBase;
+        const rx = db.rx;
+        await rx.disconnectAll();
+        db = (await rx.connect(factory.name)) as AiaoRxAdapterSqliteBase;
         adapter = db;
 
-        expect(rxdb.grants.snapshot.status).toBe('known');
-        expect(rxdb.grants.snapshot.has('tenant:a', 'edit')).toBe(false);
+        expect(rx.grants.snapshot.status).toBe('known');
+        expect(rx.grants.snapshot.has('tenant:a', 'edit')).toBe(false);
         expect(scopesOf(await rejectionOf(draft(db, 'a').save()))).toEqual(['tenant:a']);
 
-        await rxdb.grants.set(GRANTS);
+        await rx.grants.set(GRANTS);
         await draft(db, 'a').save();
-        expect(rxdb.grants.snapshot).not.toBe(RxDBGrantSnapshot.UNKNOWN);
+        expect(rx.grants.snapshot).not.toBe(AiaoRxGrantSnapshot.UNKNOWN);
       },
       SUITE_DEADLINE_MS
     );
@@ -336,10 +336,10 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       { scope: TEAM, permissions: ['read'] },
       { scope: 'tenant:a', permissions: ['read', 'edit'] }
     ];
-    let adapter: RxDBAdapterSqliteBase | undefined;
+    let adapter: AiaoRxAdapterSqliteBase | undefined;
 
-    const open = async (): Promise<RxDBAdapterSqliteBase> => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+    const open = async (): Promise<AiaoRxAdapterSqliteBase> => {
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [AccessTeamItem, AccessTenantItem],
         access: { scope: TEAM }
       });
@@ -351,20 +351,20 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       const current = adapter;
       adapter = undefined;
       try {
-        await current.rxdb.disconnectAll();
+        await current.rx.disconnectAll();
       } finally {
         await factory.cleanupAdapter?.(current);
       }
     });
 
-    const draft = (db: RxDBAdapterSqliteBase, title = 'draft'): AccessTeamItem => {
-      const item = db.rxdb.entityManager.instantiate(AccessTeamItem);
+    const draft = (db: AiaoRxAdapterSqliteBase, title = 'draft'): AccessTeamItem => {
+      const item = db.rx.entityManager.instantiate(AccessTeamItem);
       item.title = title;
       return item;
     };
 
     /** 经适配器落库：系统写，不判定 */
-    const seed = async (db: RxDBAdapterSqliteBase): Promise<AccessTeamItem> => {
+    const seed = async (db: AiaoRxAdapterSqliteBase): Promise<AccessTeamItem> => {
       const item = draft(db, 'seed');
       await db.mutations({
         create: new Map<EntityType, Set<EntityBase>>([[AccessTeamItem, new Set([item])]]),
@@ -374,18 +374,18 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       return item;
     };
 
-    const titleOf = async (db: RxDBAdapterSqliteBase, id: string): Promise<unknown> =>
+    const titleOf = async (db: AiaoRxAdapterSqliteBase, id: string): Promise<unknown> =>
       (await rowsOf(db, `SELECT "title" FROM ${tableOf(AccessTeamItem)} WHERE "id" = ?`, [id]))[0]?.[0];
 
-    const changeCount = async (db: RxDBAdapterSqliteBase): Promise<number> =>
-      Number((await rowsOf(db, `SELECT count(*) FROM ${tableOf(RxDBChange)}`))[0][0]);
+    const changeCount = async (db: AiaoRxAdapterSqliteBase): Promise<number> =>
+      Number((await rowsOf(db, `SELECT count(*) FROM ${tableOf(AiaoRxChange)}`))[0][0]);
 
     it(
       'AC#1 本库有 edit：经公开写入口的增删改全部落库',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(EDITOR);
-        const repository = db.rxdb.entityManager.getRepository(AccessTeamItem);
+        await db.rx.grants.set(EDITOR);
+        const repository = db.rx.entityManager.getRepository(AccessTeamItem);
         const created = draft(db, 'created');
         const updated = await seed(db);
         const removed = await seed(db);
@@ -405,7 +405,7 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#2 只有 read：三操作都被拒，违规的作用域是本库的；库里原样、没有新的变更日志',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(READER);
+        await db.rx.grants.set(READER);
         const stored = await seed(db);
         const removable = await seed(db);
         const before = await changeCount(db);
@@ -431,13 +431,13 @@ export function entityAccessRulesSuite(factory: AdapterFactory): void {
       'AC#2 批量里只有一条违规：整批不写，合规的按属性作用域那一行也没落库',
       async () => {
         const db = await open();
-        await db.rxdb.grants.set(READER);
-        const allowed = db.rxdb.entityManager.instantiate(AccessTenantItem);
+        await db.rx.grants.set(READER);
+        const allowed = db.rx.entityManager.instantiate(AccessTenantItem);
         allowed.title = 'tenant-row';
         allowed.tenantId = 'a';
         const team = draft(db);
 
-        const error = await rejectionOf(db.rxdb.entityManager.saveMany([allowed, team]));
+        const error = await rejectionOf(db.rx.entityManager.saveMany([allowed, team]));
 
         expect(error.violations.filter(isPermissionRuleViolation).map(violation => violation.id)).toEqual([team.id]);
         expect(await rowsOf(db, `SELECT "id" FROM ${tableOf(AccessTenantItem)}`)).toEqual([]);

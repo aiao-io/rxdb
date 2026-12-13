@@ -1,7 +1,7 @@
 /**
  * @fileoverview Supabase RLS 自检的纯函数
  *
- * 从 {@link RxDBAdapterSupabase} 抽出的无状态逻辑：自检选项归一化、检查表推导、错误格式化与失败处理。
+ * 从 {@link AiaoRxAdapterSupabase} 抽出的无状态逻辑：自检选项归一化、检查表推导、错误格式化与失败处理。
  */
 
 import type { EntitySyncResolver, EntityType } from '@aiao/rx';

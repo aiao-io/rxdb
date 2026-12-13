@@ -91,7 +91,7 @@ describe('QueryRule（真实组件）', () => {
       const opOptions = host.vm.operatorSelectorInputs;
       expect(opOptions.selectedOperator).toBe('=');
       // 值输入渲染（string + '='）
-      expect(el.querySelector('.rxdb-value-input, input[placeholder="输入值"]')).toBeTruthy();
+      expect(el.querySelector('.rx-value-input, input[placeholder="输入值"]')).toBeTruthy();
     });
 
     it('fieldAsString 与 rule 字段一致', () => {

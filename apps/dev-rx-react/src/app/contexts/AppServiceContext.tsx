@@ -4,7 +4,7 @@ interface AppServiceContextType {
   sidebarPinned: boolean;
   headerFloating: boolean;
   toggleSidebar: () => void;
-  openRxdbDevtools: (theme: 'light' | 'dark') => void;
+  openAiaoRxDevtools: (theme: 'light' | 'dark') => void;
 }
 
 const AppServiceContext = createContext<AppServiceContextType | undefined>(undefined);
@@ -33,7 +33,7 @@ export function AppServiceProvider({ children }: { children: ReactNode }) {
     setSidebarPinned(prev => !prev);
   };
 
-  const openRxdbDevtools = (theme: 'light' | 'dark') => {
+  const openAiaoRxDevtools = (theme: 'light' | 'dark') => {
     // TODO: 实现 RxDB devtools 打开逻辑
   };
 
@@ -43,7 +43,7 @@ export function AppServiceProvider({ children }: { children: ReactNode }) {
         sidebarPinned,
         headerFloating,
         toggleSidebar,
-        openRxdbDevtools
+        openAiaoRxDevtools
       }}
     >
       {children}

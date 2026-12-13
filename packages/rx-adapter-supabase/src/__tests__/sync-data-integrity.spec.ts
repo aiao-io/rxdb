@@ -2,20 +2,20 @@
  * Pull/Push 数据完整性测试
  *
  * 重点验证 Supabase 数据库中的真实数据：
- * 1. RxDBChange 表的 remoteId 字段正确性
- * 2. RxDBSync 的 lastPushedChangeId 和 lastPullRemoteChangeId
- * 3. Push 后远程 RxDBChange 表的记录
- * 4. Pull 后本地 RxDBChange 表的 remoteId
+ * 1. AiaoRxChange 表的 remoteId 字段正确性
+ * 2. AiaoRxSync 的 lastPushedChangeId 和 lastPullRemoteChangeId
+ * 3. Push 后远程 AiaoRxChange 表的记录
+ * 4. Pull 后本地 AiaoRxChange 表的 remoteId
  *
- * 注意：RxDB 是单例模式，测试使用唯一的 dbName 避免干扰
+ * 注意：AiaoRx 是单例模式，测试使用唯一的 dbName 避免干扰
  */
-import { encodeRxDBChangeEntityId, RxDB, RxDBChange, RxDBSync, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, AiaoRxSync, encodeAiaoRxChangeEntityId, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import {
   cleanupSqliteAdapter,
   createAuthenticatedTestClient,
@@ -25,15 +25,15 @@ import {
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 const TEST_USER_ID = '00000000-0000-0000-0000-000000000002';
-const changeEntityIdQueryValues = (id: string): string[] => [id, encodeRxDBChangeEntityId(id)];
+const changeEntityIdQueryValues = (id: string): string[] => [id, encodeAiaoRxChangeEntityId(id)];
 
 describe('Pull/Push 数据完整性测试', () => {
   const testPrefix = `data-integrity-${Date.now()}`;
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
-  let localAdapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
+  let localAdapter: AiaoRxAdapterWaSqlite;
 
-  async function cleanupRemoteData(adapter: RxDBAdapterSupabase) {
+  async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
       // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -78,7 +78,7 @@ describe('Pull/Push 数据完整性测试', () => {
   }
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `data-integrity-test-${Date.now()}`,
       context: { userId: TEST_USER_ID },
       entities: [Todo],
@@ -89,10 +89,10 @@ describe('Pull/Push 数据完整性测试', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -100,10 +100,10 @@ describe('Pull/Push 数据完整性测试', () => {
         })
     );
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
@@ -112,14 +112,14 @@ describe('Pull/Push 数据完整性测试', () => {
     // `@aiao/rx-plugin-sync`，而 `pushableCount$` 这类历史侧状态仍归
     // `@aiao/rx-plugin-history`。同步插件 `inject: ['plugin:history']`，两个都得装。
     // 必须早于 `connect()` —— `connect()` 内部才调 `init()`，插件在那一刻装上。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
-    await rxdb.connect('wa-sqlite');
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
-    localAdapter = (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite;
+    await rx.connect('wa-sqlite');
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
+    localAdapter = (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite;
 
-    // 确保 RxDBSync 表包含所有必需列（迁移兼容处理）。
+    // 确保 AiaoRxSync 表包含所有必需列（迁移兼容处理）。
     const columns = [
       'lastPushedChangeId INTEGER',
       'lastPushedAt TEXT',
@@ -162,9 +162,9 @@ describe('Pull/Push 数据完整性测试', () => {
       todo.title = `${testPrefix}-push-verify-1`;
       await todo.save();
 
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
-      // 验证远程 RxDBChange 表
+      // 验证远程 AiaoRxChange 表
       const { data: remoteChanges } = await remoteAdapter.client
         .from('rxdb_change')
         .select('*')
@@ -184,10 +184,10 @@ describe('Pull/Push 数据完整性测试', () => {
     });
 
     it('push 后 lastPushedChangeId 应该更新', async () => {
-      const branch = await rxdb.versionManager.getCurrentBranch();
+      const branch = await rx.versionManager.getCurrentBranch();
       const repoSyncId = `public:Todo:${branch.id}`;
 
-      const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+      const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
       const repoSync1 = await repoSyncRepo.findOne({
         where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: repoSyncId }] }
       });
@@ -197,7 +197,7 @@ describe('Pull/Push 数据完整性测试', () => {
       todo.title = `${testPrefix}-push-lastid-1`;
       await todo.save();
 
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 使用直接 SQL 查询验证（绕过实体缓存）。
       const directResult = await localAdapter.internalQuery(
@@ -213,12 +213,12 @@ describe('Pull/Push 数据完整性测试', () => {
       const todo = new Todo();
       todo.title = `${testPrefix}-push-update-1`;
       await todo.save();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 更新并 push
       todo.title = `${testPrefix}-push-update-2`;
       await todo.save();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 验证远程有 UPDATE 类型的 change
       const { data: remoteChanges } = await remoteAdapter.client
@@ -236,7 +236,7 @@ describe('Pull/Push 数据完整性测试', () => {
       const todo = new Todo();
       todo.title = `${testPrefix}-push-delete-1`;
       await todo.save();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 验证远程有数据
       const { data: beforeDelete } = await remoteAdapter.client.from('todos').select('*').eq('id', todo.id);
@@ -244,7 +244,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       // 删除并 push
       await todo.remove();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 验证远程数据被删除
       const { data: afterDelete } = await remoteAdapter.client.from('todos').select('*').eq('id', todo.id);
@@ -267,7 +267,7 @@ describe('Pull/Push 数据完整性测试', () => {
     it('pull 后本地 RxDBChange 表不应该有从远程拉下来的记录', async () => {
       // 清理之前测试留下的本地 changes
       await cleanupLocalChanges();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 清理远程数据，确保测试隔离
       await cleanupRemoteData(remoteAdapter);
@@ -281,10 +281,10 @@ describe('Pull/Push 数据完整性测试', () => {
       await new Promise(resolve => setTimeout(resolve, 200));
 
       // 拉取。
-      await rxdb.syncManager.pull();
+      await rx.syncManager.pull();
 
-      // 验证本地 RxDBChange 表中不应该有这条记录
-      const changeRepo = localAdapter.getRepository(RxDBChange);
+      // 验证本地 AiaoRxChange 表中不应该有这条记录
+      const changeRepo = localAdapter.getRepository(AiaoRxChange);
       const localChanges = await changeRepo.find({
         where: {
           combinator: 'and',
@@ -309,9 +309,9 @@ describe('Pull/Push 数据完整性测试', () => {
     });
 
     it('pull 后 lastPullRemoteChangeId 应该更新', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
-      const branch = await rxdb.versionManager.getCurrentBranch();
+      const branch = await rx.versionManager.getCurrentBranch();
       const repoSyncId = `public:Todo:${branch.id}`;
 
       // 使用直接 SQL 获取初始值。
@@ -326,7 +326,7 @@ describe('Pull/Push 数据完整性测试', () => {
       await insertRemoteData({ id: remoteId, title: `${testPrefix}-pull-lastid-1` });
 
       // 拉取。
-      await rxdb.syncManager.pull();
+      await rx.syncManager.pull();
 
       // 使用直接 SQL 查询验证（绕过实体缓存）
       const updatedResult = await localAdapter.internalQuery(
@@ -341,14 +341,14 @@ describe('Pull/Push 数据完整性测试', () => {
       expect(updatedLastPullId).toBeGreaterThan(initialLastPullId);
     });
     it('pull 的数据应该正确应用到本地实体表', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 远程创建数据
       const remoteId = crypto.randomUUID();
       await insertRemoteData({ id: remoteId, title: `${testPrefix}-pull-entity-1` });
 
       // 拉取。
-      await rxdb.syncManager.pull();
+      await rx.syncManager.pull();
 
       // 使用 localAdapter 直接查询
       const TodoRepo = localAdapter.getRepository(Todo);
@@ -371,17 +371,17 @@ describe('Pull/Push 数据完整性测试', () => {
     it('pull 来的数据不应该出现在本地 RxDBChange 表中', async () => {
       // 清理之前测试留下的本地 changes
       await cleanupLocalChanges();
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       // 远程创建数据
       const remoteId = crypto.randomUUID();
       await insertRemoteData({ id: remoteId, title: `${testPrefix}-remoteid-filter-1` });
 
       // 拉取。
-      await rxdb.syncManager.pull();
+      await rx.syncManager.pull();
 
-      // 验证本地 RxDBChange 表中不应该有这条记录
-      const changeRepo = localAdapter.getRepository(RxDBChange);
+      // 验证本地 AiaoRxChange 表中不应该有这条记录
+      const changeRepo = localAdapter.getRepository(AiaoRxChange);
       const allChanges = await changeRepo.find({
         where: {
           combinator: 'and',
@@ -398,8 +398,8 @@ describe('Pull/Push 数据完整性测试', () => {
       todo.title = `${testPrefix}-local-remoteid-1`;
       await todo.save();
 
-      // 查询本地 RxDBChange
-      const changeRepo3 = localAdapter.getRepository(RxDBChange);
+      // 查询本地 AiaoRxChange
+      const changeRepo3 = localAdapter.getRepository(AiaoRxChange);
       const localChanges = await changeRepo3.find({
         where: {
           combinator: 'and',
@@ -417,7 +417,7 @@ describe('Pull/Push 数据完整性测试', () => {
   // ========================================
   describe('变更压缩后的数据验证', () => {
     it('INSERT→UPDATE* 压缩实体写入并保留完整远程历史', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       const todo = new Todo();
       todo.title = `${testPrefix}-compact-1`;
@@ -429,7 +429,7 @@ describe('Pull/Push 数据完整性测试', () => {
       todo.title = `${testPrefix}-compact-3`;
       await todo.save();
 
-      const pushResult = await rxdb.syncManager.push();
+      const pushResult = await rx.syncManager.push();
       expect(pushResult.compacted).toBeGreaterThanOrEqual(2);
       expect(pushResult.pushed).toBe(1);
 
@@ -449,7 +449,7 @@ describe('Pull/Push 数据完整性测试', () => {
     });
 
     it('INSERT→DELETE 压缩后远程应该没有记录', async () => {
-      await rxdb.syncManager.push();
+      await rx.syncManager.push();
 
       const todo = new Todo();
       todo.title = `${testPrefix}-compact-delete-1`;
@@ -457,7 +457,7 @@ describe('Pull/Push 数据完整性测试', () => {
 
       await todo.remove();
 
-      const result = await rxdb.syncManager.push();
+      const result = await rx.syncManager.push();
       expect(result.compacted).toBeGreaterThanOrEqual(2);
       expect(result.pushed).toBe(0);
 

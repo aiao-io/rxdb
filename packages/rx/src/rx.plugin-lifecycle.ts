@@ -1,26 +1,26 @@
 import { deepFreeze, isPromise, type LifecycleScope } from '@aiao/utils';
 import { topologicalPluginOrder, type PluginNameIndex } from './plugin/dependency-graph.js';
 import type { PluginDependencyScheduler } from './plugin/dependency-scheduler.js';
-import type { IRxDBPlugin, Plugin } from './rx-plugin.js';
-import type { IRepositoryConfig, RxDBConfig } from './rx.types.js';
+import type { IAiaoRxPlugin, Plugin } from './rx-plugin.js';
+import type { AiaoRxConfig, IRepositoryConfig } from './rx.types.js';
 import { LIVE_BEHAVIOUR_CONFIG_KEYS } from './rx.types.js';
 
 /**
- * 插件生命周期宿主：在 RxDB 类体内构造，把 `#` 字段以普通属性交给本模块。
+ * 插件生命周期宿主：在 AiaoRx 类体内构造，把 `#` 字段以普通属性交给本模块。
  *
  * `connection` 是类持有的可变盒子，本模块对 `scope` / `release` 的赋值会写回类字段。
  */
 export interface PluginLifecycleHost {
-  readonly rxdbInitialized: boolean;
+  readonly rxInitialized: boolean;
   readonly shuttingDown: boolean;
-  readonly pluginMap: Map<Plugin, IRxDBPlugin>;
+  readonly pluginMap: Map<Plugin, IAiaoRxPlugin>;
   readonly pluginByName: PluginNameIndex;
   readonly scheduler: PluginDependencyScheduler;
   readonly bootstrappingConnects: number;
   readonly connectedAdapters: Set<string>;
-  readonly pluginScopes: Map<IRxDBPlugin, LifecycleScope>;
+  readonly pluginScopes: Map<IAiaoRxPlugin, LifecycleScope>;
   readonly connection: { scope?: LifecycleScope; release?: Promise<void> };
-  readonly config: RxDBConfig;
+  readonly config: AiaoRxConfig;
   readonly repositoryConfigMap: Map<string, IRepositoryConfig>;
   ensureConnectionScope(): LifecycleScope;
 }
@@ -31,7 +31,7 @@ export interface PluginLifecycleHost {
  * 首行守卫与 {@link installOnePlugin} 是同一条判据的两份拷贝：批量入口有意不走单个入口。
  */
 export function installPlugin(host: PluginLifecycleHost): void {
-  if (!host.rxdbInitialized || host.shuttingDown) return;
+  if (!host.rxInitialized || host.shuttingDown) return;
   for (const plugin of host.pluginMap.values()) host.scheduler.register(plugin);
   host.scheduler.reconcile();
   reportUnsatisfiedPlugins(host);
@@ -70,8 +70,8 @@ export function reportUnsatisfiedPlugins(host: PluginLifecycleHost): void {
  *
  * 守卫与 {@link installPlugin} 故意重复：漏掉任一入口会把停机窗口内的 connect 重装进新纪元。
  */
-export function installOnePlugin(host: PluginLifecycleHost, plugin: IRxDBPlugin): void {
-  if (!host.rxdbInitialized || host.shuttingDown) return;
+export function installOnePlugin(host: PluginLifecycleHost, plugin: IAiaoRxPlugin): void {
+  if (!host.rxInitialized || host.shuttingDown) return;
   host.scheduler.register(plugin);
   host.scheduler.reconcile();
   reportUnsatisfiedPlugins(host);
@@ -82,7 +82,7 @@ export function installOnePlugin(host: PluginLifecycleHost, plugin: IRxDBPlugin)
  */
 export async function trackPluginInstall(
   host: PluginLifecycleHost,
-  plugin: IRxDBPlugin,
+  plugin: IAiaoRxPlugin,
   scope: LifecycleScope
 ): Promise<void> {
   const pendingRelease = host.connection.release;
@@ -98,7 +98,7 @@ export async function trackPluginInstall(
 }
 
 /** 从连接纪元作用域上派生一个插件激活作用域，并登记。 */
-export function createPluginScope(host: PluginLifecycleHost, plugin: IRxDBPlugin): LifecycleScope {
+export function createPluginScope(host: PluginLifecycleHost, plugin: IAiaoRxPlugin): LifecycleScope {
   const scope = host.ensureConnectionScope().child(`plugin:${plugin.name}`);
   host.pluginScopes.set(plugin, scope);
   return scope;
@@ -111,7 +111,7 @@ export function createPluginScope(host: PluginLifecycleHost, plugin: IRxDBPlugin
  */
 export async function discardPluginScope(
   host: PluginLifecycleHost,
-  plugin: IRxDBPlugin,
+  plugin: IAiaoRxPlugin,
   scope: LifecycleScope
 ): Promise<void> {
   if (host.pluginScopes.get(plugin) === scope) host.pluginScopes.delete(plugin);

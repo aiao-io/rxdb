@@ -34,7 +34,7 @@ export interface UIRule {
 }
 
 /**
- * 查询规则（复用 RxDB Rule 类型 + UI 元数据）
+ * 查询规则（复用 AiaoRx Rule 类型 + UI 元数据）
  *
  * @template T - 实体类型
  * @template K - 字段键类型（自动推断）
@@ -68,13 +68,13 @@ export type QueryBuilderRule<T = Record<string, unknown>> = UIRule & {
   field: string | (keyof T & string);
 
   /**
-   * 操作符（RxDB OperatorName 或自定义字符串）
+   * 操作符（AiaoRx OperatorName 或自定义字符串）
    */
   operator: OperatorName | string;
 };
 
 /**
- * 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）
+ * 规则组（复用 AiaoRx RuleGroup 类型 + UI 元数据）
  *
  * @template T - 实体类型
  */
@@ -217,6 +217,6 @@ export function isRule<T>(item: QueryBuilderRule<T> | QueryBuilderRuleGroup<T>):
 }
 
 /**
- * 类型重导出：操作符名及 RxDB 原生规则、规则组类型
+ * 类型重导出：操作符名及 AiaoRx 原生规则、规则组类型
  */
 export type { OperatorName, Rule, RuleGroup };

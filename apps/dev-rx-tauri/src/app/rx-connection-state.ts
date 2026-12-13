@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-/** {@link RxDBConnectionState} 里被 initializer 写入的那一面。 */
-export interface RxDBConnectionStateWriter {
+/** {@link AiaoRxConnectionState} 里被 initializer 写入的那一面。 */
+export interface AiaoRxConnectionStateWriter {
   markFailed(error: unknown): void;
 }
 
@@ -17,7 +17,7 @@ export interface RxDBConnectionStateWriter {
  * 把失败降级成状态之后，bootstrap 照常完成，那块面板第一次真正可达。
  */
 @Injectable({ providedIn: 'root' })
-export class RxDBConnectionState {
+export class AiaoRxConnectionState {
   readonly #error = signal<unknown>(null);
 
   /** 连接失败时的原始错误；`null` 表示未失败。 */

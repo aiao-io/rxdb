@@ -67,7 +67,7 @@ for (const backend of ['wa-sqlite', 'pglite'] satisfies BomTestBackend[]) {
     it('现有必填字典要求显式itemExt，缺失或非法值仍拒绝，合法值随四物料保存', async () => {
       const existing = await createBomTestAdapter(backend);
       try {
-        const definition = existing.rxdb.entityManager.instantiate(BomAttrDef, {
+        const definition = existing.rx.entityManager.instantiate(BomAttrDef, {
           code: 'rohs',
           dataType: 'string',
           required: true,

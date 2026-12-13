@@ -9,14 +9,14 @@
  * 新建时不能拿 where 去筛它们。
  */
 import {
+  AiaoRxEntityId,
+  AiaoRxEntityLocalCreatedEventData,
   EntityType,
   isEntityMatchWhere,
   isStaleEntityEvent,
   queryNeedRefreshCreate,
   QueryTask,
-  RefreshMatchRules,
-  RxDBEntityId,
-  RxDBEntityLocalCreatedEventData
+  RefreshMatchRules
 } from '@aiao/rx';
 import { TREE_QUERY_TYPES } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
@@ -45,14 +45,14 @@ import {
  */
 const canResolveNewTargetAncestors = <T extends EntityType>(
   target: object,
-  batch: ReadonlyMap<RxDBEntityId, object>,
-  resultIds: ReadonlySet<RxDBEntityId>,
+  batch: ReadonlyMap<AiaoRxEntityId, object>,
+  resultIds: ReadonlySet<AiaoRxEntityId>,
   { where, level }: FindTreeOptions<T>
 ): boolean => {
-  const visited = new Set<RxDBEntityId>();
+  const visited = new Set<AiaoRxEntityId>();
   let current = target;
   for (let depth = 0; level === undefined || depth < level; depth++) {
-    const parentId = get_tree_parent_id<RxDBEntityId>(current);
+    const parentId = get_tree_parent_id<AiaoRxEntityId>(current);
     if (parentId === null || resultIds.has(parentId) || visited.has(parentId)) return true;
     visited.add(parentId);
     const parent = batch.get(parentId);
@@ -76,7 +76,7 @@ const canResolveNewTargetAncestors = <T extends EntityType>(
  */
 const needsSqlForCreatedTarget = <T extends EntityType>(
   task: QueryTask<T>,
-  data: RxDBEntityLocalCreatedEventData<T>[]
+  data: AiaoRxEntityLocalCreatedEventData<T>[]
 ): boolean => {
   if (task.type !== 'findAncestors') return false;
   const options = task.options as FindTreeOptions<T>;
@@ -84,15 +84,15 @@ const needsSqlForCreatedTarget = <T extends EntityType>(
   if (entityId === null || entityId === undefined) return false;
   const target = data.find(e => e.id === entityId);
   if (!target) return false;
-  const batch = new Map<RxDBEntityId, object>(data.map(e => [e.id as RxDBEntityId, e.patch]));
-  const resultIds = new Set<RxDBEntityId>(Array.from(task.resultEntitySet, e => e.id as RxDBEntityId));
+  const batch = new Map<AiaoRxEntityId, object>(data.map(e => [e.id as AiaoRxEntityId, e.patch]));
+  const resultIds = new Set<AiaoRxEntityId>(Array.from(task.resultEntitySet, e => e.id as AiaoRxEntityId));
   return !canResolveNewTargetAncestors(target.patch, batch, resultIds, options);
 };
 
 /**
  * JS 增量更新查询结果
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalCreatedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalCreatedEventData<T>[]) => {
   const options = task.options as FindTreeOptions<T>;
   const { entityId, where, level } = options;
   // 只有递归成员过 where；基准成员不匹配也要留下，否则它自己进不了结果，同批挂在它下面的子节点也接不上
@@ -149,7 +149,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
  */
 export const merge_create = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalCreatedEventData<T>[]
+  entities: AiaoRxEntityLocalCreatedEventData<T>[]
 ) => {
   if (!TREE_QUERY_TYPES.has(task.type)) return;
 
@@ -164,7 +164,7 @@ export const merge_create = <T extends EntityType>(
   // 批内只要有一条比实体缓存更旧（创建后又被改过，CREATE 事件迟到），JS 增量的前提
   // ——「事件负载 = 实体当前状态」——就不成立了：`serialize` 会返回缓存中的**新**实例，
   // 而结果集里仍是**旧**的成员关系，二者拼出来的是旧祖先链与新祖先链的并集。
-  if (entities.some(event => isStaleEntityEvent(task.rxdb, event))) {
+  if (entities.some(event => isStaleEntityEvent(task.rx, event))) {
     task.refresh();
     return;
   }

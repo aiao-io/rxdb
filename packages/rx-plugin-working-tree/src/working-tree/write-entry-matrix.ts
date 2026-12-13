@@ -20,7 +20,7 @@
  */
 
 import type { WriteEntrance } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { CommitErrorCode } from '../commit/commit-error-codes.js';
 
 /**
@@ -161,7 +161,7 @@ export type WriteEntranceDecision =
  * `entrance` 让调用方知道是哪条路被拦的——同一个码在四个挂载点与六个适配器上都可能抛出，
  * 没有它，日志里只剩「有人裸写了版本化表」。
  */
-export class WorkingTreeWriteRejectedError extends RxDBError {
+export class WorkingTreeWriteRejectedError extends AiaoRxError {
   /** epic-006 指定的稳定错误码，取自 {@link CommitErrorCode} */
   readonly code = CommitErrorCode.commit_capability_mismatch;
 

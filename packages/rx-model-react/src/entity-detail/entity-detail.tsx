@@ -10,12 +10,12 @@ import { useModelI18n } from '../i18n.js';
  *
  * Angular 侧「路由输入 + DIALOG_DATA」两个通道在 React 合并为同一组 props
  * （对话框数据 = props）；`DialogRef.close(result)` 由 {@link DialogContext} 提供。
- * RxDB 经 `useRxDBOptional` 获取（Angular 侧 `inject(RxDB, {optional: true})` 等价物），
- * `useHasRxDBProvider` 区分「没有 Provider」（独立表单，数据只透传）与「有 Provider 但库未到」（等待）。
+ * AiaoRx 经 `useAiaoRxOptional` 获取（Angular 侧 `inject(AiaoRx, {optional: true})` 等价物），
+ * `useHasAiaoRxProvider` 区分「没有 Provider」（独立表单，数据只透传）与「有 Provider 但库未到」（等待）。
  *
  * @module entity-detail
  */
-import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, RelationKind, type AiaoRx, type EntityMetadata, type EntityType } from '@aiao/rx';
 import type {
   DetailTableTab,
   EntityFormData,
@@ -42,7 +42,7 @@ import {
   revalidateFormField,
   validateForm
 } from '@aiao/rx-model';
-import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rx-react';
+import { useAiaoRxOptional, useHasAiaoRxProvider } from '@aiao/rx-react';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { Dialog, DialogContext } from '../dialog/dialog';
@@ -54,7 +54,7 @@ import { EntityWriteConflict } from './entity-write-conflict';
 
 /** 编辑目标：数据库、实体类、id、表单模式任一变化都是新目标。 */
 interface EditTarget {
-  readonly rxdb: RxDB | undefined;
+  readonly rx: AiaoRx | undefined;
   readonly cls: EntityType | null;
   readonly id: string | undefined;
   readonly mode: FormMode;
@@ -68,7 +68,7 @@ interface EditLoad {
 }
 
 const isSameEditTarget = (current: EditTarget, next: EditTarget): boolean =>
-  current.rxdb === next.rxdb && current.cls === next.cls && current.id === next.id && current.mode === next.mode;
+  current.rx === next.rx && current.cls === next.cls && current.id === next.id && current.mode === next.mode;
 
 /** 界面上正在编辑的会话：编辑目标、已加载实例与 create 草稿。 */
 interface ShownEdit extends Pick<EditLoad, 'target' | 'instance'> {
@@ -78,7 +78,7 @@ interface ShownEdit extends Pick<EditLoad, 'target' | 'instance'> {
 /** create 草稿与建它的库：换库后当前库已不是草稿的库，清理只能回到它自己的库（Vue 侧 draftDatabase 同语义）。 */
 interface DraftSession {
   readonly entity: EntityInstance;
-  readonly database: RxDB;
+  readonly database: AiaoRx;
 }
 
 /** 草稿从建它的库的实体缓存里移除（取消、换库时）：未落库的草稿不该留在那个库里。 */
@@ -166,42 +166,42 @@ export function EntityDetail({
 }: EntityDetailProps): JSX.Element {
   const { t, runtime: modelI18n } = useModelI18n();
 
-  const rxdb = useRxDBOptional();
+  const rx = useAiaoRxOptional();
   /** 组件树里有没有 Provider：没有时按独立表单运行，有但库未到（含 source 创建失败）时按未就绪处理。 */
-  const hasProvider = useHasRxDBProvider();
+  const hasProvider = useHasAiaoRxProvider();
   const dialog = useContext(DialogContext);
 
   /** 唯一的 radio group name，避免多个 EntityDetail 实例之间的 radio 冲突。 */
 
   // 根据 namespace + name 查找对应实体类
   const entityCls = useMemo<EntityType | null>(() => {
-    if (!rxdb) return null;
+    if (!rx) return null;
     if (!namespace || !name) return null;
     return (
-      rxdb.config.entities.find(cls => {
+      rx.config.entities.find(cls => {
         const meta = getEntityMetadata(cls);
         return meta.namespace === namespace && meta.name === name;
       }) ?? null
     );
-  }, [rxdb, namespace, name]);
+  }, [rx, namespace, name]);
 
   // 对话框数据通道的实体类（根据 metadata 查找）
   const entityClsFromDialog = useMemo<EntityType | null>(() => {
-    if (!rxdb || !metadata) return null;
+    if (!rx || !metadata) return null;
     return (
-      rxdb.config.entities.find(cls => {
+      rx.config.entities.find(cls => {
         const m = getEntityMetadata(cls);
         return m.namespace === metadata.namespace && m.name === metadata.name;
       }) ?? null
     );
-  }, [rxdb, metadata]);
+  }, [rx, metadata]);
 
   const formModeValue: FormMode = formMode ?? 'edit';
   const isCreateMode = formModeValue === 'create';
 
   // 编辑模式：按目标从 Repository 加载实体实例（Angular 侧加载 effect、Vue 侧 watch 同语义）。
   // 目标一变，渲染期立即复位加载状态，不等旧订阅退订、新查询发射：旧实例从这一帧起既不显示也不能被保存
-  const nextTarget: EditTarget = { rxdb, cls: entityCls ?? entityClsFromDialog, id: entityId, mode: formModeValue };
+  const nextTarget: EditTarget = { rx, cls: entityCls ?? entityClsFromDialog, id: entityId, mode: formModeValue };
   const [editLoad, setEditLoad] = useState<EditLoad>(() => ({ target: nextTarget, instance: null, error: null }));
   if (!isSameEditTarget(editLoad.target, nextTarget)) {
     setEditLoad({ target: nextTarget, instance: null, error: null });
@@ -209,7 +209,7 @@ export function EntityDetail({
   const { target: editTarget, instance: entityInstance, error: loadError } = editLoad;
 
   useEffect(() => {
-    const { rxdb: database, cls, id } = editTarget;
+    const { rx: database, cls, id } = editTarget;
     if (!database || !cls || !id) return;
     // 结果只写回发起查询的目标：目标已换时，旧查询迟到的结果原样丢弃
     const settle = (update: (load: EditLoad) => EditLoad): void =>
@@ -242,7 +242,7 @@ export function EntityDetail({
   useEffect(() => {
     const previous = dirtyTargetRef.current;
     dirtyTargetRef.current = editTarget;
-    const draftArrived = previous.mode === 'create' && editTarget.mode === 'create' && previous.rxdb === undefined;
+    const draftArrived = previous.mode === 'create' && editTarget.mode === 'create' && previous.rx === undefined;
     if (previous !== editTarget && !draftArrived) dirtyTracker.reset();
   }, [dirtyTracker, editTarget]);
 
@@ -256,18 +256,18 @@ export function EntityDetail({
    * create 草稿在等库（有 Provider 但库未到，含 source 创建失败）：保存禁用，界面先显示宿主初始值与已有输入，
    * 到货后并进草稿。没有 Provider 时按独立表单透传、delegateSave 本就不建草稿，都不算等待（Vue 侧同语义）。
    */
-  const isCreatePending = hasProvider && !rxdb && !delegateSave;
+  const isCreatePending = hasProvider && !rx && !delegateSave;
 
   /** create 模式（对话框数据通道）按宿主初始值与已有输入在当前库上建内存草稿，不保存；条件不齐时返回 null。 */
   const createDraft = (input: EntityFormData): DraftSession | null => {
     if (formMode !== 'create' || delegateSave) return null;
     if (!metadata) return null;
-    if (!rxdb) return null;
+    if (!rx) return null;
     const cls = entityClsFromDialog;
     if (!cls || typeof cls !== 'function') return null;
     // 经当前库建：同一实体类登记在多个库上（换库那一刻新旧库都在）时 `new cls()` 无从选库
-    const entity = rxdb.entityManager.instantiate(cls, { ...formData, ...input, ...fixedFormData }) as EntityInstance;
-    return { entity, database: rxdb };
+    const entity = rx.entityManager.instantiate(cls, { ...formData, ...input, ...fixedFormData }) as EntityInstance;
+    return { entity, database: rx };
   };
 
   // 条件齐备时首帧即建（与 Angular 构造期同一时机）
@@ -287,21 +287,21 @@ export function EntityDetail({
   /** 关系列表装配代次：换库时递增，关系 tab 的列表随之重建，旧库的列表状态不带进新库（Vue 侧 relationListKey）。 */
   const [relationListKey, setRelationListKey] = useState(0);
 
-  // 首帧条件不齐（异步 rxdb source 首帧读到 undefined；metadata / formMode / delegateSave 后到）或换库时补建。
+  // 首帧条件不齐（异步 rx source 首帧读到 undefined；metadata / formMode / delegateSave 后到）或换库时补建。
   // 渲染期比对 Angular effect / Vue watch 的同一组触发源（formMode / delegateSave / 实体类 / 数据库），
   // 变化且尚无草稿才建：formData / fixedFormData / formFields 只在建草稿那一刻取值，
   // 保存或取消清空后要等触发源再变才开始新一轮
-  const [draftTrigger, setDraftTrigger] = useState({ formMode, delegateSave, cls: entityClsFromDialog, rxdb });
+  const [draftTrigger, setDraftTrigger] = useState({ formMode, delegateSave, cls: entityClsFromDialog, rx });
   if (
     draftTrigger.formMode !== formMode ||
     draftTrigger.delegateSave !== delegateSave ||
     draftTrigger.cls !== entityClsFromDialog ||
-    draftTrigger.rxdb !== rxdb
+    draftTrigger.rx !== rx
   ) {
-    setDraftTrigger({ formMode, delegateSave, cls: entityClsFromDialog, rxdb });
-    // 换库（换成另一个实例或未就绪；Vue 侧 watch(rxdb) 同语义）：旧草稿属于旧库，从旧库移除，输入与错误面板
+    setDraftTrigger({ formMode, delegateSave, cls: entityClsFromDialog, rx });
+    // 换库（换成另一个实例或未就绪；Vue 侧 watch(rx) 同语义）：旧草稿属于旧库，从旧库移除，输入与错误面板
     // 一并清掉，关系列表重新装配。首次就绪（undefined → 实例）不算换库，等待期间的输入要并进随后建的草稿
-    const switched = draftTrigger.rxdb !== undefined && draftTrigger.rxdb !== rxdb;
+    const switched = draftTrigger.rx !== undefined && draftTrigger.rx !== rx;
     if (switched) {
       if (draftSession) releaseDraft(draftSession);
       setDraftSession(null);
@@ -338,8 +338,8 @@ export function EntityDetail({
    * 实例与草稿换了就换一个守卫，旧的冲突现场随之作废。
    */
   const editGuard = useMemo(
-    () => (editTarget.rxdb && entityInstance ? new EntityWriteGuard(editTarget.rxdb, entityInstance, 'edit') : null),
-    [editTarget.rxdb, entityInstance]
+    () => (editTarget.rx && entityInstance ? new EntityWriteGuard(editTarget.rx, entityInstance, 'edit') : null),
+    [editTarget.rx, entityInstance]
   );
   const draftGuard = useMemo(
     () => (draftSession ? new EntityWriteGuard(draftSession.database, draftSession.entity, 'create') : null),
@@ -658,7 +658,7 @@ export function EntityDetail({
   );
 
   return (
-    <div className='rxdb-entity-detail'>
+    <div className='rx-entity-detail'>
       <EntityDialog title={dialogTitle} onCloseRequested={handleCancel}>
         <Tabs
           value={activeTabKey}
@@ -705,7 +705,7 @@ export function EntityDetail({
                   onFormSubmitted={handleFormSubmitted}
                   onValidationErrors={handleValidationErrors}
                 />
-              : rxdb && (
+              : rx && (
                   <EntityList
                     key={relationListKey}
                     creationChain={creationChainValue}

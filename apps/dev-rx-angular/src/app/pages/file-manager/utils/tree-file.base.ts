@@ -1,6 +1,6 @@
 /* eslint-disable @angular-eslint/prefer-inject */
 import type { HistoryScopeAPI } from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useAction } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { isPlatformBrowser } from '@angular/common';
@@ -30,7 +30,7 @@ import { TreeFileStore } from './tree-file.store';
 export abstract class TreeFileBase<C extends FileTreeEntityConstructor> implements OnInit, AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = useI18n();
-  protected readonly rxdb: RxDB = inject(RxDB);
+  protected readonly rx: AiaoRx = inject(AiaoRx);
   readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly store: TreeFileStore<C>;
   readonly fileResource: { value: Signal<FileTreeInstance<C>[]> };

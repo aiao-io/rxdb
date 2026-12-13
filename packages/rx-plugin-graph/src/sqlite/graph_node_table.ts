@@ -6,7 +6,7 @@ import type { EntityMetadata } from '@aiao/rx';
 import {
   get_table_name_by_metadata,
   quote_sql_identifier,
-  type RxDBAdapterSqliteBase
+  type AiaoRxAdapterSqliteBase
 } from '@aiao/rx-adapter-sqlite-core';
 
 /**
@@ -20,7 +20,7 @@ import {
  * 与 `graph_edge_table_name` 同一个返回合同：调用方拿到的就是可直接拼的引用，不再自己套引号。
  * `tableName` 允许含双引号（如 `order"line`），手写 `"${name}"` 会把它拼成 `"public$order"line"`，SQLite 直接报语法错。
  */
-export const graph_node_table_name = (adapter: RxDBAdapterSqliteBase, nodeMetadata: EntityMetadata): string =>
+export const graph_node_table_name = (adapter: AiaoRxAdapterSqliteBase, nodeMetadata: EntityMetadata): string =>
   quote_sql_identifier(get_table_name_by_metadata(nodeMetadata, adapter.tableSet));
 
 /**

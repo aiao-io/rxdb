@@ -7,7 +7,7 @@
  * 它只是开始算错——而算错的后果是**单向**的：raw 写门禁认不出某张受版本控制的表，
  * 于是静默放行一条绕过捕获的写，捕获链一无所知，冷重放从此对不上。
  *
- * 规则归写表的那一方所有：{@link RxDBAdapterLocalBase.physicalTableNames} 是唯一出处，
+ * 规则归写表的那一方所有：{@link AiaoRxAdapterLocalBase.physicalTableNames} 是唯一出处，
  * 而 sqlite-core 的覆写又是直接调它建表用的 `get_table_name_by_metadata()`。于是拼法改一次，
  * 三处一起变，没有第二份可抄。
  *
@@ -15,7 +15,7 @@
  * 是各后端自己的用例（core / sqlite-core / pglite 各一条）。
  */
 
-import { RxDBError, SyncType } from '@aiao/rx';
+import { AiaoRxError, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { buildVersionedDomain, type VersionedDomainEntityInput } from '../../working-tree/versioned-domain.js';
 
@@ -54,12 +54,14 @@ describe('版本化域登记的是适配器给的名字', () => {
     // fail-closed：空清单意味着这张 tracked 表在 `versionedTables` 里一个名字都没有，
     // 于是 raw 判定对它的每一条写都落 `out_of_domain` 放行——一条静默的捕获绕过。
     // 交空清单的适配器是坏的，但坏在它那一侧，这里的责任只是**不把它的空答案当成结论**。
-    expect(() => buildVersionedDomain([entity({ entityName: 'Post', physicalTableNames: [] })])).toThrow(RxDBError);
+    expect(() => buildVersionedDomain([entity({ entityName: 'Post', physicalTableNames: [] })])).toThrow(AiaoRxError);
   });
 
   it('全空白的名字与空清单同罪', () => {
     // `['']` 登记进去会让 `versionedTables` 里多一个永远命不中的空串，症状与空清单完全相同，
     // 却少了抛出的那一声。
-    expect(() => buildVersionedDomain([entity({ entityName: 'Post', physicalTableNames: ['  '] })])).toThrow(RxDBError);
+    expect(() => buildVersionedDomain([entity({ entityName: 'Post', physicalTableNames: ['  '] })])).toThrow(
+      AiaoRxError
+    );
   });
 });

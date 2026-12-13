@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-vue';
 import { useEntityDetail } from '@aiao/rx-model-vue/headless';
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import {
   buildEditFields,
@@ -37,7 +37,7 @@ const { controller, snapshot } = useEntityDetail(
       mode: 'create',
       tabs: detailTabs.slice(0, 1),
       i18n,
-      data: createBlankArticle(injectRxDB()!)
+      data: createBlankArticle(injectAiaoRx()!)
     }
   : { fields: buildEditFields(i18n), mode: 'edit', tabs: detailTabs, i18n, entity: props.data.record }
 );

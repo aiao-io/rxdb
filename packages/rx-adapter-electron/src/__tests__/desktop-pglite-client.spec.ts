@@ -14,7 +14,7 @@
  */
 
 import { PGliteChangeType, type PGliteChangeEvent } from '@aiao/rx-adapter-pglite';
-import { RxDBAdapterDesktopError, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { PGlite } from '@electric-sql/pglite';
 import { identifier } from '@electric-sql/pglite/template';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -373,8 +373,8 @@ describe('DesktopPGliteClient', () => {
 
     expect(events).toEqual([]);
     expect(raised()).toHaveLength(1);
-    expect(raised()[0]).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((raised()[0] as RxDBAdapterDesktopError).code).toBe('protocol_violation');
+    expect(raised()[0]).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((raised()[0] as AiaoRxAdapterDesktopError).code).toBe('protocol_violation');
     expect(downstream).toEqual([malformed]);
 
     // 通道没被这条坏消息带塌：紧接着的合法 NOTIFY 照常送达。
@@ -429,7 +429,7 @@ describe('DesktopPGliteClient', () => {
 
     expect(
       late.map(outcome =>
-        outcome.status === 'rejected' ? (outcome.reason as RxDBAdapterDesktopError).code : outcome.status
+        outcome.status === 'rejected' ? (outcome.reason as AiaoRxAdapterDesktopError).code : outcome.status
       )
     ).toEqual(['session_closed', 'session_closed', 'session_closed']);
     expect((await observer.query<{ id: number }>('SELECT id FROM drained ORDER BY id')).rows).toEqual([

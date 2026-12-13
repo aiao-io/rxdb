@@ -24,8 +24,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
           asOfDate: new Date('2026-01-01T00:00:00.000Z')
         };
         const options = { budgets: { depth: 50, expansions: 100_000, paths: 10_000 } };
-        const down = await adapter.rxdb.bom.expandBom(context, { parentItemId: ids.get('root') }, options);
-        const up = await adapter.rxdb.bom.whereUsed(context, { childItemId: ids.get('bottom-19')! }, options);
+        const down = await adapter.rx.bom.expandBom(context, { parentItemId: ids.get('root') }, options);
+        const up = await adapter.rx.bom.whereUsed(context, { childItemId: ids.get('bottom-19')! }, options);
         for (const result of [down, up]) {
           expect(result.nodes).toHaveLength(10_000);
           expect(result.truncated).toEqual({ reason: 'paths' });
@@ -78,7 +78,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const { ids, revisions } = await seedReachGraph(adapter, { ...shape, items: [...shape.items, 'new-parent'] });
         const insertEdge = async (parent: string, child: string) => {
           const line = await newReachLine(adapter, revisions.get(parent)!);
-          const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+          const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
             lineId: line.id,
             childItemId: ids.get(child)!,
             qty: '1',
@@ -137,7 +137,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const { ids, revisions } = await seedReachGraph(adapter, { ...shape, items: [...shape.items, 'new-parent'] });
         const before = await readReachRows(adapter);
         const line = await newReachLine(adapter, revisions.get('new-parent')!);
-        const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+        const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
           lineId: line.id,
           childItemId: ids.get('chain-0')!,
           qty: '1',

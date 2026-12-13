@@ -1,4 +1,4 @@
-import { getEntityMetadata, RxDB } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
 import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
@@ -6,11 +6,11 @@ import { checkOPFSAvailable } from '@aiao/utils';
 import { APP_BASE_HREF, isPlatformBrowser } from '@angular/common';
 import { ApplicationInitStatus, inject, PLATFORM_ID } from '@angular/core';
 import { connectLocalAdapter } from './db-connection';
-import { demoRxDBOptions, getSqliteWasmUrl, useDemoPlugins } from './demo-rx-config';
+import { demoAiaoRxOptions, getSqliteWasmUrl, useDemoPlugins } from './demo-rx-config';
 import { getImportedDbName } from './imported-db';
 import { whenReplayEnabled } from './replay-toggle';
 
-let rxdb: RxDB | null | undefined;
+let rx: AiaoRx | null | undefined;
 const DEFAULT_DB_NAME = 'aiao';
 
 /** e2e 需要「未启用 + 有内容」的手动启用路径时，用这个 localStorage 键跳过启动时的自动启用。 */
@@ -26,7 +26,7 @@ function getAngularDbName(): string {
   });
 }
 
-async function seedSearchParityData(db: RxDB) {
+async function seedSearchParityData(db: AiaoRx) {
   const articleRepo = db.entityManager.getRepository(Article);
   const commentRepo = db.entityManager.getRepository(Comment);
   for (const articleData of SEARCH_PARITY_ARTICLES) {
@@ -41,14 +41,14 @@ export default () => {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   if (!isBrowser) throw new Error('AiaoRX setup requires a browser platform');
   const baseHref = inject(APP_BASE_HREF);
-  if (rxdb) return rxdb;
+  if (rx) return rx;
   const startupReady: Promise<unknown> = inject(ApplicationInitStatus).donePromise;
   // 导入页恢复出来的库（US-909 阶段 B）：恢复经主线程 IDB 写入，打开它也必须走 IDB
   const importedDbName = getImportedDbName(window.localStorage);
   const dbName = importedDbName ?? getAngularDbName();
   const forceIdb = importedDbName !== null || window.location.port === '8200';
-  const db = new RxDB(demoRxDBOptions(dbName));
-  rxdb = db;
+  const db = new AiaoRx(demoAiaoRxOptions(dbName));
+  rx = db;
   useDemoPlugins(db, async () => {
     const opfsAvailable = !forceIdb && (await checkOPFSAvailable());
     if (opfsAvailable) {

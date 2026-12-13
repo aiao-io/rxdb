@@ -5,11 +5,11 @@
 import type { EntityMetadata, EntityRelationMetadata, EntityType, IRepository, RuleGroup } from '@aiao/rx';
 import { EntityStaticType, getEntityMetadata, isRuleGroup, normalizeUpdateEntity, RepositoryBase } from '@aiao/rx';
 
+import type { AiaoRxAdapterSupabase } from './AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from './errors.js';
 import { assert_postgrest_ok } from './postgrest-error.js';
 import { assign_exists_aliases, type ExistsAliases } from './relation_embeds.js';
 import { apply_rule_group } from './rule_group_builder.js';
-import type { RxDBAdapterSupabase } from './RxDBAdapterSupabase.js';
 import { resolve_supabase_schema } from './schema.utils.js';
 import { transform_row_to_entity } from './transform.js';
 
@@ -100,10 +100,10 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
   protected readonly metadata: EntityMetadata;
 
   constructor(
-    protected readonly adapter: RxDBAdapterSupabase,
+    protected readonly adapter: AiaoRxAdapterSupabase,
     EntityType: T
   ) {
-    super(adapter.rxdb, EntityType);
+    super(adapter.rx, EntityType);
     this.metadata = getEntityMetadata(EntityType);
   }
 
@@ -131,7 +131,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
 
     const build_query = () => {
       let query = this.get_client().select(selectFields);
-      query = apply_rule_group(query, where, this.metadata, this.adapter.rxdb.schemaManager);
+      query = apply_rule_group(query, where, this.metadata, this.adapter.rx.schemaManager);
 
       if (options.orderBy?.length) {
         for (const order of options.orderBy) {
@@ -158,7 +158,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
       if (batchSize <= 0) break;
 
       const { data, error, status } = await build_query().range(from, from + batchSize - 1);
-      assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to find entities');
+      assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to find entities');
 
       const batch = (data ?? []) as unknown as Record<string, unknown>[];
       rows.push(...batch);
@@ -200,10 +200,10 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
     const selectFields = this.buildSelectFields(where);
 
     let query = this.get_client().select(selectFields, { count: 'exact', head: true });
-    query = apply_rule_group(query, where, this.metadata, this.adapter.rxdb.schemaManager);
+    query = apply_rule_group(query, where, this.metadata, this.adapter.rx.schemaManager);
 
     const { count, error, status } = await query;
-    assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to count entities');
+    assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to count entities');
 
     return count ?? 0;
   }
@@ -211,7 +211,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
   /**
    * 创建实体并落库。
    *
-   * 若 rxdb.context.userId 存在，会自动注入 createdBy / updatedBy 审计字段。
+   * 若 rx.context.userId 存在，会自动注入 createdBy / updatedBy 审计字段。
    *
    * @param entity - 待创建的实体（必须包含主键 id）
    * @returns 创建后的实体（含数据库回填字段如 createdAt，已通过 `transform_row_to_entity` 还原为类型实例）
@@ -225,7 +225,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
       entityData[primaryKeyColumn] = entity.id;
       delete entityData['id'];
     }
-    const userId = this.rxdb.context.userId;
+    const userId = this.rx.context.userId;
     if (userId) {
       const createdBy = this.metadata.propertyMap.get('createdBy');
       const updatedBy = this.metadata.propertyMap.get('updatedBy');
@@ -234,7 +234,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
     }
 
     const { data, error, status } = await this.get_client().insert(entityData).select().single();
-    assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to create entity');
+    assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to create entity');
 
     return transform_row_to_entity(this.EntityType, this.metadata, data as Record<string, unknown>);
   }
@@ -242,7 +242,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
   /**
    * 按 id 部分更新实体。
    *
-   * 若 rxdb.context.userId 存在，会自动注入 updatedBy 审计字段。
+   * 若 rx.context.userId 存在，会自动注入 updatedBy 审计字段。
    * 服务端的触发器/默认值会回填到返回结果。
    *
    * 用户 patch 先由 `normalizeUpdateEntity` 过滤 readonly 字段，系统审计字段随后单独注入。
@@ -255,7 +255,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
    */
   async update(entity: InstanceType<T>, patch: Partial<InstanceType<T>>): Promise<InstanceType<T>> {
     const patchData = normalize_supabase_update(this.metadata, patch as Record<string, unknown>);
-    const userId = this.rxdb.context.userId;
+    const userId = this.rx.context.userId;
     // 按属性名写，与 create 及归一后的 patch 同口径：非主键字段的远端列名就是属性名
     if (userId && this.metadata.propertyMap.has('updatedBy')) patchData['updatedBy'] = userId;
     const { data, error, status } = await this.get_client()
@@ -263,7 +263,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
       .eq(this.primary_key_column(), entity.id)
       .select()
       .single();
-    assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to update entity');
+    assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to update entity');
     return transform_row_to_entity(this.EntityType, this.metadata, data as Record<string, unknown>);
   }
 
@@ -284,7 +284,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
       .eq(primaryKeyColumn, entity.id)
       .select(primaryKeyColumn)
       .single();
-    assert_postgrest_ok(this.rxdb.reachability, { error, status }, 'Failed to remove entity');
+    assert_postgrest_ok(this.rx.reachability, { error, status }, 'Failed to remove entity');
     const deletedRow = data as unknown as Record<string, unknown> | null;
     if (deletedRow?.[primaryKeyColumn] !== entity.id)
       throw new SupabaseDataError('Failed to remove entity: deleted row did not match');
@@ -389,7 +389,7 @@ export class SupabaseRepository<T extends EntityType> extends RepositoryBase<T> 
    * `apply_rule_group` 构造过滤时以「Relation not found」显式失败。
    */
   private related_metadata(relation: EntityRelationMetadata): EntityMetadata | undefined {
-    return this.adapter.rxdb.schemaManager.getEntityMetadata(relation.mappedEntity, relation.mappedNamespace ?? '');
+    return this.adapter.rx.schemaManager.getEntityMetadata(relation.mappedEntity, relation.mappedNamespace ?? '');
   }
 
   /**

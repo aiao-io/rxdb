@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
@@ -24,7 +24,7 @@ describe('file manager construction contract', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: RxDB, useValue: {} },
+        { provide: AiaoRx, useValue: {} },
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs })),
         { provide: TreeFileLazyStore, useFactory: storeFactory },
@@ -75,7 +75,7 @@ describe('file manager construction contract', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: RxDB, useValue: {} },
+        { provide: AiaoRx, useValue: {} },
         { provide: PLATFORM_ID, useValue: 'browser' },
         provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs })),
         { provide: TreeFileLazyStore, useValue: lazyStore },

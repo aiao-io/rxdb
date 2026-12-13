@@ -1,4 +1,4 @@
-import type { EntityMetadata, EntityType, IEntity, IQueryContext, RxDBEntityId, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRxEntityId, EntityMetadata, EntityType, IEntity, IQueryContext, WorktreeTableSet } from '@aiao/rx';
 import {
   type EncryptionContext,
   getSqlValue,
@@ -13,11 +13,11 @@ import { isSequenceAssignedPrimaryColumn } from './insert_sql.js';
 const IMMUTABLE_ON_CONFLICT_PROPERTIES = ['id', 'createdAt', 'createdBy'] as const;
 
 const dedupeEntitiesForUpsert = <T extends EntityType>(entities: InstanceType<T>[]): InstanceType<T>[] => {
-  const seen = new Set<RxDBEntityId>();
+  const seen = new Set<AiaoRxEntityId>();
   const result: InstanceType<T>[] = [];
   for (let index = entities.length - 1; index >= 0; index--) {
     const entity = entities[index];
-    const id = Reflect.get(entity, 'id') as RxDBEntityId | null | undefined;
+    const id = Reflect.get(entity, 'id') as AiaoRxEntityId | null | undefined;
     if (id !== null && id !== undefined) {
       if (seen.has(id)) continue;
       seen.add(id);

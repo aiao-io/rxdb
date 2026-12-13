@@ -11,9 +11,9 @@ import {
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
+  type AiaoRxAdapterSqliteBase,
   MAIN_TABLE_ALIAS,
   type RelationPair,
-  type RxDBAdapterSqliteBase,
   buildRuleGroup,
   build_rule,
   format_table_alias,
@@ -439,12 +439,12 @@ describe('query_sql.utils', () => {
       } as EntityMetadata;
       const adapter = {
         tableSet: WorktreeTableSet.MAIN,
-        rxdb: {
+        rx: {
           schemaManager: {
             getEntityMetadata: () => childMetadata
           }
         }
-      } as unknown as RxDBAdapterSqliteBase;
+      } as unknown as AiaoRxAdapterSqliteBase;
 
       expect(handle_exists({ field: 'children', operator: 'exists' }, metadata, adapter)).toBe(
         `EXISTS (SELECT 1 FROM "public$order""line" "child" WHERE "child"."order""line" = _."id")`
@@ -798,16 +798,16 @@ describe('build_rule - 补充分支', () => {
 const createAdapterMock = (options: {
   relationMetadata?: EntityMetadata;
   mappedRelation?: { metadata: EntityMetadata; relation: EntityRelationMetadata };
-}): RxDBAdapterSqliteBase =>
+}): AiaoRxAdapterSqliteBase =>
   ({
     tableSet: WorktreeTableSet.MAIN,
-    rxdb: {
+    rx: {
       schemaManager: {
         getEntityMetadata: () => options.relationMetadata,
         findMappedRelation: () => options.mappedRelation
       }
     }
-  }) as unknown as RxDBAdapterSqliteBase;
+  }) as unknown as AiaoRxAdapterSqliteBase;
 
 describe('handle_exists - 通用分支', () => {
   const relation = {

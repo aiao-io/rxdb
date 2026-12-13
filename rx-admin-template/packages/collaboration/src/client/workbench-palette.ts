@@ -6,7 +6,7 @@
  * 来源标识是 `records`，与本机库子树里的同名来源互斥（平台 `PaletteController.registerSource()` 对已注册的标识抛错）。注销会中止进行中的
  * 查询：查询的 `signal` 中止即销毁搜索句柄、返回空结果。选中一条记录进入该实体在站点根下的页面（结果行直接打开某条记录不在本轮）。
  */
-import { getEntityMetadata, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx } from '@aiao/rx';
 import { filter, firstValueFrom, type Observable } from 'rxjs';
 import { declaredFieldText, entityText } from './labels.js';
 import type { SyncWorkbench } from './sync-workbench.js';
@@ -41,11 +41,11 @@ const maxRecords = 8;
 /**
  * 工作台副本里的搜索来源：装了搜索插件时就是副本本身（插件在它上面挂 `search()`）；没装（搜索的安装失败后不带搜索重开）时为 null。
  *
- * @param rxdb - 工作台副本
+ * @param rx - 工作台副本
  * @returns 搜索来源；不可用时为 null
  */
-export function workbenchSearchEngine(rxdb: RxDB): WorkbenchSearchEngine | null {
-  return rxdb.getPlugins('search').length ? (rxdb as unknown as WorkbenchSearchEngine) : null;
+export function workbenchSearchEngine(rx: AiaoRx): WorkbenchSearchEngine | null {
+  return rx.getPlugins('search').length ? (rx as unknown as WorkbenchSearchEngine) : null;
 }
 
 /**
@@ -107,7 +107,7 @@ export function bindWorkbenchRecordSource(
   },
   navigate: (path: string) => void
 ): () => void {
-  let active: { database: RxDB; key: string; unregister: () => void } | undefined;
+  let active: { database: AiaoRx; key: string; unregister: () => void } | undefined;
   const update = () => {
     const database = workbench.spaceDatabase;
     const engine = database && workbenchSearchEngine(database);

@@ -1,12 +1,12 @@
 import type { RuleGroup } from '../repository/query.interface.js';
-import type { RxDBChange } from '../system/change.js';
-import type { RxDBChangeRuleGroup } from '../system/types.js';
+import type { AiaoRxChange } from '../system/change.js';
+import type { AiaoRxChangeRuleGroup } from '../system/types.js';
 
 /**
- * 变更日志的条件：实体仓储（`entityManager.getRepository(RxDBChange)`）用泛型的 `RuleGroup<RxDBChange>`，
- * 适配器仓储用静态类型的 `RxDBChangeRuleGroup`。
+ * 变更日志的条件：实体仓储（`entityManager.getRepository(AiaoRxChange)`）用泛型的 `RuleGroup<AiaoRxChange>`，
+ * 适配器仓储用静态类型的 `AiaoRxChangeRuleGroup`。
  */
-export type RxDBChangeWhere = RuleGroup<RxDBChange> | RxDBChangeRuleGroup;
+export type AiaoRxChangeWhere = RuleGroup<AiaoRxChange> | AiaoRxChangeRuleGroup;
 
 /**
  * 按条件数变更行。
@@ -15,7 +15,7 @@ export type RxDBChangeWhere = RuleGroup<RxDBChange> | RxDBChangeRuleGroup;
  * 实体仓储的 `count()` 是活查询（`Observable`），适配器仓储的是 `Promise`，调用方各自包成这个形状交进来。
  * 分组计数（`groupBy`）返回分组个数，由本地适配器执行。
  */
-export type RxDBChangeCounter<W extends RxDBChangeWhere> = (options: {
+export type AiaoRxChangeCounter<W extends AiaoRxChangeWhere> = (options: {
   where: W;
   groupBy?: string[];
 }) => Promise<number>;
@@ -34,15 +34,15 @@ export type RxDBChangeCounter<W extends RxDBChangeWhere> = (options: {
  *
  * @example
  * ```ts
- * const repository = rxdb.entityManager.getRepository(RxDBChange);
- * const records = await countRxDBChangeRecords(options => firstValueFrom(repository.count(options)), {
+ * const repository = rx.entityManager.getRepository(AiaoRxChange);
+ * const records = await countAiaoRxChangeRecords(options => firstValueFrom(repository.count(options)), {
  *   combinator: 'and',
  *   rules: [{ field: 'remoteId', operator: '=', value: null }]
  * });
  * ```
  */
-export async function countRxDBChangeRecords<W extends RxDBChangeWhere>(
-  count: RxDBChangeCounter<W>,
+export async function countAiaoRxChangeRecords<W extends AiaoRxChangeWhere>(
+  count: AiaoRxChangeCounter<W>,
   where: W
 ): Promise<number> {
   // 两种条件都接受「原条件 AND transactionId 规则」这个形状；泛型参数推不出这一点，只能在这里断言

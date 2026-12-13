@@ -9,19 +9,19 @@
  * 版本切换 SQL 本身（含拉取回填）见 `version/switch-result.custom-primary-key.spec.ts`。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
+  type AiaoRxEntityId,
   Entity,
   EntityBase,
   type EntityPropertyMetadataOptions,
   PropertyType,
-  RxDB,
-  RxDBChange,
-  type RxDBEntityId,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import type { PGliteRepository } from '../repository/PGliteRepository.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
 
 /** 一种主键：属性名恒为 `id`、物理列改了名；两个取值供单条与批量用例 */
@@ -29,7 +29,7 @@ interface KeyKind {
   readonly kind: 'Uuid' | 'Integer' | 'Bigint';
   readonly column: string;
   readonly idProperty: EntityPropertyMetadataOptions;
-  readonly ids: readonly [RxDBEntityId, RxDBEntityId];
+  readonly ids: readonly [AiaoRxEntityId, AiaoRxEntityId];
 }
 
 const KEY_KINDS: readonly KeyKind[] = [
@@ -85,8 +85,8 @@ const defineEntity = (key: KeyKind, log: boolean) => {
     log,
     properties: [key.idProperty, { name: 'label', type: PropertyType.string }]
   })
-  class CpkRow extends EntityBase<RxDBEntityId> {
-    declare id: RxDBEntityId;
+  class CpkRow extends EntityBase<AiaoRxEntityId> {
+    declare id: AiaoRxEntityId;
     label!: string;
   }
 
@@ -112,17 +112,17 @@ const CASES = [true, false].flatMap(log =>
     { name: 'secret', type: PropertyType.string, encrypted: true, nullable: true }
   ]
 })
-class CpkLoggedSecret extends EntityBase<RxDBEntityId> {
-  declare id: RxDBEntityId;
+class CpkLoggedSecret extends EntityBase<AiaoRxEntityId> {
+  declare id: AiaoRxEntityId;
   label!: string;
   secret!: string | null;
 }
 
 const changesOf = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   entity: string
-): Promise<Array<Pick<RxDBChange, 'type' | 'entityId'>>> => {
-  const repository = adapter.getRepository<typeof RxDBChange, PGliteRepository<typeof RxDBChange>>(RxDBChange);
+): Promise<Array<Pick<AiaoRxChange, 'type' | 'entityId'>>> => {
+  const repository = adapter.getRepository<typeof AiaoRxChange, PGliteRepository<typeof AiaoRxChange>>(AiaoRxChange);
   const changes = await repository.findAll({
     where: { combinator: 'and', rules: [{ field: 'entity', operator: '=', value: entity }] },
     orderBy: [{ field: 'id', sort: 'asc' }]
@@ -131,28 +131,28 @@ const changesOf = async (
 };
 
 describe.sequential('自定义主键列的写入链路（PGlite）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: CASES.map(item => item.EntityType),
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    adapter = (await rxdb.connect('pglite')) as RxDBAdapterPGlite;
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    adapter = (await rx.connect('pglite')) as AiaoRxAdapterPGlite;
   });
 
   afterEach(async () => {
-    const { historyManager } = rxdb.versionManager as unknown as { historyManager: { clearRedoStack(): void } };
+    const { historyManager } = rx.versionManager as unknown as { historyManager: { clearRedoStack(): void } };
     historyManager.clearRedoStack();
     await cleanup_db(adapter);
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   /** 按主键物理列读回落库的行，绕开实体缓存与查询生成器 */
@@ -165,7 +165,7 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
 
   describe.each(CASES)('$title', ({ key, EntityType, table }) => {
     const [firstId, secondId] = key.ids;
-    const make = (id: RxDBEntityId, label: string) => {
+    const make = (id: AiaoRxEntityId, label: string) => {
       const row = new EntityType();
       row.id = id;
       row.label = label;
@@ -188,23 +188,23 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
     it('批量写（mutations）：插入、更新、删除都按主键物理列定位', async () => {
       const first = make(firstId, 'batch-a');
       const second = make(secondId, 'batch-b');
-      await rxdb.entityManager.saveMany([first, second]);
+      await rx.entityManager.saveMany([first, second]);
 
       first.label = 'batch-a2';
       second.label = 'batch-b2';
-      await rxdb.entityManager.saveMany([first, second]);
+      await rx.entityManager.saveMany([first, second]);
       expect(await rowsOf(table, key.column)).toEqual([
         { key: String(firstId), label: 'batch-a2' },
         { key: String(secondId), label: 'batch-b2' }
       ]);
 
-      await rxdb.entityManager.removeMany([first, second]);
+      await rx.entityManager.removeMany([first, second]);
       expect(await rowsOf(table, key.column)).toEqual([]);
     });
 
     it('按行号回查（findByRowIds）：NOTIFY 给的是文本行号，按主键物理列取行', async () => {
       await make(firstId, 'by-row-id').save();
-      rxdb.entityManager.cleanAllCache();
+      rx.entityManager.cleanAllCache();
 
       const repository = adapter.getRepository<typeof EntityType, PGliteRepository<typeof EntityType>>(EntityType);
       const found = await repository.findByRowIds([String(firstId)]);
@@ -215,7 +215,7 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
 
   describe.each(CASES.filter(item => item.log))('$title：变更日志与版本切换', ({ key, EntityType, entity, table }) => {
     const [firstId, secondId] = key.ids;
-    const make = (id: RxDBEntityId, label: string) => {
+    const make = (id: AiaoRxEntityId, label: string) => {
       const row = new EntityType();
       row.id = id;
       row.label = label;
@@ -242,10 +242,10 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
       row.label = 'v2';
       await row.save();
 
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
       expect(await rowsOf(table, key.column)).toEqual([{ key: String(firstId), label: 'v1' }]);
 
-      await rxdb.versionManager.history().redo();
+      await rx.versionManager.history().redo();
       expect(await rowsOf(table, key.column)).toEqual([{ key: String(firstId), label: 'v2' }]);
     });
 
@@ -253,8 +253,8 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
       const branchId = `cpk_${key.kind.toLowerCase()}`;
       const row = make(firstId, 'on-main');
       await row.save();
-      await rxdb.versionManager.createBranch(branchId);
-      await rxdb.versionManager.switchBranch(branchId);
+      await rx.versionManager.createBranch(branchId);
+      await rx.versionManager.switchBranch(branchId);
 
       row.label = 'on-branch';
       await row.save();
@@ -264,7 +264,7 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
         { key: String(secondId), label: 'z-branch-only' }
       ]);
 
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
       expect(await rowsOf(table, key.column)).toEqual([{ key: String(firstId), label: 'on-main' }]);
     });
   });
@@ -285,27 +285,27 @@ describe.sequential('自定义主键列的写入链路（PGlite）', () => {
 
 // 单独起一个适配器：实体声明了加密列，适配器要先解锁才能写，不该把这个前提压到上面那组用例身上
 describe.sequential('自定义主键列 + 加密列 + 记日志（PGlite）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [CpkLoggedSecret],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    adapter = (await rxdb.connect('pglite')) as RxDBAdapterPGlite;
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    adapter = (await rx.connect('pglite')) as AiaoRxAdapterPGlite;
     await adapter.encryption.unlock({ keyBytes: new Uint8Array(32).fill(9), idleTimeoutMs: 0 });
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('写入、变更行与撤销回写都按主键物理列走，密文落库、读回解得开', async () => {
-    const id: RxDBEntityId = '0193a2f0-0000-7000-8000-0000000000d1';
+    const id: AiaoRxEntityId = '0193a2f0-0000-7000-8000-0000000000d1';
     const row = new CpkLoggedSecret();
     row.id = id;
     row.label = 'secret-row';
@@ -319,7 +319,7 @@ describe.sequential('自定义主键列 + 加密列 + 记日志（PGlite）', ()
       { type: 'UPDATE', entityId: id }
     ]);
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     const stored = await adapter.internalQuery<{ secret: string }>(
       `SELECT secret FROM "public"."cpk_logged_secret" WHERE "pk_id" = $1`,
@@ -328,7 +328,7 @@ describe.sequential('自定义主键列 + 加密列 + 记日志（PGlite）', ()
     expect(stored.rows.map(item => item.secret)).toHaveLength(1);
     expect(stored.rows[0].secret).not.toContain('secret-v1');
 
-    rxdb.entityManager.cleanAllCache();
+    rx.entityManager.cleanAllCache();
     const repository = adapter.getRepository<typeof CpkLoggedSecret, PGliteRepository<typeof CpkLoggedSecret>>(
       CpkLoggedSecret
     );

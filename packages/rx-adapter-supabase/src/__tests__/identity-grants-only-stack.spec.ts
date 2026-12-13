@@ -14,18 +14,18 @@
  * `user:<自己>`——两种栈上授权函数都给它 `edit`，别人的 user 区则一项权限都没有。
  */
 import {
+  AiaoRx,
+  AiaoRxIdentityMismatchError,
   Entity,
   EntityBase,
   PermissionDeniedError,
   PropertyType,
-  RxDB,
-  RxDBIdentityMismatchError,
   SyncType
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { signTestAccessToken } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -116,15 +116,15 @@ function captureSupabaseLogs(): () => string[] {
     spies
       .flatMap(spy => spy.mock.calls)
       .map(args => args.map(String).join(' '))
-      .filter(line => line.startsWith('[RxDB Supabase]') || line.includes('Supabase Realtime'));
+      .filter(line => line.startsWith('[AiaoRx Supabase]') || line.includes('Supabase Realtime'));
 }
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例（US-238）', () => {
   const runId = crypto.randomUUID().replaceAll('-', '').slice(0, 10);
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   afterEach(async () => {
-    await Promise.all(databases.splice(0).map(rxdb => rxdb.destroy()));
+    await Promise.all(databases.splice(0).map(rx => rx.destroy()));
     vi.restoreAllMocks();
   });
 
@@ -152,8 +152,8 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     remote: SupabaseClient,
     persistent = false,
     databaseScope?: string
-  ): RxDB {
-    const rxdb = new RxDB({
+  ): AiaoRx {
+    const rx = new AiaoRx({
       dbName: `go-${runId}-${name}`,
       context: { userId: declared },
       identity: { scope: SUPABASE_URL, subject: declared },
@@ -161,19 +161,19 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
       entities: databaseScope === undefined ? [GrantsOnlyNote] : [GrantsOnlyTeamNote],
       sync: { type: SyncType.None, local: LOCAL, remote: { adapter: 'supabase' } }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: persistent ? 'IDBBatchAtomicVFS' : 'MemoryAsyncVFS',
           async: true,
           worker: false,
           wasmPath: asyncWasmPath
         })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    return rxdb;
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    return rx;
   }
 
   async function saveNote(ownerId: string): Promise<GrantsOnlyNote> {
@@ -187,13 +187,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     const user = crypto.randomUUID();
     const recording = recordingClient(() => user);
     const logs = captureSupabaseLogs();
-    const rxdb = openDatabase('connect', user, recording.client);
+    const rx = openDatabase('connect', user, recording.client);
 
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
 
     expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
-    expect(rxdb.grants.snapshot).toMatchObject({
+    expect(rx.grants.snapshot).toMatchObject({
       status: 'known',
       source: 'remote',
       grants: [{ scope: `user:${user}`, permissions: ['edit', 'read'] }]
@@ -230,20 +230,20 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     expect(logs()).toEqual([]);
   });
 
-  it('AC#3 会话换成另一个用户：下一次碰远端报 RxDBIdentityMismatchError，一个请求都不发', async () => {
+  it('AC#3 会话换成另一个用户：下一次碰远端报 AiaoRxIdentityMismatchError，一个请求都不发', async () => {
     const user = crypto.randomUUID();
     let subject = user;
     const recording = recordingClient(() => subject);
-    const rxdb = openDatabase('switch', user, recording.client);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
-    const before = rxdb.grants.snapshot;
+    const rx = openDatabase('switch', user, recording.client);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
+    const before = rx.grants.snapshot;
 
     subject = crypto.randomUUID();
 
-    await expect(rxdb.grants.refresh()).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    await expect(rx.grants.refresh()).rejects.toBeInstanceOf(AiaoRxIdentityMismatchError);
     expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
-    expect(rxdb.grants.snapshot).toBe(before);
+    expect(rx.grants.snapshot).toBe(before);
   });
 
   async function saveTeamNote(title: string): Promise<GrantsOnlyTeamNote> {
@@ -280,9 +280,9 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     const user = crypto.randomUUID();
     const stranger = `user:${crypto.randomUUID()}`;
     const recording = recordingClient(() => user);
-    const rxdb = openDatabase('stranger', user, recording.client, false, stranger);
-    await rxdb.connect('wa-sqlite');
-    await rxdb.connect('supabase');
+    const rx = openDatabase('stranger', user, recording.client, false, stranger);
+    await rx.connect('wa-sqlite');
+    await rx.connect('supabase');
 
     const error = await saveTeamNote('denied').catch((caught: unknown) => caught);
 

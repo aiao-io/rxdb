@@ -15,7 +15,7 @@
  * 在源码树里怎么测都是测另一件事。
  */
 
-import { RxDBAdapterDesktopError, type DesktopPgliteResponse } from '@aiao/rx-adapter-electron/pglite-host';
+import { AiaoRxAdapterDesktopError, type DesktopPgliteResponse } from '@aiao/rx-adapter-electron/pglite-host';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -379,7 +379,7 @@ describe('createDesktopPgliteBridge', () => {
     });
     const target = createTarget(61);
     const inflight = bridge.handle(target, { kind: 'pg.handshake' });
-    fail(new RxDBAdapterDesktopError('host_internal_error', 'boom'));
+    fail(new AiaoRxAdapterDesktopError('host_internal_error', 'boom'));
     await expect(inflight).resolves.toMatchObject({ kind: 'error', code: 'host_unavailable' });
   });
 

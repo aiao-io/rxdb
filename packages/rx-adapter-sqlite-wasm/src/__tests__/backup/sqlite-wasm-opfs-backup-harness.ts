@@ -1,8 +1,8 @@
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import type { SqliteBackupHarness } from '@aiao/rx-adapter-sqlite-core/testing';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 
-import { RxDBAdapterSqlite } from '../../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterSqlite } from '../../AiaoRxAdapterSqlite.js';
 import { sqliteWasmBackupHarness } from './sqlite-wasm-backup-harness.js';
 
 const workers = new Set<Worker>();
@@ -23,16 +23,16 @@ export function releaseOpfsBackupWorkers(): void {
 export const sqliteWasmOpfsBackupHarness: SqliteBackupHarness = {
   ...sqliteWasmBackupHarness,
   persistentLabel: 'opfs',
-  createAdapter: (rxdb, kind) =>
+  createAdapter: (rx, kind) =>
     kind === 'memory' ?
-      sqliteWasmBackupHarness.createAdapter(rxdb, kind)
-    : (new RxDBAdapterSqlite(rxdb, {
+      sqliteWasmBackupHarness.createAdapter(rx, kind)
+    : (new AiaoRxAdapterSqlite(rx, {
         vfs: 'opfs',
         wasmUrl: sqliteWasmUrl,
         batchTimeout: 1,
         worker: true,
         workerInstance: sqliteWorker(),
         workerOwnership: 'caller'
-      }) as unknown as RxDBAdapterSqliteBase),
+      }) as unknown as AiaoRxAdapterSqliteBase),
   interruptWorker: () => new Worker(new URL('./opfs-backup-interrupt.worker.ts', import.meta.url), { type: 'module' })
 };

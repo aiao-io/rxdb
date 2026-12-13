@@ -1,5 +1,5 @@
 import { getEntityMetadata, WorktreeTableSet, type EntityMetadata } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
@@ -34,12 +34,12 @@ class DirectedNode extends GraphEntityBase {}
 // 边表按边实体自己的元数据解析（US-314 B2.1）：替身的实体登记只需要认得 `<节点名>_edges`
 const adapter = {
   tableSet: WorktreeTableSet.MAIN,
-  rxdb: {
+  rx: {
     schemaManager: {
       getEntityMetadata: (name: string, namespace: string) => ({ name, namespace, tableName: name }) as EntityMetadata
     }
   }
-} as unknown as RxDBAdapterSqliteBase;
+} as unknown as AiaoRxAdapterSqliteBase;
 const undirected: EntityMetadata = getEntityMetadata(UndirectedNode);
 const directed: EntityMetadata = getEntityMetadata(DirectedNode);
 

@@ -55,7 +55,7 @@ interface JointFixture {
 }
 
 const entity = <T extends EntityType>(adapter: BomTestAdapter, type: T, values: Partial<InstanceType<T>> = {}) =>
-  adapter.rxdb.entityManager.instantiate(type, values);
+  adapter.rx.entityManager.instantiate(type, values);
 
 const makeItem = async (
   adapter: BomTestAdapter,
@@ -612,7 +612,7 @@ for (const backend of ['wa-sqlite', 'pglite'] satisfies BomTestBackend[]) {
       });
       await ecn.save();
       const line = await firstValueFrom(
-        adapter.rxdb.entityManager.getRepository(BomLine).get(id(fixture.seed, 'line:20'))
+        adapter.rx.entityManager.getRepository(BomLine).get(id(fixture.seed, 'line:20'))
       );
       line.ecnInId = ecn.id;
       await line.save();
@@ -869,10 +869,10 @@ describe('联产旧持久库触发器升级', () => {
         const candidates = await reopened
           .getRepository(BomLineOccurrence)
           .find({ where: { combinator: 'and', rules: [{ field: 'ecnInId', operator: '=', value: ecn.id }] } });
-        await reopened.rxdb.entityManager
+        await reopened.rx.entityManager
           .getRepository(BomLineOccurrence)
           .update(candidates[0], { qty: '80', jointCostShare: '0.4' });
-        const ecns = reopened.rxdb.entityManager.getRepository(BomEcn);
+        const ecns = reopened.rx.entityManager.getRepository(BomEcn);
         const current = await firstValueFrom(ecns.get(ecn.id));
         await ecns.update(current, { state: 'released' });
         expect(
@@ -886,11 +886,9 @@ describe('联产旧持久库触发器升级', () => {
         expect(
           (await cost(reopened, fixture, { asOfDate: day('2099-01-03') })).root.jointCost?.outputs[1].unitCost
         ).toBe('1.76');
-        const header = await firstValueFrom(
-          reopened.rxdb.entityManager.getRepository(BomHeader).get(fixture.header.id)
-        );
+        const header = await firstValueFrom(reopened.rx.entityManager.getRepository(BomHeader).get(fixture.header.id));
         await expect(
-          reopened.rxdb.entityManager.getRepository(BomHeader).update(header, { jointCostShare: '0.7' })
+          reopened.rx.entityManager.getRepository(BomHeader).update(header, { jointCostShare: '0.7' })
         ).rejects.toBeInstanceOf(BomWriteProtocolError);
       } finally {
         if (reopened) await disposeBomTestAdapter(reopened);

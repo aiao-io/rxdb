@@ -1,28 +1,28 @@
 /**
  * Pull remoteId 调试测试
  *
- * 专门测试 pull 后 RxDBChange 的 remoteId 是否正确设置
+ * 专门测试 pull 后 AiaoRxChange 的 remoteId 是否正确设置
  */
-import { encodeRxDBChangeEntityId, RxDB, RxDBChange, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxChange, encodeAiaoRxChangeEntityId, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { cleanupSqliteAdapter, createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 const TEST_USER_ID = '00000000-0000-0000-0000-000000000010';
-const changeEntityIdQueryValues = (id: string): string[] => [id, encodeRxDBChangeEntityId(id)];
+const changeEntityIdQueryValues = (id: string): string[] => [id, encodeAiaoRxChangeEntityId(id)];
 
 describe('Pull remoteId 调试测试', () => {
   const testPrefix = `remoteid-debug-${Date.now()}`;
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
-  let localAdapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
+  let localAdapter: AiaoRxAdapterWaSqlite;
 
-  async function cleanupRemoteData(adapter: RxDBAdapterSupabase) {
+  async function cleanupRemoteData(adapter: AiaoRxAdapterSupabase) {
     try {
       // todos 上有 change 触发器：必须先删实体，再清 rxdb_change，否则会残留 DELETE change
       await adapter.client.from('todos').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -37,7 +37,7 @@ describe('Pull remoteId 调试测试', () => {
   }
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `remoteid-debug-test-${Date.now()}`,
       context: { userId: TEST_USER_ID },
       entities: [Todo],
@@ -48,10 +48,10 @@ describe('Pull remoteId 调试测试', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
       db =>
-        new RxDBAdapterWaSqlite(db, {
+        new AiaoRxAdapterWaSqlite(db, {
           vfs: 'MemoryAsyncVFS',
           async: true,
           worker: false,
@@ -59,10 +59,10 @@ describe('Pull remoteId 调试测试', () => {
         })
     );
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
@@ -71,12 +71,12 @@ describe('Pull remoteId 调试测试', () => {
     // `@aiao/rx-plugin-sync`，而 `pushableCount$` 这类历史侧状态仍归
     // `@aiao/rx-plugin-history`。同步插件 `inject: ['plugin:history']`，两个都得装。
     // 必须早于 `connect()` —— `connect()` 内部才调 `init()`，插件在那一刻装上。
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
-    await rxdb.connect('wa-sqlite');
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
-    localAdapter = (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite;
+    await rx.connect('wa-sqlite');
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
+    localAdapter = (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite;
     await cleanupRemoteData(remoteAdapter);
   });
 
@@ -91,11 +91,11 @@ describe('Pull remoteId 调试测试', () => {
     await cleanupLocalChanges();
 
     // 验证清理后的状态
-    const changeRepo = localAdapter.getRepository(RxDBChange);
+    const changeRepo = localAdapter.getRepository(AiaoRxChange);
     await changeRepo.find({ where: { combinator: 'and', rules: [] } });
 
     // 清空之前的变更
-    await rxdb.syncManager.push();
+    await rx.syncManager.push();
 
     // 1. 在远程创建数据
     const remoteId = crypto.randomUUID();
@@ -111,7 +111,7 @@ describe('Pull remoteId 调试测试', () => {
       updatedAt: new Date().toISOString()
     });
 
-    // 在远程 RxDBChange 表插入记录（日志表直写走 service_role）
+    // 在远程 AiaoRxChange 表插入记录（日志表直写走 service_role）
     const { error } = await getSupabaseServiceRoleClient()
       .from('rxdb_change')
       .insert({
@@ -128,9 +128,9 @@ describe('Pull remoteId 调试测试', () => {
 
     if (error) throw error;
 
-    await rxdb.syncManager.pull();
+    await rx.syncManager.pull();
 
-    // 3. 验证本地 RxDBChange 表中不应该有这条记录
+    // 3. 验证本地 AiaoRxChange 表中不应该有这条记录
     const localChanges = await changeRepo.find({
       where: {
         combinator: 'and',
@@ -155,7 +155,7 @@ describe('Pull remoteId 调试测试', () => {
     todo.title = `${testPrefix}-local-test`;
     await todo.save();
 
-    const changeRepo = localAdapter.getRepository(RxDBChange);
+    const changeRepo = localAdapter.getRepository(AiaoRxChange);
     const localChanges = await changeRepo.find({
       where: {
         combinator: 'and',
@@ -175,13 +175,13 @@ describe('Pull remoteId 调试测试', () => {
     todo.title = `${testPrefix}-push-then-pull`;
     await todo.save();
 
-    await rxdb.syncManager.push();
+    await rx.syncManager.push();
 
     // Pull - 不应该重复 pull 刚 push 的数据
-    await rxdb.syncManager.pull();
+    await rx.syncManager.pull();
 
-    // 查询本地 RxDBChange
-    const changeRepo = localAdapter.getRepository(RxDBChange);
+    // 查询本地 AiaoRxChange
+    const changeRepo = localAdapter.getRepository(AiaoRxChange);
     const localChanges = await changeRepo.find({
       where: {
         combinator: 'and',

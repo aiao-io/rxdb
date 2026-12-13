@@ -1,6 +1,6 @@
-import { RxDBBackupError } from '@aiao/rx';
-import type { SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
-import { RxDBAdapterDesktopError } from './desktop-error.js';
+import { AiaoRxBackupError } from '@aiao/rx';
+import type { SqliteClientLike } from '../AiaoRxAdapterSqliteBase.js';
+import { AiaoRxAdapterDesktopError } from './desktop-error.js';
 import { DESKTOP_HOST_PROTOCOL_VERSION } from './desktop-host-protocol.js';
 
 /**
@@ -18,18 +18,22 @@ const EXCLUSIVE_LOCK_SQL = 'PRAGMA busy_timeout = 0; PRAGMA locking_mode = EXCLU
 
 /** 把建连与取锁时的桌面错误换成备份契约里的错误码；其余错误原样交给恢复流程分类。 */
 const restoreTargetError = (error: unknown, storageKey: string): unknown => {
-  if (!(error instanceof RxDBAdapterDesktopError)) return error;
+  if (!(error instanceof AiaoRxAdapterDesktopError)) return error;
   if (error.code === 'database_busy') {
-    return new RxDBBackupError('target_busy', `Desktop database "${storageKey}" is open in another connection`, {
+    return new AiaoRxBackupError('target_busy', `Desktop database "${storageKey}" is open in another connection`, {
       details: { field: 'storage', actual: storageKey },
       cause: error
     });
   }
   if (error.code === 'protocol_violation') {
-    return new RxDBBackupError('unsupported_combination', `The desktop host does not speak this renderer's protocol`, {
-      details: { field: 'protocolVersion', expected: DESKTOP_HOST_PROTOCOL_VERSION },
-      cause: error
-    });
+    return new AiaoRxBackupError(
+      'unsupported_combination',
+      `The desktop host does not speak this renderer's protocol`,
+      {
+        details: { field: 'protocolVersion', expected: DESKTOP_HOST_PROTOCOL_VERSION },
+        cause: error
+      }
+    );
   }
   return error;
 };
@@ -53,8 +57,8 @@ const CHANNEL_FAILURES: ReadonlySet<string> = new Set([
 const reportChannelFailuresAsIo = (client: SqliteClientLike): SqliteClientLike => {
   const execute: SqliteClientLike['execute'] = (sql, bindings) =>
     client.execute(sql, bindings).catch((error: unknown) => {
-      if (!(error instanceof RxDBAdapterDesktopError) || !CHANNEL_FAILURES.has(error.code)) throw error;
-      throw new RxDBBackupError('io_error', 'The desktop host channel failed during restore', { cause: error });
+      if (!(error instanceof AiaoRxAdapterDesktopError) || !CHANNEL_FAILURES.has(error.code)) throw error;
+      throw new AiaoRxBackupError('io_error', 'The desktop host channel failed during restore', { cause: error });
     });
   return new Proxy(client, {
     get: (target, property) => {
@@ -79,7 +83,7 @@ const reportChannelFailuresAsIo = (client: SqliteClientLike): SqliteClientLike =
  * @param connect - 按 adapter 当前配置建一条新连接
  * @param storageKey - 目标的存储键，写进 `target_busy` 的 `details.actual`
  * @returns 已独占库文件的连接
- * @throws RxDBBackupError `target_busy`：库文件正被别的连接打开；
+ * @throws AiaoRxBackupError `target_busy`：库文件正被别的连接打开；
  *   `unsupported_combination`（`field` 为 `protocolVersion`）：host 与 renderer 的线协议不一致；
  *   之后在返回的连接上：`io_error`：通道在语句途中失败
  */

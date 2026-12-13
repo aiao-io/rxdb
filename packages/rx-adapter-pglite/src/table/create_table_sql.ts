@@ -19,18 +19,18 @@ import {
   WorktreeTableSet
 } from '@aiao/rx';
 import { isFunction, isString } from '@aiao/utils';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { isCurrentTimestampDefault } from '../entity/encrypted-defaults.js';
 import {
+  AiaoRxAdapterPGliteError,
+  aiaoRxColumnTypeToPGliteType,
+  aiaoRxColumnTypeToPGliteTypeIndexName,
   getSqlValue,
   getTableColumnIndexName,
   quoteIdentifier,
   quoteLiteral,
-  RxdbAdapterPGliteError,
-  rxDBColumnTypeToPGliteType,
-  rxDBColumnTypeToPGliteTypeIndexName,
   transformValueJsToPGlite
 } from '../pglite.utils.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 const getPropertyDefaultSql = (property: EntityPropertyMetadata): string | undefined => {
@@ -43,7 +43,7 @@ const getPropertyDefaultSql = (property: EntityPropertyMetadata): string | undef
   if (transformed === null) return ' DEFAULT NULL';
   if (property.type === PropertyType.json || property.type === PropertyType.keyValue) {
     if (!isString(transformed)) {
-      throw new RxdbAdapterPGliteError(`Property "${property.name}" has an invalid JSON default value.`);
+      throw new AiaoRxAdapterPGliteError(`Property "${property.name}" has an invalid JSON default value.`);
     }
     return ` DEFAULT ${getSqlValue(JSON.parse(transformed))}`;
   }
@@ -54,7 +54,7 @@ const getPropertyDefaultSql = (property: EntityPropertyMetadata): string | undef
   if (typeof transformed === 'boolean' || typeof transformed === 'number' || typeof transformed === 'bigint') {
     return ` DEFAULT ${String(transformed)}`;
   }
-  throw new RxdbAdapterPGliteError(`Property "${property.name}" has an unsupported literal default value.`);
+  throw new AiaoRxAdapterPGliteError(`Property "${property.name}" has an unsupported literal default value.`);
 };
 
 const _create_table_column_sql = (metadata: EntityMetadata, tableSet: WorktreeTableSet) => {
@@ -66,7 +66,7 @@ const _create_table_column_sql = (metadata: EntityMetadata, tableSet: WorktreeTa
   metadata.propertyMap.forEach(property => {
     let columnSQL = '';
     columnSQL += `"${property.columnName}"`;
-    const pgType = rxDBColumnTypeToPGliteType(property);
+    const pgType = aiaoRxColumnTypeToPGliteType(property);
     if ((property as UUIDProperty).primary) {
       if (property.type === PropertyType.integer) {
         columnSQL += ' serial PRIMARY KEY';
@@ -90,7 +90,7 @@ const _create_table_column_sql = (metadata: EntityMetadata, tableSet: WorktreeTa
 
     if (property.unique && !(property as UUIDProperty).primary) {
       column_unique_sql.push(
-        `CREATE UNIQUE INDEX ${quoteIdentifier(getTableColumnIndexName(metadata, property))} on ${tableName} (${quoteIdentifier(property.columnName)} ${rxDBColumnTypeToPGliteTypeIndexName(property)});`
+        `CREATE UNIQUE INDEX ${quoteIdentifier(getTableColumnIndexName(metadata, property))} on ${tableName} (${quoteIdentifier(property.columnName)} ${aiaoRxColumnTypeToPGliteTypeIndexName(property)});`
       );
     }
 
@@ -118,7 +118,7 @@ const _create_table_column_sql = (metadata: EntityMetadata, tableSet: WorktreeTa
     runSQL += need_column_sql.map(sql => `\n${sql}`).join(',');
     runSQL += '\n);';
   } else {
-    throw new RxdbAdapterPGliteError('columns is empty!');
+    throw new AiaoRxAdapterPGliteError('columns is empty!');
   }
 
   // 添加 columns 里的唯一约束
@@ -153,7 +153,7 @@ const getIndexColumnSql = (metadata: EntityMetadata, propertyName: string, norma
   const column = quoteIdentifier(property.columnName);
   if (normalized) return normalizeIndexColumn(column);
   if (property.type !== PropertyType.bigint && property.type !== PropertyType.binary) return column;
-  return `${column} ${rxDBColumnTypeToPGliteTypeIndexName(property)}`;
+  return `${column} ${aiaoRxColumnTypeToPGliteTypeIndexName(property)}`;
 };
 
 /**
@@ -211,7 +211,7 @@ export const create_table_conditional_unique_indexes_sql = (
 };
 
 const _create_table_relations_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet
 ) => {
@@ -226,22 +226,22 @@ const _create_table_relations_sql = (
           const columnName = relation.columnName;
 
           if (!relation.mappedEntity) {
-            throw new RxdbAdapterPGliteError(`Relation '${relation.name}' is missing mapped entity metadata`);
+            throw new AiaoRxAdapterPGliteError(`Relation '${relation.name}' is missing mapped entity metadata`);
           }
-          const mappedMetadata = adapter.rxdb.schemaManager.getEntityMetadata(
+          const mappedMetadata = adapter.rx.schemaManager.getEntityMetadata(
             relation.mappedEntity,
             relation.mappedNamespace ?? metadata.namespace
           );
           if (!mappedMetadata) {
-            throw new RxdbAdapterPGliteError(`Mapped entity metadata '${relation.mappedEntity}' not found`);
+            throw new AiaoRxAdapterPGliteError(`Mapped entity metadata '${relation.mappedEntity}' not found`);
           }
           const primaryProperty = Array.from(mappedMetadata.propertyMap.values()).find(
             property => (property as UUIDProperty).primary
           );
           if (!primaryProperty) {
-            throw new RxdbAdapterPGliteError(`Mapped entity '${relation.mappedEntity}' has no primary property`);
+            throw new AiaoRxAdapterPGliteError(`Mapped entity '${relation.mappedEntity}' has no primary property`);
           }
-          const fkColumnType = rxDBColumnTypeToPGliteType(primaryProperty);
+          const fkColumnType = aiaoRxColumnTypeToPGliteType(primaryProperty);
 
           relationSql += `\nALTER TABLE ${tableName} ADD COLUMN "${columnName}" ${fkColumnType}`;
 
@@ -249,7 +249,7 @@ const _create_table_relations_sql = (
             relationSql += ' NOT NULL';
           }
 
-          // 一对多关系支持默认值,主要用于 RxDBChange 表
+          // 一对多关系支持默认值,主要用于 AiaoRxChange 表
           if (relation.kind === RelationKind.MANY_TO_ONE && Reflect.get(relation, 'default') !== undefined) {
             const relation_any = relation as EntityRelationManyToOneMetadata;
             if (!isFunction(relation_any.default)) {
@@ -289,7 +289,7 @@ const _create_table_relations_sql = (
           if (relation.unique || relation.kind === RelationKind.ONE_TO_ONE) {
             const opclass =
               primaryProperty.type === PropertyType.bigint ?
-                ` ${rxDBColumnTypeToPGliteTypeIndexName(primaryProperty)}`
+                ` ${aiaoRxColumnTypeToPGliteTypeIndexName(primaryProperty)}`
               : '';
             relationSql += `\nCREATE UNIQUE INDEX "${getTableColumnIndexName(metadata, relation)}" ON ${tableName}("${columnName}"${opclass});`;
           }
@@ -304,7 +304,7 @@ const _create_table_relations_sql = (
 };
 
 const _create_table_foreign_keys_sql = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   metadata: EntityMetadata,
   tableSet: WorktreeTableSet
 ): string => {
@@ -312,25 +312,25 @@ const _create_table_foreign_keys_sql = (
   const tableName = getTableNameByMetadata(metadata, tableSet);
 
   for (const foreignKey of metadata.foreignKeys ?? []) {
-    const mappedMetadata = adapter.rxdb.schemaManager.getEntityMetadata(
+    const mappedMetadata = adapter.rx.schemaManager.getEntityMetadata(
       foreignKey.mappedEntity,
       foreignKey.mappedNamespace
     );
     if (!mappedMetadata) {
-      throw new RxdbAdapterPGliteError(
+      throw new AiaoRxAdapterPGliteError(
         `实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到引用实体 ${foreignKey.mappedEntity}`
       );
     }
     const columns = foreignKey.properties.map(property => {
       const column = getEntityColumnName(metadata, property);
       if (!column)
-        throw new RxdbAdapterPGliteError(`实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到字段 ${property}`);
+        throw new AiaoRxAdapterPGliteError(`实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到字段 ${property}`);
       return quoteIdentifier(column);
     });
     const mappedColumns = foreignKey.mappedProperties.map(property => {
       const column = getEntityColumnName(mappedMetadata, property);
       if (!column) {
-        throw new RxdbAdapterPGliteError(
+        throw new AiaoRxAdapterPGliteError(
           `实体 ${metadata.name} 的外键 ${foreignKey.name} 找不到引用字段 ${foreignKey.mappedEntity}.${property}`
         );
       }
@@ -368,7 +368,7 @@ const _create_table_exclusions_sql = (metadata: EntityMetadata, tableSet: Worktr
   return sql;
 };
 
-export default (adapter: RxDBAdapterPGlite, metadata: EntityMetadata, tableSet: WorktreeTableSet) => {
+export default (adapter: AiaoRxAdapterPGlite, metadata: EntityMetadata, tableSet: WorktreeTableSet) => {
   let create_table_sql = '';
   create_table_sql += _create_table_column_sql(metadata, tableSet);
   create_table_sql += _create_table_relations_sql(adapter, metadata, tableSet);

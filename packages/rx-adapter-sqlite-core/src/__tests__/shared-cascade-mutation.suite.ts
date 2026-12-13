@@ -1,4 +1,5 @@
 import {
+  AiaoRxChange,
   ENTITY_STATIC_TYPES,
   Entity,
   EntityBase,
@@ -6,16 +7,15 @@ import {
   PropertyType,
   RelationEntityObservable,
   RelationKind,
-  RxDBChange,
   UUID,
-  getEntityStatus,
-  getRxDBChangeEntityIdQueryValues
+  getAiaoRxChangeEntityIdQueryValues,
+  getEntityStatus
 } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { AdapterFactory } from './adapter-factory.js';
 import { SUITE_DEADLINE_MS, cleanup_db, expect_observable_sequence } from './test-utils.js';
 
@@ -41,7 +41,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
   describe(`级联与批量操作 [${factory.name}]`, () => {
     // ==================== Block 1: 级联操作默认行为测试 ====================
     describe('级联操作默认行为测试', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       // ==================== 测试实体定义 ====================
 
@@ -213,13 +213,13 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
       // ==================== 测试设置 ====================
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
           entities: [UserProfile, UserWithProfile, Order, OrderItem, Category, Product, Parent, Child, UniqueRecord]
         });
       });
 
       afterAll(async () => {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       });
 
       // ==================== 测试用例 ====================
@@ -430,10 +430,10 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
 
       describe('级联写入与源删除记成一个事务（US-318）', () => {
         const changesOf = (entityIds: string[]) =>
-          adapter.getRepository(RxDBChange).find({
+          adapter.getRepository(AiaoRxChange).find({
             where: {
               combinator: 'and',
-              rules: [{ field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues(entityIds) }]
+              rules: [{ field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues(entityIds) }]
             }
           });
         const byId = <T extends typeof Parent | typeof Category | typeof Product>(EntityType: T, id: string) =>
@@ -466,7 +466,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           expect(new Set(deletes.map(change => change.transactionId)).size).toBe(1);
           expect(deletes[0].transactionId).not.toBeNull();
 
-          const history = adapter.rxdb.versionManager.history();
+          const history = adapter.rx.versionManager.history();
           await history.undo();
           expect(await byId(Parent, parent.id)).toHaveLength(1);
           expect(await childrenOf(parent.id)).toHaveLength(2);
@@ -492,7 +492,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           expect(new Set(writes.map(change => change.transactionId)).size).toBe(1);
           expect(writes[0].transactionId).not.toBeNull();
 
-          await adapter.rxdb.versionManager.history().undo();
+          await adapter.rx.versionManager.history().undo();
           expect(await byId(Category, category.id)).toHaveLength(1);
           const [restored] = await byId(Product, product.id);
           expect(restored.categoryId).toBe(category.id);
@@ -576,14 +576,14 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
 
     // ==================== Block 2: mutations 批量更新不同值 ====================
     describe('mutations 批量更新不同值', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [...ENTITIES] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [...ENTITIES] });
       });
 
       afterAll(async () => {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       });
 
       it('相同字段不同值：每个实体应保留各自的更新值', async () => {
@@ -728,14 +728,14 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
 
     // ==================== Block 3: findByCursor 增量算法测试 ====================
     describe('findByCursor 增量算法测试', () => {
-      let adapter: RxDBAdapterSqliteBase;
+      let adapter: AiaoRxAdapterSqliteBase;
 
       beforeAll(async () => {
-        adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+        adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
       });
 
       afterAll(async () => {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       });
 
       afterEach(async () => await cleanup_db(adapter));
@@ -771,7 +771,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_1_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -833,7 +833,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_2_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -895,7 +895,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_3_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -955,7 +955,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_4_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -1015,7 +1015,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_5_${(i * 10).toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -1031,7 +1031,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
                 todo.title = `cursor_test_5_${num.toString().padStart(2, '0')}`;
                 newTodos.push(todo);
               }
-              await adapter.rxdb.entityManager.saveMany(newTodos);
+              await adapter.rx.entityManager.saveMany(newTodos);
             }
           },
           {
@@ -1081,7 +1081,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_6_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -1143,7 +1143,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `cursor_test_7_${i.toString().padStart(2, '0')}`;
           initialTodos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(initialTodos);
+        await adapter.rx.entityManager.saveMany(initialTodos);
 
         await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -1207,7 +1207,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `debug_desc_${i.toString().padStart(2, '0')}`;
           todos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(todos);
+        await adapter.rx.entityManager.saveMany(todos);
         await new Promise(resolve => setTimeout(resolve, 100));
 
         return new Promise<void>((resolve, reject) => {
@@ -1249,7 +1249,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `debug_after_${i.toString().padStart(2, '0')}`;
           todos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(todos);
+        await adapter.rx.entityManager.saveMany(todos);
         await new Promise(resolve => setTimeout(resolve, 100));
 
         return new Promise<void>((resolve, reject) => {
@@ -1286,7 +1286,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `debug_create_${i.toString().padStart(2, '0')}`;
           todos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(todos);
+        await adapter.rx.entityManager.saveMany(todos);
         await new Promise(resolve => setTimeout(resolve, 100));
 
         const newTodo = new Todo();
@@ -1333,7 +1333,7 @@ export function cascadeMutationSuite(factory: AdapterFactory) {
           todo.title = `debug_reactive_${i.toString().padStart(2, '0')}`;
           todos.push(todo);
         }
-        await adapter.rxdb.entityManager.saveMany(todos);
+        await adapter.rx.entityManager.saveMany(todos);
         await new Promise(resolve => setTimeout(resolve, 100));
 
         let callCount = 0;

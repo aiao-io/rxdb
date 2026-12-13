@@ -24,7 +24,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import type { WorkingTreePatchCodecContext } from '../working-tree/working-tree-patch-codec.js';
 import type { CommitChangeUnitContent } from './change-unit.js';
 import { CommitBranchRef } from './commit-branch-ref.entity.js';
@@ -78,7 +78,7 @@ export interface CommitDetail {
  * @param executor - 当前事务执行器
  * @param branchId - 分支 id；`CommitBranchRef.id` 与它逐字相同
  * @returns 该分支的 ref
- * @throws {@link RxDBError} ref 缺失时
+ * @throws {@link AiaoRxError} ref 缺失时
  *
  * @remarks
  * 写路径（`write-commit.ts`）与读路径共用这一份：HEAD 与代际是同一份真相，两边各读各的
@@ -99,7 +99,7 @@ export const readCommitBranchRef = async (
   });
   const ref = rows[0];
   if (!ref) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Commit branch ref for branch '${branchId}' is missing. ` +
         'Migration 0004-working-tree-commits writes one row per branch; this is not an empty history.'
     );
@@ -382,7 +382,7 @@ export const listCommits = async (executor: TransactionExecutor, options: ListCo
  * @param codec - 解码用的元数据解析上下文；不需要 at-rest 判定器（本函数不判、也不解密）
  * @param commitId - 要读的 commit id
  * @returns 见 {@link CommitDetail}
- * @throws {@link RxDBError} 该 commit 不存在时
+ * @throws {@link AiaoRxError} 该 commit 不存在时
  *
  * @remarks
  * 排序在 JS 侧按 `sequence` 做，不依赖后端的默认返回顺序：重放要按序进行，
@@ -399,7 +399,7 @@ export const getCommitDetail = async (
     limit: 1
   });
   const commit = rows[0];
-  if (!commit) throw new RxDBError(`Commit '${commitId}' does not exist.`);
+  if (!commit) throw new AiaoRxError(`Commit '${commitId}' does not exist.`);
 
   const changeSets = await executor.getRepository(CommitChangeSet).find({
     where: { combinator: 'and', rules: [{ field: 'commitId', operator: '=', value: commitId }] }

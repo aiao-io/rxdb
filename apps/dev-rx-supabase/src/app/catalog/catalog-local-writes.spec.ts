@@ -1,4 +1,4 @@
-import { RxDB, RxDBGrantSnapshot } from '@aiao/rx';
+import { AiaoRx, AiaoRxGrantSnapshot } from '@aiao/rx';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -34,8 +34,8 @@ function listedItem(tenantId: string, fails?: Error) {
 }
 
 /** 引擎的授权快照：所在的租户都有 read，`editable` 里的再有 edit */
-function grantsOf(tenants: readonly string[], editable: readonly string[]): RxDBGrantSnapshot {
-  return RxDBGrantSnapshot.known(
+function grantsOf(tenants: readonly string[], editable: readonly string[]): AiaoRxGrantSnapshot {
+  return AiaoRxGrantSnapshot.known(
     tenants.map(tenantId => ({
       scope: `tenant:${tenantId}`,
       permissions: editable.includes(tenantId) ? ['read', 'edit'] : ['read']
@@ -51,16 +51,16 @@ function grantsOf(tenants: readonly string[], editable: readonly string[]): RxDB
  * @param options.snapshot - 直接给出授权快照（如还没取到），优先于前两项
  */
 function setup(
-  options: { signedIn?: boolean; tenants?: string[]; editable?: string[]; snapshot?: RxDBGrantSnapshot } = {}
+  options: { signedIn?: boolean; tenants?: string[]; editable?: string[]; snapshot?: AiaoRxGrantSnapshot } = {}
 ) {
   const created = { save: vi.fn(() => Promise.resolve()) };
-  const rxdb = { readOnly: false, entityManager: { instantiate: vi.fn(() => created) } };
+  const rx = { readOnly: false, entityManager: { instantiate: vi.fn(() => created) } };
   const tenants = options.tenants ?? ['xinghe'];
   const snapshot = signal(options.snapshot ?? grantsOf(tenants, options.editable ?? tenants));
   TestBed.configureTestingModule({
     providers: [
       CatalogLocalWrites,
-      { provide: RxDB, useValue: rxdb },
+      { provide: AiaoRx, useValue: rx },
       { provide: DemoSession, useValue: { signedIn: options.signedIn ?? true } },
       {
         provide: CatalogRemoteState,
@@ -71,7 +71,7 @@ function setup(
       }
     ]
   });
-  return { writes: TestBed.inject(CatalogLocalWrites), rxdb, created, snapshot, toasts: TestBed.inject(Toasts) };
+  return { writes: TestBed.inject(CatalogLocalWrites), rx, created, snapshot, toasts: TestBed.inject(Toasts) };
 }
 
 describe('CatalogLocalWrites：写入口出自引擎的按行能力（US-234 阶段 B）', () => {
@@ -127,7 +127,7 @@ describe('CatalogLocalWrites：写入口出自引擎的按行能力（US-234 阶
   });
 
   it('授权快照还没取到：一件都改不了，原因是还没取到授权', () => {
-    const { writes } = setup({ snapshot: RxDBGrantSnapshot.UNKNOWN });
+    const { writes } = setup({ snapshot: AiaoRxGrantSnapshot.UNKNOWN });
 
     expect(writes.$canCreate()).toBe(false);
     expect(writes.$creatableTenantIds()).toEqual([]);
@@ -164,11 +164,11 @@ describe('CatalogLocalWrites：写入口出自引擎的按行能力（US-234 阶
 
 describe('CatalogLocalWrites：本机写入', () => {
   it('新建：在本机存一件商品，结果弹成一条成功消息', async () => {
-    const { writes, rxdb, created, toasts } = setup();
+    const { writes, rx, created, toasts } = setup();
 
     await writes.create(draft);
 
-    expect(rxdb.entityManager.instantiate).toHaveBeenCalledWith(CatalogItem, draft);
+    expect(rx.entityManager.instantiate).toHaveBeenCalledWith(CatalogItem, draft);
     expect(created.save).toHaveBeenCalled();
     expect(toasts.list()).toEqual([
       expect.objectContaining({ kind: 'success', message: '「星河 X3 耳机」已在本机新建' })
@@ -202,13 +202,13 @@ describe('CatalogLocalWrites：本机写入', () => {
 
   // 编辑框开着时同步把商品移走了：没有可写的行，原因留在 $error，编辑框据此保持打开并显示它
   it('商品已不在本机：把原因留在 $error，不写本机也不弹消息', () => {
-    const { writes, rxdb, toasts } = setup();
+    const { writes, rx, toasts } = setup();
 
     writes.reportItemGone();
 
     expect(writes.$error()).toBe('这件商品已经不在本机了（可能被同步删除，或移出了你能读的范围），这次修改没有保存。');
     expect(writes.$busy()).toBe(false);
-    expect(rxdb.entityManager.instantiate).not.toHaveBeenCalled();
+    expect(rx.entityManager.instantiate).not.toHaveBeenCalled();
     expect(toasts.list()).toEqual([]);
   });
 

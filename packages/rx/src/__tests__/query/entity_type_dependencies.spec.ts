@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import entityTypeDependencies from '../../query/entity_type_dependencies.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import { getEntityMetadata, tryGetEntityMetadata } from '../../rx-utils.js';
 import { METADATA } from '../../rx.private.js';
-import type { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
 
 interface DependencyRule {
   field: string;
@@ -149,7 +149,7 @@ setMetadata(JunctionEntity, {
   relationMap: map({})
 });
 
-const createMockRxDB = () => {
+const createMockAiaoRx = () => {
   const entityTypes: Record<string, EntityType> = {
     RootEntity,
     UserEntity,
@@ -175,17 +175,17 @@ const createMockRxDB = () => {
   };
 };
 
-type MockRxDB = ReturnType<typeof createMockRxDB>;
+type MockAiaoRx = ReturnType<typeof createMockAiaoRx>;
 
 describe('entity_type_dependencies', () => {
-  let rxdb: MockRxDB;
+  let rx: MockAiaoRx;
 
   const collectDependencies = (where: DependencyRuleGroup, set: Set<EntityType>): void => {
-    entityTypeDependencies(rxdb as unknown as RxDB, where as unknown as RuleGroup<QueryEntity>, RootEntity, set);
+    entityTypeDependencies(rx as unknown as AiaoRx, where as unknown as RuleGroup<QueryEntity>, RootEntity, set);
   };
 
   beforeEach(() => {
-    rxdb = createMockRxDB();
+    rx = createMockAiaoRx();
   });
 
   afterEach(() => {
@@ -223,7 +223,7 @@ describe('entity_type_dependencies', () => {
   });
 
   it('当 getFieldRelations 标记 isForeignKey 时不为外键字段添加额外依赖', () => {
-    rxdb.schemaManager.getFieldRelations.mockImplementation((_metadata, field) => {
+    rx.schemaManager.getFieldRelations.mockImplementation((_metadata, field) => {
       if (field === 'user.id') {
         return { isForeignKey: true, relations: [] };
       }
@@ -291,8 +291,8 @@ describe('entity_type_dependencies', () => {
     const userRelation = rootMetadata.relationMap.get('user');
     const tagsRelation = rootMetadata.relationMap.get('tags');
     const looseTagsRelation = rootMetadata.relationMap.get('looseTags');
-    if (!userRelation || !tagsRelation || !looseTagsRelation) throw new RxDBError('Missing relation metadata');
-    rxdb.schemaManager.getFieldRelations.mockReturnValue({
+    if (!userRelation || !tagsRelation || !looseTagsRelation) throw new AiaoRxError('Missing relation metadata');
+    rx.schemaManager.getFieldRelations.mockReturnValue({
       isForeignKey: false,
       relations: [
         { relation: userRelation },
@@ -314,10 +314,10 @@ describe('entity_type_dependencies', () => {
     expect(set).toEqual(new Set([RootEntity, UserEntity, TagEntity, JunctionEntity]));
   });
 
-  it('does not warn when relation lookup rejects with RxDBError', () => {
+  it('does not warn when relation lookup rejects with AiaoRxError', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    rxdb.schemaManager.getFieldRelations.mockImplementation(() => {
-      throw new RxDBError('not a relation');
+    rx.schemaManager.getFieldRelations.mockImplementation(() => {
+      throw new AiaoRxError('not a relation');
     });
 
     const set = new Set<EntityType>();
@@ -328,8 +328,8 @@ describe('entity_type_dependencies', () => {
   });
 
   it('recognizes keyValue properties reached through a relation', () => {
-    rxdb.schemaManager.getFieldRelations.mockImplementation(() => {
-      throw new RxDBError('not a direct relation field');
+    rx.schemaManager.getFieldRelations.mockImplementation(() => {
+      throw new AiaoRxError('not a direct relation field');
     });
 
     const set = new Set<EntityType>();
@@ -345,7 +345,7 @@ describe('entity_type_dependencies', () => {
     const set = new Set<EntityType>();
     const where = { combinator: 'and' } as unknown as RuleGroup<QueryEntity>;
 
-    entityTypeDependencies(rxdb as unknown as RxDB, where, RootEntity, set);
+    entityTypeDependencies(rx as unknown as AiaoRx, where, RootEntity, set);
 
     expect(set).toEqual(new Set([RootEntity]));
   });
@@ -353,13 +353,13 @@ describe('entity_type_dependencies', () => {
   it('contains ordinary errors raised while resolving dotted fields', () => {
     const rootMetadata = getEntityMetadata(RootEntity);
     const userRelation = rootMetadata.relationMap.get('user');
-    if (!userRelation) throw new RxDBError('Missing user relation metadata');
+    if (!userRelation) throw new AiaoRxError('Missing user relation metadata');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    rxdb.schemaManager.getFieldRelations.mockReturnValue({
+    rx.schemaManager.getFieldRelations.mockReturnValue({
       isForeignKey: false,
       relations: [{ relation: userRelation }]
     });
-    rxdb.schemaManager.getEntityType.mockImplementation(() => {
+    rx.schemaManager.getEntityType.mockImplementation(() => {
       throw new Error('schema lookup failed');
     });
 
@@ -370,17 +370,17 @@ describe('entity_type_dependencies', () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it('silently contains RxDBError raised while resolving dotted fields', () => {
+  it('silently contains AiaoRxError raised while resolving dotted fields', () => {
     const rootMetadata = getEntityMetadata(RootEntity);
     const userRelation = rootMetadata.relationMap.get('user');
-    if (!userRelation) throw new RxDBError('Missing user relation metadata');
+    if (!userRelation) throw new AiaoRxError('Missing user relation metadata');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    rxdb.schemaManager.getFieldRelations.mockReturnValue({
+    rx.schemaManager.getFieldRelations.mockReturnValue({
       isForeignKey: false,
       relations: [{ relation: userRelation }]
     });
-    rxdb.schemaManager.getEntityType.mockImplementation(() => {
-      throw new RxDBError('schema lookup failed');
+    rx.schemaManager.getEntityType.mockImplementation(() => {
+      throw new AiaoRxError('schema lookup failed');
     });
 
     const set = new Set<EntityType>();
@@ -429,8 +429,8 @@ describe('entity_type_dependencies', () => {
 
     it('skips an EXISTS subquery when its entity type disappears', () => {
       const set = new Set<EntityType>();
-      rxdb.schemaManager.getEntityMetadata.mockReturnValue(getEntityMetadata(UserEntity));
-      rxdb.schemaManager.getEntityType.mockReturnValueOnce(UserEntity).mockReturnValueOnce(null);
+      rx.schemaManager.getEntityMetadata.mockReturnValue(getEntityMetadata(UserEntity));
+      rx.schemaManager.getEntityType.mockReturnValueOnce(UserEntity).mockReturnValueOnce(null);
 
       collectDependencies(
         {

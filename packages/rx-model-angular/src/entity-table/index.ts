@@ -1,7 +1,7 @@
 /**
  * @aiao/rx-model-angular
  *
- * RxDB 模型 Angular 组件库。
+ * AiaoRx 模型 Angular 组件库。
  * VTable 基础设施请从 `@aiao/rx-model` 导入。
  */
 

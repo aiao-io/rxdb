@@ -1,1 +1,1 @@
-export { RxDBPluginStorage, rxDBPluginStorage, rxdbStorage } from './plugin.js';
+export { AiaoRxPluginStorage, aiaoRxPluginStorage, rxStorage } from './plugin.js';

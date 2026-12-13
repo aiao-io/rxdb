@@ -7,7 +7,7 @@
  */
 
 import type { EntityType, TransactionExecutor } from '@aiao/rx';
-import { parseRxDBChangeKey } from '@aiao/rx';
+import { parseAiaoRxChangeKey } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { commitViewActions, planCommitView } from '../../checkout/worktree-commit-view.js';
 import { WorktreeUnavailableError } from '../../checkout/worktree-errors.js';
@@ -157,7 +157,7 @@ describe('commitViewActions', () => {
       path: ['c3', 'c2']
     });
 
-    const keyOf = (map: ReadonlyMap<string, unknown>) => [...map.keys()].map(key => parseRxDBChangeKey(key)[2]);
+    const keyOf = (map: ReadonlyMap<string, unknown>) => [...map.keys()].map(key => parseAiaoRxChangeKey(key)[2]);
     expect(keyOf(actions.deletes)).toEqual(['y']);
     expect(keyOf(actions.inserts)).toEqual(['z']);
     expect([...actions.inserts.values()][0]?.patch).toEqual({ id: 'z', title: 'z' });

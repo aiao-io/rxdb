@@ -4,7 +4,7 @@
  * 数据量按小程序缩小：库落在宿主文件系统上（`wechat-file-vfs.ts`），每次提交都是同步文件写，
  * 宿主还有存储配额；照搬浏览器版的 10K / 100K 会跑几分钟甚至撞配额。
  *
- * 场景只经 {@link BenchmarkWorkload} 操作数据，不依赖 RxDB——RxDB 实现在 `rx-workload.ts`，单测换成内存实现。
+ * 场景只经 {@link BenchmarkWorkload} 操作数据，不依赖 AiaoRx——AiaoRx 实现在 `rx-workload.ts`，单测换成内存实现。
  */
 
 import {
@@ -193,7 +193,7 @@ async function runScalability(context: SuiteContext): Promise<void> {
   });
 }
 
-/** 单连接 SQLite 的写入天然串行化，「并发」测的是 RxDB 排队与合并的开销。 */
+/** 单连接 SQLite 的写入天然串行化，「并发」测的是 AiaoRx 排队与合并的开销。 */
 async function runConcurrency(context: SuiteContext): Promise<void> {
   const { workload } = context;
   const { seedRows, operations, mixedOperations, readRatio, samples } = CONCURRENCY;

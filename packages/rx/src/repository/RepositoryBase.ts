@@ -1,6 +1,6 @@
+import type { AiaoRx } from '../AiaoRx.js';
 import { EntityInstanceType, EntityStaticType, EntityType, EntityUpdateData } from '../entity/entity.interface.js';
 import { getEntityStatus } from '../rx-utils.js';
-import type { RxDB } from '../RxDB.js';
 
 /**
  * 数据仓库
@@ -40,7 +40,7 @@ export abstract class RepositoryBase<T extends EntityType> {
   }
 
   constructor(
-    protected readonly rxdb: RxDB,
+    protected readonly rx: AiaoRx,
     public readonly EntityType: T
   ) {}
 
@@ -52,11 +52,11 @@ export abstract class RepositoryBase<T extends EntityType> {
    *
    * @remarks
    * 不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
-   * 走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+   * 走 `rx.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
    * 不同调用栈里拿到的是两个状态不同步的克隆。
    */
   createEntityRef(data: EntityUpdateData<T>): EntityInstanceType<T> {
-    return this.rxdb.entityManager.createEntityRef(this.EntityType, data);
+    return this.rx.entityManager.createEntityRef(this.EntityType, data);
   }
 
   /**
@@ -66,7 +66,7 @@ export abstract class RepositoryBase<T extends EntityType> {
    * @returns 缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
    */
   getEntityRef(id: EntityStaticType<T, 'idType'>): EntityInstanceType<T> | undefined {
-    return this.rxdb.entityManager.getEntityRef(this.EntityType, id);
+    return this.rx.entityManager.getEntityRef(this.EntityType, id);
   }
 
   /**
@@ -80,7 +80,7 @@ export abstract class RepositoryBase<T extends EntityType> {
    * "差异同步"等热点路径省掉一次引用创建 / 取状态的开销。
    */
   hasEntityRef(id: EntityStaticType<T, 'idType'>): boolean {
-    return this.rxdb.entityManager.hasEntityRef(this.EntityType, id);
+    return this.rx.entityManager.hasEntityRef(this.EntityType, id);
   }
 
   /**

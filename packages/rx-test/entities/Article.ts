@@ -6,7 +6,7 @@ import { Entity, EntityBase, PropertyType } from '@aiao/rx';
  * 与 benchmark 共享 seed）。
  *
  * `title` / `body` / `category` / `tags` 四个字段打 `searchable: true`
- * 由 `rxDBPluginSearch` 在启动时扫描并生成 `_fts_article` 虚拟表。
+ * 由 `aiaoRxPluginSearch` 在启动时扫描并生成 `_fts_article` 虚拟表。
  *
  * `authorId` / `viewCount` 作为 non-searchable 反向用例，确保 FTS 不误命中。
  */

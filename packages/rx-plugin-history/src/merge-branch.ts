@@ -1,11 +1,11 @@
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   declareTrustedWrite,
-  getRxDBChangeKey,
+  getAiaoRxChangeKey,
   MergeBranchOptions,
   MergeBranchResult,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   SwitchVersionActions,
   TrustedWriteIntent,
   type TransactionExecutor
@@ -23,8 +23,8 @@ import type { ChangeInTableSet } from './table-set-scope.js';
  *
  * @internal
  */
-export const merge_into_itself_error = (branchId: string): RxDBError =>
-  new RxDBError(`Cannot merge branch '${branchId}' into itself`);
+export const merge_into_itself_error = (branchId: string): AiaoRxError =>
+  new AiaoRxError(`Cannot merge branch '${branchId}' into itself`);
 
 /**
  * 「分支不存在」的报错；合并、合并预览与分支对比说同一句。
@@ -34,7 +34,8 @@ export const merge_into_itself_error = (branchId: string): RxDBError =>
  *
  * @internal
  */
-export const branch_not_found_error = (branchId: string): RxDBError => new RxDBError(`Branch '${branchId}' not found`);
+export const branch_not_found_error = (branchId: string): AiaoRxError =>
+  new AiaoRxError(`Branch '${branchId}' not found`);
 
 /**
  * 读源分支分叉以来的有效变更：自有、未回滚、`id > fromChangeId`，按 id 升序。
@@ -54,9 +55,9 @@ export const branch_not_found_error = (branchId: string): RxDBError => new RxDBE
  */
 export const find_source_changes = async (
   changeRepository: BranchChangeReader,
-  sourceBranch: RxDBBranch,
+  sourceBranch: AiaoRxBranch,
   inTableSet: ChangeInTableSet = () => true
-): Promise<RxDBChange[]> => {
+): Promise<AiaoRxChange[]> => {
   const changes = await changeRepository.find({
     where: {
       combinator: 'and',
@@ -88,7 +89,7 @@ export const find_source_changes = async (
  *
  * @internal
  */
-export const squash_source_changes = (sourceChanges: RxDBChange[]): SwitchVersionActions => {
+export const squash_source_changes = (sourceChanges: AiaoRxChange[]): SwitchVersionActions => {
   const actions = get_switch_version_actions(sourceChanges, true);
   const created = createdInSource(sourceChanges);
   for (const key of [...actions.deletes.keys()]) {
@@ -98,10 +99,10 @@ export const squash_source_changes = (sourceChanges: RxDBChange[]): SwitchVersio
 };
 
 /** 本批第一条操作是 INSERT 的实体键：它们在本批开始时不存在 */
-const createdInSource = (sourceChanges: readonly RxDBChange[]): Set<string> => {
-  const firstTypes = new Map<string, RxDBChange['type']>();
+const createdInSource = (sourceChanges: readonly AiaoRxChange[]): Set<string> => {
+  const firstTypes = new Map<string, AiaoRxChange['type']>();
   for (const change of [...sourceChanges].sort((a, b) => a.id - b.id)) {
-    const key = getRxDBChangeKey(change);
+    const key = getAiaoRxChangeKey(change);
     if (!firstTypes.has(key)) firstTypes.set(key, change.type);
   }
   return new Set([...firstTypes].filter(([, type]) => type === 'INSERT').map(([key]) => key));
@@ -145,14 +146,14 @@ export const merge_branch = async (
    */
   const assertMergeTarget = async (executor: TransactionExecutor): Promise<void> => {
     if (executor.tableSet.suffix !== expectedTableSetSuffix) {
-      throw new RxDBError('计算合并增量期间表集已改变，请重新发起合并');
+      throw new AiaoRxError('计算合并增量期间表集已改变，请重新发起合并');
     }
-    const [heldBranch] = await executor.getRepository(RxDBBranch).find({
+    const [heldBranch] = await executor.getRepository(AiaoRxBranch).find({
       where: executor.tableSet.heldBranchWhere,
       limit: 1
     });
     if ((heldBranch?.id ?? null) !== currentBranchId) {
-      throw new RxDBError('计算合并增量期间当前分支已改变，请重新发起合并');
+      throw new AiaoRxError('计算合并增量期间当前分支已改变，请重新发起合并');
     }
   };
 
@@ -214,7 +215,7 @@ export const merge_branch = async (
     //
     // 整个循环必须在**一个**事务里：单次 mergeChanges 在适配器内部虽已是事务，
     // 但 N 次就是 N 个独立事务 —— 第 k 条失败时前 k-1 条已落库、触发器也已在目标分支
-    // 生成对应 RxDBChange，留下「合了一半」的状态。
+    // 生成对应 AiaoRxChange，留下「合了一半」的状态。
     //
     // 循环内必须调 `executor.mergeChanges` 而非 `adapter.mergeChanges`：持有 executor 才算
     // 在本事务内。旧写法靠适配器的环境态推断「已在事务中就复用」，那正是 C2 要拆掉的东西 ——
@@ -227,7 +228,7 @@ export const merge_branch = async (
           updates: new Map(),
           inserts: new Map()
         };
-        const key = getRxDBChangeKey(change);
+        const key = getAiaoRxChangeKey(change);
         if (change.type === 'INSERT') {
           singleActions.inserts.set(key, { patch: change.patch!, inversePatch: null });
         } else if (change.type === 'UPDATE') {
@@ -256,7 +257,7 @@ export const merge_branch = async (
     }
 
     // 应用变更到当前分支的实体表
-    // disableTriggers=false：让数据库触发器自动生成目标分支的 RxDBChange 记录
+    // disableTriggers=false：让数据库触发器自动生成目标分支的 AiaoRxChange 记录
     //
     // 压缩只有一次写，本来不需要事务。开事务是为了**拿到一个执行器当声明的作用域**：
     // 声明存在一个 WeakMap 里，每个作用域只存一条（`trusted-write-scope.ts`），而工作树的

@@ -13,9 +13,9 @@
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SqliteChangeEvent, SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import {
-  isRxDBAdapterDesktopErrorCode,
-  RxDBAdapterDesktopError,
-  type RxDBAdapterDesktopErrorCode
+  AiaoRxAdapterDesktopError,
+  isAiaoRxAdapterDesktopErrorCode,
+  type AiaoRxAdapterDesktopErrorCode
 } from './desktop-error.js';
 import {
   asRecord,
@@ -286,7 +286,7 @@ export type DesktopHostResponse =
   | { readonly kind: 'close' }
   | { readonly kind: 'mute' }
   | { readonly kind: 'drop'; readonly result: DesktopHostDropResult }
-  | { readonly kind: 'error'; readonly code: RxDBAdapterDesktopErrorCode; readonly message: string };
+  | { readonly kind: 'error'; readonly code: AiaoRxAdapterDesktopErrorCode; readonly message: string };
 
 /**
  * 打开一个文件会话。
@@ -435,7 +435,7 @@ export type DesktopHostFileResponse =
   | { readonly kind: 'file.writeAbort' }
   | { readonly kind: 'file.lockAcquire'; readonly result: { readonly lockId: string } }
   | { readonly kind: 'file.lockRelease' }
-  | { readonly kind: 'error'; readonly code: RxDBAdapterDesktopErrorCode; readonly message: string };
+  | { readonly kind: 'error'; readonly code: AiaoRxAdapterDesktopErrorCode; readonly message: string };
 
 const REQUEST_KINDS: readonly DesktopHostRequest['kind'][] = [
   'handshake',
@@ -782,7 +782,7 @@ export function isDesktopHostFileRequestKind(value: unknown): value is DesktopHo
  *
  * @param value - 未经校验的 IPC 入参
  * @returns 归一化后的文件请求
- * @throws {@link RxDBAdapterDesktopError} 形状或路径非法时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} 形状或路径非法时抛 `protocol_violation`
  */
 export function parseDesktopHostFileRequest(value: unknown): DesktopHostFileRequest {
   const record = asRecord(value);
@@ -819,7 +819,7 @@ export function parseDesktopHostFileRequest(value: unknown): DesktopHostFileRequ
  *
  * @remarks
  * 方向与 {@link parseDesktopHostRequest} 相反，但同样不能假设对端守规矩：
- * renderer 收到形状不对的事件时宁可抛错，也不能把半个事件派发进 RxDB 变更管线，
+ * renderer 收到形状不对的事件时宁可抛错，也不能把半个事件派发进 AiaoRx 变更管线，
  * 那会让本地缓存与库里的真实状态悄悄分叉。
  *
  * @param value - 未经校验的事件负载
@@ -851,14 +851,14 @@ export function parseDesktopHostChangeEvent(value: unknown): SqliteChangeEvent {
  *
  * @remarks
  * 这是与 {@link DesktopHostResponse} 配套的解包点：错误应答在这里重新变回
- * {@link RxDBAdapterDesktopError} 抛出，因此调用方写的仍是普通的 `try/catch`，
- * 感觉不到中间隔着一条 IPC。错误码先经 {@link isRxDBAdapterDesktopErrorCode} 过一遍，
+ * {@link AiaoRxAdapterDesktopError} 抛出，因此调用方写的仍是普通的 `try/catch`，
+ * 感觉不到中间隔着一条 IPC。错误码先经 {@link isAiaoRxAdapterDesktopErrorCode} 过一遍，
  * 不在契约内的字符串一律按协议违规处理。
  *
  * @param expected - 期望的应答类型
  * @param value - host 返回的未校验负载
  * @returns 与 `expected` 对应的应答
- * @throws {@link RxDBAdapterDesktopError} host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`
  */
 export function assertDesktopHostResponse<TKind extends Exclude<DesktopHostResponse['kind'], 'error'>>(
   expected: TKind,
@@ -869,10 +869,10 @@ export function assertDesktopHostResponse<TKind extends Exclude<DesktopHostRespo
   if (kind === 'error') {
     const code = record['code'];
     const message = record['message'];
-    if (!isRxDBAdapterDesktopErrorCode(code) || typeof message !== 'string') {
+    if (!isAiaoRxAdapterDesktopErrorCode(code) || typeof message !== 'string') {
       throw violation(`host reported an error with an unknown code ${String(code)}`);
     }
-    throw new RxDBAdapterDesktopError(code, message);
+    throw new AiaoRxAdapterDesktopError(code, message);
   }
   if (kind !== expected) {
     throw violation(`expected a ${expected} response but the host answered ${String(kind)}`);

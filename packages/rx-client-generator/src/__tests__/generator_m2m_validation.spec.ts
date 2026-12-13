@@ -7,7 +7,7 @@
  */
 import { PropertyType, RelationKind } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 
 interface ManyToManyLink {
   name: string;
@@ -16,7 +16,7 @@ interface ManyToManyLink {
   mappedProperty: string;
 }
 
-const addEntity = (generator: RxDBClientGenerator, name: string, namespace: string, links: ManyToManyLink[]) => {
+const addEntity = (generator: AiaoRxClientGenerator, name: string, namespace: string, links: ManyToManyLink[]) => {
   generator.addEntity({
     name: name as Capitalize<string>,
     namespace: namespace as Lowercase<string>,
@@ -38,7 +38,7 @@ const addEntity = (generator: RxDBClientGenerator, name: string, namespace: stri
 
 describe('RCG-007 many-to-many 反向校验', () => {
   it('两端正确互指时通过', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addEntity(generator, 'A', 'public', [{ name: 'bs', mappedEntity: 'B', mappedProperty: 'as' }]);
     addEntity(generator, 'B', 'public', [{ name: 'as', mappedEntity: 'A', mappedProperty: 'bs' }]);
 
@@ -46,7 +46,7 @@ describe('RCG-007 many-to-many 反向校验', () => {
   });
 
   it('对端指向第三个实体时必须报错', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     // A.bs 说自己的对端是 B.as，而 B.as 指向的是 C
     addEntity(generator, 'A', 'public', [{ name: 'bs', mappedEntity: 'B', mappedProperty: 'as' }]);
     addEntity(generator, 'B', 'public', [{ name: 'as', mappedEntity: 'C', mappedProperty: 'bs' }]);
@@ -60,7 +60,7 @@ describe('RCG-007 many-to-many 反向校验', () => {
   // 所以「名字对得上但 namespace 不对」构造不出来。
   // 保留该比较是防御性的 —— 一旦重名约束放宽，它就是必需的。
   it('实体名跨 namespace 也必须唯一（这条约束让 namespace 错指不可达）', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addEntity(generator, 'A', 'shopA', []);
 
     expect(() => addEntity(generator, 'A', 'shopC', [])).toThrow(/Duplicate entity name A/);
@@ -69,7 +69,7 @@ describe('RCG-007 many-to-many 反向校验', () => {
   // 对端根本解析不出来的情况，由 entity-rules.ts:240 更早拦下并给出
   // `metadata "X" not found`。m2m 反向校验管的是**两端都能解析、但指错了对象**那一类。
   it('对端 namespace 指向不存在的 namespace 时必须报错', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addEntity(generator, 'A', 'shopA', [
       { name: 'bs', mappedEntity: 'B', mappedNamespace: 'shopB', mappedProperty: 'as' }
     ]);
@@ -81,7 +81,7 @@ describe('RCG-007 many-to-many 反向校验', () => {
   });
 
   it('错误信息必须带上两端 identity', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     addEntity(generator, 'A', 'public', [{ name: 'bs', mappedEntity: 'B', mappedProperty: 'as' }]);
     addEntity(generator, 'B', 'public', [{ name: 'as', mappedEntity: 'C', mappedProperty: 'bs' }]);
     addEntity(generator, 'C', 'public', [{ name: 'bs', mappedEntity: 'B', mappedProperty: 'as' }]);

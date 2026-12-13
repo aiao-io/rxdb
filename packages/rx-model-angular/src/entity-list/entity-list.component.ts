@@ -1,4 +1,4 @@
-import { getEntityMetadata, RelationKind, RxDB, type EntityType, type FindByCursorOptions } from '@aiao/rx';
+import { AiaoRx, getEntityMetadata, RelationKind, type EntityType, type FindByCursorOptions } from '@aiao/rx';
 import { InfiniteScrollingList } from '@aiao/rx-angular';
 import {
   actionsColumn,
@@ -89,13 +89,13 @@ import { entityDialogContainer } from '../entity-dialog/entity-dialog-container'
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { QueryTableComponent } from '../entity-table/query-table/query-table.component';
 import { useModelI18n } from '../i18n';
-import { QueryBuilderComponent, type RxDBQueryOutput } from '../query-builder/query-builder/query-builder.component';
+import { QueryBuilderComponent, type AiaoRxQueryOutput } from '../query-builder/query-builder/query-builder.component';
 import { ListViewSettingsComponent } from './list-view-settings.component';
 
 // 历史 / 撤销重做子系统在开源核心中被拆为 rx-plugin-history 插件（US-025）：
-// 其装配期在 RxDB 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
+// 其装配期在 AiaoRx 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
 declare module '@aiao/rx' {
-  interface RxDB {
+  interface AiaoRx {
     versionManager: VersionManager;
   }
 }
@@ -167,7 +167,7 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
  * 实体列表组件
  *
  * 封装了实体列表的完整 UI：工具栏（显示名称、筛选、撤销/重做、新增）+ 数据表格。
- * 通过 `namespace` 和 `name` 输入定位 RxDB 实体，实现懒加载分页和 CRUD 操作。
+ * 通过 `namespace` 和 `name` 输入定位 AiaoRx 实体，实现懒加载分页和 CRUD 操作。
  *
  * @example
  * ```html
@@ -215,14 +215,14 @@ export class EntityListComponent implements OnDestroy {
   readonly #dirty = createEntityDirtyTracker();
   readonly #releaseDirty = this.#dirty.subscribe(dirty => this.dirtyChange.emit(dirty));
   // ── Service injections ────────────────────────────────────────────────
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   /** 授权快照（US-029）：规则形式的新增、编辑、删除按它逐行派生，变化时不刷新页面即生效 */
-  readonly #grants = toSignal(this.#rxdb.grants.snapshot$, { initialValue: this.#rxdb.grants.snapshot });
+  readonly #grants = toSignal(this.#rx.grants.snapshot$, { initialValue: this.#rx.grants.snapshot });
   /** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039） */
   readonly #capabilityContext = computed(() => ({
-    readOnly: this.#rxdb.readOnly,
+    readOnly: this.#rx.readOnly,
     grants: this.#grants(),
-    databaseScope: this.#rxdb.grants.databaseScope
+    databaseScope: this.#rx.grants.databaseScope
   }));
   readonly #injector = inject(Injector);
   readonly #dialog = inject(Dialog);
@@ -238,7 +238,7 @@ export class EntityListComponent implements OnDestroy {
 
   // ── Entity registry ───────────────────────────────────────────────────
   readonly #entityClsMap = new Map<string, EntityType>(
-    this.#rxdb.config.entities.map(cls => {
+    this.#rx.config.entities.map(cls => {
       const meta = getEntityMetadata(cls);
       return [`${meta.namespace}:${meta.name}`, cls] as const;
     })
@@ -247,7 +247,7 @@ export class EntityListComponent implements OnDestroy {
   readonly #modelInfoMap = computed(
     () =>
       new Map<string, ModelInfo>(
-        this.#rxdb.config.entities.map(cls => {
+        this.#rx.config.entities.map(cls => {
           const meta = localizeEntityMetadata(getEntityMetadata(cls), this.modelI18n);
           return [
             meta.name,
@@ -269,7 +269,7 @@ export class EntityListComponent implements OnDestroy {
     // 快照变了重建列：操作列的删除按行与快照派生（US-029）
     const { readOnly, grants, databaseScope } = this.#capabilityContext();
     return new Map<string, ColumnsDefine>(
-      this.#rxdb.config.entities.map(cls => {
+      this.#rx.config.entities.map(cls => {
         const meta = getEntityMetadata(cls);
         return [
           `${meta.namespace}:${meta.name}`,
@@ -305,7 +305,7 @@ export class EntityListComponent implements OnDestroy {
     );
   });
 
-  readonly #vHistory = (this.#rxdb as unknown as { versionManager?: VersionManager }).versionManager?.history() ?? {
+  readonly #vHistory = (this.#rx as unknown as { versionManager?: VersionManager }).versionManager?.history() ?? {
     undoCount$: of(0),
     redoCount$: of(0),
     undoBarrier$: of(null),
@@ -407,7 +407,7 @@ export class EntityListComponent implements OnDestroy {
   }));
 
   protected readonly queryBuilderInitialQuery = computed(
-    () => this.filterQuery() as RxDBQueryOutput<Record<string, unknown>>
+    () => this.filterQuery() as AiaoRxQueryOutput<Record<string, unknown>>
   );
 
   protected readonly loadMore = computed(() => {
@@ -934,7 +934,7 @@ export class EntityListComponent implements OnDestroy {
     void commitRowMove(move, {
       enabled: this.rowDragEnabled() && !!cls,
       reorder: ({ id, prevId, nextId }) =>
-        this.#rxdb.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
+        this.#rx.entityManager.getRepository(cls as EntityType).reorder(id as never, { prevId, nextId } as never),
       restore: () => this.queryTable()?.restoreRecords(),
       setPending: pending => this.#reorderPending.set(pending),
       setError: error => this.reorderError.set(error === null ? null : errorMessage(error))
@@ -1106,7 +1106,7 @@ export class EntityListComponent implements OnDestroy {
       };
     });
     const list = untracked(() =>
-      runInInjectionContext(this.#injector, () => new InfiniteScrollingList(this.#rxdb, cls, options))
+      runInInjectionContext(this.#injector, () => new InfiniteScrollingList(this.#rx, cls, options))
     );
     this.#scrollListMap.set(key, list);
     return list;
@@ -1181,7 +1181,7 @@ export class EntityListComponent implements OnDestroy {
       [...updateGroups.entries()].map(([entityClass, items]) => [entityClass, items as Set<unknown>] as const)
     );
     try {
-      await this.#rxdb.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
+      await this.#rx.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
     } catch (e) {
       this.#errorHandler.handleError(e);
       for (const [inst, prev] of prevMap) Object.assign(inst as Record<string, unknown>, prev);

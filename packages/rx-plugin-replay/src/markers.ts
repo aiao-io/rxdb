@@ -1,5 +1,5 @@
 import type { eventWithTime } from '@rrweb/types';
-import { RxDBReplayError } from './errors.js';
+import { AiaoRxReplayError } from './errors.js';
 
 /**
  * rrweb `EventType.Custom` 的数值。
@@ -60,7 +60,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
  * 把一条 rrweb 事件解析成本插件的标记。
  *
  * @returns 不是 Custom 事件、或 tag 不是本插件的三种之一 → `null`
- * @throws {@link RxDBReplayError} `invalid_marker`：tag 是本插件的，但 payload 形状不对
+ * @throws {@link AiaoRxReplayError} `invalid_marker`：tag 是本插件的，但 payload 形状不对
  */
 export const parseReplayMarker = (event: eventWithTime): ReplayMarker | null => {
   if (event.type !== REPLAY_CUSTOM_EVENT_TYPE) return null;
@@ -68,7 +68,7 @@ export const parseReplayMarker = (event: eventWithTime): ReplayMarker | null => 
   if (!isRecord(data) || !isMarkerTag(data['tag'])) return null;
   const { tag, payload } = data;
   if (!isRecord(payload) || !PAYLOAD_GUARDS[tag](payload)) {
-    throw new RxDBReplayError('invalid_marker', `marker "${tag}" has a malformed payload`);
+    throw new AiaoRxReplayError('invalid_marker', `marker "${tag}" has a malformed payload`);
   }
   return { tag, payload } as ReplayMarker;
 };

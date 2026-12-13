@@ -15,10 +15,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -41,8 +41,8 @@ function setMenuFields(menu: MenuLarge, title: string, sortOrder?: string): void
  */
 
 describe('SupabaseTreeRepository - MenuLarge 树形查询', () => {
-  let adapter: RxDBAdapterSupabase;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterSupabase;
+  let rx: AiaoRx;
   let repository: SupabaseTreeRepository<typeof MenuLarge>;
   let tableExists = false;
 
@@ -54,7 +54,7 @@ describe('SupabaseTreeRepository - MenuLarge 树形查询', () => {
   let level4Menu: MenuLarge;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `tree-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [MenuLarge],
@@ -66,18 +66,18 @@ describe('SupabaseTreeRepository - MenuLarge 树形查询', () => {
       }
     });
     // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
-    rxdb.use(rxDBPluginTree);
+    rx.use(aiaoRxPluginTree);
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
 
     // 检查 MenuLarge 表是否存在

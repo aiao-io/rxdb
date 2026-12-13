@@ -1,22 +1,22 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../AiaoRx.js';
 import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../rx-adapter.js';
+import type { IAiaoRxAdapter } from '../rx-adapter.js';
 import {
   __decorateClass,
   deterministicStringify,
   getEntityMetadata,
   getEntityStatus,
   isAdapterShutdownError,
-  isRxDBEntity,
+  isAiaoRxEntity,
   uuid
 } from '../rx-utils.js';
 import { METADATA } from '../rx.private.js';
-import { RxDB } from '../RxDB.js';
-import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from './fixtures/rx-lifecycle.js';
 
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('rx-utils', () => {
   @Entity({
@@ -31,11 +31,11 @@ describe('rx-utils', () => {
     count!: number;
   }
 
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'rx-utils-test',
         entities: [TestEntity],
         sync: {
@@ -46,7 +46,7 @@ describe('rx-utils', () => {
         }
       })
     );
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -75,9 +75,9 @@ describe('rx-utils', () => {
               // 模拟。
             }
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    rxdb.init();
+    rx.init();
   });
 
   describe('getEntityMetadata', () => {
@@ -130,30 +130,30 @@ describe('rx-utils', () => {
     });
   });
 
-  describe('isRxDBEntity', () => {
+  describe('isAiaoRxEntity', () => {
     it('should return true for AiaoRX entity', () => {
       const instance = new TestEntity({ id: uuid(), title: 'test' });
-      expect(isRxDBEntity(instance)).toBe(true);
+      expect(isAiaoRxEntity(instance)).toBe(true);
     });
 
     it('should return false for non-AiaoRX entity', () => {
       const plainObject = { id: uuid(), title: 'test' };
-      expect(isRxDBEntity(plainObject)).toBe(false);
+      expect(isAiaoRxEntity(plainObject)).toBe(false);
     });
 
     it('should return false for null', () => {
-      const result = isRxDBEntity(null);
+      const result = isAiaoRxEntity(null);
       expect(result).toBeFalsy();
     });
 
     it('should return false for undefined', () => {
-      const result = isRxDBEntity(undefined);
+      const result = isAiaoRxEntity(undefined);
       expect(result).toBeFalsy();
     });
 
     it('should return false for object without status', () => {
       const obj = { [METADATA]: {} };
-      expect(isRxDBEntity(obj)).toBe(false);
+      expect(isAiaoRxEntity(obj)).toBe(false);
     });
   });
 

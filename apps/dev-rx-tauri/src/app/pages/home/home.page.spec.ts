@@ -1,9 +1,9 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBConnectionState } from '../../rx-connection-state';
+import { AiaoRxConnectionState } from '../../rx-connection-state';
 import { TauriService } from '../../services/tauri.service';
 import { resolveLocalBackend } from '../../setup_rx';
 import HomePage from './home.page';
@@ -21,15 +21,15 @@ class TauriServiceStub {
 }
 
 let tauri: TauriServiceStub;
-let connectionState: RxDBConnectionState;
+let connectionState: AiaoRxConnectionState;
 
 const render = async (localAdapter$ = of({})): Promise<ComponentFixture<HomePage>> => {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      { provide: RxDB, useValue: { localAdapter$ } },
+      { provide: AiaoRx, useValue: { localAdapter$ } },
       { provide: TauriService, useValue: tauri },
-      { provide: RxDBConnectionState, useValue: connectionState }
+      { provide: AiaoRxConnectionState, useValue: connectionState }
     ]
   });
   const fixture = TestBed.createComponent(HomePage);
@@ -50,7 +50,7 @@ const testId = (fixture: ComponentFixture<HomePage>, id: string): string | null 
 describe('HomePage', () => {
   beforeEach(() => {
     tauri = new TauriServiceStub();
-    connectionState = new RxDBConnectionState();
+    connectionState = new AiaoRxConnectionState();
   });
 
   afterEach(() => TestBed.resetTestingModule());
@@ -91,7 +91,7 @@ describe('HomePage', () => {
     const selected = resolveLocalBackend(globalThis);
 
     expect(testId(fixture, 'rx-backend')).toBe(selected.adapter);
-    expect(testId(fixture, 'rxdb-db-name')).toBe(selected.dbName);
+    expect(testId(fixture, 'rx-db-name')).toBe(selected.dbName);
   });
 
   it('renders the tauri version reported over IPC', async () => {

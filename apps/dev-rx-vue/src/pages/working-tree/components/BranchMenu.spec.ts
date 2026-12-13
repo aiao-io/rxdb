@@ -1,4 +1,4 @@
-import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRxBranch } from '@aiao/rx';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import BranchMenu from './BranchMenu.vue';
@@ -12,14 +12,14 @@ vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key 
 
 const shadow = WorktreeTableSet.of('wt_x', []);
 
-const branch = (id: string, activeKey: string | null): RxDBBranch =>
+const branch = (id: string, activeKey: string | null): AiaoRxBranch =>
   ({
     id,
     activeKey,
     activated: activeKey === WorktreeTableSet.MAIN.holderKey,
     createdAt: new Date(0),
     updatedAt: new Date(0)
-  }) as unknown as RxDBBranch;
+  }) as unknown as AiaoRxBranch;
 
 const mounted: VueWrapper[] = [];
 

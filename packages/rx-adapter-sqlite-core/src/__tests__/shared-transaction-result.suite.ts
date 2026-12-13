@@ -1,7 +1,7 @@
 import { getEntityStatus, type UUID } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase, SqliteSuccessResult } from '../index.js';
+import type { AiaoRxAdapterSqliteBase, SqliteSuccessResult } from '../index.js';
 import { remove_entity_ids_from_cache, transaction_sqlite_result, update_entity_from_sqlite_result } from '../index.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
@@ -12,15 +12,15 @@ const MISSING_TODO_ID: UUID = '00000000-0000-0000-0000-000000000099';
 /** transaction_sqlite_result 测试：事务结果的实体更新与缓存移除。 */
 export function transactionSqliteResultSuite(factory: AdapterFactory) {
   describe(`transaction_sqlite_result [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({ entities: [Todo] });
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({ entities: [Todo] });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 
@@ -299,7 +299,7 @@ export function transactionSqliteResultSuite(factory: AdapterFactory) {
 
         await update_entity_from_sqlite_result(adapter, Todo, updateResult);
 
-        const hasEntity = adapter.rxdb.entityManager.hasEntityRef(Todo, MISSING_TODO_ID);
+        const hasEntity = adapter.rx.entityManager.hasEntityRef(Todo, MISSING_TODO_ID);
         expect(hasEntity).toBe(false);
       });
 
@@ -440,7 +440,7 @@ export function transactionSqliteResultSuite(factory: AdapterFactory) {
         const state = getEntityStatus(entity);
         expect(state.removed).toBe(true);
 
-        const hasNonexistent = adapter.rxdb.entityManager.hasEntityRef(Todo, MISSING_TODO_ID);
+        const hasNonexistent = adapter.rx.entityManager.hasEntityRef(Todo, MISSING_TODO_ID);
         expect(hasNonexistent).toBe(false);
       });
     });

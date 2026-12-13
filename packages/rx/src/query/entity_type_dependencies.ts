@@ -1,10 +1,10 @@
+import { AiaoRx } from '../AiaoRx.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { tryGetEntityMetadata } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { RxDBError } from '../RxDBError.js';
 
 interface DependencyRule {
   field: string;
@@ -19,7 +19,7 @@ interface DependencyRuleGroup {
 
 /**
  * 尝试解析关系路径，收集依赖的实体类型
- * @param rxdb RxDB 实例
+ * @param rx AiaoRx 实例
  * @param entityMetadata 起始实体的元数据
  * @param parts 字段路径分割后的部分
  * @param cut 切分点（关系部分的长度）
@@ -27,7 +27,7 @@ interface DependencyRuleGroup {
  * @returns 是否成功解析为关系路径
  */
 const try_resolve_relation_path = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   entityMetadata: EntityMetadata,
   parts: string[],
   cut: number,
@@ -39,7 +39,7 @@ const try_resolve_relation_path = (
     const rel = metaWalker?.relationMap.get(parts[i]);
     if (!rel) return null;
 
-    const relatedEntityType = rxdb.schemaManager.getEntityType(rel.mappedEntity, rel.mappedNamespace);
+    const relatedEntityType = rx.schemaManager.getEntityType(rel.mappedEntity, rel.mappedNamespace);
     if (relatedEntityType) {
       relationEntityTypes.add(relatedEntityType);
     }
@@ -48,7 +48,7 @@ const try_resolve_relation_path = (
       relationEntityTypes.add(rel.junctionEntityType);
     }
 
-    metaWalker = rxdb.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
+    metaWalker = rx.schemaManager.getEntityMetadata(rel.mappedEntity, rel.mappedNamespace);
   }
 
   return metaWalker ?? null;
@@ -56,13 +56,13 @@ const try_resolve_relation_path = (
 
 /**
  * 处理带点号的字段（关系字段或 keyValue），收集依赖的实体类型
- * @param rxdb RxDB 实例
+ * @param rx AiaoRx 实例
  * @param entityMetadata 当前实体的元数据
  * @param fieldValue 字段值（可能包含点号）
  * @param relationEntityTypes 收集依赖实体类型的集合
  */
 const process_dotted_field = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   entityMetadata: EntityMetadata,
   fieldValue: string,
   relationEntityTypes: Set<EntityType>
@@ -71,7 +71,7 @@ const process_dotted_field = (
 
   // 尝试解析为关系路径
   try {
-    const result = rxdb.schemaManager.getFieldRelations(entityMetadata, fieldValue);
+    const result = rx.schemaManager.getFieldRelations(entityMetadata, fieldValue);
 
     // 如果是外键，不需要添加额外依赖（已经在主表中）
     if (result.isForeignKey) {
@@ -80,7 +80,7 @@ const process_dotted_field = (
 
     // 遍历关系链，收集所有涉及的实体类型
     result.relations.forEach(({ relation }) => {
-      const relatedEntityType = rxdb.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
+      const relatedEntityType = rx.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
       if (relatedEntityType) {
         relationEntityTypes.add(relatedEntityType);
       }
@@ -97,7 +97,7 @@ const process_dotted_field = (
     return;
   } catch (e) {
     // 不是关系路径，尝试处理 keyValue
-    if (e instanceof RxDBError === false) {
+    if (e instanceof AiaoRxError === false) {
       console.warn('[entity_type_dependencies] Failed to resolve field relations:', fieldValue, e);
     }
   }
@@ -115,7 +115,7 @@ const process_dotted_field = (
 
   // 处理关系上的 keyValue 字段
   for (let cut = parts.length - 1; cut > 0; cut--) {
-    const terminalMeta = try_resolve_relation_path(rxdb, entityMetadata, parts, cut, relationEntityTypes);
+    const terminalMeta = try_resolve_relation_path(rx, entityMetadata, parts, cut, relationEntityTypes);
     if (!terminalMeta) continue;
 
     const relProp = terminalMeta.propertyMap.get(parts[cut]);
@@ -136,13 +136,13 @@ const process_dotted_field = (
  * - keyValue 字段：无额外依赖
  * - EXISTS/NOT EXISTS 操作符：添加关联实体及其子查询依赖
  *
- * @param rxdb RxDB 实例
+ * @param rx AiaoRx 实例
  * @param where 查询条件
  * @param EntityType 主查询的实体类型
  * @param relationEntityTypes 用于收集依赖实体类型的集合
  */
 const extractEntityTypeDependencies = <T extends object>(
-  rxdb: RxDB,
+  rx: AiaoRx,
   where: RuleGroup<T>,
   EntityType: EntityType,
   relationEntityTypes: Set<EntityType>
@@ -174,7 +174,7 @@ const extractEntityTypeDependencies = <T extends object>(
         const relation = metadata?.relationMap.get(field);
         if (relation) {
           // 添加关联实体类型
-          const relatedEntityType = rxdb.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
+          const relatedEntityType = rx.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
           if (relatedEntityType) {
             relationEntityTypes.add(relatedEntityType);
           }
@@ -189,21 +189,18 @@ const extractEntityTypeDependencies = <T extends object>(
 
           // 处理子查询的 where 条件
           if (rule.where) {
-            const relationMetadata = rxdb.schemaManager.getEntityMetadata(
+            const relationMetadata = rx.schemaManager.getEntityMetadata(
               relation.mappedEntity,
               relation.mappedNamespace
             );
             if (relationMetadata) {
               // 递归处理子查询的依赖
               const subRelationEntityTypes = new Set<EntityType>();
-              const relatedEntityType = rxdb.schemaManager.getEntityType(
-                relation.mappedEntity,
-                relation.mappedNamespace
-              );
+              const relatedEntityType = rx.schemaManager.getEntityType(relation.mappedEntity, relation.mappedNamespace);
               if (relatedEntityType) {
                 // 使用递归调用处理子查询依赖
                 extractEntityTypeDependencies(
-                  rxdb,
+                  rx,
                   rule.where as unknown as RuleGroup<Record<string, unknown>>,
                   relatedEntityType,
                   subRelationEntityTypes
@@ -220,7 +217,7 @@ const extractEntityTypeDependencies = <T extends object>(
       // 处理带点号的字段（关系字段）；元数据缺失时按下面那条「无法解析就忽略」的既有契约走
       if (metadata && field && field.includes('.')) {
         try {
-          process_dotted_field(rxdb, metadata, field, relationEntityTypes);
+          process_dotted_field(rx, metadata, field, relationEntityTypes);
         } catch (e) {
           // 契约（有意降级，被 spec 锁定）：无法解析的点号字段**忽略后继续**，不抛。
           //
@@ -229,8 +226,8 @@ const extractEntityTypeDependencies = <T extends object>(
           // 安全网：`query-relation.utils.ts` 的反向 relation 检查能救回部分自引用/反向边，
           // 但覆盖不到纯正向路径。
           //
-          // `RxDBError` 表示「这本来就不是关系路径」，属正常流程，静默不 warn。
-          if (e instanceof RxDBError === false) {
+          // `AiaoRxError` 表示「这本来就不是关系路径」，属正常流程，静默不 warn。
+          if (e instanceof AiaoRxError === false) {
             console.warn('[entity_type_dependencies] Failed to resolve dotted field:', field, e);
           }
         }

@@ -9,7 +9,7 @@
  * 这里逐条改成**会失败**的断言，固定的正是当时被打印出来、后来才修掉的行为：
  * 错误态不算空、非 Error 载荷归一化成 Error、同键复用同一 signal、跨注入器读盘。
  */
-import { ENTITY_STATIC_TYPES, EntityType, RxDB, type FindByCursorOptions, type UUID } from '@aiao/rx';
+import { AiaoRx, ENTITY_STATIC_TYPES, EntityType, type FindByCursorOptions, type UUID } from '@aiao/rx';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject, throwError } from 'rxjs';
@@ -31,12 +31,12 @@ class MockEntity {
 }
 const TestEntity = MockEntity as unknown as EntityType;
 
-const createMockRxDB = () => {
+const createMockAiaoRx = () => {
   const mockFindByCursor = vi.fn();
   return {
     entityManager: { getRepository: vi.fn(() => ({ findByCursor: mockFindByCursor })) },
     _mockFindByCursor: mockFindByCursor
-  } as unknown as RxDB & { _mockFindByCursor: ReturnType<typeof vi.fn> };
+  } as unknown as AiaoRx & { _mockFindByCursor: ReturnType<typeof vi.fn> };
 };
 
 const cursorOptions = (
@@ -49,16 +49,16 @@ const cursorOptions = (
   }) as FindByCursorOptions<typeof TestEntity>;
 
 describe('VERIFY', () => {
-  let mockRxDB: RxDB & { _mockFindByCursor: ReturnType<typeof vi.fn> };
+  let mockAiaoRx: AiaoRx & { _mockFindByCursor: ReturnType<typeof vi.fn> };
 
   const configureTestBed = (): void => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: mockRxDB }]
+      providers: [provideZonelessChangeDetection(), { provide: AiaoRx, useValue: mockAiaoRx }]
     });
   };
 
   beforeEach(() => {
-    mockRxDB = createMockRxDB();
+    mockAiaoRx = createMockAiaoRx();
     configureTestBed();
     vi.clearAllMocks();
   });
@@ -82,11 +82,11 @@ describe('VERIFY', () => {
 
   it('S2b: hasMore one-way (correct ctor arg order)', async () => {
     const subject = new Subject<unknown[]>();
-    mockRxDB._mockFindByCursor.mockReturnValue(subject.asObservable());
+    mockAiaoRx._mockFindByCursor.mockReturnValue(subject.asObservable());
 
     let list!: InfiniteScrollingList<typeof TestEntity>;
     TestBed.runInInjectionContext(() => {
-      list = new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 3 }));
+      list = new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 3 }));
     });
     TestBed.flushEffects();
     await settle();
@@ -107,18 +107,18 @@ describe('VERIFY', () => {
     await settle();
 
     // 第二页以第一页尾条目为游标
-    expect(mockRxDB._mockFindByCursor).toHaveBeenCalledTimes(2);
-    const secondCall = mockRxDB._mockFindByCursor.mock.calls[1]?.[0] as { after?: { id: string } };
+    expect(mockAiaoRx._mockFindByCursor).toHaveBeenCalledTimes(2);
+    const secondCall = mockAiaoRx._mockFindByCursor.mock.calls[1]?.[0] as { after?: { id: string } };
     expect(secondCall.after?.id).toBe('3');
   });
 
   it('S3: isEmpty() is false while error is set', async () => {
     const err = new Error('boom');
-    mockRxDB._mockFindByCursor.mockReturnValue(throwError(() => err));
+    mockAiaoRx._mockFindByCursor.mockReturnValue(throwError(() => err));
 
     let list!: InfiniteScrollingList<typeof TestEntity>;
     TestBed.runInInjectionContext(() => {
-      list = new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 3 }));
+      list = new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 3 }));
     });
     TestBed.flushEffects();
     await settle();
@@ -131,11 +131,11 @@ describe('VERIFY', () => {
   });
 
   it('S3b: non-Error thrown by repository is normalized into a real Error', async () => {
-    mockRxDB._mockFindByCursor.mockReturnValue(throwError(() => 'string failure'));
+    mockAiaoRx._mockFindByCursor.mockReturnValue(throwError(() => 'string failure'));
 
     let list!: InfiniteScrollingList<typeof TestEntity>;
     TestBed.runInInjectionContext(() => {
-      list = new InfiniteScrollingList(mockRxDB, TestEntity, cursorOptions({ limit: 3 }));
+      list = new InfiniteScrollingList(mockAiaoRx, TestEntity, cursorOptions({ limit: 3 }));
     });
     TestBed.flushEffects();
     await settle();

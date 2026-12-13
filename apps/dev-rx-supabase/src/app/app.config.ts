@@ -1,5 +1,5 @@
-import { RxDB } from '@aiao/rx';
-import { provideRxDB } from '@aiao/rx-angular';
+import { AiaoRx } from '@aiao/rx';
+import { provideAiaoRx } from '@aiao/rx-angular';
 import { DOCUMENT, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import localeZhHans from '@angular/common/locales/zh-Hans';
@@ -40,12 +40,12 @@ export const appConfig: ApplicationConfig = {
       // 空回调会覆盖 Angular 的默认实现，看着像"这里有定制"，实际是把默认行为换成了什么都不做。
       withViewTransitions({ skipInitialTransition: true })
     ),
-    provideRxDB(setup_rx),
+    provideAiaoRx(setup_rx),
     provideAppInitializer(async () => {
-      const rxdb = inject(RxDB);
+      const rx = inject(AiaoRx);
       const document = inject(DOCUMENT);
-      const adapter = await rxdb.connect('wa-sqlite');
-      document.documentElement.dataset['rxdbLocalAdapter'] = adapter.name;
+      const adapter = await rx.connect('wa-sqlite');
+      document.documentElement.dataset['rxLocalAdapter'] = adapter.name;
     }),
     provideHttpClient(withFetch(), withInterceptorsFromDi())
   ]

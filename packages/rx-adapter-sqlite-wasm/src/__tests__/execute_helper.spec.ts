@@ -1,5 +1,5 @@
 import type { SQLiteCompatibleType } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterSqliteError } from '@aiao/rx-adapter-sqlite-core';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { describe, expect, it, vi } from 'vitest';
 import { createSqliteClient } from '../create_sqlite_client.js';
@@ -243,7 +243,7 @@ describe('executeHelper', () => {
     vi.mocked(sqlite.step).mockRejectedValueOnce(new Error('step failed'));
 
     const execution = executeHelper(sqlite, 1, 'SELECT broken()');
-    await expect(execution).rejects.toThrow(RxDBAdapterSqliteError);
+    await expect(execution).rejects.toThrow(AiaoRxAdapterSqliteError);
     await expect(execution).rejects.toThrow('sqlite-wasm execute() failed for SQL "SELECT broken()": step failed');
   });
 

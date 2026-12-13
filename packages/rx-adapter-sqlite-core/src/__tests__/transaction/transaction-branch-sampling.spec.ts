@@ -1,17 +1,17 @@
-import { WorktreeTableSet, type EntityType, type RxDB } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRx, type EntityType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
+import { AiaoRxAdapterSqliteBase, type SqliteClientLike } from '../../AiaoRxAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../../sqlite-core.interface.js';
 import { Todo } from '../fixtures/Todo.js';
 
-class BranchSamplingAdapter extends RxDBAdapterSqliteBase {
+class BranchSamplingAdapter extends AiaoRxAdapterSqliteBase {
   readonly name = 'sqlite-core-branch-sampling-test';
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     private readonly client: SqliteClientLike
   ) {
-    super(rxdb);
+    super(rx);
   }
 
   protected async createClient(): Promise<SqliteClientLike> {
@@ -19,7 +19,7 @@ class BranchSamplingAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const createRxdbMock = (entities: EntityType[]): RxDB =>
+const createAiaoRxMock = (entities: EntityType[]): AiaoRx =>
   ({
     config: { entities, dbName: 'sqlite-core-branch-sampling' },
     context: {},
@@ -27,7 +27,7 @@ const createRxdbMock = (entities: EntityType[]): RxDB =>
     dispatchEvent: vi.fn(),
     worktreeTableSet: WorktreeTableSet.MAIN,
     schemaManager: { getEntityTypeByTableName: vi.fn(), getEntityMetadata: vi.fn(), getEntityType: vi.fn() }
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 const BRANCH_READ_PATTERN = /^SELECT [^;]*FROM "rxdb\$rxdb_branch"/;
 
@@ -63,7 +63,7 @@ const createSwitchedClient = (): { client: SqliteClientLike; sqls: string[] } =>
 describe('记日志的默认事务按 BEGIN 之后的分支装触发器', () => {
   it('分支在 BEGIN 拿到写锁之后读，变更日志记在切换后的分支名下', async () => {
     const { client, sqls } = createSwitchedClient();
-    const adapter = new BranchSamplingAdapter(createRxdbMock([Todo]), client);
+    const adapter = new BranchSamplingAdapter(createAiaoRxMock([Todo]), client);
 
     await adapter.transaction(async tx => {
       await tx.execute('SELECT 1');
@@ -85,7 +85,7 @@ describe('记日志的默认事务按 BEGIN 之后的分支装触发器', () => 
       if (BRANCH_READ_PATTERN.test(sql)) throw new Error('branch read failed');
       return okResult(sql);
     });
-    const adapter = new BranchSamplingAdapter(createRxdbMock([Todo]), client);
+    const adapter = new BranchSamplingAdapter(createAiaoRxMock([Todo]), client);
 
     await expect(adapter.transaction(async () => undefined)).rejects.toThrow('branch read failed');
 
@@ -106,7 +106,7 @@ describe('记日志的默认事务按 BEGIN 之后的分支装触发器', () => 
       }
       return execute(sql, bindings as never);
     });
-    const adapter = new BranchSamplingAdapter(createRxdbMock([Todo]), client);
+    const adapter = new BranchSamplingAdapter(createAiaoRxMock([Todo]), client);
     const body = vi.fn(async () => 'done');
 
     await expect(adapter.transaction(body)).resolves.toBe('done');
@@ -127,7 +127,7 @@ describe('记日志的默认事务按 BEGIN 之后的分支装触发器', () => 
       }
       return execute(sql, bindings as never);
     });
-    const adapter = new BranchSamplingAdapter(createRxdbMock([Todo]), client);
+    const adapter = new BranchSamplingAdapter(createAiaoRxMock([Todo]), client);
     const body = vi.fn(async () => 'done');
 
     await expect(adapter.transaction(body)).rejects.toThrow('database is locked');

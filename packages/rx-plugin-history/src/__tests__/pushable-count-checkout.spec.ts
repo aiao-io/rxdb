@@ -10,7 +10,7 @@ describe('updatePushableCount：挂在可写检出位上', () => {
     const host = {
       pushableGeneration: 0,
       pushableCount$: new BehaviorSubject(7),
-      rxdb: {
+      rx: {
         connected$: of(true),
         worktreeTableSet: WorktreeTableSet.of('wt_push', []),
         get localAdapter$() {

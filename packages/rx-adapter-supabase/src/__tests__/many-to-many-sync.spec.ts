@@ -10,6 +10,7 @@
  * （service_role 没有 shop schema 的权限）；日志与历史只能由 service_role 删，只删本文件写下的那些实体 id。
  */
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   type EntityType,
@@ -19,15 +20,14 @@ import {
   PropertyType,
   type RelationEntitiesObservable,
   RelationKind,
-  RxDB,
   SyncType
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -121,57 +121,58 @@ class ShopCategory extends EntityBase {
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 多对多关联的推拉同步（US-228）', () => {
   const runId = crypto.randomUUID().slice(0, 8);
   const remote = createAuthenticatedTestClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const userId = crypto.randomUUID();
   const orderId = crypto.randomUUID();
   const itemIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
   const categoryIds = [crypto.randomUUID(), crypto.randomUUID()] as const;
-  let alice!: RxDB;
-  let bob!: RxDB;
+  let alice!: AiaoRx;
+  let bob!: AiaoRx;
 
-  async function openClient(): Promise<RxDB> {
-    const rxdb = new RxDB({
+  async function openClient(): Promise<AiaoRx> {
+    const rx = new AiaoRx({
       dbName: `us228-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [ShopCategory, ShopOrderItem, ShopOrder, ShopUser],
       sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
-    return rxdb;
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
+    return rx;
   }
 
-  const junctionOf = (rxdb: RxDB): EntityType => {
-    const junction = rxdb.schemaManager.getEntityType('Category_OrderItem', 'shop');
+  const junctionOf = (rx: AiaoRx): EntityType => {
+    const junction = rx.schemaManager.getEntityType('Category_OrderItem', 'shop');
     if (!junction) throw new Error('shop.Category_OrderItem 中间表没有生成');
     return junction;
   };
 
-  const pairId = (rxdb: RxDB, categoryId: string, itemId: string) =>
-    junctionEntityId(getEntityMetadata(junctionOf(rxdb)), [
+  const pairId = (rx: AiaoRx, categoryId: string, itemId: string) =>
+    junctionEntityId(getEntityMetadata(junctionOf(rx)), [
       { foreignKey: 'categoriesId', id: categoryId, uuid: true },
       { foreignKey: 'orderItemsId', id: itemId, uuid: true }
     ]);
 
-  async function item(rxdb: RxDB, id: string): Promise<ShopOrderItem> {
-    return firstValueFrom(rxdb.entityManager.getRepository(ShopOrderItem).get(id as never));
+  async function item(rx: AiaoRx, id: string): Promise<ShopOrderItem> {
+    return firstValueFrom(rx.entityManager.getRepository(ShopOrderItem).get(id as never));
   }
 
-  async function category(rxdb: RxDB, id: string): Promise<ShopCategory> {
-    return firstValueFrom(rxdb.entityManager.getRepository(ShopCategory).get(id as never));
+  async function category(rx: AiaoRx, id: string): Promise<ShopCategory> {
+    return firstValueFrom(rx.entityManager.getRepository(ShopCategory).get(id as never));
   }
 
   /** 本机中间表里这一对的行 id */
-  async function localPairIds(rxdb: RxDB, categoryId: string, itemId: string): Promise<string[]> {
-    const adapter = await rxdb.getAdapter('wa-sqlite');
-    const rows = await adapter.getRepository(junctionOf(rxdb)).find({
+  async function localPairIds(rx: AiaoRx, categoryId: string, itemId: string): Promise<string[]> {
+    const adapter = await rx.getAdapter('wa-sqlite');
+    const rows = await adapter.getRepository(junctionOf(rx)).find({
       where: {
         combinator: 'and',
         rules: [
@@ -195,17 +196,17 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('Supabase 多对多关联的推�
     return (data as { id: string }[]).map(row => row.id);
   }
 
-  async function pushClean(rxdb: RxDB): Promise<void> {
-    expect(await rxdb.syncManager.push()).toMatchObject({ rejected: 0, failed: 0, failures: [] });
+  async function pushClean(rx: AiaoRx): Promise<void> {
+    expect(await rx.syncManager.push()).toMatchObject({ rejected: 0, failed: 0, failures: [] });
   }
 
-  async function pullClean(rxdb: RxDB): Promise<void> {
-    expect(await rxdb.syncManager.pull()).toMatchObject({ failures: [] });
+  async function pullClean(rx: AiaoRx): Promise<void> {
+    expect(await rx.syncManager.pull()).toMatchObject({ failures: [] });
   }
 
-  async function link(rxdb: RxDB, categoryId: string, itemId: string): Promise<void> {
-    const target = await item(rxdb, itemId);
-    await target.categories$.add(await category(rxdb, categoryId));
+  async function link(rx: AiaoRx, categoryId: string, itemId: string): Promise<void> {
+    const target = await item(rx, itemId);
+    await target.categories$.add(await category(rx, categoryId));
     await target.save();
   }
 

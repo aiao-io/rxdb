@@ -8,7 +8,7 @@
 
 import { PropertyType, type EntityPropertyMetadataOptions } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import {
   compileGeneratedRuntime,
   FRAMEWORK_COMPILER_PROFILES,
@@ -46,8 +46,8 @@ const PLAIN_PROPERTIES: EntityPropertyMetadataOptions[] = [
   { name: 'score', type: PropertyType.number }
 ];
 
-const createGenerator = (properties: EntityPropertyMetadataOptions[]): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const createGenerator = (properties: EntityPropertyMetadataOptions[]): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.addEntity({
     name: 'Article',
     namespace: 'public',
@@ -63,14 +63,14 @@ const createGenerator = (properties: EntityPropertyMetadataOptions[]): RxDBClien
   return generator;
 };
 
-const sourceTextOf = (generator: RxDBClientGenerator, extension: string): string =>
+const sourceTextOf = (generator: AiaoRxClientGenerator, extension: string): string =>
   generator
     .getSourceFiles()
     .filter(file => file.getFilePath().endsWith(extension))
     .map(file => file.getText())
     .join('\n');
 
-const runtimeSourcesOf = (generator: RxDBClientGenerator): GeneratedRuntimeSource[] =>
+const runtimeSourcesOf = (generator: AiaoRxClientGenerator): GeneratedRuntimeSource[] =>
   generator
     .getSourceFiles()
     .filter(file => file.getFilePath().endsWith('.js'))

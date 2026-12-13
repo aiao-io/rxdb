@@ -127,5 +127,5 @@ export class MissingMessageEntry {
   updatedAt!: Date;
 }
 
-/** 在 RxDB.init() 前把返回的实体加入 config.entities。 */
+/** 在 AiaoRx.init() 前把返回的实体加入 config.entities。 */
 export const i18nEntities = (): EntityType[] => [I18nSettings, MessageEntry, RemoteMessageEntry, MissingMessageEntry];

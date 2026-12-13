@@ -8,7 +8,7 @@ import {
   type StorageProbeSurface
 } from './storage-probe';
 
-/** 一份活在内存里的 `rxdb.storage` 替身，只实现探针用得到的那三个方法。 */
+/** 一份活在内存里的 `rx.storage` 替身，只实现探针用得到的那三个方法。 */
 const surface = (seed?: {
   readonly bytes: Uint8Array<ArrayBuffer>;
 }): {

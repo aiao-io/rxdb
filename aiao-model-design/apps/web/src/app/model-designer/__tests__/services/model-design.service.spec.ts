@@ -13,7 +13,7 @@ const mockState = vi.hoisted(() => ({
 
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {
     [key: string]: unknown;
@@ -70,7 +70,7 @@ vi.mock('@aiao/rx-angular', () => ({
   }
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DesignEntity, DesignIndex, DesignProperty, DesignRelation } from '../../models/index.js';
 import { ModelDesignService } from '../../services/model-design.service';
 
@@ -93,7 +93,7 @@ describe('ModelDesignService', () => {
       providers: [
         ModelDesignService,
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: { entityManager: { createEntityRef: mockCreateEntityRef, mutations: mockMutations } }
         }
       ]
@@ -293,7 +293,7 @@ describe('ModelDesignService providedIn root singleton (AC6: /model-designer 与
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: { entityManager: { createEntityRef: vi.fn(), mutations: vi.fn().mockResolvedValue([]) } }
         }
       ]

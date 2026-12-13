@@ -1,5 +1,5 @@
-import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRx, EntityType, IRepository, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 import { Service, inject, signal } from '@angular/core';
 
 import { RETAINED_WORKSPACE_KEY } from './desktop-data-location';
@@ -92,27 +92,27 @@ function problemOf(plan: SchemaPlan): DataProblem | null {
  */
 @Service({ autoProvided: false })
 export class DesktopData {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly stateValue = signal<DataState>('connecting');
   private readonly errorValue = signal<string | null>(null);
   private readonly problemValue = signal<DataProblem | null>(null);
   /** 各数据域的种子任务：每个域只种一次，失败后删掉记录，下一次读取重试。 */
   private readonly seeding = new Map<string, Promise<void>>();
 
-  private readonly backend = desktopBackendOf(this.rxdb);
+  private readonly backend = desktopBackendOf(this.rx);
 
   readonly state = this.stateValue.asReadonly();
   readonly error = this.errorValue.asReadonly();
   /** 库不能由本页面使用的原因；`null` 表示没有问题。 */
   readonly problem = this.problemValue.asReadonly();
   /** 库可用时完成；连不上或升级失败时拒绝，`state()` 变为 `failed`。 */
-  readonly ready: Promise<RxDB>;
+  readonly ready: Promise<AiaoRx>;
   /** 跨标签页协调：独占锁与变更广播（ADESK-US-105）。 */
-  readonly tabs: TabSync = tabSyncOf(this.rxdb);
-  readonly locationGuard = locationGuardOf(this.rxdb);
+  readonly tabs: TabSync = tabSyncOf(this.rx);
+  readonly locationGuard = locationGuardOf(this.rx);
 
-  get database(): RxDB {
-    return this.rxdb;
+  get database(): AiaoRx {
+    return this.rx;
   }
 
   constructor() {
@@ -125,7 +125,7 @@ export class DesktopData {
         this.stateValue.set('failed');
       }
     );
-    schemaGuardOf(this.rxdb).stale$.subscribe(found => {
+    schemaGuardOf(this.rx).stale$.subscribe(found => {
       if (found !== null) this.problemValue.set({ kind: 'stale', found, current: DESKTOP_SCHEMA_VERSION });
     });
   }
@@ -172,17 +172,17 @@ export class DesktopData {
   async repository<T extends EntityType>(type: T): Promise<IRepository<T>> {
     await this.ready;
     await this.ensureSeeded(type);
-    return (await this.rxdb.connect(this.backend.name)).getRepository(type);
+    return (await this.rx.connect(this.backend.name)).getRepository(type);
   }
 
   /** 在一个事务里读写；回调里只能用 `executor.getRepository(…)`，不能等 `entity.save()`。 */
   async transaction<R>(task: (executor: TransactionExecutor) => Promise<R>): Promise<R> {
     await this.ready;
-    return (await this.rxdb.connect(this.backend.name)).transaction(task);
+    return (await this.rx.connect(this.backend.name)).transaction(task);
   }
 
   instantiate<T extends EntityType>(type: T, data: Partial<InstanceType<T>>): InstanceType<T> {
-    return this.rxdb.entityManager.instantiate(type, data);
+    return this.rx.entityManager.instantiate(type, data);
   }
 
   /**
@@ -235,9 +235,9 @@ export class DesktopData {
     );
   }
 
-  private async sqliteAdapter(): Promise<RxDBAdapterSqliteBase> {
+  private async sqliteAdapter(): Promise<AiaoRxAdapterSqliteBase> {
     const [adapter, { requireSqliteAdapter }] = await Promise.all([
-      this.rxdb.getAdapter(this.backend.name),
+      this.rx.getAdapter(this.backend.name),
       loadDesktopSqlite()
     ]);
     return requireSqliteAdapter(adapter, `桌面的本地适配器不是 ${this.backend.name}`);
@@ -254,7 +254,7 @@ export class DesktopData {
    * 会互相撞上（实测同时刷新两个标签页，约三十分之一出现「找不到文件或目录」而打不开库），所以整段放进启动锁，一个接一个来。
    * 意图日志经容错存储读取：localStorage 本身不可用时不因「读不到日志」拒绝启动。
    */
-  private async start(): Promise<RxDB> {
+  private async start(): Promise<AiaoRx> {
     const backend = this.backend;
     if (backend.kind === 'tauri') {
       if (backend.startupProblem) throw new DesktopDataProblemError(backend.startupProblem);
@@ -270,7 +270,7 @@ export class DesktopData {
     return this.tabs.exclusive(() => this.open(), STARTUP_LOCK);
   }
 
-  private async open(): Promise<RxDB> {
+  private async open(): Promise<AiaoRx> {
     this.locationGuard.assertCurrent();
     const adapter = await this.sqliteAdapter();
     await adapter.connect();
@@ -283,17 +283,17 @@ export class DesktopData {
     if (plan.kind === 'upgrade' && this.backend.kind === 'tauri') {
       throw new Error('The native workspace changed after the upgrade check. Reopen Aiao Desktop.');
     }
-    await this.rxdb.connect(this.backend.name);
-    await this.rxdb.storage.init();
+    await this.rx.connect(this.backend.name);
+    await this.rx.storage.init();
     if (this.backend.kind === 'browser' && isInitialWorkspaceSchema(probe.recordValue)) {
       await adapter.transaction(executor => stampInitialWorkspace(executor, new Date()), false);
     }
     if (plan.kind === 'fresh' || plan.kind === 'upgrade') {
       const from = plan.kind === 'upgrade' ? plan.from : 0;
-      await this.tabs.exclusive(() => migrateDesktopSchema(this.rxdb, adapter, from), DISK_LOCK);
+      await this.tabs.exclusive(() => migrateDesktopSchema(this.rx, adapter, from), DISK_LOCK);
     }
-    schemaGuardOf(this.rxdb).enable(inspector);
-    return this.rxdb;
+    schemaGuardOf(this.rx).enable(inspector);
+    return this.rx;
   }
 
   private async seedDomain(domain: DataDomain): Promise<void> {
@@ -307,7 +307,7 @@ export class DesktopData {
    */
   private seed(seed: DataSeed): Promise<void> {
     return this.tabs.exclusive(async () => {
-      const adapter = await this.rxdb.connect(this.backend.name);
+      const adapter = await this.rx.connect(this.backend.name);
       const key = seedMarkerKey(seed.domain);
       const preference = adapter.getRepository(SystemPreference);
       const marker = (await preference.find({ where: keyIs(key), limit: 1 }))[0];
@@ -315,7 +315,7 @@ export class DesktopData {
         const fromVersion = seedVersionOf(marker.value);
         if (!seed.migrate || fromVersion === undefined || fromVersion >= seed.version) return;
         await adapter.transaction(async executor => {
-          await seed.migrate!(executor, fromVersion, this.rxdb);
+          await seed.migrate!(executor, fromVersion, this.rx);
           await executor
             .getRepository(SystemPreference)
             .update(marker, { value: { version: seed.version, seededAt: Date.now() } });
@@ -323,11 +323,11 @@ export class DesktopData {
         return;
       }
       await adapter.transaction(async executor => {
-        await seed.run(executor, this.rxdb);
+        await seed.run(executor, this.rx);
         const markerValue = { version: seed.version, seededAt: Date.now() };
         await executor
           .getRepository(SystemPreference)
-          .create(this.rxdb.entityManager.instantiate(SystemPreference, { key, value: markerValue }));
+          .create(this.rx.entityManager.instantiate(SystemPreference, { key, value: markerValue }));
       });
     }, seedLock(seed.domain));
   }

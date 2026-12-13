@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import {
@@ -25,9 +25,9 @@ import { SpaceDatabase } from './space-database';
 const pathOf = (url: string) => new URL(url, 'https://app.invalid').pathname;
 
 /** 库实例的页面键：重新打开工作台库之后，实体页整体重建，不留旧库的引用（ADMIN-US-237）。 */
-const databaseKeys = new WeakMap<RxDB, number>();
+const databaseKeys = new WeakMap<AiaoRx, number>();
 let nextDatabaseKey = 0;
-function keyOf(database: RxDB): number {
+function keyOf(database: AiaoRx): number {
   let key = databaseKeys.get(database);
   if (key === undefined) {
     key = ++nextDatabaseKey;

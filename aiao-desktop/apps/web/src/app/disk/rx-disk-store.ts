@@ -1,5 +1,5 @@
 import type { IRepository } from '@aiao/rx';
-import type { RxdbFileStorage } from '@aiao/rx-plugin-storage';
+import type { AiaoRxFileStorage } from '@aiao/rx-plugin-storage';
 
 import { DesktopFile } from './desktop-file.entity';
 import { mimeTypeOf } from './disk-kinds';
@@ -16,16 +16,16 @@ type FileId = DesktopFile['id'];
 type ParentId = FileId | null;
 type CreateEntry = (entry: DesktopFile) => Promise<DesktopFile>;
 
-export interface RxdbDiskDependencies {
+export interface AiaoRxDiskDependencies {
   repository(): Promise<IRepository<typeof DesktopFile>>;
   writeEntries(task: (create: CreateEntry) => Promise<void>): Promise<void>;
   instantiate(data: Partial<DesktopFile>): DesktopFile;
-  storage(): RxdbFileStorage;
+  storage(): AiaoRxFileStorage;
   contentReleased(id: string): Promise<void>;
   now(): number;
   /**
    * 库的 `data_version`（SQLite 的 `PRAGMA data_version`）：别的连接（别的标签页）提交过写入，它就和上次读到的不一样；
-   * 本连接自己的提交不会改它。{@link RxdbDiskStore.refresh} 凭它判断内存索引是不是还对得上库。
+   * 本连接自己的提交不会改它。{@link AiaoRxDiskStore.refresh} 凭它判断内存索引是不是还对得上库。
    */
   dataVersion(): Promise<number>;
 }
@@ -99,7 +99,7 @@ const leaf = (path: DiskPath): string => {
  * 每次操作之前先 {@link refresh}：库被别的标签页改过就丢掉索引、重读。不这样做，索引里没有别的标签页新建的文件，
  * 或者还留着已经被它删掉、改名的文件。
  */
-export class RxdbDiskStore implements DiskStore {
+export class AiaoRxDiskStore implements DiskStore {
   private index: Promise<FileIndex> | null = null;
   /** 最近一次 {@link refresh} 看到的库的 data_version。 */
   private seenVersion: number | undefined;
@@ -112,7 +112,7 @@ export class RxdbDiskStore implements DiskStore {
     return this.mutations;
   }
 
-  constructor(private readonly deps: RxdbDiskDependencies) {}
+  constructor(private readonly deps: AiaoRxDiskDependencies) {}
 
   /** 库被整体改写（抹掉）之后丢掉索引，下次用时重读。 */
   invalidate(): void {
@@ -306,7 +306,7 @@ export class RxdbDiskStore implements DiskStore {
     const blob = await this.upload(data, mimeType);
     const modified = Math.max(this.deps.now(), (existing?.modifiedAt.getTime() ?? -1) + 1);
     const fields = { size: data.length, mimeType, contentId: blob.id, modifiedAt: new Date(modified) };
-    /* RxDB 的 update 就地改实体：先记下旧文件体，更新之后 existing.contentId 已经是新的了。 */
+    /* AiaoRx 的 update 就地改实体：先记下旧文件体，更新之后 existing.contentId 已经是新的了。 */
     const previousContent = existing?.contentId;
     const repository = await this.deps.repository();
     try {

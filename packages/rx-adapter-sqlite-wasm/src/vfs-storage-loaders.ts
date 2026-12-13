@@ -21,10 +21,10 @@
  */
 
 import {
+  AiaoRxAdapterSqliteError,
   isOpfsAccessHandleBusy,
   openOpfsWithRetry,
-  releaseOpfsCoopSyncHandles,
-  RxDBAdapterSqliteError
+  releaseOpfsCoopSyncHandles
 } from '@aiao/rx-adapter-sqlite-core';
 import { initSQLiteCore, useMemoryStorage, type InitSQLiteOptions, type SQLiteDBCore } from '@subframe7536/sqlite-wasm';
 import { useFsHandleStorage } from '@subframe7536/sqlite-wasm/fs-handle';
@@ -68,13 +68,13 @@ const buildStorageOptions = async (dbName: string, options: LoadModuleOptions): 
     }
     case 'fs-handle': {
       if (!options.fsRoot) {
-        throw new RxDBAdapterSqliteError(`vfs ${vfs} requires options.fsRoot`);
+        throw new AiaoRxAdapterSqliteError(`vfs ${vfs} requires options.fsRoot`);
       }
       return useFsHandleStorage(fileName, options.fsRoot, base);
     }
     default: {
       const _exhaustive: never = vfs;
-      throw new RxDBAdapterSqliteError(`unsupported vfs: ${String(_exhaustive)}`);
+      throw new AiaoRxAdapterSqliteError(`unsupported vfs: ${String(_exhaustive)}`);
     }
   }
 };
@@ -106,7 +106,9 @@ const openOpfsOnce = async (storage: InitSQLiteOptions, fileName: string): Promi
       accessError instanceof DOMException &&
       (accessError.name === 'NoModificationAllowedError' || accessError.name === 'InvalidStateError')
     ) {
-      throw new RxDBAdapterSqliteError(`OPFS database file "${fileName}" is held by another context`, { cause: error });
+      throw new AiaoRxAdapterSqliteError(`OPFS database file "${fileName}" is held by another context`, {
+        cause: error
+      });
     }
     throw error;
   }

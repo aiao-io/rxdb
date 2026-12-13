@@ -24,7 +24,7 @@
  * 同身份，就静默出错。
  */
 
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import type { WorkingTreeEntry } from './working-tree-entry.entity.js';
 
 /** 一行业务数据的身份，与工作树单元的唯一索引除 `branchId` 外的部分一致。 */
@@ -112,7 +112,7 @@ const identityOf = (identity: ColdReplayIdentity): ColdReplayIdentity => ({
  *
  * 所以这里不兜底：「就当 update 处理」会让一个坏掉的工作树重放成功，于是唯一判据判出绿灯。
  */
-export class WorkingTreeReplayCorruptionError extends RxDBError {
+export class WorkingTreeReplayCorruptionError extends AiaoRxError {
   /** 出问题那一行的身份 */
   readonly identity: ColdReplayIdentity;
 
@@ -319,7 +319,7 @@ function describeMismatch(mismatch: ColdReplayMismatch): string {
 }
 
 /** 冷重放不变量被破坏。 */
-export class ColdReplayMismatchError extends RxDBError {
+export class ColdReplayMismatchError extends AiaoRxError {
   /** 全部差异，按身份与列名排序 */
   readonly mismatches: readonly ColdReplayMismatch[];
 

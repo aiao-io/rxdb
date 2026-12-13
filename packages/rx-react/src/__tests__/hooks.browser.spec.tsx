@@ -9,7 +9,7 @@
  * - React 的 layout / passive 提交边界（旧订阅在 passive cleanup 之前还活着）；
  * - StrictMode 的双次挂载对真实订阅的影响。
  *
- * 这里用真实 `RxDB` + 真实 `@Entity` + 真实 wa-sqlite（纯内存 VFS）建立集成层，
+ * 这里用真实 `AiaoRx` + 真实 `@Entity` + 真实 wa-sqlite（纯内存 VFS）建立集成层，
  * 只跑在 `nx test-browser rx-react`（`VITEST_BROWSER=true`）里。
  *
  * **关于时序探针为什么还留着可控源**：真实 repository 的 emit 是异步 I/O，
@@ -22,6 +22,7 @@
  */
 
 import {
+  AiaoRx,
   ENTITY_LOCAL_CREATE_EVENT,
   ENTITY_LOCAL_REMOVE_EVENT,
   ENTITY_LOCAL_UPDATE_EVENT,
@@ -29,19 +30,18 @@ import {
   Entity,
   EntityBase,
   PropertyType,
-  RxDB,
   SyncType,
   type EntityType,
   type UUID
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useCount, useFind, useFindByCursor, useGet } from '../hooks.js';
-import { RxDBProvider } from '../rx-react.js';
+import { AiaoRxProvider } from '../rx-react.js';
 import { useInfiniteScroll } from '../useInfiniteScroll.js';
 
 interface NoteLike {
@@ -62,7 +62,7 @@ type NoteType = EntityType<object, NoteLike> & (new (init?: Partial<NoteLike>) =
 /**
  * 每套夹具一个**全新的实体类**。
  *
- * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `RxDB` 之后再 `new`
+ * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `AiaoRx` 之后再 `new`
  * 会直接抛 `Entity 'Note' is registered with multiple AiaoRX instances`。
  * 元数据里的 `namespace:name` 保持一致，跨夹具的 schema 才是同一张表。
  */
@@ -93,7 +93,7 @@ const defineNote = (): NoteType => {
 /**
  * 每个用例一套全新的 dbName。
  *
- * 长度必须掐死：真正送进 `open_v2()` 的是 `${rxdb.config.dbName}.sqlite`，上限 **56 字符**
+ * 长度必须掐死：真正送进 `open_v2()` 的是 `${rx.config.dbName}.sqlite`，上限 **56 字符**
  * （SQLite 的 `nPathname + 8 > mxPathname` 检查，wa-sqlite 的 `mxPathname = 64`），
  * 而 `config.dbName` 会被核心追加 `@<schema 版本>` 后缀。见 SQLWA-FRESH-01。
  */
@@ -107,42 +107,42 @@ const nextDbName = (): string => `rre_${crypto.randomUUID().slice(0, 8)}`;
  * 页容量随之膨胀（核心已在 `FindByCursorOptions.limit` 的注释里写明增量场景不保页容量）。
  * 因此**种数据和挂 hook 之间必须先静默**，否则分页断言测的是竞态而不是分页。
  */
-const settle = (rxdb: RxDB): Promise<void> =>
+const settle = (rx: AiaoRx): Promise<void> =>
   new Promise(resolve => {
     const events = [ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_UPDATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT] as const;
     let timer = 0;
     const finish = () => {
-      for (const event of events) rxdb.removeEventListener(event, bump);
+      for (const event of events) rx.removeEventListener(event, bump);
       resolve();
     };
     const bump = () => {
       clearTimeout(timer);
       timer = window.setTimeout(finish, 80);
     };
-    for (const event of events) rxdb.addEventListener(event, bump);
+    for (const event of events) rx.addEventListener(event, bump);
     bump();
   });
 
 interface Harness {
   Note: NoteType;
-  adapter: RxDBAdapterWaSqlite;
-  rxdb: RxDB;
+  adapter: AiaoRxAdapterWaSqlite;
+  rx: AiaoRx;
   /** 种一批真实记录并落盘，返回按 `sort` 升序的实体。 */
   seed(titles: readonly string[]): Promise<NoteLike[]>;
 }
 
-/** 建一套真实 RxDB：wa-sqlite 走纯内存 VFS，实体经真实 Repository 落盘。 */
+/** 建一套真实 AiaoRx：wa-sqlite 走纯内存 VFS，实体经真实 Repository 落盘。 */
 const createHarness = async (): Promise<Harness> => {
   const Note = defineNote();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: nextDbName(),
     context: { userId: 'rre-009' },
     entities: [Note],
     sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
   });
 
-  rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
-  const adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
+  rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
+  const adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
 
   const seed = async (titles: readonly string[]): Promise<NoteLike[]> => {
     const created: NoteLike[] = [];
@@ -155,11 +155,11 @@ const createHarness = async (): Promise<Harness> => {
       });
       created.push(await note.save());
     }
-    await settle(rxdb);
+    await settle(rx);
     return created;
   };
 
-  return { Note, adapter, rxdb, seed };
+  return { Note, adapter, rx, seed };
 };
 
 const ALL: { combinator: 'and'; rules: [] } = { combinator: 'and', rules: [] };
@@ -168,10 +168,10 @@ const BY_SORT = [
   { field: 'id', sort: 'asc' as const }
 ];
 
-/** `useInfiniteScroll` 读 context 里的 RxDB，必须套 Provider。 */
+/** `useInfiniteScroll` 读 context 里的 AiaoRx，必须套 Provider。 */
 const providerFor =
-  (rxdb: RxDB) =>
-  ({ children }: { children?: ReactNode }) => <RxDBProvider db={rxdb}>{children}</RxDBProvider>;
+  (rx: AiaoRx) =>
+  ({ children }: { children?: ReactNode }) => <AiaoRxProvider db={rx}>{children}</AiaoRxProvider>;
 
 const titlesOf = (notes: readonly { title: string }[]): string[] => notes.map(note => note.title);
 
@@ -187,8 +187,8 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
   afterEach(async () => {
     cleanup();
     for (const harness of opened.splice(0)) {
-      await harness.rxdb.disconnectAll();
-      harness.rxdb.entityManager.cleanAllCache();
+      await harness.rx.disconnectAll();
+      harness.rx.entityManager.cleanAllCache();
       harness.adapter.cleanAllCache();
     }
   });
@@ -197,11 +197,11 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
 
   describe('真实 Repository 的资源语义', () => {
     it('useFind 拿到的是真实实体实例，Date 字段往返 SQLite 后仍是 Date', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const seeded = await seed(['甲', '乙', '丙']);
 
       const { result } = renderHook(() => useFind(Note, { where: ALL, orderBy: BY_SORT }), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
 
       expect(result.current.isLoading).toBe(true);
@@ -220,11 +220,11 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('查询是活的：hook 挂载之后新写入的记录会自己推过来，无需 rerender', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙']);
 
       const { result } = renderHook(() => useFind(Note, { where: ALL, orderBy: BY_SORT }), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
       await waitFor(() => expect(result.current.value).toHaveLength(2));
 
@@ -237,10 +237,10 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('useCount 走真实计数，并随写入更新', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙']);
 
-      const { result } = renderHook(() => useCount(Note, { where: ALL }), { wrapper: providerFor(rxdb) });
+      const { result } = renderHook(() => useCount(Note, { where: ALL }), { wrapper: providerFor(rx) });
       await waitFor(() => expect(result.current.value).toBe(2));
 
       await act(async () => {
@@ -250,12 +250,12 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('useGet 用真实主键取回实体；主键不存在时进入错误态而不是空值态', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const [first] = await seed(['甲', '乙']);
 
       const { result, rerender } = renderHook(({ id }: { id: UUID }) => useGet(Note, id), {
         initialProps: { id: first.id },
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
       await waitFor(() => expect(result.current.value?.title).toBe('甲'));
 
@@ -268,13 +268,13 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('where 变化时 render 期同步复位：不会先闪一帧「新条件 + 旧数据 + 已加载完成」', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙', '丙', '丁']);
 
       const { result, rerender } = renderHook(
         ({ done }: { done: boolean }) =>
           useFind(Note, { where: { combinator: 'and', rules: [{ field: 'done', operator: '=', value: done }] } }),
-        { initialProps: { done: false }, wrapper: providerFor(rxdb) }
+        { initialProps: { done: false }, wrapper: providerFor(rx) }
       );
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['甲', '丙']));
 
@@ -295,12 +295,12 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
   // `createStableKey`。以下用例锁的是修复后的正向契约。
   describe('RRE-002 真实 Entity 当游标', () => {
     it('useFindByCursor 传真实实体做 after，直接查出游标之后的数据', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const [first] = await seed(['甲', '乙', '丙']);
 
       const { result } = renderHook(
         () => useFindByCursor(Note, { where: ALL, orderBy: BY_SORT, after: first, limit: 2 }),
-        { wrapper: providerFor(rxdb) }
+        { wrapper: providerFor(rx) }
       );
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -308,19 +308,19 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('useInfiniteScroll 带初始 after 时从该条继续往下滚', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const [first] = await seed(['甲', '乙', '丙']);
 
       const { result } = renderHook(
         () => useInfiniteScroll(Note, { where: ALL, orderBy: BY_SORT, after: first, limit: 2 }),
-        { wrapper: providerFor(rxdb) }
+        { wrapper: providerFor(rx) }
       );
 
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['乙', '丙']));
     });
 
     it('实体与其 plain 快照算出同一个 key：两种写法拿到同一份结果', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const [first] = await seed(['甲', '乙', '丙', '丁']);
 
       // 真实游标的**内容**（string / number / boolean / Date）全都可序列化 ——
@@ -331,7 +331,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
 
       const { result } = renderHook(
         () => useFindByCursor(Note, { where: ALL, orderBy: BY_SORT, after: cursor, limit: 2 }),
-        { wrapper: providerFor(rxdb) }
+        { wrapper: providerFor(rx) }
       );
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -339,7 +339,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('同 identity 的新实例不触发重订阅，换一条游标才重查', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const [first, second] = await seed(['甲', '乙', '丙', '丁']);
       // 同一条记录的另一个实例：`orderBy` 字段取值一致 ⇒ 同一个游标身份
       const sameCursor = new Note({ ...first });
@@ -347,7 +347,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
       const { result, rerender } = renderHook(
         ({ cursor }: { cursor: NoteLike }) =>
           useFindByCursor(Note, { where: ALL, orderBy: BY_SORT, after: cursor, limit: 2 }),
-        { wrapper: providerFor(rxdb), initialProps: { cursor: first } }
+        { wrapper: providerFor(rx), initialProps: { cursor: first } }
       );
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['乙', '丙']));
 
@@ -364,11 +364,11 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
 
   describe('useInfiniteScroll 在真实游标查询上的行为', () => {
     it('翻页拼接的是真实实体，顺序按 orderBy 而不是加载顺序', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙', '丙', '丁', '戊']);
 
       const { result } = renderHook(() => useInfiniteScroll(Note, { where: ALL, orderBy: BY_SORT, limit: 2 }), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['甲', '乙']));
       expect(result.current.hasMore).toBe(true);
@@ -383,11 +383,11 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('不传 limit 时用真实默认页容量结算 hasMore，而不是永远宣称还有下一页', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙', '丙']);
 
       const { result } = renderHook(() => useInfiniteScroll(Note, { where: ALL, orderBy: BY_SORT }), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
 
       await waitFor(() => expect(result.current.value).toHaveLength(3));
@@ -397,9 +397,9 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
 
     /** 载入两页真实数据：`[甲,乙]` 与 after-乙 的 `[丙,丁]`。 */
     const renderTwoPages = async (harness: Harness) => {
-      const { Note, rxdb } = harness;
+      const { Note, rx } = harness;
       const { result } = renderHook(() => useInfiniteScroll(Note, { where: ALL, orderBy: BY_SORT, limit: 2 }), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['甲', '乙']));
       act(() => result.current.loadMore());
@@ -418,7 +418,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
       await act(async () => {
         second.sort = 99;
         await second.save();
-        await settle(harness.rxdb);
+        await settle(harness.rx);
       });
 
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['甲', '丙', '丁', '乙']));
@@ -433,7 +433,7 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
       // 首页容量涨到 3 是核心写明的行为 —— 增量合并不保 limit，见 FindByCursorOptions.limit。
       await act(async () => {
         await new harness.Note({ title: '头', sort: -1, done: false, dueAt: new Date() }).save();
-        await settle(harness.rxdb);
+        await settle(harness.rx);
       });
 
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['头', '甲', '乙', '丙', '丁']));
@@ -519,10 +519,10 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     };
 
     it('旧订阅在 passive cleanup 之前不能把新查询写成「已加载完成」', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       const stale = await seed(['旧甲', '旧乙']);
       void Note;
-      void rxdb;
+      void rx;
 
       const { result, rerender } = renderHook(({ seq }: { seq: number }) => useProbeWithLayoutEmit(seq, stale), {
         initialProps: { seq: 1 }
@@ -597,11 +597,11 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
 
   describe('RRE-003 options factory 的幂等性', () => {
     it('稳定 factory 正常工作（对照组）', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙']);
 
       const { result, rerender } = renderHook(() => useFind(Note, () => ({ where: ALL, orderBy: BY_SORT })), {
-        wrapper: providerFor(rxdb)
+        wrapper: providerFor(rx)
       });
 
       await waitFor(() => expect(titlesOf(result.current.value)).toEqual(['甲', '乙']));
@@ -610,14 +610,14 @@ describe('RRE-009 真实 Entity / Repository 集成', () => {
     });
 
     it('factory 每次返回新值时拒绝订阅并给出可操作诊断', async () => {
-      const { Note, rxdb, seed } = await open();
+      const { Note, rx, seed } = await open();
       await seed(['甲', '乙']);
 
       let seq = 0;
       const { rerender } = renderHook(
         ({ unstable }: { unstable: boolean }) =>
           useFind(Note, () => ({ where: ALL, orderBy: BY_SORT, offset: unstable ? seq++ : 0 })),
-        { initialProps: { unstable: false }, wrapper: providerFor(rxdb) }
+        { initialProps: { unstable: false }, wrapper: providerFor(rx) }
       );
 
       expect(() => rerender({ unstable: true })).toThrow(

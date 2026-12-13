@@ -13,23 +13,23 @@
  * （成员表只按列放行 `tenant_id`，自助加入拿到的只有 read）；结束时按 id 清理，不碰演示租户（星河零售、极光百货）。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
   getEntityStatus,
   PermissionDeniedError,
-  RxDB,
-  RxDBChange,
   SyncType,
   type EntityBase,
   type EntityType,
   type RuleGroup
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { getSupabaseServiceRoleClient, signTestAccessToken } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -68,7 +68,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   /** 先被管理员升为管理员、断网期间又被降为员工（AC#19 的 X） */
   const promoted = crypto.randomUUID();
   const service = getSupabaseServiceRoleClient();
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const entityIds: string[] = [];
   const accounts: string[] = [];
 
@@ -154,7 +154,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   });
 
   async function open(remote: SupabaseClient) {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `us234-${runId}-${databases.length}`,
       context: { userId: crypto.randomUUID() },
       entities: [CatalogItem],
@@ -170,33 +170,34 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
         }
       ]
     });
-    databases.push(rxdb);
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: remote }));
-    const local = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    await rxdb.connect('supabase');
-    return { rxdb, local };
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: remote }));
+    const local = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    await rx.connect('supabase');
+    return { rx, local };
   }
 
-  const sync = (rxdb: RxDB) => rxdb.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
-  const push = (rxdb: RxDB) => rxdb.syncManager.pushRepository('public', 'CatalogItem');
+  const sync = (rx: AiaoRx) => rx.syncManager.pullRepository('public', 'CatalogItem', { fetchAll: true });
+  const push = (rx: AiaoRx) => rx.syncManager.pushRepository('public', 'CatalogItem');
 
-  async function localRow(local: RxDBAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
+  async function localRow(local: AiaoRxAdapterWaSqlite, id: string): Promise<CatalogItem | undefined> {
     const rows = await local.getRepository(CatalogItem).find({ where: { combinator: 'and', rules: [] } });
     return rows.find(item => item.id === id);
   }
 
   /** 本机变更日志的条数：被拒的写一条都不该留下 */
-  const localChanges = (local: RxDBAdapterWaSqlite) =>
-    local.getRepository(RxDBChange).count({ where: { combinator: 'and', rules: [] } });
+  const localChanges = (local: AiaoRxAdapterWaSqlite) =>
+    local.getRepository(AiaoRxChange).count({ where: { combinator: 'and', rules: [] } });
 
-  const getItem = (rxdb: RxDB, id: SeedRow['id']) =>
-    firstValueFrom(rxdb.entityManager.getRepository(CatalogItem).get(id));
+  const getItem = (rx: AiaoRx, id: SeedRow['id']) =>
+    firstValueFrom(rx.entityManager.getRepository(CatalogItem).get(id));
 
   beforeAll(async () => {
     const { error: tenantError } = await service.from('demo_tenants').insert([
@@ -214,7 +215,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
   });
 
   afterAll(async () => {
-    await Promise.all(databases.map(rxdb => rxdb.disconnectAll().catch(() => undefined)));
+    await Promise.all(databases.map(rx => rx.disconnectAll().catch(() => undefined)));
     const tenants = [tenant, otherTenant];
     const { error: itemError } = await service.from('catalog_items').delete().in('tenantId', tenants);
     expect(itemError).toBeNull();
@@ -316,10 +317,10 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
 
   it('AC#4：员工绕过本机判定在本机改了本租户的商品，推送被拒（denied），本机对齐远端；远端行、同步日志与变更历史都不变', async () => {
     const [kept] = await seed(row('staff-local', 'tenant'));
-    const { rxdb, local } = await open(client(staff));
-    await sync(rxdb);
+    const { rx, local } = await open(client(staff));
+    await sync(rx);
     const before = await remoteTrail(kept.id);
-    const item = await getItem(rxdb, kept.id);
+    const item = await getItem(rx, kept.id);
     item.price = 1;
     // 公开写入口在本机就拒绝员工（AC#18）；经本地适配器写是系统写、不判定，代表本机判定没拦住的修改
     //（没装声明的旧客户端、直接改了本地库）：服务端照样拒绝
@@ -329,10 +330,10 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
       remove: new Map()
     });
 
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 0, rejected: 1 });
-    expect(rxdb.syncState.snapshot.lastRejections).toEqual([
+    expect(rx.syncState.snapshot.lastRejections).toEqual([
       expect.objectContaining({ entity: 'CatalogItem', entityId: kept.id, reason: 'denied' })
     ]);
     expect(await localRow(local, kept.id)).toMatchObject({ price: 100, cost: 60 });
@@ -343,7 +344,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
     const [shown, internal] = await seed(row('read-public', 'public'), row('read-internal', 'tenant'));
     const ids = [shown.id, internal.id].sort();
     const member = await open(client(staff));
-    await sync(member.rxdb);
+    await sync(member.rx);
     expect(await localRow(member.local, shown.id)).toMatchObject({ cost: 60 });
     expect(await localRow(member.local, internal.id)).toMatchObject({ cost: 60 });
 
@@ -353,7 +354,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
     expect(asStaff.data).toEqual(asAdmin.data);
 
     const visitor = await open(client(null));
-    await sync(visitor.rxdb);
+    await sync(visitor.rx);
     expect(await localRow(visitor.local, shown.id)).toMatchObject({ cost: null });
     expect(await localRow(visitor.local, internal.id)).toBeUndefined();
     expect((await client(null).from('catalog_items').select('id, cost').eq('id', shown.id)).error?.code).toBe('42501');
@@ -361,18 +362,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
 
   it('AC#18：员工经公开写入口在本机新建、修改、删除本租户的商品，当场 PermissionDeniedError；行不变，变更日志不多一条', async () => {
     const [kept] = await seed(row('staff-entry', 'tenant'));
-    const { rxdb, local } = await open(client(staff));
-    await sync(rxdb);
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'read')).toBe(true);
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
+    const { rx, local } = await open(client(staff));
+    await sync(rx);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'read')).toBe(true);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
     const before = await localChanges(local);
 
-    const item = await getItem(rxdb, kept.id);
+    const item = await getItem(rx, kept.id);
     item.price = 1;
     await expect(item.save()).rejects.toBeInstanceOf(PermissionDeniedError);
     item.reset();
     await expect(item.remove()).rejects.toBeInstanceOf(PermissionDeniedError);
-    const created = rxdb.entityManager.instantiate(CatalogItem, {
+    const created = rx.entityManager.instantiate(CatalogItem, {
       name: `${runId}/staff-new`,
       category,
       price: 1,
@@ -402,13 +403,13 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
     expect((await setPermissions(admin, promoted, ADMIN)).error).toBeNull();
     const [kept] = await seed(row('offline-demoted', 'tenant'));
     const { remote, network } = switchableClient(promoted);
-    const { rxdb, local } = await open(remote);
-    await sync(rxdb);
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(true);
+    const { rx, local } = await open(remote);
+    await sync(rx);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(true);
 
     // 断网：本机写只看内存里的快照与本地库里的前像，一个请求都不发
     network.online = false;
-    const offlineEdit = await getItem(rxdb, kept.id);
+    const offlineEdit = await getItem(rx, kept.id);
     offlineEdit.price = 1;
     await offlineEdit.save();
     expect(network.requests).toEqual([]);
@@ -416,18 +417,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
 
     // 联网：推送进门时先刷新快照（已是员工），服务端拒收这条修改，本机对齐远端
     network.online = true;
-    const result = await push(rxdb);
+    const result = await push(rx);
 
     expect(result).toMatchObject({ pushed: 0, rejected: 1 });
-    expect(rxdb.syncState.snapshot.lastRejections).toEqual([
+    expect(rx.syncState.snapshot.lastRejections).toEqual([
       expect.objectContaining({ entity: 'CatalogItem', entityId: kept.id, reason: 'denied' })
     ]);
     expect(await localRow(local, kept.id)).toMatchObject({ price: 100 });
 
-    await sync(rxdb);
-    expect(rxdb.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
+    await sync(rx);
+    expect(rx.grants.snapshot.has(`tenant:${tenant}`, 'edit')).toBe(false);
     const before = await localChanges(local);
-    const again = await getItem(rxdb, kept.id);
+    const again = await getItem(rx, kept.id);
     again.price = 2;
     await expect(again.save()).rejects.toBeInstanceOf(PermissionDeniedError);
     expect(await localChanges(local)).toBe(before);

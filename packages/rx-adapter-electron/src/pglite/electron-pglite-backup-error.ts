@@ -4,18 +4,18 @@
  * @module pglite/electron-pglite-backup-error
  */
 
-import { RxDBBackupError, type RxDBBackupErrorCode, type RxDBBackupErrorDetails } from '@aiao/rx';
+import { AiaoRxBackupError, type AiaoRxBackupErrorCode, type AiaoRxBackupErrorDetails } from '@aiao/rx';
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
-  type RxDBAdapterDesktopErrorCode
+  type AiaoRxAdapterDesktopErrorCode
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 /** 备份读源库，恢复写目标库；同一个桌面错误码在两个方向上的归因不同。 */
 export type ElectronPGliteBackupDirection = 'backup' | 'restore';
 
 /** 这些码说的都是「数据目录此刻的状态」，`details` 指向目录名，调用方据此决定清理、等待还是换目标。 */
-const TARGET_STATE_CODES = new Map<RxDBAdapterDesktopErrorCode, RxDBBackupErrorCode>([
+const TARGET_STATE_CODES = new Map<AiaoRxAdapterDesktopErrorCode, AiaoRxBackupErrorCode>([
   ['database_busy', 'target_busy'],
   ['restore_in_progress', 'restore_in_progress'],
   ['restore_incomplete', 'restore_incomplete'],
@@ -24,13 +24,13 @@ const TARGET_STATE_CODES = new Map<RxDBAdapterDesktopErrorCode, RxDBBackupErrorC
 ]);
 
 /** 这一侧的 host 或运行环境根本做不了这件事：重试无用，换组合才行。 */
-const UNSUPPORTED_CODES: ReadonlySet<RxDBAdapterDesktopErrorCode> = new Set([
+const UNSUPPORTED_CODES: ReadonlySet<AiaoRxAdapterDesktopErrorCode> = new Set([
   'unsupported_runtime_engine',
   'invalid_database_name',
   'unsupported_operation'
 ]);
 
-const targetStateMessage = (code: RxDBBackupErrorCode, name: string): string => {
+const targetStateMessage = (code: AiaoRxBackupErrorCode, name: string): string => {
   switch (code) {
     case 'target_busy':
       return `Desktop PGlite data directory "${name}" is open in another connection or being restored`;
@@ -46,9 +46,9 @@ const targetStateMessage = (code: RxDBBackupErrorCode, name: string): string => 
 };
 
 const generalCode = (
-  code: RxDBAdapterDesktopErrorCode,
+  code: AiaoRxAdapterDesktopErrorCode,
   direction: ElectronPGliteBackupDirection
-): RxDBBackupErrorCode => {
+): AiaoRxBackupErrorCode => {
   if (UNSUPPORTED_CODES.has(code)) return 'unsupported_combination';
   switch (code) {
     case 'disk_full':
@@ -66,22 +66,26 @@ const generalCode = (
 };
 
 const fromDesktopError = (
-  error: RxDBAdapterDesktopError,
+  error: AiaoRxAdapterDesktopError,
   name: string,
   direction: ElectronPGliteBackupDirection
-): RxDBBackupError => {
+): AiaoRxBackupError => {
   const targetState = TARGET_STATE_CODES.get(error.code);
   if (targetState !== undefined) {
-    const details: RxDBBackupErrorDetails = { field: 'dataDirectoryName', actual: name };
-    return new RxDBBackupError(targetState, targetStateMessage(targetState, name), { details, cause: error });
+    const details: AiaoRxBackupErrorDetails = { field: 'dataDirectoryName', actual: name };
+    return new AiaoRxBackupError(targetState, targetStateMessage(targetState, name), { details, cause: error });
   }
   if (error.code === 'protocol_violation') {
-    return new RxDBBackupError('unsupported_combination', `The desktop host does not speak this renderer's protocol`, {
-      details: { field: 'protocolVersion', expected: DESKTOP_PGLITE_PROTOCOL_VERSION },
-      cause: error
-    });
+    return new AiaoRxBackupError(
+      'unsupported_combination',
+      `The desktop host does not speak this renderer's protocol`,
+      {
+        details: { field: 'protocolVersion', expected: DESKTOP_PGLITE_PROTOCOL_VERSION },
+        cause: error
+      }
+    );
   }
-  return new RxDBBackupError(
+  return new AiaoRxBackupError(
     generalCode(error.code, direction),
     `Desktop PGlite ${direction} failed: ${error.detail}`,
     {
@@ -91,11 +95,11 @@ const fromDesktopError = (
 };
 
 /**
- * 把桌面 PGlite 备份 / 恢复途中的任意失败归一成 {@link RxDBBackupError}。
+ * 把桌面 PGlite 备份 / 恢复途中的任意失败归一成 {@link AiaoRxBackupError}。
  *
  * @remarks
- * 备份与恢复的公共契约只认 `RxDBBackupError.code`；桌面错误码属于 host 线协议，漏到调用方手里，
- * 按契约写的 `switch (error.code)` 就会静默落进 default。已经是 `RxDBBackupError` 的原样返回；
+ * 备份与恢复的公共契约只认 `AiaoRxBackupError.code`；桌面错误码属于 host 线协议，漏到调用方手里，
+ * 按契约写的 `switch (error.code)` 就会静默落进 default。已经是 `AiaoRxBackupError` 的原样返回；
  * 其余一律带着原始错误作为 `cause`：
  *
  * | 桌面错误码 | 备份契约 |
@@ -121,8 +125,8 @@ export const toElectronPGliteBackupError = (
   error: unknown,
   dataDirectoryName: string,
   direction: ElectronPGliteBackupDirection
-): RxDBBackupError => {
-  if (error instanceof RxDBBackupError) return error;
-  if (error instanceof RxDBAdapterDesktopError) return fromDesktopError(error, dataDirectoryName, direction);
-  return new RxDBBackupError('io_error', `Desktop PGlite ${direction} failed`, { cause: error });
+): AiaoRxBackupError => {
+  if (error instanceof AiaoRxBackupError) return error;
+  if (error instanceof AiaoRxAdapterDesktopError) return fromDesktopError(error, dataDirectoryName, direction);
+  return new AiaoRxBackupError('io_error', `Desktop PGlite ${direction} failed`, { cause: error });
 };

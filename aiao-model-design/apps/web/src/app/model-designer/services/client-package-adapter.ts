@@ -7,7 +7,7 @@ export interface ClientDesignProperty {
   name: string;
   /** 物理列名。 */
   columnName?: string;
-  /** RxDB 字段类型。 */
+  /** AiaoRx 字段类型。 */
   type: string;
   /** 字段是否必填。 */
   required?: boolean;

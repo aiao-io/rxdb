@@ -362,7 +362,7 @@ test('事务体末尾自报意图的物化屏障照样逐条核对：键、符�
     [
       'export const takeOverBranchSwitchWithMaterialization = async (rxdb, source, context) => {',
       '  await adapter.transaction(async executor => {',
-      '    await commitBranchMaterialization(rxdb.entityManager, executor, options);',
+      '    await commitBranchMaterialization(rx.entityManager, executor, options);',
       declaration({ file: row.file, symbol: row.symbol, intent: row.intent, ...options }),
       '  });',
       "  return 'switched';",

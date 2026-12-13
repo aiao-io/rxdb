@@ -1,6 +1,6 @@
 import { PropertyType, RelationKind } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { Project } from '../core/ts-morph-browser.js';
 import { GEO_ENTITY_BASE, GEO_REPOSITORY, GeoRepositoryGenerator } from './helpers/fixture-repository-generator.js';
 
@@ -9,7 +9,7 @@ describe('generator_entity_js_file', () => {
     process.setMaxListeners(0);
   });
   it('should generate simple entity without extends or relations', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'SimpleEntity',
       namespace: 'public',
@@ -47,7 +47,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should generate entity with extends', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'User',
       namespace: 'public',
@@ -76,7 +76,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should generate entity with relations', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Author',
       namespace: 'public',
@@ -139,7 +139,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should throw error for unmapped many-to-many relation', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Student',
       namespace: 'public',
@@ -163,7 +163,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should handle many-to-many relations correctly', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'Student',
       namespace: 'public',
@@ -209,7 +209,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should sort imports and exports alphabetically', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({ name: 'Zebra', namespace: 'public', displayName: 'Zebra' });
     generator.addEntity({ name: 'Apple', namespace: 'public', displayName: 'Apple' });
     generator.project = new Project();
@@ -225,7 +225,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('should generate entity with multiple extends (plugin base class)', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
     generator.addEntity({
       name: 'Menu',
@@ -262,7 +262,7 @@ describe('generator_entity_js_file', () => {
   });
 
   it('keeps decorator replacement runtime semantics', async () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'User',
       namespace: 'public',
@@ -301,7 +301,7 @@ describe('generator_entity_js_file', () => {
     const globalState = globalThis as typeof globalThis & { __rxdbGeneratorInjected?: boolean };
     delete globalState.__rxdbGeneratorInjected;
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.addEntity({
       name: 'SecureMetadata',
       namespace: 'public',

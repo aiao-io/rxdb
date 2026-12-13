@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EntityShell from './entity-shell';
 
 vi.mock('@aiao/rx-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock('@aiao/rx-angular', () => ({ useRxDB: () => ({ config: { entities: [] } }) }));
+vi.mock('@aiao/rx-angular', () => ({ useAiaoRx: () => ({ config: { entities: [] } }) }));
 vi.mock('../entities/entity-registry', () => ({
   visibleEntityEntries: () => [
     { namespace: 'assets', name: 'Asset' },

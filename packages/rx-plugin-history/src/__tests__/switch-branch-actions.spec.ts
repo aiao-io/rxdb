@@ -1,4 +1,4 @@
-import { getRxDBEntityIdentityKey, RxDBChange, RxDBError } from '@aiao/rx';
+import { AiaoRxChange, AiaoRxError, getAiaoRxEntityIdentityKey } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   compute_switch_branch_actions,
@@ -18,7 +18,7 @@ const emptyActions = () => ({
   inserts: new Map()
 });
 
-const USER_KEY = `public:User:${getRxDBEntityIdentityKey('user-1')}`;
+const USER_KEY = `public:User:${getAiaoRxEntityIdentityKey('user-1')}`;
 
 describe('switch_branch_actions', () => {
   let mockVersion: VersionManager;
@@ -45,21 +45,21 @@ describe('switch_branch_actions', () => {
   it('should throw error if current branch not found', async () => {
     mockBranchRepository.find.mockResolvedValue([]);
 
-    await expect(switch_branch_actions(mockVersion, 'branch1')).rejects.toThrow(RxDBError);
+    await expect(switch_branch_actions(mockVersion, 'branch1')).rejects.toThrow(AiaoRxError);
     await expect(switch_branch_actions(mockVersion, 'branch1')).rejects.toThrow('Current branch not found');
   });
 
   it('should throw error if target branch not found', async () => {
     mockBranchRepository.find.mockResolvedValue([{ id: 'main', activated: true }]);
 
-    await expect(switch_branch_actions(mockVersion, 'non-existent')).rejects.toThrow(RxDBError);
+    await expect(switch_branch_actions(mockVersion, 'non-existent')).rejects.toThrow(AiaoRxError);
     await expect(switch_branch_actions(mockVersion, 'non-existent')).rejects.toThrow('Branch (non-existent) not found');
   });
 
   it('should throw error when switching to the same branch', async () => {
     mockBranchRepository.find.mockResolvedValue([{ id: 'main', activated: true }]);
 
-    await expect(switch_branch_actions(mockVersion, 'main')).rejects.toThrow(RxDBError);
+    await expect(switch_branch_actions(mockVersion, 'main')).rejects.toThrow(AiaoRxError);
     await expect(switch_branch_actions(mockVersion, 'main')).rejects.toThrow('Cannot switch to the same branch');
   });
 
@@ -477,7 +477,7 @@ describe('compute_switch_branch_actions 指定起点', () => {
 });
 
 describe('get_switch_version_actions（逆向分支）', () => {
-  const change = (input: Partial<RxDBChange> & Pick<RxDBChange, 'id' | 'type'>): RxDBChange =>
+  const change = (input: Partial<AiaoRxChange> & Pick<AiaoRxChange, 'id' | 'type'>): AiaoRxChange =>
     ({
       namespace: 'public',
       entity: 'User',
@@ -487,7 +487,7 @@ describe('get_switch_version_actions（逆向分支）', () => {
       patch: null,
       inversePatch: null,
       ...input
-    }) as RxDBChange;
+    }) as AiaoRxChange;
 
   it('不得持有源 change 的 patch / inversePatch 引用', () => {
     const insert = change({ id: 5, type: 'INSERT', patch: { id: 'user-1', name: 'John' } });
@@ -507,7 +507,7 @@ describe('get_switch_version_actions（逆向分支）', () => {
 
     get_switch_version_actions([older, newer], false);
 
-    // 源 change 必须逐字保持原样，否则 RxDBChange 缓存实例被污染
+    // 源 change 必须逐字保持原样，否则 AiaoRxChange 缓存实例被污染
     expect(newer.patch).toEqual({ age: 25 });
     expect(newer.inversePatch).toEqual({ age: 20 });
     expect(older.patch).toEqual({ name: 'Jane' });

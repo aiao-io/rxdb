@@ -10,17 +10,17 @@
  */
 
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_EXCLUDED_FILES,
   DESKTOP_PGLITE_MAX_DATA_CHUNK_BYTES,
-  RxDBAdapterDesktopError,
-  type DesktopPgliteDataDirItem,
-  type RxDBAdapterDesktopErrorCode
+  type AiaoRxAdapterDesktopErrorCode,
+  type DesktopPgliteDataDirItem
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { lstat, open, readdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 /** 文件系统错误码到桌面错误码；表外的一律按 host 自身故障上报，`cause` 保留原始错误。 */
-const IO_ERROR_CODES = new Map<string, RxDBAdapterDesktopErrorCode>([
+const IO_ERROR_CODES = new Map<string, AiaoRxAdapterDesktopErrorCode>([
   ['ENOSPC', 'disk_full'],
   ['EDQUOT', 'disk_full'],
   ['EACCES', 'permission_denied'],
@@ -51,10 +51,10 @@ export const errnoOf = (error: unknown): string | undefined => {
  * @param detail - 面向开发者的描述
  * @returns 桌面错误
  */
-export const toHostIoError = (error: unknown, detail: string): RxDBAdapterDesktopError => {
-  if (error instanceof RxDBAdapterDesktopError) return error;
+export const toHostIoError = (error: unknown, detail: string): AiaoRxAdapterDesktopError => {
+  if (error instanceof AiaoRxAdapterDesktopError) return error;
   const code = IO_ERROR_CODES.get(errnoOf(error) ?? '') ?? 'host_internal_error';
-  return new RxDBAdapterDesktopError(code, detail, { cause: error });
+  return new AiaoRxAdapterDesktopError(code, detail, { cause: error });
 };
 
 const childNames = async (directory: string): Promise<string[]> =>
@@ -70,7 +70,7 @@ async function* readFileChunks(file: string, size: number, path: string): AsyncG
       const bytes = new Uint8Array(Math.min(DESKTOP_PGLITE_MAX_DATA_CHUNK_BYTES, size - position));
       const { bytesRead } = await handle.read(bytes, 0, bytes.length, position);
       if (bytesRead <= 0) {
-        throw new RxDBAdapterDesktopError('host_internal_error', `data file shrank while being read: ${path}`);
+        throw new AiaoRxAdapterDesktopError('host_internal_error', `data file shrank while being read: ${path}`);
       }
       yield { type: 'data', bytes: bytesRead === bytes.length ? bytes : bytes.slice(0, bytesRead) };
       position += bytesRead;
@@ -91,7 +91,10 @@ async function* walk(directory: string, prefix: string): AsyncGenerator<DesktopP
       continue;
     }
     if (!stats.isFile()) {
-      throw new RxDBAdapterDesktopError('host_internal_error', `unsupported file type in the data directory: ${path}`);
+      throw new AiaoRxAdapterDesktopError(
+        'host_internal_error',
+        `unsupported file type in the data directory: ${path}`
+      );
     }
     yield { type: 'entry', header: { path, kind: 'file', size: stats.size } };
     yield* readFileChunks(full, stats.size, path);
@@ -108,7 +111,7 @@ async function* walk(directory: string, prefix: string): AsyncGenerator<DesktopP
  *
  * @param directory - 数据目录的物理路径
  * @returns 数据目录各项；每个数据块独占自己的 `ArrayBuffer`
- * @throws {@link RxDBAdapterDesktopError} `disk_full` / `permission_denied` / `file_not_found` / `host_internal_error`
+ * @throws {@link AiaoRxAdapterDesktopError} `disk_full` / `permission_denied` / `file_not_found` / `host_internal_error`
  */
 export async function* walkPgliteDataDirectory(directory: string): AsyncGenerator<DesktopPgliteDataDirItem> {
   try {
@@ -126,7 +129,7 @@ export async function* walkPgliteDataDirectory(directory: string): AsyncGenerato
  *
  * @param directory - 数据目录的物理路径
  * @returns 可以在此恢复时为 `true`
- * @throws {@link RxDBAdapterDesktopError} 目录读不出来时
+ * @throws {@link AiaoRxAdapterDesktopError} 目录读不出来时
  */
 export const isEmptyOrMissing = async (directory: string): Promise<boolean> => {
   try {
@@ -197,7 +200,7 @@ const syncTreeEntries = async (directory: string): Promise<void> => {
  * 却缺了几页」的库，与完整恢复无从区分（AC#11）。
  *
  * @param directory - 数据目录的物理路径
- * @throws {@link RxDBAdapterDesktopError} 落盘失败时
+ * @throws {@link AiaoRxAdapterDesktopError} 落盘失败时
  */
 export const syncPgliteDataDirectory = async (directory: string): Promise<void> => {
   try {
@@ -212,7 +215,7 @@ export const syncPgliteDataDirectory = async (directory: string): Promise<void> 
  * 删除一棵数据目录；不存在时视为已删除。
  *
  * @param directory - 数据目录的物理路径
- * @throws {@link RxDBAdapterDesktopError} 删除失败时
+ * @throws {@link AiaoRxAdapterDesktopError} 删除失败时
  */
 export const removePgliteDataDirectory = async (directory: string): Promise<void> => {
   try {

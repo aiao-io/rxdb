@@ -1,5 +1,5 @@
 /**
- * RxDB `database` provider（US-904 阶段 D AC#46）。
+ * AiaoRx `database` provider（US-904 阶段 D AC#46）。
  *
  * @remarks
  * 这个 provider 是三端共用的：`runtime` 只进 descriptor 的显示字段，其余一律同构。
@@ -12,8 +12,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RX_EVENT_TYPES } from '../../connector-events.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../../connector-types.js';
 import type { DevToolsProviderResult } from '../../provider/types.js';
-import { createDevToolsRxdbDatabaseProvider } from '../../rx/database-provider.js';
-import { createMockRxDB, listenerCount, MOCK_DB_NAME, MOCK_VERSION, type MockRxDB } from '../fixtures/mock-rx.js';
+import { createDevToolsAiaoRxDatabaseProvider } from '../../rx/database-provider.js';
+import { createMockAiaoRx, listenerCount, MOCK_DB_NAME, MOCK_VERSION, type MockAiaoRx } from '../fixtures/mock-rx.js';
 
 class Article {}
 class Comment {}
@@ -67,24 +67,24 @@ function expectFailed(result: DevToolsProviderResult): string {
 }
 
 describe('AiaoRX database provider（AC#46）', () => {
-  let rxdb: MockRxDB;
+  let rx: MockAiaoRx;
   let emitted: { eventType: string; data: unknown }[];
 
   /** 显式指定实例——`undefined` 表示「还没 init」，不能写成默认参数（传 undefined 会落回默认值）。 */
-  const createWith = (instance: MockRxDB | undefined, runtime: 'browser' | 'electron' = 'electron') =>
-    createDevToolsRxdbDatabaseProvider({
-      getRxDB: () => instance,
+  const createWith = (instance: MockAiaoRx | undefined, runtime: 'browser' | 'electron' = 'electron') =>
+    createDevToolsAiaoRxDatabaseProvider({
+      getAiaoRx: () => instance,
       getEntityMetadata: metadataReader(METADATA),
       runtime,
       emitEvent: (eventType, data) => emitted.push({ eventType, data })
     });
 
-  const create = (runtime: 'browser' | 'electron' = 'electron') => createWith(rxdb, runtime);
+  const create = (runtime: 'browser' | 'electron' = 'electron') => createWith(rx, runtime);
 
   beforeEach(() => {
     emitted = [];
     // 夹具默认的 repository 从不回调，查询会一直挂到超时；这里换成「同步回空集」的版本。
-    rxdb = createMockRxDB({
+    rx = createMockAiaoRx({
       config: { dbName: MOCK_DB_NAME, entities: [ARTICLE, COMMENT, BRANCH] },
       entityManager: entityManagerOf(new Map())
     });
@@ -137,7 +137,7 @@ describe('AiaoRX database provider（AC#46）', () => {
 
   it('query 按 limit 取数并遮罩加密字段', async () => {
     const calls: (number | undefined)[] = [];
-    rxdb = createMockRxDB({
+    rx = createMockAiaoRx({
       config: { dbName: MOCK_DB_NAME, entities: [ARTICLE] },
       entityManager: entityManagerOf(new Map([[ARTICLE, [{ id: '1', body: 'secret', title: 'ok' }]]]), calls)
     });
@@ -156,8 +156,8 @@ describe('AiaoRX database provider（AC#46）', () => {
 
     const ambiguous = new Map(METADATA);
     ambiguous.set(COMMENT, { name: 'Article', namespace: 'private' });
-    const provider = createDevToolsRxdbDatabaseProvider({
-      getRxDB: () => rxdb,
+    const provider = createDevToolsAiaoRxDatabaseProvider({
+      getAiaoRx: () => rx,
       getEntityMetadata: metadataReader(ambiguous),
       runtime: 'electron',
       emitEvent: () => undefined
@@ -171,7 +171,7 @@ describe('AiaoRX database provider（AC#46）', () => {
   });
 
   it('查询订阅报错时映射成 provider 错误，且不泄漏原文', async () => {
-    rxdb = createMockRxDB({
+    rx = createMockAiaoRx({
       config: { dbName: MOCK_DB_NAME, entities: [ARTICLE] },
       entityManager: {
         getRepository: () => ({
@@ -195,20 +195,20 @@ describe('AiaoRX database provider（AC#46）', () => {
     const result = expectOk(await provider.invoke('events', {}));
 
     expect(result['eventTypes']).toBe(RX_EVENT_TYPES.length);
-    expect(listenerCount(rxdb)).toBe(RX_EVENT_TYPES.length);
+    expect(listenerCount(rx)).toBe(RX_EVENT_TYPES.length);
 
-    for (const type of RX_EVENT_TYPES) rxdb.emit(type, { type });
+    for (const type of RX_EVENT_TYPES) rx.emit(type, { type });
     expect(emitted.map(entry => entry.eventType)).toEqual([...RX_EVENT_TYPES]);
 
     provider.dispose();
-    expect(listenerCount(rxdb)).toBe(0);
+    expect(listenerCount(rx)).toBe(0);
   });
 
   it('派发出去的事件已按实体加密字段遮罩', async () => {
     const provider = create();
     await provider.invoke('events', {});
 
-    rxdb.emit('ENTITY_LOCAL_CREATE', {
+    rx.emit('ENTITY_LOCAL_CREATE', {
       type: 'ENTITY_LOCAL_CREATE',
       entities: [{ entity: 'Article', namespace: 'public', data: { id: '1', body: 'secret', title: 'ok' } }]
     });
@@ -225,12 +225,12 @@ describe('AiaoRX database provider（AC#46）', () => {
     await provider.invoke('events', {});
     await provider.invoke('events', {});
 
-    expect(listenerCount(rxdb)).toBe(RX_EVENT_TYPES.length);
+    expect(listenerCount(rx)).toBe(RX_EVENT_TYPES.length);
     provider.dispose();
   });
 
   it('get-branches 回 id 与激活态；没有分支实体时回 resource_not_found', async () => {
-    rxdb = createMockRxDB({
+    rx = createMockAiaoRx({
       config: { dbName: MOCK_DB_NAME, entities: [ARTICLE, BRANCH] },
       entityManager: entityManagerOf(
         new Map([
@@ -251,7 +251,7 @@ describe('AiaoRX database provider（AC#46）', () => {
     ]);
 
     // 没装版本插件时必须是可判别的失败：回空数组等于把「不支持分支」谎报成「一个分支都没有」。
-    rxdb = createMockRxDB({ config: { dbName: MOCK_DB_NAME, entities: [ARTICLE] } });
+    rx = createMockAiaoRx({ config: { dbName: MOCK_DB_NAME, entities: [ARTICLE] } });
     expect(expectFailed(await create().invoke('get-branches', {}))).toBe('resource_not_found');
   });
 
@@ -259,7 +259,7 @@ describe('AiaoRX database provider（AC#46）', () => {
     const switchBranch = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
     const createBranch = vi.fn<(value: string) => Promise<unknown>>().mockResolvedValue({});
     const removeBranch = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
-    rxdb = createMockRxDB({ versionManager: { switchBranch, createBranch, removeBranch } });
+    rx = createMockAiaoRx({ versionManager: { switchBranch, createBranch, removeBranch } });
     const provider = create();
 
     expect(expectOk(await provider.invoke('switch-branch', { id: 'feature' }))).toEqual({ id: 'feature' });
@@ -280,7 +280,7 @@ describe('AiaoRX database provider（AC#46）', () => {
   // `@aiao/rx-plugin-history` 走，宿主没装就没有这个槽位。让一次没发生的写回 `ok` 是最坏的
   // 一种谎报：面板会照着它刷新 UI，而库里什么都没变。
   it('宿主没装历史插件时三个写操作回 provider_unsupported', async () => {
-    rxdb = createMockRxDB({ versionManager: undefined });
+    rx = createMockAiaoRx({ versionManager: undefined });
     const provider = create();
 
     expect(expectFailed(await provider.invoke('switch-branch', { id: 'feature' }))).toBe('provider_unsupported');
@@ -289,7 +289,7 @@ describe('AiaoRX database provider（AC#46）', () => {
   });
 
   it('versionManager 抛错时映射成脱敏的 provider 错误', async () => {
-    rxdb = createMockRxDB({
+    rx = createMockAiaoRx({
       versionManager: {
         switchBranch: () => Promise.reject(new Error('boom at /Users/secret/db.sqlite')),
         createBranch: () => Promise.resolve({}),
@@ -311,7 +311,7 @@ describe('AiaoRX database provider（AC#46）', () => {
     expect(expectFailed(await create().invoke('list', {}))).toBe('provider_unsupported');
   });
 
-  // 端口合同：`getRxDB()` 的返回值可以在运行期变化，事件订阅要跟着当前实例走。
+  // 端口合同：`getAiaoRx()` 的返回值可以在运行期变化，事件订阅要跟着当前实例走。
   // 只在 `events` 里换绑时，旧库事件继续混进面板、新库事件无人转发，旧实例还被监听器拖住无法回收。
   describe('运行期换实例', () => {
     const articleCreated = (id: string) => ({
@@ -321,17 +321,17 @@ describe('AiaoRX database provider（AC#46）', () => {
 
     /** 两个互不相干的库；用例改写 `state.current` 模拟宿主在运行期换实例。 */
     const createSwitchable = () => {
-      const oldDb = createMockRxDB({
+      const oldDb = createMockAiaoRx({
         config: { dbName: 'old-db', entities: [ARTICLE] },
         entityManager: entityManagerOf(new Map([[ARTICLE, [{ id: 'o1', body: 'secret', title: 'old' }]]]))
       });
-      const newDb = createMockRxDB({
+      const newDb = createMockAiaoRx({
         config: { dbName: 'new-db', entities: [ARTICLE] },
         entityManager: entityManagerOf(new Map([[ARTICLE, [{ id: 'n1', body: 'secret', title: 'new' }]]]))
       });
-      const state: { current: MockRxDB | undefined } = { current: oldDb };
-      const provider = createDevToolsRxdbDatabaseProvider({
-        getRxDB: () => state.current,
+      const state: { current: MockAiaoRx | undefined } = { current: oldDb };
+      const provider = createDevToolsAiaoRxDatabaseProvider({
+        getAiaoRx: () => state.current,
         getEntityMetadata: metadataReader(METADATA),
         runtime: 'electron',
         emitEvent: (eventType, data) => emitted.push({ eventType, data })

@@ -7,21 +7,21 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxChange,
+  AiaoRxSync,
   type EntityMetadata,
   getEntityMetadata,
   getSyncType,
   type IRepository,
   needsPull,
   needsPush,
-  type RepositoryIdentifier,
-  type RxDB,
-  RxDBChange,
-  RxDBSync
+  type RepositoryIdentifier
 } from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { resolveConfiguredFilter } from './pull-repository.js';
 import { assertRemoteBackend } from './remote-backend.js';
-import { RxDBSyncBucketProgress } from './scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress } from './scoped-sync.entity.js';
 import {
   filterFingerprint,
   type PendingChangeProbe,
@@ -65,7 +65,7 @@ export interface CheckRepositoryUpdatesResult {
 /**
  * 预检远程更新（不下载数据）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param namespace - 命名空间
  * @param entity - 实体名称
  * @returns 更新检查结果
@@ -73,7 +73,7 @@ export interface CheckRepositoryUpdatesResult {
  * @example
  * ```typescript
  * // 检查 Todo 是否有远程更新
- * const result = await checkRepositoryUpdates(rxdb, 'public', 'Todo');
+ * const result = await checkRepositoryUpdates(rx, 'public', 'Todo');
  * if (result.hasUpdates) {
  *   console.log(`有 ${result.pendingCount} 条更新待拉取`);
  *   // 用户点击"更新"按钮后再调用 pullRepository()
@@ -81,14 +81,14 @@ export interface CheckRepositoryUpdatesResult {
  * ```
  */
 export async function checkRepositoryUpdates(
-  rxdb: RxDB,
+  rx: AiaoRx,
   namespace: string,
   entity: string
 ): Promise<CheckRepositoryUpdatesResult> {
   const repository: RepositoryIdentifier = { namespace, entity };
 
   // 1. 检查同步配置
-  const EntityType = rxdb.config.entities.find(e => {
+  const EntityType = rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
@@ -100,7 +100,7 @@ export async function checkRepositoryUpdates(
   const metadata = getEntityMetadata(EntityType);
 
   // 如果不需要 pull（Local 或 None），直接返回无更新
-  if (!needsPull(metadata, rxdb.entitySync)) {
+  if (!needsPull(metadata, rx.entitySync)) {
     return {
       repository,
       remoteLatestChangeId: 0,
@@ -110,15 +110,15 @@ export async function checkRepositoryUpdates(
     };
   }
 
-  // 2. 获取 RxDBSync 记录
-  // 槽位只解析这一次：断连会把 `rxdb.syncManager` 删掉，一次查询里重解析四回
+  // 2. 获取 AiaoRxSync 记录
+  // 槽位只解析这一次：断连会把 `rx.syncManager` 删掉，一次查询里重解析四回
   // 等于给自己留四个 `undefined` 的窗口。
-  const sm = rxdb.syncManager;
+  const sm = rx.syncManager;
   const branch = await sm.getCurrentBranch();
   const branchId = branch.id;
 
   const { adapter: localAdapter } = await sm.getLocalRepositories();
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
   const repoSyncId = `${namespace}:${entity}:${branchId}`;
 
   const repoSyncResults = await repoSyncRepo.find({
@@ -142,8 +142,8 @@ export async function checkRepositoryUpdates(
 
   const scopedRemote = scopedStatusAdapterOf(remoteAdapter);
   if (scopedRemote && (await scopedRemote.getEntitySyncInfo(namespace, entity)).bucketed) {
-    const progressRepository = localAdapter.getRepository(RxDBSyncBucketProgress);
-    // 只认当前远端的进度：换了远端、旧远端的进度行因为清理被挡（RxDBBucketCleanupBlockedError）还留着时，
+    const progressRepository = localAdapter.getRepository(AiaoRxSyncBucketProgress);
+    // 只认当前远端的进度：换了远端、旧远端的进度行因为清理被挡（AiaoRxBucketCleanupBlockedError）还留着时，
     // pull() 认得出它属于别的远端、会从头重拉，这里拿它的游标去比就会报成「已全部同步」或幻影待拉
     const progresses = (
       await progressRepository.find({
@@ -166,9 +166,9 @@ export async function checkRepositoryUpdates(
     // 本库推上去的远端 id 在问远端之前读：之后才落库的那几条只会让这一次多数，不会数成负的
     const cursors = progresses.map(item => item.cursor);
     const ownIds = await ownRemoteIdsAfter(
-      rxdb,
+      rx,
       metadata,
-      localAdapter.getRepository(RxDBChange),
+      localAdapter.getRepository(AiaoRxChange),
       repository,
       ancestorBranchIds,
       cursors.length > 0 ? Math.min(...cursors) : 0
@@ -182,9 +182,7 @@ export async function checkRepositoryUpdates(
       return total - own;
     };
     // 进度按同步规则指纹分开记：规则改过、旧指纹的进度还没清（某个区拉失败时会留下）时，只看 pull() 会用的那一份
-    const fingerprint = filterFingerprint(
-      resolveConfiguredFilter(rxdb, metadata, getSyncType(metadata, rxdb.entitySync))
-    );
+    const fingerprint = filterFingerprint(resolveConfiguredFilter(rx, metadata, getSyncType(metadata, rx.entitySync)));
     let pendingCount = 0;
     let latestChangeId = 0;
     let localCursor: number | null = null;
@@ -222,9 +220,9 @@ export async function checkRepositoryUpdates(
   const branchIds = await getAncestorBranchIds(sm, branchId);
   // 本库推上去的远端 id 在问远端之前读：之后才落库的那几条只会让这一次多数，不会数成负的
   const ownIds = await ownRemoteIdsAfter(
-    rxdb,
+    rx,
     metadata,
-    localAdapter.getRepository(RxDBChange),
+    localAdapter.getRepository(AiaoRxChange),
     repository,
     branchIds,
     sinceId
@@ -287,7 +285,7 @@ const OWN_ID_BATCH_SIZE = 100;
 /**
  * 本库推上去、远端日志里游标之后的那些变更的远端 id（US-233）
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param metadata - 实体元数据：不往远端推的仓库（只拉的远端实体）本地没有推上去的变更，不去扫变更表
  * @param changeRepository - 本地变更表
  * @param repository - 哪个实体
@@ -296,21 +294,21 @@ const OWN_ID_BATCH_SIZE = 100;
  * @returns 去重、升序的远端 id
  *
  * @remarks
- * 认「自己推的」不能靠 `clientId`：它是每个 RxDB 实例启动时新生成的，刷新页面之后上一次会话推上去的修改
+ * 认「自己推的」不能靠 `clientId`：它是每个 AiaoRx 实例启动时新生成的，刷新页面之后上一次会话推上去的修改
  * 就带着另一个 `clientId`，会被数成别人的。推送回执给每条本地变更写下的 `remoteId` 跟着库走，刷新也还在。
  * 压缩推送会把几条本地变更记成同一个远端 id，所以去重。
  *
  * @internal
  */
 export async function ownRemoteIdsAfter(
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadata: EntityMetadata,
-  changeRepository: IRepository<typeof RxDBChange>,
+  changeRepository: IRepository<typeof AiaoRxChange>,
   repository: RepositoryIdentifier,
   branchIds: readonly string[],
   afterId: number
 ): Promise<number[]> {
-  if (!needsPush(metadata, rxdb.entitySync)) return [];
+  if (!needsPush(metadata, rx.entitySync)) return [];
   const changes = await changeRepository.find({
     where: {
       combinator: 'and',
@@ -351,7 +349,7 @@ export function batchesOf(ids: readonly number[]): number[][] {
  * 不拿快照点减游标：日志 id 是全库共用的序列，两者之差把别的实体、别的区的变更都算了进来。
  */
 async function bucketPendingCount(
-  progress: RxDBSyncBucketProgress | undefined,
+  progress: AiaoRxSyncBucketProgress | undefined,
   remotePoint: number,
   countAfterCursor: (cursor: number) => Promise<number | undefined>
 ): Promise<number | undefined> {

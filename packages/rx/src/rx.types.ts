@@ -2,20 +2,20 @@ import { EntityType } from './entity/entity.interface.js';
 import { EntityMetadata } from './entity/metadata.interface.js';
 import { SyncType } from './entity/sync-options.interface.js';
 import { RepositoryConstructor, RepositoryInstance } from './rx-adapter.js';
-import { RxDBEvent } from './rx-events.js';
-import { RxDBOptions } from './rx.interface.js';
+import { AiaoRxEvent } from './rx-events.js';
+import { AiaoRxOptions } from './rx.interface.js';
 
 export type EventListener<T> = (event: T) => void;
 
-export type RxDBConfig = RxDBOptions;
+export type AiaoRxConfig = AiaoRxOptions;
 
 /**
- * 不参与深冻结的 {@link RxDBOptions} 字段 —— 它们装的是**活的行为**而非声明式数据。
+ * 不参与深冻结的 {@link AiaoRxOptions} 字段 —— 它们装的是**活的行为**而非声明式数据。
  *
  * - `entities`：实体构造器数组。它既是 `SchemaManager.init()` 的注册表（还要往里 push
  *   内建实体与多对多中间表），其元素的 prototype 又要被 `EntityManager.init()` 挂上
  *   `ENTITY_MANAGER`。冻住会让 push 抛 `object is not extensible`、让 `new Entity()`
- *   抛 `need init rxdb`。
+ *   抛 `need init rx`。
  * - `migrations`：`up` / `down` 是调用方的回调。深冻结连函数自身的属性一起冻住
  *   （闭包状态、测试替身的调用记录），首次调用即抛 `object is not extensible`。
  * - `syncOverrides`：条目里装的是调用方的实体**类**与 Filter 的 `filter` 函数，理由同上两条。
@@ -44,7 +44,7 @@ export const LIVE_BEHAVIOUR_CONFIG_KEYS: ReadonlySet<string> = new Set([
 export interface TransactionContext {
   id: string | undefined;
   depth: number;
-  events: RxDBEvent[];
+  events: AiaoRxEvent[];
 }
 
 /**
@@ -76,7 +76,7 @@ export interface IRepositoryConfig<RT extends RepositoryInstance = RepositoryIns
    *
    * @example
    * ```typescript
-   * rxdb.repository('TreeRepository', {
+   * rx.repository('TreeRepository', {
    *   class: TreeRepository, // 来自 @aiao/rx-plugin-tree
    *   unsupportedSyncTypes: {
    *     [SyncType.QueryCache]: '树查询依赖本地完整的祖先链，而缓存只覆盖查过的 where 命中的行。'
@@ -96,7 +96,7 @@ export interface IRepositoryConfig<RT extends RepositoryInstance = RepositoryIns
    *
    * @example
    * ```typescript
-   * rxdb.repository('GraphRepository', {
+   * rx.repository('GraphRepository', {
    *   class: GraphRepository, // 来自 @aiao/rx-plugin-graph
    *   unsupportedPermissionRules: 'addEdge() 直写边表、不经门面写入口，规则判定管不到这些写。'
    * });

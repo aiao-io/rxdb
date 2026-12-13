@@ -18,7 +18,7 @@
 import { isEqual, isSymbol } from '@aiao/utils';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import { ENTITY_MANAGER } from '../rx.private.js';
-import { EntityInstanceType, EntityType, RxDBEntityId } from './entity.interface.js';
+import { AiaoRxEntityId, EntityInstanceType, EntityType } from './entity.interface.js';
 import { PropertyType, RelationKind } from './metadata-options.interface.js';
 
 /**
@@ -29,7 +29,7 @@ import { PropertyType, RelationKind } from './metadata-options.interface.js';
  * 反向引用会让两者互相依赖。
  */
 interface IdentityCacheOwner {
-  reindexEntityCache(entity: object, previousId: RxDBEntityId | undefined): void;
+  reindexEntityCache(entity: object, previousId: AiaoRxEntityId | undefined): void;
 }
 
 /**
@@ -98,7 +98,7 @@ export const createEntityProxy = <T extends EntityType>(entity: EntityInstanceTy
       // 走到这里说明值确实变了（上面对相等值已经提前返回），所以不会有空转。
       if (applied && prop === 'id') {
         const manager = (target as { [ENTITY_MANAGER]?: IdentityCacheOwner })[ENTITY_MANAGER];
-        manager?.reindexEntityCache(state.proxyTarget, currentValue as RxDBEntityId | undefined);
+        manager?.reindexEntityCache(state.proxyTarget, currentValue as AiaoRxEntityId | undefined);
       }
       return applied;
     }

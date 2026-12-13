@@ -7,8 +7,8 @@
  *
  * 没有实体经 Supabase 同步的实例（只接身份与授权，US-238）连日志表与分支表也不查：服务端可以根本没装日志同步。
  */
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type EntityType, type SyncOptions } from '@aiao/rx';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type EntityType, type SyncOptions } from '@aiao/rx';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
 import { describe, expect, it } from 'vitest';
 import { resolveRlsCheckTables } from '../supabase.rls.js';
@@ -51,8 +51,8 @@ class PlaceholderRecord extends EntityBase {
 function createDatabase(
   entities: EntityType[] = [Todo, LocalDraft, PublicCatalogItem],
   sync: SyncOptions = { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
-): RxDB {
-  const rxdb = new RxDB({
+): AiaoRx {
+  const rx = new AiaoRx({
     dbName: `rls-check-tables-${crypto.randomUUID()}`,
     entities,
     sync,
@@ -66,16 +66,16 @@ function createDatabase(
         ]
       : []
   });
-  rxdb.use(rxDBPluginSync);
-  return rxdb;
+  rx.use(aiaoRxPluginSync);
+  return rx;
 }
 
 describe('resolveRlsCheckTables', () => {
   it('默认清单：日志表、分支表与经远端同步的业务表；不含系统表与只存本地的实体', () => {
-    const rxdb = createDatabase();
-    const entities = [...rxdb.systemEntities, Todo, LocalDraft, PublicCatalogItem];
+    const rx = createDatabase();
+    const entities = [...rx.systemEntities, Todo, LocalDraft, PublicCatalogItem];
 
-    expect(resolveRlsCheckTables([], entities, rxdb.entitySync)).toEqual([
+    expect(resolveRlsCheckTables([], entities, rx.entitySync)).toEqual([
       { schema: 'public', table: 'rxdb_change' },
       { schema: 'public', table: 'rxdb_branch' },
       { schema: 'public', table: 'todos' },
@@ -85,9 +85,9 @@ describe('resolveRlsCheckTables', () => {
 
   it('两侧都声明却 SyncType.None 的实体不查；实体上的远端名只是占位，照样查', () => {
     const entities = [Todo, PairedDraft, PlaceholderRecord];
-    const rxdb = createDatabase(entities);
+    const rx = createDatabase(entities);
 
-    expect(resolveRlsCheckTables([], [...rxdb.systemEntities, ...entities], rxdb.entitySync)).toEqual([
+    expect(resolveRlsCheckTables([], [...rx.systemEntities, ...entities], rx.entitySync)).toEqual([
       { schema: 'public', table: 'rxdb_change' },
       { schema: 'public', table: 'rxdb_branch' },
       { schema: 'public', table: 'todos' },
@@ -97,20 +97,20 @@ describe('resolveRlsCheckTables', () => {
 
   it('没有实体经 Supabase 同步（只接身份与授权，US-238）：空清单，日志表与分支表也不查', () => {
     const entities = [LocalDraft, PairedDraft];
-    const rxdb = createDatabase(entities, {
+    const rx = createDatabase(entities, {
       type: SyncType.None,
       local: { adapter: 'wa-sqlite' },
       remote: { adapter: 'supabase' }
     });
 
-    expect(resolveRlsCheckTables([], [...rxdb.systemEntities, ...entities], rxdb.entitySync)).toEqual([]);
+    expect(resolveRlsCheckTables([], [...rx.systemEntities, ...entities], rx.entitySync)).toEqual([]);
   });
 
   it('显式给出的表原样检查（去重、补默认 schema），不看实体', () => {
-    const rxdb = createDatabase();
+    const rx = createDatabase();
 
     expect(
-      resolveRlsCheckTables([{ table: 'todo' }, { schema: 'public', table: 'todo' }], [LocalDraft], rxdb.entitySync)
+      resolveRlsCheckTables([{ table: 'todo' }, { schema: 'public', table: 'todo' }], [LocalDraft], rx.entitySync)
     ).toEqual([{ schema: 'public', table: 'todo' }]);
   });
 });

@@ -47,7 +47,7 @@ async function openTodoPage(target: Page, url = '/todo'): Promise<void> {
  *
  * @remarks
  * 在测试进程里独立算一遍：会话里的用户 id + 项目 URL 的 origin，取 SHA-256 的前 16 位，
- * 与 `getRxDBIdentityDatabaseName('dev-rx-supabase', identity)` 同一口径。
+ * 与 `getAiaoRxIdentityDatabaseName('dev-rx-supabase', identity)` 同一口径。
  */
 async function expectedDatabaseName(target: Page): Promise<string> {
   const userId = await target.evaluate(() => {

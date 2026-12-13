@@ -83,7 +83,7 @@ function useStableSearchOptions(options: SearchOptions | undefined): SearchOptio
  * return <input value={query} onChange={e => setQuery(e.target.value)} />;
  * ```
  *
- * @param source - 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）
+ * @param source - 暴露 `search()` 方法的数据源（`AiaoRx` / `RxCollection`）
  * @param options - 单次调用级 {@link SearchOptions}
  * @public
  */

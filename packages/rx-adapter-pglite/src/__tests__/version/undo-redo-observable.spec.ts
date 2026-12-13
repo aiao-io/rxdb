@@ -1,16 +1,16 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 describe('undo/redo - Observable 增量计算观察', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -21,13 +21,13 @@ describe('undo/redo - Observable 增量计算观察', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -36,7 +36,7 @@ describe('undo/redo - Observable 增量计算观察', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('观察 completed 状态变化：创建 → 标记完成 → undo', async () => {
@@ -52,7 +52,7 @@ describe('undo/redo - Observable 增量计算观察', () => {
         completedCount: 1, // 初始状态：1个完成
         run: async () => {
           // Undo：撤销创建（删除 todo）
-          await rxdb.versionManager.history().undo();
+          await rx.versionManager.history().undo();
         }
       },
       {
@@ -130,12 +130,12 @@ describe('undo/redo - Observable 增量计算观察', () => {
       expect(events[events.length - 1]).toBe(1); // 创建后
 
       // Undo：撤销创建
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
       await waitFor(() => events[events.length - 1] === 0);
       expect(events[events.length - 1]).toBe(0); // Undo 后
 
       // Redo：恢复创建
-      await rxdb.versionManager.history().redo();
+      await rx.versionManager.history().redo();
       await waitFor(() => events[events.length - 1] === 1);
       expect(events[events.length - 1]).toBe(1); // Redo 后
     } finally {

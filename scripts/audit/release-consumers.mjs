@@ -435,7 +435,7 @@ console.log('✅ 探针：入口导入、核心单实例（' + coreReal + '）�
 const writeTypecheckSource = (root, packageNames) => {
   const source = `
 import * as rxdb from '@aiao/rx';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 ${packageNames
   .filter(name => name !== '@aiao/rx')
   .map((name, index) => `import * as pkg${index} from '${name}';`)
@@ -448,7 +448,7 @@ const namespaces: unknown[] = [rxdb, ${packageNames
     .join(', ')}];
 void namespaces;
 
-const database: RxDB = rxdb.RxDB.prototype as unknown as RxDB;
+const database: AiaoRx = rxdb.AiaoRx.prototype as unknown as AiaoRx;
 void database;
 
 declare const entity: EntityBase;
@@ -489,9 +489,12 @@ const writeTsconfig = async (root, files, resolution = 'NodeNext') => {
 const writeBindingEntries = async (root, kind) => {
   const entriesByKind = {
     core: [
-      ['angular', "import { provideRxDB, useRxDB } from '@aiao/rx-angular';\nvoid provideRxDB;\nvoid useRxDB;\n"],
-      ['react', "import { useRxDB } from '@aiao/rx-react';\nvoid useRxDB;\n"],
-      ['vue', "import { provideRxDB, useRxDB } from '@aiao/rx-vue';\nvoid provideRxDB;\nvoid useRxDB;\n"]
+      [
+        'angular',
+        "import { provideAiaoRx, useAiaoRx } from '@aiao/rx-angular';\nvoid provideAiaoRx;\nvoid useAiaoRx;\n"
+      ],
+      ['react', "import { useAiaoRx } from '@aiao/rx-react';\nvoid useAiaoRx;\n"],
+      ['vue', "import { provideAiaoRx, useAiaoRx } from '@aiao/rx-vue';\nvoid provideAiaoRx;\nvoid useAiaoRx;\n"]
     ],
     board: [
       [

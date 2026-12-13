@@ -1,6 +1,6 @@
 /**
- * @fileoverview RxDB 测试工具包
- * 提供 RxDB 相关的测试工具和实体模型
+ * @fileoverview AiaoRx 测试工具包
+ * 提供 AiaoRx 相关的测试工具和实体模型
  *
  * @module @aiao/rx-test
  */

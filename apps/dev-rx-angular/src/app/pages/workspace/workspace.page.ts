@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useCount, useFind } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { type WorkspaceCacheEntry } from '@aiao/rx-plugin-workspace';
@@ -351,7 +351,7 @@ const TODO_DELETE_BATCH_SIZE = 200;
   `
 })
 export default class WorkspaceDemoPage {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   private readonly i18n = useI18n();
   private readonly destroyRef = inject(DestroyRef);
 
@@ -401,7 +401,7 @@ export default class WorkspaceDemoPage {
   readonly canCreateDraft = computed(() => this.draftTitle().trim().length > 0);
 
   constructor() {
-    this.rxdb.workspace.changes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.rx.workspace.changes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshWorkspace(this.activeDraftId());
     });
 
@@ -504,7 +504,7 @@ export default class WorkspaceDemoPage {
   protected async discardDraft(entry: WorkspaceCacheEntry) {
     this.busy.set(true);
     try {
-      const discarded = this.rxdb.workspace.discard(entry.cacheId);
+      const discarded = this.rx.workspace.discard(entry.cacheId);
       await this.syncWorkspace(this.activeDraftId() === entry.id ? null : this.activeDraftId());
       this.notice.set({
         key: discarded ? 'page.workspace.noticeDiscarded' : 'page.workspace.errorMissingDraft',
@@ -535,7 +535,7 @@ export default class WorkspaceDemoPage {
     this.busy.set(true);
     try {
       for (const entry of this.readWorkspaceEntries()) {
-        this.rxdb.workspace.discard(entry.cacheId);
+        this.rx.workspace.discard(entry.cacheId);
       }
       await this.syncWorkspace(null);
 
@@ -578,13 +578,13 @@ export default class WorkspaceDemoPage {
       // 游标没推进说明这一批根本没删掉，继续循环就是死循环，宁可把失败抛给调用方。
       if (batch[0].id === lastBatchHeadId) throw new Error(this.i18n.t('page.workspace.deleteStalled'));
       lastBatchHeadId = batch[0].id;
-      await this.rxdb.entityManager.removeMany(batch);
+      await this.rx.entityManager.removeMany(batch);
     }
   }
 
   private async restoreWorkspaceEntries() {
     try {
-      await this.rxdb.workspace.ready;
+      await this.rx.workspace.ready;
       const restoredEntries = this.readWorkspaceEntries();
       this.recoveredIds.set(new Set(restoredEntries.map(entry => entry.id)));
       this.refreshWorkspace(this.activeDraftId() ?? restoredEntries[0]?.id ?? null);
@@ -595,12 +595,12 @@ export default class WorkspaceDemoPage {
 
   private async syncWorkspace(preferredId = this.activeDraftId()) {
     await Promise.resolve();
-    await this.rxdb.workspace.flush();
+    await this.rx.workspace.flush();
     this.refreshWorkspace(preferredId);
   }
 
   private readWorkspaceEntries(): WorkspaceCacheEntry[] {
-    return this.rxdb.workspace
+    return this.rx.workspace
       .list()
       .filter(entry => entry.entity === 'Todo')
       .sort((left, right) => right.cacheId.localeCompare(left.cacheId));
@@ -608,8 +608,8 @@ export default class WorkspaceDemoPage {
 
   private resolveDraft(entry: WorkspaceCacheEntry): Todo | null {
     return (
-      this.rxdb.entityManager.getEntityRef(Todo, entry.id) ??
-      this.rxdb.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: string }, {
+      this.rx.entityManager.getEntityRef(Todo, entry.id) ??
+      this.rx.entityManager.createEntityRef(Todo, entry.data as Partial<Todo> & { id: string }, {
         local: false,
         remote: false,
         modified: true

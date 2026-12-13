@@ -1,4 +1,4 @@
-import { type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
+import { type AiaoRxEntityId, type ReorderTarget } from '@aiao/rx';
 import { ISortableTreeEntity } from '@aiao/rx-plugin-tree';
 import { computed, ref, unref, type MaybeRef } from 'vue';
 import { SortMode } from '../utils/file-sorters';
@@ -6,9 +6,9 @@ import type { TreeWriteOperation } from '../utils/tree-write-error';
 import { DragDropState, DropMode } from './drag-drop-types';
 import { resolveTreeDrop, treeDropPosition, type TreeDropDecision } from './useDragDropService';
 
-/** 拖放写入所需的仓库面：只用 `reorder()`，传 `rxdb.entityManager.getRepository(Entity)` 即可。 */
+/** 拖放写入所需的仓库面：只用 `reorder()`，传 `rx.entityManager.getRepository(Entity)` 即可。 */
 export interface DragDropRepository {
-  reorder(id: RxDBEntityId, target: ReorderTarget<RxDBEntityId>): Promise<unknown>;
+  reorder(id: AiaoRxEntityId, target: ReorderTarget<AiaoRxEntityId>): Promise<unknown>;
 }
 
 /** 与 `useTreeWriteError().guardWrite` 同形：失败写入页内提示并返回 `false`，不向外抛。 */
@@ -28,7 +28,7 @@ export interface DragDropOptions<T> {
    * 不传则取 `allItems` 里同父节点的节点，按 `allItems` 的顺序（全量页的查询顺序）；
    * 懒加载页的 `allItems` 只是已加载快照，需传入各组完整已加载的子节点 id。
    */
-  groupIds?: (parentId: RxDBEntityId | null) => readonly RxDBEntityId[];
+  groupIds?: (parentId: AiaoRxEntityId | null) => readonly AiaoRxEntityId[];
 }
 
 /**
@@ -51,7 +51,7 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
 
   const itemsById = computed(() => new Map(unref(allItems).map(item => [item.id, item])));
   const childrenByParent = computed(() => {
-    const map = new Map<RxDBEntityId | null, T[]>();
+    const map = new Map<AiaoRxEntityId | null, T[]>();
     for (const item of unref(allItems)) {
       const parentId = item.parentId ?? null;
       const siblings = map.get(parentId) ?? [];
@@ -61,16 +61,16 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
     return map;
   });
 
-  const findItem = (id: RxDBEntityId | null): T | undefined => (id === null ? undefined : itemsById.value.get(id));
+  const findItem = (id: AiaoRxEntityId | null): T | undefined => (id === null ? undefined : itemsById.value.get(id));
 
   const isManual = () => (unref(options.sortMode) ?? SortMode.Manual) === SortMode.Manual;
 
-  const groupIdsOf = (parentId: RxDBEntityId | null): readonly RxDBEntityId[] =>
+  const groupIdsOf = (parentId: AiaoRxEntityId | null): readonly AiaoRxEntityId[] =>
     options.groupIds ? options.groupIds(parentId) : (childrenByParent.value.get(parentId) ?? []).map(item => item.id);
 
   // 目标是被拖节点自己或其后代：沿目标的祖先链找被拖节点
-  const isInSubtreeOf = (movedId: RxDBEntityId, target: T): boolean => {
-    const seen = new Set<RxDBEntityId>();
+  const isInSubtreeOf = (movedId: AiaoRxEntityId, target: T): boolean => {
+    const seen = new Set<AiaoRxEntityId>();
     let current: T | undefined = target;
     while (current && !seen.has(current.id)) {
       if (current.id === movedId) return true;
@@ -80,10 +80,10 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
     return false;
   };
 
-  const resolve = (dragged: T, target: T, position: DropMode): TreeDropDecision<RxDBEntityId> => {
+  const resolve = (dragged: T, target: T, position: DropMode): TreeDropDecision<AiaoRxEntityId> => {
     const targetParentId = target.parentId ?? null;
     const manual = isManual();
-    return resolveTreeDrop<RxDBEntityId>({
+    return resolveTreeDrop<AiaoRxEntityId>({
       movedId: dragged.id,
       target: { id: target.id, parentId: targetParentId, isFolder: options.isFolder ? options.isFolder(target) : true },
       position,
@@ -96,11 +96,11 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
   };
 
   const highlightedMenuIds = computed(() => {
-    const descendants = new Set<RxDBEntityId>();
+    const descendants = new Set<AiaoRxEntityId>();
     const draggedId = dragDropState.value.draggedItemId;
     if (!draggedId) return descendants;
 
-    const queue: RxDBEntityId[] = [draggedId];
+    const queue: AiaoRxEntityId[] = [draggedId];
     for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
       for (const child of childrenByParent.value.get(id) ?? []) {
         descendants.add(child.id);
@@ -110,7 +110,7 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
     return descendants;
   });
 
-  const onDragStart = (itemId: RxDBEntityId) => {
+  const onDragStart = (itemId: AiaoRxEntityId) => {
     dragDropState.value = {
       draggedItemId: itemId,
       targetItemId: null,
@@ -168,7 +168,7 @@ export function useDragDrop<T extends ISortableTreeEntity>(allItems: MaybeRef<T[
    * @param targetItem - 放置目标行
    * @param onComplete - 拖进某个节点写入成功后回调该节点 id，页面据此展开目标
    */
-  const onDrop = async (targetItem: T, onComplete?: (targetId: RxDBEntityId) => void): Promise<void> => {
+  const onDrop = async (targetItem: T, onComplete?: (targetId: AiaoRxEntityId) => void): Promise<void> => {
     // 先取现场再复位：`draggedItem` / `dropMode` 来自本 state，复位后就拿不到了
     const { draggedItemId, dropMode } = dragDropState.value;
     const draggedItem = findItem(draggedItemId);

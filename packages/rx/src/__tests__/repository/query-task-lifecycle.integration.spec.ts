@@ -4,7 +4,7 @@ import { getFingerprintByEntities, getFingerprintPrimitive } from '../../reposit
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { type MergeQueryTaskUpdateFn, type QueryManager } from '../../repository/QueryManager.js';
 import { Repository } from '../../repository/Repository.js';
-import { EntityLocalUpdatedEvent, type RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
+import { EntityLocalUpdatedEvent, type AiaoRxEntityLocalUpdatedEventData } from '../../rx-events.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post, User } from '../fixtures/test-entities.js';
 
@@ -69,8 +69,8 @@ const createCountingTask = (manager: QueryManager<typeof Post>) => {
 
 describe('QueryTask 复活', () => {
   it('全部退订后重新订阅会重新查询，而不是重放陈旧结果', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User, Post] });
-    const repository = new LifecycleRepository(rxdb, Post);
+    const { rx, cleanup } = await createTestDB({ entities: [User, Post] });
+    const repository = new LifecycleRepository(rx, Post);
 
     try {
       const { task, runner } = createCountingTask(repository.taskManager);
@@ -91,14 +91,14 @@ describe('QueryTask 复活', () => {
       expect(second).toEqual([2]);
     } finally {
       repository.destroy();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       await cleanup();
     }
   });
 
   it('复活后的任务重新接受增量事件', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User, Post] });
-    const repository = new LifecycleRepository(rxdb, Post);
+    const { rx, cleanup } = await createTestDB({ entities: [User, Post] });
+    const repository = new LifecycleRepository(rx, Post);
     const manager = repository.taskManager;
     const updatePipeline = vi.fn<MergeQueryTaskUpdateFn<typeof Post>>();
     manager.registerMergeUpdateFn('find', updatePipeline);
@@ -108,7 +108,7 @@ describe('QueryTask 复活', () => {
       task.result$.subscribe().unsubscribe();
 
       const subscription = task.result$.subscribe();
-      rxdb.dispatchEvent(
+      rx.dispatchEvent(
         new EntityLocalUpdatedEvent([
           {
             type: 'UPDATE',
@@ -118,7 +118,7 @@ describe('QueryTask 复活', () => {
             recordAt: new Date(),
             patch: { title: 'updated' },
             inversePatch: { title: 'before' }
-          } satisfies RxDBEntityLocalUpdatedEventData<typeof Post>
+          } satisfies AiaoRxEntityLocalUpdatedEventData<typeof Post>
         ])
       );
 
@@ -127,14 +127,14 @@ describe('QueryTask 复活', () => {
       subscription.unsubscribe();
     } finally {
       repository.destroy();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       await cleanup();
     }
   });
 
   it('destroy 会清理仍在订阅中的任务并完成观察者', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User, Post] });
-    const repository = new LifecycleRepository(rxdb, Post);
+    const { rx, cleanup } = await createTestDB({ entities: [User, Post] });
+    const repository = new LifecycleRepository(rx, Post);
     const manager = repository.taskManager;
 
     try {
@@ -149,7 +149,7 @@ describe('QueryTask 复活', () => {
       expect(subscription.closed).toBe(true);
       expect(task.observers.size).toBe(0);
     } finally {
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       await cleanup();
     }
   });
@@ -157,8 +157,8 @@ describe('QueryTask 复活', () => {
 
 describe('QueryTask dependency lifecycle integration', () => {
   it('keeps a shared dependency active until the final task is cleaned', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User, Post] });
-    const repository = new LifecycleRepository(rxdb, Post);
+    const { rx, cleanup } = await createTestDB({ entities: [User, Post] });
+    const repository = new LifecycleRepository(rx, Post);
     const manager = repository.taskManager;
     const updatePipeline = vi.fn<MergeQueryTaskUpdateFn<typeof Post>>();
 
@@ -181,7 +181,7 @@ describe('QueryTask dependency lifecycle integration', () => {
       recordAt: new Date(),
       patch: { name: 'updated' },
       inversePatch: { name: 'before' }
-    } satisfies RxDBEntityLocalUpdatedEventData<typeof User>;
+    } satisfies AiaoRxEntityLocalUpdatedEventData<typeof User>;
 
     const postUpdate = {
       type: 'UPDATE',
@@ -191,14 +191,14 @@ describe('QueryTask dependency lifecycle integration', () => {
       recordAt: new Date(),
       patch: { title: 'updated' },
       inversePatch: { title: 'before' }
-    } satisfies RxDBEntityLocalUpdatedEventData<typeof Post>;
+    } satisfies AiaoRxEntityLocalUpdatedEventData<typeof Post>;
 
     try {
       subscriptions[0].unsubscribe();
       firstDependentTask.clean();
       firstDependentTask.clean();
 
-      rxdb.dispatchEvent(new EntityLocalUpdatedEvent([userUpdate]));
+      rx.dispatchEvent(new EntityLocalUpdatedEvent([userUpdate]));
 
       await vi.waitFor(() => {
         expect(updatePipeline.mock.calls.map(([task]) => task)).toEqual([lastDependentTask, sentinelTask]);
@@ -213,8 +213,8 @@ describe('QueryTask dependency lifecycle integration', () => {
 
       expect(subscriptions[2].closed).toBe(false);
 
-      rxdb.dispatchEvent(new EntityLocalUpdatedEvent([userUpdate]));
-      rxdb.dispatchEvent(new EntityLocalUpdatedEvent([postUpdate]));
+      rx.dispatchEvent(new EntityLocalUpdatedEvent([userUpdate]));
+      rx.dispatchEvent(new EntityLocalUpdatedEvent([postUpdate]));
 
       await vi.waitFor(() => {
         expect(
@@ -229,7 +229,7 @@ describe('QueryTask dependency lifecycle integration', () => {
     } finally {
       subscriptions.forEach(subscription => subscription.unsubscribe());
       repository.destroy();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       await cleanup();
     }
   });
@@ -256,13 +256,13 @@ describe('查询失效口径（RXD-052）', () => {
   };
 
   it('外部业务字段 patch 不带 updatedAt 时，活查询必须收到新值', async () => {
-    const { rxdb, cleanup } = await createTestDB({ entities: [User, Post] });
-    const repository = new LifecycleRepository(rxdb, Post);
+    const { rx, cleanup } = await createTestDB({ entities: [User, Post] });
+    const repository = new LifecycleRepository(rx, Post);
     const postId = '00000000-0000-0000-0000-0000000000a1';
     const updatedAt = new Date('2024-01-01T00:00:00Z');
 
     try {
-      const post = rxdb.entityManager.createEntityRef(Post, {
+      const post = rx.entityManager.createEntityRef(Post, {
         id: postId,
         title: 'old',
         content: '',
@@ -281,7 +281,7 @@ describe('查询失效口径（RXD-052）', () => {
       const subscription = task.result$.subscribe(result => seen.push(result.map(item => item.title)));
       expect(seen).toEqual([['old']]);
 
-      rxdb.entityManager.notifyExternalUpdate(Post, postId, { title: 'new' });
+      rx.entityManager.notifyExternalUpdate(Post, postId, { title: 'new' });
 
       await vi.waitFor(() => expect(seen).toEqual([['old'], ['new']]));
       // 缓存实体确实被改到了新值 —— 缺的只是「发射」这一步，不是「合并」这一步
@@ -290,7 +290,7 @@ describe('查询失效口径（RXD-052）', () => {
       subscription.unsubscribe();
     } finally {
       repository.destroy();
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
       await cleanup();
     }
   });

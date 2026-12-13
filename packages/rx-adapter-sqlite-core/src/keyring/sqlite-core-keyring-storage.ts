@@ -1,5 +1,5 @@
 import { EncryptedConfigurationError, type KeyringRow, type KeyringStorageBinding } from '@aiao/rx-adapter-encrypted';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 
 /**
  * `rxdb_db_keyring` 单例表，首次写入时创建。
@@ -43,7 +43,7 @@ const INSERT_SQL = `INSERT OR FAIL INTO rxdb_db_keyring (id, createdAt, kdf, sal
 export class SqliteCoreKeyringStorage implements KeyringStorageBinding {
   #ensured = false;
 
-  constructor(private readonly adapter: RxDBAdapterSqliteBase) {}
+  constructor(private readonly adapter: AiaoRxAdapterSqliteBase) {}
 
   async readSingleton(): Promise<KeyringRow | null> {
     await this.#ensureTable();

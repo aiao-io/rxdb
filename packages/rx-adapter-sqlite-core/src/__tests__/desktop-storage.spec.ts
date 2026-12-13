@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterDesktopError } from '../desktop/desktop-error.js';
+import { AiaoRxAdapterDesktopError } from '../desktop/desktop-error.js';
 import {
   assertDesktopSqliteStorage,
   assertValidDesktopDatabaseName,
@@ -15,8 +15,8 @@ describe('assertValidDesktopDatabaseName', () => {
     expect(() => assertValidDesktopDatabaseName(name)).not.toThrow();
   });
 
-  // RxDB 的本地库名恒为 `<dbName>@<RX_DB_NAME_SUFFIX>`，那个 `@` 被永久冻结（改它=静默清空用户数据），
-  // 所以适配器推导出来的名字必然带 `@`；白名单排除它等于桌面适配器接不上任何真实 RxDB 实例。
+  // AiaoRx 的本地库名恒为 `<dbName>@<RX_DB_NAME_SUFFIX>`，那个 `@` 被永久冻结（改它=静默清空用户数据），
+  // 所以适配器推导出来的名字必然带 `@`；白名单排除它等于桌面适配器接不上任何真实 AiaoRx 实例。
   it('accepts the @-suffixed local database name AiaoRX always produces', () => {
     expect(() => assertValidDesktopDatabaseName('notes@0_1.sqlite3')).not.toThrow();
   });
@@ -38,7 +38,7 @@ describe('assertValidDesktopDatabaseName', () => {
     ['home expansion', '~/app.sqlite3'],
     ['whitespace only', '   ']
   ])('rejects %s', (_label, name) => {
-    expect(() => assertValidDesktopDatabaseName(name)).toThrowError(RxDBAdapterDesktopError);
+    expect(() => assertValidDesktopDatabaseName(name)).toThrowError(AiaoRxAdapterDesktopError);
     expect(() => assertValidDesktopDatabaseName(name)).toThrowError(/invalid_database_name/);
   });
 
@@ -72,8 +72,8 @@ describe('assertValidDesktopDatabaseName', () => {
       assertValidDesktopDatabaseName('../x');
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-      expect((error as RxDBAdapterDesktopError).code).toBe('invalid_database_name');
+      expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('invalid_database_name');
     }
   });
 });
@@ -97,7 +97,7 @@ describe('assertDesktopSqliteStorage', () => {
       assertDesktopSqliteStorage(pgliteStorage);
       expect.unreachable('should have thrown');
     } catch (error) {
-      expect((error as RxDBAdapterDesktopError).code).toBe('unsupported_runtime_engine');
+      expect((error as AiaoRxAdapterDesktopError).code).toBe('unsupported_runtime_engine');
     }
   });
 

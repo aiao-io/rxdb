@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import type { AiaoRx } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
 
 import { SCHEMA_RECORD_KEY, runUpgrade } from './schema-version';
 import { SystemPreference } from './system-preference.entity';
@@ -11,7 +11,7 @@ export const keyIs = (key: string) => ({
 });
 
 /** 版本记录与已有实体的迁移在同一个事务里提交。 */
-export async function migrateDesktopSchema(rxdb: RxDB, adapter: RxDBAdapterSqliteBase, from: number): Promise<void> {
+export async function migrateDesktopSchema(rx: AiaoRx, adapter: AiaoRxAdapterSqliteBase, from: number): Promise<void> {
   await adapter.transaction(async executor => {
     const repository = executor.getRepository(SystemPreference);
     await runUpgrade(from, {
@@ -22,7 +22,7 @@ export async function migrateDesktopSchema(rxdb: RxDB, adapter: RxDBAdapterSqlit
         if (existing) await repository.update(existing, { value: record });
         else
           await repository.create(
-            rxdb.entityManager.instantiate(SystemPreference, { key: SCHEMA_RECORD_KEY, value: record })
+            rx.entityManager.instantiate(SystemPreference, { key: SCHEMA_RECORD_KEY, value: record })
           );
       }
     });

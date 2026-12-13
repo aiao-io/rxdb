@@ -6,12 +6,12 @@
  * `"createdBy" = auth.uid()::text`）而非 `todos`——后者没有 RLS，测不出 42501 被拒路径。
  *
  * 用 `auth.signUp` 注册两个随机用户 A、B（本地容器已开 autoconfirm，注册即拿到会话）。
- * 只有 B 建一个完整的 `RxDB` 实例（本地 wa-sqlite + 远端 Supabase，`{ client: userB.client }`）：
+ * 只有 B 建一个完整的 `AiaoRx` 实例（本地 wa-sqlite + 远端 Supabase，`{ client: userB.client }`）：
  * `@Entity` 装饰的实体类把 `save()` / `remove()` / `.get()` 绑在全局实体注册表上，同一进程里
- * 两个 `RxDB` 实例同时声明同一个实体会报错（`update-push-semantics.spec.ts` 里也有这条注释）。
+ * 两个 `AiaoRx` 实例同时声明同一个实体会报错（`update-push-semantics.spec.ts` 里也有这条注释）。
  * A 的角色是「已经把数据推上去的另一个用户」，只用一个裸 `supabase-js` 会话直接写
  * `rls_todos`（命中 `rxdb_log_change_trigger`，自动落一条 `rxdb_change`，等价于 A 真的推送过），
- * 不需要也不能有自己的 `RxDB`/`RlsTodo` 实例。
+ * 不需要也不能有自己的 `AiaoRx`/`RlsTodo` 实例。
  *
  * AC#13（不可归类 SQLSTATE 整批失败）额外用了 `rls_unique_probe` 夹具表 / `UniqueProbe`
  * 实体：`rls_todos` 的 INSERT/UPDATE 都经 `rxdb_batch_upsert` 的 `ON CONFLICT (id) DO
@@ -25,25 +25,25 @@
  * - SC-009：记录单批 `mergeChanges` 耗时，无论 applied/rejected 混合批次都应 < 100 ms。
  */
 import {
+  AiaoRx,
+  AiaoRxChange,
   compactChanges,
   Entity,
   EntityBase,
-  getRxDBChangeEntityIdQueryValues,
+  getAiaoRxChangeEntityIdQueryValues,
   PropertyType,
-  RxDB,
-  RxDBChange,
   SyncType,
-  type IRxDBChange,
+  type IAiaoRxChange,
   type UUID
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
 const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || '';
@@ -129,27 +129,27 @@ async function insertAsExistingRemoteRow(
 }
 
 /**
- * 本批源变更里，某个本地实体 + 操作类型对应的全部 `RxDBChange` 行（新到旧）
+ * 本批源变更里，某个本地实体 + 操作类型对应的全部 `AiaoRxChange` 行（新到旧）
  *
  * @remarks
- * `RxDBChange.entityId` 物理列存的是 {@link getRxDBChangeEntityIdQueryValues} 对应的编码值
+ * `AiaoRxChange.entityId` 物理列存的是 {@link getAiaoRxChangeEntityIdQueryValues} 对应的编码值
  * （`__rxdb_change_id__:{...}` 前缀 JSON 信封，见 `change-codec.ts`），不是原始 id 的明文；
  * 通用 WHERE 构造器（`query_sql.utils.ts`）对这列没有特判，`operator: '='` 直接拿明文 id 去
  * 比较永远查不到行。必须按该文件自带的用法（`pull-conflict-utils.ts`/`cleanup-expired.ts`
- * 同款），用 `operator: 'in'` + `getRxDBChangeEntityIdQueryValues([entityId])`
+ * 同款），用 `operator: 'in'` + `getAiaoRxChangeEntityIdQueryValues([entityId])`
  * （同时放回原始值与编码值，兼容新旧两种列内容）。
  */
 async function findLocalChangesFor(
-  localAdapter: RxDBAdapterWaSqlite,
+  localAdapter: AiaoRxAdapterWaSqlite,
   entityId: string,
   type: 'INSERT' | 'UPDATE' | 'DELETE'
-): Promise<RxDBChange[]> {
-  return localAdapter.getRepository(RxDBChange).find({
+): Promise<AiaoRxChange[]> {
+  return localAdapter.getRepository(AiaoRxChange).find({
     where: {
       combinator: 'and',
       rules: [
         { field: 'entity', operator: '=', value: 'RlsTodo' },
-        { field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues([entityId]) },
+        { field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues([entityId]) },
         { field: 'type', operator: '=', value: type }
       ]
     },
@@ -160,9 +160,9 @@ async function findLocalChangesFor(
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被拒回执（US-218 阶段 B/C，T042/T052）', () => {
   let userA: { client: SupabaseClient; userId: string };
   let userB: { client: SupabaseClient; userId: string };
-  let rxdb: RxDB;
-  let remoteAdapter: RxDBAdapterSupabase;
-  let localAdapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let remoteAdapter: AiaoRxAdapterSupabase;
+  let localAdapter: AiaoRxAdapterWaSqlite;
   const mergeDurations: number[] = [];
   // 「部分被拒推送」场景的夹具行，三个 describe 块共享同一层外部作用域变量，避免跨块传参。
   let rowA1: { id: UUID; title: string };
@@ -173,7 +173,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
     userA = await signUpRandomUser();
     userB = await signUpRandomUser();
 
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `push-receipts-b-${Date.now()}`,
       context: { userId: userB.userId },
       entities: [RlsTodo, UniqueProbe],
@@ -183,17 +183,18 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
         type: SyncType.Full
       }
     });
-    rxdb.adapter(
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: userB.client }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
+    rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: userB.client }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
 
-    await rxdb.connect('wa-sqlite');
-    remoteAdapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
-    localAdapter = (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite;
+    await rx.connect('wa-sqlite');
+    remoteAdapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
+    localAdapter = (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite;
 
     // 只计 mergeChanges 这一次 RPC 往返（SC-009），排除本地 SQLite 的读写
     const mergeChanges = remoteAdapter.mergeChanges.bind(remoteAdapter);
@@ -214,7 +215,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
     } catch (error) {
       console.warn('rls_todos 清理失败（不影响断言结果）:', error);
     }
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   describe('部分被拒推送（AC#8、9、10）', () => {
@@ -227,11 +228,11 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
       rowB1 = new RlsTodo();
       rowB1.title = 'B-own-row';
       await rowB1.save();
-      const pushBSetup = await rxdb.syncManager.pushRepository('public', 'RlsTodo');
+      const pushBSetup = await rx.syncManager.pushRepository('public', 'RlsTodo');
       expect(pushBSetup.failed).toBe(0);
 
       // B 拉取，把 A 的两行同步到本地
-      const pullB = await rxdb.syncManager.pullRepository('public', 'RlsTodo');
+      const pullB = await rx.syncManager.pullRepository('public', 'RlsTodo');
       expect(pullB.applied).toBeGreaterThanOrEqual(2);
 
       const localRowA1 = await firstValueFrom(RlsTodo.get(rowA1.id));
@@ -255,7 +256,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
 
     it('推送：B 自己的修改 applied 并拿到远端 id（AC#8）', async () => {
       mergeDurations.length = 0;
-      const result = await rxdb.syncManager.pushRepository('public', 'RlsTodo');
+      const result = await rx.syncManager.pushRepository('public', 'RlsTodo');
       const duration = mergeDurations.at(-1);
       console.info(`[US-218 SC-009] 混合批（1 applied + 2 组被拒）mergeChanges 耗时 ${duration?.toFixed(1)} ms`);
       expect(duration).toBeDefined();
@@ -288,7 +289,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
 
     it('再推一轮，被拒变更不再被重发（AC#9）', async () => {
       mergeDurations.length = 0;
-      const result = await rxdb.syncManager.pushRepository('public', 'RlsTodo');
+      const result = await rx.syncManager.pushRepository('public', 'RlsTodo');
 
       // 被拒变更已有 rejectedAt、水位线也越过了它们，本轮查不到待推变更，不再调 mergeChanges
       expect(result.originalCount).toBe(0);
@@ -308,7 +309,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
   describe('同批重试幂等（AC#15，直接调 adapter.mergeChanges，不经推送仓库）', () => {
     it('对同一批源变更调两次 mergeChanges，远端 id 相同', async () => {
       const entityId = crypto.randomUUID();
-      const change: IRxDBChange = {
+      const change: IAiaoRxChange = {
         id: 1,
         namespace: 'public',
         entity: 'RlsTodo',
@@ -342,7 +343,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
       // 「其它码不捕获」原样向上抛（contracts/rxdb-mutations-receipts.md §5-6）。
       const slug = `ac13-${crypto.randomUUID()}`;
       const seedId = crypto.randomUUID();
-      const seedChange: IRxDBChange = {
+      const seedChange: IAiaoRxChange = {
         id: 1,
         namespace: 'public',
         entity: 'UniqueProbe',
@@ -359,7 +360,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('推送提交：真实 RLS 被�
       expect(seedResult.results[0]).toMatchObject({ status: 'applied' });
 
       const duplicateId = crypto.randomUUID();
-      const duplicateChange: IRxDBChange = {
+      const duplicateChange: IAiaoRxChange = {
         id: 1,
         namespace: 'public',
         entity: 'UniqueProbe',

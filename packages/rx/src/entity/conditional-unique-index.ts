@@ -15,7 +15,7 @@
  * PG `23505` / SQLite `UNIQUE constraint failed`）。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { quoteSqlIdentifier } from '../system/sql-literal.js';
 import { compileCheckRuleGroup } from './check-constraint.js';
 import { storageConstraintName } from './constraint-name.js';
@@ -49,7 +49,7 @@ const resolveIndexColumn = (metadata: EntityMetadata, field: string, subject: st
   if (property) return property.columnName;
   const foreignKeyIndex = metadata.foreignKeyNames.indexOf(field);
   if (foreignKeyIndex >= 0) return metadata.foreignKeyColumnNames[foreignKeyIndex];
-  throw new RxDBError(`${subject} 的列引用了不存在的字段：'${field}'`);
+  throw new AiaoRxError(`${subject} 的列引用了不存在的字段：'${field}'`);
 };
 
 /**
@@ -58,7 +58,7 @@ const resolveIndexColumn = (metadata: EntityMetadata, field: string, subject: st
  * @param metadata - `transitionMetadata()` 产出的实体元数据
  * @param index - 声明了 `where` 的索引
  * @returns 确定性索引名、物理列与 where 谓词
- * @throws {@link RxDBError} 没有 `unique`、列不存在、where 不在单行白名单内、
+ * @throws {@link AiaoRxError} 没有 `unique`、列不存在、where 不在单行白名单内、
  *   索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）
  */
 export const compileConditionalUniqueIndex = (
@@ -67,7 +67,7 @@ export const compileConditionalUniqueIndex = (
 ): CompiledConditionalUniqueIndex => {
   const subject = `条件唯一索引 ${index.name}`;
   if (index.unique !== true) {
-    throw new RxDBError(`${subject} 声明了 where 却没有 unique：where 只用于条件唯一约束，非唯一索引不接受`);
+    throw new AiaoRxError(`${subject} 声明了 where 却没有 unique：where 只用于条件唯一约束，非唯一索引不接受`);
   }
   const fields = index.properties?.length ? index.properties : [index.name];
   const columns = fields.map(field => resolveIndexColumn(metadata, field, subject));

@@ -1,8 +1,8 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { create_tables_sql } from '../../table/create_tables_sql.js';
 
 /** 仅用于测试 enum CHECK 约束的最小实体 */
@@ -17,11 +17,11 @@ import { create_tables_sql } from '../../table/create_tables_sql.js';
 })
 class EnumOnly extends EntityBase {}
 describe('create_tables_sql', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `create-tables-test-${Date.now()}`,
       context: { userId: 'test-user' },
       entities: [...ENTITIES, Todo],
@@ -31,17 +31,17 @@ describe('create_tables_sql', () => {
       }
     });
 
-    rxdb.adapter('pglite', async db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', async db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
@@ -71,15 +71,15 @@ describe('create_tables_sql', () => {
     });
 
     it('应该为 log=false 的实体跳过触发器', async () => {
-      // RxDBChange 和 RxDBBranch 是系统表，log=false
-      const allEntities = adapter.rxdb.config.entities;
+      // AiaoRxChange 和 AiaoRxBranch 是系统表，log=false
+      const allEntities = adapter.rx.config.entities;
       const sql = await create_tables_sql(adapter, WorktreeTableSet.MAIN, allEntities);
 
       // 应该包含所有表
       expect(sql).toContain('"shop"."user"');
       expect(sql).toContain('"rxdb"."rxdb_change"');
 
-      // RxDBChange 不应该有触发器
+      // AiaoRxChange 不应该有触发器
       expect(sql).not.toContain('rxdb_change_change_trigger');
     });
   });
@@ -149,7 +149,7 @@ describe('create_tables_sql', () => {
       // 应该包含表和触发器，但不包含用户数据的 INSERT
       expect(sql).toContain('CREATE TABLE');
       expect(sql).toContain('CREATE OR REPLACE FUNCTION');
-      // 触发器中会有 INSERT INTO RxDBChange,但不应该有 Todo 表的数据插入
+      // 触发器中会有 INSERT INTO AiaoRxChange,但不应该有 Todo 表的数据插入
       expect(sql).not.toMatch(/INSERT INTO "public"\."todos"/);
     });
 
@@ -159,7 +159,7 @@ describe('create_tables_sql', () => {
       // 应该包含表和触发器，但不包含用户数据的 INSERT
       expect(sql).toContain('CREATE TABLE');
       expect(sql).toContain('CREATE OR REPLACE FUNCTION');
-      // 触发器中会有 INSERT INTO RxDBChange,但不应该有 Todo 表的数据插入
+      // 触发器中会有 INSERT INTO AiaoRxChange,但不应该有 Todo 表的数据插入
       expect(sql).not.toMatch(/INSERT INTO "public"\."todos"/);
     });
   });

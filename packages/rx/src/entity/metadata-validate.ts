@@ -455,7 +455,7 @@ const validateRelation = (collector: ViolationCollector, relation: EntityRelatio
  * 判定 QueryCache 生效时库级 `sync` 上缺了哪一侧的适配器。
  *
  * @remarks
- * `RxDB.init()` 只从 `rxdb.config.sync` 取适配器名喂给 `#local_adapter_sub` / `#remote_adapter_sub`，
+ * `AiaoRx.init()` 只从 `rx.config.sync` 取适配器名喂给 `#local_adapter_sub` / `#remote_adapter_sub`，
  * 实体装饰器上的 `sync.remote.adapter` 一个字都不读。缺哪一侧，对应的 `xxxAdapter$` 就停在初值 `''`
  * 被 `filter(Boolean)` 吞掉，而 `Repository` 组主仓储流用的是 `combineLatest` —— 一条输入流不发射，
  * 整条流就不发射：`find()` 既不产出结果也不报错，页面停在加载态。
@@ -504,7 +504,7 @@ const validateSyncStrategy = (
       'sync',
       'missingQueryCacheAdapter',
       `SyncType.QueryCache 生效，但库级 sync 未注册 ${sides} 适配器。` +
-        `RxDB.init() 只读 rxdb.config.sync 来注册适配器，实体级 sync 上的 adapter 名不参与注册；` +
+        `AiaoRx.init() 只读 rx.config.sync 来注册适配器，实体级 sync 上的 adapter 名不参与注册；` +
         `缺这一侧时 ${streams} 一次都不发射，该实体的查询会永远挂起——不产出、不报错、也不超时。` +
         `请在库级 sync 上补齐 ${sides}。`
     );
@@ -588,7 +588,7 @@ export type PermissionRuleRestrictionLookup = (repository: string) => string | u
  * 传实例的 `rx.config` 即可；`access` 缺省表示实例没给库级作用域键。
  */
 export interface EntityMetadataValidationInstance {
-  /** 实例的 `RxDBOptions.access` */
+  /** 实例的 `AiaoRxOptions.access` */
   readonly access?: { readonly scope: string } | undefined;
 }
 
@@ -614,7 +614,7 @@ const ruleShapeIssue = (rule: Record<string, unknown>): string | null => {
  *
  * @remarks
  * 前像要在本地主适配器的事务里读：remote-only 的写直接打远端，QueryCache 的写逐条 remote-then-local，
- * 两者都没有那个事务。生效配置未知（只校验装饰器声明）时不判主端，留给 `RxDB.init()` 按生效配置再判。
+ * 两者都没有那个事务。生效配置未知（只校验装饰器声明）时不判主端，留给 `AiaoRx.init()` 按生效配置再判。
  */
 const ruleTargetIssue = ({ metadata, sync, isPermissionRuleUnsupported }: PermissionRuleContext): string | null => {
   if (metadata.access === undefined) return '规则形式要求实体声明 access.scope：没有作用域就无从按行判定';
@@ -762,7 +762,7 @@ const databaseScopeIssue = (instance: EntityMetadataValidationInstance | undefin
   if (typeof scope === 'string' && scope.length > 0) return null;
   return (
     `实体取库级作用域（scope: '${DATABASE_SCOPE}'），实例却没给作用域键：` +
-    `打开库时在 RxDBOptions.access.scope 里给出，如 'team:<teamId>'`
+    `打开库时在 AiaoRxOptions.access.scope 里给出，如 'team:<teamId>'`
   );
 };
 
@@ -993,8 +993,8 @@ const validateAdvancedIndexes = (collector: ViolationCollector, metadata: Entity
  * 一律转成违规条目而不是运行时崩溃。跨实体聚合与抛错由 `EntityManager.init()` 负责。
  *
  * @param metadata - `transitionMetadata()` 产出的实体元数据
- * @param databaseSync - 数据库级 `rxdb.config.sync`；实体没写 `sync` 时由它生效。
- *   也可以传实例的解析器 `rxdb.entitySync`，此时连同实例覆盖一起按生效配置校验。
+ * @param databaseSync - 数据库级 `rx.config.sync`；实体没写 `sync` 时由它生效。
+ *   也可以传实例的解析器 `rx.entitySync`，此时连同实例覆盖一起按生效配置校验。
  *   省略即只看实体自己的声明
  * @param isSyncTypeUnsupported - 仓储级同步策略限制查询，见 {@link SyncTypeRestrictionLookup}。
  *   省略即核心不认识任何仓储限制
@@ -1007,7 +1007,7 @@ const validateAdvancedIndexes = (collector: ViolationCollector, metadata: Entity
  * @example
  * ```typescript
  * const errors = validateEntityMetadata(getEntityMetadata(User));
- * if (errors.length > 0) throw new RxDBError(errors.map(e => e.message).join('\n'));
+ * if (errors.length > 0) throw new AiaoRxError(errors.map(e => e.message).join('\n'));
  * ```
  */
 export function validateEntityMetadata(
@@ -1052,7 +1052,7 @@ export function formatMetadataViolations(errors: readonly EntityMetadataValidati
  * 跨实体聚合校验，并把全部违规排序后一次性返回。
  *
  * @param metadataList - 待校验的实体元数据集合
- * @param databaseSync - 数据库级 `rxdb.config.sync`，或实例解析器 `rxdb.entitySync`（含实例覆盖）
+ * @param databaseSync - 数据库级 `rx.config.sync`，或实例解析器 `rx.entitySync`（含实例覆盖）
  * @param isSyncTypeUnsupported - 仓储级同步策略限制查询，见 {@link SyncTypeRestrictionLookup}
  * @param isPermissionRuleUnsupported - 仓储级规则形式限制查询，见 {@link PermissionRuleRestrictionLookup}
  * @param instance - 实例配置里与校验相关的部分，见 {@link validateEntityMetadata}

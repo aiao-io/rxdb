@@ -1,10 +1,10 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   type EntityType,
   type IRepository,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   type TransactionExecutor,
   WorktreeTableSet
 } from '@aiao/rx';
@@ -62,7 +62,7 @@ const matches = (row: Record<string, unknown>, rule: FindRule): boolean => {
   const expected = rule.value ?? null;
   if (rule.operator === '=') return actual === expected;
   if (rule.operator === '!=') return actual !== expected;
-  throw new RxDBError(`假仓储没实现 operator "${rule.operator}"`);
+  throw new AiaoRxError(`假仓储没实现 operator "${rule.operator}"`);
 };
 
 const select = <T extends Record<string, unknown>>(rows: T[], query: FindQuery): T[] => {
@@ -101,10 +101,10 @@ class FakeLocalDatabase {
   onBarrier: (() => Promise<unknown>) | undefined = undefined;
 
   /**
-   * 交给 `rxdb.localAdapter$` 的那一份。
+   * 交给 `rx.localAdapter$` 的那一份。
    *
    * 除了 `transaction` / `removeMany`，还得答得出 `getRepository` —— US-025 阶段 C 之后
-   * `getCurrentBranch` 是核心函数，经 `rxdb.localAdapter$` 自己解析系统表仓库，
+   * `getCurrentBranch` 是核心函数，经 `rx.localAdapter$` 自己解析系统表仓库，
    * 不再从 `VersionManager.getLocalRepositories()` 拿。交出的仍是**走队列**的那一份
    * （`direct = false`），冷路径的写照旧只能发生在事务内。
    */
@@ -115,19 +115,19 @@ class FakeLocalDatabase {
       transaction: fun => this.transaction(fun),
       removeMany: rows => this.removeMany(rows),
       getRepository: (EntityType: EntityType) => {
-        if ((EntityType as unknown) === RxDBBranch) return this.branchRepository();
-        if ((EntityType as unknown) === RxDBChange) return this.changeRepository();
-        throw new RxDBError(`假适配器没有 ${String(EntityType)} 的仓库`);
+        if ((EntityType as unknown) === AiaoRxBranch) return this.branchRepository();
+        if ((EntityType as unknown) === AiaoRxChange) return this.changeRepository();
+        throw new AiaoRxError(`假适配器没有 ${String(EntityType)} 的仓库`);
       }
     };
   }
 
   /** `getLocalRepositories()` 交出去的那一份：绑在适配器上，走队列。 */
-  branchRepository(): IRepository<typeof RxDBBranch> {
+  branchRepository(): IRepository<typeof AiaoRxBranch> {
     return this.#branchRepository(false);
   }
 
-  changeRepository(): IRepository<typeof RxDBChange> {
+  changeRepository(): IRepository<typeof AiaoRxChange> {
     return this.#changeRepository(false);
   }
 
@@ -163,9 +163,9 @@ class FakeLocalDatabase {
       id: 'fake-executor',
       state: 'active' as const,
       getRepository: (EntityType: EntityType) => {
-        if ((EntityType as unknown) === RxDBBranch) return this.#branchRepository(true);
-        if ((EntityType as unknown) === RxDBChange) return this.#changeRepository(true);
-        throw new RxDBError(`假 executor 没有 ${String(EntityType)} 的仓库`);
+        if ((EntityType as unknown) === AiaoRxBranch) return this.#branchRepository(true);
+        if ((EntityType as unknown) === AiaoRxChange) return this.#changeRepository(true);
+        throw new AiaoRxError(`假 executor 没有 ${String(EntityType)} 的仓库`);
       },
       removeMany: (rows: unknown[]) => Promise.resolve(this.#delete(rows)),
       saveMany: (rows: unknown[]) => Promise.resolve(rows),
@@ -177,7 +177,7 @@ class FakeLocalDatabase {
     return executor as unknown as TransactionExecutor;
   }
 
-  #branchRepository(direct: boolean): IRepository<typeof RxDBBranch> {
+  #branchRepository(direct: boolean): IRepository<typeof AiaoRxBranch> {
     const repository = {
       find: (query: FindQuery) =>
         this.#run(direct, 'branch.find', () => {
@@ -193,27 +193,27 @@ class FakeLocalDatabase {
         this.#run(direct, 'branch.update', () => Object.assign(row, patch)),
       remove: (row: BranchRow) => this.#run(direct, 'branch.remove', () => this.#delete([row])[0])
     };
-    return repository as unknown as IRepository<typeof RxDBBranch>;
+    return repository as unknown as IRepository<typeof AiaoRxBranch>;
   }
 
-  #changeRepository(direct: boolean): IRepository<typeof RxDBChange> {
+  #changeRepository(direct: boolean): IRepository<typeof AiaoRxChange> {
     const repository = {
       find: (query: FindQuery) =>
         this.#run(direct, 'change.find', () => select(this.changes as unknown as Record<string, unknown>[], query))
     };
-    return repository as unknown as IRepository<typeof RxDBChange>;
+    return repository as unknown as IRepository<typeof AiaoRxChange>;
   }
 
   #insertBranch(row: BranchRow): BranchRow {
     // 主键约束是真的：RXD-037 里第二次 create 撞的就是它。
     if (this.branches.some(existed => existed.id === row.id)) {
-      throw new RxDBError(`duplicate branch id '${row.id}'`);
+      throw new AiaoRxError(`duplicate branch id '${row.id}'`);
     }
     // 自引用外键也是真的：`rxdb_branch.parentId → rxdb_branch.id`。
     // RXD-035 的子分支先于父分支落库，撞的正是这一条。
     const parentId = row.parentId ?? null;
     if (parentId !== null && !this.branches.some(existed => existed.id === parentId)) {
-      throw new RxDBError(`foreign key violation: branch '${row.id}' references missing parent '${parentId}'`);
+      throw new AiaoRxError(`foreign key violation: branch '${row.id}' references missing parent '${parentId}'`);
     }
     this.branches.push(row);
     return row;
@@ -235,7 +235,7 @@ class FakeLocalDatabase {
 
   async #queued<T>(label: string, task: () => T | Promise<T>): Promise<T> {
     if (this.tripwire && this.#inTransaction) {
-      throw new RxDBError(`死锁绊线：事务体内经队列调用了 ${label}（并发度 1，会排在自己这个事务后面）`);
+      throw new AiaoRxError(`死锁绊线：事务体内经队列调用了 ${label}（并发度 1，会排在自己这个事务后面）`);
     }
     // 重入保护：barrier 自己发出的入队不能再次触发 barrier，否则就是等自己。
     if (this.#barrierArmed && !this.#barrierRunning && this.onBarrier !== undefined) {
@@ -277,7 +277,7 @@ class FakeLocalDatabase {
 }
 
 const createVersionManager = (db: FakeLocalDatabase): VersionManager => {
-  const rxdb = {
+  const rx = {
     config: { entities: [], sync: {} },
     connected$: NEVER,
     // 没换挂过的实例挂的是主表集（US-314 B1.4）
@@ -308,8 +308,8 @@ const createVersionManager = (db: FakeLocalDatabase): VersionManager => {
         return entity;
       }
     }
-  } as unknown as RxDB;
-  const version = new VersionManager(rxdb);
+  } as unknown as AiaoRx;
+  const version = new VersionManager(rx);
   version.getLocalRepositories = () =>
     Promise.resolve({
       branchRepository: db.branchRepository(),

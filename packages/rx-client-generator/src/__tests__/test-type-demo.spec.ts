@@ -2,17 +2,17 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import analyze_file from '../cli/analyze-file.js';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-describe('RxDBClientGenerator', () => {
+describe('AiaoRxClientGenerator', () => {
   it('TypeDemo', { timeout: 120000 }, () => {
     const file = join(__dirname, '../../../..', 'packages/rx-test/entities/TypeDemo.ts');
 
     const result = analyze_file(file);
     const { metadataOptions, extendMetadataOptions } = result[0];
-    const generator = new RxDBClientGenerator({
+    const generator = new AiaoRxClientGenerator({
       relationQueryDeep: 10
     });
     generator.addEntity(metadataOptions, extendMetadataOptions);
@@ -442,9 +442,9 @@ describe('RxDBClientGenerator', () => {
        */
       declare module "@aiao/rx" {
         /**
-         * RxDB
+         * AiaoRx
          */
-        interface RxDB {
+        interface AiaoRx {
           /**
            * TypeDemo
            */

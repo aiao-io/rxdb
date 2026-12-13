@@ -9,16 +9,16 @@
  * `prune()` 本身的判据由一致性套件在真后端上验，这里只验「什么时候回收、什么时候连登记表都不读」。
  */
 
-import { RxDB, RxDBBranch, SyncType, type EntityType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, SyncType, type EntityType } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { holdWorktreeLock, worktreeLockName } from '../../checkout/worktree-locks.js';
 import { WorktreeManager } from '../../checkout/worktree-manager.js';
 import { Worktree } from '../../checkout/worktree.entity.js';
 import { CommitCapabilityState } from '../../commit/commit-capability-state.entity.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createCapabilityStateRow, createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseSequence = 0;
 
 afterEach(async () => {
@@ -55,7 +55,7 @@ interface SceneOptions {
   /** 既有库（走 `bootstrapExisting()`）；新库不调它 */
   readonly existing?: boolean;
   /** 连接前先建好实例，给调用方拿 `config.dbName` 去拿锁 */
-  readonly beforeConnect?: (database: RxDB) => Promise<void>;
+  readonly beforeConnect?: (database: AiaoRx) => Promise<void>;
   /** 再配一个远端适配器并连上：只断本地时还有别的适配器连着，插件不随之重装 */
   readonly withRemote?: boolean;
   /** 分支表里的行；不给就只有一行 active 的 `main` */
@@ -63,7 +63,7 @@ interface SceneOptions {
 }
 
 interface Scene {
-  readonly database: RxDB;
+  readonly database: AiaoRx;
   readonly adapter: MockLocalAdapter;
   /** 登记表仓库的 `find`：判定读没读登记表看它 */
   readonly registryFind: ReturnType<typeof vi.fn>;
@@ -71,7 +71,7 @@ interface Scene {
 
 const connectScene = async (options: SceneOptions): Promise<Scene> => {
   databaseSequence += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rx-plugin-working-tree-startup-prune-${databaseSequence}`,
     entities: [],
     sync:
@@ -84,7 +84,7 @@ const connectScene = async (options: SceneOptions): Promise<Scene> => {
   const registryFind = vi.fn(async () => options.registry);
   const rows = new Map<EntityType, readonly object[]>([
     [CommitCapabilityState, [{ ...createCapabilityStateRow(), enabled: options.enabled }]],
-    [RxDBBranch, options.branches ?? [{ id: 'main', activated: true }]]
+    [AiaoRxBranch, options.branches ?? [{ id: 'main', activated: true }]]
   ]);
   const defaultGetRepository = adapter.getRepository.getMockImplementation();
   adapter.getRepository.mockImplementation(EntityType => {
@@ -96,7 +96,7 @@ const connectScene = async (options: SceneOptions): Promise<Scene> => {
     return {
       // 分支表按等值条件筛：active 分支的基数校验与持有键的读法查的是同一张表、不同的条件
       find: vi.fn(async (query?: { where?: { rules?: readonly { field: string; value: unknown }[] } }) =>
-        EntityType === RxDBBranch ?
+        EntityType === AiaoRxBranch ?
           stubbed.filter(row =>
             (query?.where?.rules ?? []).every(rule => (row as Record<string, unknown>)[rule.field] === rule.value)
           )
@@ -110,7 +110,7 @@ const connectScene = async (options: SceneOptions): Promise<Scene> => {
   });
   database.adapter('local', () => adapter);
   database.use(
-    rxDBPluginWorkingTree,
+    aiaoRxPluginWorkingTree,
     options.worktrees ? { worktrees: { adapter: db => createMockAdapter(db) as never } } : undefined
   );
   databases.add(database);

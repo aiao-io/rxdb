@@ -1,4 +1,4 @@
-import { type RemoteChange, type RuleGroup, type RxDBAdapterRemoteBase } from '@aiao/rx';
+import { type AiaoRxAdapterRemoteBase, type RemoteChange, type RuleGroup } from '@aiao/rx';
 /**
  * 一个仓库跨祖先分支拉取变更所需的全部参数。
  */
@@ -43,7 +43,7 @@ export interface AncestorPullRequest {
  * 单分支（在 main 上）时只发一次请求，与逐祖先的写法结果一致，不额外分支判断。
  */
 export async function pullAncestorBranchChanges(
-  remoteAdapter: RxDBAdapterRemoteBase,
+  remoteAdapter: AiaoRxAdapterRemoteBase,
   request: AncestorPullRequest,
   branchIds: readonly string[]
 ): Promise<RemoteChange[]> {

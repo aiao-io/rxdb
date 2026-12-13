@@ -1,4 +1,4 @@
-import { RX_ANONYMOUS_SUBJECT, RxDB } from '@aiao/rx';
+import { AiaoRx, RX_ANONYMOUS_SUBJECT } from '@aiao/rx';
 import type { SupabaseSessionSnapshot } from '@aiao/rx-adapter-supabase/session';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
@@ -21,7 +21,7 @@ function setup() {
     supabase: { identityChange$ },
     databaseName: 'dev-rx-supabase-visitor'
   });
-  TestBed.configureTestingModule({ providers: [{ provide: RxDB, useValue: {} }] });
+  TestBed.configureTestingModule({ providers: [{ provide: AiaoRx, useValue: {} }] });
   /** 会话层确认出浏览器里的会话换成了另一个身份（本标签页或别的标签页登录、退出） */
   const identityBecomes = (subject: string) =>
     identityChange$.next({

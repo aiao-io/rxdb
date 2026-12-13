@@ -13,7 +13,7 @@
  * @module tauri-host-transport
  */
 
-import { RxDBAdapterDesktopError, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError, type DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { decodeDesktopJsonPayload, encodeDesktopJsonPayload } from './desktop-json-codec.js';
 
 /**
@@ -106,7 +106,7 @@ export interface TauriHostTransportOptions {
  * 因为落定时会重新检查集合是否已空。
  *
  * @param options - 注入的 Tauri API 与错误回调
- * @returns 可直接交给 `RxDBAdapterTauri` 或 `DesktopSqliteClient.connect` 的传输层
+ * @returns 可直接交给 `AiaoRxAdapterTauri` 或 `DesktopSqliteClient.connect` 的传输层
  */
 export function createTauriHostTransport(options: TauriHostTransportOptions): DesktopHostTransport {
   const listeners = new Set<(message: unknown) => void>();
@@ -236,10 +236,10 @@ export function createTauriHostTransport(options: TauriHostTransportOptions): De
  * @param reason - `invoke` 的 reject 原因
  * @returns 带稳定错误码、并以 `cause` 原样保留 `reason` 的错误
  */
-function asDesktopError(reason: unknown): RxDBAdapterDesktopError {
+function asDesktopError(reason: unknown): AiaoRxAdapterDesktopError {
   const detail = reason instanceof Error ? reason.message : String(reason);
   const code = detail.startsWith(TAURI_DESKTOP_HOST_PANIC_PREFIX) ? 'host_internal_error' : 'host_unavailable';
-  return new RxDBAdapterDesktopError(code, `tauri command ${TAURI_DESKTOP_REQUEST_COMMAND} failed: ${detail}`, {
+  return new AiaoRxAdapterDesktopError(code, `tauri command ${TAURI_DESKTOP_REQUEST_COMMAND} failed: ${detail}`, {
     cause: reason
   });
 }

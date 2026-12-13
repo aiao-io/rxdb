@@ -41,11 +41,11 @@ import type {
   WriteEntrance
 } from '@aiao/rx';
 import {
+  AiaoRxChange,
+  AiaoRxError,
   getSystemEntityIdentities,
   getSystemEntityNames,
-  parseRxDBChangeKey,
-  RxDBChange,
-  RxDBError,
+  parseAiaoRxChangeKey,
   takeDeclaredWrite,
   uuid,
   type ResolvedTrustedWrite
@@ -97,7 +97,7 @@ export interface WorkingTreeCaptureRuntimeOptions {
    */
   readonly systemEntityNames: ReadonlySet<string>;
 
-  /** 系统实体的身份集合（`namespace:name`，形如 `rxdb:RxDBBranch`）；命名空间已知时用它 */
+  /** 系统实体的身份集合（`namespace:name`，形如 `rxdb:AiaoRxBranch`）；命名空间已知时用它 */
   readonly systemEntityIdentities: ReadonlySet<string>;
 
   /** 单元 id 生成器；仅测试需要注入确定值 */
@@ -106,7 +106,7 @@ export interface WorkingTreeCaptureRuntimeOptions {
 
 /** `rxdb_change` 的一行里捕获真正需要的那几列。 */
 type ChangeRow = Pick<
-  RxDBChange,
+  AiaoRxChange,
   'id' | 'type' | 'transactionId' | 'namespace' | 'entity' | 'entityId' | 'patch' | 'inversePatch' | 'branchId'
 >;
 
@@ -128,7 +128,7 @@ const ACTION_TYPES = [
 const executorHostOf = (executor: TransactionExecutor): WorkingTreeWriteHost => {
   const host = (executor as { adapter?: WorkingTreeWriteHost }).adapter;
   if (!host) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `事务 executor ${executor.id} 没有暴露 adapter 门面：工作树捕获无法把业务写送进本事务。` +
         '适配器的 TransactionExecutor 实现必须提供 `adapter` 取值器（见 SqliteTransactionExecutor / PGliteTransactionExecutor）。'
     );
@@ -138,7 +138,7 @@ const executorHostOf = (executor: TransactionExecutor): WorkingTreeWriteHost => 
 
 /** `rxdb_change` 当前的最大 id；空表时为 0，于是「大于水位线」对第一条也成立。 */
 const readChangeWatermark = async (executor: TransactionExecutor): Promise<number> => {
-  const rows = await executor.getRepository(RxDBChange).find({
+  const rows = await executor.getRepository(AiaoRxChange).find({
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'id', sort: 'desc' }],
     limit: 1
@@ -148,7 +148,7 @@ const readChangeWatermark = async (executor: TransactionExecutor): Promise<numbe
 
 /** 水位线之后新增的变更行，按 id 升序——捕获顺序必须与写入顺序一致，折叠才会得到同一个终态。 */
 const readChangesAfter = async (executor: TransactionExecutor, watermark: number): Promise<ChangeRow[]> =>
-  executor.getRepository(RxDBChange).find({
+  executor.getRepository(AiaoRxChange).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '>', value: watermark }] },
     orderBy: [{ field: 'id', sort: 'asc' }]
   });
@@ -176,19 +176,19 @@ const sourceOfChangeRow = (row: ChangeRow): ChangeCaptureSource => ({
  * `id` 与 `transactionId` 都是 `null`：这批写**可能**根本不产生变更日志行（`disableTriggers`），
  * 于是没有 change id 可引；硬塞一个会让「单元指回哪条变更」这个字段有时真有时假。
  *
- * 键必须走 {@link parseRxDBChangeKey} 拆，**不能** `split(':')`：生产侧的键一律由
- * `getRxDBChangeKey()` 拼（`compact-changes.ts`、`switch-branch-actions.ts`、`merge-branch.ts`），
+ * 键必须走 {@link parseAiaoRxChangeKey} 拆，**不能** `split(':')`：生产侧的键一律由
+ * `getAiaoRxChangeKey()` 拼（`compact-changes.ts`、`switch-branch-actions.ts`、`merge-branch.ts`），
  * 第三段是 `rxid1:<hex>` 这种自带冒号的身份键，按冒号切出来的第三片永远是字面量 `'rxid1'`。
  * 三个适配器（pglite / sqlite-core / supabase）的 switch 结果解析早就是这个口径。
  *
- * 解析交回的 `entityId` 是 `RxDBEntityId`（string | number | bigint），照
+ * 解析交回的 `entityId` 是 `AiaoRxEntityId`（string | number | bigint），照
  * {@link sourceOfChangeRow} 的口径统一成字符串——捕获源的身份在整条链路上只有一种形状。
  */
 const sourcesOfActions = (actions: SwitchVersionActions): ChangeCaptureSource[] => {
   const sources: ChangeCaptureSource[] = [];
   for (const [bucket, type] of ACTION_TYPES) {
     for (const [key, change] of actions[bucket] as Map<string, SwitchVersionChange>) {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(key);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(key);
       sources.push({
         id: null,
         type,
@@ -292,7 +292,7 @@ const CHECKED_BRANCH_TOKENS = new WeakMap<TransactionExecutor, ActiveBranchToken
  * @returns 拆出的实体名与命名空间；没写限定的话命名空间是 `undefined`
  *
  * @remarks
- * 与 `resolveQueryCacheTarget`（`@aiao/rx-adapter-pglite`）、`RxDBAdapterSupabase` 的
+ * 与 `resolveQueryCacheTarget`（`@aiao/rx-adapter-pglite`）、`AiaoRxAdapterSupabase` 的
  * `resolveEntityScope` 同口径——包括 `separatorIndex > 0` 这个细节：以冒号开头的名字整体
  * 当裸名，那样才不会拆出一个空命名空间去跟 `'public'` 比对。
  *
@@ -309,7 +309,7 @@ const splitQualifiedEntityName = (entityName: string): { readonly name: string; 
  * 捕获运行时
  *
  * @remarks
- * 一个数据库一个实例，由 `RxDB.connect()`（能力位已开）或 `workingTree.enable()`（刚翻开）
+ * 一个数据库一个实例，由 `AiaoRx.connect()`（能力位已开）或 `workingTree.enable()`（刚翻开）
  * 装到本地适配器上。没启用提交能力的库上这个类一次都不会被构造。
  */
 export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
@@ -421,7 +421,7 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
     host: WorkingTreeWriteHost,
     next: MergeChangesNext,
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers?: boolean
   ): Promise<number | void> {
     return host.runInTransaction(
@@ -500,10 +500,10 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
    * 先判系统表就是评审 #5 那个洞：接入方把实体取名 `Commit`（epic-006 恰好有一张 `rxdb:Commit`）
    * 之后，那张业务表的写会被整批判成 `system` 而静默绕过捕获——改动不进提交，且没有报错形态。
    *
-   * 系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rxdb:RxDBBranch`），没有才比裸名。
+   * 系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rxdb:AiaoRxBranch`），没有才比裸名。
    * 两者是同一份登记簿算出来的（{@link getSystemEntityNames} / {@link getSystemEntityIdentities}），
-   * 不是两份清单。不再按 `namespace === 'rxdb'` 一刀切：命名空间是接入方可以自己取的，
-   * 恰好叫 `rxdb` 的业务实体没有理由整批退出版本控制。
+   * 不是两份清单。不再按 `namespace === 'rx'` 一刀切：命名空间是接入方可以自己取的，
+   * 恰好叫 `rx` 的业务实体没有理由整批退出版本控制。
    *
    * 与 {@link domain} 同理**不在核心契约上**：核心的 `notifyExternalUpdate()` 从前要自己问一次
    * 归类再把结果送进门禁，现在只交出实体身份、整段判定走 {@link gateExternalNotify}。
@@ -627,7 +627,7 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
       item => item.source.branchId !== undefined && item.source.branchId !== token.branchId
     );
     if (foreign) {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `变更 ${foreign.source.id} 记在分支 ${foreign.source.branchId} 名下，不是本实例的当前分支 ${token.branchId}：` +
           '这次写落到了不属于本实例那套表的表里，不能捕获进当前分支的工作树。'
       );
@@ -666,10 +666,10 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
  * 按一个库的实体登记造出捕获运行时
  *
  * @param entityManager - 捕获时用来实例化工作树单元
- * @param entities - 这个库注册的全部业务实体（`rxdb.config.entities`）
- * @param databaseSync - 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析
+ * @param entities - 这个库注册的全部业务实体（`rx.config.entities`）
+ * @param databaseSync - 实例解析器 `rx.entitySync`（含实例覆盖）；传库级 `rx.config.sync` 时只按「实体优先、否则继承库级」解析
  * @returns 可直接交给 `adapter.setWorkingTreeCaptureHook()` 的运行时
- * @throws RxDBError 某个实体解析不出生效的同步配置时
+ * @throws AiaoRxError 某个实体解析不出生效的同步配置时
  *
  * @remarks
  * 建域整段在 `database-versioned-domain.ts`（同步策略怎么解析、系统表为什么先摘出去，理由都写在那边）：导入远端提交

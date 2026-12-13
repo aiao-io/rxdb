@@ -64,7 +64,7 @@
  *   静默的一格——三张词表是硬编码字面量，核心给 `TrustedWritePrimitive` 或
  *   `InterceptedBulkWrite` 加一项，这个脚本会继续只扫旧的那几个并打印 ✅。现在钉住了。
  *
- * 换成 AST 能多得到的只有「类型层面确认这个接收者真是 RxDBAdapterLocalBase」，而代价是让一条
+ * 换成 AST 能多得到的只有「类型层面确认这个接收者真是 AiaoRxAdapterLocalBase」，而代价是让一条
  * 秒级的门禁依赖一份覆盖全仓的类型化 Program（跨 `packages/` 并没有这么一份，得现搭）——
  * 把 pre-commit 级的检查绑上一次全量 typecheck。收益与代价不成比例，**判定不做**；真要重提，
  * 先给出一处「现有词法判据放过了、AST 能拦住」的实例。判定记录见
@@ -150,7 +150,7 @@ export const LINE_DRIFT_TOLERANCE = 40;
  */
 export const KNOWN_NON_PRIMITIVE_RECEIVERS = Object.freeze({
   versionManager: 'VersionManager 的公开 API，不是适配器写原语；它内部那次 adapter.switchBranch 才是（登记表 #1）',
-  'rxdb.versionManager': '同上，经 AiaoRX 门面拿到的 VersionManager',
+  'rx.versionManager': '同上，经 AiaoRX 门面拿到的 VersionManager',
   remoteAdapter: '远端 mergeChanges 重载；epic-006「受信调用点登记表」明确把它排除在 4 个挂载点之外'
 });
 

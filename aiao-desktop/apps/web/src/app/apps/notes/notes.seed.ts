@@ -1,4 +1,4 @@
-import type { RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, TransactionExecutor } from '@aiao/rx';
 
 import type { DataSeed } from '../../data/seeds';
 import { SEED_NOTES } from './notes-data';
@@ -8,10 +8,10 @@ import { Note } from './notes.entities';
 export const NOTES_SEED: DataSeed = {
   domain: 'notes',
   version: 1,
-  async run(executor: TransactionExecutor, rxdb: RxDB): Promise<void> {
+  async run(executor: TransactionExecutor, rx: AiaoRx): Promise<void> {
     const notes = executor.getRepository(Note);
     for (const seed of SEED_NOTES) {
-      await notes.create(rxdb.entityManager.instantiate(Note, { ...seed, pinned: seed.pinned ?? false }));
+      await notes.create(rx.entityManager.instantiate(Note, { ...seed, pinned: seed.pinned ?? false }));
     }
   }
 };

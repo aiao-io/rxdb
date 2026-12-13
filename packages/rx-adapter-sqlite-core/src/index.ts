@@ -1,7 +1,7 @@
 // 核心类型
-export { getRxDBChangeEventType } from './sqlite-core.interface.js';
+export { getAiaoRxChangeEventType } from './sqlite-core.interface.js';
 export type {
-  IRxDBAdapterDataChange,
+  IAiaoRxAdapterDataChange,
   RowId,
   SQLiteCompatibleType,
   SqliteChangeErrorEvent,
@@ -24,13 +24,13 @@ export type {
 } from './sqlite-backend.interface.js';
 
 // 基础适配器
-export { RxDBAdapterSqliteBase } from './RxDBAdapterSqliteBase.js';
+export { AiaoRxAdapterSqliteBase } from './AiaoRxAdapterSqliteBase.js';
 export type {
   AdapterEncryptionFacade,
   SqliteBaseOptions,
   SqliteClientLike,
   TransactionFun
-} from './RxDBAdapterSqliteBase.js';
+} from './AiaoRxAdapterSqliteBase.js';
 
 // 密钥环存储
 export { SqliteCoreKeyringStorage } from './keyring/sqlite-core-keyring-storage.js';
@@ -49,16 +49,17 @@ export type { CreateSqliteClientOptions } from './create_sqlite_client.js';
 
 // QueryCache 远端行的列契约
 export {
-  RxDBQueryCacheRowContractError,
+  AiaoRxQueryCacheRowContractError,
   assertQueryCacheRowContract,
   requiredQueryCacheColumns
 } from './query-cache-row-contract.js';
 
 // 工具函数
 export {
+  AiaoRxAdapterSqliteError,
   ROWID,
-  RxDBAdapterSqliteError,
   SQLITE_MAX_BIND_VARIABLES,
+  aiaoRxColumnTypeToSqliteType,
   deserializeFromEnvelope,
   getEntityObjectFromResult,
   get_sql_value,
@@ -68,7 +69,6 @@ export {
   normalizeCreateEntity,
   normalizeUpdateEntity,
   quote_sql_identifier,
-  rxDBColumnTypeToSqliteType,
   serializeForEnvelope,
   transformEntityValueSqliteToJs,
   transformEntityValueToSql,
@@ -166,7 +166,7 @@ export {
   update_entity_from_sqlite_result
 } from './transaction_sqlite_result.js';
 
-// RxDB 适配器批量变更
+// AiaoRx 适配器批量变更
 export { rx_adapter_mutations } from './rx_adapter_mutations.js';
 
 // 变更事件处理
@@ -204,7 +204,7 @@ export type { FtsField, FtsTriggerOptions } from './fts5/index.js';
 
 // 共享 oo1 加载工具。
 // oo1 = 上游官方 SQLite WASM 的面向对象 API v1（sqlite3.oo1.DB），
-// 不是 rxdb 自创缩写；走该面的是 sqlite / sqliteai，wa-sqlite 不走这里。
+// 不是 rx 自创缩写；走该面的是 sqlite / sqliteai，wa-sqlite 不走这里。
 export {
   buildOo1InitOptions,
   defaultPrintErr,

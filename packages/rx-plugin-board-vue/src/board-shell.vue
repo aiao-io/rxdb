@@ -27,7 +27,7 @@ const props = defineProps<{
 }>();
 
 const controller = new BoardShellController(props.options);
-// 实例类（RxDB）只能走 shallowRef：深层响应式代理会剥掉 #private
+// 实例类（AiaoRx）只能走 shallowRef：深层响应式代理会剥掉 #private
 const state = shallowRef<BoardShellState>(controller.state);
 const subscription = controller.state$.subscribe(next => {
   state.value = next;
@@ -212,9 +212,9 @@ onBeforeUnmount(() => {
       >
       <!-- 换库即换视图实例：useBoard 只认挂载时的那个实例 -->
       <BoardView
-        v-if="state.rxdb"
-        :key="state.rxdb.config.dbName"
-        :rxdb="state.rxdb"
+        v-if="state.rx"
+        :key="state.rx.config.dbName"
+        :rx="state.rx"
         :on-export-backup="downloadBackup"
       />
     </div>

@@ -5,13 +5,13 @@
  * 这条判定本地就能做，所以走真增量；`count*` 仍只能刷新。
  */
 import {
+  AiaoRxEntityId,
+  AiaoRxEntityLocalRemovedEventData,
   EntityType,
   isStaleEntityRemoveEvent,
   queryNeedRefreshRemove,
   QueryTask,
-  RefreshMatchRules,
-  RxDBEntityId,
-  RxDBEntityLocalRemovedEventData
+  RefreshMatchRules
 } from '@aiao/rx';
 import { TREE_QUERY_TYPES } from '../constants.js';
 import { FindTreeOptions } from '../repository/tree-repository.interface.js';
@@ -20,7 +20,7 @@ import { buildEntityMap, isTreeBaseMember, traverseAncestors } from './query-tre
 /**
  * JS 增量更新查询结果
  */
-const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntityLocalRemovedEventData<T>[]) => {
+const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEntityLocalRemovedEventData<T>[]) => {
   const removed_ids = new Set(data.map(e => e.id));
 
   switch (task.type) {
@@ -31,9 +31,9 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
       // 批级记忆：同一条父链会被所有兄弟节点反复走一遍，逐节点回溯是 O(n·depth)。
       // `detached_map` 记「这个 id 是否已因自身或祖先被删而脱离结果集」，
       // 每条链只算一次，整批摊平成 O(n)。
-      const detached_map = new Map<RxDBEntityId, boolean>();
+      const detached_map = new Map<AiaoRxEntityId, boolean>();
 
-      // 判定不能写成 `ancestor.id && removed_ids.has(...)`：`RxDBEntityId` 允许
+      // 判定不能写成 `ancestor.id && removed_ids.has(...)`：`AiaoRxEntityId` 允许
       // `0` / `0n` / `''`，真值判断会把这些合法主键当成"没有 id"跳过，被删节点
       // 名下的子树就整棵留在结果里。`traverseAncestors` 本身只 yield 已解析到的
       // 父实体（取不到就 break），所以 `ancestor` 恒非空，无需可选链。
@@ -43,7 +43,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
 
         // `chain` 收集「结论未知」的节点：它们都是断点的后代，共享同一个结论，
         // 循环结束后统一回填。
-        const chain: RxDBEntityId[] = [entity.id];
+        const chain: AiaoRxEntityId[] = [entity.id];
         let detached = removed_ids.has(entity.id);
 
         if (!detached) {
@@ -125,7 +125,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: RxDBEntity
  */
 const removesCountedBaseMember = <T extends EntityType>(
   task: QueryTask<T>,
-  events: RxDBEntityLocalRemovedEventData<T>[]
+  events: AiaoRxEntityLocalRemovedEventData<T>[]
 ): boolean => {
   if (task.type !== 'countDescendants' && task.type !== 'countAncestors') return false;
   const { entityId } = task.options as FindTreeOptions<T>;
@@ -140,7 +140,7 @@ const removesCountedBaseMember = <T extends EntityType>(
  */
 export const merge_remove = <T extends EntityType>(
   task: QueryTask<T>,
-  entities: RxDBEntityLocalRemovedEventData<T>[]
+  entities: AiaoRxEntityLocalRemovedEventData<T>[]
 ) => {
   if (!TREE_QUERY_TYPES.has(task.type)) return;
 
@@ -154,7 +154,7 @@ export const merge_remove = <T extends EntityType>(
   // 旧删除事件不能撤掉比它新的缓存实体（例如 undo/redo 用同一 id 重建实体后又被更新，
   // 姗姗来迟的过期 DELETE 才追上）。逐条过滤而非整批回退：DELETE 在 _recalculate 里
   // 按 id 独立处理，不存在跨实体 patch 合并的正确性风险。
-  const freshEntities = entities.filter(event => !isStaleEntityRemoveEvent(task.rxdb, event));
+  const freshEntities = entities.filter(event => !isStaleEntityRemoveEvent(task.rx, event));
   if (freshEntities.length === 0) return;
 
   const refresh_rules: RefreshMatchRules = [];

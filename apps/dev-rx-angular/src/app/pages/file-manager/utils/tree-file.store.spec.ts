@@ -1,4 +1,4 @@
-import { RxDB, SortOrderError, type HistoryScopeAPI } from '@aiao/rx';
+import { AiaoRx, SortOrderError, type HistoryScopeAPI } from '@aiao/rx';
 import { I18n } from '@aiao/rx-i18n';
 import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableFileNode } from '@aiao/rx-test/entities';
@@ -31,7 +31,7 @@ const makeFile = (
 
 const makeStore = (files: SortableFileNode[]) =>
   new TreeFileStore<typeof SortableFileNode>(
-    {} as RxDB,
+    {} as AiaoRx,
     {} as FilePathValidatorService,
     { value: signal(files) },
     SortableFileNode,
@@ -115,7 +115,7 @@ describe('TreeFileStore.treeNodes', () => {
     const arabicName = makeFile('arabic', null, '阿', 'file');
     const latinName = makeFile('latin', null, 'a', 'file');
     const store = new TreeFileStore<typeof SortableFileNode>(
-      {} as RxDB,
+      {} as AiaoRx,
       {} as FilePathValidatorService,
       { value: signal([arabicName, latinName]) },
       SortableFileNode,
@@ -224,7 +224,7 @@ const makeActionStore = (files: SortableFileNode[]) => {
   const history = { undo: vi.fn(), redo: vi.fn() };
   const resource = { value: signal(files) };
   const store = new TreeFileStore<typeof SortableFileNode>(
-    { entityManager } as unknown as RxDB,
+    { entityManager } as unknown as AiaoRx,
     pathValidator as unknown as FilePathValidatorService,
     resource,
     TestFileEntity as unknown as typeof SortableFileNode,
@@ -470,7 +470,7 @@ const makeDragStore = (files: SortableFileNode[]) => {
   const getRepository = vi.fn(() => ({ reorder }));
   const history = { undo: vi.fn(), redo: vi.fn() } as unknown as HistoryScopeAPI;
   const store = new TreeFileDragDropStore<typeof SortableFileNode>(
-    { entityManager: { getRepository } } as unknown as RxDB,
+    { entityManager: { getRepository } } as unknown as AiaoRx,
     {} as FilePathValidatorService,
     new FileDragDropService(),
     { value: signal(files) },
@@ -551,7 +551,7 @@ describe('TreeFileDragDropStore 拖放交给引擎', () => {
     const getRepository = vi.fn(() => ({ reorder }));
     const history = { undo: vi.fn(), redo: vi.fn() } as unknown as HistoryScopeAPI;
     const store = new TreeFileDragDropStore<typeof SortableFileNode>(
-      { entityManager: { getRepository } } as unknown as RxDB,
+      { entityManager: { getRepository } } as unknown as AiaoRx,
       {} as FilePathValidatorService,
       new FileDragDropService(),
       { value: signal(files) },
@@ -679,7 +679,7 @@ describe('TreeFileDragDropStore 拖放交给引擎', () => {
       TestBed.configureTestingModule({
         providers: [
           { provide: PLATFORM_ID, useValue: 'browser' },
-          { provide: RxDB, useValue: {} },
+          { provide: AiaoRx, useValue: {} },
           provideI18n(() => new I18n({ defaultLocale: 'zh-Hans', deviceLocale: 'zh-Hans', catalogs: treeMenuCatalogs }))
         ]
       });

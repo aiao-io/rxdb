@@ -20,18 +20,18 @@ import {
   getEntityMetadata,
   isNetworkError,
   NetworkOfflineError,
+  type AiaoRx,
   type EntityType,
   type QueryCacheLocalAdapter,
   type QueryCacheLocalReader,
   type QueryCacheRemoteAdapter,
-  type RuleGroup,
-  type RxDB
+  type RuleGroup
 } from '@aiao/rx';
 import { QueryCacheEngine } from '@aiao/rx-plugin-querycache';
 import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { SupabaseDataError } from '../errors.js';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
 
 @Entity({ name: 'Cached', namespace: 'public', tableName: 'cached', properties: [] })
 class Cached extends EntityBase {}
@@ -54,7 +54,7 @@ const BUSINESS_FAILURE = {
   statusText: 'Forbidden'
 };
 
-function createRxdb(entities: EntityType[]): RxDB {
+function createAiaoRx(entities: EntityType[]): AiaoRx {
   const metadata = entities.map(entity => getEntityMetadata(entity));
   return {
     context: { userId: 'test-user', clientId: 'local-client' },
@@ -71,7 +71,7 @@ function createRxdb(entities: EntityType[]): RxDB {
     dispatchEvent: vi.fn(),
     // 适配器每次往返都往这儿报结局；本套件只判抛出的错误对象，用桩避免真 monitor 的退避定时器漏进下个用例
     reachability: { report: () => undefined }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
 /** 永远解析到同一个响应的链式 query builder 替身 */
@@ -92,10 +92,10 @@ function alwaysResolves(response: unknown) {
   return proxy;
 }
 
-function createAdapter(response: unknown): RxDBAdapterSupabase {
+function createAdapter(response: unknown): AiaoRxAdapterSupabase {
   const from = vi.fn(() => alwaysResolves(response));
   const client = { from, schema: vi.fn(() => ({ from })) };
-  return new RxDBAdapterSupabase(createRxdb([Cached]), { client: client as never });
+  return new AiaoRxAdapterSupabase(createAiaoRx([Cached]), { client: client as never });
 }
 
 /** 捕获 Observable 抛出的那个对象本身（不是它的 message） */
@@ -186,7 +186,7 @@ describe('RV-002 — fetchMetadata 的发射契约（forkJoin 承重）', () => 
 describe('RV-001 端到端 —— supabase 断网时 offlineFallback 真的命中缓存', () => {
   const cachedRow = { id: 'a', updatedAt: '2026-01-01T00:00:00.000Z' };
 
-  const buildRepository = (adapter: RxDBAdapterSupabase, cached: Array<typeof cachedRow>) => {
+  const buildRepository = (adapter: AiaoRxAdapterSupabase, cached: Array<typeof cachedRow>) => {
     const localAdapter: QueryCacheLocalAdapter = {
       getMetadataByIds: () => of(new Map(cached.map(row => [row.id, row.updatedAt]))),
       upsertMany: () => of(undefined),

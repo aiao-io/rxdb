@@ -1,13 +1,13 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { RxDB } from '../RxDB.js';
+import { AiaoRx } from '../AiaoRx.js';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from './fixtures/rx-lifecycle.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 function createDatabase() {
-  return trackRxDB(
-    new RxDB({
+  return trackAiaoRx(
+    new AiaoRx({
       dbName: `review-lifecycle-${crypto.randomUUID()}`,
       entities: [],
       multiInstance: false,
@@ -16,7 +16,7 @@ function createDatabase() {
   );
 }
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 describe('review 生命周期边界', () => {
   it('只重连一个适配器也应更新持续订阅持有的实例', async () => {

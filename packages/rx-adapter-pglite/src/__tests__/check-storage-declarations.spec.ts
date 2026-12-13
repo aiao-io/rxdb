@@ -5,20 +5,20 @@
  */
 
 import {
+  AiaoRx,
+  AiaoRxConstraintDriftError,
   compileGeneratedColumn,
   Entity,
   EntityBase,
   generatedColumnsOf,
   getEntityMetadata,
   PropertyType,
-  RxDB,
-  RxDBConstraintDriftError,
   SyncType,
   WorktreeTableSet,
   type EntityType
 } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
 @Entity({
@@ -72,30 +72,30 @@ const declaredColumnName = (): string => {
 
 const openDatabase = async (
   entity: EntityType
-): Promise<{ adapter: RxDBAdapterPGlite; dispose: () => Promise<void> }> => {
-  let adapter: RxDBAdapterPGlite | undefined;
-  const rxdb = new RxDB({
+): Promise<{ adapter: AiaoRxAdapterPGlite; dispose: () => Promise<void> }> => {
+  let adapter: AiaoRxAdapterPGlite | undefined;
+  const rx = new AiaoRx({
     dbName: `drift-columns-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     context: { userId: 'userId' },
     entities: [entity],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.adapter('pglite', async database => {
-    adapter = new RxDBAdapterPGlite(database, { store: 'memory' });
+  rx.adapter('pglite', async database => {
+    adapter = new AiaoRxAdapterPGlite(database, { store: 'memory' });
     return adapter;
   });
-  await rxdb.connect('pglite');
+  await rx.connect('pglite');
   if (!adapter) throw new Error('adapter not created');
-  return { adapter, dispose: () => rxdb.disconnectAll().catch(() => undefined) };
+  return { adapter, dispose: () => rx.disconnectAll().catch(() => undefined) };
 };
 
-const driftOf = async (adapter: RxDBAdapterPGlite, entity: EntityType): Promise<RxDBConstraintDriftError> => {
+const driftOf = async (adapter: AiaoRxAdapterPGlite, entity: EntityType): Promise<AiaoRxConstraintDriftError> => {
   const error = await adapter.checkEntityConstraints([entity]).then(
     () => undefined,
     (reason: unknown) => reason
   );
-  expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-  return error as RxDBConstraintDriftError;
+  expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+  return error as AiaoRxConstraintDriftError;
 };
 
 describe('PGlite 生成列漂移：gc_ 前缀列全部纳入比对', () => {

@@ -1,5 +1,5 @@
 /**
- * @fileoverview RxDB 内部使用的 Symbol 与私有谓词
+ * @fileoverview AiaoRx 内部使用的 Symbol 与私有谓词
  *
  * 实体/状态/元数据之间用 `Symbol.for('@aiao/rx/...')` 在**进程内唯一**
  * 的槽位通信。集中放在这里是为了：
@@ -12,13 +12,13 @@
  *    永远拿不到这些 Symbol 的引用，无法误改内部状态。
  */
 
+import { AiaoRxLocalAdapterCapabilityError } from './AiaoRxError.js';
 import { EntityManager } from './entity/entity-manager.js';
-import { RxDBAdapterLocalBase, RxDBAdapterName } from './rx-adapter.js';
-import { RxDBEvent, TRANSACTION_BEGIN, TRANSACTION_COMMIT, TRANSACTION_ROLLBACK } from './rx-events.js';
-import { RxDBOptions } from './rx.interface.js';
-import { RxDBLocalAdapterCapabilityError } from './RxDBError.js';
+import { AiaoRxAdapterLocalBase, AiaoRxAdapterName } from './rx-adapter.js';
+import { AiaoRxEvent, TRANSACTION_BEGIN, TRANSACTION_COMMIT, TRANSACTION_ROLLBACK } from './rx-events.js';
+import { AiaoRxOptions } from './rx.interface.js';
 
-const rxdbSymbol = (name: string) => Symbol.for(`@aiao/rx/${name}`);
+const rxSymbol = (name: string) => Symbol.for(`@aiao/rx/${name}`);
 
 /**
  * 实体代理
@@ -27,7 +27,7 @@ const rxdbSymbol = (name: string) => Symbol.for(`@aiao/rx/${name}`);
  * 装饰器在 `EntityManager.init()` 后调用此工厂，把裸实例包成 Proxy，
  * 拦截 `set` 触发 dirty tracking 与 patch 计算。
  */
-export const PROXY: unique symbol = rxdbSymbol('ɵProxy') as never;
+export const PROXY: unique symbol = rxSymbol('ɵProxy') as never;
 
 /**
  * 实体元数据
@@ -35,7 +35,7 @@ export const PROXY: unique symbol = rxdbSymbol('ɵProxy') as never;
  * 挂在实体**类构造器**上的元数据（{@link EntityMetadata}）。`tryGetEntityMetadata`
  * 沿原型链查找，命中即终止 —— 这就是子类继承父类元数据的实现方式。
  */
-export const METADATA: unique symbol = rxdbSymbol('ɵMetadata') as never;
+export const METADATA: unique symbol = rxSymbol('ɵMetadata') as never;
 
 /**
  * 实体状态
@@ -43,15 +43,15 @@ export const METADATA: unique symbol = rxdbSymbol('ɵMetadata') as never;
  * 挂在实体**实例**上的 {@link EntityStatus} 槽位。dirty tracking、change 合并、
  * 关系缓存、undo/redo 历史都挂在它上面。
  */
-export const STATUS: unique symbol = rxdbSymbol('ɵStatus') as never;
+export const STATUS: unique symbol = rxSymbol('ɵStatus') as never;
 
 /**
  * 实体管理器
  *
  * 挂在实体**类构造器**上的 {@link EntityManager} 反向引用，让装饰器
- * 增强的构造函数里能拿到当前 RxDB 实例（否则装饰器闭包里无法访问单例）。
+ * 增强的构造函数里能拿到当前 AiaoRx 实例（否则装饰器闭包里无法访问单例）。
  */
-export const ENTITY_MANAGER: unique symbol = rxdbSymbol('ɵEntityManager') as never;
+export const ENTITY_MANAGER: unique symbol = rxSymbol('ɵEntityManager') as never;
 
 /**
  * 实体类型
@@ -60,28 +60,28 @@ export const ENTITY_MANAGER: unique symbol = rxdbSymbol('ɵEntityManager') as ne
  * 写一次（`entity-manager.ts` 初始化时）；其它地方都用
  * {@link getEntityMetadata} 取出后再回查类型。
  */
-export const ENTITY_TYPE: unique symbol = rxdbSymbol('ɵEntityType') as never;
+export const ENTITY_TYPE: unique symbol = rxSymbol('ɵEntityType') as never;
 
 /**
  * 是否是本地数据库适配器
  *
  * @param adapterName - 适配器名称
- * @param options - RxDB 配置选项
+ * @param options - AiaoRx 配置选项
  * @returns 如果是本地适配器则返回 true，否则返回 false
  *
  * @remarks
  * 仅按"配置里声明的 `sync.local.adapter`"判定 —— 不去查适配器是否已实例化，
- * 避免在 `RxDB.connect()` 之前误判。当前只有 `RxDB.connect` 一处调用，
+ * 避免在 `AiaoRx.connect()` 之前误判。当前只有 `AiaoRx.connect` 一处调用，
  * 调用前适配器必然已经准备好。
  */
-export const isLocalAdapter = (adapterName: RxDBAdapterName, options: RxDBOptions) =>
+export const isLocalAdapter = (adapterName: AiaoRxAdapterName, options: AiaoRxOptions) =>
   options.sync.local?.adapter === adapterName;
 
 /**
- * `RxDB.connect()` 本地分支**直接调用**、且基类保证存在的成员。
+ * `AiaoRx.connect()` 本地分支**直接调用**、且基类保证存在的成员。
  *
  * @remarks
- * `reconcileEntityIndexes` 不在列内：它在 {@link RxDBAdapterLocalBase} 上声明为可选（`?:`），
+ * `reconcileEntityIndexes` 不在列内：它在 {@link AiaoRxAdapterLocalBase} 上声明为可选（`?:`），
  * 缺席是契约允许的形态。`createTables` / `isTableExisted` 是 `abstract`，缺了会自然抛
  * `TypeError`，但那条消息读不出「哪个适配器缺哪个方法」，所以一并纳入。
  *
@@ -103,23 +103,26 @@ const LOCAL_BOOTSTRAP_MEMBERS = [
  *
  * @param adapterName - 配置里 `sync.local.adapter` 的名字，用于错误消息
  * @param adapter - 已 `connect()` 的适配器实例
- * @returns 同一个实例，收窄为 {@link RxDBAdapterLocalBase}
- * @throws {@link RxDBLocalAdapterCapabilityError} 缺任一必需成员
+ * @returns 同一个实例，收窄为 {@link AiaoRxAdapterLocalBase}
+ * @throws {@link AiaoRxLocalAdapterCapabilityError} 缺任一必需成员
  *
  * @remarks
  * 「配置为 local 的适配器实现了本地基类」此前只是配置层的约定，`connect()` 用一句
- * `as unknown as RxDBAdapterLocalBase` 认领，再用 `?.()` 兜住可能不存在的方法 ——
+ * `as unknown as AiaoRxAdapterLocalBase` 认领，再用 `?.()` 兜住可能不存在的方法 ——
  * 于是非基类适配器**静默跳过系统迁移与引导收尾**。这里把那句强转换成一次显式判定：
  * 通过则后续直调，不通过则带着适配器名与缺失成员名抛出。
  */
-export const assertLocalAdapterCapabilities = (adapterName: RxDBAdapterName, adapter: object): RxDBAdapterLocalBase => {
+export const assertLocalAdapterCapabilities = (
+  adapterName: AiaoRxAdapterName,
+  adapter: object
+): AiaoRxAdapterLocalBase => {
   const missing = LOCAL_BOOTSTRAP_MEMBERS.filter(
     member => typeof (adapter as Record<string, unknown>)[member] !== 'function'
   );
   if (missing.length > 0) {
-    throw new RxDBLocalAdapterCapabilityError(String(adapterName), missing);
+    throw new AiaoRxLocalAdapterCapabilityError(String(adapterName), missing);
   }
-  return adapter as RxDBAdapterLocalBase;
+  return adapter as AiaoRxAdapterLocalBase;
 };
 
 /**
@@ -134,14 +137,14 @@ const TRANSACTION_EVENT_TYPES: ReadonlySet<string> = new Set([
 /**
  * 是否是事务事件
  *
- * @param event - RxDB 事件对象
+ * @param event - AiaoRx 事件对象
  * @returns 如果是事务事件则返回 true，否则返回 false
  *
  * @remarks
  * 谓词的语义是"是不是 BEGIN / COMMIT / ROLLBACK 这三个**事务事件类型**"，
- * 而不是"是不是在事务期间发生"。后者要看 `RxDB` 单例上的 `#transaction_event_pending`。
+ * 而不是"是不是在事务期间发生"。后者要看 `AiaoRx` 单例上的 `#transaction_event_pending`。
  */
-export const isTransactionEvent = (event: RxDBEvent) => TRANSACTION_EVENT_TYPES.has(event.type);
+export const isTransactionEvent = (event: AiaoRxEvent) => TRANSACTION_EVENT_TYPES.has(event.type);
 
 /**
  * 实体管理（私有方法）

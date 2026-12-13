@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@aiao/rx', () => ({
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   EntityBase: class {},
   PropertyType: { string: 'string' },
@@ -37,7 +37,7 @@ function uid(seed: string): DesignProperty['id'] {
   return `${seed}-0000-4000-8000-000000000000`;
 }
 
-/** 面板渲染测试只喂组件真正读的字段，不造完整 RxDB 实体。 */
+/** 面板渲染测试只喂组件真正读的字段，不造完整 AiaoRx 实体。 */
 interface SetupOptions {
   properties?: Partial<DesignProperty>[];
   relations?: Partial<DesignRelation>[];

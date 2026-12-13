@@ -18,7 +18,7 @@ const getPositiveSafeInteger = (value: unknown): number | null =>
  * @param change - 变更事件，优先取 `change.id`，缺失时回退到 `change.patch.id`
  * @returns 正整数 id，无法提取时返回 null
  */
-export const getRxDBChangeEventId = (change: { id: unknown; patch?: unknown }): number | null => {
+export const getAiaoRxChangeEventId = (change: { id: unknown; patch?: unknown }): number | null => {
   const eventId = getPositiveSafeInteger(change.id);
   if (eventId !== null) return eventId;
   if (typeof change.patch !== 'object' || change.patch === null || !('id' in change.patch)) return null;
@@ -31,7 +31,7 @@ export const getRxDBChangeEventId = (change: { id: unknown; patch?: unknown }): 
  * @param change - 变更元事件；两个后端派它时 `patch` 都是整行变更
  * @returns 分支 id，`patch` 里没有字符串 `branchId` 时返回 null
  */
-export const getRxDBChangeEventBranchId = (change: { patch?: unknown }): string | null => {
+export const getAiaoRxChangeEventBranchId = (change: { patch?: unknown }): string | null => {
   if (typeof change.patch !== 'object' || change.patch === null || !('branchId' in change.patch)) return null;
   return typeof change.patch.branchId === 'string' ? change.patch.branchId : null;
 };

@@ -1,10 +1,10 @@
 import {
+  AiaoRx,
   QueryTask,
-  RxDB,
   SyncType,
   UpdateDataCache,
+  type AiaoRxEntityLocalUpdatedEventData,
   type QueryOptions,
-  type RxDBEntityLocalUpdatedEventData,
   type UpdateClassification
 } from '@aiao/rx';
 import { EMPTY } from 'rxjs';
@@ -26,7 +26,7 @@ class TreeNode {
 }
 
 type NodeType = typeof TreeNode;
-type UpdateEvent = RxDBEntityLocalUpdatedEventData<NodeType>;
+type UpdateEvent = AiaoRxEntityLocalUpdatedEventData<NodeType>;
 type Snapshot = readonly [id: string, entity: TreeNode | undefined];
 
 type ClassificationInput = Partial<{
@@ -86,7 +86,7 @@ const createClassification = (input: ClassificationInput = {}): UpdateClassifica
   stillMatchedIds: new Set(input.stillMatchedIds ?? [])
 });
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'merge-update-tree-handlers',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: 'tree-handlers' } }
@@ -109,7 +109,7 @@ const createTask = <TResult>(
     options: query,
     runner: () => EMPTY,
     entityType: TreeNode,
-    rxdb,
+    rx,
     depEntityTypeMap: new Map(),
     serialize: event => createNode(event.id),
     onClean: () => undefined,
@@ -753,7 +753,7 @@ describe('树形更新合并处理器', () => {
     });
 
     it('RXD-022: applies a renamed identifier in place when the candidate parentId is unchanged', () => {
-      // RxDB 的 UPDATE 事件按不可变主键寻址，patch.id 与实体自身 id 不一致这种
+      // AiaoRx 的 UPDATE 事件按不可变主键寻址，patch.id 与实体自身 id 不一致这种
       // 场景在真实场景中不会发生；这里 parentId 前后都是 null(未变)，不落入
       // RXD-022 新增的"祖先换父→刷新"分支。此前的"情况3"整链重验逻辑已随重构
       // 整体移除(其判定本身依赖已被判定为 bug 的 key-presence 检查)，现在的行为
@@ -919,7 +919,7 @@ describe('树形更新合并处理器', () => {
       // where 命中与否直接读 `classification`：那两个集合本来就是 `classifyUpdates`
       // 用 `getSerializedBefore` / `getSerializedUpdate` 的**完整实体**跑同一个
       // `isEntityMatchWhere` 算出来的，处理器不再自己跑第二遍（「完整实体」这条
-      // 保证随之移交给 rxdb 核心的 `merge-update.utils` 用例）。
+      // 保证随之移交给 rx 核心的 `merge-update.utils` 用例）。
       // 这里只验证树侧的那一半：成员关系没变、where 由不匹配翻为匹配。递归成员上过 where，
       // child 此前把遍历截断在它这里，名下子孙随它一起进来，count 看不到 → 回 SQL。
       const updates = [

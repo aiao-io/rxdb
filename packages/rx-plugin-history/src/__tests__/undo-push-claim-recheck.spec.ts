@@ -7,10 +7,10 @@
  * 复核放进 `switchBranch` 的前置钩子：与写入同一个事务，认领与已推水位线越过任一条就整笔中止。
  */
 import {
-  RxDBBranch,
-  RxDBSync,
-  type RxDB,
-  type RxDBChange,
+  AiaoRxBranch,
+  AiaoRxSync,
+  type AiaoRx,
+  type AiaoRxChange,
   type SwitchBranchOptions,
   type TransactionExecutor,
   type UUID
@@ -32,7 +32,7 @@ const session: ActiveUndoSession = {
 };
 
 /** 一条本地未推、未回滚的 INSERT */
-const localInsert = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const localInsert = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     branchId: 'main',
@@ -51,10 +51,10 @@ const localInsert = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChang
     revertChangeId: null,
     redoInvalidatedAt: null,
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
 interface HarnessOptions {
-  /** 写事务里读到的 `RxDBSync.lastPushedChangeId` */
+  /** 写事务里读到的 `AiaoRxSync.lastPushedChangeId` */
   readonly lastPushedChangeId?: number | null;
   /** 选取之后、写事务之前插进来的动作（读 change sequence 的那一拍） */
   readonly beforeWrite?: (registry: PushInFlightRegistry) => void;
@@ -70,8 +70,8 @@ const createHarness = (options: HarnessOptions = {}) => {
   ];
   const executor = {
     getRepository: (EntityType: unknown) => {
-      if (EntityType === RxDBBranch) return { find: async () => [] };
-      if (EntityType === RxDBSync) return { find: async () => syncRows };
+      if (EntityType === AiaoRxBranch) return { find: async () => [] };
+      if (EntityType === AiaoRxSync) return { find: async () => syncRows };
       throw new Error(`unexpected repository ${String(EntityType)}`);
     }
   } as unknown as TransactionExecutor;
@@ -80,22 +80,22 @@ const createHarness = (options: HarnessOptions = {}) => {
     await switchOptions.prepare({ executor, targetBranchId: 'main' });
     written(switchOptions.actions);
   });
-  const getRxDBChangeSequence = vi.fn(async () => {
+  const getAiaoRxChangeSequence = vi.fn(async () => {
     options.beforeWrite?.(pushInFlight);
     return 41;
   });
-  const rxdb = {
+  const rx = {
     versionManager: {
       pushInFlight,
       getLocalRepositories: vi.fn(async () => ({
-        adapter: { getRxDBChangeSequence, switchBranch },
+        adapter: { getAiaoRxChangeSequence, switchBranch },
         branchRepository: {},
         changeRepository: {}
       }))
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const host: UndoRedoApplyHost = {
-    rxdb,
+    rx,
     destroyed: false,
     isUndoRedoInProgress: false,
     redoInvalidationFloor: 0,
@@ -171,7 +171,7 @@ describe('选取之后才出现的推送认领', () => {
   it('redo 不受认领影响：被撤销的变更本来就不在待推集合里', async () => {
     const history = createHistoryItem([localInsert(5, { revertChangeId: 42 })]);
     const { host, written } = createHarness({ lastPushedChangeId: 99 });
-    host.rxdb.versionManager.pushInFlight.session().claim('public:User', 99);
+    host.rx.versionManager.pushInFlight.session().claim('public:User', 99);
 
     await applyUndoRedoHistories(host, 'redo', [history]);
 

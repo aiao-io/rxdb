@@ -1,19 +1,19 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  type AiaoRxChangeOrderByField,
+  type AiaoRxChangeRuleGroup,
+  type AiaoRxEntityLocalCreatedEventData,
+  AiaoRxSync,
   calculateOrderBy,
   EntityLocalCreatedEvent,
   type EntityType,
   type FindOptions,
   type HistoryScopeAPI,
   isEntityMatchWhere,
-  type LocalRxDBAdapter,
+  type LocalAiaoRxAdapter,
   type RuleGroup,
-  RxDB,
-  RxDBBranch,
-  RxDBChange,
-  type RxDBChangeOrderByField,
-  type RxDBChangeRuleGroup,
-  type RxDBEntityLocalCreatedEventData,
-  RxDBSync,
   type SwitchBranchOptions,
   SyncType,
   TransactionBeginEvent,
@@ -23,29 +23,33 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryManager } from '../HistoryManager.js';
-import { rxDBPluginHistory } from '../plugin.js';
+import { aiaoRxPluginHistory } from '../plugin.js';
 const ADAPTER_NAME = 'history-clear-race';
 const CHANGE_KEY_PREFIX = 'rxdb:RxDBChange:';
 
 type HistoryManagerBridge = Pick<HistoryManager, 'resetSyncCleared'>;
-type ChangeFindOptions = FindOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
+type ChangeFindOptions = FindOptions<typeof AiaoRxChange, AiaoRxChangeRuleGroup, AiaoRxChangeOrderByField>;
 
 type TestHarness = {
-  rxdb: RxDB;
-  changes: RxDBChange[];
+  rx: AiaoRx;
+  changes: AiaoRxChange[];
   switchBranch: ReturnType<typeof vi.fn<(options: SwitchBranchOptions) => Promise<void>>>;
-  addChange(id: number, createdAt: Date, transactionId?: UUID): RxDBChange;
-  dispatchChange(change: RxDBChange, id: unknown, patchId?: unknown): void;
+  addChange(id: number, createdAt: Date, transactionId?: UUID): AiaoRxChange;
+  dispatchChange(change: AiaoRxChange, id: unknown, patchId?: unknown): void;
 };
 
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = databases.splice(0);
   await Promise.all(pending.map(database => database.disconnectAll()));
 });
 
-function createEntityEventData(change: RxDBChange, id: unknown, patchId?: unknown): RxDBEntityLocalCreatedEventData {
+function createEntityEventData(
+  change: AiaoRxChange,
+  id: unknown,
+  patchId?: unknown
+): AiaoRxEntityLocalCreatedEventData {
   const patch = { id: patchId === undefined ? change.id : patchId };
   return {
     type: 'INSERT',
@@ -55,11 +59,11 @@ function createEntityEventData(change: RxDBChange, id: unknown, patchId?: unknow
     patch,
     inversePatch: null,
     recordAt: change.createdAt
-  } as unknown as RxDBEntityLocalCreatedEventData;
+  } as unknown as AiaoRxEntityLocalCreatedEventData;
 }
 
-function getHistoryManager(rxdb: RxDB): HistoryManagerBridge {
-  return (rxdb.versionManager as unknown as { historyManager: HistoryManagerBridge }).historyManager;
+function getHistoryManager(rx: AiaoRx): HistoryManagerBridge {
+  return (rx.versionManager as unknown as { historyManager: HistoryManagerBridge }).historyManager;
 }
 
 function getUndoChangeIds(histories: Awaited<ReturnType<typeof readUndoHistories>>): number[] {
@@ -79,21 +83,21 @@ function getLastUndoneChangeIds(harness: TestHarness): number[] {
 }
 
 async function createHarness(): Promise<TestHarness> {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `history-clear-race-${crypto.randomUUID()}`,
     // 手写系统表清单在 epic-006 之后已经不可能写全（10 张不对外导出），
-    // 交给 `SchemaManager.init()` 注入；本文件只关心 RxDBChange 的读写口径。
+    // 交给 `SchemaManager.init()` 注入；本文件只关心 AiaoRxChange 的读写口径。
     entities: [],
     sync: {
       type: SyncType.None,
       local: { adapter: ADAPTER_NAME }
     }
   });
-  databases.push(rxdb);
+  databases.push(rx);
 
-  const changes: RxDBChange[] = [];
-  let branch: RxDBBranch | null = null;
-  const connect = vi.fn<() => Promise<LocalRxDBAdapter>>();
+  const changes: AiaoRxChange[] = [];
+  let branch: AiaoRxBranch | null = null;
+  const connect = vi.fn<() => Promise<LocalAiaoRxAdapter>>();
 
   const branchRepository = {
     find: vi.fn(async () => (branch ? [branch] : [])),
@@ -101,7 +105,7 @@ async function createHarness(): Promise<TestHarness> {
   };
   const changeRepository = {
     find: vi.fn(async (options: ChangeFindOptions) => {
-      const where = options.where as unknown as RuleGroup<RxDBChange>;
+      const where = options.where as unknown as RuleGroup<AiaoRxChange>;
       const matched = changes.filter(change => isEntityMatchWhere(change, where));
       return options.orderBy ? calculateOrderBy(matched, options.orderBy) : matched;
     }),
@@ -135,7 +139,7 @@ async function createHarness(): Promise<TestHarness> {
     isTableExisted: vi.fn(async () => false),
     createTables: vi.fn(async () => true),
     // 本替身注册成 local 适配器，就得能跑完 connect() 的本地引导。
-    // 口径同 `RxDBAdapterLocalBase` 的默认实现（两者都是 no-op）。
+    // 口径同 `AiaoRxAdapterLocalBase` 的默认实现（两者都是 no-op）。
     migrateSystemSchema: vi.fn(async () => undefined),
     completeBootstrap: vi.fn(() => undefined),
     transaction: vi.fn(async (run: () => Promise<unknown>) => run()),
@@ -144,27 +148,27 @@ async function createHarness(): Promise<TestHarness> {
     // 委托 `transaction` 即基类默认实现的口径：没有就绪门就不需要单独一条引导通道。
     bootstrapTransaction: vi.fn(async (run: () => Promise<unknown>) => run()),
     getRepository: vi.fn((EntityClass: EntityType) => {
-      if (EntityClass === RxDBBranch) return branchRepository;
-      if (EntityClass === RxDBChange) return changeRepository;
-      if (EntityClass === RxDBSync) return syncRepository;
+      if (EntityClass === AiaoRxBranch) return branchRepository;
+      if (EntityClass === AiaoRxChange) return changeRepository;
+      if (EntityClass === AiaoRxSync) return syncRepository;
       return emptyRepository;
     }),
-    getRxDBChangeSequence: vi.fn(async () => Math.max(0, ...changes.map(change => change.id))),
+    getAiaoRxChangeSequence: vi.fn(async () => Math.max(0, ...changes.map(change => change.id))),
     switchBranch,
     mergeChanges: vi.fn(async () => undefined),
     saveMany: vi.fn(async <T extends EntityType>(entities: InstanceType<T>[]) => entities),
     removeMany: vi.fn(async <T extends EntityType>(entities: InstanceType<T>[]) => entities),
     mutations: vi.fn(async () => [])
   };
-  const adapter = adapterShape as unknown as LocalRxDBAdapter;
+  const adapter = adapterShape as unknown as LocalAiaoRxAdapter;
   connect.mockResolvedValue(adapter);
 
-  rxdb.adapter(ADAPTER_NAME, () => adapter);
-  // 历史子系统自 US-025 阶段 C 起由插件装配：不注册插件就没有 `rxdb.versionManager`，
+  rx.adapter(ADAPTER_NAME, () => adapter);
+  // 历史子系统自 US-025 阶段 C 起由插件装配：不注册插件就没有 `rx.versionManager`，
   // 本用例观察的正是 `HistoryManager` 的会话状态，所以插件必须在 `init()` 之前挂上。
-  rxdb.use(rxDBPluginHistory);
-  rxdb.init();
-  const branchData = Object.assign(new RxDBBranch(), {
+  rx.use(aiaoRxPluginHistory);
+  rx.init();
+  const branchData = Object.assign(new AiaoRxBranch(), {
     id: 'main',
     activated: true,
     local: true,
@@ -174,19 +178,19 @@ async function createHarness(): Promise<TestHarness> {
     createdAt: new Date(),
     updatedAt: new Date()
   });
-  branch = rxdb.entityManager.createEntityRef(RxDBBranch, branchData, {
+  branch = rx.entityManager.createEntityRef(AiaoRxBranch, branchData, {
     local: true,
     remote: false,
     modified: false
   });
-  await rxdb.connect(ADAPTER_NAME);
+  await rx.connect(ADAPTER_NAME);
 
   return {
-    rxdb,
+    rx,
     changes,
     switchBranch,
     addChange(id, createdAt, transactionId) {
-      const data = Object.assign(new RxDBChange(), {
+      const data = Object.assign(new AiaoRxChange(), {
         id,
         namespace: 'public',
         entity: 'User',
@@ -204,7 +208,7 @@ async function createHarness(): Promise<TestHarness> {
         createdAt,
         updatedAt: createdAt
       });
-      const change = rxdb.entityManager.createEntityRef(RxDBChange, data, {
+      const change = rx.entityManager.createEntityRef(AiaoRxChange, data, {
         local: true,
         remote: false,
         modified: false
@@ -213,7 +217,7 @@ async function createHarness(): Promise<TestHarness> {
       return change;
     },
     dispatchChange(change, id, patchId) {
-      rxdb.dispatchEvent(new EntityLocalCreatedEvent([createEntityEventData(change, id, patchId)]));
+      rx.dispatchEvent(new EntityLocalCreatedEvent([createEntityEventData(change, id, patchId)]));
     }
   };
 }
@@ -223,12 +227,12 @@ describe('HistoryManager clear session race', () => {
     const harness = await createHarness();
     const oldChange = harness.addChange(50, new Date());
 
-    harness.rxdb.dispatchEvent(new TransactionBeginEvent());
+    harness.rx.dispatchEvent(new TransactionBeginEvent());
     harness.dispatchChange(oldChange, oldChange.id);
-    harness.rxdb.versionManager.resetSessionState();
-    harness.rxdb.dispatchEvent(new TransactionCommitEvent());
+    harness.rx.versionManager.resetSessionState();
+    harness.rx.dispatchEvent(new TransactionCommitEvent());
 
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     let visibleChangeIds: number[] = [-1];
     const subscription = history.undoHistories$.subscribe(histories => {
       visibleChangeIds = getUndoChangeIds(histories);
@@ -255,12 +259,12 @@ describe('HistoryManager clear session race', () => {
 
   it('clear 后真正的新事件在 UI 与直接 undo 中使用同一边界', async () => {
     const harness = await createHarness();
-    harness.rxdb.versionManager.resetSessionState();
+    harness.rx.versionManager.resetSessionState();
 
     const change = harness.addChange(51, new Date(Date.now() + 1_000));
     harness.dispatchChange(change, change.id);
 
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     const visibleChangeIds = getUndoChangeIds(await readUndoHistories(history));
     expect(visibleChangeIds).toEqual([change.id]);
 
@@ -270,12 +274,12 @@ describe('HistoryManager clear session race', () => {
 
   it('顶层 change id 非数字时使用 RxDBChange patch 的数字 id', async () => {
     const harness = await createHarness();
-    harness.rxdb.versionManager.resetSessionState();
+    harness.rx.versionManager.resetSessionState();
 
     const change = harness.addChange(61, new Date(Date.now() + 1_000));
     harness.dispatchChange(change, 'not-a-number');
 
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     const visibleChangeIds = getUndoChangeIds(await readUndoHistories(history));
     expect(visibleChangeIds).toEqual([change.id]);
 
@@ -286,12 +290,12 @@ describe('HistoryManager clear session race', () => {
   it('事件完全缺失数字 change id 时按当前 clear session 恢复且不暴露旧历史', async () => {
     const harness = await createHarness();
     const oldChange = harness.addChange(70, new Date());
-    harness.rxdb.versionManager.resetSessionState();
+    harness.rx.versionManager.resetSessionState();
 
     const newChange = harness.addChange(71, new Date(Date.now() + 1_000));
     harness.dispatchChange(newChange, 'missing', 'also-missing');
 
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     const visibleChangeIds = getUndoChangeIds(await readUndoHistories(history));
     expect(visibleChangeIds).toEqual([newChange.id]);
     expect(visibleChangeIds).not.toContain(oldChange.id);
@@ -302,7 +306,7 @@ describe('HistoryManager clear session race', () => {
 
   it('无数字 change id 的跨 clear 事务不会被直接 undo 裁成半个事务', async () => {
     const harness = await createHarness();
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     let visibleChangeIds: number[] = [-1];
     const subscription = history.undoHistories$.subscribe(histories => {
       visibleChangeIds = getUndoChangeIds(histories);
@@ -312,13 +316,13 @@ describe('HistoryManager clear session race', () => {
     const transactionId = crypto.randomUUID() as UUID;
     const oldBeforeClear = harness.addChange(70, new Date(), transactionId);
 
-    harness.rxdb.dispatchEvent(new TransactionBeginEvent());
+    harness.rx.dispatchEvent(new TransactionBeginEvent());
     harness.dispatchChange(oldBeforeClear, 'missing', 'also-missing');
-    harness.rxdb.versionManager.resetSessionState();
+    harness.rx.versionManager.resetSessionState();
 
     const oldAfterClear = harness.addChange(71, new Date(Date.now() + 1_000), transactionId);
     harness.dispatchChange(oldAfterClear, 'missing', 'also-missing');
-    harness.rxdb.dispatchEvent(new TransactionCommitEvent());
+    harness.rx.dispatchEvent(new TransactionCommitEvent());
 
     const newChange = harness.addChange(72, new Date(Date.now() + 2_000));
     harness.dispatchChange(newChange, 'missing', 'also-missing');
@@ -339,12 +343,12 @@ describe('HistoryManager clear session race', () => {
 
   it('resetSyncCleared([]) 保持安全 no-op，不解除当前 clear session', async () => {
     const harness = await createHarness();
-    harness.rxdb.versionManager.resetSessionState();
+    harness.rx.versionManager.resetSessionState();
     harness.addChange(81, new Date(Date.now() + 1_000));
 
-    getHistoryManager(harness.rxdb).resetSyncCleared([]);
+    getHistoryManager(harness.rx).resetSyncCleared([]);
 
-    const history = harness.rxdb.versionManager.history();
+    const history = harness.rx.versionManager.history();
     expect(getUndoChangeIds(await readUndoHistories(history))).toEqual([]);
 
     await history.undo();

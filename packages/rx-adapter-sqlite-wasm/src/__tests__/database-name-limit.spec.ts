@@ -3,18 +3,18 @@
  *
  * @remarks
  * 超限时 `sqlite3_open_v2` 只报打不开，看不出是库名太长。连接时先按上限校验，报错写明上限与实际长度；
- * 上限本身在真实浏览器里量过：`rxdb.config.dbName`（含 `@0_1`）46 字节能打开，47 字节打不开。
+ * 上限本身在真实浏览器里量过：`rx.config.dbName`（含 `@0_1`）46 字节能打开，47 字节打不开。
  * idb-memory 把库存成同一个 `<库名>.sqlite.db`，VFS 的路径上限同为 64 字节，SQLite 打开时按 `-journal` 预留的余量
  * 与日志模式无关，所以上限相同。
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterSqlite } from '../AiaoRxAdapterSqlite.js';
 import { SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES } from '../index.js';
-import { RxDBAdapterSqlite } from '../RxDBAdapterSqlite.js';
 
-const opened: { database: RxDB; adapter: () => RxDBAdapterSqlite | undefined }[] = [];
+const opened: { database: AiaoRx; adapter: () => AiaoRxAdapterSqlite | undefined }[] = [];
 
 afterEach(async () => {
   for (const { database, adapter } of opened.splice(0)) {
@@ -23,19 +23,19 @@ afterEach(async () => {
   }
 });
 
-/** 一个 `rxdb.config.dbName` 正好 `bytes` 字节的实例（`@0_1` 后缀算在里面）。 */
+/** 一个 `rx.config.dbName` 正好 `bytes` 字节的实例（`@0_1` 后缀算在里面）。 */
 const databaseOf = (bytes: number, vfs: 'idb' | 'idb-memory' | 'memory' = 'idb') => {
   const prefix = `name-limit-${Math.random().toString(36).slice(2, 8)}-`;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: prefix + 'a'.repeat(bytes - '@0_1'.length - prefix.length),
     entities: [],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterSqlite | undefined;
+  let adapter: AiaoRxAdapterSqlite | undefined;
   database.adapter(
     'sqlite-wasm',
     async db =>
-      (adapter = new RxDBAdapterSqlite(db, {
+      (adapter = new AiaoRxAdapterSqlite(db, {
         vfs,
         batchTimeout: 1,
         wasmUrl: vfs === 'memory' ? sqliteWasmUrl : sqliteWasmAsyncUrl

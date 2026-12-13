@@ -1,4 +1,4 @@
-import { type EntityType, RxDB } from '@aiao/rx';
+import { type EntityType, AiaoRx } from '@aiao/rx';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { inject, Injectable, signal } from '@angular/core';
@@ -19,7 +19,7 @@ const SEARCH_PARITY_COMMENT_IDS = new Set<string>(
  */
 @Injectable()
 export class SearchSeedService {
-  private readonly rxdb = inject(RxDB);
+  private readonly rx = inject(AiaoRx);
   readonly seeding = signal(false);
 
   async removeLegacySeedData(): Promise<void> {
@@ -27,8 +27,8 @@ export class SearchSeedService {
     const parityArticles = articles.filter(article => SEARCH_PARITY_ARTICLE_IDS.has(String(article.id)));
     const parityComments = comments.filter(comment => SEARCH_PARITY_COMMENT_IDS.has(String(comment.id)));
 
-    if (parityArticles.length > 0) await this.rxdb.entityManager.removeMany(parityArticles);
-    if (parityComments.length > 0) await this.rxdb.entityManager.removeMany(parityComments);
+    if (parityArticles.length > 0) await this.rx.entityManager.removeMany(parityArticles);
+    if (parityComments.length > 0) await this.rx.entityManager.removeMany(parityComments);
   }
 
   /** 补齐缺失的 parity 数据；返回最终条目数。 */
@@ -36,9 +36,9 @@ export class SearchSeedService {
     if (this.seeding()) return null;
     this.seeding.set(true);
     try {
-      return await withSeedLock(this.rxdb, async () => {
-        const articleRepo = this.rxdb.entityManager.getRepository(Article);
-        const commentRepo = this.rxdb.entityManager.getRepository(Comment);
+      return await withSeedLock(this.rx, async () => {
+        const articleRepo = this.rx.entityManager.getRepository(Article);
+        const commentRepo = this.rx.entityManager.getRepository(Comment);
         const [existingArticles, existingComments] = await Promise.all([this.list(Article), this.list(Comment)]);
         const existingArticleIds = new Set<string>(existingArticles.map(article => String(article.id)));
         const existingCommentIds = new Set<string>(existingComments.map(comment => String(comment.id)));
@@ -74,7 +74,7 @@ export class SearchSeedService {
   }
 
   private async list<T extends EntityType>(entityType: T): Promise<InstanceType<T>[]> {
-    const repo = this.rxdb.entityManager.getRepository(entityType);
+    const repo = this.rx.entityManager.getRepository(entityType);
     return firstValueFrom(repo.findAll({ where: { combinator: 'and', rules: [] } }));
   }
 }

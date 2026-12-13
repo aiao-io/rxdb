@@ -1,4 +1,4 @@
-import { RxDB, type SyncRejection } from '@aiao/rx';
+import { AiaoRx, type SyncRejection } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -49,7 +49,10 @@ function renderHeader(
     imports: [AppHeader],
     providers: [
       { provide: DemoSession, useValue: { $switching: signal(false), switchTo: vi.fn(), ...session } },
-      { provide: RxDB, useValue: { versionManager: { pushableCount$: of(3), pullableCount$: of(1) }, syncManager: {} } }
+      {
+        provide: AiaoRx,
+        useValue: { versionManager: { pushableCount$: of(3), pullableCount$: of(1) }, syncManager: {} }
+      }
     ]
   });
   if (options.page) TestBed.inject(PageWorkbench).register(options.page);

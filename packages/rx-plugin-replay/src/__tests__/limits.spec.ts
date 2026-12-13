@@ -93,7 +93,7 @@ describe('createSession：总量门槛', () => {
     await store.appendBatch(id, entries(0, 2));
 
     await expect(store.createSession(new Date())).rejects.toThrow(
-      expect.objectContaining({ name: 'RxDBReplayError', code: 'store_limit' })
+      expect.objectContaining({ name: 'AiaoRxReplayError', code: 'store_limit' })
     );
     expect(await store.listSessions()).toHaveLength(1);
   });

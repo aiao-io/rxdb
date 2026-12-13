@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import {
   describeEntityFields,
   ENTITY_FIELDS_DTO_VERSION,
@@ -18,7 +19,6 @@ import {
   type EntityToManyRelationFieldDescriptor
 } from '../../entity/entity-field.utils.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import { RxDBError } from '../../RxDBError.js';
 import {
   ARTICLE_METADATA,
   createFieldResolver,
@@ -268,7 +268,7 @@ describe('AC#16～19 — 关系字段', () => {
   it('AC#17② — 目标未注册直接抛错，不回退 uuid', () => {
     const error = captureError(() => describeEntityFields(ORPHAN_HOST_METADATA, createFieldResolver([])));
 
-    expect(error).toBeInstanceOf(RxDBError);
+    expect(error).toBeInstanceOf(AiaoRxError);
     expect((error as Error).message).toContain('ref');
     expect((error as Error).message).toContain('Nowhere');
     expect((error as Error).message).not.toContain('uuid');
@@ -298,7 +298,7 @@ describe('AC#16～19 — 关系字段', () => {
     const error = captureError(() => describeEntityFields(GHOST_HOST_METADATA, FIELD_RESOLVER));
 
     expect(error).toBeInstanceOf(EntityRelationResolutionError);
-    expect(error).toBeInstanceOf(RxDBError);
+    expect(error).toBeInstanceOf(AiaoRxError);
     expect((error as EntityRelationResolutionError).details).toStrictEqual({
       namespace: 'public',
       entity: 'GhostHost',
@@ -311,7 +311,7 @@ describe('AC#16～19 — 关系字段', () => {
     // `find()` 会让外键类型跟着属性插入顺序走 —— 换个声明次序就换个 valueType，
     // 正是「无 fallback 兜底」铁律禁止的静默兜底。
     // 错误类型必须与「主键数 = 0」的 missingRelationPrimary 一致：同一个目标实体的同一类声明错误，
-    // 只断言 RxDBError 的话裸错和结构化错误都能过，钉不住这个决定。
+    // 只断言 AiaoRxError 的话裸错和结构化错误都能过，钉不住这个决定。
     const error = captureError(() => describeEntityFields(TWIN_HOST_METADATA, FIELD_RESOLVER));
 
     expect(error).toBeInstanceOf(EntityRelationResolutionError);
@@ -330,7 +330,7 @@ describe('AC#16～19 — 关系字段', () => {
     const error = captureError(() => describeEntityFields(STAMP_HOST_METADATA, FIELD_RESOLVER));
 
     expect(error).toBeInstanceOf(EntityRelationResolutionError);
-    expect(error).toBeInstanceOf(RxDBError);
+    expect(error).toBeInstanceOf(AiaoRxError);
     expect((error as EntityRelationResolutionError).details).toStrictEqual({
       namespace: 'public',
       entity: 'StampHost',
@@ -553,7 +553,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const input = clone(ARTICLE);
     input['dtoVersion'] = 2;
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — 已知键类型错误显式失败', () => {
@@ -564,9 +564,9 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const wrongConfig = clone(SEMANTIC);
     nested(looseField(wrongConfig, 'homepage'), 'format')['schemes'] = 'https';
 
-    expect(() => parseEntityFieldsDescriptor(wrongField)).toThrow(RxDBError);
-    expect(() => parseEntityFieldsDescriptor(wrongFlag)).toThrow(RxDBError);
-    expect(() => parseEntityFieldsDescriptor(wrongConfig)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(wrongField)).toThrow(AiaoRxError);
+    expect(() => parseEntityFieldsDescriptor(wrongFlag)).toThrow(AiaoRxError);
+    expect(() => parseEntityFieldsDescriptor(wrongConfig)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — 数值型 format 配置键的线格式被严格校验', () => {
@@ -575,7 +575,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     format['kind'] = 'number';
     format['min'] = '1';
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — 枚举型配置键的值必须落在字面量联合里', () => {
@@ -616,7 +616,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
       ]
     ];
 
-    cases.forEach(([label, input]) => expect(() => parseEntityFieldsDescriptor(input), label).toThrow(RxDBError));
+    cases.forEach(([label, input]) => expect(() => parseEntityFieldsDescriptor(input), label).toThrow(AiaoRxError));
   });
 
   it('AC#24 — 枚举型配置键的合法值原样往返', () => {
@@ -673,7 +673,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
       ]
     ];
 
-    cases.forEach(([label, input]) => expect(() => parseEntityFieldsDescriptor(input), label).toThrow(RxDBError));
+    cases.forEach(([label, input]) => expect(() => parseEntityFieldsDescriptor(input), label).toThrow(AiaoRxError));
   });
 
   it('AC#24 — 数值型配置键原样往返', () => {
@@ -702,12 +702,12 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const withNaN = clone(SEMANTIC);
     nested(looseField(withNaN, 'publishedAt'), 'format')['timezone'] = Number.NaN;
 
-    expect(() => parseEntityFieldsDescriptor(withDate)).toThrow(RxDBError);
-    expect(() => parseEntityFieldsDescriptor(withNaN)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(withDate)).toThrow(AiaoRxError);
+    expect(() => parseEntityFieldsDescriptor(withNaN)).toThrow(AiaoRxError);
   });
 
-  it('AC#24 — 循环引用返回 RxDBError 而不是栈溢出', () => {
-    // 本函数的契约是「解析失败抛 RxDBError」，RangeError 会漏过调用方的 instanceof 分支。
+  it('AC#24 — 循环引用返回 AiaoRxError 而不是栈溢出', () => {
+    // 本函数的契约是「解析失败抛 AiaoRxError」，RangeError 会漏过调用方的 instanceof 分支。
     // 兄弟模块 entity-value.utils 已按同一判据处理循环引用，两边不能给出不同契约。
     const cyclicRecord = clone(ARTICLE);
     looseSet(looseField(cyclicRecord, 'title'), 'self', looseField(cyclicRecord, 'title'));
@@ -716,7 +716,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     list.push(list);
     looseSet(looseField(cyclicList, 'tags'), 'enum', list);
 
-    [cyclicRecord, cyclicList].forEach(input => expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError));
+    [cyclicRecord, cyclicList].forEach(input => expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError));
   });
 
   it('AC#24 — 同一对象出现多次但无环时正常解析', () => {
@@ -735,7 +735,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     ['nullable', 'unique', 'required', 'encrypted'].forEach(key => {
       const input = clone(ARTICLE);
       looseField(input, 'comments')[key] = false;
-      expect(() => parseEntityFieldsDescriptor(input), key).toThrow(RxDBError);
+      expect(() => parseEntityFieldsDescriptor(input), key).toThrow(AiaoRxError);
     });
   });
 
@@ -743,7 +743,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const input = clone(ARTICLE);
     nested(looseField(input, 'topics'), 'relation')['writeField'] = 'topicsId';
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — 关系字段带属性维度键必须失败', () => {
@@ -752,8 +752,8 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const withEnum = clone(ARTICLE);
     looseField(withEnum, 'author')['enum'] = ['a'];
 
-    expect(() => parseEntityFieldsDescriptor(withFormat)).toThrow(RxDBError);
-    expect(() => parseEntityFieldsDescriptor(withEnum)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(withFormat)).toThrow(AiaoRxError);
+    expect(() => parseEntityFieldsDescriptor(withEnum)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — source 与 relation / readonly 的组合违反 INV-5 时失败', () => {
@@ -767,7 +767,7 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     looseField(propertyWithRelation, 'title')['relation'] = { kind: '1:1' };
 
     [missingRelation, writableRelation, writableComputed, propertyWithRelation].forEach(input =>
-      expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError)
+      expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError)
     );
   });
 
@@ -775,14 +775,14 @@ describe('AC#23～24 — DTO 往返与解析器键策略', () => {
     const input = clone(ARTICLE);
     looseField(input, 'tags')['cardinality'] = 'single';
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
   });
 
   it('AC#24 — 字段分组顺序违反 INV-6 时失败', () => {
     const input = clone(ARTICLE);
     input.fields = [looseField(input, 'author'), looseField(input, 'title')];
 
-    expect(() => parseEntityFieldsDescriptor(input)).toThrow(RxDBError);
+    expect(() => parseEntityFieldsDescriptor(input)).toThrow(AiaoRxError);
   });
 });
 

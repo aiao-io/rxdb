@@ -17,7 +17,7 @@ export const RX_GRANT_STATE_ID = 'current' as const;
  * 一个库属于一个身份（US-035），换身份就是换库，快照不跨库。
  *
  * 不写变更日志（`log: false`）：它是远端授权的本机缓存，不进历史、不推送、不参与撤销。
- * 内容的形状由 `RxDBGrants` 读回时校验，读不懂的行按「未取到」处理（判定 fail-closed），下一次设入或刷新覆盖它。
+ * 内容的形状由 `AiaoRxGrants` 读回时校验，读不懂的行按「未取到」处理（判定 fail-closed），下一次设入或刷新覆盖它。
  *
  * 新库随建表建出它；本功能之前建的库由 `connect()` 的系统表补建建出，不升系统 schema 版本。
  */
@@ -34,12 +34,12 @@ export const RX_GRANT_STATE_ID = 'current' as const;
     { name: 'updatedAt', type: PropertyType.date, default: () => new Date() }
   ]
 })
-export class RxDBGrantState {
+export class AiaoRxGrantState {
   /** 恒为 {@link RX_GRANT_STATE_ID} */
   id!: string;
-  /** 快照来源（`RxDBGrantSource`），读回时校验 */
+  /** 快照来源（`AiaoRxGrantSource`），读回时校验 */
   source!: string;
-  /** 规范化后的授权（`RxDBGrant[]`），读回时校验 */
+  /** 规范化后的授权（`AiaoRxGrant[]`），读回时校验 */
   grants!: unknown;
   /** 取得时间 */
   updatedAt!: Date;

@@ -3,7 +3,7 @@ import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
 /**
  * 模型设计实体
  *
- * RxDB 实体类，代表一个完整的数据库模型设计。
+ * AiaoRx 实体类，代表一个完整的数据库模型设计。
  * 一个模型设计可以包含多个实体(DesignEntity)，每个实体对应数据库中的一张表。
  */
 @Entity({

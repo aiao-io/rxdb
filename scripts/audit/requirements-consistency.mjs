@@ -1125,8 +1125,8 @@ const EVIDENCE_STOPWORDS = new Set(
  * 从一段正文里取出可以当证据的符号名。
  *
  * @remarks
- * **整条 markdown 链接先丢掉**——链接文字里的 `[RxDB.ts:432-434]` 与 URL 里的路径都含目标文件名，
- * 留着它们的话，任何指向 `RxDB.ts` 的锚点都会因为 `RxDB` 三个字母"自证"成立。
+ * **整条 markdown 链接先丢掉**——链接文字里的 `[AiaoRx.ts:432-434]` 与 URL 里的路径都含目标文件名，
+ * 留着它们的话，任何指向 `AiaoRx.ts` 的锚点都会因为 `AiaoRx` 三个字母"自证"成立。
  * 四字以下与语言关键字同样排除：`init` 之流在任何文件里都命中，没有判别力。
  *
  * @param {string} text

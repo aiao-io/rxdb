@@ -1,5 +1,5 @@
 import { EntityMetadata, type WorktreeTableSet } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import { table_set_logged_metadata } from './trigger_sql.js';
@@ -21,7 +21,7 @@ DROP TRIGGER IF EXISTS ${quote_sql_identifier(`${tableName}_delete`)};`;
  * @remarks
  * 实体按 {@link table_set_logged_metadata} 收窄：影子表集只删成员自己的触发器，主表集的一个都不碰。
  */
-export const remove_all_triggers_sql = (adapter: RxDBAdapterSqliteBase, tableSet: WorktreeTableSet): string =>
+export const remove_all_triggers_sql = (adapter: AiaoRxAdapterSqliteBase, tableSet: WorktreeTableSet): string =>
   table_set_logged_metadata(adapter, tableSet)
     .map(metadata => remove_trigger_sql(metadata, tableSet))
     .join('');

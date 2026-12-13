@@ -1,4 +1,5 @@
 import {
+  AiaoRxChange,
   EntityMetadata,
   getEntityMetadata,
   PropertyType,
@@ -6,16 +7,15 @@ import {
   RX_CHANGE_ENTITY_ID_PREFIX,
   RX_CHANGE_SCHEMA_VERSION,
   RX_CHANGE_VALUE_ENVELOPE_KEY,
-  RxDBChange,
   WorktreeTableSet,
   type UUID
 } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import {
+  AiaoRxAdapterSqliteError,
   get_primary_key_column,
   get_sql_value,
-  quote_sql_identifier,
-  RxDBAdapterSqliteError
+  quote_sql_identifier
 } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 
@@ -51,10 +51,10 @@ interface TriggerOptions {
  */
 export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, options: TriggerOptions) => {
   const tableName = get_table_name_by_metadata(entityMetadata, options.tableSet);
-  const rxDBChangeMetadata = getEntityMetadata(RxDBChange);
+  const aiaoRxChangeMetadata = getEntityMetadata(AiaoRxChange);
   // 变更日志全库只有一份，不分套
-  const rxDBChangeTableName = quote_sql_identifier(
-    get_table_name_by_metadata(rxDBChangeMetadata, WorktreeTableSet.MAIN)
+  const aiaoRxChangeTableName = quote_sql_identifier(
+    get_table_name_by_metadata(aiaoRxChangeMetadata, WorktreeTableSet.MAIN)
   );
   const { propertyMap, name, foreignKeyNames, foreignKeyColumnNames, namespace } = entityMetadata;
 
@@ -117,7 +117,7 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
   const { transactionId, branchId } = options;
   // 类型上已经必填，这里挡的是绕过类型的 JS 调用方：本函数是包的公开导出。
   if (!branchId) {
-    throw new RxDBAdapterSqliteError('generate_table_trigger_sql requires options.branchId.');
+    throw new AiaoRxAdapterSqliteError('generate_table_trigger_sql requires options.branchId.');
   }
 
   const transaction_id = get_sql_value(transactionId);
@@ -197,7 +197,7 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
   DROP TRIGGER IF EXISTS ${quote_sql_identifier(`${tableName}_insert`)};
   CREATE TRIGGER ${quote_sql_identifier(`${tableName}_insert`)} AFTER INSERT ON ${quote_sql_identifier(tableName)}
   BEGIN
-    INSERT INTO ${rxDBChangeTableName} (${columns}) VALUES (
+    INSERT INTO ${aiaoRxChangeTableName} (${columns}) VALUES (
     'INSERT',${ids}, ${getEntityIdExpr('NEW')}, NULL,
       json_object(${propPairs.map(p => `${p.jsNameSql}, ${getJsonValueExpr(p, 'NEW')}`).join(',\n')})
     );
@@ -216,7 +216,7 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
   CREATE TRIGGER ${quote_sql_identifier(`${tableName}_update`)} AFTER UPDATE ON ${quote_sql_identifier(tableName)}
     WHEN ( ${propPairs.map(p => `OLD.${p.dbColumn} IS NOT NEW.${p.dbColumn}`).join(' OR\n')} )
   BEGIN
-    INSERT INTO ${rxDBChangeTableName} (${columns}) VALUES (
+    INSERT INTO ${aiaoRxChangeTableName} (${columns}) VALUES (
      'UPDATE',${ids}, ${getEntityIdExpr('NEW')},
       (
         SELECT json_group_object(key, CASE WHEN is_json AND value IS NOT NULL THEN json(value) ELSE value END) FROM (
@@ -238,7 +238,7 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
   DROP TRIGGER IF EXISTS ${quote_sql_identifier(`${tableName}_delete`)};
   CREATE TRIGGER ${quote_sql_identifier(`${tableName}_delete`)} AFTER DELETE ON ${quote_sql_identifier(tableName)}
   BEGIN
-    INSERT INTO ${rxDBChangeTableName} (${columns}) VALUES (
+    INSERT INTO ${aiaoRxChangeTableName} (${columns}) VALUES (
       'DELETE',${ids}, ${getEntityIdExpr('OLD')},
       json_object(${propPairs.map(p => `${p.jsNameSql}, ${getJsonValueExpr(p, 'OLD')}`).join(',\n')}), NULL
     );
@@ -259,10 +259,10 @@ export const generate_table_trigger_sql = (entityMetadata: EntityMetadata, optio
  * QueryCache 实体记日志又从不进影子表集，正中这一条（US-314 B1.3）。
  */
 export const table_set_logged_metadata = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tableSet: WorktreeTableSet
 ): EntityMetadata[] =>
-  adapter.rxdb.config.entities
+  adapter.rx.config.entities
     .map(EntityType => getEntityMetadata(EntityType))
     .filter(metadata => metadata.log !== false && (tableSet.isMain || tableSet.has(metadata)));
 
@@ -283,7 +283,7 @@ export const table_set_logged_metadata = (
  * 继续接受写入，静默丢掉历史、撤销重做与同步。
  */
 export const generate_table_set_trigger_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   tableSet: WorktreeTableSet,
   branchId: string,
   transactionId?: UUID

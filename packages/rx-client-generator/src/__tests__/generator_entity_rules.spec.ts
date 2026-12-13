@@ -1,6 +1,6 @@
 import { PropertyType, transitionMetadata as createEntityMetadata } from '@aiao/rx';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import { generateEntityRules } from '../generators/entity-rules.js';
 
 describe('generator_entity_rules - KeyValue Support', () => {
@@ -48,7 +48,7 @@ describe('generator_entity_rules - KeyValue Support', () => {
       extends: ['EntityBase']
     });
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     const rules = generateEntityRules(generator, metadata);
 
     // id 应有 UUIDRules。
@@ -122,7 +122,7 @@ describe('generator_entity_rules - KeyValue Support', () => {
       extends: ['EntityBase']
     });
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     const rules = generateEntityRules(generator, metadata);
 
     // 验证所有嵌套属性类型都已生成。
@@ -172,7 +172,7 @@ describe('generator_entity_rules - KeyValue Support', () => {
       extends: ['EntityBase']
     });
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     const rules = generateEntityRules(generator, metadata);
 
     const optionsRule = rules.find(r => r.key === 'options');
@@ -217,7 +217,7 @@ describe('generator_entity_rules - KeyValue Support', () => {
       extends: ['EntityBase']
     });
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     const rules = generateEntityRules(generator, metadata);
 
     // 两个 keyValue 属性都应有规则。
@@ -253,7 +253,7 @@ describe('generator_entity_rules - KeyValue Support', () => {
       extends: ['EntityBase']
     });
 
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     const rules = generateEntityRules(generator, metadata);
 
     // 属性本身只能有 KeyValueRules。

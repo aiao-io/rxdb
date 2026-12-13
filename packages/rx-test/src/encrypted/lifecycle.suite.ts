@@ -75,7 +75,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('isLocked is true after lock()', () => {
@@ -111,7 +111,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('lock then unlock restores read & write capability', async () => {
@@ -166,7 +166,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('auto-locks after the configured idle timeout', async () => {
@@ -230,7 +230,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       /**
@@ -265,7 +265,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
         await adapter.encryption.unlock({ passphrase });
         expect(adapter.encryption.isLocked).toBe(false);
 
-        adapter.rxdb.entityManager.cleanAllCache();
+        adapter.rx.entityManager.cleanAllCache();
         const reread = await firstValueFrom(
           EncryptedUser.get(seededId as `${string}-${string}-${string}-${string}-${string}`)
         );
@@ -298,11 +298,11 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       beforeAll(async () => {
         adapter = await factory.createAdapter({ entities: [EncryptedHistoryUser] });
         await adapter.encryption.unlock({ passphrase });
-        await firstValueFrom(adapter.rxdb.versionManager.history(EncryptedHistoryUser).undoHistories$);
+        await firstValueFrom(adapter.rx.versionManager.history(EncryptedHistoryUser).undoHistories$);
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       const readFixture = async (userId: string): Promise<EncryptedHistoryUser | undefined> => {
@@ -331,7 +331,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
        * `restores bigint and binary runtime types through undo and redo` 早就是这个写法。
        */
       it('undo restores original plaintext and redo re-applies the rotated value', async () => {
-        const history = adapter.rxdb.versionManager.history(EncryptedHistoryUser);
+        const history = adapter.rx.versionManager.history(EncryptedHistoryUser);
 
         const u = new EncryptedHistoryUser();
         u.name = 'undo-redo-fixture';
@@ -357,7 +357,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       it('undo while locked rejects with EncryptedLockedError', async () => {
-        const history = adapter.rxdb.versionManager.history(EncryptedHistoryUser);
+        const history = adapter.rx.versionManager.history(EncryptedHistoryUser);
         // 再制造一步可 undo 的变更，确保存在待撤销的行。
         const u = new EncryptedHistoryUser();
         u.name = 'lock-undo-fixture';
@@ -380,7 +380,7 @@ export function runLifecycleSuite(options: EncryptedSuiteOptions): void {
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('unlock throws EncryptedConfigurationError(no_encrypted_columns)', async () => {

@@ -7,7 +7,7 @@
  */
 
 import type { EntityManager } from '@aiao/rx';
-import { RxDB, RxDBBranch, RxDBChange, SyncType } from '@aiao/rx';
+import { AiaoRx, AiaoRxBranch, AiaoRxChange, SyncType } from '@aiao/rx';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
 import {
@@ -15,18 +15,18 @@ import {
   readCommitForkPoint,
   recordCommitForkPoint
 } from '../../commit/commit-fork-point.js';
-import { rxDBPluginWorkingTree } from '../../plugin.js';
+import { aiaoRxPluginWorkingTree } from '../../plugin.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 import { createCommitGraphProbe, type CommitGraphProbe } from './fixtures/commit-graph-probe.js';
 
 function createEntityManager(): EntityManager {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `rxdb-commit-fork-point-${Math.random().toString(36).slice(2)}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
   database.adapter('local', db => createMockAdapter(db));
-  database.use(rxDBPluginWorkingTree);
+  database.use(aiaoRxPluginWorkingTree);
   database.init();
   return database.entityManager;
 }
@@ -34,8 +34,8 @@ function createEntityManager(): EntityManager {
 let entityManager: EntityManager;
 let probe: CommitGraphProbe;
 
-const branchRow = (id: string, parentId: string | null, fromChangeId: number | null): RxDBBranch => {
-  const branch = entityManager.instantiate(RxDBBranch);
+const branchRow = (id: string, parentId: string | null, fromChangeId: number | null): AiaoRxBranch => {
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = id;
   branch.activated = id === 'main';
   branch.local = true;
@@ -46,8 +46,8 @@ const branchRow = (id: string, parentId: string | null, fromChangeId: number | n
 };
 
 /** 一条变更行；`revertChangeId` 显式写出来，替身的 `!=` 不把 `undefined` 当成 `null`。 */
-const changeRow = (id: number, branchId: string, revertChangeId: number | null = null): RxDBChange => {
-  const change = entityManager.instantiate(RxDBChange);
+const changeRow = (id: number, branchId: string, revertChangeId: number | null = null): AiaoRxChange => {
+  const change = entityManager.instantiate(AiaoRxChange);
   change.id = id;
   change.branchId = branchId;
   change.type = 'UPDATE';
@@ -55,8 +55,8 @@ const changeRow = (id: number, branchId: string, revertChangeId: number | null =
   return change;
 };
 
-const changeOf = (id: number): RxDBChange => {
-  const change = (probe.rowsOf(RxDBChange) as RxDBChange[]).find(row => row.id === id);
+const changeOf = (id: number): AiaoRxChange => {
+  const change = (probe.rowsOf(AiaoRxChange) as AiaoRxChange[]).find(row => row.id === id);
   if (!change) throw new Error(`布景里没有变更 ${id}`);
   return change;
 };
@@ -76,8 +76,8 @@ const recordedOf = (commitId: string): CommitForkPoint => {
  * - feature 的 8 已回滚（24），于是它未回滚的最大自有变更是 7。
  */
 const seedLineage = (): void => {
-  probe.seed(RxDBBranch, [branchRow('main', null, null), branchRow('feature', 'main', 3)]);
-  probe.seed(RxDBChange, [
+  probe.seed(AiaoRxBranch, [branchRow('main', null, null), branchRow('feature', 'main', 3)]);
+  probe.seed(AiaoRxChange, [
     changeRow(1, 'main'),
     changeRow(2, 'main', 20),
     changeRow(3, 'main'),
@@ -110,8 +110,8 @@ describe('recordCommitForkPoint', () => {
   });
 
   it('这条分支一条自有变更都没有：分叉点是 null，只数父分支那一段', async () => {
-    probe.seed(RxDBBranch, [branchRow('main', null, null), branchRow('empty', 'main', 3)]);
-    probe.seed(RxDBChange, [changeRow(1, 'main'), changeRow(2, 'main', 20), changeRow(3, 'main')]);
+    probe.seed(AiaoRxBranch, [branchRow('main', null, null), branchRow('empty', 'main', 3)]);
+    probe.seed(AiaoRxChange, [changeRow(1, 'main'), changeRow(2, 'main', 20), changeRow(3, 'main')]);
 
     await recordCommitForkPoint(probe.executor, entityManager, 'commit-1', 'empty');
 
@@ -120,7 +120,7 @@ describe('recordCommitForkPoint', () => {
   });
 
   it('根分支上一条变更都没有：没有要数的段，不发计数', async () => {
-    probe.seed(RxDBBranch, [branchRow('main', null, null)]);
+    probe.seed(AiaoRxBranch, [branchRow('main', null, null)]);
 
     await recordCommitForkPoint(probe.executor, entityManager, 'commit-1', 'main');
 
@@ -130,8 +130,8 @@ describe('recordCommitForkPoint', () => {
   });
 
   it('谱系有变更但没有回滚：记下零状态，不再查询最大回滚号', async () => {
-    probe.seed(RxDBBranch, [branchRow('main', null, null)]);
-    probe.seed(RxDBChange, [changeRow(1, 'main'), changeRow(2, 'main')]);
+    probe.seed(AiaoRxBranch, [branchRow('main', null, null)]);
+    probe.seed(AiaoRxChange, [changeRow(1, 'main'), changeRow(2, 'main')]);
 
     await recordCommitForkPoint(probe.executor, entityManager, 'commit-1', 'main');
 
@@ -142,7 +142,7 @@ describe('recordCommitForkPoint', () => {
   });
 
   it('分叉点所在的分支不在库里：抛错，不记', async () => {
-    probe.seed(RxDBBranch, [branchRow('main', null, null)]);
+    probe.seed(AiaoRxBranch, [branchRow('main', null, null)]);
 
     await expect(recordCommitForkPoint(probe.executor, entityManager, 'commit-1', 'ghost')).rejects.toThrow('ghost');
     expect(probe.saved).toEqual([]);
@@ -173,8 +173,8 @@ describe('isForkPointLineageRewritten', () => {
   });
 
   it('零回滚的谱系核对时只计数；之后发生回滚仍能识别改写', async () => {
-    probe.seed(RxDBBranch, [branchRow('main', null, null)]);
-    probe.seed(RxDBChange, [changeRow(1, 'main'), changeRow(2, 'main')]);
+    probe.seed(AiaoRxBranch, [branchRow('main', null, null)]);
+    probe.seed(AiaoRxChange, [changeRow(1, 'main'), changeRow(2, 'main')]);
     await recordCommitForkPoint(probe.executor, entityManager, 'commit-1', 'main');
     const forkPoint = recordedOf('commit-1');
     probe.trace.length = 0;

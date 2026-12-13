@@ -1,4 +1,4 @@
-import { RxDBBackupArchiveReader } from '@aiao/rx';
+import { AiaoRxBackupArchiveReader } from '@aiao/rx';
 import { expect, test, type Download, type Page } from '@playwright/test';
 import { Blob as NodeBlob } from 'node:buffer';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -16,7 +16,7 @@ async function backup(page: Page): Promise<Buffer> {
   return downloadBytes(await download);
 }
 async function snapshotArchive(bytes: Buffer) {
-  const reader = new RxDBBackupArchiveReader(new NodeBlob([new Uint8Array(bytes)]).stream().getReader());
+  const reader = new AiaoRxBackupArchiveReader(new NodeBlob([new Uint8Array(bytes)]).stream().getReader());
   const manifest = await reader.readManifest();
   const entries: Record<string, string> = {};
   let current = '';

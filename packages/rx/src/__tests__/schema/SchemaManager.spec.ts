@@ -1,13 +1,13 @@
 import { beforeAll, describe, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { EntityType } from '../../entity/entity.interface.js';
 import { OnDeleteAction, PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { IRepository } from '../../repository/repository.interface.js';
-import { IRxDBAdapter } from '../../rx-adapter.js';
+import { IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 const createRepository = <T extends EntityType>(): IRepository<T> => ({
   find: async () => [],
@@ -17,8 +17,8 @@ const createRepository = <T extends EntityType>(): IRepository<T> => ({
   remove: async entity => entity
 });
 
-const createAdapter = (): IRxDBAdapter => {
-  const adapter: IRxDBAdapter = {
+const createAdapter = (): IAiaoRxAdapter => {
+  const adapter: IAiaoRxAdapter = {
     name: 'sqlite',
     connect: async () => adapter,
     disconnect: async () => undefined,
@@ -35,20 +35,20 @@ const createAdapter = (): IRxDBAdapter => {
 };
 
 /** 只建实例、不连接：元数据与 schema 的判定在 `init()` 之后就能查 */
-const createInitializedRxDB = (dbName: string, entities: EntityType[]): RxDB => {
-  const rxdb = new RxDB({ dbName, entities, sync: { local: { adapter: 'sqlite' }, type: SyncType.None } });
-  rxdb.adapter('sqlite', () => createAdapter());
-  rxdb.init();
-  return rxdb;
+const createInitializedAiaoRx = (dbName: string, entities: EntityType[]): AiaoRx => {
+  const rx = new AiaoRx({ dbName, entities, sync: { local: { adapter: 'sqlite' }, type: SyncType.None } });
+  rx.adapter('sqlite', () => createAdapter());
+  rx.init();
+  return rx;
 };
 
-const { trackRxDB, trackSharedRxDB } = registerRxDBTeardown();
+const { trackAiaoRx, trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('@Entity', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      createInitializedRxDB('Todo', [
+    rx = trackSharedAiaoRx(
+      createInitializedAiaoRx('Todo', [
         Attribute,
         AttributeValue,
         Category,
@@ -67,7 +67,7 @@ describe('@Entity', () => {
     it('MANY_TO_ONE', async () => {
       const orderMeta = getEntityMetadata(Order);
       const userMeta = getEntityMetadata(User);
-      const mappedRelation = rxdb.schemaManager.findMappedRelation(orderMeta, orderMeta.relationMap.get('owner')!);
+      const mappedRelation = rx.schemaManager.findMappedRelation(orderMeta, orderMeta.relationMap.get('owner')!);
       expect(mappedRelation).toBeTruthy();
       expect(mappedRelation?.metadata).toEqual(userMeta);
       expect(mappedRelation?.relation).toEqual(userMeta.relationMap.get('orders'));
@@ -76,7 +76,7 @@ describe('@Entity', () => {
     it('ONE_TO_MANY', async () => {
       const orderMeta = getEntityMetadata(Order);
       const orderItemMeta = getEntityMetadata(OrderItem);
-      const mappedRelation = rxdb.schemaManager.findMappedRelation(orderMeta, orderMeta.relationMap.get('items')!);
+      const mappedRelation = rx.schemaManager.findMappedRelation(orderMeta, orderMeta.relationMap.get('items')!);
       expect(mappedRelation).toBeTruthy();
       expect(mappedRelation?.metadata).toEqual(orderItemMeta);
       expect(mappedRelation?.relation).toEqual(orderItemMeta.relationMap.get('order'));
@@ -85,7 +85,7 @@ describe('@Entity', () => {
     it('ONE_TO_ONE', async () => {
       const user_meta = getEntityMetadata(User);
       const id_card_meta = getEntityMetadata(IdCard);
-      const mappedRelation = rxdb.schemaManager.findMappedRelation(user_meta, user_meta.relationMap.get('idCard')!);
+      const mappedRelation = rx.schemaManager.findMappedRelation(user_meta, user_meta.relationMap.get('idCard')!);
       expect(mappedRelation).toBeTruthy();
       expect(mappedRelation?.metadata).toEqual(id_card_meta);
       expect(mappedRelation?.relation).toEqual(id_card_meta.relationMap.get('owner'));
@@ -96,7 +96,7 @@ describe('@Entity', () => {
     it('should find order number property', () => {
       const user_meta = getEntityMetadata(User);
       const order_meta = getEntityMetadata(Order);
-      const result = rxdb.schemaManager.getFieldRelations(user_meta, 'orders.number');
+      const result = rx.schemaManager.getFieldRelations(user_meta, 'orders.number');
       expect(result.property).toEqual(order_meta.propertyMap.get('number'));
       expect(result.isForeignKey).toBe(false);
       expect(result.relations.length).toBe(1);
@@ -104,26 +104,26 @@ describe('@Entity', () => {
 
     it('should throw error when field has no dot', () => {
       const user_meta = getEntityMetadata(User);
-      expect(() => rxdb.schemaManager.getFieldRelations(user_meta, 'name')).toThrow("field 'name' 必须是关联属性查询");
+      expect(() => rx.schemaManager.getFieldRelations(user_meta, 'name')).toThrow("field 'name' 必须是关联属性查询");
     });
 
     it('should throw error when property not found', () => {
       const user_meta = getEntityMetadata(User);
-      expect(() => rxdb.schemaManager.getFieldRelations(user_meta, 'orders.nonexistent')).toThrow(
+      expect(() => rx.schemaManager.getFieldRelations(user_meta, 'orders.nonexistent')).toThrow(
         "property 'nonexistent' not found"
       );
     });
 
     it('should throw error when relation not found', () => {
       const user_meta = getEntityMetadata(User);
-      expect(() => rxdb.schemaManager.getFieldRelations(user_meta, 'nonexistent.id')).toThrow(
+      expect(() => rx.schemaManager.getFieldRelations(user_meta, 'nonexistent.id')).toThrow(
         "relation 'nonexistent' not found"
       );
     });
 
     it('should detect foreign key when querying relation.id', () => {
       const order_meta = getEntityMetadata(Order);
-      const result = rxdb.schemaManager.getFieldRelations(order_meta, 'owner.id');
+      const result = rx.schemaManager.getFieldRelations(order_meta, 'owner.id');
       expect(result.isForeignKey).toBe(true);
       expect(result.propertyName).toBe('ownerId');
     });
@@ -131,7 +131,7 @@ describe('@Entity', () => {
     it('should handle multi-level nested relations', () => {
       const user_meta = getEntityMetadata(User);
       const order_item_meta = getEntityMetadata(OrderItem);
-      const result = rxdb.schemaManager.getFieldRelations(user_meta, 'orders.items.quantity');
+      const result = rx.schemaManager.getFieldRelations(user_meta, 'orders.items.quantity');
       expect(result.property).toEqual(order_item_meta.propertyMap.get('quantity'));
       expect(result.relations.length).toBe(2);
       expect(result.isForeignKey).toBe(false);
@@ -140,77 +140,79 @@ describe('@Entity', () => {
 
   describe('getEntityMetadata', () => {
     it('should return entity metadata by name and namespace', () => {
-      const meta = rxdb.schemaManager.getEntityMetadata('User', 'public');
+      const meta = rx.schemaManager.getEntityMetadata('User', 'public');
       expect(meta).toBeTruthy();
       expect(meta?.name).toBe('User');
     });
 
     it('should return undefined for non-existent entity', () => {
-      const meta = rxdb.schemaManager.getEntityMetadata('NonExistent', 'public');
+      const meta = rx.schemaManager.getEntityMetadata('NonExistent', 'public');
       expect(meta).toBeUndefined();
     });
   });
 
   describe('getEntityType', () => {
     it('should return entity type by name and namespace', () => {
-      const entityType = rxdb.schemaManager.getEntityType('User', 'public');
+      const entityType = rx.schemaManager.getEntityType('User', 'public');
       expect(entityType).toBe(User);
     });
 
     it('should return undefined for non-existent entity', () => {
-      const entityType = rxdb.schemaManager.getEntityType('NonExistent', 'public');
+      const entityType = rx.schemaManager.getEntityType('NonExistent', 'public');
       expect(entityType).toBeUndefined();
     });
   });
 
   describe('isJunctionEntity / junctionEndpointsOf（US-228）', () => {
     it('生成的多对多中间表记下两端，按 namespace:name 排序；实体类与元数据都能查', () => {
-      const junction = rxdb.schemaManager.getEntityType('Category_OrderItem', 'public');
+      const junction = rx.schemaManager.getEntityType('Category_OrderItem', 'public');
       if (!junction) throw new Error('多对多中间表没有生成');
 
-      expect(rxdb.schemaManager.isJunctionEntity(junction)).toBe(true);
-      expect(rxdb.schemaManager.isJunctionEntity(getEntityMetadata(junction))).toBe(true);
-      expect(rxdb.schemaManager.junctionEndpointsOf(junction)?.map(endpoint => endpoint.name)).toEqual([
+      expect(rx.schemaManager.isJunctionEntity(junction)).toBe(true);
+      expect(rx.schemaManager.isJunctionEntity(getEntityMetadata(junction))).toBe(true);
+      expect(rx.schemaManager.junctionEndpointsOf(junction)?.map(endpoint => endpoint.name)).toEqual([
         'Category',
         'OrderItem'
       ]);
-      expect(rxdb.schemaManager.junctionEndpointsOf(getEntityMetadata(junction))).toEqual([
+      expect(rx.schemaManager.junctionEndpointsOf(getEntityMetadata(junction))).toEqual([
         getEntityMetadata(Category),
         getEntityMetadata(OrderItem)
       ]);
     });
 
     it('接入方声明的实体不是中间表', () => {
-      expect(rxdb.schemaManager.isJunctionEntity(OrderItem)).toBe(false);
-      expect(rxdb.schemaManager.junctionEndpointsOf(OrderItem)).toBeUndefined();
+      expect(rx.schemaManager.isJunctionEntity(OrderItem)).toBe(false);
+      expect(rx.schemaManager.junctionEndpointsOf(OrderItem)).toBeUndefined();
     });
   });
 
   describe('cascadesOnDelete（US-318）', () => {
     it('被会级联删除（一对一、生成的中间表）或置空（可空多对一）的外键指向的实体为 true；实体类与元数据都能查', () => {
-      expect(rxdb.schemaManager.cascadesOnDelete(User)).toBe(true);
-      expect(rxdb.schemaManager.cascadesOnDelete(IdCard)).toBe(true);
-      expect(rxdb.schemaManager.cascadesOnDelete(SKU)).toBe(true);
-      expect(rxdb.schemaManager.cascadesOnDelete(Category)).toBe(true);
-      expect(rxdb.schemaManager.cascadesOnDelete(getEntityMetadata(OrderItem))).toBe(true);
+      expect(rx.schemaManager.cascadesOnDelete(User)).toBe(true);
+      expect(rx.schemaManager.cascadesOnDelete(IdCard)).toBe(true);
+      expect(rx.schemaManager.cascadesOnDelete(SKU)).toBe(true);
+      expect(rx.schemaManager.cascadesOnDelete(Category)).toBe(true);
+      expect(rx.schemaManager.cascadesOnDelete(getEntityMetadata(OrderItem))).toBe(true);
     });
 
     it('只被 RESTRICT 外键（不可空多对一的默认）引用的实体为 false：删除要么被拒，要么只删这一行', () => {
-      expect(rxdb.schemaManager.cascadesOnDelete(Order)).toBe(false);
-      expect(rxdb.schemaManager.cascadesOnDelete(Product)).toBe(false);
-      expect(rxdb.schemaManager.cascadesOnDelete(Attribute)).toBe(false);
+      expect(rx.schemaManager.cascadesOnDelete(Order)).toBe(false);
+      expect(rx.schemaManager.cascadesOnDelete(Product)).toBe(false);
+      expect(rx.schemaManager.cascadesOnDelete(Attribute)).toBe(false);
     });
 
     it('只被一对多（反向、不带外键）指向、或谁都不指向的实体为 false', () => {
-      const junction = rxdb.schemaManager.getEntityType('Category_OrderItem', 'public');
+      const junction = rx.schemaManager.getEntityType('Category_OrderItem', 'public');
       if (!junction) throw new Error('多对多中间表没有生成');
 
-      expect(rxdb.schemaManager.cascadesOnDelete(SKUAttributes)).toBe(false);
-      expect(rxdb.schemaManager.cascadesOnDelete(junction)).toBe(false);
+      expect(rx.schemaManager.cascadesOnDelete(SKUAttributes)).toBe(false);
+      expect(rx.schemaManager.cascadesOnDelete(junction)).toBe(false);
     });
 
     it('实体级外键（foreignKeys）声明了 CASCADE 时为 true；不声明 onDelete（数据库默认 NO ACTION）时为 false', () => {
-      const keyed = trackRxDB(createInitializedRxDB('CascadeKeys', [KeyedNote, KeyedNoteRef, PlainNote, PlainNoteRef]));
+      const keyed = trackAiaoRx(
+        createInitializedAiaoRx('CascadeKeys', [KeyedNote, KeyedNoteRef, PlainNote, PlainNoteRef])
+      );
 
       expect(keyed.schemaManager.cascadesOnDelete(KeyedNote)).toBe(true);
       expect(keyed.schemaManager.cascadesOnDelete(PlainNote)).toBe(false);
@@ -543,17 +545,17 @@ export class DualTeam extends EntityBase {}
 export class DualMember extends EntityBase {}
 
 describe('RXD-056 反向关系必须两端一致', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'DualRelations',
         entities: [DualDoc, DualParty, DualTeam, DualMember],
         sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
       })
     );
-    const adapter: IRxDBAdapter = {
+    const adapter: IAiaoRxAdapter = {
       name: 'sqlite',
       connect: async () => adapter,
       disconnect: async () => undefined,
@@ -566,16 +568,16 @@ describe('RXD-056 反向关系必须两端一致', () => {
       mutations: async () => [],
       isTableExisted: async () => true
     };
-    rxdb.adapter('sqlite', () => adapter);
-    rxdb.init();
+    rx.adapter('sqlite', () => adapter);
+    rx.init();
   });
 
   it('并行 ONE_TO_ONE 命中对应的那一条，而不是声明顺序上的第一条', () => {
     const docMeta = getEntityMetadata(DualDoc);
     const partyMeta = getEntityMetadata(DualParty);
 
-    const owner = rxdb.schemaManager.findMappedRelation(docMeta, docMeta.relationMap.get('owner')!);
-    const auditor = rxdb.schemaManager.findMappedRelation(docMeta, docMeta.relationMap.get('auditor')!);
+    const owner = rx.schemaManager.findMappedRelation(docMeta, docMeta.relationMap.get('owner')!);
+    const auditor = rx.schemaManager.findMappedRelation(docMeta, docMeta.relationMap.get('auditor')!);
 
     expect(owner?.relation).toEqual(partyMeta.relationMap.get('ownedDoc'));
     expect(auditor?.relation).toEqual(partyMeta.relationMap.get('auditedDoc'));
@@ -585,8 +587,8 @@ describe('RXD-056 反向关系必须两端一致', () => {
     const teamMeta = getEntityMetadata(DualTeam);
     const memberMeta = getEntityMetadata(DualMember);
 
-    expect(rxdb.schemaManager.findMappedRelation(teamMeta, teamMeta.relationMap.get('members')!)).toBeUndefined();
-    expect(rxdb.schemaManager.findMappedRelation(memberMeta, memberMeta.relationMap.get('team')!)).toBeUndefined();
+    expect(rx.schemaManager.findMappedRelation(teamMeta, teamMeta.relationMap.get('members')!)).toBeUndefined();
+    expect(rx.schemaManager.findMappedRelation(memberMeta, memberMeta.relationMap.get('team')!)).toBeUndefined();
   });
 });
 

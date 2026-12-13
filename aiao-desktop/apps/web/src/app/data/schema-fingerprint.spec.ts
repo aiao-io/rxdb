@@ -1,4 +1,4 @@
-import { computeRxDBSchemaFingerprint } from '@aiao/rx';
+import { computeAiaoRxSchemaFingerprint } from '@aiao/rx';
 import { i18nEntities } from '@aiao/rx-i18n';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -31,7 +31,7 @@ const current = async (): Promise<Snapshot> => {
   const seeds = await Promise.all(DATA_DOMAINS.map(domain => domain.load()));
   return {
     version: DESKTOP_SCHEMA_VERSION,
-    entityFingerprint: computeRxDBSchemaFingerprint(DESKTOP_ENTITIES),
+    entityFingerprint: computeAiaoRxSchemaFingerprint(DESKTOP_ENTITIES),
     domains: seeds
       .map(seed => ({ domain: seed.domain, version: seed.version }))
       .sort((a, b) => a.domain.localeCompare(b.domain))

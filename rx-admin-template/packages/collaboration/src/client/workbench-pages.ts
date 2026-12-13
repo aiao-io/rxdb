@@ -68,7 +68,7 @@ export interface WorkbenchPages {
 export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
   const { workbench, controller } = input;
   let query = '';
-  let memo: { readonly rxdb: unknown; readonly grants: string; readonly entities: readonly WorkbenchEntity[] } | null =
+  let memo: { readonly rx: unknown; readonly grants: string; readonly entities: readonly WorkbenchEntity[] } | null =
     null;
   const mounted = new Map<'dashboard' | 'search', { node: HTMLElement; dispose: () => void }>();
 
@@ -78,10 +78,10 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     if (!database) return null;
     const grants = controller.grants();
     const key = JSON.stringify(grants);
-    if (memo?.rxdb === database.rxdb && memo.grants === key) return memo.entities;
-    const registered = database.rxdb.config.entities;
+    if (memo?.rx === database.rx && memo.grants === key) return memo.entities;
+    const registered = database.rx.config.entities;
     memo = {
-      rxdb: database.rxdb,
+      rx: database.rx,
       grants: key,
       entities: visibleWorkbenchEntities(registered, visibilityOf(registered), grants)
     };
@@ -95,7 +95,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
   /** 当前数据的位置：分支、轮次与 ↑N；换了库也算（概览据此重订计数，搜索页据此决定要不要换句柄重查）。 */
   const position = (): string => {
     const { branch, round, pushable } = workbench.state;
-    return JSON.stringify([branch?.id ?? null, round, pushable, controller.teamDatabase()?.rxdb.config.dbName ?? null]);
+    return JSON.stringify([branch?.id ?? null, round, pushable, controller.teamDatabase()?.rx.config.dbName ?? null]);
   };
   const data = (): WorkbenchDashboardData => {
     const state = workbench.state;
@@ -116,7 +116,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
   const count = (entity: WorkbenchEntity): Observable<number> =>
     controller
       .teamDatabase()!
-      .rxdb.entityManager.getRepository(entity.type)
+      .rx.entityManager.getRepository(entity.type)
       .count({ where: { combinator: 'and', rules: [] } } as never);
   const subscribe = (listener: () => void): (() => void) => {
     const unsubscribers = [
@@ -134,7 +134,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const database = controller.teamDatabase();
     if (!database) return { state: teamSearchIndexing.value ? 'indexing' : 'opening' };
     if (database.search.state === 'unavailable') return database.search;
-    const engine = workbenchSearchEngine(database.rxdb);
+    const engine = workbenchSearchEngine(database.rx);
     return engine ? { state: 'ready', engine, entities: entities() ?? [] } : { state: 'unavailable', reason: null };
   };
   const page = (name: 'dashboard' | 'search'): HTMLElement => {

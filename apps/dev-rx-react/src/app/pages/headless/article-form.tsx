@@ -1,6 +1,6 @@
 import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-react';
 import { useEntityForm } from '@aiao/rx-model-react/headless';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useMemo, useState } from 'react';
 import { createBlankArticle, createFields, errorMessage } from './article-model';
 import { FieldRow, fieldId, useFieldInputs } from './field-controls';
@@ -13,8 +13,8 @@ export function ArticleForm({
 }): React.JSX.Element {
   const { t } = useI18n();
   const i18n = useI18nRuntime();
-  const rxdb = useRxDB();
-  const blank = useMemo(() => createBlankArticle(rxdb), [rxdb]);
+  const rx = useAiaoRx();
+  const blank = useMemo(() => createBlankArticle(rx), [rx]);
   const { controller, snapshot } = useEntityForm({ fields: createFields, data: blank, mode: 'create', i18n });
   const inputs = useFieldInputs(controller);
   const [failure, setFailure] = useState<string | null>(null);

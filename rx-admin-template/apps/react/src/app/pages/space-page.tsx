@@ -1,6 +1,6 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import {
   bindWorkbenchRecordSource,
   defaultSyncWorkbench,
@@ -22,9 +22,9 @@ import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
 
 /** 库实例的页面键：重新打开工作台库之后，实体页整体卸载再挂上，不留旧库的引用（ADMIN-US-237）。 */
-const databaseKeys = new WeakMap<RxDB, number>();
+const databaseKeys = new WeakMap<AiaoRx, number>();
 let nextDatabaseKey = 0;
-function keyOf(database: RxDB): number {
+function keyOf(database: AiaoRx): number {
   let key = databaseKeys.get(database);
   if (key === undefined) {
     key = ++nextDatabaseKey;
@@ -41,7 +41,7 @@ const ENTITY_VISIBILITY: WorkbenchEntityVisibility = { namespaces: appConfig.vis
  * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
  *
  * @remarks
- * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口包在工作台库的 `RxDBProvider` 里，
+ * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口包在工作台库的 `AiaoRxProvider` 里，
  * 实体壳与列表页读写工作台库（本机工作台库已下线，ADMIN-US-267）。有编辑权但还没打开分支时（停在主干镜像上），出口整体停用并提示先新建或打开分支。
  */
 export default function SpacePage() {
@@ -133,9 +133,9 @@ export default function SpacePage() {
               </p>
             )}
             <div className='flex min-h-0 flex-1 flex-col' inert={blocked}>
-              <RxDBProvider key={keyOf(database)} db={database}>
+              <AiaoRxProvider key={keyOf(database)} db={database}>
                 <Outlet />
-              </RxDBProvider>
+              </AiaoRxProvider>
             </div>
           </div>
         )}

@@ -6,9 +6,9 @@
  * loading → success 就会让 effect 再跑一遍，挂着不动也一直重查。这里把 README 那一行 effect 原样
  * 放进组件执行，用次数上限拦住失控的循环，断言稳定挂载只读一次、真的换挂才再读一次。
  */
-import { WorktreeTableSet, type RxDB } from '@aiao/rx';
+import { WorktreeTableSet, type AiaoRx } from '@aiao/rx';
 import { createWorkingTreeHookStubs, createWorktreeHookStubs, statusWith } from '@aiao/rx-plugin-working-tree/testing';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 import { act, cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -43,12 +43,12 @@ const createDatabase = () => {
     reads += 1;
     return Promise.resolve(statusWith(0));
   });
-  const rxdb = {
-    ...tree.rxdb,
+  const rx = {
+    ...tree.rx,
     workingTree: { ...tree.workingTree, checkouts: worktrees.checkouts },
     worktreeTableSet$: worktrees.tableSet$.asObservable()
-  } as unknown as RxDB;
-  return { rxdb, tableSet$: worktrees.tableSet$, reads: () => reads };
+  } as unknown as AiaoRx;
+  return { rx, tableSet$: worktrees.tableSet$, reads: () => reads };
 };
 
 describe('README：订阅 mounted 重读工作树状态', () => {
@@ -67,12 +67,12 @@ describe('README：订阅 mounted 重读工作树状态', () => {
       runReadmeEffect(cappedUseEffect, tree, worktrees);
       return null;
     };
-    const { rxdb, tableSet$, reads } = createDatabase();
+    const { rx, tableSet$, reads } = createDatabase();
 
     render(
-      <RxDBProvider db={rxdb}>
+      <AiaoRxProvider db={rx}>
         <ReadmePanel />
-      </RxDBProvider>
+      </AiaoRxProvider>
     );
     await act(async () => undefined);
     await act(async () => undefined);

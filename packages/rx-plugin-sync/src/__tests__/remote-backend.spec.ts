@@ -1,9 +1,9 @@
 import {
-  RxDBChange,
-  RxDBError,
-  RxDBSync,
+  AiaoRxChange,
+  AiaoRxError,
+  AiaoRxSync,
   WorktreeTableSet,
-  type RxDBAdapterRemoteBase,
+  type AiaoRxAdapterRemoteBase,
   type SwitchVersionActions
 } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,12 +14,12 @@ import {
   rebindRemoteBackend,
   RemoteBackendMismatchError
 } from '../remote-backend.js';
-import { RxDBSyncBucketProgress, RxDBSyncBucketRow } from '../scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress, AiaoRxSyncBucketRow } from '../scoped-sync.entity.js';
 import type { SyncManager } from '../SyncManager.js';
 import { noIdentityDeclared } from './fixtures/no-identity-declared.js';
 
 const syncRecord = (entity: string, remoteBackendId: string | null, lastPullRemoteChangeId: number | null) =>
-  Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, {
+  Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, {
     id: `public:${entity}:main`,
     namespace: 'public',
     entity,
@@ -31,25 +31,25 @@ const syncRecord = (entity: string, remoteBackendId: string | null, lastPullRemo
 
 interface HarnessOptions {
   backendId: string;
-  records: RxDBSync[];
+  records: AiaoRxSync[];
   lastError?: Error | null;
   remoteBackendId?: string | null;
 }
 
 const createHarness = (options: HarnessOptions) => {
-  const update = vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(record, patch));
+  const update = vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(record, patch));
   const repository = { find: vi.fn(async () => options.records), update };
-  const txUpdate = vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(record, patch));
+  const txUpdate = vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(record, patch));
   const txRepository = { find: vi.fn(async () => options.records), update: txUpdate };
   const transaction = vi.fn(async (fun: (executor: unknown) => Promise<unknown>) =>
     fun({ getRepository: () => txRepository })
   );
   const reportError = vi.fn();
   const reportSuccess = vi.fn();
-  const instantiate = vi.fn(() => Object.create(RxDBSync.prototype) as RxDBSync);
+  const instantiate = vi.fn(() => Object.create(AiaoRxSync.prototype) as AiaoRxSync);
   const sm = {
     remoteBackendId: options.remoteBackendId ?? null,
-    rxdb: {
+    rx: {
       entityManager: { instantiate },
       syncState: { reportError, reportSuccess, snapshot: { lastError: options.lastError ?? null } },
       ...noIdentityDeclared
@@ -87,7 +87,7 @@ describe('远端身份', () => {
       const error = await bindRemoteBackend(harness.sm).catch((rejection: unknown) => rejection);
 
       expect(error).toBeInstanceOf(RemoteBackendMismatchError);
-      expect(error).toBeInstanceOf(RxDBError);
+      expect(error).toBeInstanceOf(AiaoRxError);
       expect(error).toMatchObject({
         name: 'RemoteBackendMismatchError',
         backendId: 'backend-new',
@@ -131,7 +131,7 @@ describe('远端身份', () => {
     it('清理旧分区时使用同实体当前同步记录的推送水位', async () => {
       const current = syncRecord('Todo', 'backend-new', 12);
       current.lastPushedChangeId = 100;
-      const progress = Object.assign(Object.create(RxDBSyncBucketProgress.prototype), {
+      const progress = Object.assign(Object.create(AiaoRxSyncBucketProgress.prototype), {
         id: 'public:Todo:main:bucket-a:all',
         namespace: 'public',
         entity: 'Todo',
@@ -139,8 +139,8 @@ describe('远端身份', () => {
         bucket: 'bucket-a',
         filterFingerprint: 'all',
         remoteBackendId: 'backend-old'
-      }) as RxDBSyncBucketProgress;
-      const bucketRow = Object.assign(Object.create(RxDBSyncBucketRow.prototype), {
+      }) as AiaoRxSyncBucketProgress;
+      const bucketRow = Object.assign(Object.create(AiaoRxSyncBucketRow.prototype), {
         id: 'public:Todo:main:bucket-a:all:a',
         namespace: 'public',
         entity: 'Todo',
@@ -148,8 +148,8 @@ describe('远端身份', () => {
         bucket: 'bucket-a',
         filterFingerprint: 'all',
         entityId: 'a'
-      }) as RxDBSyncBucketRow;
-      const alreadyPushedChange = Object.assign(Object.create(RxDBChange.prototype), {
+      }) as AiaoRxSyncBucketRow;
+      const alreadyPushedChange = Object.assign(Object.create(AiaoRxChange.prototype), {
         id: 50,
         namespace: 'public',
         entity: 'Todo',
@@ -158,7 +158,7 @@ describe('远端身份', () => {
         remoteId: null,
         rejectedAt: null,
         revertChangeId: null
-      }) as RxDBChange;
+      }) as AiaoRxChange;
       const rowFind = vi.fn().mockResolvedValueOnce([bucketRow]).mockResolvedValue([]);
       const rowRemove = vi.fn(async () => undefined);
       const progressRemove = vi.fn(async () => undefined);
@@ -169,7 +169,7 @@ describe('远端身份', () => {
       const entityType = class Todo {};
       const syncRepository = {
         find: vi.fn(async () => [current]),
-        update: vi.fn(async (record: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(record, patch))
+        update: vi.fn(async (record: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(record, patch))
       };
       const progressRepository = {
         find: vi.fn(async () => [progress]),
@@ -179,10 +179,10 @@ describe('远端身份', () => {
       const changeRepository = { find: vi.fn(async () => [alreadyPushedChange]) };
       const entityRepository = { find: vi.fn(async () => [{ id: 'a' }]) };
       const repositories = new Map<unknown, unknown>([
-        [RxDBSync, syncRepository],
-        [RxDBSyncBucketProgress, progressRepository],
-        [RxDBSyncBucketRow, rowRepository],
-        [RxDBChange, changeRepository],
+        [AiaoRxSync, syncRepository],
+        [AiaoRxSyncBucketProgress, progressRepository],
+        [AiaoRxSyncBucketRow, rowRepository],
+        [AiaoRxChange, changeRepository],
         [entityType, entityRepository]
       ]);
       const executor = {
@@ -192,10 +192,10 @@ describe('远端身份', () => {
       };
       const transaction = vi.fn(async (callback: (value: unknown) => Promise<unknown>) => callback(executor));
       const sm = {
-        rxdb: {
+        rx: {
           // 没有实体引用 Todo：清理不被外键挡住
           config: { entities: [] },
-          entityManager: { instantiate: vi.fn(() => Object.create(RxDBSync.prototype)) },
+          entityManager: { instantiate: vi.fn(() => Object.create(AiaoRxSync.prototype)) },
           schemaManager: { getEntityType: vi.fn(() => entityType) },
           syncState: { reportSuccess: vi.fn(), snapshot: { lastError: null } },
           ...noIdentityDeclared
@@ -239,7 +239,8 @@ describe('远端身份', () => {
   });
 
   describe('assertRemoteBackendIs', () => {
-    const remoteOf = (backendId: string) => ({ backendId: async () => backendId }) as unknown as RxDBAdapterRemoteBase;
+    const remoteOf = (backendId: string) =>
+      ({ backendId: async () => backendId }) as unknown as AiaoRxAdapterRemoteBase;
 
     it('远端此刻就是给定的身份：放行，不碰面板', async () => {
       const harness = createHarness({ backendId: 'backend-a', records: [] });
@@ -268,8 +269,8 @@ describe('远端身份', () => {
 
     const record = instantiateSyncRecord(harness.sm);
 
-    expect(record).toBeInstanceOf(RxDBSync);
+    expect(record).toBeInstanceOf(AiaoRxSync);
     expect(record.remoteBackendId).toBe('backend-a');
-    expect(harness.instantiate).toHaveBeenCalledWith(RxDBSync);
+    expect(harness.instantiate).toHaveBeenCalledWith(AiaoRxSync);
   });
 });

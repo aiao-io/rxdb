@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type EntityType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -34,31 +34,31 @@ class Note extends EntityBase {
 const BOARD_ENTITIES: EntityType[] = [Board, Column, Task, BoardLabel, TaskLabel];
 
 describe('既有库升级重开（PGlite 磁盘库，US-534 AC#8 / US-540 AC#7）', () => {
-  const opened: RxDB[] = [];
+  const opened: AiaoRx[] = [];
   const directories: string[] = [];
 
   afterEach(async () => {
-    for (const rxdb of opened.splice(0)) await rxdb.disconnectAll().catch(() => undefined);
+    for (const rx of opened.splice(0)) await rx.disconnectAll().catch(() => undefined);
     for (const directory of directories.splice(0)) await rm(directory, { recursive: true, force: true });
   });
 
-  const open = async (dataDir: string, entities: EntityType[], withBoardPlugins: boolean): Promise<RxDB> => {
-    const rxdb = new RxDB({
+  const open = async (dataDir: string, entities: EntityType[], withBoardPlugins: boolean): Promise<AiaoRx> => {
+    const rx = new AiaoRx({
       dbName: 'board-upgrade',
       entities,
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    if (withBoardPlugins) rxdb.use(rxDBPluginSearch);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { dataDir }));
-    await rxdb.connect('pglite');
-    opened.push(rxdb);
-    return rxdb;
+    rx.use(aiaoRxPluginHistory);
+    if (withBoardPlugins) rx.use(aiaoRxPluginSearch);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { dataDir }));
+    await rx.connect('pglite');
+    opened.push(rx);
+    return rx;
   };
 
-  const close = async (rxdb: RxDB): Promise<void> => {
-    await rxdb.disconnectAll();
-    opened.splice(opened.indexOf(rxdb), 1);
+  const close = async (rx: AiaoRx): Promise<void> => {
+    await rx.disconnectAll();
+    opened.splice(opened.indexOf(rx), 1);
   };
 
   it('旧实体先建库写入，断开后装看板实体重开：旧数据原样、种子可装载、再重开不丢', { timeout: 30000 }, async () => {

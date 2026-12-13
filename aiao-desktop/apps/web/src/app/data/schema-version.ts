@@ -12,7 +12,7 @@ import { migrateDesktopHome } from './desktop-home-migration';
  * 3. 种子版本——`seed:<domain>` 标记，只表示某个数据域的初始内容写过没有，不阻止库打开；
  * 4. 应用清单版本（ADESK-US-205）——只管 `/Applications` 的 `.app` 投影是否补齐，不阻止库打开。
  *
- * **升级清单**：新增实体或数据域，必须同时 ① 补建表（实体登记进 `entities.ts`，RxDB 在连接时补建）、
+ * **升级清单**：新增实体或数据域，必须同时 ① 补建表（实体登记进 `entities.ts`，AiaoRx 在连接时补建）、
  * ② 补种子（`seeds.ts`）、③ 把 {@link DESKTOP_SCHEMA_VERSION} 加一并在 {@link SCHEMA_STEPS} 登记一行、
  * ④ 更新 `schema-fingerprint.snapshot.json`。`schema-fingerprint.spec.ts` 在实体或数据域变了而版本没升时失败。
  * 既有实体的字段变了，除上面几步还要在该行写 `migrate`；没有 `migrate` 的版本只能是「只增不改」。
@@ -57,7 +57,7 @@ export interface SchemaStep {
   readonly summary: string;
   /**
    * 既有实体的字段或数据约定变了时写迁移；与写入版本记录同一个事务（全有或全无）。
-   * 只增不改（新实体、新数据域）的版本不写它，建表与种子由 RxDB 连接与按域种子补齐。
+   * 只增不改（新实体、新数据域）的版本不写它，建表与种子由 AiaoRx 连接与按域种子补齐。
    */
   readonly migrate?: (executor: SchemaExecutor) => Promise<void>;
 }
@@ -75,7 +75,7 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   {
     version: 2026111301,
     summary:
-      '首个带版本记录的构建。此前发布的构建建的库没有版本记录，视为版本 0；新增的实体表由 RxDB 在连接时补建，' +
+      '首个带版本记录的构建。此前发布的构建建的库没有版本记录，视为版本 0；新增的实体表由 AiaoRx 在连接时补建，' +
       '新数据域按 seed:<domain> 标记补种子，已有内容不被覆盖。'
   },
   {
@@ -108,7 +108,7 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   },
   {
     version: 2026111802,
-    summary: 'Notes 新增用户文件夹目录；旧库由 RxDB 补建空目录表，已有笔记和系统文件夹保持不变。'
+    summary: 'Notes 新增用户文件夹目录；旧库由 AiaoRx 补建空目录表，已有笔记和系统文件夹保持不变。'
   },
   {
     version: 2026112101,
@@ -121,7 +121,7 @@ export const SCHEMA_STEPS: readonly SchemaStep[] = [
   },
   {
     version: 2026112601,
-    summary: '界面语言偏好与目录实体（i18nEntities 四表）；旧库由 RxDB 连接时补建，无字段迁移。'
+    summary: '界面语言偏好与目录实体（i18nEntities 四表）；旧库由 AiaoRx 连接时补建，无字段迁移。'
   },
   {
     version: 2026120101,

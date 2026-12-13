@@ -1,4 +1,4 @@
-import { assertEntityOperationAllowed, type RxDB, type UUID } from '@aiao/rx';
+import { assertEntityOperationAllowed, type AiaoRx, type UUID } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 import { BoardLabel } from './entities/board-label.entity.js';
@@ -6,7 +6,7 @@ import { Column } from './entities/column.entity.js';
 import { TaskLabel } from './entities/task-label.entity.js';
 import { Task } from './entities/task.entity.js';
 import { BoardDomainError } from './errors.js';
-import { assertBoardWritable, type BoardHostContext, requireBoardId } from './host-context.js';
+import { assertBoardWritable, requireBoardId, type BoardHostContext } from './host-context.js';
 import { inRule, readFirst, sameIdSet, whereEq } from './query.js';
 import { isValidDueDate, normalizeBoardTitle } from './title.js';
 
@@ -51,26 +51,24 @@ const SCALAR_FIELDS = ['title', 'description', 'dueDate'] as const;
 /** 详情编辑服务：打开快照、一次保存与即改即存（见文件头）。 */
 export class BoardDetailService {
   constructor(
-    private readonly rxdb: RxDB,
+    private readonly rx: AiaoRx,
     private readonly ctx: () => BoardHostContext
   ) {}
 
   /** 打开详情：读取当前状态作为快照（不持有事务）。 */
   async openSnapshot(taskId: UUID): Promise<TaskDraftSnapshot> {
     const boardId = requireBoardId(this.ctx());
-    const tasks = await readFirst(
-      this.rxdb.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) })
-    );
+    const tasks = await readFirst(this.rx.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) }));
     if (tasks.length === 0) throw new BoardDomainError('task_not_found', `任务不存在：${taskId}`);
     const task = tasks[0];
     const columns = await readFirst(
-      this.rxdb.entityManager.getRepository(Column).findAll({ where: whereEq('id', task.columnId) })
+      this.rx.entityManager.getRepository(Column).findAll({ where: whereEq('id', task.columnId) })
     );
     if (columns.length === 0 || columns[0].boardId !== boardId) {
       throw new BoardDomainError('cross_board', '任务不属于当前看板');
     }
     const links = await readFirst(
-      this.rxdb.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('taskId', taskId) })
+      this.rx.entityManager.getRepository(TaskLabel).findAll({ where: whereEq('taskId', taskId) })
     );
     return {
       title: task.title,
@@ -96,7 +94,7 @@ export class BoardDetailService {
     assertEntityOperationAllowed(TaskLabel, 'create');
     assertEntityOperationAllowed(TaskLabel, 'delete');
 
-    const adapter = await firstValueFrom(this.rxdb.localAdapter$);
+    const adapter = await firstValueFrom(this.rx.localAdapter$);
     const saved = await adapter.transaction(async executor => {
       const tasks = await executor.getRepository(Task).find({ where: whereEq('id', taskId) });
       if (tasks.length === 0) throw new BoardDomainError('task_stale', '任务已被删除，请刷新后重新确认');
@@ -155,7 +153,7 @@ export class BoardDetailService {
       for (const labelId of toAdd) {
         await executor
           .getRepository(TaskLabel)
-          .create(this.rxdb.entityManager.instantiate(TaskLabel, { taskId, labelId }));
+          .create(this.rx.entityManager.instantiate(TaskLabel, { taskId, labelId }));
         changed = true;
       }
       for (const link of currentLinks) {
@@ -168,7 +166,7 @@ export class BoardDetailService {
     });
     if (!saved) return { kind: 'unchanged' };
     const refreshed = await readFirst(
-      this.rxdb.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) })
+      this.rx.entityManager.getRepository(Task).findAll({ where: whereEq('id', taskId) })
     );
     const task = refreshed[0];
     // 提交后、重查前被另一入口删除的窄窗口：不给调用方 `task: undefined` 的假保存

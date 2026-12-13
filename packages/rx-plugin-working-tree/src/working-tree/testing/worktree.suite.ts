@@ -33,20 +33,20 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
+  AiaoRx,
   EntityRelationManyToManyMetadata,
   EntityType,
-  IRxDBPlugin,
-  LocalRxDBAdapter,
-  RxDB,
+  IAiaoRxPlugin,
+  LocalAiaoRxAdapter,
   SwitchVersionActions
 } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxReadOnlyError,
   ENTITY_BOOKKEEPING_FIELDS,
   ENTITY_LOCAL_NEW_EVENT,
   getEntityMetadata,
-  RxDBBranch,
-  RxDBChange,
-  RxDBReadOnlyError,
   uuid,
   WorktreeBranchHeldError,
   WorktreeTableSet,
@@ -86,10 +86,10 @@ interface EncryptionCapable {
   };
 }
 
-const localAdapterOf = (rxdb: RxDB): Promise<LocalRxDBAdapter> => firstValueFrom(rxdb.localAdapter$);
+const localAdapterOf = (rx: AiaoRx): Promise<LocalAiaoRxAdapter> => firstValueFrom(rx.localAdapter$);
 
-const encryptionOf = async (rxdb: RxDB): Promise<EncryptionCapable['encryption']> =>
-  ((await localAdapterOf(rxdb)) as unknown as EncryptionCapable).encryption;
+const encryptionOf = async (rx: AiaoRx): Promise<EncryptionCapable['encryption']> =>
+  ((await localAdapterOf(rx)) as unknown as EncryptionCapable).encryption;
 
 /** 比对口径：日期按毫秒，其余原样。 */
 const plain = (value: unknown): unknown => (value instanceof Date ? value.toISOString() : value);
@@ -97,11 +97,11 @@ const plain = (value: unknown): unknown => (value instanceof Date ? value.toISOS
 /**
  * 一张表的全部行：去掉簿记列，按 id 排序。
  *
- * @param rxdb - 读哪个实例
+ * @param rx - 读哪个实例
  * @param EntityClass - 该实例上的实体类
  */
-const rowsOf = async (rxdb: RxDB, EntityClass: EntityType): Promise<Record<string, unknown>[]> => {
-  const repository = rxdb.entityManager.getRepository(EntityClass);
+const rowsOf = async (rx: AiaoRx, EntityClass: EntityType): Promise<Record<string, unknown>[]> => {
+  const repository = rx.entityManager.getRepository(EntityClass);
   const entities = await firstValueFrom(repository.findAll({ where: { combinator: 'and', rules: [] } }));
   const fields = [...getEntityMetadata(EntityClass).propertyMap.keys()].filter(
     field => !ENTITY_BOOKKEEPING_FIELDS.includes(field)
@@ -120,9 +120,9 @@ const labelsJunction = (): EntityType => {
 };
 
 /** 中间表的外键对，排好序：中间表行的 id 与簿记列不是关系的一部分。 */
-const junctionPairsOf = async (rxdb: RxDB, Junction: EntityType): Promise<unknown[][]> => {
+const junctionPairsOf = async (rx: AiaoRx, Junction: EntityType): Promise<unknown[][]> => {
   const columns = (getEntityMetadata(Junction).foreignKeyColumnNames ?? []).map(column => `"${column}"`).join(', ');
-  const adapter = await localAdapterOf(rxdb);
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
     const { rows } = await executor.query(`SELECT ${columns} FROM ${executor.tableRef(Junction)} ORDER BY ${columns}`);
     return rows;
@@ -130,30 +130,30 @@ const junctionPairsOf = async (rxdb: RxDB, Junction: EntityType): Promise<unknow
 };
 
 /** 套件实体的全部表与中间表的外键对；传 `view` 时读只读实例上的对应类。 */
-const tablesOf = async (rxdb: RxDB, view?: WorktreeView): Promise<Record<string, unknown[]>> => {
+const tablesOf = async (rx: AiaoRx, view?: WorktreeView): Promise<Record<string, unknown[]>> => {
   const resolve = <T extends EntityType>(EntityClass: T): T => (view ? view.entityOf(EntityClass) : EntityClass);
   const tables: Record<string, unknown[]> = {};
   for (const EntityClass of WORKTREE_CONFORMANCE_ENTITIES) {
-    tables[getEntityMetadata(EntityClass).name] = await rowsOf(rxdb, resolve(EntityClass));
+    tables[getEntityMetadata(EntityClass).name] = await rowsOf(rx, resolve(EntityClass));
   }
-  tables['labels'] = await junctionPairsOf(rxdb, resolve(labelsJunction()));
+  tables['labels'] = await junctionPairsOf(rx, resolve(labelsJunction()));
   return tables;
 };
 
 const save = async <T extends EntityType>(
-  rxdb: RxDB,
+  rx: AiaoRx,
   EntityClass: T,
   fields: Partial<InstanceType<T>>
 ): Promise<InstanceType<T>> => {
-  const entity = rxdb.entityManager.instantiate(EntityClass);
+  const entity = rx.entityManager.instantiate(EntityClass);
   Object.assign(entity, fields);
   await entity.save();
   return entity;
 };
 
 /** 工作树当前的三个捕获位。 */
-const credentialsOf = async (rxdb: RxDB) => {
-  const status = await rxdb.workingTree.status();
+const credentialsOf = async (rx: AiaoRx) => {
+  const status = await rx.workingTree.status();
   return {
     expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
     expectedHeadRevision: status.headRevision,
@@ -161,9 +161,9 @@ const credentialsOf = async (rxdb: RxDB) => {
   };
 };
 
-const commitAll = async (rxdb: RxDB, message: string): Promise<string> => {
-  const result = await rxdb.workingTree.commit(message, {
-    ...(await credentialsOf(rxdb)),
+const commitAll = async (rx: AiaoRx, message: string): Promise<string> => {
+  const result = await rx.workingTree.commit(message, {
+    ...(await credentialsOf(rx)),
     authorId: 'worktree-conformance',
     operationId: uuid()
   });
@@ -171,67 +171,67 @@ const commitAll = async (rxdb: RxDB, message: string): Promise<string> => {
   return result.commitId;
 };
 
-const activeBranchOf = async (rxdb: RxDB): Promise<string | undefined> =>
-  (await rxdb.versionManager.getCurrentBranch())?.id;
+const activeBranchOf = async (rx: AiaoRx): Promise<string | undefined> =>
+  (await rx.versionManager.getCurrentBranch())?.id;
 
 /** 库里全部分支的 id，排好序。 */
-const branchIdsOf = async (rxdb: RxDB): Promise<string[]> => {
+const branchIdsOf = async (rx: AiaoRx): Promise<string[]> => {
   const branches = await firstValueFrom(
-    rxdb.entityManager.getRepository(RxDBBranch).findAll({ where: { combinator: 'and', rules: [] } })
+    rx.entityManager.getRepository(AiaoRxBranch).findAll({ where: { combinator: 'and', rules: [] } })
   );
   return branches.map(branch => branch.id).sort();
 };
 
 /** 当前分支历史里的提交 id，HEAD 在前。 */
-const historyOf = async (rxdb: RxDB): Promise<string[]> =>
-  (await rxdb.workingTree.listCommits()).entries.map(entry => entry.commitId);
+const historyOf = async (rx: AiaoRx): Promise<string[]> =>
+  (await rx.workingTree.listCommits()).entries.map(entry => entry.commitId);
 
 /** 两条分支各有提交与未提交变更（AC1 的前置条件）。 */
-const seedTwoBranches = async (rxdb: RxDB) => {
-  const main = await activeBranchOf(rxdb);
+const seedTwoBranches = async (rx: AiaoRx) => {
+  const main = await activeBranchOf(rx);
   if (main === undefined) throw new Error('没有 active 分支');
-  const shared = await save(rxdb, WorktreeConformanceTask, {
+  const shared = await save(rx, WorktreeConformanceTask, {
     title: '共同',
     done: false,
     priority: 1,
     dueAt: new Date(Date.UTC(2026, 0, 2, 3, 4, 5, 678)),
     meta: { tags: ['a', 'b'] }
   });
-  const mainOnly = await save(rxdb, WorktreeConformanceTask, {
+  const mainOnly = await save(rx, WorktreeConformanceTask, {
     title: '只在主线',
     priority: null,
     dueAt: null,
     meta: null
   });
-  const secret = await save(rxdb, WorktreeConformanceSecret, { title: '密文', note: '主线的秘密' });
-  const sharedLabel = await save(rxdb, WorktreeConformanceLabel, { name: '共同标签' });
+  const secret = await save(rx, WorktreeConformanceSecret, { title: '密文', note: '主线的秘密' });
+  const sharedLabel = await save(rx, WorktreeConformanceLabel, { name: '共同标签' });
   shared.labels$.add(sharedLabel);
   await shared.save();
-  await commitAll(rxdb, 'base');
+  await commitAll(rx, 'base');
 
-  await rxdb.versionManager.createBranch(FEATURE);
-  await rxdb.versionManager.switchBranch(FEATURE);
+  await rx.versionManager.createBranch(FEATURE);
+  await rx.versionManager.switchBranch(FEATURE);
   shared.title = '特性改名';
   shared.done = true;
   shared.labels$.remove(sharedLabel);
   await shared.save();
   await mainOnly.remove();
-  const featureOnly = await save(rxdb, WorktreeConformanceTask, {
+  const featureOnly = await save(rx, WorktreeConformanceTask, {
     title: '只在特性',
     priority: 5,
     meta: { nested: { x: 1 } }
   });
-  const featureLabel = await save(rxdb, WorktreeConformanceLabel, { name: '特性标签' });
+  const featureLabel = await save(rx, WorktreeConformanceLabel, { name: '特性标签' });
   featureOnly.labels$.add(featureLabel, sharedLabel);
   await featureOnly.save();
   secret.note = '特性的秘密';
   await secret.save();
-  const featureCommitId = await commitAll(rxdb, 'feature work');
+  const featureCommitId = await commitAll(rx, 'feature work');
   // 特性分支上的未提交变更
   featureOnly.priority = 7;
   await featureOnly.save();
 
-  await rxdb.versionManager.switchBranch(main);
+  await rx.versionManager.switchBranch(main);
   // 主线上的未提交变更
   shared.priority = 2;
   await shared.save();
@@ -244,8 +244,8 @@ const seedTwoBranches = async (rxdb: RxDB) => {
  * @remarks
  * 不经实体缓存：写被拒之后，内存里那个实体仍带着没落库的改动，按实体读会把它当成库里的数据。
  */
-const storedTablesOf = async (rxdb: RxDB, view?: WorktreeView): Promise<Record<string, unknown[][]>> => {
-  const adapter = await localAdapterOf(rxdb);
+const storedTablesOf = async (rx: AiaoRx, view?: WorktreeView): Promise<Record<string, unknown[][]>> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
     const tables: Record<string, unknown[][]> = {};
     for (const EntityClass of [...WORKTREE_CONFORMANCE_ENTITIES, labelsJunction()]) {
@@ -258,17 +258,17 @@ const storedTablesOf = async (rxdb: RxDB, view?: WorktreeView): Promise<Record<s
 };
 
 /** 主实例此刻的可见状态：active 分支、工作树、业务表。 */
-const mainStateOf = async (rxdb: RxDB) => ({
-  branch: await activeBranchOf(rxdb),
-  status: await rxdb.workingTree.status(),
-  tables: await tablesOf(rxdb)
+const mainStateOf = async (rx: AiaoRx) => ({
+  branch: await activeBranchOf(rx),
+  status: await rx.workingTree.status(),
+  tables: await tablesOf(rx)
 });
 
 /** 只读实例上的一行任务，供写入用例拿来改。 */
 const firstTaskOf = async (view: WorktreeView): Promise<WorktreeConformanceTask> => {
   const ViewTask = view.entityOf(WorktreeConformanceTask);
   const tasks = await firstValueFrom(
-    view.rxdb.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
+    view.rx.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
   );
   const task = tasks[0];
   if (!task) throw new Error('只读实例上一行任务都没有');
@@ -286,8 +286,8 @@ const insertTaskActions = (id: string): SwitchVersionActions => {
 };
 
 /** 一张表某一列在库里的原值（加密列即信封）。 */
-const storedColumnOf = async (rxdb: RxDB, EntityClass: EntityType, column: string): Promise<unknown[]> => {
-  const adapter = await localAdapterOf(rxdb);
+const storedColumnOf = async (rx: AiaoRx, EntityClass: EntityType, column: string): Promise<unknown[]> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
     const { rows } = await executor.query(`SELECT "${column}" FROM ${executor.tableRef(EntityClass)}`);
     return rows.map(row => row[0]);
@@ -295,8 +295,8 @@ const storedColumnOf = async (rxdb: RxDB, EntityClass: EntityType, column: strin
 };
 
 /** 激活态表里的行：主检出位一行，每个可写检出位各一行（US-314 B2.2）。 */
-const activationRowIdsOf = async (rxdb: RxDB): Promise<unknown[]> => {
-  const adapter = await localAdapterOf(rxdb);
+const activationRowIdsOf = async (rx: AiaoRx): Promise<unknown[]> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
     const { rows } = await executor.query(
       `SELECT "id" FROM ${executor.tableRef(WorkingTreeActivationState)} ORDER BY "id"`
@@ -306,14 +306,14 @@ const activationRowIdsOf = async (rxdb: RxDB): Promise<unknown[]> => {
 };
 
 /** 按目录列出现存的可写检出位表集（US-314 B2.6）。 */
-const tableSetSuffixesOf = async (rxdb: RxDB): Promise<readonly string[]> => {
-  const adapter = await localAdapterOf(rxdb);
+const tableSetSuffixesOf = async (rx: AiaoRx): Promise<readonly string[]> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(executor => adapter.listWorktreeTableSetSuffixes!(executor), false);
 };
 
 /** 只删一个检出位的登记行：表集、持有键与激活态行都还在，成了孤儿（外部干预、旧版本留下的这类）。 */
-const dropRegistryRow = async (rxdb: RxDB, id: string): Promise<void> => {
-  const adapter = await localAdapterOf(rxdb);
+const dropRegistryRow = async (rx: AiaoRx, id: string): Promise<void> => {
+  const adapter = await localAdapterOf(rx);
   await adapter.transaction(async executor => {
     const worktrees = executor.getRepository(Worktree);
     const records = await worktrees.find({
@@ -330,9 +330,9 @@ interface TableSetProbe {
   failure: Error | undefined;
 }
 
-const useTableSetProbe = (rxdb: RxDB): TableSetProbe => {
+const useTableSetProbe = (rx: AiaoRx): TableSetProbe => {
   const probe: TableSetProbe = { created: [], fingerprint: 'v1', failure: undefined };
-  rxdb.use((): IRxDBPlugin => ({
+  rx.use((): IAiaoRxPlugin => ({
     name: 'worktreeTableSetProbe',
     install: () => undefined,
     worktreeTableSet: {
@@ -347,20 +347,19 @@ const useTableSetProbe = (rxdb: RxDB): TableSetProbe => {
 };
 
 /** 变更日志的行数：开、删检出位都不该多出一行。 */
-const changeCountOf = async (rxdb: RxDB): Promise<number> => {
-  const adapter = await localAdapterOf(rxdb);
+const changeCountOf = async (rx: AiaoRx): Promise<number> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
-    const { rows } = await executor.query(`SELECT count(*) FROM ${executor.tableRef(RxDBChange)}`);
+    const { rows } = await executor.query(`SELECT count(*) FROM ${executor.tableRef(AiaoRxChange)}`);
     return Number(rows[0][0]);
   }, false);
 };
 
 /** 拿现读的三个捕获位丢弃整棵工作树（US-320）。 */
-const discardAll = async (rxdb: RxDB) => rxdb.workingTree.discard(await credentialsOf(rxdb));
+const discardAll = async (rx: AiaoRx) => rx.workingTree.discard(await credentialsOf(rx));
 
 /** 拿现读的三个捕获位把工作树恢复到一个提交（US-320）。 */
-const restoreTo = async (rxdb: RxDB, commitId: string) =>
-  rxdb.workingTree.restore({ commitId }, await credentialsOf(rxdb));
+const restoreTo = async (rx: AiaoRx, commitId: string) => rx.workingTree.restore({ commitId }, await credentialsOf(rx));
 
 /**
  * 在 {@link seedTwoBranches} 铺好的主线上留一批跨实体的未提交改动：改、删、新建、关联增减、改密文。
@@ -369,7 +368,7 @@ const restoreTo = async (rxdb: RxDB, commitId: string) =>
  * 「草稿」的全部形状都在里面——插入、修改、删除三种操作，普通表、多对多中间表与加密列三类表。
  * 少一类，discard 的回写在那一类上写错（比如中间表的行没删掉、密文被写成明文）就没有用例会红。
  */
-const writeDrafts = async (rxdb: RxDB, seed: Awaited<ReturnType<typeof seedTwoBranches>>): Promise<void> => {
+const writeDrafts = async (rx: AiaoRx, seed: Awaited<ReturnType<typeof seedTwoBranches>>): Promise<void> => {
   const { shared, mainOnly, secret, sharedLabel } = seed;
   shared.title = '草稿改名';
   shared.done = true;
@@ -377,8 +376,8 @@ const writeDrafts = async (rxdb: RxDB, seed: Awaited<ReturnType<typeof seedTwoBr
   shared.labels$.remove(sharedLabel);
   await shared.save();
   await mainOnly.remove();
-  const draft = await save(rxdb, WorktreeConformanceTask, { title: '草稿新建', priority: 8, meta: { draft: 1 } });
-  const draftLabel = await save(rxdb, WorktreeConformanceLabel, { name: '草稿标签' });
+  const draft = await save(rx, WorktreeConformanceTask, { title: '草稿新建', priority: 8, meta: { draft: 1 } });
+  const draftLabel = await save(rx, WorktreeConformanceLabel, { name: '草稿标签' });
   draft.labels$.add(draftLabel, sharedLabel);
   await draft.save();
   secret.note = '草稿里的秘密';
@@ -404,8 +403,8 @@ class InjectedRewriteFailure extends Error {
  * 换的是适配器实例上的那个方法（捕获层装上的包装）：执行器的 `mergeChanges` 每次都现取
  * `adapter.mergeChanges` 再绑到事务门面上调，替身因此落在真实的写路径上，生产代码里不需要为它开口子。
  */
-const injectRewriteFailure = async (rxdb: RxDB): Promise<() => void> => {
-  const adapter = await localAdapterOf(rxdb);
+const injectRewriteFailure = async (rx: AiaoRx): Promise<() => void> => {
+  const adapter = await localAdapterOf(rx);
   const original = adapter.mergeChanges;
   const spy = vi.spyOn(adapter, 'mergeChanges').mockImplementationOnce(async function (
     this: unknown,
@@ -413,7 +412,7 @@ const injectRewriteFailure = async (rxdb: RxDB): Promise<() => void> => {
   ): Promise<never> {
     await Reflect.apply(original, this, args);
     throw new InjectedRewriteFailure();
-  } as LocalRxDBAdapter['mergeChanges']);
+  } as LocalAiaoRxAdapter['mergeChanges']);
   return () => spy.mockRestore();
 };
 
@@ -430,15 +429,15 @@ const viaServer = (records: readonly CommitExchangeRecord[]): CommitExchangeReco
   );
 
 /** 拿现读的三个捕获位导入一批提交（US-319）。 */
-const importInto = async (rxdb: RxDB, commits: readonly CommitExchangeRecord[]) =>
-  rxdb.workingTree.importCommits(commits, await credentialsOf(rxdb));
+const importInto = async (rx: AiaoRx, commits: readonly CommitExchangeRecord[]) =>
+  rx.workingTree.importCommits(commits, await credentialsOf(rx));
 
 /** 当前分支的提交历史：与提交身份有关的那几列都在条目上。 */
-const commitLogOf = async (rxdb: RxDB) => (await rxdb.workingTree.listCommits()).entries;
+const commitLogOf = async (rx: AiaoRx) => (await rx.workingTree.listCommits()).entries;
 
 /** `rxdb_commit` 全表的行数：被拒的导入一个节点都不该写。 */
-const commitRowCountOf = async (rxdb: RxDB): Promise<number> => {
-  const adapter = await localAdapterOf(rxdb);
+const commitRowCountOf = async (rx: AiaoRx): Promise<number> => {
+  const adapter = await localAdapterOf(rx);
   return adapter.transaction(async executor => {
     const { rows } = await executor.query(`SELECT count(*) FROM ${executor.tableRef(Commit)}`);
     return Number(rows[0][0]);
@@ -446,11 +445,11 @@ const commitRowCountOf = async (rxdb: RxDB): Promise<number> => {
 };
 
 /** 被拒的导入前后要逐字相同的东西：原始业务行、提交历史、提交节点数、工作树摘要。 */
-const importSnapshotOf = async (rxdb: RxDB) => ({
-  stored: await storedTablesOf(rxdb),
-  history: await commitLogOf(rxdb),
-  commits: await commitRowCountOf(rxdb),
-  status: await rxdb.workingTree.status()
+const importSnapshotOf = async (rx: AiaoRx) => ({
+  stored: await storedTablesOf(rx),
+  history: await commitLogOf(rx),
+  commits: await commitRowCountOf(rx),
+  status: await rx.workingTree.status()
 });
 
 /**
@@ -463,29 +462,29 @@ const importSnapshotOf = async (rxdb: RxDB) => ({
  * 不碰加密列：信封绑在写下它的那个库的密钥环身份（kid）上，同一份密钥在两个库里也是两个 kid——另一台设备解不开，
  * 那条路径单独一条用例（「加密列的信封来自另一台设备」）。
  */
-const seedSharedHistory = async (rxdb: RxDB) => {
-  const first = await save(rxdb, WorktreeConformanceTask, {
+const seedSharedHistory = async (rx: AiaoRx) => {
+  const first = await save(rx, WorktreeConformanceTask, {
     title: '第一条',
     done: false,
     priority: 1,
     dueAt: new Date(Date.UTC(2026, 10, 1, 8, 30)),
     meta: { tags: ['x', 'y'] }
   });
-  const second = await save(rxdb, WorktreeConformanceTask, {
+  const second = await save(rx, WorktreeConformanceTask, {
     title: '第二条',
     priority: null,
     dueAt: null,
     meta: null
   });
-  const label = await save(rxdb, WorktreeConformanceLabel, { name: '共享标签' });
+  const label = await save(rx, WorktreeConformanceLabel, { name: '共享标签' });
   first.labels$.add(label);
   await first.save();
-  const c1 = await commitAll(rxdb, 'c1');
+  const c1 = await commitAll(rx, 'c1');
   first.title = '第一条改名';
   first.done = true;
   await first.save();
   await second.remove();
-  const c2 = await commitAll(rxdb, 'c2');
+  const c2 = await commitAll(rx, 'c2');
   return { first, c1, c2 };
 };
 
@@ -539,11 +538,11 @@ const serverCommitOf = (parentId: string, units: CommitExchangeRecord['units']):
 };
 
 /** 主库里出现过的全部信封：业务表现值，加变更日志里每条补丁的值。 */
-const mainEnvelopesOf = async (rxdb: RxDB, column: string): Promise<Set<unknown>> => {
-  const envelopes = new Set(await storedColumnOf(rxdb, WorktreeConformanceSecret, column));
-  const adapter = await localAdapterOf(rxdb);
+const mainEnvelopesOf = async (rx: AiaoRx, column: string): Promise<Set<unknown>> => {
+  const envelopes = new Set(await storedColumnOf(rx, WorktreeConformanceSecret, column));
+  const adapter = await localAdapterOf(rx);
   const changes = await adapter.transaction(
-    executor => executor.getRepository(RxDBChange).find({ where: { combinator: 'and', rules: [] } }),
+    executor => executor.getRepository(AiaoRxChange).find({ where: { combinator: 'and', rules: [] } }),
     false
   );
   for (const change of changes) {
@@ -563,11 +562,11 @@ const mainEnvelopesOf = async (rxdb: RxDB, column: string): Promise<Set<unknown>
  */
 export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContext): void => {
   describe(`[${context.name}] 只读检出位一致性`, () => {
-    let database: RxDB;
+    let database: AiaoRx;
     const views: WorktreeView[] = [];
 
     /** 造一个库并解锁密钥环 */
-    const prepare = async (create: () => Promise<RxDB>): Promise<RxDB> => {
+    const prepare = async (create: () => Promise<AiaoRx>): Promise<AiaoRx> => {
       const created = await create();
       await (await encryptionOf(created)).unlock({ keyBytes: WORKTREE_CONFORMANCE_KEY, idleTimeoutMs: 0 });
       return created;
@@ -595,7 +594,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         const before = await mainStateOf(database);
 
         const view = await open(FEATURE);
-        const viewed = await tablesOf(view.rxdb, view);
+        const viewed = await tablesOf(view.rx, view);
         // 特性分支上两条关联、主线上一条：比对不是在两张空表之间做的
         expect(viewed['labels']).toHaveLength(2);
         expect(before.tables['labels']).toHaveLength(1);
@@ -610,7 +609,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
       it('打开 active 分支自己：与主实例此刻读到的一致', async () => {
         const { main } = await seedTwoBranches(database);
         const view = await open(main);
-        expect(await tablesOf(view.rxdb, view)).toEqual(await tablesOf(database));
+        expect(await tablesOf(view.rx, view)).toEqual(await tablesOf(database));
       });
 
       it('登记表里有这条检出位；关闭后撤销', async () => {
@@ -635,49 +634,49 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
     });
 
     describe('只读（AC2）', () => {
-      it('公开写入口抛 RxDBReadOnlyError；快照库与主库都不变', async () => {
+      it('公开写入口抛 AiaoRxReadOnlyError；快照库与主库都不变', async () => {
         await seedTwoBranches(database);
         const before = await mainStateOf(database);
         const view = await open(FEATURE);
-        const stored = await storedTablesOf(view.rxdb, view);
+        const stored = await storedTablesOf(view.rx, view);
         const ViewTask = view.entityOf(WorktreeConformanceTask);
-        const repository = view.rxdb.entityManager.getRepository(ViewTask);
+        const repository = view.rx.entityManager.getRepository(ViewTask);
         const task = await firstTaskOf(view);
 
-        await expect(repository.update(task, { title: '越权' })).rejects.toBeInstanceOf(RxDBReadOnlyError);
-        await expect(repository.remove(task)).rejects.toBeInstanceOf(RxDBReadOnlyError);
-        const created = view.rxdb.entityManager.instantiate(ViewTask);
+        await expect(repository.update(task, { title: '越权' })).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
+        await expect(repository.remove(task)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
+        const created = view.rx.entityManager.instantiate(ViewTask);
         created.title = '越权';
-        await expect(repository.create(created)).rejects.toBeInstanceOf(RxDBReadOnlyError);
+        await expect(repository.create(created)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
         task.title = '越权';
-        await expect(task.save()).rejects.toBeInstanceOf(RxDBReadOnlyError);
+        await expect(task.save()).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
 
-        expect(await storedTablesOf(view.rxdb, view)).toEqual(stored);
+        expect(await storedTablesOf(view.rx, view)).toEqual(stored);
         expect(await mainStateOf(database)).toEqual(before);
       });
 
       it('适配器层的批量写、raw 写与执行器写都被拒；快照库不变', async () => {
         await seedTwoBranches(database);
         const view = await open(FEATURE);
-        const stored = await storedTablesOf(view.rxdb, view);
+        const stored = await storedTablesOf(view.rx, view);
         const ViewTask = view.entityOf(WorktreeConformanceTask);
-        const adapter = await localAdapterOf(view.rxdb);
+        const adapter = await localAdapterOf(view.rx);
         const { name } = getEntityMetadata(ViewTask);
 
-        await expect(adapter.mergeChanges(insertTaskActions(uuid()))).rejects.toBeInstanceOf(RxDBReadOnlyError);
+        await expect(adapter.mergeChanges(insertTaskActions(uuid()))).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
         await expect(
           (async () => firstValueFrom(adapter.upsertMany(name, [{ id: uuid(), title: '越权' }])))()
-        ).rejects.toBeInstanceOf(RxDBReadOnlyError);
+        ).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
         await expect((async () => firstValueFrom(adapter.deleteByIds(name, [uuid()])))()).rejects.toBeInstanceOf(
-          RxDBReadOnlyError
+          AiaoRxReadOnlyError
         );
 
         expect(adapter.rawQuery, '后端没有 rawQuery').toBeDefined();
         const table = await adapter.transaction(async executor => executor.tableRef(ViewTask), false);
-        await expect(adapter.rawQuery!(`DELETE FROM ${table}`)).rejects.toBeInstanceOf(RxDBReadOnlyError);
+        await expect(adapter.rawQuery!(`DELETE FROM ${table}`)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
         // 会话设置能把引擎封印解开（SQLite 系的 `query_only`、PGlite 的只读默认值），raw 入口一律拒
         for (const sql of ['PRAGMA query_only = 0', 'SET SESSION default_transaction_read_only = off']) {
-          await expect(adapter.rawQuery!(sql)).rejects.toBeInstanceOf(RxDBReadOnlyError);
+          await expect(adapter.rawQuery!(sql)).rejects.toBeInstanceOf(AiaoRxReadOnlyError);
         }
         // PGlite 能在一条读语句里改会话默认值，raw 门认不出它；改掉之后的事务也得照样只读。
         // SQLite 系没有这个函数，报错即可——结果不论，只看下面的写还拒不拒
@@ -685,13 +684,13 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
           adapter.rawQuery!("SELECT set_config('default_transaction_read_only', 'off', false)")
         ]);
         // 执行器写不经核心写入口，也不经挂载点：只剩引擎封印
-        const intruder = view.rxdb.entityManager.instantiate(ViewTask);
+        const intruder = view.rx.entityManager.instantiate(ViewTask);
         intruder.title = '越权';
         await expect(adapter.transaction(executor => executor.saveMany([intruder]), false)).rejects.toThrow(
           /read-only|readonly/i
         );
 
-        expect(await storedTablesOf(view.rxdb, view)).toEqual(stored);
+        expect(await storedTablesOf(view.rx, view)).toEqual(stored);
       });
     });
 
@@ -705,7 +704,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         const view = await open(FEATURE);
         const ViewTask = view.entityOf(WorktreeConformanceTask);
         const viewTasks = await firstValueFrom(
-          view.rxdb.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
+          view.rx.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
         );
 
         // 主实例缓存里的条目一个都没变：没有新增，也没有被换成只读实例的对象
@@ -724,8 +723,8 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         await open(FEATURE);
         const all = { where: { combinator: 'and' as const, rules: [] } };
 
-        const viaStatic = await firstValueFrom(RxDBBranch.findAll(all));
-        const viaInstance = await firstValueFrom(database.entityManager.getRepository(RxDBBranch).findAll(all));
+        const viaStatic = await firstValueFrom(AiaoRxBranch.findAll(all));
+        const viaInstance = await firstValueFrom(database.entityManager.getRepository(AiaoRxBranch).findAll(all));
 
         expect(viaStatic.map(branch => branch.id).sort()).toEqual(viaInstance.map(branch => branch.id).sort());
         expect(viaStatic.map(branch => branch.id)).toContain(FEATURE);
@@ -753,16 +752,16 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
           const view = await open(FEATURE);
           const ViewTask = view.entityOf(WorktreeConformanceTask);
           const delivered = Promise.withResolvers<void>();
-          view.rxdb.addEventListener(ENTITY_LOCAL_NEW_EVENT, event => {
+          view.rx.addEventListener(ENTITY_LOCAL_NEW_EVENT, event => {
             for (const { id } of event.entities) {
               seenOnView.push(String(id));
               if (id === fresh) delivered.resolve();
             }
           });
           await firstValueFrom(
-            view.rxdb.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
+            view.rx.entityManager.getRepository(ViewTask).findAll({ where: { combinator: 'and', rules: [] } })
           );
-          view.rxdb.entityManager.instantiate(ViewTask, { id: fresh });
+          view.rx.entityManager.instantiate(ViewTask, { id: fresh });
           // 微任务只保证开始派发；有事件事务上下文时还要等 COMMIT 放行。
           await delivered.promise;
         } finally {
@@ -786,12 +785,12 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
 
         encryption.lock();
         const view = await open(FEATURE);
-        const copied = await storedColumnOf(view.rxdb, view.entityOf(WorktreeConformanceSecret), 'note');
+        const copied = await storedColumnOf(view.rx, view.entityOf(WorktreeConformanceSecret), 'note');
         expect(copied.length).toBeGreaterThan(0);
         for (const value of copied) expect(envelopes.has(value), `密文 ${String(value)} 不是主库已有的信封`).toBe(true);
 
         await encryption.unlock({ keyBytes: WORKTREE_CONFORMANCE_KEY, idleTimeoutMs: 0 });
-        const [viewSecret] = await rowsOf(view.rxdb, view.entityOf(WorktreeConformanceSecret));
+        const [viewSecret] = await rowsOf(view.rx, view.entityOf(WorktreeConformanceSecret));
         expect(viewSecret).toMatchObject({ id: secret.id, note: '特性的秘密' });
       });
     });
@@ -819,7 +818,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
 
         const view = await open({ commitId: target });
 
-        expect(await tablesOf(view.rxdb, view)).toEqual(atTarget);
+        expect(await tablesOf(view.rx, view)).toEqual(atTarget);
         expect(await mainStateOf(database)).toEqual(before);
         expect((await database.workingTree.checkouts.list()).map(record => [record.kind, record.commitId])).toEqual([
           ['commit', target]
@@ -1548,7 +1547,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         expect((sideView as WorktreeUnavailableError).reason).toBe('side_branch_target');
         const view = await device.workingTree.checkouts.open({ commitId: c3 });
         views.push(view);
-        expect(await tablesOf(view.rxdb, view)).toEqual(atC3);
+        expect(await tablesOf(view.rx, view)).toEqual(atC3);
         expect(await tablesOf(device)).toEqual(merged);
       });
 
@@ -1649,7 +1648,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
       it('close()：断开之后删快照库、撤销登记', async () => {
         await seedTwoBranches(database);
         const view = await open(FEATURE);
-        const adapter = await localAdapterOf(view.rxdb);
+        const adapter = await localAdapterOf(view.rx);
         const drop = vi.spyOn(adapter, 'dropStorage');
 
         await view.close();
@@ -1664,7 +1663,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
       it('会话归属的检出位所在处已不在：prune() 回收它，还开着的不受影响', async () => {
         await seedTwoBranches(database);
         const held = await open(FEATURE);
-        const viewed = await tablesOf(held.rxdb, held);
+        const viewed = await tablesOf(held.rx, held);
         const gone = await open(FEATURE);
         // 放开 = 本处的只读实例与锁都没了，与标签页关掉或崩掉同一个形状
         await gone.release();
@@ -1672,7 +1671,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
 
         expect(await database.workingTree.checkouts.prune()).toEqual([gone.id]);
         expect((await database.workingTree.checkouts.list()).map(record => record.id)).toEqual([held.id]);
-        expect(await tablesOf(held.rxdb, held)).toEqual(viewed);
+        expect(await tablesOf(held.rx, held)).toEqual(viewed);
       });
 
       it('持久归属的检出位：放开之后还在登记里，attach() 原样打开；prune() 不碰它', async () => {
@@ -1682,7 +1681,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
           : database;
         await seedTwoBranches(persistent);
         const view = await persistent.workingTree.checkouts.open({ branchId: FEATURE }, { owner: 'persistent' });
-        const viewed = await tablesOf(view.rxdb, view);
+        const viewed = await tablesOf(view.rx, view);
         await view.release();
         expect(await persistent.workingTree.checkouts.prune()).toEqual([]);
 
@@ -1690,12 +1689,12 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         views.push(attached);
 
         expect(attached).toMatchObject({ id: view.id, owner: 'persistent', target: { branchId: FEATURE } });
-        expect(await tablesOf(attached.rxdb, attached)).toEqual(viewed);
+        expect(await tablesOf(attached.rx, attached)).toEqual(viewed);
         const again = await persistent.workingTree.checkouts.attach(view.id).catch(e => e);
         expect((again as WorktreeUnavailableError).reason).toBe('in_use');
 
         // 登记行还在、快照库却被删了：再 attach 连上的是一个新建的空库，要报 not_found，不能交回一张张空表
-        const snapshotAdapter = await localAdapterOf(attached.rxdb);
+        const snapshotAdapter = await localAdapterOf(attached.rx);
         await attached.release();
         views.splice(views.indexOf(attached), 1);
         await snapshotAdapter.dropStorage!();
@@ -2161,7 +2160,7 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
         const tableSet = WorktreeTableSet.of('wt_conform', members);
         const adapter = await localAdapterOf(database);
         await adapter.transaction(async executor => {
-          const branches = executor.getRepository(RxDBBranch);
+          const branches = executor.getRepository(AiaoRxBranch);
           const [branch] = await branches.find({
             where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: FEATURE }] },
             limit: 1
@@ -2192,18 +2191,18 @@ export const worktreeConformanceSuite = (context: WorktreeConformanceSuiteContex
       it('目标分支随后又写入：视图仍是建立时刻的数据；refresh() 后与新状态一致', async () => {
         const { main, featureOnly } = await seedTwoBranches(database);
         const view = await open(FEATURE);
-        const viewed = await tablesOf(view.rxdb, view);
+        const viewed = await tablesOf(view.rx, view);
 
         await database.versionManager.switchBranch(FEATURE);
         featureOnly.title = '建立之后又改';
         await featureOnly.save();
         await database.versionManager.switchBranch(main);
 
-        expect(await tablesOf(view.rxdb, view)).toEqual(viewed);
+        expect(await tablesOf(view.rx, view)).toEqual(viewed);
 
         const refreshed = await view.refresh();
         views.splice(views.indexOf(view), 1, refreshed);
-        const latest = await tablesOf(refreshed.rxdb, refreshed);
+        const latest = await tablesOf(refreshed.rx, refreshed);
         await database.versionManager.switchBranch(FEATURE);
         expect(latest).toEqual(await tablesOf(database));
         expect(await database.workingTree.checkouts.list()).toHaveLength(1);

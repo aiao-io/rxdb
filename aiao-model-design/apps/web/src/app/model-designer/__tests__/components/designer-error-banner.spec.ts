@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   TreeEntity: () => (target: unknown) => target,
   EntityBase: class {
@@ -56,7 +56,7 @@ vi.mock('@aiao/rx-angular', () => ({
   }
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import DesignerComponent from '../../designer.component';
 import { DEFAULT_TRANSLATIONS, MODEL_DESIGNER_TRANSLATIONS } from '../../i18n/translations';
 import { DesignerStateService } from '../../services/designer-state.service';
@@ -68,7 +68,7 @@ function mountDesigner() {
       provideRouter([]),
       { provide: MODEL_DESIGNER_TRANSLATIONS, useValue: signal(DEFAULT_TRANSLATIONS) },
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: {
           versionManager: { history: () => ({ undoCount$: of(0), redoCount$: of(0) }) },
           entityManager: { mutations: vi.fn().mockResolvedValue([]) }

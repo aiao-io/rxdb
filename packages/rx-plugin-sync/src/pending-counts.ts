@@ -12,22 +12,22 @@
  */
 
 import {
+  type AiaoRx,
+  type AiaoRxAdapterRemoteBase,
+  AiaoRxChange,
+  type AiaoRxSync,
   type EntityMetadata,
   getSyncType,
   type IRepository,
   needsPull,
   type RepositoryIdentifier,
-  repositoryKey,
-  type RxDB,
-  type RxDBAdapterRemoteBase,
-  RxDBChange,
-  type RxDBSync
+  repositoryKey
 } from '@aiao/rx';
 import { getAncestorBranchIds } from './branch-utils.js';
 import { batchesOf, countLogOthers, ownRemoteIdsAfter, unlessBucketRevoked } from './check-repository-updates.js';
 import { resolveConfiguredFilter } from './pull-repository.js';
 import { assertRemoteBackend } from './remote-backend.js';
-import { RxDBSyncBucketProgress } from './scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress } from './scoped-sync.entity.js';
 import {
   entitySyncInfosOf,
   filterFingerprint,
@@ -42,19 +42,19 @@ const PROBE_CONCURRENCY = 4;
 
 /** 一轮统计共用的、只问一次的东西 */
 interface PendingRound {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly branchId: string;
   /** 当前分支及其祖先：与拉取同口径 */
   readonly branchIds: readonly string[];
   /** 本地全部同步记录（核对远端身份时一并读出） */
-  readonly records: readonly RxDBSync[];
-  readonly changes: IRepository<typeof RxDBChange>;
+  readonly records: readonly AiaoRxSync[];
+  readonly changes: IRepository<typeof AiaoRxChange>;
   /** 远端登记为分区的仓库键 */
   readonly bucketed: ReadonlySet<string>;
   /** 调用者此刻可读的分区（去重）；没有分区仓库时为空 */
   readonly buckets: readonly string[];
   /** 当前分支上、属于当前远端的分区进度 */
-  readonly progresses: readonly RxDBSyncBucketProgress[];
+  readonly progresses: readonly AiaoRxSyncBucketProgress[];
 }
 
 /** 一个仓库这一轮要数什么：要问远端的探针，加上不用问就知道的条数 */
@@ -67,7 +67,7 @@ interface PendingPlan {
 /**
  * 数一批仓库的待拉数
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param metadatas - 要数的仓库；不能拉取的（`local` / `none`）跳过
  * @returns 仓库键（`namespace:entity`）→ 待拉数，只含能拉取的仓库；没有能拉取的仓库时不碰远端
  * @throws Error 有能拉取的仓库却没配远端适配器
@@ -79,18 +79,18 @@ interface PendingPlan {
  * @internal
  */
 export async function countPendingByRepository(
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadatas: readonly EntityMetadata[]
 ): Promise<Map<string, number>> {
-  const pullable = metadatas.filter(metadata => needsPull(metadata, rxdb.entitySync));
+  const pullable = metadatas.filter(metadata => needsPull(metadata, rx.entitySync));
   if (pullable.length === 0) return new Map();
 
-  const { adapter: remoteAdapter } = await rxdb.syncManager.getRemoteRepositories();
+  const { adapter: remoteAdapter } = await rx.syncManager.getRemoteRepositories();
   if (!remoteAdapter) {
     throw new Error('Remote adapter not configured');
   }
   const scoped = scopedStatusAdapterOf(remoteAdapter);
-  const round = await openRound(rxdb, scoped, pullable);
+  const round = await openRound(rx, scoped, pullable);
   const plans = await Promise.all(pullable.map(metadata => planRepository(round, metadata)));
   const counts = await countProbes(
     remoteAdapter,
@@ -110,11 +110,11 @@ const repositoryOf = (metadata: EntityMetadata): RepositoryIdentifier => ({
  * 读这一轮共用的状态：远端身份核一次，登记信息与可读分区各问一次
  */
 async function openRound(
-  rxdb: RxDB,
+  rx: AiaoRx,
   scoped: ScopedStatusAdapter | undefined,
   pullable: readonly EntityMetadata[]
 ): Promise<PendingRound> {
-  const sm = rxdb.syncManager;
+  const sm = rx.syncManager;
   const branch = await sm.getCurrentBranch();
   const { adapter: localAdapter } = await sm.getLocalRepositories();
   // 游标属于另一个远端时，拿它去数只会数出一个看似可信的 0。状态查询只读，只比对、不绑定
@@ -126,17 +126,17 @@ async function openRound(
   const progresses =
     bucketed.size > 0 ?
       (
-        await localAdapter.getRepository(RxDBSyncBucketProgress).find({
+        await localAdapter.getRepository(AiaoRxSyncBucketProgress).find({
           where: { combinator: 'and', rules: [{ field: 'branchId', operator: '=', value: branch.id }] }
         })
       ).filter(item => item.remoteBackendId === backendId)
     : [];
   return {
-    rxdb,
+    rx,
     branchId: branch.id,
     branchIds,
     records,
-    changes: localAdapter.getRepository(RxDBChange),
+    changes: localAdapter.getRepository(AiaoRxChange),
     bucketed,
     buckets,
     progresses
@@ -168,7 +168,7 @@ async function planUnbucketed(
 ): Promise<PendingPlan> {
   const syncId = `${repository.namespace}:${repository.entity}:${round.branchId}`;
   const afterId = round.records.find(record => record.id === syncId)?.lastPullRemoteChangeId ?? 0;
-  const excludeIds = await ownRemoteIdsAfter(round.rxdb, metadata, round.changes, repository, round.branchIds, afterId);
+  const excludeIds = await ownRemoteIdsAfter(round.rx, metadata, round.changes, repository, round.branchIds, afterId);
   return { key: repositoryKey(repository), probes: [{ ...repository, bucket: null, afterId, excludeIds }], known: 0 };
 }
 
@@ -186,7 +186,7 @@ async function planBucketed(
 ): Promise<PendingPlan> {
   const key = repositoryKey(repository);
   const fingerprint = filterFingerprint(
-    resolveConfiguredFilter(round.rxdb, metadata, getSyncType(metadata, round.rxdb.entitySync))
+    resolveConfiguredFilter(round.rx, metadata, getSyncType(metadata, round.rx.entitySync))
   );
   const complete = round.buckets
     .map(bucket =>
@@ -198,12 +198,12 @@ async function planBucketed(
           item.filterFingerprint === fingerprint
       )
     )
-    .filter((item): item is RxDBSyncBucketProgress => item?.snapshotComplete === true);
+    .filter((item): item is AiaoRxSyncBucketProgress => item?.snapshotComplete === true);
   const known = round.buckets.length - complete.length;
   if (complete.length === 0) return { key, probes: [], known };
 
   const ownIds = await ownRemoteIdsAfter(
-    round.rxdb,
+    round.rx,
     metadata,
     round.changes,
     repository,
@@ -223,7 +223,7 @@ async function planBucketed(
  * 数清全部探针：适配器能一次数完就一次数完，否则逐个数，最多同时问 {@link PROBE_CONCURRENCY} 个
  */
 async function countProbes(
-  remote: RxDBAdapterRemoteBase,
+  remote: AiaoRxAdapterRemoteBase,
   scoped: ScopedStatusAdapter | undefined,
   probes: readonly PendingChangeProbe[],
   branchIds: readonly string[]
@@ -241,7 +241,7 @@ async function countProbes(
 
 /** 逐个数未分区日志：与单仓的 `checkRepositoryUpdates` 同一个原语，逐分支数再交给 {@link countLogOthers} */
 async function countLogProbe(
-  remote: RxDBAdapterRemoteBase,
+  remote: AiaoRxAdapterRemoteBase,
   probe: PendingChangeProbe,
   branchIds: readonly string[]
 ): Promise<number> {

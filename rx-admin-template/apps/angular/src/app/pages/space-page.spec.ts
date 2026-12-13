@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import type { I18n } from '@aiao/rx-i18n';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { Component, inject, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -76,7 +76,7 @@ mocks.access = canEdit => {
     );
   return accessSnapshots.get(canEdit);
 };
-vi.mock('@aiao/rx-angular', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-angular', () => ({ useAiaoRx: () => mocks.database }));
 // 实体页出口（SpaceDatabase）渲染时用：只翻译出口自己的提示
 vi.mock('@aiao/rx-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock('../rx/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
@@ -250,16 +250,16 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支、权限或语言后重新登记；离开时注销', async () => {
     const unregister = vi.fn();
     mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
-    const plain = new RxDB({
+    const plain = new AiaoRx({
       dbName: 'space-page-spec-plain',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    const searchable = new RxDB({
+    const searchable = new AiaoRx({
       dbName: 'space-page-spec-search',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).use(rxDBPluginSearch);
+    }).use(aiaoRxPluginSearch);
     const router = TestBed.inject(Router);
     try {
       mocks.workbench.spaceDatabase = plain;
@@ -419,14 +419,14 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
 /** 实体页出口里的探针：读出最近的注入器交给它的库名。 */
 @Component({ selector: 'app-entity-probe', template: '<p data-testid="entity-probe">{{ name }}</p>' })
 class EntityProbe {
-  readonly name = inject(RxDB).config.dbName;
+  readonly name = inject(AiaoRx).config.dbName;
 }
 
 describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区渲染出口', () => {
   let harness: RouterTestingHarness;
-  let database: RxDB;
+  let database: AiaoRx;
   beforeEach(async () => {
-    database = new RxDB({
+    database = new AiaoRx({
       dbName: 'space-page-spec-team',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }

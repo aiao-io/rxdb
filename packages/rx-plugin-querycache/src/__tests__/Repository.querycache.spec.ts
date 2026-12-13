@@ -4,20 +4,20 @@
  * 这些用例全部经**统一 `Repository`** 断言，而不是直接 `new QueryCacheEngine`：
  * 病灶 1 的核心正是「类是好的，生产路径打不到它」，只测类本身无法证伪。
  */
-import type { QueryOptions, RuleGroup, RxDB, RxDBIdentity, SyncStats } from '@aiao/rx';
+import type { AiaoRx, AiaoRxIdentity, QueryOptions, RuleGroup, SyncStats } from '@aiao/rx';
 import {
+  AiaoRxIdentityMismatchError,
+  AiaoRxQueryCacheCapabilityError,
   createEntitySyncResolver,
   deterministicStringify,
   ENTITY_STATIC_TYPES,
   Repository,
-  RxDBIdentityMismatchError,
-  RxDBQueryCacheCapabilityError,
   SyncType,
   WorktreeTableSet
 } from '@aiao/rx';
 import { BehaviorSubject, delay, firstValueFrom, Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
+import { AiaoRxQueryCacheEngineFactory } from '../query-cache-engine.factory.js';
 import { noPendingWriteOutbox } from './fixtures/pending-writes.js';
 import { METADATA, STATUS } from './fixtures/private-symbols.js';
 import { detachedReachability } from './fixtures/reachability.js';
@@ -134,7 +134,7 @@ const row = (id: string, updatedAt: string, value = 0): CachedEntity => {
 const where = (): RuleGroup<CachedEntity> => ({ combinator: 'and', rules: [] });
 
 /**
- * 本地行仓储（`RxDBAdapterBase.getRepository()` 的返回物）。
+ * 本地行仓储（`AiaoRxAdapterBase.getRepository()` 的返回物）。
  *
  * @remarks
  * US-020 D8 之后它同时承担两个角色：同步流程里读 `where` 的本地投影（算新鲜度与孤儿），
@@ -152,7 +152,7 @@ const createLocalRepo = (rows: CachedEntity[]) => ({
 const createLocalAdapter = (localRepo: ReturnType<typeof createLocalRepo>) => ({
   name: 'local',
   getRepository: vi.fn(() => localRepo),
-  // QueryCacheLocalAdapter 的三个必需 duck（均为 RxDBAdapterLocalBase 的 abstract）
+  // QueryCacheLocalAdapter 的三个必需 duck（均为 AiaoRxAdapterLocalBase 的 abstract）
   getMetadataByIds: vi.fn(() => of(new Map<string, string>())),
   upsertMany: vi.fn(() => of(undefined)),
   deleteByIds: vi.fn(() => of(undefined))
@@ -179,7 +179,7 @@ const setup = (
     remoteDelayMs?: number;
     EntityType?: CachedEntityCtor;
     /** 实例声明的身份（US-035）；不给就是没声明 */
-    identity?: RxDBIdentity;
+    identity?: AiaoRxIdentity;
   } = {}
 ) => {
   // 默认本地比远端旧一档：同步必须真的回源一次，AC#1 的 pull 断言才有意义
@@ -194,7 +194,7 @@ const setup = (
   const localAdapter$ = new BehaviorSubject(localAdapter);
   const remoteAdapter$ = new BehaviorSubject(remoteAdapter);
 
-  const rxdb = {
+  const rx = {
     localAdapter$,
     remoteAdapter$,
     worktreeTableSet: WorktreeTableSet.MAIN,
@@ -203,18 +203,18 @@ const setup = (
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     // 搬迁前 `Repository` 在构造里直 `new QueryCacheSyncMemo()`；现在读引擎由插件经
-    // `rxdb.queryCacheEngine()` 填槽，手搭的 `rxdb` 替身得把这个槽补上。用真工厂而不是桩：
+    // `rx.queryCacheEngine()` 填槽，手搭的 `rx` 替身得把这个槽补上。用真工厂而不是桩：
     // 这些用例断言的就是引擎行为，换成桩等于把被测对象挖空（US-025 B2）。
-    getQueryCacheEngine: () => new RxDBQueryCacheEngineFactory(),
+    getQueryCacheEngine: () => new AiaoRxQueryCacheEngineFactory(),
     // 出站队列是第二个槽，自 US-025 阶段 D 起归 `@aiao/rx-plugin-sync`。这里用桩而不是
     // 真实现：本包的用例验的是读引擎，队列只需答「没有离线写占着」——两个插件之间
     // 本来就只有这一问一答，替身补的正是那一句。
     getQueryCacheOutbox: () => noPendingWriteOutbox,
     reachability: detachedReachability(),
     entityManager: { createEntityRef: vi.fn((_type: unknown, entity: CachedEntity) => entity) }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  const repository = new Repository<CachedEntityCtor>(rxdb, overrides.EntityType ?? CachedEntity);
+  const repository = new Repository<CachedEntityCtor>(rx, overrides.EntityType ?? CachedEntity);
   const queryManager = new StubQueryManager();
   Object.assign(repository, { queryManager });
 
@@ -564,13 +564,13 @@ describe('US-020 阶段 A：QueryCache 接入统一 Repository', () => {
   });
 
   // AC#7：不继承 base 的自定义适配器缺 duck 时 fail-fast，不降级成空数组
-  it('AC#7 缺必需 duck 时抛 RxDBQueryCacheCapabilityError 并列出缺失项', async () => {
+  it('AC#7 缺必需 duck 时抛 AiaoRxQueryCacheCapabilityError 并列出缺失项', async () => {
     const localRepo = createLocalRepo([]);
     const crippled = { name: 'local', getRepository: vi.fn(() => localRepo), upsertMany: vi.fn(() => of(undefined)) };
     const broken = setup({ localAdapter: crippled });
 
     await expect(firstValueFrom(broken.repository.find({ where: where() }))).rejects.toThrow(
-      RxDBQueryCacheCapabilityError
+      AiaoRxQueryCacheCapabilityError
     );
     await expect(firstValueFrom(broken.repository.find({ where: where() }))).rejects.toThrow(
       /getMetadataByIds.*deleteByIds|deleteByIds.*getMetadataByIds/
@@ -582,7 +582,7 @@ describe('US-035：声明了身份的实例，QueryCache 读写远端前先核�
   const SCOPE = 'https://project-a.supabase.co';
   const USER_A = '00000000-0000-4000-8000-0000000000a1';
   const USER_B = '00000000-0000-4000-8000-0000000000b2';
-  const identity: RxDBIdentity = { scope: SCOPE, subject: USER_A };
+  const identity: AiaoRxIdentity = { scope: SCOPE, subject: USER_A };
 
   /** 远端适配器带上 `callerIdentity`：真实的适配器就是在同一个对象上同时有五件套与它 */
   const withCallerIdentity = (reported: () => string) => {
@@ -605,7 +605,7 @@ describe('US-035：声明了身份的实例，QueryCache 读写远端前先核�
     const ctx = setup({ identity, remoteAdapter: remote });
 
     await expect(firstValueFrom(ctx.repository.find({ where: where() }))).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
 
     for (const method of remoteMethods(remote)) expect(method).not.toHaveBeenCalled();
@@ -617,7 +617,7 @@ describe('US-035：声明了身份的实例，QueryCache 读写远端前先核�
     const ctx = setup({ identity, remoteAdapter: remote });
 
     await expect(ctx.repository.create(row('n', '2024-01-05T00:00:00Z'))).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
 
     for (const method of remoteMethods(remote)) expect(method).not.toHaveBeenCalled();
@@ -645,7 +645,7 @@ describe('US-035：声明了身份的实例，QueryCache 读写远端前先核�
     reported = USER_B;
 
     await expect(firstValueFrom(noMemo.repository.find({ where: where() }))).rejects.toBeInstanceOf(
-      RxDBIdentityMismatchError
+      AiaoRxIdentityMismatchError
     );
     expect(remote.fetchMetadata).toHaveBeenCalledTimes(1);
   });

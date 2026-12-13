@@ -32,7 +32,7 @@
 
 import type { SwitchVersionActions, SwitchVersionChange } from '@aiao/rx';
 import {
-  parseRxDBChangeKey,
+  parseAiaoRxChangeKey,
   RX_CHANGE_CODEC_VERSION,
   RX_CHANGE_SCHEMA_VERSION,
   RX_CHANGE_VALUE_ENVELOPE_KEY,
@@ -96,7 +96,7 @@ const binaryEnvelope = (hex: string): Record<string, unknown> => ({
 const bucketOf = (bucket: ReadonlyMap<string, SwitchVersionChange>): Record<string, unknown> =>
   Object.fromEntries(
     [...bucket].map(([key, change]) => {
-      const [namespace, entity, entityId] = parseRxDBChangeKey(key);
+      const [namespace, entity, entityId] = parseAiaoRxChangeKey(key);
       return [`${namespace}:${entity}:${String(entityId)}`, { patch: change.patch, inversePatch: change.inversePatch }];
     })
   );

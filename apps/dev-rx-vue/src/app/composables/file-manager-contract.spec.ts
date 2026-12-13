@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { SortableFileLarge, SortableFileNode } from '@aiao/rx-test/entities';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -130,7 +130,7 @@ const mountLazyStore = () => {
   const stores: Array<ReturnType<typeof useFileManagerLazyStore>> = [];
   const app = createApp({
     setup() {
-      stores.push(useFileManagerLazyStore({} as RxDB));
+      stores.push(useFileManagerLazyStore({} as AiaoRx));
       return () => null;
     }
   });
@@ -185,7 +185,7 @@ describe('file manager contracts', () => {
       createFile('another-folder', 'folder', 'c')
     ];
 
-    const store = useFileManagerStore(ref(files), {} as RxDB);
+    const store = useFileManagerStore(ref(files), {} as AiaoRx);
 
     expect(store.sortMode.value).toBe('manual');
     expect(store.treeNodes.value.map(node => node.file.name)).toEqual(['later-folder', 'first-file', 'another-folder']);

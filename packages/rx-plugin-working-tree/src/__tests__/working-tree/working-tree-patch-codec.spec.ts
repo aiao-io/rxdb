@@ -16,7 +16,7 @@
  */
 
 import type { EntityMetadata } from '@aiao/rx';
-import { decodeRxDBChangePatch, encodeRxDBChangePatch, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
+import { decodeAiaoRxChangePatch, encodeAiaoRxChangePatch, PropertyType, RX_CHANGE_VALUE_ENVELOPE_KEY } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   decodeWorkingTreePatch,
@@ -70,12 +70,12 @@ describe('工作树 patch codec', () => {
     const patch = { amount: 9_007_199_254_740_993n, payload: Uint8Array.of(1, 2, 3), title: 'x' };
 
     expect(encodeWorkingTreePatch(context, target, patch)).toEqual(
-      encodeRxDBChangePatch(assetMetadata, patch, resolveEntityMetadata)
+      encodeAiaoRxChangePatch(assetMetadata, patch, resolveEntityMetadata)
     );
 
-    const encoded = encodeRxDBChangePatch(assetMetadata, patch, resolveEntityMetadata);
+    const encoded = encodeAiaoRxChangePatch(assetMetadata, patch, resolveEntityMetadata);
     expect(decodeWorkingTreePatch(context, target, encoded)).toEqual(
-      decodeRxDBChangePatch(assetMetadata, encoded, resolveEntityMetadata)
+      decodeAiaoRxChangePatch(assetMetadata, encoded, resolveEntityMetadata)
     );
   });
 

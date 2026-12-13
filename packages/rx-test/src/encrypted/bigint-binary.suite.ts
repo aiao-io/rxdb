@@ -79,7 +79,7 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('round-trips signed 64-bit boundaries and copies the current binary view', async () => {
@@ -126,7 +126,7 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
           return record;
         });
 
-        await adapter.rxdb.entityManager.saveMany(records);
+        await adapter.rx.entityManager.saveMany(records);
 
         for (const record of records) {
           const restored = await firstValueFrom(EncryptedBigIntBinaryRecord.get(record.id));
@@ -160,11 +160,11 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
           entities: [EncryptedBigIntBinaryHistoryRecord]
         });
         await adapter.encryption.unlock({ passphrase });
-        await firstValueFrom(adapter.rxdb.versionManager.history(EncryptedBigIntBinaryHistoryRecord).undoHistories$);
+        await firstValueFrom(adapter.rx.versionManager.history(EncryptedBigIntBinaryHistoryRecord).undoHistories$);
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('restores bigint and binary runtime types through undo and redo', async () => {
@@ -183,7 +183,7 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
         const beforeUndo = record.updatedAt.getTime();
         nextPayload.fill(8);
 
-        const history = adapter.rxdb.versionManager.history(EncryptedBigIntBinaryHistoryRecord);
+        const history = adapter.rx.versionManager.history(EncryptedBigIntBinaryHistoryRecord);
         await history.undo();
         const undone = await readHistoryRecord(record.id);
         expect(undone.counter).toBe(SIGNED_64_MIN);
@@ -208,16 +208,16 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
 
         record.payload[0] = 7;
         await record.save();
-        adapter.rxdb.entityManager.cleanAllCache();
+        adapter.rx.entityManager.cleanAllCache();
         adapter.cleanAllCache?.();
         const unchanged = await readHistoryRecord(record.id);
         expect(unchanged.payload).toEqual(new Uint8Array([5, 6]));
 
         unchanged.payload = new Uint8Array([7, 6]);
         await unchanged.save();
-        const history = adapter.rxdb.versionManager.history(EncryptedBigIntBinaryHistoryRecord);
+        const history = adapter.rx.versionManager.history(EncryptedBigIntBinaryHistoryRecord);
         await history.undo();
-        adapter.rxdb.entityManager.cleanAllCache();
+        adapter.rx.entityManager.cleanAllCache();
         adapter.cleanAllCache?.();
         const undone = await readHistoryRecord(record.id);
         expect(undone.payload).toEqual(new Uint8Array([5, 6]));
@@ -235,7 +235,7 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
       });
 
       afterAll(async () => {
-        if (adapter) await adapter.rxdb.disconnectAll();
+        if (adapter) await adapter.rx.disconnectAll();
       });
 
       it('preserves encrypted types across branch switches and merge', async () => {
@@ -246,22 +246,22 @@ export function runBigIntBinaryEncryptedSuite(options: EncryptedSuiteOptions): v
         await original.save();
 
         const branchId = `encrypted-types-${factory.name}`;
-        await adapter.rxdb.versionManager.createBranch(branchId);
-        await adapter.rxdb.versionManager.switchBranch(branchId);
+        await adapter.rx.versionManager.createBranch(branchId);
+        await adapter.rx.versionManager.switchBranch(branchId);
 
         const record = await readHistoryRecord(original.id);
         record.counter = 7n;
         record.payload = new Uint8Array([7, 8]);
         await record.save();
 
-        await adapter.rxdb.versionManager.switchBranch('main');
+        await adapter.rx.versionManager.switchBranch('main');
         const main = await readHistoryRecord(record.id);
         expect(main.counter).toBe(SIGNED_64_MAX);
         expect(main.payload).toEqual(new Uint8Array([3, 4]));
 
-        const result = await adapter.rxdb.versionManager.mergeBranch(branchId);
+        const result = await adapter.rx.versionManager.mergeBranch(branchId);
         expect(result.merged).toBe(1);
-        adapter.rxdb.entityManager.cleanAllCache();
+        adapter.rx.entityManager.cleanAllCache();
         adapter.cleanAllCache?.();
         const merged = await readHistoryRecord(record.id);
         expect(merged.id).toBe(84n);

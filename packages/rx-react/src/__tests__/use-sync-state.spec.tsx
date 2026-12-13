@@ -11,12 +11,12 @@
  * 是不是库当前的同步状态」，断言方法被调用过只能证明有人喊了一声。`state$` 外面再包一层
  * 是为了让「退订」这件事可断言 —— hub 自己没有暴露订阅数。
  */
-import { RxDB, SyncStateHub, type SyncState } from '@aiao/rx';
+import { AiaoRx, SyncStateHub, type SyncState } from '@aiao/rx';
 import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@aiao/rx-test';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBProvider } from '../rx-react.js';
+import { AiaoRxProvider } from '../rx-react.js';
 import { useSyncState } from '../use-sync-state.js';
 
 afterEach(cleanup);
@@ -31,30 +31,30 @@ const createFixture = () => {
       inner.unsubscribe();
     };
   });
-  const rxdb = {
+  const rx = {
     syncState: {
       state$,
       get snapshot(): SyncState {
         return hub.snapshot;
       }
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
-  return { hub, rxdb, teardown };
+  return { hub, rx, teardown };
 };
 
-const renderWithProvider = (rxdb: RxDB) =>
+const renderWithProvider = (rx: AiaoRx) =>
   renderHook(() => useSyncState(), {
-    wrapper: ({ children }) => <RxDBProvider db={rxdb}>{children}</RxDBProvider>
+    wrapper: ({ children }) => <AiaoRxProvider db={rx}>{children}</AiaoRxProvider>
   });
 
 describe('useSyncState', () => {
   it('初值就是库当前的同步快照', () => {
-    const { hub, rxdb } = createFixture();
+    const { hub, rx } = createFixture();
     hub.reportOutboxCount(2);
     hub.reportConflict({ namespace: 'public', entity: 'Recipe', entityId: 'r-1', winner: 'remote' });
 
-    const { result } = renderWithProvider(rxdb);
+    const { result } = renderWithProvider(rx);
 
     expect(result.current.online).toBe(true);
     expect(result.current.pendingCount).toBe(2);
@@ -64,8 +64,8 @@ describe('useSyncState', () => {
   });
 
   it('离线写入队后待推数跟着涨', () => {
-    const { hub, rxdb } = createFixture();
-    const { result } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result } = renderWithProvider(rx);
     expect(result.current.pendingCount).toBe(0);
 
     act(() => hub.reportOfflineWrite());
@@ -74,8 +74,8 @@ describe('useSyncState', () => {
   });
 
   it('一轮回推期间 syncing 为真，收尾后复位', () => {
-    const { hub, rxdb } = createFixture();
-    const { result } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result } = renderWithProvider(rx);
 
     act(() => hub.beginRound());
     expect(result.current.syncing).toBe(true);
@@ -85,8 +85,8 @@ describe('useSyncState', () => {
   });
 
   it('回推失败落在 lastError，成功一轮后清空', () => {
-    const { hub, rxdb } = createFixture();
-    const { result } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result } = renderWithProvider(rx);
     const failure = new Error('remote unreachable');
 
     act(() => hub.reportError(failure));
@@ -98,8 +98,8 @@ describe('useSyncState', () => {
 
   // 冲突是历史事实，不该被后续的成功抹掉 —— 用户需要知道自己离线时的改动被判负过
   it('冲突判定留在 lastConflict，不被后续成功清空', () => {
-    const { hub, rxdb } = createFixture();
-    const { result } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result } = renderWithProvider(rx);
 
     act(() => hub.reportConflict({ namespace: 'public', entity: 'Recipe', entityId: 'r-2', winner: 'remote' }));
     act(() => hub.reportSuccess());
@@ -109,8 +109,8 @@ describe('useSyncState', () => {
 
   // US-218 AC#16：被拒列表是历史事实，与 lastConflict 同理不被后续成功清空；下一轮有被拒时整体替换
   it('被拒列表读到 hub 上报的同一引用，成功一轮仍保留，再上报整体替换', () => {
-    const { hub, rxdb } = createFixture();
-    const { result } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result } = renderWithProvider(rx);
     expect(result.current.lastRejections).toEqual([]);
 
     act(() => hub.reportRejections(SYNC_REJECTIONS_FIXTURE));
@@ -129,13 +129,13 @@ describe('useSyncState', () => {
     const second = createFixture();
     first.hub.reportOutboxCount(1);
     second.hub.reportOutboxCount(20);
-    let db = first.rxdb;
+    let db = first.rx;
     const { result, rerender, unmount } = renderHook(() => useSyncState(), {
-      wrapper: ({ children }) => <RxDBProvider db={db}>{children}</RxDBProvider>
+      wrapper: ({ children }) => <AiaoRxProvider db={db}>{children}</AiaoRxProvider>
     });
     expect(result.current.pendingCount).toBe(1);
 
-    db = second.rxdb;
+    db = second.rx;
     rerender();
 
     expect(result.current.pendingCount).toBe(20);
@@ -151,8 +151,8 @@ describe('useSyncState', () => {
   });
 
   it('卸载时退订上游', () => {
-    const { rxdb, teardown } = createFixture();
-    const { unmount } = renderWithProvider(rxdb);
+    const { rx, teardown } = createFixture();
+    const { unmount } = renderWithProvider(rx);
     expect(teardown).not.toHaveBeenCalled();
 
     unmount();
@@ -164,8 +164,8 @@ describe('useSyncState', () => {
   // 每次新建对象会让任何一次父级重渲染都触发一轮无谓的重渲染，
   // 调用方也没法把它安全地放进 useEffect / useMemo 的依赖数组。
   it('状态不变时快照引用稳定', () => {
-    const { hub, rxdb } = createFixture();
-    const { result, rerender } = renderWithProvider(rxdb);
+    const { hub, rx } = createFixture();
+    const { result, rerender } = renderWithProvider(rx);
     const first = result.current;
 
     rerender();

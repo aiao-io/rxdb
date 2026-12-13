@@ -7,21 +7,21 @@
  * （patch 编解码）。它们各自独立演进，因此比对逐个进行、报错也各报各的号——
  * 合成一句「版本不兼容」之后，用户无从判断该升客户端还是该跑迁移。
  *
- * 与 `assertSupportedRxDBSystemVersions()` 的**关键差异**：那边只拒「库比进程新」，
+ * 与 `assertSupportedAiaoRxSystemVersions()` 的**关键差异**：那边只拒「库比进程新」，
  * 因为系统 schema 有迁移阶梯能把落后的库补上来；能力三元组在 v1 **没有任何阶梯**，
  * 存着低于进程常量的值意味着这一行是旧库写的、而且永远不会有人更新它。继续跑就是
  * 拿新协议去写旧图。所以这里是**严格相等**。
  */
 
-import type { RxDBCapabilityVersionKind, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRxCapabilityVersionKind, TransactionExecutor } from '@aiao/rx';
 import {
+  AiaoRxError,
   getEntityMetadata,
   RX_CHANGE_CODEC_VERSION,
-  RxDBError,
   sqlBooleanLiteral,
   sqlStringLiteral,
   sqlTimestampLiteral,
-  UnsupportedRxDBSystemVersionError
+  UnsupportedAiaoRxSystemVersionError
 } from '@aiao/rx';
 import { WORKING_TREE_CAPABILITY } from '../capability-identity.js';
 import { createColumnOf } from '../entity-column.js';
@@ -54,16 +54,16 @@ export interface CommitCapabilityInfo extends CommitCapabilityVersions {
  * 两个**本能力自有**号的归因标签。
  *
  * @remarks
- * 核心的 `RxDBSystemVersionKind` 只剩 `'system schema' | 'change codec'` 两支——提交概念随
+ * 核心的 `AiaoRxSystemVersionKind` 只剩 `'system schema' | 'change codec'` 两支——提交概念随
  * 本包抽走之后，核心不再替插件枚举号名。于是这两个号改成自报归属：报错渲染成
- * `Unsupported RxDB workingTree commit protocol version: …`，用户一眼看得出该升哪个包。
+ * `Unsupported AiaoRx workingTree commit protocol version: …`，用户一眼看得出该升哪个包。
  */
-const COMMIT_PROTOCOL_KIND: RxDBCapabilityVersionKind = {
+const COMMIT_PROTOCOL_KIND: AiaoRxCapabilityVersionKind = {
   capability: WORKING_TREE_CAPABILITY,
   kind: 'commit protocol'
 };
 
-const COMMIT_GRAPH_SCHEMA_KIND: RxDBCapabilityVersionKind = {
+const COMMIT_GRAPH_SCHEMA_KIND: AiaoRxCapabilityVersionKind = {
   capability: WORKING_TREE_CAPABILITY,
   kind: 'commit graph schema'
 };
@@ -131,7 +131,7 @@ const buildEnableCas = (tableRef: string, enabledAt: Date): string => {
  *
  * @param executor - 当前事务执行器
  * @returns 能力状态视图
- * @throws {@link RxDBError} 能力行缺失时
+ * @throws {@link AiaoRxError} 能力行缺失时
  *
  * @remarks
  * **不做版本比对。** `isEnabled()` 与 `enable()` 是未启用库上仅有的两个可用成员
@@ -143,7 +143,7 @@ export const readCommitCapability = async (executor: TransactionExecutor): Promi
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: COMMIT_CAPABILITY_STATE_ID }] },
     limit: 1
   });
-  if (!row) throw new RxDBError(MISSING_CAPABILITY_ROW);
+  if (!row) throw new AiaoRxError(MISSING_CAPABILITY_ROW);
   return {
     enabled: row.enabled,
     protocolVersion: row.protocolVersion,
@@ -169,7 +169,7 @@ export const isCommitCapabilityEnabled = async (executor: TransactionExecutor): 
  * 比对能力版本三元组，任一不匹配即 fail-closed。
  *
  * @param info - 库里读到的能力状态
- * @throws {@link UnsupportedRxDBSystemVersionError} 任一号与进程常量不相等时
+ * @throws {@link UnsupportedAiaoRxSystemVersionError} 任一号与进程常量不相等时
  *
  * @remarks
  * 逐字段比对、各报各的号。用**严格相等**而不是 `>`：见本文件 `@fileoverview`。
@@ -177,15 +177,23 @@ export const isCommitCapabilityEnabled = async (executor: TransactionExecutor): 
 export const assertSupportedCommitCapability = (info: CommitCapabilityInfo): void => {
   const supported = SUPPORTED_COMMIT_CAPABILITY_VERSIONS;
   if (info.protocolVersion !== supported.protocolVersion) {
-    throw new UnsupportedRxDBSystemVersionError(COMMIT_PROTOCOL_KIND, info.protocolVersion, supported.protocolVersion);
+    throw new UnsupportedAiaoRxSystemVersionError(
+      COMMIT_PROTOCOL_KIND,
+      info.protocolVersion,
+      supported.protocolVersion
+    );
   }
   if (info.schemaVersion !== supported.schemaVersion) {
-    throw new UnsupportedRxDBSystemVersionError(COMMIT_GRAPH_SCHEMA_KIND, info.schemaVersion, supported.schemaVersion);
+    throw new UnsupportedAiaoRxSystemVersionError(
+      COMMIT_GRAPH_SCHEMA_KIND,
+      info.schemaVersion,
+      supported.schemaVersion
+    );
   }
   // 第三个号是**核心的**（`RX_CHANGE_CODEC_VERSION`），所以报的是核心号名、不带能力归因：
   // codec 对不上时该升的是 `@aiao/rx` 本身，指向本插件只会把人带偏。
   if (info.codecVersion !== supported.codecVersion) {
-    throw new UnsupportedRxDBSystemVersionError('change codec', info.codecVersion, supported.codecVersion);
+    throw new UnsupportedAiaoRxSystemVersionError('change codec', info.codecVersion, supported.codecVersion);
   }
 };
 
@@ -194,8 +202,8 @@ export const assertSupportedCommitCapability = (info: CommitCapabilityInfo): voi
  *
  * @param executor - 当前事务执行器
  * @returns 启用后的能力状态
- * @throws {@link RxDBError} 能力行缺失时
- * @throws {@link UnsupportedRxDBSystemVersionError} 版本三元组不匹配时
+ * @throws {@link AiaoRxError} 能力行缺失时
+ * @throws {@link UnsupportedAiaoRxSystemVersionError} 版本三元组不匹配时
  *
  * @remarks
  * 顺序是**先比对、后写**：比对排在 CAS 之后的话，一个版本不兼容的客户端会先把库改成
@@ -230,7 +238,7 @@ export const enableCommitCapability = async (executor: TransactionExecutor): Pro
   // 要么驱动谎报了 rowsAffected，要么这条 CAS 打在了别的行上——两种都不能
   // 当作「启用成功」返回，否则调用方会拿着一个 enabled=false 的「启用结果」继续跑。
   if (!stored.enabled) {
-    throw new RxDBError('启用提交能力的 CAS 命中 0 行，但能力行仍是未启用态：这一次启用既没成功也没失败。');
+    throw new AiaoRxError('启用提交能力的 CAS 命中 0 行，但能力行仍是未启用态：这一次启用既没成功也没失败。');
   }
   return stored;
 };

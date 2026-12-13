@@ -1,15 +1,15 @@
 import { Subject } from 'rxjs';
-import { CHANGE_PIPELINE_TIMEOUT_MS, RxDBChangePipelineTimeoutError } from './change-pipeline.types.js';
+import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
+import { AiaoRxChangePipelineTimeoutError, CHANGE_PIPELINE_TIMEOUT_MS } from './change-pipeline.types.js';
 import { handle_rxdb_change } from './handle_rx_change.js';
 import type { PGliteChangeEvent } from './pglite.interface.js';
 import { IPGliteClient, PGliteClient } from './PGliteClient.js';
-import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
 
 /**
  * 变更管道宿主：只暴露冲刷所需的可变状态，不把 `#` 字段泄漏出适配器类。
  */
 export interface ChangePipelineHost {
-  readonly adapter: RxDBAdapterPGlite;
+  readonly adapter: AiaoRxAdapterPGlite;
   readonly suppressedChangeTables: Set<string>;
   readonly pendingChangeHandlers: Set<Promise<void>>;
   readonly pendingChangeQueues: Map<string, Promise<void>>;
@@ -69,7 +69,7 @@ export async function flushPendingChangePipeline(host: ChangePipelineHost): Prom
 
   const deadline = Date.now() + CHANGE_PIPELINE_TIMEOUT_MS;
   let attempts = 0;
-  const createTimeoutError = (): RxDBChangePipelineTimeoutError =>
+  const createTimeoutError = (): AiaoRxChangePipelineTimeoutError =>
     createChangePipelineTimeoutError(host, client, attempts);
 
   while (true) {
@@ -112,10 +112,10 @@ function createChangePipelineTimeoutError(
   host: ChangePipelineHost,
   client: IPGliteClient | undefined,
   attempts: number
-): RxDBChangePipelineTimeoutError {
+): AiaoRxChangePipelineTimeoutError {
   const cause = new Error(`Change pipeline deadline exceeded after ${CHANGE_PIPELINE_TIMEOUT_MS}ms`);
   cause.name = 'TimeoutError';
-  return new RxDBChangePipelineTimeoutError(
+  return new AiaoRxChangePipelineTimeoutError(
     {
       pendingEvents: client?.pendingNotificationCount ?? 0,
       pendingHandlers: host.pendingChangeHandlers.size,

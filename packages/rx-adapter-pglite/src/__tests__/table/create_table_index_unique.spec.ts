@@ -1,6 +1,6 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, getEntityMetadata, PropertyType, SyncType, WorktreeTableSet } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../index.js';
+import { AiaoRxAdapterPGlite } from '../../index.js';
 import generate_table_create_sql from '../../table/create_table_sql.js';
 
 describe('create_table_sql - 唯一索引 (PGlite)', () => {
@@ -24,7 +24,7 @@ describe('create_table_sql - 唯一索引 (PGlite)', () => {
       name!: string;
     }
 
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `test-unique-idx-${Date.now()}`,
       context: { userId: 'test' },
       entities: [UniqueIdx],
@@ -34,17 +34,15 @@ describe('create_table_sql - 唯一索引 (PGlite)', () => {
       }
     });
 
-    rxdb
-      .adapter('pglite', async db => {
-        return new RxDBAdapterPGlite(db, { store: 'memory' });
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
+    }).init();
 
-    const adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    const adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
 
     const metadata = getEntityMetadata(UniqueIdx);
-    const sql = generate_table_create_sql(adapter as RxDBAdapterPGlite, metadata, WorktreeTableSet.MAIN);
+    const sql = generate_table_create_sql(adapter as AiaoRxAdapterPGlite, metadata, WorktreeTableSet.MAIN);
 
     expect(sql).toContain('CREATE UNIQUE INDEX "idx_UniqueIdx_parent_name"');
     expect(sql).toContain('"parentId"');
@@ -79,7 +77,7 @@ describe('create_table_sql - 唯一索引 (PGlite)', () => {
       extension!: string | null;
     }
 
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `test-normalized-idx-${Date.now()}`,
       context: { userId: 'test' },
       entities: [NormalizedIdx],
@@ -89,17 +87,15 @@ describe('create_table_sql - 唯一索引 (PGlite)', () => {
       }
     });
 
-    rxdb
-      .adapter('pglite', async db => {
-        return new RxDBAdapterPGlite(db, { store: 'memory' });
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
+    }).init();
 
-    const adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    const adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
 
     const sql = generate_table_create_sql(
-      adapter as RxDBAdapterPGlite,
+      adapter as AiaoRxAdapterPGlite,
       getEntityMetadata(NormalizedIdx),
       WorktreeTableSet.MAIN
     );

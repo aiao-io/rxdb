@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLocalManifestDiscovery, toRxDBManifestDocument, toSyncManifestDocument } from '../discovery.js';
+import { createLocalManifestDiscovery, toAiaoRxManifestDocument, toSyncManifestDocument } from '../discovery.js';
 import { createAuthenticatedP2PFileManifest, P2PManifestStore } from '../manifest.js';
 import type { P2PPrincipal } from '../session/identity.js';
 
@@ -52,6 +52,6 @@ describe('P2P 发现与信令', () => {
     expect(toSyncManifestDocument({ ...record, sourceUrl: 'https://files.example/demo' })).toMatchObject({
       sourceUrl: 'https://files.example/demo'
     });
-    expect(toRxDBManifestDocument(record).updatedAt).toEqual(new Date(10));
+    expect(toAiaoRxManifestDocument(record).updatedAt).toEqual(new Date(10));
   });
 });

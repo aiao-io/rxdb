@@ -1,4 +1,4 @@
-import { type EntityType, type RxDB } from '@aiao/rx';
+import { type AiaoRx, type EntityType } from '@aiao/rx';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalMediaStore, LocalPreference } from './browser-media';
@@ -57,7 +57,7 @@ function rig() {
       instantiate: (entity: EntityType, values: object) => Object.assign(Object.create(entity.prototype), values),
       getRepository: () => query
     }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   const store = Reflect.construct(LocalMediaStore, [
     '00000000-0000-4000-8000-000000000001',
     database,

@@ -1,7 +1,7 @@
 import {
+  type AiaoRx,
+  AiaoRxPartialSyncError,
   type PullResult,
-  type RxDB,
-  RxDBPartialSyncError,
   SyncBeginEvent,
   SyncCompleteEvent,
   SyncErrorEvent
@@ -65,19 +65,19 @@ function createSyncResult(
 
 /**
  * @param adapter - 远端适配器名，省略即"未配置远端"
- * @param entities - 注册的实体类。`entities` 在 `RxDBConfig` 里是必填项
+ * @param entities - 注册的实体类。`entities` 在 `AiaoRxConfig` 里是必填项
  * （`rx.interface.ts`：dbName + entities 是初始化前置条件），`pull()` 会遍历它
  * 去找 `syncType === 'filter'` 的仓库补拉，所以桩里不能缺。
  */
 function createHarness(adapter?: string, entities: unknown[] = []) {
   const dispatchEvent = vi.fn();
-  const rxdb = {
+  const rx = {
     config: { entities, sync: { remote: { adapter } } },
     dispatchEvent
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   // pull / push 已经排在同步队列里，逐仓库走不排队的那一个（排队就是等自己）
   const bulkSync = vi.fn();
-  const vm = { rxdb, bulkSyncInSession: bulkSync } as unknown as SyncManager;
+  const vm = { rx, bulkSyncInSession: bulkSync } as unknown as SyncManager;
   return { bulkSync, dispatchEvent, vm };
 }
 
@@ -133,8 +133,8 @@ describe('pull / push 入口的聚合与事件派发', () => {
   });
 
   // RXD-031 B：失败仓库此前被静默跳过，聚合结果仍当作成功返回；
-  // 现在必须抛出携带已应用进度的 RxDBPartialSyncError（success 但缺 result 的稀疏项仍照常忽略）
-  it('aggregates pull results but surfaces a failed repository as RxDBPartialSyncError carrying accumulated progress', async () => {
+  // 现在必须抛出携带已应用进度的 AiaoRxPartialSyncError（success 但缺 result 的稀疏项仍照常忽略）
+  it('aggregates pull results but surfaces a failed repository as AiaoRxPartialSyncError carrying accumulated progress', async () => {
     const { bulkSync, vm } = createHarness('remote');
     const repoError = new Error('failed');
     bulkSync.mockResolvedValue(
@@ -163,9 +163,9 @@ describe('pull / push 入口的聚合与事件派发', () => {
 
     const thrown: unknown = await pull(vm, { repositoryFilter: ['Todo'] }).catch(error => error);
 
-    expect(thrown).toBeInstanceOf(RxDBPartialSyncError);
-    expect((thrown as RxDBPartialSyncError).cause).toBe(repoError);
-    expect((thrown as RxDBPartialSyncError<PullResult>).result).toEqual({
+    expect(thrown).toBeInstanceOf(AiaoRxPartialSyncError);
+    expect((thrown as AiaoRxPartialSyncError).cause).toBe(repoError);
+    expect((thrown as AiaoRxPartialSyncError<PullResult>).result).toEqual({
       pulled: 8,
       compacted: 2,
       applied: 6,

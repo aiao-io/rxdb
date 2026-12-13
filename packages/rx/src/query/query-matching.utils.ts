@@ -1,9 +1,9 @@
 import { get, isEqual } from '@aiao/utils';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { OrderBy } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { deterministicStringify } from '../rx-utils.js';
-import { RxDBError } from '../RxDBError.js';
 
 /**
  * 计算结果
@@ -87,7 +87,7 @@ export const isExistsRule = (
  * @param field - 规则字段名，只用于报错时定位
  * @param value - 待归一的值
  * @returns 毫秒时间戳
- * @throws RxDBError 值无法解释成一个时间点时
+ * @throws AiaoRxError 值无法解释成一个时间点时
  *
  * @remarks
  * 日期在这套系统里有**三种在途形态**，它们会在同一次比较的两端相遇：
@@ -112,7 +112,7 @@ const toEpochMs = (field: string, value: unknown): number => {
     const parsed = Date.parse(value);
     if (!Number.isNaN(parsed)) return parsed;
   }
-  throw new RxDBError(`'${field}' 的日期比较拿到无法解析成时间点的值: ${String(value)} (${typeof value})`);
+  throw new AiaoRxError(`'${field}' 的日期比较拿到无法解析成时间点的值: ${String(value)} (${typeof value})`);
 };
 
 /** 两侧任一为 `Date` 即按时间点比较（另一侧可能是 ISO 字符串或毫秒数，见 {@link toEpochMs}）。 */
@@ -352,14 +352,14 @@ const get_entity_match_rule = (rule: RuntimeRule, entity: object): boolean => {
       return operator === 'null' ? isNull : !isNull;
     }
     default:
-      throw new RxDBError(`Unknown operator: ${operator}`);
+      throw new AiaoRxError(`Unknown operator: ${operator}`);
   }
 };
 
 /**
  * 判断实体数据是否匹配规则
  *
- * @throws RxDBError 走到既不是规则也不是规则组的条件时
+ * @throws AiaoRxError 走到既不是规则也不是规则组的条件时
  */
 const is_entity_match_rule_group_or_rule = (ruleOrRuleGroup: unknown, entity: object): boolean => {
   if (isRuleGroup(ruleOrRuleGroup)) {
@@ -378,7 +378,7 @@ const is_entity_match_rule_group_or_rule = (ruleOrRuleGroup: unknown, entity: ob
   if (isRule(ruleOrRuleGroup)) return get_entity_match_rule(ruleOrRuleGroup, entity);
   // 大写的 'AND' / 'OR' 能过 sqlite-core / PGlite 的 SQL 翻译，这里只认类型声明的小写。
   // 不拦就落到 get() 的路径解析，抛一个指不到条件的 TypeError
-  throw new RxDBError(
+  throw new AiaoRxError(
     `where 里有认不出的条件（规则要有字符串 field 与 operator，规则组的 combinator 只认 'and' / 'or'）: ${deterministicStringify(ruleOrRuleGroup)}`
   );
 };
@@ -393,7 +393,7 @@ const is_entity_match_rule_group_or_rule = (ruleOrRuleGroup: unknown, entity: ob
  * @param entity - 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配
  * @param ruleGroup - 规则组
  * @returns 命中返回 `true`
- * @throws RxDBError 求值走到认不出的条件时（如大写组合子），错误里带该条件的原文；短路跳过的不报
+ * @throws AiaoRxError 求值走到认不出的条件时（如大写组合子），错误里带该条件的原文；短路跳过的不报
  */
 export const isEntityMatchWhere = <T>(entity: object | null | undefined, ruleGroup: RuleGroup<T>): boolean => {
   // INSERT 的 inversePatch 和 DELETE 的 patch 都是 null

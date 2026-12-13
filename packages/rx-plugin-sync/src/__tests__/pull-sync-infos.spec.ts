@@ -7,6 +7,9 @@
  * 这里只看问了几次、交了什么。
  */
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   EntityBase,
@@ -14,9 +17,6 @@ import {
   getEntityMetadata,
   type PullRepositoryResult,
   type PullResult,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncType
 } from '@aiao/rx';
@@ -96,9 +96,12 @@ const syncManagerOf = (remoteMode: 'batch' | 'one-by-one' | 'plain') => {
     [getEntityMetadata(InfoTag), FILTER]
   ]);
   const sm = {
-    rxdb: {
+    rx: {
       // 系统表不带自己的 `sync`，跟随库级 Full
-      config: { entities: [InfoNote, InfoShelf, InfoCatalog, InfoTag, RxDBBranch, RxDBChange, RxDBSync], sync: FULL },
+      config: {
+        entities: [InfoNote, InfoShelf, InfoCatalog, InfoTag, AiaoRxBranch, AiaoRxChange, AiaoRxSync],
+        sync: FULL
+      },
       entitySync: createEntitySyncResolver(FULL, overrides),
       dispatchEvent: vi.fn()
     },

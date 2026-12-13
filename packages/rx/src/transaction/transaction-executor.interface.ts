@@ -1,8 +1,8 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import type { RawQueryResult, RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap, RawQueryResult } from '../rx-adapter.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
-import type { RxDBChange } from '../system/change.js';
+import type { AiaoRxChange } from '../system/change.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 
 /**
@@ -19,7 +19,7 @@ export type TransactionExecutorState = 'active' | 'committed' | 'rolled-back';
  *
  * @remarks
  * **持有它 = 有权在该事务内执行；未持有 = 必须重新排队。**
- * 事务入口与正反例见 {@link RxDBAdapterLocalBase.transaction}；事务回调不能等待 `entity.save()`。
+ * 事务入口与正反例见 {@link AiaoRxAdapterLocalBase.transaction}；事务回调不能等待 `entity.save()`。
  * 事务身份由**对象标识**表示，不再由适配器实例上的布尔环境态（`#transaction_lock`）推断。
  *
  * 存在的理由：旧的布尔环境态跨 `await` 无法区分两类调用 —— 当时的事务体内嵌套
@@ -77,7 +77,7 @@ export interface TransactionExecutor {
    *
    * @remarks
    * `metadata.tableName` 是**逻辑**表名，不是任何后端的物理表名：PGlite 把 `namespace`
-   * 建成 schema（`"rxdb"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
+   * 建成 schema（`"rx"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
    * （`"rxdb$rxdb_commit_capability"`）。拿 `tableName` 直接拼 SQL 在**两边都**找不到表。
    *
    * 命名规则属于适配器，不属于本包 —— 所以由 executor 回答，而不是在 `packages/rx`
@@ -92,7 +92,7 @@ export interface TransactionExecutor {
    *
    * @param options - 批量变更集合
    */
-  mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]>;
+  mutations<T extends EntityType>(options: AiaoRxMutationsMap<T>): Promise<InstanceType<T>[]>;
 
   /**
    * 在本事务内取仓库。
@@ -142,7 +142,7 @@ export interface TransactionExecutor {
    * 在本事务内应用压缩后的变更。
    *
    * @param actions - 压缩后的变更操作集合
-   * @param localChanges - 需要一并写入本地 `RxDBChange` 表的记录
+   * @param localChanges - 需要一并写入本地 `AiaoRxChange` 表的记录
    * @param disableTriggers - 是否禁用变更触发器（pull 等场景）
    *
    * @remarks
@@ -155,7 +155,7 @@ export interface TransactionExecutor {
    */
   mergeChanges(
     actions: SwitchVersionActions,
-    localChanges?: Omit<RxDBChange, 'id'>[],
+    localChanges?: Omit<AiaoRxChange, 'id'>[],
     disableTriggers?: boolean
   ): Promise<void>;
 

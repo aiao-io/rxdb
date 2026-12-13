@@ -1,24 +1,24 @@
 import {
+  AiaoRx,
   Entity,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  RxDB,
   SyncType,
   transitionMetadata,
   WorktreeTableSet
 } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { PGliteClient } from '../../PGliteClient.js';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import create_table_sql from '../../table/create_table_sql.js';
 
 const adapterStub = {
-  rxdb: { schemaManager: { getEntityMetadata: () => undefined } }
-} as unknown as RxDBAdapterPGlite;
+  rx: { schemaManager: { getEntityMetadata: () => undefined } }
+} as unknown as AiaoRxAdapterPGlite;
 
 const clients = new Set<PGliteClient>();
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 
 const createClient = async (): Promise<PGliteClient> => {
   const client = new PGliteClient();
@@ -116,15 +116,15 @@ describe('PGL-004 索引 DDL', () => {
   });
 
   it('对已有表幂等补建缺失的继承索引', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `pgl-index-reconcile-${Date.now()}`,
       entities: [PglInheritedIndexRecord],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
     databases.add(database);
-    let adapter!: RxDBAdapterPGlite;
+    let adapter!: AiaoRxAdapterPGlite;
     database.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
     await database.connect('pglite');

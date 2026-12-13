@@ -16,7 +16,7 @@ const plannedQty = { value: '1', uom: 'pcs' };
 const load = async (adapter: BomTestAdapter, names: string[], headers: (items: BomItem[]) => HistoryHeaderInput[]) => {
   const items: BomItem[] = [];
   for (const itemNo of names) {
-    const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo, unitPrice: '1' });
+    const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo, unitPrice: '1' });
     await item.save();
     items.push(item);
   }
@@ -93,7 +93,7 @@ describe.each(['wa-sqlite', 'pglite'] as const)('BOM 视图边界回归 [%s]', b
     const usage = await whereUsed(adapter, context, { childItemId: items[0].id }, { budgets: { depth: 3 } });
     expect(usage.truncated).toBeNull();
     expect(usage.nodes).toEqual([]);
-    const view = createBomView(adapter.rxdb, { context, target, plannedQty });
+    const view = createBomView(adapter.rx, { context, target, plannedQty });
     try {
       await expect(view.calculate()).resolves.toMatchObject({ truncated: null, outputs: exploded.outputs });
     } finally {
@@ -144,7 +144,7 @@ describe.each(['wa-sqlite', 'pglite'] as const)('BOM 视图边界回归 [%s]', b
 
   it('不同子头的同名手动替代组保留独立身份与完整候选', async () => {
     const { items, groupIds, target } = await loadManualGroups(adapter);
-    const snapshot = await readBomViewSnapshot(adapter.rxdb, { context, target, plannedQty });
+    const snapshot = await readBomViewSnapshot(adapter.rx, { context, target, plannedQty });
     expect(snapshot.explosion?.unresolved).toHaveLength(2);
     const candidates = viewCandidates(snapshot);
     expect(candidates.map(group => group.key).sort()).toEqual(groupIds.map(id => `manual:${id}`).sort());

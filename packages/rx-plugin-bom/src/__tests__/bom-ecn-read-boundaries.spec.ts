@@ -12,7 +12,7 @@ const effective = new Date('2099-01-01T00:00:00Z');
 const later = new Date('2100-01-01T00:00:00Z');
 
 const makeItem = async (adapter: BomTestAdapter) => {
-  const item = adapter.rxdb.entityManager.instantiate(BomItem, {
+  const item = adapter.rx.entityManager.instantiate(BomItem, {
     itemNo: crypto.randomUUID(),
     stockUom: 'kg',
     uomDecimals: 3
@@ -22,7 +22,7 @@ const makeItem = async (adapter: BomTestAdapter) => {
 };
 
 const makeRevision = async (adapter: BomTestAdapter, item: BomItem, effectiveFrom = since, revisionNo = 'A') => {
-  const revision = adapter.rxdb.entityManager.instantiate(BomItemRevision, {
+  const revision = adapter.rx.entityManager.instantiate(BomItemRevision, {
     itemId: item.id,
     revisionNo,
     effectiveFrom
@@ -34,7 +34,7 @@ const makeRevision = async (adapter: BomTestAdapter, item: BomItem, effectiveFro
 };
 
 const makeHeader = async (adapter: BomTestAdapter, revisionId: string, orgId: string) => {
-  const header = adapter.rxdb.entityManager.instantiate(BomHeader, {
+  const header = adapter.rx.entityManager.instantiate(BomHeader, {
     parentRevisionId: revisionId,
     bomType: 'ebom',
     orgId,
@@ -50,9 +50,9 @@ const makeOccurrence = async (
   child: BomItem,
   fields: Partial<BomLineOccurrence> = {}
 ) => {
-  const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
+  const line = adapter.rx.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 10 });
   await line.save();
-  const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+  const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
     lineId: line.id,
     childItemId: child.id,
     qty: '1',
@@ -78,9 +78,9 @@ const change = async (
   const header = await makeHeader(adapter, parentRevision.id, crypto.randomUUID());
   const old = await makeOccurrence(adapter, header, child, options.before);
   for (let index = 0; index < (options.additionalLines ?? 0); index += 1) {
-    const line = adapter.rxdb.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 20 + index });
+    const line = adapter.rx.entityManager.instantiate(BomLine, { headerId: header.id, lineNo: 20 + index });
     await line.save();
-    const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+    const occurrence = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
       lineId: line.id,
       childItemId: child.id,
       qty: '1',
@@ -91,12 +91,12 @@ const change = async (
   }
   header.state = 'released';
   await header.save();
-  const ecn = adapter.rxdb.entityManager.instantiate(BomEcn, { ecnNo: crypto.randomUUID(), effectiveDate: effective });
+  const ecn = adapter.rx.entityManager.instantiate(BomEcn, { ecnNo: crypto.randomUUID(), effectiveDate: effective });
   await ecn.save();
   old.ecnOutId = ecn.id;
   old.effectiveTo = effective;
   await old.save();
-  const next = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+  const next = adapter.rx.entityManager.instantiate(BomLineOccurrence, {
     lineId: old.lineId,
     childItemId: child.id,
     qty: '1',

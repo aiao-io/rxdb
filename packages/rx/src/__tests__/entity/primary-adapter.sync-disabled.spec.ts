@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, type SyncOptions, SyncType } from '../../entity/metadata-options.interface.js';
-import { resolveBatchPrimaryAdapter, RxDBMissingPrimaryAdapterError } from '../../entity/primary-adapter.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import { AiaoRxMissingPrimaryAdapterError, resolveBatchPrimaryAdapter } from '../../entity/primary-adapter.js';
+import type { AiaoRxMutationsMap, IAiaoRxAdapter } from '../../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 @Entity({ name: 'DisabledBatchRow', properties: [{ name: 'title', type: PropertyType.string }] })
 class DisabledBatchRow extends EntityBase {
@@ -65,8 +65,8 @@ describe('resolveBatchPrimaryAdapter：两侧都没声明的 SyncDisabled 覆盖
       error = caught;
     }
 
-    expect(error).toBeInstanceOf(RxDBMissingPrimaryAdapterError);
-    expect((error as RxDBMissingPrimaryAdapterError).entityNames).toEqual(['DisabledBatchRow']);
+    expect(error).toBeInstanceOf(AiaoRxMissingPrimaryAdapterError);
+    expect((error as AiaoRxMissingPrimaryAdapterError).entityNames).toEqual(['DisabledBatchRow']);
   });
 });
 
@@ -96,7 +96,7 @@ const createRecordingAdapter = () => {
   const adapter = {
     name: 'pglite',
     getRepository: () => repository,
-    mutations: async (options: RxDBMutationsMap) => {
+    mutations: async (options: AiaoRxMutationsMap) => {
       const saved: ManagedEntity[] = [];
       for (const entities of options.create.values()) {
         for (const entity of entities) {
@@ -115,8 +115,8 @@ const createRecordingAdapter = () => {
 describe('EntityManager：SyncDisabled 覆盖的实体单条、纯同类批量、混合批量同一规则', () => {
   it('三种保存形态都落到库级的本地适配器', async () => {
     const { adapter, writes } = createRecordingAdapter();
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'sync-disabled-batch',
         entities: [DisabledBatchRow, RegularBatchRow],
         sync: LOCAL_DATABASE,
@@ -124,12 +124,12 @@ describe('EntityManager：SyncDisabled 覆盖的实体单条、纯同类批量�
         multiInstance: false
       })
     );
-    rxdb.adapter('pglite', () => adapter as unknown as IRxDBAdapter);
-    rxdb.init();
+    rx.adapter('pglite', () => adapter as unknown as IAiaoRxAdapter);
+    rx.init();
 
     await new DisabledBatchRow({ title: 'single' }).save();
-    await rxdb.entityManager.saveMany([new DisabledBatchRow({ title: 'batch-alone' })]);
-    await rxdb.entityManager.saveMany([
+    await rx.entityManager.saveMany([new DisabledBatchRow({ title: 'batch-alone' })]);
+    await rx.entityManager.saveMany([
       new DisabledBatchRow({ title: 'mixed-disabled' }),
       new RegularBatchRow({ title: 'mixed-regular' })
     ]);

@@ -7,16 +7,16 @@
  * 这里走真实 websocket 验证三件事：已登录的订阅者收到的通知不带行内容；anon 订阅被拒；
  * 适配器订阅之后，另一台设备推送当前分支的变更，本端可拉取计数增加，拉取后数据一致。
  */
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RX_CHANGES_EVENT, RX_CHANGES_TOPIC } from '../handle_supabase_change.js';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -111,28 +111,28 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('实时变更通知（US-225）'
   });
 
   describe('适配器订阅通知', () => {
-    let rxdb: RxDB;
-    let remote: RxDBAdapterSupabase;
+    let rx: AiaoRx;
+    let remote: AiaoRxAdapterSupabase;
 
     beforeAll(async () => {
-      rxdb = new RxDB({
+      rx = new AiaoRx({
         dbName: `realtime-${runId.slice(0, 12)}`,
         context: { userId: crypto.randomUUID() },
         entities: [Todo],
         sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
       });
-      rxdb.adapter(
+      rx.adapter(
         'wa-sqlite',
         db =>
-          new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+          new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
       );
-      rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-      rxdb.use(rxDBPluginHistory);
-      rxdb.use(rxDBPluginSync);
-      await rxdb.connect('wa-sqlite');
+      rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+      rx.use(aiaoRxPluginHistory);
+      rx.use(aiaoRxPluginSync);
+      await rx.connect('wa-sqlite');
       // 远端适配器要显式连接才会订阅通知（拉取只走 RPC，不需要连接）
-      remote = (await rxdb.connect('supabase')) as RxDBAdapterSupabase;
-      await rxdb.syncManager.pull();
+      remote = (await rx.connect('supabase')) as AiaoRxAdapterSupabase;
+      await rx.syncManager.pull();
       await vi.waitFor(
         () =>
           expect(remote.client.getChannels().map(channel => `${channel.subTopic}:${channel.state}`)).toContain(
@@ -143,20 +143,20 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('实时变更通知（US-225）'
     }, 30_000);
 
     afterAll(async () => {
-      await rxdb?.destroy();
+      await rx?.destroy();
     });
 
     it('另一台设备推送后可拉取计数增加，拉取后本地数据一致', async () => {
-      const before = await firstValueFrom(rxdb.versionManager.pullableCount$);
+      const before = await firstValueFrom(rx.versionManager.pullableCount$);
       const id = await insertRemoteTodo('adapter');
 
       await vi.waitFor(
-        async () => expect(await firstValueFrom(rxdb.versionManager.pullableCount$)).toBeGreaterThan(before),
+        async () => expect(await firstValueFrom(rx.versionManager.pullableCount$)).toBeGreaterThan(before),
         { timeout: 10_000, interval: 100 }
       );
 
-      await rxdb.syncManager.pull();
-      const local = await (await rxdb.getAdapter('wa-sqlite')).getRepository(Todo).find({
+      await rx.syncManager.pull();
+      const local = await (await rx.getAdapter('wa-sqlite')).getRepository(Todo).find({
         where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] },
         limit: 1
       });
@@ -169,16 +169,16 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('实时变更通知（US-225）'
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = vi.spyOn(console, 'error');
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `realtime-anon-${runId.slice(0, 8)}`,
       entities: [Todo],
       sync: { type: SyncType.None, remote: { adapter: 'supabase' } }
     });
     const anonClient = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: anonClient }));
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: anonClient }));
 
     try {
-      await rxdb.connect('supabase');
+      await rx.connect('supabase');
       // 给重连退避留出足够时间：之前这里会每隔最多 5 秒被拒一次、一直重试
       await new Promise(resolve => setTimeout(resolve, 1_500));
 
@@ -187,7 +187,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('实时变更通知（US-225）'
       expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('signed-in session'));
       expect(error).not.toHaveBeenCalledWith('Supabase Realtime subscription failed:', expect.anything());
     } finally {
-      await rxdb.destroy();
+      await rx.destroy();
       info.mockRestore();
       warn.mockRestore();
       error.mockRestore();

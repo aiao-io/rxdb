@@ -1,7 +1,7 @@
 import { EntityManager } from '../entity/entity-manager.js';
-import { RxDBAdapterLocalBase } from '../rx-adapter.js';
+import { AiaoRxAdapterLocalBase } from '../rx-adapter.js';
 import { MigrationType } from '../rx.interface.js';
-import { isUniqueConstraintViolation, RxDBMigration, RxDBMigrationClaimConflictError } from './migration.js';
+import { AiaoRxMigration, AiaoRxMigrationClaimConflictError, isUniqueConstraintViolation } from './migration.js';
 
 /**
  * 迁移执行权竞争的重试次数
@@ -25,11 +25,11 @@ const MIGRATION_CLAIM_RETRIES = 3;
  *
  * @param migrations - 待执行的迁移列表，空或未配置时为空操作
  * @param adapter - 本地适配器（引导期事务在它上面跑）
- * @param entityManager - 用于实例化 {@link RxDBMigration} 记录
+ * @param entityManager - 用于实例化 {@link AiaoRxMigration} 记录
  */
 export async function runMigrations(
   migrations: MigrationType[] | undefined,
-  adapter: RxDBAdapterLocalBase,
+  adapter: AiaoRxAdapterLocalBase,
   entityManager: EntityManager
 ): Promise<void> {
   if (!migrations || migrations.length === 0) return;
@@ -43,7 +43,7 @@ export async function runMigrations(
     } catch (error) {
       // 只有执行权竞争可以重试。重试次数用尽仍认领失败说明不是正常竞争（例如唯一索引
       // 挡下的是别的东西），静默跳过会让这条迁移永远不执行，必须抛出来。
-      if (!(error instanceof RxDBMigrationClaimConflictError) || attempt >= MIGRATION_CLAIM_RETRIES) throw error;
+      if (!(error instanceof AiaoRxMigrationClaimConflictError) || attempt >= MIGRATION_CLAIM_RETRIES) throw error;
     }
   }
 }
@@ -53,11 +53,11 @@ export async function runMigrations(
  *
  * @param adapter - 本地适配器
  * @param sorted - 已按名称排序的迁移列表
- * @param entityManager - 用于实例化 {@link RxDBMigration} 记录
- * @throws RxDBMigrationClaimConflictError 认领执行权撞唯一约束（可重试）
+ * @param entityManager - 用于实例化 {@link AiaoRxMigration} 记录
+ * @throws AiaoRxMigrationClaimConflictError 认领执行权撞唯一约束（可重试）
  */
 async function runMigrationsOnce(
-  adapter: RxDBAdapterLocalBase,
+  adapter: AiaoRxAdapterLocalBase,
   sorted: MigrationType[],
   entityManager: EntityManager
 ): Promise<void> {
@@ -74,13 +74,13 @@ async function runMigrationsOnce(
     // 读写都走 executor 的仓库：事务体内经普通 adapter.query() 的调用会排在自己这个事务
     // 后面（队列并发度 1），而且这里原先用的是 entityManager 的**活查询** findAll ——
     // 在事务体内注册活查询任务本身就会泄漏订阅（该查询会在事务外重跑）。
-    const repository = executor.getRepository(RxDBMigration);
+    const repository = executor.getRepository(AiaoRxMigration);
     const records = await repository.find({ where: { combinator: 'and', rules: [] } });
     const executedNames = new Set(records.map(record => record.name));
 
     for (const migration of sorted) {
       if (executedNames.has(migration.name)) continue;
-      const record = entityManager.instantiate(RxDBMigration);
+      const record = entityManager.instantiate(AiaoRxMigration);
       record.name = migration.name;
       record.executedAt = new Date();
       try {
@@ -89,7 +89,7 @@ async function runMigrationsOnce(
         // 唯一约束判定只夹在这一条 INSERT 上。放宽到整段就会把用户迁移自己撞到的
         // 唯一约束当成执行权竞争重试，非幂等的 up() 被跑第二遍。
         if (isUniqueConstraintViolation(error)) {
-          throw new RxDBMigrationClaimConflictError(migration.name, error);
+          throw new AiaoRxMigrationClaimConflictError(migration.name, error);
         }
         throw error;
       }
@@ -109,16 +109,16 @@ async function runMigrationsOnce(
  * 按已配置的迁移名生成初始水位线记录（建表时写入 `rxdb_migration` 表）。
  *
  * @param migrations - 已配置的迁移列表
- * @param entityManager - 用于实例化 {@link RxDBMigration} 记录
+ * @param entityManager - 用于实例化 {@link AiaoRxMigration} 记录
  */
 export function createMigrationWatermarks(
   migrations: MigrationType[] | undefined,
   entityManager: EntityManager
-): RxDBMigration[] {
+): AiaoRxMigration[] {
   const names = (migrations ?? []).map(migration => migration.name);
   const executedAt = new Date();
   return names.map(name => {
-    const record = entityManager.instantiate(RxDBMigration);
+    const record = entityManager.instantiate(AiaoRxMigration);
     record.name = name;
     record.executedAt = executedAt;
     return record;

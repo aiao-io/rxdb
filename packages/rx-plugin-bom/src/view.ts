@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { concat, defer, firstValueFrom, from, of, type Observable } from 'rxjs';
 import { explodeBom } from './quantity/explosion-api.js';
 import { scopedBomAdapter } from './resolve/bom-adapter.js';
@@ -9,7 +9,7 @@ import { viewItemIds } from './view-projection.js';
 import type { BomViewInput, BomViewSnapshot } from './view-types.js';
 
 /** 在单个读事务中取得结构、数量和显示信息，供查询及完整消费复用。 */
-export const readBomViewSnapshot = async (db: RxDB, input: BomViewInput): Promise<BomViewSnapshot> => {
+export const readBomViewSnapshot = async (db: AiaoRx, input: BomViewInput): Promise<BomViewSnapshot> => {
   const adapter = await firstValueFrom(db.localAdapter$);
   return adapter.transaction(async executor => {
     const query = executor.query;
@@ -51,7 +51,7 @@ const ignore = (): void => undefined;
  * 不合并时批量写入就是同样多轮完整重建。尾随读在当前读结束后才开始，因此每个刷新请求之后
  * 都有一次在它之后开始的读取，不丢更新。
  */
-export const bomViewRunner = (db: RxDB, input: BomViewInput): Observable<BomViewSnapshot> => {
+export const bomViewRunner = (db: AiaoRx, input: BomViewInput): Observable<BomViewSnapshot> => {
   let previous: BomViewSnapshot | undefined;
   let pending: Promise<BomViewSnapshot> | null = null;
   let settled: Promise<void> = Promise.resolve();

@@ -7,7 +7,7 @@ import { EntityType } from '../entity/entity.interface.js';
 import { FindOptions } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalCreatedEventData } from '../rx-events.js';
+import { AiaoRxEntityLocalCreatedEventData } from '../rx-events.js';
 import { tryGetEntityMetadata } from '../rx-utils.js';
 import { runMatches } from './query-matching.utils.js';
 import { separateEntities, whereUsesRelations } from './query-relation.utils.js';
@@ -23,7 +23,7 @@ const getWhere = <T extends EntityType>(options: unknown) => {
 
 export const query_need_refresh_create = <T extends EntityType = EntityType>(
   task: QueryTask<T>,
-  changes: RxDBEntityLocalCreatedEventData<T>[],
+  changes: AiaoRxEntityLocalCreatedEventData<T>[],
   refresh_rules: RefreshMatchRules,
   recalculate_rules: RefreshMatchRules
 ) => {

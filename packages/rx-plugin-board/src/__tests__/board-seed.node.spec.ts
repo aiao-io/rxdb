@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -16,36 +16,36 @@ const SEED_TEST_TIMEOUT = 15000;
  * 每条用例包含两个真实 PGlite 库的冷启动与迁移，执行超时覆盖这段集成准备。
  */
 describe('release-board-dataset 确定性种子（US-540 AC#1）', () => {
-  const instances: RxDB[] = [];
+  const instances: AiaoRx[] = [];
 
-  const createDb = async (): Promise<RxDB> => {
-    const rxdb = new RxDB({
+  const createDb = async (): Promise<AiaoRx> => {
+    const rx = new AiaoRx({
       dbName: `board-seed-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
-    instances.push(rxdb);
-    return rxdb;
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
+    instances.push(rx);
+    return rx;
   };
 
-  const createSeeded = async (): Promise<RxDB> => {
-    const rxdb = await createDb();
-    await seedReleaseBoardDataset(rxdb);
-    return rxdb;
+  const createSeeded = async (): Promise<AiaoRx> => {
+    const rx = await createDb();
+    await seedReleaseBoardDataset(rx);
+    return rx;
   };
 
   afterEach(async () => {
-    for (const rxdb of instances.splice(0)) {
-      await rxdb.disconnectAll().catch(() => undefined);
+    for (const rx of instances.splice(0)) {
+      await rx.disconnectAll().catch(() => undefined);
     }
   });
 
   /** 五张业务表按主键排序后的原始行快照（物理表 = schema "board" + 逻辑表名）。 */
-  const businessSnapshot = async (rxdb: RxDB): Promise<Record<string, unknown>> => {
-    const adapter = (await firstValueFrom(rxdb.localAdapter$)) as unknown as {
+  const businessSnapshot = async (rx: AiaoRx): Promise<Record<string, unknown>> => {
+    const adapter = (await firstValueFrom(rx.localAdapter$)) as unknown as {
       rawQuery(sql: string): Promise<{ rows: unknown[] }>;
     };
     const snapshot: Record<string, unknown> = {};

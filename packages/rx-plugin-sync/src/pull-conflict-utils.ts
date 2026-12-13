@@ -1,17 +1,17 @@
 import {
+  AiaoRxChange,
+  type AiaoRxChangeRuleGroup,
+  type AiaoRxEntityId,
+  AiaoRxError,
+  type AiaoRxEvent,
   type Conflict,
   ConflictDetectedEvent,
   ConflictPendingEvent,
   type ConflictResolver,
-  getRxDBChangeEntityIdQueryValues,
-  getRxDBChangeKey,
+  getAiaoRxChangeEntityIdQueryValues,
+  getAiaoRxChangeKey,
   type IRepository,
   type RemoteChange,
-  RxDBChange,
-  type RxDBChangeRuleGroup,
-  type RxDBEntityId,
-  RxDBError,
-  type RxDBEvent,
   type SwitchVersionActions,
   type SwitchVersionChange
 } from '@aiao/rx';
@@ -19,7 +19,7 @@ export type ActionType = 'INSERT' | 'UPDATE' | 'DELETE';
 
 export interface ConflictActionEntry {
   key: string;
-  entityId: RxDBEntityId;
+  entityId: AiaoRxEntityId;
   type: ActionType;
   change: SwitchVersionChange;
   remote: RemoteChange;
@@ -58,7 +58,7 @@ export function createConflictActionEntries(
   const latestRemoteByKey = new Map<string, RemoteChange>();
 
   for (const remoteChange of otherChanges) {
-    const key = getRxDBChangeKey(remoteChange);
+    const key = getAiaoRxChangeKey(remoteChange);
     const existing = latestRemoteByKey.get(key);
     if (!existing || remoteChange.id > existing.id) {
       latestRemoteByKey.set(key, remoteChange);
@@ -97,18 +97,18 @@ export function createConflictActionEntries(
 }
 
 export async function queryPendingLocalChanges(
-  changeRepo: IRepository<typeof RxDBChange>,
+  changeRepo: IRepository<typeof AiaoRxChange>,
   namespace: string,
   entity: string,
   branchId: string,
   lastPushedChangeId: number | null,
-  entityIds: RxDBEntityId[]
-): Promise<Map<string, RxDBChange[]>> {
+  entityIds: AiaoRxEntityId[]
+): Promise<Map<string, AiaoRxChange[]>> {
   if (entityIds.length === 0) {
     return new Map();
   }
 
-  const rules: RxDBChangeRuleGroup['rules'] = [
+  const rules: AiaoRxChangeRuleGroup['rules'] = [
     { field: 'namespace', operator: '=', value: namespace },
     { field: 'entity', operator: '=', value: entity },
     { field: 'branchId', operator: '=', value: branchId },
@@ -118,7 +118,7 @@ export async function queryPendingLocalChanges(
     // 撞上同一个 entityId 时误判出一次本不存在的冲突
     { field: 'rejectedAt', operator: '=', value: null },
     { field: 'revertChangeId', operator: '=', value: null },
-    { field: 'entityId', operator: 'in', value: getRxDBChangeEntityIdQueryValues(entityIds) }
+    { field: 'entityId', operator: 'in', value: getAiaoRxChangeEntityIdQueryValues(entityIds) }
   ];
 
   if (lastPushedChangeId !== null) {
@@ -131,11 +131,11 @@ export async function queryPendingLocalChanges(
       rules
     },
     orderBy: [{ field: 'id', sort: 'asc' }]
-  })) as RxDBChange[];
+  })) as AiaoRxChange[];
 
-  const grouped = new Map<string, RxDBChange[]>();
+  const grouped = new Map<string, AiaoRxChange[]>();
   for (const change of pendingChanges) {
-    const key = getRxDBChangeKey(change);
+    const key = getAiaoRxChangeKey(change);
     if (!grouped.has(key)) {
       grouped.set(key, []);
     }
@@ -146,8 +146,8 @@ export async function queryPendingLocalChanges(
 }
 
 export async function markLocalChangesSuperseded(
-  changeRepo: IRepository<typeof RxDBChange>,
-  localChanges: RxDBChange[],
+  changeRepo: IRepository<typeof AiaoRxChange>,
+  localChanges: AiaoRxChange[],
   remoteId: number
 ): Promise<void> {
   for (const localChange of localChanges) {
@@ -159,16 +159,16 @@ export async function markLocalChangesSuperseded(
 }
 
 export interface ResolveConflictsContext {
-  changeRepo: IRepository<typeof RxDBChange>;
+  changeRepo: IRepository<typeof AiaoRxChange>;
   conflictResolver: ConflictResolver;
-  dispatchEvent: (event: RxDBEvent) => void;
+  dispatchEvent: (event: AiaoRxEvent) => void;
   repoLabel: string;
   deferLocalChangeSupersession?: boolean;
   /**
    * 当前客户端 id，用于给冲突的本地侧打戳。
    *
    * @remarks
-   * `RxDBChange` 表没有 clientId 列，直接把本地行交给解决器时 `conflict.local.clientId`
+   * `AiaoRxChange` 表没有 clientId 列，直接把本地行交给解决器时 `conflict.local.clientId`
    * 恒为 `undefined`，LWW 的 tie-breaker 永不触发、永远退回 KEEP_LOCAL —— 两个副本各自
    * 保留自己，永久分叉。本地未同步的 change 按定义就是本客户端产生的，
    * 在这里打戳与加列等价，且不需要持久化格式变更。
@@ -177,7 +177,7 @@ export interface ResolveConflictsContext {
 }
 
 export interface LocalChangeSupersession {
-  localChanges: RxDBChange[];
+  localChanges: AiaoRxChange[];
   remoteId: number;
 }
 
@@ -194,14 +194,14 @@ export interface ResolveConflictsResult {
  * 不能就地赋值：本地行是被 Proxy 跟踪的实体，写入会把它标脏并试图持久化一个不存在的列。
  * 复制时保留原型，避免 DEFER 消费者从 `ConflictPendingEvent` 拿到的对象丢掉实体方法。
  */
-const withLocalClientId = (change: RxDBChange, clientId: string | undefined): RxDBChange => {
+const withLocalClientId = (change: AiaoRxChange, clientId: string | undefined): AiaoRxChange => {
   if (!clientId) return change;
-  return Object.assign(Object.create(Object.getPrototypeOf(change) as object) as RxDBChange, change, { clientId });
+  return Object.assign(Object.create(Object.getPrototypeOf(change) as object) as AiaoRxChange, change, { clientId });
 };
 
 export async function resolveConflictsAndBuildActions(
   actionEntries: ConflictActionEntry[],
-  pendingLocalChanges: Map<string, RxDBChange[]>,
+  pendingLocalChanges: Map<string, AiaoRxChange[]>,
   context: ResolveConflictsContext
 ): Promise<ResolveConflictsResult> {
   const applyActions = createEmptyActions();
@@ -265,7 +265,7 @@ export async function resolveConflictsAndBuildActions(
     if (deferredConflicts.length > 0) {
       dispatchEvent(new ConflictDetectedEvent(detectedConflicts, 0, deferredConflicts.length));
       dispatchEvent(new ConflictPendingEvent(deferredConflicts));
-      throw new RxDBError(
+      throw new AiaoRxError(
         `Unsupported conflict resolution returned during pull for ${repoLabel}. ` +
           `Only KEEP_LOCAL and KEEP_REMOTE can be applied automatically at runtime.`
       );

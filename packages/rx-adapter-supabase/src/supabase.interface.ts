@@ -2,7 +2,7 @@
  * @fileoverview Supabase Adapter 核心类型定义
  */
 
-import type { IRxDBAdapterOptions, RxDBIdentity } from '@aiao/rx';
+import type { AiaoRxIdentity, IAiaoRxAdapterOptions } from '@aiao/rx';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export interface SupabaseRlsCheckTable {
@@ -123,14 +123,14 @@ export interface SupabasePendingChangeProbe {
   /** 游标：只数 id 大于它的日志 */
   readonly afterId: number;
 
-  /** 本库推上去的远端 id（推送回执写下的 `RxDBChange.remoteId`）：落在范围里的不算 */
+  /** 本库推上去的远端 id（推送回执写下的 `AiaoRxChange.remoteId`）：落在范围里的不算 */
   readonly excludeIds: readonly number[];
 }
 
 /**
- * 同步插件绑定本地库时用的调用者身份，与 `RxDBAdapterSupabase.callerIdentity()` 同一编码（US-033）
+ * 同步插件绑定本地库时用的调用者身份，与 `AiaoRxAdapterSupabase.callerIdentity()` 同一编码（US-033）
  */
-export type SupabaseScopedSyncIdentity = RxDBIdentity;
+export type SupabaseScopedSyncIdentity = AiaoRxIdentity;
 
 export interface SupabaseRlsCheckOptions {
   /** 自检使用的 RPC 名称 */
@@ -139,7 +139,7 @@ export interface SupabaseRlsCheckOptions {
   /** 检查失败时仅告警还是直接阻断连接 */
   failureMode?: 'warn' | 'throw';
 
-  /** 自定义要检查的表；默认从 rxdb.entities 推导 */
+  /** 自定义要检查的表；默认从 rx.entities 推导 */
   tables?: SupabaseRlsCheckTable[];
 }
 
@@ -150,7 +150,7 @@ export interface SupabaseRlsCheckOptions {
  * 1. 传入 URL + Key，适配器内部创建客户端
  * 2. 传入已有的 SupabaseClient 实例，复用现有客户端
  */
-export interface SupabaseAdapterOptions extends IRxDBAdapterOptions {
+export interface SupabaseAdapterOptions extends IAiaoRxAdapterOptions {
   /** Supabase 项目 URL（与 supabaseKey 配合使用） */
   supabaseUrl?: string;
 

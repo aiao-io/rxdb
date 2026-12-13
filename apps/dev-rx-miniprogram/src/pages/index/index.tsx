@@ -12,7 +12,7 @@ import {
   type MiniProgramDemoRuntime,
   type RuntimeCapability
 } from '../../runtime-preflight';
-import { openMiniProgramRxdbDemo, type DemoCheck, type MiniProgramRxdbDemo, type TodoItem } from '../../rx-demo';
+import { openMiniProgramAiaoRxDemo, type DemoCheck, type MiniProgramAiaoRxDemo, type TodoItem } from '../../rx-demo';
 import './index.scss';
 
 type DemoPhase = 'checking' | 'ready' | 'blocked' | 'error';
@@ -92,7 +92,7 @@ function preflight(): { runtime: MiniProgramDemoRuntime; capabilities: readonly 
 }
 
 export default function Index() {
-  const demoRef = useRef<MiniProgramRxdbDemo>();
+  const demoRef = useRef<MiniProgramAiaoRxDemo>();
   /**
    * RV-051：页面是否已经 onUnload。
    *
@@ -114,7 +114,7 @@ export default function Index() {
   const [benchmarkPhase, setBenchmarkPhase] = useState<BenchmarkPhase>('idle');
   const [benchmarkSuites, setBenchmarkSuites] = useState<readonly BenchmarkSuiteView[]>([]);
 
-  const verifyReconnect = useCallback(async (demo: MiniProgramRxdbDemo) => {
+  const verifyReconnect = useCallback(async (demo: MiniProgramAiaoRxDemo) => {
     setChecks(current =>
       current.map(check =>
         check.name === '跨启动持久化' ? check : { ...check, status: 'running', detail: '正在执行验证' }
@@ -177,7 +177,7 @@ export default function Index() {
     setPhase('checking');
     setOperation('正在引导运行时并加载 AiaoRX 与 wa-sqlite');
     try {
-      const result = await openMiniProgramRxdbDemo(getMiniProgramRuntimeReferences(runtime));
+      const result = await openMiniProgramAiaoRxDemo(getMiniProgramRuntimeReferences(runtime));
       demoRef.current = result.demo;
       setCapabilities(result.capabilities);
       setSqliteVersion(result.sqliteVersion);
@@ -213,7 +213,7 @@ export default function Index() {
   });
 
   const runTodoOperation = useCallback(
-    async (action: (demo: MiniProgramRxdbDemo) => Promise<TodoItem[]>, message: string) => {
+    async (action: (demo: MiniProgramAiaoRxDemo) => Promise<TodoItem[]>, message: string) => {
       const demo = demoRef.current;
       if (!demo || busy) return;
       setBusy(true);

@@ -1,6 +1,6 @@
 import { Results } from '@electric-sql/pglite';
 
-import { EntityData, EntityMetadata, RxDBEntityId } from '@aiao/rx';
+import { AiaoRxEntityId, EntityData, EntityMetadata } from '@aiao/rx';
 
 /**
  * 版本切换 SQL 操作项
@@ -12,7 +12,7 @@ export interface SwitchVersionSqlItem {
   metadata: EntityMetadata;
 
   /** 受影响的实体 ID 集合 */
-  ids: Set<RxDBEntityId>;
+  ids: Set<AiaoRxEntityId>;
 
   /** PostgreSQL SQL 语句 */
   sql: string;
@@ -27,7 +27,7 @@ export interface SwitchVersionSqlItem {
    * 实体变更映射：key 为 entityId，value 为对应的 SwitchVersionChange
    * 用于事件发送时获取精准的 patch/inversePatch
    */
-  changes: Map<RxDBEntityId, { patch: EntityData | null; inversePatch: EntityData | null }>;
+  changes: Map<AiaoRxEntityId, { patch: EntityData | null; inversePatch: EntityData | null }>;
 
   /**
    * 更新项是否排在全部插入之前执行（声明了区间排他的实体，US-030 AC#14）。

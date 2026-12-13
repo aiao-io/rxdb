@@ -1,4 +1,4 @@
-import { RxDBBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rx';
+import { AiaoRxBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
@@ -13,7 +13,7 @@ import type {
 } from '@aiao/rx-plugin-working-tree';
 import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
 import { useWorkingTree, useWorktrees } from '@aiao/rx-plugin-working-tree-react';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
+import { useAiaoRx, useFindAll } from '@aiao/rx-react';
 import clsx from 'clsx';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -101,9 +101,9 @@ export default function WorkingTreePage(): React.JSX.Element {
   const tree = useWorkingTree();
   /** 检出位：挂着哪一套（`mounted`）决定当前分支，下拉与对话框经它开、挂、删（US-314 C2） */
   const worktrees = useWorktrees();
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { t } = useI18n();
-  const branchesResource = useFindAll(RxDBBranch, {
+  const branchesResource = useFindAll(AiaoRxBranch, {
     where: { combinator: 'and', rules: [] },
     orderBy: [{ field: 'createdAt', sort: 'asc' }]
   });
@@ -382,7 +382,7 @@ export default function WorkingTreePage(): React.JSX.Element {
       await worktreeCreation.current.run(
         { name, branchId: newWorktreeBranch },
         {
-          createBranch: branchId => rxdb.versionManager.createBranch(branchId),
+          createBranch: branchId => rx.versionManager.createBranch(branchId),
           add: (branchId, options) => worktrees.add(branchId, options),
           mount: id => worktrees.mount(id)
         }
@@ -531,7 +531,7 @@ export default function WorkingTreePage(): React.JSX.Element {
    * 点行本身就是切换；合并在分支下拉底部，对比在 History 顶部。被持有的分支（当前分支、主检出位或别的检出位检出着的）删不掉，
    * 没有删除项。
    */
-  const openBranchContextMenu = (request: { target: RxDBBranch; event: React.MouseEvent }) => {
+  const openBranchContextMenu = (request: { target: AiaoRxBranch; event: React.MouseEvent }) => {
     request.event.preventDefault();
     const branch = request.target;
     const items: WorkingTreeContextMenuItem[] = [
@@ -876,7 +876,7 @@ export default function WorkingTreePage(): React.JSX.Element {
    */
   const openNewBranch = async (): Promise<void> => {
     try {
-      const { entries } = await rxdb.workingTree.listCommits({ limit: 1 });
+      const { entries } = await rx.workingTree.listCommits({ limit: 1 });
       const head = entries[0];
       if (head === undefined) {
         showToast('error', `${activeBranch} has no commits to base a branch on yet.`);
@@ -1030,7 +1030,7 @@ export default function WorkingTreePage(): React.JSX.Element {
     setPendingWriteCount(pendingWrites.current);
     try {
       try {
-        await rxdb.versionManager.removeBranch(branchId);
+        await rx.versionManager.removeBranch(branchId);
         setBranchMenuOpen(false);
         // 删的正是 History 里在对比的那条：对比没有对象了，回到历史
         if (historyCompare?.branchId === branchId) clearCompare();
@@ -1061,7 +1061,7 @@ export default function WorkingTreePage(): React.JSX.Element {
   const loadMergePreview = (sourceBranchId: string, strategy: MergeStrategy) => {
     const request = ++mergePreviewRequest.current;
     setMergePreview({ phase: 'loading' });
-    void rxdb.versionManager.previewMerge(sourceBranchId, { strategy }).then(
+    void rx.versionManager.previewMerge(sourceBranchId, { strategy }).then(
       value => {
         if (request === mergePreviewRequest.current) setMergePreview({ phase: 'success', value });
       },
@@ -1123,7 +1123,7 @@ export default function WorkingTreePage(): React.JSX.Element {
       if (mergeDialog === null || mergeDialog.sourceBranchId === null) return;
       setMergeError(null);
       try {
-        const result = await rxdb.versionManager.mergeBranch(mergeDialog.sourceBranchId, {
+        const result = await rx.versionManager.mergeBranch(mergeDialog.sourceBranchId, {
           strategy: mergeDialog.strategy,
           deleteSource: mergeDialog.deleteSource
         });
@@ -1152,7 +1152,7 @@ export default function WorkingTreePage(): React.JSX.Element {
     const request = ++compareRequest.current;
     comparedBranchId.current = branchId;
     setHistoryCompare({ branchId, comparison: { phase: 'loading' } });
-    void rxdb.versionManager.compareBranches(activeBranch, branchId).then(
+    void rx.versionManager.compareBranches(activeBranch, branchId).then(
       value => {
         if (request === compareRequest.current)
           setHistoryCompare({ branchId, comparison: { phase: 'success', value } });
@@ -1235,7 +1235,7 @@ export default function WorkingTreePage(): React.JSX.Element {
                       Edit Todo data
                     </Link>
                     <Link className='gd-menu-row' onClick={closeRepoMenu} to='/home'>
-                      Back to RxDB Demo
+                      Back to AiaoRX Demo
                     </Link>
                   </div>
                 </>

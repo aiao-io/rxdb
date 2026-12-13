@@ -2,14 +2,14 @@
  * US-217 AC#3 / AC#12 / AC#16：快照落在一个已提交事务边界上；同一目标上的竞争访问明确拒绝。
  *
  * @remarks
- * 「其他标签页 / 窗口」的竞争在这里以同页面的第二个 RxDB 实例代表：独占靠的是 Web Locks 与库内标记，
+ * 「其他标签页 / 窗口」的竞争在这里以同页面的第二个 AiaoRx 实例代表：独占靠的是 Web Locks 与库内标记，
  * 两者都按 origin / 存储生效，与请求来自哪个标签页无关。
  *
  * 桌面后端另有一组跨进程用例（AC#12 / AC#16 / AC#19）：「别的进程」与测试进程不共享 Web Locks，
  * 独占与快照一致性只能靠 SQLite 的文件锁与事务成立。
  */
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from '../backup/sqlite-backup.interface.js';
 import type { ForeignSqliteHost, SqliteBackupHarness } from '../testing.js';
 import {
@@ -17,7 +17,7 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   makeNote,
   persistentTargetState,
   PLAIN_ENTITIES,
@@ -30,15 +30,15 @@ import {
   uniqueDbName,
   withRawClient,
   writeRestoreMarker,
+  type BackupAiaoRx,
   type BackupLocation,
-  type BackupNote,
-  type BackupRxDB
+  type BackupNote
 } from './backup/sqlite-backup-fixture.js';
 
 const STAGES: readonly SqliteRestoreStage[] = ['marker-written', 'rows-written', 'verified', 'persisted'];
 
 /** 第一列第一行。 */
-const scalar = async (adapter: RxDBAdapterSqliteBase, sql: string): Promise<unknown> =>
+const scalar = async (adapter: AiaoRxAdapterSqliteBase, sql: string): Promise<unknown> =>
   rowsOf(await adapter.internalQuery(sql))[0]?.[0];
 
 /**
@@ -49,14 +49,14 @@ const scalar = async (adapter: RxDBAdapterSqliteBase, sql: string): Promise<unkn
 export const backupConcurrencySuite = (harness: SqliteBackupHarness): void => {
   const scratch = scratchLocation(harness);
   describe(`${harness.adapterName} backup concurrency`, () => {
-    const opened: BackupRxDB[] = [];
+    const opened: BackupAiaoRx[] = [];
 
     afterEach(async () => {
       await Promise.all(opened.splice(0).map(db => db.close()));
     });
 
-    const open = (location: BackupLocation, dbName = uniqueDbName('backup-cc')): BackupRxDB => {
-      const db = createBackupRxDB(harness, dbName, PLAIN_ENTITIES, location);
+    const open = (location: BackupLocation, dbName = uniqueDbName('backup-cc')): BackupAiaoRx => {
+      const db = createBackupAiaoRx(harness, dbName, PLAIN_ENTITIES, location);
       opened.push(db);
       return db;
     };
@@ -70,7 +70,7 @@ export const backupConcurrencySuite = (harness: SqliteBackupHarness): void => {
       return out.bytes();
     };
 
-    const titlesOf = async (target: BackupRxDB): Promise<string[]> =>
+    const titlesOf = async (target: BackupAiaoRx): Promise<string[]> =>
       (await readNotes(await target.connect(), target.entities)).map(note => note.title);
 
     /**
@@ -78,7 +78,7 @@ export const backupConcurrencySuite = (harness: SqliteBackupHarness): void => {
      *
      * @returns 恢复出的标题
      */
-    const backupDuringWrites = async (source: BackupRxDB, adapter: RxDBAdapterSqliteBase): Promise<void> => {
+    const backupDuringWrites = async (source: BackupAiaoRx, adapter: AiaoRxAdapterSqliteBase): Promise<void> => {
       const Note = source.entities[1] as typeof BackupNote;
       for (const title of ['before-0', 'before-1', 'before-2']) await makeNote(source.entities, title).save();
 
@@ -219,9 +219,9 @@ export const backupConcurrencySuite = (harness: SqliteBackupHarness): void => {
 
 /** 跨进程用例要用到的、外层套件里的工具。 */
 interface ConcurrencyTools {
-  open(location: BackupLocation, dbName?: string): BackupRxDB;
+  open(location: BackupLocation, dbName?: string): BackupAiaoRx;
   seededArchive(): Promise<Uint8Array>;
-  titlesOf(target: BackupRxDB): Promise<string[]>;
+  titlesOf(target: BackupAiaoRx): Promise<string[]>;
 }
 
 /** 文件锁拒绝恢复 / 清理时的错误形状：与 Web Lock 的拒绝同码，但带着桌面 host 的 `database_busy` 作为原因。 */
@@ -248,7 +248,7 @@ type BackupOutcome = 'succeeded' | 'failed' | 'cancelled';
  * @param adapter - 源库
  * @param outcome - 结束方式：成功、输出流写第二块时出错、写第二块时取消
  */
-const endBackup = async (adapter: RxDBAdapterSqliteBase, outcome: BackupOutcome): Promise<void> => {
+const endBackup = async (adapter: AiaoRxAdapterSqliteBase, outcome: BackupOutcome): Promise<void> => {
   const controller = new AbortController();
   const out = collectingSink((_chunk, index) => {
     if (index !== 1 || outcome === 'succeeded') return;
@@ -335,7 +335,7 @@ const crossProcessCases = (harness: SqliteBackupHarness, tools: ConcurrencyTools
       const adapter = await source.connect();
       await seedNotes(source.entities);
 
-      const other = createBackupRxDB(foreign(), dbName, PLAIN_ENTITIES, 'persistent');
+      const other = createBackupAiaoRx(foreign(), dbName, PLAIN_ENTITIES, 'persistent');
       const otherAdapter = await other.connect();
       try {
         // 关掉对方的自动 checkpoint：它提交的数据只在 WAL 里，主文件里没有。

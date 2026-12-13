@@ -39,6 +39,7 @@ import {
   injectQueryTable,
   injectQueryTableHeadless,
   provideQueryBuilderTheme,
+  type AiaoRxQueryOutput,
   type EntityDetailDialogData,
   type EntityInstance,
   type EntityTableHandle,
@@ -47,7 +48,6 @@ import {
   type QueryDragDropState,
   type QueryDropMode,
   type QueryTableHandle,
-  type RxDBQueryOutput,
   type UIRuleGroup,
   type UIRuleWithWhere
 } from '../../index';
@@ -152,7 +152,7 @@ describe('rx-model-angular 公开 API 面对称', () => {
       isValidTarget: false
     };
     const rule: UIRuleWithWhere = { id: 'r1', field: 'title', operator: '=', value: 'x' };
-    const output: RxDBQueryOutput<{ title: string }> = { combinator: 'and', rules: [] };
+    const output: AiaoRxQueryOutput<{ title: string }> = { combinator: 'and', rules: [] };
     const dialogData: EntityDetailDialogData = null as unknown as EntityDetailDialogData;
     const theme: QueryBuilderTheme = null as unknown as QueryBuilderTheme;
 

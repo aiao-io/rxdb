@@ -1,10 +1,10 @@
-import { ENTITY_STATIC_TYPES, RxDB } from '@aiao/rx';
+import { AiaoRx, ENTITY_STATIC_TYPES } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rx-test';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, createElement, useLayoutEffect, type PropsWithChildren, type ReactElement } from 'react';
 import { BehaviorSubject, EMPTY, NEVER, Observable, Subject, map, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBProvider } from '../rx-react';
+import { AiaoRxProvider } from '../rx-react';
 import { useInfiniteScroll, type InfiniteScrollResource } from '../useInfiniteScroll';
 
 interface CursorOptions {
@@ -57,11 +57,11 @@ const createBoundaryObservable = <T>() => {
 
 const findByCursor = vi.fn<(options: CursorOptions) => Observable<CursorEntity[]>>();
 const getRepository = vi.fn(() => ({ findByCursor }));
-const database = { entityManager: { getRepository } } as unknown as RxDB;
+const database = { entityManager: { getRepository } } as unknown as AiaoRx;
 
 const createDatabaseWrapper = (strict = false) =>
   function DatabaseWrapper({ children }: PropsWithChildren): ReactElement {
-    const provider = createElement(RxDBProvider, { db: database }, children);
+    const provider = createElement(AiaoRxProvider, { db: database }, children);
     return strict ? createElement(StrictMode, null, provider) : provider;
   };
 
@@ -302,7 +302,7 @@ describe('useInfiniteScroll', () => {
 
   it('throws when no database provider exists', () => {
     expect(() => renderHook(() => useInfiniteScroll(CursorEntity, { key: 'missing-db' }))).toThrow(
-      'No AiaoRX instance found, use RxDBProvider to provide one'
+      'No AiaoRX instance found, use AiaoRxProvider to provide one'
     );
   });
 
@@ -579,7 +579,7 @@ describe('useInfiniteScroll', () => {
       const otherFindByCursor = vi.fn(() => NEVER);
       const otherDatabase = {
         entityManager: { getRepository: () => ({ findByCursor: otherFindByCursor }) }
-      } as unknown as RxDB;
+      } as unknown as AiaoRx;
       let db = database;
       const commits: Commit[] = [];
       const { rerender } = renderHook(
@@ -590,7 +590,7 @@ describe('useInfiniteScroll', () => {
           });
           return resource;
         },
-        { wrapper: ({ children }: PropsWithChildren) => createElement(RxDBProvider, { db }, children) }
+        { wrapper: ({ children }: PropsWithChildren) => createElement(AiaoRxProvider, { db }, children) }
       );
 
       await waitFor(() => expect(findByCursor).toHaveBeenCalledTimes(1));

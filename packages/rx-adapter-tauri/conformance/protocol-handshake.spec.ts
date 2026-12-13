@@ -20,10 +20,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  AiaoRxAdapterDesktopError,
   assertDesktopHostResponse,
   DESKTOP_HOST_PROTOCOL_VERSION,
   DesktopSqliteClient,
-  RxDBAdapterDesktopError,
   TAURI_DESKTOP_REQUEST_COMMAND,
   type DesktopHostTransport
 } from '../src/index.js';
@@ -200,8 +200,8 @@ describe('两端协议版本不一致', () => {
   it('连接失败，错误里同时点出两端的版本号', async () => {
     await withHost(async host => {
       const { error } = await connectAgainstMismatchedHost(host);
-      expect(error, 'host 报了一个不认识的协议版本，连接却成功了').toBeInstanceOf(RxDBAdapterDesktopError);
-      const failure = error as RxDBAdapterDesktopError;
+      expect(error, 'host 报了一个不认识的协议版本，连接却成功了').toBeInstanceOf(AiaoRxAdapterDesktopError);
+      const failure = error as AiaoRxAdapterDesktopError;
       expect(failure.code).toBe('protocol_violation');
       // 两个数字都要在消息里：只说「协议不匹配」的话，排查的人还得自己去两个仓位翻常量。
       // 按整段数字比而不是 `toContain`：版本号涨到两位数后，`toContain('1')` 会被 `10` 满足。

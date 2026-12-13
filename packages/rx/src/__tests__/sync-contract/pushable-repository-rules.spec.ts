@@ -7,7 +7,7 @@
  * 计数直接相加，重叠一行就等于把同一条变更算两遍。
  *
  * 因此本文件按三个不变式组织：
- * 1. 仓库集合的真源是 `config.entities × syncType`，不是「已有 RxDBSync 记录的仓库」；
+ * 1. 仓库集合的真源是 `config.entities × syncType`，不是「已有 AiaoRxSync 记录的仓库」；
  * 2. `enabled = false` 一票否决，没有记录 ⇒ 不设上界；
  * 3. `push` 与 `offlineWrite && !push` 两组的结果永不相交。
  */
@@ -22,7 +22,7 @@ import {
   buildPushableRepositoryRules
 } from '../../sync-contract/pushable-repository-rules.js';
 import type { RepositorySyncType } from '../../sync-contract/sync-type-utils.js';
-import type { RxDBSync } from '../../system/sync.js';
+import type { AiaoRxSync } from '../../system/sync.js';
 
 const LOCAL = { adapter: 'sqlite' };
 const REMOTE = { adapter: 'supabase' };
@@ -52,8 +52,8 @@ const entityWith = (name: Capitalize<string>, syncType?: RepositorySyncType): En
 };
 
 /** 只有 `buildRepositoryRules` 读到的那四个字段是真的，其余不参与判定 */
-const syncRecord = (entity: string, patch: Partial<RxDBSync> = {}): RxDBSync =>
-  ({ namespace: 'public', entity, enabled: true, lastPushedChangeId: null, ...patch }) as RxDBSync;
+const syncRecord = (entity: string, patch: Partial<AiaoRxSync> = {}): AiaoRxSync =>
+  ({ namespace: 'public', entity, enabled: true, lastPushedChangeId: null, ...patch }) as AiaoRxSync;
 
 /** 规则组里那条 `id > watermark`；没有上界时为 `undefined` */
 const watermarkRuleOf = (group: unknown) =>

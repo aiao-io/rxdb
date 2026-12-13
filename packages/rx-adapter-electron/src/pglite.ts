@@ -20,7 +20,7 @@ export {
   type ElectronPGliteOptions
 } from './pglite/pglite-adapter.interface.js';
 
-export { RxDBAdapterElectronPGlite } from './pglite/RxDBAdapterElectronPGlite.js';
+export { AiaoRxAdapterElectronPGlite } from './pglite/AiaoRxAdapterElectronPGlite.js';
 
 export { DesktopPGliteClient, type DesktopPGliteClientOptions } from './pglite/desktop-pglite-client.js';
 
@@ -36,16 +36,16 @@ export {
 // 协议常量与错误类型原样转出，理由与默认入口一致：下游按名字 import，
 // 实现搬到哪个共享包不该让用户改行。
 export {
+  AiaoRxAdapterDesktopError,
   DESKTOP_HOST_TRANSPORT_KEY,
   DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS,
   DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
   resolveDesktopHostTransport,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostTransport,
   type DesktopPgliteNotifyMessage,
   type DesktopPgliteQueryResult,
   type DesktopPgliteRequest,
-  type DesktopPgliteResponse,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopPgliteResponse
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';

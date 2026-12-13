@@ -1,4 +1,4 @@
-import { type RxDB, type RxDBEntityId, type UUID } from '@aiao/rx';
+import { type AiaoRx, type AiaoRxEntityId, type UUID } from '@aiao/rx';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { computed, ref, toRaw, unref, type MaybeRef } from 'vue';
@@ -11,17 +11,17 @@ import { useTreeWriteError } from './useTreeWriteError';
 export type TreeNode = TreeMenuNode<SortableMenuSimple>;
 
 /** 按父节点从库里取直接子节点（不看页面已加载的列表）。 */
-const fetchChildren = (parentId: RxDBEntityId): Promise<SortableMenuSimple[]> =>
+const fetchChildren = (parentId: AiaoRxEntityId): Promise<SortableMenuSimple[]> =>
   firstValueFrom(
     SortableMenuSimple.findAll({
       where: { combinator: 'and', rules: [{ field: 'parentId', operator: '=', value: parentId as UUID }] }
     })
   );
 
-export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: RxDB) {
-  const expandedIds = ref<Set<RxDBEntityId>>(new Set());
-  const editingId = ref<RxDBEntityId | null>(null);
-  const selectedParentId = ref<RxDBEntityId | null>(null);
+export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rx: AiaoRx) {
+  const expandedIds = ref<Set<AiaoRxEntityId>>(new Set());
+  const editingId = ref<AiaoRxEntityId | null>(null);
+  const selectedParentId = ref<AiaoRxEntityId | null>(null);
   const searchKeyword = ref('');
   const pathConflict = ref<MenuPathConflict | null>(null);
   const menuToDelete = ref<SortableMenuSimple | null>(null);
@@ -41,7 +41,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
     buildTreeMenuNodes(unref(menus), expandedIds.value, searchKeyword.value)
   );
 
-  const toggleExpand = (menuId: RxDBEntityId) => {
+  const toggleExpand = (menuId: AiaoRxEntityId) => {
     const next = new Set(expandedIds.value);
     if (next.has(menuId)) {
       next.delete(menuId);
@@ -61,7 +61,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
     expandedIds.value = new Set();
   };
 
-  const startEdit = (menuId: RxDBEntityId) => {
+  const startEdit = (menuId: AiaoRxEntityId) => {
     editingId.value = menuId;
     pathConflict.value = null;
   };
@@ -114,7 +114,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
 
   // 批量添加：整批一次 saveMany，生成器不写 sortOrder
   const addManyMenus = (count: number) =>
-    guardWrite('批量添加', () => rxdb.entityManager.saveMany(generateBatchMenus(count, SortableMenuSimple)));
+    guardWrite('批量添加', () => rx.entityManager.saveMany(generateBatchMenus(count, SortableMenuSimple)));
 
   // 库里的直接子节点数：弹出删除对话框时按库取，不看页面已加载的列表
   const deleteChildrenCount = ref(0);
@@ -122,7 +122,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
   const deleteImpact = computed(() => {
     if (!menuToDelete.value) return { childrenCount: 0, descendantsCount: 0 };
 
-    const countDescendants = (parentId: RxDBEntityId): number => {
+    const countDescendants = (parentId: AiaoRxEntityId): number => {
       const children = unref(menus).filter(m => m.parentId === parentId);
       let count = children.length;
       children.forEach(child => {
@@ -154,7 +154,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
     const target = menuToDelete.value;
     if (!target) return;
 
-    const deleteWithChildren = async (id: RxDBEntityId) => {
+    const deleteWithChildren = async (id: AiaoRxEntityId) => {
       const children = unref(menus).filter(m => m.parentId === id);
       for (const child of children) {
         await deleteWithChildren(child.id);
@@ -177,12 +177,12 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
 
     await guardWrite('删除并提升子节点', async () => {
       const children = await fetchChildren(target.id);
-      await promoteChildrenAndRemove(rxdb, toRaw(target), children);
+      await promoteChildrenAndRemove(rx, toRaw(target), children);
     });
     menuToDelete.value = null;
   };
 
-  const selectParent = (id: RxDBEntityId | null) => {
+  const selectParent = (id: AiaoRxEntityId | null) => {
     selectedParentId.value = id;
   };
 
@@ -195,7 +195,7 @@ export function useTreeMenuStore(menus: MaybeRef<SortableMenuSimple[]>, rxdb: Rx
   };
 
   // 删除所有菜单：页内错误提示，不留未处理拒绝
-  const deleteAllMenus = () => guardWrite('删除全部', () => rxdb.entityManager.removeMany(unref(menus)));
+  const deleteAllMenus = () => guardWrite('删除全部', () => rx.entityManager.removeMany(unref(menus)));
 
   return {
     expandedIds,

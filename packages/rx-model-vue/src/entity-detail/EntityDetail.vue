@@ -14,7 +14,7 @@ import { useModelI18n } from '../i18n';
  * 对话框关闭经注入的 {@link ENTITY_DIALOG_CONTEXT}（CDK `DialogRef` 的包内替代）：
  * 无对话框语境时组件以独立表单形态运行，不主动关闭任何宿主。
  */
-import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, type AiaoRx } from '@aiao/rx';
 import type {
   DetailTableTab,
   EntityFormData,
@@ -42,7 +42,7 @@ import {
   revalidateFormField,
   validateForm
 } from '@aiao/rx-model';
-import { injectRxDBRef } from '@aiao/rx-vue';
+import { injectAiaoRxRef } from '@aiao/rx-vue';
 import { Button } from '@ui-sdk/vue/button';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/vue/tabs';
 import type { Subscription } from 'rxjs';
@@ -127,12 +127,12 @@ onBeforeUnmount(releaseDirty);
 
 const dialogContext = inject(ENTITY_DIALOG_CONTEXT, undefined);
 
-const databaseRef = injectRxDBRef(true);
-const rxdb = computed(() => databaseRef?.value);
+const databaseRef = injectAiaoRxRef(true);
+const rx = computed(() => databaseRef?.value);
 const relationListKey = ref(0);
 let editGeneration = 0;
 watch(
-  rxdb,
+  rx,
   (_database, previous) => {
     editGeneration++;
     relationListKey.value++;
@@ -169,7 +169,7 @@ const loadErrorMessage = (error: unknown): string =>
 
 /** create 模式下的草稿实体实例（立即创建，不保存） */
 const draftEntity = shallowRef<EntityInstance | null>(null);
-let draftDatabase: RxDB | undefined;
+let draftDatabase: AiaoRx | undefined;
 const editFormChanges = ref<EntityFormData>({});
 watch(
   [() => props.namespace ?? props.metadata?.namespace, () => props.name ?? props.metadata?.name, () => props.entityId],
@@ -184,7 +184,7 @@ watch(
 
 // 根据 namespace + name 查找对应实体类
 const entityCls = computed<EntityType | null>(() => {
-  const database = rxdb.value;
+  const database = rx.value;
   if (!database) return null;
   const ns = props.namespace;
   const nm = props.name;
@@ -200,7 +200,7 @@ const entityCls = computed<EntityType | null>(() => {
 /** 对话框传入的实体类（根据 metadata prop 查找） */
 const entityClsFromDialog = computed<EntityType | null>(() => {
   const meta = props.metadata;
-  const database = rxdb.value;
+  const database = rx.value;
   if (!database || !meta) return null;
   return (
     database.config.entities.find(cls => {
@@ -224,7 +224,7 @@ const formFieldsFromRouteInputs = computed<FormFieldConfig[] | null>(() => {
 /** 编辑模式按 id 加载实体实例（等价 Angular 的 toSignal(switchMap(get(id)))） */
 const entityInstance = shallowRef<EntityInstance | null>(null);
 watch(
-  () => [rxdb.value, entityCls.value ?? entityClsFromDialog.value, props.entityId, props.formMode ?? 'edit'] as const,
+  () => [rx.value, entityCls.value ?? entityClsFromDialog.value, props.entityId, props.formMode ?? 'edit'] as const,
   ([database, cls, id], _old, onCleanup) => {
     editGeneration++;
     entityInstance.value = null;
@@ -265,7 +265,7 @@ const isCreateMode = computed(() => formModeValue.value === 'create');
 const isEditPending = computed(
   () => databaseRef !== undefined && !isCreateMode.value && !!props.entityId && !entityInstance.value
 );
-const isCreatePending = computed(() => databaseRef !== undefined && !rxdb.value && !props.delegateSave);
+const isCreatePending = computed(() => databaseRef !== undefined && !rx.value && !props.delegateSave);
 
 /** 当前表单编辑数据（create 模式下跟踪用户输入） */
 const draftFormData = ref<EntityFormData>({});
@@ -317,7 +317,7 @@ const formFieldsValue = computed<FormFieldConfig[]>(() => {
  */
 const editGuard = computed(() => {
   const inst = entityInstance.value;
-  const database = rxdb.value;
+  const database = rx.value;
   return database && inst ? new EntityWriteGuard(database, inst, 'edit') : null;
 });
 const draftGuard = computed(() => {
@@ -404,7 +404,7 @@ const activeTab = computed(() => tabs.value.find(t => t.key === activeTabKey.val
 // ── create 模式草稿实体生命周期（等价 Angular 构造器） ────────────────
 
 watch(
-  () => [props.metadata, formModeValue.value, props.delegateSave, entityClsFromDialog.value, rxdb.value] as const,
+  () => [props.metadata, formModeValue.value, props.delegateSave, entityClsFromDialog.value, rx.value] as const,
   ([meta, mode, delegateSave, cls, database]) => {
     if (draftEntity.value) return;
     if (mode !== 'create') return;
@@ -469,11 +469,11 @@ const onFormSubmitted = (data: EntityFormData): void => {
   // edit 模式内部保存：变更应用到已加载实例并落库，成功后关闭对话框并通知宿主
   const changes = formDataToEntityChanges(inst as Record<string, unknown>, data, formFieldsValue.value);
   Object.assign(inst as Record<string, unknown>, changes);
-  const database = rxdb.value;
+  const database = rx.value;
   const generation = editGeneration;
   const submitted = editFormChanges.value;
   const isCurrent = (): boolean =>
-    generation === editGeneration && entityInstance.value === inst && rxdb.value === database;
+    generation === editGeneration && entityInstance.value === inst && rx.value === database;
   void guard.save().then(outcome => {
     if (!isCurrent()) return;
     if (outcome.kind !== 'saved') {
@@ -528,10 +528,10 @@ const onSave = (): void => {
   if (draftEntity.value && guard) {
     syncDraftEntity();
     const draft = draftEntity.value;
-    const database = rxdb.value;
+    const database = rx.value;
     const generation = editGeneration;
     const isCurrent = (): boolean =>
-      generation === editGeneration && draftEntity.value === draft && rxdb.value === database;
+      generation === editGeneration && draftEntity.value === draft && rx.value === database;
     void guard.save().then(outcome => {
       if (!isCurrent()) return;
       if (outcome.kind !== 'saved') {
@@ -633,7 +633,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="rxdb-entity-detail">
+  <div class="rx-entity-detail">
     <EntityDialog
       :title="dialogTitle ?? ''"
       @close-requested="onCancel"
@@ -690,7 +690,7 @@ defineExpose({
             </template>
           </EntityForm>
           <EntityList
-            v-if="tab.type === 'table' && rxdb"
+            v-if="tab.type === 'table' && rx"
             :key="relationListKey"
             :creation-chain="creationChain"
             :draft-parent-entity="draftEntity"
@@ -758,7 +758,7 @@ defineExpose({
 </template>
 
 <style scoped>
-.rxdb-entity-detail {
+.rx-entity-detail {
   display: flex;
   flex-direction: column;
   height: 100%;

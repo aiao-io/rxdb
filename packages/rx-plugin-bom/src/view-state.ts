@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BehaviorSubject, defer, Observable, Subscription } from 'rxjs';
 import { BomHeader } from './entities.js';
 import type { BomRepository } from './repository.js';
@@ -41,7 +41,7 @@ export const initialBomViewState = (): BomViewState => ({
 });
 
 const saveLoaded = async (
-  db: RxDB,
+  db: AiaoRx,
   value: BomLineEditorValue | null,
   patch: BomOccurrencePatch
 ): Promise<BomLineEditorValue> => {
@@ -66,7 +66,7 @@ class BomViewController implements BomViewHandle {
   readonly state$: Observable<BomViewState>;
 
   constructor(
-    private readonly db: RxDB,
+    private readonly db: AiaoRx,
     input: BomViewInput
   ) {
     this.#input = structuredClone(input);
@@ -264,4 +264,4 @@ class BomViewController implements BomViewHandle {
 }
 
 /** 创建显式数据库下的 BOM 交互视图；最后订阅释放时停止查询，destroy 终止整个 handle。 */
-export const createBomView = (db: RxDB, input: BomViewInput): BomViewHandle => new BomViewController(db, input);
+export const createBomView = (db: AiaoRx, input: BomViewInput): BomViewHandle => new BomViewController(db, input);

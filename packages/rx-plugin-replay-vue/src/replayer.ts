@@ -30,13 +30,13 @@ const changedInputs = (previous: ReplayerInputs, next: ReplayerInputs): Partial<
  *
  * @example
  * ```vue
- * <Replayer ref="replayer" :replay="rxdb.replay" :session-id="sessionId" @commit-restore="event => log(event.result)" />
+ * <Replayer ref="replayer" :replay="rx.replay" :session-id="sessionId" @commit-restore="event => log(event.result)" />
  * ```
  */
 export const Replayer = defineComponent({
   name: 'Replayer',
   props: {
-    /** 录制门面（`rxdb.replay`）。换实例会重新加载。 */
+    /** 录制门面（`rx.replay`）。换实例会重新加载。 */
     replay: { type: Object as PropType<ReplayerOptions['replay']>, required: true },
     /** 要回放的会话。换会话会重新加载，不重建组件。 */
     sessionId: { type: String, required: true },

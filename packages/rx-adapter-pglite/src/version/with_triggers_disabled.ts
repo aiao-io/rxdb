@@ -1,5 +1,5 @@
 import type { WorktreeTableSet } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import remove_all_triggers_sql from '../table/remove_trigger_sql.js';
 import { executeSwitchStatements } from './execute_switch_statements.js';
 import { readCurrentBranchId } from './read_current_branch_id.js';
@@ -12,7 +12,7 @@ import { generateBranchTriggerSql } from './switch_branch.js';
  * @param tableSet - 摘、挂哪一套表的触发器
  * @param body - 窗口内要执行的写入，返回值原样透传
  * @returns `body` 的返回值
- * @throws 原样重抛 `body` 的错误；重挂阶段读不到持有分支时抛 `RxdbAdapterPGliteError`
+ * @throws 原样重抛 `body` 的错误；重挂阶段读不到持有分支时抛 `AiaoRxAdapterPGliteError`
  *
  * @remarks
  * 用于「把远端副本抄进本地表」的路径：拉取回填与 QueryCache 的缓存写入都不是本地变更，不该进 `rxdb_change`。
@@ -26,7 +26,7 @@ import { generateBranchTriggerSql } from './switch_branch.js';
  * 拉取摘的是本实例挂的那套；QueryCache 同步的实体只在主表集，摘的是主表集（US-314 B2.1）。
  */
 export const withTriggersDisabled = async <T>(
-  sink: RxDBAdapterPGlite,
+  sink: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   body: () => Promise<T>
 ): Promise<T> => {

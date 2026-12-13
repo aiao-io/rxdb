@@ -1,5 +1,5 @@
 /**
- * 七个协议端点对应的 RxDB 仓储操作。
+ * 七个协议端点对应的 AiaoRx 仓储操作。
  *
  * @remarks
  * 阶段 A 的 A3：把 `recipes-store.ts` 的手写 SQL 换成 `Repository` / `EntityManager`。
@@ -12,7 +12,7 @@
  */
 
 import type { Repository, RuleGroup } from '@aiao/rx';
-import { RxDBError } from '@aiao/rx';
+import { AiaoRxError } from '@aiao/rx';
 import { INVALID_QUERY_ERROR_CODE } from '@aiao/rx-adapter-pglite';
 import type { RecipeMetadataRow, RecipeWireRow } from '@modules/recipes-domain';
 import {
@@ -27,7 +27,7 @@ import { firstValueFrom } from 'rxjs';
 import { HttpError } from './http-utils.ts';
 import type { RowCursor } from './page-token.ts';
 import { decodePageToken, encodePageToken, reachedWatermark } from './page-token.ts';
-import type { RxdbRecipeStore } from './rx-store.ts';
+import type { AiaoRxRecipeStore } from './rx-store.ts';
 
 /** token 形态的一页。offset 形态直接返回数组，不走这个类型。 */
 export interface TokenPage {
@@ -85,7 +85,7 @@ export const normalizeWhere = (where: unknown): RuleGroup => {
  * @returns 已定型的 {@link HttpError}；`error` 本就是 `HttpError` 时原样返回
  *
  * @remarks
- * 判据是**错误码**，不是错误类。`RxdbAdapterPGliteError` 同时承载查询编译失败与适配器
+ * 判据是**错误码**，不是错误类。`AiaoRxAdapterPGliteError` 同时承载查询编译失败与适配器
  * 内部失败（`Unsupported repository type`、`DURABILITY_LOST`、重连态），按类判会把服务端
  * bug 以 400 回给客户端——客户端据此改参数，怎么改都不会好，而监控上服务端错误率恒为 0。
  *
@@ -109,7 +109,7 @@ export const mapEngineError = (error: unknown, fallbackMessage: string): HttpErr
  * 严格按 `limit` 取，**不得**提前短页：协议把「短页」定义成末页的唯一信号。
  */
 export const listMetadataByOffset = async (
-  store: RxdbRecipeStore,
+  store: AiaoRxRecipeStore,
   where: unknown,
   limit: number,
   offset: number
@@ -203,7 +203,7 @@ const combineWhere = (where: RuleGroup, bounds: RuleGroup[]): RuleGroup => {
  * 而不是短页判定（整除时最后一整页也是满的）。
  */
 export const listMetadataByToken = async (
-  store: RxdbRecipeStore,
+  store: AiaoRxRecipeStore,
   where: unknown,
   limit: number,
   pageToken: unknown
@@ -245,7 +245,7 @@ export const listMetadataByToken = async (
  * @remarks
  * 缺失的 id 就是缺失——返回比请求少的行，不补空对象、不回 500。
  */
-export const findByIds = async (store: RxdbRecipeStore, ids: unknown): Promise<RecipeWireRow[]> => {
+export const findByIds = async (store: AiaoRxRecipeStore, ids: unknown): Promise<RecipeWireRow[]> => {
   const list = readIdList(ids);
   if (list.length === 0) return [];
   try {
@@ -268,7 +268,7 @@ export const findByIds = async (store: RxdbRecipeStore, ids: unknown): Promise<R
  * `id` 采纳客户端给的（缺省才由引擎 `uuid()` 默认值生成）；时间戳由引擎盖章，不看入参。
  * 回执来自库（`RETURNING *` 落盘后的实体），不是入参回声。已存在 → 409。
  */
-export const createRecipe = async (store: RxdbRecipeStore, input: unknown): Promise<RecipeWireRow> => {
+export const createRecipe = async (store: AiaoRxRecipeStore, input: unknown): Promise<RecipeWireRow> => {
   const body = readObject(input, 'create');
   const suppliedId = body['id'];
   const data: Record<string, unknown> = {
@@ -280,7 +280,7 @@ export const createRecipe = async (store: RxdbRecipeStore, input: unknown): Prom
   if (suppliedId !== undefined && suppliedId !== null) data['id'] = readString(suppliedId, 'id');
 
   try {
-    const created = await store.rxdb.entityManager.create(store.rxdb.entityManager.instantiate(Recipe, data));
+    const created = await store.rx.entityManager.create(store.rx.entityManager.instantiate(Recipe, data));
     return toRecipeWireRow(created);
   } catch (error) {
     throw mapEngineError(error, 'create failed');
@@ -295,7 +295,7 @@ export const createRecipe = async (store: RxdbRecipeStore, input: unknown): Prom
  * 即使出现在请求体也一律忽略。`updatedAt` 由引擎重新定型，`createdAt` 不再变动。
  * 不存在 → 404。
  */
-export const updateRecipe = async (store: RxdbRecipeStore, id: string, patch: unknown): Promise<RecipeWireRow> => {
+export const updateRecipe = async (store: AiaoRxRecipeStore, id: string, patch: unknown): Promise<RecipeWireRow> => {
   const body = readObject(patch, 'update');
 
   let entity: Recipe;
@@ -304,7 +304,7 @@ export const updateRecipe = async (store: RxdbRecipeStore, id: string, patch: un
       store.repo.findOneOrFail({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } })
     );
   } catch (error) {
-    if (error instanceof RxDBError && error.message.startsWith('Entity not found')) {
+    if (error instanceof AiaoRxError && error.message.startsWith('Entity not found')) {
       throw new HttpError(404, `Recipe '${id}' not found`);
     }
     throw mapEngineError(error, 'update lookup failed');
@@ -314,7 +314,7 @@ export const updateRecipe = async (store: RxdbRecipeStore, id: string, patch: un
   Object.assign(entity, writable);
 
   try {
-    const updated = await store.rxdb.entityManager.update(entity);
+    const updated = await store.rx.entityManager.update(entity);
     return toRecipeWireRow(updated);
   } catch (error) {
     throw mapEngineError(error, 'update failed');
@@ -322,14 +322,14 @@ export const updateRecipe = async (store: RxdbRecipeStore, id: string, patch: un
 };
 
 /** `delete`。响应体客户端会丢弃，这里仍回条数——curl 手测时能看见结果。 */
-export const deleteRecipes = async (store: RxdbRecipeStore, ids: unknown): Promise<number> => {
+export const deleteRecipes = async (store: AiaoRxRecipeStore, ids: unknown): Promise<number> => {
   const list = readIdList(ids);
   if (list.length === 0) return 0;
   try {
     const rows = await firstValueFrom(
       store.repo.find({ where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: list }] } })
     );
-    if (rows.length > 0) await store.rxdb.entityManager.removeMany(rows);
+    if (rows.length > 0) await store.rx.entityManager.removeMany(rows);
     return rows.length;
   } catch (error) {
     throw mapEngineError(error, 'delete failed');

@@ -1,19 +1,19 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
 
 /**
  * 批量混合 CRUD 操作的 undo/redo 测试
  */
 describe('undoDatabase/redoDatabase - 批量混合 CRUD', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -24,13 +24,13 @@ describe('undoDatabase/redoDatabase - 批量混合 CRUD', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
+    rx = db;
     adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
   });
 
@@ -39,7 +39,7 @@ describe('undoDatabase/redoDatabase - 批量混合 CRUD', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('批量混合操作 → 全部 undo → 全部 redo', async () => {
@@ -67,7 +67,7 @@ describe('undoDatabase/redoDatabase - 批量混合 CRUD', () => {
     // Undo 7 步：2 delete + 2 update + 3 create
     // PGlite 需要逐步调用，undo(n) 行为与 SQLite 不一致
     for (let i = 0; i < 7; i++) {
-      await rxdb.versionManager.history().undo();
+      await rx.versionManager.history().undo();
     }
 
     savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });
@@ -76,7 +76,7 @@ describe('undoDatabase/redoDatabase - 批量混合 CRUD', () => {
     // Redo 全部 7 步
     // PGlite 需要逐步调用
     for (let i = 0; i < 7; i++) {
-      await rxdb.versionManager.history().redo();
+      await rx.versionManager.history().redo();
     }
 
     savedTodos = await todoRepository.find({ where: { combinator: 'and', rules: [] } });

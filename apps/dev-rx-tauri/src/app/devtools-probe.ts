@@ -106,7 +106,7 @@ export interface DevToolsNativeProbeResult {
    *
    * @remarks
    * 驱动从协商帧的 `capabilities.descriptors` 里取，不另开通道。真实档是
-   * `rxdb` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
+   * `rx` / `native-files` / `sqlite`；fake 档断言镜像这份能力面；VFS 强制档下
    * `files` / `settings` 换成 `opfs` 或 `idb`（idb 下 `files` 缺席——不宣告是现状行为）。
    */
   readonly descriptorKinds?: Record<string, string> | null;

@@ -3,7 +3,7 @@
  *
  * @remarks
  * 它把 query / exec / transaction 转成 `pg.*` 请求发给主进程持有的唯一 PGlite 实例，
- * 因此 `RxDBAdapterPGlite` 里的全部 SQL、迁移、变更管线原样复用——桌面路径不是另一套
+ * 因此 `AiaoRxAdapterPGlite` 里的全部 SQL、迁移、变更管线原样复用——桌面路径不是另一套
  * 实现，只是同一份契约换了条传输通道。
  *
  * 事务用的是 US-208 线 G 冻结的「IPC 事务 ID 协议」：`pg.begin` 换回一个 host 签发的
@@ -21,18 +21,18 @@ import {
   type PGliteDataDirItem
 } from '@aiao/rx-adapter-pglite';
 import {
-  DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS,
-  RxDBAdapterDesktopError,
+  AiaoRxAdapterDesktopError,
   assertDesktopPgliteResponse,
+  DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS,
   parseDesktopPgliteBackupItem,
   parseDesktopPgliteHandshakeResult,
   parseDesktopPgliteNotifyMessage,
   parseDesktopPgliteOpenResult,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostTransport,
   type DesktopPgliteParam,
   type DesktopPgliteRequest,
-  type DesktopPgliteResponse,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopPgliteResponse
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { EventDispatcher } from '@aiao/utils';
 import type { QueryOptions, Results, Transaction } from '@electric-sql/pglite';
@@ -56,7 +56,7 @@ export interface DesktopPGliteClientOptions {
 }
 
 /** `pg.open` 撞上恢复流程时的拒绝码，见 {@link DesktopPGliteClient.#assertOpened}。 */
-const RESTORE_CONFLICT_CODES: ReadonlySet<RxDBAdapterDesktopErrorCode> = new Set([
+const RESTORE_CONFLICT_CODES: ReadonlySet<AiaoRxAdapterDesktopErrorCode> = new Set([
   'restore_in_progress',
   'restore_incomplete'
 ]);
@@ -71,7 +71,7 @@ const RESTORE_CONFLICT_CODES: ReadonlySet<RxDBAdapterDesktopErrorCode> = new Set
  */
 const assertNoQueryOptions = (options: QueryOptions | undefined): void => {
   if (options === undefined) return;
-  throw new RxDBAdapterDesktopError(
+  throw new AiaoRxAdapterDesktopError(
     'protocol_violation',
     'the desktop PGlite protocol carries no QueryOptions; parsers, serializers, onNotice and blob ' +
       'cannot cross the process boundary'
@@ -87,14 +87,14 @@ const assertNoQueryOptions = (options: QueryOptions | undefined): void => {
  */
 const assertHostOwnedStorage = (options: PGliteClientOptions): void => {
   if (options.store === undefined && options.dataDir === undefined) return;
-  throw new RxDBAdapterDesktopError(
+  throw new AiaoRxAdapterDesktopError(
     'protocol_violation',
     'the desktop PGlite host owns storage; store and dataDir must not be set on the renderer side'
   );
 };
 
-const unsupportedTransactionOperation = (operation: string): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError(
+const unsupportedTransactionOperation = (operation: string): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError(
     'protocol_violation',
     `${operation}() cannot be proxied to the desktop PGlite host; use query() or exec() instead`
   );
@@ -150,7 +150,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
   /** 本客户端在 host 上的会话 ID，用于把推送过来的 NOTIFY 对号入座。 */
   get sessionId(): string {
     if (!this.#sessionId) {
-      throw new RxDBAdapterDesktopError('session_closed', 'the desktop PGlite client has not been initialised yet');
+      throw new AiaoRxAdapterDesktopError('session_closed', 'the desktop PGlite client has not been initialised yet');
     }
     return this.#sessionId;
   }
@@ -158,7 +158,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
   /** host 解析出的逻辑位置，仅供诊断（AC#5）。 */
   get resolvedLocation(): string {
     if (!this.#resolvedLocation) {
-      throw new RxDBAdapterDesktopError('session_closed', 'the desktop PGlite client has not been initialised yet');
+      throw new AiaoRxAdapterDesktopError('session_closed', 'the desktop PGlite client has not been initialised yet');
     }
     return this.#resolvedLocation;
   }
@@ -187,16 +187,16 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    * 跑 initdb，等 renderer 从 open 应答里读出版本不匹配时，磁盘上已经多了一整棵目录树，
    * 而调用方拿不到 client，也就没有把手去收拾它。
    *
-   * @param dbName - RxDB 逻辑库名；只用于变更事件的 `dbName` 字段，不参与落盘位置解析
+   * @param dbName - AiaoRx 逻辑库名；只用于变更事件的 `dbName` 字段，不参与落盘位置解析
    * @param options - PGlite 选项；**不得**含 `store` 或 `dataDir`
-   * @throws `RxDBBackupError` 数据目录正在被恢复（`restore_in_progress`）或留着未完成的恢复
+   * @throws `AiaoRxBackupError` 数据目录正在被恢复（`restore_in_progress`）或留着未完成的恢复
    * （`restore_incomplete`）时，见 {@link DesktopPGliteClient.#assertOpened}
-   * @throws {@link RxDBAdapterDesktopError} 指定了落盘位置、协议版本不匹配或 host 打不开数据目录时
+   * @throws {@link AiaoRxAdapterDesktopError} 指定了落盘位置、协议版本不匹配或 host 打不开数据目录时
    */
   async init(dbName: string, options: PGliteClientOptions): Promise<void> {
     assertHostOwnedStorage(options);
     if (this.#sessionId) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'protocol_violation',
         `the desktop PGlite client is already bound to session ${this.#sessionId}`
       );
@@ -229,7 +229,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    * @param params - 位置参数
    * @param options - **必须省略**，见 {@link assertNoQueryOptions}
    * @returns 与浏览器路径同形状的结果
-   * @throws {@link RxDBAdapterDesktopError} 会话已关闭、传了 `options`，或 host 报告执行失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已关闭、传了 `options`，或 host 报告执行失败时
    */
   async query<T>(query: string, params?: unknown[], options?: QueryOptions): Promise<Results<T>> {
     this.#assertOpen();
@@ -243,7 +243,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    * @param sqlStrings - 模板字面量片段
    * @param params - 插值；`identifier` / `raw` / 嵌套 `sql` 辅助器按原语义处理
    * @returns 与浏览器路径同形状的结果
-   * @throws {@link RxDBAdapterDesktopError} 会话已关闭，或 host 报告执行失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已关闭，或 host 报告执行失败时
    */
   async sql<T>(sqlStrings: TemplateStringsArray, ...params: unknown[]): Promise<Results<T>> {
     this.#assertOpen();
@@ -257,7 +257,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    * @param query - 一条或多条以 `;` 分隔的语句
    * @param options - **必须省略**，见 {@link assertNoQueryOptions}
    * @returns 每条语句一个结果
-   * @throws {@link RxDBAdapterDesktopError} 会话已关闭、传了 `options`，或 host 报告执行失败时
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已关闭、传了 `options`，或 host 报告执行失败时
    */
   async exec(query: string, options?: QueryOptions): Promise<Results[]> {
     this.#assertOpen();
@@ -275,7 +275,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    *
    * @param callback - 事务体
    * @returns 回调的返回值
-   * @throws 回调抛出的原始异常（事务已回滚），或 {@link RxDBAdapterDesktopError}
+   * @throws 回调抛出的原始异常（事务已回滚），或 {@link AiaoRxAdapterDesktopError}
    */
   async transaction<T>(callback: (tx: Transaction) => Promise<T>): Promise<T> {
     this.#assertOpen();
@@ -316,7 +316,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
    *
    * @param fn - 消费快照的回调；`items` 只在回调返回之前有效
    * @returns 回调的返回值
-   * @throws {@link RxDBAdapterDesktopError} 会话已关闭、host 不带备份能力（`unsupported_operation`）、
+   * @throws {@link AiaoRxAdapterDesktopError} 会话已关闭、host 不带备份能力（`unsupported_operation`）、
    * 等不到连接或收尾失败时；`fn` 抛出的错误原样重抛
    */
   async snapshotDataDir<T>(fn: (items: AsyncIterable<PGliteDataDirItem>) => Promise<T>): Promise<T> {
@@ -388,7 +388,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
     try {
       return assertDesktopPgliteResponse('pg.open', response);
     } catch (error) {
-      if (error instanceof RxDBAdapterDesktopError && RESTORE_CONFLICT_CODES.has(error.code)) {
+      if (error instanceof AiaoRxAdapterDesktopError && RESTORE_CONFLICT_CODES.has(error.code)) {
         throw toElectronPGliteBackupError(error, this.#options.dataDirectoryName, 'restore');
       }
       throw error;
@@ -431,7 +431,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
       this.#closed = true;
       this.#unsubscribe?.();
       await this.#send({ kind: 'pg.close', sessionId: sessionId! }).catch(() => undefined);
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'host_unavailable',
         `desktop PGlite session ${String(sessionId)} could not subscribe to host notifications`,
         { cause: error }
@@ -478,7 +478,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
     };
     const assertLive = (): void => {
       if (settled) {
-        throw new RxDBAdapterDesktopError('transaction_not_found', `transaction ${transactionId} is already closed`);
+        throw new AiaoRxAdapterDesktopError('transaction_not_found', `transaction ${transactionId} is already closed`);
       }
     };
 
@@ -595,7 +595,7 @@ export class DesktopPGliteClient extends EventDispatcher<PGliteClientEvents> imp
 
   #assertOpen(): void {
     if (this.#closed || !this.#sessionId) {
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'session_closed',
         `desktop PGlite session ${String(this.#sessionId)} is not open`
       );

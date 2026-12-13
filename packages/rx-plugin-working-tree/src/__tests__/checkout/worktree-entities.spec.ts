@@ -2,8 +2,8 @@
  * @fileoverview 快照里有哪些实体（US-313）：复制哪些表、克隆哪些类、主实例的类对应快照实例的哪个类。
  */
 
-import type { EntityType, RxDB, SyncOptions } from '@aiao/rx';
-import { Entity, EntityBase, getEntityMetadata, RxDBBranch, SyncType } from '@aiao/rx';
+import type { AiaoRx, EntityType, SyncOptions } from '@aiao/rx';
+import { AiaoRxBranch, Entity, EntityBase, getEntityMetadata, SyncType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   worktreeCopiedEntities,
@@ -30,16 +30,16 @@ class CheckoutUnbound extends EntityBase {}
 const LOCAL: SyncOptions = { local: { adapter: 'local' }, type: SyncType.None };
 
 /** 只给 `worktreeCopiedEntities` 读的那几样：实体清单、同步解析器、生成类清单。 */
-const mainOf = (syncOf: ReadonlyMap<EntityType, SyncOptions>, generated: readonly EntityType[] = []): RxDB =>
+const mainOf = (syncOf: ReadonlyMap<EntityType, SyncOptions>, generated: readonly EntityType[] = []): AiaoRx =>
   ({
-    config: { entities: [RxDBBranch, ...syncOf.keys()] },
+    config: { entities: [AiaoRxBranch, ...syncOf.keys()] },
     entitySync: {
       databaseSync: LOCAL,
       resolve: (EntityClass: EntityType) => syncOf.get(EntityClass),
       resolveType: () => 'none'
     },
     schemaManager: { generatedEntities: generated }
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 describe('worktreeCopiedEntities', () => {
   it('留下本地的业务表与生成的类；去掉系统表、查询缓存与没有本地一侧的实体', () => {
@@ -71,7 +71,7 @@ describe('worktreeCopiedEntities', () => {
 });
 
 describe('worktreeEntityOf', () => {
-  const snapshotWith = (entities: readonly EntityType[]): RxDB =>
+  const snapshotWith = (entities: readonly EntityType[]): AiaoRx =>
     ({
       schemaManager: {
         getEntityType: (name: string, namespace: string) =>
@@ -80,7 +80,7 @@ describe('worktreeEntityOf', () => {
             return metadata.name === name && metadata.namespace === namespace;
           })
       }
-    }) as unknown as RxDB;
+    }) as unknown as AiaoRx;
 
   it('按命名空间与名字找到快照实例上的对应类', () => {
     expect(worktreeEntityOf(snapshotWith([CheckoutLocal]), CheckoutLocal)).toBe(CheckoutLocal);

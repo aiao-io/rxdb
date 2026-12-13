@@ -2,18 +2,18 @@
  * 测试：当设置 entity.xxxId = null 时自动清理关系缓存
  * 真实 PGlite 场景测试
  */
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { ENTITIES, IdCard, User } from '@aiao/rx-test/shop';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 
 describe('关系外键设置为 null 时自动清理缓存 (PGlite)', () => {
-  let adapter: RxDBAdapterPGlite;
-  let rxdb: RxDB;
+  let adapter: AiaoRxAdapterPGlite;
+  let rx: AiaoRx;
   const dbName = `relation-id-null-${Date.now()}`;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName,
       context: { userId: 'test-user' },
       entities: [...ENTITIES],
@@ -23,18 +23,18 @@ describe('关系外键设置为 null 时自动清理缓存 (PGlite)', () => {
       }
     });
 
-    rxdb.adapter('pglite', db => {
-      adapter = new RxDBAdapterPGlite(db, { store: 'memory' });
+    rx.adapter('pglite', db => {
+      adapter = new AiaoRxAdapterPGlite(db, { store: 'memory' });
       return adapter;
     });
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
   });
 
   afterAll(async () => {
-    if (rxdb) {
+    if (rx) {
       await new Promise(resolve => setTimeout(resolve, 500));
-      await rxdb.disconnectAll();
+      await rx.disconnectAll();
     }
   });
 

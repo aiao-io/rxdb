@@ -22,8 +22,8 @@ export const noPendingWrites: QueryCachePendingWriteIds = async () => new Set<st
  * 同一个「队列空」，包成核心要的注册槽形状。
  *
  * @remarks
- * 手搭 `as unknown as RxDB` 的用例要补这个槽：`Repository` 建 QueryCache 会话前会先
- * `getQueryCacheOutbox()`，空槽当场抛 `RxDBMissingPluginError`。
+ * 手搭 `as unknown as AiaoRx` 的用例要补这个槽：`Repository` 建 QueryCache 会话前会先
+ * `getQueryCacheOutbox()`，空槽当场抛 `AiaoRxMissingPluginError`。
  *
  * 替身**只答一个空集**，不再模拟 `rxdb_change` / `rxdb_sync` / `rxdb_branch` 三张系统表 ——
  * US-025 阶段 D 把队列实现搬进了 `@aiao/rx-plugin-sync`，本包的读路径从此一行 changelog

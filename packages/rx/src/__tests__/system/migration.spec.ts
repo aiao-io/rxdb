@@ -11,15 +11,15 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import { getEntityMetadata } from '../../rx-utils.js';
 import { RX_CHANGE_CODEC_VERSION } from '../../system/change-codec.js';
 import {
-  assertSupportedRxDBSystemVersions,
-  getRxDBSystemVersionState,
-  isCurrentRxDBSystemVersion,
+  AiaoRxMigration,
+  assertSupportedAiaoRxSystemVersions,
+  getAiaoRxSystemVersionState,
+  isCurrentAiaoRxSystemVersion,
   RX_CHANGE_CODEC_WATERMARK_PREFIX,
   RX_SYSTEM_SCHEMA_VERSION,
   RX_SYSTEM_SCHEMA_WATERMARK,
   RX_SYSTEM_SCHEMA_WATERMARK_PREFIX,
-  RxDBMigration,
-  UnsupportedRxDBSystemVersionError
+  UnsupportedAiaoRxSystemVersionError
 } from '../../system/migration.js';
 
 describe('RxDBMigration', () => {
@@ -33,7 +33,7 @@ describe('RxDBMigration', () => {
     // 编译失败，而停住的后果是既有库永远不进升级路径，且没有任何报错。
     //
     // 它钉的是**当前值**，不是某一次 bump：改了常量就该来改这一行，这一行存在的意义就是
-    // 强迫那次改动被人看见一次。上一次是 8 → 9：`RxDBSync` 补 `remoteBackendId`，
+    // 强迫那次改动被人看见一次。上一次是 8 → 9：`AiaoRxSync` 补 `remoteBackendId`，
     // 游标与它所属的远端身份同行存放。
     it('系统 schema 版本常量与水位行停在当前值', () => {
       expect(RX_SYSTEM_SCHEMA_VERSION).toBe(9);
@@ -43,7 +43,7 @@ describe('RxDBMigration', () => {
     // 版本号取自常量而非写死：写死会在下一次 bump 时把「当前版本」测成「历史版本」，
     // 断言仍然绿但已经不再验证 bump 后的契约
     it('同时识别 system schema 与 change codec 当前版本', () => {
-      const state = getRxDBSystemVersionState([
+      const state = getAiaoRxSystemVersionState([
         `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION}`,
         `${RX_CHANGE_CODEC_WATERMARK_PREFIX}${RX_CHANGE_CODEC_VERSION}`,
         'application_migration'
@@ -53,53 +53,53 @@ describe('RxDBMigration', () => {
         schemaVersion: RX_SYSTEM_SCHEMA_VERSION,
         codecVersion: RX_CHANGE_CODEC_VERSION
       });
-      expect(isCurrentRxDBSystemVersion(state)).toBe(true);
-      expect(() => assertSupportedRxDBSystemVersions(state)).not.toThrow();
+      expect(isCurrentAiaoRxSystemVersion(state)).toBe(true);
+      expect(() => assertSupportedAiaoRxSystemVersions(state)).not.toThrow();
     });
 
     it('缺失水位按 legacy schema 处理', () => {
-      const state = getRxDBSystemVersionState(['application_migration']);
+      const state = getAiaoRxSystemVersionState(['application_migration']);
 
       expect(state).toEqual({ schemaVersion: 0, codecVersion: 0 });
-      expect(isCurrentRxDBSystemVersion(state)).toBe(false);
+      expect(isCurrentAiaoRxSystemVersion(state)).toBe(false);
     });
 
     it.each([
       [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION + 1}`, 'system schema'],
       [`${RX_CHANGE_CODEC_WATERMARK_PREFIX}${RX_CHANGE_CODEC_VERSION + 1}`, 'change codec']
     ])('高版本水位 %s 必须 fail-fast', (watermark, expectedKind) => {
-      const state = getRxDBSystemVersionState([watermark]);
+      const state = getAiaoRxSystemVersionState([watermark]);
 
-      expect(() => assertSupportedRxDBSystemVersions(state)).toThrowError(
-        expect.objectContaining<Partial<UnsupportedRxDBSystemVersionError>>({
-          name: 'UnsupportedRxDBSystemVersionError',
+      expect(() => assertSupportedAiaoRxSystemVersions(state)).toThrowError(
+        expect.objectContaining<Partial<UnsupportedAiaoRxSystemVersionError>>({
+          name: 'UnsupportedAiaoRxSystemVersionError',
           message: expect.stringContaining(expectedKind)
         })
       );
     });
 
     it('损坏的保留水位不得降级成 legacy', () => {
-      expect(() => getRxDBSystemVersionState([`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}next`])).toThrow(
-        UnsupportedRxDBSystemVersionError
+      expect(() => getAiaoRxSystemVersionState([`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}next`])).toThrow(
+        UnsupportedAiaoRxSystemVersionError
       );
     });
   });
 
   describe('实体元数据', () => {
     it('应当定义正确的实体名称', () => {
-      const meta = getEntityMetadata(RxDBMigration);
+      const meta = getEntityMetadata(AiaoRxMigration);
       expect(meta.name).toBe('RxDBMigration');
     });
 
     it('应当禁用日志', () => {
-      const meta = getEntityMetadata(RxDBMigration);
+      const meta = getEntityMetadata(AiaoRxMigration);
       expect(meta.log).toBe(false);
     });
   });
 
   describe('属性定义', () => {
     it('应当有 id 主键属性', () => {
-      const meta = getEntityMetadata(RxDBMigration);
+      const meta = getEntityMetadata(AiaoRxMigration);
       const idProp = meta.properties.find(p => p.name === 'id');
       expect(idProp).toBeDefined();
       expect((idProp as { primary?: boolean } | undefined)?.primary).toBe(true);
@@ -107,7 +107,7 @@ describe('RxDBMigration', () => {
     });
 
     it('应当有 name 属性', () => {
-      const meta = getEntityMetadata(RxDBMigration);
+      const meta = getEntityMetadata(AiaoRxMigration);
       const nameProp = meta.properties.find(p => p.name === 'name');
       expect(nameProp).toBeDefined();
       expect(nameProp?.type).toBe(PropertyType.string);
@@ -115,7 +115,7 @@ describe('RxDBMigration', () => {
     });
 
     it('应当有 executedAt 属性', () => {
-      const meta = getEntityMetadata(RxDBMigration);
+      const meta = getEntityMetadata(AiaoRxMigration);
       const executedAtProp = meta.properties.find(p => p.name === 'executedAt');
       expect(executedAtProp).toBeDefined();
       expect(executedAtProp?.type).toBe(PropertyType.date);
@@ -123,7 +123,7 @@ describe('RxDBMigration', () => {
     });
   });
 
-  // 注意：实例创建测试需要 RxDB 初始化，在 integration 测试中覆盖
+  // 注意：实例创建测试需要 AiaoRx 初始化，在 integration 测试中覆盖
 
   describe('迁移记录用途', () => {
     it('应当记录迁移执行历史', () => {

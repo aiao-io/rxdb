@@ -1,5 +1,5 @@
 /**
- * @fileoverview `rxdb.workingTree.checkouts`：检出位的入口，只读检出位（US-313）与可写检出位（US-314）。
+ * @fileoverview `rx.workingTree.checkouts`：检出位的入口，只读检出位（US-313）与可写检出位（US-314）。
  *
  * @remarks
  * 打开一个只读检出位：先拿下它的 Web Lock，再是三笔主库事务夹着快照库的建立——
@@ -20,12 +20,12 @@
  * 未启用的库上拒绝。
  */
 
-import type { EntityType, LocalRxDBAdapter, RxDB, TransactionExecutor } from '@aiao/rx';
+import type { AiaoRx, EntityType, LocalAiaoRxAdapter, TransactionExecutor } from '@aiao/rx';
 import {
-  computeRxDBSchemaFingerprint,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
+  computeAiaoRxSchemaFingerprint,
   sha256Hex,
   uuid,
   WorktreeTableSet
@@ -107,9 +107,9 @@ export interface WorktreeView {
    * 只读实例。
    *
    * @remarks
-   * 公开写入口抛 `RxDBReadOnlyError`。实体类是主实例的克隆：查询要用 {@link WorktreeView.entityOf} 换过的类。
+   * 公开写入口抛 `AiaoRxReadOnlyError`。实体类是主实例的克隆：查询要用 {@link WorktreeView.entityOf} 换过的类。
    */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   /**
    * 主实例的实体类在只读实例上的对应类。
    *
@@ -143,13 +143,13 @@ export interface WorktreeView {
  * @returns 命令体的返回值
  */
 export type WorktreeTransactionRunner = <T>(
-  run: (executor: TransactionExecutor, adapter: LocalRxDBAdapter) => Promise<T>,
+  run: (executor: TransactionExecutor, adapter: LocalAiaoRxAdapter) => Promise<T>,
   signal?: AbortSignal
 ) => Promise<T>;
 
-/** 检出位的入口：`rxdb.workingTree.checkouts`。 */
+/** 检出位的入口：`rx.workingTree.checkouts`。 */
 export class WorktreeManager {
-  readonly #rxdb: RxDB;
+  readonly #rx: AiaoRx;
   readonly #runEnabled: WorktreeTransactionRunner;
   readonly #options: WorktreeOptions | undefined;
   /** 本上下文认领着的可写检出位：id → 它的锁与表集后缀 */
@@ -158,14 +158,14 @@ export class WorktreeManager {
   readonly #stopping = new AbortController();
 
   /**
-   * 由工作树门面构造，一个 RxDB 实例一个。
+   * 由工作树门面构造，一个 AiaoRx 实例一个。
    *
-   * @param rxdb - 主实例
+   * @param rx - 主实例
    * @param runEnabled - 门面的受管事务；主库事务都经它的门禁
    * @param options - 插件的 `worktrees` 选项
    */
-  constructor(rxdb: RxDB, runEnabled: WorktreeTransactionRunner, options: WorktreeOptions | undefined) {
-    this.#rxdb = rxdb;
+  constructor(rx: AiaoRx, runEnabled: WorktreeTransactionRunner, options: WorktreeOptions | undefined) {
+    this.#rx = rx;
     this.#runEnabled = async run => {
       this.#assertActive();
       return runEnabled(run, this.#stopping.signal);
@@ -175,7 +175,7 @@ export class WorktreeManager {
 
   /** 停止检出位命令并取消尚未执行的任务；由实例销毁入口调用。 @internal */
   stop(): void {
-    this.#stopping.abort(new RxDBError('数据库已销毁，不能执行检出位命令'));
+    this.#stopping.abort(new AiaoRxError('数据库已销毁，不能执行检出位命令'));
     this.#lifecycle.clearQueue();
   }
 
@@ -201,9 +201,9 @@ export class WorktreeManager {
   async open(target: WorktreeTarget, options: WorktreeOpenOptions = {}): Promise<WorktreeView> {
     const worktrees = this.#requireOptions();
     const owner = options.owner ?? 'session';
-    const copied = worktreeCopiedEntities(this.#rxdb);
+    const copied = worktreeCopiedEntities(this.#rx);
     const id = uuid();
-    const dbName = snapshotDbNameOf(this.#rxdb.config.dbName, id);
+    const dbName = snapshotDbNameOf(this.#rx.config.dbName, id);
     // 新 id 上的锁不会被别人占着；登记行写下之前就握住，别处的 prune() 才不会把建到一半的库回收掉
     const release = (await holdWorktreeLock(this.#lockName(id)))!;
     try {
@@ -232,7 +232,7 @@ export class WorktreeManager {
     const worktrees = this.#requireOptions();
     const release = await holdWorktreeLock(this.#lockName(id), true);
     if (!release) throw new WorktreeUnavailableError('in_use', `检出位 ${id} 正在别处打开着`);
-    let snapshot: RxDB | undefined;
+    let snapshot: AiaoRx | undefined;
     try {
       const { record, mainAdapter } = await this.#runEnabled(async (executor, adapter) => ({
         record: (await findRecords(executor, id))[0],
@@ -248,11 +248,11 @@ export class WorktreeManager {
         throw new WorktreeUnavailableError('not_found', `没有持久归属、已建完的只读检出位 ${id}`);
       }
       const { dbName } = record;
-      const copied = worktreeCopiedEntities(this.#rxdb);
-      if (record.schemaFingerprint !== computeRxDBSchemaFingerprint(copied)) {
+      const copied = worktreeCopiedEntities(this.#rx);
+      if (record.schemaFingerprint !== computeAiaoRxSchemaFingerprint(copied)) {
         throw new WorktreeUnavailableError('schema_mismatch', `检出位 ${id} 建好之后应用的实体结构变了`);
       }
-      snapshot = createSnapshotDatabase(mainAdapter, dbName, worktreeDeclaredEntities(this.#rxdb, copied), worktrees);
+      snapshot = createSnapshotDatabase(mainAdapter, dbName, worktreeDeclaredEntities(this.#rx, copied), worktrees);
       const snapshotAdapter = await connectSnapshotDatabase(snapshot);
       if (!(await isSnapshotComplete(snapshotAdapter))) {
         // 连上的是这一刻才建出来的空库：快照库已经不在了。连同登记行一起回收，免得下一次 attach() 又交回一张张空表；
@@ -340,7 +340,7 @@ export class WorktreeManager {
    * 没认领的先认领（拿下它的锁），挂不上就还掉。换挂换的是整个实例：实体缓存清空、活查询全部重跑、撤销栈跟着换到那条分支。
    * 已经挂在它上面、又不用重建时什么也不做。
    *
-   * 登记行记着开它时这套表的指纹（成员实体的结构并上插件建表集钩子的指纹，`RxDB.worktreeTableSetFingerprint`）。
+   * 登记行记着开它时这套表的指纹（成员实体的结构并上插件建表集钩子的指纹，`AiaoRx.worktreeTableSetFingerprint`）。
    * 应用升级改了实体、或插件建在表上的附属对象变了，指纹就不符：在挂载的这笔事务里按新结构整套重建（US-314 B2.6），
    * 见 `#rebuild`。
    */
@@ -448,7 +448,7 @@ export class WorktreeManager {
 
   async #add(branchId: string, options: WorktreeAddOptions): Promise<Worktree> {
     const id = uuid();
-    const members = worktreeTableSetMembers(this.#rxdb);
+    const members = worktreeTableSetMembers(this.#rx);
     const tableSet = WorktreeTableSet.of(tableSetSuffixOf(id), members);
     // 新 id 上的锁不会被别人占着；登记行写下之前就握住，别处的 prune() 才不会把建好的检出位当孤儿收走
     const release = (await holdWorktreeLock(this.#lockName(id)))!;
@@ -469,11 +469,11 @@ export class WorktreeManager {
           name,
           owner: options.owner ?? 'persistent',
           tableSet,
-          schemaFingerprint: this.#rxdb.worktreeTableSetFingerprint(tableSet),
+          schemaFingerprint: this.#rx.worktreeTableSetFingerprint(tableSet),
           ...source
         });
         await executor.saveMany([row]);
-        await openActivationRow(executor, this.#rxdb.entityManager, tableSet);
+        await openActivationRow(executor, this.#rx.entityManager, tableSet);
         return row;
       });
       this.#claims.set(id, { release, suffix: tableSet.suffix });
@@ -492,10 +492,10 @@ export class WorktreeManager {
         if (!record || record.mode !== 'writable' || record.state !== 'ready' || record.tableSetSuffix === null) {
           throw new WorktreeUnavailableError('not_found', `没有已建好的可写检出位 ${id}`);
         }
-        const set = WorktreeTableSet.of(record.tableSetSuffix, worktreeTableSetMembers(this.#rxdb));
-        const [held] = await executor.getRepository(RxDBBranch).find({ where: set.heldBranchWhere, limit: 1 });
+        const set = WorktreeTableSet.of(record.tableSetSuffix, worktreeTableSetMembers(this.#rx));
+        const [held] = await executor.getRepository(AiaoRxBranch).find({ where: set.heldBranchWhere, limit: 1 });
         if (!held) throw new WorktreeUnavailableError('not_found', `可写检出位 ${id} 持有的分支已经不在了`);
-        const fingerprint = this.#rxdb.worktreeTableSetFingerprint(set);
+        const fingerprint = this.#rx.worktreeTableSetFingerprint(set);
         const stale = record.schemaFingerprint !== fingerprint;
         const changes =
           stale ?
@@ -506,8 +506,8 @@ export class WorktreeManager {
       });
       if (release) this.#claims.set(id, { release, suffix: tableSet.suffix });
       // 挂着它时重建了，也要重挂一次：实体缓存与活查询里是重建之前那套表的
-      if (rebuilt || this.#rxdb.worktreeTableSet.suffix !== tableSet.suffix) {
-        await this.#rxdb.mountWorktreeTableSet(tableSet);
+      if (rebuilt || this.#rx.worktreeTableSet.suffix !== tableSet.suffix) {
+        await this.#rx.mountWorktreeTableSet(tableSet);
       }
     } catch (error) {
       if (release) {
@@ -519,13 +519,13 @@ export class WorktreeManager {
   }
 
   #mountMain(): Promise<void> {
-    return this.#rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+    return this.#rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
   }
 
   async #release(id: string): Promise<void> {
     const claim = this.#claims.get(id);
     if (!claim) return;
-    if (this.#rxdb.worktreeTableSet.suffix === claim.suffix) await this.#mountMain();
+    if (this.#rx.worktreeTableSet.suffix === claim.suffix) await this.#mountMain();
     this.#claims.delete(id);
     await claim.release();
   }
@@ -539,10 +539,10 @@ export class WorktreeManager {
       if (record.mode !== 'writable') {
         throw new WorktreeUnavailableError('not_found', `检出位 ${id} 是只读检出位：用视图的 close() 关掉它`);
       }
-      if (this.#rxdb.worktreeTableSet.suffix === record.tableSetSuffix) await this.#mountMain();
+      if (this.#rx.worktreeTableSet.suffix === record.tableSetSuffix) await this.#mountMain();
       await this.#dropWritable(id);
     } finally {
-      const stillMounted = claim !== undefined && this.#rxdb.worktreeTableSet.suffix === claim.suffix;
+      const stillMounted = claim !== undefined && this.#rx.worktreeTableSet.suffix === claim.suffix;
       if (!stillMounted) {
         this.#claims.delete(id);
         await release();
@@ -562,7 +562,7 @@ export class WorktreeManager {
     await this.#runEnabled(async (executor, adapter) => {
       const [record] = await findRecords(executor, id);
       if (!record) return;
-      if (record.tableSetSuffix === null) throw new RxDBError(`可写检出位 ${id} 的登记行没有表集后缀`);
+      if (record.tableSetSuffix === null) throw new AiaoRxError(`可写检出位 ${id} 的登记行没有表集后缀`);
       const tableSet = WorktreeTableSet.of(record.tableSetSuffix, []);
       await tableSetHostOf(adapter).dropWorktreeTableSet(executor, tableSet);
       await releaseBranch(executor, tableSet);
@@ -590,16 +590,16 @@ export class WorktreeManager {
     tableSet: WorktreeTableSet,
     branchId: string
   ): Promise<SeededSource> {
-    const branchRepository = executor.getRepository(RxDBBranch);
-    const changeRepository = executor.getRepository(RxDBChange);
+    const branchRepository = executor.getRepository(AiaoRxBranch);
+    const changeRepository = executor.getRepository(AiaoRxChange);
     const [main] = await branchRepository.find({ where: WorktreeTableSet.MAIN.heldBranchWhere, limit: 1 });
-    if (!main) throw new RxDBError('主检出位没有 active 分支：建不了可写检出位的表');
+    if (!main) throw new AiaoRxError('主检出位没有 active 分支：建不了可写检出位的表');
     const actions = await compute_switch_branch_actions({ branchRepository, changeRepository }, branchId, main.id);
     await host.createWorktreeTableSet(executor, tableSet, {
       branchId,
-      actions: keep_table_set_actions(this.#rxdb, actions, tableSet)
+      actions: keep_table_set_actions(this.#rx, actions, tableSet)
     });
-    await this.#rxdb.notifyWorktreeTableSetCreated(executor, tableSet);
+    await this.#rx.notifyWorktreeTableSetCreated(executor, tableSet);
     return {
       sourceBranchId: main.id,
       sourceChangeId: (await get_branch_max_change(changeRepository, main.id))?.id ?? null,
@@ -625,7 +625,7 @@ export class WorktreeManager {
    */
   async #rebuild(
     executor: TransactionExecutor,
-    adapter: LocalRxDBAdapter,
+    adapter: LocalAiaoRxAdapter,
     id: string,
     tableSet: WorktreeTableSet,
     branchId: string
@@ -673,23 +673,23 @@ export class WorktreeManager {
   }
 
   #lockName(id: string): string {
-    return worktreeLockName(this.#rxdb.config.dbName, id);
+    return worktreeLockName(this.#rx.config.dbName, id);
   }
 
   async #build(
     identity: WorktreeViewIdentity,
-    mainAdapter: LocalRxDBAdapter,
+    mainAdapter: LocalAiaoRxAdapter,
     worktrees: WorktreeOptions,
     release: WorktreeLockRelease
   ): Promise<WorktreeView> {
-    const copied = worktreeCopiedEntities(this.#rxdb);
-    let snapshot: RxDB | undefined;
-    let snapshotAdapter: LocalRxDBAdapter | undefined;
+    const copied = worktreeCopiedEntities(this.#rx);
+    let snapshot: AiaoRx | undefined;
+    let snapshotAdapter: LocalAiaoRxAdapter | undefined;
     try {
       snapshot = createSnapshotDatabase(
         mainAdapter,
         identity.dbName,
-        worktreeDeclaredEntities(this.#rxdb, copied),
+        worktreeDeclaredEntities(this.#rx, copied),
         worktrees
       );
       snapshotAdapter = await connectSnapshotDatabase(snapshot);
@@ -720,15 +720,19 @@ export class WorktreeManager {
    * 留下一个谁也找不到的库（见 `worktree.entity.ts` 的顺序不变量）。登记行留着，下一次 `prune()` 按它重连：
    * 标记迁移要么证明那是快照库（删掉），要么报 `adapter_mismatch`（不是快照库，不删，行留着等人处理）。
    */
-  async #abandon(id: string, snapshot: RxDB | undefined, snapshotAdapter: LocalRxDBAdapter | undefined): Promise<void> {
+  async #abandon(
+    id: string,
+    snapshot: AiaoRx | undefined,
+    snapshotAdapter: LocalAiaoRxAdapter | undefined
+  ): Promise<void> {
     if (snapshot && snapshotAdapter) return this.#discard(id, snapshot, snapshotAdapter);
     await snapshot?.disconnectAll();
   }
 
   #view(
     identity: WorktreeViewIdentity,
-    snapshot: RxDB,
-    snapshotAdapter: LocalRxDBAdapter,
+    snapshot: AiaoRx,
+    snapshotAdapter: LocalAiaoRxAdapter,
     releaseLock: WorktreeLockRelease
   ): WorktreeView {
     let settled = false;
@@ -746,7 +750,7 @@ export class WorktreeManager {
       id: identity.id,
       target: identity.target,
       owner: identity.owner,
-      rxdb: snapshot,
+      rx: snapshot,
       entityOf: EntityClass => worktreeEntityOf(snapshot, EntityClass),
       refresh: async () => {
         const next = await this.open(identity.target, { owner: identity.owner });
@@ -766,15 +770,15 @@ export class WorktreeManager {
   }
 
   /** 断开快照实例、删快照库、删登记行：先删库再删登记。只收连上过的快照库，没连上的见 `#abandon`。 */
-  async #discard(id: string, snapshot: RxDB, snapshotAdapter: LocalRxDBAdapter): Promise<void> {
+  async #discard(id: string, snapshot: AiaoRx, snapshotAdapter: LocalAiaoRxAdapter): Promise<void> {
     await snapshot.disconnectAll();
     await snapshotAdapter.dropStorage!();
     await this.#unregister(id);
   }
 
   /** 回收一个没人在用的只读检出位：先确认它是快照库，再删库、删登记行。 */
-  async #reclaim(record: Worktree, mainAdapter: LocalRxDBAdapter, worktrees: WorktreeOptions): Promise<void> {
-    if (record.dbName === null) throw new RxDBError(`只读检出位 ${record.id} 的登记行没有快照库名`);
+  async #reclaim(record: Worktree, mainAdapter: LocalAiaoRxAdapter, worktrees: WorktreeOptions): Promise<void> {
+    if (record.dbName === null) throw new AiaoRxError(`只读检出位 ${record.id} 的登记行没有快照库名`);
     const snapshot = createSnapshotDatabase(mainAdapter, record.dbName, [], worktrees);
     const snapshotAdapter = await connectSnapshotDatabase(snapshot);
     await this.#discard(record.id, snapshot, snapshotAdapter);
@@ -783,7 +787,7 @@ export class WorktreeManager {
   #record(identity: WorktreeRecordIdentity, copied: readonly EntityType[]): Worktree {
     const { id, target, branchId, dbName, owner } = identity;
     const now = new Date();
-    const record = this.#rxdb.entityManager.instantiate(Worktree);
+    const record = this.#rx.entityManager.instantiate(Worktree);
     Object.assign(record, {
       id,
       mode: 'read_only',
@@ -798,7 +802,7 @@ export class WorktreeManager {
       name: null,
       owner,
       state: 'building',
-      schemaFingerprint: computeRxDBSchemaFingerprint(copied),
+      schemaFingerprint: computeAiaoRxSchemaFingerprint(copied),
       createdAt: now,
       lastAccessedAt: now
     } satisfies Worktree);
@@ -807,7 +811,7 @@ export class WorktreeManager {
 
   #writableRecord(identity: WritableRecordIdentity): Worktree {
     const now = new Date();
-    const record = this.#rxdb.entityManager.instantiate(Worktree);
+    const record = this.#rx.entityManager.instantiate(Worktree);
     Object.assign(record, {
       id: identity.id,
       mode: 'writable',
@@ -841,7 +845,7 @@ export class WorktreeManager {
  * 快照库的逻辑库名：`wt-` 加 24 位十六进制，由主库库名与检出位 id 算出。
  *
  * @remarks
- * 不把主库库名原样拼进去：wa-sqlite 的 VFS 把库名限在 49 字节以内（含 RxDB 追加的版本后缀），
+ * 不把主库库名原样拼进去：wa-sqlite 的 VFS 把库名限在 49 字节以内（含 AiaoRx 追加的版本后缀），
  * Electron 宿主只认 `[A-Za-z0-9._@-]`。哈希里带着主库库名，同一个存储命名空间里的两个主库不会撞名；
  * 登记行记着这个名字，回收时按登记行找库，不靠从名字反推。
  */
@@ -892,7 +896,7 @@ interface WorktreeRecordIdentity extends WorktreeViewIdentity {
  */
 const readableBranchOf = async (
   executor: TransactionExecutor,
-  adapter: LocalRxDBAdapter,
+  adapter: LocalAiaoRxAdapter,
   target: WorktreeTarget
 ): Promise<string> => {
   if (isWorktreeCommitTarget(target)) {
@@ -910,7 +914,7 @@ const findRecords = (executor: TransactionExecutor, id: string): Promise<Worktre
 
 const findRecord = async (executor: TransactionExecutor, id: string): Promise<Worktree> => {
   const [record] = await findRecords(executor, id);
-  if (!record) throw new RxDBError(`检出位 ${id} 的登记行在建快照期间被删了`);
+  if (!record) throw new AiaoRxError(`检出位 ${id} 的登记行在建快照期间被删了`);
   return record;
 };
 
@@ -920,7 +924,7 @@ const findRecord = async (executor: TransactionExecutor, id: string): Promise<Wo
  * @throws {@link WorktreeUnavailableError} `branch_not_found` / `branch_not_materialized`
  */
 const assertBranchReadable = async (executor: TransactionExecutor, branchId: string): Promise<void> => {
-  const [branch] = await executor.getRepository(RxDBBranch).find({
+  const [branch] = await executor.getRepository(AiaoRxBranch).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
   });

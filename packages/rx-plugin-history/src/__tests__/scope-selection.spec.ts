@@ -1,15 +1,15 @@
-import { type HistoryItem, type HistoryScope, RxDBChange, RxDBError, type UUID } from '@aiao/rx';
+import { AiaoRxChange, AiaoRxError, type HistoryItem, type HistoryScope, type UUID } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import { convertChangesToHistories } from '../history-item-builder.js';
 import {
+  AiaoRxCrossScopeTransactionError,
   historyTouchesScope,
   isChangeInScope,
   isHistoryWithinScope,
   repositoriesScopeOf,
-  RxDBCrossScopeTransactionError,
   selectScopedHistories
 } from '../scope-selection.js';
-const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChange =>
+const createChange = (id: number, overrides: Partial<AiaoRxChange> = {}): AiaoRxChange =>
   ({
     id,
     namespace: 'public',
@@ -26,11 +26,11 @@ const createChange = (id: number, overrides: Partial<RxDBChange> = {}): RxDBChan
     createdAt: new Date(1_700_000_000_000 + id * 1000),
     updatedAt: new Date(1_700_000_000_000 + id * 1000),
     ...overrides
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
 /** 把一批变更凑成同一个事务的单个 HistoryItem */
-const createTransaction = (...changes: RxDBChange[]): HistoryItem =>
-  convertChangesToHistories(changes.map(change => ({ ...change, transactionId: 'tx-1' as UUID }) as RxDBChange))[0];
+const createTransaction = (...changes: AiaoRxChange[]): HistoryItem =>
+  convertChangesToHistories(changes.map(change => ({ ...change, transactionId: 'tx-1' as UUID }) as AiaoRxChange))[0];
 
 const DATABASE: HistoryScope = { type: 'database' };
 const USER_REPO: HistoryScope = { type: 'repository', namespace: 'public', entity: 'User' };
@@ -122,13 +122,13 @@ describe('scope-selection', () => {
     });
   });
 
-  describe('RxDBCrossScopeTransactionError', () => {
+  describe('AiaoRxCrossScopeTransactionError', () => {
     const mixed = createTransaction(createChange(7), createChange(6, { entity: 'Post', entityId: 'post-1' as UUID }));
 
     it('names the scope and the repositories that fall outside it', () => {
-      const error = new RxDBCrossScopeTransactionError(USER_REPO, [mixed]);
+      const error = new AiaoRxCrossScopeTransactionError(USER_REPO, [mixed]);
       expect(error).toBeInstanceOf(Error);
-      expect(error.name).toBe('RxDBCrossScopeTransactionError');
+      expect(error.name).toBe('AiaoRxCrossScopeTransactionError');
       expect(error.scope).toBe(USER_REPO);
       expect(error.histories).toEqual([mixed]);
       expect(error.message).toContain('public:User');
@@ -136,8 +136,8 @@ describe('scope-selection', () => {
     });
 
     it('survives instanceof across the transpiled prototype chain', () => {
-      const error: unknown = new RxDBCrossScopeTransactionError(USER_1, [mixed]);
-      expect(error instanceof RxDBCrossScopeTransactionError).toBe(true);
+      const error: unknown = new AiaoRxCrossScopeTransactionError(USER_1, [mixed]);
+      expect(error instanceof AiaoRxCrossScopeTransactionError).toBe(true);
     });
   });
 
@@ -165,7 +165,7 @@ describe('scope-selection', () => {
     it('still refuses a transaction that also writes outside the listed repositories, naming the outsider', () => {
       const leaking = createTransaction(createChange(2), createChange(1, { entity: 'Tag', entityId: 'tag-1' as UUID }));
       const { crossScope } = selectScopedHistories([leaking], USER_AND_POST, 1);
-      const error = new RxDBCrossScopeTransactionError(USER_AND_POST, crossScope);
+      const error = new AiaoRxCrossScopeTransactionError(USER_AND_POST, crossScope);
 
       expect(crossScope).toEqual([leaking]);
       expect(error.message).toContain('public:User + public:Post');
@@ -199,7 +199,7 @@ describe('scope-selection', () => {
     });
 
     it('rejects an empty list instead of widening to the database scope', () => {
-      expect(() => repositoriesScopeOf([], junctions)).toThrow(RxDBError);
+      expect(() => repositoriesScopeOf([], junctions)).toThrow(AiaoRxError);
     });
   });
 });

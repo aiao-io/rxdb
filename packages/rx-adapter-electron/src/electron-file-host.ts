@@ -17,11 +17,12 @@
  */
 
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_HOST_MAX_PENDING_WRITES_PER_SESSION,
   DESKTOP_HOST_MAX_QUEUED_LOCKS_PER_NAME,
   DESKTOP_HOST_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
   parseDesktopHostFileRequest,
+  type AiaoRxAdapterDesktopErrorCode,
   type DesktopHostFileEntry,
   type DesktopHostFileLockAcquireRequest,
   type DesktopHostFileLockMode,
@@ -33,8 +34,7 @@ import {
   type DesktopHostFileStat,
   type DesktopHostFileWriteBeginRequest,
   type DesktopHostFileWriteChunkRequest,
-  type DesktopHostFileWriteFinishRequest,
-  type RxDBAdapterDesktopErrorCode
+  type DesktopHostFileWriteFinishRequest
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { randomUUID } from 'node:crypto';
 import { mkdir, open, readdir, realpath, rename, rm, stat, type FileHandle } from 'node:fs/promises';
@@ -158,7 +158,7 @@ interface FileSession {
  * 映射发生在 host 侧而不是 renderer 侧：errno 是平台细节，
  * 让它跨过 IPC 只会把平台差异一路带到调用方的 `switch` 里（AC#6）。
  */
-const ERRNO_CODES: Readonly<Record<string, RxDBAdapterDesktopErrorCode>> = {
+const ERRNO_CODES: Readonly<Record<string, AiaoRxAdapterDesktopErrorCode>> = {
   ENOENT: 'file_not_found',
   ENOTDIR: 'invalid_file_path',
   EISDIR: 'invalid_file_path',
@@ -185,17 +185,17 @@ const readErrno = (error: unknown): string | undefined => {
  * 认不出的 errno 归到 `host_internal_error` 而不是猜一个近似码：
  * 猜错会让调用方按错误的语义去补偿，比明确的「host 出了意料之外的问题」更糟。
  */
-const toFilesystemError = (error: unknown, path: string): RxDBAdapterDesktopError => {
-  if (error instanceof RxDBAdapterDesktopError) return error;
+const toFilesystemError = (error: unknown, path: string): AiaoRxAdapterDesktopError => {
+  if (error instanceof AiaoRxAdapterDesktopError) return error;
   const errno = readErrno(error);
   const code = errno === undefined ? undefined : ERRNO_CODES[errno];
-  return new RxDBAdapterDesktopError(code ?? 'host_internal_error', `${errno ?? 'filesystem failure'} on ${path}`, {
+  return new AiaoRxAdapterDesktopError(code ?? 'host_internal_error', `${errno ?? 'filesystem failure'} on ${path}`, {
     cause: error
   });
 };
 
 const toErrorResponse = (error: unknown): DesktopHostFileResponse => {
-  if (error instanceof RxDBAdapterDesktopError) {
+  if (error instanceof AiaoRxAdapterDesktopError) {
     return { kind: 'error', code: error.code, message: error.detail };
   }
   return {
@@ -205,8 +205,8 @@ const toErrorResponse = (error: unknown): DesktopHostFileResponse => {
   };
 };
 
-const escapesRoot = (relativePath: string): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError('invalid_file_path', `path escapes the storage root: ${relativePath}`);
+const escapesRoot = (relativePath: string): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError('invalid_file_path', `path escapes the storage root: ${relativePath}`);
 
 /** 字面量判定：拼接并规范化之后是否仍在根前缀之下。 */
 const isInside = (root: string, absolute: string): boolean => absolute === root || absolute.startsWith(root + sep);
@@ -294,7 +294,7 @@ const requireEntryKind = async (
     throw toFilesystemError(error, relativePath);
   }
   if (toEntryKind(isDirectory) !== expected) {
-    throw new RxDBAdapterDesktopError('invalid_file_path', `path is not a ${expected}: ${relativePath}`);
+    throw new AiaoRxAdapterDesktopError('invalid_file_path', `path is not a ${expected}: ${relativePath}`);
   }
 };
 
@@ -311,7 +311,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
   const requireSession = (sessionId: string): FileSession => {
     const session = sessions.get(sessionId);
     if (!session) {
-      throw new RxDBAdapterDesktopError('session_closed', `file session ${sessionId} is not open on this host`);
+      throw new AiaoRxAdapterDesktopError('session_closed', `file session ${sessionId} is not open on this host`);
     }
     return session;
   };
@@ -319,7 +319,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
   const requireWrite = (session: FileSession, writeId: string): PendingWrite => {
     const pending = session.writes.get(writeId);
     if (!pending) {
-      throw new RxDBAdapterDesktopError('write_aborted', `write ${writeId} is no longer pending`);
+      throw new AiaoRxAdapterDesktopError('write_aborted', `write ${writeId} is no longer pending`);
     }
     return pending;
   };
@@ -328,7 +328,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
     try {
       return resolve(options.resolveStorageRoot());
     } catch (error) {
-      throw new RxDBAdapterDesktopError('host_internal_error', 'the application could not resolve the storage root', {
+      throw new AiaoRxAdapterDesktopError('host_internal_error', 'the application could not resolve the storage root', {
         cause: error
       });
     }
@@ -339,7 +339,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
    *
    * @param relativePath - renderer 送来的存储根内相对路径
    * @returns 词法解析后的绝对路径（不是规范形式）
-   * @throws {@link RxDBAdapterDesktopError} 路径逃出存储根，或解析过程本身失败时抛出。
+   * @throws {@link AiaoRxAdapterDesktopError} 路径逃出存储根，或解析过程本身失败时抛出。
    *
    * @remarks
    * 词法判定之后再比一次**规范形式**：`resolve` 不读磁盘，根内的一个符号链接指到根外时它照放
@@ -407,7 +407,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
     const queue = queueOf(name);
     if (queue.waiting.length >= DESKTOP_HOST_MAX_QUEUED_LOCKS_PER_NAME) {
       // 等待者不超时（对齐 Web Locks），队列因此只会越堆越长。到这个量级只可能是调用方失控。
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'protocol_violation',
         `lock ${name} already has ${DESKTOP_HOST_MAX_QUEUED_LOCKS_PER_NAME} queued waiters`
       );
@@ -431,7 +431,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
   const releaseLock = (session: FileSession, lockId: string): void => {
     const name = session.lockNames.get(lockId);
     if (name === undefined) {
-      throw new RxDBAdapterDesktopError('protocol_violation', `lock ${lockId} is not held by this session`);
+      throw new AiaoRxAdapterDesktopError('protocol_violation', `lock ${lockId} is not held by this session`);
     }
     session.lockNames.delete(lockId);
     queues.get(name)?.held.delete(lockId);
@@ -444,7 +444,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
       const denied = queue.waiting.filter(waiter => waiter.sessionId === sessionId);
       queue.waiting = queue.waiting.filter(waiter => waiter.sessionId !== sessionId);
       for (const waiter of denied) {
-        waiter.deny(new RxDBAdapterDesktopError('session_closed', `file session ${sessionId} closed while queued`));
+        waiter.deny(new AiaoRxAdapterDesktopError('session_closed', `file session ${sessionId} closed while queued`));
       }
       pump(name);
     }
@@ -574,7 +574,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
     if (session.writes.size + session.reservations.size >= DESKTOP_HOST_MAX_PENDING_WRITES_PER_SESSION) {
       // 每个挂起的写入都占用一个打开的临时文件句柄，只有 commit/abort 才归还。
       // 不设上限，一个只 begin 不 commit 的 renderer 就能把宿主的 fd 耗光，连带数据库也打不开。
-      throw new RxDBAdapterDesktopError(
+      throw new AiaoRxAdapterDesktopError(
         'protocol_violation',
         `session already has ${DESKTOP_HOST_MAX_PENDING_WRITES_PER_SESSION} pending writes`
       );
@@ -596,7 +596,7 @@ export function createElectronFileHost(options: ElectronFileHostOptions): Electr
       // 每会话的 pending-write 上限。所以在这里自己收掉，并按可重连的语义报回去。
       if (session.closed) {
         await discardWrite(pending);
-        throw new RxDBAdapterDesktopError('session_closed', 'file session closed while the write was being opened');
+        throw new AiaoRxAdapterDesktopError('session_closed', 'file session closed while the write was being opened');
       }
       session.writes.set(writeId, pending);
       return writeId;

@@ -22,7 +22,7 @@
  * @module desktop-json-codec
  */
 
-import { RxDBAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { AiaoRxAdapterDesktopError } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 const BIGINT_TAG = '$bigint';
 const BYTES_TAG = '$u8';
@@ -42,8 +42,8 @@ const BASE64_SEXTETS = ((): Uint8Array => {
   return table;
 })();
 
-const violation = (message: string): RxDBAdapterDesktopError =>
-  new RxDBAdapterDesktopError('protocol_violation', message);
+const violation = (message: string): AiaoRxAdapterDesktopError =>
+  new AiaoRxAdapterDesktopError('protocol_violation', message);
 
 const encodeBase64Tail = (bytes: Uint8Array, offset: number): string => {
   const remaining = bytes.length - offset;
@@ -158,7 +158,7 @@ const encodeEntries = (value: Record<string, unknown>): Record<string, unknown> 
  *
  * @param value - 协议请求、应答或变更事件
  * @returns 只含 JSON 原生类型与标签对象的等价负载
- * @throws {@link RxDBAdapterDesktopError} 负载里含非有限数时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} 负载里含非有限数时抛 `protocol_violation`
  */
 export function encodeDesktopJsonPayload(value: unknown): unknown {
   if (typeof value === 'bigint') return { [BIGINT_TAG]: value.toString() };
@@ -215,7 +215,7 @@ const decodeTag = (tag: string, payload: unknown): unknown => {
  *
  * @param value - `JSON.parse` 之后的负载
  * @returns 含 `bigint` / `Uint8Array` / `Date` 的协议负载
- * @throws {@link RxDBAdapterDesktopError} 标签形状非法时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} 标签形状非法时抛 `protocol_violation`
  */
 export function decodeDesktopJsonPayload(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(item => decodeDesktopJsonPayload(item));

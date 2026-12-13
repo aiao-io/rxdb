@@ -1,4 +1,4 @@
-import { useRxDB } from '@aiao/rx-angular';
+import { useAiaoRx } from '@aiao/rx-angular';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { EntityListComponent } from '@aiao/rx-model-angular';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
@@ -103,7 +103,7 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
     }`
 })
 export default class EntityListPage {
-  private readonly db = useRxDB();
+  private readonly db = useAiaoRx();
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });

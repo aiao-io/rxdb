@@ -1,7 +1,7 @@
-import { encodeRxDBChangeEntityId, getEntityMetadata, RxDB, SwitchVersionActions, SyncType } from '@aiao/rx';
+import { AiaoRx, encodeAiaoRxChangeEntityId, getEntityMetadata, SwitchVersionActions, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { dispatch_switch_events, execute_switch_actions } from '../../version/execute_switch_actions.js';
 import { convertSwitchResultToSql } from '../../version/switch-result.utils.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';
@@ -24,11 +24,11 @@ const generateKey = (entity: Todo): string => {
 };
 
 describe('execute_switch_actions 单元测试', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
 
   beforeAll(async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -39,19 +39,19 @@ describe('execute_switch_actions 单元测试', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    rxdb = db;
-    adapter = await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    rx = db;
+    adapter = await rx.getAdapter('pglite');
+    await rx.connect('pglite');
   });
 
   afterEach(async () => await cleanup_db(adapter));
 
   afterAll(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   describe('execute_switch_actions', () => {
@@ -194,7 +194,7 @@ describe('execute_switch_actions 单元测试', () => {
       const changes = await adapter.internalQuery<{ branchId: string }>(
         `SELECT "branchId" FROM "rxdb"."rxdb_change"
          WHERE "entity" = 'Todo' AND "entityId" = $1`,
-        [encodeRxDBChangeEntityId(after.id)]
+        [encodeAiaoRxChangeEntityId(after.id)]
       );
       expect(changes.rows).toHaveLength(1);
       expect(changes.rows[0].branchId).toBe('main');
@@ -218,7 +218,7 @@ describe('execute_switch_actions 单元测试', () => {
       await after.save();
       const changes = await adapter.internalQuery(
         `SELECT "entityId" FROM "rxdb"."rxdb_change" WHERE "entity" = 'Todo' AND "entityId" = $1`,
-        [encodeRxDBChangeEntityId(after.id)]
+        [encodeAiaoRxChangeEntityId(after.id)]
       );
       expect(changes.rows).toHaveLength(1);
     }, 15000);

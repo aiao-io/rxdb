@@ -21,7 +21,7 @@ type FileLike = FileNode | FileLarge;
 
 /**
  * 走 `Object.create` 而不是 `new Ctor()`：`@Entity` 的构造函数第一件事就是取
- * `ENTITY_MANAGER`，没有连上适配器就抛 `need init rxdb`。这三个计算属性是纯函数，
+ * `ENTITY_MANAGER`，没有连上适配器就抛 `need init rx`。这三个计算属性是纯函数，
  * 只依赖实例上的四个字段，不该为了测它们去起一个数据库 —— 而这条门槛正是它们
  * 至今一条用例都没有的原因。原型链照常继承，getter 与真实实例上的是同一份。
  */

@@ -1,11 +1,11 @@
-import { ENTITY_STATIC_TYPES, type EntityType, type RxDB } from '@aiao/rx';
+import { ENTITY_STATIC_TYPES, type AiaoRx, type EntityType } from '@aiao/rx';
 import { mergeCreatedIntoCursorPage } from '@aiao/rx-test';
 import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable, Subject, map, of, throwError, type Observer, type Subscription } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isReactive, nextTick, ref, shallowRef, type ComputedRef, type Ref } from 'vue';
 import { useInfiniteScroll, type InfiniteScrollResource } from '../useInfiniteScroll';
-import { createRxDBProviderHarness } from './rx-provider-harness';
+import { createAiaoRxProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 interface CursorOptions {
@@ -41,7 +41,7 @@ type GetRepositoryMock = ReturnType<
 >;
 
 interface DatabaseHarness {
-  database: RxDB;
+  database: AiaoRx;
   findByCursor: FindByCursorMock;
   getRepository: GetRepositoryMock;
 }
@@ -64,7 +64,7 @@ const createDatabase = (): DatabaseHarness => {
   }));
   const database = {
     entityManager: { getRepository }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   return { database, findByCursor, getRepository };
 };
 
@@ -72,7 +72,7 @@ const createBoundaryObservable = (subscribe: (observer: CursorObserver) => Subsc
   ({ subscribe }) as unknown as Observable<ScrollEntity[]>;
 
 const mountResource = (
-  database: RxDB | Ref<RxDB | undefined> | undefined,
+  database: AiaoRx | Ref<AiaoRx | undefined> | undefined,
   options: CursorOptionsInput,
   duringSetup?: (resource: InfiniteScrollResource<ScrollEntity>) => void
 ) => {
@@ -81,7 +81,7 @@ const mountResource = (
     exposed.resource = useInfiniteScroll(ScrollEntity, options);
     duringSetup?.(exposed.resource);
   });
-  const wrapper = mount(createRxDBProviderHarness(database, Consumer));
+  const wrapper = mount(createAiaoRxProviderHarness(database, Consumer));
   wrappers.push(wrapper);
 
   if (!exposed.resource) {
@@ -340,7 +340,7 @@ describe('useInfiniteScroll', () => {
   });
 
   it('waits for an asynchronously provided database and loads when it becomes available', async () => {
-    const databaseRef = shallowRef<RxDB>();
+    const databaseRef = shallowRef<AiaoRx>();
     const database = createDatabase();
     database.findByCursor.mockReturnValue(of([new ScrollEntity('ready')]));
 
@@ -362,7 +362,7 @@ describe('useInfiniteScroll', () => {
     const firstPage = new BehaviorSubject([new ScrollEntity('first-db')]);
     firstDatabase.findByCursor.mockReturnValue(firstPage);
     secondDatabase.findByCursor.mockReturnValue(of([new ScrollEntity('second-db')]));
-    const databaseRef = shallowRef<RxDB | undefined>(firstDatabase.database);
+    const databaseRef = shallowRef<AiaoRx | undefined>(firstDatabase.database);
 
     const { resource } = mountResource(databaseRef, createOptions('switch', 2));
     databaseRef.value = secondDatabase.database;
@@ -386,7 +386,9 @@ describe('useInfiniteScroll', () => {
       useInfiniteScroll(ScrollEntity, createOptions('missing', 2));
     });
 
-    expect(() => mount(Consumer)).toThrow('AiaoRX not provided. Make sure to call provideRxDB() in parent component.');
+    expect(() => mount(Consumer)).toThrow(
+      'AiaoRX not provided. Make sure to call provideAiaoRx() in parent component.'
+    );
     expect(warning).toHaveBeenCalled();
   });
 

@@ -1,33 +1,33 @@
 import {
+  AiaoRx,
+  AiaoRxMixedVersionedCacheTransactionError,
   Entity,
   EntityBase,
   isSystemEntity,
   PropertyType,
-  RxDB,
-  RxDBMixedVersionedCacheTransactionError,
   SyncType,
   type EntityType,
   type EntityUpdateData,
-  type IRxDBAdapter,
-  type IRxDBPlugin,
+  type IAiaoRxAdapter,
+  type IAiaoRxPlugin,
   type QueryCacheEntityMetadata,
   type RuleGroup,
   type SyncOptions
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRxAdapterHttp } from '../AiaoRxAdapterHttp.js';
 import { HttpUnsupportedOperationError } from '../errors.js';
 import type { HttpHandlers } from '../http.interface.js';
-import { RxDBAdapterHttp } from '../RxDBAdapterHttp.js';
 
 /**
  * US-212 AC#2 / #3 / #17 / #18 / #22（含 AC#20 的 inject 契约那一句）：把**真的**
- * `RxDBAdapterHttp` 挂进**真的** `RxDB`，与一个独立注册的本地适配器配对。
+ * `AiaoRxAdapterHttp` 挂进**真的** `AiaoRx`，与一个独立注册的本地适配器配对。
  *
- * 与 [RxDBAdapterHttp.spec.ts](./RxDBAdapterHttp.spec.ts) 的分工：那份在类边界上证
+ * 与 [AiaoRxAdapterHttp.spec.ts](./RxDBAdapterHttp.spec.ts) 的分工：那份在类边界上证
  * 「本包没有实现 `upsertMany` / `rawQuery`」，这份证**接线之后依然是那样跑的**——
  * 一个类干净、生产路径却把两个槽位接反了的库，前者一条用例都不会红。所以这里的断言
  * 主体全部是「谁被调用了」与「网线上出去的是什么」，而不是某个纯函数的返回值。
@@ -213,7 +213,7 @@ const handlers: HttpHandlers = {
  *
  * @remarks
  * QueryCache 读路径起手会问「这些 id 里哪些还被出站队列占着」（`pendingQueryCacheWriteIds`），
- * 那一问读的是 `RxDBChange`；分支解析读的是 `RxDBBranch`。所有类型共用一份存储时，
+ * 那一问读的是 `AiaoRxChange`；分支解析读的是 `AiaoRxBranch`。所有类型共用一份存储时，
  * 缓存行会被当成变更行读出来，本该为空的待推集合装满业务数据，那些 id 随即被排除在
  * 孤儿清理之外 —— 断言看到的是一份沉默的错答案，而不是一次失败。
  *
@@ -266,7 +266,7 @@ const createLocalAdapter = (initial: Row[] = []) => {
     isTableExisted: vi.fn(() => Promise.resolve(false)),
     createTables: vi.fn(() => Promise.resolve()),
     // 它占的是 `sync.local` 槽位，就得能跑完 `connect()` 的本地引导。两个都照
-    // `RxDBAdapterLocalBase` 的默认实现取 no-op：这个替身既不持久化系统 schema、也没有引导窗。
+    // `AiaoRxAdapterLocalBase` 的默认实现取 no-op：这个替身既不持久化系统 schema、也没有引导窗。
     // 从前 core 用 `?.()` 调它们，缺着也能跑绿——那条静默路径已换成显式判定。
     migrateSystemSchema: vi.fn(() => Promise.resolve()),
     completeBootstrap: vi.fn(),
@@ -278,7 +278,7 @@ const createLocalAdapter = (initial: Row[] = []) => {
       Promise.resolve(fun({ getRepository }))
     ),
     // 引导期事务，与上面**同一个函数体**而不是委托 `transaction`：这个替身没有就绪门，
-    // 基类那条「跳过就绪门」的区别在它身上不存在（`RxDBAdapterLocalBase.bootstrapTransaction`
+    // 基类那条「跳过就绪门」的区别在它身上不存在（`AiaoRxAdapterLocalBase.bootstrapTransaction`
     // 的默认实现也只是直调 `transaction`）。写成委托会让 `transaction` 的调用次数把引导期
     // 也算进去，而本文件的断言面正是「谁在什么时候被调了」。
     bootstrapTransaction: vi.fn((fun: (executor: { getRepository: (type: unknown) => object }) => unknown) =>
@@ -316,52 +316,52 @@ const createFullRemoteAdapter = () => ({
   getRepository: () => ({ find: vi.fn(() => Promise.resolve([])), count: vi.fn(() => Promise.resolve(0)) })
 });
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let databaseSequence = 0;
 
 const createDatabase = async (localRows: Row[] = []) => {
   databaseSequence += 1;
   const local = createLocalAdapter(localRows);
   const supabase = createFullRemoteAdapter();
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: `rx-adapter-http-integration-${databaseSequence}`,
     entities: [HttpIntegrationRecipe, HttpIntegrationNote],
     sync: DATABASE_SYNC
   });
   // QueryCache 的读引擎在 `@aiao/rx-plugin-querycache`（US-025 阶段 B）：`HttpIntegrationRecipe`
-  // 声明了 `SyncType.QueryCache`，不装插件的话 `connect()` 会当场以 `RxDBMissingPluginError` 拒绝。
-  rxdb.use(rxDBPluginQueryCache);
+  // 声明了 `SyncType.QueryCache`，不装插件的话 `connect()` 会当场以 `AiaoRxMissingPluginError` 拒绝。
+  rx.use(aiaoRxPluginQueryCache);
   // 出站队列（「哪些 id 还被离线写占着」）自 US-025 阶段 D 起归 `@aiao/rx-plugin-sync`，
   // 同样是 `connect()` 的硬前提——当空集等于把每条离线写当孤儿删掉，核心不兜底。
   // 历史插件是被同步插件 `inject` 进来的，本套件自己一行都没用到它。
-  rxdb.use(rxDBPluginHistory);
-  rxdb.use(rxDBPluginSync);
-  const http = new RxDBAdapterHttp(rxdb, { baseUrl: BASE_URL, handlers });
-  rxdb.adapter('sqlite', () => local.adapter as unknown as IRxDBAdapter);
-  rxdb.adapter('supabase', () => supabase as unknown as IRxDBAdapter);
-  rxdb.adapter('http', () => http);
-  rxdb.init();
-  // 与 demo 应用同一条口径（`Promise.all([rxdb.connect('wa-sqlite'), rxdb.connect('http')])`）：
+  rx.use(aiaoRxPluginHistory);
+  rx.use(aiaoRxPluginSync);
+  const http = new AiaoRxAdapterHttp(rx, { baseUrl: BASE_URL, handlers });
+  rx.adapter('sqlite', () => local.adapter as unknown as IAiaoRxAdapter);
+  rx.adapter('supabase', () => supabase as unknown as IAiaoRxAdapter);
+  rx.adapter('http', () => http);
+  rx.init();
+  // 与 demo 应用同一条口径（`Promise.all([rx.connect('wa-sqlite'), rx.connect('http')])`）：
   // remote 槽位的适配器由应用显式连接。core 的 `getAdapter()` 不会代劳——它明说会把
   // 从未 `connect()` 的实例也塞进 `#adapter_map`。少了这一步，读写 duck 一律抛
   // `HttpDisconnectedError`，而那正是 `#assertConnected` 要拦的「扫描没跑过」
   await http.connect();
   // `@aiao/rx-plugin-sync` 声明 `inject: ['plugin:history']`，它的安装因此被推迟到提供方
-  // 就绪之后；`rxdb.init()` 是同步的，返回时那一趟还没落地。`connect()` 是唯一的公开结算点
+  // 就绪之后；`rx.init()` 是同步的，返回时那一趟还没落地。`connect()` 是唯一的公开结算点
   // （已连接的适配器再连一次也会重跑 `#await_plugin_installs()`），少了它出站队列这一槽仍是空的，
-  // 读引擎第一次对账就以 `RxDBMissingPluginError` 拒绝。
-  await rxdb.connect('sqlite');
+  // 读引擎第一次对账就以 `AiaoRxMissingPluginError` 拒绝。
+  await rx.connect('sqlite');
   // 适配器口径的 `updatedAt` 是 ISO 串，实体口径是 `Date`，两端在这里对接
   local.attach(
     data =>
-      rxdb.entityManager.createEntityRef(
+      rx.entityManager.createEntityRef(
         HttpIntegrationRecipe,
         data as unknown as EntityUpdateData<typeof HttpIntegrationRecipe>,
         { local: true }
       ) as unknown as Row
   );
-  databases.add(rxdb);
-  return { rxdb, local, supabase, http };
+  databases.add(rx);
+  return { rx, local, supabase, http };
 };
 
 /** 新建的实体要先脏才会进批量集合 */
@@ -382,7 +382,7 @@ describe('AC#2 QueryCache 读路径：JSON RuleGroup 出网，行缓存落独立
     const server = createFakeServer([row(R1), row(R2)]);
     const ctx = await createDatabase();
 
-    await firstValueFrom(ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
+    await firstValueFrom(ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
 
     const metadataCall = server.calls.find(call => call.url.endsWith('/metadata'))!;
     expect(metadataCall.url).toBe(`${BASE_URL}/HttpIntegrationRecipe/metadata`);
@@ -395,7 +395,7 @@ describe('AC#2 QueryCache 读路径：JSON RuleGroup 出网，行缓存落独立
     const server = createFakeServer([row(R1), row(R2)]);
     const ctx = await createDatabase();
 
-    await firstValueFrom(ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
+    await firstValueFrom(ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
 
     expect(ctx.local.adapter.upsertMany).toHaveBeenCalledTimes(1);
     expect(ctx.local.adapter.upsertMany.mock.calls[0][0]).toBe('HttpIntegrationRecipe');
@@ -410,7 +410,7 @@ describe('AC#2 QueryCache 读路径：JSON RuleGroup 出网，行缓存落独立
     const ctx = await createDatabase([row(R1)]);
 
     const server = createFakeServer([row(R1)]);
-    await firstValueFrom(ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
+    await firstValueFrom(ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).find({ where: PUBLISHED }));
 
     expect(server.calls.some(call => call.url.endsWith('/metadata'))).toBe(true);
     expect(server.calls.some(call => call.url.endsWith('/rows'))).toBe(false);
@@ -421,13 +421,13 @@ describe('AC#3 写路径：remote-then-local，本包不持有任何本地存储
   it('create 先出网、再由 core 把**远端回执**写进独立 sqlite', async () => {
     const server = createFakeServer();
     const ctx = await createDatabase();
-    const recipe = ctx.rxdb.entityManager.createEntityRef(HttpIntegrationRecipe, {
+    const recipe = ctx.rx.entityManager.createEntityRef(HttpIntegrationRecipe, {
       id: R9,
       title: 'r9',
       status: 'published'
     });
 
-    await ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).create(recipe);
+    await ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).create(recipe);
 
     expect(server.calls.map(call => `${call.method} ${call.url}`)).toEqual([`POST ${BASE_URL}/HttpIntegrationRecipe`]);
     // 落本地的 updatedAt 是服务端盖的那个，不是入参回显
@@ -438,13 +438,13 @@ describe('AC#3 写路径：remote-then-local，本包不持有任何本地存储
   it('update 走 PATCH，回执同样先出网后落本地', async () => {
     const server = createFakeServer([row(R1)]);
     const ctx = await createDatabase([row(R1)]);
-    const recipe = ctx.rxdb.entityManager.createEntityRef(
+    const recipe = ctx.rx.entityManager.createEntityRef(
       HttpIntegrationRecipe,
       { id: R1, title: `recipe-${R1}`, status: 'published' },
       { local: true }
     );
 
-    await ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).update(recipe, { title: 'renamed' });
+    await ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).update(recipe, { title: 'renamed' });
 
     expect(server.calls.map(call => `${call.method} ${call.url}`)).toEqual([
       `PATCH ${BASE_URL}/HttpIntegrationRecipe/${R1}`
@@ -455,13 +455,13 @@ describe('AC#3 写路径：remote-then-local，本包不持有任何本地存储
   it('remove 先删远端再删本地缓存行，顺序不可颠倒', async () => {
     const server = createFakeServer([row(R1)]);
     const ctx = await createDatabase([row(R1)]);
-    const recipe = ctx.rxdb.entityManager.createEntityRef(
+    const recipe = ctx.rx.entityManager.createEntityRef(
       HttpIntegrationRecipe,
       { id: R1, title: `recipe-${R1}`, status: 'published' },
       { local: true }
     );
 
-    await ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).remove(recipe);
+    await ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).remove(recipe);
 
     expect(server.calls.map(call => call.method)).toEqual(['DELETE']);
     expect(server.store.has(R1)).toBe(false);
@@ -476,14 +476,14 @@ describe('AC#3 写路径：remote-then-local，本包不持有任何本地存储
     vi.stubGlobal('navigator', { storage: { getDirectory } });
     createFakeServer([row(R1)]);
     const ctx = await createDatabase([row(R1)]);
-    const repository = ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe);
-    const recipe = ctx.rxdb.entityManager.createEntityRef(
+    const repository = ctx.rx.entityManager.getRepository(HttpIntegrationRecipe);
+    const recipe = ctx.rx.entityManager.createEntityRef(
       HttpIntegrationRecipe,
       { id: R1, title: `recipe-${R1}`, status: 'published' },
       { local: true }
     );
 
-    await ctx.rxdb.connect('http');
+    await ctx.rx.connect('http');
     await repository.update(recipe, { title: 'renamed' });
     await repository.remove(recipe);
 
@@ -496,23 +496,23 @@ describe('AC#17 / AC#20 inject 契约：插件绑到独立注册的 sqlite', () 
   /** 记录安装顺序与安装时看到的 local 实例的探针 */
   const probe = (
     name: Uncapitalize<string>,
-    inject: IRxDBPlugin['inject'],
+    inject: IAiaoRxPlugin['inject'],
     install: () => void
-  ): (() => IRxDBPlugin) => {
-    const plugin: IRxDBPlugin = { name, inject, lifecycle: 'scoped', install };
+  ): (() => IAiaoRxPlugin) => {
+    const plugin: IAiaoRxPlugin = { name, inject, lifecycle: 'scoped', install };
     return () => plugin;
   };
 
   it('adapter:local 解析到独立注册的 sqlite 实例，不是 HTTP 适配器', async () => {
     createFakeServer();
     const ctx = await createDatabase();
-    const seen: IRxDBAdapter[] = [];
-    ctx.rxdb.use(probe('localProbe', ['adapter:local'], () => void seen.push(ctx.rxdb.localAdapterSync)));
+    const seen: IAiaoRxAdapter[] = [];
+    ctx.rx.use(probe('localProbe', ['adapter:local'], () => void seen.push(ctx.rx.localAdapterSync)));
 
-    await ctx.rxdb.connect('sqlite');
+    await ctx.rx.connect('sqlite');
 
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toBe(ctx.local.adapter as unknown as IRxDBAdapter);
+    expect(seen[0]).toBe(ctx.local.adapter as unknown as IAiaoRxAdapter);
     expect(seen[0]).not.toBe(ctx.http);
   });
 
@@ -520,13 +520,13 @@ describe('AC#17 / AC#20 inject 契约：插件绑到独立注册的 sqlite', () 
     createFakeServer();
     const ctx = await createDatabase();
     const installs: string[] = [];
-    ctx.rxdb.use(probe('localProbe', ['adapter:local'], () => void installs.push('local')));
-    ctx.rxdb.use(probe('remoteProbe', ['adapter:remote'], () => void installs.push('remote')));
+    ctx.rx.use(probe('localProbe', ['adapter:local'], () => void installs.push('local')));
+    ctx.rx.use(probe('remoteProbe', ['adapter:remote'], () => void installs.push('remote')));
 
-    await ctx.rxdb.connect('sqlite');
+    await ctx.rx.connect('sqlite');
     expect(installs).toEqual(['local']);
 
-    await ctx.rxdb.connect('http');
+    await ctx.rx.connect('http');
     expect(installs).toEqual(['local', 'remote']);
   });
 
@@ -534,9 +534,9 @@ describe('AC#17 / AC#20 inject 契约：插件绑到独立注册的 sqlite', () 
     const server = createFakeServer();
     const ctx = await createDatabase();
     const connectSpy = vi.spyOn(ctx.http, 'connect');
-    ctx.rxdb.use(probe('localProbe', ['adapter:local'], () => void ctx.rxdb.localAdapterSync));
+    ctx.rx.use(probe('localProbe', ['adapter:local'], () => void ctx.rx.localAdapterSync));
 
-    await ctx.rxdb.connect('sqlite');
+    await ctx.rx.connect('sqlite');
 
     expect(ctx.local.adapter.connect).toHaveBeenCalledTimes(1);
     expect(connectSpy).not.toHaveBeenCalled();
@@ -546,27 +546,27 @@ describe('AC#17 / AC#20 inject 契约：插件绑到独立注册的 sqlite', () 
 
 describe('AC#18 混批闸门：本包不提供任何绕过入口', () => {
   const buildMixedBatch = (ctx: Awaited<ReturnType<typeof createDatabase>>) => [
-    dirty(ctx.rxdb.entityManager.createEntityRef(HttpIntegrationRecipe, { id: R1, title: 'r1', status: 'published' })),
-    dirty(ctx.rxdb.entityManager.createEntityRef(HttpIntegrationNote, { id: N1, title: 'n1' }))
+    dirty(ctx.rx.entityManager.createEntityRef(HttpIntegrationRecipe, { id: R1, title: 'r1', status: 'published' })),
+    dirty(ctx.rx.entityManager.createEntityRef(HttpIntegrationNote, { id: N1, title: 'n1' }))
   ];
 
   it('HTTP-QueryCache 实体与 Full 实体同批时拒绝，错误码是 mixed_versioned_cache_transaction', async () => {
     createFakeServer();
     const ctx = await createDatabase();
 
-    const error = await ctx.rxdb.entityManager.saveMany(buildMixedBatch(ctx)).catch((e: unknown) => e);
+    const error = await ctx.rx.entityManager.saveMany(buildMixedBatch(ctx)).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(RxDBMixedVersionedCacheTransactionError);
-    expect((error as RxDBMixedVersionedCacheTransactionError).code).toBe('mixed_versioned_cache_transaction');
-    expect((error as RxDBMixedVersionedCacheTransactionError).cacheEntities).toEqual(['HttpIntegrationRecipe']);
-    expect((error as RxDBMixedVersionedCacheTransactionError).versionedEntities).toEqual(['HttpIntegrationNote']);
+    expect(error).toBeInstanceOf(AiaoRxMixedVersionedCacheTransactionError);
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).code).toBe('mixed_versioned_cache_transaction');
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).cacheEntities).toEqual(['HttpIntegrationRecipe']);
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).versionedEntities).toEqual(['HttpIntegrationNote']);
   });
 
   it('闸门拦下时一个字节都没出网，也没写本地缓存', async () => {
     const server = createFakeServer();
     const ctx = await createDatabase();
 
-    await ctx.rxdb.entityManager.saveMany(buildMixedBatch(ctx)).catch(() => undefined);
+    await ctx.rx.entityManager.saveMany(buildMixedBatch(ctx)).catch(() => undefined);
 
     expect(server.calls).toHaveLength(0);
     expect(ctx.local.adapter.upsertMany).not.toHaveBeenCalled();
@@ -578,7 +578,7 @@ describe('AC#18 混批闸门：本包不提供任何绕过入口', () => {
     const ctx = await createDatabase();
 
     // rejection 而不是同步 throw：签名声明的是 `Promise`，
-    // 单元测试里 `RxDBAdapterHttp.spec.ts` 那一条把这个形状钉住了
+    // 单元测试里 `AiaoRxAdapterHttp.spec.ts` 那一条把这个形状钉住了
     await expect(ctx.http.mutations()).rejects.toBeInstanceOf(HttpUnsupportedOperationError);
   });
 });
@@ -587,9 +587,9 @@ describe('AC#22 对照组：同库里的 Full 实体路径原样不动', () => {
   it('Full 实体的批量写照旧走本地适配器的 mutations，HTTP 一个请求都没发', async () => {
     const server = createFakeServer();
     const ctx = await createDatabase();
-    const note = dirty(ctx.rxdb.entityManager.createEntityRef(HttpIntegrationNote, { id: N1, title: 'n1' }));
+    const note = dirty(ctx.rx.entityManager.createEntityRef(HttpIntegrationNote, { id: N1, title: 'n1' }));
 
-    await ctx.rxdb.entityManager.saveMany([note]);
+    await ctx.rx.entityManager.saveMany([note]);
 
     expect(ctx.local.adapter.mutations).toHaveBeenCalledTimes(1);
     expect(server.calls).toHaveLength(0);
@@ -599,10 +599,10 @@ describe('AC#22 对照组：同库里的 Full 实体路径原样不动', () => {
     const server = createFakeServer();
     const ctx = await createDatabase();
     const recipe = dirty(
-      ctx.rxdb.entityManager.createEntityRef(HttpIntegrationRecipe, { id: R1, title: 'r1', status: 'published' })
+      ctx.rx.entityManager.createEntityRef(HttpIntegrationRecipe, { id: R1, title: 'r1', status: 'published' })
     );
 
-    await ctx.rxdb.entityManager.saveMany([recipe]);
+    await ctx.rx.entityManager.saveMany([recipe]);
 
     expect(ctx.local.adapter.mutations).not.toHaveBeenCalled();
     expect(server.calls.map(call => call.method)).toEqual(['POST']);
@@ -613,7 +613,7 @@ describe('AC#22 对照组：同库里的 Full 实体路径原样不动', () => {
     createFakeServer([row(R1)]);
     const ctx = await createDatabase();
 
-    await firstValueFrom(ctx.rxdb.entityManager.getRepository(HttpIntegrationRecipe).find({ where: ALL }));
+    await firstValueFrom(ctx.rx.entityManager.getRepository(HttpIntegrationRecipe).find({ where: ALL }));
 
     expect(ctx.supabase.mutations).not.toHaveBeenCalled();
     expect(() => ctx.http.getRepository()).toThrow(HttpUnsupportedOperationError);

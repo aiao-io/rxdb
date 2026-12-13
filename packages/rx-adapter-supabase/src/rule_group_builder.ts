@@ -1,7 +1,7 @@
 /**
  * @fileoverview Supabase 查询条件转换器
  *
- * 将 RxDB 的 RuleGroup 转换为 Supabase Query Builder 调用。
+ * 将 AiaoRx 的 RuleGroup 转换为 Supabase Query Builder 调用。
  * 支持普通字段查询、关联表 EXISTS 查询、多层嵌套查询。
  *
  * PostgREST 嵌套过滤语法参考：

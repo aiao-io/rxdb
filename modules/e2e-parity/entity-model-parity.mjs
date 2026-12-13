@@ -30,7 +30,7 @@ import { dirname, join } from 'node:path';
 /** golden 快照文件名（与本模块同目录）。 */
 const GOLDEN_FILE = 'entity-model-parity.golden.json';
 /** 快照格式标识：改结构时必须一起改 version 与 golden。 */
-const SNAPSHOT_FORMAT = 'aiao-rxdb-e2e-entity-model-parity';
+const SNAPSHOT_FORMAT = 'aiao-rx-e2e-entity-model-parity';
 const SNAPSHOT_VERSION = 1;
 
 /** 表格里 UUID 主键列的语义占位符。 */
@@ -40,7 +40,7 @@ const DATE_MARKER = '<date>';
 /** VTable 行系列号列的内部字段名（不是实体字段），语义快照中记作匿名列（`null`）。 */
 const VTABLE_SERIES_FIELD = '_vtable_rowSeries_number';
 
-/** RxDB 生成的记录主键形态。 */
+/** AiaoRx 生成的记录主键形态。 */
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

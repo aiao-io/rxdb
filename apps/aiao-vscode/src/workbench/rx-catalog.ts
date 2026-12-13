@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType, type Repository } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType, type Repository } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 import { githubProjectInfo, type WorkbenchCatalog, type WorkbenchProjectInfo } from './catalog.js';
 import { parseWorkbenchPreferences, parseWorkbenchProjectState } from './workbench-state.js';
@@ -103,7 +103,7 @@ export class WorkbenchLocalState extends EntityBase<string> {
 }
 
 /** 用宿主已注册的工作台实体保存项目目录、恢复草稿与偏好。 */
-export function createRxDBWorkbenchCatalog(db: RxDB): WorkbenchCatalog {
+export function createAiaoRxWorkbenchCatalog(db: AiaoRx): WorkbenchCatalog {
   const repository = db.entityManager.getRepository<typeof WorkbenchProject, Repository<typeof WorkbenchProject>>(
     WorkbenchProject
   );

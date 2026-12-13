@@ -20,7 +20,7 @@
  */
 
 import type { EntityManager, EntityType, IRepository, RuleGroup, TransactionExecutor } from '@aiao/rx';
-import { getEntityColumnName, getEntityMetadata, quoteSqlIdentifier, RxDBBranch, WorktreeTableSet } from '@aiao/rx';
+import { AiaoRxBranch, getEntityColumnName, getEntityMetadata, quoteSqlIdentifier, WorktreeTableSet } from '@aiao/rx';
 import { vi } from 'vitest';
 import { CommitChangeSet } from '../../../commit/commit-change-set.entity.js';
 import { fakeTableRef } from '../../fixtures/fake-table-ref.js';
@@ -134,14 +134,14 @@ const sortRows = <T>(rows: readonly T[], orderBy: readonly OrderBySpec[] | undef
  * 会在那一步报「分支不在库里」——那是布景缺了一行，不是实现的错。
  */
 export function seedRootBranch(probe: CommitGraphProbe, entityManager: EntityManager, branchId: string): void {
-  const branch = entityManager.instantiate(RxDBBranch);
+  const branch = entityManager.instantiate(AiaoRxBranch);
   branch.id = branchId;
   branch.activated = true;
   branch.local = true;
   branch.remote = false;
   branch.parentId = null;
   branch.fromChangeId = null;
-  probe.seed(RxDBBranch, [branch]);
+  probe.seed(AiaoRxBranch, [branch]);
 }
 
 /** 一次 `find()` 的原样记录，供断言「查了哪张表、用了什么条件」。 */

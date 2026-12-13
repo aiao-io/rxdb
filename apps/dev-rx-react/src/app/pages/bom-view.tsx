@@ -1,6 +1,6 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
-import { BOM_ENTITIES, bomErrorText, rxDBPluginBom, type BomViewInput } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginBom, BOM_ENTITIES, bomErrorText, type BomViewInput } from '@aiao/rx-plugin-bom';
 import { BomLineEditor, BomTree, useBomView, type BomViewBinding } from '@aiao/rx-plugin-bom-react';
 import {
   BOM_VIEW_FIXTURE_DATES,
@@ -12,7 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import wasmUrl from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 
 interface BomDemoSession {
-  db: RxDB;
+  db: AiaoRx;
   fixture: BomViewFixture;
 }
 
@@ -46,17 +46,17 @@ const demoStyles = `
 @media (max-width: 720px) { .bom-demo-panels { grid-template-columns: 1fr; } }
 `;
 
-const createDatabase = (): RxDB => {
-  const db = new RxDB({
+const createDatabase = (): AiaoRx => {
+  const db = new AiaoRx({
     dbName: `bom-r-${crypto.randomUUID()}`,
     entities: [...BOM_ENTITIES],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  db.use(rxDBPluginBom);
+  db.use(aiaoRxPluginBom);
   db.adapter(
     'wa-sqlite',
     database =>
-      new RxDBAdapterWaSqlite(database, {
+      new AiaoRxAdapterWaSqlite(database, {
         vfs: 'MemoryAsyncVFS',
         async: true,
         worker: false,
@@ -73,7 +73,7 @@ function BomDemoPanels({
   input,
   onView
 }: {
-  db: RxDB;
+  db: AiaoRx;
   input: BomViewInput;
   onView(view: BomViewBinding | null): void;
 }): ReactElement {

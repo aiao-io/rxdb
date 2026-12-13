@@ -1,6 +1,6 @@
 /**
- * @fileoverview RxDB Client Generator
- * RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类代码
+ * @fileoverview AiaoRx Client Generator
+ * AiaoRx 客户端代码生成器，从实体元数据生成类型定义和实体类代码
  *
  * 主要功能：
  * - 从 EntityMetadata 生成 .d.ts 类型定义文件
@@ -11,7 +11,7 @@
  * @module rx-client-generator
  */
 
-export * from './core/RxDBClientGenerator.js';
+export * from './core/AiaoRxClientGenerator.js';
 export type { SourceFile } from './core/ts-morph-browser.js';
 // 插件包实现扩展 Repository 生成器要用到的全部构件：
 // 接口与基类、规则收集（generateEntityRules → buildRules），以及自报符号的类型。

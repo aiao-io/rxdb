@@ -1,24 +1,24 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-describe('RxDBAdapterPGlite query queue', () => {
-  let database: RxDB | undefined;
+describe('AiaoRxAdapterPGlite query queue', () => {
+  let database: AiaoRx | undefined;
 
   afterEach(async () => {
     await database?.disconnectAll();
   });
 
   it('相同并发写入必须逐次执行', async () => {
-    database = new RxDB({
+    database = new AiaoRx({
       context: { userId: 'query-queue' },
       dbName: `query-queue-${crypto.randomUUID()}`,
       entities: [Todo],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    database.adapter('pglite', async rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+    database.adapter('pglite', async rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
     const adapter = await database.connect('pglite');
 
     await adapter.query('CREATE TEMP TABLE repeated_writes (value integer)');

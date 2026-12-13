@@ -34,7 +34,7 @@ let nextFormId = 0;
  * 解析、格式化与校验全部委托 @aiao/rx-model。
  */
 @Component({
-  selector: 'rxdb-entity-form',
+  selector: 'rx-entity-form',
   imports: [
     Button,
     Checkbox,

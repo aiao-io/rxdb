@@ -13,7 +13,7 @@ import { DESKTOP, DISK_ROOTS, DiskPath, HOME, TRASH } from '../disk/disk-path';
 import { DiskError } from '../disk/disk-store';
 import { SEED_VERSION } from '../disk/disk-volume';
 import { infoPlist, parseInfoPlist } from '../disk/formats/plist';
-import { RxdbDiskStore } from '../disk/rx-disk-store';
+import { AiaoRxDiskStore } from '../disk/rx-disk-store';
 import { configureServices } from '../testing/angular';
 import { stubLocks } from '../testing/browser';
 import {
@@ -147,8 +147,8 @@ const bundleDirs = (): string[] =>
  * 在 FileSystem 挂载之前，往库里放一块「旧版种子建成」的磁盘：已有完成标记（所以不会重新复制内置内容），
  * /Applications 里是旧的手写包（没有 AiaoAppId），另有用户自己的文件。
  */
-async function seedLegacyDisk(data: FakeDesktopData, names: readonly string[]): Promise<RxdbDiskStore> {
-  const store = new RxdbDiskStore({
+async function seedLegacyDisk(data: FakeDesktopData, names: readonly string[]): Promise<AiaoRxDiskStore> {
+  const store = new AiaoRxDiskStore({
     repository: () => data.repository(DesktopFile) as never,
     writeEntries: task => task(row => data.table<DesktopFile>(DesktopFile).create(row)),
     instantiate: fields => data.instantiate(DesktopFile, fields) as never,
@@ -199,9 +199,9 @@ describe('FileSystem 挂载', () => {
   it.each(['首次挂载', '抹掉'])('%s 写入预装包中断，重启重新完成初始化', async phase => {
     const data = new FakeDesktopData();
     const previous = phase === '抹掉' ? await mounted({ data }) : null;
-    const original = RxdbDiskStore.prototype.createFiles;
-    const write = vi.spyOn(RxdbDiskStore.prototype, 'createFiles').mockImplementationOnce(async function (
-      this: RxdbDiskStore,
+    const original = AiaoRxDiskStore.prototype.createFiles;
+    const write = vi.spyOn(AiaoRxDiskStore.prototype, 'createFiles').mockImplementationOnce(async function (
+      this: AiaoRxDiskStore,
       files
     ) {
       await original.call(this, files);
@@ -546,7 +546,7 @@ describe('FileSystem 废纸篓', () => {
     expect(await fs.readText([...TRASH, 'a 2.txt'])).toBe('two');
   });
 
-  it('撤销排在刚发起的删除之后，恢复同一 RxDB 行和文件体，并通知终端', async () => {
+  it('撤销排在刚发起的删除之后，恢复同一 AiaoRx 行和文件体，并通知终端', async () => {
     const { fs, files, changes } = await mounted();
     const original = [...DESKTOP, 'undo.txt'];
     const trashed = [...TRASH, 'undo.txt'];

@@ -1,14 +1,14 @@
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   ENTITY_STATIC_TYPES,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncStateHub,
   SyncType,
@@ -45,7 +45,7 @@ const createHarness = (failure?: Error) => {
     syncType: 'querycache',
     enabled: true,
     lastPushedChangeId: null
-  } as RxDBSync;
+  } as AiaoRxSync;
   const change = {
     id: 1,
     namespace,
@@ -59,19 +59,19 @@ const createHarness = (failure?: Error) => {
     inversePatch: null,
     createdAt: new Date('2026-10-04T00:00:00.000Z'),
     updatedAt: new Date('2026-10-04T00:00:00.000Z')
-  } satisfies Partial<RxDBChange>;
+  } satisfies Partial<AiaoRxChange>;
   const pending = () => (syncRow.lastPushedChangeId === null || syncRow.lastPushedChangeId < 1 ? [change] : []);
   const branchRepo = { find: vi.fn(async () => [{ id: 'main', activated: true }]) };
   const changeRepo = { find: vi.fn(async () => pending()) };
   const syncRepo = {
     find: vi.fn(async () => [syncRow]),
-    update: vi.fn(async (row: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(row, patch))
+    update: vi.fn(async (row: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(row, patch))
   };
   const local = {
     getRepository: (type: unknown) => {
-      if (type === RxDBBranch) return branchRepo;
-      if (type === RxDBChange) return changeRepo;
-      if (type === RxDBSync) return syncRepo;
+      if (type === AiaoRxBranch) return branchRepo;
+      if (type === AiaoRxChange) return changeRepo;
+      if (type === AiaoRxSync) return syncRepo;
       throw new Error('未授权的测试仓储');
     },
     upsertMany: vi.fn(() => of(undefined)),
@@ -91,7 +91,7 @@ const createHarness = (failure?: Error) => {
     local: { adapter: 'local' },
     remote: { adapter: 'remote' }
   };
-  const rxdb = {
+  const rx = {
     config: { entities: [ReviewOutboxArticle], sync: configSync },
     entitySync: createEntitySyncResolver(configSync),
     connected$,
@@ -106,8 +106,8 @@ const createHarness = (failure?: Error) => {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     ...noIdentityDeclared
-  } as unknown as RxDB;
-  const manager = { rxdb } as SyncManager;
+  } as unknown as AiaoRx;
+  const manager = { rx } as SyncManager;
   const listeners = setupSyncListeners(manager);
   const cleanup = () => {
     listeners.subscriptions.forEach(sub => sub.unsubscribe());
@@ -116,7 +116,7 @@ const createHarness = (failure?: Error) => {
     reachability.destroy();
     reportSuccess.mockRestore();
   };
-  return { rxdb, namespace, connected$, syncRow, syncState, reportSuccess, remote, cleanup };
+  return { rx, namespace, connected$, syncRow, syncState, reportSuccess, remote, cleanup };
 };
 
 describe('评审复验：自动恢复必须消费 outbox 结构化失败', () => {
@@ -124,7 +124,7 @@ describe('评审复验：自动恢复必须消费 outbox 结构化失败', () =>
     const failure = Object.assign(new Error('Forbidden'), { status: 403 });
     const ctx = createHarness(failure);
     try {
-      const manual = await flushQueryCacheOutbox(ctx.rxdb, ctx.namespace, 'ReviewOutboxArticle');
+      const manual = await flushQueryCacheOutbox(ctx.rx, ctx.namespace, 'ReviewOutboxArticle');
       expect(manual.failures).toEqual([{ entityId: 'a', error: failure }]);
       expect(manual.watermark).toBeNull();
       ctx.syncState.reportError(new Error('上一轮错误'));

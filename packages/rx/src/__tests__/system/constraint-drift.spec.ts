@@ -8,9 +8,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRxConstraintDriftError } from '../../AiaoRxError.js';
 import { EntityMetadataOptions, PropertyType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import { RxDBConstraintDriftError } from '../../RxDBError.js';
 import {
   assertNoEntityConstraintDrift,
   declaresStorageConstraints,
@@ -140,8 +140,8 @@ describe('assertNoEntityConstraintDrift', () => {
       assertNoEntityConstraintDrift(report(['uq_new', 'ex_b_i', 'ex_b_u'], ['ex_b_i', 'uq_old']));
       expect.unreachable('应当报漂移');
     } catch (error) {
-      expect(error).toBeInstanceOf(RxDBConstraintDriftError);
-      const drift = error as RxDBConstraintDriftError;
+      expect(error).toBeInstanceOf(AiaoRxConstraintDriftError);
+      const drift = error as AiaoRxConstraintDriftError;
       expect(drift.missing).toEqual(['ex_b_u', 'uq_new']);
       expect(drift.extra).toEqual(['uq_old']);
     }
@@ -152,12 +152,12 @@ describe('assertNoEntityConstraintDrift', () => {
       assertNoEntityConstraintDrift(
         report(['sx_item_lookup_00000000'], ['gc_rohs_12345678', 'sx_item_lookup_00000000'])
       )
-    ).toThrow(/Names prefixed gc_ are reserved for RxDB-managed storage objects: rename or drop/);
+    ).toThrow(/Names prefixed gc_ are reserved for AiaoRx-managed storage objects: rename or drop/);
     try {
       assertNoEntityConstraintDrift(report(['uq_new'], []));
       expect.unreachable('应当报漂移');
     } catch (error) {
-      expect((error as RxDBConstraintDriftError).message).not.toContain('reserved');
+      expect((error as AiaoRxConstraintDriftError).message).not.toContain('reserved');
     }
   });
 

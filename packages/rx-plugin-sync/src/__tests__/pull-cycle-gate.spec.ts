@@ -8,6 +8,7 @@
  * 真实 PGlite 上的端到端在 `rx-adapter-pglite` 的 `fk-cycle-push.spec.ts`（AC#17）。
  */
 import {
+  AiaoRxDependencyFailedError,
   createEntitySyncResolver,
   Entity,
   EntityBase,
@@ -15,13 +16,12 @@ import {
   getEntityMetadata,
   type PullResult,
   RelationKind,
-  RxDBDependencyFailedError,
   type SyncFailure,
   type SyncOptions,
   SyncType
 } from '@aiao/rx';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBForeignKeyCycleError } from '../foreign-key-cycle-error.js';
+import { AiaoRxForeignKeyCycleError } from '../foreign-key-cycle-error.js';
 import { pullBatch } from '../pull-batch.js';
 import { pullRepository } from '../pull-repository.js';
 import { pull } from '../pull.js';
@@ -107,7 +107,7 @@ const syncManagerOf = (overrides: Map<EntityMetadata, SyncOptions> = new Map(), 
       }
     : {};
   return {
-    rxdb: {
+    rx: {
       config: { entities: [GateCard, GateUser, GateStamp, GateNote], sync: FULL },
       entitySync: createEntitySyncResolver(FULL, overrides),
       dispatchEvent: vi.fn()
@@ -120,8 +120,8 @@ const syncManagerOf = (overrides: Map<EntityMetadata, SyncOptions> = new Map(), 
 const describeFailures = (failures: readonly SyncFailure[]) =>
   failures.map(failure => {
     const error = failure.error;
-    if (error instanceof RxDBForeignKeyCycleError) return [failure.repository?.entity, error.reason];
-    if (error instanceof RxDBDependencyFailedError)
+    if (error instanceof AiaoRxForeignKeyCycleError) return [failure.repository?.entity, error.reason];
+    if (error instanceof AiaoRxDependencyFailedError)
       return [failure.repository?.entity, `depends on ${error.dependency.entity}`];
     return [failure.repository?.entity, String(error)];
   });

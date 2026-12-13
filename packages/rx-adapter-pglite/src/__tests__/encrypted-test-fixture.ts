@@ -7,8 +7,8 @@
  * 只能复制一份；复制出来的两份一旦漂移，「桌面与浏览器行为一致」这句话就失去机械保证。
  * 本文件因此只剩下 PGlite 浏览器档位**独有**的那部分：怎么造适配器。
  */
-import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import {
   queryCountOf,
   registerQueryCount,
@@ -16,11 +16,11 @@ import {
   type EncryptedTestAdapter
 } from '@aiao/rx-test/encrypted';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '../testing.js';
 import type { PGliteTransactionExecutor } from '../transaction/PGliteTransactionExecutor.js';
 
-class QueryCountingPGliteAdapter extends RxDBAdapterPGlite {
+class QueryCountingPGliteAdapter extends AiaoRxAdapterPGlite {
   queryCount = 0;
 
   override transaction<T extends TransactionFun>(fun: T, transactionLog = true): Promise<Awaited<ReturnType<T>>> {
@@ -44,7 +44,7 @@ export const pgliteFactory: EncryptedAdapterFactory = {
     const entities = ((options?.['entities'] as EntityType[]) ?? []).slice();
     const dbName = `pg-test-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName,
       context: { userId: 'userId' },
       entities,
@@ -55,21 +55,19 @@ export const pgliteFactory: EncryptedAdapterFactory = {
     });
 
     let countingAdapter: QueryCountingPGliteAdapter | undefined;
-    rxdb
-      .adapter('pglite', async db => {
-        countingAdapter = new QueryCountingPGliteAdapter(db, { store: 'memory' });
-        return countingAdapter;
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      countingAdapter = new QueryCountingPGliteAdapter(db, { store: 'memory' });
+      return countingAdapter;
+    }).init();
 
-    // 加密契约套件（历史 / 撤销重做 / 分支）直接读 `adapter.rxdb.versionManager`，
+    // 加密契约套件（历史 / 撤销重做 / 分支）直接读 `adapter.rx.versionManager`，
     // 而历史子系统自 US-025 阶段 C 起住在插件里。`EncryptedAdapterFactory` 的契约把
     // 「装好插件」算成工厂的职责，所以登记在这里，且必须早于下面的 `connect()`
     // —— `connect()` 内部就会调 `init()`，届时插件才装上。
-    rxdb.use(rxDBPluginHistory);
+    rx.use(aiaoRxPluginHistory);
 
-    await rxdb.getAdapter('pglite');
-    await rxdb.connect('pglite');
+    await rx.getAdapter('pglite');
+    await rx.connect('pglite');
     if (!countingAdapter) throw new Error('pglite adapter factory did not create an adapter');
     const adapter = countingAdapter;
     // 登记键必须是**交给套件的那个对象**（代理），读数函数闭包捕获内层带计数器的实例。

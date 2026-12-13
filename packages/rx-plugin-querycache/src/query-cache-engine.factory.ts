@@ -61,14 +61,14 @@ class QueryCacheEngineSession<T extends EntityType> implements QueryCacheSession
 }
 
 /**
- * 本包提供的读引擎工厂，由 {@link RxDBPluginQueryCache} 注册进核心。
+ * 本包提供的读引擎工厂，由 {@link AiaoRxPluginQueryCache} 注册进核心。
  *
  * @remarks
  * 无状态：会话之间不共享任何东西，同一个工厂实例可以服务任意多个实体。
  * 与 {@link QueryCacheEngine}（读引擎本体）分开两个名字：那个是一次查询的执行者，
  * 这个只负责按实体发会话。
  */
-export class RxDBQueryCacheEngineFactory implements QueryCacheEngineFactory {
+export class AiaoRxQueryCacheEngineFactory implements QueryCacheEngineFactory {
   createSession<T extends EntityType>(context: QueryCacheSessionContext<T>): QueryCacheSession<T> {
     return new QueryCacheEngineSession<T>(context);
   }

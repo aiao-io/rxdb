@@ -40,7 +40,7 @@ function closedError(dbName: string): Error {
 /**
  * 创建 workspace 插件专用的 IndexedDB store。
  *
- * @param dbName - IndexedDB 数据库名（`<rxdb.config.dbName>`）
+ * @param dbName - IndexedDB 数据库名（`<rx.config.dbName>`）
  * @param storeName - object store 名
  * @returns 带 `close()` 的 {@link WorkspaceStore}
  */

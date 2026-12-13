@@ -1,6 +1,6 @@
 /**
  * 分支物化来源契约在核心侧的两件事：
- * 1. 来源槽位 `rxdb.branchMaterializationSource()`——一条连接至多一个、同一来源重复登记幂等、
+ * 1. 来源槽位 `rx.branchMaterializationSource()`——一条连接至多一个、同一来源重复登记幂等、
  *    随作用域撤销时按身份守卫；
  * 2. 两端共用的规范化与分页指纹——键序无关、域分隔。
  *
@@ -8,8 +8,8 @@
  */
 import { LifecycleScope, LifecycleScopeDisposedError } from '@aiao/utils';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
-import { RxDB } from '../../RxDB.js';
 import {
   type BranchMaterializationSource,
   branchMaterializationPageFingerprint,
@@ -17,13 +17,13 @@ import {
 } from '../../sync-contract/branch-materialization-source.js';
 import { sha256Hex } from '../../system/sha256.js';
 
-const databases = new Set<RxDB>();
+const databases = new Set<AiaoRx>();
 let sequence = 0;
 
 /** 建一个不连接的实例：槽位是纯内存状态，与适配器无关。 */
-function createDatabase(): RxDB {
+function createDatabase(): AiaoRx {
   sequence += 1;
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: `branch-materialization-source-${sequence}`,
     entities: [],
     sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
@@ -51,7 +51,7 @@ afterEach(async () => {
   await Promise.all(pending.map(database => database.disconnectAll()));
 });
 
-describe('RxDB.branchMaterializationSource 槽位', () => {
+describe('AiaoRx.branchMaterializationSource 槽位', () => {
   it('没登记时取出 undefined——交给工作树去报 source_unavailable', () => {
     expect(createDatabase().getBranchMaterializationSource()).toBeUndefined();
   });

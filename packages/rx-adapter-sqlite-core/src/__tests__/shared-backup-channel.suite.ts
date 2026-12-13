@@ -23,14 +23,14 @@ import {
   chunkedSource,
   CLEAN_TARGET,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   makeNote,
   persistentTargetState,
   PLAIN_ENTITIES,
   readNotes,
   restoreInto,
   uniqueDbName,
-  type BackupRxDB
+  type BackupAiaoRx
 } from './backup/sqlite-backup-fixture.js';
 
 const KIB = 1024;
@@ -159,10 +159,10 @@ export const backupChannelSuite = (harness: SqliteBackupHarness): void => {
     const sourceName = uniqueDbName('backup-channel-source');
     let archive: Uint8Array;
     const hosts: ForeignSqliteHost[] = [];
-    const instances: BackupRxDB[] = [];
+    const instances: BackupAiaoRx[] = [];
 
-    const open = (on: SqliteBackupHarness, dbName: string): BackupRxDB => {
-      const db = createBackupRxDB(on, dbName, PLAIN_ENTITIES, 'persistent');
+    const open = (on: SqliteBackupHarness, dbName: string): BackupAiaoRx => {
+      const db = createBackupAiaoRx(on, dbName, PLAIN_ENTITIES, 'persistent');
       instances.push(db);
       return db;
     };
@@ -175,7 +175,7 @@ export const backupChannelSuite = (harness: SqliteBackupHarness): void => {
       return { channel, host };
     };
 
-    const countNotes = async (db: BackupRxDB): Promise<number> =>
+    const countNotes = async (db: BackupAiaoRx): Promise<number> =>
       (await readNotes(await db.connect(), db.entities)).length;
 
     /** 在共用 host 上把归档恢复进一个新库，返回读回的笔记条数。 */
@@ -186,7 +186,7 @@ export const backupChannelSuite = (harness: SqliteBackupHarness): void => {
     };
 
     beforeAll(async () => {
-      const source = createBackupRxDB(harness, sourceName, PLAIN_ENTITIES, 'persistent');
+      const source = createBackupAiaoRx(harness, sourceName, PLAIN_ENTITIES, 'persistent');
       const adapter = await source.connect();
       try {
         for (let index = 0; index < NOTES; index += 1) {

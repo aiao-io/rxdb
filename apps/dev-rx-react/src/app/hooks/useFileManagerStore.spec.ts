@@ -27,7 +27,7 @@ vi.mock('@aiao/rx-i18n-react', () => ({
 }));
 
 /**
- * 真实实体的构造函数走装饰器代理，没初始化 RxDB 就抛 `need init rxdb`。
+ * 真实实体的构造函数走装饰器代理，没初始化 AiaoRx 就抛 `need init rx`。
  * 本文件测的是 store **写了什么**，不是实体装配，所以换成同形状的替身。
  * 替身不声明 `sortOrder` 字段：store 若赋了它，`Object.keys` 里就会出现。
  */

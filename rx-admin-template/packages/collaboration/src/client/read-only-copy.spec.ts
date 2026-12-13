@@ -1,16 +1,16 @@
 /**
  * ADMIN-US-246 步骤二的开工验证（技术笔记「客户端判定与呈现」）：应用的数据模式比工作台新时，平台交付外部只读入参之前，
- * 工作台副本以 `RxDBOptions.readOnly: true` 打开（三端 EntityList 按 `rxdb.readOnly` 关掉新增、编辑与删除）。这里核对只读实例上
+ * 工作台副本以 `AiaoRxOptions.readOnly: true` 打开（三端 EntityList 按 `rx.readOnly` 关掉新增、编辑与删除）。这里核对只读实例上
  * 导入、切分支与挂可写检出位能不能执行，以及本机工作台库（可写，下线之前与工作台副本同时开着）不被这些操作碰到——
- * `RxDBOptions.readOnly` 写明同一个类同时登记在只读与可写实例上时，静态调用落到可写的那个。
+ * `AiaoRxOptions.readOnly` 写明同一个类同时登记在只读与可写实例上时，静态调用落到可写的那个。
  *
  * 库按 `teamDatabaseOptions()` 建、经 `openTeamDatabase()` 打开（只多一个 `readOnly`），本地适配器是 Node 里能跑的 PGlite，
  * 库落在临时目录。
  */
-import { RxDB, RxDBBranch, SyncType, type EntityType, type RxDBIdentity } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, AiaoRxBranch, SyncType, type AiaoRxIdentity, type EntityType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,9 +45,9 @@ afterEach(async () => {
 /** 工作台副本工厂：前缀固定、落盘；`readOnly` 为真时以只读实例打开（应用较新时的做法）。 */
 function factory(prefix: string, readOnly: boolean): TeamDatabaseFactory {
   return (scope, identity) => {
-    const database = new RxDB({ ...teamDatabaseOptions(prefix, scope, identity, assetEntities, 'pglite'), readOnly });
+    const database = new AiaoRx({ ...teamDatabaseOptions(prefix, scope, identity, assetEntities, 'pglite'), readOnly });
     const dataDir = join(directory, database.config.dbName);
-    return database.use(rxDBPluginHistory).adapter('pglite', async db => new RxDBAdapterPGlite(db, { dataDir }));
+    return database.use(aiaoRxPluginHistory).adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { dataDir }));
   };
 }
 
@@ -68,20 +68,20 @@ async function close(database: TeamDatabase): Promise<void> {
 }
 
 /** 本机工作台库（可写）：同一组业务实体的原类，同一个身份，装 history 与 working-tree（与副本同类的系统实体都登记在它上面）。 */
-async function localDatabase(identity: RxDBIdentity, entities: readonly EntityType[]): Promise<RxDB> {
-  const rxdb = new RxDB({
+async function localDatabase(identity: AiaoRxIdentity, entities: readonly EntityType[]): Promise<AiaoRx> {
+  const rx = new AiaoRx({
     dbName: `local-${crypto.randomUUID().slice(0, 8)}`,
     identity,
     context: { userId: 'userId' },
     entities: [...entities],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  rxdb.use(rxDBPluginHistory).use(rxDBPluginWorkingTree);
-  rxdb.adapter('pglite', async db => new RxDBAdapterPGlite(db, { dataDir: join(directory, 'local') }));
-  await rxdb.connect('pglite');
-  await rxdb.workingTree.enable();
-  opened.push({ close: () => rxdb.destroy() });
-  return rxdb;
+  rx.use(aiaoRxPluginHistory).use(aiaoRxPluginWorkingTree);
+  rx.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { dataDir: join(directory, 'local') }));
+  await rx.connect('pglite');
+  await rx.workingTree.enable();
+  opened.push({ close: () => rx.destroy() });
+  return rx;
 }
 
 const credentials = (status: TreeStatus) => ({
@@ -105,9 +105,9 @@ const row = (entity: string, fields: Records[string]['fields']): Records => ({
 });
 
 /** 本机库此刻的分支（静态调用若落到本机库，这里会多出分支或换了当前分支）。 */
-async function localBranches(rxdb: RxDB): Promise<string[]> {
+async function localBranches(rx: AiaoRx): Promise<string[]> {
   const all = { where: { combinator: 'and' as const, rules: [] } };
-  const branches = await firstValueFrom(rxdb.entityManager.getRepository(RxDBBranch).findAll(all));
+  const branches = await firstValueFrom(rx.entityManager.getRepository(AiaoRxBranch).findAll(all));
   return branches.map(branch => `${String(branch.id)}${branch.activated ? '*' : ''}`).sort();
 }
 
@@ -121,7 +121,7 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
     const base = await commitAll(writable, '主干种子');
     expect(await writable.tree.createBranchFromCommit('feature', base)).toMatchObject({ ok: true });
     expect(await writable.tree.createBranchFromCommit('wt', base)).toMatchObject({ ok: true });
-    const worktree = await writable.rxdb.workingTree.checkouts.add('wt');
+    const worktree = await writable.rx.workingTree.checkouts.add('wt');
     const history = (await writable.tree.exportCommits({})).commits;
     await close(writable);
 
@@ -136,12 +136,12 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
     const local = await localDatabase(teamIdentity(scope), assetEntities);
     const localBefore = await localBranches(local);
     const readOnly = await open(scope, 'ro', true);
-    expect(readOnly.rxdb.readOnly).toBe(true);
+    expect(readOnly.rx.readOnly).toBe(true);
 
     // 写入口：实体的增改删（三端 EntityList 据此关掉入口）
     await expect(
       insertRecords(readOnly, row('AssetCategory', { name: '写不进', description: null }), order)
-    ).rejects.toThrow(expect.objectContaining({ name: 'RxDBReadOnlyError' }));
+    ).rejects.toThrow(expect.objectContaining({ name: 'AiaoRxReadOnlyError' }));
     // 导入：快进到另一台设备的版本
     const imported = await readOnly.tree.importCommits(incoming, credentials(await readOnly.tree.status()));
     expect(imported).toMatchObject({ ok: true, headCommitId: next });
@@ -151,9 +151,9 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
     await readOnly.switchBranch('main');
     expect(await readOnly.currentBranch()).toBe('main');
     // 挂上已有的可写检出位，再挂回主检出位
-    await readOnly.rxdb.workingTree.checkouts.mount(worktree.id);
+    await readOnly.rx.workingTree.checkouts.mount(worktree.id);
     expect(await readOnly.tree.status()).toMatchObject({ branchId: 'wt' });
-    await readOnly.rxdb.workingTree.checkouts.release(worktree.id);
+    await readOnly.rx.workingTree.checkouts.release(worktree.id);
     expect(await readOnly.tree.status()).toMatchObject({ branchId: 'main' });
 
     // 本机库没被碰到

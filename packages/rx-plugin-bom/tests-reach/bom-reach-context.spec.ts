@@ -38,7 +38,7 @@ const withContextFixture = async (
 ): Promise<void> => {
   const adapter = await createBomTestAdapter(backend);
   try {
-    await run(adapter, await loadBomViewFixture(adapter.rxdb));
+    await run(adapter, await loadBomViewFixture(adapter.rx));
   } finally {
     await disposeBomTestAdapter(adapter);
   }
@@ -259,9 +259,9 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const id = (key: string) => deterministicId(`reach-context:${key}`);
         const items = ['root', 'assembly', 'old', 'new'] as const;
         for (const key of items)
-          await adapter.rxdb.entityManager.instantiate(BomItem, { id: id(key), itemNo: key }).save();
+          await adapter.rx.entityManager.instantiate(BomItem, { id: id(key), itemNo: key }).save();
         const at = (date: string) => new Date(`${date}T00:00:00.000Z`);
-        await adapter.rxdb.bom.loadHistory({
+        await adapter.rx.bom.loadHistory({
           batchNo: 'reach-context-revisions',
           revisions: [
             { id: id('root-A'), itemId: id('root'), revisionNo: 'A', effectiveFrom: at('2026-01-01') },

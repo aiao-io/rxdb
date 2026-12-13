@@ -1,6 +1,11 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import { sqliteWasmFactory } from '@aiao/rx-adapter-sqlite-wasm/testing';
-import { rxDBPluginSearch, type RxDBPluginSearch, type SearchHandle, type SearchResult } from '@aiao/rx-plugin-search';
+import {
+  aiaoRxPluginSearch,
+  type AiaoRxPluginSearch,
+  type SearchHandle,
+  type SearchResult
+} from '@aiao/rx-plugin-search';
 import { filter, firstValueFrom, take, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -17,22 +22,22 @@ import { ISOLATION_BOARD_ID, RELEASE_BOARD_ID, seedReleaseBoardDataset } from '.
  */
 describe('BoardSearchSource 真实 sqlite-wasm FTS5（US-538）', () => {
   const adapters: { disconnect(): Promise<void> }[] = [];
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let ctx: { boardId: UUID | null; restoring: boolean };
-  let plugin: RxDBPluginSearch;
+  let plugin: AiaoRxPluginSearch;
 
   beforeEach(async () => {
-    const adapter = await sqliteWasmFactory.createAdapter<{ rxdb: RxDB; disconnect(): Promise<void> }>({
+    const adapter = await sqliteWasmFactory.createAdapter<{ rx: AiaoRx; disconnect(): Promise<void> }>({
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
-      plugins: [rxDBPluginSearch]
+      plugins: [aiaoRxPluginSearch]
     });
     adapters.push(adapter);
-    rxdb = adapter.rxdb;
-    await seedReleaseBoardDataset(rxdb);
+    rx = adapter.rx;
+    await seedReleaseBoardDataset(rx);
     ctx = { boardId: RELEASE_BOARD_ID, restoring: false };
-    const installed = rxdb.getPlugins('search');
+    const installed = rx.getPlugins('search');
     if (installed.length === 0) throw new Error('搜索插件未安装');
-    plugin = installed[0] as RxDBPluginSearch;
+    plugin = installed[0] as AiaoRxPluginSearch;
   });
 
   afterEach(async () => {
@@ -42,7 +47,7 @@ describe('BoardSearchSource 真实 sqlite-wasm FTS5（US-538）', () => {
   });
 
   const searchBoard = (query: string) => {
-    const source = new BoardSearchSource(rxdb, () => ctx, plugin, { debounceMs: 0 });
+    const source = new BoardSearchSource(rx, () => ctx, plugin, { debounceMs: 0 });
     return source.search(query);
   };
 
@@ -75,12 +80,12 @@ describe('BoardSearchSource 真实 sqlite-wasm FTS5（US-538）', () => {
     // 隔离板任务 id 集合（与主板区分，避免 id 前缀歧义）
     const { readFirst, whereEq } = await import('../query.js');
     const isolationColumns = await readFirst(
-      rxdb.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
+      rx.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
     );
     const isolationIds = new Set<string>(
       (
         await readFirst(
-          rxdb.entityManager.getRepository(Task).find({ where: whereEq('columnId', isolationColumns[0].id) })
+          rx.entityManager.getRepository(Task).find({ where: whereEq('columnId', isolationColumns[0].id) })
         )
       ).map(task => task.id)
     );
@@ -115,12 +120,12 @@ describe('BoardSearchSource 真实 sqlite-wasm FTS5（US-538）', () => {
   it('切到隔离板后搜索同词只返回隔离板命中', async () => {
     const { readFirst, whereEq } = await import('../query.js');
     const isolationColumns = await readFirst(
-      rxdb.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
+      rx.entityManager.getRepository(Column).find({ where: whereEq('boardId', ISOLATION_BOARD_ID) })
     );
     const isolationIds = new Set<string>(
       (
         await readFirst(
-          rxdb.entityManager.getRepository(Task).find({ where: whereEq('columnId', isolationColumns[0].id) })
+          rx.entityManager.getRepository(Task).find({ where: whereEq('columnId', isolationColumns[0].id) })
         )
       ).map(task => task.id)
     );

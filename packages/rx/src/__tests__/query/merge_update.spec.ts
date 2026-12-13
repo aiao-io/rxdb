@@ -1,15 +1,15 @@
 import { emptyFunction } from '@aiao/utils';
 import { firstValueFrom, map, of, timer } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import query_merge_update_cache_impl from '../../query/merge_update.js';
 import type { CountOptions, FindAllOptions } from '../../repository/query-options.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
+import type { AiaoRxEntityLocalUpdatedEventData } from '../../rx-events.js';
 import { getEntityMetadata } from '../../rx-utils.js';
 import { STATUS } from '../../rx.private.js';
-import { RxDBError } from '../../RxDBError.js';
 import {
   collectEmissions,
   createHarnessQueryTask,
@@ -27,7 +27,7 @@ describe('query_merge_update_cache', () => {
 
   type TestEntityType = typeof TestEntity;
   type TestEntityData = InstanceType<TestEntityType>;
-  type UpdateEvent = RxDBEntityLocalUpdatedEventData<TestEntityType>;
+  type UpdateEvent = AiaoRxEntityLocalUpdatedEventData<TestEntityType>;
 
   /** 经真正的 `QueryManager` 造查询任务，`result$` 与 `serialize` 全部来自生产代码。 */
   const createMockQueryTask = <RT>(
@@ -1259,7 +1259,7 @@ describe('query_merge_update_cache', () => {
       expect(refresh).not.toHaveBeenCalled();
     });
 
-    it('首条规则为真、求值走到 JS 判定不认的组合子时抛带原文的 RxDBError', () => {
+    it('首条规则为真、求值走到 JS 判定不认的组合子时抛带原文的 AiaoRxError', () => {
       // QueryManager 按任务兜住这个错并退回整查；这里直接调合并，钉住报的是指得到条件的错，不是取值的 TypeError
       const task = createMockQueryTask({
         type: 'count',
@@ -1271,7 +1271,7 @@ describe('query_merge_update_cache', () => {
       const merge = () =>
         query_merge_update_cache(task, [createPartialUpdate({ title: 'Updated' }, { title: 'Original' })]);
 
-      expect(merge).toThrow(RxDBError);
+      expect(merge).toThrow(AiaoRxError);
       expect(merge).toThrow('"combinator":"AND"');
     });
 
@@ -1415,7 +1415,7 @@ describe('query_merge_update_cache', () => {
 
   describe('带实体元数据的 UPDATE 门控', () => {
     type PostType = typeof Post;
-    type PostUpdate = RxDBEntityLocalUpdatedEventData<PostType>;
+    type PostUpdate = AiaoRxEntityLocalUpdatedEventData<PostType>;
 
     const postMetadata = getEntityMetadata(Post);
     const published: FindAllOptions<PostType>['where'] = {

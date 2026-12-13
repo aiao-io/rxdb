@@ -56,7 +56,7 @@ export const clearRequestLog = (baseUrl: string): Promise<unknown> => request(ba
 /**
  * 谁发起的这次数据变更。
  *
- * @param clientId - 本机 `rxdb.context.clientId`，没有就不带这个头
+ * @param clientId - 本机 `rx.context.clientId`，没有就不带这个头
  *
  * @remarks
  * 只有改数据的那两个端点用得上：后端会把它回显进广播，发起方收到自己的回声即丢弃（D6）。

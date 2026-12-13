@@ -21,7 +21,7 @@ const CHANNEL_NAME = 'aiao-desktop:sync';
  * - `disk`：磁盘的目录树与文件体（含终端同步写回、抹掉）；
  * - `preferences`：系统偏好（外观等系统设置、桌面图标位置、Dock 布局、最近使用）。
  *
- * 各应用的记录（备忘录、提醒事项…）不在这里：它们的活查询由 RxDB 自己的跨标签页事件驱动。
+ * 各应用的记录（备忘录、提醒事项…）不在这里：它们的活查询由 AiaoRx 自己的跨标签页事件驱动。
  */
 export type SyncTopic = 'disk' | 'preferences';
 

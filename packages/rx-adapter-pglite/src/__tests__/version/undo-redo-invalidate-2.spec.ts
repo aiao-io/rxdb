@@ -1,13 +1,13 @@
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 describe('undo/redo - redo 栈失效 2', () => {
-  let dbToCleanup: RxDB | undefined;
+  let dbToCleanup: AiaoRx | undefined;
 
   afterEach(async () => {
     if (dbToCleanup) {
@@ -17,7 +17,7 @@ describe('undo/redo - redo 栈失效 2', () => {
   });
 
   it('undo 多次后创建新数据，所有 undo 的数据都不可 redo', async () => {
-    const db = new RxDB({
+    const db = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo],
       sync: {
@@ -29,13 +29,13 @@ describe('undo/redo - redo 栈失效 2', () => {
     db.adapter(
       'pglite',
       db =>
-        new RxDBAdapterPGlite(db, {
+        new AiaoRxAdapterPGlite(db, {
           store: 'memory'
         })
     );
-    const rxdb = db;
+    const rx = db;
     const adapter = await db.getAdapter('pglite');
-    db.use(rxDBPluginHistory);
+    db.use(aiaoRxPluginHistory);
     await db.connect('pglite');
     const repo = adapter.getRepository(Todo);
 
@@ -52,15 +52,15 @@ describe('undo/redo - redo 栈失效 2', () => {
     expect(result.length).toBe(4);
 
     // 2. Undo 2 次（撤销 D 和 C）
-    await rxdb.versionManager.history().undo();
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
+    await rx.versionManager.history().undo();
 
     // 验证：只剩 2 条
     result = await repo.find({ where: { combinator: 'and', rules: [] } });
     expect(result.length).toBe(2);
 
     // 验证：redo 栈有 2 条
-    let redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+    let redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
     expect(redoHistories.length).toBe(2);
 
     // 3. 创建新数据 E
@@ -70,7 +70,7 @@ describe('undo/redo - redo 栈失效 2', () => {
 
     // 等待 invalidateRedoStack 完成（通过监听 redoHistories$ 变化确认）
     await new Promise<void>(resolve => {
-      const sub = rxdb.versionManager.history().redoHistories$.subscribe(histories => {
+      const sub = rx.versionManager.history().redoHistories$.subscribe(histories => {
         if (histories.length === 0) {
           sub.unsubscribe();
           resolve();
@@ -83,7 +83,7 @@ describe('undo/redo - redo 栈失效 2', () => {
     });
 
     // 4. 验证：redo 栈完全清空
-    redoHistories = await firstValueFrom(rxdb.versionManager.history().redoHistories$);
+    redoHistories = await firstValueFrom(rx.versionManager.history().redoHistories$);
     expect(redoHistories.length).toBe(0);
 
     // 验证：数据库中有 3 条

@@ -63,13 +63,13 @@ const documentationFor = (source: string, declaration: RegExp): string => {
 describe('RWS-010 发布声明 TSDoc 契约', () => {
   const declarations = emitDeclarations();
   const entry = findDeclaration(declarations, 'index.d.ts');
-  const workspace = findDeclaration(declarations, 'RxDBPluginWorkspace.d.ts');
+  const workspace = findDeclaration(declarations, 'AiaoRxPluginWorkspace.d.ts');
 
   it('入口导出与 augmentation 使用的公开类型都进入声明产物', () => {
     for (const exported of [
-      'rxDBPluginWorkspace',
+      'aiaoRxPluginWorkspace',
       'WorkspaceFlushError',
-      'RxDBPluginWorkspaceOptions',
+      'AiaoRxPluginWorkspaceOptions',
       'WorkspaceCacheEntry',
       'WorkspaceCacheId',
       'WorkspaceCorruptedEntry'
@@ -77,12 +77,12 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
       expect(entry).toContain(exported);
     }
     expect(workspace).toContain("declare module '@aiao/rx'");
-    expect(workspace).toContain('workspace: RxDBPluginWorkspace;');
+    expect(workspace).toContain('workspace: AiaoRxPluginWorkspace;');
   });
 
   it('生成后的公开声明都保留紧邻 TSDoc', () => {
     const declarations = [
-      /export interface RxDBPluginWorkspaceOptions/,
+      /export interface AiaoRxPluginWorkspaceOptions/,
       /autoSave\?: boolean/,
       /export declare class WorkspaceFlushError/,
       /readonly cacheIds:/,
@@ -93,7 +93,7 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
       /entity: string/,
       /id: UUID/,
       /data: Record<string, unknown>/,
-      /export declare class RxDBPluginWorkspace/,
+      /export declare class AiaoRxPluginWorkspace/,
       /readonly lifecycle:/,
       /readonly name:/,
       /readonly changes\$/,
@@ -106,8 +106,8 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
       /list\(\): WorkspaceCacheEntry\[\]/,
       /discard\(cacheId:/,
       /destroy\(\):/,
-      /export declare const rxDBPluginWorkspace:/,
-      /workspace: RxDBPluginWorkspace/
+      /export declare const aiaoRxPluginWorkspace:/,
+      /workspace: AiaoRxPluginWorkspace/
     ];
 
     expect(declarations.filter(declaration => documentationFor(workspace, declaration) === '')).toEqual([]);

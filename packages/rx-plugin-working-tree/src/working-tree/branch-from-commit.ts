@@ -15,7 +15,7 @@
  */
 
 import type { TransactionExecutor } from '@aiao/rx';
-import { RxDBBranch, RxDBError } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxError } from '@aiao/rx';
 import { isCommitReachable } from '../commit/commit-ancestry.js';
 import type { CommitForkPoint } from '../commit/commit-fork-point.entity.js';
 import { isForkPointLineageRewritten, readCommitForkPoint } from '../commit/commit-fork-point.js';
@@ -63,7 +63,7 @@ export type WorkingTreeCreateBranchFromCommitResult =
       /** 判别位：建好了 */
       readonly ok: true;
       /** 刚建好的分支；没有切过去 */
-      readonly branch: RxDBBranch;
+      readonly branch: AiaoRxBranch;
     }
   | {
       /** 判别位：没建，一行都没写 */
@@ -109,12 +109,12 @@ export const planBranchFromCommit = async (
  *
  * @param executor - 受管事务的执行器
  * @param branchId - 要建的分支 id
- * @throws {@link RxDBError} 本地已有同名分支时
+ * @throws {@link AiaoRxError} 本地已有同名分支时
  */
 export const assertBranchIdFreeLocally = async (executor: TransactionExecutor, branchId: string): Promise<void> => {
-  const existing = await executor.getRepository(RxDBBranch).find({
+  const existing = await executor.getRepository(AiaoRxBranch).find({
     where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: branchId }] },
     limit: 1
   });
-  if (existing.length > 0) throw new RxDBError(`Branch id (${branchId}) already exists`);
+  if (existing.length > 0) throw new AiaoRxError(`Branch id (${branchId}) already exists`);
 };

@@ -1,4 +1,4 @@
-import { reorderTargetForDrop, type EntityType, type ReorderTarget, type RxDB } from '@aiao/rx';
+import { reorderTargetForDrop, type AiaoRx, type EntityType, type ReorderTarget } from '@aiao/rx';
 
 /** 落点相对目标行的位置：上方、下方、拖进。 */
 export type TreeDropPosition = 'before' | 'after' | 'into';
@@ -100,18 +100,18 @@ interface ReorderRepository<Id> {
 /**
  * 把一次判定为 `reorder` 的放下交给引擎：`Repository.reorder()` 在一个事务内读邻居、复核相邻、算键并写入。
  *
- * @param rxdb - 数据库门面
+ * @param rx - 数据库门面
  * @param entityClass - 树实体构造器（须声明 manualOrder）
  * @param id - 被拖节点
  * @param target - {@link resolveTreeDrop} 给出的重排目标
  * @throws SortOrderError 邻居已失效、被拖节点已不存在等（零写）
  */
 export function reorderTreeNode<Id>(
-  rxdb: RxDB,
+  rx: AiaoRx,
   entityClass: object,
   id: Id,
   target: ReorderTarget<Id>
 ): Promise<unknown> {
-  const repository = rxdb.entityManager.getRepository(entityClass as EntityType) as unknown as ReorderRepository<Id>;
+  const repository = rx.entityManager.getRepository(entityClass as EntityType) as unknown as ReorderRepository<Id>;
   return repository.reorder(id, target);
 }

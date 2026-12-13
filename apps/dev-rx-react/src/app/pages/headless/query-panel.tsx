@@ -176,14 +176,14 @@ export function QueryPanel({ onApply }: { onApply(query: RuleGroup): void }): Re
         </ul>
       )}
       <div className='hl-actions'>
-        <button type='button' disabled={!snapshot.valid} onClick={() => onApply(controller.toRxDBQuery())}>
+        <button type='button' disabled={!snapshot.valid} onClick={() => onApply(controller.toAiaoRxQuery())}>
           {t('page.headless.applyFilter')}
         </button>
         <button
           type='button'
           onClick={() => {
             controller.clear();
-            onApply(controller.toRxDBQuery());
+            onApply(controller.toAiaoRxQuery());
           }}
         >
           {t('page.headless.clearFilter')}

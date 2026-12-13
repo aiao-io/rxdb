@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import {
   useSearch,
@@ -80,8 +80,8 @@ const createCommentDraft = (articleId: string, token: string): CommentCreateDraf
   providers: [SearchRecordsService, SearchSeedService]
 })
 export default class SearchPage implements OnInit, AfterViewInit {
-  private readonly rxdb = inject(RxDB);
-  private readonly searchableDb = this.rxdb as RxDB & SearchSourceLike;
+  private readonly rx = inject(AiaoRx);
+  private readonly searchableDb = this.rx as AiaoRx & SearchSourceLike;
   private readonly records = inject(SearchRecordsService);
   private readonly seedService = inject(SearchSeedService);
   private readonly i18n = useI18n();

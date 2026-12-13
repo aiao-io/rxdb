@@ -16,7 +16,7 @@ import {
   menuIntegrationSuite,
   querySqlSuite,
   relationIntegrationSuite,
-  rxdbAdapterSuite,
+  rxAdapterSuite,
   sqliteClientBatchTimeoutSuite,
   sqliteClientSuite,
   sqliteRepositorySuite,
@@ -33,7 +33,7 @@ import { waSqliteFactory } from './wa-sqlite-factory.js';
 // 核心功能套件。
 bigintBinaryClientSuite(waSqliteFactory);
 bigintBinaryEntitySuite(waSqliteFactory);
-rxdbAdapterSuite(waSqliteFactory);
+rxAdapterSuite(waSqliteFactory);
 sqliteRepositorySuite(waSqliteFactory);
 systemSchemaMigrationSuite(waSqliteFactory);
 sqliteClientSuite(waSqliteFactory);

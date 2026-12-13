@@ -25,14 +25,14 @@
  *    读「当前选中的 tab」必须锚定 `.main-tabbed-pane`，不能按 DOM 序取第一个 —— 抽屉打开时它
  *    排在主条**之前**（Electron 44 首启会自动打开「新变化 / What's New」抽屉），选中项就恒读成
  *    抽屉里那个，按多少次「下一个面板」都不变。见 `MAIN_TABS`。
- * 3. **不能靠在 tab 条 DOM 里找 RxDB 再点它**：`devtools.html` 帧已加载 ≠ `panels.create` 已登记，
- *    本地 1500 宽的窗口（宽到足以显示 11 个 tab）拍到的 `tabsBeforeActivation` 里照样没有 RxDB。
- *    所以选中面板走 DevTools 自己的「下一个面板」快捷键循环，并逐次轮询直到选中 RxDB
- *    （见 `selectRxdbTab()`）；`activatePanel()` 还会先等注册最多 20 秒，把「没登记」与
+ * 3. **不能靠在 tab 条 DOM 里找 AiaoRx 再点它**：`devtools.html` 帧已加载 ≠ `panels.create` 已登记，
+ *    本地 1500 宽的窗口（宽到足以显示 11 个 tab）拍到的 `tabsBeforeActivation` 里照样没有 AiaoRx。
+ *    所以选中面板走 DevTools 自己的「下一个面板」快捷键循环，并逐次轮询直到选中 AiaoRx
+ *    （见 `selectAiaoRxTab()`）；`activatePanel()` 还会先等注册最多 20 秒，把「没登记」与
  *    「登记了但没选中」分成两个可区分的事实。
  *    **溢出折叠不是失效来源，别再往这个方向查**：`main.next-tab` 走的是 `TabbedPane.selectNextTab()`，
  *    它遍历完整的 `this.tabs` 数组，被折进「更多标签页」的 tab 照样轮得到。CI 上循环两圈
- *    （Elements→…→Recorder→Elements）都没经过 RxDB，只能说明它根本不在数组里。
+ *    （Elements→…→Recorder→Elements）都没经过 AiaoRx，只能说明它根本不在数组里。
  * 4. **面板页惰性实例化**：`chrome.devtools.panels.create` 只登记 tab，`panel.html` 要等 tab
  *    被选中才加载 —— 所以「注册成功」和「面板真的跑起来」是两件事，本探针两件都验。
  * 5. **`window-all-closed` 默认退出应用**：AC#4c 销毁窗口后主进程会先于记录结果退出，
@@ -49,7 +49,7 @@
  *    两个 Electron 进程共用同一份 userData（不传第三个参数时就是默认的
  *    `~/Library/Application Support/Electron`）时，后启动的那个打不开注册表，
  *    `background.service_worker` **静默不注册** —— 而其余一切照常：`loadExtension` 返回
- *    有效扩展、`devtools_page` 跑完、`panels.create` 生效、RxDB tab 正常选中、`panel.html`
+ *    有效扩展、`devtools_page` 跑完、`panels.create` 生效、AiaoRx tab 正常选中、`panel.html`
  *    挂载完成。唯一的表征是 `AC1` 的 `serviceWorkers: []` 与随后整条中继全空
  *    （`inspectedPage.seen: []`），看上去像「Electron 不支持 MV3 背景页」，
  *    实际上只是**另一个 Electron 进程还活着**。
@@ -112,7 +112,7 @@ const record = (step, ok, detail) => findings.push({ step, ok, detail });
 /**
  * inspected page 的最小 connector。
  *
- * 不引真实 RxDB：`HANDSHAKE` 的 `payload` 允许为 `null`，握手往返本身与数据库无关，
+ * 不引真实 AiaoRx：`HANDSHAKE` 的 `payload` 允许为 `null`，握手往返本身与数据库无关，
  * 而阶段 A 要证的是**传输链路**通不通，不是数据对不对。
  */
 const FIXTURE_HTML = `<!doctype html><meta charset="utf-8"><title>us904 fixture</title>
@@ -203,7 +203,7 @@ const finish = code => {
  * Elements 侧边栏条。早先「按 DOM 序取第一个 `.selected`」的前提是主条最靠前 —— 但抽屉一旦打开，
  * 抽屉条在 DOM 里排在主条**之前**，选中项就恒读成抽屉里那个（本机 Electron 44 首启自动打开
  * 「新变化 / What's New」抽屉，于是 24 次按键读到的全是「新变化」）。这类误读的表征极具迷惑性：
- * AC2 报「一次都没选中 RxDB」，而同一次运行里 `panel.html` 帧已加载、四段中继也已跑通。
+ * AC2 报「一次都没选中 AiaoRx」，而同一次运行里 `panel.html` 帧已加载、四段中继也已跑通。
  *
  * 每个 tab 元素带稳定 id：内建面板形如 `tab-elements`，扩展面板形如
  * `tab-chrome-extension://<扩展 id><面板标题>`。判定扩展面板一律用 id 而不是标题 ——
@@ -232,7 +232,7 @@ const MAIN_TABS = `(() => {
 })()`;
 
 /** 扩展面板的 tab？看 id 前缀而非标题，避开 locale。 */
-const isRxdbTab = tab => tab.id.startsWith('tab-chrome-extension://') && /rx/i.test(tab.id);
+const isAiaoRxTab = tab => tab.id.startsWith('tab-chrome-extension://') && /rx/i.test(tab.id);
 
 const readMainTabs = async devTools => JSON.parse(await devTools.executeJavaScript(MAIN_TABS));
 
@@ -242,7 +242,7 @@ const readMainTabs = async devTools => JSON.parse(await devTools.executeJavaScri
  * @remarks
  * 面板没登记时，这条把三种成因分开：脚本没跑完（`readyState` 停在 loading）、
  * `chrome.devtools` 没注入（API 表面问题）、帧还在树里但渲染进程已经没了（executeJavaScript 抛）。
- * 没有它，CI 上的红只剩「一次都没选中 RxDB」这一句，谁也说不出下一步该查什么。
+ * 没有它，CI 上的红只剩「一次都没选中 AiaoRx」这一句，谁也说不出下一步该查什么。
  */
 const DEVTOOLS_PAGE_STATE = `JSON.stringify({
   readyState: document.readyState,
@@ -265,28 +265,28 @@ const readDevtoolsPage = async frame => {
 const NEXT_PANEL_MODIFIER = process.platform === 'darwin' ? 'meta' : 'control';
 
 /**
- * 循环切换面板，直到选中的 tab 是 RxDB —— 面板页只有被选中才实例化。
+ * 循环切换面板，直到选中的 tab 是 AiaoRx —— 面板页只有被选中才实例化。
  *
  * @remarks
- * 走 `sendInputEvent` 而不是在 tab 条里合成指针事件，理由见文件头坑 2：RxDB 可能还没登记，
+ * 走 `sendInputEvent` 而不是在 tab 条里合成指针事件，理由见文件头坑 2：AiaoRx 可能还没登记，
  * 也可能已被折进溢出菜单，两种情况下 DOM 里都找不到它。「下一个面板」遍历的是 `TabbedPane`
  * 的完整 tab 数组而非可见子集，所以折进溢出菜单的 tab 照样能选中（选中后会被挪回可见区）；
  * 循环本身又是轮询，登记晚一点也等得到。
  *
  * `sendInputEvent` 发的是经浏览器进程分发的真实输入事件，与用户按键无法区分；
- * 收敛条件仍是「选中的 tab 标题是 RxDB」，一次都没选中就返回 `selected: null` 让门禁红。
+ * 收敛条件仍是「选中的 tab 标题是 AiaoRx」，一次都没选中就返回 `selected: null` 让门禁红。
  *
  * @param devTools - DevTools 的 webContents
  * @returns 选中的 tab 标题、按了几次、途经哪些面板
  */
-const selectRxdbTab = async devTools => {
+const selectAiaoRxTab = async devTools => {
   devTools.focus();
   const visited = [];
-  // 上限取面板数的两倍有余：跑满即说明转了一整圈也没有 RxDB。
+  // 上限取面板数的两倍有余：跑满即说明转了一整圈也没有 AiaoRx。
   for (let presses = 0; presses <= 24; presses++) {
     const { tabs } = await readMainTabs(devTools);
     const selected = tabs.find(tab => tab.selected) ?? null;
-    if (selected && isRxdbTab(selected))
+    if (selected && isAiaoRxTab(selected))
       return { selected: selected.title, presses, visited, tabIds: tabs.map(tab => tab.id) };
     if (selected) visited.push(selected.title);
     devTools.sendInputEvent({ type: 'keyDown', keyCode: ']', modifiers: [NEXT_PANEL_MODIFIER] });
@@ -369,7 +369,7 @@ const openDevTools = async win => {
 };
 
 /**
- * 选中 RxDB tab 并等真实 `panel.html`（Angular 面板）挂载完成。
+ * 选中 AiaoRx tab 并等真实 `panel.html`（Angular 面板）挂载完成。
  *
  * @remarks
  * 先等登记再按键：`devtools.html` 帧进入帧树 ≠ 它的脚本已经执行完 `panels.create`，
@@ -377,8 +377,8 @@ const openDevTools = async win => {
  * 收进下拉菜单、从 DOM 里消失，那种情况只有按键循环能覆盖，所以超时后照常往下走。
  */
 const activatePanel = async devTools => {
-  const registered = !!(await waitFor(async () => (await readMainTabs(devTools)).tabs.some(isRxdbTab), 20000));
-  const selection = await selectRxdbTab(devTools);
+  const registered = !!(await waitFor(async () => (await readMainTabs(devTools)).tabs.some(isAiaoRxTab), 20000));
+  const selection = await selectAiaoRxTab(devTools);
   const frame = await waitFor(() => findFrame(devTools, '/panel.html'), 30000);
   // 面板是 Angular 应用，帧出现 ≠ bootstrap 完成；给它一段固定时间跑起来。
   if (frame) await sleep(2500);
@@ -475,13 +475,13 @@ app.whenReady().then(async () => {
     }
 
     // ---------- AC#2：真实面板宿主 + 真实往返 ----------
-    // 两个时刻都拍一次 tab 条：RxDB 可能还没登记，也可能已被折进溢出下拉、暂时不在 DOM 里，
-    // 两种情况「before」里都没有它，选中后才回到可见区。判定用「选中的 tab 是不是 RxDB」，
-    // 不用「tab 条里有没有 RxDB」—— 后者量的是窗口宽度与登记时机，不是被测能力。
+    // 两个时刻都拍一次 tab 条：AiaoRx 可能还没登记，也可能已被折进溢出下拉、暂时不在 DOM 里，
+    // 两种情况「before」里都没有它，选中后才回到可见区。判定用「选中的 tab 是不是 AiaoRx」，
+    // 不用「tab 条里有没有 AiaoRx」—— 后者量的是窗口宽度与登记时机，不是被测能力。
     const tabsBeforeActivation = (await readMainTabs(devTools)).tabs.map(tab => tab.title);
     const activation = await activatePanel(devTools);
     const tabList = await readMainTabs(devTools);
-    const rxdbTabSelected = !!activation.selection.selected;
+    const rxTabSelected = !!activation.selection.selected;
     // 面板缺席时才有价值，但只能在这里采（后面 DevTools 会被关掉重开）：
     // 分开「扩展页没跑起来」与「跑起来了但 panels.create 没生效」两种成因。
     const devtoolsPageState = await readDevtoolsPage(findFrame(devTools, '/devtools.html'));
@@ -508,12 +508,12 @@ app.whenReady().then(async () => {
       first.page.seen.includes('HANDSHAKE') &&
       first.page.seen.includes('port:HANDSHAKE_ACK') &&
       !!first.panel.connected;
-    record('AC2', rxdbTabSelected && !!activation.frame && roundTrip, {
+    record('AC2', rxTabSelected && !!activation.frame && roundTrip, {
       devtoolsMode: 'bottom',
       tabs: tabList.tabs.map(tab => tab.title),
       tabIds: tabList.tabs.map(tab => tab.id),
       tabsBeforeActivation,
-      rxdbTabSelected,
+      rxTabSelected,
       panelRegisteredBeforeSelection: activation.registered,
       tabSelection: activation.selection,
       panelHtmlFrameLoaded: !!activation.frame,

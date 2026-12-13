@@ -1,4 +1,4 @@
-import { WorktreeTableSet, parseRxDBChangeKey, type SwitchVersionActions, type TransactionExecutor } from '@aiao/rx';
+import { WorktreeTableSet, parseAiaoRxChangeKey, type SwitchVersionActions, type TransactionExecutor } from '@aiao/rx';
 import { expect, it } from 'vitest';
 import { preview_merge } from '../branch-compare.js';
 import { merge_branch } from '../merge-branch.js';
@@ -55,9 +55,9 @@ it('normal 预览应列出源幽灵操作实际删除的目标记录', async () 
         tableSet: WorktreeTableSet.MAIN,
         getRepository: () => readers.branchRepository,
         mergeChanges: async (actions: SwitchVersionActions) => {
-          for (const key of actions.deletes.keys()) target.delete(String(parseRxDBChangeKey(key)[2]));
+          for (const key of actions.deletes.keys()) target.delete(String(parseAiaoRxChangeKey(key)[2]));
           for (const [key, value] of actions.inserts)
-            target.set(String(parseRxDBChangeKey(key)[2]), { ...value.patch });
+            target.set(String(parseAiaoRxChangeKey(key)[2]), { ...value.patch });
         }
       } as unknown as TransactionExecutor;
       return fun(executor);
@@ -102,9 +102,9 @@ it('压缩合并：分叉前就有的行在源分支删掉、同 id 重建、再
         getRepository: () => readers.branchRepository,
         mergeChanges: async (actions: SwitchVersionActions) => {
           writes.push(actions);
-          for (const key of actions.deletes.keys()) target.delete(String(parseRxDBChangeKey(key)[2]));
+          for (const key of actions.deletes.keys()) target.delete(String(parseAiaoRxChangeKey(key)[2]));
           for (const [key, value] of actions.inserts)
-            target.set(String(parseRxDBChangeKey(key)[2]), { ...value.patch });
+            target.set(String(parseAiaoRxChangeKey(key)[2]), { ...value.patch });
         }
       } as unknown as TransactionExecutor)
   };

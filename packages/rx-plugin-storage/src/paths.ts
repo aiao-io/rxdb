@@ -5,7 +5,7 @@
  * 这些函数是纯函数，且同时被服务层与各个 {@link StorageFilesystem} 后端使用。
  * 单独成模块是为了让模块图保持无环：后端实现需要校验路径，但不该反向依赖服务实现。
  *
- * 为兼容既有导入路径，{@link RxdbFileStorage} 所在模块会原样再导出这里的公开函数。
+ * 为兼容既有导入路径，{@link AiaoRxFileStorage} 所在模块会原样再导出这里的公开函数。
  *
  * @module rx-plugin-storage/paths
  */

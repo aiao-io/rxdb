@@ -50,7 +50,7 @@ test.describe('Supabase local-first app', () => {
    *
    * 必须写明这条的可断言余地有多小：`home.page.html` 的全部内容就是一个字 `home`，
    * 页面上没有别的稳定文案可用。所以这里补的是**另外两件同样重要、且真的能断的事**：
-   * 路由确实停在 /home（没被 `**` 兜底重定向走），以及 RxDB 连接没把整页顶掉。
+   * 路由确实停在 /home（没被 `**` 兜底重定向走），以及 AiaoRx 连接没把整页顶掉。
    */
   test('renders the home route', async ({ page }) => {
     await page.goto('/home');
@@ -123,14 +123,14 @@ test.describe('Supabase local-first app', () => {
     const title = uniqueTitle('wa-sqlite-persistence');
 
     await page.goto('/todo');
-    await expect(page.locator('html')).toHaveAttribute('data-rxdb-local-adapter', 'wa-sqlite');
+    await expect(page.locator('html')).toHaveAttribute('data-rx-local-adapter', 'wa-sqlite');
 
     await page.getByRole('textbox', { name: '添加新任务' }).fill(title);
     await page.getByRole('button', { name: '添加', exact: true }).click();
     await expect(page.getByTestId('todo-item').filter({ hasText: title })).toBeVisible();
 
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-rxdb-local-adapter', 'wa-sqlite');
+    await expect(page.locator('html')).toHaveAttribute('data-rx-local-adapter', 'wa-sqlite');
     await expect(page.getByTestId('todo-item').filter({ hasText: title })).toBeVisible();
   });
 });

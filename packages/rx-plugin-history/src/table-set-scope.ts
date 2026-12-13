@@ -8,8 +8,8 @@
  */
 
 import {
-  parseRxDBChangeKey,
-  type RxDB,
+  parseAiaoRxChangeKey,
+  type AiaoRx,
   type SwitchVersionActions,
   type SwitchVersionChange,
   type WorktreeTableSet
@@ -25,16 +25,16 @@ export type ChangeInTableSet = (namespace: string, entity: string) => boolean;
 /**
  * 「这套表管哪些实体」的判定函数。
  *
- * @param rxdb - 实例，按命名空间与实体名查元数据
+ * @param rx - 实例，按命名空间与实体名查元数据
  * @param tableSet - 表集
  * @returns 主表集恒为真；影子表集只对自己的成员为真，查不到元数据的实体为假
  *
  * @internal
  */
-export const table_set_scope = (rxdb: RxDB, tableSet: WorktreeTableSet): ChangeInTableSet => {
+export const table_set_scope = (rx: AiaoRx, tableSet: WorktreeTableSet): ChangeInTableSet => {
   if (tableSet.isMain) return () => true;
   return (namespace, entity) => {
-    const metadata = rxdb.schemaManager.getEntityMetadata(entity, namespace);
+    const metadata = rx.schemaManager.getEntityMetadata(entity, namespace);
     return metadata !== undefined && tableSet.has(metadata);
   };
 };
@@ -42,7 +42,7 @@ export const table_set_scope = (rxdb: RxDB, tableSet: WorktreeTableSet): ChangeI
 /**
  * 增量只留这套表管的实体，判定见 {@link table_set_scope}。
  *
- * @param rxdb - 实例
+ * @param rx - 实例
  * @param actions - 切分支或播种的增量
  * @param tableSet - 要落进去的那套表
  * @returns 主表集原样返回；影子表集只含成员实体
@@ -50,16 +50,16 @@ export const table_set_scope = (rxdb: RxDB, tableSet: WorktreeTableSet): ChangeI
  * @internal
  */
 export const keep_table_set_actions = (
-  rxdb: RxDB,
+  rx: AiaoRx,
   actions: SwitchVersionActions,
   tableSet: WorktreeTableSet
 ): SwitchVersionActions => {
   if (tableSet.isMain) return actions;
-  const inScope = table_set_scope(rxdb, tableSet);
+  const inScope = table_set_scope(rx, tableSet);
   const keep = (changes: Map<string, SwitchVersionChange>): Map<string, SwitchVersionChange> =>
     new Map(
       [...changes].filter(([key]) => {
-        const [namespace, entity] = parseRxDBChangeKey(key);
+        const [namespace, entity] = parseAiaoRxChangeKey(key);
         return inScope(namespace, entity);
       })
     );

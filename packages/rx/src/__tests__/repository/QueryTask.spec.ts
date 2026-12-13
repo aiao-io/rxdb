@@ -10,11 +10,11 @@
 
 import { of, Subject, throwError, type Observable, type Observer } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import type { AiaoRx } from '../../AiaoRx.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { QueryTask, QueryTaskOptions } from '../../repository/QueryTask.js';
 import { METADATA } from '../../rx.private.js';
-import type { RxDB } from '../../RxDB.js';
 
 class TestEntity {
   static entityName = 'TestEntity';
@@ -66,7 +66,7 @@ const createTask = (
     cacheKey,
     entityType: TestEntityType,
     relationEntityTypes: overrides.relationEntityTypes,
-    rxdb: {} as RxDB,
+    rx: {} as AiaoRx,
     depEntityTypeMap,
     serialize: (v: unknown) => v,
     onClean,
@@ -188,11 +188,11 @@ describe('QueryTask', () => {
       runner,
       getFingerprint,
       entityType: TestEntity,
-      rxdb: {
+      rx: {
         schemaManager: {
           getEntityType: () => TestEntity
         }
-      } as unknown as RxDB,
+      } as unknown as AiaoRx,
       depEntityTypeMap: new Map(),
       serialize: data => (data as { patch: TestEntity }).patch,
       onClean: vi.fn()
@@ -230,7 +230,7 @@ describe('QueryTask - 运行器失败', () => {
       },
       cacheKey: 'failing',
       entityType: TestEntityType,
-      rxdb: {} as RxDB,
+      rx: {} as AiaoRx,
       depEntityTypeMap: new Map(),
       serialize: (v: unknown) => v,
       onClean,

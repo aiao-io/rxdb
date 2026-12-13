@@ -1,17 +1,17 @@
 /**
- * @fileoverview RxDBAdapterSupabase.utils 单元测试
+ * @fileoverview AiaoRxAdapterSupabase.utils 单元测试
  *
  * 测试 group_by_type / build_upsert_params / build_delete_params。
  * 纯单元测试，不依赖 Supabase 连接。
  */
 
-import { RxDB, SyncType, type EntityType, type IRxDBAdapter } from '@aiao/rx';
+import { AiaoRx, SyncType, type EntityType, type IAiaoRxAdapter } from '@aiao/rx';
 import { Todo, TypeDemo } from '@aiao/rx-test/entities';
 import { Category, ENTITIES, User } from '@aiao/rx-test/shop';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { build_delete_params, build_upsert_params, group_by_type } from '../RxDBAdapterSupabase.utils.js';
+import { build_delete_params, build_upsert_params, group_by_type } from '../AiaoRxAdapterSupabase.utils.js';
 
-function makeMockSqliteAdapter(): IRxDBAdapter {
+function makeMockSqliteAdapter(): IAiaoRxAdapter {
   const noop = () => undefined;
   const asyncNoop = async () => undefined;
   return {
@@ -26,22 +26,22 @@ function makeMockSqliteAdapter(): IRxDBAdapter {
       update: asyncNoop,
       remove: asyncNoop
     })
-  } as unknown as IRxDBAdapter;
+  } as unknown as IAiaoRxAdapter;
 }
 
 function groupEntities<T extends EntityType>(entities: InstanceType<T>[]): Map<T, Set<InstanceType<T>>> {
   return group_by_type<T>(entities) as unknown as Map<T, Set<InstanceType<T>>>;
 }
 
-describe('RxDBAdapterSupabase.utils', () => {
+describe('AiaoRxAdapterSupabase.utils', () => {
   beforeAll(() => {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: 'utils-unit-test',
       entities: [Todo, TypeDemo, ...ENTITIES],
       sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
     });
-    rxdb.adapter('sqlite', () => makeMockSqliteAdapter());
-    rxdb.init();
+    rx.adapter('sqlite', () => makeMockSqliteAdapter());
+    rx.init();
   });
   // ============================================
   // group_by_type

@@ -7,7 +7,7 @@ const repositoryRoot = resolve(applicationRoot, '..');
 const outputDefault = resolve(applicationRoot, 'tmp/production-supabase-bundle.sql');
 
 /**
- * 生产包只消费已经评审过的 RxDB core 和产品迁移。
+ * 生产包只消费已经评审过的 AiaoRx core 和产品迁移。
  * 001-local-account-checks.sql 是本地开发探针，001-local-storage-standin.sql 是本地 Storage 替身，故意不在清单中。
  */
 export const productionSources = [

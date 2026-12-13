@@ -1,4 +1,4 @@
-import type { RxDB, UUID } from '@aiao/rx';
+import type { AiaoRx, UUID } from '@aiao/rx';
 import {
   Board,
   BOARD_I18N_NAMESPACE,
@@ -135,7 +135,7 @@ const snapshot: TaskDraftSnapshot = {
   labelIds: []
 };
 const result = { id: first.id, collection: 'Task', rank: 1, snippet: '匹配' } as SearchResult;
-const rxdb = { getPlugins: () => [] } as unknown as RxDB;
+const rx = { getPlugins: () => [] } as unknown as AiaoRx;
 
 const keydown = (key: string, init: KeyboardEventInit = {}) =>
   new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -210,7 +210,7 @@ describe('Vue 看板交互边界（看板 v2）', () => {
   const mountView = (
     overrides: Partial<UseBoardReturn> = {},
     props: { onExportBackup?: () => void | Promise<void> } = {},
-    db: RxDB = rxdb
+    db: AiaoRx = rx
   ): void => {
     unmountView();
     installed = {
@@ -236,7 +236,7 @@ describe('Vue 看板交互边界（看板 v2）', () => {
       ...overrides
     };
     bridge.current = installed;
-    wrapper = mount(BoardView, { props: { rxdb: db, ...props }, attachTo: document.body });
+    wrapper = mount(BoardView, { props: { rx: db, ...props }, attachTo: document.body });
     mounted = true;
     vm = wrapper.vm as unknown as BoardViewVm;
   };
@@ -1412,7 +1412,7 @@ describe('Vue 看板交互边界（看板 v2）', () => {
       for (const [plugins, expected] of cases) {
         bridge.calls.length = 0;
         const db = reactive({ getPlugins: (name: string) => (name === 'search' ? plugins : []) });
-        mountView({}, {}, db as unknown as RxDB);
+        mountView({}, {}, db as unknown as AiaoRx);
         const [received, options] = bridge.calls[0] as [object, unknown];
         expect(isProxy(received)).toBe(false);
         expect(options).toEqual(expected);

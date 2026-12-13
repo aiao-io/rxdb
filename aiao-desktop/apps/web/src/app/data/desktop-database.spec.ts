@@ -1,5 +1,5 @@
-import { getEntityMetadata, RxDB } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, getEntityMetadata } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -78,13 +78,13 @@ describe('桌面数据库的写前守卫', () => {
   });
 
   it('不是 createDesktopDatabase 建出来的库没有守卫：报错，而不是悄悄放行', () => {
-    expect(() => schemaGuardOf({} as RxDB)).toThrow('不是 createDesktopDatabase 建的');
+    expect(() => schemaGuardOf({} as AiaoRx)).toThrow('不是 createDesktopDatabase 建的');
   });
 
   it('适配器的每次事务都先过守卫：另一个标签页已升级时拒绝写入，不进入真正的事务', async () => {
     vi.stubEnv('DEV', false);
     const database = createDesktopDatabase('/');
-    const base = vi.spyOn(RxDBAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
+    const base = vi.spyOn(AiaoRxAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
     try {
       const adapter = await database.getAdapter(DESKTOP_ADAPTER);
       schemaGuardOf(database).enable({
@@ -101,7 +101,7 @@ describe('桌面数据库的写前守卫', () => {
   it('守卫放行时原样交给基类的事务，事务日志开关也一并传下去', async () => {
     vi.stubEnv('DEV', false);
     const database = createDesktopDatabase('/');
-    const base = vi.spyOn(RxDBAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
+    const base = vi.spyOn(AiaoRxAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
     try {
       const adapter = await database.getAdapter(DESKTOP_ADAPTER);
       const task = async () => 'x';
@@ -197,7 +197,7 @@ describe('桌面数据库的跨标签页协调', () => {
   });
 
   it('不是 createDesktopDatabase 建出来的库没有跨标签页协调：报错，而不是悄悄放行', () => {
-    expect(() => tabSyncOf({} as RxDB)).toThrow('不是 createDesktopDatabase 建的');
+    expect(() => tabSyncOf({} as AiaoRx)).toThrow('不是 createDesktopDatabase 建的');
   });
 });
 
@@ -210,7 +210,7 @@ describe('桌面数据库的活动代际', () => {
         key === 'aiao-desktop:data-location' ? JSON.stringify({ version: 1, active, previous: null }) : null
     };
     const database = createDesktopDatabase('/', { selectionStorage });
-    const base = vi.spyOn(RxDBAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
+    const base = vi.spyOn(AiaoRxAdapterSqlite.prototype, 'transaction').mockResolvedValue('written' as never);
     vi.stubGlobal('navigator', {
       locks: { request: async (_name: string, _options: LockOptions, task: () => Promise<unknown>) => task() }
     });
@@ -230,6 +230,6 @@ describe('桌面数据库的活动代际', () => {
   });
 
   it('外部库不能绕过活动存储守卫', () => {
-    expect(() => locationGuardOf({} as RxDB)).toThrow('不是 createDesktopDatabase 建的');
+    expect(() => locationGuardOf({} as AiaoRx)).toThrow('不是 createDesktopDatabase 建的');
   });
 });

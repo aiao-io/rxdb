@@ -1,6 +1,6 @@
-import { RxDB, SyncType, type UUID } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, SyncType, type UUID } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BoardDomain } from '../board-domain.js';
@@ -22,7 +22,7 @@ import { BoardWriteNotifier } from '../write-notifier.js';
  * 拖拽几何由核心包换算表驱动；三端 Playwright 真实拖拽在 US-539 阶段 A 验收。
  */
 describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
   let domain: BoardDomain;
   let moves: BoardMoveService;
   let sorts: BoardColumnSortService;
@@ -30,22 +30,22 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
   let events: { kind: string; taskId?: string; columnId?: string }[];
   let ctx: { boardId: UUID | null; restoring: boolean };
 
-  const columnRepo = () => rxdb.entityManager.getRepository(Column);
-  const taskRepo = () => rxdb.entityManager.getRepository(Task);
+  const columnRepo = () => rx.entityManager.getRepository(Column);
+  const taskRepo = () => rx.entityManager.getRepository(Task);
 
   const tasksOf = (columnId: UUID) => readFirst(taskRepo().find({ where: whereEq('columnId', columnId) }));
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `board-move-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.use(rxDBPluginHistory);
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await rxdb.connect('pglite');
+    rx.use(aiaoRxPluginHistory);
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await rx.connect('pglite');
     ctx = { boardId: null, restoring: false };
-    domain = new BoardDomain(rxdb, () => ctx);
+    domain = new BoardDomain(rx, () => ctx);
     notifier = new BoardWriteNotifier();
     events = [];
     notifier.events$.subscribe(event =>
@@ -55,13 +55,13 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
         columnId: 'columnId' in event ? event.columnId : undefined
       })
     );
-    moves = new BoardMoveService(rxdb, () => ctx, notifier);
-    sorts = new BoardColumnSortService(rxdb, () => ctx, notifier);
+    moves = new BoardMoveService(rx, () => ctx, notifier);
+    sorts = new BoardColumnSortService(rx, () => ctx, notifier);
   });
 
   afterEach(async () => {
     notifier.complete();
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   /** 建板 + 三列（C1/C2 各 3 任务、C3 空）。任务 id 按 a1..c 排序。 */
@@ -257,7 +257,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     await moves.moveTask(t1[0], target!);
     expect((await tasksOf(c3.id)).map(task => task.id)).toEqual([t1[0]]);
     expect(resolveMenuMove([{ columnId: c3.id, taskIds: [t1[0]] }], t1[0], c3.id, 0)).toBeNull();
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     expect((await tasksOf(c1.id)).map(task => task.id)).toEqual(t1);
     expect(await tasksOf(c3.id)).toHaveLength(0);
   });
@@ -267,7 +267,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     const target = resolveCardDrop(geometry(NO_COLUMN, c2.id, NO_COLUMN, [], t2), t1[0], 150, 115);
     expect(target).toMatchObject({ prevId: t2[0], nextId: t2[1] });
     // 几何计算后 b1 被删除
-    const deletes = new BoardDeleteService(rxdb, () => ctx);
+    const deletes = new BoardDeleteService(rx, () => ctx);
     await deletes.executeDelete(await deletes.planTaskDelete(t2[0]));
 
     await expect(moves.moveTask(t1[0], target!)).rejects.toBeTruthy();
@@ -284,7 +284,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     await moves.moveTask(t1[0], target!);
     expect((await tasksOf(c2.id)).map(t => t.id)).toContain(t1[0]);
 
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     expect((await tasksOf(c1.id)).map(t => t.id)).toEqual([t1[0], t1[1], t1[2]]);
     expect((await tasksOf(c2.id)).map(t => t.id)).toEqual(t2);
   });
@@ -295,7 +295,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     ctx.boardId = otherBoard.id;
     const foreignColumn = await domain.createColumn({ title: '异板列' });
     ctx.boardId = (
-      await readFirst(rxdb.entityManager.getRepository(Board).find({ where: whereEq('title', '看板') }))
+      await readFirst(rx.entityManager.getRepository(Board).find({ where: whereEq('title', '看板') }))
     )[0].id;
 
     await expect(
@@ -343,7 +343,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
   it('AC#4：按截止日排序——升序、空值在后、同日按标题再按 id；只写 sortOrder', async () => {
     const { c1 } = await seedColumns();
     // 清掉默认任务，建 5 条带截止日（含空值与同日）的任务
-    const deletes = new BoardDeleteService(rxdb, () => ctx);
+    const deletes = new BoardDeleteService(rx, () => ctx);
     for (const task of await tasksOf(c1.id)) {
       await deletes.executeDelete(await deletes.planTaskDelete(task.id));
     }
@@ -371,7 +371,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
 
   it('AC#9：已排好再排零写，且不新增撤销项', async () => {
     const { c1 } = await seedColumns();
-    const deletes = new BoardDeleteService(rxdb, () => ctx);
+    const deletes = new BoardDeleteService(rx, () => ctx);
     for (const task of await tasksOf(c1.id)) {
       await deletes.executeDelete(await deletes.planTaskDelete(task.id));
     }
@@ -388,13 +388,13 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     expect(second.written).toBe(false);
     expect((await tasksOf(c1.id)).map(t => t.id)).toEqual(afterFirst.map(t => t.id));
     // 已排好不新增撤销项：undo 一次只回退第一次排序
-    await rxdb.versionManager.history().undo();
+    await rx.versionManager.history().undo();
     expect((await tasksOf(c1.id)).map(t => t.id)).toEqual(ids);
   });
 
   it('AC#10：按标题排序——中英文、数字与重名按 zh-Hans-CN 数值序，重复执行结果一致', async () => {
     const { c1 } = await seedColumns();
-    const deletes = new BoardDeleteService(rxdb, () => ctx);
+    const deletes = new BoardDeleteService(rx, () => ctx);
     for (const task of await tasksOf(c1.id)) {
       await deletes.executeDelete(await deletes.planTaskDelete(task.id));
     }
@@ -425,7 +425,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
 
   it('AC#11：一次 undo / redo 还原 / 重放整列', async () => {
     const { c1 } = await seedColumns();
-    const deletes = new BoardDeleteService(rxdb, () => ctx);
+    const deletes = new BoardDeleteService(rx, () => ctx);
     for (const task of await tasksOf(c1.id)) {
       await deletes.executeDelete(await deletes.planTaskDelete(task.id));
     }
@@ -438,7 +438,7 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
     expect(sortedKeys).not.toEqual(beforeKeys);
     expect((await tasksOf(c1.id)).map(t => t.id)).toEqual([ids[1], ids[2], ids[0]]);
 
-    const history = rxdb.versionManager.history();
+    const history = rx.versionManager.history();
     await history.undo();
     expect((await tasksOf(c1.id)).map(t => t.id)).toEqual(ids);
     await history.redo();
@@ -446,18 +446,18 @@ describe('BoardMoveService / BoardColumnSortService（US-535）', () => {
   });
 
   it('AC#11b：remote-only 主端在写入前明确拒绝', async () => {
-    const remoteRxdb = new RxDB({
+    const remoteAiaoRx = new AiaoRx({
       dbName: `board-remote-${Math.random().toString(36).slice(2)}`,
       entities: [Board, Column, Task, BoardLabel, TaskLabel],
       sync: { remote: { adapter: 'pglite' }, type: SyncType.None }
     });
-    remoteRxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    await remoteRxdb.connect('pglite');
+    remoteAiaoRx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    await remoteAiaoRx.connect('pglite');
     ctx.boardId = null;
-    const remoteSorts = new BoardColumnSortService(remoteRxdb, () => ctx, notifier);
+    const remoteSorts = new BoardColumnSortService(remoteAiaoRx, () => ctx, notifier);
     await expect(remoteSorts.sortColumn('00000000-0000-4000-8000-0000000000aa', 'title')).rejects.toMatchObject({
       code: 'unsupported_primary'
     });
-    await remoteRxdb.disconnectAll();
+    await remoteAiaoRx.disconnectAll();
   });
 });

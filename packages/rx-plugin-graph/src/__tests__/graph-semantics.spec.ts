@@ -1,11 +1,11 @@
-import type { RxDBEntityId } from '@aiao/rx';
-import { encodeRxDBChangeEntityId, getEntityMetadata, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import type { AiaoRxEntityId } from '@aiao/rx';
+import { AiaoRx, encodeAiaoRxChangeEntityId, getEntityMetadata, PropertyType, SyncType } from '@aiao/rx';
+import type { AiaoRxAdapterSqliteBase } from '@aiao/rx-adapter-sqlite-core';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { generate_entity_find_neighbors_sql } from '../sqlite/query_graph_sql.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
@@ -118,15 +118,15 @@ export class OrderLine extends GraphEntityBase {
 }
 
 describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let buddyRepo: SqliteGraphRepository<typeof Buddy>;
   let routeRepo: SqliteGraphRepository<typeof Route>;
   let stationRepo: SqliteGraphRepository<typeof Station>;
   let orderLineRepo: SqliteGraphRepository<typeof OrderLine>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'graph_semantics_' + Math.random().toString(36).substring(7),
       entities: [Buddy, Route, Station, OrderLine],
       sync: {
@@ -137,10 +137,10 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     buddyRepo = adapter.getRepository(Buddy);
     routeRepo = adapter.getRepository(Route);
@@ -156,7 +156,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('无向图 A-B 查 2 跳不返回起点 A', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await buddyRepo.addEdge(alice, bob);
 
@@ -175,7 +175,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
       const carol = new Buddy({ name: 'Carol' });
-      await rxdb.entityManager.saveMany([alice, bob, carol]);
+      await rx.entityManager.saveMany([alice, bob, carol]);
 
       await buddyRepo.addEdge(alice, bob);
       await buddyRepo.addEdge(bob, carol);
@@ -196,7 +196,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('有向图环 A->B->A 查 2 跳不返回起点 A', async () => {
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
-      await rxdb.entityManager.saveMany([a, b]);
+      await rx.entityManager.saveMany([a, b]);
 
       await routeRepo.addEdge(a, b, 1);
       await routeRepo.addEdge(b, a, 1);
@@ -216,7 +216,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('countNeighbors 同样不计入起点', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await buddyRepo.addEdge(alice, bob);
 
@@ -233,7 +233,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
       const c = new Route({ name: 'C' });
-      await rxdb.entityManager.saveMany([a, b, c]);
+      await rx.entityManager.saveMany([a, b, c]);
 
       await routeRepo.addEdge(a, b, 5);
       await routeRepo.addEdge(a, c, 1);
@@ -255,7 +255,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
       const c = new Route({ name: 'C' });
-      await rxdb.entityManager.saveMany([a, b, c]);
+      await rx.entityManager.saveMany([a, b, c]);
 
       await routeRepo.addEdge(a, b, 5);
       await routeRepo.addEdge(a, c, 1);
@@ -282,7 +282,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new Route({ name: 'A' });
       const heavy = new Route({ name: 'Heavy' });
       const light = new Route({ name: 'Light' });
-      await rxdb.entityManager.saveMany([a, heavy, light]);
+      await rx.entityManager.saveMany([a, heavy, light]);
 
       await routeRepo.addEdge(a, heavy, 9);
       await routeRepo.addEdge(a, light, 1);
@@ -301,7 +301,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('启用 properties 后路径边包含 properties', async () => {
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
-      await rxdb.entityManager.saveMany([a, b]);
+      await rx.entityManager.saveMany([a, b]);
 
       await routeRepo.addEdge(a, b, 3, {
         category: 'rail',
@@ -331,7 +331,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
       const c = new Route({ name: 'C' });
-      await rxdb.entityManager.saveMany([a, b, c]);
+      await rx.entityManager.saveMany([a, b, c]);
 
       await routeRepo.addEdge(a, b, 1, {
         category: 'rail',
@@ -361,7 +361,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
       const c = new Route({ name: 'C' });
-      await rxdb.entityManager.saveMany([a, b, c]);
+      await rx.entityManager.saveMany([a, b, c]);
 
       await routeRepo.addEdge(a, b, 1, {
         category: 'rail',
@@ -431,7 +431,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('findPaths 节点回填使用自定义表名', async () => {
       const s1 = new Station({ name: 'S1' });
       const s2 = new Station({ name: 'S2' });
-      await rxdb.entityManager.saveMany([s1, s2]);
+      await rx.entityManager.saveMany([s1, s2]);
 
       await stationRepo.addEdge(s1, s2);
 
@@ -454,7 +454,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
       const a = new OrderLine({ name: 'A' });
       const b = new OrderLine({ name: 'B' });
       const c = new OrderLine({ name: 'C' });
-      await rxdb.entityManager.saveMany([a, b, c]);
+      await rx.entityManager.saveMany([a, b, c]);
       await orderLineRepo.addEdge(a, b);
       await orderLineRepo.addEdge(b, c);
       return [a, b, c];
@@ -490,7 +490,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('level 0 的邻居 SQL 交给 SQLite 执行只回起点', async () => {
       const [a] = await seedOrderLines();
       const { sql, params } = generate_entity_find_neighbors_sql(
-        adapter as unknown as RxDBAdapterSqliteBase,
+        adapter as unknown as AiaoRxAdapterSqliteBase,
         getEntityMetadata(OrderLine),
         { entityId: a.id, level: 0 }
       );
@@ -504,7 +504,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
   describe('自环边', () => {
     it('无向图自环只写入一条边，且起点不作为自己的邻居返回', async () => {
       const alice = new Buddy({ name: 'Alice' });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       await buddyRepo.addEdge(alice, alice);
 
@@ -533,7 +533,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('fromId === toId 时不返回 0 长度的退化路径', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await buddyRepo.addEdge(alice, bob);
 
       const paths = await buddyRepo.findPaths({ fromId: alice.id, toId: alice.id, maxDepth: 3 });
@@ -545,7 +545,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('fromId === toId 时仍返回真实环路', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await buddyRepo.addEdge(alice, bob);
 
       const paths = await buddyRepo.findPaths({ fromId: alice.id, toId: alice.id, maxDepth: 3 });
@@ -560,7 +560,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('反向写入失败时回滚正向边', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await adapter.query(
         `CREATE TRIGGER "fail_reverse_edge_insert"
          BEFORE INSERT ON "public$Buddy_edges"
@@ -583,7 +583,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('反向删除失败时回滚正向删除', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await buddyRepo.addEdge(alice, bob);
       await adapter.query(
         `CREATE TRIGGER "fail_reverse_edge_delete"
@@ -609,7 +609,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('重复 addEdge 更新权重时边行 id/createdAt 不变，变更日志记为 INSERT+UPDATE 而非重复 INSERT', async () => {
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
-      await rxdb.entityManager.saveMany([a, b]);
+      await rx.entityManager.saveMany([a, b]);
 
       await routeRepo.addEdge(a, b, 1);
 
@@ -634,7 +634,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
 
       const changes = await adapter.query(
         `SELECT type FROM "rxdb$rxdb_change" WHERE entity = 'Route_edges' AND entityId = ? ORDER BY rowid ASC`,
-        [encodeRxDBChangeEntityId(beforeId as RxDBEntityId)]
+        [encodeAiaoRxChangeEntityId(beforeId as AiaoRxEntityId)]
       );
       expect(changes.results[0].rows.map(r => r[0])).toEqual(['INSERT', 'UPDATE']);
     });
@@ -644,7 +644,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('无权无属性图上使用 edgeWhere.weight 应抛出可读错误而非底层 SQL 报错', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await buddyRepo.addEdge(alice, bob);
 
       await expect(
@@ -676,7 +676,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('无属性图上使用 edgeWhere.properties 应抛出可读错误而非底层 SQL 报错', async () => {
       const alice = new Buddy({ name: 'Alice' });
       const bob = new Buddy({ name: 'Bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
       await buddyRepo.addEdge(alice, bob);
 
       await expect(
@@ -691,7 +691,7 @@ describe('图语义锁定（起点排除 / 去重 / 边属性 / 表名）', () =
     it('有权有属性图上正常使用 edgeWhere.weight/properties 不受影响', async () => {
       const a = new Route({ name: 'A' });
       const b = new Route({ name: 'B' });
-      await rxdb.entityManager.saveMany([a, b]);
+      await rx.entityManager.saveMany([a, b]);
       await routeRepo.addEdge(a, b, 5, { category: 'rail', active: true, since: new Date('2024-01-01T00:00:00.000Z') });
 
       const neighbors = await routeRepo.findNeighbors({

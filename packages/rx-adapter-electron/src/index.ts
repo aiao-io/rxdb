@@ -13,15 +13,18 @@
  * @module @aiao/rx-adapter-electron
  */
 
+export { AiaoRxAdapterElectron } from './AiaoRxAdapterElectron.js';
 export { ADAPTER_NAME as ELECTRON_ADAPTER_NAME } from './electron-adapter.interface.js';
-export { RxDBAdapterElectron } from './RxDBAdapterElectron.js';
 
 export {
   DEFAULT_DATABASE_SUFFIX as DESKTOP_DEFAULT_DATABASE_SUFFIX,
   type DesktopOptions
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
-export { RxDBAdapterDesktopError, type RxDBAdapterDesktopErrorCode } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+export {
+  AiaoRxAdapterDesktopError,
+  type AiaoRxAdapterDesktopErrorCode
+} from '@aiao/rx-adapter-sqlite-core/desktop-host';
 
 export {
   DESKTOP_HOST_TRANSPORT_KEY,

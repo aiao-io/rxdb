@@ -1,4 +1,4 @@
-import { RxDB, type RuleGroup } from '@aiao/rx';
+import { AiaoRx, type RuleGroup } from '@aiao/rx';
 import { injectEntityDialog, injectEntityList } from '@aiao/rx-model-angular/headless';
 import {
   ChangeDetectionStrategy,
@@ -70,7 +70,7 @@ import { QueryPanelComponent } from './query-panel.component';
   `
 })
 export default class HeadlessPage {
-  readonly #source = createArticleSource(inject(RxDB));
+  readonly #source = createArticleSource(inject(AiaoRx));
   /** 查询 / 排序 / 分页任一变化就重新取数。快照里的 sorts 每次发布都是新数组，所以用序列化后的请求键做依赖。 */
   readonly #requestKey = computed(() => {
     const { query, sorts, page, pageSize } = this.list.snapshot();

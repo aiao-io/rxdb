@@ -1,23 +1,23 @@
 import {
-  encodeRxDBChangeEntityId,
+  AiaoRx,
+  encodeAiaoRxChangeEntityId,
   getEntityMetadata,
-  RxDB,
   SyncType,
   WorktreeTableSet,
   type RuleGroup
 } from '@aiao/rx';
-import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRxAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { ENTITIES, User, type UserStaticTypes } from '@aiao/rx-test/shop';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';
+import { AiaoRxAdapterSupabase } from '../AiaoRxAdapterSupabase.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: `rq-${crypto.randomUUID().slice(0, 16)}`,
   entities: ENTITIES,
   context: { userId: `review-${crypto.randomUUID()}` },
@@ -29,20 +29,20 @@ const database = new RxDB({
     }
   ]
 });
-database.use(rxDBPluginHistory);
-database.use(rxDBPluginSync);
-database.use(rxDBPluginQueryCache);
+database.use(aiaoRxPluginHistory);
+database.use(aiaoRxPluginSync);
+database.use(aiaoRxPluginQueryCache);
 database.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'MemoryAsyncVFS',
       async: true,
       worker: false,
       wasmPath: asyncWasmPath
     })
 );
-const adapter = new RxDBAdapterSupabase(database, {
+const adapter = new AiaoRxAdapterSupabase(database, {
   client: createAuthenticatedTestClient(),
   rlsCheck: false
 });
@@ -59,10 +59,10 @@ const idFilter: UserStaticTypes['findOptions']['where'] = {
   rules: [{ field: 'id', operator: 'in', value: users.map(user => user.id) }]
 };
 
-let localAdapter: RxDBAdapterWaSqlite;
+let localAdapter: AiaoRxAdapterWaSqlite;
 
 beforeAll(async () => {
-  localAdapter = (await database.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
+  localAdapter = (await database.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
   expect(await adapter.saveMany(users)).toHaveLength(users.length);
 });
 
@@ -93,7 +93,7 @@ afterAll(async () => {
     .eq('entity', 'User')
     .in(
       'entityId',
-      users.flatMap(user => [user.id, encodeRxDBChangeEntityId(user.id)])
+      users.flatMap(user => [user.id, encodeAiaoRxChangeEntityId(user.id)])
     );
   expect(changes.error).toBeNull();
   await database.destroy();

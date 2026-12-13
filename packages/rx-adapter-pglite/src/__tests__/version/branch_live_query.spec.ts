@@ -1,8 +1,8 @@
-import { Entity, EntityBase, PropertyType, RxDB, RxDBBranch, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { AiaoRx, AiaoRxBranch, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';
 
 /**
@@ -24,44 +24,44 @@ class UnloggedNote extends EntityBase {
 }
 
 describe('分支表的活查询跟得上建分支、删分支（US-222）', () => {
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       entities: [Todo, UnloggedNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    await rx.connect('pglite');
   });
 
   afterEach(async () => {
-    if (rxdb) await rxdb.disconnectAll();
+    if (rx) await rx.disconnectAll();
   });
 
   it('建分支、删分支、合并时删源分支之后，订阅分支表的活查询发出的行与库里一致', async () => {
     const all = { where: { combinator: 'and' as const, rules: [] } };
     let latest: string[] = [];
-    const subscription = rxdb.entityManager
-      .getRepository(RxDBBranch)
+    const subscription = rx.entityManager
+      .getRepository(AiaoRxBranch)
       .findAll(all)
       .subscribe(rows => (latest = rows.map(row => row.id).sort()));
     try {
       await expect.poll(() => latest).toEqual(['main']);
-      await rxdb.versionManager.createBranch('feature');
+      await rx.versionManager.createBranch('feature');
       await expect.poll(() => latest).toEqual(['feature', 'main']);
-      await rxdb.versionManager.removeBranch('feature');
+      await rx.versionManager.removeBranch('feature');
       await expect.poll(() => latest).toEqual(['main']);
 
-      await rxdb.versionManager.createBranch('merged');
-      await rxdb.versionManager.switchBranch('merged');
+      await rx.versionManager.createBranch('merged');
+      await rx.versionManager.switchBranch('merged');
       const todo = new Todo();
       todo.title = 'from-merged';
       await todo.save();
-      await rxdb.versionManager.switchBranch('main');
-      await rxdb.versionManager.mergeBranch('merged', { deleteSource: true });
+      await rx.versionManager.switchBranch('main');
+      await rx.versionManager.mergeBranch('merged', { deleteSource: true });
       await expect.poll(() => latest).toEqual(['main']);
     } finally {
       subscription.unsubscribe();
@@ -69,8 +69,8 @@ describe('分支表的活查询跟得上建分支、删分支（US-222）', () =
   });
 
   it('切走之后，分支上插入又改过的行不再留在列表活查询里；切回来又出现', async () => {
-    await rxdb.versionManager.createBranch('edited');
-    await rxdb.versionManager.switchBranch('edited');
+    await rx.versionManager.createBranch('edited');
+    await rx.versionManager.switchBranch('edited');
     const todo = new Todo();
     todo.title = 'first';
     await todo.save();
@@ -79,15 +79,15 @@ describe('分支表的活查询跟得上建分支、删分支（US-222）', () =
     todo.title = 'second';
     await todo.save();
     let latest: string[] = [];
-    const subscription = rxdb.entityManager
+    const subscription = rx.entityManager
       .getRepository(Todo)
       .findByCursor({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'id', sort: 'asc' }], limit: 20 })
       .subscribe(rows => (latest = rows.map(row => String(row.title))));
     try {
       await expect.poll(() => latest).toEqual(['second']);
-      await rxdb.versionManager.switchBranch('main');
+      await rx.versionManager.switchBranch('main');
       await expect.poll(() => latest).toEqual([]);
-      await rxdb.versionManager.switchBranch('edited');
+      await rx.versionManager.switchBranch('edited');
       await expect.poll(() => latest).toEqual(['second']);
     } finally {
       subscription.unsubscribe();
@@ -99,13 +99,13 @@ describe('分支表的活查询跟得上建分支、删分支（US-222）', () =
     note.title = 'unlogged';
     await note.save();
     let latest: string[] = [];
-    const subscription = rxdb.entityManager
+    const subscription = rx.entityManager
       .getRepository(UnloggedNote)
       .findAll({ where: { combinator: 'and', rules: [] } })
       .subscribe(rows => (latest = rows.map(row => String(row.title))));
     try {
       await expect.poll(() => latest).toEqual(['unlogged']);
-      if (mode === 'adapter') await (await rxdb.getAdapter('pglite')).removeMany([note]);
+      if (mode === 'adapter') await (await rx.getAdapter('pglite')).removeMany([note]);
       else await note.remove();
       await expect.poll(() => latest).toEqual([]);
     } finally {

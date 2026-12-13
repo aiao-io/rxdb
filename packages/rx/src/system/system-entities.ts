@@ -1,28 +1,28 @@
 import type { EntityType } from '../entity/entity.interface.js';
-import { RxDBGrantState } from '../grants/grant-state.js';
+import { AiaoRxGrantState } from '../grants/grant-state.js';
 import { getEntityMetadata } from '../rx-utils.js';
-import { RxDBBranch } from './branch.js';
-import { RxDBChange } from './change.js';
-import { RxDBMigration } from './migration.js';
-import { RxDBSync } from './sync.js';
+import { AiaoRxBranch } from './branch.js';
+import { AiaoRxChange } from './change.js';
+import { AiaoRxMigration } from './migration.js';
+import { AiaoRxSync } from './sync.js';
 
 /**
  * 核心自带的系统表，每个库都有
  *
  * @remarks
  * **这是一份快照，不随插件增长**——正因如此它才是**注入**那一侧的起点：每个库的系统表
- * = 这五张 + 它自己 `use()` 过的插件所贡献的那些（见 `RxDB.systemEntities`）。拿会增长的
+ * = 这五张 + 它自己 `use()` 过的插件所贡献的那些（见 `AiaoRx.systemEntities`）。拿会增长的
  * {@link SYSTEM_ENTITIES} 去注入，进程里只要有任何一个库装了贡献方，没装的库也会被建出
  * 那些表、吃它们的迁移。
  *
- * 顺序即建表顺序：`RxDBChange` 引用 `RxDBBranch`。`RxDBGrantState`（授权快照，US-029）不引用别的表，排在最后。
+ * 顺序即建表顺序：`AiaoRxChange` 引用 `AiaoRxBranch`。`AiaoRxGrantState`（授权快照，US-029）不引用别的表，排在最后。
  */
 export const CORE_SYSTEM_ENTITIES: readonly EntityType[] = [
-  RxDBBranch,
-  RxDBChange,
-  RxDBMigration,
-  RxDBSync,
-  RxDBGrantState
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxMigration,
+  AiaoRxSync,
+  AiaoRxGrantState
 ];
 
 /**
@@ -31,7 +31,7 @@ export const CORE_SYSTEM_ENTITIES: readonly EntityType[] = [
  * @remarks
  * 可变是为了让插件能在 `connect()` 之前**追加**自己的系统表（{@link registerSystemEntities}）。
  * 视图与背衬是**同一个数组对象**，因此既有消费者（`capture-hook` 的排除集、
- * `RxDBAdapterHttp` 的同步判定）读到的恒是当前登记，不需要各自改成取函数。
+ * `AiaoRxAdapterHttp` 的同步判定）读到的恒是当前登记，不需要各自改成取函数。
  */
 const SYSTEM_ENTITY_REGISTRY: EntityType[] = [...CORE_SYSTEM_ENTITIES];
 
@@ -54,14 +54,14 @@ const SYSTEM_ENTITY_REGISTRY: EntityType[] = [...CORE_SYSTEM_ENTITIES];
  */
 export const SYSTEM_ENTITIES: readonly EntityType[] = SYSTEM_ENTITY_REGISTRY;
 
-/** 算出一个实体类的身份，形如 `rxdb:RxDBBranch`。 */
+/** 算出一个实体类的身份，形如 `rxdb:AiaoRxBranch`。 */
 const identityOf = (EntityClass: EntityType): string => {
   const { namespace, name } = getEntityMetadata(EntityClass);
   return `${namespace}:${name}`;
 };
 
 /**
- * 系统表的身份集合，形如 `rxdb:RxDBBranch`
+ * 系统表的身份集合，形如 `rxdb:AiaoRxBranch`
  *
  * @remarks
  * 按 `namespace:name` 而不是类引用比对：`@aiao/rx` 在混合解析（`src` 与 `dist` 同时在场）
@@ -77,10 +77,10 @@ const SYSTEM_ENTITY_IDENTITIES = new Set<string>(SYSTEM_ENTITY_REGISTRY.map(iden
  * @remarks
  * **系统表身份是「实体类」的属性，不是「某个数据库」的属性**，所以登记簿是模块级、只增不减的。
  * 这正是 {@link isSystemEntity} 得以保持纯函数签名的原因——它有跨包消费者
- * （`RxDBAdapterHttp` 拿它决定同步行为），改成按实例取会波及包外调用点。
+ * （`AiaoRxAdapterHttp` 拿它决定同步行为），改成按实例取会波及包外调用点。
  *
  * 多实例不会互相污染，但那**不是**这个函数保证的：保证来自建表那一侧按实例算
- * （`RxDB.systemEntities` = {@link CORE_SYSTEM_ENTITIES} + 本实例 `use()` 过的贡献）。
+ * （`AiaoRx.systemEntities` = {@link CORE_SYSTEM_ENTITIES} + 本实例 `use()` 过的贡献）。
  * 登记簿只被「这个类是不是系统表」这类判定读，多认几个身份对没装该插件的库没有行为差异——
  * 那些类根本进不了它的 `config.entities`。
  *
@@ -112,7 +112,7 @@ export function getSystemEntityNames(): ReadonlySet<string> {
 }
 
 /**
- * 全部系统表的身份（`namespace:name`，形如 `rxdb:RxDBBranch`）
+ * 全部系统表的身份（`namespace:name`，形如 `rxdb:AiaoRxBranch`）
  *
  * @returns 当前登记簿的身份集合；**每次调用重新求值**
  *
@@ -130,7 +130,7 @@ export function getSystemEntityIdentities(): ReadonlySet<string> {
 }
 
 /**
- * 判断一个实体类是不是 RxDB 注入的系统表
+ * 判断一个实体类是不是 AiaoRx 注入的系统表
  *
  * @param EntityClass - 待判定的实体类
  * @returns 命中 {@link SYSTEM_ENTITIES} 时为 `true`
@@ -143,7 +143,7 @@ export function getSystemEntityIdentities(): ReadonlySet<string> {
  *
  * @example
  * ```ts
- * isSystemEntity(RxDBBranch); // true
+ * isSystemEntity(AiaoRxBranch); // true
  * isSystemEntity(Recipe);     // false
  * ```
  */

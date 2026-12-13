@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rx';
+import { getEntityMetadata, type AiaoRx, type EntityType } from '@aiao/rx';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -70,21 +70,21 @@ async function device(
   return tasks;
 }
 const contextOf = (taskId: string, appId = 'assets'): Context => ({ userId: admin.id, teamId: 'team', appId, taskId });
-const rxdbOf = (tasks: TeamTasks): RxDB => tasks.database!.rxdb;
-const typeOf = (rxdb: RxDB, entity: string) =>
-  rxdb.config.entities.find(type => getEntityMetadata(type).name === entity)!;
-/** 在当前分支上经 RxDB 新建一条记录（与实体列表的保存同一条写路径）。 */
+const rxOf = (tasks: TeamTasks): AiaoRx => tasks.database!.rx;
+const typeOf = (rx: AiaoRx, entity: string) =>
+  rx.config.entities.find(type => getEntityMetadata(type).name === entity)!;
+/** 在当前分支上经 AiaoRx 新建一条记录（与实体列表的保存同一条写路径）。 */
 async function create(tasks: TeamTasks, entity: string, fields: Record<string, unknown>) {
-  const rxdb = rxdbOf(tasks);
-  const instance = rxdb.entityManager.instantiate(typeOf(rxdb, entity), fields as never);
-  await rxdb.entityManager.save(instance);
+  const rx = rxOf(tasks);
+  const instance = rx.entityManager.instantiate(typeOf(rx, entity), fields as never);
+  await rx.entityManager.save(instance);
   return String((instance as unknown as { id: string }).id);
 }
 /** 当前分支上一个实体的全部记录，只取给定字段。 */
 async function rows(tasks: TeamTasks, entity: string, fields: readonly string[]) {
-  const rxdb = rxdbOf(tasks);
+  const rx = rxOf(tasks);
   const found = await firstValueFrom(
-    rxdb.entityManager.getRepository(typeOf(rxdb, entity)).findAll({ where: { combinator: 'and', rules: [] } })
+    rx.entityManager.getRepository(typeOf(rx, entity)).findAll({ where: { combinator: 'and', rules: [] } })
   );
   return found
     .map(row => row as unknown as Record<string, unknown>)
@@ -93,10 +93,10 @@ async function rows(tasks: TeamTasks, entity: string, fields: readonly string[])
 }
 /** 改一条记录的字段并保存。 */
 async function update(tasks: TeamTasks, entity: string, id: string, fields: Record<string, unknown>) {
-  const rxdb = rxdbOf(tasks);
-  const found = await firstValueFrom(rxdb.entityManager.getRepository(typeOf(rxdb, entity)).get(id as never));
+  const rx = rxOf(tasks);
+  const found = await firstValueFrom(rx.entityManager.getRepository(typeOf(rx, entity)).get(id as never));
   Object.assign(found as object, fields);
-  await rxdb.entityManager.save(found);
+  await rx.entityManager.save(found);
 }
 /** 把本机已提交的改动上传到内存服务端（与控制器的同步同一个顺序：取待上传、发上传、确认）。 */
 async function upload(tasks: TeamTasks, context: Context, act: ReturnType<typeof memoryCommand>) {
@@ -2011,7 +2011,7 @@ describe('本机副本自检：拉取时的检测点（ADMIN-US-236 步骤一）
     }
     return { space, download, tasks, branch, heads };
   }
-  /** 注入：库切到主干镜像、经 RxDB 写进去（切换窗口里落到镜像上的保存），再切回原分支。 */
+  /** 注入：库切到主干镜像、经 AiaoRx 写进去（切换窗口里落到镜像上的保存），再切回原分支。 */
   async function writeOnMirror(tasks: TeamTasks, names: readonly string[], back: string) {
     await tasks.database!.switchBranch(sharedBranchId);
     for (const name of names) await create(tasks, 'AssetCategory', { name });
@@ -2163,10 +2163,10 @@ describe('轻修复「搬到新分支」（ADMIN-US-236 步骤二）', { timeout
     const mainRows = await rows(tasks, 'AssetCategory', ['name', 'description']);
     const added = await create(tasks, 'AssetCategory', { name: '误写的新增', description: '新' });
     await update(tasks, 'AssetCategory', office, { description: '误写的说明' });
-    await rxdbOf(tasks).entityManager.remove(
+    await rxOf(tasks).entityManager.remove(
       (await firstValueFrom(
-        rxdbOf(tasks)
-          .entityManager.getRepository(typeOf(rxdbOf(tasks), 'AssetCategory'))
+        rxOf(tasks)
+          .entityManager.getRepository(typeOf(rxOf(tasks), 'AssetCategory'))
           .get(storage as never)
       ))!
     );

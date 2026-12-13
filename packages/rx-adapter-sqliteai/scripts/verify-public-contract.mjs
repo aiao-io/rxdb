@@ -50,8 +50,8 @@ const publicApi = await import('@aiao/rx-adapter-sqliteai');
 for (const exportName of [
   'BATCH_TIMEOUT',
   'ROWID',
-  'RxDBAdapterSqliteError',
-  'RxDBAdapterSqliteai',
+  'AiaoRxAdapterSqliteError',
+  'AiaoRxAdapterSqliteai',
   'SqliteRepository',
   'SqliteaiClient',
   'buildRuleGroup',

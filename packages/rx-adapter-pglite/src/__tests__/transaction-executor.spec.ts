@@ -1,7 +1,7 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { AsyncQueueExecutor } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 /**
  * `PGliteTransactionExecutor` 的真机行为，与 sqlite-wasm 的同名用例逐条对应。
@@ -24,8 +24,8 @@ class PgExecNote extends EntityBase {
   label!: string;
 }
 
-async function verifyQueuedEntitySave(adapter: RxDBAdapterPGlite) {
-  const note = adapter.rxdb.entityManager.instantiate(PgExecNote);
+async function verifyQueuedEntitySave(adapter: AiaoRxAdapterPGlite) {
+  const note = adapter.rx.entityManager.instantiate(PgExecNote);
   note.label = 'before';
   await note.save();
   note.label = 'queued';
@@ -65,26 +65,26 @@ async function verifyQueuedEntitySave(adapter: RxDBAdapterPGlite) {
 }
 
 describe('PGliteTransactionExecutor', () => {
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
 
   const connect = async () => {
-    let adapter: RxDBAdapterPGlite | undefined;
-    const rxdb = new RxDB({
+    let adapter: AiaoRxAdapterPGlite | undefined;
+    const rx = new AiaoRx({
       dbName: `pg-executor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       context: { userId: 'userId' },
       entities: [PgExecNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', async database => {
-      adapter = new RxDBAdapterPGlite(database, { store: 'memory' });
+    rx.adapter('pglite', async database => {
+      adapter = new AiaoRxAdapterPGlite(database, { store: 'memory' });
       return adapter;
     });
-    databases.push(rxdb);
-    await rxdb.connect('pglite');
+    databases.push(rx);
+    await rx.connect('pglite');
     return adapter!;
   };
 
-  const countRows = async (adapter: RxDBAdapterPGlite): Promise<number> => {
+  const countRows = async (adapter: AiaoRxAdapterPGlite): Promise<number> => {
     const result = await adapter.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM "pgexec"."pg_exec_note";'
     );

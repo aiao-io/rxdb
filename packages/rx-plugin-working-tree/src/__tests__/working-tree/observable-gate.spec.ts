@@ -157,7 +157,7 @@ describe('拒绝错误本身要能照着改', () => {
     expect(upsert.message).not.toBe(remove.message);
   });
 
-  it('是 RxDBError 的子类，跨 realm 靠 code 判别', () => {
+  it('是 AiaoRxError 的子类，跨 realm 靠 code 判别', () => {
     const error = rejectionOf(() => gateBulkWrite(gateRequest(), writePrimitiveProbe().run));
 
     expect(error).toBeInstanceOf(Error);

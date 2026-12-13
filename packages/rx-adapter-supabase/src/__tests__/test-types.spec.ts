@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { TypeDemo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { SupabaseRepository } from '../SupabaseRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
 
@@ -27,8 +27,8 @@ import { createAuthenticatedTestClient } from './test-utils.js';
  */
 describe('TypeDemo 实体 Supabase 适配器 - 类型测试', () => {
   let testTypeDemo: TypeDemo;
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterSupabase;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterSupabase;
   let repository: SupabaseRepository<typeof TypeDemo>;
   let tableExists = false;
 
@@ -36,7 +36,7 @@ describe('TypeDemo 实体 Supabase 适配器 - 类型测试', () => {
   const createdIds: string[] = [];
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `test-types-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [TypeDemo],
@@ -48,16 +48,16 @@ describe('TypeDemo 实体 Supabase 适配器 - 类型测试', () => {
       }
     });
 
-    rxdb.adapter(
+    rx.adapter(
       'supabase',
       async db =>
-        new RxDBAdapterSupabase(db, {
+        new AiaoRxAdapterSupabase(db, {
           client: createAuthenticatedTestClient()
         })
     );
 
-    rxdb.init();
-    adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+    rx.init();
+    adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
     await adapter.connect();
     repository = adapter.getRepository(TypeDemo) as unknown as SupabaseRepository<typeof TypeDemo>;
 

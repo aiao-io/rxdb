@@ -1,4 +1,4 @@
-import { type HistoryItem, type HistoryScopeAPI, RxDB, type RxDBChange } from '@aiao/rx';
+import { AiaoRx, type AiaoRxChange, type HistoryItem, type HistoryScopeAPI } from '@aiao/rx';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
@@ -7,7 +7,7 @@ import { OperationHistoryPanel } from './operation-history-panel';
 import { PageWorkbench, type PageWorkbenchRegistration, type WorkbenchAction } from './page-workbench';
 import { RemoteSyncState } from './remote-sync-state';
 
-const change = (id: number, overrides: Partial<RxDBChange> = {}) =>
+const change = (id: number, overrides: Partial<AiaoRxChange> = {}) =>
   ({
     id,
     type: 'UPDATE',
@@ -16,9 +16,9 @@ const change = (id: number, overrides: Partial<RxDBChange> = {}) =>
     inversePatch: { price: 299 },
     rejectedAt: null,
     ...overrides
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
-const item = (fingerprint: string, changes: RxDBChange[], overrides: Partial<HistoryItem> = {}) =>
+const item = (fingerprint: string, changes: AiaoRxChange[], overrides: Partial<HistoryItem> = {}) =>
   ({
     fingerprint,
     changes,
@@ -44,7 +44,7 @@ function render(
     imports: [OperationHistoryPanel],
     providers: [
       {
-        provide: RxDB,
+        provide: AiaoRx,
         useValue: {
           versionManager: {
             pushableHistories$: new BehaviorSubject((options.pendingIds ?? []).map(id => item(`p${id}`, [change(id)])))

@@ -1,9 +1,9 @@
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GraphEntity } from '../@GraphEntity.js';
 import { GraphEntityBase } from '../GraphEntityBase.js';
-import { rxDBPluginGraph } from '../plugin.js';
+import { aiaoRxPluginGraph } from '../plugin.js';
 import { SqliteGraphRepository } from '../sqlite/SqliteGraphRepository.js';
 import { cleanup_db, create_graph_test_adapter } from './test-utils.js';
 
@@ -39,12 +39,12 @@ export class User extends GraphEntityBase {
 }
 
 describe('无权无向图 - 社交好友关系', () => {
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterWaSqlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterWaSqlite;
   let userRepo: SqliteGraphRepository<typeof User>;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: 'undirected_unweighted_' + Math.random().toString(36).substring(7),
       entities: [User],
       sync: {
@@ -55,10 +55,10 @@ describe('无权无向图 - 社交好友关系', () => {
       }
     });
 
-    rxdb.use(rxDBPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
+    rx.use(aiaoRxPluginGraph).adapter('wa-sqlite', create_graph_test_adapter);
 
-    adapter = (await rxdb.connect('wa-sqlite')) as RxDBAdapterWaSqlite;
-    rxdb.init();
+    adapter = (await rx.connect('wa-sqlite')) as AiaoRxAdapterWaSqlite;
+    rx.init();
 
     userRepo = adapter.getRepository(User);
   });
@@ -71,7 +71,7 @@ describe('无权无向图 - 社交好友关系', () => {
     it('添加边后双向都可访问', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       // 无向图：自动创建双向边
       await userRepo.addEdge(alice, bob);
@@ -98,7 +98,7 @@ describe('无权无向图 - 社交好友关系', () => {
     it('direction=both 不重复返回邻居', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await userRepo.addEdge(alice, bob);
 
@@ -116,7 +116,7 @@ describe('无权无向图 - 社交好友关系', () => {
     it('删除边后双向都不可访问', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await userRepo.addEdge(alice, bob);
       await userRepo.removeEdge(alice, bob);
@@ -141,7 +141,7 @@ describe('无权无向图 - 社交好友关系', () => {
     it('addEdge 不接受 weight 参数', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       // 无权图不应传递 weight（TypeScript 应该不允许）
       await userRepo.addEdge(alice, bob);
@@ -165,7 +165,7 @@ describe('无权无向图 - 社交好友关系', () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
       const charlie = new User({ name: 'Charlie', username: 'charlie' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await userRepo.addEdge(alice, bob);
       await userRepo.addEdge(alice, charlie);
@@ -190,7 +190,7 @@ describe('无权无向图 - 社交好友关系', () => {
       const bob = new User({ name: 'Bob', username: 'bob' });
       const charlie = new User({ name: 'Charlie', username: 'charlie' });
       const david = new User({ name: 'David', username: 'david' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // Alice - Bob, Alice - Charlie, Bob - Charlie, Charlie - David
       await userRepo.addEdge(alice, bob);
@@ -222,7 +222,7 @@ describe('无权无向图 - 社交好友关系', () => {
       const bob = new User({ name: 'Bob', username: 'bob' });
       const charlie = new User({ name: 'Charlie', username: 'charlie' });
       const david = new User({ name: 'David', username: 'david' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie, david]);
+      await rx.entityManager.saveMany([alice, bob, charlie, david]);
 
       // Charlie 有 3 个好友，自动创建双向边
       await userRepo.addEdge(alice, charlie);
@@ -242,7 +242,7 @@ describe('无权无向图 - 社交好友关系', () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
       const charlie = new User({ name: 'Charlie', username: 'charlie' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       // Alice - Bob - Charlie
       await userRepo.addEdge(alice, bob);
@@ -268,7 +268,7 @@ describe('无权无向图 - 社交好友关系', () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
       const charlie = new User({ name: 'Charlie', username: 'charlie' });
-      await rxdb.entityManager.saveMany([alice, bob, charlie]);
+      await rx.entityManager.saveMany([alice, bob, charlie]);
 
       await userRepo.addEdge(alice, bob);
 
@@ -293,7 +293,7 @@ describe('无权无向图 - 社交好友关系', () => {
   describe('边界情况', () => {
     it('孤立节点应该没有邻居', async () => {
       const loner = new User({ name: 'Loner', username: 'loner' });
-      await rxdb.entityManager.save(loner);
+      await rx.entityManager.save(loner);
 
       const neighbors = await userRepo.findNeighbors({
         entityId: loner.id,
@@ -306,7 +306,7 @@ describe('无权无向图 - 社交好友关系', () => {
 
     it('自环边场景（当前实现允许）', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
-      await rxdb.entityManager.save(alice);
+      await rx.entityManager.save(alice);
 
       // 当前实现允许自环边
       await userRepo.addEdge(alice, alice);
@@ -323,7 +323,7 @@ describe('无权无向图 - 社交好友关系', () => {
     it('重复添加边应该幂等', async () => {
       const alice = new User({ name: 'Alice', username: 'alice' });
       const bob = new User({ name: 'Bob', username: 'bob' });
-      await rxdb.entityManager.saveMany([alice, bob]);
+      await rx.entityManager.saveMany([alice, bob]);
 
       await userRepo.addEdge(alice, bob);
       await userRepo.addEdge(alice, bob); // 重复添加

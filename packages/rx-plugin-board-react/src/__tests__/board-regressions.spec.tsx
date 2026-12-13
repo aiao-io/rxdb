@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BoardDomain, matchAll, readFirst, Task } from '@aiao/rx-plugin-board';
 import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
@@ -35,7 +35,7 @@ const layoutOf = (board: UseBoardReturn): string =>
 
 /** 看板行为回归（看板 v2 契约，真实 PGlite + 历史插件）。 */
 describe('看板行为回归', () => {
-  let db: RxDB;
+  let db: AiaoRx;
 
   beforeEach(async () => {
     vi.stubGlobal('localStorage', memoryStorage());
@@ -129,7 +129,7 @@ describe('看板行为回归', () => {
   describe('移动与即改即存', () => {
     const show = async (): Promise<void> => {
       await seedReleaseBoardDataset(db);
-      render(<BoardView rxdb={db} />);
+      render(<BoardView rx={db} />);
       await waitFor(() => expect(allByTestId('task-card')).toHaveLength(12), { timeout: 5000 });
     };
     const persistedTitles = async (columnTitle: string): Promise<string[]> => {

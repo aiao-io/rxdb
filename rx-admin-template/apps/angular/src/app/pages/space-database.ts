@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-angular';
 import { DEFAULT_DIALOG_CONFIG, Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
 import type { ComponentType } from '@angular/cdk/portal';
@@ -38,17 +38,17 @@ export class SpaceDialog extends Dialog {
 }
 
 /**
- * 工作台里实体页的出口（ADMIN-US-238）：在自己的元素注入器里提供 `RxDB`（工作台库）与 `Dialog`，
+ * 工作台里实体页的出口（ADMIN-US-238）：在自己的元素注入器里提供 `AiaoRx`（工作台库）与 `Dialog`，
  * 出口里的实体壳与列表页、以及列表打开的详情对话框读写的都是工作台库（V1 验证过的做法：对话框内容的注入器以 `Dialog` 服务
  * 所在的注入器为父，不在这里提供时对话框取不到工作台库）。工作台布局按库实例重建它，重新打开工作台库后不留旧库的引用；
- * 本机工作台库已下线（ADMIN-US-267），根注入器里没有 `RxDB`。有编辑权但还没打开分支时，出口整体停用并提示先新建或打开分支。
+ * 本机工作台库已下线（ADMIN-US-267），根注入器里没有 `AiaoRx`。有编辑权但还没打开分支时，出口整体停用并提示先新建或打开分支。
  */
 @Component({
   selector: 'app-space-database',
   host: { style: 'display: contents' },
   imports: [RouterOutlet],
   providers: [
-    { provide: RxDB, useFactory: () => inject(forwardRef(() => SpaceDatabase)).database() },
+    { provide: AiaoRx, useFactory: () => inject(forwardRef(() => SpaceDatabase)).database() },
     // 出口销毁时关掉经它打开的对话框（见 SpaceDialog）
     { provide: Dialog, useClass: SpaceDialog },
     // 浏览器后退时不自动关掉实体页的表单对话框：由工作台的离开拦截（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）决定放不放行，
@@ -69,7 +69,7 @@ export class SpaceDialog extends Dialog {
 })
 export class SpaceDatabase {
   /** 工作台库（此设备上的工作台副本）。 */
-  readonly database = input.required<RxDB>();
+  readonly database = input.required<AiaoRx>();
   /** 有编辑权但还没打开分支（停在主干镜像上）。 */
   readonly blocked = input(false);
   readonly t = useI18n().t;

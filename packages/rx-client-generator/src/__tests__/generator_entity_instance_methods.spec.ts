@@ -1,6 +1,6 @@
 import { PropertyType } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import type { GeneratorContext } from '../generators/RepositoryGenerator.interface.js';
 import { RepositoryGeneratorBase } from '../generators/RepositoryGeneratorBase.js';
 import { compileGeneratedConsumer } from '../testing/generated-consumer.js';
@@ -22,8 +22,8 @@ class CustomRepositoryGenerator extends RepositoryGeneratorBase {
   }
 }
 
-const generateTaskEntity = (): RxDBClientGenerator => {
-  const generator = new RxDBClientGenerator();
+const generateTaskEntity = (): AiaoRxClientGenerator => {
+  const generator = new AiaoRxClientGenerator();
   generator.addEntity({
     name: 'Task',
     namespace: 'public',
@@ -75,7 +75,7 @@ describe('generated entity instance methods', () => {
   });
 
   it('preserves custom repository method generation', () => {
-    const generator = new RxDBClientGenerator();
+    const generator = new AiaoRxClientGenerator();
     generator.registerRepositoryGenerator(new CustomRepositoryGenerator());
     generator.addEntity({
       name: 'Task',

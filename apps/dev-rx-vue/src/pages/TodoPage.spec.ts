@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ saveMany: vi.fn() }));
 
 vi.mock('@aiao/rx-vue', () => ({
-  injectRxDB: () => ({
+  injectAiaoRx: () => ({
     entityManager: { saveMany: mocks.saveMany, removeMany: vi.fn(), getRepository: vi.fn() },
     versionManager: {
       history: () => ({

@@ -14,7 +14,7 @@ const seed = async (
 ) => {
   const entries = await Promise.all(
     ['oldRoot', 'newRoot', 'liveRoot', 'upper', 'b', 'c', 'd'].map(async name => {
-      const item = adapter.rxdb.entityManager.instantiate(BomItem, { itemNo: crypto.randomUUID() });
+      const item = adapter.rx.entityManager.instantiate(BomItem, { itemNo: crypto.randomUUID() });
       await item.save();
       return [name, item.id] as const;
     })
@@ -135,14 +135,14 @@ describe.each(['wa-sqlite', 'pglite'] as const)('反查修订路径回归 [%s]',
   });
 
   it('无关旧修订路径的必填配置不能阻断新版反查', async () => {
-    const feature = adapter.rxdb.entityManager.instantiate(BomConfigChar, {
+    const feature = adapter.rx.entityManager.instantiate(BomConfigChar, {
       orgId: context.orgId,
       code: `C${crypto.randomUUID().replaceAll('-', '')}`,
       required: true
     });
     await feature.save();
-    await adapter.rxdb.entityManager.instantiate(BomConfigCharValue, { charId: feature.id, value: 'red' }).save();
-    const condition = adapter.rxdb.entityManager.instantiate(BomConfigCondition, {
+    await adapter.rx.entityManager.instantiate(BomConfigCharValue, { charId: feature.id, value: 'red' }).save();
+    const condition = adapter.rx.entityManager.instantiate(BomConfigCondition, {
       orgId: context.orgId,
       grammarVersion: '1',
       expression: `${feature.code} = red`

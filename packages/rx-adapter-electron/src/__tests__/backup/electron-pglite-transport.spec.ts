@@ -15,32 +15,32 @@
  * `electron-pglite-restore-kill.spec.ts`，host 自身的快照生命周期见 `electron-pglite-host-backup.spec.ts`。
  */
 import {
-  isRxDBBackupError,
+  AiaoRxBackupArchiveReader,
+  isAiaoRxBackupError,
   RX_BACKUP_CHUNK_SIZE,
-  RxDBBackupArchiveReader,
-  type RxDB,
-  type RxDBBackupTrailer
+  type AiaoRx,
+  type AiaoRxBackupTrailer
 } from '@aiao/rx';
 import {
+  AiaoRxAdapterDesktopError,
   DESKTOP_PGLITE_PROTOCOL_VERSION,
-  RxDBAdapterDesktopError,
   type DesktopHostTransport
 } from '@aiao/rx-adapter-sqlite-core/desktop-host';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterElectronPGlite } from '../../pglite/AiaoRxAdapterElectronPGlite.js';
 import {
   cleanupIncompleteElectronPGliteRestore,
   restoreElectronPGliteDatabase
 } from '../../pglite/restore-electron-pglite-database.js';
-import type { RxDBAdapterElectronPGlite } from '../../pglite/RxDBAdapterElectronPGlite.js';
 import {
   backupErrorCode,
   backupSeededArchive,
   chunkedSource,
   collectingSink,
-  createElectronBackupRxDB,
+  createElectronBackupAiaoRx,
   dataDirectoryNameOf,
   deferred,
   forkBackupHost,
@@ -57,7 +57,7 @@ import {
   uniqueDbName,
   type BackupHost,
   type BackupHostOptions,
-  type ElectronBackupRxDB,
+  type ElectronBackupAiaoRx,
   type ForkedBackupHost,
   type SeededArchive
 } from './electron-pglite-backup-fixture.js';
@@ -75,13 +75,13 @@ afterAll(() => {
 const roots: string[] = [];
 const forked: ForkedBackupHost[] = [];
 const hosts: BackupHost[] = [];
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 /** host 已经替它们收掉会话的实例：断开时 `pg.close` 注定失败，只求不留运行时。 */
-const orphaned: RxDB[] = [];
+const orphaned: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
-  await Promise.all(orphaned.splice(0).map(rxdb => rxdb.disconnectAll().catch(() => undefined)));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
+  await Promise.all(orphaned.splice(0).map(rx => rx.disconnectAll().catch(() => undefined)));
   const killed = forked.splice(0);
   await Promise.all(killed.map(host => host.kill()));
   expect(killed.map(host => host.output()).join('')).toBe('');
@@ -110,16 +110,16 @@ const seededArchive = (): Promise<SeededArchive> => {
 };
 
 /** 一个尚未连接的实例；同一 `dbName` 的实例指向同一个数据目录。 */
-const instanceOn = (dbName: string, transport: DesktopHostTransport): ElectronBackupRxDB => {
-  const instance = createElectronBackupRxDB(dbName, PLAIN_ENTITIES, { transport });
-  opened.push(instance.rxdb);
+const instanceOn = (dbName: string, transport: DesktopHostTransport): ElectronBackupAiaoRx => {
+  const instance = createElectronBackupAiaoRx(dbName, PLAIN_ENTITIES, { transport });
+  opened.push(instance.rx);
   return instance;
 };
 
 /** host 已收掉这个实例的会话。 */
-const orphan = (rxdb: RxDB): void => {
-  opened.splice(opened.indexOf(rxdb), 1);
-  orphaned.push(rxdb);
+const orphan = (rx: AiaoRx): void => {
+  opened.splice(opened.indexOf(rx), 1);
+  orphaned.push(rx);
 };
 
 /** 连上一个源库并播种。 */
@@ -135,7 +135,7 @@ const readAll = async (host: BackupHost, dbName: string): Promise<unknown> => {
   const reader = instanceOn(dbName, host.transportFor(OTHER_OWNER));
   const adapter = await reader.connect();
   const notes = await readNotes(adapter, reader.entities);
-  await reader.rxdb.disconnectAll();
+  await reader.rx.disconnectAll();
   return notes;
 };
 
@@ -146,7 +146,10 @@ const expectCleanTarget = async (host: BackupHost, dataDirectoryName: string): P
 };
 
 /** AC#19：备份失败之后源库照常读写。 */
-const expectSourceUsable = async (source: ElectronBackupRxDB, adapter: RxDBAdapterElectronPGlite): Promise<void> => {
+const expectSourceUsable = async (
+  source: ElectronBackupAiaoRx,
+  adapter: AiaoRxAdapterElectronPGlite
+): Promise<void> => {
   await makeNote(source.entities, 'after-failed-backup').save();
   expect((await readNotes(adapter, source.entities)).map(note => note.title)).toContain('after-failed-backup');
 };
@@ -154,8 +157,8 @@ const expectSourceUsable = async (source: ElectronBackupRxDB, adapter: RxDBAdapt
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
 /** 从头读完一份归档，取出结束标记；读取器会逐帧校验摘要。 */
-const readTrailer = async (bytes: Uint8Array): Promise<RxDBBackupTrailer> => {
-  const archive = new RxDBBackupArchiveReader(chunkedSource(bytes).stream.getReader());
+const readTrailer = async (bytes: Uint8Array): Promise<AiaoRxBackupTrailer> => {
+  const archive = new AiaoRxBackupArchiveReader(chunkedSource(bytes).stream.getReader());
   await archive.readManifest();
   let item = await archive.next();
   while (item.type !== 'end') item = await archive.next();
@@ -243,7 +246,7 @@ const SINK_FAILURES: ReadonlyArray<readonly [string, string, () => unknown]> = [
   ]
 ];
 
-describe('RxDBAdapterElectronPGlite.backup over the host channel', { timeout: PGLITE_TEST_TIMEOUT }, () => {
+describe('AiaoRxAdapterElectronPGlite.backup over the host channel', { timeout: PGLITE_TEST_TIMEOUT }, () => {
   it('pulls one item at a time and stops reading while the host or the consumer is slow', async () => {
     const host = start();
     const hostGate = deferred();
@@ -409,7 +412,7 @@ describe('RxDBAdapterElectronPGlite.backup over the host channel', { timeout: PG
     const backup = backupErrorCode(adapter.backup(out.sink));
     await sinkStalled.promise;
     await host.host.releaseOwner(OWNER);
-    orphan(source.rxdb);
+    orphan(source.rx);
 
     // 窗口一关，host 就结束它名下的快照并交还数据目录，别的窗口照常读写。
     expect(host.host.openBackupCount).toBe(0);
@@ -440,7 +443,7 @@ describe('RxDBAdapterElectronPGlite.backup over the host channel', { timeout: PG
 
     expect(out.aborted()).toBe(true);
     expect(out.closed()).toBe(false);
-    orphan(source.rxdb);
+    orphan(source.rx);
     // 应用重启：源库没有因为一次半途而废的快照受损。
     const restarted = restartOn(root);
     const reader = instanceOn(dbName, restarted.transportFor(OTHER_OWNER));
@@ -459,11 +462,11 @@ describe('RxDBAdapterElectronPGlite.backup over the host channel', { timeout: PG
 
     const error = await source.connect().catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(RxDBAdapterDesktopError);
-    expect((error as RxDBAdapterDesktopError).code).toBe('protocol_violation');
+    expect(error).toBeInstanceOf(AiaoRxAdapterDesktopError);
+    expect((error as AiaoRxAdapterDesktopError).code).toBe('protocol_violation');
     // 没有会话就没有可以备份的源；host 上连数据目录都没建。
     expect(kinds).toEqual(['pg.handshake']);
-    expect(existsSync(host.directoryOf(dataDirectoryNameOf(source.rxdb)))).toBe(false);
+    expect(existsSync(host.directoryOf(dataDirectoryNameOf(source.rx)))).toBe(false);
     expect(host.host.openSessionCount).toBe(0);
   });
 });
@@ -525,7 +528,7 @@ describe('restoreElectronPGliteDatabase over the host channel', { timeout: PGLIT
       expect(await backupErrorCode(restoreElectronPGliteDatabase(source.stream, target))).toBe('io_error');
 
       expect(source.probe.cancelled).toBe(true);
-      await expectCleanTarget(host, dataDirectoryNameOf(target.rxdb));
+      await expectCleanTarget(host, dataDirectoryNameOf(target.rx));
       await restoreElectronPGliteDatabase(chunkedSource(bytes).stream, instanceOn(dbName, base));
       expect(await readAll(host, dbName)).toEqual(SEEDED_NOTES);
     });
@@ -545,15 +548,15 @@ describe('restoreElectronPGliteDatabase over the host channel', { timeout: PGLIT
         return undefined;
       })
     );
-    const dataDirectoryName = dataDirectoryNameOf(target.rxdb);
+    const dataDirectoryName = dataDirectoryNameOf(target.rx);
 
     const error = await restoreElectronPGliteDatabase(chunkedSource(bytes).stream, target).catch(
       (caught: unknown) => caught
     );
 
     // 连 abort 都送不到：残留还在 host 上，发起方只能报待清理。
-    expect(isRxDBBackupError(error) && error.code).toBe('cleanup_pending');
-    expect(isRxDBBackupError(error) && error.details).toEqual({
+    expect(isAiaoRxBackupError(error) && error.code).toBe('cleanup_pending');
+    expect(isAiaoRxBackupError(error) && error.details).toEqual({
       field: 'dataDirectoryName',
       actual: dataDirectoryName
     });
@@ -589,18 +592,18 @@ describe('restoreElectronPGliteDatabase over the host channel', { timeout: PGLIT
         return undefined;
       })
     );
-    const dataDirectoryName = dataDirectoryNameOf(target.rxdb);
+    const dataDirectoryName = dataDirectoryNameOf(target.rx);
 
     const error = await restoreElectronPGliteDatabase(chunkedSource(new Uint8Array(64)).stream, target).catch(
       (caught: unknown) => caught
     );
 
     // 标记还没写：盘上没有残留，不该报 cleanup_pending，原始失败的码照旧；abort 的失败也不能丢。
-    expect(isRxDBBackupError(error) && error.code).toBe('corrupt_archive');
-    const cause = isRxDBBackupError(error) ? error.cause : undefined;
+    expect(isAiaoRxBackupError(error) && error.code).toBe('corrupt_archive');
+    const cause = isAiaoRxBackupError(error) ? error.cause : undefined;
     expect(cause).toBeInstanceOf(AggregateError);
     const [original, cleanup] = (cause as AggregateError).errors;
-    expect(isRxDBBackupError(original, 'corrupt_archive')).toBe(true);
+    expect(isAiaoRxBackupError(original, 'corrupt_archive')).toBe(true);
     expect(cleanup).toBe(channelError);
     // abort 没送到：独占仍归这个窗口，窗口一走 host 就交还，目标照样是空的。
     expect(host.host.openRestoreCount).toBe(1);
@@ -619,13 +622,13 @@ describe('restoreElectronPGliteDatabase over the host channel', { timeout: PGLIT
         uniqueDbName('electron-pg-dst'),
         skewHandshake(host.transportFor(OWNER), DESKTOP_PGLITE_PROTOCOL_VERSION + skew, kinds)
       );
-      const dataDirectoryName = dataDirectoryNameOf(target.rxdb);
+      const dataDirectoryName = dataDirectoryNameOf(target.rx);
       const source = chunkedSource(bytes);
 
       const error = await restoreElectronPGliteDatabase(source.stream, target).catch((caught: unknown) => caught);
 
-      expect(isRxDBBackupError(error) && error.code).toBe('unsupported_combination');
-      expect(isRxDBBackupError(error) && error.details).toEqual({
+      expect(isAiaoRxBackupError(error) && error.code).toBe('unsupported_combination');
+      expect(isAiaoRxBackupError(error) && error.details).toEqual({
         field: 'protocolVersion',
         expected: DESKTOP_PGLITE_PROTOCOL_VERSION
       });

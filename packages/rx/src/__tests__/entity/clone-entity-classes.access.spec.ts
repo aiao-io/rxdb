@@ -4,10 +4,11 @@
  * @remarks
  * 同一组业务实体在不同库里按不同口径判定：按团队分库时，团队库里的克隆取库级作用域（US-039）、增删改要 `edit`，
  * 另一个库里的原类照旧没有规则。`access` 整份替换源类的声明；`permissions` 按操作覆盖在源类之上，与子类声明同一个就近规则。
- * 形状照旧在 `RxDB.init()` 校验。
+ * 形状照旧在 `AiaoRx.init()` 校验。
  */
 
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { cloneEntityClasses } from '../../entity/clone-entity-classes.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { getEntityAccessScope, getEntityPermission } from '../../entity/entity-permissions.js';
@@ -15,11 +16,10 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { getEntityMetadata, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 const EDIT_RULES = {
   create: { requires: 'edit' },
@@ -42,17 +42,17 @@ class ClonedLedger extends EntityBase {
   declare name: string;
 }
 
-const openInstance = (entities: EntityType[], access?: { scope: string }): RxDB => {
-  const rxdb = trackRxDB(
-    new RxDB({
+const openInstance = (entities: EntityType[], access?: { scope: string }): AiaoRx => {
+  const rx = trackAiaoRx(
+    new AiaoRx({
       dbName: `clone-access-${uuid()}`,
       entities,
       ...(access === undefined ? {} : { access }),
       sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
     })
   );
-  rxdb.adapter('sqlite', () => createMockAdapter(rxdb));
-  return rxdb;
+  rx.adapter('sqlite', () => createMockAdapter(rx));
+  return rx;
 };
 
 describe('cloneEntityClasses 的 access / permissions', () => {
@@ -95,10 +95,10 @@ describe('cloneEntityClasses 的 access / permissions', () => {
     expect(team.grants.databaseScope).toBe('team:t1');
   });
 
-  it('形状照旧在 RxDB.init() 校验：克隆体取库级作用域而实例没给作用域键时报错', () => {
+  it('形状照旧在 AiaoRx.init() 校验：克隆体取库级作用域而实例没给作用域键时报错', () => {
     const [Clone] = cloneEntityClasses([ClonedAsset], { access: { scope: 'database' }, permissions: EDIT_RULES });
-    const rxdb = openInstance([Clone]);
+    const rx = openInstance([Clone]);
 
-    expect(() => rxdb.init()).toThrow(/ClonedAsset[\s\S]*RxDBOptions\.access\.scope/);
+    expect(() => rx.init()).toThrow(/ClonedAsset[\s\S]*AiaoRxOptions\.access\.scope/);
   });
 });

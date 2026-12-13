@@ -4,7 +4,7 @@ import type { DevToolsConnectorTransport } from '../connector-transport.js';
 import { DevToolsConnector } from '../connector.js';
 import type { DevToolsI18nPort } from '../i18n-port.js';
 import { createDevToolsV2Message, isDevToolsV2Message } from '../v2/wire.js';
-import { createMockRxDB } from './fixtures/mock-rx.js';
+import { createMockAiaoRx } from './fixtures/mock-rx.js';
 
 function connect(capability: 'readonly' | 'full', mutationPolicy: 'allow' | 'omit') {
   const posted: unknown[] = [];
@@ -26,7 +26,7 @@ function connect(capability: 'readonly' | 'full', mutationPolicy: 'allow' | 'omi
     clearMissingMessages: vi.fn(async () => undefined)
   };
   const connector = new DevToolsConnector({ capabilities: capability, mutationPolicy, transport });
-  const db = createMockRxDB();
+  const db = createMockAiaoRx();
   connector.init(db, () => undefined);
   connector.init(db, () => undefined, { i18n: source });
   receive(

@@ -1,7 +1,7 @@
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { rxDBPluginBom } from '../plugin.js';
+import { aiaoRxPluginBom } from '../plugin.js';
 import { BomQuantityError } from '../types.js';
 import { loadViewOccurrence, saveViewOccurrence } from '../view-editor.js';
 import { createBomView } from '../view-state.js';
@@ -52,8 +52,8 @@ const snapshot: BomViewSnapshot = {
   items: [{ id: 'root', itemNo: 'ROOT', description: null }],
   refreshing: false
 };
-const db = new RxDB({ dbName: 'view-calculation', entities: [], sync: { type: SyncType.None } });
-db.use(rxDBPluginBom);
+const db = new AiaoRx({ dbName: 'view-calculation', entities: [], sync: { type: SyncType.None } });
+db.use(aiaoRxPluginBom);
 
 beforeEach(() => {
   vi.resetAllMocks();

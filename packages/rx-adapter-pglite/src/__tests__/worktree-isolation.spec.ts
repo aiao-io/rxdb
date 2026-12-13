@@ -1,22 +1,22 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
   Entity,
   ENTITY_LOCAL_UPDATE_EVENT,
   EntityBase,
   getEntityStatus,
   PropertyType,
-  RxDB,
-  RxDBBranch,
   SyncType,
   WorktreeTableSet,
   WorktreeTableSetMismatchError
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 import { handle_rxdb_change } from '../handle_rx_change.js';
 import { PGliteChangeType } from '../pglite.interface.js';
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';
 
 @Entity({
@@ -37,25 +37,25 @@ class SortableIsolationNote extends EntityBase {
 
 describe('检出位的并发写与连接隔离', () => {
   const tableSet = WorktreeTableSet.of('wt_isolation', [Todo, SortableIsolationNote]);
-  let rxdb: RxDB;
-  let adapter: RxDBAdapterPGlite;
+  let rx: AiaoRx;
+  let adapter: AiaoRxAdapterPGlite;
   let todo: Todo;
 
   beforeEach(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: generateDbName(),
       multiInstance: false,
       entities: [Todo, SortableIsolationNote],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-    rxdb.use(rxDBPluginHistory);
-    adapter = await rxdb.connect('pglite');
+    rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+    rx.use(aiaoRxPluginHistory);
+    adapter = await rx.connect('pglite');
     todo = new Todo({ title: 'original' });
     await todo.save();
-    await rxdb.versionManager.createBranch('held');
+    await rx.versionManager.createBranch('held');
     await adapter.transaction(async executor => {
-      const repository = executor.getRepository(RxDBBranch);
+      const repository = executor.getRepository(AiaoRxBranch);
       const [held] = await repository.find({
         where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: 'held' }] }
       });
@@ -68,7 +68,7 @@ describe('检出位的并发写与连接隔离', () => {
   });
 
   afterEach(async () => {
-    await rxdb.disconnectAll();
+    await rx.disconnectAll();
   });
 
   const rejectWriteAfterMount = async (write: () => Promise<unknown>): Promise<void> => {
@@ -79,7 +79,7 @@ describe('检出位的并发写与连接隔离', () => {
       await release.promise;
     }, false);
     await entered.promise;
-    const mounting = rxdb.mountWorktreeTableSet(tableSet);
+    const mounting = rx.mountWorktreeTableSet(tableSet);
     const saving = write();
     release.resolve();
     const [blocked, mounted, saved] = await Promise.allSettled([blocking, mounting, saving]);
@@ -98,8 +98,8 @@ describe('检出位的并发写与连接隔离', () => {
         save: () => todo.save(),
         remove: () => todo.remove(),
         create: () => draft.save(),
-        saveMany: () => rxdb.entityManager.saveMany([todo]),
-        removeMany: () => rxdb.entityManager.removeMany([todo])
+        saveMany: () => rx.entityManager.saveMany([todo]),
+        removeMany: () => rx.entityManager.removeMany([todo])
       };
       await rejectWriteAfterMount(writes[operation]);
       const main = await adapter.internalQuery<{ title: string }>('SELECT "title" FROM "public"."todos"');
@@ -120,7 +120,7 @@ describe('检出位的并发写与连接隔离', () => {
 
   it.each(['save', 'saveMany'] as const)('缺排序键的 %s 同样在写事务内拒绝旧表集实体', async operation => {
     const note = new SortableIsolationNote({ title: 'main draft' });
-    await rejectWriteAfterMount(() => (operation === 'save' ? note.save() : rxdb.entityManager.saveMany([note])));
+    await rejectWriteAfterMount(() => (operation === 'save' ? note.save() : rx.entityManager.saveMany([note])));
     expect(note.sortOrder).toBeUndefined();
     const rows = await adapter.internalQuery('SELECT * FROM "public$wt_isolation"."sortable_isolation_note"');
     expect(rows.rows).toEqual([]);
@@ -134,7 +134,7 @@ describe('检出位的并发写与连接隔离', () => {
       'INSERT INTO "public$wt_isolation"."sortable_isolation_note" SELECT * FROM "public"."sortable_isolation_note"'
     );
     note.group = 'elsewhere';
-    await rejectWriteAfterMount(() => (operation === 'save' ? note.save() : rxdb.entityManager.saveMany([note])));
+    await rejectWriteAfterMount(() => (operation === 'save' ? note.save() : rx.entityManager.saveMany([note])));
     expect(note.sortOrder).toBe(originalOrder);
     const rows = await adapter.internalQuery<{ group: string }>(
       'SELECT "group" FROM "public$wt_isolation"."sortable_isolation_note"'
@@ -152,25 +152,25 @@ describe('检出位的并发写与连接隔离', () => {
       await release.promise;
     }, false);
     await entered.promise;
-    const mounting = rxdb.mountWorktreeTableSet(tableSet);
+    const mounting = rx.mountWorktreeTableSet(tableSet);
     const options = { where: { combinator: 'and' as const, rules: [] } };
     const reading =
       mode === 'adapter' ?
         adapter.getRepository(Todo).find(options)
-      : firstValueFrom(rxdb.entityManager.getRepository(Todo).findAll(options));
+      : firstValueFrom(rx.entityManager.getRepository(Todo).findAll(options));
     release.resolve();
     const [, , rows] = await Promise.all([blocking, mounting, reading]);
     expect(rows.map(row => ({ title: row.title, suffix: getEntityStatus(row).tableSet.suffix }))).toEqual([
       { title: 'original', suffix: tableSet.suffix }
     ]);
     rows[0].title = `${rows[0].title}-edited`;
-    await rxdb.entityManager.saveMany(rows);
+    await rx.entityManager.saveMany(rows);
     const shadow = await adapter.internalQuery('SELECT "title" FROM "public$wt_isolation"."todos"');
     expect(shadow.rows).toEqual([{ title: 'original-edited' }]);
   });
 
   it.each(['disconnect', 'disconnectAll'] as const)('%s 等待影子事务结束后才复位挂载', async operation => {
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     const entered = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
     const writing = adapter.transaction(async executor => {
@@ -184,19 +184,19 @@ describe('检出位的并发写与连接隔离', () => {
       return { main: main.rows, shadow: shadow.rows, tableSet: executor.tableSet };
     }, false);
     await entered.promise;
-    const stopped = firstValueFrom(rxdb.connected$.pipe(filter(connected => !connected)));
-    const closing = operation === 'disconnect' ? rxdb.disconnect('pglite') : rxdb.disconnectAll();
+    const stopped = firstValueFrom(rx.connected$.pipe(filter(connected => !connected)));
+    const closing = operation === 'disconnect' ? rx.disconnect('pglite') : rx.disconnectAll();
     await stopped;
     release.resolve();
     const [result] = await Promise.all([writing, closing]);
     expect(result).toEqual({ main: [['original']], shadow: [['shadow-edit']], tableSet });
-    expect(rxdb.entityManager.hasEntityRef(Todo, todo.id)).toBe(false);
-    expect(rxdb.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
-    expect(await firstValueFrom(rxdb.worktreeTableSet$)).toBe(WorktreeTableSet.MAIN);
+    expect(rx.entityManager.hasEntityRef(Todo, todo.id)).toBe(false);
+    expect(rx.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
+    expect(await firstValueFrom(rx.worktreeTableSet$)).toBe(WorktreeTableSet.MAIN);
   });
 
   it('持有键释放后，迟到事件仍保留写入时的影子表来源', async () => {
-    await rxdb.mountWorktreeTableSet(tableSet);
+    await rx.mountWorktreeTableSet(tableSet);
     await adapter.internalQuery('UPDATE "public$wt_isolation"."todos" SET "title" = $1 WHERE "id" = $2', [
       'shadow-edit',
       todo.id
@@ -205,9 +205,9 @@ describe('检出位的并发写与连接隔离', () => {
       'SELECT "id" FROM "rxdb"."rxdb_change" WHERE "branchId" = $1 AND "type" = $2 ORDER BY "id" DESC LIMIT 1',
       ['held', 'UPDATE']
     );
-    await rxdb.mountWorktreeTableSet(WorktreeTableSet.MAIN);
+    await rx.mountWorktreeTableSet(WorktreeTableSet.MAIN);
     await adapter.transaction(async executor => {
-      const repository = executor.getRepository(RxDBBranch);
+      const repository = executor.getRepository(AiaoRxBranch);
       const [held] = await repository.find({ where: tableSet.heldBranchWhere });
       await repository.update(held, { activeKey: null });
     }, false);
@@ -215,29 +215,29 @@ describe('检出位的并发写与连接隔离', () => {
     const listener = (event: { entities: { entity: string; id: unknown; tableSetSuffix?: string }[] }) => {
       seen.push(...event.entities.filter(entity => entity.entity === 'Todo'));
     };
-    rxdb.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+    rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
     try {
       await handle_rxdb_change(adapter, {
         type: PGliteChangeType.INSERT,
-        dbName: rxdb.config.dbName,
+        dbName: rx.config.dbName,
         tableName: 'rxdb_change',
         rowIds: [changes.rows[0].id],
         recordAt: new Date()
       });
       expect(seen).toContainEqual(expect.objectContaining({ id: todo.id, tableSetSuffix: tableSet.suffix }));
     } finally {
-      rxdb.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
+      rx.removeEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
     }
   });
 
   it('内存库断开重连后，挂载与通知流一起恢复主表集', async () => {
-    await rxdb.mountWorktreeTableSet(tableSet);
-    await rxdb.disconnectAll();
-    await rxdb.connect('pglite');
+    await rx.mountWorktreeTableSet(tableSet);
+    await rx.disconnectAll();
+    await rx.connect('pglite');
 
-    expect(rxdb.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
-    expect(await firstValueFrom(rxdb.worktreeTableSet$)).toBe(WorktreeTableSet.MAIN);
-    const repository = rxdb.entityManager.getRepository(Todo);
+    expect(rx.worktreeTableSet).toBe(WorktreeTableSet.MAIN);
+    expect(await firstValueFrom(rx.worktreeTableSet$)).toBe(WorktreeTableSet.MAIN);
+    const repository = rx.entityManager.getRepository(Todo);
     await expect(firstValueFrom(repository.findAll({ where: { combinator: 'and', rules: [] } }))).resolves.toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
  * 负责为实体类生成关系属性的TypeScript代码
  */
 import { EntityMetadata, RelationKind } from '@aiao/rx';
-import { RxDBClientGenerator } from '../core/RxDBClientGenerator.js';
+import { AiaoRxClientGenerator } from '../core/AiaoRxClientGenerator.js';
 import type { AddedInterface, OptionalKind, PropertyDeclarationStructure } from '../core/ts-morph-browser.js';
 import { getIdType } from './utils.js';
 
@@ -19,19 +19,19 @@ import { getIdType } from './utils.js';
  * @param options - 生成选项
  * @param options.metadata - 实体元数据，包含关系定义
  * @param options.classProperties - 类属性数组，生成的属性会添加到这里
- * @param options.rxdbNamedImports - rxdb导入集合，用于收集所需的导入
+ * @param options.rxNamedImports - rx导入集合，用于收集所需的导入
  */
 export const generateEntityRelations = ({
   classProperties,
   metadata,
-  rxdbNamedImports,
+  rxNamedImports,
   generator,
   initDataInterface
 }: {
   metadata: EntityMetadata;
   classProperties: OptionalKind<PropertyDeclarationStructure>[];
-  rxdbNamedImports: Set<string>;
-  generator: RxDBClientGenerator;
+  rxNamedImports: Set<string>;
+  generator: AiaoRxClientGenerator;
   initDataInterface: AddedInterface;
 }) => {
   // 遍历实体的所有关系定义，为每种关系类型生成相应的属性
@@ -80,7 +80,7 @@ export const generateEntityRelations = ({
           });
 
           // 添加所需的导入
-          rxdbNamedImports.add('RelationEntityObservable');
+          rxNamedImports.add('RelationEntityObservable');
         }
         break;
 
@@ -102,7 +102,7 @@ export const generateEntityRelations = ({
           });
 
           // 添加所需的导入
-          rxdbNamedImports.add('RelationEntitiesObservable');
+          rxNamedImports.add('RelationEntitiesObservable');
         }
         break;
       default:

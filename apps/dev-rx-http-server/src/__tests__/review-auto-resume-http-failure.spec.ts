@@ -5,20 +5,20 @@ import { createReviewHttpSqlite, META, ORIGINAL } from './fixtures/review-http-s
 
 const run = async (denyAuth: boolean) => {
   const ctx = await createReviewHttpSqlite();
-  const success = vi.spyOn(ctx.rxdb.syncState, 'reportSuccess');
+  const success = vi.spyOn(ctx.rx.syncState, 'reportSuccess');
   try {
     await firstValueFrom(ctx.local.upsertMany(META.name, [ORIGINAL]));
     ctx.goOffline();
     await ctx.repository.update(ctx.toEntity(ORIGINAL), { title: 'pending-offline-write' });
-    expect(await countQueryCacheOutbox(ctx.rxdb)).toBe(1);
+    expect(await countQueryCacheOutbox(ctx.rx)).toBe(1);
     ctx.setDenyAuth(denyAuth);
-    ctx.rxdb.syncState.reportError(new Error('上一轮错误'));
-    ctx.rxdb.reachability.report(null);
+    ctx.rx.syncState.reportError(new Error('上一轮错误'));
+    ctx.rx.reachability.report(null);
     await vi.waitFor(() => expect(ctx.proxy.exchanges.some(row => row.path.endsWith('/recipes/metadata'))).toBe(true), {
       timeout: 10000
     });
-    await vi.waitFor(() => expect(ctx.rxdb.syncState.snapshot.syncing).toBe(false), { timeout: 10000 });
-    const state = ctx.rxdb.syncState.snapshot;
+    await vi.waitFor(() => expect(ctx.rx.syncState.snapshot.syncing).toBe(false), { timeout: 10000 });
+    const state = ctx.rx.syncState.snapshot;
     console.info(
       'REVIEW_HTTP_SQLITE',
       JSON.stringify({
@@ -26,16 +26,16 @@ const run = async (denyAuth: boolean) => {
         state,
         reportSuccessCalls: success.mock.calls.length,
         exchanges: ctx.proxy.exchanges,
-        pendingCount: await countQueryCacheOutbox(ctx.rxdb)
+        pendingCount: await countQueryCacheOutbox(ctx.rx)
       })
     );
     if (denyAuth) {
       expect(ctx.proxy.exchanges.some(row => row.status === 401)).toBe(true);
-      expect(await countQueryCacheOutbox(ctx.rxdb)).toBe(1);
+      expect(await countQueryCacheOutbox(ctx.rx)).toBe(1);
       expect.soft(state.lastError).toMatchObject({ status: 401 });
       expect.soft(success).not.toHaveBeenCalled();
     } else {
-      expect(await countQueryCacheOutbox(ctx.rxdb)).toBe(0);
+      expect(await countQueryCacheOutbox(ctx.rx)).toBe(0);
       expect(state.lastError).toBeNull();
       expect(success).toHaveBeenCalledTimes(1);
       expect((await ctx.remoteRows())[0].title).toBe('pending-offline-write');

@@ -5,7 +5,7 @@
  * （切到主干镜像导入、切回）。结束后核对两边互不改动对方的数据与所在分支。再在乙的检出位里 `exportCommits()`，以真实会话经命令入口
  * 上传：服务端接受（前像与指纹核对通过）。第一项（向根 epic-006 发起 Admin 场景的准入评审）是治理评审，不在这里。
  */
-import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rx';
+import { AiaoRxChange, getEntityMetadata, type EntityType } from '@aiao/rx';
 import { WorktreeUnavailableError } from '@aiao/rx-plugin-working-tree';
 import { parseCommitExchangeRecord, serializeCommitExchangeRecord } from '@aiao/rx-plugin-working-tree/exchange';
 import { createClient } from '@supabase/supabase-js';
@@ -21,11 +21,11 @@ let scope: TeamScope | undefined;
 let heldWrite: { release: () => void; done: Promise<unknown> } | undefined;
 
 const typeOf = (database: TeamDatabase, entity: string): EntityType =>
-  database.rxdb.config.entities.find(type => getEntityMetadata(type).name === entity) as EntityType;
+  database.rx.config.entities.find(type => getEntityMetadata(type).name === entity) as EntityType;
 
 /** 构造一组有关联的分类与资产。 */
 function assetRows(database: TeamDatabase, label: string) {
-  const manager = database.rxdb.entityManager;
+  const manager = database.rx.entityManager;
   const category = manager.instantiate(typeOf(database, 'AssetCategory'), { name: `分类-${label}` } as never);
   const asset = manager.instantiate(typeOf(database, 'Asset'), {
     name: `资产-${label}`,
@@ -37,14 +37,14 @@ function assetRows(database: TeamDatabase, label: string) {
 /** 在当前位置新建一个分类与一条资产，返回资产标识。 */
 async function create(database: TeamDatabase, label: string): Promise<string> {
   const [category, asset] = assetRows(database, label);
-  await database.rxdb.entityManager.saveMany([category, asset] as never[]);
+  await database.rx.entityManager.saveMany([category, asset] as never[]);
   return (asset as unknown as { id: string }).id;
 }
 
 /** 当前位置所有资产的名称（排序）。 */
 async function names(database: TeamDatabase): Promise<string[]> {
   const rows = await firstValueFrom(
-    database.rxdb.entityManager
+    database.rx.entityManager
       .getRepository(typeOf(database, 'Asset'))
       .find({ where: { combinator: 'and', rules: [] }, limit: 10_000 })
   );
@@ -117,8 +117,8 @@ export async function v10Setup(): Promise<void> {
 /** 乙调：为 wt 开一个可写检出位并挂上（此后这个页面的读写都在那套表上）。 */
 export async function v10Mount(): Promise<{ id: string } | { error: string }> {
   try {
-    const worktree = await space!.rxdb.workingTree.checkouts.add('wt');
-    await space!.rxdb.workingTree.checkouts.mount(worktree.id);
+    const worktree = await space!.rx.workingTree.checkouts.add('wt');
+    await space!.rx.workingTree.checkouts.mount(worktree.id);
     return { id: worktree.id };
   } catch (error) {
     return { error: String(error).slice(0, 400) };
@@ -133,7 +133,7 @@ export async function v10OpenLocal(teamScope: TeamScope): Promise<void> {
 /** 挂载指定检出位，返回挂载结果或平台拒绝的原因。 */
 export async function v10MountExisting(id: string) {
   try {
-    await space!.rxdb.workingTree.checkouts.mount(id);
+    await space!.rx.workingTree.checkouts.mount(id);
     return 'mounted';
   } catch (error) {
     if (error instanceof WorktreeUnavailableError) return error.reason;
@@ -240,7 +240,7 @@ export async function v10WriteAssets(prefix: string, rounds: number): Promise<vo
 
 /** 在主检出位写入一行后保持事务开启，直到另一个页面完成等待测试。 */
 export async function v10HoldWrite(): Promise<void> {
-  const database = space!.rxdb;
+  const database = space!.rx;
   const ready = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();
   const adapter = await firstValueFrom(database.localAdapter$);
@@ -265,9 +265,9 @@ export async function v10ReleaseWrite(): Promise<void> {
 
 /** 统计写入留下的工作树条目与变更日志。 */
 export async function v10WriteFootprint(): Promise<{ entries: number; changes: number }> {
-  const adapter = await firstValueFrom(space!.rxdb.localAdapter$);
+  const adapter = await firstValueFrom(space!.rx.localAdapter$);
   const changes = await adapter.transaction(
-    executor => executor.getRepository(RxDBChange).count({ where: { combinator: 'and', rules: [] } }),
+    executor => executor.getRepository(AiaoRxChange).count({ where: { combinator: 'and', rules: [] } }),
     false
   );
   return { entries: (await space!.tree.status()).entryCount, changes };

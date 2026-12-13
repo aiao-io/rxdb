@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -46,8 +46,8 @@ import { formatFileName } from './utils/file-name';
 const isFolderNode = (node: SortableFileLarge): boolean => node.type === 'folder';
 
 export function FileManagerLazyPage() {
-  const rxdb = useRxDB();
-  const fileRepository = useMemo(() => rxdb.entityManager.getRepository(SortableFileLarge), [rxdb]);
+  const rx = useAiaoRx();
+  const fileRepository = useMemo(() => rx.entityManager.getRepository(SortableFileLarge), [rx]);
   const { t } = useI18n();
   const [showHistory, setShowHistory] = useShowHistory();
   const [newName, setNewName] = useState('');
@@ -57,12 +57,12 @@ export function FileManagerLazyPage() {
   const [editingNames, setEditingNames] = useState<Map<string, string>>(new Map());
   const parentRef = useRef<HTMLDivElement>(null);
 
-  const history = useMemo(() => rxdb.versionManager.history(SortableFileLarge), [rxdb]);
+  const history = useMemo(() => rx.versionManager.history(SortableFileLarge), [rx]);
   const histories = useObservable(history.histories$, []);
   const undoCount = useObservable(history.undoCount$, 0);
   const redoCount = useObservable(history.redoCount$, 0);
 
-  const store = useFileManagerLazyStore(rxdb);
+  const store = useFileManagerLazyStore(rx);
   const {
     pathConflict: renamePathConflict,
     rename: renameWithPathGuard,

@@ -1,5 +1,5 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
-import { RxDB, type RxDBEntityId } from '@aiao/rx';
+import { AiaoRx, type AiaoRxEntityId } from '@aiao/rx';
 import { resolveUiLocale } from '@aiao/rx-i18n';
 import { computed, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -26,7 +26,7 @@ const NO_DELETE_IMPACT: DeleteImpact = { childrenCount: 0, descendantsCount: 0 }
  */
 export class TreeFileStore<C extends FileTreeEntityConstructor> {
   protected readonly uiLocale: () => string;
-  protected rxdb: RxDB;
+  protected rx: AiaoRx;
   protected pathValidator: FilePathValidatorService;
   protected fileResource: { value: Signal<FileTreeInstance<C>[]> };
   protected entityClass: C;
@@ -103,14 +103,14 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
   });
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     pathValidator: FilePathValidatorService,
     fileResource: { value: Signal<FileTreeInstance<C>[]> },
     entityClass: C,
     history?: HistoryScopeAPI,
     uiLocale: () => string = () => resolveUiLocale(globalThis.navigator?.language)
   ) {
-    this.rxdb = rxdb;
+    this.rx = rx;
     this.pathValidator = pathValidator;
     this.fileResource = fileResource;
     this.entityClass = entityClass;
@@ -321,7 +321,7 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
 
     // findDescendants 含节点自身
     const filesToRemove = await this.findSubtree(file.id);
-    await this.rxdb.entityManager.removeMany<C>(filesToRemove);
+    await this.rx.entityManager.removeMany<C>(filesToRemove);
     this.closeDeleteDialog();
   }
 
@@ -433,7 +433,7 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
    */
   async deleteAllFiles(): Promise<void> {
     const allFiles = this.fileResource.value();
-    await this.rxdb.entityManager.removeMany<C>(allFiles);
+    await this.rx.entityManager.removeMany<C>(allFiles);
   }
 
   /**
@@ -467,7 +467,7 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
     }
 
     // 2. 整批一次 saveMany（单次事务、单次撤销）；节点不带 sortOrder，引擎按批内顺序把各 parentId 组追加到末尾
-    await this.rxdb.entityManager.saveMany<C>(files);
+    await this.rx.entityManager.saveMany<C>(files);
   }
 
   protected createEntity(): FileTreeInstance<C> {
@@ -480,7 +480,7 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
   }
 
   /** 库里某节点的直接子节点（不传 orderBy，沿用引擎默认排序）。 */
-  private findChildren(parentId: RxDBEntityId): Promise<FileTreeInstance<C>[]> {
+  private findChildren(parentId: AiaoRxEntityId): Promise<FileTreeInstance<C>[]> {
     return firstValueFrom(
       this.entityClass.findAll({
         where: { combinator: 'and', rules: [{ field: 'parentId', operator: '=', value: parentId }] }
@@ -489,7 +489,7 @@ export class TreeFileStore<C extends FileTreeEntityConstructor> {
   }
 
   /** 库里某节点的子树：节点自身加全部后代。 */
-  private findSubtree(entityId: RxDBEntityId): Promise<FileTreeInstance<C>[]> {
+  private findSubtree(entityId: AiaoRxEntityId): Promise<FileTreeInstance<C>[]> {
     return firstValueFrom(this.entityClass.findDescendants({ entityId }));
   }
 }
@@ -541,7 +541,7 @@ export class TreeFileDragDropStore<C extends FileTreeEntityConstructor> extends 
   });
 
   constructor(
-    rxdb: RxDB,
+    rx: AiaoRx,
     pathValidator: FilePathValidatorService,
     dragDropService: FileDragDropService,
     fileResource: { value: Signal<FileTreeInstance<C>[]> },
@@ -549,7 +549,7 @@ export class TreeFileDragDropStore<C extends FileTreeEntityConstructor> extends 
     history: HistoryScopeAPI,
     uiLocale?: () => string
   ) {
-    super(rxdb, pathValidator, fileResource, entityClass, history, uiLocale);
+    super(rx, pathValidator, fileResource, entityClass, history, uiLocale);
     this.dragDropService = dragDropService;
   }
 
@@ -664,7 +664,7 @@ export class TreeFileDragDropStore<C extends FileTreeEntityConstructor> extends 
     if (decision.kind !== 'reorder') return;
 
     const dropLogic = async (): Promise<void> => {
-      await reorderTreeNode(this.rxdb, this.entityClass, draggedFile.id, decision.target);
+      await reorderTreeNode(this.rx, this.entityClass, draggedFile.id, decision.target);
     };
     // 使用 View Transition API 实现平滑过渡；不支持时直接执行
     const startTransition: ViewTransitionStarter | undefined =

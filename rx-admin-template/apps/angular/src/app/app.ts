@@ -150,7 +150,7 @@ import {
             <span class="loading loading-spinner loading-lg"></span>
           </div>
         } @else {
-          <router-outlet *rxdbAdminPage />
+          <router-outlet *rxAdminPage />
         }
       </rx-admin-layout>
     }`

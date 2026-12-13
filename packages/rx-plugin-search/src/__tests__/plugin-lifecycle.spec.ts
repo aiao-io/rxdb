@@ -15,11 +15,11 @@ import {
   EntityBase,
   PropertyType,
   WorktreeTableSet,
+  type AiaoRx,
   type EntityLocalCreatedEvent,
   type EntityLocalRemovedEvent,
   type EntityLocalUpdatedEvent,
-  type EntityPropertyMetadataOptions,
-  type RxDB
+  type EntityPropertyMetadataOptions
 } from '@aiao/rx';
 import { LifecycleScope } from '@aiao/utils';
 import { BehaviorSubject, firstValueFrom, Subject, throwError } from 'rxjs';
@@ -51,7 +51,7 @@ vi.mock('../core/search-engine.js', async () => {
 });
 
 import { MAX_QUERY_LENGTH } from '../core/query-compiler.js';
-import { rxDBPluginSearch, type RxDBPluginSearch } from '../plugin.js';
+import { aiaoRxPluginSearch, type AiaoRxPluginSearch } from '../plugin.js';
 import { SearchError, SearchExecutionError, SearchQueryLimitError, type SearchState } from '../types.js';
 import { disposeScopes, installScoped } from './scoped-install.js';
 
@@ -108,7 +108,7 @@ const settlementOf = (promise: Promise<unknown>): Promise<'pending' | 'rejected'
     })
   ]);
 
-const buildFakeRxdb = (entities: unknown[] = [FakeArticle], exposesRawQuery = true) => {
+const buildFakeAiaoRx = (entities: unknown[] = [FakeArticle], exposesRawQuery = true) => {
   const rawQuery = vi.fn(async () => ({ rowsAffected: 0, rows: [], columns: [] }));
   const migrationRepository = {
     find: vi.fn(async () => []),
@@ -126,7 +126,7 @@ const buildFakeRxdb = (entities: unknown[] = [FakeArticle], exposesRawQuery = tr
         ) => fn({ query: rawQuery, getRepository: () => migrationRepository })
       }
     : {};
-  const rxdb = {
+  const rx = {
     config: {
       sync: { local: { adapter: 'sqlite-wasm' } },
       entities
@@ -160,7 +160,7 @@ const buildFakeRxdb = (entities: unknown[] = [FakeArticle], exposesRawQuery = tr
     adapter: activeAdapter,
     listeners,
     installedPlugins,
-    rxdb: rxdb as unknown as RxDB
+    rx: rx as unknown as AiaoRx
   };
 };
 
@@ -171,16 +171,16 @@ describe('search plugin lifecycle', () => {
   });
 
   it('install() synchronously rejects invalid `searchable` declarations (fail-fast)', () => {
-    const fake = buildFakeRxdb([InvalidArticle]);
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx([InvalidArticle]);
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
     expect(() => installScoped(plugin)).toThrow(/Invalid "searchable"/);
     // schema 校验先于 `scope.acquire()`，作用域里一条登记都没有
-    expect(fake.rxdb.addEventListener).not.toHaveBeenCalled();
+    expect(fake.rx.addEventListener).not.toHaveBeenCalled();
   });
 
   it('fail-fast 之后 `ready` 也要结算，不能永久 pending', async () => {
-    const fake = buildFakeRxdb([InvalidArticle]);
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx([InvalidArticle]);
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     expect(() => installScoped(plugin)).toThrow(/Invalid "searchable"/);
 
@@ -192,20 +192,20 @@ describe('search plugin lifecycle', () => {
   });
 
   it('install() binds entity events synchronously, before the install promise resolves', () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     installScoped(plugin);
     // 不 await ready：事件通道必须在同步阶段就挂载，否则在慢 install 期间
     // 已注册的 handle 会 silent miss 事件
-    expect(fake.rxdb.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
-    expect(fake.rxdb.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_UPDATE_EVENT, expect.any(Function));
-    expect(fake.rxdb.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_REMOVE_EVENT, expect.any(Function));
+    expect(fake.rx.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_CREATE_EVENT, expect.any(Function));
+    expect(fake.rx.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_UPDATE_EVENT, expect.any(Function));
+    expect(fake.rx.addEventListener).toHaveBeenCalledWith(ENTITY_LOCAL_REMOVE_EVENT, expect.any(Function));
   });
 
   it('normalizes entity names in global search and rejects unknown requested collections', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     installScoped(plugin);
     const handle = plugin.search('', { collections: ['Article'] });
@@ -219,18 +219,18 @@ describe('search plugin lifecycle', () => {
   });
 
   it('searchCollection fails fast for excluded and non-searchable collections', async () => {
-    const excludedFake = buildFakeRxdb();
-    const excludedPlugin = rxDBPluginSearch(excludedFake.rxdb, {
+    const excludedFake = buildFakeAiaoRx();
+    const excludedPlugin = aiaoRxPluginSearch(excludedFake.rx, {
       debounce: 0,
       excludedCollections: ['Article']
-    }) as RxDBPluginSearch;
+    }) as AiaoRxPluginSearch;
     installScoped(excludedPlugin);
 
     expect(() => excludedPlugin.searchCollection('Article', '')).toThrow(/excludedCollections/);
     await excludedPlugin.ready;
 
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
     installScoped(plugin);
 
     expect(() => plugin.searchCollection('Missing', '')).toThrow(/not searchable/);
@@ -240,8 +240,8 @@ describe('search plugin lifecycle', () => {
   describe('Observable query 生命周期', () => {
     it('纯标点 Observable 查询保持 idle，不经过 loading/empty', async () => {
       const source = new Subject<string>();
-      const fake = buildFakeRxdb();
-      const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const fake = buildFakeAiaoRx();
+      const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       installScoped(plugin);
       await plugin.ready;
       const handle = plugin.search(source);
@@ -259,8 +259,8 @@ describe('search plugin lifecycle', () => {
 
     it('同步 source error 进入 handle.error$，不逃逸到全局', async () => {
       const failure = new Error('同步 query source 失败');
-      const fake = buildFakeRxdb();
-      const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const fake = buildFakeAiaoRx();
+      const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       installScoped(plugin);
       const handle = plugin.search(throwError(() => failure));
       const errors: Array<SearchExecutionError | undefined> = [];
@@ -277,8 +277,8 @@ describe('search plugin lifecycle', () => {
     it('异步 source error 进入 handle.error$', async () => {
       const failure = new Error('异步 query source 失败');
       const source = new Subject<string>();
-      const fake = buildFakeRxdb();
-      const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const fake = buildFakeAiaoRx();
+      const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       installScoped(plugin);
       const handle = plugin.search(source);
       const errors: Array<SearchExecutionError | undefined> = [];
@@ -296,8 +296,8 @@ describe('search plugin lifecycle', () => {
 
     it('source complete 后仍可通过 setQuery 使用 handle', async () => {
       const source = new Subject<string>();
-      const fake = buildFakeRxdb();
-      const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const fake = buildFakeAiaoRx();
+      const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       installScoped(plugin);
       await plugin.ready;
       const handle = plugin.search(source);
@@ -314,8 +314,8 @@ describe('search plugin lifecycle', () => {
 
     it('handle destroy 后退订 query source，后续 error 不再派发', async () => {
       const source = new Subject<string>();
-      const fake = buildFakeRxdb();
-      const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+      const fake = buildFakeAiaoRx();
+      const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
       installScoped(plugin);
       const handle = plugin.search(source);
 
@@ -329,8 +329,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('纯标点 setQuery 保持 idle，不经过 loading/empty', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
     installScoped(plugin);
     await plugin.ready;
     const handle = plugin.search('');
@@ -347,8 +347,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('查询预算超限进入 error$，不执行搜索 SQL', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
     installScoped(plugin);
     await plugin.ready;
     const handle = plugin.search('');
@@ -363,8 +363,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('missing rawQuery rejects ready; releasing the scope tears down listeners', async () => {
-    const fake = buildFakeRxdb([FakeArticle], false);
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx([FakeArticle], false);
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const { scope, installing } = installScoped(plugin);
 
@@ -373,7 +373,7 @@ describe('search plugin lifecycle', () => {
     await expect(plugin.ready).rejects.toThrow(/does not implement rawQuery/);
 
     await scope.dispose();
-    expect(fake.rxdb.removeEventListener).toHaveBeenCalledTimes(3);
+    expect(fake.rx.removeEventListener).toHaveBeenCalledTimes(3);
     expect(fake.listeners.get(ENTITY_LOCAL_CREATE_EVENT)).toHaveLength(0);
   });
 
@@ -381,8 +381,8 @@ describe('search plugin lifecycle', () => {
     const failure = new Error('fts install exploded');
     installFtsForEntity.mockRejectedValueOnce(failure);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const { scope, installing } = installScoped(plugin);
     const handle = plugin.search('');
@@ -396,7 +396,7 @@ describe('search plugin lifecycle', () => {
     expect(consoleError).not.toHaveBeenCalled();
     // 半途失败的插件自己不收尾：宿主握着清单，替它逆序退回去（`#discard_plugin_scope`）
     await scope.dispose();
-    expect(fake.rxdb.removeEventListener).toHaveBeenCalledTimes(3);
+    expect(fake.rx.removeEventListener).toHaveBeenCalledTimes(3);
     expect(fake.listeners.get(ENTITY_LOCAL_CREATE_EVENT)).toHaveLength(0);
     expect(() => plugin.search('later')).toThrow(failure);
     expect(() => plugin.searchCollection('Article', 'later')).toThrow(failure);
@@ -412,66 +412,66 @@ describe('search plugin lifecycle', () => {
   // 而 `searchCollection()` 同样状态下抛错。同一误用两种行为，违反「无 fallback 兜底」。
 
   it('search() fails fast before install() instead of returning a permanently empty handle', () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     expect(() => plugin.search('hello')).toThrow(/not installed/);
   });
 
   it('searchCollection() before install() reports "not installed", not the misleading "not searchable"', () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     // 未安装时 `#searchEntries` 为空，旧实现会把「插件没装」误报成「这个 collection 不可搜索」
     expect(() => plugin.searchCollection('Article', 'hello')).toThrow(/not installed/);
   });
 
-  it('publishes the plugin instance as a stable readonly RxDB property', () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+  it('publishes the plugin instance as a stable readonly AiaoRx property', () => {
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
     // `use()` 在工厂返回之后才提交索引，这一句就是那一步
     fake.installedPlugins.push(plugin);
 
-    expect(fake.rxdb.searchPlugin).toBe(plugin);
-    expect(Object.getOwnPropertyDescriptor(fake.rxdb, 'searchPlugin')).toMatchObject({
+    expect(fake.rx.searchPlugin).toBe(plugin);
+    expect(Object.getOwnPropertyDescriptor(fake.rx, 'searchPlugin')).toMatchObject({
       value: plugin,
       enumerable: false,
       configurable: false,
       writable: false
     });
     // 再来一次：自检从索引命中，原样返回既有实例，不会去重定义那个 configurable: false 的门面
-    expect(rxDBPluginSearch(fake.rxdb, { debounce: 999 })).toBe(plugin);
+    expect(aiaoRxPluginSearch(fake.rx, { debounce: 999 })).toBe(plugin);
   });
 
   it('AC#17 自检读宿主索引，不读 db 上的门面属性', () => {
-    const fake = buildFakeRxdb();
-    const existing = rxDBPluginSearch(buildFakeRxdb().rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const existing = aiaoRxPluginSearch(buildFakeAiaoRx().rx, { debounce: 0 }) as AiaoRxPluginSearch;
     fake.installedPlugins.push(existing);
 
     // 这个库上从没定义过 `searchPlugin`，索引里却有候选 —— 自检照样命中。
     // 反过来靠自有属性探测的写法在这里会当场装出第二个实例。
-    expect(rxDBPluginSearch(fake.rxdb, { debounce: 0 })).toBe(existing);
-    expect(Object.hasOwn(fake.rxdb, 'searchPlugin')).toBe(false);
+    expect(aiaoRxPluginSearch(fake.rx, { debounce: 0 })).toBe(existing);
+    expect(Object.hasOwn(fake.rx, 'searchPlugin')).toBe(false);
   });
 
   it('rejects an incompatible pre-existing search plugin', () => {
-    const fake = buildFakeRxdb();
+    const fake = buildFakeAiaoRx();
     // 别的包也注册了一个叫 search 的插件：名字撞上了，类型对不上
     fake.installedPlugins.push({ name: 'search' });
 
-    expect(() => rxDBPluginSearch(fake.rxdb, { debounce: 0 })).toThrow(
+    expect(() => aiaoRxPluginSearch(fake.rx, { debounce: 0 })).toThrow(
       'search plugin is already installed with an incompatible instance'
     );
-    expect(Object.hasOwn(fake.rxdb, 'search')).toBe(false);
-    expect(Object.hasOwn(fake.rxdb, 'searchCollection')).toBe(false);
+    expect(Object.hasOwn(fake.rx, 'search')).toBe(false);
+    expect(Object.hasOwn(fake.rx, 'searchCollection')).toBe(false);
   });
 
   // 「未安装先 reject」的老口径在 US-015 被 pending 取代：依赖调度落地之后，「还没轮到装」
   // 与「装不起来」不再是同一件事。老口径下 `await connect()` 与 `await ready` 之间存在
   // 竞态窗口——connect() 还在飞，ready 已经 reject，调用方拿到的错误与真实原因无关。
   it('ready 在 install() 之前保持 pending，装好后 resolve 同一格', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const pendingBefore = plugin.ready;
     expect(await settlementOf(pendingBefore)).toBe('pending');
@@ -487,8 +487,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('both entrypoints fail fast after the scope is released', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const { scope } = installScoped(plugin);
     await plugin.ready;
@@ -500,8 +500,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('作用域释放后重装：两个入口恢复可用，ready 换新一格', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const first = installScoped(plugin);
     await plugin.ready;
@@ -521,8 +521,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('旧纪元迟到的 install 只丢弃结果，不改写新纪元的 engine', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     // 第一纪元卡在 FTS 安装上：此时还没走到建 engine 那一步
     let landStaleInstall: (() => void) | undefined;
@@ -570,8 +570,8 @@ describe('search plugin lifecycle', () => {
             resolve({ tableName: 'article', status: 'installed', fields: [{ name: 'title', isArray: false }] });
         })
     );
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const stale = installScoped(plugin);
     await vi.waitFor(() => expect(landStale).toBeTypeOf('function'));
@@ -593,8 +593,8 @@ describe('search plugin lifecycle', () => {
   });
 
   it('旧纪元的作用域迟到释放：不清掉新纪元的缓存，也不动新纪元的 ready', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     // 纪元身份就是 scope 的引用，不是一个单调递增的号。两轮 install 并存时，
     // 迟到的那次释放必须按引用认出自己已经过期，否则新纪元的缓存被旧纪元的收尾清空
@@ -616,8 +616,8 @@ describe('search plugin lifecycle', () => {
 
   it('作用域释放后重装：按当下的 entities 重扫，不复用上一轮 plan', async () => {
     const entities: unknown[] = [FakeArticle];
-    const fake = buildFakeRxdb(entities);
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx(entities);
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const first = installScoped(plugin);
     await first.installing;
@@ -634,13 +634,13 @@ describe('search plugin lifecycle', () => {
   });
 
   it('三路 entity 事件各自一条登记，第二条注册失败时第一条不会留在宿主上', async () => {
-    const fake = buildFakeRxdb();
+    const fake = buildFakeAiaoRx();
     const boom = new Error('addEventListener 第二条炸了');
-    const addEventListener = vi.mocked(fake.rxdb.addEventListener);
+    const addEventListener = vi.mocked(fake.rx.addEventListener);
     addEventListener.mockImplementationOnce(addEventListener.getMockImplementation()!).mockImplementationOnce(() => {
       throw boom;
     });
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const scope = new LifecycleScope('search-spec-partial-bind');
     expect(() => plugin.install(scope)).toThrow(boom);
@@ -654,8 +654,8 @@ describe('search plugin lifecycle', () => {
   // 拆卸一步到位：插件声明了 `lifecycle: 'scoped'`，宿主释放完作用域就收手，
   // 状态复位挂在作用域最先登记、因而最后执行的那条 `search:state` 条目上。
   it('releasing the scope unsubscribes entity events and rejects ready', async () => {
-    const fake = buildFakeRxdb();
-    const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
+    const fake = buildFakeAiaoRx();
+    const plugin = aiaoRxPluginSearch(fake.rx, { debounce: 0 }) as AiaoRxPluginSearch;
 
     const { scope } = installScoped(plugin);
     await plugin.ready;
@@ -663,7 +663,7 @@ describe('search plugin lifecycle', () => {
 
     await scope.dispose();
 
-    expect(fake.rxdb.removeEventListener).toHaveBeenCalledTimes(3);
+    expect(fake.rx.removeEventListener).toHaveBeenCalledTimes(3);
     expect(fake.listeners.get(ENTITY_LOCAL_CREATE_EVENT)?.length ?? 0).toBe(0);
 
     // 已经 resolve 的那一格改不动，换一格 rejected 顶上：纪元没了，`search()` 一定抛，
@@ -679,7 +679,10 @@ describe('search plugin lifecycle', () => {
       tableSet: WorktreeTableSet,
       options: { excludedCollections?: string[] } = {}
     ): Promise<string> => {
-      const plugin = rxDBPluginSearch(buildFakeRxdb(entities).rxdb, { debounce: 0, ...options }) as RxDBPluginSearch;
+      const plugin = aiaoRxPluginSearch(buildFakeAiaoRx(entities).rx, {
+        debounce: 0,
+        ...options
+      }) as AiaoRxPluginSearch;
       installScoped(plugin);
       await plugin.ready;
       return plugin.worktreeTableSet.fingerprint(tableSet);

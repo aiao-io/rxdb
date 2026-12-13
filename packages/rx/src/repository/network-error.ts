@@ -8,7 +8,7 @@
  * 两处口径必须一致 —— 否则「什么算离线」会在两个地方各自漂移。
  */
 
-import { NetworkOfflineError } from '../RxDBError.js';
+import { NetworkOfflineError } from '../AiaoRxError.js';
 
 /**
  * 判为网络故障的 Node errno。

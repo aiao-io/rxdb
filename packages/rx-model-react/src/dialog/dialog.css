@@ -2,7 +2,7 @@
  * 对话框原语样式（Angular CDK overlay 的视觉等价物）。
  */
 
-.rxdb-dialog-backdrop {
+.rx-dialog-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;

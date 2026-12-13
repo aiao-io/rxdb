@@ -1,4 +1,4 @@
-import { EntityType, RxDB } from '@aiao/rx';
+import { AiaoRx, EntityType } from '@aiao/rx';
 import {
   ApplicationInitStatus,
   Component,
@@ -10,10 +10,10 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { provideRxDB, useRxDB, useRxDBOptional, type RxDBSource } from '../rx.provider';
+import { provideAiaoRx, useAiaoRx, useAiaoRxOptional, type AiaoRxSource } from '../rx.provider';
 
-// 模拟 RxDB 实例。
-const createMockRxDB = () =>
+// 模拟 AiaoRx 实例。
+const createMockAiaoRx = () =>
   ({
     entityManager: {
       getRepository: vi.fn()
@@ -21,7 +21,7 @@ const createMockRxDB = () =>
     destroy: vi.fn().mockResolvedValue(undefined),
     init: vi.fn(),
     close: vi.fn()
-  }) as unknown as RxDB;
+  }) as unknown as AiaoRx;
 
 /**
  * 等 app initializer 跑完。
@@ -41,28 +41,28 @@ describe('rx.provider', () => {
     });
   });
 
-  describe('provideRxDB', () => {
-    it('accepts the tri-framework RxDBSource union in its public signature', () => {
-      expectTypeOf(provideRxDB).toEqualTypeOf<(source: RxDBSource) => EnvironmentProviders>();
+  describe('provideAiaoRx', () => {
+    it('accepts the tri-framework AiaoRxSource union in its public signature', () => {
+      expectTypeOf(provideAiaoRx).toEqualTypeOf<(source: AiaoRxSource) => EnvironmentProviders>();
     });
 
     it('should provide AiaoRX instance using factory function', () => {
-      const mockRxDB = createMockRxDB();
-      const factory = vi.fn(() => mockRxDB);
+      const mockAiaoRx = createMockAiaoRx();
+      const factory = vi.fn(() => mockAiaoRx);
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(factory)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(factory)]
       });
 
-      const rxdb = TestBed.inject(RxDB);
+      const rx = TestBed.inject(AiaoRx);
 
       expect(factory).toHaveBeenCalled();
-      expect(rxdb).toBe(mockRxDB);
+      expect(rx).toBe(mockAiaoRx);
     });
 
     it('should return environment providers', () => {
-      const factory = () => createMockRxDB();
-      const providers = provideRxDB(factory);
+      const factory = () => createMockAiaoRx();
+      const providers = provideAiaoRx(factory);
 
       expect(providers).toBeDefined();
       // makeEnvironmentProviders 返回包含 ɵproviders 的对象。
@@ -70,31 +70,31 @@ describe('rx.provider', () => {
     });
 
     it('should allow injecting AiaoRX in components', () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       @Component({
-        selector: 'rxdb-component',
+        selector: 'rx-component',
         template: '<div>Test</div>'
       })
       class TestComponent {
-        rxdb = inject(RxDB);
+        rx = inject(AiaoRx);
       }
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
       const fixture = TestBed.createComponent(TestComponent);
-      expect(fixture.componentInstance.rxdb).toBe(mockRxDB);
+      expect(fixture.componentInstance.rx).toBe(mockAiaoRx);
     });
 
     it('should throw error when AiaoRX is not provided', () => {
       @Component({
-        selector: 'rxdb-test-no-provider',
+        selector: 'rx-test-no-provider',
         template: '<div>Test</div>'
       })
       class TestComponentWithoutProvider {
-        rxdb = inject(RxDB);
+        rx = inject(AiaoRx);
       }
 
       TestBed.configureTestingModule({
@@ -105,27 +105,30 @@ describe('rx.provider', () => {
     });
 
     it('should provide same instance across multiple injections', () => {
-      const mockRxDB = createMockRxDB();
-      const factory = vi.fn(() => mockRxDB);
+      const mockAiaoRx = createMockAiaoRx();
+      const factory = vi.fn(() => mockAiaoRx);
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(factory)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(factory)]
       });
 
-      const rxdb1 = TestBed.inject(RxDB);
-      const rxdb2 = TestBed.inject(RxDB);
+      const rx1 = TestBed.inject(AiaoRx);
+      const rx2 = TestBed.inject(AiaoRx);
 
-      expect(rxdb1).toBe(rxdb2);
+      expect(rx1).toBe(rx2);
       expect(factory).toHaveBeenCalledTimes(1);
     });
 
     it('disconnects the provided database when its environment injector is destroyed', async () => {
-      const mockRxDB = createMockRxDB();
-      const injector = createEnvironmentInjector([provideRxDB(() => mockRxDB)], TestBed.inject(EnvironmentInjector));
-      injector.get(RxDB);
+      const mockAiaoRx = createMockAiaoRx();
+      const injector = createEnvironmentInjector(
+        [provideAiaoRx(() => mockAiaoRx)],
+        TestBed.inject(EnvironmentInjector)
+      );
+      injector.get(AiaoRx);
 
       injector.destroy();
-      await vi.waitFor(() => expect(mockRxDB.destroy).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(mockAiaoRx.destroy).toHaveBeenCalledOnce());
     });
 
     it('should support async initialization in factory', async () => {
@@ -134,72 +137,72 @@ describe('rx.provider', () => {
         resolveInit = resolve;
       });
 
-      const mockRxDB = createMockRxDB();
-      (mockRxDB.init as ReturnType<typeof vi.fn>).mockReturnValue(initPromise);
+      const mockAiaoRx = createMockAiaoRx();
+      (mockAiaoRx.init as ReturnType<typeof vi.fn>).mockReturnValue(initPromise);
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
-      const rxdb = TestBed.inject(RxDB);
-      expect(rxdb).toBe(mockRxDB);
+      const rx = TestBed.inject(AiaoRx);
+      expect(rx).toBe(mockAiaoRx);
 
       resolveInit!();
       await initPromise;
     });
   });
 
-  // 三框架统一异步契约：provider 收 `RxDB | Promise<RxDB> | (() => RxDB | Promise<RxDB>)`，
-  // 读取分 useRxDB（未就绪抛错）与 useRxDBOptional（未就绪返回 undefined）两条。
+  // 三框架统一异步契约：provider 收 `AiaoRx | Promise<AiaoRx> | (() => AiaoRx | Promise<AiaoRx>)`，
+  // 读取分 useAiaoRx（未就绪抛错）与 useAiaoRxOptional（未就绪返回 undefined）两条。
   describe('异步 source', () => {
     it('accepts a ready instance without wrapping it in a factory', () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(mockAiaoRx)]
       });
 
-      expect(TestBed.inject(RxDB)).toBe(mockRxDB);
+      expect(TestBed.inject(AiaoRx)).toBe(mockAiaoRx);
     });
 
-    it('awaits an async source in the app initializer so inject(RxDB) stays synchronous', async () => {
-      const mockRxDB = createMockRxDB();
+    it('awaits an async source in the app initializer so inject(AiaoRx) stays synchronous', async () => {
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => Promise.resolve(mockRxDB))]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => Promise.resolve(mockAiaoRx))]
       });
 
       await settleInitializers();
 
-      expect(TestBed.inject(RxDB)).toBe(mockRxDB);
+      expect(TestBed.inject(AiaoRx)).toBe(mockAiaoRx);
     });
 
     it('accepts a bare promise', async () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(Promise.resolve(mockRxDB))]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(Promise.resolve(mockAiaoRx))]
       });
 
       await settleInitializers();
 
-      expect(TestBed.inject(RxDB)).toBe(mockRxDB);
+      expect(TestBed.inject(AiaoRx)).toBe(mockAiaoRx);
     });
 
     it('separates "not ready" from "no provider" before an async source settles', () => {
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => Promise.resolve(createMockRxDB()))]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => Promise.resolve(createMockAiaoRx()))]
       });
 
       TestBed.runInInjectionContext(() => {
-        expect(() => useRxDB()).toThrow(/AiaoRX is not ready yet/);
-        expect(useRxDBOptional()).toBeUndefined();
+        expect(() => useAiaoRx()).toThrow(/AiaoRX is not ready yet/);
+        expect(useAiaoRxOptional()).toBeUndefined();
       });
     });
 
-    it('returns undefined from useRxDBOptional when no provider exists', () => {
+    it('returns undefined from useAiaoRxOptional when no provider exists', () => {
       TestBed.runInInjectionContext(() => {
-        expect(useRxDBOptional()).toBeUndefined();
+        expect(useAiaoRxOptional()).toBeUndefined();
       });
     });
 
@@ -209,14 +212,14 @@ describe('rx.provider', () => {
       const failure = new Error('storage unavailable');
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => Promise.reject(failure))]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => Promise.reject(failure))]
       });
 
       await expect(settleInitializers()).resolves.toBeUndefined();
 
       TestBed.runInInjectionContext(() => {
-        expect(() => useRxDB()).toThrow(failure);
-        expect(useRxDBOptional()).toBeUndefined();
+        expect(() => useAiaoRx()).toThrow(failure);
+        expect(useAiaoRxOptional()).toBeUndefined();
       });
     });
 
@@ -228,7 +231,7 @@ describe('rx.provider', () => {
       TestBed.configureTestingModule({
         providers: [
           provideZonelessChangeDetection(),
-          provideRxDB(() => {
+          provideAiaoRx(() => {
             throw failure;
           })
         ]
@@ -237,8 +240,8 @@ describe('rx.provider', () => {
       await expect(settleInitializers()).resolves.toBeUndefined();
 
       TestBed.runInInjectionContext(() => {
-        expect(() => useRxDB()).toThrow(failure);
-        expect(useRxDBOptional()).toBeUndefined();
+        expect(() => useAiaoRx()).toThrow(failure);
+        expect(useAiaoRxOptional()).toBeUndefined();
       });
     });
   });
@@ -247,96 +250,96 @@ describe('rx.provider', () => {
   // 否则一个模块级单例会随某个子注入器的销毁而失效，且没有人会去重连。
   describe('生命周期所有权', () => {
     it('leaves a caller-supplied instance alone when its injector is destroyed', async () => {
-      const mockRxDB = createMockRxDB();
-      const injector = createEnvironmentInjector([provideRxDB(mockRxDB)], TestBed.inject(EnvironmentInjector));
-      injector.get(RxDB);
+      const mockAiaoRx = createMockAiaoRx();
+      const injector = createEnvironmentInjector([provideAiaoRx(mockAiaoRx)], TestBed.inject(EnvironmentInjector));
+      injector.get(AiaoRx);
 
       injector.destroy();
       await new Promise(resolve => setTimeout(resolve, 0));
 
-      expect(mockRxDB.destroy).not.toHaveBeenCalled();
+      expect(mockAiaoRx.destroy).not.toHaveBeenCalled();
     });
 
     it('disconnects an async source that settles after the injector is destroyed', async () => {
-      const mockRxDB = createMockRxDB();
-      let settle: (value: RxDB) => void = () => undefined;
-      const pending = new Promise<RxDB>(resolve => (settle = resolve));
-      const injector = createEnvironmentInjector([provideRxDB(() => pending)], TestBed.inject(EnvironmentInjector));
+      const mockAiaoRx = createMockAiaoRx();
+      let settle: (value: AiaoRx) => void = () => undefined;
+      const pending = new Promise<AiaoRx>(resolve => (settle = resolve));
+      const injector = createEnvironmentInjector([provideAiaoRx(() => pending)], TestBed.inject(EnvironmentInjector));
       // 这次读取只为把 holder 建出来（子注入器没有 app initializer 替它等），必然抛「未就绪」。
-      expect(() => injector.get(RxDB)).toThrow(/AiaoRX is not ready yet/);
+      expect(() => injector.get(AiaoRx)).toThrow(/AiaoRX is not ready yet/);
 
       injector.destroy();
-      settle(mockRxDB);
+      settle(mockAiaoRx);
 
-      await vi.waitFor(() => expect(mockRxDB.destroy).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(mockAiaoRx.destroy).toHaveBeenCalledOnce());
     });
   });
 
-  describe('injectRxDB (via inject)', () => {
+  describe('injectAiaoRx (via inject)', () => {
     it('should inject AiaoRX instance in injection context', () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
       TestBed.runInInjectionContext(() => {
-        const rxdb = inject(RxDB);
-        expect(rxdb).toBe(mockRxDB);
+        const rx = inject(AiaoRx);
+        expect(rx).toBe(mockAiaoRx);
       });
     });
 
-    it('should access entityManager from injected RxDB', () => {
-      const mockRxDB = createMockRxDB();
+    it('should access entityManager from injected AiaoRx', () => {
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
       TestBed.runInInjectionContext(() => {
-        const rxdb = inject(RxDB);
-        expect(rxdb.entityManager).toBeDefined();
-        expect(rxdb.entityManager.getRepository).toBeDefined();
+        const rx = inject(AiaoRx);
+        expect(rx.entityManager).toBeDefined();
+        expect(rx.entityManager.getRepository).toBeDefined();
       });
     });
   });
 
   describe('component usage', () => {
     it('should allow using AiaoRX in component constructor', () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       @Component({
-        selector: 'rxdb-test-constructor-injection',
-        template: '<div>{{ hasRxDB }}</div>'
+        selector: 'rx-test-constructor-injection',
+        template: '<div>{{ hasAiaoRx }}</div>'
       })
       class TestConstructorComponent {
-        hasRxDB: boolean;
+        hasAiaoRx: boolean;
         constructor() {
-          const rxdb = inject(RxDB);
-          this.hasRxDB = !!rxdb;
+          const rx = inject(AiaoRx);
+          this.hasAiaoRx = !!rx;
         }
       }
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
       const fixture = TestBed.createComponent(TestConstructorComponent);
-      expect(fixture.componentInstance.hasRxDB).toBe(true);
+      expect(fixture.componentInstance.hasAiaoRx).toBe(true);
     });
 
     it('should allow using AiaoRX in services', () => {
-      const mockRxDB = createMockRxDB();
+      const mockAiaoRx = createMockAiaoRx();
 
       TestBed.configureTestingModule({
-        providers: [provideZonelessChangeDetection(), provideRxDB(() => mockRxDB)]
+        providers: [provideZonelessChangeDetection(), provideAiaoRx(() => mockAiaoRx)]
       });
 
       TestBed.runInInjectionContext(() => {
-        const rxdb = inject(RxDB);
-        rxdb.entityManager.getRepository({} as unknown as EntityType);
+        const rx = inject(AiaoRx);
+        rx.entityManager.getRepository({} as unknown as EntityType);
 
-        expect(mockRxDB.entityManager.getRepository).toHaveBeenCalled();
+        expect(mockAiaoRx.entityManager.getRepository).toHaveBeenCalled();
       });
     });
   });

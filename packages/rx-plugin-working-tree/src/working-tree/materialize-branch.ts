@@ -5,7 +5,7 @@
  * `branch-materialization.ts` 提供的是**原语**：登记意图、逐页落库、封口、作废、提交屏障。
  * 本模块提供的是把它们串起来的那条流水线；「远端快照从哪来、一页怎么变成投影」在
  * {@link BranchMaterializationSource} 那一侧——来源由官方同步插件在装配时登记进
- * {@link RxDB.branchMaterializationSource}，本包一个业务实体都不认识。
+ * {@link AiaoRx.branchMaterializationSource}，本包一个业务实体都不认识。
  *
  * 两者分开是因为**事务形状不同**。原语各自跑在调用方给的一个执行器里，本模块反过来——
  * 它自己开好几笔事务，中间夹着网络 I/O：
@@ -26,27 +26,27 @@
  * - **#11** 是屏障里落投影的那几次 `executor.mergeChanges()`。#10 那张票在 `prepare` 跑起来
  *   之前就已经用掉了，罩不住里面的原语，所以每一批各自声明，由挂载点 2 当场取走。
  *
- * 于是它接在 {@link RxDBSystemContribution.takeOverBranchSwitch} 上，而不是
+ * 于是它接在 {@link AiaoRxSystemContribution.takeOverBranchSwitch} 上，而不是
  * `prepareBranchSwitch` 上：后者拿到的是切换事务**已经开好的**执行器，前四步一步都塞不进去——
  * 网络 I/O 不能握着写事务，逐页落库要求每页各自可提交。接管方先把四步做完，再自己发起那次切换。
  */
 
 import type {
+  AiaoRx,
+  AiaoRxBranchSwitchTakeover,
+  AiaoRxBranchSwitchTakeoverContext,
   BranchMaterializationIntent,
   BranchMaterializationPage,
   BranchMaterializationSource,
-  LocalRxDBAdapter,
-  RxDB,
-  RxDBBranchSwitchTakeover,
-  RxDBBranchSwitchTakeoverContext,
+  LocalAiaoRxAdapter,
   SwitchVersionActions,
   TransactionExecutor
 } from '@aiao/rx';
 import {
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxError,
   declareTrustedWrite,
-  RxDBBranch,
-  RxDBChange,
-  RxDBError,
   takeDeclaredWrite,
   TrustedWriteIntent,
   uuid
@@ -120,7 +120,7 @@ type MaterializationPrelude =
  */
 const readPrelude = async (
   executor: TransactionExecutor,
-  context: RxDBBranchSwitchTakeoverContext,
+  context: AiaoRxBranchSwitchTakeoverContext,
   source: BranchMaterializationSource | undefined
 ): Promise<MaterializationPrelude> => {
   // 未启用的库整套语义都是短路的（FR-037/046）：它没有 ref 行、没有 staging 表上的行，
@@ -208,8 +208,8 @@ const freezeIntent = async (
  * 正是诊断「上一次为什么没接上」要看的东西。
  */
 const openStaging = async (
-  rxdb: RxDB,
-  adapter: LocalRxDBAdapter,
+  rx: AiaoRx,
+  adapter: LocalAiaoRxAdapter,
   targetBranchId: string,
   prelude: MaterializationReady
 ): Promise<StagingCursor> => {
@@ -228,7 +228,7 @@ const openStaging = async (
   const intent = await freezeIntent(source, targetBranchId);
   const attemptId = uuid();
   await adapter.transaction(executor =>
-    beginBranchMaterializationStage(rxdb.entityManager, executor, {
+    beginBranchMaterializationStage(rx.entityManager, executor, {
       attemptId,
       targetBranchId,
       frozenRemoteWatermark: intent.frozenRemoteWatermark,
@@ -254,8 +254,8 @@ const openStaging = async (
  * 原样上抛——`page_conflict` / `stage_tampered` 本来就是带成因的物化错误，再包一层成因就错了。
  */
 const pullPages = async (
-  rxdb: RxDB,
-  adapter: LocalRxDBAdapter,
+  rx: AiaoRx,
+  adapter: LocalAiaoRxAdapter,
   source: BranchMaterializationSource,
   targetBranchId: string,
   cursor: StagingCursor
@@ -273,7 +273,7 @@ const pullPages = async (
       appending = true;
       const at = pageIndex;
       await adapter.transaction(executor =>
-        appendBranchMaterializationPage(rxdb.entityManager, executor, {
+        appendBranchMaterializationPage(rx.entityManager, executor, {
           attemptId: cursor.attemptId,
           targetBranchId,
           pageIndex: at,
@@ -302,7 +302,7 @@ const pullPages = async (
  * @param adapter - 本地适配器
  * @param targetBranchId - 要切过去的目标分支 id
  * @param barrier - 屏障本体；跑在 `prepare` 里，拿到的是切换事务的执行器
- * @throws RxDBError 适配器没有调用 `prepare` 时
+ * @throws AiaoRxError 适配器没有调用 `prepare` 时
  *
  * @remarks
  * `actions` **故意为空**：适配器在 `prepare` 返回之后才套用 actions，而撤掉来源分支的投影、
@@ -312,7 +312,7 @@ const pullPages = async (
  * 它还挂在适配器上，`finally` 里收回——留着的话，这张票会被下一次适配器级写取走。
  */
 const switchWithMaterialization = async (
-  adapter: LocalRxDBAdapter,
+  adapter: LocalAiaoRxAdapter,
   targetBranchId: string,
   barrier: (executor: TransactionExecutor) => Promise<void>
 ): Promise<void> => {
@@ -337,7 +337,7 @@ const switchWithMaterialization = async (
     takeDeclaredWrite(adapter);
   }
   if (!prepared) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `适配器 ${adapter.constructor.name} 的 switchBranch 没有调用 options.prepare：` +
         `分支已经切到 ${targetBranchId}，但这次物化一页都没落。` +
         '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rx-adapter.ts › SwitchBranchOptions.prepare）。'
@@ -392,7 +392,7 @@ const materializePages = async (
   pages: readonly BranchMaterializationPage[]
 ): Promise<void> => {
   const revert = await compute_switch_branch_actions(
-    { branchRepository: executor.getRepository(RxDBBranch), changeRepository: executor.getRepository(RxDBChange) },
+    { branchRepository: executor.getRepository(AiaoRxBranch), changeRepository: executor.getRepository(AiaoRxChange) },
     target.targetBranchId
   );
   const projected: SwitchVersionActions[] = [];
@@ -404,7 +404,7 @@ const materializePages = async (
 /**
  * 接管一次切到 metadata-only 分支的切换（FR-044/049）。
  *
- * @param rxdb - 宿主实例；物化来源从 {@link RxDB.getBranchMaterializationSource} 取
+ * @param rx - 宿主实例；物化来源从 {@link AiaoRx.getBranchMaterializationSource} 取
  * @param context - 核心交下来的切换现场
  * @returns `'switched'` 表示 active 已经切过去了；`'not_applicable'` 表示照常走普通切换
  * @throws {@link BranchNotMaterializedError} 目标要物化、而这条连接上没有来源（`source_unavailable`），
@@ -424,21 +424,21 @@ const materializePages = async (
  *
  * 前置条件过**两遍**：只读事务里一遍（条件不成立时不白拉），屏障里再一遍（两者之间隔着整趟拉页）。
  * 其它贡献方的 `prepareBranchSwitch` 在这条路径上不跑——接管是二选一的，见
- * {@link RxDBSystemContribution.takeOverBranchSwitch}。
+ * {@link AiaoRxSystemContribution.takeOverBranchSwitch}。
  */
 export const takeOverBranchSwitchWithMaterialization = async (
-  rxdb: RxDB,
-  context: RxDBBranchSwitchTakeoverContext
-): Promise<RxDBBranchSwitchTakeover> => {
-  const adapter = await firstValueFrom(rxdb.localAdapter$);
-  const source = rxdb.getBranchMaterializationSource();
+  rx: AiaoRx,
+  context: AiaoRxBranchSwitchTakeoverContext
+): Promise<AiaoRxBranchSwitchTakeover> => {
+  const adapter = await firstValueFrom(rx.localAdapter$);
+  const source = rx.getBranchMaterializationSource();
   const prelude = await adapter.transaction(executor => readPrelude(executor, context, source));
   if (prelude.kind === 'skip') return 'not_applicable';
 
   const targetBranchId = context.targetBranchId;
-  const cursor = await openStaging(rxdb, adapter, targetBranchId, prelude);
+  const cursor = await openStaging(rx, adapter, targetBranchId, prelude);
   if (!cursor.sealed) {
-    await pullPages(rxdb, adapter, prelude.source, targetBranchId, cursor);
+    await pullPages(rx, adapter, prelude.source, targetBranchId, cursor);
     await adapter.transaction(executor =>
       sealBranchMaterializationStage(executor, { attemptId: cursor.attemptId, targetBranchId })
     );
@@ -447,7 +447,7 @@ export const takeOverBranchSwitchWithMaterialization = async (
   const target = { targetBranchId, intent: cursor.intent };
   await switchWithMaterialization(adapter, targetBranchId, async executor => {
     await assertSwitchBranchPreconditions(executor, context.preconditions);
-    await commitBranchMaterialization(rxdb.entityManager, executor, {
+    await commitBranchMaterialization(rx.entityManager, executor, {
       attemptId: cursor.attemptId,
       targetBranchId,
       expectedActiveBranch: prelude.activeToken,

@@ -5,8 +5,8 @@
  * 根级 StrictMode 用 reactStrictMode 开关，订阅和清理次数必须真实断言。
  * provider 测试由消费方显式选择实体静态仓储，不假定 tree hook 自动读取 context。
  */
-import { ENTITY_STATIC_TYPES, RxDB, SyncType } from '@aiao/rx';
-import { RxDBProvider, useRxDB } from '@aiao/rx-react';
+import { AiaoRx, ENTITY_STATIC_TYPES, SyncType } from '@aiao/rx';
+import { AiaoRxProvider, useAiaoRx } from '@aiao/rx-react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { createElement, useLayoutEffect, type PropsWithChildren } from 'react';
 import { Observable, Subject, throwError } from 'rxjs';
@@ -94,7 +94,7 @@ const useTreeResources = (options: TreeOptions) => ({
 });
 
 let probes: ReturnType<typeof createProbes>;
-const databases: RxDB[] = [];
+const databases: AiaoRx[] = [];
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -302,13 +302,13 @@ describe('R2-03 树 React 参数与生命周期', () => {
   });
 
   it('多 root/provider 的实体选择切换隔离结果，单 root 卸载不取消另一个', () => {
-    const firstDatabase = new RxDB({
+    const firstDatabase = new AiaoRx({
       dbName: 'review-round2-tree-react-first',
       entities: [],
       multiInstance: false,
       sync: { type: SyncType.None, local: { adapter: 'not-connected' } }
     });
-    const secondDatabase = new RxDB({
+    const secondDatabase = new AiaoRx({
       dbName: 'review-round2-tree-react-second',
       entities: [],
       multiInstance: false,
@@ -319,11 +319,11 @@ describe('R2-03 树 React 参数与生命周期', () => {
     const other = createProbe<TreeShape[]>();
     otherQuery.mockReturnValue(other.observable);
     const FirstProvider = ({ children }: PropsWithChildren) =>
-      createElement(RxDBProvider, { db: currentDatabase }, children);
+      createElement(AiaoRxProvider, { db: currentDatabase }, children);
     const SecondProvider = ({ children }: PropsWithChildren) =>
-      createElement(RxDBProvider, { db: secondDatabase }, children);
+      createElement(AiaoRxProvider, { db: secondDatabase }, children);
     const useSelectedTree = () => {
-      const database = useRxDB();
+      const database = useAiaoRx();
       const EntityType = database === firstDatabase ? TreeNode : OtherTreeNode;
       return { database, resource: useFindDescendants(EntityType, { entityId: 0 }) };
     };

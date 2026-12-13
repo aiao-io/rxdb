@@ -21,7 +21,7 @@ export interface InsertSqlOptions extends IMutationContext {
  * `DEFAULT nextval(...)`，直接违反 NOT NULL。SQLite 侧不会暴露这个问题——那边
  * `INTEGER PRIMARY KEY` 是 rowid 别名，插 NULL 会自动取号。
  *
- * 触发路径：`RxDBMigration`（`id` 为 `integer primary`、无默认值）既可能由仓库单条写入，
+ * 触发路径：`AiaoRxMigration`（`id` 为 `integer primary`、无默认值）既可能由仓库单条写入，
  * 也可能作为首装初始数据批量写入；两条路径必须保持相同的序列语义。
  */
 export const isSequenceAssignedPrimaryColumn = (metadata: EntityMetadata, column: string): boolean => {

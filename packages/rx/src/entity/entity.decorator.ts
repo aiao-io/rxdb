@@ -1,8 +1,8 @@
 /**
  * @fileoverview Entity 装饰器实现
  *
- * `@Entity(...)` 是 RxDB 唯一的"激活"入口 —— 没经过它装饰的类**不能**
- * 用 `new` 创建、不能保存、也不会出现在 `RxDB.init()` 的扫描结果里。
+ * `@Entity(...)` 是 AiaoRx 唯一的"激活"入口 —— 没经过它装饰的类**不能**
+ * 用 `new` 创建、不能保存、也不会出现在 `AiaoRx.init()` 的扫描结果里。
  *
  * 装饰器在编译期做的几件事：
  *
@@ -17,7 +17,7 @@
  * 半成品对象。
  */
 
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { ENTITY_MANAGER, EntityManagerPrivate, METADATA, PROXY } from '../rx.private.js';
 import { AbstractEntityType, EntityType } from './entity.interface.js';
 import { fillDefaultValue, fillInitValue, setSafeObjectKey } from './entity.utils.js';
@@ -26,7 +26,7 @@ import { transitionMetadata } from './metadata-transition.js';
 
 /**
  * 实体装饰器
- * 用于将类标记为 RxDB 实体，并处理元数据、代理和生命周期
+ * 用于将类标记为 AiaoRx 实体，并处理元数据、代理和生命周期
  *
  * 该装饰器会：
  * 1. 转换并存储实体元数据
@@ -76,7 +76,7 @@ export const Entity =
         super(initData);
         // 获取实体管理器
         const em = (this as unknown as { [ENTITY_MANAGER]: EntityManagerPrivate })[ENTITY_MANAGER];
-        if (!em) throw new RxDBError('need init rxdb');
+        if (!em) throw new AiaoRxError('need init rxdb');
         // 填充默认值
         fillDefaultValue(metadata, this);
         // 填充初始值

@@ -1,6 +1,6 @@
 import { isUniqueConstraintViolation } from '@aiao/rx';
 import { EncryptedConfigurationError, type KeyringRow, type KeyringStorageBinding } from '@aiao/rx-adapter-encrypted';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
 /**
  * PGlite（PostgreSQL 方言）的 `rxdb_db_keyring` 单例表。
@@ -32,7 +32,7 @@ const INSERT_SQL = `INSERT INTO rxdb_db_keyring (id, "createdAt", kdf, salt, kid
 export class PgliteKeyringStorage implements KeyringStorageBinding {
   #ensured = false;
 
-  constructor(private readonly adapter: RxDBAdapterPGlite) {}
+  constructor(private readonly adapter: AiaoRxAdapterPGlite) {}
 
   async readSingleton(): Promise<KeyringRow | null> {
     await this.#ensureTable();

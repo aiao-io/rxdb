@@ -1,4 +1,4 @@
-import { RxDB, UUID } from '@aiao/rx';
+import { AiaoRx, UUID } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
 import { computed, inject, Injectable, type Signal } from '@angular/core';
 import { INVERSE_RELATION_KIND, RELATION_KINDS, type RelationKind } from '../constants';
@@ -14,7 +14,7 @@ import { firstQueryError } from './lazy-query';
  */
 @Injectable()
 export class DesignRelationService {
-  readonly #rxdb = inject(RxDB);
+  readonly #rx = inject(AiaoRx);
   readonly #entityService = inject(DesignEntityService);
 
   readonly #relationsQuery = useFindAll(DesignRelation, {
@@ -91,7 +91,7 @@ export class DesignRelationService {
     source.mappedPropertyId = inverse.id;
     inverse.mappedPropertyId = source.id;
     try {
-      await this.#rxdb.entityManager.mutations({
+      await this.#rx.entityManager.mutations({
         create: new Map(),
         update: new Map([[DesignRelation, new Set([source, inverse])]]),
         remove: new Map()
@@ -137,7 +137,7 @@ export class DesignRelationService {
     if (!toUpdate.size) return;
     const updateMap = new Map([[DesignRelation, toUpdate]]);
     try {
-      await this.#rxdb.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
+      await this.#rx.entityManager.mutations({ create: new Map(), update: updateMap, remove: new Map() });
     } catch (e) {
       for (const [rel, prev] of prevMap) Object.assign(rel, prev);
       throw e;
@@ -169,7 +169,7 @@ export class DesignRelationService {
     const removeMap = new Map<typeof DesignRelation, Set<DesignRelation>>();
     removeMap.set(DesignRelation, new Set(toRemove));
 
-    await this.#rxdb.entityManager.mutations({
+    await this.#rx.entityManager.mutations({
       create: new Map(),
       update: new Map(),
       remove: removeMap

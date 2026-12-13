@@ -3,7 +3,7 @@
  *
  * 与 `../tree-unique/types.ts` 同一口径：只声明**结构类型**，不 import 任何具体 adapter 包。
  */
-import type { EntityType, RxDB } from '@aiao/rx';
+import type { AiaoRx, EntityType } from '@aiao/rx';
 
 /** 建库参数。`dbName` 由套件生成，保证每个用例都是全新的空库。 */
 export interface ManualOrderSuiteDatabaseOptions {
@@ -19,9 +19,9 @@ export interface ManualOrderSuiteDatabase {
    * 已经 `connect()` 完成的实例。
    *
    * @remarks
-   * 本地主适配器必须是被测 adapter：套件经 `rxdb.localAdapter$` 直接写入脏数据、读回库里的真实键。
+   * 本地主适配器必须是被测 adapter：套件经 `rx.localAdapter$` 直接写入脏数据、读回库里的真实键。
    */
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   /** 释放连接。 */
   dispose(): Promise<void>;
 }

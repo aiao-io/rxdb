@@ -1,7 +1,7 @@
 import { EncryptedConfigurationError, type KeyringRow } from '@aiao/rx-adapter-encrypted';
 import { describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterSqliteBase } from '../../AiaoRxAdapterSqliteBase.js';
 import { SqliteCoreKeyringStorage } from '../../keyring/sqlite-core-keyring-storage.js';
-import type { RxDBAdapterSqliteBase } from '../../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../../sqlite-core.interface.js';
 
 interface RecordedQuery {
@@ -18,12 +18,12 @@ const okResult = (sql: string, rows: SQLiteCompatibleType[][] = []): SqliteSucce
   results: [{ columns: [], rows }]
 });
 
-const createAdapter = (calls: RecordedQuery[], handler: QueryHandler): RxDBAdapterSqliteBase => {
+const createAdapter = (calls: RecordedQuery[], handler: QueryHandler): AiaoRxAdapterSqliteBase => {
   const query: QueryHandler = (sql, params) => {
     calls.push({ sql, params });
     return handler(sql, params);
   };
-  return { internalQuery: query, writeQuery: query } as unknown as RxDBAdapterSqliteBase;
+  return { internalQuery: query, writeQuery: query } as unknown as AiaoRxAdapterSqliteBase;
 };
 
 const singletonRow: KeyringRow = {

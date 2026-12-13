@@ -1,4 +1,4 @@
-import { RxDBError } from '../RxDBError.js';
+import { AiaoRxError } from '../AiaoRxError.js';
 import { getEntityMetadata, tryGetEntityMetadata } from '../rx-utils.js';
 import type { EntityType } from './entity.interface.js';
 import { SyncType, type SyncAdapterOptions, type SyncOptions } from './metadata-options.interface.js';
@@ -15,7 +15,7 @@ import type { EntityMetadata } from './metadata.interface.js';
  *
  * @example
  * ```ts
- * new RxDB({
+ * new AiaoRx({
  *   dbName: 'server',
  *   entities: [Recipe],
  *   sync: { type: SyncType.None, local: { adapter: 'pglite' } },
@@ -34,13 +34,13 @@ export interface EntitySyncOverride {
  * 覆盖条目非法的原因。
  *
  * - `unregistered`：目标不在本实例的 `entities` 里（含自动生成的关系中间实体）
- * - `system-entity`：目标是 RxDB 或插件注入的系统表
+ * - `system-entity`：目标是 AiaoRx 或插件注入的系统表
  * - `duplicate`：同一实体出现多条覆盖
  * - `invalid-entry`：`syncOverrides` 不是数组、数组里有空位，条目本身不是对象，或 `entity` 不是实体类
  * - `invalid-sync`：`sync` 为 `null`、非对象、缺少或写错 `type`、适配器选项形状不对，
  *   Full / Filter / QueryCache 缺一侧，Filter 的 `remote.filter` 不是函数，或覆盖声明的一侧未在库级注册同名适配器
  */
-export type RxDBSyncOverrideErrorReason =
+export type AiaoRxSyncOverrideErrorReason =
   'unregistered' | 'system-entity' | 'duplicate' | 'invalid-entry' | 'invalid-sync';
 
 /**
@@ -50,7 +50,7 @@ export type RxDBSyncOverrideErrorReason =
  * 在构造 / 初始化阶段抛出，早于实体绑定与任何数据库写入。按 `reason` 判别，`entity` 指出目标
  * （条目连实体都认不出来时为 `undefined`），`index` 是条目在 `syncOverrides` 里的下标。
  */
-export class RxDBSyncOverrideError extends RxDBError {
+export class AiaoRxSyncOverrideError extends AiaoRxError {
   /**
    * @param reason - 非法原因
    * @param index - 条目下标
@@ -58,14 +58,14 @@ export class RxDBSyncOverrideError extends RxDBError {
    * @param detail - 补充说明
    */
   constructor(
-    readonly reason: RxDBSyncOverrideErrorReason,
+    readonly reason: AiaoRxSyncOverrideErrorReason,
     readonly index: number,
     readonly entity: string | undefined,
     detail: string
   ) {
     super(`[AiaoRX] syncOverrides[${index}]${entity ? `（${entity}）` : ''} 非法 [${reason}]：${detail}`);
-    this.name = 'RxDBSyncOverrideError';
-    Object.setPrototypeOf(this, RxDBSyncOverrideError.prototype);
+    this.name = 'AiaoRxSyncOverrideError';
+    Object.setPrototypeOf(this, AiaoRxSyncOverrideError.prototype);
   }
 }
 
@@ -153,7 +153,7 @@ const snapshotSync = (sync: SyncOptions): SyncOptions => {
 
 /** {@link snapshotSyncOverrides} 的产物：同一份快照的两种形态 */
 export interface SyncOverrideSnapshot {
-  /** 冻结的条目数组，写回 `rxdb.config.syncOverrides` */
+  /** 冻结的条目数组，写回 `rx.config.syncOverrides` */
   readonly entries: readonly EntitySyncOverride[];
   /** 按实体元数据索引的生效配置，直接交给 `createEntitySyncResolver` */
   readonly index: ReadonlyMap<EntityMetadata, SyncOptions>;
@@ -162,13 +162,13 @@ export interface SyncOverrideSnapshot {
 /**
  * 校验并快照实例级同步覆盖。
  *
- * @param overrides - `RxDBOptions.syncOverrides`，可能来自 JS 调用方，形状不可信
+ * @param overrides - `AiaoRxOptions.syncOverrides`，可能来自 JS 调用方，形状不可信
  * @param entities - 本实例注册的业务实体（调用方传入的 `entities`）
  * @param isSystem - 系统表判定
  * @param databaseSync - 库级 `sync`：覆盖使用的每一侧必须已注册同名适配器
  * @returns 本实例自有的冻结副本（数组、条目与 `sync` 两层纯数据都是新对象，实体类与函数保留原引用），
  * 以及查重时顺手建好的索引 —— 两者共用同一批 `sync` 副本
- * @throws {@link RxDBSyncOverrideError} 任一条目非法时；不跳过、不取其中一条
+ * @throws {@link AiaoRxSyncOverrideError} 任一条目非法时；不跳过、不取其中一条
  */
 export function snapshotSyncOverrides(
   overrides: readonly EntitySyncOverride[],
@@ -179,7 +179,7 @@ export function snapshotSyncOverrides(
   const index = new Map<EntityMetadata, SyncOptions>();
   const entries: EntitySyncOverride[] = [];
   if (!Array.isArray(overrides)) {
-    throw new RxDBSyncOverrideError('invalid-entry', 0, undefined, 'syncOverrides 必须是数组');
+    throw new AiaoRxSyncOverrideError('invalid-entry', 0, undefined, 'syncOverrides 必须是数组');
   }
   const registered = new Set(entities);
   // 按下标走而不是 forEach：稀疏数组的空位要落到 invalid-entry，不能被跳过
@@ -187,13 +187,13 @@ export function snapshotSyncOverrides(
     const entry: unknown = overrides[position];
     const metadata = metadataOfEntry(entry);
     if (!metadata) {
-      throw new RxDBSyncOverrideError('invalid-entry', position, undefined, '条目必须是 { entity: 实体类, sync }');
+      throw new AiaoRxSyncOverrideError('invalid-entry', position, undefined, '条目必须是 { entity: 实体类, sync }');
     }
     const { entity, sync } = entry as EntitySyncOverride;
     const label = entityLabel(metadata);
     assertTarget(entity, metadata, position, label, registered, isSystem, index);
     const problem = describeInvalidSync(sync, databaseSync);
-    if (problem) throw new RxDBSyncOverrideError('invalid-sync', position, label, problem);
+    if (problem) throw new AiaoRxSyncOverrideError('invalid-sync', position, label, problem);
     const copy = snapshotSync(sync);
     index.set(metadata, copy);
     entries.push(Object.freeze({ entity, sync: copy }));
@@ -212,10 +212,10 @@ const assertTarget = (
   seen: ReadonlyMap<EntityMetadata, SyncOptions>
 ): void => {
   if (isSystem(entity)) {
-    throw new RxDBSyncOverrideError('system-entity', index, label, '系统表的同步策略由 AiaoRX 决定，不接受实例覆盖');
+    throw new AiaoRxSyncOverrideError('system-entity', index, label, '系统表的同步策略由 AiaoRX 决定，不接受实例覆盖');
   }
   if (!registered.has(entity)) {
-    throw new RxDBSyncOverrideError(
+    throw new AiaoRxSyncOverrideError(
       'unregistered',
       index,
       label,
@@ -223,7 +223,7 @@ const assertTarget = (
     );
   }
   if (seen.has(metadata)) {
-    throw new RxDBSyncOverrideError('duplicate', index, label, '同一实体只能有一条覆盖');
+    throw new AiaoRxSyncOverrideError('duplicate', index, label, '同一实体只能有一条覆盖');
   }
 };
 
@@ -232,7 +232,7 @@ const assertTarget = (
  *
  * @param overrides - 快照后的覆盖
  * @param systemEntities - 本实例的系统表清单（含 `use()` 装上的插件贡献）
- * @throws {@link RxDBSyncOverrideError} 命中系统表时
+ * @throws {@link AiaoRxSyncOverrideError} 命中系统表时
  *
  * @remarks
  * 构造时插件还没 `use()`，它们贡献的系统表不在模块级登记簿里，只能等到 `init()` 再核一次。
@@ -243,7 +243,7 @@ export function assertNoSystemEntityOverride(
 ): void {
   const index = overrides.findIndex(({ entity }) => systemEntities.includes(entity));
   if (index === -1) return;
-  throw new RxDBSyncOverrideError(
+  throw new AiaoRxSyncOverrideError(
     'system-entity',
     index,
     entityLabel(getEntityMetadata(overrides[index].entity)),

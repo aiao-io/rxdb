@@ -1,9 +1,9 @@
-import { EntityStaticType, EntityType, RxDB, RxDBEntityId } from '@aiao/rx';
+import { AiaoRx, AiaoRxEntityId, EntityStaticType, EntityType } from '@aiao/rx';
 import { cloneDeep } from '@aiao/utils';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { type Observable, Subscription } from 'rxjs';
 import { resolveOptionsWithKey, toError, type UseOptions } from './query-options.js';
-import { useRxDB } from './rx-react.js';
+import { useAiaoRx } from './rx-react.js';
 
 const DEFAULT_LIMIT = 100;
 
@@ -32,7 +32,7 @@ const hasFullPage = (received: number, limit: number | undefined): boolean => {
  * 因此 `id` 足以唯一标识一个游标位置。`InstanceType<T>` 上不结构化保证有 `id`，
  * 这里做局部收窄而不是把 `EntityType` 整条链加宽。Angular 与 Vue 侧同款。
  */
-const cursorId = (entity: unknown): RxDBEntityId | undefined => (entity as { id?: RxDBEntityId } | undefined)?.id;
+const cursorId = (entity: unknown): AiaoRxEntityId | undefined => (entity as { id?: AiaoRxEntityId } | undefined)?.id;
 
 interface CursorRepository<T extends EntityType> {
   findByCursor(options: EntityStaticType<T, 'findByCursorOptions'>): Observable<InstanceType<T>[]>;
@@ -54,13 +54,13 @@ interface PageHandle<T> {
 
 /** 查询身份：状态只属于产生它的数据库、实体与选项。 */
 interface QueryIdentity {
-  readonly rxdb: RxDB;
+  readonly rx: AiaoRx;
   readonly EntityType: EntityType;
   readonly optionsKey: string;
 }
 
 const isSameQuery = (left: QueryIdentity, right: QueryIdentity): boolean =>
-  left.rxdb === right.rxdb && left.EntityType === right.EntityType && left.optionsKey === right.optionsKey;
+  left.rx === right.rx && left.EntityType === right.EntityType && left.optionsKey === right.optionsKey;
 
 interface InfiniteScrollState<T> {
   query: QueryIdentity;
@@ -102,15 +102,15 @@ export interface InfiniteScrollResource<T> {
   readonly refresh: () => void;
 }
 
-/** 使用 RxDB 游标查询提供无限滚动状态。 */
+/** 使用 AiaoRx 游标查询提供无限滚动状态。 */
 export function useInfiniteScroll<T extends EntityType>(
   EntityType: T,
   options: UseOptions<EntityStaticType<T, 'findByCursorOptions'>>
 ): InfiniteScrollResource<InstanceType<T>> {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const { value: resolvedOptions, key: optionsKey } = resolveOptionsWithKey(options);
   const readOptions = useEffectEvent(() => resolvedOptions);
-  const query: QueryIdentity = { rxdb, EntityType, optionsKey };
+  const query: QueryIdentity = { rx, EntityType, optionsKey };
   const [state, setState] = useState<InfiniteScrollState<InstanceType<T>>>(() => createInitialState(query, false));
   const stateRef = useRef(state);
   const optionsRef = useRef(resolvedOptions);
@@ -246,7 +246,7 @@ export function useInfiniteScroll<T extends EntityType>(
       pagesRef.current[pageIndex] = { cursor, subscription: container, loadId };
 
       try {
-        const repository = rxdb.entityManager.getRepository(EntityType) as unknown as CursorRepository<T>;
+        const repository = rx.entityManager.getRepository(EntityType) as unknown as CursorRepository<T>;
         container.add(
           repository.findByCursor(queryOptions).subscribe({
             next: result => {
@@ -262,7 +262,7 @@ export function useInfiniteScroll<T extends EntityType>(
         fail(cause);
       }
     },
-    [EntityType, commitState, isLatestLoad, rxdb]
+    [EntityType, commitState, isLatestLoad, rx]
   );
 
   const loadMore = useCallback((): void => {
@@ -282,14 +282,14 @@ export function useInfiniteScroll<T extends EntityType>(
   useEffect(() => {
     mountedRef.current = true;
     optionsRef.current = readOptions();
-    resetState({ rxdb, EntityType, optionsKey });
+    resetState({ rx, EntityType, optionsKey });
     loadMore();
 
     return () => {
       mountedRef.current = false;
       clearSubscriptions();
     };
-  }, [EntityType, clearSubscriptions, loadMore, optionsKey, resetState, rxdb]);
+  }, [EntityType, clearSubscriptions, loadMore, optionsKey, resetState, rx]);
 
   // 查询身份变了（换筛选 / 换库 / 换实体）的那次提交与消费者的 layout effect 都早于上面的复位：
   // 状态仍是旧查询的，按身份对齐后给出复位并发起首页之后的样子，旧列表与结算态不能冒充新查询。

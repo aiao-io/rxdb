@@ -1,33 +1,33 @@
 /**
- * US-217 AC#1 / AC#2 / AC#14 / AC#15：备份 → 恢复 → 目标 RxDB 正常连接、读写。
+ * US-217 AC#1 / AC#2 / AC#14 / AC#15：备份 → 恢复 → 目标 AiaoRx 正常连接、读写。
  *
  * @remarks
  * 同步类型为 None 的本地库没有远端可推拉；「适用的同步操作」在这里落到同步所依赖的本地状态：
  * `rxdb_change` 历史逐行一致、恢复本身不追加历史、恢复后的新写入接着原序列记账。
  */
-import { isRxDBBackupError, RX_BACKUP_FORMAT, type RxDB } from '@aiao/rx';
+import { isAiaoRxBackupError, RX_BACKUP_FORMAT, type AiaoRx } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { AiaoRxAdapterPGlite } from '../../AiaoRxAdapterPGlite.js';
 import { restorePGliteDatabase } from '../../backup/restore-pglite-database.js';
 import type { PGliteClientOptions } from '../../pglite.interface.js';
-import type { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import {
   chunkedSource,
   collectingSink,
-  createBackupRxDB,
+  createBackupAiaoRx,
   makeNote,
   PLAIN_ENTITIES,
   readNotes,
   SEEDED_NOTES,
   seedNotes,
   uniqueDbName,
-  type BackupAuthor,
-  type BackupRxDB
+  type BackupAiaoRx,
+  type BackupAuthor
 } from './backup-test-fixture.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
-  await Promise.all(opened.splice(0).map(rxdb => rxdb.disconnectAll()));
+  await Promise.all(opened.splice(0).map(rx => rx.disconnectAll()));
 });
 
 interface ChangeRow {
@@ -38,12 +38,12 @@ interface ChangeRow {
   patch: unknown;
 }
 
-const readChanges = async (adapter: RxDBAdapterPGlite): Promise<ChangeRow[]> =>
+const readChanges = async (adapter: AiaoRxAdapterPGlite): Promise<ChangeRow[]> =>
   (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rxdb"."rxdb_change" ORDER BY id'))
     .rows;
 
 /** 用户可见 schema 里的索引、触发器与序列：恢复必须原样带回这些数据库对象。 */
-const readObjects = async (adapter: RxDBAdapterPGlite): Promise<string[]> =>
+const readObjects = async (adapter: AiaoRxAdapterPGlite): Promise<string[]> =>
   (
     await adapter.query<{ name: string }>(
       `SELECT 'index:' || schemaname || '.' || indexname AS name FROM pg_indexes
@@ -59,8 +59,8 @@ const readObjects = async (adapter: RxDBAdapterPGlite): Promise<string[]> =>
 
 /** 从一个已播种的源库拿到归档字节。 */
 const backupSeeded = async (options: PGliteClientOptions) => {
-  const source = createBackupRxDB(uniqueDbName('backup-src'), PLAIN_ENTITIES, options);
-  opened.push(source.rxdb);
+  const source = createBackupAiaoRx(uniqueDbName('backup-src'), PLAIN_ENTITIES, options);
+  opened.push(source.rx);
   const adapter = await source.connect();
   await seedNotes(source.entities);
   const out = collectingSink();
@@ -73,7 +73,11 @@ const STORES: Array<PGliteClientOptions['store']> = ['memory', 'idb'];
 /**
  * 恢复出来的库可以继续写：唯一约束、外键动作都还在，新变更接着原有历史记账。
  */
-const expectWritable = async (target: BackupRxDB, adapter: RxDBAdapterPGlite, before: ChangeRow[]): Promise<void> => {
+const expectWritable = async (
+  target: BackupAiaoRx,
+  adapter: AiaoRxAdapterPGlite,
+  before: ChangeRow[]
+): Promise<void> => {
   const [Author] = target.entities as [typeof BackupAuthor];
   const duplicate = new Author();
   duplicate.name = 'alice';
@@ -114,17 +118,17 @@ describe('PGlite backup → restore round-trip', () => {
         expect(result.scope).toEqual({ database: 'included', externalFiles: 'excluded' });
         expect(result.manifest.scope).toEqual(result.scope);
         // AC#15：恢复只依赖归档字节，源实例先关掉。
-        await source.rxdb.disconnectAll();
+        await source.rx.disconnectAll();
 
         const dbName = uniqueDbName('backup-dst');
-        const target = createBackupRxDB(dbName, PLAIN_ENTITIES, { store: targetStore });
+        const target = createBackupAiaoRx(dbName, PLAIN_ENTITIES, { store: targetStore });
         const restored = await restorePGliteDatabase(chunkedSource(out.bytes()).stream, target);
         expect(restored.sha256).toBe(result.sha256);
         expect(restored.bytes).toBe(result.bytes);
         expect(restored.manifest.scope).toEqual(result.scope);
         expect(restored.database === undefined).toBe(targetStore === 'idb');
 
-        opened.push(target.rxdb);
+        opened.push(target.rx);
         const adapter = await target.connect(restored.database);
         expect(await readNotes(adapter, target.entities)).toEqual(SEEDED_NOTES);
         // 历史逐行一致：恢复与连接都没有追加业务变更。
@@ -135,9 +139,9 @@ describe('PGlite backup → restore round-trip', () => {
         if (targetStore !== 'idb') return;
         // 持久化目标「重启」：断开后用新实例重新打开同一位置。
         const changesBeforeRestart = await readChanges(adapter);
-        await target.rxdb.disconnectAll();
-        const reopened = createBackupRxDB(dbName, PLAIN_ENTITIES, { store: 'idb' });
-        opened.push(reopened.rxdb);
+        await target.rx.disconnectAll();
+        const reopened = createBackupAiaoRx(dbName, PLAIN_ENTITIES, { store: 'idb' });
+        opened.push(reopened.rx);
         const reopenedAdapter = await reopened.connect();
         expect(await readChanges(reopenedAdapter)).toEqual(changesBeforeRestart);
         expect((await readNotes(reopenedAdapter, reopened.entities)).map(item => item.title)).toContain(
@@ -149,16 +153,16 @@ describe('PGlite backup → restore round-trip', () => {
 
   it('restores the same archive into independent memory instances', async () => {
     const { out } = await backupSeeded({ store: 'memory' });
-    const first = createBackupRxDB(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
+    const first = createBackupAiaoRx(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
     const firstRestored = await restorePGliteDatabase(chunkedSource(out.bytes()).stream, first);
-    opened.push(first.rxdb);
+    opened.push(first.rx);
     const firstAdapter = await first.connect(firstRestored.database);
     await makeNote(first.entities, 'only-in-first').save();
-    await first.rxdb.disconnectAll();
+    await first.rx.disconnectAll();
 
-    const second = createBackupRxDB(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
+    const second = createBackupAiaoRx(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
     const secondRestored = await restorePGliteDatabase(chunkedSource(out.bytes()).stream, second);
-    opened.push(second.rxdb);
+    opened.push(second.rx);
     const secondAdapter = await second.connect(secondRestored.database);
     expect(await readNotes(secondAdapter, second.entities)).toEqual(SEEDED_NOTES);
     expect(firstAdapter).not.toBe(secondAdapter);
@@ -171,7 +175,7 @@ describe('PGlite backup → restore round-trip', () => {
 
   it('does not depend on how the source stream is chunked', async () => {
     const { out, result } = await backupSeeded({ store: 'memory' });
-    const target = createBackupRxDB(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
+    const target = createBackupAiaoRx(uniqueDbName('backup-dst'), PLAIN_ENTITIES, { store: 'memory' });
     // 奇数块大小让帧头、数据与结束标记都被切在块中间。
     const restored = await restorePGliteDatabase(chunkedSource(out.bytes(), 4093).stream, target);
     expect(restored.sha256).toBe(result.sha256);
@@ -181,12 +185,12 @@ describe('PGlite backup → restore round-trip', () => {
   });
 
   it('rejects OPFS-AHP sources and targets as unsupported', async () => {
-    const target = createBackupRxDB(uniqueDbName('backup-dst'), PLAIN_ENTITIES, {
+    const target = createBackupAiaoRx(uniqueDbName('backup-dst'), PLAIN_ENTITIES, {
       dataDir: 'opfs-ahp://backup-unsupported'
     });
     const error = await restorePGliteDatabase(chunkedSource(new Uint8Array(0)).stream, target).catch(
       (caught: unknown) => caught
     );
-    expect(isRxDBBackupError(error) && error.code).toBe('unsupported_combination');
+    expect(isAiaoRxBackupError(error) && error.code).toBe('unsupported_combination');
   });
 });

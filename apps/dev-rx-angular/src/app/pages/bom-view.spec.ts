@@ -12,7 +12,7 @@ const probes = vi.hoisted(() => ({
 }));
 vi.mock('@aiao/rx', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rx')>()),
-  RxDB: class {
+  AiaoRx: class {
     use = vi.fn(() => this);
     adapter = vi.fn(() => this);
     connect = vi.fn(() => probes.connect());
@@ -22,7 +22,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
     }
   }
 }));
-vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ RxDBAdapterWaSqlite: vi.fn(), SqliteRepository: class {} }));
+vi.mock('@aiao/rx-adapter-wa-sqlite', () => ({ AiaoRxAdapterWaSqlite: vi.fn(), SqliteRepository: class {} }));
 vi.mock('@aiao/rx-plugin-bom/testing', () => ({
   BOM_VIEW_FIXTURE_DATES: { evaluation: '2099-01-01T00:00:00.000Z' },
   loadBomViewFixture: probes.loadFixture

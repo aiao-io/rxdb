@@ -24,9 +24,9 @@
  */
 
 import {
-  isRxDBAdapterDesktopErrorCode,
-  RxDBAdapterDesktopError,
-  type RxDBAdapterDesktopErrorCode
+  AiaoRxAdapterDesktopError,
+  isAiaoRxAdapterDesktopErrorCode,
+  type AiaoRxAdapterDesktopErrorCode
 } from './desktop-error.js';
 import {
   asRecord,
@@ -437,7 +437,7 @@ export type DesktopPgliteResponse =
   | { readonly kind: 'pg.restore.commit' }
   | { readonly kind: 'pg.restore.abort' }
   | { readonly kind: 'pg.restore.cleanup'; readonly result: { readonly cleaned: boolean } }
-  | { readonly kind: 'error'; readonly code: RxDBAdapterDesktopErrorCode; readonly message: string };
+  | { readonly kind: 'error'; readonly code: AiaoRxAdapterDesktopErrorCode; readonly message: string };
 
 /**
  * host 主动推送给 renderer 的**裸** NOTIFY。
@@ -601,7 +601,7 @@ const readBeginTimeout = (record: Record<string, unknown>): number => {
 const readDirectoryStorage = (record: Record<string, unknown>): DesktopPgliteDirectoryStorage => {
   const storage = record['storage'];
   if (!isDesktopPgliteDirectoryStorage(storage)) {
-    throw new RxDBAdapterDesktopError(
+    throw new AiaoRxAdapterDesktopError(
       'unsupported_runtime_engine',
       'the desktop PGlite protocol only carries a PGlite data directory; ' +
         `got engine ${String((storage as { engine?: unknown } | null)?.engine)}`
@@ -775,7 +775,7 @@ export function isDesktopPgliteRequestKind(value: unknown): value is DesktopPgli
  *
  * @param value - 未经校验的 IPC 入参
  * @returns 归一化后的请求
- * @throws {@link RxDBAdapterDesktopError} 形状非法时抛 `protocol_violation`；引擎或目录名非法时抛对应的存储错误码
+ * @throws {@link AiaoRxAdapterDesktopError} 形状非法时抛 `protocol_violation`；引擎或目录名非法时抛对应的存储错误码
  */
 export function parseDesktopPgliteRequest(value: unknown): DesktopPgliteRequest {
   const record = asRecord(value);
@@ -911,14 +911,14 @@ export function parseDesktopPgliteNotifyMessage(value: unknown): {
  *
  * @remarks
  * 与 {@link DesktopPgliteResponse} 配套的解包点：错误应答在这里重新变回
- * {@link RxDBAdapterDesktopError} 抛出，调用方写的仍是普通的 `try/catch`。
- * 错误码先经 {@link isRxDBAdapterDesktopErrorCode} 过一遍，不在契约内的字符串
+ * {@link AiaoRxAdapterDesktopError} 抛出，调用方写的仍是普通的 `try/catch`。
+ * 错误码先经 {@link isAiaoRxAdapterDesktopErrorCode} 过一遍，不在契约内的字符串
  * 一律按协议违规处理。
  *
  * @param expected - 期望的应答类型
  * @param value - host 返回的未校验负载
  * @returns 与 `expected` 对应的应答
- * @throws {@link RxDBAdapterDesktopError} host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`
+ * @throws {@link AiaoRxAdapterDesktopError} host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`
  */
 export function assertDesktopPgliteResponse<TKind extends Exclude<DesktopPgliteResponse['kind'], 'error'>>(
   expected: TKind,
@@ -929,10 +929,10 @@ export function assertDesktopPgliteResponse<TKind extends Exclude<DesktopPgliteR
   if (kind === 'error') {
     const code = record['code'];
     const message = record['message'];
-    if (!isRxDBAdapterDesktopErrorCode(code) || typeof message !== 'string') {
+    if (!isAiaoRxAdapterDesktopErrorCode(code) || typeof message !== 'string') {
       throw violation(`host reported an error with an unknown code ${String(code)}`);
     }
-    throw new RxDBAdapterDesktopError(code, message);
+    throw new AiaoRxAdapterDesktopError(code, message);
   }
   if (kind !== expected) {
     throw violation(`expected a ${expected} response but the host answered ${String(kind)}`);

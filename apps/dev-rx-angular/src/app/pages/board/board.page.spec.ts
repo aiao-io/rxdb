@@ -13,7 +13,7 @@ const constructed = vi.hoisted(() => ({
 }));
 vi.mock('@aiao/rx', async importOriginal => ({
   ...(await importOriginal<typeof import('@aiao/rx')>()),
-  RxDB: class {
+  AiaoRx: class {
     constructor(options: unknown) {
       constructed.options.push(options);
     }
@@ -22,7 +22,7 @@ vi.mock('@aiao/rx', async importOriginal => ({
   }
 }));
 vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({
-  RxDBAdapterSqlite: class {
+  AiaoRxAdapterSqlite: class {
     constructor(
       readonly db: unknown,
       readonly options: unknown
@@ -50,7 +50,7 @@ describe('看板宿主页的外壳配置', () => {
     expect(options.adapterName).toBe('sqlite-wasm');
     expect(options.seed).toBe(seedReleaseBoardDataset);
 
-    options.createRxdb('rxdb-board-restore-0');
+    options.createAiaoRx('rxdb-board-restore-0');
     expect(constructed.options).toEqual([
       expect.objectContaining({
         dbName: 'rxdb-board-restore-0',

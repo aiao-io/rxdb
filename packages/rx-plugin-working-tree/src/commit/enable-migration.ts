@@ -33,7 +33,7 @@
  */
 
 import type { IRepository, TransactionExecutor } from '@aiao/rx';
-import { resolveSingleActiveBranch, RxDBBranch, RxDBChange, RxDBError } from '@aiao/rx';
+import { AiaoRxBranch, AiaoRxChange, AiaoRxError, resolveSingleActiveBranch } from '@aiao/rx';
 // 这三个函数与 `SwitchBranchStep` 自 US-025 阶段 C 起住在 `@aiao/rx-plugin-history`：
 // 「父链自不自洽」「这条分支停在哪」必须与 `switchBranch` 同口径，全局只能有一个答案。
 import type { SwitchBranchStep } from '@aiao/rx-plugin-history';
@@ -61,7 +61,7 @@ export type BranchNotMaterializableReason =
  * metadata-only 远端分支**不**走本错误：它此时压根不参与判定，首次物化归 US-308，
  * 失败码是 {@link CommitErrorCode.branch_not_materialized}。
  */
-export class BranchNotMaterializableError extends RxDBError {
+export class BranchNotMaterializableError extends AiaoRxError {
   /** 稳定错误码，恒为 {@link CommitErrorCode.branch_not_materializable} */
   readonly code: CommitErrorCode = CommitErrorCode.branch_not_materializable;
 
@@ -91,7 +91,7 @@ export class BranchNotMaterializableError extends RxDBError {
  * 全部分支共用同一个值是安全的，理由见 {@link RunEnableMigrationOptions.operationId}。
  * 不是 uuid 形状也没关系：它只是 `deriveCommitOperationId` 的输入，落库的是那个函数折出来的 uuid。
  */
-export const ENABLE_MIGRATION_OPERATION_ID = 'rxdb.commit.enable-migration.v1';
+export const ENABLE_MIGRATION_OPERATION_ID = 'rx.commit.enable-migration.v1';
 
 /** {@link runEnableMigration} 的入参。 */
 export interface RunEnableMigrationOptions {
@@ -120,13 +120,13 @@ export interface EnableMigrationResult {
 /** 走完一遍判定所需的上下文，避免逐分支重算「当前库停在哪」。 */
 interface MaterializationContext {
   /** 读 `rxdb_change` 用 */
-  readonly changeRepository: IRepository<typeof RxDBChange>;
+  readonly changeRepository: IRepository<typeof AiaoRxChange>;
 
   /** 全量分支，**含远端**：父链要在完整集合上解析 */
-  readonly branches: readonly RxDBBranch[];
+  readonly branches: readonly AiaoRxBranch[];
 
   /** 当前激活分支，即重放的起点 */
-  readonly activeBranch: RxDBBranch;
+  readonly activeBranch: AiaoRxBranch;
 
   /** 起点分支的 tip 变更 id；该分支没有自有变更时为 `null`，由步骤计算退回分叉点 */
   readonly activeTipChangeId: number | null;
@@ -142,8 +142,8 @@ interface MaterializationContext {
  * **不下推任何过滤。** 远端分支虽然不建 baseline，却可能是某条本地分支的父节点；
  * 在 WHERE 里把它们滤掉，父链会在那里断开，于是一条健康的本地分支被判成父链损坏。
  */
-const readAllBranches = async (executor: TransactionExecutor): Promise<RxDBBranch[]> =>
-  executor.getRepository(RxDBBranch).find({ where: { combinator: 'and', rules: [] } });
+const readAllBranches = async (executor: TransactionExecutor): Promise<AiaoRxBranch[]> =>
+  executor.getRepository(AiaoRxBranch).find({ where: { combinator: 'and', rules: [] } });
 
 /**
  * 检查一条分支的父链自洽。
@@ -157,7 +157,7 @@ const readAllBranches = async (executor: TransactionExecutor): Promise<RxDBBranc
  * 「两端变更 id 相同」时直接返回空步骤，根本走不到构建父链那一步。一个父链成环、
  * 但两端都还停在根上的库，正是这样从缝里漏过去的。
  */
-const assertBranchHistorySound = (branch: RxDBBranch, branchMap: ReadonlyMap<string, RxDBBranch>): void => {
+const assertBranchHistorySound = (branch: AiaoRxBranch, branchMap: ReadonlyMap<string, AiaoRxBranch>): void => {
   try {
     find_branch_path_to_root(branch, branchMap);
   } catch (cause) {
@@ -200,7 +200,7 @@ const endpointsOf = (steps: readonly SwitchBranchStep[]): number[] => {
  * 只查区间端点、不逐条枚举区间内的变更：端点在库里就意味着这段区间没有被整体清理掉，
  * 而逐条枚举意味着把十万条变更读进内存只为了确认它们存在。
  */
-const assertBranchReplayable = async (context: MaterializationContext, branch: RxDBBranch): Promise<void> => {
+const assertBranchReplayable = async (context: MaterializationContext, branch: AiaoRxBranch): Promise<void> => {
   const branchTip = await get_branch_max_change(context.changeRepository, branch.id);
   const steps = find_switch_branch_step({
     branches: [...context.branches],
@@ -235,7 +235,7 @@ const assertBranchReplayable = async (context: MaterializationContext, branch: R
  * @param localBranches - 已经全部通过物化判定的本地分支
  * @param operationId - 见 {@link RunEnableMigrationOptions.operationId}
  * @returns 新建的 baseline 与被跳过的已初始化分支
- * @throws {@link RxDBError} HEAD CAS 落空时——那说明有别的写入正在推进同一条分支
+ * @throws {@link AiaoRxError} HEAD CAS 落空时——那说明有别的写入正在推进同一条分支
  *
  * @remarks
  * 走 {@link writeCommit} 而不是另写一条「迁移专用」的 UPDATE：HEAD 只能有一条推进路径，
@@ -252,7 +252,7 @@ const assertBranchReplayable = async (context: MaterializationContext, branch: R
 const writeBaselines = async (
   executor: TransactionExecutor,
   context: CommitWriteContext,
-  localBranches: readonly RxDBBranch[],
+  localBranches: readonly AiaoRxBranch[],
   operationId: string
 ): Promise<{ baselineCommitIds: Map<string, string>; alreadyInitializedBranchIds: string[] }> => {
   const baselineCommitIds = new Map<string, string>();
@@ -275,7 +275,7 @@ const writeBaselines = async (
       units: []
     });
     if (outcome.status === 'head_revision_conflict') {
-      throw new RxDBError(
+      throw new AiaoRxError(
         `Commit graph initialization lost the HEAD CAS on branch '${branch.id}' ` +
           `(expected revision ${outcome.expectedHeadRevision}). The whole migration must roll back and be retried.`
       );
@@ -297,7 +297,7 @@ const writeBaselines = async (
  * @returns 见 {@link EnableMigrationResult}
  * @throws {@link BranchNotMaterializableError} 任一本地分支物化不了时——此时一行都没写
  * @throws {@link AmbiguousActiveBranchError} 库里有多行 active 分支时——此时一行都没写
- * @throws {@link RxDBError} HEAD CAS 落空时
+ * @throws {@link AiaoRxError} HEAD CAS 落空时
  *
  * @remarks
  * **replay 的起点走 {@link resolveSingleActiveBranch}，不自己 `find(b => b.activated)`。**
@@ -326,7 +326,7 @@ export const runEnableMigration = async (
   const branchMap = new Map(branches.map(branch => [branch.id, branch]));
   for (const branch of localBranches) assertBranchHistorySound(branch, branchMap);
 
-  const changeRepository = executor.getRepository(RxDBChange);
+  const changeRepository = executor.getRepository(AiaoRxChange);
   const activeTip = await get_branch_max_change(changeRepository, activeBranch.id);
   const materialization: MaterializationContext = {
     changeRepository,

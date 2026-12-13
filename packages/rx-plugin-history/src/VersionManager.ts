@@ -1,4 +1,7 @@
 import {
+  AiaoRx,
+  AiaoRxBranch,
+  AiaoRxError,
   declareTrustedWrite,
   ENTITY_LOCAL_CREATE_EVENT,
   EntityLocalCreatedEvent,
@@ -13,9 +16,6 @@ import {
   MergeBranchOptions,
   MergeBranchResult,
   RestoreEntityOptions,
-  RxDB,
-  RxDBBranch,
-  RxDBError,
   SwitchBranchBeginEvent,
   SwitchBranchCommitEvent,
   SwitchBranchRollbackEvent,
@@ -24,8 +24,8 @@ import {
   TRANSACTION_COMMIT,
   TRANSACTION_ROLLBACK,
   TrustedWriteIntent,
-  type RxDBAdapterLocalBase,
-  type RxDBBranchSwitchPreconditions,
+  type AiaoRxAdapterLocalBase,
+  type AiaoRxBranchSwitchPreconditions,
   type SwitchVersionActions,
   type TransactionExecutor
 } from '@aiao/rx';
@@ -52,7 +52,7 @@ import {
 import { switch_branch_actions } from './switch-branch-actions.js';
 import { createSyncHistoryBridge, type SyncHistoryBridge } from './sync-history-bridge.js';
 import { keep_table_set_actions, table_set_scope } from './table-set-scope.js';
-import { getEarliestRecordAt, getRxDBChangeEventBranchId, getRxDBChangeEventId } from './version-manager.utils.js';
+import { getAiaoRxChangeEventBranchId, getAiaoRxChangeEventId, getEarliestRecordAt } from './version-manager.utils.js';
 /**
  * 一次切分支的参数，交给每一次切换事务（{@link VersionManager} 的重来循环）。
  */
@@ -60,7 +60,7 @@ interface SwitchAttemptPlan extends SwitchActionsFreshnessPlan {
   /** 切换前激活（或本检出位持有）的分支 */
   readonly currentBranchId: string | null;
   /** 调用方提出的前置条件 */
-  readonly preconditions: RxDBBranchSwitchPreconditions | undefined;
+  readonly preconditions: AiaoRxBranchSwitchPreconditions | undefined;
   /** 适配器是否调过前置钩子 */
   readonly probe: { prepared: boolean };
 }
@@ -99,7 +99,7 @@ export class VersionManager {
    * 没有它，往返窗口内的一次撤销会造成本地与远端永久分叉，见 {@link PushInFlightRegistry}。
    *
    * 挂在 `VersionManager` 上是因为两边都只经它相遇：`pushRepository(vm, …)` 直接拿到它，
-   * `HistoryManager` 经 `rxdb.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
+   * `HistoryManager` 经 `rx.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
    *
    * @internal
    */
@@ -145,7 +145,7 @@ export class VersionManager {
    *
    * @example
    * ```ts
-   * rxdb.versionManager.pushableHistories$.subscribe(items => {
+   * rx.versionManager.pushableHistories$.subscribe(items => {
    *   outgoing.textContent = `推送会带上 ${items.length} 项修改`;
    * });
    * ```
@@ -168,15 +168,15 @@ export class VersionManager {
   }
 
   /**
-   * @param rxdb - 宿主实例
+   * @param rx - 宿主实例
    *
    * @remarks
    * 构造即建 {@link HistoryManager}，而它在自己的构造器里就订阅了活跃分支流 ——
    * 所以「造出来」本身已经是一次资源获取，调用方必须把 {@link VersionManager.destroy}
    * 登记在作用域上，哪怕后面的 {@link VersionManager.init} 还没跑。
    */
-  constructor(public readonly rxdb: RxDB) {
-    this.historyManager = new HistoryManager(this.rxdb);
+  constructor(public readonly rx: AiaoRx) {
+    this.historyManager = new HistoryManager(this.rx);
   }
 
   /**
@@ -193,7 +193,7 @@ export class VersionManager {
    */
   init() {
     if (this.#historyManagerDestroyed) {
-      this.historyManager = new HistoryManager(this.rxdb);
+      this.historyManager = new HistoryManager(this.rx);
       this.#historyManagerDestroyed = false;
     }
 
@@ -212,11 +212,11 @@ export class VersionManager {
           this.#transactionDepth = 0;
           this.#transactionGeneration = null;
         };
-        this.rxdb.addEventListener(TRANSACTION_COMMIT, onTransactionCommit);
-        this.rxdb.addEventListener(TRANSACTION_ROLLBACK, onTransactionRollback);
+        this.rx.addEventListener(TRANSACTION_COMMIT, onTransactionCommit);
+        this.rx.addEventListener(TRANSACTION_ROLLBACK, onTransactionRollback);
         this.#event_removers.push(
-          () => this.rxdb.removeEventListener(TRANSACTION_COMMIT, onTransactionCommit),
-          () => this.rxdb.removeEventListener(TRANSACTION_ROLLBACK, onTransactionRollback)
+          () => this.rx.removeEventListener(TRANSACTION_COMMIT, onTransactionCommit),
+          () => this.rx.removeEventListener(TRANSACTION_ROLLBACK, onTransactionRollback)
         );
       }
       if (this.#transactionDepth === 0) {
@@ -224,8 +224,8 @@ export class VersionManager {
       }
       this.#transactionDepth += 1;
     };
-    this.rxdb.addEventListener(TRANSACTION_BEGIN, onTransactionBegin);
-    this.#event_removers.push(() => this.rxdb.removeEventListener(TRANSACTION_BEGIN, onTransactionBegin));
+    this.rx.addEventListener(TRANSACTION_BEGIN, onTransactionBegin);
+    this.#event_removers.push(() => this.rx.removeEventListener(TRANSACTION_BEGIN, onTransactionBegin));
 
     // 监听 ENTITY_LOCAL_CREATE_EVENT 事件，自动失效 redo 栈（标准 undo/redo 语义）
     // 当用户在 undo 后执行新操作时，所有可重做的历史项将被标记为失效
@@ -241,23 +241,23 @@ export class VersionManager {
     // 或元事件不带分支时无从比对，照旧处理。
     const onLocalCreate = (event: EntityLocalCreatedEvent) => {
       const currentBranchId = this.historyManager.currentUndoBranchId;
-      const rxdbChanges =
+      const rxChanges =
         event.entities?.filter(e => {
           if (e.namespace !== 'rxdb' || e.entity !== 'RxDBChange') return false;
-          const branchId = getRxDBChangeEventBranchId(e);
+          const branchId = getAiaoRxChangeEventBranchId(e);
           return currentBranchId === null || branchId === null || branchId === currentBranchId;
         }) ?? [];
-      if (rxdbChanges.length > 0) {
+      if (rxChanges.length > 0) {
         // 只有在非 undo/redo 操作时才失效 redo 栈
         if (!this.historyManager.isExecutingUndoRedo()) {
-          const changeIds = rxdbChanges.flatMap(change => {
-            const changeId = getRxDBChangeEventId(change);
+          const changeIds = rxChanges.flatMap(change => {
+            const changeId = getAiaoRxChangeEventId(change);
             return changeId === null ? [] : [changeId];
           });
           // 带上 id：变更表通知可能跨进程迟到（Tauri stdio 宿主），时间窗守卫挡不住，
           // 由 invalidateRedoStack 按序列水位判定是否真是 undo 之后的新写入
           this.#runDetachedEventTask(this.historyManager.invalidateRedoStack(changeIds), 'invalidateRedoStack');
-          const recordAt = getEarliestRecordAt(rxdbChanges);
+          const recordAt = getEarliestRecordAt(rxChanges);
           if (this.#transactionGeneration !== null || recordAt !== null) {
             this.historyManager.resetSyncCleared(changeIds, {
               generation: this.#transactionGeneration,
@@ -269,8 +269,8 @@ export class VersionManager {
         }
       }
     };
-    this.rxdb.addEventListener(ENTITY_LOCAL_CREATE_EVENT, onLocalCreate);
-    this.#event_removers.push(() => this.rxdb.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, onLocalCreate));
+    this.rx.addEventListener(ENTITY_LOCAL_CREATE_EVENT, onLocalCreate);
+    this.#event_removers.push(() => this.rx.removeEventListener(ENTITY_LOCAL_CREATE_EVENT, onLocalCreate));
   }
 
   /**
@@ -311,7 +311,7 @@ export class VersionManager {
    * @param branchId 分支 id
    * @param fromChangeId 从哪个 changeId 创建新分支
    */
-  async createBranch(branchId: string, fromChangeId?: number): Promise<InstanceType<typeof RxDBBranch>> {
+  async createBranch(branchId: string, fromChangeId?: number): Promise<InstanceType<typeof AiaoRxBranch>> {
     const branch = await create_branch(this, branchId, fromChangeId);
     this.refreshChildForks();
     return branch;
@@ -358,8 +358,8 @@ export class VersionManager {
    * `@aiao/rx-plugin-working-tree` 贡献的那几张表，这里既不认识也不该认识它们。
    * 反方向（本包 import 那个插件）是条依赖环，nx 的图插件会把 `run-many` 当场拒掉。
    */
-  async switchBranch(branchId: string, preconditions?: RxDBBranchSwitchPreconditions): Promise<void> {
-    const tableSet = this.rxdb.worktreeTableSet;
+  async switchBranch(branchId: string, preconditions?: AiaoRxBranchSwitchPreconditions): Promise<void> {
+    const tableSet = this.rx.worktreeTableSet;
     const currentBranch = await this.getCurrentBranch();
     // 若切换到相同分支则直接返回，避免不必要操作
     if (currentBranch?.id === branchId) {
@@ -367,10 +367,10 @@ export class VersionManager {
     }
     let switchCommitted = false;
     // 声明挂在**适配器实例**上、取用即清除；下面的 catch 要靠它原路清掉。
-    let declaredAdapter: RxDBAdapterLocalBase | undefined;
+    let declaredAdapter: AiaoRxAdapterLocalBase | undefined;
     try {
-      this.rxdb.dispatchEvent(new SwitchBranchBeginEvent(branchId));
-      // 问一句这次切换要不要整个交给某个能力贡献方（见 RxDBSystemContribution.takeOverBranchSwitch）。
+      this.rx.dispatchEvent(new SwitchBranchBeginEvent(branchId));
+      // 问一句这次切换要不要整个交给某个能力贡献方（见 AiaoRxSystemContribution.takeOverBranchSwitch）。
       // 排在 `getLocalRepositories()` **之前**：接管方自己解析适配器、自己开事务，这里先取一个
       // 出来只是让它在接管路径上白白闲置一个纪元引用。
       if (await this.#take_over_branch_switch(currentBranch?.id ?? null, branchId, preconditions)) {
@@ -384,7 +384,7 @@ export class VersionManager {
       // 并只留这套表的成员：记日志却不进影子表的实体落回主表，照套会改主检出位的表（US-314 B2.2）
       const fromBranchId = tableSet.isMain ? undefined : currentBranch?.id;
       const planned = keep_table_set_actions(
-        this.rxdb,
+        this.rx,
         await switch_branch_actions(this, branchId, fromBranchId),
         tableSet
       );
@@ -410,7 +410,7 @@ export class VersionManager {
       // 上面那几步记账照做完 —— 分支确实切过去了，把内存视图留在旧分支只是再坏一件事；
       // 抛出只为一件事：不让这条契约违背被当成一次正常切换吞掉。
       if (!probe.prepared) {
-        throw new RxDBError(
+        throw new AiaoRxError(
           `适配器 ${adapter.constructor.name} 的 switchBranch 没有调用 options.prepare：` +
             `分支已经切到 ${branchId}，但这次切换一条前置条件都没校验过。` +
             '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rx-adapter.ts › SwitchBranchOptions.prepare）。'
@@ -424,9 +424,9 @@ export class VersionManager {
       // 拉回来的远端改动凭空消失。
       if (declaredAdapter) takeDeclaredWrite(declaredAdapter);
       if (!switchCommitted) {
-        this.rxdb.dispatchEvent(new SwitchBranchRollbackEvent(branchId));
+        this.rx.dispatchEvent(new SwitchBranchRollbackEvent(branchId));
         // 诊断落盘排在**回滚之后**、重新抛出之前：判定失败发生在那次注定回滚的事务里，
-        // 写在里面的标记会跟着一起消失（见 RxDBSystemContribution.settleBranchSwitchFailure）。
+        // 写在里面的标记会跟着一起消失（见 AiaoRxSystemContribution.settleBranchSwitchFailure）。
         // 只在没提交的那条路径上跑——切换已经成立之后的失败不是「没切成」。
         await this.#settle_branch_switch_failure(currentBranch?.id ?? null, branchId, error);
       }
@@ -454,16 +454,16 @@ export class VersionManager {
    * @example
    * ```typescript
    * // 压缩合并（默认）
-   * const result = await rxdb.versionManager.mergeBranch('feature-x');
+   * const result = await rx.versionManager.mergeBranch('feature-x');
    * console.log(`Merged ${result.merged} changes`);
    *
    * // 普通合并
-   * const result = await rxdb.versionManager.mergeBranch('feature-x', {
+   * const result = await rx.versionManager.mergeBranch('feature-x', {
    *   strategy: 'normal'
    * });
    *
    * // 合并后删除源分支
-   * const result = await rxdb.versionManager.mergeBranch('feature-x', {
+   * const result = await rx.versionManager.mergeBranch('feature-x', {
    *   deleteSource: true
    * });
    * ```
@@ -471,11 +471,11 @@ export class VersionManager {
   async mergeBranch(sourceBranchId: string, options?: MergeBranchOptions): Promise<MergeBranchResult> {
     const currentBranch = await this.getCurrentBranch();
     if (!currentBranch) {
-      throw new RxDBError('No active branch found');
+      throw new AiaoRxError('No active branch found');
     }
     const targetBranchId = currentBranch.id;
     try {
-      this.rxdb.dispatchEvent(new MergeBranchBeginEvent(sourceBranchId, targetBranchId));
+      this.rx.dispatchEvent(new MergeBranchBeginEvent(sourceBranchId, targetBranchId));
 
       // 挂在可写检出位上只合这套表的成员（US-314 B2.1），预览传同一份判定
       const result = await merge_branch(
@@ -483,7 +483,7 @@ export class VersionManager {
         sourceBranchId,
         targetBranchId,
         options,
-        table_set_scope(this.rxdb, this.rxdb.worktreeTableSet)
+        table_set_scope(this.rx, this.rx.worktreeTableSet)
       );
 
       // 合并有变更时清空 undo/redo 历史
@@ -493,10 +493,10 @@ export class VersionManager {
       // 合并可能顺手删了源分支（`deleteSource`），它是当前分支的子分支时分叉点跟着变
       this.refreshChildForks();
 
-      this.rxdb.dispatchEvent(new MergeBranchCommitEvent(sourceBranchId, targetBranchId));
+      this.rx.dispatchEvent(new MergeBranchCommitEvent(sourceBranchId, targetBranchId));
       return result;
     } catch (error) {
-      this.rxdb.dispatchEvent(new MergeBranchFailedEvent(sourceBranchId, targetBranchId));
+      this.rx.dispatchEvent(new MergeBranchFailedEvent(sourceBranchId, targetBranchId));
       throw error;
     }
   }
@@ -507,7 +507,7 @@ export class VersionManager {
    * @param fromBranchId - 起点分支
    * @param toBranchId - 终点分支
    * @returns 有差异的实体；两侧一样（含同一条分支）时 `entries` 为空数组
-   * @throws {@link RxDBError} 任一分支不存在时
+   * @throws {@link AiaoRxError} 任一分支不存在时
    *
    * @remarks
    * 条目的 `patch` 是终点上的值、`inversePatch` 是起点上的值，与工作树 `diff()` 同一个语义。
@@ -519,7 +519,7 @@ export class VersionManager {
    * @example
    * ```ts
    * // feature 相对当前分支 main 改了什么
-   * const { entries } = await rxdb.versionManager.compareBranches('main', 'feature');
+   * const { entries } = await rx.versionManager.compareBranches('main', 'feature');
    * for (const entry of entries) console.log(entry.operation, entry.entity, entry.entityId, entry.patch);
    * ```
    */
@@ -528,7 +528,7 @@ export class VersionManager {
       await this.getLocalRepositories(),
       fromBranchId,
       toBranchId,
-      table_set_scope(this.rxdb, this.rxdb.worktreeTableSet)
+      table_set_scope(this.rx, this.rx.worktreeTableSet)
     );
   }
 
@@ -538,7 +538,7 @@ export class VersionManager {
    * @param sourceBranchId - 源分支
    * @param options - 见 {@link MergePreviewOptions}；按合并策略计算条目与 `merged`
    * @returns 合并会落的实体、与随后 {@link mergeBranch} 一致的 `merged` 计数，以及覆盖标注
-   * @throws {@link RxDBError} 没有 active 分支、合并进自己或源分支不存在时，与 {@link mergeBranch} 同一句报错
+   * @throws {@link AiaoRxError} 没有 active 分支、合并进自己或源分支不存在时，与 {@link mergeBranch} 同一句报错
    *
    * @remarks
    * 合并是单向覆盖：目标分支分叉以来改过的业务字段会被源分支的值盖掉，源删了的实体连同目标的修改一起没了，
@@ -546,22 +546,22 @@ export class VersionManager {
    *
    * @example
    * ```ts
-   * const preview = await rxdb.versionManager.previewMerge('feature');
+   * const preview = await rx.versionManager.previewMerge('feature');
    * const overwritten = preview.entries.filter(entry => entry.conflict !== null);
-   * if (overwritten.length === 0) await rxdb.versionManager.mergeBranch('feature');
+   * if (overwritten.length === 0) await rx.versionManager.mergeBranch('feature');
    * ```
    */
   async previewMerge(sourceBranchId: string, options?: MergePreviewOptions): Promise<MergePreview> {
     const currentBranch = await this.getCurrentBranch();
     if (!currentBranch) {
-      throw new RxDBError('No active branch found');
+      throw new AiaoRxError('No active branch found');
     }
     return preview_merge(
       await this.getLocalRepositories(),
       sourceBranchId,
       currentBranch.id,
       options,
-      table_set_scope(this.rxdb, this.rxdb.worktreeTableSet)
+      table_set_scope(this.rx, this.rx.worktreeTableSet)
     );
   }
 
@@ -574,7 +574,7 @@ export class VersionManager {
    *   - EntityType 类数组 → repositories 作用域（这几个实体合起来，两端都在其中的多对多中间表一并列入，US-316）
    *   - 实体实例 → entity 作用域（该实例的历史）
    * @returns 统一的历史记录 API 接口
-   * @throws {@link RxDBError} 传入空数组时：空数组不是整库作用域，要整库请不带参数
+   * @throws {@link AiaoRxError} 传入空数组时：空数组不是整库作用域，要整库请不带参数
    *
    * @example
    * ```ts
@@ -598,11 +598,11 @@ export class VersionManager {
   /**
    * 恢复被删除的实体
    *
-   * 根据 RxDBChange 记录中的 inversePatch 重新插入实体，
-   * 恢复操作本身会生成新的 RxDBChange 记录（可被 push 到远程）。
+   * 根据 AiaoRxChange 记录中的 inversePatch 重新插入实体，
+   * 恢复操作本身会生成新的 AiaoRxChange 记录（可被 push 到远程）。
    *
    * @param entity - 被删除的实体实例（需要包含 metadata 信息）
-   * @param options - 恢复选项，包含 changeId（DELETE 类型的 RxDBChange 记录 ID）
+   * @param options - 恢复选项，包含 changeId（DELETE 类型的 AiaoRxChange 记录 ID）
    * @returns 恢复后的实体实例
    */
   async restoreEntity<T extends EntityType>(
@@ -622,7 +622,7 @@ export class VersionManager {
    * 会在重连之后指向已拆的旧实例。
    */
   async getLocalRepositories() {
-    return getLocalSystemRepositories(this.rxdb);
+    return getLocalSystemRepositories(this.rx);
   }
 
   /**
@@ -635,7 +635,7 @@ export class VersionManager {
    * 本来就只在配了远端时才走，返回一个空壳只会把「没配远端」推迟到更深的地方才报。
    */
   async getRemoteRepositories() {
-    return getRemoteSystemRepositories(this.rxdb);
+    return getRemoteSystemRepositories(this.rx);
   }
 
   /**
@@ -651,7 +651,7 @@ export class VersionManager {
    * 否则两个并发调用会双双走到 `create`，第二个撞主键报错。
    */
   async getCurrentBranch() {
-    return getCurrentBranch(this.rxdb);
+    return getCurrentBranch(this.rx);
   }
 
   /**
@@ -696,7 +696,7 @@ export class VersionManager {
    * @throws {@link BranchSwitchInterruptedError} 连续 {@link MAX_SWITCH_ACTION_ATTEMPTS} 次都有写入落进来（分支未切、零写入）
    */
   async #switch_with_fresh_actions(
-    adapter: RxDBAdapterLocalBase,
+    adapter: AiaoRxAdapterLocalBase,
     planned: SwitchVersionActions,
     plan: SwitchAttemptPlan
   ): Promise<void> {
@@ -722,7 +722,7 @@ export class VersionManager {
    * @param attempt - 第几次
    */
   async #switch_once(
-    adapter: RxDBAdapterLocalBase,
+    adapter: AiaoRxAdapterLocalBase,
     actions: SwitchVersionActions,
     plan: SwitchAttemptPlan,
     attempt: number
@@ -743,15 +743,15 @@ export class VersionManager {
       prepare: async ({ executor, targetBranchId }) => {
         plan.probe.prepared = true;
         if (executor.tableSet.suffix !== plan.tableSet.suffix) {
-          throw new RxDBError('计算切分支增量期间表集已改变，请重新发起切换');
+          throw new AiaoRxError('计算切分支增量期间表集已改变，请重新发起切换');
         }
         const [held] = await executor
-          .getRepository(RxDBBranch)
+          .getRepository(AiaoRxBranch)
           .find({ where: plan.tableSet.heldBranchWhere, limit: 1 });
         if ((held?.id ?? null) !== plan.currentBranchId) {
-          throw new RxDBError('计算切分支增量期间当前分支已改变，请重新发起切换');
+          throw new AiaoRxError('计算切分支增量期间当前分支已改变，请重新发起切换');
         }
-        await assert_switch_actions_fresh(this.rxdb, executor, actions, plan, attempt);
+        await assert_switch_actions_fresh(this.rx, executor, actions, plan, attempt);
         await this.#prepare_branch_switch(executor, plan.currentBranchId, targetBranchId, plan.preconditions);
       }
     });
@@ -774,7 +774,7 @@ export class VersionManager {
   #settle_switched(branchId: string): void {
     this.historyManager.clearRedoStack();
     this.historyManager.setUndoBranch(branchId);
-    this.rxdb.dispatchEvent(new SwitchBranchCommitEvent(branchId));
+    this.rx.dispatchEvent(new SwitchBranchCommitEvent(branchId));
   }
 
   /**
@@ -792,9 +792,9 @@ export class VersionManager {
   async #take_over_branch_switch(
     currentBranchId: string | null,
     targetBranchId: string,
-    preconditions: RxDBBranchSwitchPreconditions | undefined
+    preconditions: AiaoRxBranchSwitchPreconditions | undefined
   ): Promise<boolean> {
-    for (const contribution of this.rxdb.systemContributions) {
+    for (const contribution of this.rx.systemContributions) {
       const verdict = await contribution.takeOverBranchSwitch({ currentBranchId, targetBranchId, preconditions });
       if (verdict === 'switched') return true;
     }
@@ -810,7 +810,7 @@ export class VersionManager {
    *
    * @remarks
    * 调用点在 `catch` 里，紧接着就要把 `error` 重新抛出去——所以贡献方那一侧带着一条
-   * 「不得抛出」的硬契约（见 {@link RxDBSystemContribution.settleBranchSwitchFailure}）。
+   * 「不得抛出」的硬契约（见 {@link AiaoRxSystemContribution.settleBranchSwitchFailure}）。
    * 这里**不**加 try/catch 替它兜：兜住就等于宣布这个契约可以不遵守，而真正被兜掉的那个
    * 异常从此没有任何一处会显形。
    */
@@ -819,7 +819,7 @@ export class VersionManager {
     targetBranchId: string,
     error: unknown
   ): Promise<void> {
-    for (const contribution of this.rxdb.systemContributions) {
+    for (const contribution of this.rx.systemContributions) {
       await contribution.settleBranchSwitchFailure({ currentBranchId, targetBranchId, error });
     }
   }
@@ -828,9 +828,9 @@ export class VersionManager {
     executor: TransactionExecutor,
     currentBranchId: string | null,
     targetBranchId: string,
-    preconditions: RxDBBranchSwitchPreconditions | undefined
+    preconditions: AiaoRxBranchSwitchPreconditions | undefined
   ): Promise<void> {
-    for (const contribution of this.rxdb.systemContributions) {
+    for (const contribution of this.rx.systemContributions) {
       await contribution.prepareBranchSwitch({ executor, currentBranchId, targetBranchId, preconditions });
     }
   }

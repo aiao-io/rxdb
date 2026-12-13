@@ -60,7 +60,7 @@ export default defineConfig(() => ({
       external: ['@aiao/rx', 'rxjs', 'idb-keyval']
     }
   },
-  // wa-sqlite 只在浏览器 project 里用到（RWS-009 的真实 RxDB 夹具）：
+  // wa-sqlite 只在浏览器 project 里用到（RWS-009 的真实 AiaoRx 夹具）：
   // 它的 wasm 与 VFS 必须绕开 vite 预打包，且要 COOP/COEP 才能拿到 SharedArrayBuffer。
   server: {
     headers: {

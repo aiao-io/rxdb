@@ -21,7 +21,7 @@ const mockState = vi.hoisted(() => ({
 
 vi.mock('@aiao/rx', () => ({
   __decorateClass: (_d: unknown[], target: unknown) => target,
-  RxDB: class {},
+  AiaoRx: class {},
   Entity: () => (target: unknown) => target,
   TreeEntity: () => (target: unknown) => target,
   EntityBase: class {
@@ -67,7 +67,7 @@ vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: () => mockState.relations })
 }));
 
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { DesignEntityService } from '../../services/design-entity.service';
 import { DesignRelationService } from '../../services/design-relation.service';
 
@@ -93,7 +93,7 @@ describe('DesignRelationService', () => {
       providers: [
         DesignRelationService,
         {
-          provide: RxDB,
+          provide: AiaoRx,
           useValue: { entityManager: { mutations: mockState.mutationsSpy } }
         },
         {

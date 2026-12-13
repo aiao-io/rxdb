@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getRxDBChangeKey, parseRxDBChangeKey } from '../../sync-contract/VersionManager.utils.js';
+import { getAiaoRxChangeKey, parseAiaoRxChangeKey } from '../../sync-contract/VersionManager.utils.js';
 import { compactChanges } from '../../sync-contract/compact-changes.js';
-import { RxDBChange } from '../../system/change.js';
+import { AiaoRxChange } from '../../system/change.js';
 /**
  * compactChanges 函数单元测试（Push 场景专用）
  *
@@ -21,14 +21,14 @@ describe('compactChanges', () => {
     nextId = 1;
   });
 
-  // 辅助函数：创建模拟 RxDBChange（自动递增 id 确保顺序）
+  // 辅助函数：创建模拟 AiaoRxChange（自动递增 id 确保顺序）
   function createChange(
     type: 'INSERT' | 'UPDATE' | 'DELETE',
     entityId: string,
     patch: Record<string, unknown> | null,
     createdAt: Date = new Date(),
     inversePatch: Record<string, unknown> | null = null
-  ): RxDBChange {
+  ): AiaoRxChange {
     return {
       id: nextId++,
       namespace: 'public',
@@ -39,7 +39,7 @@ describe('compactChanges', () => {
       inversePatch,
       createdAt,
       updatedAt: createdAt
-    } as RxDBChange;
+    } as AiaoRxChange;
   }
 
   describe('empty input', () => {
@@ -55,7 +55,7 @@ describe('compactChanges', () => {
     it('should pass through single INSERT', () => {
       const changes = [createChange('INSERT', '1', { name: 'Alice' })];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.size).toBe(1);
       expect(actions.inserts.get(key)?.patch).toEqual({ name: 'Alice' });
@@ -66,7 +66,7 @@ describe('compactChanges', () => {
     it('should pass through single UPDATE', () => {
       const changes = [createChange('UPDATE', '1', { name: 'Bob' })];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.updates.size).toBe(1);
       expect(actions.updates.get(key)?.patch).toEqual({ name: 'Bob' });
@@ -77,7 +77,7 @@ describe('compactChanges', () => {
     it('should pass through single DELETE', () => {
       const changes = [createChange('DELETE', '1', null)];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.deletes.size).toBe(1);
       expect(actions.deletes.get(key)?.patch).toBeNull();
@@ -121,7 +121,7 @@ describe('compactChanges', () => {
         createChange('DELETE', '1', null, new Date('2025-01-01T10:01:00Z'), { name: 'Alice' })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       // INSERT 有 inversePatch → 服务器有旧数据，DELETE 必须 push
       expect(actions.inserts.size).toBe(0);
@@ -138,7 +138,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { age: 25 }, new Date('2025-01-01T10:01:00Z'), { name: 'Alice' })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.size).toBe(1);
       expect(actions.inserts.get(key)?.patch).toEqual({ name: 'Alice', age: 25 });
@@ -161,7 +161,7 @@ describe('compactChanges', () => {
         })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.size).toBe(1);
       expect(actions.inserts.get(key)?.patch).toEqual({
@@ -178,7 +178,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { name: 'Charlie' }, new Date('2025-01-01T10:02:00Z'))
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.size).toBe(1);
       expect(actions.inserts.get(key)?.patch).toEqual({ name: 'Charlie' });
@@ -192,7 +192,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { age: 30 }, new Date('2025-01-01T10:01:00Z'))
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.updates.size).toBe(1);
       expect(actions.updates.get(key)?.patch).toEqual({ name: 'Bob', age: 30 });
@@ -207,7 +207,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { count: 3 }, new Date('2025-01-01T10:02:00Z'))
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.updates.size).toBe(1);
       expect(actions.updates.get(key)?.patch).toEqual({ count: 3 });
@@ -221,7 +221,7 @@ describe('compactChanges', () => {
         createChange('DELETE', '1', null, new Date('2025-01-01T10:01:00Z'), { name: 'Bob' })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.deletes.size).toBe(1);
       expect(actions.deletes.get(key)?.patch).toBeNull();
@@ -236,7 +236,7 @@ describe('compactChanges', () => {
         createChange('DELETE', '1', null, new Date('2025-01-01T10:02:00Z'), { name: 'Bob', age: 30 })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.deletes.size).toBe(1);
       expect(actions.deletes.get(key)?.patch).toBeNull();
@@ -255,8 +255,8 @@ describe('compactChanges', () => {
       const changes = [change1, change2, change3, change4];
       const actions = compactChanges(changes);
 
-      const key1 = getRxDBChangeKey(change1);
-      const key2 = getRxDBChangeKey(change2);
+      const key1 = getAiaoRxChangeKey(change1);
+      const key2 = getAiaoRxChangeKey(change2);
 
       // Entity 1：INSERT + UPDATE = INSERT（已合并）。
       expect(actions.inserts.get(key1)?.patch).toEqual({ name: 'Alice', age: 25 });
@@ -284,8 +284,8 @@ describe('compactChanges', () => {
       const changes = [change1a, change2a, change1b, change2b, change1c];
       const actions = compactChanges(changes);
 
-      const key1 = getRxDBChangeKey(change1a);
-      const key2 = getRxDBChangeKey(change2a);
+      const key1 = getAiaoRxChangeKey(change1a);
+      const key2 = getAiaoRxChangeKey(change2a);
 
       expect(actions.inserts.get(key1)?.patch).toEqual({ name: 'User1', status: 'active', level: 1 });
       expect(actions.inserts.get(key2)?.patch).toEqual({ name: 'User2', status: 'active' });
@@ -299,7 +299,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { name: 'Bob' }, new Date('2025-01-01T10:01:00Z'))
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       // 第一个 UPDATE patch 为 null，不会创建 update
       // 第二个 UPDATE 创建新的 update
@@ -310,10 +310,10 @@ describe('compactChanges', () => {
       const changes = [
         { ...createChange('INSERT', '1', { name: 'Alice' }), createdAt: undefined },
         { ...createChange('UPDATE', '1', { age: 25 }), createdAt: undefined }
-      ] as unknown as RxDBChange[];
+      ] as unknown as AiaoRxChange[];
 
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.size).toBe(1);
       expect(actions.inserts.get(key)?.patch).toEqual({ name: 'Alice', age: 25 });
@@ -330,7 +330,7 @@ describe('compactChanges', () => {
       // 提供乱序的 changes（数组顺序与 id 顺序不同）
       const changes = [change3, change1, change2];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(change1);
+      const key = getAiaoRxChangeKey(change1);
 
       // 应该按 id 排序处理：INSERT → UPDATE → UPDATE
       expect(actions.inserts.size).toBe(1);
@@ -345,7 +345,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { name: 'Charlie' }, new Date('2025-01-01T10:01:00Z'), { name: 'Bob' })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       // patch 取最新值
       expect(actions.updates.get(key)?.patch).toEqual({ name: 'Charlie' });
@@ -360,7 +360,7 @@ describe('compactChanges', () => {
         createChange('UPDATE', '1', { age: 30 }, new Date('2025-01-01T10:01:00Z'), { age: 20 })
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.updates.get(key)?.inversePatch).toEqual({ name: 'Alice', age: 20 });
     });
@@ -373,7 +373,7 @@ describe('compactChanges', () => {
         createChange('INSERT', '1', { name: 'AliceReborn' }, new Date('2025-01-01T10:01:00Z'), null)
       ];
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
 
       expect(actions.inserts.has(key)).toBe(true);
       expect(actions.inserts.get(key)?.patch).toEqual({ name: 'AliceReborn' });
@@ -388,7 +388,7 @@ describe('compactChanges', () => {
     type ChangeType = 'INSERT' | 'UPDATE' | 'DELETE';
     const remoteRow = { name: 'Remote' };
 
-    function buildSequence(types: ChangeType[], firstInversePatch: Record<string, unknown> | null): RxDBChange[] {
+    function buildSequence(types: ChangeType[], firstInversePatch: Record<string, unknown> | null): AiaoRxChange[] {
       return types.map((type, index) => {
         const inversePatch =
           index === 0 ? firstInversePatch
@@ -399,9 +399,9 @@ describe('compactChanges', () => {
       });
     }
 
-    function actionKindsOf(changes: RxDBChange[]): string[] {
+    function actionKindsOf(changes: AiaoRxChange[]): string[] {
       const actions = compactChanges(changes);
-      const key = getRxDBChangeKey(changes[0]);
+      const key = getAiaoRxChangeKey(changes[0]);
       return (['inserts', 'updates', 'deletes'] as const).filter(kind => actions[kind].has(key));
     }
 
@@ -439,7 +439,7 @@ describe('compactChanges', () => {
       const actions = compactChanges([change]);
       const [key] = actions.updates.keys();
 
-      expect(parseRxDBChangeKey(key)[2]).toBe(entityId);
+      expect(parseAiaoRxChangeKey(key)[2]).toBe(entityId);
     });
   });
 });

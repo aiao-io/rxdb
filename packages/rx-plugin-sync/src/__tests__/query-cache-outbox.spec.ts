@@ -15,17 +15,17 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxIdentityMismatchError,
+  AiaoRxSync,
   createEntitySyncResolver,
   Entity,
   ENTITY_STATIC_TYPES,
   EntityBase,
   getEntityMetadata,
   PropertyType,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBIdentityMismatchError,
-  RxDBSync,
   type SyncOptions,
   SyncType,
   WorktreeTableSet
@@ -104,10 +104,10 @@ let nextChangeId = 1;
  * 造一条触发器会写出来的 `rxdb_change` 行。
  *
  * @remarks
- * 用字面量而不是 `new RxDBChange()`：装饰器给实体构造函数装了「必须先有 EntityManager」
- * 的门禁（`entity.decorator.ts` 的 `need init rxdb`），而本文件测的是纯函数，不起库。
+ * 用字面量而不是 `new AiaoRxChange()`：装饰器给实体构造函数装了「必须先有 EntityManager」
+ * 的门禁（`entity.decorator.ts` 的 `need init rx`），而本文件测的是纯函数，不起库。
  */
-const change = (over: Partial<RxDBChange> & Pick<RxDBChange, 'type' | 'entityId'>): RxDBChange =>
+const change = (over: Partial<AiaoRxChange> & Pick<AiaoRxChange, 'type' | 'entityId'>): AiaoRxChange =>
   ({
     id: nextChangeId++,
     namespace: NAMESPACE,
@@ -120,10 +120,10 @@ const change = (over: Partial<RxDBChange> & Pick<RxDBChange, 'type' | 'entityId'
     createdAt: new Date('2026-03-01T10:00:00Z'),
     updatedAt: new Date('2026-03-01T10:00:00Z'),
     ...over
-  }) as RxDBChange;
+  }) as AiaoRxChange;
 
 interface SetupOptions {
-  changes?: RxDBChange[];
+  changes?: AiaoRxChange[];
   /** `entityManager` 那侧 `count()` 的返回，供 {@link countQueryCacheOutbox} 用 */
   changeCount?: number;
   /** 远端 `fetchMetadata` 的返回；不给就是「远端没有这些行」 */
@@ -131,7 +131,7 @@ interface SetupOptions {
   /** 远端 `findByIds` 的返回，KEEP_REMOTE 修复本地缓存时读它 */
   remoteRows?: Array<Record<string, unknown>>;
   /** 预置的同步水位记录；不给就走懒创建 */
-  sync?: Partial<RxDBSync>;
+  sync?: Partial<AiaoRxSync>;
   entityType?: typeof CachedRecipe | typeof VersionedRecipe;
   /** 注册进实例的全部实体；缺省只有 `entityType` 一个 */
   entities?: Array<typeof CachedRecipe | typeof VersionedRecipe | typeof TenantRecipe>;
@@ -156,7 +156,7 @@ const setup = (options: SetupOptions = {}) => {
       const watermark = rules.find(rule => rule.field === 'id' && rule.operator === '>');
       return watermark ? changeRows.filter(row => row.id > (watermark.value as number)) : changeRows;
     }),
-    update: vi.fn(async (entity: RxDBChange, patch: Partial<RxDBChange>) => Object.assign(entity, patch))
+    update: vi.fn(async (entity: AiaoRxChange, patch: Partial<AiaoRxChange>) => Object.assign(entity, patch))
   };
 
   const syncRow =
@@ -170,17 +170,17 @@ const setup = (options: SetupOptions = {}) => {
         lastPushedChangeId: null,
         enabled: true,
         ...options.sync
-      } as RxDBSync)
+      } as AiaoRxSync)
     : undefined;
 
   const syncRepo = {
     find: vi.fn(async () => (syncRow ? [syncRow] : [])),
-    create: vi.fn(async (entity: RxDBSync) => entity),
-    update: vi.fn(async (entity: RxDBSync, patch: Partial<RxDBSync>) => Object.assign(entity, patch))
+    create: vi.fn(async (entity: AiaoRxSync) => entity),
+    update: vi.fn(async (entity: AiaoRxSync, patch: Partial<AiaoRxSync>) => Object.assign(entity, patch))
   };
 
-  // 「当前分支」现在由核心的 `getCurrentBranch(rxdb)` 解析，它走的是本地适配器上的
-  // `RxDBBranch` 仓储（US-025 C）。假件给一条已激活的 main，热路径一次 find 就返回，
+  // 「当前分支」现在由核心的 `getCurrentBranch(rx)` 解析，它走的是本地适配器上的
+  // `AiaoRxBranch` 仓储（US-025 C）。假件给一条已激活的 main，热路径一次 find 就返回，
   // 不会掉进开事务的冷路径。
   const branchRepo = {
     find: vi.fn(async () => [{ id: BRANCH, activated: true }]),
@@ -189,8 +189,8 @@ const setup = (options: SetupOptions = {}) => {
 
   const localAdapter = {
     getRepository: vi.fn((EntityType: unknown) => {
-      if (EntityType === RxDBSync) return syncRepo;
-      if (EntityType === RxDBBranch) return branchRepo;
+      if (EntityType === AiaoRxSync) return syncRepo;
+      if (EntityType === AiaoRxBranch) return branchRepo;
       return changeRepo;
     }),
     getMetadataByIds: vi.fn(() => of(new Map<string, string>())),
@@ -205,7 +205,7 @@ const setup = (options: SetupOptions = {}) => {
     update: vi.fn((_entity: string, id: string, patch: Record<string, unknown>) => of({ id, ...patch })),
     delete: vi.fn(() => of(undefined)),
     // QueryCache 的远端契约就是上面这五个 REST 动词。**仓储**是它明确不实现的东西 ——
-    // `RxDBAdapterHttp.getRepository()` 无条件抛 `HttpUnsupportedOperationError`。
+    // `AiaoRxAdapterHttp.getRepository()` 无条件抛 `HttpUnsupportedOperationError`。
     // 假件照抄这个拒绝，出站重放才不可能偷偷绕回版本管理器那条管道。
     getRepository: vi.fn(() => {
       throw new Error('HTTP adapter does not support "getRepository": v1 supports SyncType.QueryCache only');
@@ -227,12 +227,12 @@ const setup = (options: SetupOptions = {}) => {
   const assertCallerIdentity = vi.fn(async () => {
     if (options.identityError) throw options.identityError;
   });
-  const rxdb = {
+  const rx = {
     config: { entities: options.entities ?? [entityType], sync: undefined },
     entitySync: createEntitySyncResolver(undefined, overrides),
     assertCallerIdentity,
     entityManager: {
-      instantiate: () => ({ enabled: true }) as RxDBSync,
+      instantiate: () => ({ enabled: true }) as AiaoRxSync,
       getRepository: vi.fn(() => ({ count: countChanges }))
     },
     reachability,
@@ -241,10 +241,10 @@ const setup = (options: SetupOptions = {}) => {
     worktreeTableSet: WorktreeTableSet.MAIN,
     // 取远端适配器的正路：直接给实例，不附带任何仓储。
     remoteAdapter$: of(remoteAdapter)
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 
   return {
-    rxdb,
+    rx,
     assertCallerIdentity,
     branchRepo,
     changeRepo,
@@ -260,7 +260,7 @@ const setup = (options: SetupOptions = {}) => {
 };
 
 const flush = (ctx: ReturnType<typeof setup>, entity = 'CachedRecipe') =>
-  flushQueryCacheOutbox(ctx.rxdb, NAMESPACE, entity);
+  flushQueryCacheOutbox(ctx.rx, NAMESPACE, entity);
 
 /** 检出位持有的分支：挂在可写检出位上时，「当前分支」读出来是它 */
 const CHECKOUT_BRANCH = 'checkout-branch';
@@ -271,7 +271,7 @@ const CHECKOUT_BRANCH = 'checkout-branch';
  */
 const mountOnCheckout = (ctx: ReturnType<typeof setup>): void => {
   const tableSet = WorktreeTableSet.of('wt_outbox', [CachedRecipe]);
-  Object.assign(ctx.rxdb, { worktreeTableSet: tableSet });
+  Object.assign(ctx.rx, { worktreeTableSet: tableSet });
   ctx.branchRepo.find.mockImplementation(async (query?: unknown) => {
     const onCheckout = rulesOf(query).some(rule => rule.field === 'activeKey' && rule.value === tableSet.holderKey);
     return [onCheckout ? { id: CHECKOUT_BRANCH, activated: false } : { id: BRANCH, activated: true }];
@@ -312,8 +312,8 @@ describe('flushQueryCacheOutbox', () => {
       mountOnCheckout(ctx);
 
       await flush(ctx);
-      await pendingQueryCacheWriteIds(ctx.rxdb, NAMESPACE, 'CachedRecipe');
-      await countQueryCacheOutbox(ctx.rxdb);
+      await pendingQueryCacheWriteIds(ctx.rx, NAMESPACE, 'CachedRecipe');
+      await countQueryCacheOutbox(ctx.rx);
 
       const branchRules = [...ctx.changeQueries, ...ctx.countQueries].map(query =>
         rulesOf(query).find(rule => rule.field === 'branchId')
@@ -375,7 +375,7 @@ describe('flushQueryCacheOutbox', () => {
   });
 
   describe('远端会话换了主人（US-035）', () => {
-    const mismatch = () => new RxDBIdentityMismatchError('remote', 'key-a', ['key-b']);
+    const mismatch = () => new AiaoRxIdentityMismatchError('remote', 'key-a', ['key-b']);
     const pendingInsert = () => [change({ type: 'INSERT', entityId: 'r1', patch: { id: 'r1', title: '红烧肉' } })];
 
     // 离线时在 A 的身份下排进队里的写，不能在 B 的会话下被重放出去：
@@ -841,7 +841,7 @@ describe('flushQueryCacheOutbox', () => {
     it('非 querycache 的仓库直接拒绝', async () => {
       const ctx = setup({ entityType: VersionedRecipe });
 
-      await expect(flushQueryCacheOutbox(ctx.rxdb, NAMESPACE, 'VersionedRecipe')).rejects.toThrow(/querycache/);
+      await expect(flushQueryCacheOutbox(ctx.rx, NAMESPACE, 'VersionedRecipe')).rejects.toThrow(/querycache/);
     });
 
     // US-026 AC#10：入口按生效策略判定，不看装饰器原值
@@ -852,7 +852,7 @@ describe('flushQueryCacheOutbox', () => {
         changes: [change({ type: 'INSERT', entityId: 'r1', patch: { id: 'r1' } })]
       });
 
-      await flushQueryCacheOutbox(ctx.rxdb, NAMESPACE, 'VersionedRecipe');
+      await flushQueryCacheOutbox(ctx.rx, NAMESPACE, 'VersionedRecipe');
 
       expect(ctx.remoteAdapter.create).toHaveBeenCalledTimes(1);
     });
@@ -962,14 +962,14 @@ describe('flushQueryCacheOutbox', () => {
     };
 
     /** 两个命名空间都注册、只灌 tenant_a 的变更行，并换上分资源的远端 */
-    const setupTenant = (changes: RxDBChange[], seed: Record<string, RemoteRow[]>) => {
+    const setupTenant = (changes: AiaoRxChange[], seed: Record<string, RemoteRow[]>) => {
       const ctx = setup({
         changes,
         entities: [CachedRecipe, TenantRecipe],
         sync: { id: `${TENANT}:CachedRecipe:${BRANCH}`, namespace: TENANT, lastPushedChangeId: null }
       });
       const remote = scopedRemote(seed);
-      Object.assign(ctx.rxdb, { remoteAdapter$: of(remote.adapter) });
+      Object.assign(ctx.rx, { remoteAdapter$: of(remote.adapter) });
       return { ctx, remote };
     };
 
@@ -994,7 +994,7 @@ describe('flushQueryCacheOutbox', () => {
         }
       );
 
-      const result = await flushQueryCacheOutbox(ctx.rxdb, TENANT, 'CachedRecipe');
+      const result = await flushQueryCacheOutbox(ctx.rx, TENANT, 'CachedRecipe');
 
       expect(result).toMatchObject({
         repository: { namespace: TENANT, entity: 'CachedRecipe' },
@@ -1033,7 +1033,7 @@ describe('flushQueryCacheOutbox', () => {
         }
       );
 
-      const result = await flushQueryCacheOutbox(ctx.rxdb, TENANT, 'CachedRecipe');
+      const result = await flushQueryCacheOutbox(ctx.rx, TENANT, 'CachedRecipe');
 
       expect(result).toMatchObject({ replayed: 0, discarded: 2, conflicts: ['r1'], failures: [], watermark: 2 });
       expect(remote.adapter.findByIds).toHaveBeenCalledWith(TENANT_IDENTIFIER, ['r1']);
@@ -1070,7 +1070,7 @@ describe('countQueryCacheOutbox', () => {
   it('返回 QueryCache 仓库当前分支上的待推行数', async () => {
     const ctx = setup({ changeCount: 3, sync: {} });
 
-    await expect(countQueryCacheOutbox(ctx.rxdb)).resolves.toBe(3);
+    await expect(countQueryCacheOutbox(ctx.rx)).resolves.toBe(3);
   });
 
   // 这一条盯的是 `SyncStateHub` 相加的前提：口径取的是 `push` 的补集，
@@ -1078,14 +1078,14 @@ describe('countQueryCacheOutbox', () => {
   it('没有 offlineWrite 且不可 push 的仓库时返回 0，且一次都不查', async () => {
     const ctx = setup({ changeCount: 9, entityType: VersionedRecipe });
 
-    await expect(countQueryCacheOutbox(ctx.rxdb)).resolves.toBe(0);
+    await expect(countQueryCacheOutbox(ctx.rx)).resolves.toBe(0);
     expect(ctx.countChanges).not.toHaveBeenCalled();
   });
 
   it('查询条件与 flush 取行口径一致：同分支、未回滚、未推送、水位线之后', async () => {
     const ctx = setup({ sync: { lastPushedChangeId: 7 } });
 
-    await countQueryCacheOutbox(ctx.rxdb);
+    await countQueryCacheOutbox(ctx.rx);
 
     expect(countRulesOf(ctx.countQueries[0])).toEqual([
       { field: 'branchId', operator: '=', value: BRANCH },
@@ -1111,7 +1111,7 @@ describe('countQueryCacheOutbox', () => {
   it('同步开关关掉的仓库不计入积压', async () => {
     const ctx = setup({ changeCount: 4, sync: { enabled: false } });
 
-    await expect(countQueryCacheOutbox(ctx.rxdb)).resolves.toBe(0);
+    await expect(countQueryCacheOutbox(ctx.rx)).resolves.toBe(0);
     expect(ctx.countChanges).not.toHaveBeenCalled();
   });
 
@@ -1121,7 +1121,7 @@ describe('countQueryCacheOutbox', () => {
     // 所以此刻断言会在数组里找不到它而失败。
     const ctx = setup({ sync: { lastPushedChangeId: 7 } });
 
-    await countQueryCacheOutbox(ctx.rxdb);
+    await countQueryCacheOutbox(ctx.rx);
 
     expect(countRulesOf(ctx.countQueries[0])).toContainEqual({ field: 'rejectedAt', operator: '=', value: null });
   });

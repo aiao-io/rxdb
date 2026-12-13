@@ -1,6 +1,6 @@
-import { ACTIVE_BRANCH_KEY, type RxDB } from '@aiao/rx';
+import { ACTIVE_BRANCH_KEY, type AiaoRx } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SqliteSuccessResult } from '../sqlite-core.interface.js';
 import { cleanup_db } from './test-utils.js';
 
@@ -24,7 +24,7 @@ type SystemContributionLike = {
  * `entities` 留空即可：`remove_all_triggers_sql` / `generateSwitchBranchSql` 都按实体列表
  * 生成触发器 SQL，空列表下只剩分支表语句，正好把断言聚焦在「清哪些表」上。
  *
- * `systemContributions` 默认给空数组而不是不写：真实 `RxDB` 上它是个**必然存在**的 getter，
+ * `systemContributions` 默认给空数组而不是不写：真实 `AiaoRx` 上它是个**必然存在**的 getter，
  * 没装插件时返回 `[]`。写成缺省不存在会让「没装插件就不补行」变成 `undefined` 兜出来的巧合，
  * 而它应当是「贡献列表为空」直接得出的结论。
  */
@@ -35,14 +35,14 @@ const createCleanupAdapter = (
   const executedSql: string[] = [];
   const savedRows: { id: string }[] = [];
   const adapter = {
-    rxdb: {
+    rx: {
       config: { entities: [] },
-      // `instantiate` 返回裸对象：真实实体类的构造器带 `need init rxdb` 门禁，而初始行工厂
+      // `instantiate` 返回裸对象：真实实体类的构造器带 `need init rx` 门禁，而初始行工厂
       // 只往返回值上赋字段，所以假的 entityManager 交出一个空壳就够贡献函数用。
       entityManager: { cleanAllCache: vi.fn(), instantiate: () => ({}) },
       versionManager: { resetSessionState: vi.fn() },
       systemContributions
-    } as unknown as RxDB,
+    } as unknown as AiaoRx,
     encryptionContext: { resolveEntityMetadata: undefined },
     cleanAllCache: vi.fn(),
     query: vi.fn().mockResolvedValue(emptyResult()),
@@ -67,7 +67,7 @@ const createCleanupAdapter = (
           return rows;
         }
       })
-  } as unknown as RxDBAdapterSqliteBase;
+  } as unknown as AiaoRxAdapterSqliteBase;
   return { adapter, executedSql, savedRows };
 };
 
@@ -116,8 +116,8 @@ describe('cleanup_db', () => {
     expect(executedSql).not.toContain('<saveMany>');
   });
 
-  // 清库要回到的是新库形态，而「新库形态」是 `RxDB` 建库时定下的：`main` 分支行 **加上**
-  // 每个系统能力贡献的初始行（`RxDB.ts` 的 `createTables()` 就是这么拼的）。逐表 DELETE 把
+  // 清库要回到的是新库形态，而「新库形态」是 `AiaoRx` 建库时定下的：`main` 分支行 **加上**
+  // 每个系统能力贡献的初始行（`AiaoRx.ts` 的 `createTables()` 就是这么拼的）。逐表 DELETE 把
   // 后半截一并清掉却不补，装了 `@aiao/rx-plugin-working-tree` 的库在清库后第一次
   // `createBranch()` 就会在发放分支代际时读不到激活态行直接抛错。
   //
@@ -219,7 +219,7 @@ describe('cleanup_db', () => {
   // SQLite 的内部表不属于「测试数据」。尤其是 `sqlite_sequence`：`rxdb$rxdb_change.id` 是
   // `INTEGER PRIMARY KEY AUTOINCREMENT`，产品语义是**全局单调、删行也不回收**；重置序列会让
   // 每个测试的变更 id 都从 1 重来。上一个测试的变更事件是异步投递的，它可能在 cleanAllCache()
-  // 之后才把 RxDBChange#1 水合回身份缓存，于是下一个测试查到的第 1 条变更行会命中那个
+  // 之后才把 AiaoRxChange#1 水合回身份缓存，于是下一个测试查到的第 1 条变更行会命中那个
   // **别的记录**的缓存实体（identity map 按 id 认实体），读出上一个测试的 entityId。
   it('不碰 SQLite 内部表：重置 sqlite_sequence 会让 AUTOINCREMENT 主键在测试间被回收', async () => {
     const { adapter, executedSql } = createCleanupAdapter([
@@ -239,7 +239,7 @@ describe('cleanup_db', () => {
   it('返回时时钟已走过清空 undo 会话的那一毫秒', async () => {
     const { adapter } = createCleanupAdapter([['public$todos', 'CREATE TABLE "public$todos" (...)']]);
     let clearedAt = Number.NaN;
-    vi.mocked(adapter.rxdb.versionManager.resetSessionState).mockImplementation(() => {
+    vi.mocked(adapter.rx.versionManager.resetSessionState).mockImplementation(() => {
       clearedAt = Date.now();
     });
 

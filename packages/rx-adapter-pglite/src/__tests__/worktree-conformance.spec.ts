@@ -9,9 +9,9 @@
  * 其余用例只看快照里的数据，开在 IndexedDB 上只是多一份落盘与同步；真实存储的删除由 `drop-storage.spec.ts` 验。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_USER_ID,
   WORKTREE_CONFORMANCE_ENTITIES,
@@ -20,9 +20,9 @@ import {
 } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
-import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -33,17 +33,17 @@ afterEach(async () => {
  *
  * @param snapshotStore - 快照库的存储：`memory` 或 `idb`
  */
-const createDatabase = async (snapshotStore: 'memory' | 'idb'): Promise<RxDB> => {
-  const database = new RxDB({
+const createDatabase = async (snapshotStore: 'memory' | 'idb'): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName: `worktree-conformance-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
     entities: [...WORKTREE_CONFORMANCE_ENTITIES],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
-  database.use(rxDBPluginHistory);
-  database.use(rxDBPluginWorkingTree, {
-    worktrees: { adapter: db => new RxDBAdapterPGlite(db, { store: snapshotStore }) }
+  database.adapter('pglite', async db => new AiaoRxAdapterPGlite(db, { store: 'memory' }));
+  database.use(aiaoRxPluginHistory);
+  database.use(aiaoRxPluginWorkingTree, {
+    worktrees: { adapter: db => new AiaoRxAdapterPGlite(db, { store: snapshotStore }) }
   });
   opened.push(database);
   await database.connect('pglite');

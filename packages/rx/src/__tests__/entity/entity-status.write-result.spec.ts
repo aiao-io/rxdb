@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { getEntityStatus } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 @Entity({
   name: 'WriteResultNote',
@@ -26,22 +26,22 @@ const CREATED = new Date('2026-01-01T00:00:00.000Z');
 const STORED = new Date('2026-01-02T00:00:00.000Z');
 const WRITTEN = new Date('2026-01-03T00:00:00.000Z');
 
-const createDatabase = (dbName: string): RxDB => {
-  const rxdb = trackRxDB(
-    new RxDB({
+const createDatabase = (dbName: string): AiaoRx => {
+  const rx = trackAiaoRx(
+    new AiaoRx({
       dbName,
       entities: [WriteResultNote],
       sync: { local: { adapter: 'noop' }, type: SyncType.None },
       multiInstance: false
     })
   );
-  rxdb.schemaManager.init();
-  rxdb.entityManager.init();
-  return rxdb;
+  rx.schemaManager.init();
+  rx.entityManager.init();
+  return rx;
 };
 
-const storedNote = (rxdb: RxDB) =>
-  rxdb.entityManager.createEntityRef(
+const storedNote = (rx: AiaoRx) =>
+  rx.entityManager.createEntityRef(
     WriteResultNote,
     {
       id: 'note',
@@ -160,8 +160,8 @@ describe('EntityStatus.applyWriteResult：写入成功后的收尾', () => {
   });
 
   it('创建：生成 INSERT 之后的新输入保留，库里生成的字段照收', () => {
-    const rxdb = createDatabase('write-result-create');
-    const draft = rxdb.entityManager.createEntityRef(WriteResultNote, { id: 'note', title: 'draft' });
+    const rx = createDatabase('write-result-create');
+    const draft = rx.entityManager.createEntityRef(WriteResultNote, { id: 'note', title: 'draft' });
     const status = getEntityStatus(draft);
     const submitted = { ...draft };
     const mark = status.writeMark(submitted);

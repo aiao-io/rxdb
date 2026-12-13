@@ -1,4 +1,4 @@
-import { RxDBMigration, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
+import { AiaoRxMigration, type TransactionExecutor, type TransactionFun } from '@aiao/rx';
 import { describe, expect, it } from 'vitest';
 import {
   createPlainPersistentDatabase,
@@ -122,7 +122,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       }
       adapter = await connectReachUpgradeDatabase(backend, name, false);
       try {
-        await adapter.rxdb.entityManager
+        await adapter.rx.entityManager
           .instantiate(BomItem, { id: deterministicId('reach-upgrade:UPGRADE-D'), itemNo: 'UPGRADE-D' })
           .save();
         await insertReachUpgradeEdge(adapter, 'UPGRADE-C', 'UPGRADE-D');
@@ -151,7 +151,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const migrations = await adapter.transaction(
           executor =>
             executor.query(
-              `SELECT "name" FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
+              `SELECT "name" FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
               ['0001-bom-reach']
             ),
           false
@@ -174,7 +174,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const migrations = await adapter.transaction(
           executor =>
             executor.query(
-              `SELECT "name" FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
+              `SELECT "name" FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
               ['0001-bom-reach']
             ),
           false
@@ -233,7 +233,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const result = await adapter.transaction(
           executor =>
             executor.query(
-              `SELECT "name" FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
+              `SELECT "name" FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
               ['0001-bom-reach']
             ),
           false

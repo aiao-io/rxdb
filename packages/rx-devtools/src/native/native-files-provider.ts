@@ -55,7 +55,7 @@ export interface DevToolsNativeEntry {
  *
  * @remarks
  * 刻意**不复用** `@aiao/rx-plugin-storage` 的 `StorageFilesystem`：那个接口是按
- * `RxdbFileStorage` 的调用点反推出来的（移动、锁后端、Blob 整读），devtools 一条都不需要，
+ * `AiaoRxFileStorage` 的调用点反推出来的（移动、锁后端、Blob 整读），devtools 一条都不需要，
  * 却少一件它必须有的东西——目录项的大小与时间。让 devtools 依赖那个包还会把桌面传输层
  * 拖进一个要能打进浏览器 bundle 的包里。装配层负责把两者对接（见 US-504 的
  * `@aiao/rx-plugin-storage/desktop`）。

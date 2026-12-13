@@ -1,6 +1,6 @@
 import { Entity, EntityBase, getEntityMetadata, PropertyType, WorktreeTableSet } from '@aiao/rx';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RxDBAdapterSqliteBase } from '../index.js';
+import type { AiaoRxAdapterSqliteBase } from '../index.js';
 import { create_table_sql } from '../index.js';
 import type { AdapterFactory } from './adapter-factory.js';
 
@@ -109,17 +109,17 @@ class NormalizedIdx extends EntityBase {
 /** create_table_sql 索引测试：建表 SQL 中的索引生成。 */
 export function tableIndexSuite(factory: AdapterFactory) {
   describe(`create_table_sql - 索引 [${factory.name}]`, () => {
-    let adapter: RxDBAdapterSqliteBase;
+    let adapter: AiaoRxAdapterSqliteBase;
 
     beforeAll(async () => {
-      adapter = await factory.createAdapter<RxDBAdapterSqliteBase>({
+      adapter = await factory.createAdapter<AiaoRxAdapterSqliteBase>({
         entities: [SingleIdx, CompositeIdx, MultiIdx, UniqueIdx, NormalizedIdx]
       });
     });
 
     afterAll(async () => {
       if (adapter) {
-        await adapter.rxdb.disconnectAll();
+        await adapter.rx.disconnectAll();
       }
     });
 

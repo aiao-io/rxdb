@@ -6,13 +6,13 @@
  * 抬到远端全部 id 之上（重建后 id 从头计数，旧游标越过新库的全部 id）。
  * 远端身份在用例结束时换回原值。
  */
-import { RxDB, RxDBSync, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, AiaoRxSync, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { RemoteBackendMismatchError, aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterSupabase } from '../index.js';
+import { AiaoRxAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient, getSupabaseServiceRoleClient } from './test-utils.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
@@ -21,14 +21,14 @@ const SUPABASE_KEY = import.meta.env['VITE_SUPABASE_KEY'] || '';
 const TODO_SYNC_ID = 'public:Todo:main';
 
 interface SyncClient {
-  rxdb: RxDB;
-  local: RxDBAdapterWaSqlite;
-  remote: RxDBAdapterSupabase;
+  rx: AiaoRx;
+  local: AiaoRxAdapterWaSqlite;
+  remote: AiaoRxAdapterSupabase;
 }
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端', () => {
   const runId = crypto.randomUUID().replaceAll('-', '');
-  const databases: RxDB[] = [];
+  const databases: AiaoRx[] = [];
   const todoIds: string[] = [];
   let originalBackendId: string;
   let rebuiltBackendId: string;
@@ -37,7 +37,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
   let afterReset: Todo;
 
   async function createClient(name: string): Promise<SyncClient> {
-    const rxdb = new RxDB({
+    const rx = new AiaoRx({
       dbName: `reset-${runId}-${name}`,
       context: { userId: crypto.randomUUID() },
       entities: [Todo],
@@ -47,35 +47,36 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
         remote: { adapter: 'supabase' }
       }
     });
-    databases.push(rxdb);
-    rxdb.adapter(
+    databases.push(rx);
+    rx.adapter(
       'wa-sqlite',
-      db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
+      db =>
+        new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS', async: true, worker: false, wasmPath: asyncWasmPath })
     );
-    rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
-    rxdb.use(rxDBPluginHistory);
-    rxdb.use(rxDBPluginSync);
-    await rxdb.connect('wa-sqlite');
+    rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: createAuthenticatedTestClient() }));
+    rx.use(aiaoRxPluginHistory);
+    rx.use(aiaoRxPluginSync);
+    await rx.connect('wa-sqlite');
     return {
-      rxdb,
-      local: (await rxdb.getAdapter('wa-sqlite')) as RxDBAdapterWaSqlite,
-      remote: (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase
+      rx,
+      local: (await rx.getAdapter('wa-sqlite')) as AiaoRxAdapterWaSqlite,
+      remote: (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase
     };
   }
 
   async function saveTodo(client: SyncClient, title: string): Promise<Todo> {
-    const todo = client.rxdb.entityManager.instantiate(Todo, { title, completed: false });
+    const todo = client.rx.entityManager.instantiate(Todo, { title, completed: false });
     await todo.save();
     todoIds.push(todo.id);
     return todo;
   }
 
-  async function todoSyncRecord(client: SyncClient): Promise<RxDBSync> {
-    const [record] = await client.local.getRepository(RxDBSync).find({
+  async function todoSyncRecord(client: SyncClient): Promise<AiaoRxSync> {
+    const [record] = await client.local.getRepository(AiaoRxSync).find({
       where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: TODO_SYNC_ID }] },
       limit: 1
     });
-    if (!record) throw new Error(`${client.rxdb.config.dbName} 还没有 Todo 的同步记录`);
+    if (!record) throw new Error(`${client.rx.config.dbName} 还没有 Todo 的同步记录`);
     return record;
   }
 
@@ -114,19 +115,19 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
     originalBackendId = await writer.remote.backendId();
 
     await saveTodo(writer, `${runId}-before-reset`);
-    await writer.rxdb.syncManager.pushRepository('public', 'Todo');
-    await stale.rxdb.syncManager.pullRepository('public', 'Todo');
+    await writer.rx.syncManager.pushRepository('public', 'Todo');
+    await stale.rx.syncManager.pullRepository('public', 'Todo');
 
     rebuiltBackendId = crypto.randomUUID();
     await setRemoteBackendId(rebuiltBackendId);
     const record = await todoSyncRecord(stale);
     await stale.local
-      .getRepository(RxDBSync)
+      .getRepository(AiaoRxSync)
       .update(record, { lastPullRemoteChangeId: (await remoteMaxChangeId()) + 1_000_000 });
 
     const fresh = await createClient('fresh');
     afterReset = await saveTodo(fresh, `${runId}-after-reset`);
-    await fresh.rxdb.syncManager.pushRepository('public', 'Todo');
+    await fresh.rx.syncManager.pushRepository('public', 'Todo');
     staleWrite = await saveTodo(stale, `${runId}-stale-write`);
   });
 
@@ -152,42 +153,40 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端重置后的旧客户端'
   });
 
   it('拉取明确报错而不是静默拉空，错误进 SyncState.lastError', async () => {
-    const error = await stale.rxdb.syncManager
-      .pullRepository('public', 'Todo')
-      .catch((rejection: unknown) => rejection);
+    const error = await stale.rx.syncManager.pullRepository('public', 'Todo').catch((rejection: unknown) => rejection);
 
     expect(error).toBeInstanceOf(RemoteBackendMismatchError);
     expect(error).toMatchObject({ backendId: rebuiltBackendId, boundBackendIds: [originalBackendId] });
-    expect(stale.rxdb.syncState.snapshot.lastError).toBe(error);
+    expect(stale.rx.syncState.snapshot.lastError).toBe(error);
     expect(await hasLocalTodo(stale, afterReset.id)).toBe(false);
   });
 
   it('推送与待拉计数同样被挡下，本地待推变更不进新远端', async () => {
-    await expect(stale.rxdb.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
+    await expect(stale.rx.syncManager.pushRepository('public', 'Todo')).rejects.toBeInstanceOf(
       RemoteBackendMismatchError
     );
-    await expect(stale.rxdb.syncManager.checkRepositoryUpdates('public', 'Todo')).rejects.toBeInstanceOf(
+    await expect(stale.rx.syncManager.checkRepositoryUpdates('public', 'Todo')).rejects.toBeInstanceOf(
       RemoteBackendMismatchError
     );
     expect(await hasRemoteTodo(staleWrite.id)).toBe(false);
   });
 
   it('显式重绑定后从新远端全量拉取，本地待推变更照常推出', async () => {
-    await expect(stale.rxdb.syncManager.rebindRemoteBackend()).resolves.toEqual({
+    await expect(stale.rx.syncManager.rebindRemoteBackend()).resolves.toEqual({
       backendId: rebuiltBackendId,
       previousBackendIds: [originalBackendId],
       rebound: 1
     });
-    expect(stale.rxdb.syncState.snapshot.lastError).toBeNull();
+    expect(stale.rx.syncState.snapshot.lastError).toBeNull();
     expect(await todoSyncRecord(stale)).toMatchObject({
       remoteBackendId: rebuiltBackendId,
       lastPullRemoteChangeId: null
     });
 
-    await stale.rxdb.syncManager.pullRepository('public', 'Todo', { fetchAll: true });
+    await stale.rx.syncManager.pullRepository('public', 'Todo', { fetchAll: true });
     expect(await hasLocalTodo(stale, afterReset.id)).toBe(true);
 
-    await expect(stale.rxdb.syncManager.pushRepository('public', 'Todo')).resolves.toMatchObject({ failed: 0 });
+    await expect(stale.rx.syncManager.pushRepository('public', 'Todo')).resolves.toMatchObject({ failed: 0 });
     expect(await hasRemoteTodo(staleWrite.id)).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import { CountOptions, EntityMetadata, EntityType, getEntityColumnName, isRuleGroup } from '@aiao/rx';
-import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
+import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
-import { RxDBAdapterSqliteError, quote_sql_identifier } from '../sqlite-core.utils.js';
+import { AiaoRxAdapterSqliteError, quote_sql_identifier } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import { build_rule_group_join } from './join_sql.js';
 import { GenerateSqlResult, buildRuleGroup } from './query_sql.js';
@@ -16,7 +16,7 @@ const build_group_by = (metadata: EntityMetadata, groupBy: readonly string[]): s
     .map(field => {
       const column = getEntityColumnName(metadata, field);
       if (column === undefined) {
-        throw new RxDBAdapterSqliteError(
+        throw new AiaoRxAdapterSqliteError(
           `Count groupBy field "${field}" must be a property or foreign key of ${metadata.name}`
         );
       }
@@ -31,16 +31,16 @@ const build_group_by = (metadata: EntityMetadata, groupBy: readonly string[]): s
  * 给了 `groupBy` 时数的是分组个数：子查询先筛行、分组，外层再数有几组。
  */
 export const count_sql = (
-  adapter: RxDBAdapterSqliteBase,
+  adapter: AiaoRxAdapterSqliteBase,
   metadata: EntityMetadata,
   options: CountOptions<EntityType, object>
 ): GenerateSqlResult => {
   if (!isRuleGroup(options.where)) {
-    throw new RxDBAdapterSqliteError('Invalid count query rule group');
+    throw new AiaoRxAdapterSqliteError('Invalid count query rule group');
   }
   const whereOptions = options.where;
   validateEncryptedQuery(metadata, { where: whereOptions, groupBy: options.groupBy }, (name, namespace) =>
-    adapter.rxdb.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
+    adapter.rx.schemaManager.getEntityMetadata(name, namespace ?? metadata.namespace)
   );
   const groupBy = options.groupBy?.length ? build_group_by(metadata, options.groupBy) : undefined;
   const { joinSQL, fieldAliasMap } = build_rule_group_join(adapter, metadata, whereOptions);

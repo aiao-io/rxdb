@@ -91,7 +91,7 @@ export async function select_after_id<T extends { id: number }>(
  * 每页的结局都上报给可达性判定（{@link assert_postgrest_ok}）。逐页报而不是只报最后一页：
  * 翻到第 7 页才断网也该立刻判离线，而那一页正是会抛出去的那页。
  *
- * @param reachability - 可达性监视器，通常是 `rxdb.reachability`
+ * @param reachability - 可达性监视器，通常是 `rx.reachability`
  * @param build_page - 给定闭区间 `[from, to]` 构造一次查询
  * @param errorMessage - 出错时的前缀，例如 `'Failed to pull branches'`
  * @param pageSize - 单页行数，默认 {@link SUPABASE_PAGE_SIZE}

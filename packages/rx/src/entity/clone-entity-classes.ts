@@ -1,5 +1,5 @@
 /**
- * @fileoverview 实体类克隆：让同一组实体类同时注册到多个 RxDB 实例而互不干扰。
+ * @fileoverview 实体类克隆：让同一组实体类同时注册到多个 AiaoRx 实例而互不干扰。
  *
  * @remarks
  * 同一个页面里开第二个实例（只读检出位的快照库、失败现场的导入库）和适配器的集成套件
@@ -132,7 +132,7 @@ export interface CloneEntityClassesOptions {
    *
    * @remarks
    * 同一组业务实体在不同库里按不同口径判定时用它：按团队分库时，团队库里的克隆取库级作用域
-   * （`{ scope: 'database' }`，实例要给 `RxDBOptions.access.scope`），另一个库里的原类照旧不判。形状在 `RxDB.init()` 校验。
+   * （`{ scope: 'database' }`，实例要给 `AiaoRxOptions.access.scope`），另一个库里的原类照旧不判。形状在 `AiaoRx.init()` 校验。
    */
   readonly access?: EntityAccessOptions;
   /**
@@ -167,7 +167,7 @@ export interface CloneEntityClassesOptions {
  * @example
  * ```ts
  * const [IsolatedUser] = cloneEntityClasses([User]);
- * const rxdb = new RxDB({ entities: [IsolatedUser], ... });
+ * const rx = new AiaoRx({ entities: [IsolatedUser], ... });
  * ```
  *
  * @public

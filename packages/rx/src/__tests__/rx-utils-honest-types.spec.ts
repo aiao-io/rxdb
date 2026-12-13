@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../AiaoRx.js';
 import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../rx-adapter.js';
-import { getEntityMetadata, getEntityStatus, getEntityType, isRxDBEntity } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
+import type { IAiaoRxAdapter } from '../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus, getEntityType, isAiaoRxEntity } from '../rx-utils.js';
+import { registerAiaoRxTeardown } from './fixtures/rx-lifecycle.js';
 
 /**
  * RXD-010 残留项：四个核心工具的返回类型对运行时撒谎。
@@ -14,7 +14,7 @@ import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
  *   会拿到一个类型为 `EntityMetadata` 的 `undefined`，在离现场很远的地方才炸。
  * - `getEntityStatus` 声明 `EntityStatus<T>`，实现是 `target && target[STATUS]` ——
  *   target 为假值时返回的是 **target 自己**（`null` / `undefined` / `0` / `''`）。
- * - `isRxDBEntity` 声明上看像谓词，实现 `target && !!getEntityStatus(target)` 在
+ * - `isAiaoRxEntity` 声明上看像谓词，实现 `target && !!getEntityStatus(target)` 在
  *   target 为假值时同样返回 target 本身，不是 `false`。
  *
  * finding 给的两条处方是「显式返回可空类型**或** fail-fast」。这里选 fail-fast：
@@ -23,10 +23,10 @@ import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
  * 加宽返回类型等于逼 600 个调用点去处理一个属于编程错误的分支。
  * fail-fast 让声明变成真的，且调用点一个都不用改。
  *
- * `isRxDBEntity` 是唯一真正需要「探测」语义的入口，所以它不能再走 `getEntityStatus`，
+ * `isAiaoRxEntity` 是唯一真正需要「探测」语义的入口，所以它不能再走 `getEntityStatus`，
  * 必须自己直接读 STATUS —— 并且返回真正的 `boolean`。
  */
-const { trackSharedRxDB } = registerRxDBTeardown();
+const { trackSharedAiaoRx } = registerAiaoRxTeardown();
 
 describe('RXD-010 · 核心工具的返回类型必须对运行时诚实', () => {
   @Entity({
@@ -37,11 +37,11 @@ describe('RXD-010 · 核心工具的返回类型必须对运行时诚实', () =>
     title!: string;
   }
 
-  let rxdb!: RxDB;
+  let rx!: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = trackSharedRxDB(
-      new RxDB({
+    rx = trackSharedAiaoRx(
+      new AiaoRx({
         dbName: 'rx-utils-honest-types',
         entities: [HonestTypesEntity],
         sync: {
@@ -52,7 +52,7 @@ describe('RXD-010 · 核心工具的返回类型必须对运行时诚实', () =>
     );
     // 桩必须带 `getRepository`：`init()` 之后订阅链会去取仓库，
     // 缺了它会在别的测试文件跑到一半时冒出一条 unhandled error。
-    rxdb.adapter(
+    rx.adapter(
       'sqlite',
       () =>
         ({
@@ -67,9 +67,9 @@ describe('RXD-010 · 核心工具的返回类型必须对运行时诚实', () =>
             update: async () => undefined,
             remove: async () => undefined
           })
-        }) as unknown as IRxDBAdapter
+        }) as unknown as IAiaoRxAdapter
     );
-    await rxdb.init();
+    await rx.init();
   });
 
   describe('getEntityMetadata', () => {
@@ -117,33 +117,33 @@ describe('RXD-010 · 核心工具的返回类型必须对运行时诚实', () =>
     });
   });
 
-  describe('isRxDBEntity', () => {
+  describe('isAiaoRxEntity', () => {
     it('必须返回真正的 boolean，而不是把假值入参原样返回', () => {
       // 旧实现这三条分别返回 `null` / `undefined` / `0`，
       // 既有用例用 `toBeFalsy()` 断言，正好把这个缺陷放过去了。
-      expect(isRxDBEntity(null as never)).toBe(false);
-      expect(isRxDBEntity(undefined as never)).toBe(false);
-      expect(isRxDBEntity(0 as never)).toBe(false);
-      expect(isRxDBEntity('' as never)).toBe(false);
+      expect(isAiaoRxEntity(null as never)).toBe(false);
+      expect(isAiaoRxEntity(undefined as never)).toBe(false);
+      expect(isAiaoRxEntity(0 as never)).toBe(false);
+      expect(isAiaoRxEntity('' as never)).toBe(false);
     });
 
     it('普通对象返回 false，且不得因为 getEntityStatus 改成 fail-fast 而抛错', () => {
-      expect(isRxDBEntity({ title: 'x' } as never)).toBe(false);
+      expect(isAiaoRxEntity({ title: 'x' } as never)).toBe(false);
     });
 
     it('实体实例返回 true', () => {
       const instance = new HonestTypesEntity({ title: 'x' });
-      expect(isRxDBEntity(instance)).toBe(true);
+      expect(isAiaoRxEntity(instance)).toBe(true);
     });
 
     it('作为类型守卫可以收窄类型', () => {
       const candidate: unknown = new HonestTypesEntity({ title: 'x' });
       // 编译期断言：守卫成立后 `candidate` 必须已经收窄到实体，
       // 否则 `.title` 在 `unknown` 上取属性会 typecheck 失败。
-      if (isRxDBEntity<typeof HonestTypesEntity>(candidate as never)) {
+      if (isAiaoRxEntity<typeof HonestTypesEntity>(candidate as never)) {
         expect((candidate as HonestTypesEntity).title).toBe('x');
       }
-      expect(rxdb).toBeDefined();
+      expect(rx).toBeDefined();
     });
   });
 });

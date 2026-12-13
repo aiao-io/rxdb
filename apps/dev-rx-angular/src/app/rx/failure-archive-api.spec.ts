@@ -1,4 +1,4 @@
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { installFailureArchiveApi } from './failure-archive-api';
 
@@ -6,7 +6,7 @@ const { createSecondary } = vi.hoisted(() => ({ createSecondary: vi.fn() }));
 
 vi.mock('./demo-rx-config', async importOriginal => ({
   ...(await importOriginal<typeof import('./demo-rx-config')>()),
-  createMainThreadIdbRxDB: createSecondary
+  createMainThreadIdbAiaoRx: createSecondary
 }));
 
 const REQUEST = { deadlineMs: 5_000, lockTimeoutMs: 1_000, maxBytes: 1024 };
@@ -19,15 +19,15 @@ function deferred<T>() {
 }
 
 // 第二实例连接即失败：本组只关心它何时被建出来，不走到备份
-function failingSecondary(): RxDB {
+function failingSecondary(): AiaoRx {
   return {
     connect: () => Promise.reject(new Error('secondary connect stub')),
     destroy: () => Promise.resolve()
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
 }
 
 function installWithPrimary(connecting: Promise<unknown>, startupReady: Promise<unknown> = Promise.resolve()) {
-  const primary = { connect: vi.fn(() => connecting) } as unknown as RxDB;
+  const primary = { connect: vi.fn(() => connecting) } as unknown as AiaoRx;
   const options = { dbName: 'db', baseHref: '/', startupReady };
   installFailureArchiveApi(primary, options);
   const api = window.__rxdbFailureArchive;

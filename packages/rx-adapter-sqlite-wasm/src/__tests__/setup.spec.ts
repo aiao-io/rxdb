@@ -16,7 +16,7 @@ import {
   menuIntegrationSuite,
   querySqlSuite,
   relationIntegrationSuite,
-  rxdbAdapterSuite,
+  rxAdapterSuite,
   sqliteClientBatchTimeoutSuite,
   sqliteClientSuite,
   sqliteRepositorySuite,
@@ -36,7 +36,7 @@ bigintBinaryClientSuite(sqliteWasmFactory);
 bigintBinaryEntitySuite(sqliteWasmFactory);
 
 // 核心功能。
-rxdbAdapterSuite(sqliteWasmFactory);
+rxAdapterSuite(sqliteWasmFactory);
 sqliteRepositorySuite(sqliteWasmFactory);
 systemSchemaMigrationSuite(sqliteWasmFactory);
 sqliteClientSuite(sqliteWasmFactory);

@@ -17,12 +17,12 @@
  */
 
 import {
-  getRxDBEntityIdentityKey,
-  RxDBBranch,
+  AiaoRxBranch,
+  getAiaoRxEntityIdentityKey,
   takeDeclaredWrite,
   TrustedWriteIntent,
   WorktreeTableSet,
-  type RxDBChange,
+  type AiaoRxChange,
   type SwitchVersionActions,
   type TransactionExecutor
 } from '@aiao/rx';
@@ -100,7 +100,7 @@ const createRacingAdapter = (parties: number) => {
       const executor = {
         tableSet: WorktreeTableSet.MAIN,
         getRepository: (EntityType: unknown) =>
-          EntityType === RxDBBranch ? { find: async () => [{ id: 'main' }] } : repository,
+          EntityType === AiaoRxBranch ? { find: async () => [{ id: 'main' }] } : repository,
         mergeChanges: async (actions: SwitchVersionActions) => {
           const who = senderOf(actions);
           await barrier();
@@ -114,12 +114,12 @@ const createRacingAdapter = (parties: number) => {
   return { adapter, observed, repository };
 };
 
-/** 变更键与 `getRxDBChangeKey()` 同构，用来把观察结果对回发起者。 */
+/** 变更键与 `getAiaoRxChangeKey()` 同构，用来把观察结果对回发起者。 */
 const changeKeyOf = (entity: string, entityId: string): string =>
-  `public:${entity}:${getRxDBEntityIdentityKey(entityId)}`;
+  `public:${entity}:${getAiaoRxEntityIdentityKey(entityId)}`;
 
 /** 一条可被 squash 压成单条 INSERT 的源分支变更。 */
-const insertChange = (id: number, entityId: string): RxDBChange =>
+const insertChange = (id: number, entityId: string): AiaoRxChange =>
   ({
     id,
     branchId: 'feature',
@@ -130,10 +130,10 @@ const insertChange = (id: number, entityId: string): RxDBChange =>
     patch: { title: entityId },
     inversePatch: null,
     revertChangeId: null
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
 /** 一条可被 `restore_entity` 恢复的 DELETE 变更。 */
-const deleteChange = (id: number, entityId: string): RxDBChange =>
+const deleteChange = (id: number, entityId: string): AiaoRxChange =>
   ({
     id,
     branchId: 'main',
@@ -144,7 +144,7 @@ const deleteChange = (id: number, entityId: string): RxDBChange =>
     patch: null,
     inversePatch: { id: entityId, name: entityId },
     revertChangeId: null
-  }) as unknown as RxDBChange;
+  }) as unknown as AiaoRxChange;
 
 /** `restore_entity` 只读 `entity.constructor`，不需要一个真造出来的实体。 */
 const userStub = (): InstanceType<typeof User> => Object.create(User.prototype) as InstanceType<typeof User>;

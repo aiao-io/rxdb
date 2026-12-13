@@ -1,5 +1,5 @@
-import { RxDB, SyncType, getEntityMetadata } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType, getEntityMetadata } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { filter, firstValueFrom, take } from 'rxjs';
 import {
   I18n,
@@ -84,16 +84,16 @@ describe('locale and catalogs', () => {
 });
 
 describe('persisted locale', () => {
-  let db: RxDB;
+  let db: AiaoRx;
   const services: I18n[] = [];
   beforeEach(async () => {
-    db = new RxDB({
+    db = new AiaoRx({
       dbName: `i18n-${crypto.randomUUID()}`,
       entities: i18nEntities(),
       context: { userId: 'i18n' },
       sync: { type: SyncType.None, local: { adapter: 'pglite' } }
     });
-    db.adapter('pglite', async rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+    db.adapter('pglite', async rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
     await db.connect('pglite');
   });
   afterEach(async () => {
@@ -101,7 +101,7 @@ describe('persisted locale', () => {
     await db.destroy();
   });
   const service = () => {
-    const i = new I18n({ rxdb: db, catalogs, deviceLocale: 'zh-Hans' });
+    const i = new I18n({ rx: db, catalogs, deviceLocale: 'zh-Hans' });
     services.push(i);
     return i;
   };
@@ -156,8 +156,8 @@ describe('persisted locale', () => {
   });
 
   it('fails before queries when the required entities were not registered', async () => {
-    const missing = new RxDB({ dbName: 'missing', entities: [], sync: { type: SyncType.None } });
-    expect(() => new I18n({ rxdb: missing })).toThrow(/i18nEntities/);
+    const missing = new AiaoRx({ dbName: 'missing', entities: [], sync: { type: SyncType.None } });
+    expect(() => new I18n({ rx: missing })).toThrow(/i18nEntities/);
     await missing.destroy();
   });
 });
@@ -180,16 +180,16 @@ describe('host locale', () => {
   });
 
   describe('persisted mode', () => {
-    let db: RxDB;
+    let db: AiaoRx;
     const services: I18n[] = [];
     beforeEach(async () => {
-      db = new RxDB({
+      db = new AiaoRx({
         dbName: `i18n-${crypto.randomUUID()}`,
         entities: i18nEntities(),
         context: { userId: 'i18n' },
         sync: { type: SyncType.None, local: { adapter: 'pglite' } }
       });
-      db.adapter('pglite', async rxdb => new RxDBAdapterPGlite(rxdb, { store: 'memory' }));
+      db.adapter('pglite', async rx => new AiaoRxAdapterPGlite(rx, { store: 'memory' }));
       await db.connect('pglite');
     });
     afterEach(async () => {
@@ -197,7 +197,7 @@ describe('host locale', () => {
       await db.destroy();
     });
     const service = (options: { hostLocale?: string } = {}) => {
-      const i = new I18n({ rxdb: db, catalogs, deviceLocale: 'zh-Hans', ...options });
+      const i = new I18n({ rx: db, catalogs, deviceLocale: 'zh-Hans', ...options });
       services.push(i);
       return i;
     };

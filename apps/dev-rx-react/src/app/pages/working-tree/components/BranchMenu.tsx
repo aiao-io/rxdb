@@ -1,4 +1,4 @@
-import { RxDBBranch } from '@aiao/rx';
+import { AiaoRxBranch } from '@aiao/rx';
 import { useI18n } from '@aiao/rx-i18n-react';
 import clsx from 'clsx';
 import { Check, ChevronDown, ChevronRight, GitBranch, GitMerge, MoreVertical, Plus, Search } from 'lucide-react';
@@ -8,7 +8,7 @@ import { isImeComposing } from '../utils/ime';
 import { fitToolbarPopup } from '../utils/toolbar-popup';
 
 interface WorkingTreeBranchMenuProps {
-  readonly branches: readonly RxDBBranch[];
+  readonly branches: readonly AiaoRxBranch[];
   readonly activeBranch: string;
   /** 下拉面板宽：与仓库 foldout 同宽（页面把工具栏分支段宽传进来）。 */
   readonly popupWidth: number;
@@ -16,7 +16,7 @@ interface WorkingTreeBranchMenuProps {
   readonly menuOpen: boolean;
   readonly onMenuOpenChange: (open: boolean) => void;
   /** 行上右键；页面按条目拼菜单（复制分支名 / 删除）。 */
-  readonly onMenuRequest: (request: { target: RxDBBranch; event: React.MouseEvent }) => void;
+  readonly onMenuRequest: (request: { target: AiaoRxBranch; event: React.MouseEvent }) => void;
   /** 下拉底部「Choose a branch to merge into 当前分支」：页面打开合并对话框，在里面挑来源 */
   readonly onMergeRequest: () => void;
   /** 点行（非当前分支）立即切换。 */
@@ -128,10 +128,10 @@ export function WorkingTreeBranchMenu({
   };
 
   /** 分支的展示时间：优先 updatedAt，没有就 createdAt。 */
-  const branchTime = (branch: RxDBBranch): Date => branch.updatedAt ?? branch.createdAt ?? new Date(0);
+  const branchTime = (branch: AiaoRxBranch): Date => branch.updatedAt ?? branch.createdAt ?? new Date(0);
 
   /** 点行：非当前分支立即切换（GitHub Desktop 同款），当前分支只收起菜单。 */
-  const onRowClick = (branch: RxDBBranch) => {
+  const onRowClick = (branch: AiaoRxBranch) => {
     if (branch.id === activeBranch) {
       closeAll();
       return;

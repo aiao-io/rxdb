@@ -13,9 +13,9 @@
  */
 
 import type { EntityMetadata, EntityType, WorktreeTableSetSeed } from '@aiao/rx';
-import { getEntityMetadata, parseRxDBChangeKey, WorktreeTableSet } from '@aiao/rx';
-import { quoteIdentifier, RxdbAdapterPGliteError } from '../pglite.utils.js';
-import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
+import { getEntityMetadata, parseAiaoRxChangeKey, WorktreeTableSet } from '@aiao/rx';
+import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
+import { AiaoRxAdapterPGliteError, quoteIdentifier } from '../pglite.utils.js';
 import {
   getSchemaName,
   getTableNameByMetadata,
@@ -36,14 +36,14 @@ import { generateBranchTriggerSqlFor } from '../version/switch_branch.js';
  * @param adapter - 适配器
  * @param tableSet - 影子表集
  * @returns 成员实体类，按配置顺序
- * @throws {@link RxdbAdapterPGliteError} 成员里有不记变更日志的实体时：没有触发器的成员表，写进去的东西进不了历史
+ * @throws {@link AiaoRxAdapterPGliteError} 成员里有不记变更日志的实体时：没有触发器的成员表，写进去的东西进不了历史
  */
-const membersOf = (adapter: RxDBAdapterPGlite, tableSet: WorktreeTableSet): EntityType[] => {
-  const members = adapter.rxdb.config.entities.filter(EntityType => tableSet.has(getEntityMetadata(EntityType)));
+const membersOf = (adapter: AiaoRxAdapterPGlite, tableSet: WorktreeTableSet): EntityType[] => {
+  const members = adapter.rx.config.entities.filter(EntityType => tableSet.has(getEntityMetadata(EntityType)));
   const unlogged = members.map(EntityType => getEntityMetadata(EntityType)).filter(metadata => metadata.log === false);
   if (unlogged.length > 0) {
     const names = unlogged.map(metadata => `${metadata.namespace}.${metadata.name}`).join(', ');
-    throw new RxdbAdapterPGliteError(`表集成员必须记变更日志：${names}`);
+    throw new AiaoRxAdapterPGliteError(`表集成员必须记变更日志：${names}`);
   }
   return members;
 };
@@ -54,19 +54,19 @@ const membersOf = (adapter: RxDBAdapterPGlite, tableSet: WorktreeTableSet): Enti
  * @param adapter - 适配器
  * @param tableSet - 影子表集
  * @param seed - 播种
- * @throws {@link RxdbAdapterPGliteError} 有键落在表集之外时
+ * @throws {@link AiaoRxAdapterPGliteError} 有键落在表集之外时
  */
 const assertSeedWithinTableSet = (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   tableSet: WorktreeTableSet,
   seed: WorktreeTableSetSeed
 ): void => {
   const { inserts, updates, deletes } = seed.actions;
   for (const key of [...inserts.keys(), ...updates.keys(), ...deletes.keys()]) {
-    const [namespace, entity] = parseRxDBChangeKey(key);
-    const metadata = adapter.rxdb.schemaManager.getEntityMetadata(entity, namespace);
+    const [namespace, entity] = parseAiaoRxChangeKey(key);
+    const metadata = adapter.rx.schemaManager.getEntityMetadata(entity, namespace);
     if (!metadata || !tableSet.has(metadata)) {
-      throw new RxdbAdapterPGliteError(`播种的增量里有表集之外的实体 ${namespace}.${entity}：只许改这套表里的成员`);
+      throw new AiaoRxAdapterPGliteError(`播种的增量里有表集之外的实体 ${namespace}.${entity}：只许改这套表里的成员`);
     }
   }
 };
@@ -194,7 +194,7 @@ const raiseSerialSequencesPastRows = async (
  * @param executor - 调用方的事务
  * @param metadata - 成员实体
  * @param tableSet - 影子表集
- * @throws {@link RxdbAdapterPGliteError} 影子表的列主表上没有时
+ * @throws {@link AiaoRxAdapterPGliteError} 影子表的列主表上没有时
  */
 const copyMainRows = async (
   executor: PGliteTransactionExecutor,
@@ -206,7 +206,7 @@ const copyMainRows = async (
   const missing = columns.filter(column => !mainColumns.has(column));
   const mainTable = getTableNameByMetadata(metadata, WorktreeTableSet.MAIN);
   if (missing.length > 0) {
-    throw new RxdbAdapterPGliteError(
+    throw new AiaoRxAdapterPGliteError(
       `主表 ${mainTable} 缺列 ${missing.join(', ')}：实体定义与库里的表对不上，播种不了`
     );
   }
@@ -224,16 +224,16 @@ const copyMainRows = async (
  * @param executor - 调用方的事务
  * @param tableSet - 要建的表集，不能是主表集
  * @param seed - 持有分支与要叠上的增量
- * @throws {@link RxdbAdapterPGliteError} 给的是主表集、成员里有不记变更日志的实体、增量落在表集之外，或主表缺列时
+ * @throws {@link AiaoRxAdapterPGliteError} 给的是主表集、成员里有不记变更日志的实体、增量落在表集之外，或主表缺列时
  */
 export const createSeededTableSet = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   executor: PGliteTransactionExecutor,
   tableSet: WorktreeTableSet,
   seed: WorktreeTableSetSeed
 ): Promise<void> => {
   if (tableSet.isMain) {
-    throw new RxdbAdapterPGliteError('createWorktreeTableSet 只建可写检出位的表集，主表集随建库建表');
+    throw new AiaoRxAdapterPGliteError('createWorktreeTableSet 只建可写检出位的表集，主表集随建库建表');
   }
   const members = membersOf(adapter, tableSet);
   assertSeedWithinTableSet(adapter, tableSet, seed);
@@ -257,7 +257,7 @@ export const createSeededTableSet = async (
  * @param executor - 调用方的事务
  * @param tableSet - 要删的表集，不能是主表集
  * @param excludedSchemas - 当前配置的主表集对象，删除时必须排除
- * @throws {@link RxdbAdapterPGliteError} 给的是主表集时
+ * @throws {@link AiaoRxAdapterPGliteError} 给的是主表集时
  *
  * @remarks
  * 按目录找而不是按配置：建到一半就中断的、成员已经从配置里移除的也删得掉，删除因此可重入。
@@ -268,7 +268,7 @@ export const dropTableSet = async (
   tableSet: WorktreeTableSet,
   excludedSchemas: ReadonlySet<string>
 ): Promise<void> => {
-  if (tableSet.isMain) throw new RxdbAdapterPGliteError('dropWorktreeTableSet 不删主表集');
+  if (tableSet.isMain) throw new AiaoRxAdapterPGliteError('dropWorktreeTableSet 不删主表集');
   // 在 JS 里按后缀筛：`LIKE` 会把 `wt_` 的下划线当通配符，`length($1)` 又推不出参数类型；pg_namespace 很小
   const suffix = getTableSetSchemaSuffix(tableSet);
   const schemas = (await executor.queryRaw<{ nspname: string }>(`SELECT nspname FROM pg_namespace`)).rows
@@ -291,11 +291,11 @@ export const dropTableSet = async (
  * 照它删表集，删的就是主表集的 schema。
  */
 export const listTableSetSuffixes = async (
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   executor: PGliteTransactionExecutor
 ): Promise<string[]> => {
   const namespaces = new Set<string>(
-    adapter.rxdb.config.entities.map(EntityType => getEntityMetadata(EntityType).namespace)
+    adapter.rx.config.entities.map(EntityType => getEntityMetadata(EntityType).namespace)
   );
   const schemas = (await executor.queryRaw<{ nspname: string }>(`SELECT nspname FROM pg_namespace`)).rows.map(
     row => row.nspname

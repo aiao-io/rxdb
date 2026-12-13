@@ -6,6 +6,13 @@
  */
 
 import {
+  type AiaoRx,
+  AiaoRxChange,
+  AiaoRxDependencyFailedError,
+  AiaoRxError,
+  type AiaoRxEvent,
+  AiaoRxPartialSyncError,
+  AiaoRxSync,
   compactChanges,
   declareTrustedWrite,
   type EntityMetadata,
@@ -26,13 +33,6 @@ import {
   type RepositorySyncType,
   resolvePullIneligibility,
   type RuleGroup,
-  type RxDB,
-  RxDBChange,
-  RxDBDependencyFailedError,
-  RxDBError,
-  type RxDBEvent,
-  RxDBPartialSyncError,
-  RxDBSync,
   type SyncFailure,
   type SyncOptions,
   TrustedWriteIntent
@@ -41,7 +41,7 @@ import { getAncestorBranchIds } from './branch-utils.js';
 import { pullBucketedRepositoryIfSupported } from './bucketed-pull.js';
 import { findBlockingDependency } from './cascade-blocking.js';
 import { buildDependencyGraph, type DependencyCycle, type DependencyGraph } from './dependency-graph.js';
-import { RxDBForeignKeyCycleError } from './foreign-key-cycle-error.js';
+import { AiaoRxForeignKeyCycleError } from './foreign-key-cycle-error.js';
 import { pullAncestorBranchChanges } from './pull-ancestor-changes.js';
 import { pullBatch } from './pull-batch.js';
 import {
@@ -96,13 +96,13 @@ function emptyRepositoryProgress(): Omit<PullRepositoryResult, 'repository'> {
 /**
  * 从中断错误里取出仓库级的部分进度。
  *
- * 结构化校验而非直接断言类型：`RxDBPartialSyncError` 的 `result` 是泛型，
+ * 结构化校验而非直接断言类型：`AiaoRxPartialSyncError` 的 `result` 是泛型，
  * 拿一个 `as PullRepositoryResult` 硬转会在别处抛出别的形状时静默出错。
  *
  * @internal
  */
 export function partialRepositoryProgressOf(error: Error): PullRepositoryResult | undefined {
-  if (!(error instanceof RxDBPartialSyncError)) return undefined;
+  if (!(error instanceof AiaoRxPartialSyncError)) return undefined;
   const result: unknown = error.result;
   if (!result || typeof result !== 'object') return undefined;
   const candidate = result as Partial<PullRepositoryResult>;
@@ -163,16 +163,16 @@ export async function pullRepository(
 ): Promise<PullRepositoryResult> {
   assertPullLimit(options?.limit, 'pullRepository');
   const opts = { ...DEFAULT_PULL_REPOSITORY_OPTIONS, ...options };
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 触发开始事件
-  rxdb.dispatchEvent(new RepositorySyncBeginEvent('pull', namespace, entity, opts.includeRelated));
+  rx.dispatchEvent(new RepositorySyncBeginEvent('pull', namespace, entity, opts.includeRelated));
 
   try {
     const result = await _pullRepositoryImpl(sm, namespace, entity, opts, syncInfo);
 
     // 触发完成事件
-    rxdb.dispatchEvent(
+    rx.dispatchEvent(
       new RepositorySyncCompleteEvent('pull', namespace, entity, {
         pulled: result.pulled,
         compacted: result.compacted,
@@ -184,7 +184,7 @@ export async function pullRepository(
     return result;
   } catch (error) {
     // 触发错误事件
-    rxdb.dispatchEvent(new RepositorySyncErrorEvent('pull', namespace, entity, error as Error));
+    rx.dispatchEvent(new RepositorySyncErrorEvent('pull', namespace, entity, error as Error));
     throw error;
   }
 }
@@ -200,30 +200,30 @@ async function _pullRepositoryImpl(
   syncInfo: RemoteSyncInfoHint | undefined
 ): Promise<PullRepositoryResult> {
   // 验证仓库是否存在
-  const EntityType = sm.rxdb.config.entities.find(e => {
+  const EntityType = sm.rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
 
   if (!EntityType) {
-    throw new RxDBError(`Entity not found: ${namespace}:${entity}`);
+    throw new AiaoRxError(`Entity not found: ${namespace}:${entity}`);
   }
 
   const metadata = getEntityMetadata(EntityType);
 
   // 检查同步类型（支持全局配置回退）。资格判定与级联路径共用 `resolvePullIneligibility`，
   // 避免两条路径各写一份而漂移。
-  // 同一处叠加 `RxDBSync.enabled` —— 显式点名单个仓库时抛错而非静默跳过，
+  // 同一处叠加 `AiaoRxSync.enabled` —— 显式点名单个仓库时抛错而非静默跳过，
   // 与 syncType 不合格时的行为一致；批量枚举路径（pullBatch）才是跳过。
-  const syncType = getSyncType(metadata, sm.rxdb.entitySync);
-  const ineligible = await resolvePullIneligibility(sm.rxdb, namespace, entity, syncType);
+  const syncType = getSyncType(metadata, sm.rx.entitySync);
+  const ineligible = await resolvePullIneligibility(sm.rx, namespace, entity, syncType);
 
   if (ineligible) {
-    throw new RxDBError(`Cannot pull repository ${namespace}:${entity}: ${ineligible}.`);
+    throw new AiaoRxError(`Cannot pull repository ${namespace}:${entity}: ${ineligible}.`);
   }
 
   // 对于 Filter 同步类型，调用方没给 filter 时从配置中提取 filter 函数并执行
-  const effectiveFilter = opts.filter ?? resolveConfiguredFilter(sm.rxdb, metadata, syncType);
+  const effectiveFilter = opts.filter ?? resolveConfiguredFilter(sm.rx, metadata, syncType);
 
   // 创建带有 filter 的选项
   const optsWithFilter = { ...opts, filter: effectiveFilter };
@@ -249,12 +249,12 @@ async function pullWithCascade(
   options: typeof DEFAULT_PULL_REPOSITORY_OPTIONS
 ): Promise<PullRepositoryResult> {
   // 构建依赖图
-  const entities = sm.rxdb.config.entities.map(e => getEntityMetadata(e));
+  const entities = sm.rx.config.entities.map(e => getEntityMetadata(e));
   const graph = buildDependencyGraph(entities);
 
   // 预构建 entityMap 避免循环内重复查找
-  const entityMap = new Map<string, (typeof sm.rxdb.config.entities)[number]>(
-    sm.rxdb.config.entities.map(e => {
+  const entityMap = new Map<string, (typeof sm.rx.config.entities)[number]>(
+    sm.rx.config.entities.map(e => {
       const m = getEntityMetadata(e);
       return [`${m.namespace}:${m.name}`, e];
     })
@@ -268,7 +268,7 @@ async function pullWithCascade(
   const dep = graph.get(targetKey);
 
   if (!dep) {
-    throw new RxDBError(`Repository ${namespace}:${entity} not found in dependency graph`);
+    throw new AiaoRxError(`Repository ${namespace}:${entity} not found in dependency graph`);
   }
 
   // 收集所有需要拉取的仓库（目标 + 其依赖）
@@ -324,7 +324,7 @@ async function pullWithCascade(
   // 返回目标仓库结果，并附带相关仓库的结果
   const targetResult = results.find(r => r.repository.namespace === namespace && r.repository.entity === entity);
   if (!targetResult) {
-    throw new RxDBError(`Internal error: target repository result not found`);
+    throw new AiaoRxError(`Internal error: target repository result not found`);
   }
 
   targetResult.relatedResults = results.filter(r => r !== targetResult);
@@ -351,7 +351,7 @@ async function pullWithCascade(
   const [rootFailure] = failures;
   if (!targetResult.success && rootFailure) {
     if (!targetResult.persistedProgress && failures.length === 1) throw rootFailure.error;
-    throw new RxDBPartialSyncError<PullRepositoryResult>(targetResult, rootFailure.error);
+    throw new AiaoRxPartialSyncError<PullRepositoryResult>(targetResult, rootFailure.error);
   }
 
   return targetResult;
@@ -393,14 +393,14 @@ async function pullCycleUnit(
       repository: repo,
       success: false,
       skipped: `dependency ${repositoryKey(blocked.dependency)} failed`,
-      error: new RxDBDependencyFailedError(repo, blocked.dependency, blocked.cause)
+      error: new AiaoRxDependencyFailedError(repo, blocked.dependency, blocked.cause)
     }));
   }
 
   const unsupported = await findUnsupportedCycleMember(sm, unit.members);
   if (unsupported) {
     return unit.members.map(repo => {
-      const error = new RxDBForeignKeyCycleError(repo, unit.cycle, 'pull-unsupported-member', unsupported.detail);
+      const error = new AiaoRxForeignKeyCycleError(repo, unit.cycle, 'pull-unsupported-member', unsupported.detail);
       return {
         ...emptyRepositoryProgress(),
         repository: repo,
@@ -425,10 +425,10 @@ async function pullCycleUnit(
       : { ...emptyRepositoryProgress(), repository: repo, success: true }
     );
   } catch (error) {
-    // fetchAll 后一轮失败时前几轮已经落库、水位线已推进（`RxDBPartialSyncError` 带着这段进度）：与成功时一样记在
+    // fetchAll 后一轮失败时前几轮已经落库、水位线已推进（`AiaoRxPartialSyncError` 带着这段进度）：与成功时一样记在
     // 目标仓库上。铺成空进度，SyncManager 就判定历史没有失效、不推进撤销边界，撤销会与已落库的远端数据分叉
     const normalized = error instanceof Error ? error : new Error(String(error));
-    const cause = normalized instanceof RxDBPartialSyncError ? normalized.cause : normalized;
+    const cause = normalized instanceof AiaoRxPartialSyncError ? normalized.cause : normalized;
     const committed = partialRepositoryProgressOf(normalized) ?? emptyRepositoryProgress();
     return unit.members.map(repo => ({
       ...(repositoryKey(repo) === owner ? committed : emptyRepositoryProgress()),
@@ -455,7 +455,7 @@ export async function findUnsupportedCycleMember(
   members: readonly RepositoryIdentifier[]
 ): Promise<{ member: RepositoryIdentifier; detail: string } | undefined> {
   for (const member of members) {
-    const detail = await cycleMemberPullDetail(sm.rxdb, member, false);
+    const detail = await cycleMemberPullDetail(sm.rx, member, false);
     if (detail !== undefined) return { member, detail };
   }
   const { adapter: remoteAdapter } = await sm.getRemoteRepositories();
@@ -463,7 +463,7 @@ export async function findUnsupportedCycleMember(
   if (typeof scoped.getEntitySyncInfo !== 'function') return undefined;
   for (const member of members) {
     if (!(await scoped.getEntitySyncInfo(member.namespace, member.entity)).bucketed) continue;
-    const detail = await cycleMemberPullDetail(sm.rxdb, member, true);
+    const detail = await cycleMemberPullDetail(sm.rx, member, true);
     if (detail !== undefined) return { member, detail };
   }
   return undefined;
@@ -494,23 +494,23 @@ async function pullCascadeNode(
       repository: repo,
       success: false,
       skipped: `dependency ${repositoryKey(blocked.dependency)} failed`,
-      error: new RxDBDependencyFailedError(repo, blocked.dependency, blocked.cause)
+      error: new AiaoRxDependencyFailedError(repo, blocked.dependency, blocked.cause)
     };
   }
 
   const EntityType = entityMap.get(repoKey);
   // entityMap 与依赖图都由 `config.entities` 构建，节点必然能反查回实体类
   if (!EntityType) {
-    throw new RxDBError(`Internal error: entity not found for cascade node ${repoKey}`);
+    throw new AiaoRxError(`Internal error: entity not found for cascade node ${repoKey}`);
   }
 
   const repoMetadata = getEntityMetadata(EntityType);
-  const repoSyncType = getSyncType(repoMetadata, sm.rxdb.entitySync);
+  const repoSyncType = getSyncType(repoMetadata, sm.rx.entitySync);
 
   // 级联节点必须走和单仓路径同一份资格校验，否则 `local` / `none`
   // 的依赖仓会被拿去问远端要数据，绕过它自己声明的同步策略
   // 关联仓被单独关掉时同样跳过 —— 级联不是绕开开关的后门
-  const ineligible = await resolvePullIneligibility(sm.rxdb, repo.namespace, repo.entity, repoSyncType);
+  const ineligible = await resolvePullIneligibility(sm.rx, repo.namespace, repo.entity, repoSyncType);
   if (ineligible) {
     return { ...emptyRepositoryProgress(), repository: repo, success: true, skipped: ineligible };
   }
@@ -521,7 +521,7 @@ async function pullCascadeNode(
       // T039: 为每个实体独立提取 filter
       filter: resolveCascadeFilter(
         repoKey,
-        getSyncConfig(repoMetadata, sm.rxdb.entitySync),
+        getSyncConfig(repoMetadata, sm.rx.entitySync),
         repoSyncType,
         options.filter
       ),
@@ -530,10 +530,10 @@ async function pullCascadeNode(
     result.success = true;
     return result;
   } catch (error) {
-    // 失败的仓库可能已经提交了前几轮（`RxDBPartialSyncError` 带着这段进度），
+    // 失败的仓库可能已经提交了前几轮（`AiaoRxPartialSyncError` 带着这段进度），
     // 写死 0 会把已落库的进度抹掉，也把根因藏进「错误里套错误」。
     const normalized = error instanceof Error ? error : new Error(String(error));
-    const cause = normalized instanceof RxDBPartialSyncError ? normalized.cause : normalized;
+    const cause = normalized instanceof AiaoRxPartialSyncError ? normalized.cause : normalized;
     return {
       ...(partialRepositoryProgressOf(normalized) ?? emptyRepositoryProgress()),
       repository: repo,
@@ -547,11 +547,11 @@ async function pullCascadeNode(
 /**
  * 实体配置的同步规则：`SyncType.Filter` 的 `remote.filter()` 的结果，其他同步类型没有规则
  *
- * @param rxdb - RxDB 实例
+ * @param rx - AiaoRx 实例
  * @param metadata - 实体元数据
  * @param syncType - 实体生效的同步类型
  * @returns 同步规则；不是 filter 同步或没配 filter 函数时为 `undefined`
- * @throws {@link RxDBError} filter 函数抛错，或返回的不是合法的 RuleGroup
+ * @throws {@link AiaoRxError} filter 函数抛错，或返回的不是合法的 RuleGroup
  *
  * @remarks
  * 取生效配置而不是装饰器原值：实例覆盖可能换掉了 filter。`pull()` 与按区状态查询都用它，
@@ -560,12 +560,12 @@ async function pullCascadeNode(
  * @internal
  */
 export function resolveConfiguredFilter(
-  rxdb: RxDB,
+  rx: AiaoRx,
   metadata: EntityMetadata,
   syncType: RepositorySyncType
 ): RuleGroup | undefined {
   if (syncType !== 'filter') return undefined;
-  const syncConfig = getSyncConfig(metadata, rxdb.entitySync) as {
+  const syncConfig = getSyncConfig(metadata, rx.entitySync) as {
     type: string;
     remote?: { filter?: () => RuleGroup };
   };
@@ -577,12 +577,12 @@ export function resolveConfiguredFilter(
   try {
     filter = filterFn();
   } catch (error) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Filter function failed for ${repoKey}: ${error instanceof Error ? error.message : String(error)}`
     );
   }
   if (filter && !isValidRuleGroup(filter)) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Invalid RuleGroup returned by filter function for ${repoKey}: ` +
         `RuleGroup must have 'combinator' ('and' | 'or') and 'rules' array properties.`
     );
@@ -594,12 +594,12 @@ export function resolveConfiguredFilter(
  * 解析级联节点自己的 filter
  *
  * @param repoKey - 仓库键（`namespace:entity`），用于错误消息
- * @param repoSync - 该仓库的**生效**同步配置（`getSyncConfig(metadata, rxdb.entitySync)`）；
+ * @param repoSync - 该仓库的**生效**同步配置（`getSyncConfig(metadata, rx.entitySync)`）；
  *   不能传装饰器原值 `metadata.sync`：实例覆盖可能换掉了 filter，也可能把 Full 覆盖成 Filter
  * @param repoSyncType - 该仓库的有效同步类型
  * @param inheritedFilter - 调用方显式传入的 filter
  * @returns 该仓库实际生效的 filter
- * @throws {RxDBError} filter 函数抛错或返回非法 RuleGroup 时
+ * @throws {AiaoRxError} filter 函数抛错或返回非法 RuleGroup 时
  *
  * @remarks
  * fail-closed：filter 表达的是租户/用户数据边界，抛错或返回非法值一律终止本次同步。
@@ -625,13 +625,13 @@ export function resolveCascadeFilter(
   try {
     extractedFilter = filterFn();
   } catch (error) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Filter function failed for ${repoKey}: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 
   if (!isValidRuleGroup(extractedFilter)) {
-    throw new RxDBError(
+    throw new AiaoRxError(
       `Invalid RuleGroup returned by filter function for ${repoKey}: ` +
         `RuleGroup must have 'combinator' ('and' | 'or') and 'rules' array properties.`
     );
@@ -652,12 +652,12 @@ async function pullSingleRepository(
   options: typeof DEFAULT_PULL_REPOSITORY_OPTIONS,
   syncInfo?: RemoteSyncInfoHint
 ): Promise<PullRepositoryResult> {
-  const rxdb = sm.rxdb;
+  const rx = sm.rx;
 
   // 验证远端适配器
-  const remoteAdapterName = rxdb.config.sync?.remote?.adapter;
+  const remoteAdapterName = rx.config.sync?.remote?.adapter;
   if (!remoteAdapterName) {
-    throw new RxDBError('Remote adapter not configured.');
+    throw new AiaoRxError('Remote adapter not configured.');
   }
 
   const { adapter: remoteAdapter } = await sm.getRemoteRepositories();
@@ -668,15 +668,15 @@ async function pullSingleRepository(
   const branch = await sm.getCurrentBranch();
   const branchIds = await getAncestorBranchIds(sm, branch.id);
 
-  // 获取或创建 RxDBSync 记录
-  const repoSyncRepo = localAdapter.getRepository(RxDBSync);
+  // 获取或创建 AiaoRxSync 记录
+  const repoSyncRepo = localAdapter.getRepository(AiaoRxSync);
 
-  const EntityType = sm.rxdb.config.entities.find(e => {
+  const EntityType = sm.rx.config.entities.find(e => {
     const meta = getEntityMetadata(e);
     return meta.namespace === namespace && meta.name === entity;
   });
   const metadata = getEntityMetadata(EntityType!);
-  const syncType = getSyncType(metadata, sm.rxdb.entitySync);
+  const syncType = getSyncType(metadata, sm.rx.entitySync);
 
   let repoSync = await getOrCreateSyncRecord(
     repoSyncRepo,
@@ -769,9 +769,9 @@ async function pullSingleRepository(
         assertSyncOnMainCheckout(executor.tableSet, 'pullRepository');
         // 仓库必须在事务体**内**经 executor 获取：事务外的 `changeRepo` / `repoSyncRepo`
         // 绑定在适配器上，其读写会重新排队并排在自己这个事务后面（队列并发度 1）。
-        const txChangeRepo = executor.getRepository(RxDBChange);
-        const txRepoSyncRepo = executor.getRepository(RxDBSync);
-        const otherChanges = await preparePulledChanges(txChangeRepo, remoteChanges, rxdb.context.clientId);
+        const txChangeRepo = executor.getRepository(AiaoRxChange);
+        const txRepoSyncRepo = executor.getRepository(AiaoRxSync);
+        const otherChanges = await preparePulledChanges(txChangeRepo, remoteChanges, rx.context.clientId);
 
         // 只对他人的变更执行压缩和应用
         if (otherChanges.length > 0) {
@@ -796,7 +796,7 @@ async function pullSingleRepository(
             {
               changeRepo: txChangeRepo,
               conflictResolver,
-              dispatchEvent: (event: RxDBEvent) => rxdb.dispatchEvent(event),
+              dispatchEvent: (event: AiaoRxEvent) => rx.dispatchEvent(event),
               repoLabel: `${namespace}:${entity}`,
               // 推迟 supersession 标记，改由下面 `mergeChanges` 之后自己写。pull-batch 不传这一项、
               // 走的是解冲突时就地标记——两条路径由此分叉，但分叉是**有意的**：本文件的写全在
@@ -806,15 +806,15 @@ async function pullSingleRepository(
               // 必定同时 `setAction`，于是非空的 supersession 蕴含 `applyCount > 0`，
               // 下面那道 `if` 永远不会把它挡在外面。
               deferLocalChangeSupersession: true,
-              localClientId: rxdb.context.clientId
+              localClientId: rx.context.clientId
             }
           );
           totalConflictsResolved += conflictsResolved;
 
           const applyCount = countActions(applyActions);
           if (applyCount > 0) {
-            // 先将实体变更应用到本地数据库（在更新 RxDBSync 之前）
-            // disableTriggers=true 确保不生成本地 RxDBChange 记录
+            // 先将实体变更应用到本地数据库（在更新 AiaoRxSync 之前）
+            // disableTriggers=true 确保不生成本地 AiaoRxChange 记录
             // 同 pull-batch：远端来的行进工作树，但不回流成一次可 push 的本地变更。
             declareTrustedWrite(executor, {
               file: 'pull-repository.ts',
@@ -832,7 +832,7 @@ async function pullSingleRepository(
           localActions = createEmptyActions();
         }
 
-        // 使用直接 SQL 更新 RxDBSync（避免实体缓存问题）
+        // 使用直接 SQL 更新 AiaoRxSync（避免实体缓存问题）
         const lastChangeId = lastRemoteChange!.id;
         repoSync = await txRepoSyncRepo.update(repoSync, {
           lastPullRemoteChangeId: lastChangeId,
@@ -848,7 +848,7 @@ async function pullSingleRepository(
     // 以为「什么都没发生」。一条都没落库时包装只会多剥一层，原始错误更有用
     // （对齐 pull-batch.ts 的 isEmptyProgress/toPartialSyncError 约定）。
     if (!persistedProgress) throw error;
-    throw new RxDBPartialSyncError<PullRepositoryResult>(
+    throw new AiaoRxPartialSyncError<PullRepositoryResult>(
       {
         repository: { namespace, entity },
         pulled: totalPulled,

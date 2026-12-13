@@ -6,15 +6,15 @@
  * 与单仓的 `checkRepositoryUpdates` 一致，往返次数却与仓库数无关。
  */
 import {
+  type AiaoRx,
+  AiaoRxBranch,
+  AiaoRxChange,
+  AiaoRxSync,
   createEntitySyncResolver,
   type EntityMetadata,
   type EntityType,
   getEntityMetadata,
   type RuleGroup,
-  type RxDB,
-  RxDBBranch,
-  RxDBChange,
-  RxDBSync,
   type SyncOptions,
   SyncType
 } from '@aiao/rx';
@@ -22,7 +22,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { checkRepositoryUpdates } from '../check-repository-updates.js';
 import { countPendingByRepository } from '../pending-counts.js';
 import { RemoteBackendMismatchError } from '../remote-backend.js';
-import { RxDBSyncBucketProgress } from '../scoped-sync.entity.js';
+import { AiaoRxSyncBucketProgress } from '../scoped-sync.entity.js';
 import { filterFingerprint, type PendingChangeProbe } from '../scoped-sync.js';
 import { noIdentityDeclared } from './fixtures/no-identity-declared.js';
 import { METADATA } from './fixtures/private-symbols.js';
@@ -77,8 +77,8 @@ interface LogRow {
 
 interface Scenario {
   entities: EntityType[];
-  records: RxDBSync[];
-  progresses: RxDBSyncBucketProgress[];
+  records: AiaoRxSync[];
+  progresses: AiaoRxSyncBucketProgress[];
   /** 本库推上去的变更（推送回执写下的远端 id） */
   own: { namespace: string; entity: string; branchId: string; remoteId: number }[];
   log: LogRow[];
@@ -88,8 +88,8 @@ interface Scenario {
   buckets: string[];
 }
 
-const syncRecord = (entity: string, lastPullRemoteChangeId: number): RxDBSync =>
-  Object.assign(Object.create(RxDBSync.prototype) as RxDBSync, {
+const syncRecord = (entity: string, lastPullRemoteChangeId: number): AiaoRxSync =>
+  Object.assign(Object.create(AiaoRxSync.prototype) as AiaoRxSync, {
     id: `public:${entity}:main`,
     namespace: 'public',
     entity,
@@ -99,8 +99,8 @@ const syncRecord = (entity: string, lastPullRemoteChangeId: number): RxDBSync =>
     enabled: true
   });
 
-const progress = (bucket: string, cursor: number, snapshotComplete = true): RxDBSyncBucketProgress =>
-  Object.assign(Object.create(RxDBSyncBucketProgress.prototype) as RxDBSyncBucketProgress, {
+const progress = (bucket: string, cursor: number, snapshotComplete = true): AiaoRxSyncBucketProgress =>
+  Object.assign(Object.create(AiaoRxSyncBucketProgress.prototype) as AiaoRxSyncBucketProgress, {
     namespace: 'public',
     entity: 'PendingCatalog',
     branchId: 'main',
@@ -244,10 +244,10 @@ function createRound(scenario: Scenario, mode: RemoteMode, overrides: RoundOverr
   };
 
   const repositories = new Map<unknown, unknown>([
-    [RxDBSync, localRepository(scenario.records)],
-    [RxDBSyncBucketProgress, localRepository(scenario.progresses)],
-    [RxDBChange, localRepository(scenario.own)],
-    [RxDBBranch, localRepository([])]
+    [AiaoRxSync, localRepository(scenario.records)],
+    [AiaoRxSyncBucketProgress, localRepository(scenario.progresses)],
+    [AiaoRxChange, localRepository(scenario.own)],
+    [AiaoRxBranch, localRepository([])]
   ]);
   const localAdapter = { getRepository: vi.fn((EntityClass: unknown) => repositories.get(EntityClass)) };
   const syncManager = {
@@ -258,17 +258,17 @@ function createRound(scenario: Scenario, mode: RemoteMode, overrides: RoundOverr
     }))
   };
   const reportError = vi.fn();
-  const rxdb = {
+  const rx = {
     entitySync: createEntitySyncResolver(FULL_SYNC),
     config: { entities: scenario.entities, sync: FULL_SYNC },
     syncState: { reportError },
     ...noIdentityDeclared,
     syncManager
-  } as unknown as RxDB;
-  Object.assign(syncManager, { rxdb });
+  } as unknown as AiaoRx;
+  Object.assign(syncManager, { rx });
 
   return {
-    rxdb,
+    rx,
     metadatas: scenario.entities.map(EntityType => getEntityMetadata(EntityType)),
     remote: { ...plain, ...scoped, ...batch },
     syncManager,
@@ -280,7 +280,7 @@ describe('countPendingByRepository（US-236）', () => {
   it('适配器能一次数完：一轮只核一次远端身份、问一次登记信息与可读分区、数一次', async () => {
     const round = createRound(MIXED, 'batch');
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(MIXED_PENDING);
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(MIXED_PENDING);
 
     expect(round.remote.backendId).toHaveBeenCalledOnce();
     expect(round.remote.getCallerBuckets).toHaveBeenCalledOnce();
@@ -314,7 +314,7 @@ describe('countPendingByRepository（US-236）', () => {
   it('适配器只会逐个数：结果相同，身份与可读分区照样一轮只问一次', async () => {
     const round = createRound(MIXED, 'one-by-one');
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(MIXED_PENDING);
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(MIXED_PENDING);
 
     expect(round.remote.backendId).toHaveBeenCalledOnce();
     expect(round.remote.getCallerBuckets).toHaveBeenCalledOnce();
@@ -331,7 +331,7 @@ describe('countPendingByRepository（US-236）', () => {
   it('远端不支持按区同步：不问登记信息与可读分区，全部按未分区日志数', async () => {
     const round = createRound({ ...MIXED, entities: [Todo, Feed, Draft] }, 'plain');
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(
       new Map([
         ['public:PendingTodo', 2],
         ['public:PendingFeed', 2]
@@ -345,10 +345,10 @@ describe('countPendingByRepository（US-236）', () => {
   it.each(['batch', 'one-by-one'] as const)('与单仓的 checkRepositoryUpdates 同口径（%s）', async mode => {
     const round = createRound(MIXED, mode);
 
-    const counts = await countPendingByRepository(round.rxdb, round.metadatas);
+    const counts = await countPendingByRepository(round.rx, round.metadatas);
 
     for (const entity of ['PendingTodo', 'PendingFeed', 'PendingCatalog']) {
-      const single = await checkRepositoryUpdates(round.rxdb, 'public', entity);
+      const single = await checkRepositoryUpdates(round.rx, 'public', entity);
       expect(counts.get(`public:${entity}`)).toBe(single.pendingCount);
     }
   });
@@ -356,7 +356,7 @@ describe('countPendingByRepository（US-236）', () => {
   it('没有能拉取的仓库：一个远端请求都不发', async () => {
     const round = createRound({ ...MIXED, entities: [Draft] }, 'batch');
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(new Map());
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(new Map());
 
     expect(round.syncManager.getRemoteRepositories).not.toHaveBeenCalled();
     expect(round.remote.backendId).not.toHaveBeenCalled();
@@ -365,7 +365,7 @@ describe('countPendingByRepository（US-236）', () => {
   it('游标属于另一个远端：这一轮拒绝去数，错误写进同步状态', async () => {
     const round = createRound(MIXED, 'batch', { backendId: 'backend-new' });
 
-    const error = await countPendingByRepository(round.rxdb, round.metadatas).catch((rejection: unknown) => rejection);
+    const error = await countPendingByRepository(round.rx, round.metadatas).catch((rejection: unknown) => rejection);
 
     expect(error).toBeInstanceOf(RemoteBackendMismatchError);
     expect(round.reportError).toHaveBeenCalledWith(error);
@@ -375,15 +375,13 @@ describe('countPendingByRepository（US-236）', () => {
   it('有能拉取的仓库却没配远端：报错', async () => {
     const round = createRound(MIXED, 'batch', { remoteConfigured: false });
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).rejects.toThrow(
-      'Remote adapter not configured'
-    );
+    await expect(countPendingByRepository(round.rx, round.metadatas)).rejects.toThrow('Remote adapter not configured');
   });
 
   it('分区实体每个区都还没拉完快照：各算 1，不用问远端去数', async () => {
     const round = createRound({ ...MIXED, entities: [Catalog], progresses: [] }, 'batch');
 
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(
       new Map([['public:PendingCatalog', 2]])
     );
     expect(round.remote.countPendingChanges).not.toHaveBeenCalled();
@@ -398,7 +396,7 @@ describe('countPendingByRepository（US-236）', () => {
     );
 
     // 公开区被撤销按 0 算；租户区快照没拉完仍算 1
-    await expect(countPendingByRepository(round.rxdb, round.metadatas)).resolves.toEqual(
+    await expect(countPendingByRepository(round.rx, round.metadatas)).resolves.toEqual(
       new Map([['public:PendingCatalog', 1]])
     );
     expect(round.remote.getCallerBuckets).toHaveBeenCalledTimes(2);
@@ -417,7 +415,7 @@ describe('countPendingByRepository（US-236）', () => {
       return { count: 1, latestChangeId: 1 };
     });
 
-    const counts = await countPendingByRepository(round.rxdb, round.metadatas);
+    const counts = await countPendingByRepository(round.rx, round.metadatas);
 
     expect([...counts.values()]).toEqual(Array.from({ length: 10 }, () => 1));
     expect(round.remote.getChangeCount).toHaveBeenCalledTimes(10);
@@ -436,8 +434,8 @@ describe('countPendingByRepository（US-236）', () => {
     };
     const round = createRound(trimmed, 'batch');
 
-    const counts = await countPendingByRepository(round.rxdb, round.metadatas);
-    const single = await checkRepositoryUpdates(round.rxdb, 'public', 'PendingTodo');
+    const counts = await countPendingByRepository(round.rx, round.metadatas);
+    const single = await checkRepositoryUpdates(round.rx, 'public', 'PendingTodo');
 
     expect(counts.get('public:PendingTodo')).toBe(1);
     expect(single).toMatchObject({ pendingCount: 1, hasUpdates: true, remoteLatestChangeId: 11 });

@@ -1,6 +1,6 @@
 /**
  * @fileoverview US-039 — 整库一个作用域：实体声明 `access: { scope: 'database' }`，写判定按实例的
- * `RxDBOptions.access.scope` 查授权快照，不读前像。
+ * `AiaoRxOptions.access.scope` 查授权快照，不读前像。
  *
  * unit 层的替身适配器不存行（同 `entity-access-enforcement.spec.ts`）：仓储桩按 id 交出前像，断言的是写有没有发出去、
  * 前像读没读。库里的行原样与各本地后端一致由 PGlite / SQLite 集成层的同名用例验证（AC#8）。
@@ -13,6 +13,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import {
   getEntityAccessScope,
@@ -31,16 +33,14 @@ import {
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
 import { assertReorderRule } from '../../entity/permission-rules.js';
-import { RxDBGrantSnapshot } from '../../grants/grant-snapshot.js';
-import { RxDBGrantState } from '../../grants/grant-state.js';
+import { AiaoRxGrantSnapshot } from '../../grants/grant-snapshot.js';
+import { AiaoRxGrantState } from '../../grants/grant-state.js';
 import type { IRepository } from '../../repository/repository.interface.js';
 import { getEntityMetadata, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter, createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 const TEAM = 'team:t1';
 
@@ -106,7 +106,7 @@ const READER = [
 ];
 
 interface Context {
-  rxdb: RxDB;
+  rx: AiaoRx;
   adapter: MockLocalAdapter;
   stores: Map<EntityType, Titled[]>;
   repositories: Map<EntityType, IRepository<EntityType>>;
@@ -121,8 +121,8 @@ const idsOf = (options: unknown): readonly unknown[] => {
 };
 
 const setup = async (): Promise<Context> => {
-  const { rxdb, adapter, cleanup } = await createTestDB({ entities: [...ENTITIES], access: { scope: TEAM } });
-  adapter.stubEntityRepository(RxDBGrantState);
+  const { rx, adapter, cleanup } = await createTestDB({ entities: [...ENTITIES], access: { scope: TEAM } });
+  adapter.stubEntityRepository(AiaoRxGrantState);
   const stores = new Map<EntityType, Titled[]>();
   const repositories = new Map<EntityType, IRepository<EntityType>>();
   for (const EntityType of ENTITIES) {
@@ -134,21 +134,20 @@ const setup = async (): Promise<Context> => {
     stores.set(EntityType, store);
     repositories.set(EntityType, repository);
   }
-  return { rxdb, adapter, stores, repositories, cleanup };
+  return { rx, adapter, stores, repositories, cleanup };
 };
 
 const fresh = <T extends TitledType>(ctx: Context, EntityType: T, fields: object = {}): InstanceType<T> => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as InstanceType<T>;
+  const entity = ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid() } as never) as InstanceType<T>;
   Object.assign(entity, { title: 'fresh', ...fields });
   return entity;
 };
 
 const stored = <T extends TitledType>(ctx: Context, EntityType: T, fields: object = {}): InstanceType<T> => {
-  const entity = ctx.rxdb.entityManager.createEntityRef(
-    EntityType,
-    { id: uuid(), title: 'stored', ...fields } as never,
-    { local: true, modified: false }
-  ) as InstanceType<T>;
+  const entity = ctx.rx.entityManager.createEntityRef(EntityType, { id: uuid(), title: 'stored', ...fields } as never, {
+    local: true,
+    modified: false
+  }) as InstanceType<T>;
   ctx.stores.get(EntityType)?.push(entity);
   return entity;
 };
@@ -185,26 +184,18 @@ const expectNothingWritten = (ctx: Context): void => {
 type Write = (ctx: Context) => Promise<unknown>;
 
 const MATRIX: readonly (readonly ['create' | 'update' | 'delete', string, Write])[] = [
-  [
-    'create',
-    '门面 Repository.create()',
-    c => c.rxdb.entityManager.getRepository(TeamAsset).create(fresh(c, TeamAsset))
-  ],
-  ['create', 'EntityManager.save()', c => c.rxdb.entityManager.save(fresh(c, TeamAsset))],
+  ['create', '门面 Repository.create()', c => c.rx.entityManager.getRepository(TeamAsset).create(fresh(c, TeamAsset))],
+  ['create', 'EntityManager.save()', c => c.rx.entityManager.save(fresh(c, TeamAsset))],
   ['create', '实体实例 save()', c => fresh(c, TeamAsset).save()],
   [
     'update',
     '门面 Repository.update()',
-    c => c.rxdb.entityManager.getRepository(TeamAsset).update(stored(c, TeamAsset), { title: 'x' })
+    c => c.rx.entityManager.getRepository(TeamAsset).update(stored(c, TeamAsset), { title: 'x' })
   ],
-  ['update', 'EntityManager.update()', c => c.rxdb.entityManager.update(edited(c, TeamAsset))],
+  ['update', 'EntityManager.update()', c => c.rx.entityManager.update(edited(c, TeamAsset))],
   ['update', '实体实例 save()', c => edited(c, TeamAsset).save()],
-  [
-    'delete',
-    '门面 Repository.remove()',
-    c => c.rxdb.entityManager.getRepository(TeamAsset).remove(stored(c, TeamAsset))
-  ],
-  ['delete', 'EntityManager.remove()', c => c.rxdb.entityManager.remove(stored(c, TeamAsset))],
+  ['delete', '门面 Repository.remove()', c => c.rx.entityManager.getRepository(TeamAsset).remove(stored(c, TeamAsset))],
+  ['delete', 'EntityManager.remove()', c => c.rx.entityManager.remove(stored(c, TeamAsset))],
   ['delete', '实体实例 remove()', c => stored(c, TeamAsset).remove()]
 ];
 
@@ -219,14 +210,14 @@ describe('US-039 库级作用域的写判定', () => {
     await ctx.cleanup();
   });
 
-  it('实例的库级作用域键随授权一起交给判定：rxdb.grants.databaseScope', () => {
-    expect(ctx.rxdb.grants.databaseScope).toBe(TEAM);
-    expect(ctx.rxdb.config.access).toEqual({ scope: TEAM });
+  it('实例的库级作用域键随授权一起交给判定：rx.grants.databaseScope', () => {
+    expect(ctx.rx.grants.databaseScope).toBe(TEAM);
+    expect(ctx.rx.config.access).toEqual({ scope: TEAM });
   });
 
   describe('AC#1 快照有 team:t1 的 edit：全部放行，不读前像', () => {
     beforeEach(async () => {
-      await ctx.rxdb.grants.set(EDITOR);
+      await ctx.rx.grants.set(EDITOR);
     });
 
     it.each(MATRIX)('%s · %s：写出，判定没读前像', async (operation, _label, write) => {
@@ -239,7 +230,7 @@ describe('US-039 库级作用域的写判定', () => {
     });
 
     it('批量：两个库级作用域实体的增删改整批写出，一行前像都不读', async () => {
-      await ctx.rxdb.entityManager.mutations({
+      await ctx.rx.entityManager.mutations({
         create: new Map<EntityType, Set<EntityBase>>([[TeamAsset, new Set([fresh(ctx, TeamAsset)])]]),
         update: new Map<EntityType, Set<EntityBase>>([[TeamTask, new Set([edited(ctx, TeamTask)])]]),
         remove: new Map<EntityType, Set<EntityBase>>([[TeamAsset, new Set([stored(ctx, TeamAsset)])]])
@@ -253,7 +244,7 @@ describe('US-039 库级作用域的写判定', () => {
 
   describe('AC#2 只有 team:t1 的 read：都被拒', () => {
     beforeEach(async () => {
-      await ctx.rxdb.grants.set(READER);
+      await ctx.rx.grants.set(READER);
     });
 
     it.each(MATRIX)('%s · %s：违规带作用域、所需权限与原因，一条都没写', async (operation, _label, write) => {
@@ -277,7 +268,7 @@ describe('US-039 库级作用域的写判定', () => {
       const allowed = fresh(ctx, TenantAsset, { tenantId: 'a' });
       const denied = fresh(ctx, TeamAsset);
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.saveMany([allowed, denied]));
+      const error = await rejectionOf(ctx.rx.entityManager.saveMany([allowed, denied]));
 
       expect(ruleViolationsOf(error)).toEqual([
         expect.objectContaining({ entity: 'TeamAsset', id: denied.id, scope: TEAM, reason: 'missing-permission' })
@@ -288,7 +279,7 @@ describe('US-039 库级作用域的写判定', () => {
     it('removeMany()：违规按行列出，作用域都是库级的那一个', async () => {
       const rows = [stored(ctx, TeamAsset), stored(ctx, TeamAsset)];
 
-      const error = await rejectionOf(ctx.rxdb.entityManager.removeMany(rows));
+      const error = await rejectionOf(ctx.rx.entityManager.removeMany(rows));
 
       expect(ruleViolationsOf(error).map(violation => [violation.id, violation.scope])).toEqual(
         rows.map(row => [row.id, TEAM])
@@ -311,7 +302,7 @@ describe('US-039 库级作用域的写判定', () => {
 
   describe('与按属性作用域的实体同在一个实例', () => {
     it('按属性的实体照旧按行判：tenant:a 放行，tenant:b 被拒，与库级作用域无关', async () => {
-      await ctx.rxdb.grants.set(READER);
+      await ctx.rx.grants.set(READER);
 
       await fresh(ctx, TenantAsset, { tenantId: 'a' }).save();
       const error = await rejectionOf(fresh(ctx, TenantAsset, { tenantId: 'b' }).save());
@@ -322,7 +313,7 @@ describe('US-039 库级作用域的写判定', () => {
   });
 
   describe('重排按 update 判，作用域取库级', () => {
-    const reorderViolations = (grants: RxDBGrantSnapshot, databaseScope: string | undefined): (string | null)[] => {
+    const reorderViolations = (grants: AiaoRxGrantSnapshot, databaseScope: string | undefined): (string | null)[] => {
       const moving = stored(ctx, TeamAsset);
       try {
         assertReorderRule(TeamAsset, moving, { title: 'moved' }, { snapshot: grants, databaseScope });
@@ -333,9 +324,9 @@ describe('US-039 库级作用域的写判定', () => {
     };
 
     it('有 edit 放行、只有 read 拒绝；没有库级作用域键时作用域记为 null、按缺权限拒绝', () => {
-      expect(reorderViolations(RxDBGrantSnapshot.known(EDITOR, 'app', new Date(0)), TEAM)).toEqual([]);
-      expect(reorderViolations(RxDBGrantSnapshot.known(READER, 'app', new Date(0)), TEAM)).toEqual([TEAM]);
-      expect(reorderViolations(RxDBGrantSnapshot.known(EDITOR, 'app', new Date(0)), undefined)).toEqual([null]);
+      expect(reorderViolations(AiaoRxGrantSnapshot.known(EDITOR, 'app', new Date(0)), TEAM)).toEqual([]);
+      expect(reorderViolations(AiaoRxGrantSnapshot.known(READER, 'app', new Date(0)), TEAM)).toEqual([TEAM]);
+      expect(reorderViolations(AiaoRxGrantSnapshot.known(EDITOR, 'app', new Date(0)), undefined)).toEqual([null]);
     });
   });
 });
@@ -353,7 +344,7 @@ const shelf = (overrides: Partial<EntityMetadataOptions> | Record<string, unknow
 
 const accessViolationsOf = (
   overrides: Partial<EntityMetadataOptions> | Record<string, unknown>,
-  instance?: Pick<RxDB['config'], 'access'>
+  instance?: Pick<AiaoRx['config'], 'access'>
 ) =>
   validateEntityMetadata(
     transitionMetadata(shelf(overrides)),
@@ -387,17 +378,17 @@ describe('US-039 AC#4 配置期报错', () => {
     expect(violation.message).toMatch(/RxDBOptions\.access\.scope/);
   });
 
-  it('打开库时同样报出：RxDB.init() 列出实体与缺的配置，一个实体都不绑定', () => {
-    const rxdb = trackRxDB(
-      new RxDB({
+  it('打开库时同样报出：AiaoRx.init() 列出实体与缺的配置，一个实体都不绑定', () => {
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: `database-scope-${uuid()}`,
         entities: [TeamAsset],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
       })
     );
-    rxdb.adapter('sqlite', () => createMockAdapter(rxdb));
+    rx.adapter('sqlite', () => createMockAdapter(rx));
 
-    expect(() => rxdb.init()).toThrow(/TeamAsset[\s\S]*access\.scope[\s\S]*RxDBOptions\.access\.scope/);
+    expect(() => rx.init()).toThrow(/TeamAsset[\s\S]*access\.scope[\s\S]*AiaoRxOptions\.access\.scope/);
   });
 
   it.each([
@@ -408,19 +399,19 @@ describe('US-039 AC#4 配置期报错', () => {
   ])('实例的 access %s：构造时报错', (_label, access) => {
     expect(
       () =>
-        new RxDB({
+        new AiaoRx({
           dbName: `database-scope-${uuid()}`,
           entities: [],
           sync: { type: SyncType.None, local: { adapter: 'sqlite' } },
           access: access as never
         })
-    ).toThrow(RxDBError);
+    ).toThrow(AiaoRxError);
   });
 
   it('构造时取自有副本：之后改调用方的对象影响不到本实例', () => {
     const access = { scope: TEAM };
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: `database-scope-${uuid()}`,
         entities: [],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } },
@@ -429,8 +420,8 @@ describe('US-039 AC#4 配置期报错', () => {
     );
     access.scope = 'team:other';
 
-    expect(rxdb.config.access).toEqual({ scope: TEAM });
-    expect(rxdb.grants.databaseScope).toBe(TEAM);
+    expect(rx.config.access).toEqual({ scope: TEAM });
+    expect(rx.grants.databaseScope).toBe(TEAM);
   });
 
   it.each([

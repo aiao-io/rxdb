@@ -6,11 +6,13 @@
  */
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AiaoRx } from '../../AiaoRx.js';
+import { AiaoRxMixedVersionedCacheTransactionError } from '../../AiaoRxError.js';
 import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
-import { RxDBMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
+import { AiaoRxMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
 import type { SyncOptions } from '../../entity/sync-options.interface.js';
 import type {
   QueryCacheEngineFactory,
@@ -18,11 +20,9 @@ import type {
   QueryCacheSession
 } from '../../repository/query-cache-engine.interface.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RepositoryConstructor } from '../../rx-adapter.js';
+import type { IAiaoRxAdapter, RepositoryConstructor } from '../../rx-adapter.js';
 import { getEntityMetadata, uuid } from '../../rx-utils.js';
-import { RxDB } from '../../RxDB.js';
-import { RxDBMixedVersionedCacheTransactionError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
+import { registerAiaoRxTeardown } from '../fixtures/rx-lifecycle.js';
 
 @Entity({
   name: 'CachedProduct',
@@ -142,31 +142,31 @@ const dirtyEntity = <T extends { title: string }>(entity: T): T => {
 };
 
 /** 把替身仓储登记进门面轴，`@Entity({ repository: RESTRICTED_REPOSITORY })` 才解析得到 */
-const registerRestrictedRepository = (rxdb: RxDB): void => {
-  rxdb.repository(RESTRICTED_REPOSITORY, {
+const registerRestrictedRepository = (rx: AiaoRx): void => {
+  rx.repository(RESTRICTED_REPOSITORY, {
     class: Repository as RepositoryConstructor,
     unsupportedSyncTypes: { [SyncType.QueryCache]: RESTRICTED_REASON }
   });
 };
 
-const createDatabase = (dbName: string, entities: ConstructorParameters<typeof RxDB>[0]['entities']) => {
+const createDatabase = (dbName: string, entities: ConstructorParameters<typeof AiaoRx>[0]['entities']) => {
   const local = createLocalAdapter();
   const remote = createRemoteAdapter();
-  const rxdb = trackRxDB(
-    new RxDB({
+  const rx = trackAiaoRx(
+    new AiaoRx({
       dbName,
       entities,
       sync: { type: SyncType.Full, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } }
     })
   );
-  rxdb.adapter('sqlite', () => local as unknown as IRxDBAdapter);
-  rxdb.adapter('supabase', () => remote as unknown as IRxDBAdapter);
-  registerRestrictedRepository(rxdb);
-  rxdb.init();
-  return { rxdb, local, remote };
+  rx.adapter('sqlite', () => local as unknown as IAiaoRxAdapter);
+  rx.adapter('supabase', () => remote as unknown as IAiaoRxAdapter);
+  registerRestrictedRepository(rx);
+  rx.init();
+  return { rx, local, remote };
 };
 
-const { trackRxDB } = registerRxDBTeardown();
+const { trackAiaoRx } = registerAiaoRxTeardown();
 
 describe('US-020 阶段 A：批量入口的 QueryCache 去向', () => {
   let ctx: ReturnType<typeof createDatabase>;
@@ -176,12 +176,12 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向', () => {
   });
 
   // AC#6：两种写语义不可调和，入口拒绝，不得写出去一半
-  it('AC#6 QueryCache 与 Full/Filter 同批时抛 RxDBMixedVersionedCacheTransactionError', async () => {
-    const product = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'p', id: uuid() }));
-    const todo = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
+  it('AC#6 QueryCache 与 Full/Filter 同批时抛 AiaoRxMixedVersionedCacheTransactionError', async () => {
+    const product = dirtyEntity(ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'p', id: uuid() }));
+    const todo = dirtyEntity(ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
 
-    await expect(ctx.rxdb.entityManager.saveMany([product, todo])).rejects.toThrow(
-      RxDBMixedVersionedCacheTransactionError
+    await expect(ctx.rx.entityManager.saveMany([product, todo])).rejects.toThrow(
+      AiaoRxMixedVersionedCacheTransactionError
     );
     expect(ctx.local.mutations).not.toHaveBeenCalled();
     expect(ctx.remote.mutations).not.toHaveBeenCalled();
@@ -190,31 +190,31 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向', () => {
 
   // AC#6：错误码由 US-306 FR-046 指定，跨故事复用，不得改名
   it('AC#6 错误码是 US-306 FR-046 指定的 mixed_versioned_cache_transaction', async () => {
-    const product = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(CachedProduct, { title: 'p', id: uuid() }));
-    const todo = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
+    const product = dirtyEntity(ctx.rx.entityManager.createEntityRef(CachedProduct, { title: 'p', id: uuid() }));
+    const todo = dirtyEntity(ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
 
-    const error = await ctx.rxdb.entityManager.saveMany([product, todo]).catch((e: unknown) => e);
+    const error = await ctx.rx.entityManager.saveMany([product, todo]).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(RxDBMixedVersionedCacheTransactionError);
-    expect((error as RxDBMixedVersionedCacheTransactionError).code).toBe('mixed_versioned_cache_transaction');
-    expect((error as RxDBMixedVersionedCacheTransactionError).cacheEntities).toEqual(['CachedProduct']);
-    expect((error as RxDBMixedVersionedCacheTransactionError).versionedEntities).toEqual(['VersionedTodo']);
+    expect(error).toBeInstanceOf(AiaoRxMixedVersionedCacheTransactionError);
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).code).toBe('mixed_versioned_cache_transaction');
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).cacheEntities).toEqual(['CachedProduct']);
+    expect((error as AiaoRxMixedVersionedCacheTransactionError).versionedEntities).toEqual(['VersionedTodo']);
   });
 
   // AC#5：主端不一致仍是既有错误，本故事不放宽，也不被新预检抢走
-  it('AC#5 local-primary 与 remote-only 同批仍抛 RxDBMixedPrimaryAdapterError', async () => {
-    const todo = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
-    const note = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(RemoteOnlyNote, { title: 'n', id: uuid() }));
+  it('AC#5 local-primary 与 remote-only 同批仍抛 AiaoRxMixedPrimaryAdapterError', async () => {
+    const todo = dirtyEntity(ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 't', id: uuid() }));
+    const note = dirtyEntity(ctx.rx.entityManager.createEntityRef(RemoteOnlyNote, { title: 'n', id: uuid() }));
 
-    await expect(ctx.rxdb.entityManager.saveMany([todo, note])).rejects.toThrow(RxDBMixedPrimaryAdapterError);
+    await expect(ctx.rx.entityManager.saveMany([todo, note])).rejects.toThrow(AiaoRxMixedPrimaryAdapterError);
   });
 
   // AC#3：纯 Full 批次照旧走 adapter.mutations（一次事务写 local changelog），新预检不得改道
   it('AC#3 纯 Full 批次仍走 local adapter.mutations', async () => {
-    const one = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 'a', id: uuid() }));
-    const two = dirtyEntity(ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 'b', id: uuid() }));
+    const one = dirtyEntity(ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 'a', id: uuid() }));
+    const two = dirtyEntity(ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 'b', id: uuid() }));
 
-    await ctx.rxdb.entityManager.saveMany([one, two]);
+    await ctx.rx.entityManager.saveMany([one, two]);
 
     expect(ctx.local.mutations).toHaveBeenCalledTimes(1);
     // remote-then-local 的三个出口一个都不该亮
@@ -224,9 +224,9 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向', () => {
 
   // AC#3：Full 的批量删除同样留在 mutations 事务里
   it('AC#3 纯 Full 批量删除仍走 local adapter.mutations', async () => {
-    const one = ctx.rxdb.entityManager.createEntityRef(VersionedTodo, { title: 'a', id: uuid() }, { local: true });
+    const one = ctx.rx.entityManager.createEntityRef(VersionedTodo, { title: 'a', id: uuid() }, { local: true });
 
-    await ctx.rxdb.entityManager.removeMany([one]);
+    await ctx.rx.entityManager.removeMany([one]);
 
     expect(ctx.local.mutations).toHaveBeenCalledTimes(1);
     expect(ctx.remote.delete).not.toHaveBeenCalled();
@@ -242,18 +242,18 @@ describe('US-020 阶段 A：批量入口的 QueryCache 去向', () => {
   it('AC#8 数据库级 QueryCache 撞上受限仓储也在 init() 拒绝', () => {
     const local = createLocalAdapter();
     const remote = createRemoteAdapter();
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'RestrictedQueryCacheDatabaseLevel',
         entities: [PlainMenu],
         sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } }
       })
     );
-    rxdb.adapter('sqlite', () => local as unknown as IRxDBAdapter);
-    rxdb.adapter('supabase', () => remote as unknown as IRxDBAdapter);
-    registerRestrictedRepository(rxdb);
+    rx.adapter('sqlite', () => local as unknown as IAiaoRxAdapter);
+    rx.adapter('supabase', () => remote as unknown as IAiaoRxAdapter);
+    registerRestrictedRepository(rx);
 
-    expect(() => rxdb.init()).toThrow(/QueryCache/);
+    expect(() => rx.init()).toThrow(/QueryCache/);
   });
 
   // AC#8：一条违规则一条都不绑定，不提供半套「受限仓储 + 缓存」
@@ -308,25 +308,25 @@ describe('多对多中间表走 QueryCache', () => {
   it('中间表的 create() 逐条走 QueryCache 的主仓库，不再绕回 create() 递归到栈溢出', async () => {
     const local = createLocalAdapter();
     const remote = createRemoteAdapter();
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'QueryCacheJunction',
         entities: [CachedLabel, CachedLabeledItem],
         sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'supabase' } }
       })
     );
-    rxdb.adapter('sqlite', () => local as unknown as IRxDBAdapter);
-    rxdb.adapter('supabase', () => remote as unknown as IRxDBAdapter);
+    rx.adapter('sqlite', () => local as unknown as IAiaoRxAdapter);
+    rx.adapter('supabase', () => remote as unknown as IAiaoRxAdapter);
     const created: unknown[] = [];
-    rxdb.queryCacheEngine(createRecordingEngine(created));
-    rxdb.queryCacheOutbox({ pendingWriteIds: () => Promise.resolve(new Set<string>()) });
-    rxdb.init();
+    rx.queryCacheEngine(createRecordingEngine(created));
+    rx.queryCacheOutbox({ pendingWriteIds: () => Promise.resolve(new Set<string>()) });
+    rx.init();
     const relation = getEntityMetadata(CachedLabel).relationMap.get('items');
     if (relation?.kind !== RelationKind.MANY_TO_MANY) throw new Error('CachedLabel.items 不是多对多');
     const Junction = relation.junctionEntityType as unknown as new (data: object) => EntityBase;
     const junction = new Junction({ id: uuid(), itemsId: uuid(), labelsId: uuid() });
 
-    await expect(rxdb.entityManager.create(junction)).resolves.toBe(junction);
+    await expect(rx.entityManager.create(junction)).resolves.toBe(junction);
 
     expect(created).toEqual([junction]);
     expect(local.mutations).not.toHaveBeenCalled();
@@ -337,18 +337,18 @@ describe('多对多中间表走 QueryCache', () => {
 /**
  * US-021 —— QueryCache 生效但库级 sync 没注册适配器时，配置期就得拒绝。
  *
- * 断言全部走 `rxdb.init()` 而不是直接调 `validateEntityMetadata()`：这条故事修的正是
+ * 断言全部走 `rx.init()` 而不是直接调 `validateEntityMetadata()`：这条故事修的正是
  * 「实体写对了、库级配漏了」这条从配置到查询的链路，只测纯函数证不了它接在生产入口上。
  */
 describe('US-021：QueryCache 缺库级适配器在 init() fail-fast', () => {
-  // `sync` 在 `RxDBOptions` 上必填。允许这里省略是为了断言「整个 sync 缺席」这一支：
+  // `sync` 在 `AiaoRxOptions` 上必填。允许这里省略是为了断言「整个 sync 缺席」这一支：
   // JS 调用方或从旧配置反序列化出来的对象都能走到，`init()` 会当场拒绝（见最后一条用例）。
   // 断言这一支必须绕过类型，故显式 cast。
   const initWith = (dbName: string, sync?: SyncOptions) => {
-    const rxdb = trackRxDB(new RxDB({ dbName, entities: [CachedProduct], sync: sync as SyncOptions }));
-    rxdb.adapter('sqlite', () => createLocalAdapter() as unknown as IRxDBAdapter);
-    rxdb.adapter('supabase', () => createRemoteAdapter() as unknown as IRxDBAdapter);
-    return () => rxdb.init();
+    const rx = trackAiaoRx(new AiaoRx({ dbName, entities: [CachedProduct], sync: sync as SyncOptions }));
+    rx.adapter('sqlite', () => createLocalAdapter() as unknown as IAiaoRxAdapter);
+    rx.adapter('supabase', () => createRemoteAdapter() as unknown as IAiaoRxAdapter);
+    return () => rx.init();
   };
 
   it('AC#1 库级 sync 缺 remote 时 init() 抛错，不进入任何查询', () => {
@@ -392,32 +392,32 @@ describe('US-021：QueryCache 缺库级适配器在 init() fail-fast', () => {
   });
 
   it('AC#5 非 QueryCache 实体在同一份缺失配置下不被误伤', () => {
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'RemoteOnlyUnaffected',
         entities: [RemoteOnlyNote],
         sync: { type: SyncType.None, remote: { adapter: 'supabase' } }
       })
     );
-    rxdb.adapter('supabase', () => createRemoteAdapter() as unknown as IRxDBAdapter);
-    expect(() => rxdb.init()).not.toThrow();
+    rx.adapter('supabase', () => createRemoteAdapter() as unknown as IAiaoRxAdapter);
+    expect(() => rx.init()).not.toThrow();
   });
 
   // AC#6：撞见第一条就抛会让人修一轮跑一轮
   it('AC#6 多个实体同时违规时一次性列出', () => {
-    const rxdb = trackRxDB(
-      new RxDB({
+    const rx = trackAiaoRx(
+      new AiaoRx({
         dbName: 'QueryCacheMultipleViolations',
         entities: [CachedProduct, CachedMenu],
         sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
       })
     );
-    rxdb.adapter('sqlite', () => createLocalAdapter() as unknown as IRxDBAdapter);
-    registerRestrictedRepository(rxdb);
+    rx.adapter('sqlite', () => createLocalAdapter() as unknown as IAiaoRxAdapter);
+    registerRestrictedRepository(rx);
 
     let message = '';
     try {
-      rxdb.init();
+      rx.init();
     } catch (error) {
       message = (error as Error).message;
     }

@@ -32,16 +32,16 @@
  * 「捕获偶尔丢单元」，不像「通知还在路上」。
  */
 
-import { RxDB, SyncType, uuid, type TransactionExecutor } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx, SyncType, uuid, type TransactionExecutor } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   const pending = opened.splice(0);
@@ -61,8 +61,8 @@ afterEach(async () => {
  * 刻意不复用 `wa-sqlite-factory.ts`：那个工厂每次调用都自己造一个随机 `dbName`，
  * 而本文件唯一的前提就是两条连接落在同一个名字上。
  */
-const openConnection = async (dbName: string, options: { multiInstance?: false } = {}): Promise<RxDB> => {
-  const database = new RxDB({
+const openConnection = async (dbName: string, options: { multiInstance?: false } = {}): Promise<AiaoRx> => {
+  const database = new AiaoRx({
     dbName,
     // 审计主体必须非空：适配器拿它覆写 createdBy / updatedBy，而这两列是 tracked 的。
     context: { userId: WORKING_TREE_CONFORMANCE_USER_ID },
@@ -73,7 +73,7 @@ const openConnection = async (dbName: string, options: { multiInstance?: false }
   database.adapter(
     'wa-sqlite',
     async db =>
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         // 六个 v1 后端里唯一能让两个连接同时开着同一个持久库的 VFS，见本文件 fileoverview。
         vfs: 'IDBBatchAtomicVFS',
         async: true,
@@ -83,8 +83,8 @@ const openConnection = async (dbName: string, options: { multiInstance?: false }
       })
   );
   // 两个都必须排在 `connect()` 之前：贡献系统能力的插件晚于 `init()` 注册会被核心当场拒绝。
-  database.use(rxDBPluginWorkingTree);
-  database.use(rxDBPluginHistory);
+  database.use(aiaoRxPluginWorkingTree);
+  database.use(aiaoRxPluginHistory);
   opened.push(database);
   await database.connect('wa-sqlite');
   return database;
@@ -109,7 +109,7 @@ const openConnection = async (dbName: string, options: { multiInstance?: false }
  * 超时就抛，不静默放行：放行的话「通知从没送到」会以下游断言失败的形态出现，而那条信息
  * 指向的是捕获，不是投递。
  */
-const awaitCaptureInstalled = async (database: RxDB, label: string): Promise<void> => {
+const awaitCaptureInstalled = async (database: AiaoRx, label: string): Promise<void> => {
   const adapter = await database.getAdapter('wa-sqlite');
   const deadline = Date.now() + 5_000;
   while (adapter.workingTreeCaptureHook === undefined) {
@@ -136,7 +136,7 @@ const awaitCaptureInstalled = async (database: RxDB, label: string): Promise<voi
  *
  * 写走 `transaction` 是因为业务写的公开入口在执行器上。
  */
-const writeNote = async (database: RxDB, title: string): Promise<void> => {
+const writeNote = async (database: AiaoRx, title: string): Promise<void> => {
   const adapter = await database.getAdapter('wa-sqlite');
   await adapter.transaction(async (executor: TransactionExecutor) => {
     const entity = database.entityManager.createEntityRef(ConformanceNote, { id: uuid(), title, body: null });

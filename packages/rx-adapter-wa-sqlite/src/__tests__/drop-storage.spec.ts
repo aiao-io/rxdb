@@ -5,13 +5,13 @@
  * `IDBBatchAtomicVFS` 把所有库放在同一个 IndexedDB 库里：判据是这个库的记录没了，**旁边那个库的记录还在**。
  */
 
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
+import { AiaoRxAdapterWaSqlite } from '../AiaoRxAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 
-const opened: RxDB[] = [];
+const opened: AiaoRx[] = [];
 
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.disconnectAll();
@@ -20,16 +20,16 @@ afterEach(async () => {
 type PersistentIdbVfs = 'IDBBatchAtomicVFS' | 'IDBMirrorVFS';
 
 const createDatabase = async (vfs: PersistentIdbVfs | 'MemoryAsyncVFS', name?: string) => {
-  const database = new RxDB({
+  const database = new AiaoRx({
     dbName: name ?? `drop-${Math.random().toString(36).slice(2, 10)}`,
     entities: [],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
-  let adapter: RxDBAdapterWaSqlite | undefined;
+  let adapter: AiaoRxAdapterWaSqlite | undefined;
   database.adapter(
     'wa-sqlite',
     async db =>
-      (adapter = new RxDBAdapterWaSqlite(db, {
+      (adapter = new AiaoRxAdapterWaSqlite(db, {
         vfs,
         async: true,
         worker: false,
@@ -59,7 +59,7 @@ const storedPaths = (vfs: PersistentIdbVfs = 'IDBBatchAtomicVFS'): Promise<strin
     };
   });
 
-describe('RxDBAdapterWaSqlite.dropStorage', () => {
+describe('AiaoRxAdapterWaSqlite.dropStorage', () => {
   it.each(['IDBBatchAtomicVFS', 'IDBMirrorVFS'] as const)(
     '%s 中文和空格库名：按 URL 路径删除，旁边的库不受影响',
     async vfs => {
@@ -78,12 +78,12 @@ describe('RxDBAdapterWaSqlite.dropStorage', () => {
   );
 
   it('OPFS 删除使用相同的 URL 路径，中文与空格按百分号编码', async () => {
-    const database = new RxDB({
+    const database = new AiaoRx({
       dbName: `中文 opfs-${crypto.randomUUID().slice(0, 8)}`,
       entities: [],
       sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
     });
-    const adapter = new RxDBAdapterWaSqlite(database, { vfs: 'OPFSCoopSyncVFS' });
+    const adapter = new AiaoRxAdapterWaSqlite(database, { vfs: 'OPFSCoopSyncVFS' });
     const file = new URL(`${database.config.dbName}.sqlite`, 'file://').pathname.slice(1);
     const root = await navigator.storage.getDirectory();
     await root.getFileHandle(file, { create: true });
@@ -121,7 +121,7 @@ describe('RxDBAdapterWaSqlite.dropStorage', () => {
 
   // 建快照库之前问一次：建得出却删不掉的快照库，关闭时回收不了
   it('canDropStorage：AccessHandlePoolVFS 删不掉；内存、IDB 与 OPFS 的 VFS 都删得掉', async () => {
-    const instance = new RxDB({
+    const instance = new AiaoRx({
       dbName: 'can-drop-storage',
       entities: [],
       sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
@@ -137,10 +137,10 @@ describe('RxDBAdapterWaSqlite.dropStorage', () => {
       'OPFSWriteAheadVFS'
     ] as const;
     for (const vfs of droppable) {
-      expect(new RxDBAdapterWaSqlite(instance, { vfs }).canDropStorage(), vfs).toBe(true);
+      expect(new AiaoRxAdapterWaSqlite(instance, { vfs }).canDropStorage(), vfs).toBe(true);
     }
 
-    const pool = new RxDBAdapterWaSqlite(instance, { vfs: 'AccessHandlePoolVFS' });
+    const pool = new AiaoRxAdapterWaSqlite(instance, { vfs: 'AccessHandlePoolVFS' });
     expect(pool.canDropStorage()).toBe(false);
     await expect(pool.dropStorage()).rejects.toThrow(/不支持删除存储/);
   });

@@ -1,5 +1,7 @@
 import {
   advancedIndexesOf,
+  AiaoRxConstraintDriftError,
+  AiaoRxMigration,
   compileAdvancedIndex,
   compileGeneratedColumn,
   Entity,
@@ -8,8 +10,6 @@ import {
   getEntityMetadata,
   PropertyType,
   quoteSqlIdentifier,
-  RxDBConstraintDriftError,
-  RxDBMigration,
   type EntityGeneratedColumnMetadataOptions,
   type EntityPropertyMetadataOptions,
   type MigrationType,
@@ -17,7 +17,7 @@ import {
   type TransactionExecutor,
   type UUID
 } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { createBomTestAdapter, disposeBomTestAdapter, type BomTestAdapter, type BomTestBackend } from './test-utils.js';
@@ -149,12 +149,12 @@ const seed = async (
   ext: Record<string, unknown> | null,
   title = '原字段'
 ): Promise<PlainRow> => {
-  const row = adapter.rxdb.entityManager.instantiate(PlainRow, {
+  const row = adapter.rx.entityManager.instantiate(PlainRow, {
     ext: ext === null ? null : JSON.stringify(ext),
     title,
     score: 3
   });
-  return adapter.rxdb.entityManager.getRepository(PlainRow).create(row);
+  return adapter.rx.entityManager.getRepository(PlainRow).create(row);
 };
 
 const withManualStorage = async (
@@ -196,12 +196,12 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       const adapter = await createBomTestAdapter(backend, [IndexedRow]);
       try {
         const metadata = getEntityMetadata(IndexedRow);
-        const row = adapter.rxdb.entityManager.instantiate(IndexedRow, {
+        const row = adapter.rx.entityManager.instantiate(IndexedRow, {
           ext: JSON.stringify({ rohs_status: 'yes', lead_days: 3, active: true }),
           title: '自动建表',
           score: 3
         });
-        await adapter.rxdb.entityManager.getRepository(IndexedRow).create(row);
+        await adapter.rx.entityManager.getRepository(IndexedRow).create(row);
         const names = compiledColumns(backend).map(column => column.columnName);
         const result = await query(
           adapter,
@@ -235,7 +235,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const read = () =>
           query(adapter, `SELECT ${names.map(quoteSqlIdentifier).join(', ')} FROM ${tableOf(backend)}`);
         expect((await read()).rows).toEqual([['yes', null, null]]);
-        await adapter.rxdb.entityManager
+        await adapter.rx.entityManager
           .getRepository(PlainRow)
           .update(row, { ext: JSON.stringify({ lead_days: 4, active: false }) });
         const values = (await read()).rows[0];
@@ -245,7 +245,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         await expect(
           query(adapter, `UPDATE ${tableOf(backend)} SET ${quoteSqlIdentifier(names[0])} = 'forbidden'`)
         ).rejects.toThrow();
-        await adapter.rxdb.entityManager.getRepository(PlainRow).update(row, { ext: null });
+        await adapter.rx.entityManager.getRepository(PlainRow).update(row, { ext: null });
         expect((await read()).rows).toEqual([[null, null, null]]);
       });
     });
@@ -257,8 +257,8 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         await expect(adapter.checkEntityConstraints([IndexedRow])).rejects.toMatchObject({
           missing: expect.arrayContaining([index.name])
         });
-        if (adapter instanceof RxDBAdapterPGlite) await adapter.reconcileEntityIndexes([IndexedRow]);
-        await expect(adapter.checkEntityConstraints([IndexedRow])).rejects.toBeInstanceOf(RxDBConstraintDriftError);
+        if (adapter instanceof AiaoRxAdapterPGlite) await adapter.reconcileEntityIndexes([IndexedRow]);
+        await expect(adapter.checkEntityConstraints([IndexedRow])).rejects.toBeInstanceOf(AiaoRxConstraintDriftError);
       });
     });
 
@@ -298,7 +298,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
             unexpected = adapter;
             return adapter;
           })
-        ).rejects.toBeInstanceOf(RxDBConstraintDriftError);
+        ).rejects.toBeInstanceOf(AiaoRxConstraintDriftError);
       } finally {
         if (unexpected !== undefined) await disposeBomTestAdapter(unexpected);
       }
@@ -312,7 +312,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
       await disposeBomTestAdapter(upgraded);
       const reopened = await createBomTestAdapter(backend, [IndexedRow, StorageBootstrap], options);
       try {
-        const stored = await firstValueFrom(reopened.rxdb.entityManager.getRepository(IndexedRow).get(id));
+        const stored = await firstValueFrom(reopened.rx.entityManager.getRepository(IndexedRow).get(id));
         expect(JSON.parse(stored.ext!)).toEqual({ rohs_status: 'yes', lead_days: 3, active: true });
         const generated = compiledColumns(backend)[0];
         expect(
@@ -321,7 +321,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const count = await reopened.transaction(
           executor =>
             executor.query(
-              `SELECT COUNT(*) FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
+              `SELECT COUNT(*) FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
               ['023-hot-storage']
             ),
           false
@@ -357,7 +357,7 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         const count = await reopened.transaction(
           executor =>
             executor.query(
-              `SELECT COUNT(*) FROM ${executor.tableRef(RxDBMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
+              `SELECT COUNT(*) FROM ${executor.tableRef(AiaoRxMigration)} WHERE "name" = ${backend === 'pglite' ? '$1' : '?'}`,
               ['023-hot-storage']
             ),
           false

@@ -112,7 +112,7 @@ describe('rx-model-react 公开 API 面对称', () => {
       isValidTarget: false
     };
     const rule: api.UIRuleWithWhere = { id: 'r1', field: 'title', operator: '=', value: 'x' };
-    const output: api.RxDBQueryOutput<{ title: string }> = { combinator: 'and', rules: [] };
+    const output: api.AiaoRxQueryOutput<{ title: string }> = { combinator: 'and', rules: [] };
     const dialogData: api.EntityDetailDialogData = null as unknown as api.EntityDetailDialogData;
     const theme: api.QueryBuilderTheme = null as unknown as api.QueryBuilderTheme;
 

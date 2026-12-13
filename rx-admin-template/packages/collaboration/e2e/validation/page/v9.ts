@@ -6,7 +6,7 @@
  * 不同（目标多装搜索）；四、恢复出的库打开时 `enableIfEmpty()` 的结果且不改动分支；五、归档大小与导出时的内存占用。
  */
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { firstValueFrom } from 'rxjs';
 import type { TeamDatabase, TeamScope } from '../../../src/client/team-database.js';
 import { credentials, openSpace, Trunk } from './space.js';
@@ -14,10 +14,10 @@ import { credentials, openSpace, Trunk } from './space.js';
 const userId = 'v9-user';
 const scopeOf = (teamId: string): TeamScope => ({ userId, teamId, appId: 'assets' });
 const assetType = (space: TeamDatabase): EntityType =>
-  space.rxdb.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
+  space.rx.config.entities.find(entity => getEntityMetadata(entity).name === 'Asset') as EntityType;
 
 async function rows(space: TeamDatabase): Promise<string> {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const all = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] }, limit: 20_000 }));
   return JSON.stringify(
     all
@@ -28,7 +28,7 @@ async function rows(space: TeamDatabase): Promise<string> {
 }
 
 async function edit(space: TeamDatabase, from: number, count: number, status: string) {
-  const repository = space.rxdb.entityManager.getRepository(assetType(space));
+  const repository = space.rx.entityManager.getRepository(assetType(space));
   const all = await firstValueFrom(
     repository.find({
       where: { combinator: 'and', rules: [] },
@@ -38,7 +38,7 @@ async function edit(space: TeamDatabase, from: number, count: number, status: st
   );
   const picked = all.slice(from, from + count);
   for (const row of picked) (row as unknown as { status: string }).status = status;
-  await space.rxdb.entityManager.saveMany(picked);
+  await space.rx.entityManager.saveMany(picked);
 }
 
 /** 各分支的头、版本历史、未存成的修改条数与数据；结束时切回原来的分支。 */
@@ -60,7 +60,7 @@ async function snapshot(space: TeamDatabase, branches: string[]) {
 }
 
 async function archiveOf(space: TeamDatabase) {
-  const adapter = (await space.rxdb.getAdapter('sqlite-wasm')) as unknown as {
+  const adapter = (await space.rx.getAdapter('sqlite-wasm')) as unknown as {
     backup(sink: WritableStream<Uint8Array>): Promise<{ sha256: string; bytes: number }>;
   };
   const chunks: Uint8Array[] = [];
@@ -113,7 +113,7 @@ export async function v9Run(options: { teamId: string; otherTeamId: string }) {
   await source!.close();
   // 恢复到空库：同一账号、同一空间，新的库文件（前缀不同）
   const restored = await openSpace(scopeOf(options.teamId), 'v9r', { restore: archive.blob });
-  const enableAgain = await restored.rxdb.workingTree.enableIfEmpty();
+  const enableAgain = await restored.rx.workingTree.enableIfEmpty();
   const after = await snapshot(restored, branches);
   const same = JSON.stringify(after) === JSON.stringify(before);
   // 之后的保存、存版本、拉取
@@ -151,7 +151,7 @@ export async function v9Run(options: { teamId: string; otherTeamId: string }) {
   try {
     const searchable = await openSpace(scopeOf(options.teamId), 'v9s', {
       restore: archive.blob,
-      plugins: database => database.use(rxDBPluginSearch, { debounce: 0, pageSize: 20, snippetLength: 32 })
+      plugins: database => database.use(aiaoRxPluginSearch, { debounce: 0, pageSize: 20, snippetLength: 32 })
     });
     const check = await snapshot(searchable, branches);
     pluginMismatch = JSON.stringify(check) === JSON.stringify(before) ? 'accepted (identical)' : 'accepted (differs)';

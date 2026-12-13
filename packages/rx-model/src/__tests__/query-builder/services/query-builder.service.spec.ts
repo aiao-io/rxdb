@@ -173,7 +173,7 @@ describe('QueryBuilderService', () => {
     });
   });
 
-  describe('toRxDBQuery / fromRxDBQuery', () => {
+  describe('toAiaoRxQuery / fromAiaoRxQuery', () => {
     it('应该正确转换到 AiaoRX Query 格式', () => {
       service.addRule(null, {
         field: 'name' as keyof object,
@@ -181,17 +181,17 @@ describe('QueryBuilderService', () => {
         value: 'test'
       });
 
-      const query = service.toRxDBQuery();
+      const query = service.toAiaoRxQuery();
       expect(query.combinator).toBe('and');
       expect(query.rules).toHaveLength(1);
 
-      // RxDB Query 不应该有 id 字段
+      // AiaoRx Query 不应该有 id 字段
       const rule = query.rules[0];
       expect('id' in rule).toBe(false);
     });
 
     it('应该从 AiaoRX Query 加载', () => {
-      service.fromRxDBQuery({
+      service.fromAiaoRxQuery({
         combinator: 'or',
         rules: [
           { field: 'age', operator: '>', value: 18 },

@@ -6,7 +6,7 @@
  * 这里用假门面钉住「先 `status()` 再 `restore()`、凭据逐字段来自那次 `status()`」，真工作树的端到端在 e2e 里。
  */
 
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import type { WorkingTreeRestoreResult, WorkingTreeStatus } from '@aiao/rx-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
 import { replayRestoreHint, restoreToCommit } from '../restore.js';
@@ -32,7 +32,7 @@ const fakeDb = (options: { installed: boolean; restore?: () => Promise<WorkingTr
   const db = {
     getPlugins: (name: string) => (name === 'workingTree' && options.installed ? [{}] : []),
     workingTree: { status, restore }
-  } as unknown as RxDB;
+  } as unknown as AiaoRx;
   return { db, calls, status, restore };
 };
 
@@ -65,9 +65,9 @@ describe('restoreToCommit', () => {
 
     await expect(restoreToCommit(db, 'c1')).rejects.toThrow(
       expect.objectContaining({
-        name: 'RxDBReplayError',
+        name: 'AiaoRxReplayError',
         code: 'working_tree_unavailable',
-        // 前缀由 RxDBReplayError 自己加，不能叠两层
+        // 前缀由 AiaoRxReplayError 自己加，不能叠两层
         message: expect.stringMatching(/^\[rx-plugin-replay\] (?!\[rx-plugin-replay\])/)
       })
     );

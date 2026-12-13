@@ -65,7 +65,7 @@ export interface RestHandlersOptions {
    * 只读后端必须能把 `create` 关掉，否则 `repo.create()` 会发出一个注定 405 的请求，
    * 而不是 AC#4 那句清晰的「Remote adapter does not support create」。
    *
-   * `fetchMetadata` / `findByIds` 不可关：它们是 `RxDBAdapterRemoteBase` 两个 abstract
+   * `fetchMetadata` / `findByIds` 不可关：它们是 `AiaoRxAdapterRemoteBase` 两个 abstract
    * 成员的落地点，关掉整条 QueryCache 读路径都不成立。
    */
   templates?: { [K in RestOperation]?: RestOperationTemplate | null };
@@ -238,7 +238,7 @@ const resolveTemplates = (
     if (override === null) {
       if (!spec.closable) {
         throw new HttpConfigError(
-          `REST template "templates.${operation}" cannot be disabled: it backs a required RxDBAdapterRemoteBase member`,
+          `REST template "templates.${operation}" cannot be disabled: it backs a required AiaoRxAdapterRemoteBase member`,
           `templates.${operation}`,
           override
         );
@@ -277,7 +277,7 @@ const validateResources = (resources: RestHandlersOptions['resources']): Record<
  * @remarks
  * 未映射时直接用实体名，但仍要校验——实体名理论上可以带 `/`，那会悄悄拼出另一个资源的
  * 地址。这条在请求期抛而不是构造期，是因为工厂拿不到实体清单：适配器服务的是
- * `rxdb.config.entities` 里所有挂在 remote 槽位的实体，工厂只看得见配置。
+ * `rx.config.entities` 里所有挂在 remote 槽位的实体，工厂只看得见配置。
  */
 const resolveEntitySegment = (resources: Record<string, string> | undefined, entityName: string): string => {
   const mapped = resources?.[entityName];
@@ -375,7 +375,7 @@ const render = (
  *
  * @example
  * ```typescript
- * rxdb.adapter('http', db => new RxDBAdapterHttp(db, {
+ * rx.adapter('http', db => new AiaoRxAdapterHttp(db, {
  *   baseUrl: 'https://api.example.com/v1',
  *   handlers: createRestHandlers({
  *     resources: { Recipe: 'recipes' },
@@ -388,7 +388,7 @@ const render = (
  * ```
  *
  * @param options - 资源映射与逐操作的模板覆盖
- * @returns 可直接交给 `RxDBAdapterHttp` 的 handler 集合
+ * @returns 可直接交给 `AiaoRxAdapterHttp` 的 handler 集合
  * @throws HttpConfigError 模板路径为空 / 含 `?`、`#`、空白 / 方法非法 / 占位符集合不匹配 /
  *   关闭了必选 handler / `resources` 的值不是合法路径片段
  */

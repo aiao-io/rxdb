@@ -11,7 +11,7 @@ import {
   menuIntegrationSuite,
   querySqlSuite,
   relationIntegrationSuite,
-  rxdbAdapterSuite,
+  rxAdapterSuite,
   sqliteClientBatchTimeoutSuite,
   sqliteClientSuite,
   sqliteRepositorySuite,
@@ -29,7 +29,7 @@ adapterConstructionSuite(sqliteOfficialFactory);
 bigintBinaryClientSuite(sqliteOfficialFactory);
 bigintBinaryEntitySuite(sqliteOfficialFactory);
 
-rxdbAdapterSuite(sqliteOfficialFactory);
+rxAdapterSuite(sqliteOfficialFactory);
 sqliteRepositorySuite(sqliteOfficialFactory);
 systemSchemaMigrationSuite(sqliteOfficialFactory);
 sqliteClientSuite(sqliteOfficialFactory);

@@ -1,14 +1,14 @@
-import { RxDB, SyncType, getEntityStatus } from '@aiao/rx';
+import { AiaoRx, SyncType, getEntityStatus } from '@aiao/rx';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RxDBAdapterPGlite } from '../index.js';
+import { AiaoRxAdapterPGlite } from '../index.js';
 describe('Todo 实体 PGlite 适配器', () => {
   let testTodo: Todo;
-  let rxdb: RxDB;
+  let rx: AiaoRx;
 
   beforeAll(async () => {
-    rxdb = new RxDB({
+    rx = new AiaoRx({
       dbName: `module-test-todo-${Date.now()}`,
       context: { userId: 'userId' },
       entities: [Todo],
@@ -20,13 +20,11 @@ describe('Todo 实体 PGlite 适配器', () => {
       }
     });
 
-    rxdb
-      .adapter('pglite', async db => {
-        return new RxDBAdapterPGlite(db, { store: 'memory' });
-      })
-      .init();
+    rx.adapter('pglite', async db => {
+      return new AiaoRxAdapterPGlite(db, { store: 'memory' });
+    }).init();
 
-    await rxdb.connect('pglite');
+    await rx.connect('pglite');
 
     testTodo = new Todo();
     testTodo.title = 'do1';
@@ -37,8 +35,8 @@ describe('Todo 实体 PGlite 适配器', () => {
   });
 
   afterAll(async () => {
-    if (rxdb) {
-      await rxdb.disconnectAll();
+    if (rx) {
+      await rx.disconnectAll();
     }
   });
 
@@ -186,7 +184,7 @@ describe('Todo 实体 PGlite 适配器', () => {
       todo.title = 'test_' + `${i}`.padStart(3, '0');
       todos.push(todo);
     }
-    await rxdb.entityManager.saveMany(todos);
+    await rx.entityManager.saveMany(todos);
 
     const todoList = await firstValueFrom(
       Todo.findByCursor({
@@ -433,7 +431,7 @@ describe('Todo 实体 PGlite 适配器', () => {
       new Todo({ title: 'Batch todo 3' })
     ];
 
-    await rxdb.entityManager.saveMany(batchTodos);
+    await rx.entityManager.saveMany(batchTodos);
 
     const savedIds = batchTodos.map(t => t.id);
     const foundTodos = await firstValueFrom(
@@ -461,11 +459,11 @@ describe('Todo 实体 PGlite 适配器', () => {
       new Todo({ title: 'Delete todo 3' })
     ];
 
-    await rxdb.entityManager.saveMany(todosToDelete);
+    await rx.entityManager.saveMany(todosToDelete);
 
     const deleteIds = todosToDelete.map(t => t.id);
 
-    await rxdb.entityManager.removeMany(todosToDelete);
+    await rx.entityManager.removeMany(todosToDelete);
 
     const remainingTodos = await firstValueFrom(
       Todo.findAll({
@@ -492,7 +490,7 @@ describe('Todo 实体 PGlite 适配器', () => {
       new Todo({ title: 'Update todo 3', completed: false })
     ];
 
-    await rxdb.entityManager.saveMany(todosToUpdate);
+    await rx.entityManager.saveMany(todosToUpdate);
 
     const updateIds = todosToUpdate.map(t => t.id);
 
@@ -501,7 +499,7 @@ describe('Todo 实体 PGlite 适配器', () => {
       todo.completed = true;
     });
 
-    await rxdb.entityManager.saveMany(todosToUpdate);
+    await rx.entityManager.saveMany(todosToUpdate);
 
     const updatedTodos = await firstValueFrom(
       Todo.findAll({

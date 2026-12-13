@@ -1,9 +1,9 @@
 import { isEqual, pick } from '@aiao/utils';
 import { shareReplay, Subject } from 'rxjs';
+import { AiaoRx } from '../AiaoRx.js';
 import { isStaleEventPayload } from '../query/stale-event.utils.js';
 import { getEntityStatus } from '../rx-utils.js';
-import { RxDB } from '../RxDB.js';
-import { getRxDBEntityIdentityKey } from '../system/change-codec.js';
+import { getAiaoRxEntityIdentityKey } from '../system/change-codec.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { EntityPatch, IEntityStatus } from './entity-status.interface.js';
 import { EntityInstanceType, EntityType } from './entity.interface.js';
@@ -319,7 +319,7 @@ export class EntityStatus<T extends EntityType> implements IEntityStatus<T> {
       // updatedAt 类型上是 Date，但跨存储后端（SQL）可能回填字符串，运行时兼容两种
       const raw: Date | string | number | null | undefined = this.target.updatedAt;
       const updatedAt = raw ? (raw instanceof Date ? raw : new Date(raw)).getTime() : 0;
-      this._fingerprint = `${getRxDBEntityIdentityKey(this.target.id)}@${updatedAt}@${this.#content_revision}`;
+      this._fingerprint = `${getAiaoRxEntityIdentityKey(this.target.id)}@${updatedAt}@${this.#content_revision}`;
     }
     return this._fingerprint;
   }
@@ -328,15 +328,15 @@ export class EntityStatus<T extends EntityType> implements IEntityStatus<T> {
    * 创建实体状态实例
    *
    * @constructor
-   * @param rxdb - RxDB 实例
+   * @param rx - AiaoRx 实例
    * @param data - 实体状态初始数据
    */
   constructor(
-    public readonly rxdb: RxDB,
+    public readonly rx: AiaoRx,
     data: IEntityStatus<T>
   ) {
     setSafeObjectKey(this, 'target', data.target);
-    this.tableSet = rxdb.worktreeTableSet;
+    this.tableSet = rx.worktreeTableSet;
     // 配置默认值
     this._local = data.local || false;
     this._remote = data.remote || false;
@@ -406,7 +406,7 @@ export class EntityStatus<T extends EntityType> implements IEntityStatus<T> {
       this._modified = flags.modified || Object.keys(this.patch).length > 0;
       this._patches = patches;
       this.#generation++;
-      this.rxdb.entityManager.reindexEntityCache(this.proxyTarget, previousId);
+      this.rx.entityManager.reindexEntityCache(this.proxyTarget, previousId);
       this.#relations.syncObservableForeignKeys();
       this.#patches.next(this._patches);
     };

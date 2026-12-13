@@ -15,9 +15,9 @@
  */
 
 import { EntityStaticType, EntityType, getEntityStatus, getEntityStorageMetadata } from '@aiao/rx';
-import type { RxDBAdapterPGlite } from './RxDBAdapterPGlite.js';
+import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 import { getEntityObjectFromResult } from './pglite.utils.js';
-import { decodeRxDBChangeRow, isRxDBChangeMetadata } from './system/change-row.js';
+import { decodeAiaoRxChangeRow, isAiaoRxChangeMetadata } from './system/change-row.js';
 
 /**
  * PGlite 查询执行结果
@@ -77,7 +77,7 @@ export interface PGliteExecuteResult<T = Record<string, unknown>> {
  * ```
  */
 export const transaction_pglite_result = async <T extends EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   EntityType: T,
   result: PGliteExecuteResult,
   forcedUpdate: boolean = false,
@@ -87,16 +87,16 @@ export const transaction_pglite_result = async <T extends EntityType>(
     return [];
   }
 
-  const metadata = getEntityStorageMetadata(adapter.rxdb, EntityType);
+  const metadata = getEntityStorageMetadata(adapter.rx, EntityType);
   const entities: InstanceType<T>[] = [];
-  const em = adapter.rxdb.entityManager;
+  const em = adapter.rx.entityManager;
   // 变更行的 entityId / patch / inversePatch 存的是编码形态，必须与仓储查询走同一份解码。
   // 漏掉这一步时 `forcedUpdate` 会把缓存里已解码的实体覆盖回原始列值（见 change-row.ts）。
-  const isChangeRow = isRxDBChangeMetadata(metadata);
+  const isChangeRow = isAiaoRxChangeMetadata(metadata);
 
   for (const row of result.rows) {
     const raw = await getEntityObjectFromResult(metadata, row, adapter.encryptionContext);
-    const obj = isChangeRow ? decodeRxDBChangeRow(adapter, raw) : raw;
+    const obj = isChangeRow ? decodeAiaoRxChangeRow(adapter, raw) : raw;
     const id = obj['id'] as EntityStaticType<T, 'idType'>;
     const entityData = obj as unknown as InstanceType<T>;
 
@@ -161,12 +161,12 @@ export const transaction_pglite_result = async <T extends EntityType>(
  * ```
  */
 export const remove_entity_ids_from_cache = <T extends EntityType>(
-  adapter: RxDBAdapterPGlite,
+  adapter: AiaoRxAdapterPGlite,
   EntityType: T,
   ids: EntityStaticType<T, 'idType'>[]
 ): void => {
   for (const id of ids) {
-    const entity = adapter.rxdb.entityManager.getEntityRef(EntityType, id);
+    const entity = adapter.rx.entityManager.getEntityRef(EntityType, id);
     if (entity) {
       const status = getEntityStatus(entity);
       status.local = false;

@@ -21,7 +21,7 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { compileExclusionConstraint, type CompiledExclusionConstraint } from '../entity/exclusion-constraint.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import type { RxDBMutationsMap } from '../rx-adapter.js';
+import type { AiaoRxMutationsMap } from '../rx-adapter.js';
 import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 
 /**
@@ -157,7 +157,7 @@ const hasEntity = <T extends EntityType>(
  * 同一批里**既被创建、又被更新 / 删除**的同一个实例不提前——提前会改写它的语义
  * （先更新一行还不存在的行、再插入，终态就丢了那次更新）；它们留在原来的位置。
  */
-export const planMutationWrites = <T extends EntityType>(mutations: RxDBMutationsMap<T>): EntityWriteStep<T>[] => {
+export const planMutationWrites = <T extends EntityType>(mutations: AiaoRxMutationsMap<T>): EntityWriteStep<T>[] => {
   const early: EntityWriteStep<T>[] = [];
   const lateUpdates: EntityWriteStep<T>[] = [];
   const lateRemoves: EntityWriteStep<T>[] = [];
