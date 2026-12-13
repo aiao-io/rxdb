@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS admin_private.order_limits (
   max_items integer NOT NULL DEFAULT 20 CHECK (max_items > 0),
   max_quantity integer NOT NULL DEFAULT 999 CHECK (max_quantity > 0)
 );
--- 已有那一行就不写（插入即使冲突也要拿行锁、等改着上限的事务）
+-- 已有那一行就不写（插入即使冲突也要等改着上限的事务）
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM admin_private.order_limits) THEN
