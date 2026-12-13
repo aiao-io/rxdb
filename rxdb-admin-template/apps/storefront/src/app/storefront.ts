@@ -121,6 +121,8 @@ export class Storefront {
   /** 用户库的订阅：退出时先撤掉。 */
   readonly #userSubscriptions: Subscription[] = [];
   #noticeSeq = 0;
+  /** 正在取的购物车密钥：同时要它的几处（登录之后补加入的商品、自动同步）共用一次，不重复写本机记录。 */
+  #cartKeyRequest?: Promise<string | null>;
 
   /** 整页的阶段。 */
   readonly phase = signal<StorefrontPhase>('starting');
@@ -616,7 +618,14 @@ export class Storefront {
   }
 
   /** 这个账号的购物车密钥：先读用户库里存着的；没有就在线向服务端取一次、存进用户库。离线又没存过时为 null。 */
-  async #cartKey(user: OpenUser): Promise<string | null> {
+  #cartKey(user: OpenUser): Promise<string | null> {
+    this.#cartKeyRequest ??= this.#loadCartKey(user).finally(() => {
+      this.#cartKeyRequest = undefined;
+    });
+    return this.#cartKeyRequest;
+  }
+
+  async #loadCartKey(user: OpenUser): Promise<string | null> {
     const stored = await this.#storedCartKey(user);
     if (stored) return stored;
     if (!navigator.onLine || !this.#session) return null;
