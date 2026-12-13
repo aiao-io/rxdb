@@ -1,6 +1,7 @@
 /**
  * 本地预演栈上的发布动作（ADMIN-US-217 AC#2 / AC#8）：发布流水线（`deploy-local.mjs`）与回滚（`rollback-local.mjs`）共用——
- * 让某个发布的函数上线、读函数的健康检查、核对静态站点送出的页面（含子路径下的用户端）、发布前的健康检查、迁移清单与 git 状态。
+ * 让某个发布的函数上线、读函数的健康检查、核对静态站点送出的页面（含子路径下的用户端）、核对管理端产物里没有用户端的代码、
+ * 发布前的健康检查、迁移清单与 git 状态。
  */
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
@@ -93,6 +94,68 @@ function firstScript(html) {
 export const storefrontServiceWorker = 'storefront-sw.js';
 
 /**
+ * 用户端独有的标记（ADMIN-US-283 AC#11「管理端三端的产物里没有用户端的代码」）：用户端打进产物的字符串（RPC 名、表名、离线外壳的
+ * 脚本名与缓存前缀、本机存储键的前缀与库名），压缩之后照样留在产物里。管理端三端的源码、协作包的客户端与共享代码、管理端外壳的
+ * Service Worker 里一个都没有，用户端的源码里每个都有（`admin-isolation.spec.mjs` 两边都核对）；管理端产物里出现任何一个，
+ * 就是用户端的模块或文件进了管理端的产物。
+ */
+export const storefrontMarkers = /** @type {const} */ ([
+  'storefront_place_order',
+  'storefront_cancel_order',
+  'storefront_cart_key',
+  'storefront_cart_items',
+  'storefront_my_orders',
+  'storefront_pending_operations',
+  storefrontServiceWorker,
+  'storefront-shell',
+  'aiao.storefront',
+  'storefront-user',
+  'storefront-visitor'
+]);
+
+/** 读的产物：脚本、页面、样式、JSON、Web 应用清单与源码映射；wasm、图片、字体等二进制文件不读。 */
+const textArtifact = /\.(?:[cm]?js|html|css|json|webmanifest|map)$/;
+
+/**
+ * 一个管理端发布目录里的用户端代码：逐个读文本产物，文件内容或相对路径里有 {@link storefrontMarkers} 的任一个即记一处。
+ * 站点根下的子路径目录（{@link storefrontPath}，与管理端同源、放在子路径下部署时用户端的产物在这里）是用户端自己的，不扫。
+ * @param {string} webRoot 一个管理端的发布目录（`releases/<发布 ID>/web/<端>`，或经 `staged` / `current` 链接的同一目录）
+ * @returns {Promise<{ files: number, leaks: { file: string, marker: string }[] }>} 读过的文件数与每一处（文件相对发布目录）
+ */
+export async function storefrontLeaks(webRoot) {
+  const nested = path.join(webRoot, storefrontPath);
+  const entries = await readdir(webRoot, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter(entry => entry.isFile() && textArtifact.test(entry.name))
+    .map(entry => path.join(entry.parentPath, entry.name))
+    .filter(file => !file.startsWith(nested));
+  const leaks = [];
+  for (const file of files) {
+    const relative = path.relative(webRoot, file);
+    const text = await readFile(file, 'utf8');
+    for (const marker of storefrontMarkers)
+      if (text.includes(marker) || relative.includes(marker)) leaks.push({ file: relative, marker });
+  }
+  return { files: files.length, leaks };
+}
+
+/**
+ * 管理端产物里没有用户端的代码（ADMIN-US-283 AC#11）：第 7 步对经 `staged` 链接的三端预览目录、第 8 步对切换后经 `current` 链接的目录。
+ * 有任一处即抛错，写明文件与标记；一个可读的文本产物都没有时同样抛错（空目录证明不了什么）。
+ * @param {string} webRoot 一个管理端的发布目录
+ * @returns {Promise<{ files: number, isolation: 'ok' }>}
+ */
+export async function checkAdminIsolation(webRoot) {
+  const { files, leaks } = await storefrontLeaks(webRoot);
+  if (!files) throw new Error(`管理端产物（${webRoot}）里没有可核对的文件`);
+  if (leaks.length)
+    throw new Error(
+      `管理端产物（${webRoot}）里有用户端的代码：${leaks.map(({ file, marker }) => `${file}（${marker}）`).join('、')}`
+    );
+  return { files, isolation: 'ok' };
+}
+
+/**
  * 第 5 步构建用户端的 Nx 命令：默认的生产配置，Angular 的 `baseHref` 设为子路径 {@link storefrontPath}（与管理端同源部署），
  * 产物仍在 `storefrontBuild`。托管上单独一个源时去掉这个参数（base href 回到 `/`）。
  */
@@ -154,7 +217,8 @@ export async function servesRelease(base, file) {
 }
 
 /**
- * 第 7 步的健康检查：函数、Supabase 各服务、三端预览与挂在三端预览子路径下的用户端，全部通过才算健康。返回各项结果（写进发布记录）。
+ * 第 7 步的健康检查：函数、Supabase 各服务、三端预览、挂在三端预览子路径下的用户端，以及三端预览的产物里没有用户端的代码，
+ * 全部通过才算健康。返回各项结果（写进发布记录）。
  * @param {Record<string, string>} secrets
  * @param {string} id
  */
@@ -203,5 +267,9 @@ export async function healthChecks(secrets, id) {
       supabaseUrl: local.supabaseUrl,
       anonKey: secrets.ANON_KEY
     });
+  // 预览站点送出的三端目录（经 staged 链接，与 nginx 的 root 相同）里没有用户端的代码
+  checks.isolation = {};
+  for (const framework of frameworks)
+    checks.isolation[framework] = await checkAdminIsolation(path.join(siteRoot, 'staged', 'web', framework));
   return checks;
 }
