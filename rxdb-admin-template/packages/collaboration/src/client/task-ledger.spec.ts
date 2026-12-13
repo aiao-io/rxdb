@@ -113,13 +113,54 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
     ledger.write(context('d', 'bob'), () => entry('d', 'bob'));
     ledger.lock('alice');
     ledger.lock('bob');
-    ledger.unlock({ userId: 'alice', teamId: 'team', appId: 'app' });
+    ledger.unlock({ userId: 'alice', teamId: 'team', appId: 'app' }, ledger.lockStamp('alice'));
     expect(ledger.list('alice').map(item => [item.context.taskId, item.locked, item.verifiedAt])).toEqual([
       ['a', false, 1],
       ['b', false, 0],
       ['c', true, 1]
     ]);
     expect(ledger.list('bob').map(item => item.locked)).toEqual([true]);
+  });
+
+  it('锁定戳：每次锁定加一（没有条目时也加），按账号分开；同一份存储上的另一个账本读到同一个值（另一个标签页），条目照常列出、不把它当成条目', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.write(context('a'), () => entry('a'));
+    expect([ledger.lockStamp('alice'), ledger.lockStamp('bob')]).toEqual([0, 0]);
+    ledger.lock('alice');
+    new TaskLedger(storage).lock('alice');
+    ledger.lock('bob');
+    expect([ledger.lockStamp('alice'), ledger.lockStamp('bob')]).toEqual([2, 1]);
+    expect(new TaskLedger(storage).lockStamp('alice')).toBe(2);
+    expect(ledger.list('alice').map(item => [item.context.taskId, item.locked])).toEqual([['a', true]]);
+    expect(ledger.list('bob')).toEqual([]);
+  });
+
+  it('解锁带着读取发出之前的锁定戳：读取在途期间又锁过（另一个标签页退出、被移出）时不解锁，戳没变时照常解锁（契约 C01 修订第 ⑥ 项）', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+    ledger.write(context('a'), () => entry('a'));
+    ledger.lock('alice');
+    const sent = ledger.lockStamp('alice');
+    new TaskLedger(storage).lock('alice');
+    ledger.unlock(scope, sent);
+    expect(ledger.read(context('a'))?.locked).toBe(true);
+    ledger.unlock(scope, ledger.lockStamp('alice'));
+    expect(ledger.read(context('a'))?.locked).toBe(false);
+  });
+
+  it('锁定戳在存储里损坏（不是非负整数）时按 0 读，下一次锁定从 1 记起', () => {
+    for (const broken of ['x', '-3', '1.5', 'Infinity', '']) {
+      const storage = memoryStorage();
+      const ledger = new TaskLedger(storage);
+      ledger.lock('alice');
+      const key = [...storage.keys()].find(item => item.startsWith('admin-collaboration-lock-stamp-v1:'))!;
+      storage.setItem(key, broken);
+      expect(ledger.lockStamp('alice'), broken).toBe(0);
+      ledger.lock('alice');
+      expect(ledger.lockStamp('alice'), broken).toBe(1);
+    }
   });
 
   it('存储里的一条损坏（不是 JSON、不是对象）时按没有这条处理：离线冷启动与退出不再报错，下一次写入覆盖坏值', () => {
