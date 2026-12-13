@@ -5,6 +5,7 @@ import type { Command, Identity } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema } from '../schema.testing.js';
 import { rerunProductMigrations } from './install.js';
+import { readMigrations } from './migrate.js';
 import { CollaborationRepository } from './repository.js';
 import { registerUsers, startTestDatabase, type TestDatabase } from './test-database.testing.js';
 
@@ -113,6 +114,57 @@ const orderCommand = (who: Identity, body: Record<string, unknown>) =>
   as(who, 'SELECT public.admin_order_command($1::jsonb) AS receipt', [
     JSON.stringify({ key: randomUUID(), initiator: who.id, ...workspace, ...body })
   ]);
+const cancel = (who: Identity, orderId: string, key = randomUUID(), initiator = who.id) =>
+  as(who, 'SELECT public.storefront_cancel_order($1::jsonb) AS receipt', [JSON.stringify({ key, initiator, orderId })]);
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+/** 以迁移所有者开一个连接（独立于连接池：停在提交之前的事务不占池）。 */
+async function ownerClient(): Promise<pg.Client> {
+  const client = new pg.Client({ ...db.connection, user: 'postgres' });
+  await client.connect();
+  return client;
+}
+/** 在途的命令：以登录用户开一个事务执行一条命令，停在提交之前；`commit()` 之后才对别人可见。 */
+async function inFlight(who: Identity) {
+  const client = await ownerClient();
+  await client.query('BEGIN');
+  await client.query('SET LOCAL ROLE authenticated');
+  await client.query(
+    "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+    [JSON.stringify({ sub: who.id, role: 'authenticated', aud: 'authenticated' }), who.id]
+  );
+  return {
+    receipt: async (sql: string, body: Record<string, unknown>) =>
+      (await client.query(sql, [JSON.stringify(body)])).rows[0]['receipt'] as Record<string, unknown>,
+    commit: async () => {
+      await client.query('COMMIT');
+      await client.end();
+    }
+  };
+}
+/** 以迁移所有者重跑一个迁移文件；任何一次等锁 2 秒就失败（重跑不该等在途事务持有的锁），返回 'rerun' 或错误码。 */
+async function rerunWithoutWaiting(name: string): Promise<string> {
+  const migration = (await readMigrations()).find(file => file.name === name);
+  if (!migration) throw new Error(`no migration ${name}`);
+  const client = await ownerClient();
+  try {
+    await client.query("SET lock_timeout = '2s'");
+    await client.query(migration.sql);
+    return 'rerun';
+  } catch (error) {
+    return String((error as { code?: string }).code);
+  } finally {
+    await client.end();
+  }
+}
+/** 一个新的普通用户（邮箱已验证）。 */
+async function shopper(name: string): Promise<Identity> {
+  const who = person(name);
+  await registerUsers(db, [who]);
+  return who;
+}
+const placeSql = 'SELECT public.storefront_place_order($1::jsonb) AS receipt';
+const cancelSql = 'SELECT public.storefront_cancel_order($1::jsonb) AS receipt';
+const bulbLine = [{ productId: products.bulb, quantity: 1, unitPrice: 5 }];
 
 beforeAll(async () => {
   db = await startTestDatabase({ name: 'admin-storefront', poolSize: 8 });
@@ -381,13 +433,25 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
     expect(rows(await as(bob, 'SELECT * FROM public.admin_orders'))).toEqual([]);
   });
 
-  it('访客与邮箱未验证的账号调用下单与取消都被拒；以别的账号为发起人提交被拒（AC#13、AC#23）', async () => {
-    const before = await orderCount();
+  it('访客与邮箱未验证的账号调用下单与取消都被拒；以别的账号为发起人提交下单与取消被拒；没有生成或改动任何订单（AC#13、AC#23）', async () => {
+    const existing = randomUUID();
+    expect(receipt(await place(alice, bulbLine, existing))).toMatchObject({ status: 'applied' });
+    const before = { count: await orderCount(), copies: await myOrders(alice) };
     const items = [{ productId: products.bulb, quantity: 1, unitPrice: 5 }];
     expect(await place('anon', items)).toHaveProperty('error');
     expect(await place(unverified, items)).toMatchObject({ code: '42501' });
     expect(await place(bob, items, randomUUID(), alice.id)).toMatchObject({ code: '42501', detail: 'initiator' });
-    expect(await orderCount()).toBe(before);
+    const cancelBody = (initiator: string | null) => [
+      JSON.stringify({ key: randomUUID(), initiator, orderId: existing })
+    ];
+    expect(await as('anon', cancelSql, cancelBody(null))).toHaveProperty('error');
+    expect(await as(unverified, cancelSql, cancelBody(unverified.id))).toMatchObject({
+      code: '42501',
+      detail: 'unauthenticated'
+    });
+    expect(await cancel(bob, existing, randomUUID(), alice.id)).toMatchObject({ code: '42501', detail: 'initiator' });
+    expect({ count: await orderCount(), copies: await myOrders(alice) }).toEqual(before);
+    expect(before.copies.find(row => row['id'] === existing)).toMatchObject({ status: 'pending' });
   });
 
   it('待处理的订单数到上限、最近 24 小时的下单次数到上限：都被拒并写明原因，购物车不变（AC#14）', async () => {
@@ -424,52 +488,170 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
     }
   });
 
-  it('发布公开商品的事务停在提交之前：改的是另一件商品时结算等它提交之后照常完成；改的是甲的售价时按新价裁决（AC#16）', async () => {
-    const holder = new pg.Client({ ...db.connection, user: 'postgres' });
-    await holder.connect();
-    try {
-      await holder.query('BEGIN');
-      await holder.query(
-        'UPDATE public.shared_records SET fields = fields || \'{"price": 120}\'::jsonb WHERE record_id = $1',
-        [products.lamp]
+  it('发布公开商品的合并停在提交之前，三轮：改另一件商品丙的售价时结算等它提交之后照常完成、只生成一张；改甲的售价、把甲改成内部时等它提交之后被拒，购物车不变；三轮都没有死锁，合并照常提交（AC#16）', async () => {
+    const [fan, plug, cover] = [randomUUID(), randomUUID(), randomUUID()];
+    await putProduct(fan, { name: '台扇', category: '家电', price: 50, visibility: 'public' });
+    await putProduct(plug, { name: '插座', category: '家电', price: 10, visibility: 'public' });
+    await putProduct(cover, { name: '风扇罩', category: '家电', price: 8, visibility: 'public' });
+    const buyer = await shopper('shop-merge');
+    const ordersOfBuyer = async () =>
+      Number(
+        (await db.pool.query('SELECT count(*) AS n FROM public.admin_orders WHERE "customerId" = $1', [buyer.id]))
+          .rows[0].n
       );
-      const pending = place(bob, [{ productId: products.lamp, quantity: 1, unitPrice: 99 }]);
-      await new Promise(resolve => setTimeout(resolve, 400));
-      await holder.query('COMMIT');
-      expect(await pending).toMatchObject({ code: 'ZA286', detail: 'price_changed' });
-      expect(receipt(await place(bob, [{ productId: products.lamp, quantity: 1, unitPrice: 120 }]))).toMatchObject({
-        status: 'applied'
-      });
-    } finally {
-      await holder.end();
-    }
+    const lines = (fanPrice: number) => [
+      { productId: fan, quantity: 1, unitPrice: fanPrice },
+      { productId: plug, quantity: 1, unitPrice: 10 }
+    ];
+    /** 一次停在提交之前的合并：改主干上的一条商品（发布触发器改公开投影、写日志、拿着平台的日志锁），结算在它提交之前发出。 */
+    const round = async (record: string, patch: Record<string, unknown>, fanPrice: number) => {
+      const holder = await ownerClient();
+      try {
+        await holder.query('BEGIN');
+        await holder.query(
+          'UPDATE public.shared_records SET fields = fields || $2::jsonb WHERE team_id = $3 AND record_id = $1',
+          [record, JSON.stringify(patch), workspace.teamId]
+        );
+        let settled = false;
+        const pending = place(buyer, lines(fanPrice)).then(outcome => {
+          settled = true;
+          return outcome;
+        });
+        await pause(400);
+        const waited = !settled;
+        await holder.query('COMMIT');
+        return { outcome: await pending, waited };
+      } finally {
+        await holder.end();
+      }
+    };
+    await addToCart(buyer, fan, 1);
+    await addToCart(buyer, plug, 1);
+    const before = await ordersOfBuyer();
+    const first = await round(cover, { price: 9 }, 50);
+    expect(first.waited).toBe(true);
+    expect(receipt(first.outcome)).toMatchObject({ status: 'applied' });
+    expect(await ordersOfBuyer()).toBe(before + 1);
+    await addToCart(buyer, fan, 1);
+    await addToCart(buyer, plug, 1);
+    const cart = await cartOf(buyer);
+    const second = await round(fan, { price: 60 }, 50);
+    expect(second.waited).toBe(true);
+    expect(second.outcome).toMatchObject({ code: 'ZA286', detail: 'price_changed' });
+    const third = await round(fan, { visibility: 'internal' }, 60);
+    expect(third.waited).toBe(true);
+    expect(third.outcome).toMatchObject({ code: 'ZA286', detail: 'unavailable' });
+    expect(await ordersOfBuyer()).toBe(before + 1);
+    expect(await cartOf(buyer)).toEqual(cart);
   });
 
-  it('副本偏离（改状态、删一张、塞进一张成员订单的副本）：重跑迁移之后与工作台的用户订单一致；一致时再重跑不产生任何变更（AC#17）', async () => {
+  it('用户取消与成员确认同时发生，两种先后：只有先提交的一方生效，另一方等它提交之后按状态规则被拒；工作台订单与订单副本是同一个状态（AC#11）', async () => {
+    const buyer = await shopper('shop-cancel-race');
+    const [x, y] = [randomUUID(), randomUUID()];
+    expect(receipt(await place(buyer, bulbLine, x))).toMatchObject({ status: 'applied' });
+    expect(receipt(await place(buyer, bulbLine, y))).toMatchObject({ status: 'applied' });
+    const confirmSql = 'SELECT public.admin_order_command($1::jsonb) AS receipt';
+    const confirmBody = (orderId: string) => ({
+      key: randomUUID(),
+      initiator: editor.id,
+      ...workspace,
+      type: 'confirm',
+      orderId
+    });
+    // 第一张：成员的确认先到、停在提交之前；用户的取消随后发出
+    const confirming = await inFlight(editor);
+    let lateCancel: Promise<Outcome> | undefined;
+    try {
+      expect(await confirming.receipt(confirmSql, confirmBody(x))).toMatchObject({ status: 'applied' });
+      lateCancel = cancel(buyer, x);
+      await pause(300);
+    } finally {
+      await confirming.commit();
+    }
+    expect(await lateCancel).toMatchObject({ code: 'ZA286', detail: 'state' });
+    // 第二张：用户的取消先到；成员的确认随后发出
+    const cancelling = await inFlight(buyer);
+    let lateConfirm: Promise<Outcome> | undefined;
+    try {
+      expect(await cancelling.receipt(cancelSql, { key: randomUUID(), initiator: buyer.id, orderId: y })).toMatchObject(
+        { status: 'applied' }
+      );
+      lateConfirm = as(editor, confirmSql, [JSON.stringify(confirmBody(y))]);
+      await pause(300);
+    } finally {
+      await cancelling.commit();
+    }
+    expect(receipt(await lateConfirm!)).toMatchObject({ status: 'rejected', reason: 'state' });
+    const statuses = async (id: string) => ({
+      order: (await db.pool.query('SELECT status FROM public.admin_orders WHERE id = $1', [id])).rows[0]['status'],
+      copy: (await myOrders(buyer)).find(row => row['id'] === id)?.['status']
+    });
+    expect(await statuses(x)).toEqual({ order: 'confirmed', copy: 'confirmed' });
+    expect(await statuses(y)).toEqual({ order: 'cancelled', copy: 'cancelled' });
+  });
+
+  it('副本偏离（改状态、删一张、改下单人、塞进一张成员订单的副本）：重跑迁移之后与工作台的用户订单逐行一致；一致时再重跑不产生任何变更（AC#17）', async () => {
+    /** 副本的对外字段与写入人（不含时间戳）。 */
     const copies = async () =>
-      (await db.pool.query('SELECT t::text FROM public.storefront_my_orders t ORDER BY id')).rows;
+      (
+        await db.pool.query(
+          'SELECT id::text, "userId"::text, number, amount::text, status, note, items, "placedAt", "createdBy", "updatedBy", rxdb_bucket FROM public.storefront_my_orders ORDER BY id'
+        )
+      ).rows;
+    /** 工作台里下单人是本人的用户订单推出的副本（与上面同样的列）：期望值不取自副本本身。 */
+    const fromOrders = async () =>
+      (
+        await db.pool.query(
+          `SELECT o.id::text, o."customerId"::text AS "userId", o.number, o.amount::text, o.status, o.note,
+             admin_private.my_order_items(o.id) AS items, o."placedAt", o."customerId"::text AS "createdBy",
+             o."customerId"::text AS "updatedBy", 'user:' || o."customerId" AS rxdb_bucket
+           FROM public.admin_orders o WHERE o.source = 'customer' ORDER BY o.id`
+        )
+      ).rows;
     const expected = await copies();
-    const [one, two] = (await db.pool.query('SELECT id FROM public.storefront_my_orders ORDER BY id LIMIT 2')).rows;
-    await db.pool.query("UPDATE public.storefront_my_orders SET status = 'completed' WHERE id = $1", [one.id]);
-    await db.pool.query('DELETE FROM public.storefront_my_orders WHERE id = $1', [two.id]);
+    expect(expected).toEqual(await fromOrders());
+    const [one, two, three] = expected.filter(row => row['userId'] === alice.id && row['status'] === 'pending');
+    expect(three).toBeDefined();
+    const member = randomUUID();
+    expect(
+      receipt(
+        await orderCommand(editor, {
+          type: 'create',
+          order: { id: member, number: 'M-1', amount: 1 },
+          items: []
+        })
+      )
+    ).toMatchObject({ status: 'applied' });
+    await db.pool.query("UPDATE public.storefront_my_orders SET status = 'completed' WHERE id = $1", [one['id']]);
+    await db.pool.query('DELETE FROM public.storefront_my_orders WHERE id = $1', [two['id']]);
+    await db.pool.query('UPDATE public.storefront_my_orders SET "userId" = $2 WHERE id = $1', [three['id'], bob.id]);
     await db.pool.query(
-      `INSERT INTO public.storefront_my_orders (id, "userId", number, amount, status, "placedAt") VALUES (gen_random_uuid(), $1, 'M-1', 1, 'pending', now())`,
-      [alice.id]
+      `INSERT INTO public.storefront_my_orders (id, "userId", number, amount, status, "placedAt") VALUES ($1, $2, 'M-1', 1, 'pending', now())`,
+      [member, alice.id]
+    );
+    expect(rows(await as(bob, 'SELECT id FROM public.storefront_my_orders WHERE id = $1', [three['id']]))).toHaveLength(
+      1
     );
     await rerunProductMigrations(db.pool);
-    const repaired = (await copies()).map(row =>
-      String(row['t']).replace(/"?\d{4}-\d\d-\d\d[^,)]*"?,"?\d{4}-\d\d-\d\d[^,)]*"?/, '')
-    );
-    expect(repaired.length).toBe(expected.length);
-    const steady = {
-      copies: await copies(),
-      logs: (await db.pool.query("SELECT t::text FROM public.rxdb_change t WHERE entity = 'MyOrder' ORDER BY id")).rows
-    };
+    expect(await copies()).toEqual(expected);
+    expect(rows(await as(bob, 'SELECT id FROM public.storefront_my_orders WHERE id = $1', [three['id']]))).toEqual([]);
+    expect(
+      rows(await as(alice, 'SELECT id FROM public.storefront_my_orders WHERE id = $1', [three['id']]))
+    ).toHaveLength(1);
+    const entities = "('AdminOrder', 'AdminOrderItem', 'MyOrder')";
+    const snapshot = async () => ({
+      orders: (await db.pool.query('SELECT t::text FROM public.admin_orders t ORDER BY id')).rows,
+      items: (await db.pool.query('SELECT t::text FROM public.admin_order_items t ORDER BY id')).rows,
+      copies: (await db.pool.query('SELECT t::text FROM public.storefront_my_orders t ORDER BY id')).rows,
+      registration: (
+        await db.pool.query(`SELECT t::text FROM public.rxdb_sync_entity t WHERE entity IN ${entities} ORDER BY 1`)
+      ).rows,
+      logs: (await db.pool.query(`SELECT t::text FROM public.rxdb_change t WHERE entity IN ${entities} ORDER BY id`))
+        .rows
+    });
+    const steady = await snapshot();
     await rerunProductMigrations(db.pool);
-    expect({
-      copies: await copies(),
-      logs: (await db.pool.query("SELECT t::text FROM public.rxdb_change t WHERE entity = 'MyOrder' ORDER BY id")).rows
-    }).toEqual(steady);
+    expect(await snapshot()).toEqual(steady);
   });
 });
 
@@ -587,5 +769,147 @@ describe('安全评审的回归', () => {
       )
       .then(result => result.rowCount);
     expect(outside).toBe(1);
+  });
+
+  it('结算因商品不公开或价格已变被拒：在拿平台的日志锁之前就被拒，不等别人的合并，也不占订单号', async () => {
+    const buyer = await shopper('shop-early-reject');
+    const sequence = async () =>
+      (await db.pool.query('SELECT last_value, is_called FROM admin_private.customer_order_number')).rows[0];
+    const before = await sequence();
+    const holder = await ownerClient();
+    const outcomes: unknown[] = [];
+    try {
+      // 别的事务拿着平台的日志锁（与一次停在提交之前的合并相同）
+      await holder.query('BEGIN');
+      await holder.query("SELECT pg_advisory_xact_lock(hashtext('rxdb'), hashtext('rxdb_change:append'))");
+      const attempt = (items: { productId: string; quantity: number; unitPrice: number }[]) =>
+        Promise.race([place(buyer, items), pause(1500).then(() => 'waited on the log lock')]);
+      outcomes.push(await attempt([{ productId: randomUUID(), quantity: 1, unitPrice: 1 }]));
+      outcomes.push(await attempt([{ productId: products.hidden, quantity: 1, unitPrice: 1 }]));
+      outcomes.push(await attempt([{ productId: products.bulb, quantity: 1, unitPrice: 4 }]));
+    } finally {
+      await holder.query('ROLLBACK');
+      await holder.end();
+    }
+    expect(outcomes).toMatchObject([
+      { code: 'ZA286', detail: 'unavailable' },
+      { code: 'ZA286', detail: 'unavailable' },
+      { code: 'ZA286', detail: 'price_changed' }
+    ]);
+    expect(await sequence()).toEqual(before);
+  });
+
+  it('订单号的序号超过六位时写全，不截断：相邻两张订单的订单号不同', async () => {
+    const buyer = await shopper('shop-number');
+    const {
+      rows: [saved]
+    } = await db.pool.query('SELECT last_value, is_called FROM admin_private.customer_order_number');
+    await db.pool.query("SELECT setval('admin_private.customer_order_number', 999999, true)");
+    try {
+      const first = receipt(await place(buyer, bulbLine));
+      const second = receipt(await place(buyer, bulbLine));
+      expect(first?.['number']).toMatch(/^S\d{8}-1000000$/);
+      expect(second?.['number']).toMatch(/^S\d{8}-1000001$/);
+    } finally {
+      await db.pool.query("SELECT setval('admin_private.customer_order_number', $1, $2)", [
+        saved['last_value'],
+        saved['is_called']
+      ]);
+    }
+  });
+
+  it('同一个订单标识、同一个取消的键在第一次还没提交时重发：等它提交之后返回同一份回执，不撞主键、不算进上限', async () => {
+    const buyer = await shopper('shop-retry');
+    await db.pool.query('UPDATE admin_private.checkout_limits SET max_pending = 1');
+    try {
+      const id = randomUUID();
+      const placing = await inFlight(buyer);
+      let placed: Record<string, unknown> | undefined;
+      let retry: Promise<Outcome> | undefined;
+      try {
+        placed = await placing.receipt(placeSql, { id, initiator: buyer.id, items: bulbLine });
+        retry = place(buyer, bulbLine, id);
+        await pause(300);
+      } finally {
+        await placing.commit();
+      }
+      expect(placed).toMatchObject({ status: 'applied', orderId: id });
+      expect(receipt(await retry!)).toEqual(placed);
+      const key = randomUUID();
+      const cancelling = await inFlight(buyer);
+      let cancelled: Record<string, unknown> | undefined;
+      let again: Promise<Outcome> | undefined;
+      try {
+        cancelled = await cancelling.receipt(cancelSql, { key, initiator: buyer.id, orderId: id });
+        again = cancel(buyer, id, key);
+        await pause(300);
+      } finally {
+        await cancelling.commit();
+      }
+      expect(cancelled).toMatchObject({ status: 'applied' });
+      expect(receipt(await again!)).toEqual(cancelled);
+    } finally {
+      await db.pool.query('UPDATE admin_private.checkout_limits SET max_pending = 5');
+    }
+  });
+
+  it('订单取消、被删除之后以同一个订单标识重发下单：被拒（这张订单已经提交过），不重新生成；别的账号用这个标识同样被拒（AC#9）', async () => {
+    const buyer = await shopper('shop-resubmit');
+    const id = randomUUID();
+    expect(receipt(await place(buyer, bulbLine, id))).toMatchObject({ status: 'applied' });
+    expect(receipt(await cancel(buyer, id))).toMatchObject({ status: 'applied' });
+    expect(receipt(await orderCommand(admin, { type: 'delete', orderId: id, baseRevision: 2 }))).toMatchObject({
+      status: 'applied'
+    });
+    const before = await orderCount();
+    expect(await place(buyer, bulbLine, id)).toMatchObject({ code: 'ZA286', detail: 'exists' });
+    expect(await place(bob, bulbLine, id)).toMatchObject({ code: 'ZA286', detail: 'invalid' });
+    expect(await orderCount()).toBe(before);
+    expect((await myOrders(buyer)).find(row => row['id'] === id)).toBeUndefined();
+  });
+
+  it('单价或合计超出金额列的上限：以 ZA286 按规则拒绝（不合规则），不报数据库的溢出错误', async () => {
+    const big = randomUUID();
+    await putProduct(big, { name: '机床', category: '工业', price: 20_000_000, visibility: 'public' });
+    const buyer = await shopper('shop-overflow');
+    const before = await orderCount();
+    expect(await place(buyer, [{ productId: big, quantity: 600, unitPrice: 20_000_000 }])).toMatchObject({
+      code: 'ZA286',
+      detail: 'invalid'
+    });
+    expect(await place(buyer, [{ productId: big, quantity: 1, unitPrice: 1e11 }])).toMatchObject({
+      code: 'ZA286',
+      detail: 'invalid'
+    });
+    expect(await orderCount()).toBe(before);
+    expect(receipt(await place(buyer, [{ productId: big, quantity: 1, unitPrice: 20_000_000 }]))).toMatchObject({
+      status: 'applied',
+      amount: 20_000_000
+    });
+  });
+
+  it('在线重跑订单与下单的迁移：停在提交之前的结算与排在日志锁后面的结算都不挡重跑，重跑不拿它们要的锁，两边照常完成', async () => {
+    const [first, second] = [await shopper('shop-rerun-a'), await shopper('shop-rerun-b')];
+    await addToCart(first, products.bulb, 1);
+    const id = randomUUID();
+    const holding = await inFlight(first);
+    let queued: Promise<Outcome> | undefined;
+    const reruns: string[] = [];
+    try {
+      expect(await holding.receipt(placeSql, { id, initiator: first.id, items: bulbLine })).toMatchObject({
+        status: 'applied'
+      });
+      queued = place(second, bulbLine);
+      await pause(300);
+      for (const name of ['202612130284_orders.sql', '202612130286_storefront_checkout.sql'])
+        reruns.push(await rerunWithoutWaiting(name));
+    } finally {
+      await holding.commit();
+    }
+    expect(reruns).toEqual(['rerun', 'rerun']);
+    expect(receipt(await queued!)).toMatchObject({ status: 'applied' });
+    expect((await myOrders(first)).map(row => row['id'])).toEqual([id]);
+    expect(await myOrders(second)).toHaveLength(1);
+    expect(await cartOf(first)).toEqual([]);
   });
 });
