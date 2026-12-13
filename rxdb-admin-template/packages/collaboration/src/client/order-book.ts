@@ -72,7 +72,8 @@ export type OrderChange =
   | {
       readonly type: 'update';
       readonly baseRevision: number;
-      readonly order?: { readonly number?: string; readonly amount?: number };
+      /** 改的字段；`status` 只对成员建的订单生效（不受状态机约束），用户订单的改单带着它由服务端拒绝 */
+      readonly order?: { readonly number?: string; readonly amount?: number; readonly status?: OrderStatus };
       readonly items?: { readonly upsert?: readonly OrderItemInput[]; readonly delete?: readonly string[] };
     }
   | { readonly type: 'delete'; readonly baseRevision: number }
@@ -296,6 +297,16 @@ export interface OrderDraft {
   }[];
 }
 
+/**
+ * 改单的输入：表单给的订单号、金额与订单项（给出的是改完之后的全部），加上可选的状态。状态只对成员建的订单生效：成员建的订单不受
+ * 状态机约束（ADMIN-US-287），改单可以把它改成四种中的任何一种；界面不给这个入口，经订单簿绕过界面记下的照样推送，用户订单的改单
+ * 带着状态由服务端拒绝。
+ */
+export interface OrderUpdateDraft extends OrderDraft {
+  /** 改成的状态；不给或与页面上此刻的相同时不改 */
+  readonly status?: OrderStatus;
+}
+
 /** 叠到页面上的操作（未推送、结果待确认与已生效），按记下的顺序。 */
 const overlaid: readonly OrderOperationState[] = ['pending', 'unconfirmed', 'applied'];
 /** 标记的优先顺序：前面的盖过后面的。 */
@@ -307,7 +318,14 @@ const markerOf = (state: OrderOperationState): OrderView['marker'] =>
 const stronger = (a: OrderView['marker'], b: OrderView['marker']) =>
   markerRank.indexOf(a) <= markerRank.indexOf(b) ? a : b;
 
-/** 状态动作之后的状态；动作在当前状态下不合规时为 null（备注不改状态）。 */
+/**
+ * 用户订单的状态机：状态动作之后的状态；动作在当前状态下不合规时为 null（备注不改状态）。订单页按它显隐状态动作与处理备注的入口
+ * （两种来源一样）；叠加与裁决按来源，见 {@link orderTransitionTarget}。
+ *
+ * @param status - 当前状态
+ * @param type - 动作
+ * @returns 动作之后的状态；不合规时为 null
+ */
 export function transitionTarget(status: OrderStatus, type: OrderTransition): OrderStatus | null {
   if (type === 'confirm') return status === 'pending' ? 'confirmed' : null;
   if (type === 'complete') return status === 'confirmed' ? 'completed' : null;
@@ -318,6 +336,29 @@ export function transitionTarget(status: OrderStatus, type: OrderTransition): Or
       : status
     : null
   );
+}
+
+/** 状态动作的目标状态（成员建的订单从任何状态都到这里）。 */
+const actionTargets: Readonly<Record<Exclude<OrderTransition, 'note'>, OrderStatus>> = {
+  confirm: 'confirmed',
+  complete: 'completed',
+  cancel: 'cancelled'
+};
+
+/**
+ * 一张订单上状态动作之后的状态，按来源（与服务端的订单命令同一套规则，迁移 `202612130284_orders.sql`）：用户订单按状态机
+ * （{@link transitionTarget}），不合规时为 null；成员建的订单不受状态机约束（ADMIN-US-287），从任何状态都到动作的目标状态，备注不改状态。
+ *
+ * @param order - 订单的来源与当前状态
+ * @param type - 动作
+ * @returns 动作之后的状态；不合规时为 null
+ */
+export function orderTransitionTarget(
+  order: Pick<OrderRecord, 'source' | 'status'>,
+  type: OrderTransition
+): OrderStatus | null {
+  if (order.source === 'customer') return transitionTarget(order.status, type);
+  return type === 'note' ? order.status : actionTargets[type];
 }
 
 /** 叠操作时的可变订单。 */
@@ -344,10 +385,11 @@ function applyChange(views: Map<string, Draft>, operation: OrderOperationRecord)
   if (change.type === 'update') {
     view.number = change.order?.number ?? view.number;
     view.amount = change.order?.amount ?? view.amount;
+    view.status = change.order?.status ?? view.status;
     view.items = mergedItems(view.items, orderId, change.items);
     return;
   }
-  view.status = transitionTarget(view.status, change.type) ?? view.status;
+  view.status = orderTransitionTarget(view, change.type) ?? view.status;
   if (change.note !== undefined) view.note = change.note.trim() || null;
 }
 
@@ -571,12 +613,14 @@ export class OrderBook {
   }
 
   /**
-   * 修改一张成员建的订单：订单号、金额与订单项（给出的订单项是改完之后的全部；与页面上现有的比对出新增、修改与删除）。
+   * 修改一张成员建的订单：订单号、金额与订单项（给出的订单项是改完之后的全部；与页面上现有的比对出新增、修改与删除），以及状态
+   * （不受状态机约束，见 {@link OrderUpdateDraft}）。界面只对成员建的订单给出修改入口、不给改状态的入口，这里不拦：裁决在服务端
+   * （绕过界面记下的用户订单的改单照样推送、由服务端拒绝，ADMIN-US-287 AC#5）。
    *
    * @param orderId - 订单
-   * @param draft - 改完之后的订单号、金额与订单项
+   * @param draft - 改完之后的订单号、金额与订单项，可选的状态
    */
-  async update(orderId: string, draft: OrderDraft): Promise<void> {
+  async update(orderId: string, draft: OrderUpdateDraft): Promise<void> {
     const change = this.#updateChange(orderId, draft);
     if (change) await this.#record(orderId, change);
   }
@@ -626,7 +670,8 @@ export class OrderBook {
   }
 
   /**
-   * 状态动作或处理备注：确认、完成、取消，或只写处理备注。状态机由界面显隐入口、服务端裁决，这里不拦。
+   * 状态动作或处理备注：确认、完成、取消，或只写处理备注。用户订单的状态机由界面显隐入口、服务端裁决（成员建的订单不受它约束，
+   * 见 {@link orderTransitionTarget}），这里不拦。
    *
    * @param orderId - 订单
    * @param type - 动作
@@ -745,10 +790,10 @@ export class OrderBook {
   }
 
   /**
-   * 改单：与页面上此刻的订单比对出改了什么（给出的订单项是改完之后的全部：新增、修改与删除），带着此刻的修订号；什么都没改时为 null
-   * （不记操作：服务端照样会把修订号加一，白占一个操作）。
+   * 改单：与页面上此刻的订单比对出改了什么（订单号、金额、状态；给出的订单项是改完之后的全部：新增、修改与删除），带着此刻的修订号；
+   * 什么都没改时为 null（不记操作：服务端照样会把修订号加一，白占一个操作）。
    */
-  #updateChange(orderId: string, draft: OrderDraft): OrderChange | null {
+  #updateChange(orderId: string, draft: OrderUpdateDraft): OrderChange | null {
     const view = this.#view(orderId);
     const kept = new Set(draft.items.flatMap(item => (item.id ? [item.id] : [])));
     const before = new Map(view.items.map(item => [item.id, item]));
@@ -758,7 +803,8 @@ export class OrderBook {
     const removed = view.items.filter(item => !kept.has(item.id)).map(item => item.id);
     const order = {
       ...(draft.number !== view.number && { number: draft.number }),
-      ...(draft.amount !== view.amount && { amount: draft.amount })
+      ...(draft.amount !== view.amount && { amount: draft.amount }),
+      ...(draft.status !== undefined && draft.status !== view.status && { status: draft.status })
     };
     const items = { ...(upsert.length && { upsert }), ...(removed.length && { delete: removed }) };
     if (!Object.keys(order).length && !Object.keys(items).length) return null;

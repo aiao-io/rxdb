@@ -6,7 +6,7 @@ import { rolePresets } from '../roles.js';
 import { assetSchema } from '../schema.testing.js';
 import { CollaborationRepository } from '../server/repository.js';
 import { registerUsers, startTestDatabase, type TestDatabase } from '../server/test-database.testing.js';
-import { OrderBook, type OrderChange, type OrderView } from './order-book.js';
+import { OrderBook, type OrderView } from './order-book.js';
 import { orderCommandSender } from './order-database.js';
 import { MemoryOrderStore } from './order.testing.js';
 
@@ -340,7 +340,7 @@ describe('响应在服务端提交之后丢失（ADMIN-US-284 AC#17、AC#19）',
 });
 
 describe('用户订单的规则在客户端（ADMIN-US-287 AC#5）', () => {
-  it('已确认的用户订单：本机删除、改明细与金额、把状态改回待处理，各自推送，都被拒（state、invalid、invalid）并写明原因，进被拒清单，订单回到云端的状态；成员建的订单改明细与金额、删除各自推送都生效', async () => {
+  it('已确认的用户订单：本机删除、改明细与金额、把状态改回待处理，各自推送，都被拒（state、invalid、invalid）并写明原因，进被拒清单，订单回到云端的状态；已确认的成员建的订单改明细与金额、把状态改回待处理、删除各自推送都生效', async () => {
     const customer = randomUUID();
     const orderId = randomUUID();
     await db.pool.query(
@@ -354,8 +354,10 @@ describe('用户订单的规则在客户端（ADMIN-US-287 AC#5）', () => {
       [workspace.teamId, workspace.appId, orderId]
     );
     await db.pool.query('SELECT admin_private.order_changed($1)', [orderId]);
+    // 成员建的订单同样是已确认的：它不受用户订单的规则约束（ADMIN-US-287）
     const member = await memberOrder('M-5', 25);
-    const { book, store } = device(editor);
+    expect(await command(admin, { type: 'confirm', orderId: member.id })).toMatchObject({ status: 'applied' });
+    const { book } = device(editor);
     await book.pull();
     const cloud = book.state.orders.find(order => order.id === orderId);
     expect(cloud).toMatchObject({ status: 'confirmed', source: 'customer', marker: 'none' });
@@ -368,22 +370,17 @@ describe('用户订单的规则在客户端（ADMIN-US-287 AC#5）', () => {
       items: cloud!.items.map((line, index) => (index === 0 ? { ...line, quantity: line.quantity + 1 } : line))
     });
     expect(await book.push()).toMatchObject({ applied: 0, rejected: 1, stopped: null });
-    // 绕过界面：页面没有「改回待处理」的入口，直接往本机记一个改状态的操作
-    const seq = Math.max(0, ...(await store.load()).operations.map(operation => operation.seq)) + 1;
-    const statusBack = { type: 'update', baseRevision: cloud!.revision, order: { status: 'pending' } };
-    await store.addOperation({
-      key: randomUUID(),
-      initiator: editor.id,
-      seq,
-      orderId,
-      change: statusBack as unknown as OrderChange,
-      state: 'pending',
-      reason: null,
-      message: null,
-      revision: null,
-      recordedAt: Date.now()
+    // 绕过界面：页面没有改状态的入口，经订单簿的改单记下一个只改状态的操作
+    await book.update(orderId, {
+      number: cloud!.number,
+      amount: cloud!.amount,
+      items: cloud!.items,
+      status: 'pending'
     });
-    await book.reload();
+    expect(book.state.orders.find(order => order.id === orderId)).toMatchObject({
+      status: 'pending',
+      marker: 'unpushed'
+    });
     expect(await book.push()).toMatchObject({ applied: 0, rejected: 1, stopped: null });
     expect(book.state.rejected.map(({ type, reason, message }) => ({ type, reason, message }))).toEqual([
       { type: 'delete', reason: 'state', message: '用户下的订单只有已取消的才能删除' },
@@ -399,8 +396,26 @@ describe('用户订单的规则在客户端（ADMIN-US-287 AC#5）', () => {
       items: [{ ...member.items[0], quantity: 12 }]
     });
     expect(await book.push()).toMatchObject({ applied: 1, rejected: 0, stopped: null });
-    expect(await serverOrder(member.id)).toMatchObject({ amount: '30.00', items: [{ name: '螺丝', quantity: 12 }] });
+    expect(await serverOrder(member.id)).toMatchObject({
+      amount: '30.00',
+      status: 'confirmed',
+      items: [{ name: '螺丝', quantity: 12 }]
+    });
+    await book.update(member.id, {
+      number: member.number,
+      amount: 30,
+      items: [{ ...member.items[0], quantity: 12 }],
+      status: 'pending'
+    });
+    expect(await book.push()).toMatchObject({ applied: 1, rejected: 0, stopped: null });
+    expect(await serverOrder(member.id)).toMatchObject({ amount: '30.00', status: 'pending', revision: 4 });
+    expect(book.state.rejected).toHaveLength(3);
     await book.pull();
+    expect(book.state.orders.find(order => order.id === member.id)).toMatchObject({
+      status: 'pending',
+      revision: 4,
+      marker: 'none'
+    });
     await book.remove(member.id);
     expect(await book.push()).toMatchObject({ applied: 1, rejected: 0, stopped: null });
     expect(await serverOrder(member.id)).toBeUndefined();

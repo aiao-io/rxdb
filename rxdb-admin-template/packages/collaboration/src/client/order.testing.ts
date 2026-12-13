@@ -2,20 +2,33 @@
  * 订单簿与订单页的测试替身：内存订单库（{@link MemoryOrderStore}）与按迁移 `202612130284_orders.sql` 的规则裁决的内存服务端
  * （{@link FakeOrderServer}）。只给单测用。
  */
-import type {
-  NewOrderOperation,
-  OrderCommand,
-  OrderItemInput,
-  OrderItemRecord,
-  OrderOperationPatch,
-  OrderOperationRecord,
-  OrderReceipt,
-  OrderRecord,
-  OrderReply,
-  OrderSnapshot,
-  OrderStore
+import {
+  orderTransitionTarget,
+  type NewOrderOperation,
+  type OrderCommand,
+  type OrderItemInput,
+  type OrderItemRecord,
+  type OrderOperationPatch,
+  type OrderOperationRecord,
+  type OrderReceipt,
+  type OrderRecord,
+  type OrderReply,
+  type OrderSnapshot,
+  type OrderStore,
+  type OrderTransition
 } from './order-book.js';
 import type { OrderStatus } from './order-entities.js';
+
+/** 订单的四种状态（迁移里订单表的 CHECK）。 */
+const orderStatuses: readonly OrderStatus[] = ['pending', 'confirmed', 'completed', 'cancelled'];
+
+/** 用户订单的状态动作被拒时的说明（同迁移）。 */
+const stateMessages: Readonly<Record<OrderTransition, string>> = {
+  confirm: '只有待处理的订单能确认',
+  complete: '只有已确认的订单能完成',
+  cancel: '只有待处理与已确认的订单能取消',
+  note: '已完成与已取消的订单不能再改'
+};
 
 let serial = 0;
 /** 测试里的标识：按次序递增、形如 UUID。 */
@@ -162,8 +175,18 @@ export class FakeOrderServer {
     return { key, status: 'applied', revision: 1 };
   }
 
+  /** 改单（到这里的都是成员建的订单）：同迁移，只接受订单号、金额与状态，状态不受状态机约束、四种中的任何一种都行。 */
   #update(order: ServerOrder, command: OrderCommand, key: string): OrderReceipt {
-    const fields = (command['order'] ?? {}) as { number?: string; amount?: number };
+    const fields = (command['order'] ?? {}) as { number?: string; amount?: number; status?: unknown };
+    if (Object.keys(fields).some(field => !['number', 'amount', 'status'].includes(field)))
+      return {
+        key,
+        status: 'rejected',
+        reason: 'invalid',
+        message: '改单只能改订单号、金额与状态；工作台归属不能修改'
+      };
+    if ('status' in fields && !orderStatuses.includes(fields.status as OrderStatus))
+      return { key, status: 'rejected', reason: 'invalid', message: '订单状态只能是待处理、已确认、已完成或已取消' };
     const items = (command['items'] ?? {}) as { upsert?: OrderItemInput[]; delete?: string[] };
     const removed = new Set(items.delete ?? []);
     const next = order.items.filter(item => !removed.has(item.id));
@@ -177,6 +200,7 @@ export class FakeOrderServer {
       ...order,
       number: fields.number ?? order.number,
       amount: fields.amount ?? order.amount,
+      status: (fields.status as OrderStatus | undefined) ?? order.status,
       revision: order.revision + 1,
       items: next,
       updatedBy: this.caller
@@ -185,23 +209,11 @@ export class FakeOrderServer {
     return { key, status: 'applied', revision: updated.revision };
   }
 
+  /** 状态动作与处理备注：同迁移，用户订单按状态机裁决，成员建的订单从任何状态都到目标状态。 */
   #transition(order: ServerOrder, command: OrderCommand, key: string): OrderReceipt {
-    const type = String(command['type']);
-    const next: OrderStatus | null =
-      type === 'confirm' ?
-        order.status === 'pending' ?
-          'confirmed'
-        : null
-      : type === 'complete' ?
-        order.status === 'confirmed' ?
-          'completed'
-        : null
-      : ['pending', 'confirmed'].includes(order.status) ?
-        type === 'cancel' ?
-          'cancelled'
-        : order.status
-      : null;
-    if (!next) return { key, status: 'rejected', reason: 'state', message: '已完成与已取消的订单不能再改' };
+    const type = command['type'] as OrderTransition;
+    const next = orderTransitionTarget(order, type);
+    if (!next) return { key, status: 'rejected', reason: 'state', message: stateMessages[type] };
     const note = 'note' in command ? String(command['note']).trim() || null : order.note;
     const updated = { ...order, status: next, note, revision: order.revision + 1, updatedBy: this.caller };
     this.orders.set(order.id, updated);
