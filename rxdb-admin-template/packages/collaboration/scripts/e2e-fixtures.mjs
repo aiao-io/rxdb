@@ -309,7 +309,20 @@ export function fixtureService(options) {
     });
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
+   * 把本轮建的一个账号的邮箱改成未验证或已验证（ADMIN-US-280 AC#6、AC#9）：真实的验证码登录会把邮箱重新标为已验证，造不出
+   * 「未验证而刚登录进来」的账号，所以在登录之后由夹具改。只改本轮建的账号。
+   * @param {string} url 请求路径（`/__email-confirmed?userId=…&confirmed=0|1`）
+   */
+  async function emailConfirmed(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const userId = params.get('userId');
+    if (!userId || !users.includes(userId)) throw new Error('Email fixture only changes accounts this fixture created');
+    if (!options.emailConfirmed) throw new Error('Email fixture is not available on this stack');
+    await options.emailConfirmed(userId, params.get('confirmed') === '1');
+    return { userId, confirmed: params.get('confirmed') === '1' };
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -325,6 +338,7 @@ export function fixtureService(options) {
       : request.url?.startsWith('/__otp?') ? otp(request.url)
       : request.url?.startsWith('/__schema-register?') ? registerSchema(request.url)
       : request.url?.startsWith('/__set-quota?') ? setQuota(request.url)
+      : request.url?.startsWith('/__email-confirmed?') ? emailConfirmed(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : undefined;
