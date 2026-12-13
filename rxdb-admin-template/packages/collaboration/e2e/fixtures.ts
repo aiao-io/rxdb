@@ -121,3 +121,24 @@ export async function customerOrders(
   const response = await request.get(`${fixtures}/__customer-orders?${query.toString()}`, { timeout: 60_000 });
   if (!response.ok()) throw new Error(`Customer orders failed: ${response.status()}`);
 }
+
+/** 订单命令的上限（ADMIN-US-284 AC#23）：一张订单至多几条订单项、单行数量的上限。 */
+export interface OrderLimits {
+  items?: number;
+  quantity?: number;
+}
+
+/**
+ * 调整订单命令的上限（`/__order-limits`，ADMIN-US-284 AC#23 的夹具）：没给的一项取默认值，不给参数即恢复默认（一张订单至多 20 条订单项、
+ * 单行数量至多 999）。整个栈共用一份，调低的用例在 `finally` 里恢复默认。只有本机隔离栈提供。
+ */
+export async function orderLimits(
+  request: { get(url: string, options?: { timeout?: number }): Promise<{ ok(): boolean; status(): number }> },
+  limits: OrderLimits = {}
+): Promise<void> {
+  const query = new URLSearchParams(
+    Object.entries(limits).flatMap(([name, value]) => (value === undefined ? [] : [[name, String(value)]]))
+  );
+  const response = await request.get(`${fixtures}/__order-limits?${query.toString()}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Order limits failed: ${response.status()}`);
+}

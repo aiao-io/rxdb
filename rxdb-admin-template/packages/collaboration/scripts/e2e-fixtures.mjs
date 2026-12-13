@@ -54,6 +54,8 @@ export const workspaceTables = [
  * @param {(workspace: { teamId: string, appId: string }, orders: object[]) => Promise<void>} [options.customerOrders]
  *   以服务端身份写入用户下的订单（ADMIN-US-287 的夹具：来源是用户、带下单人与脱敏邮箱，只有本机隔离栈提供；用户端的下单命令归 ADMIN-US-286）
  * @param {StorefrontStack} [options.storefront] 用户端用例（ADMIN-US-283、285、286）以迁移所有者身份准备与核对的数据（只有本机隔离栈提供）
+ * @param {(limits: { items: number, quantity: number }) => Promise<void>} [options.orderLimits]
+ *   调整订单命令的上限（`admin_private.order_limits`，ADMIN-US-284 AC#23 的夹具：整个栈共用一份，只有本机隔离栈提供）
  * @param {(workspace: { teamId: string, appId: string }, events: object[]) => Promise<void>} [options.legacyAudit]
  *   以服务端身份向热表写入升级前形状的审计行并执行迁移的存量清除（ADMIN-US-259 AC#1、AC#4、AC#9 的旧行，同样只有本机隔离栈提供）
  */
@@ -72,6 +74,9 @@ export const workspaceTables = [
 
 /** 购物车与下单的默认上限（迁移 202612130285、202612130286 的默认值）。 */
 export const storefrontDefaultLimits = { cartRows: 50, cartQuantity: 999, cartRate: 60, pending: 5, daily: 20 };
+
+/** 订单命令的默认上限（迁移 202612130284 里 `admin_private.order_limits` 的默认值）：一张订单至多几条订单项、单行数量的上限。 */
+export const orderDefaultLimits = { items: 20, quantity: 999 };
 
 export function fixtureService(options) {
   const users = [];
@@ -404,6 +409,21 @@ export function fixtureService(options) {
     return limits;
   }
   /**
+   * 订单命令的上限（`/__order-limits?items=…&quantity=…`，ADMIN-US-284 AC#23）：一张订单至多几条订单项、单行数量的上限。没给的一项取默认值，
+   * 不带参数即恢复默认。整个栈共用一份：用例串行运行（`workers: 1`），调低的用例在结束时恢复默认。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function orderLimits(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const limits = Object.fromEntries(
+      Object.entries(orderDefaultLimits).map(([name, value]) => [name, Number(params.get(name) ?? value)])
+    );
+    if (Object.values(limits).some(value => !Number.isInteger(value) || value < 1))
+      throw new Error('Order limits must be positive integers');
+    await options.orderLimits(/** @type {typeof orderDefaultLimits} */ (limits));
+    return limits;
+  }
+  /**
    * 某个账号在服务端的购物车行或订单副本（`/__storefront-cart?userId=…`、`/__storefront-orders?userId=…`）：只读本轮建的账号。
    * @param {string} url 请求路径（带查询串）
    * @param {'cart' | 'orders'} kind 读哪一样
@@ -415,7 +435,7 @@ export function fixtureService(options) {
   }
   /**
    * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、
-   * 用户端的 `/__storefront-product?…`、`/__storefront-limits?…`、`/__storefront-cart?…`、`/__storefront-orders?…`（只有本机隔离栈提供）、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
+   * 用户端的 `/__storefront-product?…`、`/__storefront-limits?…`、`/__storefront-cart?…`、`/__storefront-orders?…`（只有本机隔离栈提供）、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`、`/__order-limits?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -440,6 +460,8 @@ export function fixtureService(options) {
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : options.customerOrders && request.url?.startsWith('/__customer-orders?') ? customerOrders(request.url)
+      : options.orderLimits && (request.url === '/__order-limits' || request.url?.startsWith('/__order-limits?')) ?
+        orderLimits(request.url)
       : undefined;
     if (!route) {
       response.writeHead(404).end();
