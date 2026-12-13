@@ -23,11 +23,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:113](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | \{ `platform`: [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md); `preferences`: [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md); \} | 偏好与运行平台。 |
-| `options.platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | - |
-| `options.preferences` | [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md) | - |
+| Parameter             | Type                                                                                                                                                                             | Description      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `options`             | \{ `platform`: [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md); `preferences`: [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md); \} | 偏好与运行平台。 |
+| `options.platform`    | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md)                                                                                                             | -                |
+| `options.preferences` | [`ShortcutPreferences`](/api/rx-admin/interfaces/ShortcutPreferences.md)                                                                                                         | -                |
 
 #### Returns
 
@@ -59,9 +59,9 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:190](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`ShortcutTarget`](/api/rx-admin/interfaces/ShortcutTarget.md) | 通常是 `window`。 |
+| Parameter | Type                                                           | Description       |
+| --------- | -------------------------------------------------------------- | ----------------- |
+| `target`  | [`ShortcutTarget`](/api/rx-admin/interfaces/ShortcutTarget.md) | 通常是 `window`。 |
 
 #### Returns
 
@@ -69,7 +69,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:190](https://github.com/aiao-io/
 
 () => `void`
 
-***
+---
 
 ### handle() \{#handle\}
 
@@ -83,9 +83,9 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:175](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | [`ShortcutKeyboardEvent`](/api/rx-admin/interfaces/ShortcutKeyboardEvent.md) | 键盘事件。 |
+| Parameter | Type                                                                         | Description |
+| --------- | ---------------------------------------------------------------------------- | ----------- |
+| `event`   | [`ShortcutKeyboardEvent`](/api/rx-admin/interfaces/ShortcutKeyboardEvent.md) | 键盘事件。  |
 
 #### Returns
 
@@ -93,7 +93,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:175](https://github.com/aiao-io/
 
 命中并已处理返回 `true`。
 
-***
+---
 
 ### isEnabled() \{#isenabled\}
 
@@ -107,9 +107,9 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:155](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 快捷键标识。 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `id`      | `string` | 快捷键标识。 |
 
 #### Returns
 
@@ -117,7 +117,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:155](https://github.com/aiao-io/
 
 总开关开启且未被单独关闭时为 `true`。
 
-***
+---
 
 ### register() \{#register\}
 
@@ -131,9 +131,9 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:134](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `definition` | [`ShortcutDefinition`](/api/rx-admin/interfaces/ShortcutDefinition.md) | 声明。 |
+| Parameter    | Type                                                                   | Description |
+| ------------ | ---------------------------------------------------------------------- | ----------- |
+| `definition` | [`ShortcutDefinition`](/api/rx-admin/interfaces/ShortcutDefinition.md) | 声明。      |
 
 #### Returns
 
@@ -145,7 +145,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:134](https://github.com/aiao-io/
 
 组合键非法、id 重复，或在本实例的平台上与已注册项命中同一次按键（mac 上 `Mod` 即 `Meta`，其他平台即 `Ctrl`）时抛错。
 
-***
+---
 
 ### setEnabled() \{#setenabled\}
 
@@ -159,10 +159,10 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:165](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 快捷键标识。 |
-| `enabled` | `boolean` | 是否启用。 |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `id`      | `string`  | 快捷键标识。 |
+| `enabled` | `boolean` | 是否启用。   |
 
 #### Returns
 

@@ -10,9 +10,9 @@ Defined in: [utils/src/random/randomUintString.ts:9](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `length?` | `number` | `16` | 结果长度 |
+| Parameter | Type     | Default value | Description |
+| --------- | -------- | ------------- | ----------- |
+| `length?` | `number` | `16`          | 结果长度    |
 
 ## Returns
 

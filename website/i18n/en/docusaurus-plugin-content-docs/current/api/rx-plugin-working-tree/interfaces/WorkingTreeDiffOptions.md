@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.
 
 上一页的 [WorkingTreeDiff.nextCursor](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md#nextcursor)；从它之后接着读。**只在 `granularity: 'entity'` 下可用**
 
-***
+---
 
 ### entities? \{#entities\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.
 
 只看这些实体名；给空数组即「一个都不看」，不当成「不过滤」
 
-***
+---
 
 ### granularity? \{#granularity\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.
 
 摊开的粒度，默认 `'entity'`
 
-***
+---
 
 ### limit? \{#limit\}
 

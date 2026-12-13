@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom-angular/src/use-bom-view.ts:40](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `db` | \| [`RxDB`](/api/rx/classes/RxDB.md) \| `Signal`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; | 已连接并安装 BOM 插件的数据库；普通值（只读一次）或 `Signal` |
-| `input` | \| [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) \| `Signal`&lt;[`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md)&gt; | 完整解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）或 `Signal` |
+| Parameter | Type                                                                                                                                                                  | Description                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `db`      | \| [`RxDB`](/api/rx/classes/RxDB.md) \| `Signal`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;                                                                             | 已连接并安装 BOM 插件的数据库；普通值（只读一次）或 `Signal`                |
+| `input`   | \| [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) \| `Signal`&lt;[`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md)&gt; | 完整解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）或 `Signal` |
 
 ## Returns
 

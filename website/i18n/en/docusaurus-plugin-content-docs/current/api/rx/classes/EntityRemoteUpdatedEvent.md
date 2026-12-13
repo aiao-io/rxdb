@@ -16,8 +16,8 @@ Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `entities` | [`RxDBEntityRemoteUpdatedEventData`](/api/rx/interfaces/RxDBEntityRemoteUpdatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -34,12 +34,12 @@ readonly entities: RxDBEntityRemoteUpdatedEventData<EntityType>[];
 
 Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L375)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "ENTITY_REMOTE_UPDATE" = ENTITY_REMOTE_UPDATE_EVENT;
+type: 'ENTITY_REMOTE_UPDATE' = ENTITY_REMOTE_UPDATE_EVENT;
 ```
 
 Defined in: [rx/src/rx-events.ts:374](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L374)

@@ -10,8 +10,8 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:125](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                    | Description                                         |
+| --------- | ----------------------- | --------------------------------------------------- |
 | `adapter` | `string` \| `undefined` | `rxdb.config.sync.local.adapter` 读出的 adapter key |
 
 ## Returns

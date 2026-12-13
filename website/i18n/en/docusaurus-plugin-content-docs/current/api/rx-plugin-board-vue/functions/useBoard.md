@@ -10,10 +10,10 @@ Defined in: [rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
-| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage） |
+| Parameter  | Type                                                                        | Description                                                       |
+| ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                           | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
 
 ## Returns
 

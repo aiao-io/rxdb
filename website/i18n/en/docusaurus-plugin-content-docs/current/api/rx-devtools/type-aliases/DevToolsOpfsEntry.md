@@ -1,20 +1,20 @@
 # DevToolsOpfsEntry
 
 ```ts
-type DevToolsOpfsEntry = 
+type DevToolsOpfsEntry =
   | {
-  entries: readonly DevToolsOpfsEntry[];
-  kind: "directory";
-  name: string;
-  path: string;
-}
+      entries: readonly DevToolsOpfsEntry[];
+      kind: 'directory';
+      name: string;
+      path: string;
+    }
   | {
-  kind: "file";
-  lastModified: number;
-  name: string;
-  path: string;
-  size: number;
-};
+      kind: 'file';
+      lastModified: number;
+      name: string;
+      path: string;
+      size: number;
+    };
 ```
 
 Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L36)

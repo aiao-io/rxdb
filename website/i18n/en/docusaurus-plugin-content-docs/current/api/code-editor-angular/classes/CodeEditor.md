@@ -9,12 +9,7 @@ CodeEditor Angular 组件
 ## Example
 
 ```html
-<ao-code-editor
-  [(ngModel)]="code"
-  language="typescript"
-  theme="dark"
-  (aoChange)="onCodeChange($event)"
-/>
+<ao-code-editor (aoChange)="onCodeChange($event)" [(ngModel)]="code" language="typescript" theme="dark" />
 ```
 
 ## Implements
@@ -54,7 +49,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:202](https://github.com/aiao
 理由与 [buildCodeEditorContentAttributes](/api/code-editor/functions/buildCodeEditorContentAttributes.md) 一致。`protected` 是可见性下限 ——
 host 绑定表达式读不到 `#` 私有字段。
 
-***
+---
 
 ### aoBlur \{#aoblur\}
 
@@ -66,7 +61,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:276](https://github.com/aiao
 
 编辑器失去焦点，同时触发表单 touched。
 
-***
+---
 
 ### aoChange \{#aochange\}
 
@@ -78,7 +73,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:274](https://github.com/aiao
 
 文档内容变化（外部写入不触发，见 External）。
 
-***
+---
 
 ### aoFocus \{#aofocus\}
 
@@ -90,7 +85,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:272](https://github.com/aiao
 
 编辑器获得焦点。
 
-***
+---
 
 ### aoLanguageError \{#aolanguageerror\}
 
@@ -109,7 +104,7 @@ CEA-007：这条路径此前只有一条 `console.error`，宿主完全观测不
 降级策略不变（清空语言扩展退回纯文本），日志也保留，本事件是**新增的**观测通道。
 与 React 的 `onLanguageError` 属性、Vue 的 `language-error` 事件同载荷。
 
-***
+---
 
 ### autoFocus \{#autofocus\}
 
@@ -124,10 +119,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:206](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### describedBy \{#describedby\}
 
@@ -150,7 +145,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:214](https://github.com/aiao
 属性落在 CodeMirror 的 `.cm-content` 上 —— 承担 `role="textbox"` 的是它，
 不是本组件的宿主元素。三端同名同义。
 
-***
+---
 
 ### disabled \{#disabled\}
 
@@ -165,7 +160,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:223](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
 #### Remarks
@@ -174,7 +169,7 @@ false
 用 Reactive Forms 时把控件设成 `disabled` 与在模板上写 `[disabled]="true"` 效果一样，
 但只解开其中一条不会恢复可编辑 —— 两条都得放开。
 
-***
+---
 
 ### highlightWhitespace \{#highlightwhitespace\}
 
@@ -189,10 +184,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:225](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### indentUnit \{#indentunit\}
 
@@ -210,7 +205,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:227](https://github.com/aiao
 '  '（两个空格，三端一致）
 ```
 
-***
+---
 
 ### indentWithTab \{#indentwithtab\}
 
@@ -225,10 +220,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:229](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### label \{#label\}
 
@@ -250,7 +245,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:240](https://github.com/aiao
 
 落点与 [CodeEditor.describedBy](#describedby) 相同。
 
-***
+---
 
 ### labelledBy \{#labelledby\}
 
@@ -272,7 +267,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:247](https://github.com/aiao
 
 落点与 [CodeEditor.describedBy](#describedby) 相同。
 
-***
+---
 
 ### language \{#language\}
 
@@ -287,10 +282,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:231](https://github.com/aiao
 #### Default Value
 
 ```ts
-'sql'
+'sql';
 ```
 
-***
+---
 
 ### languages \{#languages\}
 
@@ -305,10 +300,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:233](https://github.com/aiao
 #### Default Value
 
 ```ts
-SUPPORT_LANGUAGES
+SUPPORT_LANGUAGES;
 ```
 
-***
+---
 
 ### lineWrapping \{#linewrapping\}
 
@@ -323,10 +318,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:249](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### placeholder \{#placeholder\}
 
@@ -341,10 +336,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:251](https://github.com/aiao
 #### Default Value
 
 ```ts
-''
+'';
 ```
 
-***
+---
 
 ### readonly \{#readonly\}
 
@@ -359,10 +354,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:253](https://github.com/aiao
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### root \{#root\}
 
@@ -374,7 +369,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:255](https://github.com/aiao
 
 CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。**仅初始化生效**。
 
-***
+---
 
 ### setup \{#setup\}
 
@@ -389,10 +384,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:257](https://github.com/aiao
 #### Default Value
 
 ```ts
-'basic'
+'basic';
 ```
 
-***
+---
 
 ### theme \{#theme\}
 
@@ -407,10 +402,10 @@ Defined in: [code-editor-angular/src/code-editor.ts:259](https://github.com/aiao
 #### Default Value
 
 ```ts
-'light'
+'light';
 ```
 
-***
+---
 
 ### value \{#value\}
 
@@ -425,7 +420,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:268](https://github.com/aiao
 #### Default Value
 
 ```ts
-''
+'';
 ```
 
 #### Remarks
@@ -457,7 +452,7 @@ Angular 的宿主是 `<ao-code-editor>` 元素本身，React / Vue 是组件渲�
 
 `HTMLElement` \| `null`
 
-***
+---
 
 ### view \{#view\}
 
@@ -491,15 +486,15 @@ Defined in: [code-editor-angular/src/code-editor.ts:563](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
 | `effects` | \| `StateEffect`&lt;`unknown`&gt; \| readonly `StateEffect`&lt;`unknown`&gt;[] |
 
 #### Returns
 
 `void` \| `undefined`
 
-***
+---
 
 ### \_get\_all\_extensions() \{#_get_all_extensions\}
 
@@ -513,7 +508,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:541](https://github.com/aiao
 
 `Extension`[]
 
-***
+---
 
 ### blur() \{#blur\}
 
@@ -529,7 +524,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:314](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### focus() \{#focus\}
 
@@ -545,7 +540,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:309](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### ngOnChanges() \{#ngonchanges\}
 
@@ -562,8 +557,8 @@ children are checked.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                         | Description             |
+| --------- | ------------------------------------------------------------ | ----------------------- |
 | `changes` | \{ \[`propName`: `string`\]: `SimpleChange`&lt;`any`&gt;; \} | The changed properties. |
 
 #### Returns
@@ -574,7 +569,7 @@ children are checked.
 
 `OnChanges.ngOnChanges`
 
-***
+---
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -595,7 +590,7 @@ before a directive, pipe, or service instance is destroyed.
 
 `OnDestroy.ngOnDestroy`
 
-***
+---
 
 ### ngOnInit() \{#ngoninit\}
 
@@ -619,7 +614,7 @@ It is invoked only once when the directive is instantiated.
 
 `OnInit.ngOnInit`
 
-***
+---
 
 ### registerOnChange() \{#registeronchange\}
 
@@ -631,9 +626,9 @@ Defined in: [code-editor-angular/src/code-editor.ts:444](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | (`value`) => `void` | The callback function to register |
+| Parameter | Type                | Description                       |
+| --------- | ------------------- | --------------------------------- |
+| `fn`      | (`value`) => `void` | The callback function to register |
 
 #### Returns
 
@@ -675,7 +670,7 @@ host: {
 
 `ControlValueAccessor.registerOnChange`
 
-***
+---
 
 ### registerOnTouched() \{#registerontouched\}
 
@@ -687,9 +682,9 @@ Defined in: [code-editor-angular/src/code-editor.ts:448](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `void` | The callback function to register |
+| Parameter | Type         | Description                       |
+| --------- | ------------ | --------------------------------- |
+| `fn`      | () => `void` | The callback function to register |
 
 #### Returns
 
@@ -729,7 +724,7 @@ host: {
 
 `ControlValueAccessor.registerOnTouched`
 
-***
+---
 
 ### setDisabledState() \{#setdisabledstate\}
 
@@ -743,8 +738,8 @@ Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type      |
+| ------------ | --------- |
 | `isDisabled` | `boolean` |
 
 #### Returns
@@ -760,7 +755,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao
 
 `ControlValueAccessor.setDisabledState`
 
-***
+---
 
 ### setExtensions() \{#setextensions\}
 
@@ -774,9 +769,9 @@ Defined in: [code-editor-angular/src/code-editor.ts:475](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `Extension`[] | 本次要生效的扩展；**整体替换**上一次传入的那批，传 `[]` 即全部撤下 |
+| Parameter | Type          | Description                                                        |
+| --------- | ------------- | ------------------------------------------------------------------ |
+| `value`   | `Extension`[] | 本次要生效的扩展；**整体替换**上一次传入的那批，传 `[]` 即全部撤下 |
 
 #### Returns
 
@@ -790,7 +785,7 @@ CEA-003：早先这里发的是全局 `StateEffect.reconfigure.of(value)`，
 现在只重配 CodeEditor.#userExtensionsConf 这一个专属槽，
 组件自身的配置与消费者的扩展互不影响。
 
-***
+---
 
 ### setLanguage() \{#setlanguage\}
 
@@ -804,9 +799,9 @@ Defined in: [code-editor-angular/src/code-editor.ts:492](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `lang` | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
+| Parameter | Type     | Description                                   |
+| --------- | -------- | --------------------------------------------- |
+| `lang`    | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
 
 #### Returns
 
@@ -821,7 +816,7 @@ CodeEditor.#syncLanguage 里的等价性判断，CEA-006，不会重复加载）
 
 解析失败时清空语言扩展退回纯文本，并经 [CodeEditor.aoLanguageError](#aolanguageerror) 报告。
 
-***
+---
 
 ### writeValue() \{#writevalue\}
 
@@ -835,9 +830,9 @@ Defined in: [code-editor-angular/src/code-editor.ts:427](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | `null` / `undefined` 规整成空串；`string` 原样写入 |
+| Parameter | Type      | Description                                        |
+| --------- | --------- | -------------------------------------------------- |
+| `value`   | `unknown` | `null` / `undefined` 规整成空串；`string` 原样写入 |
 
 #### Returns
 

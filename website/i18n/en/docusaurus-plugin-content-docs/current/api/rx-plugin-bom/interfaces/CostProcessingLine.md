@@ -14,7 +14,7 @@ amount: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L112)
 
-***
+---
 
 ### fixed \{#fixed\}
 
@@ -24,7 +24,7 @@ fixed: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L106)
 
-***
+---
 
 ### hours \{#hours\}
 
@@ -34,7 +34,7 @@ hours: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L107)
 
-***
+---
 
 ### operationSeq \{#operationseq\}
 
@@ -44,7 +44,7 @@ operationSeq: number;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L103)
 
-***
+---
 
 ### rate \{#rate\}
 
@@ -54,7 +54,7 @@ rate: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L111)
 
-***
+---
 
 ### rateHours \{#ratehours\}
 
@@ -64,7 +64,7 @@ rateHours: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L109)
 
-***
+---
 
 ### rateUom \{#rateuom\}
 
@@ -74,7 +74,7 @@ rateUom: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L110)
 
-***
+---
 
 ### run \{#run\}
 
@@ -84,7 +84,7 @@ run: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L105)
 
-***
+---
 
 ### setup \{#setup\}
 
@@ -94,7 +94,7 @@ setup: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L104)
 
-***
+---
 
 ### timeUom \{#timeuom\}
 

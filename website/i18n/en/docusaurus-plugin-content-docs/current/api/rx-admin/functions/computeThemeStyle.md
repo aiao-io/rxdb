@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/theme/style.ts:40](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `prefs` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `prefs`   | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。      |
 
 ## Returns
 

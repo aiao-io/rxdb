@@ -10,14 +10,14 @@ Defined in: [rx/src/repository/fingerprint.utils.ts:44](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                        | Description          |
+| ---------- | --------------------------- | -------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] | 要计算指纹的实体数组 |
 
 ## Returns

@@ -27,23 +27,23 @@ Defined in: [rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entityName` | `string` |
-| `ids` | `string`[] |
+| Parameter    | Type       |
+| ------------ | ---------- |
+| `entityName` | `string`   |
+| `ids`        | `string`[] |
 
 #### Returns
 
 `Observable`&lt;`void`&gt;
 
-***
+---
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 mergeChanges(
-   actions, 
-   localChanges?, 
+   actions,
+   localChanges?,
    disableTriggers?
 ): Promise<number | void>;
 ```
@@ -54,17 +54,17 @@ Defined in: [rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) |
-| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean` |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 #### Returns
 
 `Promise`&lt;`number` \| `void`&gt;
 
-***
+---
 
 ### switchBranch() \{#switchbranch\}
 
@@ -78,15 +78,15 @@ Defined in: [rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
 | `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### transaction() \{#transaction\}
 
@@ -100,16 +100,16 @@ Defined in: [rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fun` | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean` |
+| Parameter         | Type                                                       |
+| ----------------- | ---------------------------------------------------------- |
+| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
+| `transactionLog?` | `boolean`                                                  |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-***
+---
 
 ### upsertMany() \{#upsertmany\}
 
@@ -123,16 +123,16 @@ Defined in: [rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-i
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type     |
+| ------------ | -------- |
 | `entityName` | `string` |
-| `data` | `T`[] |
+| `data`       | `T`[]    |
 
 #### Returns
 

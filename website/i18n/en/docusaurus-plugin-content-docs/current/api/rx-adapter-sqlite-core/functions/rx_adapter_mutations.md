@@ -8,16 +8,16 @@ Defined in: [rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:29](https://gi
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
+| Parameter   | Type                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------- |
+| `adapter`   | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt;                 |
 
 ## Returns
 

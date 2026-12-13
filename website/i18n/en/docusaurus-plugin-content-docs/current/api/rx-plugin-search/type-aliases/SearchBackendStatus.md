@@ -1,7 +1,7 @@
 # SearchBackendStatus
 
 ```ts
-type SearchBackendStatus = "supported" | "unverified";
+type SearchBackendStatus = 'supported' | 'unverified';
 ```
 
 Defined in: [rx-plugin-search/src/backend/backend-registry.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L32)

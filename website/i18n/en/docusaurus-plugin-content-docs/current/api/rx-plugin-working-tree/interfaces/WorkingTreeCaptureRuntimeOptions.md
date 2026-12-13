@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:88](https:/
 
 版本化域：实体分类固定；可用 getter 返回包含新建影子表的原始 SQL 判定域
 
-***
+---
 
 ### entityManager \{#entitymanager\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:85](https:/
 
 造工作树单元实例用
 
-***
+---
 
 ### newUnitId? \{#newunitid\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:104](https:
 
 `string`
 
-***
+---
 
 ### systemEntityIdentities \{#systementityidentities\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:101](https:
 
 系统实体的身份集合（`namespace:name`，形如 `rxdb:RxDBBranch`）；命名空间已知时用它
 
-***
+---
 
 ### systemEntityNames \{#systementitynames\}
 

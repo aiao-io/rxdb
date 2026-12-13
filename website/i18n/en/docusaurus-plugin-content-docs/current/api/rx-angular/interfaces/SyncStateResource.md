@@ -24,7 +24,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rx/
 
 上一次冲突判定；**不会**被后续成功清空，它是历史事实。
 
-***
+---
 
 ### lastError \{#lasterror\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rx/
 
 上一次回推失败；成功一轮后清空。
 
-***
+---
 
 ### lastRejections \{#lastrejections\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rx/
 
 最近一轮有被拒的推送产生的被拒列表；**不会**被后续成功清空，下一轮有被拒时整体替换。
 
-***
+---
 
 ### online \{#online\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rx/
 
 远端当前是否可达。
 
-***
+---
 
 ### pendingCount \{#pendingcount\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rx/
 
 两条推送路径合计仍未推到远端的变更数（changelog 待推 + QueryCache 出站）。
 
-***
+---
 
 ### syncing \{#syncing\}
 

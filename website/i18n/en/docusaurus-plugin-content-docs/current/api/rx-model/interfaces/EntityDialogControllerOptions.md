@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityDialogControllerOptions⟨TData⟩"
+sidebar_label: 'EntityDialogControllerOptions⟨TData⟩'
 ---
 
 # EntityDialogControllerOptions`<TData>`
@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-dialog/headless.ts:10](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-tdata"></a> `TData` | `unknown` |
+| Type Parameter                            | Default type |
+| ----------------------------------------- | ------------ |
+| <a id="type-parameter-tdata"></a> `TData` | `unknown`    |
 
 ## Properties
 
@@ -24,7 +24,7 @@ readonly data?: TData;
 
 Defined in: [rx-model/src/entity-dialog/headless.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-dialog/headless.ts#L11)
 
-***
+---
 
 ### open? \{#open\}
 

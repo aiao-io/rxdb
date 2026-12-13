@@ -18,7 +18,7 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:11](https://github
 
 分支对象
 
-***
+---
 
 ### fromChangeId \{#fromchangeid\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:15](https://github
 
 开始变更 ID
 
-***
+---
 
 ### toChangeId \{#tochangeid\}
 

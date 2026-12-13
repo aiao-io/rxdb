@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite/src/create\_sqlite\_client.ts:26](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 数据库名 |
+| Parameter | Type                                                                                  | Description                 |
+| --------- | ------------------------------------------------------------------------------------- | --------------------------- |
+| `dbName`  | `string`                                                                              | 数据库名                    |
 | `options` | [`SqliteOfficialOptions`](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器选项 |
 
 ## Returns

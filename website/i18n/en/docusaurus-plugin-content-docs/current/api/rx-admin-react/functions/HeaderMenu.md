@@ -10,10 +10,10 @@ Defined in: [rx-admin-react/src/layout/header.tsx:70](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | \{ `nodes`: readonly `Node`[]; \} | 菜单树。 |
-| `props.nodes` | readonly `Node`[] | - |
+| Parameter     | Type                              | Description |
+| ------------- | --------------------------------- | ----------- |
+| `props`       | \{ `nodes`: readonly `Node`[]; \} | 菜单树。    |
+| `props.nodes` | readonly `Node`[]                 | -           |
 
 ## Returns
 

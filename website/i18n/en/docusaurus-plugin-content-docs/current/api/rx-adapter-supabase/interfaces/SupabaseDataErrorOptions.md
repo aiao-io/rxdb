@@ -16,7 +16,7 @@ Defined in: [rx-adapter-supabase/src/errors.ts:70](https://github.com/aiao-io/rx
 
 数据库 / PostgREST 返回的错误码，例如 SQLSTATE `42501`、`RX001`，或 PostgREST 的 `PGRST202`
 
-***
+---
 
 ### details? \{#details\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:56](https://github.com/a
 
 防抖（ms），默认 300；0 → 直通
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:58](https://github.com/a
 
 初始查询；触发一次立即 loading
 
-***
+---
 
 ### isSearchableQuery? \{#issearchablequery\}
 
@@ -42,15 +42,15 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:52](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `query`   | `string` |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### performSearch \{#performsearch\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:50](https://github.com/a
 
 底层搜索执行
 
-***
+---
 
 ### querySource? \{#querysource\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:54](https://github.com/a
 
 外部查询词流；错误进入 [SearchHandle.error$](/api/rx-plugin-search/interfaces/SearchHandle.md#error)，完成后句柄仍可命令式使用。
 
-***
+---
 
 ### refreshAuditMs? \{#refreshauditms\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:73](https://github.com/a
 一次重查会展开成 `collections × fields` 条并发 `rawQuery`，批量导入产生几百个实体事件时
 就是数千条 SQL 灌进单线程的 sqlite-wasm worker。窗口内的多次变更合并成一次重查。
 
-***
+---
 
 ### subscribeDataChanges? \{#subscribedatachanges\}
 
@@ -108,8 +108,8 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:64](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type         |
+| ---------- | ------------ |
 | `onChange` | () => `void` |
 
 #### Returns

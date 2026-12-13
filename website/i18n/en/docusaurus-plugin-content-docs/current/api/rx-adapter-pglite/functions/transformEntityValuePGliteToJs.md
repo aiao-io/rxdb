@@ -11,10 +11,10 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:853](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `entity` | `Record`&lt;`string`, `unknown`&gt; | 实体对象 |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `entity`   | `Record`&lt;`string`, `unknown`&gt;                        | 实体对象    |
 
 ## Returns
 

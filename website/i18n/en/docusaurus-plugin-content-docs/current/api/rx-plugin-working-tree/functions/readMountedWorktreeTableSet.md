@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:123](https
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `database` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例 |
+| Parameter  | Type                              | Description |
+| ---------- | --------------------------------- | ----------- |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例      |
 
 ## Returns
 

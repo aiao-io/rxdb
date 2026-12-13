@@ -28,7 +28,7 @@ Defined in: [rx-taro/src/index.ts:24](https://github.com/aiao-io/rx/blob/3fcb13b
 
 编译器类型；本插件只接受 `'vite'`。
 
-***
+---
 
 ### vitePlugins? \{#viteplugins\}
 

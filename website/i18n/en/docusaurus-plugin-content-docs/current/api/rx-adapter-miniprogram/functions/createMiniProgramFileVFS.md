@@ -14,9 +14,9 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:611](https://github.c
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `module` | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md) |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `module`  | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)   |
 | `options` | [`MiniProgramFileVFSOptions`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md) |
 
 ## Returns

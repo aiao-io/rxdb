@@ -19,10 +19,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:206](https://githu
 #### Default
 
 ```ts
-1000
+1000;
 ```
 
-***
+---
 
 ### repositoryFilter? \{#repositoryfilter\}
 
@@ -38,9 +38,9 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:214](https://githu
 #### Examples
 
 ```ts
-['Todo', 'User']
+['Todo', 'User'];
 ```
 
 ```ts
-[{ namespace: 'public', entity: 'Todo' }]
+[{ namespace: 'public', entity: 'Todo' }];
 ```

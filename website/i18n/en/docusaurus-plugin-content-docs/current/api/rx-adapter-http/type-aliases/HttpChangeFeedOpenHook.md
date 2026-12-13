@@ -12,9 +12,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:391](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `report` | [`HttpChangeFeedOpenReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedOpenReport.md) |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `report`  | [`HttpChangeFeedOpenReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedOpenReport.md) |
 
 ## Returns
 
@@ -26,4 +26,4 @@ Defined in: [rx-adapter-http/src/http.interface.ts:391](https://github.com/aiao-
 诊断口失败绝不能带塌通道。它在这次接通的记账（退避判据的起点、D7 全量失效）之后才被调用，
 抛错时那些都已经做完。
 
- 随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
+随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。

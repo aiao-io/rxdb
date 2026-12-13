@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/models/operator.interface.ts:210](https:
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `type` | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md) | `undefined` | 字段类型 |
+| Parameter    | Type                                                                     | Default value       | Description                                            |
+| ------------ | ------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------ |
+| `type`       | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md)             | `undefined`         | 字段类型                                               |
 | `operators?` | [`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md)[] | `DEFAULT_OPERATORS` | 操作符定义列表（默认使用内置操作符 DEFAULT_OPERATORS） |
 
 ## Returns

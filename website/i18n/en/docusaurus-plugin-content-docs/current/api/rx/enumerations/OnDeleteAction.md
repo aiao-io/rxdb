@@ -17,7 +17,7 @@ https://www.sqlite.org/foreignkeys.html
 ### CASCADE \{#cascade\}
 
 ```ts
-CASCADE: "CASCADE";
+CASCADE: 'CASCADE';
 ```
 
 Defined in: [rx/src/entity/relation-types.interface.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L92)
@@ -32,12 +32,12 @@ Defined in: [rx/src/entity/relation-types.interface.ts:92](https://github.com/ai
 **警告：** 谨慎使用，可能导致大量数据被删除
 ```
 
-***
+---
 
 ### NO\_ACTION \{#no_action\}
 
 ```ts
-NO_ACTION: "NO ACTION";
+NO_ACTION: 'NO ACTION';
 ```
 
 Defined in: [rx/src/entity/relation-types.interface.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L77)
@@ -52,12 +52,12 @@ Defined in: [rx/src/entity/relation-types.interface.ts:77](https://github.com/ai
 
 ```
 
-***
+---
 
 ### RESTRICT \{#restrict\}
 
 ```ts
-RESTRICT: "RESTRICT";
+RESTRICT: 'RESTRICT';
 ```
 
 Defined in: [rx/src/entity/relation-types.interface.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L84)
@@ -66,12 +66,12 @@ Defined in: [rx/src/entity/relation-types.interface.ts:84](https://github.com/ai
 如果存在子表引用，则阻止删除父表记录
 行为与 NO_ACTION 类似，但检查时机更早
 
-***
+---
 
 ### SET\_DEFAULT \{#set_default\}
 
 ```ts
-SET_DEFAULT: "SET DEFAULT";
+SET_DEFAULT: 'SET DEFAULT';
 ```
 
 Defined in: [rx/src/entity/relation-types.interface.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L108)
@@ -86,12 +86,12 @@ Defined in: [rx/src/entity/relation-types.interface.ts:108](https://github.com/a
 **Requires:** 外键字段必须定义 DEFAULT 值
 ```
 
-***
+---
 
 ### SET\_NULL \{#set_null\}
 
 ```ts
-SET_NULL: "SET NULL";
+SET_NULL: 'SET NULL';
 ```
 
 Defined in: [rx/src/entity/relation-types.interface.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L100)

@@ -20,7 +20,7 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:92
 
 `Promise`&lt;[`ExplosionResult`](/api/rx-plugin-bom/interfaces/ExplosionResult.md)&gt;
 
-***
+---
 
 ### loadOccurrence() \{#loadoccurrence\}
 
@@ -34,15 +34,15 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:88
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -58,7 +58,7 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:84
 
 `void`
 
-***
+---
 
 ### saveOccurrence() \{#saveoccurrence\}
 
@@ -72,15 +72,15 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:90
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `patch` | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `patch`   | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### setInput() \{#setinput\}
 
@@ -95,15 +95,15 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:82
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### toggle() \{#toggle\}
 
@@ -117,9 +117,9 @@ Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:86
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | readonly `string`[] |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `path`    | readonly `string`[] |
 
 #### Returns
 

@@ -26,7 +26,7 @@ Defined in: [rx-vue/src/use-entity-change.ts:34](https://github.com/aiao-io/rx/b
 
 采样窗口毫秒数：窗口内只放行最后一次 patch，为持续输入提供稳定的刷新节流。
 
-***
+---
 
 ### debounceTime? \{#debouncetime\}
 

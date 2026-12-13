@@ -20,7 +20,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:97](https://gi
 
 预检能力名。
 
-***
+---
 
 ### defaultWasmPath? \{#defaultwasmpath\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:124](https://g
 
 抖音把相对路径按当前页面目录解析，只有以 `/` 开头的代码包根路径能在任意页面加载。
 
-***
+---
 
 ### displayName \{#displayname\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:91](https://gi
 
 报错前缀，如 `微信小程序`。
 
-***
+---
 
 ### fileLayout? \{#filelayout\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:117](https://g
 抖音覆盖写已有文件时旧文件在写成功前仍计入配额，整文件落盘让库上限只剩配额的一半左右，
 撞配额后热 journal 回滚也没有空间，库永久打不开；`chunked` 只重写改过的块并预留回滚余量。
 
-***
+---
 
 ### platform \{#platform\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:89](https://gi
 
 平台 id，必须在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。
 
-***
+---
 
 ### runtimeGlobal? \{#runtimeglobal\}
 
@@ -96,7 +96,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:109](https://g
 要由调用方在非严格代码里取到后注入。补丁装在这里，RxDB 与 wa-sqlite 才能经自由变量读到。
 不是当前 realm 的全局对象时直接拒绝，不回退到环境。
 
-***
+---
 
 ### shortName \{#shortname\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:93](https://gi
 
 文件 VFS 报错里的平台简称，如 `微信`。
 
-***
+---
 
 ### userDataPath \{#userdatapath\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:99](https://gi
 
 用户数据目录；平台不提供时为 `undefined`，由预检报缺失。
 
-***
+---
 
 ### wasmRuntimeName \{#wasmruntimename\}
 
@@ -137,7 +137,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:95](https://gi
 ### getFileSystemManager() \{#getfilesystemmanager\}
 
 ```ts
-getFileSystemManager(): 
+getFileSystemManager():
   | MiniProgramFileSystemManager
   | undefined;
 ```
@@ -148,15 +148,15 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:126](https://g
 
 #### Returns
 
-  \| [`MiniProgramFileSystemManager`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)
-  \| `undefined`
+\| [`MiniProgramFileSystemManager`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)
+\| `undefined`
 
-***
+---
 
 ### prepareRuntime()? \{#prepareruntime\}
 
 ```ts
-prepareRuntime?(runtimeGlobal): Promise<void>;
+prepareRuntime ? runtimeGlobal : Promise<void>;
 ```
 
 Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L142)
@@ -165,9 +165,9 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:142](https://g
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `runtimeGlobal` | *typeof* `globalThis` | 已解析的真实全局对象 |
+| Parameter       | Type                  | Description          |
+| --------------- | --------------------- | -------------------- |
+| `runtimeGlobal` | _typeof_ `globalThis` | 已解析的真实全局对象 |
 
 #### Returns
 
@@ -177,7 +177,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:142](https://g
 
 只许做保持语义的修补；做不到就 reject，引导随之失败，不许降级。
 
-***
+---
 
 ### requestRandomValues() \{#requestrandomvalues\}
 
@@ -194,9 +194,9 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:133](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `length` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `length`  | `number` |
 
 #### Returns
 

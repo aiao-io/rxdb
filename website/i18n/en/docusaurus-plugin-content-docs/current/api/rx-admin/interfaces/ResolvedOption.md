@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:18](https://github.com/aia
 
 显示文本。
 
-***
+---
 
 ### value \{#value\}
 

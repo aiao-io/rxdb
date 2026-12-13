@@ -20,7 +20,7 @@ Defined in: [rx/src/grants/grant-snapshot.ts:35](https://github.com/aiao-io/rx/b
 
 在该作用域上的权限名，如 `['read', 'edit']`
 
-***
+---
 
 ### scope \{#scope\}
 

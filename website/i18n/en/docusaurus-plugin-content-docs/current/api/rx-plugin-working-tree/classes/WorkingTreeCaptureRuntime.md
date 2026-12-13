@@ -27,8 +27,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:339](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                                             | Description                                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCaptureRuntimeOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureRuntimeOptions.md) | 全部依赖，见 [WorkingTreeCaptureRuntimeOptions](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureRuntimeOptions.md) |
 
 #### Returns
@@ -82,9 +82,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:356](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
+| Parameter | Type                                                                                     | Description                                                  |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
 
 #### Returns
 
@@ -101,14 +101,14 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:356](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`bindMountTarget`](/api/rx/interfaces/WorkingTreeCaptureHook.md#bindmounttarget)
 
-***
+---
 
 ### gateExternalNotify() \{#gateexternalnotify\}
 
 ```ts
 gateExternalNotify<T>(
-   entityName, 
-   namespace, 
+   entityName,
+   namespace,
    notify
 ): T;
 ```
@@ -119,17 +119,17 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:526](https:
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description                      |
+| --------------------------------- | -------------------------------- |
 | <a id="type-parameter-t"></a> `T` | 通知体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 被通知的实体名 |
-| `namespace` | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
-| `notify` | () => `T` | **还没被调用的**通知体 |
+| Parameter    | Type                    | Description                   |
+| ------------ | ----------------------- | ----------------------------- |
+| `entityName` | `string`                | 被通知的实体名                |
+| `namespace`  | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
+| `notify`     | () => `T`               | **还没被调用的**通知体        |
 
 #### Returns
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:526](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`gateExternalNotify`](/api/rx/interfaces/WorkingTreeCaptureHook.md#gateexternalnotify)
 
-***
+---
 
 ### gateRawWrite() \{#gaterawwrite\}
 
@@ -168,15 +168,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:514](https:
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                      | Description                          |
+| ----------------------------------- | ------------------------------------ |
 | <a id="type-parameter-t-1"></a> `T` | 语句执行体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 待判定的语句原文 |
+| Parameter | Type                              | Description            |
+| --------- | --------------------------------- | ---------------------- |
+| `sql`     | `string`                          | 待判定的语句原文       |
 | `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**执行体 |
 
 #### Returns
@@ -200,15 +200,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:514](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`gateRawWrite`](/api/rx/interfaces/WorkingTreeCaptureHook.md#gaterawwrite)
 
-***
+---
 
 ### interceptBulkWrite() \{#interceptbulkwrite\}
 
 ```ts
 interceptBulkWrite(
-   _host, 
-   next, 
-   entityName, 
+   _host,
+   next,
+   entityName,
    operation
 ): Observable<void>;
 ```
@@ -219,12 +219,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:462](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `_host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | () => `Observable`&lt;`void`&gt; |
-| `entityName` | `string` |
-| `operation` | [`InterceptedBulkWrite`](/api/rx/type-aliases/InterceptedBulkWrite.md) |
+| Parameter    | Type                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `_host`      | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)   |
+| `next`       | () => `Observable`&lt;`void`&gt;                                       |
+| `entityName` | `string`                                                               |
+| `operation`  | [`InterceptedBulkWrite`](/api/rx/type-aliases/InterceptedBulkWrite.md) |
 
 #### Returns
 
@@ -242,16 +242,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:462](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`interceptBulkWrite`](/api/rx/interfaces/WorkingTreeCaptureHook.md#interceptbulkwrite)
 
-***
+---
 
 ### interceptMergeChanges() \{#interceptmergechanges\}
 
 ```ts
 interceptMergeChanges(
-   host, 
-   next, 
-   actions, 
-   localChanges?, 
+   host,
+   next,
+   actions,
+   localChanges?,
    disableTriggers?
 ): Promise<number | void>;
 ```
@@ -262,13 +262,13 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:410](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md) |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) |
-| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean` |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
+| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)        |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 #### Returns
 
@@ -288,14 +288,14 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:410](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`interceptMergeChanges`](/api/rx/interfaces/WorkingTreeCaptureHook.md#interceptmergechanges)
 
-***
+---
 
 ### interceptSwitchBranch() \{#interceptswitchbranch\}
 
 ```ts
 interceptSwitchBranch(
-   host, 
-   next, 
+   host,
+   next,
    options
 ): Promise<void>;
 ```
@@ -306,11 +306,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:438](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | (`options`) => `Promise`&lt;`void`&gt; |
-| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `host`    | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`    | (`options`) => `Promise`&lt;`void`&gt;                               |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)   |
 
 #### Returns
 
@@ -326,15 +326,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:438](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`interceptSwitchBranch`](/api/rx/interfaces/WorkingTreeCaptureHook.md#interceptswitchbranch)
 
-***
+---
 
 ### interceptTransaction() \{#intercepttransaction\}
 
 ```ts
 interceptTransaction(
-   _host, 
-   next, 
-   fun, 
+   _host,
+   next,
+   fun,
    transactionLog?
 ): Promise<unknown>;
 ```
@@ -345,12 +345,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:373](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `_host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt; |
-| `fun` | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean` |
+| Parameter         | Type                                                                 |
+| ----------------- | -------------------------------------------------------------------- |
+| `_host`           | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;             |
+| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md)           |
+| `transactionLog?` | `boolean`                                                            |
 
 #### Returns
 
@@ -371,7 +371,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:373](https:
 
 [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`interceptTransaction`](/api/rx/interfaces/WorkingTreeCaptureHook.md#intercepttransaction)
 
-***
+---
 
 ### targetClassOf() \{#targetclassof\}
 
@@ -385,9 +385,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:502](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 实体名（不含命名空间） |
+| Parameter    | Type     | Description                        |
+| ------------ | -------- | ---------------------------------- |
+| `entityName` | `string` | 实体名（不含命名空间）             |
 | `namespace?` | `string` | 已知时按身份精确判；省略时按裸名判 |
 
 #### Returns

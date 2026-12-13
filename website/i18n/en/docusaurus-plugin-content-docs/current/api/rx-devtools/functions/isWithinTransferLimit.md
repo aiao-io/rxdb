@@ -10,10 +10,10 @@ Defined in: [rx-devtools/src/provider/limits.ts:55](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `totalBytes` | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。 |
-| `negotiatedLimit` | `number` | [resolveNegotiatedTransferLimit](/api/rx-devtools/functions/resolveNegotiatedTransferLimit.md) 的结果。 |
+| Parameter         | Type      | Description                                                                                             |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| `totalBytes`      | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。                                                                  |
+| `negotiatedLimit` | `number`  | [resolveNegotiatedTransferLimit](/api/rx-devtools/functions/resolveNegotiatedTransferLimit.md) 的结果。 |
 
 ## Returns
 

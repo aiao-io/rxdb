@@ -10,10 +10,10 @@ Defined in: [code-editor/src/language-resolution.ts:71](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
-| `languages` | readonly [`CodeEditorLanguageDescription`](/api/code-editor/interfaces/CodeEditorLanguageDescription.md)[] | 候选语言列表；空列表表示不高亮 |
+| Parameter   | Type                                                                                                       | Description                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `name`      | `string`                                                                                                   | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
+| `languages` | readonly [`CodeEditorLanguageDescription`](/api/code-editor/interfaces/CodeEditorLanguageDescription.md)[] | 候选语言列表；空列表表示不高亮                |
 
 ## Returns
 
@@ -30,7 +30,7 @@ Defined in: [code-editor/src/language-resolution.ts:71](https://github.com/aiao-
 ## Example
 
 ```ts
-resolveCodeEditorLanguage('ts', SUPPORT_LANGUAGES);   // `{ kind: 'found', description: … }`
+resolveCodeEditorLanguage('ts', SUPPORT_LANGUAGES); // `{ kind: 'found', description: … }`
 resolveCodeEditorLanguage('plaintext', SUPPORT_LANGUAGES); // `{ kind: 'none' }`
 resolveCodeEditorLanguage('nope', SUPPORT_LANGUAGES); // `{ kind: 'not-found', name: 'nope' }`
 ```

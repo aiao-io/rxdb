@@ -55,9 +55,9 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -113,7 +113,7 @@ async install(scope: LifecycleScope) {
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
-***
+---
 
 ### lifecycle \{#lifecycle\}
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -168,7 +168,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
-***
+---
 
 ### system \{#system\}
 
@@ -207,9 +207,9 @@ Defined in: [rx-plugin-sync/src/plugin.ts:78](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

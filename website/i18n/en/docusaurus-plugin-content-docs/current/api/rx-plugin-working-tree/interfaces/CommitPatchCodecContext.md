@@ -30,7 +30,7 @@ at-rest 形态判定器；**缺省不等于放行**。
 只有「这一批 patch 里压根没有加密列的值要判」时才可以不给。一旦有值要判而它缺席，
 [assertCommitUnitsEncryptedAtRest](/api/rx-plugin-working-tree/functions/assertCommitUnitsEncryptedAtRest.md) 抛 [CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)。
 
-***
+---
 
 ### resolveEntityMetadata? \{#resolveentitymetadata\}
 
@@ -46,12 +46,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 
 [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md).[`resolveEntityMetadata`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md#resolveentitymetadata)
 
-***
+---
 
 ### resolveTargetMetadata \{#resolvetargetmetadata\}
 
 ```ts
-readonly resolveTargetMetadata: (entity, namespace) => 
+readonly resolveTargetMetadata: (entity, namespace) =>
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -62,15 +62,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `entity`    | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`
 
 #### Inherited from
 

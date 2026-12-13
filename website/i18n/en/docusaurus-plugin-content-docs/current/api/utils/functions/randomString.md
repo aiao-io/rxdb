@@ -10,10 +10,10 @@ Defined in: [utils/src/random/randomString.ts:27](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `size?` | `number` | `16` | 结果长度 |
-| `alphabet?` | `string` | `URL_ALL` | 可选字符集 |
+| Parameter   | Type     | Default value | Description |
+| ----------- | -------- | ------------- | ----------- |
+| `size?`     | `number` | `16`          | 结果长度    |
+| `alphabet?` | `string` | `URL_ALL`     | 可选字符集  |
 
 ## Returns
 

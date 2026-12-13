@@ -16,7 +16,7 @@ Defined in: [rx/src/repository/diff-metadata.ts:37](https://github.com/aiao-io/r
 
 两者都存在且本地是最新——跳过拉取
 
-***
+---
 
 ### missingIds \{#missingids\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/repository/diff-metadata.ts:33](https://github.com/aiao-io/r
 
 存在于远程但本地不存在——需要拉取
 
-***
+---
 
 ### orphanIds \{#orphanids\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/repository/diff-metadata.ts:39](https://github.com/aiao-io/r
 
 存在于本地但不在远程结果集中——可能已被删除或不在过滤范围内
 
-***
+---
 
 ### staleIds \{#staleids\}
 

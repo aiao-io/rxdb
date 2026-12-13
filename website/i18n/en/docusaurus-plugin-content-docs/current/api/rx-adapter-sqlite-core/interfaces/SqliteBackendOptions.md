@@ -16,7 +16,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:45](https://
 
 SQLite 页缓存大小（KB，默认 51200）
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -30,15 +30,15 @@ WASM 文件路径解析器
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### opfs? \{#opfs\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https://
 
 启用 OPFS 持久化（仅 Worker）
 
-***
+---
 
 ### vfs? \{#vfs\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https://
 
 虚拟文件系统名
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 

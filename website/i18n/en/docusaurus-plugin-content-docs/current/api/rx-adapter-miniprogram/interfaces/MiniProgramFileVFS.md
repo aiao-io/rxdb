@@ -14,7 +14,7 @@ readonly lastError: Error | null;
 
 Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L126)
 
-***
+---
 
 ### reserveHeld \{#reserveheld\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:133](https://github.c
 新建主 journal 前占 2×`chunkBytes`，撞配额时让出给回滚。占不到（配额已满）不阻止打开，
 但这时撞配额后的回滚可能没空间，调用方据此决定要不要先腾空间。
 
-***
+---
 
 ### root \{#root\}
 
@@ -39,7 +39,7 @@ readonly root: string;
 
 Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L125)
 
-***
+---
 
 ### vfs \{#vfs\}
 

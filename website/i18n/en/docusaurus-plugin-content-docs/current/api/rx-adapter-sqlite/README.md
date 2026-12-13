@@ -47,45 +47,45 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [RxDBAdapterSqlite](/api/rx-adapter-sqlite/classes/RxDBAdapterSqlite.md) | 基于官方 `@sqlite.org/sqlite-wasm` 的 RxDB 本地存储适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类 |
-| [SqliteClient](/api/rx-adapter-sqlite/classes/SqliteClient.md) | 官方 sqlite-wasm 的 oo1 客户端。 |
-| [SqliteRepository](/api/rx-adapter-sqlite/classes/SqliteRepository.md) | 操作实体仓库 |
+| Class                                                                              | Description                                                 |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [RxDBAdapterSqlite](/api/rx-adapter-sqlite/classes/RxDBAdapterSqlite.md)           | 基于官方 `@sqlite.org/sqlite-wasm` 的 RxDB 本地存储适配器。 |
+| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                                    |
+| [SqliteClient](/api/rx-adapter-sqlite/classes/SqliteClient.md)                     | 官方 sqlite-wasm 的 oo1 客户端。                            |
+| [SqliteRepository](/api/rx-adapter-sqlite/classes/SqliteRepository.md)             | 操作实体仓库                                                |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [GenerateSqlResult](/api/rx-adapter-sqlite/interfaces/GenerateSqlResult.md) | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。 |
-| [SqliteOfficialOptions](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器的完整选项。 |
+| Interface                                                                           | Description                                     |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [GenerateSqlResult](/api/rx-adapter-sqlite/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
+| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
+| [SqliteOfficialOptions](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器的完整选项。             |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [SqliteLoadOptions](/api/rx-adapter-sqlite/type-aliases/SqliteLoadOptions.md) | `sqliteLoad` 接受的运行时选项，不包含 worker 与 repository 配置。 |
-| [SqliteOfficialRepositoryConstructor](/api/rx-adapter-sqlite/type-aliases/SqliteOfficialRepositoryConstructor.md) | 自定义 Repository 类的构造器签名。 |
+| Type Alias                                                                                                        | Description                                                       |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [SqliteLoadOptions](/api/rx-adapter-sqlite/type-aliases/SqliteLoadOptions.md)                                     | `sqliteLoad` 接受的运行时选项，不包含 worker 与 repository 配置。 |
+| [SqliteOfficialRepositoryConstructor](/api/rx-adapter-sqlite/type-aliases/SqliteOfficialRepositoryConstructor.md) | 自定义 Repository 类的构造器签名。                                |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [BATCH\_TIMEOUT](/api/rx-adapter-sqlite/variables/BATCH_TIMEOUT.md) | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
-| [buildRuleGroup](/api/rx-adapter-sqlite/variables/buildRuleGroup.md) | 生成 ruleGroup sql 查询条件 |
-| [ROWID](/api/rx-adapter-sqlite/variables/ROWID.md) | sqlite 行 id 列名 |
-| [sqliteGetTableName](/api/rx-adapter-sqlite/variables/sqliteGetTableName.md) | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
-| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。 |
+| Variable                                                                                         | Description                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BATCH\_TIMEOUT](/api/rx-adapter-sqlite/variables/BATCH_TIMEOUT.md)                              | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
+| [buildRuleGroup](/api/rx-adapter-sqlite/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件                                                                                                                                                                                                                           |
+| [ROWID](/api/rx-adapter-sqlite/variables/ROWID.md)                                               | sqlite 行 id 列名                                                                                                                                                                                                                                     |
+| [sqliteGetTableName](/api/rx-adapter-sqlite/variables/sqliteGetTableName.md)                     | 拼主表集的物理名：`<命名空间>$<逻辑名>`。                                                                                                                                                                                                             |
+| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。                                                                                                                                                                                                                          |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [createSqliteClient](/api/rx-adapter-sqlite/functions/createSqliteClient.md) | 创建并初始化官方 sqlite-wasm 客户端。 |
+| Function                                                                         | Description                                                     |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [createSqliteClient](/api/rx-adapter-sqlite/functions/createSqliteClient.md)     | 创建并初始化官方 sqlite-wasm 客户端。                           |
 | [resetSqliteLoadCache](/api/rx-adapter-sqlite/functions/resetSqliteLoadCache.md) | 清除官方 sqlite-wasm 模块缓存；仅供需要隔离模块状态的测试调用。 |
-| [sqliteLoad](/api/rx-adapter-sqlite/functions/sqliteLoad.md) | 加载并缓存官方 sqlite-wasm 的 oo1 模块。 |
+| [sqliteLoad](/api/rx-adapter-sqlite/functions/sqliteLoad.md)                     | 加载并缓存官方 sqlite-wasm 的 oo1 模块。                        |
 
 ## References
 
@@ -93,37 +93,37 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 
 Renames and re-exports [resetSqliteLoadCache](/api/rx-adapter-sqlite/functions/resetSqliteLoadCache.md)
 
-***
+---
 
 ### RxDBAdapterSqliteOfficial \{#rxdbadaptersqliteofficial\}
 
 Renames and re-exports [RxDBAdapterSqlite](/api/rx-adapter-sqlite/classes/RxDBAdapterSqlite.md)
 
-***
+---
 
 ### SqliteOfficialClient \{#sqliteofficialclient\}
 
 Renames and re-exports [SqliteClient](/api/rx-adapter-sqlite/classes/SqliteClient.md)
 
-***
+---
 
 ### sqliteOfficialLoad \{#sqliteofficialload\}
 
 Renames and re-exports [sqliteLoad](/api/rx-adapter-sqlite/functions/sqliteLoad.md)
 
-***
+---
 
 ### SqliteOfficialLoadOptions \{#sqliteofficialloadoptions\}
 
 Renames and re-exports [SqliteLoadOptions](/api/rx-adapter-sqlite/type-aliases/SqliteLoadOptions.md)
 
-***
+---
 
 ### SqliteOptions \{#sqliteoptions\}
 
 Renames and re-exports [SqliteOfficialOptions](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md)
 
-***
+---
 
 ### SqliteRepositoryConstructor \{#sqliterepositoryconstructor\}
 

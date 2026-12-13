@@ -14,7 +14,7 @@ readonly createRecordingDb: ReplayRecordingDbFactory;
 
 Defined in: [rx-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L55)
 
-***
+---
 
 ### flush \{#flush\}
 
@@ -36,7 +36,7 @@ readonly intervalMs: number;
 readonly maxEvents: number;
 ```
 
-***
+---
 
 ### limits \{#limits\}
 
@@ -58,7 +58,7 @@ readonly sessionBytes: number;
 readonly storeBytes: number;
 ```
 
-***
+---
 
 ### record \{#record\}
 

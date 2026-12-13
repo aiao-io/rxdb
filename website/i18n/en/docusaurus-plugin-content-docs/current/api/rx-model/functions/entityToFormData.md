@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-form/form-data.ts:17](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `Record`&lt;`string`, `unknown`&gt; | 源实体对象 |
-| `fields` | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `entity`  | `Record`&lt;`string`, `unknown`&gt;                                | 源实体对象   |
+| `fields`  | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 

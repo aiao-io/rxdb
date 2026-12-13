@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:198](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `filter` | [`BoardFilter`](/api/rx-plugin-board/interfaces/BoardFilter.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `filter`  | [`BoardFilter`](/api/rx-plugin-board/interfaces/BoardFilter.md) |
 
 ## Returns
 

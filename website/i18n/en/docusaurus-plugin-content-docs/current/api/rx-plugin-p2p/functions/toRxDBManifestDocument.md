@@ -13,9 +13,9 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:93](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 ## Returns
 

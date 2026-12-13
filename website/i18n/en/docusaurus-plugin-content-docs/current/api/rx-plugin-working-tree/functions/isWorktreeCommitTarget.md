@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-target.ts:26](https://
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) | 检出位的 HEAD |
+| Parameter | Type                                                                           | Description   |
+| --------- | ------------------------------------------------------------------------------ | ------------- |
+| `target`  | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) | 检出位的 HEAD |
 
 ## Returns
 

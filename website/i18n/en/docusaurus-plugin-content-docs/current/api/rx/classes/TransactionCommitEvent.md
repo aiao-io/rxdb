@@ -16,8 +16,8 @@ Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type     | Description                                                                                         |
+| ---------------- | -------- | --------------------------------------------------------------------------------------------------- |
 | `transactionId?` | `string` | 要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致 |
 
 #### Returns
@@ -36,12 +36,12 @@ Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rx/blob/3fcb13b
 
 要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "TRANSACTION_COMMIT" = TRANSACTION_COMMIT;
+type: 'TRANSACTION_COMMIT' = TRANSACTION_COMMIT;
 ```
 
 Defined in: [rx/src/rx-events.ts:401](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L401)

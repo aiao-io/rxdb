@@ -14,7 +14,7 @@ amount: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L98)
 
-***
+---
 
 ### childItemId \{#childitemid\}
 
@@ -24,7 +24,7 @@ childItemId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L93)
 
-***
+---
 
 ### demand \{#demand\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:95](https://github.com/aiao-io/r
 
 本层需求（换算到子头 base_uom 或外购 price_uom 后）。
 
-***
+---
 
 ### demandUom \{#demanduom\}
 
@@ -46,7 +46,7 @@ demandUom: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L96)
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -56,7 +56,7 @@ occurrenceId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L92)
 
-***
+---
 
 ### unitCost \{#unitcost\}
 

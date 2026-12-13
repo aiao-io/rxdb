@@ -12,17 +12,17 @@ Defined in: [utils/src/object/pick.ts:25](https://github.com/aiao-io/rx/blob/3fc
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` | 输入对象的类型 |
-| <a id="type-parameter-keys"></a> `Keys` *extends* `string` \| `number` \| `symbol` | 要选取的属性键集合类型 |
+| Type Parameter                                                                     | Description            |
+| ---------------------------------------------------------------------------------- | ---------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object`                               | 输入对象的类型         |
+| <a id="type-parameter-keys"></a> `Keys` _extends_ `string` \| `number` \| `symbol` | 要选取的属性键集合类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `obj` | `T` | 源对象，如果为null/undefined则返回空对象 |
-| `keys` | `Keys`[] | 要选取的属性键数组 |
+| Parameter | Type     | Description                              |
+| --------- | -------- | ---------------------------------------- |
+| `obj`     | `T`      | 源对象，如果为null/undefined则返回空对象 |
+| `keys`    | `Keys`[] | 要选取的属性键数组                       |
 
 ## Returns
 

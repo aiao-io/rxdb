@@ -47,7 +47,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:106](https://github.com/aia
 运行期换实例不必调用它：旧实例上的监听在换绑时就已摘掉，见
 [DevToolsRxdbDatabaseProviderPorts.getRxDB](/api/rx-devtools/interfaces/DevToolsRxdbDatabaseProviderPorts.md#getrxdb)。
 
-***
+---
 
 ### invoke() \{#invoke\}
 
@@ -61,10 +61,10 @@ Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operation` | `string` | 已授权的操作名。 |
-| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

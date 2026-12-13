@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderConfig⟨T⟩"
+sidebar_label: 'QueryBuilderConfig⟨T⟩'
 ---
 
 # QueryBuilderConfig`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:6](https://gi
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -26,7 +26,7 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:25](https://g
 
 自定义操作符
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:15](https://g
 
 初始查询
 
-***
+---
 
 ### maxNestingLevel? \{#maxnestinglevel\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:20](https://g
 
 最大嵌套层级（默认 5）
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:30](https://g
 
 是否只读模式
 
-***
+---
 
 ### schema? \{#schema\}
 

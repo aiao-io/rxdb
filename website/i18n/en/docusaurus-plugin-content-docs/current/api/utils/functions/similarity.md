@@ -10,10 +10,10 @@ Defined in: [utils/src/string/similarity.ts:3](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `a` | `string` |
-| `b` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `a`       | `string` |
+| `b`       | `string` |
 
 ## Returns
 

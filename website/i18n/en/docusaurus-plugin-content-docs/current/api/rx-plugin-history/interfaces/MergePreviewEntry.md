@@ -9,7 +9,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:100](https://github.com/aia
 ### conflict \{#conflict\}
 
 ```ts
-readonly conflict: 
+readonly conflict:
   | MergePreviewConflict
   | null;
 ```
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:122](https://github.com/aia
 
 撞上目标分叉以来的改动时的标注；没撞上为 `null`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:105](https://github.com/aia
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:108](https://github.com/aia
 
 实体主键
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:119](https://github.com/aia
 
 目标分支现在的值：UPDATE 为补丁涉及的字段，DELETE 与 INSERT 为整行；目标里没有这个实体时为 `null`
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:102](https://github.com/aia
 
 实体命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:111](https://github.com/aia
 
 合并会落的操作
 
-***
+---
 
 ### patch \{#patch\}
 

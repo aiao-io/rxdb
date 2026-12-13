@@ -10,14 +10,14 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:131
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

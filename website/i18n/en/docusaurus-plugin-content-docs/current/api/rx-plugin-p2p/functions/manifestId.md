@@ -10,10 +10,10 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:51](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type     |
+| ------------- | -------- |
 | `contentHash` | `string` |
-| `holderId` | `string` |
+| `holderId`    | `string` |
 
 ## Returns
 

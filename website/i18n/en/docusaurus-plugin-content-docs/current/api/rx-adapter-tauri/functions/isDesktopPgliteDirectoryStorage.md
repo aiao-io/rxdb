@@ -10,9 +10,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:62
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 任意值，通常来自未校验的配置或 IPC 入参 |
+| Parameter | Type      | Description                             |
+| --------- | --------- | --------------------------------------- |
+| `value`   | `unknown` | 任意值，通常来自未校验的配置或 IPC 入参 |
 
 ## Returns
 

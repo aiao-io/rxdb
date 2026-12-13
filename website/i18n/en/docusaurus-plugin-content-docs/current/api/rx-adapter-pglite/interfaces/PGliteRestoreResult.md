@@ -24,7 +24,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`bytes`](/api/rx/interfaces/RxDBRestoreResult.md#bytes)
 
-***
+---
 
 ### database? \{#database\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:82](https:/
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -53,7 +53,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:92
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`entries`](/api/rx/interfaces/RxDBRestoreResult.md#entries)
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -67,7 +67,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:113
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`manifest`](/api/rx/interfaces/RxDBRestoreResult.md#manifest)
 
-***
+---
 
 ### scope \{#scope\}
 
@@ -81,7 +81,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`scope`](/api/rx/interfaces/RxDBRestoreResult.md#scope)
 
-***
+---
 
 ### sha256 \{#sha256\}
 

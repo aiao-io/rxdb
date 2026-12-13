@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderControllerOptions⟨T⟩"
+sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
 ---
 
 # QueryBuilderControllerOptions`<T>`
@@ -14,8 +14,8 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:35](https://github.
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -34,7 +34,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:49](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`config`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#config)
 
-***
+---
 
 ### fields? \{#fields\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:44](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`fields`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#fields)
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:30](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`i18n`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#i18n)
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -82,7 +82,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:39](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`initialQuery`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#initialquery)
 
-***
+---
 
 ### initialState? \{#initialstate\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:34](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`initialState`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#initialstate)
 
-***
+---
 
 ### operatorRegistry? \{#operatorregistry\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:54](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`operatorRegistry`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#operatorregistry)
 
-***
+---
 
 ### queryConverter? \{#queryconverter\}
 
@@ -130,7 +130,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:64](ht
 
 [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md).[`queryConverter`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md#queryconverter)
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -140,7 +140,7 @@ readonly readonly?: boolean;
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L36)
 
-***
+---
 
 ### validationService? \{#validationservice\}
 

@@ -20,7 +20,7 @@ Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:4
 
 readonly `string`[]
 
-***
+---
 
 ### onReorder \{#onreorder\}
 
@@ -34,9 +34,9 @@ Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:6
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | `string`[] |
+| Parameter | Type       |
+| --------- | ---------- |
+| `fields`  | `string`[] |
 
 #### Returns
 

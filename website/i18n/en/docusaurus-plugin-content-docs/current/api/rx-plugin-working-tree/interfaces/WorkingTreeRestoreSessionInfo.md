@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:447](htt
 
 会话所属分支
 
-***
+---
 
 ### id \{#id\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:445](htt
 
 会话行主键
 
-***
+---
 
 ### status \{#status\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:451](htt
 
 会话状态
 
-***
+---
 
 ### targetCommitId \{#targetcommitid\}
 

@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-list/list-view.ts:97](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
 | `records` | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] |
-| `state` | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md) |
+| `state`   | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md)           |
 
 ## Returns
 

@@ -19,9 +19,9 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `identifier` | `string` | 标识符 |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `identifier` | `string` | 标识符      |
 
 #### Returns
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-i
 
 转义后的标识符
 
-***
+---
 
 ### getConcatOperator() \{#getconcatoperator\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-i
 
 字符串连接操作符
 
-***
+---
 
 ### getJsonExtractOperator() \{#getjsonextractoperator\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-i
 
 JSON 提取操作符
 
-***
+---
 
 ### getParameterPlaceholder() \{#getparameterplaceholder\}
 
@@ -79,9 +79,9 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `index` | `number` | 参数索引（从 1 开始） |
+| Parameter | Type     | Description           |
+| --------- | -------- | --------------------- |
+| `index`   | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
@@ -89,7 +89,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-i
 
 占位符字符串
 
-***
+---
 
 ### getReturningClause() \{#getreturningclause\}
 

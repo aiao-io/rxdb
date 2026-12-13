@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:345](https://g
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `operator` | `string` |
 
 ## Returns

@@ -10,16 +10,16 @@ Defined in: [utils/src/async/nextMicroTask.ts:11](https://github.com/aiao-io/rx/
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `void` | 回调函数中 this 的类型 |
-| <a id="type-parameter-r"></a> `R` | `void` | 回调函数的返回值类型 |
+| Type Parameter                    | Default type | Description            |
+| --------------------------------- | ------------ | ---------------------- |
+| <a id="type-parameter-t"></a> `T` | `void`       | 回调函数中 this 的类型 |
+| <a id="type-parameter-r"></a> `R` | `void`       | 回调函数的返回值类型   |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn?` | (`this`) => `R` | 要推迟执行的函数，可选 |
+| Parameter | Type            | Description            |
+| --------- | --------------- | ---------------------- |
+| `fn?`     | (`this`) => `R` | 要推迟执行的函数，可选 |
 
 ## Returns
 

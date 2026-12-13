@@ -1,12 +1,7 @@
 # create_tables_sql()
 
 ```ts
-function create_tables_sql<T>(
-   adapter, 
-   tableSet, 
-   EntityTypes, 
-   entities?
-): Promise<string>;
+function create_tables_sql<T>(adapter, tableSet, EntityTypes, entities?): Promise<string>;
 ```
 
 Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L200)
@@ -21,18 +16,18 @@ Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:200](https://git
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | - |
-| `EntityTypes` | `T`[] | 实体类型数组 |
-| `entities?` | `InstanceType`&lt;`T`&gt;[] | 可选的初始数据实体数组 |
+| Parameter     | Type                                                                       | Description            |
+| ------------- | -------------------------------------------------------------------------- | ---------------------- |
+| `adapter`     | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                      |
+| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
+| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
 
 ## Returns
 

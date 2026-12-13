@@ -21,7 +21,7 @@ columns: string[];
 
 Defined in: [rx/src/rx-adapter.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L263)
 
-***
+---
 
 ### rows \{#rows\}
 
@@ -31,7 +31,7 @@ rows: unknown[][];
 
 Defined in: [rx/src/rx-adapter.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L262)
 
-***
+---
 
 ### rowsAffected \{#rowsaffected\}
 

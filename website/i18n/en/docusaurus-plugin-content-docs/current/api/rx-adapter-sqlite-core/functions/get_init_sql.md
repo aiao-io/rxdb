@@ -13,10 +13,10 @@ OPFS 持久化场景启用 WAL + NORMAL synchronous（兼顾耐久性与性能�
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cacheSize` | `number` | SQLite page cache 大小（KB） |
-| `useOpfs` | `boolean` | 是否使用 OPFS 后端 |
+| Parameter   | Type      | Description                  |
+| ----------- | --------- | ---------------------------- |
+| `cacheSize` | `number`  | SQLite page cache 大小（KB） |
+| `useOpfs`   | `boolean` | 是否使用 OPFS 后端           |
 
 ## Returns
 

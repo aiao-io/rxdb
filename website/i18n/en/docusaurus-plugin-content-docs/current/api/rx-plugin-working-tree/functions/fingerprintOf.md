@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:120](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operation` | [`WorkingTreeEntryOperation`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEntryOperation.md) | 折叠后的操作 |
-| `patch` | `Record`&lt;`string`, `unknown`&gt; \| `null` | 折叠后的正向补丁 |
+| Parameter   | Type                                                                                                 | Description      |
+| ----------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
+| `operation` | [`WorkingTreeEntryOperation`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEntryOperation.md) | 折叠后的操作     |
+| `patch`     | `Record`&lt;`string`, `unknown`&gt; \| `null`                                                        | 折叠后的正向补丁 |
 
 ## Returns
 

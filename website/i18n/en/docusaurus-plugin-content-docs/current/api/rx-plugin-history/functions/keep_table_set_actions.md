@@ -1,11 +1,7 @@
 # keep_table_set_actions()
 
 ```ts
-function keep_table_set_actions(
-   rxdb, 
-   actions, 
-   tableSet
-): SwitchVersionActions;
+function keep_table_set_actions(rxdb, actions, tableSet): SwitchVersionActions;
 ```
 
 Defined in: [rx-plugin-history/src/table-set-scope.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/table-set-scope.ts#L52)
@@ -16,11 +12,11 @@ Defined in: [rx-plugin-history/src/table-set-scope.ts:52](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 实例 |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 切分支或播种的增量 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 要落进去的那套表 |
+| Parameter  | Type                                                                 | Description        |
+| ---------- | -------------------------------------------------------------------- | ------------------ |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                    | 实例               |
+| `actions`  | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 切分支或播种的增量 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)            | 要落进去的那套表   |
 
 ## Returns
 

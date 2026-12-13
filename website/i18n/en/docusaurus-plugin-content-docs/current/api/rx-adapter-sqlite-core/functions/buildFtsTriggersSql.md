@@ -1,11 +1,7 @@
 # buildFtsTriggersSql()
 
 ```ts
-function buildFtsTriggersSql(
-   table, 
-   fields, 
-   options?
-): string;
+function buildFtsTriggersSql(table, fields, options?): string;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts#L69)
@@ -21,11 +17,11 @@ UPDATE trigger 带 `WHEN OLD.<f> IS NOT NEW.<f> OR ...` 守卫：仅 searchable 
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `string` | 业务表名 |
-| `fields` | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[] | 与 [buildCreateFtsTableSql](/api/rx-adapter-sqlite-core/functions/buildCreateFtsTableSql.md) 完全一致的字段集合 |
-| `options?` | [`FtsTriggerOptions`](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md) | 可选的写入变换，见 [FtsTriggerOptions](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md) |
+| Parameter  | Type                                                                               | Description                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                                           | 业务表名                                                                                                        |
+| `fields`   | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[]        | 与 [buildCreateFtsTableSql](/api/rx-adapter-sqlite-core/functions/buildCreateFtsTableSql.md) 完全一致的字段集合 |
+| `options?` | [`FtsTriggerOptions`](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md) | 可选的写入变换，见 [FtsTriggerOptions](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md)             |
 
 ## Returns
 

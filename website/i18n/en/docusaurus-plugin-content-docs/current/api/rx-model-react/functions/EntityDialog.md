@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:41](https://gith
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                       |
+| ------------------- | -------------------------------------------------------------------------- |
 | `__namedParameters` | [`EntityDialogProps`](/api/rx-model-react/interfaces/EntityDialogProps.md) |
 
 ## Returns

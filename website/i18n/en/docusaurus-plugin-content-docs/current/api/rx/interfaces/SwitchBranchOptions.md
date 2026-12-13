@@ -28,7 +28,7 @@ Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rx/blob/3fcb13
 必填但可以为空动作集。与分支切换同事务是有意的：动作改的是变更日志的可见性，
 而分支切换改的是触发器指向，两者分属两个事务时中间的写会被错标。
 
-***
+---
 
 ### branchId? \{#branchid\}
 
@@ -47,12 +47,12 @@ Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rx/blob/3fcb13
 它们从不想改分支；若由调用方先查当前分支再传进来，两次 await 之间发生的真实切换会让这条
 迟到的调用把 `activated` 与全部变更日志触发器倒回旧分支，之后的写入全被错标。
 
-***
+---
 
 ### prepare \{#prepare\}
 
 ```ts
-prepare: (context) => Promise<void>;
+prepare: context => Promise<void>;
 ```
 
 Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L228)
@@ -61,8 +61,8 @@ Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
 | `context` | [`SwitchBranchPrepareContext`](/api/rx/interfaces/SwitchBranchPrepareContext.md) |
 
 #### Returns

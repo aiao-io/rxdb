@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:55
 
 字段名
 
-***
+---
 
 ### previousValue \{#previousvalue\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:61
 
 变更前的值
 
-***
+---
 
 ### type \{#type\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:57
 
 字段类型
 
-***
+---
 
 ### value \{#value\}
 

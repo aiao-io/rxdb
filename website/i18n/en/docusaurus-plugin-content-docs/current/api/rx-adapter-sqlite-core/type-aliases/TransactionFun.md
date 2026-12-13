@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:401](https://gi
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------- |
 | `executor` | [`SqliteTransactionExecutor`](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md) |
 
 ## Returns

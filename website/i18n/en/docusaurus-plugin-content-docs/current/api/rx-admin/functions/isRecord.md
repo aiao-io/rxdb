@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/preferences/merge.ts:32](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 任意值。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 任意值。    |
 
 ## Returns
 

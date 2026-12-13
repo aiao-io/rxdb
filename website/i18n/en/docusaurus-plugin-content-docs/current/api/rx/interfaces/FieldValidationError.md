@@ -21,7 +21,7 @@ Defined in: [rx/src/entity/entity-value.utils.ts:236](https://github.com/aiao-io
 
 字段的物理名
 
-***
+---
 
 ### message \{#message\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/entity/entity-value.utils.ts:238](https://github.com/aiao-io
 
 面向用户的错误文案
 
-***
+---
 
 ### rule? \{#rule\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/entity/entity-value.utils.ts:240](https://github.com/aiao-io
 
 命中的规则标识，供调用方做程序化分支
 
-***
+---
 
 ### value? \{#value\}
 

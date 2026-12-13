@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/theme/themes.ts:109](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 主题名或 `system`。 |
-| `translate` | (`key`) => `string` | 翻译函数。 |
+| Parameter   | Type                | Description         |
+| ----------- | ------------------- | ------------------- |
+| `name`      | `string`            | 主题名或 `system`。 |
+| `translate` | (`key`) => `string` | 翻译函数。          |
 
 ## Returns
 

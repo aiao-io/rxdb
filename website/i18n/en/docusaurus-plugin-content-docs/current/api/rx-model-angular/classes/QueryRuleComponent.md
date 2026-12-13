@@ -7,6 +7,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 ## Description
 
 显示一条查询规则的编辑界面：
+
 - 字段选择器
 - 操作符选择器
 - 值输入框
@@ -36,7 +37,7 @@ readonly currentEnumOptions: Signal<unknown[]>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L132)
 
-***
+---
 
 ### currentField \{#currentfield\}
 
@@ -46,7 +47,7 @@ readonly currentField: Signal<FieldMetadata | undefined>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L126)
 
-***
+---
 
 ### currentFieldType \{#currentfieldtype\}
 
@@ -56,7 +57,7 @@ readonly currentFieldType: Signal<PropertyType>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L131)
 
-***
+---
 
 ### currentRelationFields \{#currentrelationfields\}
 
@@ -68,7 +69,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 当前字段的关系目标实体字段列表
 
-***
+---
 
 ### errors \{#errors\}
 
@@ -78,7 +79,7 @@ readonly errors: InputSignal<ValidationError[]>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L88)
 
-***
+---
 
 ### errorTooltip \{#errortooltip\}
 
@@ -88,7 +89,7 @@ readonly errorTooltip: Signal<string>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L103)
 
-***
+---
 
 ### fieldAsString \{#fieldasstring\}
 
@@ -98,7 +99,7 @@ readonly fieldAsString: Signal<string>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L93)
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -108,7 +109,7 @@ readonly fields: InputSignal<FieldMetadata[]>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L87)
 
-***
+---
 
 ### fieldSelectorInputs \{#fieldselectorinputs\}
 
@@ -124,7 +125,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 NgComponentOutlet inputs：字段选择器（fieldChangeCb 是 lazy 引用，声明顺序不影响运行时）
 
-***
+---
 
 ### isExistsOperator \{#isexistsoperator\}
 
@@ -134,7 +135,7 @@ readonly isExistsOperator: Signal<boolean>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L108)
 
-***
+---
 
 ### isNoValueOperator \{#isnovalueoperator\}
 
@@ -144,7 +145,7 @@ readonly isNoValueOperator: Signal<boolean>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L109)
 
-***
+---
 
 ### operatorSelectorInputs \{#operatorselectorinputs\}
 
@@ -161,7 +162,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 NgComponentOutlet inputs：操作符选择器
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -171,7 +172,7 @@ readonly remove: OutputEmitterRef<void>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L91)
 
-***
+---
 
 ### rule \{#rule\}
 
@@ -181,7 +182,7 @@ readonly rule: InputSignal<UIRuleWithWhere>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L86)
 
-***
+---
 
 ### ruleErrors \{#ruleerrors\}
 
@@ -191,7 +192,7 @@ readonly ruleErrors: Signal<ValidationError[]>;
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L94)
 
-***
+---
 
 ### ruleWhere \{#rulewhere\}
 
@@ -205,7 +206,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 规则的 where 子查询
 
-***
+---
 
 ### showSubquery \{#showsubquery\}
 
@@ -217,7 +218,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 子查询面板是否展开（已有 where 规则时自动展开）
 
-***
+---
 
 ### subqueryVisible \{#subqueryvisible\}
 
@@ -230,7 +231,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 当规则的 where 已有内容时自动展开。
 使用 computed 包装监听 rule().where，在显示按钮前检查。
 
-***
+---
 
 ### theme \{#theme\}
 
@@ -242,7 +243,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 注入的主题（回退到默认主题）
 
-***
+---
 
 ### update \{#update\}
 
@@ -255,7 +256,7 @@ readonly update: OutputEmitterRef<{
 
 Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-rule/query-rule.component.ts#L90)
 
-***
+---
 
 ### valueInputInputs \{#valueinputinputs\}
 
@@ -294,7 +295,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -328,7 +329,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 `void`
 
-***
+---
 
 ### onFieldChange() \{#onfieldchange\}
 
@@ -342,15 +343,15 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `fieldName` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onOperatorChange() \{#onoperatorchange\}
 
@@ -364,15 +365,15 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `operator` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRemove() \{#onremove\}
 
@@ -388,7 +389,7 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 `void`
 
-***
+---
 
 ### onValueChange() \{#onvaluechange\}
 
@@ -402,15 +403,15 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onWhereChange() \{#onwherechange\}
 
@@ -424,9 +425,9 @@ Defined in: [rx-model-angular/src/query-builder/query-rule/query-rule.component.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `where` | \| [`QueryBuilderRuleGroup`](/api/rx-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
+| Parameter | Type                                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `where`   | \| [`QueryBuilderRuleGroup`](/api/rx-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
 
 #### Returns
 

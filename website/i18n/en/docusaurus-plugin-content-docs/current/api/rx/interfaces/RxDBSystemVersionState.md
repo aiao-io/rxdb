@@ -23,7 +23,7 @@ Defined in: [rx/src/system/migration.ts:121](https://github.com/aiao-io/rx/blob/
 
 变更编解码版本，`0` 表示库里还没有水位行
 
-***
+---
 
 ### schemaVersion \{#schemaversion\}
 

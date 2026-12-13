@@ -28,10 +28,10 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:256](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `probes` | readonly [`PendingChangeProbe`](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md)[] | 探针 |
-| `branchIds` | readonly `string`[] | 只数这些分支（当前分支及其祖先），与拉取同口径 |
+| Parameter   | Type                                                                                    | Description                                    |
+| ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `probes`    | readonly [`PendingChangeProbe`](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md)[] | 探针                                           |
+| `branchIds` | readonly `string`[]                                                                     | 只数这些分支（当前分支及其祖先），与拉取同口径 |
 
 #### Returns
 

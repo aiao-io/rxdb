@@ -9,13 +9,14 @@ Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:125](https://g
 生成完整的 NOTIFY 基础设施 SQL
 
 包括：
+
 1. 创建 notify_change() 函数
 2. 为监控表创建触发器
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter      | Type       | Description                                              |
+| -------------- | ---------- | -------------------------------------------------------- |
 | `watchTables?` | `string`[] | 需要监控的表名数组（不含 schema 前缀，如 'rxdb_change'） |
 
 ## Returns

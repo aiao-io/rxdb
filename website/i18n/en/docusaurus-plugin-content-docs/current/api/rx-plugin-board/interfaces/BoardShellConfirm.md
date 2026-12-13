@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:43](https://github.com/aiao-io/r
 
 确认按钮文字。
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:41](https://github.com/aiao-io/r
 
 确认之后会发生什么（一句话）。
 
-***
+---
 
 ### title \{#title\}
 

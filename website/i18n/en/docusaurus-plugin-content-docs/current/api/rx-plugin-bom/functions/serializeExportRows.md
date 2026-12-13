@@ -11,10 +11,10 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:313](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rows` | [`ExportRowBatch`](/api/rx-plugin-bom/interfaces/ExportRowBatch.md)[] | 各层行批（位置数组，列序见 [EXPORT\_TABLE\_COLUMNS](/api/rx-plugin-bom/variables/EXPORT_TABLE_COLUMNS.md)） |
-| `meta` | [`ExportSerializeMeta`](/api/rx-plugin-bom/interfaces/ExportSerializeMeta.md) | 组织 / 导出时点 / resolution manifest |
+| Parameter | Type                                                                          | Description                                                                                                 |
+| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `rows`    | [`ExportRowBatch`](/api/rx-plugin-bom/interfaces/ExportRowBatch.md)[]         | 各层行批（位置数组，列序见 [EXPORT\_TABLE\_COLUMNS](/api/rx-plugin-bom/variables/EXPORT_TABLE_COLUMNS.md)） |
+| `meta`    | [`ExportSerializeMeta`](/api/rx-plugin-bom/interfaces/ExportSerializeMeta.md) | 组织 / 导出时点 / resolution manifest                                                                       |
 
 ## Returns
 

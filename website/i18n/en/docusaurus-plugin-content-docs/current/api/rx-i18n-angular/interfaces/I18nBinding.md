@@ -6,7 +6,7 @@ Angular 原生响应式国际化绑定。
 
 ## Extends
 
-- `Pick`&lt;[`I18n`](/api/rx-i18n/classes/I18n.md), 
+- `Pick`&lt;[`I18n`](/api/rx-i18n/classes/I18n.md),
   \| `"t"`
   \| `"resolve"`
   \| `"setLocale"`
@@ -26,7 +26,7 @@ Defined in: [rx-i18n-angular/src/use-i18n.ts:16](https://github.com/aiao-io/rx/b
 
 已注册目录的语言集合。
 
-***
+---
 
 ### formatDate \{#formatdate\}
 
@@ -40,9 +40,9 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:129
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `Date` | 要显示的日期。 |
+| Parameter  | Type                    | Description                     |
+| ---------- | ----------------------- | ------------------------------- |
+| `value`    | `Date`                  | 要显示的日期。                  |
 | `options?` | `DateTimeFormatOptions` | 平台 Intl.DateTimeFormat 选项。 |
 
 #### Returns
@@ -55,7 +55,7 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:129
 
 `Pick.formatDate`
 
-***
+---
 
 ### formatNumber \{#formatnumber\}
 
@@ -69,9 +69,9 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:122
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` | 要显示的数字。 |
+| Parameter  | Type                  | Description                   |
+| ---------- | --------------------- | ----------------------------- |
+| `value`    | `number`              | 要显示的数字。                |
 | `options?` | `NumberFormatOptions` | 平台 Intl.NumberFormat 选项。 |
 
 #### Returns
@@ -84,7 +84,7 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:122
 
 `Pick.formatNumber`
 
-***
+---
 
 ### formatRelativeTime \{#formatrelativetime\}
 
@@ -98,10 +98,10 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:137
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` | 相对于当前时间的数量。 |
-| `unit` | `RelativeTimeFormatUnit` | 时间单位。 |
+| Parameter  | Type                        | Description                         |
+| ---------- | --------------------------- | ----------------------------------- |
+| `value`    | `number`                    | 相对于当前时间的数量。              |
+| `unit`     | `RelativeTimeFormatUnit`    | 时间单位。                          |
 | `options?` | `RelativeTimeFormatOptions` | 平台 Intl.RelativeTimeFormat 选项。 |
 
 #### Returns
@@ -114,7 +114,7 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:137
 
 `Pick.formatRelativeTime`
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -126,7 +126,7 @@ Defined in: [rx-i18n-angular/src/use-i18n.ts:14](https://github.com/aiao-io/rx/b
 
 当前生效语言。
 
-***
+---
 
 ### resolve \{#resolve\}
 
@@ -140,9 +140,9 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:106
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 消息 key。 |
+| Parameter    | Type     | Description                      |
+| ------------ | -------- | -------------------------------- |
+| `key`        | `string` | 消息 key。                       |
 | `namespace?` | `string` | 消息命名空间，缺省使用构造选项。 |
 
 #### Returns
@@ -155,12 +155,12 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:106
 
 `Pick.resolve`
 
-***
+---
 
 ### setLocale \{#setlocale\}
 
 ```ts
-setLocale: (locale) => Promise<void>;
+setLocale: locale => Promise<void>;
 ```
 
 Defined in: packages/rx-i18n/dist/i18n.d.ts:71
@@ -169,9 +169,9 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:71
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `locale` | `string` | 有效的 BCP 47 语言标签。 |
+| Parameter | Type     | Description              |
+| --------- | -------- | ------------------------ |
+| `locale`  | `string` | 有效的 BCP 47 语言标签。 |
 
 #### Returns
 
@@ -183,7 +183,7 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:71
 
 `Pick.setLocale`
 
-***
+---
 
 ### t \{#t\}
 
@@ -197,11 +197,11 @@ Defined in: packages/rx-i18n/dist/i18n.d.ts:115
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 消息 key。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 插值、复数或 select 参数。 |
-| `namespace?` | `string` | 消息命名空间，缺省使用构造选项。 |
+| Parameter    | Type                                | Description                      |
+| ------------ | ----------------------------------- | -------------------------------- |
+| `key`        | `string`                            | 消息 key。                       |
+| `params?`    | `Record`&lt;`string`, `unknown`&gt; | ICU 插值、复数或 select 参数。   |
+| `namespace?` | `string`                            | 消息命名空间，缺省使用构造选项。 |
 
 #### Returns
 

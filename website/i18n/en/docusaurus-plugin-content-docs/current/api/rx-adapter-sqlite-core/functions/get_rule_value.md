@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:323](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rule` | `QueryRuleValue` | 规则对象 |
+| Parameter | Type             | Description |
+| --------- | ---------------- | ----------- |
+| `rule`    | `QueryRuleValue` | 规则对象    |
 
 ## Returns
 

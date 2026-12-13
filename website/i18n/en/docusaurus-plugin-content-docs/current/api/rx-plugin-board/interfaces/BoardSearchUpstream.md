@@ -10,8 +10,8 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://githu
 
 ```ts
 searchCollection(
-   collection, 
-   query, 
+   collection,
+   query,
    options?
 ): SearchHandle;
 ```
@@ -20,11 +20,11 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:42](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `collection` | `string` |
-| `query` | `string` |
-| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
+| Parameter    | Type                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `collection` | `string`                                                             |
+| `query`      | `string`                                                             |
+| `options?`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FindByCursorOptions⟨T, U, W⟩"
+sidebar_label: 'FindByCursorOptions⟨T, U, W⟩'
 ---
 
 # FindByCursorOptions`<T, U, W>`
@@ -10,11 +10,11 @@ FindByCursor 查询选项
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-u"></a> `U` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` *extends* `string` | `string` |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:144](https://github.co
 
 获取这个实体之后的实体
 
-***
+---
 
 ### before? \{#before\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:139](https://github.co
 
 获取这个实体之前的实体
 
-***
+---
 
 ### limit? \{#limit\}
 
@@ -74,15 +74,15 @@ Defined in: [rx/src/repository/query-options.interface.ts:169](https://github.co
 #### Default
 
 ```ts
-100
+100;
 ```
 
-***
+---
 
 ### orderBy \{#orderby\}
 
 ```ts
-orderBy: OrderBy<W>[];
+orderBy: (OrderBy < W) > [];
 ```
 
 Defined in: [rx/src/repository/query-options.interface.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L134)
@@ -96,10 +96,10 @@ Defined in: [rx/src/repository/query-options.interface.ts:134](https://github.co
 orderBy: [
   { field: 'createdAt', sort: 'DESC' },
   { field: 'id', sort: 'ASC' } // 必须包含唯一值排序
-]
+];
 ```
 
-***
+---
 
 ### where \{#where\}
 

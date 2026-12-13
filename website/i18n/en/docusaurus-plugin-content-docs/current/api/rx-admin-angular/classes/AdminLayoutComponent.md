@@ -18,8 +18,8 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:73](https://g
 ## Example
 
 ```html
-<rx-admin-layout [menu]="menu" [url]="url()" [navigating]="navigating()">
-  <svg brandIcon [lucideIcon]="Database"></svg>
+<rx-admin-layout [menu]="menu" [navigating]="navigating()" [url]="url()">
+  <svg [lucideIcon]="Database" brandIcon></svg>
   <router-outlet *rxdbAdminPage />
 </rx-admin-layout>
 ```
@@ -48,7 +48,7 @@ protected readonly layout: Signal<LayoutState>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L81)
 
-***
+---
 
 ### menu \{#menu\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:96](https://g
 
 导航菜单。须是稳定引用（`computed` / 字段），每次变更检测都新建数组会反复触发外壳更新。
 
-***
+---
 
 ### menuExtra \{#menuextra\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:105](https://
 
 菜单项右侧附加内容的模板，上下文是菜单节点。
 
-***
+---
 
 ### mobile \{#mobile\}
 
@@ -82,7 +82,7 @@ protected readonly mobile: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L84)
 
-***
+---
 
 ### navigating \{#navigating\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:102](https://
 
 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
-***
+---
 
 ### pageTemplate \{#pagetemplate\}
 
@@ -104,7 +104,7 @@ protected readonly pageTemplate: Signal<AdminPageDirective | undefined>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L93)
 
-***
+---
 
 ### pageTitle \{#pagetitle\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:87](https://g
 
 品牌名可能按宿主目录翻译（`brand.titleKey`），读文案修订号使语言切换后重新计算。
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -126,7 +126,7 @@ protected readonly prefs: Signal<AdminPreferences>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L83)
 
-***
+---
 
 ### refreshKey \{#refreshkey\}
 
@@ -138,7 +138,7 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:92](https://g
 
 刷新计数：变化时重建页面容器与 `*rxdbAdminPage` 模板实例。
 
-***
+---
 
 ### t \{#t\}
 
@@ -152,16 +152,16 @@ Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:80](https://g
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### textRevision \{#textrevision\}
 
@@ -171,7 +171,7 @@ protected readonly textRevision: Signal<number>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L85)
 
-***
+---
 
 ### ui \{#ui\}
 
@@ -181,7 +181,7 @@ protected readonly ui: Signal<ShellUiState>;
 
 Defined in: [rx-admin-angular/src/layout/admin-layout.component.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-layout.component.ts#L82)
 
-***
+---
 
 ### url \{#url\}
 
@@ -208,9 +208,9 @@ Angular 应用的 `<base href>` 会把纯锚点链接解析成「根路径 + 锚
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | `Event` | 点击事件。 |
+| Parameter | Type    | Description |
+| --------- | ------- | ----------- |
+| `event`   | `Event` | 点击事件。  |
 
 #### Returns
 

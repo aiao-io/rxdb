@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-
 
 显示名称
 
-***
+---
 
 ### encrypted? \{#encrypted\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-
 
 是否为加密列
 
-***
+---
 
 ### enumValues? \{#enumvalues\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-
 
 枚举类型的可选值
 
-***
+---
 
 ### field \{#field\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-
 
 字段名
 
-***
+---
 
 ### format? \{#format\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-
 
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
-***
+---
 
 ### helpText? \{#helptext\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-
 
 帮助文本
 
-***
+---
 
 ### hidden? \{#hidden\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-
 
 是否隐藏
 
-***
+---
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-
 
 键值类型字段的 Schema
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-
 
 是否可为空
 
-***
+---
 
 ### options? \{#options\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-
 
 枚举/多选值的展示元数据（label / color / disabled）
 
-***
+---
 
 ### order? \{#order\}
 
@@ -136,7 +136,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-
 
 排序权重
 
-***
+---
 
 ### placeholder? \{#placeholder\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-
 
 占位提示
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -160,7 +160,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-
 
 是否只读
 
-***
+---
 
 ### relatedEntityName? \{#relatedentityname\}
 
@@ -172,7 +172,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-
 
 关系字段关联的实体名
 
-***
+---
 
 ### relatedNamespace? \{#relatednamespace\}
 
@@ -184,7 +184,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-
 
 关系字段关联实体的命名空间
 
-***
+---
 
 ### required? \{#required\}
 
@@ -196,7 +196,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-
 
 是否必填
 
-***
+---
 
 ### span? \{#span\}
 
@@ -208,7 +208,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-
 
 占据的栅格列数（1 或 2）
 
-***
+---
 
 ### type \{#type\}
 
@@ -220,7 +220,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-
 
 字段类型
 
-***
+---
 
 ### unique? \{#unique\}
 

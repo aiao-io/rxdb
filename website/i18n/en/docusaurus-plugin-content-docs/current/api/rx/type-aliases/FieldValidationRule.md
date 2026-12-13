@@ -1,22 +1,22 @@
 # FieldValidationRule
 
 ```ts
-type FieldValidationRule = 
-  | "date"
-  | "email"
-  | "enum"
-  | "integer"
-  | "json"
-  | "number"
-  | "numberArray"
-  | "phone"
-  | "range"
-  | "required"
-  | "stringArray"
-  | "type"
-  | "url"
-  | "urlScheme"
-  | "uuid";
+type FieldValidationRule =
+  | 'date'
+  | 'email'
+  | 'enum'
+  | 'integer'
+  | 'json'
+  | 'number'
+  | 'numberArray'
+  | 'phone'
+  | 'range'
+  | 'required'
+  | 'stringArray'
+  | 'type'
+  | 'url'
+  | 'urlScheme'
+  | 'uuid';
 ```
 
 Defined in: [rx/src/entity/entity-value.utils.ts:304](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-value.utils.ts#L304)

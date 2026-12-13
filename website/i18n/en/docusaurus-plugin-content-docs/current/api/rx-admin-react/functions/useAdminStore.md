@@ -10,15 +10,15 @@ Defined in: [rx-admin-react/src/context.tsx:49](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `store` | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
+| Parameter | Type                                                                    | Description              |
+| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 

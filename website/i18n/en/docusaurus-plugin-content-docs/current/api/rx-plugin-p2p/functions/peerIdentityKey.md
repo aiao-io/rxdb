@@ -10,8 +10,8 @@ Defined in: [rx-plugin-p2p/src/session/identity.ts:20](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                  |
+| ---------- | --------------------------------------------------------------------- |
 | `identity` | [`P2PPeerIdentity`](/api/rx-plugin-p2p/interfaces/P2PPeerIdentity.md) |
 
 ## Returns

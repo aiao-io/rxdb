@@ -10,8 +10,8 @@ AC#4 的 `unit_from ≤ unit_to` 单行 CHECK 表达式文本（给主会话接�
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

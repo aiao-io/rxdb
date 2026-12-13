@@ -18,15 +18,15 @@ Defined in: [rx-admin/src/storage.ts:4](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
 
 #### Returns
 
 `string` \| `null`
 
-***
+---
 
 ### removeItem() \{#removeitem\}
 
@@ -40,15 +40,15 @@ Defined in: [rx-admin/src/storage.ts:8](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setItem() \{#setitem\}
 
@@ -62,10 +62,10 @@ Defined in: [rx-admin/src/storage.ts:6](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
-| `value` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
+| `value`   | `string` |
 
 #### Returns
 

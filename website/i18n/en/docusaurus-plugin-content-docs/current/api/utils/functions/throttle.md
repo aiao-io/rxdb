@@ -11,15 +11,15 @@ Defined in: [utils/src/function/throttle.ts:32](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-func"></a> `Func` *extends* [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被节流的函数类型 |
+| Type Parameter                                                                                            | Description      |
+| --------------------------------------------------------------------------------------------------------- | ---------------- |
+| <a id="type-parameter-func"></a> `Func` _extends_ [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被节流的函数类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `func` | `Func` | 需要节流的函数 |
+| Parameter   | Type     | Description                                |
+| ----------- | -------- | ------------------------------------------ |
+| `func`      | `Func`   | 需要节流的函数                             |
 | `timeFrame` | `number` | 时间间隔（毫秒），在此期间函数最多执行一次 |
 
 ## Returns

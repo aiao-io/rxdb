@@ -1,5 +1,5 @@
 ---
-sidebar_label: "UseRxDBOptional⟨T⟩"
+sidebar_label: 'UseRxDBOptional⟨T⟩'
 ---
 
 # UseRxDBOptional`<T>`
@@ -14,15 +14,15 @@ Defined in: [rx-react/src/rx-react.tsx:55](https://github.com/aiao-io/rx/blob/3f
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `db?` | `T` |
+| --------- | ---- |
+| `db?`     | `T`  |
 
 ## Returns
 

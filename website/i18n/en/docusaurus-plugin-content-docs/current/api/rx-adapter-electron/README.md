@@ -408,69 +408,69 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [DesktopSqliteClient](/api/rx-adapter-electron/classes/DesktopSqliteClient.md) | 通过桌面 host 访问本地 SQLite 文件的客户端。 |
-| [RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) | 桌面适配器错误。 |
-| [RxDBAdapterElectron](/api/rx-adapter-electron/classes/RxDBAdapterElectron.md) | 把 RxDB 接到 Electron 应用私有目录里的真实 SQLite 文件上。 |
+| Class                                                                                  | Description                                                |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [DesktopSqliteClient](/api/rx-adapter-electron/classes/DesktopSqliteClient.md)         | 通过桌面 host 访问本地 SQLite 文件的客户端。               |
+| [RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) | 桌面适配器错误。                                           |
+| [RxDBAdapterElectron](/api/rx-adapter-electron/classes/RxDBAdapterElectron.md)         | 把 RxDB 接到 Electron 应用私有目录里的真实 SQLite 文件上。 |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [DesktopHostChangeEventMessage](/api/rx-adapter-electron/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。 |
-| [DesktopHostCloseRequest](/api/rx-adapter-electron/interfaces/DesktopHostCloseRequest.md) | 关闭会话并释放数据库句柄。 |
-| [DesktopHostExecuteRequest](/api/rx-adapter-electron/interfaces/DesktopHostExecuteRequest.md) | 在已打开的会话上执行 SQL。 |
-| [DesktopHostFileEntry](/api/rx-adapter-electron/interfaces/DesktopHostFileEntry.md) | 目录条目：只有名称与类型，不泄漏物理路径。 |
-| [DesktopHostFileReadResult](/api/rx-adapter-electron/interfaces/DesktopHostFileReadResult.md) | `file.read` 的一帧结果。 |
-| [DesktopHostFileStat](/api/rx-adapter-electron/interfaces/DesktopHostFileStat.md) | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。 |
-| [DesktopHostHandshakeRequest](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeRequest.md) | 协商线协议版本。 |
-| [DesktopHostHandshakeResult](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeResult.md) | `handshake` 请求的响应。 |
-| [DesktopHostMuteRequest](/api/rx-adapter-electron/interfaces/DesktopHostMuteRequest.md) | 暂停 / 恢复会话的变更事件采集（协议 v2）。 |
-| [DesktopHostOpenRequest](/api/rx-adapter-electron/interfaces/DesktopHostOpenRequest.md) | 打开一个数据库会话。 |
-| [DesktopHostOpenResult](/api/rx-adapter-electron/interfaces/DesktopHostOpenResult.md) | `open` 请求的响应。 |
-| [DesktopHostTransport](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md) | renderer 与 host 之间的传输层。 |
-| [DesktopHostVersionRequest](/api/rx-adapter-electron/interfaces/DesktopHostVersionRequest.md) | 查询会话所连数据库的引擎版本。 |
-| [DesktopOptions](/api/rx-adapter-electron/interfaces/DesktopOptions.md) | 桌面适配器选项。 |
-| [DesktopPgliteDirectoryStorage](/api/rx-adapter-electron/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。 |
-| [DesktopSqliteClientOptions](/api/rx-adapter-electron/interfaces/DesktopSqliteClientOptions.md) | [DesktopSqliteClient.connect](/api/rx-adapter-electron/classes/DesktopSqliteClient.md#connect) 的可选行为参数。 |
-| [DesktopSqliteFileStorage](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md) | SQLite 单文件桌面存储。 |
+| Interface                                                                                             | Description                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [DesktopHostChangeEventMessage](/api/rx-adapter-electron/interfaces/DesktopHostChangeEventMessage.md) | host 主动推送给 renderer 的变更事件。                                                                           |
+| [DesktopHostCloseRequest](/api/rx-adapter-electron/interfaces/DesktopHostCloseRequest.md)             | 关闭会话并释放数据库句柄。                                                                                      |
+| [DesktopHostExecuteRequest](/api/rx-adapter-electron/interfaces/DesktopHostExecuteRequest.md)         | 在已打开的会话上执行 SQL。                                                                                      |
+| [DesktopHostFileEntry](/api/rx-adapter-electron/interfaces/DesktopHostFileEntry.md)                   | 目录条目：只有名称与类型，不泄漏物理路径。                                                                      |
+| [DesktopHostFileReadResult](/api/rx-adapter-electron/interfaces/DesktopHostFileReadResult.md)         | `file.read` 的一帧结果。                                                                                        |
+| [DesktopHostFileStat](/api/rx-adapter-electron/interfaces/DesktopHostFileStat.md)                     | 单个路径的元信息；目标不存在时以 `null` 表达，而不是错误。                                                      |
+| [DesktopHostHandshakeRequest](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeRequest.md)     | 协商线协议版本。                                                                                                |
+| [DesktopHostHandshakeResult](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeResult.md)       | `handshake` 请求的响应。                                                                                        |
+| [DesktopHostMuteRequest](/api/rx-adapter-electron/interfaces/DesktopHostMuteRequest.md)               | 暂停 / 恢复会话的变更事件采集（协议 v2）。                                                                      |
+| [DesktopHostOpenRequest](/api/rx-adapter-electron/interfaces/DesktopHostOpenRequest.md)               | 打开一个数据库会话。                                                                                            |
+| [DesktopHostOpenResult](/api/rx-adapter-electron/interfaces/DesktopHostOpenResult.md)                 | `open` 请求的响应。                                                                                             |
+| [DesktopHostTransport](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md)                   | renderer 与 host 之间的传输层。                                                                                 |
+| [DesktopHostVersionRequest](/api/rx-adapter-electron/interfaces/DesktopHostVersionRequest.md)         | 查询会话所连数据库的引擎版本。                                                                                  |
+| [DesktopOptions](/api/rx-adapter-electron/interfaces/DesktopOptions.md)                               | 桌面适配器选项。                                                                                                |
+| [DesktopPgliteDirectoryStorage](/api/rx-adapter-electron/interfaces/DesktopPgliteDirectoryStorage.md) | PGlite data directory 桌面存储。                                                                                |
+| [DesktopSqliteClientOptions](/api/rx-adapter-electron/interfaces/DesktopSqliteClientOptions.md)       | [DesktopSqliteClient.connect](/api/rx-adapter-electron/classes/DesktopSqliteClient.md#connect) 的可选行为参数。 |
+| [DesktopSqliteFileStorage](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md)           | SQLite 单文件桌面存储。                                                                                         |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [DesktopHostFileLockMode](/api/rx-adapter-electron/type-aliases/DesktopHostFileLockMode.md) | 锁模式，与 Web Locks 的同名取值一致。 |
-| [DesktopHostFileRequest](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md) | renderer 可以发给文件 host 的全部请求。 |
-| [DesktopHostFileResponse](/api/rx-adapter-electron/type-aliases/DesktopHostFileResponse.md) | host 对一次文件请求的应答，失败同样走正常返回值。 |
-| [DesktopHostRequest](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md) | renderer 可以发给 host 的全部请求。 |
-| [DesktopHostResponse](/api/rx-adapter-electron/type-aliases/DesktopHostResponse.md) | host 对一次请求的应答。 |
-| [DesktopStorage](/api/rx-adapter-electron/type-aliases/DesktopStorage.md) | 桌面存储配置的可辨识联合，按 `engine` 区分。 |
-| [RxDBAdapterDesktopErrorCode](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 桌面适配器对外承诺的稳定错误码。 |
+| Type Alias                                                                                          | Description                                       |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [DesktopHostFileLockMode](/api/rx-adapter-electron/type-aliases/DesktopHostFileLockMode.md)         | 锁模式，与 Web Locks 的同名取值一致。             |
+| [DesktopHostFileRequest](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md)           | renderer 可以发给文件 host 的全部请求。           |
+| [DesktopHostFileResponse](/api/rx-adapter-electron/type-aliases/DesktopHostFileResponse.md)         | host 对一次文件请求的应答，失败同样走正常返回值。 |
+| [DesktopHostRequest](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md)                   | renderer 可以发给 host 的全部请求。               |
+| [DesktopHostResponse](/api/rx-adapter-electron/type-aliases/DesktopHostResponse.md)                 | host 对一次请求的应答。                           |
+| [DesktopStorage](/api/rx-adapter-electron/type-aliases/DesktopStorage.md)                           | 桌面存储配置的可辨识联合，按 `engine` 区分。      |
+| [RxDBAdapterDesktopErrorCode](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 桌面适配器对外承诺的稳定错误码。                  |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rx-adapter-electron/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md) | 由 RxDB 数据库名推导逻辑文件名时补的后缀。 |
-| [DESKTOP\_HOST\_MAX\_BINDINGS](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BINDINGS.md) | 单条请求允许的绑定参数个数上限。 |
-| [DESKTOP\_HOST\_MAX\_BLOB\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BLOB_BYTES.md) | 单个 blob 绑定参数的字节上限。 |
-| [DESKTOP\_HOST\_MAX\_FILE\_CHUNK\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_FILE_CHUNK_BYTES.md) | 单帧文件读写的字节上限。 |
-| [DESKTOP\_HOST\_MAX\_SQL\_LENGTH](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_SQL_LENGTH.md) | SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。 |
-| [DESKTOP\_HOST\_PROTOCOL\_VERSION](/api/rx-adapter-electron/variables/DESKTOP_HOST_PROTOCOL_VERSION.md) | 线协议版本。 |
-| [DESKTOP\_HOST\_TRANSPORT\_KEY](/api/rx-adapter-electron/variables/DESKTOP_HOST_TRANSPORT_KEY.md) | preload 把传输层挂到 renderer 全局时使用的键。 |
-| [ELECTRON\_ADAPTER\_NAME](/api/rx-adapter-electron/variables/ELECTRON_ADAPTER_NAME.md) | 适配器在 `RxDBAdapters` 注册表中的名字。 |
+| Variable                                                                                                          | Description                                             |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rx-adapter-electron/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md)       | 由 RxDB 数据库名推导逻辑文件名时补的后缀。              |
+| [DESKTOP\_HOST\_MAX\_BINDINGS](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BINDINGS.md)                   | 单条请求允许的绑定参数个数上限。                        |
+| [DESKTOP\_HOST\_MAX\_BLOB\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BLOB_BYTES.md)              | 单个 blob 绑定参数的字节上限。                          |
+| [DESKTOP\_HOST\_MAX\_FILE\_CHUNK\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_FILE_CHUNK_BYTES.md) | 单帧文件读写的字节上限。                                |
+| [DESKTOP\_HOST\_MAX\_SQL\_LENGTH](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_SQL_LENGTH.md)              | SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。 |
+| [DESKTOP\_HOST\_PROTOCOL\_VERSION](/api/rx-adapter-electron/variables/DESKTOP_HOST_PROTOCOL_VERSION.md)           | 线协议版本。                                            |
+| [DESKTOP\_HOST\_TRANSPORT\_KEY](/api/rx-adapter-electron/variables/DESKTOP_HOST_TRANSPORT_KEY.md)                 | preload 把传输层挂到 renderer 全局时使用的键。          |
+| [ELECTRON\_ADAPTER\_NAME](/api/rx-adapter-electron/variables/ELECTRON_ADAPTER_NAME.md)                            | 适配器在 `RxDBAdapters` 注册表中的名字。                |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [assertDesktopHostResponse](/api/rx-adapter-electron/functions/assertDesktopHostResponse.md) | 校验一条 host 应答，并把错误应答还原成本地异常。 |
-| [assertDesktopSqliteStorage](/api/rx-adapter-electron/functions/assertDesktopSqliteStorage.md) | 校验存储配置确实是本协议唯一承载的那个引擎——SQLite 单文件。 |
-| [assertValidDesktopDatabaseName](/api/rx-adapter-electron/functions/assertValidDesktopDatabaseName.md) | 校验逻辑数据库名。 |
-| [isDesktopPgliteDirectoryStorage](/api/rx-adapter-electron/functions/isDesktopPgliteDirectoryStorage.md) | 判断存储配置是否为 PGlite data directory 形状。 |
-| [isDesktopSqliteFileStorage](/api/rx-adapter-electron/functions/isDesktopSqliteFileStorage.md) | 判断存储配置是否为 SQLite 单文件形状。 |
-| [parseDesktopHostChangeEvent](/api/rx-adapter-electron/functions/parseDesktopHostChangeEvent.md) | 校验 host 推送过来的变更事件。 |
-| [parseDesktopHostHandshakeResult](/api/rx-adapter-electron/functions/parseDesktopHostHandshakeResult.md) | 校验 `handshake` 响应。 |
-| [parseDesktopHostOpenResult](/api/rx-adapter-electron/functions/parseDesktopHostOpenResult.md) | 校验 `open` 响应。 |
-| [resolveDesktopHostTransport](/api/rx-adapter-electron/functions/resolveDesktopHostTransport.md) | 读取 preload 注入的传输层。 |
+| Function                                                                                                 | Description                                                 |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [assertDesktopHostResponse](/api/rx-adapter-electron/functions/assertDesktopHostResponse.md)             | 校验一条 host 应答，并把错误应答还原成本地异常。            |
+| [assertDesktopSqliteStorage](/api/rx-adapter-electron/functions/assertDesktopSqliteStorage.md)           | 校验存储配置确实是本协议唯一承载的那个引擎——SQLite 单文件。 |
+| [assertValidDesktopDatabaseName](/api/rx-adapter-electron/functions/assertValidDesktopDatabaseName.md)   | 校验逻辑数据库名。                                          |
+| [isDesktopPgliteDirectoryStorage](/api/rx-adapter-electron/functions/isDesktopPgliteDirectoryStorage.md) | 判断存储配置是否为 PGlite data directory 形状。             |
+| [isDesktopSqliteFileStorage](/api/rx-adapter-electron/functions/isDesktopSqliteFileStorage.md)           | 判断存储配置是否为 SQLite 单文件形状。                      |
+| [parseDesktopHostChangeEvent](/api/rx-adapter-electron/functions/parseDesktopHostChangeEvent.md)         | 校验 host 推送过来的变更事件。                              |
+| [parseDesktopHostHandshakeResult](/api/rx-adapter-electron/functions/parseDesktopHostHandshakeResult.md) | 校验 `handshake` 响应。                                     |
+| [parseDesktopHostOpenResult](/api/rx-adapter-electron/functions/parseDesktopHostOpenResult.md)           | 校验 `open` 响应。                                          |
+| [resolveDesktopHostTransport](/api/rx-adapter-electron/functions/resolveDesktopHostTransport.md)         | 读取 preload 注入的传输层。                                 |

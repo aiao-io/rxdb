@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryTableSnapshot⟨T⟩"
+sidebar_label: 'QueryTableSnapshot⟨T⟩'
 ---
 
 # QueryTableSnapshot`<T>`
@@ -14,9 +14,9 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:5
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                       | Default type                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:18
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`capabilities`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#capabilities)
 
-***
+---
 
 ### error \{#error\}
 
@@ -46,7 +46,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:17
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`error`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#error)
 
-***
+---
 
 ### hasNext \{#hasnext\}
 
@@ -62,7 +62,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:14
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`hasNext`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#hasnext)
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -76,7 +76,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:16
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`loading`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#loading)
 
-***
+---
 
 ### page \{#page\}
 
@@ -90,7 +90,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:8
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`page`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#page)
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -104,7 +104,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:9
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`pageSize`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#pagesize)
 
-***
+---
 
 ### query \{#query\}
 
@@ -118,7 +118,7 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:6
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`query`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#query)
 
-***
+---
 
 ### records \{#records\}
 
@@ -132,7 +132,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:10
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`records`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#records)
 
-***
+---
 
 ### selectedIds \{#selectedids\}
 
@@ -146,7 +146,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:15
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`selectedIds`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#selectedids)
 
-***
+---
 
 ### sorts \{#sorts\}
 
@@ -160,7 +160,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:7
 
 [`EntityListSnapshot`](/api/rx-model-angular/interfaces/EntityListSnapshot.md).[`sorts`](/api/rx-model-angular/interfaces/EntityListSnapshot.md#sorts)
 
-***
+---
 
 ### total \{#total\}
 

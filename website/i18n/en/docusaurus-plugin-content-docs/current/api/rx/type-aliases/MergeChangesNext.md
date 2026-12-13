@@ -10,12 +10,12 @@ Defined in: [rx/src/capture/capture-interceptor.ts:102](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) |
-| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean` |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 ## Returns
 

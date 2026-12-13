@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official-load.utils.ts:43](https://git
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                            | Description                            |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------------------- |
 | `options?` | [`SqliteLoadOptions`](/api/rx-adapter-sqlite/type-aliases/SqliteLoadOptions.md) | WASM 资源、日志、OPFS 与客户端性能选项 |
 
 ## Returns

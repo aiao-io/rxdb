@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/limits.ts:22](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待检查值。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 

@@ -14,7 +14,7 @@ readonly bottom: number;
 
 Defined in: [rx-plugin-board/src/popover.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/popover.ts#L11)
 
-***
+---
 
 ### left \{#left\}
 
@@ -24,7 +24,7 @@ readonly left: number;
 
 Defined in: [rx-plugin-board/src/popover.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/popover.ts#L12)
 
-***
+---
 
 ### right \{#right\}
 
@@ -34,7 +34,7 @@ readonly right: number;
 
 Defined in: [rx-plugin-board/src/popover.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/popover.ts#L13)
 
-***
+---
 
 ### top \{#top\}
 

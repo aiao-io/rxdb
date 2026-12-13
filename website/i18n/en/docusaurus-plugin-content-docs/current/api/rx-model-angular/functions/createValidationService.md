@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                       | Description  |
+| ---------- | ------------------------------------------------------------------------------------------ | ------------ |
 | `options?` | [`ValidationServiceOptions`](/api/rx-model-angular/interfaces/ValidationServiceOptions.md) | 校验服务选项 |
 
 ## Returns

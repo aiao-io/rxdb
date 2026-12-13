@@ -10,8 +10,8 @@ Defined in: [rx-plugin-board/src/i18n/runtime.ts:10](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter       | Type     | Description                                 |
+| --------------- | -------- | ------------------------------------------- |
 | `deviceLocale?` | `string` | 宿主语言；省略时读取 `navigator.language`。 |
 
 ## Returns

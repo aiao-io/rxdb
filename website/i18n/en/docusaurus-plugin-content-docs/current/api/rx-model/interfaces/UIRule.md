@@ -21,7 +21,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:19](https:
 
 字段名
 
-***
+---
 
 ### id \{#id\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:14](https:
 
 规则唯一标识符
 
-***
+---
 
 ### operator \{#operator\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:24](https:
 
 操作符
 
-***
+---
 
 ### value? \{#value\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:29](https:
 
 规则值（可选）
 
-***
+---
 
 ### where? \{#where\}
 

@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/storage.ts:56](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `kind` | `"session"` \| `"local"` | `undefined` | `local` 或 `session`。 |
-| `host?` | `WebStorageHost` | `globalThis` | 宿主对象，缺省为 `globalThis`。 |
+| Parameter | Type                     | Default value | Description                     |
+| --------- | ------------------------ | ------------- | ------------------------------- |
+| `kind`    | `"session"` \| `"local"` | `undefined`   | `local` 或 `session`。          |
+| `host?`   | `WebStorageHost`         | `globalThis`  | 宿主对象，缺省为 `globalThis`。 |
 
 ## Returns
 

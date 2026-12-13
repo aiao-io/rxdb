@@ -18,8 +18,8 @@ Defined in: [rx/src/rx-events.ts:557](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                           | Description      |
+| ----------- | ---------------------------------------------- | ---------------- |
 | `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 待处理的冲突列表 |
 
 #### Returns
@@ -38,7 +38,7 @@ Defined in: [rx/src/rx-events.ts:559](https://github.com/aiao-io/rx/blob/3fcb13b
 
 待处理的冲突列表
 
-***
+---
 
 ### type \{#type\}
 

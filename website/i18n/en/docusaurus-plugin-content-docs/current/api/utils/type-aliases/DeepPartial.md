@@ -1,11 +1,15 @@
 ---
-sidebar_label: "DeepPartial⟨T⟩"
+sidebar_label: 'DeepPartial⟨T⟩'
 ---
 
 # DeepPartial`<T>`
 
 ```ts
-type DeepPartial<T> = { [P in keyof T]?: T[P] extends (infer U)[] ? DeepPartial<U>[] : T[P] extends ReadonlyArray<infer UE> ? ReadonlyArray<DeepPartial<UE>> : DeepPartial<T[P]> };
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends (infer U)[] ? DeepPartial<U>[]
+  : T[P] extends ReadonlyArray<infer UE> ? ReadonlyArray<DeepPartial<UE>>
+  : DeepPartial<T[P]>;
+};
 ```
 
 Defined in: [utils/src/types/DeepPartial.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/DeepPartial.ts#L46)
@@ -15,8 +19,8 @@ Defined in: [utils/src/types/DeepPartial.ts:46](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description                  |
+| --------------------------------- | ---------------------------- |
 | <a id="type-parameter-t"></a> `T` | 要创建深度部分类型的原始类型 |
 
 ## Examples
@@ -37,9 +41,9 @@ interface User {
 const partialUser: DeepPartial<User> = {
   name: 'John',
   address: {
-    street: 'Main St',
+    street: 'Main St'
   },
-  hobbies: ['reading'],
+  hobbies: ['reading']
 };
 ```
 

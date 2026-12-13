@@ -10,9 +10,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:637](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | `CreateKeyringOptions` |
+| Parameter | Type                   |
+| --------- | ---------------------- |
+| `opts`    | `CreateKeyringOptions` |
 
 ## Returns
 

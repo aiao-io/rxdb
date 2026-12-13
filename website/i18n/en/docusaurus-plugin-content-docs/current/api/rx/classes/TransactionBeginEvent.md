@@ -16,8 +16,8 @@ Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type     | Description    |
+| ---------------- | -------- | -------------- |
 | `transactionId?` | `string` | 本次事务的身份 |
 
 #### Returns
@@ -42,12 +42,12 @@ Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/3fcb13b
 
 本次事务的身份
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "TRANSACTION_BEGIN" = TRANSACTION_BEGIN;
+type: 'TRANSACTION_BEGIN' = TRANSACTION_BEGIN;
 ```
 
 Defined in: [rx/src/rx-events.ts:386](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L386)

@@ -10,15 +10,15 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:53](https://github.com
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` |
+| Type Parameter                    | Default type |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | `string` | 频道名称 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `event`   | `string` | 频道名称    |
 
 ## Returns
 

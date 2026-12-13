@@ -10,16 +10,16 @@ Defined in: [rx-admin/src/preferences/merge.ts:42](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `current` | `T` | 当前值。 |
-| `patch` | `unknown` | 补丁。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `current` | `T`       | 当前值。    |
+| `patch`   | `unknown` | 补丁。      |
 
 ## Returns
 

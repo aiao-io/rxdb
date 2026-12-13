@@ -10,9 +10,9 @@ Defined in: [rx/src/system/exclusion-write-order.ts:32](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter  | Type                                                       | Description |
+| ---------- | ---------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
 
 ## Returns
 

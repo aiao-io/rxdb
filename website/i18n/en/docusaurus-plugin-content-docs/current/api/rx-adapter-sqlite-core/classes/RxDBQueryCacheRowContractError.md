@@ -36,8 +36,8 @@ Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:23](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type     |
+| --------- | -------- |
 | `message` | `string` |
 
 #### Returns
@@ -62,7 +62,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`cause`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#cause)
 
-***
+---
 
 ### code? \{#code\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:314](https://github
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`code`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#code)
 
-***
+---
 
 ### message \{#message\}
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`message`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`name`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -118,7 +118,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`stack`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -159,7 +159,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -198,9 +198,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -211,7 +211,7 @@ a();
 
 [`RxDBAdapterSqliteError`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md).[`captureStackTrace`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -223,9 +223,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

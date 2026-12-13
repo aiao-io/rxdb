@@ -10,10 +10,10 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:83](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
-| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
+| Parameter | Type                                                           | Description          |
+| --------- | -------------------------------------------------------------- | -------------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)           | -                    |
 
 ## Returns
 
@@ -24,6 +24,7 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:83](https://github.c
 ## Description
 
 将 `orders.items.productName` 这样的扁平路径转换为嵌套树结构：
+
 ```
 orders
 └── items

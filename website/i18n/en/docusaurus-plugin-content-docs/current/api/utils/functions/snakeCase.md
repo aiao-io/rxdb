@@ -10,9 +10,9 @@ Defined in: [utils/src/string/snakeCase.ts:12](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `str` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `str`     | `string` |
 
 ## Returns
 

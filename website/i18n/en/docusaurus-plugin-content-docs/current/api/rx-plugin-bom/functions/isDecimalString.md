@@ -11,9 +11,9 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:187](https://github.co
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 ## Returns
 

@@ -9,12 +9,12 @@ Defined in: [rx/src/entity/storage-expression.ts:32](https://github.com/aiao-io/
 ### dataType \{#datatype\}
 
 ```ts
-dataType: JsonScalarDataType | "json";
+dataType: JsonScalarDataType | 'json';
 ```
 
 Defined in: [rx/src/entity/storage-expression.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L34)
 
-***
+---
 
 ### definition \{#definition\}
 
@@ -24,17 +24,17 @@ definition: string;
 
 Defined in: [rx/src/entity/storage-expression.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L38)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "jsonScalar" | "jsonDocument";
+kind: 'jsonScalar' | 'jsonDocument';
 ```
 
 Defined in: [rx/src/entity/storage-expression.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L33)
 
-***
+---
 
 ### sourceColumn \{#sourcecolumn\}
 
@@ -44,7 +44,7 @@ sourceColumn: string;
 
 Defined in: [rx/src/entity/storage-expression.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L36)
 
-***
+---
 
 ### sourceProperty \{#sourceproperty\}
 
@@ -54,7 +54,7 @@ sourceProperty: string;
 
 Defined in: [rx/src/entity/storage-expression.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L35)
 
-***
+---
 
 ### sql \{#sql\}
 

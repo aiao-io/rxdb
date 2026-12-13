@@ -22,7 +22,7 @@ entity: string;
 
 Defined in: [rx/src/rx-adapter.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L39)
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -32,7 +32,7 @@ namespace?: string;
 
 Defined in: [rx/src/rx-adapter.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L38)
 
-***
+---
 
 ### sinceId \{#sinceid\}
 

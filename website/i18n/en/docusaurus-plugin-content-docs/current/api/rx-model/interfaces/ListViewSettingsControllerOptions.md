@@ -20,7 +20,7 @@ Defined in: [rx-model/src/entity-list/list-view-settings.ts:8](https://github.co
 
 readonly `string`[]
 
-***
+---
 
 ### onReorder \{#onreorder\}
 
@@ -34,9 +34,9 @@ Defined in: [rx-model/src/entity-list/list-view-settings.ts:10](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | `string`[] |
+| Parameter | Type       |
+| --------- | ---------- |
+| `fields`  | `string`[] |
 
 #### Returns
 

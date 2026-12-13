@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:528](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 标识符字符串 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `name`    | `string` | 标识符字符串 |
 
 ## Returns
 

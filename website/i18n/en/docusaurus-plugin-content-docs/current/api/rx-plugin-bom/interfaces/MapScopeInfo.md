@@ -14,7 +14,7 @@ ebomRootHeaderId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L39)
 
-***
+---
 
 ### mbomRootHeaderId \{#mbomrootheaderid\}
 
@@ -24,7 +24,7 @@ mbomRootHeaderId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L40)
 
-***
+---
 
 ### orgId \{#orgid\}
 
@@ -34,7 +34,7 @@ orgId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L38)
 
-***
+---
 
 ### scopeId \{#scopeid\}
 

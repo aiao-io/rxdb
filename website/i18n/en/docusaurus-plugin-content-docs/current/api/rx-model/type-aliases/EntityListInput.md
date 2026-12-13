@@ -1,11 +1,14 @@
 ---
-sidebar_label: "EntityListInput⟨T⟩"
+sidebar_label: 'EntityListInput⟨T⟩'
 ---
 
 # EntityListInput`<T>`
 
 ```ts
-type EntityListInput<T> = Pick<EntityListControllerOptions<T>, "query" | "sorts" | "page" | "pageSize" | "records" | "capabilities">;
+type EntityListInput<T> = Pick<
+  EntityListControllerOptions<T>,
+  'query' | 'sorts' | 'page' | 'pageSize' | 'records' | 'capabilities'
+>;
 ```
 
 Defined in: [rx-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L68)
@@ -14,6 +17,6 @@ Defined in: [rx-model/src/entity-list/headless.ts:68](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |

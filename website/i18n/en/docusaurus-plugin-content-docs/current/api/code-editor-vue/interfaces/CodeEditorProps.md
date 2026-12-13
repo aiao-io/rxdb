@@ -24,7 +24,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:21](https://github.com/aia
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
 #### Remarks
@@ -32,7 +32,7 @@ false
 **仅挂载时读取一次**，后续变更被忽略。`disabled` 或 `readonly` 为真时
 不抢焦点 —— 否则用户得到一个无法输入、也无从得知为什么无法输入的控件。
 
-***
+---
 
 ### describedBy? \{#describedby\}
 
@@ -49,7 +49,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:28](https://github.com/aia
 属性落在 CodeMirror 的 `.cm-content` 上 —— 承担 `role="textbox"` 的是它，
 不是组件的宿主元素。空串按「未设置」处理。三端同名同义。
 
-***
+---
 
 ### disabled? \{#disabled\}
 
@@ -64,7 +64,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:36](https://github.com/aia
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
 #### Remarks
@@ -72,7 +72,7 @@ false
 与 `readonly` 是独立的两个属性，任一为真都会让编辑器不可编辑；
 区别在于禁用还会写出 `aria-disabled` 并抑制 `autoFocus`。
 
-***
+---
 
 ### highlightWhitespace? \{#highlightwhitespace\}
 
@@ -87,10 +87,10 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:42](https://github.com/aia
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### indentUnit? \{#indentunit\}
 
@@ -108,7 +108,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:48](https://github.com/aia
 '  '（两个空格，三端一致）
 ```
 
-***
+---
 
 ### indentWithTab? \{#indentwithtab\}
 
@@ -123,7 +123,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:56](https://github.com/aia
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
 #### Remarks
@@ -131,7 +131,7 @@ false
 打开后 Tab 不再移动焦点，键盘用户会被困在编辑器里 —— 这是可达性取舍，
 三端默认一致地关闭。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -147,7 +147,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:79](https://github.com/aia
 
 落点与 [CodeEditorProps.describedBy](#describedby) 相同。
 
-***
+---
 
 ### labelledBy? \{#labelledby\}
 
@@ -163,7 +163,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:85](https://github.com/aia
 
 落点与 [CodeEditorProps.describedBy](#describedby) 相同。
 
-***
+---
 
 ### language? \{#language\}
 
@@ -178,7 +178,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:64](https://github.com/aia
 #### Default Value
 
 ```ts
-'sql'
+'sql';
 ```
 
 #### Remarks
@@ -186,7 +186,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:64](https://github.com/aia
 查不到或 `load()` 失败时**降级为纯文本**并继续可用，同时发出
 `language-error` 事件（见 [CodeEditorEmits](/api/code-editor-vue/interfaces/CodeEditorEmits.md)）。快速切换时只有最后一次请求生效。
 
-***
+---
 
 ### languages? \{#languages\}
 
@@ -201,7 +201,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:73](https://github.com/aia
 #### Default Value
 
 ```ts
-SUPPORT_LANGUAGES
+SUPPORT_LANGUAGES;
 ```
 
 #### Remarks
@@ -210,7 +210,7 @@ SUPPORT_LANGUAGES
 而 `watch` 按引用触发。组件会再判断当前语言解析到的 description 是否真的换了 ——
 只有真换了才重新 `load()`，但这层判断本身仍要跑，稳定引用（模块级常量或 `computed`）更省。
 
-***
+---
 
 ### lineWrapping? \{#linewrapping\}
 
@@ -225,10 +225,10 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:91](https://github.com/aia
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### placeholder? \{#placeholder\}
 
@@ -243,10 +243,10 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:97](https://github.com/aia
 #### Default Value
 
 ```ts
-''
+'';
 ```
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -261,7 +261,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:105](https://github.com/ai
 #### Default Value
 
 ```ts
-false
+false;
 ```
 
 #### Remarks
@@ -269,7 +269,7 @@ false
 只挡编辑**命令**，不挡宿主同步 —— `value` 变化照样写进文档，
 否则只读的受控用法直接失效。
 
-***
+---
 
 ### root? \{#root\}
 
@@ -286,7 +286,7 @@ CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。
 **仅挂载时读取一次** —— CodeMirror 无法在构造后改 root。
 需要换 root 时请用 `v-if` 或 `:key` 强制重建组件。
 
-***
+---
 
 ### setup? \{#setup\}
 
@@ -301,10 +301,10 @@ CodeMirror 预设扩展集；`null` 表示不加载任何预设。
 #### Default Value
 
 ```ts
-'basic'
+'basic';
 ```
 
-***
+---
 
 ### theme? \{#theme\}
 
@@ -319,10 +319,10 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:124](https://github.com/ai
 #### Default Value
 
 ```ts
-'light'
+'light';
 ```
 
-***
+---
 
 ### value? \{#value\}
 
@@ -337,7 +337,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:133](https://github.com/ai
 #### Default Value
 
 ```ts
-''
+'';
 ```
 
 #### Remarks

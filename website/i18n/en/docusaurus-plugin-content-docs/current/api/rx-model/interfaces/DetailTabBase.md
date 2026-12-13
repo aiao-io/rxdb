@@ -21,7 +21,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aia
 
 标签唯一标识
 
-***
+---
 
 ### label \{#label\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aia
 
 标签显示名称
 
-***
+---
 
 ### type \{#type\}
 

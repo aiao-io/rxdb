@@ -12,8 +12,8 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:143](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                    | Description                                               |
+| --------- | ----------------------- | --------------------------------------------------------- |
 | `options` | `FindBranchPathOptions` | 起点分支、目标分支、两侧当前变更 id，以及**全量**分支集合 |
 
 ## Returns

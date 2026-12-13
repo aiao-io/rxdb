@@ -10,9 +10,9 @@ Defined in: [rx-plugin-storage/src/paths.ts:94](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `path`    | `string` |
 
 ## Returns
 

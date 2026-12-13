@@ -29,7 +29,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](http
 
 捕获时的 active 分支身份
 
-***
+---
 
 ### expectedHeadRevision \{#expectedheadrevision\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](http
 
 捕获时的 HEAD 推进 revision
 
-***
+---
 
 ### expectedWorkingTreeRevision \{#expectedworkingtreerevision\}
 

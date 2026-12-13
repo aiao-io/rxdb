@@ -16,7 +16,7 @@ Defined in: [rx-admin-vue/src/types.ts:42](https://github.com/aiao-io/rx/blob/3f
 
 菜单树。
 
-***
+---
 
 ### rail \{#rail\}
 

@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:46](https://gi
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `branchId` | `string`                                                                                |
 
 ## Returns
 

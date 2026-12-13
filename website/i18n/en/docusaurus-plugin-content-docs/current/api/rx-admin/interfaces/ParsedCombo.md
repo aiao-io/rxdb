@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:33](https://github.com/aiao-io/rx/b
 
 Alt / Option。
 
-***
+---
 
 ### ctrl \{#ctrl\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:29](https://github.com/aiao-io/rx/b
 
 显式 Ctrl。
 
-***
+---
 
 ### key \{#key\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:25](https://github.com/aiao-io/rx/b
 
 主键，小写的 `event.key` 形式。
 
-***
+---
 
 ### meta \{#meta\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:31](https://github.com/aiao-io/rx/b
 
 显式 Meta。
 
-***
+---
 
 ### mod \{#mod\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:27](https://github.com/aiao-io/rx/b
 
 `Mod`：mac 为 Command，其他平台为 Ctrl。
 
-***
+---
 
 ### shift \{#shift\}
 

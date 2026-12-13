@@ -21,10 +21,10 @@ Defined in: [rx-admin-angular/src/context.ts:73](https://github.com/aiao-io/rx/b
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 ### Returns
 

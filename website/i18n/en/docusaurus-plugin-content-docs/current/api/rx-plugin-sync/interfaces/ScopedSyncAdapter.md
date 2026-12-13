@@ -15,11 +15,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:52](https://github.com/aiao-io/rx
 
 ```ts
 getBucketChangeCount(
-   namespace, 
-   entity, 
-   bucket, 
-   afterId, 
-   branchIds, 
+   namespace,
+   entity,
+   bucket,
+   afterId,
+   branchIds,
    ids?
 ): Promise<number>;
 ```
@@ -30,14 +30,14 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:108](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `afterId` | `number` | 游标：只数 id 大于它的日志 |
-| `branchIds` | readonly `string`[] | 只算这些分支，与拉取同口径 |
-| `ids?` | readonly `number`[] | 给了就只数这些 id 里落在这个分区的；调用方每批不超过 100 个 |
+| Parameter   | Type                | Description                                                 |
+| ----------- | ------------------- | ----------------------------------------------------------- |
+| `namespace` | `string`            | 实体命名空间                                                |
+| `entity`    | `string`            | 实体名                                                      |
+| `bucket`    | `string`            | 调用者可读的分区                                            |
+| `afterId`   | `number`            | 游标：只数 id 大于它的日志                                  |
+| `branchIds` | readonly `string`[] | 只算这些分支，与拉取同口径                                  |
+| `ids?`      | readonly `number`[] | 给了就只数这些 id 里落在这个分区的；调用方每批不超过 100 个 |
 
 #### Returns
 
@@ -55,15 +55,15 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:108](https://github.com/aiao-io/r
 不按客户端标识排除自己推的：那个标识每次启动都换，刷新之后认不出上一次会话推的。调用方拿本地记下的
 远端 id（推送回执写的 `RxDBChange.remoteId`）按 `ids` 再问一次落在这个区的有几条，两次相减。
 
-***
+---
 
 ### getBucketSnapshotPoint() \{#getbucketsnapshotpoint\}
 
 ```ts
 getBucketSnapshotPoint(
-   namespace, 
-   entity, 
-   bucket, 
+   namespace,
+   entity,
+   bucket,
    branchIds?
 ): Promise<number>;
 ```
@@ -74,11 +74,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:85](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
+| Parameter    | Type                | Description                                  |
+| ------------ | ------------------- | -------------------------------------------- |
+| `namespace`  | `string`            | 实体命名空间                                 |
+| `entity`     | `string`            | 实体名                                       |
+| `bucket`     | `string`            | 调用者可读的分区                             |
 | `branchIds?` | readonly `string`[] | 只算这些分支，与拉取同口径；不传时算全部分支 |
 
 #### Returns
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:85](https://github.com/aiao-io/rx
 
 分区此刻已不属于调用者时（参考 SQL 报 `42501`）；状态查询据重读 [ScopedSyncAdapter.getCallerBuckets](#getcallerbuckets) 判定撤销
 
-***
+---
 
 ### getCallerBuckets() \{#getcallerbuckets\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:54](https://github.com/aiao-io/rx
 
 `Promise`&lt;`string`[]&gt;
 
-***
+---
 
 ### getEntitySyncInfo() \{#getentitysyncinfo\}
 
@@ -119,10 +119,10 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:63](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description  |
+| ----------- | -------- | ------------ |
 | `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
+| `entity`    | `string` | 实体名       |
 
 #### Returns
 
@@ -130,12 +130,12 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:63](https://github.com/aiao-io/rx
 
 `bucketed` 为 `true` 的实体走按区同步
 
-***
+---
 
 ### getEntitySyncInfos()? \{#getentitysyncinfos\}
 
 ```ts
-getEntitySyncInfos?(entities): Promise<ScopedEntitySyncInfo[]>;
+getEntitySyncInfos ? entities : Promise<ScopedEntitySyncInfo[]>;
 ```
 
 Defined in: [rx-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L74)
@@ -144,9 +144,9 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entities` | readonly [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md)[] | 要问的实体 |
+| Parameter  | Type                                                                            | Description |
+| ---------- | ------------------------------------------------------------------------------- | ----------- |
+| `entities` | readonly [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md)[] | 要问的实体  |
 
 #### Returns
 
@@ -158,18 +158,18 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/rx
 
 实现了它，同步状态统计与 `pull()` 每一轮只问一次远端；没实现时逐个并发问 `getEntitySyncInfo`，见 entitySyncInfosOf。
 
-***
+---
 
 ### pullBucketChanges() \{#pullbucketchanges\}
 
 ```ts
 pullBucketChanges(
-   sinceId, 
-   limit, 
-   namespace, 
-   entity, 
-   bucket, 
-   filter?, 
+   sinceId,
+   limit,
+   namespace,
+   entity,
+   bucket,
+   filter?,
    branchId?
 ): Promise<RemoteChange[]>;
 ```
@@ -180,31 +180,31 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:147](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sinceId` | `number` | 游标：只返回 id 大于它的日志 |
-| `limit` | `number` | 最多返回条数 |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `filter?` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) | 实体同步规则；不再匹配的行以 DELETE 返回 |
-| `branchId?` | `string` | 只拉这个分支 |
+| Parameter   | Type                                             | Description                              |
+| ----------- | ------------------------------------------------ | ---------------------------------------- |
+| `sinceId`   | `number`                                         | 游标：只返回 id 大于它的日志             |
+| `limit`     | `number`                                         | 最多返回条数                             |
+| `namespace` | `string`                                         | 实体命名空间                             |
+| `entity`    | `string`                                         | 实体名                                   |
+| `bucket`    | `string`                                         | 调用者可读的分区                         |
+| `filter?`   | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) | 实体同步规则；不再匹配的行以 DELETE 返回 |
+| `branchId?` | `string`                                         | 只拉这个分支                             |
 
 #### Returns
 
 `Promise`&lt;[`RemoteChange`](/api/rx/interfaces/RemoteChange.md)[]&gt;
 
-***
+---
 
 ### pullBucketSnapshot() \{#pullbucketsnapshot\}
 
 ```ts
 pullBucketSnapshot(
-   namespace, 
-   entity, 
-   bucket, 
-   filter, 
-   afterId, 
+   namespace,
+   entity,
+   bucket,
+   filter,
+   afterId,
    limit
 ): Promise<Record<string, unknown>[]>;
 ```
@@ -215,14 +215,14 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:127](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `filter` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则 |
-| `afterId` | `string` \| `null` | 上一页最后一行的 id（`String(row.id)`）；第一页为 `null` |
-| `limit` | `number` | 每页行数 |
+| Parameter   | Type                                                            | Description                                              |
+| ----------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `namespace` | `string`                                                        | 实体命名空间                                             |
+| `entity`    | `string`                                                        | 实体名                                                   |
+| `bucket`    | `string`                                                        | 调用者可读的分区                                         |
+| `filter`    | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则                                             |
+| `afterId`   | `string` \| `null`                                              | 上一页最后一行的 id（`String(row.id)`）；第一页为 `null` |
+| `limit`     | `number`                                                        | 每页行数                                                 |
 
 #### Returns
 

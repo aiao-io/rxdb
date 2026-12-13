@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/inspection.ts:38](https://github.com/aiao-io/rx/blob/3f
 
 已有目录的语言。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/inspection.ts:36](https://github.com/aiao-io/rx/blob/3f
 
 当前生效语言。
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/inspection.ts:40](https://github.com/aiao-io/rx/blob/3f
 
 包含被覆盖版本的全部目录行。
 
-***
+---
 
 ### missingMessages \{#missingmessages\}
 

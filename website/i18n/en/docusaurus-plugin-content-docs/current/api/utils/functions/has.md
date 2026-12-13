@@ -10,10 +10,10 @@ Defined in: [utils/src/object/has.ts:10](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
-| `path` | `string` | 点号分隔路径 |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `value`   | `unknown` | 要检查的值   |
+| `path`    | `string`  | 点号分隔路径 |
 
 ## Returns
 

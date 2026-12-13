@@ -42,9 +42,9 @@ Defined in: [rx-taro/src/index.ts:49](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `hook` | (`args`) => `void` |
+| Parameter | Type               |
+| --------- | ------------------ |
+| `hook`    | (`args`) => `void` |
 
 #### Returns
 

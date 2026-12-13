@@ -14,7 +14,7 @@ data: Record<string, unknown>;
 
 Defined in: [rx-devtools/src/types.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L132)
 
-***
+---
 
 ### eventType \{#eventtype\}
 
@@ -24,7 +24,7 @@ eventType: string;
 
 Defined in: [rx-devtools/src/types.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L129)
 
-***
+---
 
 ### id \{#id\}
 
@@ -34,7 +34,7 @@ id: string;
 
 Defined in: [rx-devtools/src/types.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L128)
 
-***
+---
 
 ### sequence \{#sequence\}
 
@@ -44,7 +44,7 @@ sequence: number;
 
 Defined in: [rx-devtools/src/types.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L131)
 
-***
+---
 
 ### timestamp \{#timestamp\}
 

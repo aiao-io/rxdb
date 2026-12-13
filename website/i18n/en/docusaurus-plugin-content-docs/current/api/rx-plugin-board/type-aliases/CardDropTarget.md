@@ -1,17 +1,17 @@
 # CardDropTarget
 
 ```ts
-type CardDropTarget = 
+type CardDropTarget =
   | {
-  columnId: UUID;
-  kind: "between";
-  nextId: UUID | null;
-  prevId: UUID | null;
-}
+      columnId: UUID;
+      kind: 'between';
+      nextId: UUID | null;
+      prevId: UUID | null;
+    }
   | {
-  columnId: UUID;
-  kind: "end";
-};
+      columnId: UUID;
+      kind: 'end';
+    };
 ```
 
 Defined in: [rx-plugin-board/src/drop-resolution.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L13)

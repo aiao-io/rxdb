@@ -10,10 +10,10 @@ Defined in: [utils/src/date/parseTime.ts:33](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `startDate` | `Date` | 开始日期 |
-| `endDate` | `Date` | 结束日期 |
+| Parameter   | Type   | Description |
+| ----------- | ------ | ----------- |
+| `startDate` | `Date` | 开始日期    |
+| `endDate`   | `Date` | 结束日期    |
 
 ## Returns
 

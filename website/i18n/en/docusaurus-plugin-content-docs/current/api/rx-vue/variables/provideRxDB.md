@@ -8,9 +8,9 @@ Defined in: [rx-vue/src/rx-vue.ts:202](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `db`      | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; |
 
 ## Returns
 

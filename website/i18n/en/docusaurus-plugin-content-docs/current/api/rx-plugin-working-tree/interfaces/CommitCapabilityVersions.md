@@ -20,7 +20,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:42](https://
 
 patch 编解码版本
 
-***
+---
 
 ### protocolVersion \{#protocolversion\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:38](https://
 
 命令层协议版本
 
-***
+---
 
 ### schemaVersion \{#schemaversion\}
 

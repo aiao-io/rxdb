@@ -10,10 +10,10 @@ Defined in: [rx-devtools/src/v2/error-mapping.ts:159](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `origin` | [`DevToolsErrorOrigin`](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
-| `error` | `unknown` | 平台抛出或回传的任意值。 |
+| Parameter | Type                                                                          | Description                  |
+| --------- | ----------------------------------------------------------------------------- | ---------------------------- |
+| `origin`  | [`DevToolsErrorOrigin`](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
+| `error`   | `unknown`                                                                     | 平台抛出或回传的任意值。     |
 
 ## Returns
 

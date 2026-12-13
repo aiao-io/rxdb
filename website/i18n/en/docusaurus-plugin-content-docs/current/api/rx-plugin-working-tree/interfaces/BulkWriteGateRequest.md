@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](http
 
 这个数据库启用提交能力了吗
 
-***
+---
 
 ### entityName \{#entityname\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](http
 
 被写的实体名；出现在拒绝信息里
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](http
 
 调的是哪个方法
 
-***
+---
 
 ### targetClass \{#targetclass\}
 

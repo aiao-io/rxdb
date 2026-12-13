@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/base64.ts:85](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待解码值；非字符串一律视为非法。 |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `value`   | `unknown` | 待解码值；非字符串一律视为非法。 |
 
 ## Returns
 

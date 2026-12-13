@@ -10,8 +10,8 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:48
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter      | Type     | Description    |
+| -------------- | -------- | -------------- |
 | `databaseName` | `string` | 待校验的逻辑名 |
 
 ## Returns

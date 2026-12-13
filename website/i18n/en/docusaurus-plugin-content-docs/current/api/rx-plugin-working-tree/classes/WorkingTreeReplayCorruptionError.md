@@ -27,10 +27,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:126](https:/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entry` | `Pick`&lt;`WorkingTreeEntry`, `"namespace"` \| `"entity"` \| `"entityId"` \| `"operation"`&gt; | 出问题的工作树单元 |
-| `reason` | `string` | 它违反了哪一条不变量 |
+| Parameter | Type                                                                                           | Description          |
+| --------- | ---------------------------------------------------------------------------------------------- | -------------------- |
+| `entry`   | `Pick`&lt;`WorkingTreeEntry`, `"namespace"` \| `"entity"` \| `"entityId"` \| `"operation"`&gt; | 出问题的工作树单元   |
+| `reason`  | `string`                                                                                       | 它违反了哪一条不变量 |
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### identity \{#identity\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:117](https:/
 
 出问题那一行的身份
 
-***
+---
 
 ### message \{#message\}
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:120](https:/
 
 该单元声明的操作
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -161,7 +161,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -200,9 +200,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -213,7 +213,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -225,9 +225,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

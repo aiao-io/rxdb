@@ -10,16 +10,16 @@ Defined in: [rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 发起写入的实例 |
-| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 整批实体变更 |
+| Parameter | Type                                                                    | Description    |
+| --------- | ----------------------------------------------------------------------- | -------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                       | 发起写入的实例 |
+| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 整批实体变更   |
 
 ## Returns
 

@@ -20,10 +20,10 @@ Defined in: [rx-admin-react/src/context.tsx:62](https://github.com/aiao-io/rx/bl
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 ### Returns
 

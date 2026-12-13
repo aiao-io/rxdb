@@ -10,15 +10,15 @@ Defined in: [utils/src/random/randomArrayItem.ts:7](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array` | readonly `T`[] | 候选数组 |
+| Parameter | Type           | Description |
+| --------- | -------------- | ----------- |
+| `array`   | readonly `T`[] | 候选数组    |
 
 ## Returns
 

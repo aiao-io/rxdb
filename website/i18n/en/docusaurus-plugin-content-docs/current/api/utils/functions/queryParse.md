@@ -13,9 +13,9 @@ Defined in: [utils/src/string/queryParse.ts:12](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 查询字符串 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `query`   | `string` | 查询字符串  |
 
 ## Returns
 

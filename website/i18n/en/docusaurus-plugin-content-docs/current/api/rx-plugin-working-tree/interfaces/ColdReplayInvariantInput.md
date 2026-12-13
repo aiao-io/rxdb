@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:346](https:/
 
 业务表里读出来的实际内容
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:343](https:/
 
 该分支上全部未提交单元
 
-***
+---
 
 ### head \{#head\}
 

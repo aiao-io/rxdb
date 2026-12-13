@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:41](https://github
 
 adapter 名，取自各适配器包导出的 `ADAPTER_NAME`
 
-***
+---
 
 ### backend \{#backend\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:43](https://github
 
 该 adapter 对应的后端
 
-***
+---
 
 ### reason? \{#reason\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:47](https://github
 
 `unverified` 时必须给出的可判别原因
 
-***
+---
 
 ### status \{#status\}
 

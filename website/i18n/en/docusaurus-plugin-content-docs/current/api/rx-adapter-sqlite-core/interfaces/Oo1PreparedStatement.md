@@ -8,6 +8,7 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/aiao
 ## 命名来源
 
 `oo1` **不是** rxdb 自创缩写，而是上游官方 SQLite WASM 的 API 命名：
+
 - `oo` = **Object Oriented**（面向对象封装）
 - `1` = **第 1 代** OO API
 
@@ -30,15 +31,15 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type        |
+| --------- | ----------- |
 | `binding` | `unknown`[] |
 
 #### Returns
 
 `this`
 
-***
+---
 
 ### finalize() \{#finalize\}
 
@@ -52,7 +53,7 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/aiao
 
 `number` \| `undefined`
 
-***
+---
 
 ### get() \{#get\}
 
@@ -64,15 +65,15 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | `unknown`[] |
+| Parameter | Type        |
+| --------- | ----------- |
+| `target`  | `unknown`[] |
 
 #### Returns
 
 `unknown`[]
 
-***
+---
 
 ### getColumnNames() \{#getcolumnnames\}
 
@@ -84,15 +85,15 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type       |
+| --------- | ---------- |
 | `target?` | `string`[] |
 
 #### Returns
 
 `string`[]
 
-***
+---
 
 ### step() \{#step\}
 

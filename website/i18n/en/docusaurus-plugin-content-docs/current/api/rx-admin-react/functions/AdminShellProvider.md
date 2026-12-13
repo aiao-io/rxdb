@@ -11,9 +11,9 @@ Defined in: [rx-admin-react/src/context.tsx:28](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`AdminShellProviderProps`](/api/rx-admin-react/interfaces/AdminShellProviderProps.md) | 外壳与子树。 |
+| Parameter | Type                                                                                   | Description  |
+| --------- | -------------------------------------------------------------------------------------- | ------------ |
+| `props`   | [`AdminShellProviderProps`](/api/rx-admin-react/interfaces/AdminShellProviderProps.md) | 外壳与子树。 |
 
 ## Returns
 

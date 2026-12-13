@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/due-status.ts:36](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `now` | `Date` |
+| Parameter | Type   |
+| --------- | ------ |
+| `now`     | `Date` |
 
 ## Returns
 

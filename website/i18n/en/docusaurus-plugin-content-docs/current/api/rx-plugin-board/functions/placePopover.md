@@ -1,12 +1,7 @@
 # placePopover()
 
 ```ts
-function placePopover(
-   anchor, 
-   size, 
-   viewport, 
-   options?
-): object;
+function placePopover(anchor, size, viewport, options?): object;
 ```
 
 Defined in: [rx-plugin-board/src/popover.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/popover.ts#L31)
@@ -16,16 +11,16 @@ Defined in: [rx-plugin-board/src/popover.ts:31](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `anchor` | [`PopoverAnchor`](/api/rx-plugin-board/interfaces/PopoverAnchor.md) |
-| `size` | \{ `height`: `number`; `width`: `number`; \} |
-| `size.height` | `number` |
-| `size.width` | `number` |
-| `viewport` | \{ `height`: `number`; `width`: `number`; \} |
-| `viewport.height` | `number` |
-| `viewport.width` | `number` |
-| `options?` | [`PopoverOptions`](/api/rx-plugin-board/interfaces/PopoverOptions.md) |
+| Parameter         | Type                                                                  |
+| ----------------- | --------------------------------------------------------------------- |
+| `anchor`          | [`PopoverAnchor`](/api/rx-plugin-board/interfaces/PopoverAnchor.md)   |
+| `size`            | \{ `height`: `number`; `width`: `number`; \}                          |
+| `size.height`     | `number`                                                              |
+| `size.width`      | `number`                                                              |
+| `viewport`        | \{ `height`: `number`; `width`: `number`; \}                          |
+| `viewport.height` | `number`                                                              |
+| `viewport.width`  | `number`                                                              |
+| `options?`        | [`PopoverOptions`](/api/rx-plugin-board/interfaces/PopoverOptions.md) |
 
 ## Returns
 

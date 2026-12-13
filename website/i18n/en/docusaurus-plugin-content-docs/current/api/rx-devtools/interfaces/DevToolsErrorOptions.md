@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/errors.ts:98](https://github.com/aiao-io/rx/blob
 
 静态文案，不得由平台异常拼接而来。
 
-***
+---
 
 ### retryable? \{#retryable\}
 

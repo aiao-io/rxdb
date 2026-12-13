@@ -11,10 +11,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:50](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ctx` | [`KeyboardHandlerContext`](/api/rx-model/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
-| `e` | `KeyboardEvent` | 键盘事件 |
+| Parameter | Type                                                                           | Description    |
+| --------- | ------------------------------------------------------------------------------ | -------------- |
+| `ctx`     | [`KeyboardHandlerContext`](/api/rx-model/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
+| `e`       | `KeyboardEvent`                                                                | 键盘事件       |
 
 ## Returns
 

@@ -14,7 +14,7 @@ columnName: string;
 
 Defined in: [rx-adapter-encrypted/src/keyring.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L109)
 
-***
+---
 
 ### entityNamespace \{#entitynamespace\}
 
@@ -24,7 +24,7 @@ entityNamespace: string;
 
 Defined in: [rx-adapter-encrypted/src/keyring.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L107)
 
-***
+---
 
 ### envelope \{#envelope\}
 
@@ -34,7 +34,7 @@ envelope: string;
 
 Defined in: [rx-adapter-encrypted/src/keyring.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L106)
 
-***
+---
 
 ### primaryKey \{#primarykey\}
 
@@ -44,7 +44,7 @@ primaryKey: RxDBEntityId;
 
 Defined in: [rx-adapter-encrypted/src/keyring.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L110)
 
-***
+---
 
 ### tableName \{#tablename\}
 

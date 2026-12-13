@@ -10,9 +10,9 @@ Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:187](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `plan`    | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns
 

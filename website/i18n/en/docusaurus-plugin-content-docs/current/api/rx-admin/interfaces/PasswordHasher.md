@@ -18,10 +18,10 @@ Defined in: [rx-admin/src/widgets/lock.ts:12](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `password` | `string` | 明文。 |
-| `salt` | `string` | 盐（十六进制）。 |
+| Parameter  | Type     | Description      |
+| ---------- | -------- | ---------------- |
+| `password` | `string` | 明文。           |
+| `salt`     | `string` | 盐（十六进制）。 |
 
 #### Returns
 

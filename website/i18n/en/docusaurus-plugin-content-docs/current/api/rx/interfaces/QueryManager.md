@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryManager⟨T⟩"
+sidebar_label: 'QueryManager⟨T⟩'
 ---
 
 # QueryManager`<T>`
@@ -9,11 +9,13 @@ Defined in: [rx/src/repository/QueryManager.ts:171](https://github.com/aiao-io/r
 查询缓存管理器
 
 用于管理查询任务的缓存和执行
+
 - 需要根据查询条件记录观察表的依赖关系
 - 统一计算何时 js 计算，何时重新执行 sql，减少适配器的开发难度
 - 未来配置 Repository 里的规则，与远程进行 pull/push
 
 核心功能：
+
 1. 查询结果缓存：相同查询条件复用缓存结果
 2. 订阅管理：管理多个观察者的订阅和取消订阅
 3. 自动清理：当没有观察者时自动清理缓存
@@ -21,9 +23,9 @@ Defined in: [rx/src/repository/QueryManager.ts:171](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -37,7 +39,7 @@ Defined in: [rx/src/repository/QueryManager.ts:204](https://github.com/aiao-io/r
 
 实体类型，用于标识当前管理的实体
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -62,20 +64,21 @@ Defined in: [rx/src/repository/QueryManager.ts:236](https://github.com/aiao-io/r
 创建查询任务
 
 此方法根据查询选项创建或复用缓存的查询任务
+
 - 使用查询类型和选项的 hash 值作为缓存 key
 - 如果缓存中已存在相同的查询，直接返回缓存的任务
 - 每个查询任务管理多个观察者，当最后一个观察者取消订阅时自动清理任务
 
 #### Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-rt"></a> `RT` | `unknown` |
+| Type Parameter                      | Default type |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-rt"></a> `RT` | `unknown`    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter     | Type                                 | Description  |
+| ------------- | ------------------------------------ | ------------ |
 | `taskOptions` | `CreateTaskOptions`&lt;`T`, `RT`&gt; | 查询任务选项 |
 
 #### Returns
@@ -84,7 +87,7 @@ Defined in: [rx/src/repository/QueryManager.ts:236](https://github.com/aiao-io/r
 
 查询任务对象，包含 result$ 用于订阅查询结果
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -98,7 +101,7 @@ Defined in: [rx/src/repository/QueryManager.ts:211](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### hasDependency() \{#hasdependency\}
 
@@ -112,8 +115,8 @@ Defined in: [rx/src/repository/QueryManager.ts:258](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                               | Description      |
+| ------------ | -------------------------------------------------- | ---------------- |
 | `entityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 待判定的实体类型 |
 
 #### Returns
@@ -130,7 +133,7 @@ Defined in: [rx/src/repository/QueryManager.ts:258](https://github.com/aiao-io/r
 
 内部接口：给 `Repository` 判断一次失效上报要不要往下走，不属于公开 API。
 
-***
+---
 
 ### refreshAllTasks() \{#refreshalltasks\}
 
@@ -151,7 +154,7 @@ Defined in: [rx/src/repository/QueryManager.ts:292](https://github.com/aiao-io/r
 本实例换挂了一套业务表，所有结果都可能换了一份，没有「只重跑相关的」可言。
 内部接口：给 `Repository.refreshAllQueries` 调用，不属于公开 API。
 
-***
+---
 
 ### refreshDependentTasks() \{#refreshdependenttasks\}
 
@@ -165,8 +168,8 @@ Defined in: [rx/src/repository/QueryManager.ts:274](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter     | Type                                                                    | Description              |
+| ------------- | ----------------------------------------------------------------------- | ------------------------ |
 | `entityTypes` | `ReadonlySet`&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; | 被上报失效的实体类型集合 |
 
 #### Returns
@@ -181,7 +184,7 @@ Defined in: [rx/src/repository/QueryManager.ts:274](https://github.com/aiao-io/r
 
 内部接口：给 `Repository` 的失效监听器调用，不属于公开 API。
 
-***
+---
 
 ### registerMergeCreateFn() \{#registermergecreatefn\}
 
@@ -193,16 +196,16 @@ Defined in: [rx/src/repository/QueryManager.ts:296](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskType` | `string` |
-| `fn` | `MergeQueryTaskCreateFn`&lt;`T`&gt; |
+| Parameter  | Type                                |
+| ---------- | ----------------------------------- |
+| `taskType` | `string`                            |
+| `fn`       | `MergeQueryTaskCreateFn`&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### registerMergeRemoveFn() \{#registermergeremovefn\}
 
@@ -214,16 +217,16 @@ Defined in: [rx/src/repository/QueryManager.ts:304](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskType` | `string` |
-| `fn` | `MergeQueryTaskRemoveFn`&lt;`T`&gt; |
+| Parameter  | Type                                |
+| ---------- | ----------------------------------- |
+| `taskType` | `string`                            |
+| `fn`       | `MergeQueryTaskRemoveFn`&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### registerMergeUpdateFn() \{#registermergeupdatefn\}
 
@@ -235,10 +238,10 @@ Defined in: [rx/src/repository/QueryManager.ts:300](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskType` | `string` |
-| `fn` | `MergeQueryTaskUpdateFn`&lt;`T`&gt; |
+| Parameter  | Type                                |
+| ---------- | ----------------------------------- |
+| `taskType` | `string`                            |
+| `fn`       | `MergeQueryTaskUpdateFn`&lt;`T`&gt; |
 
 #### Returns
 

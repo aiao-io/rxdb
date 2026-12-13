@@ -10,8 +10,8 @@ Defined in: [rx-devtools/src/provider/logical-path.ts:58](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                | Description                                                                                                                                                |
+| ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `segments` | readonly `string`[] | 已通过 [parseLogicalPath](/api/rx-devtools/functions/parseLogicalPath.md) 或 [isValidPathSegment](/api/rx-devtools/functions/isValidPathSegment.md) 的段。 |
 
 ## Returns

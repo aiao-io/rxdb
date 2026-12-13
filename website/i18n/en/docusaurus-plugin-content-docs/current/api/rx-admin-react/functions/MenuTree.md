@@ -10,9 +10,9 @@ Defined in: [rx-admin-react/src/layout/menu-tree.tsx:136](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`MenuTreeProps`](/api/rx-admin-react/interfaces/MenuTreeProps.md) | 菜单与形态。 |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `props`   | [`MenuTreeProps`](/api/rx-admin-react/interfaces/MenuTreeProps.md) | 菜单与形态。 |
 
 ## Returns
 

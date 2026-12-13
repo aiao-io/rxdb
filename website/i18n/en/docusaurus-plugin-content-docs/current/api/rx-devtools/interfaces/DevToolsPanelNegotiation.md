@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:62](https://github.com/aiao
 
 已进入 v1 facade 却又看到对端其实会说 v2——提示用户重连以升级。
 
-***
+---
 
 ### rejectedFrames \{#rejectedframes\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:68](https://github.com/aiao
 
 被状态机拒绝的帧数；「拒绝」是可数的，「沉默」不是。
 
-***
+---
 
 ### rejection \{#rejection\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:66](https://github.com/aiao
 
 对端在协商期回报的错误，如 `protocol_unsupported`。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:60](https://github.com/aiao
 
 协商成功后的 session；其余状态为 `null`。
 
-***
+---
 
 ### stashedHandshake \{#stashedhandshake\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:64](https://github.com/aiao
 
 最近一次暂存的 legacy 握手；窗口内会被后到的握手替换。
 
-***
+---
 
 ### state \{#state\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:82](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### receive() \{#receive\}
 
@@ -106,15 +106,15 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:80](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `frame` | `unknown` | 已解析、未校验的入站值。 |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `frame`   | `unknown` | 已解析、未校验的入站值。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 

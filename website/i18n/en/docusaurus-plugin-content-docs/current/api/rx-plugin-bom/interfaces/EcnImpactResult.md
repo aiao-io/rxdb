@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/ecn.ts:54](https://github.com/aiao-io/rx/
 
 被 ECN 改动的 BOM 的父物料（成员发生项归属头的父物料，去重）。
 
-***
+---
 
 ### ecnId \{#ecnid\}
 
@@ -26,7 +26,7 @@ ecnId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L49)
 
-***
+---
 
 ### ecnNo \{#ecnno\}
 
@@ -36,7 +36,7 @@ ecnNo: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L50)
 
-***
+---
 
 ### effectiveDate \{#effectivedate\}
 
@@ -46,7 +46,7 @@ effectiveDate: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L52)
 
-***
+---
 
 ### state \{#state\}
 
@@ -56,7 +56,7 @@ state: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L51)
 
-***
+---
 
 ### topItems \{#topitems\}
 

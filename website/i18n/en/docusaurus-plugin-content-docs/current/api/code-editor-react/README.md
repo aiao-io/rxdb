@@ -121,20 +121,20 @@ export function App() {
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [CodeEditorHandle](/api/code-editor-react/interfaces/CodeEditorHandle.md) | CodeEditor 命令式句柄。 |
-| [CodeEditorProps](/api/code-editor-react/interfaces/CodeEditorProps.md) | `CodeEditor` 的属性。未列出的属性透传给宿主 `div`（`className` / `style` / `data-*` / DOM 事件等），`children` / `dangerouslySetInnerHTML` / `onChange` 除外。 |
+| Interface                                                                 | Description                                                                                                                                                    |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [CodeEditorHandle](/api/code-editor-react/interfaces/CodeEditorHandle.md) | CodeEditor 命令式句柄。                                                                                                                                        |
+| [CodeEditorProps](/api/code-editor-react/interfaces/CodeEditorProps.md)   | `CodeEditor` 的属性。未列出的属性透传给宿主 `div`（`className` / `style` / `data-*` / DOM 事件等），`children` / `dangerouslySetInnerHTML` / `onChange` 除外。 |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [CodeEditorSetup](/api/code-editor-react/type-aliases/CodeEditorSetup.md) | - |
+| Type Alias                                                                | Description         |
+| ------------------------------------------------------------------------- | ------------------- |
+| [CodeEditorSetup](/api/code-editor-react/type-aliases/CodeEditorSetup.md) | -                   |
 | [CodeEditorTheme](/api/code-editor-react/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
+| Function                                                     | Description             |
+| ------------------------------------------------------------ | ----------------------- |
 | [CodeEditor](/api/code-editor-react/functions/CodeEditor.md) | @aiao/code-editor-react |

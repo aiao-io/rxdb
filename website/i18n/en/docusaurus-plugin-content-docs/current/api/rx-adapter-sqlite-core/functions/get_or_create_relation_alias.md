@@ -8,10 +8,10 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.co
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md) |
-| `relationKey` | `string` |
+| Parameter     | Type                                                                   |
+| ------------- | ---------------------------------------------------------------------- |
+| `context`     | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md) |
+| `relationKey` | `string`                                                               |
 
 ## Returns
 

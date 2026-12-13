@@ -20,8 +20,8 @@ Defined in: [rx/src/system/worktree-table-set.ts:268](https://github.com/aiao-io
 
 ```ts
 new WorktreeTableSetMismatchError(
-   entity, 
-   entityTableSet, 
+   entity,
+   entityTableSet,
    mountedTableSet
 ): WorktreeTableSetMismatchError;
 ```
@@ -30,10 +30,10 @@ Defined in: [rx/src/system/worktree-table-set.ts:272](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `string` | 实体，`<namespace>.<name>` |
-| `entityTableSet` | `string` \| `null` | 这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null` |
+| Parameter         | Type               | Description                                                             |
+| ----------------- | ------------------ | ----------------------------------------------------------------------- |
+| `entity`          | `string`           | 实体，`<namespace>.<name>`                                              |
+| `entityTableSet`  | `string` \| `null` | 这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null`             |
 | `mountedTableSet` | `string` \| `null` | 本实例此刻挂的那套表上它的写落在哪套表：影子表集的后缀，主表集为 `null` |
 
 #### Returns
@@ -58,7 +58,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:270](https://github.com/aiao-io
 
 稳定错误码，恒为 `'worktree_table_set_mismatch'`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:274](https://github.com/aiao-io
 
 实体，`<namespace>.<name>`
 
-***
+---
 
 ### entityTableSet \{#entitytableset\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:276](https://github.com/aiao-io
 
 这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null`
 
-***
+---
 
 ### message \{#message\}
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### mountedTableSet \{#mountedtableset\}
 
@@ -120,7 +120,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:278](https://github.com/aiao-io
 
 本实例此刻挂的那套表上它的写落在哪套表：影子表集的后缀，主表集为 `null`
 
-***
+---
 
 ### name \{#name\}
 
@@ -134,7 +134,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -148,7 +148,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -189,7 +189,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -228,9 +228,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -241,7 +241,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -253,9 +253,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

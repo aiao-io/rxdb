@@ -10,16 +10,16 @@ Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `object` \| `null` \| `undefined` | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
-| `ruleGroup` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组 |
+| Parameter   | Type                                                        | Description                                                                             |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `entity`    | `object` \| `null` \| `undefined`                           | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
+| `ruleGroup` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组                                                                                  |
 
 ## Returns
 

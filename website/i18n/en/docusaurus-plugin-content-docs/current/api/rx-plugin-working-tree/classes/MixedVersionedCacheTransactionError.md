@@ -35,10 +35,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](ht
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter             | Type     | Description                          |
+| --------------------- | -------- | ------------------------------------ |
 | `versionedEntityName` | `string` | 本事务内先撞上的非 QueryCache 实体名 |
-| `cacheEntityName` | `string` | 本事务内先撞上的 QueryCache 实体名 |
+| `cacheEntityName`     | `string` | 本事务内先撞上的 QueryCache 实体名   |
 
 #### Returns
 
@@ -70,7 +70,7 @@ Defined in: packages/rx/dist/RxDBError.d.ts:196
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
 
-***
+---
 
 ### cacheEntityName \{#cacheentityname\}
 
@@ -82,7 +82,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:271](ht
 
 本事务内先撞上的 QueryCache 实体名
 
-***
+---
 
 ### cause? \{#cause\}
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -114,7 +114,7 @@ US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#code)
 
-***
+---
 
 ### message \{#message\}
 
@@ -128,7 +128,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -142,7 +142,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -156,7 +156,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
 
-***
+---
 
 ### versionedEntities \{#versionedentities\}
 
@@ -172,7 +172,7 @@ Defined in: packages/rx/dist/RxDBError.d.ts:198
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
 
-***
+---
 
 ### versionedEntityName \{#versionedentityname\}
 
@@ -184,7 +184,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:269](ht
 
 本事务内先撞上的非 QueryCache 实体名
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -225,7 +225,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -264,9 +264,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -277,7 +277,7 @@ a();
 
 [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -289,9 +289,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -32,7 +32,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:116](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:119](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### open() \{#open\}
 
@@ -62,8 +62,8 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:102](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                   |
+| ----------- | -------- | ----------------------------- |
 | `pageSize?` | `number` | 每页记录数，1–500，默认 100。 |
 
 #### Returns
@@ -77,7 +77,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:102](https://github.com/aiao-i
 已有的活跃快照会先被释放——它的 cursor 之后只会得到 `snapshot_expired`，
 而不会读到新快照的数据。
 
-***
+---
 
 ### page() \{#page\}
 
@@ -91,9 +91,9 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:110](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cursor` | [`DevToolsSnapshotCursor`](/api/rx-devtools/interfaces/DevToolsSnapshotCursor.md) | 必须绑定当前快照且落在页边界上。 |
+| Parameter | Type                                                                              | Description                      |
+| --------- | --------------------------------------------------------------------------------- | -------------------------------- |
+| `cursor`  | [`DevToolsSnapshotCursor`](/api/rx-devtools/interfaces/DevToolsSnapshotCursor.md) | 必须绑定当前快照且落在页边界上。 |
 
 #### Returns
 
@@ -101,7 +101,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:110](https://github.com/aiao-i
 
 该页，或 `snapshot_expired` / `invalid_message`。被拒时**不**刷新 idle。
 
-***
+---
 
 ### release() \{#release\}
 

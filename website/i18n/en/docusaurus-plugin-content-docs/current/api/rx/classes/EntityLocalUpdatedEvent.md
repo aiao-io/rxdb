@@ -18,8 +18,8 @@ Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `entities` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -36,12 +36,12 @@ readonly entities: RxDBEntityLocalUpdatedEventData<EntityType>[];
 
 Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L353)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "ENTITY_LOCAL_UPDATE" = ENTITY_LOCAL_UPDATE_EVENT;
+type: 'ENTITY_LOCAL_UPDATE' = ENTITY_LOCAL_UPDATE_EVENT;
 ```
 
 Defined in: [rx/src/rx-events.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L352)

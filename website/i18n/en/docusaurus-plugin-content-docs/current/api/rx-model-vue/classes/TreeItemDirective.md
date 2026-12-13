@@ -56,7 +56,7 @@ Defined in: [rx-model-vue/src/query-builder/tree-select/tree-item-directive.ts:1
 
 `void`
 
-***
+---
 
 ### setInactiveStyles() \{#setinactivestyles\}
 

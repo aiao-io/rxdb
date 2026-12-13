@@ -10,8 +10,8 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:43](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

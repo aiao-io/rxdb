@@ -11,9 +11,9 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 自然键文本 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 自然键文本  |
 
 ## Returns
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.co
 ### kind
 
 ```ts
-kind: 
+kind:
   | "item"
   | "revision"
   | "header"

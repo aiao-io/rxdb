@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:273](https:/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `status` | [`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md) |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `status`  | [`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md) |
 
 ## Returns
 

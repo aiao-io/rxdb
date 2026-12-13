@@ -12,10 +12,10 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:128
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 属性类型 |
-| `raw` | `unknown` | 编辑器输入的原始值 |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `type`    | `string`  | 属性类型           |
+| `raw`     | `unknown` | 编辑器输入的原始值 |
 
 ## Returns
 

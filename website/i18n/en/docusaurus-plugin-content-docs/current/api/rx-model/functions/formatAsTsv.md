@@ -10,8 +10,8 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:227](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                 | Description    |
+| ----------- | -------------------------------------------------------------------- | -------------- |
 | `clipboard` | [`ClipboardContent`](/api/rx-model/type-aliases/ClipboardContent.md) | 内部剪贴板内容 |
 
 ## Returns

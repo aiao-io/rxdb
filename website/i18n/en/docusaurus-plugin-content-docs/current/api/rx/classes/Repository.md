@@ -1,5 +1,5 @@
 ---
-sidebar_label: "Repository⟨T, RT⟩"
+sidebar_label: 'Repository⟨T, RT⟩'
 ---
 
 # Repository`<T, RT>`
@@ -21,10 +21,10 @@ Defined in: [rx/src/repository/Repository.ts:90](https://github.com/aiao-io/rx/b
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)              | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 ## Constructors
 
@@ -38,10 +38,10 @@ Defined in: [rx/src/repository/Repository.ts:182](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `T` |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `EntityType` | `T`                               |
 
 #### Returns
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`EntityType`](/api/rx/classes/RepositoryBase.md#entitytype)
 
-***
+---
 
 ### local$ \{#local\}
 
@@ -77,7 +77,7 @@ Defined in: [rx/src/repository/Repository.ts:154](https://github.com/aiao-io/rx/
 
 本地仓库
 
-***
+---
 
 ### primary$ \{#primary\}
 
@@ -88,10 +88,11 @@ protected readonly primary$: Observable<RT>;
 Defined in: [rx/src/repository/Repository.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/Repository.ts#L166)
 
 主仓库（根据 SyncOptions 选择 local 或 remote）
+
 - SyncType.None + 只有 remote：使用 remote$
 - 其他情况：使用 local$
 
-***
+---
 
 ### queryManager \{#querymanager\}
 
@@ -103,7 +104,7 @@ Defined in: [rx/src/repository/Repository.ts:171](https://github.com/aiao-io/rx/
 
 查询缓存管理器
 
-***
+---
 
 ### remote$ \{#remote\}
 
@@ -115,7 +116,7 @@ Defined in: [rx/src/repository/Repository.ts:159](https://github.com/aiao-io/rx/
 
 远程仓库
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -129,7 +130,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`rxdb`](/api/rx/classes/RepositoryBase.md#rxdb)
 
-***
+---
 
 ### sync \{#sync\}
 
@@ -146,7 +147,7 @@ Defined in: [rx/src/repository/Repository.ts:180](https://github.com/aiao-io/rx/
 只读：被 `syncOverrides` 覆盖的实体拿到的是实例冻结的快照，运行时改它的字段会抛 `TypeError`。
 未覆盖实体这里恰好是装饰器或库级配置原对象，同样不要改 —— 其他实例也在读它。
 
-***
+---
 
 ### \_STATIC\_METHODS \{#_static_methods\}
 
@@ -209,15 +210,15 @@ Defined in: [rx/src/repository/Repository.ts:615](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; |
+| Parameter | Type                      |
+| --------- | ------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### \_setLocals() \{#_setlocals\}
 
@@ -229,15 +230,15 @@ Defined in: [rx/src/repository/Repository.ts:627](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### count() \{#count\}
 
@@ -251,15 +252,15 @@ Defined in: [rx/src/repository/Repository.ts:441](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                            | Description               |
+| --------- | --------------------------------------------------------------- | ------------------------- |
 | `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
-***
+---
 
 ### create() \{#create\}
 
@@ -273,9 +274,9 @@ Defined in: [rx/src/repository/Repository.ts:458](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
 
 #### Returns
 
@@ -288,13 +289,13 @@ Defined in: [rx/src/repository/Repository.ts:458](https://github.com/aiao-io/rx/
 #### Throws
 
 [PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `create: 'system'`；或 create 是规则形式、新行的作用域上没有所需权限
-  （授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
+（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上建出的（以 rejected Promise 给出）
 
-***
+---
 
 ### createEntityRef() \{#createentityref\}
 
@@ -308,9 +309,9 @@ Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
@@ -328,7 +329,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`createEntityRef`](/api/rx/classes/RepositoryBase.md#createentityref)
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -342,7 +343,7 @@ Defined in: [rx/src/repository/Repository.ts:243](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### find() \{#find\}
 
@@ -356,15 +357,15 @@ Defined in: [rx/src/repository/Repository.ts:333](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                          | Description                                 |
+| --------- | ------------------------------------------------------------- | ------------------------------------------- |
 | `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-***
+---
 
 ### findAll() \{#findall\}
 
@@ -378,15 +379,15 @@ Defined in: [rx/src/repository/Repository.ts:371](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                | Description                                   |
+| --------- | ------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-***
+---
 
 ### findByCursor() \{#findbycursor\}
 
@@ -400,8 +401,8 @@ Defined in: [rx/src/repository/Repository.ts:400](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
 | `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;`T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -419,7 +420,7 @@ Defined in: [rx/src/repository/Repository.ts:400](https://github.com/aiao-io/rx/
 游标锚定的是 `after` / `before` 这一**行**，不是调用那一刻它的取值：每次执行都按这一行此刻
 已持久化的排序键切窗口，锚点行的排序键被编辑后，相邻页随它移动而不必重开。
 
-***
+---
 
 ### findOne() \{#findone\}
 
@@ -433,15 +434,15 @@ Defined in: [rx/src/repository/Repository.ts:292](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                | Description               |
+| --------- | ------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt; \| `null`&gt;
 
-***
+---
 
 ### findOneOrFail() \{#findoneorfail\}
 
@@ -455,15 +456,15 @@ Defined in: [rx/src/repository/Repository.ts:311](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                            | Description               |
+| --------- | ------------------------------------------------------------------------------- | ------------------------- |
 | `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;`T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-***
+---
 
 ### get() \{#get\}
 
@@ -477,20 +478,20 @@ Defined in: [rx/src/repository/Repository.ts:258](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体的唯一标识符 |
+| Parameter | Type                                                                                  | Description      |
+| --------- | ------------------------------------------------------------------------------------- | ---------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体的唯一标识符 |
 
 #### Returns
 
 `Observable`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-***
+---
 
 ### getEntityRef() \{#getentityref\}
 
 ```ts
-getEntityRef(id): 
+getEntityRef(id):
   | EntityInstanceType<T>
   | undefined;
 ```
@@ -501,14 +502,14 @@ Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-  \| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
-  \| `undefined`
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| `undefined`
 
 缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
@@ -516,7 +517,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`getEntityRef`](/api/rx/classes/RepositoryBase.md#getentityref)
 
-***
+---
 
 ### hasEntityRef() \{#hasentityref\}
 
@@ -530,9 +531,9 @@ Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
@@ -549,7 +550,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`hasEntityRef`](/api/rx/classes/RepositoryBase.md#hasentityref)
 
-***
+---
 
 ### rawQuery() \{#rawquery\}
 
@@ -564,16 +565,16 @@ Defined in: [rx/src/repository/Repository.ts:604](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | SQL 语句 |
-| `params?` | `unknown`[] | 绑定参数 |
+| Parameter | Type        | Description |
+| --------- | ----------- | ----------- |
+| `sql`     | `string`    | SQL 语句    |
+| `params?` | `unknown`[] | 绑定参数    |
 
 #### Returns
 
 `Promise`&lt;[`RawQueryResult`](/api/rx/interfaces/RawQueryResult.md)&gt;
 
-***
+---
 
 ### refreshAllQueries() \{#refreshallqueries\}
 
@@ -591,7 +592,7 @@ Defined in: [rx/src/repository/Repository.ts:239](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -605,9 +606,9 @@ Defined in: [rx/src/repository/Repository.ts:521](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
 
 #### Returns
 
@@ -620,13 +621,13 @@ Defined in: [rx/src/repository/Repository.ts:521](https://github.com/aiao-io/rx/
 #### Throws
 
 [PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `delete: 'system'`；或 delete 是规则形式、持久化前像的作用域上没有
-  所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
+所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
 
-***
+---
 
 ### reorder() \{#reorder\}
 
@@ -640,10 +641,10 @@ Defined in: [rx/src/repository/Repository.ts:579](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 被移动行的 id |
-| `target` | [`ReorderTarget`](/api/rx/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | 目标位置：前后邻居 `{ prevId, nextId }`，或追加到某组末尾 `{ group }` （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。 两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝） |
+| Parameter | Type                                                                                                                                                  | Description                                                                                                                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;                                                                 | 被移动行的 id                                                                                                                                                                                                                                      |
+| `target`  | [`ReorderTarget`](/api/rx/type-aliases/ReorderTarget.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;&gt; | 目标位置：前后邻居 `{ prevId, nextId }`，或追加到某组末尾 `{ group }` （键恰好是分组字段，整表排序为 `{}`）；邻居目标可带 `expectedGroup`，在事务内拒绝已换组的邻居。 两种目标的字段不能混写（`{ group, expectedGroup }` 以 `invalidTarget` 拒绝） |
 
 #### Returns
 
@@ -658,12 +659,12 @@ Defined in: [rx/src/repository/Repository.ts:579](https://github.com/aiao-io/rx/
 #### Throws
 
 [PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `update: 'system'`，在开事务前抛出；或 update 是规则形式、要移动的行
-  移动前后的作用域上没有所需权限（US-029），在事务里算出落点之后、写入之前抛出
+移动前后的作用域上没有所需权限（US-029），在事务里算出落点之后、写入之前抛出
 
 #### Throws
 
 [SortOrderError](/api/rx/classes/SortOrderError.md) 见 [SortOrderErrorReason](/api/rx/type-aliases/SortOrderErrorReason.md)（邻居已不在 `expectedGroup` 为 `'staleTarget'`）；
-  抛出时一条写都没有提交
+抛出时一条写都没有提交
 
 #### Remarks
 
@@ -680,7 +681,7 @@ await repository.reorder(movedId, { group: {} }); // 整表排序：移到末尾
 await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：移到「已完成」组末尾
 ```
 
-***
+---
 
 ### update() \{#update\}
 
@@ -694,10 +695,10 @@ Defined in: [rx/src/repository/Repository.ts:494](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 要更新的实体实例 |
-| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 部分更新数据 |
+| Parameter | Type                                       | Description      |
+| --------- | ------------------------------------------ | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 要更新的实体实例 |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 部分更新数据     |
 
 #### Returns
 
@@ -710,7 +711,7 @@ Defined in: [rx/src/repository/Repository.ts:494](https://github.com/aiao-io/rx/
 #### Throws
 
 [PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 实体声明 `update: 'system'`；或 update 是规则形式、持久化前像或写后的作用域上
-  没有所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
+没有所需权限（授权快照未取到时一律拒绝，US-029）（以 rejected Promise 给出）
 
 #### Throws
 
@@ -728,7 +729,7 @@ update 是规则形式时，读前像、判定与写入同在本地主适配器�
 门面在进主端之前先 `prepareUpdate(patch)` 占住编辑起点、结束时释放，自己不回填：回填由主端决定，
 `patch` 引用与回填语义的契约见 [IRepository.update](/api/rx/interfaces/IRepository.md#update)。
 
-***
+---
 
 ### updateEntity() \{#updateentity\}
 
@@ -742,10 +743,10 @@ Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体 |
-| `update` | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 
@@ -761,16 +762,12 @@ Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/
 
 [`RepositoryBase`](/api/rx/classes/RepositoryBase.md).[`updateEntity`](/api/rx/classes/RepositoryBase.md#updateentity)
 
-***
+---
 
 ### writeMutations()? \{#writemutations\}
 
 ```ts
-writeMutations?<M>(
-   executor, 
-   mutations, 
-   next
-): Promise<InstanceType<M>[]>;
+writeMutations ? <M>(executor, mutations, next) : Promise<InstanceType<M>[]>;
 ```
 
 Defined in: [rx/src/repository/Repository.ts:546](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/Repository.ts#L546)
@@ -780,17 +777,17 @@ Defined in: [rx/src/repository/Repository.ts:546](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-m"></a> `M` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-m"></a> `M` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本批写事务的执行器 |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`M`&gt; | 整批的创建 / 更新 / 删除（含其他实体类型） |
-| `next` | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt; | 执行本批写入及其余门面的钩子；实现必须调用且只调用一次，并返回它的结果 |
+| Parameter   | Type                                                                    | Description                                                            |
+| ----------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)      | 本批写事务的执行器                                                     |
+| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`M`&gt; | 整批的创建 / 更新 / 删除（含其他实体类型）                             |
+| `next`      | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt;                      | 执行本批写入及其余门面的钩子；实现必须调用且只调用一次，并返回它的结果 |
 
 #### Returns
 

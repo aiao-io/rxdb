@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:71
 
 显示标签（默认用键名）
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:77
 
 是否可以为 null
 
-***
+---
 
 ### required? \{#required\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:75
 
 是否必填
 
-***
+---
 
 ### type? \{#type\}
 

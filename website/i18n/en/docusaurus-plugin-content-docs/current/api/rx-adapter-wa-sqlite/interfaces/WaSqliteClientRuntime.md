@@ -1,5 +1,5 @@
 ---
-sidebar_label: "WaSqliteClientRuntime⟨TOptions⟩"
+sidebar_label: 'WaSqliteClientRuntime⟨TOptions⟩'
 ---
 
 # WaSqliteClientRuntime`<TOptions>`
@@ -10,9 +10,9 @@ wa-sqlite 客户端的平台运行时。
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-toptions"></a> `TOptions` *extends* `object` |
+| Type Parameter                                                     |
+| ------------------------------------------------------------------ |
+| <a id="type-parameter-toptions"></a> `TOptions` _extends_ `object` |
 
 ## Properties
 
@@ -29,22 +29,22 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:48](https://github.c
 ### initializationSql()? \{#initializationsql\}
 
 ```ts
-initializationSql?(cacheSizeKb): string;
+initializationSql ? cacheSizeKb : string;
 ```
 
 Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L53)
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type     |
+| ------------- | -------- |
 | `cacheSizeKb` | `number` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### load() \{#load\}
 
@@ -56,23 +56,23 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:49](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type       |
+| --------- | ---------- |
+| `dbName`  | `string`   |
 | `options` | `TOptions` |
 
 #### Returns
 
 `Promise`&lt;`LoadedWaSqliteClientRuntime`&gt;
 
-***
+---
 
 ### open() \{#open\}
 
 ```ts
 open<T>(
-   attempt, 
-   dbName, 
+   attempt,
+   dbName,
    options
 ): Promise<T>;
 ```
@@ -83,17 +83,17 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:66](https://github.c
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                       | Description                                                                              |
+| --------- | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `attempt` | () => `Promise`&lt;`T`&gt; | 一次完整的打开：`load` 新建模块与 VFS → `open_v2` → 初始化 SQL；失败时已关掉这一次的 VFS |
-| `dbName` | `string` | 库名 |
-| `options` | `TOptions` | 平台加载配置 |
+| `dbName`  | `string`                   | 库名                                                                                     |
+| `options` | `TOptions`                 | 平台加载配置                                                                             |
 
 #### Returns
 
@@ -106,7 +106,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:66](https://github.c
 重来就再调一次 `attempt`，不复用失败那次的模块与 VFS。浏览器对 `OPFSCoopSyncVFS` 按退避重试（US-221：整页刷新时
 上一个页面还占着库文件的同步访问句柄）；不需要重试的平台直接 `attempt()`。
 
-***
+---
 
 ### releaseListener()? \{#releaselistener\}
 
@@ -120,15 +120,15 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:52](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`SqliteChangeEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeEvent.md)&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### resolve() \{#resolve\}
 
@@ -140,9 +140,9 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:50](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type       |
+| --------- | ---------- |
+| `dbName`  | `string`   |
 | `options` | `TOptions` |
 
 #### Returns

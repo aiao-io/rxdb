@@ -1,7 +1,21 @@
 # isControlPlaneErrorCode()
 
 ```ts
-function isControlPlaneErrorCode(value): value is "protocol_unsupported" | "invalid_message" | "invalid_identifier" | "session_invalid" | "session_closed" | "session_budget_exhausted" | "request_limit_exceeded" | "transfer_limit_exceeded" | "request_timeout" | "transfer_timeout" | "request_duplicate" | "transfer_duplicate";
+function isControlPlaneErrorCode(
+  value
+): value is
+  | 'protocol_unsupported'
+  | 'invalid_message'
+  | 'invalid_identifier'
+  | 'session_invalid'
+  | 'session_closed'
+  | 'session_budget_exhausted'
+  | 'request_limit_exceeded'
+  | 'transfer_limit_exceeded'
+  | 'request_timeout'
+  | 'transfer_timeout'
+  | 'request_duplicate'
+  | 'transfer_duplicate';
 ```
 
 Defined in: [rx-devtools/src/v2/errors.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L107)
@@ -10,9 +24,9 @@ Defined in: [rx-devtools/src/v2/errors.ts:107](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待检查值。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 

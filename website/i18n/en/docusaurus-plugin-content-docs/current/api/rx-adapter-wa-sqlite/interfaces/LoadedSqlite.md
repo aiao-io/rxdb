@@ -16,7 +16,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:304](https://github.c
 
 VFS 的锁策略（如 `shared+hint`），供客户端决定是否需要在 BEGIN 前发送 `PRAGMA write_hint;`。
 
-***
+---
 
 ### sqlite3 \{#sqlite3\}
 
@@ -26,7 +26,7 @@ sqlite3: SQLiteAPI;
 
 Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:300](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts#L300)
 
-***
+---
 
 ### vfs \{#vfs\}
 

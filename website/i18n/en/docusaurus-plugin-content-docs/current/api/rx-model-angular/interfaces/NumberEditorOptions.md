@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:5
 
 true 为 64 位大整数模式（值类型 bigint）
 
-***
+---
 
 ### max? \{#max\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:9
 
 最大值（含）
 
-***
+---
 
 ### min? \{#min\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:7
 
 最小值（含）
 
-***
+---
 
 ### step? \{#step\}
 

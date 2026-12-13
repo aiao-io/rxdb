@@ -19,9 +19,9 @@ Defined in: [rx-plugin-search/src/types.ts:113](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `query`    | `string`                                                             |
 | `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns

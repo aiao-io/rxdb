@@ -10,10 +10,10 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:124](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `chunks` | `Iterable`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
-| `expectedHash` | `string` |
+| Parameter      | Type                                                    |
+| -------------- | ------------------------------------------------------- |
+| `chunks`       | `Iterable`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `expectedHash` | `string`                                                |
 
 ## Returns
 

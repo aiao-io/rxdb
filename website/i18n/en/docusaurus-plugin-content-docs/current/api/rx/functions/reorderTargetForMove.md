@@ -1,11 +1,7 @@
 # reorderTargetForMove()
 
 ```ts
-function reorderTargetForMove<Id>(
-   ids, 
-   fromIndex, 
-   toIndex
-): ReorderBetween<Id> | null;
+function reorderTargetForMove<Id>(ids, fromIndex, toIndex): ReorderBetween<Id> | null;
 ```
 
 Defined in: [rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable.utils.ts#L109)
@@ -14,17 +10,17 @@ Defined in: [rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
 | <a id="type-parameter-id"></a> `Id` | 实体主键类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ids` | readonly `Id`[] | 拖放前当前排序域的 id 序列（与界面显示顺序一致） |
-| `fromIndex` | `number` | 被拖动行在 `ids` 里的下标 |
-| `toIndex` | `number` | 被拖动行放下后的最终下标 |
+| Parameter   | Type            | Description                                      |
+| ----------- | --------------- | ------------------------------------------------ |
+| `ids`       | readonly `Id`[] | 拖放前当前排序域的 id 序列（与界面显示顺序一致） |
+| `fromIndex` | `number`        | 被拖动行在 `ids` 里的下标                        |
+| `toIndex`   | `number`        | 被拖动行放下后的最终下标                         |
 
 ## Returns
 
@@ -44,6 +40,10 @@ RangeError 下标不是 `ids` 的合法整数下标，或序列不足两行
 ## Example
 
 ```typescript
-const target = reorderTargetForMove(rows.map(row => row.id), from, to);
+const target = reorderTargetForMove(
+  rows.map(row => row.id),
+  from,
+  to
+);
 if (target) await repository.reorder(rows[from].id, target);
 ```

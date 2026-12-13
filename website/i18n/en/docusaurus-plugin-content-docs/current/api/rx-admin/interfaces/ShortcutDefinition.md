@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:54](https://github.com/aiao-io/r
 
 在输入框里是否响应；缺省为含 Ctrl / Meta / Alt 的组合响应，纯字符键不响应。
 
-***
+---
 
 ### combo \{#combo\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:44](https://github.com/aiao-io/r
 
 组合键文本，如 `Mod+K`。
 
-***
+---
 
 ### handler \{#handler\}
 
@@ -42,15 +42,15 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:50](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `event`   | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### id \{#id\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:42](https://github.com/aiao-io/r
 
 唯一标识，用于启停和在界面中列出。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:48](https://github.com/aiao-io/r
 
 说明的字面量，无 `labelKey` 时使用。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:46](https://github.com/aiao-io/r
 
 说明的翻译键。
 
-***
+---
 
 ### when? \{#when\}
 

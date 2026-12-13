@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-options.ts:22](https:/
 
 快照库的适配器工厂，见 [WorktreeAdapterFactory](/api/rx-plugin-working-tree/type-aliases/WorktreeAdapterFactory.md)
 
-***
+---
 
 ### plugins? \{#plugins\}
 

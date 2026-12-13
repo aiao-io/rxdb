@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:26](http
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `void` | 延迟执行的初始化回调 |
+| Parameter | Type         | Description          |
+| --------- | ------------ | -------------------- |
+| `fn`      | () => `void` | 延迟执行的初始化回调 |
 
 ## Returns
 

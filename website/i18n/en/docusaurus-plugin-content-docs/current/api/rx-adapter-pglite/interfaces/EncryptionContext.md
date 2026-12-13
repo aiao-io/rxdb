@@ -19,7 +19,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:70](https://github.com/aiao-i
 加密列的值已是信封：原样写下、不加密，遇到不是信封的值直接抛（只读检出位建快照，US-313）。
 打开时不碰密钥环。
 
-***
+---
 
 ### keyring \{#keyring\}
 
@@ -29,7 +29,7 @@ keyring: Keyring | null;
 
 Defined in: [rx-adapter-pglite/src/pglite.utils.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L63)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -39,12 +39,12 @@ namespace: string;
 
 Defined in: [rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
 
-***
+---
 
 ### resolveEntityMetadata? \{#resolveentitymetadata\}
 
 ```ts
-resolveEntityMetadata?: (entity, namespace) => 
+resolveEntityMetadata?: (entity, namespace) =>
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -53,12 +53,12 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:65](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `entity`    | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`

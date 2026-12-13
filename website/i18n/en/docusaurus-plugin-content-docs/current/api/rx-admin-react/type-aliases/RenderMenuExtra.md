@@ -10,9 +10,9 @@ Defined in: [rx-admin-react/src/layout/menu-tree.tsx:8](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `node` | `Node` |
+| Parameter | Type   |
+| --------- | ------ |
+| `node`    | `Node` |
 
 ## Returns
 

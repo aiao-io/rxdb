@@ -10,16 +10,16 @@ Defined in: [rx-react/src/hooks.ts:310](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](/api/rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 图实体类型。 |
-| `options` | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | 路径查询选项或幂等 factory。 |
+| Parameter    | Type                                                                                                                                                            | Description                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `EntityType` | `T`                                                                                                                                                             | 图实体类型。                 |
+| `options`    | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findPathsOptions"`&gt;&gt; | 路径查询选项或幂等 factory。 |
 
 ## Returns
 

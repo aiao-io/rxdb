@@ -20,10 +20,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:395](https://githu
 #### Example
 
 ```ts
-"Todo"
+'Todo';
 ```
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -38,5 +38,5 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:389](https://githu
 #### Example
 
 ```ts
-"public"
+'public';
 ```

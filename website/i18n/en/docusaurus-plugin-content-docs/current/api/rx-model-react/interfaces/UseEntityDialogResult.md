@@ -1,5 +1,5 @@
 ---
-sidebar_label: "UseEntityDialogResult⟨TResult, TData⟩"
+sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 ---
 
 # UseEntityDialogResult`<TResult, TData>`
@@ -10,10 +10,10 @@ UseEntityDialogResult 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-tresult"></a> `TResult` | `unknown` |
-| <a id="type-parameter-tdata"></a> `TData` | `unknown` |
+| Type Parameter                                | Default type |
+| --------------------------------------------- | ------------ |
+| <a id="type-parameter-tresult"></a> `TResult` | `unknown`    |
+| <a id="type-parameter-tdata"></a> `TData`     | `unknown`    |
 
 ## Properties
 
@@ -25,7 +25,7 @@ readonly controller: EntityDialogController<TResult, TData>;
 
 Defined in: [rx-model-react/src/headless.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/headless.ts#L134)
 
-***
+---
 
 ### snapshot \{#snapshot\}
 

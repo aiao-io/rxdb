@@ -10,9 +10,9 @@ Defined in: [rx/src/system/sql-literal.ts:83](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` | 整数值（分支 generation、headRevision 等） |
+| Parameter | Type     | Description                                |
+| --------- | -------- | ------------------------------------------ |
+| `value`   | `number` | 整数值（分支 generation、headRevision 等） |
 
 ## Returns
 

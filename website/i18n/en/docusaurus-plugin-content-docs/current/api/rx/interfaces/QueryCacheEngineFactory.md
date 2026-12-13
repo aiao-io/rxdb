@@ -24,14 +24,14 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:131](https://gith
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                    | Description                                                                                   |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `context` | [`QueryCacheSessionContext`](/api/rx/interfaces/QueryCacheSessionContext.md)&lt;`T`&gt; | 核心备好的一切，见 [QueryCacheSessionContext](/api/rx/interfaces/QueryCacheSessionContext.md) |
 
 #### Returns

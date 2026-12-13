@@ -14,7 +14,7 @@ context: ResolutionContext;
 
 Defined in: [rx-plugin-bom/src/resolve/expansion.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion.ts#L80)
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -24,12 +24,12 @@ nodes: ExpansionNode[];
 
 Defined in: [rx-plugin-bom/src/resolve/expansion.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion.ts#L81)
 
-***
+---
 
 ### truncated \{#truncated\}
 
 ```ts
-truncated: 
+truncated:
   | {
   reason: TruncationReason;
 }
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:84](https://github.com/aiao-
 
 触顶的预算项；null 表示未被截断（完整结果）。
 
-***
+---
 
 ### unresolved? \{#unresolved\}
 

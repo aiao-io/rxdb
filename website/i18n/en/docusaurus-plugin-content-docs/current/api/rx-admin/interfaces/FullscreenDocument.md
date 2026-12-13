@@ -26,7 +26,7 @@ requestFullscreen(): Promise<void>;
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### fullscreenElement \{#fullscreenelement\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:6](https://github.com/aiao-io/rx
 
 当前全屏的元素。
 
-***
+---
 
 ### fullscreenEnabled \{#fullscreenenabled\}
 
@@ -64,16 +64,16 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:14](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"fullscreenchange"` |
-| `listener` | () => `void` |
+| Parameter  | Type                 |
+| ---------- | -------------------- |
+| `type`     | `"fullscreenchange"` |
+| `listener` | () => `void`         |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### exitFullscreen() \{#exitfullscreen\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:12](https://github.com/aiao-io/r
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -103,10 +103,10 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:16](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"fullscreenchange"` |
-| `listener` | () => `void` |
+| Parameter  | Type                 |
+| ---------- | -------------------- |
+| `type`     | `"fullscreenchange"` |
+| `listener` | () => `void`         |
 
 #### Returns
 

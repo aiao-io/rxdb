@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/ids.ts:74](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待检查值。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 

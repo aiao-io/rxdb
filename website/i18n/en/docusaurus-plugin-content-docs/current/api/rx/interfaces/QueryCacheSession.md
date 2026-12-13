@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryCacheSession⟨T⟩"
+sidebar_label: 'QueryCacheSession⟨T⟩'
 ---
 
 # QueryCacheSession`<T>`
@@ -15,9 +15,9 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Methods
 
@@ -41,7 +41,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://githu
 `Repository.destroy()`（记忆表每条都挂着 `setTimeout`，不清会把仓储连同闭包
 钉在事件循环上直到窗口自己走完）。
 
-***
+---
 
 ### createPrimary() \{#createprimary\}
 
@@ -55,9 +55,9 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://githu
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `localAdapter` | `object` | 本次发射的本地适配器 |
+| Parameter       | Type     | Description          |
+| --------------- | -------- | -------------------- |
+| `localAdapter`  | `object` | 本次发射的本地适配器 |
 | `remoteAdapter` | `object` | 本次发射的远端适配器 |
 
 #### Returns

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "SqliteOfficialRepositoryConstructor⟨T⟩"
+sidebar_label: 'SqliteOfficialRepositoryConstructor⟨T⟩'
 ---
 
 # SqliteOfficialRepositoryConstructor`<T>`
@@ -14,16 +14,16 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:45](https://gith
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RepositoryBase`](/api/rx/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
+| Type Parameter                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RepositoryBase`](/api/rx/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Parameter    | Type                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                    |
 
 ## Returns
 

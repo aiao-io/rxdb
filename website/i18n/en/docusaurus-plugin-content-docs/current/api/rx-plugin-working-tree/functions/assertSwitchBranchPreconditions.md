@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个只读事务的执行器 |
+| Parameter  | Type                                                                                     | Description                        |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                       | 调用方那个只读事务的执行器         |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 调用方提出的前置条件；不传即不表态 |
 
 ## Returns

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "MenuNode⟨TIcon⟩"
+sidebar_label: 'MenuNode⟨TIcon⟩'
 ---
 
 # MenuNode`<TIcon>`
@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/layout/menu.ts:4](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-ticon"></a> `TIcon` | `unknown` |
+| Type Parameter                            | Default type |
+| ----------------------------------------- | ------------ |
+| <a id="type-parameter-ticon"></a> `TIcon` | `unknown`    |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx-admin/src/layout/menu.ts:14](https://github.com/aiao-io/rx/blob/
 
 子节点。
 
-***
+---
 
 ### expanded? \{#expanded\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-admin/src/layout/menu.ts:16](https://github.com/aiao-io/rx/blob/
 
 分组初始是否展开；当前页所在分组总是展开。
 
-***
+---
 
 ### icon? \{#icon\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-admin/src/layout/menu.ts:10](https://github.com/aiao-io/rx/blob/
 
 图标，类型由三端绑定决定（React 节点、Vue 组件、Angular 图标名等）。
 
-***
+---
 
 ### id \{#id\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-admin/src/layout/menu.ts:6](https://github.com/aiao-io/rx/blob/3
 
 唯一标识。
 
-***
+---
 
 ### label \{#label\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-admin/src/layout/menu.ts:8](https://github.com/aiao-io/rx/blob/3
 
 显示文本。
 
-***
+---
 
 ### route? \{#route\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-admin/src/layout/menu.ts:12](https://github.com/aiao-io/rx/blob/
 
 路由地址；纯分组节点没有。
 
-***
+---
 
 ### testId? \{#testid\}
 

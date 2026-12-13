@@ -18,7 +18,7 @@ auth?: HttpAuthHook;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:520](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L520)
 
-***
+---
 
 ### baseUrl \{#baseurl\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:518](https://github.com/aiao-
 
 相对 URL 的基地址；handler 返回绝对 URL 时忽略
 
-***
+---
 
 ### changeFeed? \{#changefeed\}
 
@@ -70,10 +70,10 @@ new RxDBAdapterHttp(rxdb, {
 });
 ```
 
- 不在 1.0 兼容承诺内：协议目前只有参考后端一个实现，wire 形态可能随第二个实现调整。
+不在 1.0 兼容承诺内：协议目前只有参考后端一个实现，wire 形态可能随第二个实现调整。
 层级口径见 `requirements/versioning-policy.md`「实验性层级」。
 
-***
+---
 
 ### conditionalCacheSize? \{#conditionalcachesize\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-
 
 [`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`conditionalCacheSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#conditionalcachesize)
 
-***
+---
 
 ### conditionalRequests? \{#conditionalrequests\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:543](https://github.com/aiao-
 **换用户必须走 `disconnect()` / `connect()`**：这是 auth header 不进指纹的代价——
 同一实例上直接换 token 会读到上一个身份的响应。
 
-***
+---
 
 ### handlers \{#handlers\}
 
@@ -134,7 +134,7 @@ handlers: HttpHandlers;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:519](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L519)
 
-***
+---
 
 ### headers? \{#headers\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:522](https://github.com/aiao-
 
 附加到所有请求的 header；与 auth hook 冲突时 auth hook 优先
 
-***
+---
 
 ### idChunkSize? \{#idchunksize\}
 
@@ -162,7 +162,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-
 
 [`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`idChunkSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#idchunksize)
 
-***
+---
 
 ### maxEmptyPages? \{#maxemptypages\}
 
@@ -178,7 +178,7 @@ token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 
 [`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`maxEmptyPages`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#maxemptypages)
 
-***
+---
 
 ### maxPages? \{#maxpages\}
 
@@ -194,7 +194,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-
 
 [`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`maxPages`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#maxpages)
 
-***
+---
 
 ### onEtagUnreadable? \{#onetagunreadable\}
 
@@ -238,7 +238,7 @@ new RxDBAdapterHttp(rxdb, {
 });
 ```
 
-***
+---
 
 ### pageSize? \{#pagesize\}
 
@@ -254,7 +254,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-
 
 [`HttpNumericConfig`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md).[`pageSize`](/api/rx-adapter-http/interfaces/HttpNumericConfig.md#pagesize)
 
-***
+---
 
 ### requestTimeoutMs? \{#requesttimeoutms\}
 

@@ -18,15 +18,15 @@ Defined in: [rx-plugin-bom/src/resolve/bom-sql.ts:16](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### placeholder() \{#placeholder\}
 
@@ -40,15 +40,15 @@ Defined in: [rx-plugin-bom/src/resolve/bom-sql.ts:12](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `index`   | `number` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### table() \{#table\}
 
@@ -62,9 +62,9 @@ Defined in: [rx-plugin-bom/src/resolve/bom-sql.ts:14](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `table`   | `string` |
 
 #### Returns
 

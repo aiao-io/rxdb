@@ -9,12 +9,12 @@ Defined in: [rx-adapter-encrypted/src/envelope.ts:24](https://github.com/aiao-io
 ### alg \{#alg\}
 
 ```ts
-alg: "AGCM256";
+alg: 'AGCM256';
 ```
 
 Defined in: [rx-adapter-encrypted/src/envelope.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L26)
 
-***
+---
 
 ### ct \{#ct\}
 
@@ -24,7 +24,7 @@ ct: Uint8Array;
 
 Defined in: [rx-adapter-encrypted/src/envelope.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L29)
 
-***
+---
 
 ### iv \{#iv\}
 
@@ -34,7 +34,7 @@ iv: Uint8Array;
 
 Defined in: [rx-adapter-encrypted/src/envelope.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L28)
 
-***
+---
 
 ### kid \{#kid\}
 
@@ -44,7 +44,7 @@ kid: string;
 
 Defined in: [rx-adapter-encrypted/src/envelope.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L27)
 
-***
+---
 
 ### tag \{#tag\}
 
@@ -54,7 +54,7 @@ tag: Uint8Array;
 
 Defined in: [rx-adapter-encrypted/src/envelope.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L30)
 
-***
+---
 
 ### v \{#v\}
 

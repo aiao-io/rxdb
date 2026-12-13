@@ -30,16 +30,16 @@ Defined in: [rx-model/src/i18n.ts:14](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `Date` |
+| Parameter  | Type                    |
+| ---------- | ----------------------- |
+| `value`    | `Date`                  |
 | `options?` | `DateTimeFormatOptions` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### formatNumber()? \{#formatnumber\}
 
@@ -53,16 +53,16 @@ Defined in: [rx-model/src/i18n.ts:16](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `number` |
+| Parameter  | Type                  |
+| ---------- | --------------------- |
+| `value`    | `number`              |
 | `options?` | `NumberFormatOptions` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### resolve()? \{#resolve\}
 
@@ -76,9 +76,9 @@ Defined in: [rx-model/src/i18n.ts:10](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter    | Type     |
+| ------------ | -------- |
+| `key`        | `string` |
 | `namespace?` | `string` |
 
 #### Returns
@@ -91,14 +91,14 @@ Defined in: [rx-model/src/i18n.ts:10](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly value?: string;
 ```
 
-***
+---
 
 ### t() \{#t\}
 
 ```ts
 t(
-   key, 
-   params?, 
+   key,
+   params?,
    namespace?
 ): string;
 ```
@@ -109,11 +109,11 @@ Defined in: [rx-model/src/i18n.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; |
-| `namespace?` | `string` |
+| Parameter    | Type                                |
+| ------------ | ----------------------------------- |
+| `key`        | `string`                            |
+| `params?`    | `Record`&lt;`string`, `unknown`&gt; |
+| `namespace?` | `string`                            |
 
 #### Returns
 

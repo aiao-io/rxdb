@@ -10,9 +10,9 @@ Defined in: [rx/src/repository/updated-at.utils.ts:22](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 待解析的时间串 |
+| Parameter | Type     | Description                                           |
+| --------- | -------- | ----------------------------------------------------- |
+| `value`   | `string` | 待解析的时间串                                        |
 | `context` | `string` | 报错时用于定位的上下文，例如 `"实体 'p-1' 的 remote"` |
 
 ## Returns

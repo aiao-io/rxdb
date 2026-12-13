@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FindPathsOptions⟨T, U, V⟩"
+sidebar_label: 'FindPathsOptions⟨T, U, V⟩'
 ---
 
 # FindPathsOptions`<T, U, V>`
@@ -10,11 +10,11 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:237](https://gith
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-u"></a> `U` | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt; |
-| <a id="type-parameter-v"></a> `V` *extends* [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) |
+| Type Parameter                                                                                                            | Default type                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                            | [`EntityType`](/api/rx/type-aliases/EntityType.md)                            |
+| <a id="type-parameter-u"></a> `U`                                                                                         | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;    |
+| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) |
 
 ## Properties
 
@@ -27,6 +27,7 @@ direction?: "in" | "out" | "both";
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L259)
 
 查询方向
+
 - 'in': 入边路径
 - 'out': 出边路径
 - 'both': 双向路径（默认）
@@ -34,10 +35,10 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:259](https://gith
 #### Default
 
 ```ts
-'both'
+'both';
 ```
 
-***
+---
 
 ### edgeWhere? \{#edgewhere\}
 
@@ -54,25 +55,25 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:291](https://gith
 
 ```typescript
 // 只走高速公路
-edgeWhere: `{ properties: { roadType: 'highway' } }`
+edgeWhere: `{ properties: { roadType: 'highway' } }`;
 
 // 避免拥堵路段（需要启用 weight）
-edgeWhere: `{ weight: { max: 10 } }`
+edgeWhere: `{ weight: { max: 10 } }`;
 ```
 
-***
+---
 
 ### fromId \{#fromid\}
 
 ```ts
-fromId: EntityStaticType<T, "idType">;
+fromId: EntityStaticType<T, 'idType'>;
 ```
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L245)
 
 源节点 ID
 
-***
+---
 
 ### limit? \{#limit\}
 
@@ -87,14 +88,14 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:298](https://gith
 #### Default
 
 ```ts
-1000
+1000;
 ```
 
 #### Maximum
 
 10000
 
-***
+---
 
 ### maxDepth? \{#maxdepth\}
 
@@ -109,7 +110,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:270](https://gith
 #### Default
 
 ```ts
-10
+10;
 ```
 
 #### Maximum
@@ -121,19 +122,19 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:270](https://gith
 路径搜索的复杂度随深度指数增长
 建议根据实际图的密度调整此值
 
-***
+---
 
 ### toId \{#toid\}
 
 ```ts
-toId: EntityStaticType<T, "idType">;
+toId: EntityStaticType<T, 'idType'>;
 ```
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L250)
 
 目标节点 ID
 
-***
+---
 
 ### where? \{#where\}
 

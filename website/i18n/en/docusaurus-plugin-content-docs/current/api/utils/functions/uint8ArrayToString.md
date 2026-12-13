@@ -11,9 +11,9 @@ Defined in: [utils/src/binary/uint8ArrayToString.ts:14](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `u8` | `Uint8Array` | 要转换的Uint8Array实例 |
+| Parameter | Type         | Description            |
+| --------- | ------------ | ---------------------- |
+| `u8`      | `Uint8Array` | 要转换的Uint8Array实例 |
 
 ## Returns
 

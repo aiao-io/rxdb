@@ -1,11 +1,7 @@
 # CapabilityDeniedReason
 
 ```ts
-type CapabilityDeniedReason = 
-  | "read-only-instance"
-  | "system"
-  | "grants-unknown"
-  | "missing-permission";
+type CapabilityDeniedReason = 'read-only-instance' | 'system' | 'grants-unknown' | 'missing-permission';
 ```
 
 Defined in: [rx-model/src/entity-capabilities.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L61)

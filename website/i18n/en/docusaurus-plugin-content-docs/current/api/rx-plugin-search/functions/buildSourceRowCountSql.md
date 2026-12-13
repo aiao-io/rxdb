@@ -10,9 +10,9 @@ contains fallback 前的行数预算探针。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `table`   | `string` |
 
 ## Returns
 

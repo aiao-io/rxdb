@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:88
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `nodes` | [`FieldTreeNode`](/api/rx-model-react/interfaces/FieldTreeNode.md)[] | 树节点列表 |
-| `value` | `string` | 要查找的值（完整路径） |
+| Parameter | Type                                                                 | Description            |
+| --------- | -------------------------------------------------------------------- | ---------------------- |
+| `nodes`   | [`FieldTreeNode`](/api/rx-model-react/interfaces/FieldTreeNode.md)[] | 树节点列表             |
+| `value`   | `string`                                                             | 要查找的值（完整路径） |
 
 ## Returns
 

@@ -31,7 +31,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 
 [`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`clientId`](/api/rx/interfaces/IMutationContext.md#clientid)
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -45,7 +45,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:109
 
 [`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`createdAt`](/api/rx/interfaces/IMutationContext.md#createdat)
 
-***
+---
 
 ### encryption? \{#encryption\}
 
@@ -55,7 +55,7 @@ encryption?: EncryptionContext;
 
 Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
 
-***
+---
 
 ### returning? \{#returning\}
 
@@ -71,7 +71,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:104
 
 [`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`returning`](/api/rx/interfaces/IMutationContext.md#returning)
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -87,7 +87,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:108
 
 [`IMutationContext`](/api/rx/interfaces/IMutationContext.md).[`updatedAt`](/api/rx/interfaces/IMutationContext.md#updatedat)
 
-***
+---
 
 ### useReplace? \{#usereplace\}
 
@@ -97,7 +97,7 @@ useReplace?: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
 
-***
+---
 
 ### userId? \{#userid\}
 

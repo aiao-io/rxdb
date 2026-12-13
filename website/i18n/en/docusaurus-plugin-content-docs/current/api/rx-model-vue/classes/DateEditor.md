@@ -5,6 +5,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:11
 日期时间选择编辑器
 
 直接覆盖单元格显示原生 datetime-local 输入框。
+
 - Enter / Tab：确认
 - Escape：取消（恢复原始值）
 - 点击外部：确认并关闭
@@ -58,7 +59,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:18
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -72,9 +73,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:22
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `EventTarget` \| `HTMLElement` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `EventTarget` \| `HTMLElement` |
 
 #### Returns
 
@@ -84,7 +85,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:22
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -104,7 +105,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:20
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -118,9 +119,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/date-editor.d.ts:16
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

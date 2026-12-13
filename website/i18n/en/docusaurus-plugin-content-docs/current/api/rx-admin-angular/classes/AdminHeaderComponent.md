@@ -28,7 +28,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.
 
 品牌图标模板。
 
-***
+---
 
 ### end \{#end\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.
 
 顶栏部件区之后的扩展内容模板。
 
-***
+---
 
 ### expanded \{#expanded\}
 
@@ -50,7 +50,7 @@ protected readonly expanded: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L39)
 
-***
+---
 
 ### isDark \{#isdark\}
 
@@ -60,7 +60,7 @@ protected readonly isDark: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L34)
 
-***
+---
 
 ### layout \{#layout\}
 
@@ -70,7 +70,7 @@ protected readonly layout: Signal<LayoutState>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L31)
 
-***
+---
 
 ### menu \{#menu\}
 
@@ -82,7 +82,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.
 
 菜单树（顶部导航模式渲染为水平菜单）。
 
-***
+---
 
 ### Menu \{#menu-1\}
 
@@ -92,7 +92,7 @@ protected readonly Menu: typeof LucideMenu = LucideMenu;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L42)
 
-***
+---
 
 ### mobile \{#mobile\}
 
@@ -102,7 +102,7 @@ protected readonly mobile: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L35)
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -112,7 +112,7 @@ protected readonly prefs: Signal<AdminPreferences>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L33)
 
-***
+---
 
 ### semiDark \{#semidark\}
 
@@ -122,7 +122,7 @@ protected readonly semiDark: Signal<string | undefined>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L36)
 
-***
+---
 
 ### shell \{#shell\}
 
@@ -132,7 +132,7 @@ protected readonly shell: AdminShell<LucideIconInput>;
 
 Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L29)
 
-***
+---
 
 ### start \{#start\}
 
@@ -144,7 +144,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.
 
 顶栏部件区之前的扩展内容模板。
 
-***
+---
 
 ### t \{#t\}
 
@@ -158,16 +158,16 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### ui \{#ui\}
 

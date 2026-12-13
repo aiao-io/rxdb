@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:9](https://github.com/aiao-io/rx/blob
 
 命中区间，已排序合并。
 
-***
+---
 
 ### score \{#score\}
 

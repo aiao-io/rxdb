@@ -25,7 +25,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:89](https://g
 自己开事务的实现写下的东西，会在屏障后续任何一步失败时留在库里——用户看见的是
 一半目标分支的数据，而 active 还停在来源分支上。
 
-***
+---
 
 ### intent \{#intent\}
 
@@ -37,7 +37,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:80](https://g
 
 staging 上冻结的那份意图
 
-***
+---
 
 ### targetBranchId \{#targetbranchid\}
 

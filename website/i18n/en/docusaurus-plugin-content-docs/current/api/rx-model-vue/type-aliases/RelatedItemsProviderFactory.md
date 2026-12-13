@@ -1,9 +1,7 @@
 # RelatedItemsProviderFactory
 
 ```ts
-type RelatedItemsProviderFactory = (fkField, relatedEntityName) => 
-  | (() => RelatedEntityItem[])
-  | undefined;
+type RelatedItemsProviderFactory = (fkField, relatedEntityName) => (() => RelatedEntityItem[]) | undefined;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:11
@@ -12,12 +10,12 @@ Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fkField` | `string` |
+| Parameter           | Type     |
+| ------------------- | -------- |
+| `fkField`           | `string` |
 | `relatedEntityName` | `string` |
 
 ## Returns
 
-  \| (() => [`RelatedEntityItem`](/api/rx-model-vue/interfaces/RelatedEntityItem.md)[])
-  \| `undefined`
+\| (() => [`RelatedEntityItem`](/api/rx-model-vue/interfaces/RelatedEntityItem.md)[])
+\| `undefined`

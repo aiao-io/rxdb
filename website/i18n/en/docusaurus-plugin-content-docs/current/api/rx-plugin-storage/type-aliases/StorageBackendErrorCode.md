@@ -1,15 +1,15 @@
 # StorageBackendErrorCode
 
 ```ts
-type StorageBackendErrorCode = 
-  | "backend_unavailable"
-  | "invalid_physical_name"
-  | "name_too_long"
-  | "permission_denied"
-  | "disk_full"
-  | "write_aborted"
-  | "adapter_mismatch"
-  | "backend_internal_error";
+type StorageBackendErrorCode =
+  | 'backend_unavailable'
+  | 'invalid_physical_name'
+  | 'name_too_long'
+  | 'permission_denied'
+  | 'disk_full'
+  | 'write_aborted'
+  | 'adapter_mismatch'
+  | 'backend_internal_error';
 ```
 
 Defined in: [rx-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L170)

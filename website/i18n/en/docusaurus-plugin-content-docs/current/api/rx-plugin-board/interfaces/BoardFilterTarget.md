@@ -14,7 +14,7 @@ readonly columnTitle: string;
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L48)
 
-***
+---
 
 ### description \{#description\}
 
@@ -24,7 +24,7 @@ readonly description: string | null;
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L46)
 
-***
+---
 
 ### dueDate \{#duedate\}
 
@@ -34,7 +34,7 @@ readonly dueDate: string | null;
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L47)
 
-***
+---
 
 ### labelNames \{#labelnames\}
 
@@ -44,7 +44,7 @@ readonly labelNames: readonly string[];
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L49)
 
-***
+---
 
 ### title \{#title\}
 

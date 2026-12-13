@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/logical-path.ts:29](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `unknown` | 待检查的段。 |
+| Parameter | Type      | Description  |
+| --------- | --------- | ------------ |
+| `name`    | `unknown` | 待检查的段。 |
 
 ## Returns
 

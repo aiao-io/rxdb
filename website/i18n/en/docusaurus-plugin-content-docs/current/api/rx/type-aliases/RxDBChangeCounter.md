@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBChangeCounter⟨W⟩"
+sidebar_label: 'RxDBChangeCounter⟨W⟩'
 ---
 
 # RxDBChangeCounter`<W>`
@@ -14,17 +14,17 @@ Defined in: [rx/src/sync-contract/change-records.ts:18](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-w"></a> `W` *extends* [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `options` | \{ `groupBy?`: `string`[]; `where`: `W`; \} |
-| `options.groupBy?` | `string`[] |
-| `options.where` | `W` |
+| Parameter          | Type                                        |
+| ------------------ | ------------------------------------------- |
+| `options`          | \{ `groupBy?`: `string`[]; `where`: `W`; \} |
+| `options.groupBy?` | `string`[]                                  |
+| `options.where`    | `W`                                         |
 
 ## Returns
 

@@ -22,7 +22,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/
 
 `UnlockLifecycleOptions.idleTimeoutMs`
 
-***
+---
 
 ### keyProvider \{#keyprovider\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:81](https://github.com/aiao-io/
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt; \| `CryptoKey`&gt;
 
-***
+---
 
 ### legacyEnvelopePolicy? \{#legacyenvelopepolicy\}
 

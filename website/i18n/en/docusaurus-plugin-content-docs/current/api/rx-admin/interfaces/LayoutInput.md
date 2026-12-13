@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:12](https://github.com/aiao-io/
 
 是否有导航菜单。
 
-***
+---
 
 ### isMobile \{#ismobile\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:8](https://github.com/aiao-io/r
 
 视口是否处于移动端宽度。
 
-***
+---
 
 ### maximized \{#maximized\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:10](https://github.com/aiao-io/
 
 内容最大化：临时隐藏顶栏、侧栏与页脚。
 
-***
+---
 
 ### prefs \{#prefs\}
 

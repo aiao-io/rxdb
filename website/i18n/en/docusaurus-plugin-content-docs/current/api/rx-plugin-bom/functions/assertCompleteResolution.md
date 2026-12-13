@@ -11,9 +11,9 @@ Defined in: [rx-plugin-bom/src/resolve/expansion-api.ts:28](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `result` | \| [`ResolutionResult`](/api/rx-plugin-bom/interfaces/ResolutionResult.md) \| [`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md) | 解析或展开 / 反查结果 |
+| Parameter | Type                                                                                                                                                | Description           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `result`  | \| [`ResolutionResult`](/api/rx-plugin-bom/interfaces/ResolutionResult.md) \| [`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md) | 解析或展开 / 反查结果 |
 
 ## Returns
 

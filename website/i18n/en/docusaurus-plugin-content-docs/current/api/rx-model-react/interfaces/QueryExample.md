@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 示例描述
 
-***
+---
 
 ### modelName \{#modelname\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 示例对应的模型名称
 
-***
+---
 
 ### name \{#name\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 示例名称
 
-***
+---
 
 ### query \{#query\}
 

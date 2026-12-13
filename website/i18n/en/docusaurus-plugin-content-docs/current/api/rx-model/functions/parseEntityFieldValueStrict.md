@@ -2,18 +2,18 @@
 
 ```ts
 function parseEntityFieldValueStrict(
-   type, 
-   raw, 
-   i18n?
-): 
+  type,
+  raw,
+  i18n?
+):
   | {
-  ok: true;
-  value: unknown;
-}
+      ok: true;
+      value: unknown;
+    }
   | {
-  message: string;
-  ok: false;
-};
+      message: string;
+      ok: false;
+    };
 ```
 
 Defined in: [rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-value.utils.ts#L155)
@@ -22,19 +22,19 @@ Defined in: [rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `string` |
-| `raw` | `unknown` |
-| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `type`    | `string`                                             |
+| `raw`     | `unknown`                                            |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) |
 
 ## Returns
 
-  \| \{
-  `ok`: `true`;
-  `value`: `unknown`;
+\| \{
+`ok`: `true`;
+`value`: `unknown`;
 \}
-  \| \{
-  `message`: `string`;
-  `ok`: `false`;
+\| \{
+`message`: `string`;
+`ok`: `false`;
 \}

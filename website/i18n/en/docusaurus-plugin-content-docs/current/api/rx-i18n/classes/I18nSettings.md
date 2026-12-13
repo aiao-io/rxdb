@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/entities.ts:27](https://github.com/aiao-io/rx/blob/3fcb
 
 应用默认语言。
 
-***
+---
 
 ### deviceLocale \{#devicelocale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/entities.ts:23](https://github.com/aiao-io/rx/blob/3fcb
 
 宿主探测语言。
 
-***
+---
 
 ### devicePreferredLocale \{#devicepreferredlocale\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/entities.ts:25](https://github.com/aiao-io/rx/blob/3fcb
 
 用户在本设备显式选择的语言。
 
-***
+---
 
 ### id \{#id\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-i18n/src/entities.ts:21](https://github.com/aiao-io/rx/blob/3fcb
 
 固定为 singleton。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

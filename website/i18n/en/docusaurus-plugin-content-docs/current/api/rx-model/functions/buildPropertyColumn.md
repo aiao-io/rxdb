@@ -9,6 +9,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://gith
 根据属性类型配置构建 VTable ColumnDefine
 
 处理全部 11 种 PropertyType：
+
 - uuid / string / number / integer → 文本显示 + input-editor（非只读时）
 - enum → 文本显示 + list-editor 下拉框（非只读时）
 - boolean → switch cellType
@@ -20,9 +21,9 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `config` | [`PropertyColumnConfig`](/api/rx-model/interfaces/PropertyColumnConfig.md) | 属性列配置 |
+| Parameter | Type                                                                       | Description |
+| --------- | -------------------------------------------------------------------------- | ----------- |
+| `config`  | [`PropertyColumnConfig`](/api/rx-model/interfaces/PropertyColumnConfig.md) | 属性列配置  |
 
 ## Returns
 

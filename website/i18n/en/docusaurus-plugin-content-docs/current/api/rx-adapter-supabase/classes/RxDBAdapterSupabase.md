@@ -40,9 +40,9 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:202](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                                         |
 | `options` | [`SupabaseAdapterOptions`](/api/rx-adapter-supabase/interfaces/SupabaseAdapterOptions.md) |
 
 #### Returns
@@ -69,7 +69,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:188](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`name`](/api/rx/interfaces/IRxDBAdapter.md#name)
 
-***
+---
 
 ### options \{#options\}
 
@@ -79,7 +79,7 @@ readonly options: SupabaseAdapterOptions;
 
 Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L204)
 
-***
+---
 
 ### repository\_cache \{#repository_cache\}
 
@@ -93,7 +93,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:351
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository_cache`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository_cache)
 
-***
+---
 
 ### repository\_map \{#repository_map\}
 
@@ -107,7 +107,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:350
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository_map`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository_map)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -121,7 +121,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:349
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`rxdb`](/api/rx/classes/RxDBAdapterRemoteBase.md#rxdb)
 
-***
+---
 
 ### supportsDeferredForeignKeys \{#supportsdeferredforeignkeys\}
 
@@ -188,7 +188,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:285](https://github.
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`backendId`](/api/rx/classes/RxDBAdapterRemoteBase.md#backendid)
 
-***
+---
 
 ### branchExists() \{#branchexists\}
 
@@ -200,8 +200,8 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1114](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 
 #### Returns
@@ -212,7 +212,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1114](https://github
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`branchExists`](/api/rx/classes/RxDBAdapterRemoteBase.md#branchexists)
 
-***
+---
 
 ### callerGrants() \{#callergrants\}
 
@@ -229,7 +229,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:575](https://github.
 `Promise`&lt;readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[]&gt;
 
 `rxdb_caller_grants()` 的结果，每行映射成 `{ scope, permissions }`；平台默认是登录用户自己的
-  `user:<id>` 区 `read + edit`，anon 一行都没有，应用经覆盖加上租户成员权限
+`user:<id>` 区 `read + edit`，anon 一行都没有，应用经覆盖加上租户成员权限
 
 #### Throws
 
@@ -253,7 +253,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:575](https://github.
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`callerGrants`](/api/rx/classes/RxDBAdapterRemoteBase.md#callergrants)
 
-***
+---
 
 ### callerIdentity() \{#calleridentity\}
 
@@ -290,7 +290,7 @@ supabase-js 对 `client.auth` 的任何访问都抛错；而 Realtime 持有的�
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`callerIdentity`](/api/rx/classes/RxDBAdapterRemoteBase.md#calleridentity)
 
-***
+---
 
 ### connect() \{#connect\}
 
@@ -317,7 +317,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:230](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`connect`](/api/rx/interfaces/IRxDBAdapter.md#connect)
 
-***
+---
 
 ### countPendingChanges() \{#countpendingchanges\}
 
@@ -331,10 +331,10 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `probes` | readonly [`SupabasePendingChangeProbe`](/api/rx-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)[] | 探针：实体（分区实体细到一个区）、游标与本库推上去的远端 id |
-| `branchIds` | readonly `string`[] | 只数这些分支，与拉取同口径 |
+| Parameter   | Type                                                                                                         | Description                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `probes`    | readonly [`SupabasePendingChangeProbe`](/api/rx-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)[] | 探针：实体（分区实体细到一个区）、游标与本库推上去的远端 id |
+| `branchIds` | readonly `string`[]                                                                                          | 只数这些分支，与拉取同口径                                  |
 
 #### Returns
 
@@ -353,7 +353,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://github.
 本库推上去的远端 id 随请求体发出，不受请求地址长度的限制，不用分批。旧服务端没有这个函数时同
 [RxDBAdapterSupabase.getEntitySyncInfos](#getentitysyncinfos)，报 `PGRST202`。
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -378,7 +378,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:251](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`disconnect`](/api/rx/interfaces/IRxDBAdapter.md#disconnect)
 
-***
+---
 
 ### fetchMetadata() \{#fetchmetadata\}
 
@@ -394,10 +394,10 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1167](https://github
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 实体名称 |
-| `queryFilter` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | - |
+| Parameter     | Type                                                              | Description |
+| ------------- | ----------------------------------------------------------------- | ----------- |
+| `entityName`  | `string`                                                          | 实体名称    |
+| `queryFilter` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | -           |
 
 #### Returns
 
@@ -408,7 +408,8 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1167](https://github
 #### Example
 
 ```typescript
-adapter.fetchMetadata('Product', { combinator: 'and', rules: [{ field: 'status', operator: 'eq', value: 'active' }] })
+adapter
+  .fetchMetadata('Product', { combinator: 'and', rules: [{ field: 'status', operator: 'eq', value: 'active' }] })
   .subscribe(metadata => console.log(metadata));
 ```
 
@@ -416,7 +417,7 @@ adapter.fetchMetadata('Product', { combinator: 'and', rules: [{ field: 'status',
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`fetchMetadata`](/api/rx/classes/RxDBAdapterRemoteBase.md#fetchmetadata)
 
-***
+---
 
 ### findByIds() \{#findbyids\}
 
@@ -430,16 +431,16 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1213](https://github
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 实体名称 |
-| `ids` | `string`[] | 需要获取的实体 ID 列表 |
+| Parameter    | Type       | Description            |
+| ------------ | ---------- | ---------------------- |
+| `entityName` | `string`   | 实体名称               |
+| `ids`        | `string`[] | 需要获取的实体 ID 列表 |
 
 #### Returns
 
@@ -451,17 +452,17 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1213](https://github
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`findByIds`](/api/rx/classes/RxDBAdapterRemoteBase.md#findbyids)
 
-***
+---
 
 ### getBucketChangeCount() \{#getbucketchangecount\}
 
 ```ts
 getBucketChangeCount(
-   namespace, 
-   entity, 
-   bucket, 
-   afterId, 
-   branchIds, 
+   namespace,
+   entity,
+   bucket,
+   afterId,
+   branchIds,
    ids?
 ): Promise<number>;
 ```
@@ -472,14 +473,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:774](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `afterId` | `number` | 游标：只数 id 大于它的日志 |
-| `branchIds` | readonly `string`[] | 只算这些分支，与拉取同口径 |
-| `ids?` | readonly `number`[] | 给了就只数这些 id（同步插件按批传，每批不超过 100 个） |
+| Parameter   | Type                | Description                                            |
+| ----------- | ------------------- | ------------------------------------------------------ |
+| `namespace` | `string`            | 实体命名空间                                           |
+| `entity`    | `string`            | 实体名                                                 |
+| `bucket`    | `string`            | 调用者可读的分区                                       |
+| `afterId`   | `number`            | 游标：只数 id 大于它的日志                             |
+| `branchIds` | readonly `string`[] | 只算这些分支，与拉取同口径                             |
+| `ids?`      | readonly `number`[] | 给了就只数这些 id（同步插件按批传，每批不超过 100 个） |
 
 #### Returns
 
@@ -498,15 +499,15 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:774](https://github.
 不按 `clientId` 排除自己推的：它每次启动都换，刷新之后认不出上一次会话推的；
 同步插件拿本地记下的远端 id 按 `ids` 再数一次，两次相减。
 
-***
+---
 
 ### getBucketSnapshotPoint() \{#getbucketsnapshotpoint\}
 
 ```ts
 getBucketSnapshotPoint(
-   namespace, 
-   entity, 
-   bucket, 
+   namespace,
+   entity,
+   bucket,
    branchIds?
 ): Promise<number>;
 ```
@@ -517,11 +518,11 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:737](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
+| Parameter    | Type                | Description                                              |
+| ------------ | ------------------- | -------------------------------------------------------- |
+| `namespace`  | `string`            | 实体命名空间                                             |
+| `entity`     | `string`            | 实体名                                                   |
+| `bucket`     | `string`            | 调用者可读的分区                                         |
 | `branchIds?` | readonly `string`[] | 只算这些分支（通常是当前分支及其祖先）；不传时算全部分支 |
 
 #### Returns
@@ -541,7 +542,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:737](https://github.
 参考 SQL 声明 `RETURNS integer`，PostgREST 一定交回 JSON 数字，所以只收数字，不先转成数字再校验：
 `Number(null)` 与 `Number('')` 都是 0，空应答会被当成水位 0，把「远端有变更」显示成「已同步」。
 
-***
+---
 
 ### getCallerBuckets() \{#getcallerbuckets\}
 
@@ -573,14 +574,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:551](https://github.
 重建是排队后台进行的，不改变本方法的返回值，也不会让它失败；查询失败或应答形状不对时照常抛出，频道保持原样。
 没有订阅（未登录、尚未 `connect()`、已 `disconnect()`）时不动：订阅只由 `connect()` 发起。
 
-***
+---
 
 ### getChangeCount() \{#getchangecount\}
 
 ```ts
 getChangeCount(
-   sinceId, 
-   repositoryFilter?, 
+   sinceId,
+   repositoryFilter?,
    branchId?
 ): Promise<{
   count: number;
@@ -598,17 +599,17 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:919](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sinceId` | `number` | 起始 changeId（不包含该 ID） |
-| `repositoryFilter?` | `string`[] | 可选的实体过滤列表 |
-| `branchId?` | `string` | - |
+| Parameter           | Type       | Description                  |
+| ------------------- | ---------- | ---------------------------- |
+| `sinceId`           | `number`   | 起始 changeId（不包含该 ID） |
+| `repositoryFilter?` | `string`[] | 可选的实体过滤列表           |
+| `branchId?`         | `string`   | -                            |
 
 #### Returns
 
 `Promise`&lt;\{
-  `count`: `number`;
-  `latestChangeId`: `number`;
+`count`: `number`;
+`latestChangeId`: `number`;
 \}&gt;
 
 变更数量和最新 changeId
@@ -625,14 +626,14 @@ console.log(`有 ${count} 条新变更，最新 ID: ${latestChangeId}`);
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`getChangeCount`](/api/rx/classes/RxDBAdapterRemoteBase.md#getchangecount)
 
-***
+---
 
 ### getEntityHistory() \{#getentityhistory\}
 
 ```ts
 getEntityHistory<T>(
-   EntityType, 
-   entityId, 
+   EntityType,
+   entityId,
    options?
 ): Promise<SupabaseEntityHistoryItem[]>;
 ```
@@ -643,17 +644,17 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:613](https://github.
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类 |
-| `entityId` | `string` \| `number` | 行 id |
-| `options?` | [`SupabaseEntityHistoryOptions`](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 分页：`afterId` 传上一页最后一条的 `id`，`limit` 一页最多几条（1～1000） |
+| Parameter    | Type                                                                                                  | Description                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `EntityType` | `T`                                                                                                   | 实体类                                                                   |
+| `entityId`   | `string` \| `number`                                                                                  | 行 id                                                                    |
+| `options?`   | [`SupabaseEntityHistoryOptions`](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 分页：`afterId` 传上一页最后一条的 `id`，`limit` 一页最多几条（1～1000） |
 
 #### Returns
 
@@ -680,7 +681,7 @@ const history = await adapter.getEntityHistory(CatalogItem, item.id);
 for (const entry of history) console.log(entry.createdAt, entry.actor, entry.patch);
 ```
 
-***
+---
 
 ### getEntitySyncInfo() \{#getentitysyncinfo\}
 
@@ -694,10 +695,10 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:641](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                         |
+| ----------- | -------- | ----------------------------------- |
 | `namespace` | `string` | 实体命名空间（即业务表所在 schema） |
-| `entity` | `string` | 实体名 |
+| `entity`    | `string` | 实体名                              |
 
 #### Returns
 
@@ -709,7 +710,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:641](https://github.
 
 远端返回的形状不对
 
-***
+---
 
 ### getEntitySyncInfos() \{#getentitysyncinfos\}
 
@@ -723,9 +724,9 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:667](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entities` | readonly `object`[] | 要问的实体 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `entities` | readonly `object`[] | 要问的实体  |
 
 #### Returns
 
@@ -745,7 +746,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:667](https://github.
 服务端要部署了 `rxdb_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
 与按区函数同一个升级顺序，先升级 SQL，再升级客户端。
 
-***
+---
 
 ### getRepository() \{#getrepository\}
 
@@ -759,16 +760,16 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://github.
 
 #### Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)            | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `EntityType` | `T` |
+| Parameter    | Type |
+| ------------ | ---- |
+| `EntityType` | `T`  |
 
 #### Returns
 
@@ -787,7 +788,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://github.
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`getRepository`](/api/rx/classes/RxDBAdapterRemoteBase.md#getrepository)
 
-***
+---
 
 ### isTableExisted() \{#istableexisted\}
 
@@ -801,8 +802,8 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:415](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                                               |
+| ------------ | -------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
@@ -817,15 +818,15 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:415](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`isTableExisted`](/api/rx/interfaces/IRxDBAdapter.md#istableexisted)
 
-***
+---
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 mergeChanges(
-   actions, 
-   branchId?, 
-   changes?, 
+   actions,
+   branchId?,
+   changes?,
    options?
 ): Promise<RemoteMergeResult>;
 ```
@@ -835,18 +836,19 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://github.
 应用压缩后的变更到远程（事务）
 
 通过 rxdb_mutations RPC 在单个事务中：
+
 1. 写入 RxDBChange 表（用于其他客户端 pull）
 2. 应用 actions 到实体表（INSERT/UPDATE/DELETE）
 3. 自动跳过同步触发器（p_skip_sync=true）
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合 |
-| `branchId?` | `string` | 分支 ID |
-| `changes?` | [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)[] | 完整的原始变更记录（可选，用于保留完整历史） |
-| `options?` | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md) | 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rxdb_mutations` |
+| Parameter   | Type                                                                 | Description                                                                               |
+| ----------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `actions`   | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合                                                                      |
+| `branchId?` | `string`                                                             | 分支 ID                                                                                   |
+| `changes?`  | [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整历史）                                              |
+| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md)     | 外键成环时先写空、再补写的外键（US-038），换成 `p_deferred_columns` 发给 `rxdb_mutations` |
 
 #### Returns
 
@@ -868,7 +870,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://github.
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`mergeChanges`](/api/rx/classes/RxDBAdapterRemoteBase.md#mergechanges)
 
-***
+---
 
 ### mutations() \{#mutations\}
 
@@ -885,14 +887,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://github.
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-3"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
@@ -913,7 +915,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`mutations`](/api/rx/interfaces/IRxDBAdapter.md#mutations)
 
-***
+---
 
 ### pullBranches() \{#pullbranches\}
 
@@ -931,18 +933,18 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1125](https://github
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullBranches`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullbranches)
 
-***
+---
 
 ### pullBucketChanges() \{#pullbucketchanges\}
 
 ```ts
 pullBucketChanges(
-   sinceId, 
-   limit, 
-   namespace, 
-   entity, 
-   bucket, 
-   filter?, 
+   sinceId,
+   limit,
+   namespace,
+   entity,
+   bucket,
+   filter?,
    branchId?
 ): Promise<RemoteChange[]>;
 ```
@@ -953,15 +955,15 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:849](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sinceId` | `number` | 游标：只返回 id 大于它的日志 |
-| `limit` | `number` | 最多返回条数 |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `filter?` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 实体同步规则；不再匹配的行以 DELETE 返回 |
-| `branchId?` | `string` | 只拉这个分支；不传时不按分支过滤 |
+| Parameter   | Type                                                              | Description                              |
+| ----------- | ----------------------------------------------------------------- | ---------------------------------------- |
+| `sinceId`   | `number`                                                          | 游标：只返回 id 大于它的日志             |
+| `limit`     | `number`                                                          | 最多返回条数                             |
+| `namespace` | `string`                                                          | 实体命名空间                             |
+| `entity`    | `string`                                                          | 实体名                                   |
+| `bucket`    | `string`                                                          | 调用者可读的分区                         |
+| `filter?`   | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 实体同步规则；不再匹配的行以 DELETE 返回 |
+| `branchId?` | `string`                                                          | 只拉这个分支；不传时不按分支过滤         |
 
 #### Returns
 
@@ -973,17 +975,17 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:849](https://github.
 
 分区不属于调用者、实体未分区或返回值不是数组
 
-***
+---
 
 ### pullBucketSnapshot() \{#pullbucketsnapshot\}
 
 ```ts
 pullBucketSnapshot(
-   namespace, 
-   entity, 
-   bucket, 
-   filter, 
-   afterId, 
+   namespace,
+   entity,
+   bucket,
+   filter,
+   afterId,
    limit
 ): Promise<Record<string, unknown>[]>;
 ```
@@ -994,14 +996,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:811](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `bucket` | `string` | 调用者可读的分区 |
-| `filter` | \| [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; \| `undefined` | 实体同步规则，只能在分区内缩小范围 |
-| `afterId` | `string` \| `null` | 上一页最后一行的 id（`String(row.id)`）；第一页传 `null` |
-| `limit` | `number` | 每页行数 |
+| Parameter   | Type                                                                                | Description                                              |
+| ----------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `namespace` | `string`                                                                            | 实体命名空间                                             |
+| `entity`    | `string`                                                                            | 实体名                                                   |
+| `bucket`    | `string`                                                                            | 调用者可读的分区                                         |
+| `filter`    | \| [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; \| `undefined` | 实体同步规则，只能在分区内缩小范围                       |
+| `afterId`   | `string` \| `null`                                                                  | 上一页最后一行的 id（`String(row.id)`）；第一页传 `null` |
+| `limit`     | `number`                                                                            | 每页行数                                                 |
 
 #### Returns
 
@@ -1017,16 +1019,16 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:811](https://github.
 
 按 id 接着上一页读（keyset），不用 OFFSET：翻页之间有人删行时，OFFSET 会把边界上的幸存行挤掉。
 
-***
+---
 
 ### pullChanges() \{#pullchanges\}
 
 ```ts
 pullChanges(
-   sinceId, 
-   limit?, 
-   repositoryFilter?, 
-   filter?, 
+   sinceId,
+   limit?,
+   repositoryFilter?,
+   filter?,
    branchId?
 ): Promise<RemoteChange[]>;
 ```
@@ -1037,13 +1039,13 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:458](https://github.
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `sinceId` | `number` | `undefined` | 拉取此 ID 之后的变更（不包含该 ID） |
-| `limit?` | `number` | `1000` | 最大拉取数量 |
-| `repositoryFilter?` | `string`[] | `undefined` | 可选的实体过滤列表（用于 repository-level sync） |
-| `filter?` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | `undefined` | 可选的行级过滤条件（用于 SyncType.Filter） |
-| `branchId?` | `string` | `undefined` | - |
+| Parameter           | Type                                                              | Default value | Description                                      |
+| ------------------- | ----------------------------------------------------------------- | ------------- | ------------------------------------------------ |
+| `sinceId`           | `number`                                                          | `undefined`   | 拉取此 ID 之后的变更（不包含该 ID）              |
+| `limit?`            | `number`                                                          | `1000`        | 最大拉取数量                                     |
+| `repositoryFilter?` | `string`[]                                                        | `undefined`   | 可选的实体过滤列表（用于 repository-level sync） |
+| `filter?`           | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | `undefined`   | 可选的行级过滤条件（用于 SyncType.Filter）       |
+| `branchId?`         | `string`                                                          | `undefined`   | -                                                |
 
 #### Returns
 
@@ -1066,14 +1068,14 @@ RxDBChange 记录数组，按 id ASC 排序
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullChanges`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullchanges)
 
-***
+---
 
 ### pullChangesBatch() \{#pullchangesbatch\}
 
 ```ts
 pullChangesBatch(
-   requests, 
-   limit?, 
+   requests,
+   limit?,
    branchIds?
 ): Promise<RemoteChange[]>;
 ```
@@ -1089,11 +1091,11 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1044](https://github
 
 #### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `requests` | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | `undefined` |
-| `limit?` | `number` | `1000` |
-| `branchIds?` | `string`[] | `undefined` |
+| Parameter    | Type                                                           | Default value |
+| ------------ | -------------------------------------------------------------- | ------------- |
+| `requests`   | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | `undefined`   |
+| `limit?`     | `number`                                                       | `1000`        |
+| `branchIds?` | `string`[]                                                     | `undefined`   |
 
 #### Returns
 
@@ -1103,7 +1105,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1044](https://github
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pullChangesBatch`](/api/rx/classes/RxDBAdapterRemoteBase.md#pullchangesbatch)
 
-***
+---
 
 ### pushBranches() \{#pushbranches\}
 
@@ -1118,22 +1120,22 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1100](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                  |
+| ---------- | ------------------------------------- |
 | `branches` | `Record`&lt;`string`, `unknown`&gt;[] |
 
 #### Returns
 
 `Promise`&lt;\{
-  `skipped`: `string`[];
-  `synced`: `number`;
+`skipped`: `string`[];
+`synced`: `number`;
 \}&gt;
 
 #### Overrides
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`pushBranches`](/api/rx/classes/RxDBAdapterRemoteBase.md#pushbranches)
 
-***
+---
 
 ### removeMany() \{#removemany\}
 
@@ -1147,14 +1149,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://github.
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-4"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -1165,7 +1167,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`removeMany`](/api/rx/interfaces/IRxDBAdapter.md#removemany)
 
-***
+---
 
 ### repository() \{#repository\}
 
@@ -1177,15 +1179,15 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:354
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-rt-1"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `repositoryName` | `string` |
+| Parameter         | Type                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                  |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterSupabase`, `RT`&gt; |
 
 #### Returns
@@ -1196,7 +1198,7 @@ Defined in: packages/rx/dist/rx-adapter.d.ts:354
 
 [`RxDBAdapterRemoteBase`](/api/rx/classes/RxDBAdapterRemoteBase.md).[`repository`](/api/rx/classes/RxDBAdapterRemoteBase.md#repository)
 
-***
+---
 
 ### saveMany() \{#savemany\}
 
@@ -1210,14 +1212,14 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://github.
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-5"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -1232,7 +1234,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://github.
 
 [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md).[`saveMany`](/api/rx/interfaces/IRxDBAdapter.md#savemany)
 
-***
+---
 
 ### syncIdentity() \{#syncidentity\}
 
@@ -1258,7 +1260,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:897](https://github.
 
 一个令牌只有一个身份：本地库按它绑定、远端会话按它核对，两处同一编码，`service_role` 不会被记成 anon。
 
-***
+---
 
 ### version() \{#version\}
 

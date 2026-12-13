@@ -10,15 +10,15 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:215](https
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `item` | \| [`QueryBuilderRule`](/api/rx-model/type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | 待判断的规则或规则组 |
+| Parameter | Type                                                                                                                                                                          | Description          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `item`    | \| [`QueryBuilderRule`](/api/rx-model/type-aliases/QueryBuilderRule.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; | 待判断的规则或规则组 |
 
 ## Returns
 

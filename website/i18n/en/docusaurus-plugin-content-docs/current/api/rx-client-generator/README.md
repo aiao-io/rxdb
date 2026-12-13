@@ -103,6 +103,7 @@ RxDB Client Generator
 RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类代码
 
 主要功能：
+
 - 从 EntityMetadata 生成 .d.ts 类型定义文件
 - 生成实体类的 .js 文件（使用装饰器）
 - 支持分文件（splitFiles）和单文件两种生成模式
@@ -110,37 +111,37 @@ RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [RepositoryGeneratorBase](/api/rx-client-generator/classes/RepositoryGeneratorBase.md) | 基础 Repository 生成器（抽象基类） 提供通用工具方法，子类继承后生成各自的 Repository 属性和方法 |
+| Class                                                                                        | Description                                                                                     |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [RepositoryGeneratorBase](/api/rx-client-generator/classes/RepositoryGeneratorBase.md)       | 基础 Repository 生成器（抽象基类） 提供通用工具方法，子类继承后生成各自的 Repository 属性和方法 |
 | [RepositoryMethodsGenerator](/api/rx-client-generator/classes/RepositoryMethodsGenerator.md) | Repository 生成器 为所有 Entity 生成通用的 CRUD 属性和方法：get, find, findOne, save, remove 等 |
-| [RxDBClientGenerator](/api/rx-client-generator/classes/RxDBClientGenerator.md) | RxDB Client 生成器 |
+| [RxDBClientGenerator](/api/rx-client-generator/classes/RxDBClientGenerator.md)               | RxDB Client 生成器                                                                              |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [EntitySourceGetter](/api/rx-client-generator/interfaces/EntitySourceGetter.md) | 从实体源码保留到生成运行时与声明文件的只读 getter。 |
-| [GeneratorContext](/api/rx-client-generator/interfaces/GeneratorContext.md) | Generator 上下文 包含生成属性和方法所需的所有上下文信息 |
-| [IRepositoryGenerator](/api/rx-client-generator/interfaces/IRepositoryGenerator.md) | Repository 生成器接口 |
-| [RepositoryGeneratorSymbols](/api/rx-client-generator/interfaces/RepositoryGeneratorSymbols.md) | 生成器自报的产物符号 |
-| [RepositoryGeneratorTypeSymbol](/api/rx-client-generator/interfaces/RepositoryGeneratorTypeSymbol.md) | 生成器自报的一个顶层类型名。 |
-| [RuleTypeData](/api/rx-client-generator/interfaces/RuleTypeData.md) | 单条查询规则的类型描述。 |
-| [RxDBClientGeneratorOptions](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md) | RxDB 客户端生成器的代码形态与查询类型配置。 |
-| [SourceFile](/api/rx-client-generator/interfaces/SourceFile.md) | 生成器使用的轻量源文件接口。 |
+| Interface                                                                                             | Description                                             |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [EntitySourceGetter](/api/rx-client-generator/interfaces/EntitySourceGetter.md)                       | 从实体源码保留到生成运行时与声明文件的只读 getter。     |
+| [GeneratorContext](/api/rx-client-generator/interfaces/GeneratorContext.md)                           | Generator 上下文 包含生成属性和方法所需的所有上下文信息 |
+| [IRepositoryGenerator](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)                   | Repository 生成器接口                                   |
+| [RepositoryGeneratorSymbols](/api/rx-client-generator/interfaces/RepositoryGeneratorSymbols.md)       | 生成器自报的产物符号                                    |
+| [RepositoryGeneratorTypeSymbol](/api/rx-client-generator/interfaces/RepositoryGeneratorTypeSymbol.md) | 生成器自报的一个顶层类型名。                            |
+| [RuleTypeData](/api/rx-client-generator/interfaces/RuleTypeData.md)                                   | 单条查询规则的类型描述。                                |
+| [RxDBClientGeneratorOptions](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md)       | RxDB 客户端生成器的代码形态与查询类型配置。             |
+| [SourceFile](/api/rx-client-generator/interfaces/SourceFile.md)                                       | 生成器使用的轻量源文件接口。                            |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [NAMESPACE\_PUBLIC](/api/rx-client-generator/variables/NAMESPACE_PUBLIC.md) | 生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。 |
-| [REPOSITORY\_TYPE\_GRAPH\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_GRAPH_REPOSITORY.md) | 图 Repository 生成器的注册名称，供插件扩展使用。 |
-| [REPOSITORY\_TYPE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_REPOSITORY.md) | 内置普通 Repository 生成器的注册名称。 |
-| [REPOSITORY\_TYPE\_TREE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_TREE_REPOSITORY.md) | 树 Repository 生成器的注册名称，供插件扩展使用。 |
+| Variable                                                                                                      | Description                                                       |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [NAMESPACE\_PUBLIC](/api/rx-client-generator/variables/NAMESPACE_PUBLIC.md)                                   | 生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。 |
+| [REPOSITORY\_TYPE\_GRAPH\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_GRAPH_REPOSITORY.md) | 图 Repository 生成器的注册名称，供插件扩展使用。                  |
+| [REPOSITORY\_TYPE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_REPOSITORY.md)              | 内置普通 Repository 生成器的注册名称。                            |
+| [REPOSITORY\_TYPE\_TREE\_REPOSITORY](/api/rx-client-generator/variables/REPOSITORY_TYPE_TREE_REPOSITORY.md)   | 树 Repository 生成器的注册名称，供插件扩展使用。                  |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [buildRules](/api/rx-client-generator/functions/buildRules.md) | 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。 |
-| [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) | 递归收集一个实体（含外键与关系对端）的全部查询规则。 |
+| Function                                                                         | Description                                                |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [buildRules](/api/rx-client-generator/functions/buildRules.md)                   | 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。 |
+| [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) | 递归收集一个实体（含外键与关系对端）的全部查询规则。       |

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EdgeFilterOptionsFull⟨EdgeProperties⟩"
+sidebar_label: 'EdgeFilterOptionsFull⟨EdgeProperties⟩'
 ---
 
 # EdgeFilterOptionsFull`<EdgeProperties>`
@@ -15,8 +15,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:66](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:60](https://githu
 
 [`EdgeFilterOptionsWithProperties`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md).[`properties`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsWithProperties.md#properties)
 
-***
+---
 
 ### weight? \{#weight\}
 

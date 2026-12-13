@@ -9,12 +9,12 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:104](https://github.com/
 ### kind \{#kind\}
 
 ```ts
-kind: "rating";
+kind: 'rating';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L105)
 
-***
+---
 
 ### max \{#max\}
 
@@ -24,7 +24,7 @@ max: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L107)
 
-***
+---
 
 ### min \{#min\}
 
@@ -34,7 +34,7 @@ min: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L106)
 
-***
+---
 
 ### step \{#step\}
 

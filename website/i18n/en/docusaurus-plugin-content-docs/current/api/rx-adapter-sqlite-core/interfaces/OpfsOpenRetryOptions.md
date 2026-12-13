@@ -16,7 +16,7 @@ Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:47](https://github.co
 
 退避时长序列，默认 50 毫秒起逐次翻倍的六档（合计约 3 秒）
 
-***
+---
 
 ### fileName \{#filename\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:43](https://github.co
 
 错误信息里点名的库文件
 
-***
+---
 
 ### isAccessHandleBusy \{#isaccesshandlebusy\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:45](https://github.co
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### sleep? \{#sleep\}
 
@@ -58,9 +58,9 @@ Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:49](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ms` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `ms`      | `number` |
 
 #### Returns
 

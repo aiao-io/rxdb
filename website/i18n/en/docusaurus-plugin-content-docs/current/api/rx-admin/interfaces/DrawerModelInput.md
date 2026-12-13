@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:88](https://github.com/aia
 
 偏好项（内置 + 扩展）。
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:86](https://github.com/aia
 
 当前偏好。
 
-***
+---
 
 ### sources \{#sources\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:92](https://github.com/aia
 
 运行时才能确定的选项来源。
 
-***
+---
 
 ### translate \{#translate\}
 
@@ -54,15 +54,15 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:90](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### write \{#write\}
 
@@ -76,10 +76,10 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:94](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `path`    | `string`  |
+| `value`   | `unknown` |
 
 #### Returns
 

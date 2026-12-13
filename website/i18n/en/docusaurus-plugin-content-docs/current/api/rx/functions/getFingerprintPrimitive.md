@@ -11,15 +11,15 @@ Defined in: [rx/src/repository/fingerprint.utils.ts:21](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`Fingerprint`](/api/rx/type-aliases/Fingerprint.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`Fingerprint`](/api/rx/type-aliases/Fingerprint.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `T` \| `T`[] | 要计算指纹的值 |
+| Parameter | Type         | Description    |
+| --------- | ------------ | -------------- |
+| `value`   | `T` \| `T`[] | 要计算指纹的值 |
 
 ## Returns
 

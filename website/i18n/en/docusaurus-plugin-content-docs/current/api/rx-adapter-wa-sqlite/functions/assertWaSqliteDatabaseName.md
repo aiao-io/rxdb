@@ -10,9 +10,9 @@ Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 适配器的库名 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `dbName`  | `string` | 适配器的库名 |
 
 ## Returns
 
@@ -21,4 +21,4 @@ Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aia
 ## Throws
 
 [RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) UTF-8 字节数超过 [WA\_SQLITE\_MAX\_DATABASE\_NAME\_BYTES](/api/rx-adapter-wa-sqlite/variables/WA_SQLITE_MAX_DATABASE_NAME_BYTES.md)，
-  或名字会与别的名字落到同一个 VFS 文件（`tenant alice` / `tenant%20alice`、`a?x` / `a?y` 这类）
+或名字会与别的名字落到同一个 VFS 文件（`tenant alice` / `tenant%20alice`、`a?x` / `a?y` 这类）

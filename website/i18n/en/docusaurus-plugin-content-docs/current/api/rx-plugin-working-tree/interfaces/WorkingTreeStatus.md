@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:70](https://githu
 
 捕获位之一：分支激活 revision
 
-***
+---
 
 ### branchId \{#branchid\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:52](https://githu
 
 当前 active 分支 id
 
-***
+---
 
 ### byOrigin \{#byorigin\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:67](https://githu
 
 未提交条目按来源的分布；`remote_sync` **不豁免**（硬裁决 6）
 
-***
+---
 
 ### clean \{#clean\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:58](https://githu
 
 没有未提交条目
 
-***
+---
 
 ### conflicted \{#conflicted\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:64](https://githu
 
 有未结束的恢复会话，但它捕获的 revision 已经分叉
 
-***
+---
 
 ### entryCount \{#entrycount\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:55](https://githu
 
 未提交条目数，取自冗余列
 
-***
+---
 
 ### headRevision \{#headrevision\}
 
@@ -95,7 +95,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:73](https://githu
 
 捕获位之一：HEAD 推进 revision
 
-***
+---
 
 ### restoring \{#restoring\}
 
@@ -107,7 +107,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:61](https://githu
 
 有未结束的恢复会话，且它捕获的两个 revision 仍然对得上
 
-***
+---
 
 ### workingTreeRevision \{#workingtreerevision\}
 

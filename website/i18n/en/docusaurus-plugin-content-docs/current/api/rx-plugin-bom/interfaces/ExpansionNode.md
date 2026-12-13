@@ -20,7 +20,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:61](https://github.com/aiao-
 
 距根的发生项边数（根 = 0；反查时距被查子件的边数，一级使用方 = 1）。
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:73](https://github.com/aiao-
 
 到达本节点发生项的生效起点；根节点为 null。
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:75](https://github.com/aiao-
 
 到达本节点发生项的生效终点（开区间）；根节点为 null。
 
-***
+---
 
 ### itemId \{#itemid\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:63](https://github.com/aiao-
 
 本节点物料 id（下钻 = 子件；反查 = 使用方父件）。
 
-***
+---
 
 ### lineNo \{#lineno\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:71](https://github.com/aiao-
 
 到达本节点发生项所在逻辑行的位号；根节点为 null。
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:67](https://github.com/aiao-
 
 到达本节点的发生项 id；根节点为 null。
 
-***
+---
 
 ### path \{#path\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:59](https://github.com/aiao-
 
 行发生项 id 序列；下钻为根→本节点，反查为当前使用方→被查子件，根节点为空数组。
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:69](https://github.com/aiao-
 
 到达本节点发生项的用量；根节点与公式行为 null。
 
-***
+---
 
 ### revisionId \{#revisionid\}
 

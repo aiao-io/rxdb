@@ -10,9 +10,9 @@ Defined in: [rx-adapter-tauri/src/desktop-json-codec.ts:220](https://github.com/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | `JSON.parse` 之后的负载 |
+| Parameter | Type      | Description             |
+| --------- | --------- | ----------------------- |
+| `value`   | `unknown` | `JSON.parse` 之后的负载 |
 
 ## Returns
 

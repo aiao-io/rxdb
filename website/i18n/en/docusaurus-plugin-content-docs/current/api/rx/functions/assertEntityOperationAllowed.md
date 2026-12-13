@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/entity-permissions.ts:245](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 被写的实体类 |
-| `operation` | [`EntityOperation`](/api/rx/type-aliases/EntityOperation.md) | 写操作 |
+| Parameter    | Type                                                         | Description  |
+| ------------ | ------------------------------------------------------------ | ------------ |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)           | 被写的实体类 |
+| `operation`  | [`EntityOperation`](/api/rx/type-aliases/EntityOperation.md) | 写操作       |
 
 ## Returns
 

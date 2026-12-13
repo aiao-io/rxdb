@@ -24,7 +24,7 @@ patch 编解码版本
 
 [`CommitCapabilityVersions`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityVersions.md).[`codecVersion`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityVersions.md#codecversion)
 
-***
+---
 
 ### enabled \{#enabled\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:48](https://
 
 是否已启用提交能力
 
-***
+---
 
 ### enabledAt \{#enabledat\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:50](https://
 
 启用时刻；未启用时为 `null`
 
-***
+---
 
 ### protocolVersion \{#protocolversion\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-capability.ts:38](https://
 
 [`CommitCapabilityVersions`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityVersions.md).[`protocolVersion`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityVersions.md#protocolversion)
 
-***
+---
 
 ### schemaVersion \{#schemaversion\}
 

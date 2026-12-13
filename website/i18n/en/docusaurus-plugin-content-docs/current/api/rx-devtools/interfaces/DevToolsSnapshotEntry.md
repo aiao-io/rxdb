@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:39](https://github
 
 内容版本；缺失写 `null`。
 
-***
+---
 
 ### id \{#id\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:35](https://github
 
 记录 ID；排序的第二键，缺失写 `null`。
 
-***
+---
 
 ### logicalPath \{#logicalpath\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:33](https://github
 
 逻辑路径；排序的第一键。
 
-***
+---
 
 ### size \{#size\}
 

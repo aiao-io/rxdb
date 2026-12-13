@@ -12,14 +12,14 @@ Defined in: [utils/src/array/intersection.ts:29](https://github.com/aiao-io/rx/b
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type             | Description    |
+| ----------- | ---------------- | -------------- |
 | ...`arrays` | readonly `T`[][] | 任意数量的数组 |
 
 ## Returns

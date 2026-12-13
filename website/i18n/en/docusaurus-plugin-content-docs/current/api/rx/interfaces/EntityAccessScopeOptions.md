@@ -27,10 +27,10 @@ Defined in: [rx/src/entity/entity-options.interface.ts:99](https://github.com/ai
 #### Default
 
 ```ts
-''
+'';
 ```
 
-***
+---
 
 ### property \{#property\}
 

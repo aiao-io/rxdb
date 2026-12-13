@@ -17,8 +17,8 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                   | Description          |
+| ---------- | -------------------------------------------------------------------------------------- | -------------------- |
 | `options?` | [`OperatorRegistryOptions`](/api/rx-model-react/interfaces/OperatorRegistryOptions.md) | 初始注册的操作符集合 |
 
 #### Returns
@@ -59,7 +59,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 `void`
 
-***
+---
 
 ### get() \{#get\}
 
@@ -73,9 +73,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `key`     | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 
@@ -83,7 +83,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 操作符定义或 undefined
 
-***
+---
 
 ### getAll() \{#getall\}
 
@@ -101,7 +101,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 所有操作符定义数组
 
-***
+---
 
 ### getForField() \{#getforfield\}
 
@@ -115,9 +115,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `field` | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `field`   | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据  |
 
 #### Returns
 
@@ -125,7 +125,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 适用的操作符数组
 
-***
+---
 
 ### getForType() \{#getfortype\}
 
@@ -139,9 +139,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fieldType` | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型 |
+| Parameter   | Type                                                               | Description |
+| ----------- | ------------------------------------------------------------------ | ----------- |
+| `fieldType` | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型    |
 
 #### Returns
 
@@ -156,7 +156,7 @@ const stringOperators = registry.getForType('string');
 // [{ key: '=', ... }, { key: 'contains', ... }, ...]
 ```
 
-***
+---
 
 ### getValueType() \{#getvaluetype\}
 
@@ -170,9 +170,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值 |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 
@@ -180,7 +180,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 值类型
 
-***
+---
 
 ### isOperatorSupportedForField() \{#isoperatorsupportedforfield\}
 
@@ -194,10 +194,10 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值 |
-| `field` | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据 |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
+| `field`       | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) | 字段元数据  |
 
 #### Returns
 
@@ -205,7 +205,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 是否支持
 
-***
+---
 
 ### isOperatorSupportedForType() \{#isoperatorsupportedfortype\}
 
@@ -219,10 +219,10 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值 |
-| `fieldType` | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型 |
+| Parameter     | Type                                                               | Description |
+| ------------- | ------------------------------------------------------------------ | ----------- |
+| `operatorKey` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
+| `fieldType`   | [`PropertyType`](/api/rx-model-react/type-aliases/PropertyType.md) | 字段类型    |
 
 #### Returns
 
@@ -230,7 +230,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 是否支持
 
-***
+---
 
 ### register() \{#register\}
 
@@ -244,9 +244,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operator` | [`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md) | 操作符定义 |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `operator` | [`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md) | 操作符定义  |
 
 #### Returns
 
@@ -263,7 +263,7 @@ registry.register({
 });
 ```
 
-***
+---
 
 ### registerMany() \{#registermany\}
 
@@ -277,15 +277,15 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                           | Description    |
+| ----------- | ------------------------------------------------------------------------------ | -------------- |
 | `operators` | [`OperatorDefinition`](/api/rx-model-react/interfaces/OperatorDefinition.md)[] | 操作符定义数组 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reset() \{#reset\}
 
@@ -301,7 +301,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 `void`
 
-***
+---
 
 ### unregister() \{#unregister\}
 
@@ -315,9 +315,9 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `key`     | [`OperatorName`](/api/rx-model-react/type-aliases/OperatorName.md) | 操作符键值  |
 
 #### Returns
 

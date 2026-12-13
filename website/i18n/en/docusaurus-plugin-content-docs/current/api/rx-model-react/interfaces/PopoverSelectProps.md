@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:
 
 触发器与弹层最小宽度，缺省 `'8rem'`。
 
-***
+---
 
 ### onSelectChange? \{#onselectchange\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `value`   | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### options \{#options\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:
 
 可选项列表。
 
-***
+---
 
 ### placeholder? \{#placeholder\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:
 
 占位文案（未选中或选中值不在选项中时显示），缺省 `'请选择'`。
 
-***
+---
 
 ### selected? \{#selected\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBDependencyInjection⟨T⟩"
+sidebar_label: 'RxDBDependencyInjection⟨T⟩'
 ---
 
 # RxDBDependencyInjection`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx-vue/src/rx-vue.ts:43](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -30,12 +30,12 @@ Defined in: [rx-vue/src/rx-vue.ts:47](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `T` \| `undefined`
 
-***
+---
 
 ### injectRxDBRef \{#injectrxdbref\}
 
 ```ts
-injectRxDBRef: (quiet?) => 
+injectRxDBRef: (quiet?) =>
   | Readonly<Ref<T | undefined, T | undefined>>
   | undefined;
 ```
@@ -46,16 +46,16 @@ Defined in: [rx-vue/src/rx-vue.ts:49](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `quiet?` | `boolean` |
+| Parameter | Type      |
+| --------- | --------- |
+| `quiet?`  | `boolean` |
 
 #### Returns
 
-  \| `Readonly`&lt;`Ref`&lt;`T` \| `undefined`, `T` \| `undefined`&gt;&gt;
-  \| `undefined`
+\| `Readonly`&lt;`Ref`&lt;`T` \| `undefined`, `T` \| `undefined`&gt;&gt;
+\| `undefined`
 
-***
+---
 
 ### provideRxDB \{#providerxdb\}
 
@@ -69,9 +69,9 @@ Defined in: [rx-vue/src/rx-vue.ts:45](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;`T`&gt; |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `db`      | [`RxDBInput`](/api/rx-vue/type-aliases/RxDBInput.md)&lt;`T`&gt; |
 
 #### Returns
 

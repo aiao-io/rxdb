@@ -10,9 +10,9 @@ Defined in: [utils/src/async/withTimeWindows.ts:16](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `duration` | `number` | 窗口毫秒数 |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `duration` | `number` | 窗口毫秒数  |
 
 ## Returns
 

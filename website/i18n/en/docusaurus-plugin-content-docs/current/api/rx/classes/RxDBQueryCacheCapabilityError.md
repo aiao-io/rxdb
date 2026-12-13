@@ -34,8 +34,8 @@ try {
 
 ```ts
 new RxDBQueryCacheCapabilityError(
-   entity, 
-   side, 
+   entity,
+   side,
    missing
 ): RxDBQueryCacheCapabilityError;
 ```
@@ -44,11 +44,11 @@ Defined in: [rx/src/RxDBError.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `string` | 实体名（元数据里的 `name`） |
-| `side` | `"local"` \| `"remote"` | 缺能力的是哪一侧适配器 |
-| `missing` | readonly `string`[] | 缺失的 duck 名，按声明顺序 |
+| Parameter | Type                    | Description                 |
+| --------- | ----------------------- | --------------------------- |
+| `entity`  | `string`                | 实体名（元数据里的 `name`） |
+| `side`    | `"local"` \| `"remote"` | 缺能力的是哪一侧适配器      |
+| `missing` | readonly `string`[]     | 缺失的 duck 名，按声明顺序  |
 
 #### Returns
 
@@ -72,7 +72,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -82,7 +82,7 @@ readonly code: "RX_QUERY_CACHE_CAPABILITY_MISSING";
 
 Defined in: [rx/src/RxDBError.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L74)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/RxDBError.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 实体名（元数据里的 `name`）
 
-***
+---
 
 ### message \{#message\}
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### missing \{#missing\}
 
@@ -120,7 +120,7 @@ Defined in: [rx/src/RxDBError.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 缺失的 duck 名，按声明顺序
 
-***
+---
 
 ### name \{#name\}
 
@@ -134,7 +134,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### side \{#side\}
 
@@ -146,7 +146,7 @@ Defined in: [rx/src/RxDBError.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 缺能力的是哪一侧适配器
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -160,7 +160,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -201,7 +201,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -240,9 +240,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -253,7 +253,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -265,9 +265,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

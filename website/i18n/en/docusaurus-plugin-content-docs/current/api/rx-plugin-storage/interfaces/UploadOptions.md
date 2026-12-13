@@ -16,7 +16,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aia
 
 同路径已存在时是否原位替换内容并递增 `contentVersion`。
 
-***
+---
 
 ### path? \{#path\}
 

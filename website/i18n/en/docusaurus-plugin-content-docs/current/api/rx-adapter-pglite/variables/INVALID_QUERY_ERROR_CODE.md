@@ -1,7 +1,7 @@
 # INVALID_QUERY_ERROR_CODE
 
 ```ts
-const INVALID_QUERY_ERROR_CODE: "INVALID_QUERY";
+const INVALID_QUERY_ERROR_CODE: 'INVALID_QUERY';
 ```
 
 Defined in: [rx-adapter-pglite/src/pglite.utils.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L141)

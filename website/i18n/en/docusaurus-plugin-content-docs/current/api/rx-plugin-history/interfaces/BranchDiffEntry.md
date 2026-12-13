@@ -21,7 +21,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:52](https://github.com/aiao
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:55](https://github.com/aiao
 
 实体主键
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:64](https://github.com/aiao
 
 起点上的值：DELETE 为整行，UPDATE 为同一批字段，INSERT 为 `null`
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:49](https://github.com/aiao
 
 实体命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:58](https://github.com/aiao
 
 从起点走到终点，这个实体的净操作
 
-***
+---
 
 ### patch \{#patch\}
 

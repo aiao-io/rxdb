@@ -10,10 +10,10 @@ Defined in: [rx/src/system/capability-watermark.ts:127](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `migrationNames` | readonly `string`[] | 库里 `rxdb_migration` 的全部行名 |
-| `claimedCapabilities` | `ReadonlySet`&lt;`string`&gt; | 本进程已注册的能力名 |
+| Parameter             | Type                          | Description                      |
+| --------------------- | ----------------------------- | -------------------------------- |
+| `migrationNames`      | readonly `string`[]           | 库里 `rxdb_migration` 的全部行名 |
+| `claimedCapabilities` | `ReadonlySet`&lt;`string`&gt; | 本进程已注册的能力名             |
 
 ## Returns
 

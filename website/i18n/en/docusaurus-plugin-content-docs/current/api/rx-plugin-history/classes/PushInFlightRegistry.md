@@ -49,7 +49,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-
 
 本轮的认领句柄；调用方必须在 `finally` 里 [PushInFlightSession.release](/api/rx-plugin-history/interfaces/PushInFlightSession.md#release)
 
-***
+---
 
 ### snapshot() \{#snapshot\}
 

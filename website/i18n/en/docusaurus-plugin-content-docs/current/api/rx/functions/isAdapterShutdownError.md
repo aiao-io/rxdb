@@ -14,9 +14,9 @@ Defined in: [rx/src/rx-utils.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `err`     | `unknown` |
 
 ## Returns
 

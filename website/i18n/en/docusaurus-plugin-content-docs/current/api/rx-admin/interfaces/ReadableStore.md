@@ -1,5 +1,5 @@
 ---
-sidebar_label: "ReadableStore⟨T⟩"
+sidebar_label: 'ReadableStore⟨T⟩'
 ---
 
 # ReadableStore`<T>`
@@ -19,8 +19,8 @@ Angular 的 `toSignal`。`value` 必须在输入未变时保持引用稳定。
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -35,7 +35,7 @@ Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/3fcb13
 
 回放当前值并推送后续变更的可观察对象。
 
-***
+---
 
 ### value \{#value\}
 
@@ -61,9 +61,9 @@ Defined in: [rx-admin/src/store.ts:20](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 

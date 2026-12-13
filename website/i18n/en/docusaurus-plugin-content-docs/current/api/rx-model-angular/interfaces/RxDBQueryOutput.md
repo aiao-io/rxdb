@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBQueryOutput⟨T⟩"
+sidebar_label: 'RxDBQueryOutput⟨T⟩'
 ---
 
 # RxDBQueryOutput`<T>`
@@ -10,8 +10,8 @@ RxDB 查询输出格式
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -19,12 +19,12 @@ RxDB 查询输出格式
 ### combinator \{#combinator\}
 
 ```ts
-combinator: "and" | "or";
+combinator: 'and' | 'or';
 ```
 
 Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L31)
 
-***
+---
 
 ### rules \{#rules\}
 

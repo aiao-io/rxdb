@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selecto
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------- |
 | `__namedParameters` | [`OperatorSelectorProps`](/api/rx-model-react/interfaces/OperatorSelectorProps.md) |
 
 ## Returns

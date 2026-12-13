@@ -21,16 +21,16 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:158](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter | Type                  |
+| --------- | --------------------- |
+| `path`    | `string`              |
 | `imports` | `WebAssembly.Imports` |
 
 #### Returns
 
 `Promise`&lt;
-  \| [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md)
-  \| \{
-  `instance`: [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md);
-  `module?`: `unknown`;
+\| [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md)
+\| \{
+`instance`: [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md);
+`module?`: `unknown`;
 \}&gt;

@@ -1,11 +1,7 @@
 # toCheckViolationErrorForRows()
 
 ```ts
-function toCheckViolationErrorForRows(
-   cause, 
-   metadata, 
-   rows
-): unknown;
+function toCheckViolationErrorForRows(cause, metadata, rows): unknown;
 ```
 
 Defined in: [rx/src/system/check-violation.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/check-violation.ts#L93)
@@ -15,11 +11,11 @@ Defined in: [rx/src/system/check-violation.ts:93](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `cause` | `unknown` |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `rows` | readonly `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;[] |
+| Parameter  | Type                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| `cause`    | `unknown`                                                        |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)       |
+| `rows`     | readonly `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;[] |
 
 ## Returns
 

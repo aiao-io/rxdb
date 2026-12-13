@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:132](https://gi
 
 单元格类型
 
-***
+---
 
 ### col \{#col\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:126](https://gi
 
 列索引
 
-***
+---
 
 ### field \{#field\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:128](https://gi
 
 字段名
 
-***
+---
 
 ### propertyType? \{#propertytype\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:134](https://gi
 
 属性类型
 
-***
+---
 
 ### value \{#value\}
 

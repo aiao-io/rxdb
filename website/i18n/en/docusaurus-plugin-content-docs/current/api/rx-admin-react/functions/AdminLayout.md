@@ -11,9 +11,9 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:46](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`AdminLayoutProps`](/api/rx-admin-react/interfaces/AdminLayoutProps.md) | 菜单、当前地址、路由出口与扩展槽。 |
+| Parameter | Type                                                                     | Description                        |
+| --------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| `props`   | [`AdminLayoutProps`](/api/rx-admin-react/interfaces/AdminLayoutProps.md) | 菜单、当前地址、路由出口与扩展槽。 |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:117](https://github.com/aiao-io/rx/bl
 
 额外关键词（路由、别名）。
 
-***
+---
 
 ### label \{#label\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:113](https://github.com/aiao-io/rx/bl
 
 主文本，命中时参与高亮。
 
-***
+---
 
 ### sublabel? \{#sublabel\}
 

@@ -18,7 +18,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:29](https://g
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
 
-***
+---
 
 ### delegateSave? \{#delegatesave\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:27](https://g
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
-***
+---
 
 ### editChain? \{#editchain\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:21](https://g
 
 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
-***
+---
 
 ### entityId? \{#entityid\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:19](https://g
 
 编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
-***
+---
 
 ### fixedFormData? \{#fixedformdata\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:25](https://g
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
-***
+---
 
 ### formData \{#formdata\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:15](https://g
 
 表单数据
 
-***
+---
 
 ### formFields \{#formfields\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:13](https://g
 
 表单字段配置
 
-***
+---
 
 ### formMode \{#formmode\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:17](https://g
 
 表单模式
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-model-vue/src/entity-detail/entity-detail-types.ts:11](https://g
 
 实体元数据
 
-***
+---
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 

@@ -1,12 +1,7 @@
 # advancedIndexStatements()
 
 ```ts
-function advancedIndexStatements(
-   metadata, 
-   dialect, 
-   tableRef, 
-   resolveIndexName?
-): string[];
+function advancedIndexStatements(metadata, dialect, tableRef, resolveIndexName?): string[];
 ```
 
 Defined in: [rx/src/entity/storage-ddl.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-ddl.ts#L22)
@@ -15,12 +10,12 @@ Defined in: [rx/src/entity/storage-ddl.ts:22](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体存储元数据 |
-| `dialect` | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) | 目标方言 |
-| `tableRef` | `string` | 适配器提供的物理表引用 |
-| `resolveIndexName?` | (`name`) => `string` | 索引物理名解析；默认保持主表集的逻辑名 |
+| Parameter           | Type                                                       | Description                            |
+| ------------------- | ---------------------------------------------------------- | -------------------------------------- |
+| `metadata`          | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体存储元数据                         |
+| `dialect`           | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) | 目标方言                               |
+| `tableRef`          | `string`                                                   | 适配器提供的物理表引用                 |
+| `resolveIndexName?` | (`name`) => `string`                                       | 索引物理名解析；默认保持主表集的逻辑名 |
 
 ## Returns
 

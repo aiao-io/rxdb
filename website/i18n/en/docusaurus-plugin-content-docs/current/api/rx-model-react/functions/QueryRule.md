@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:42](http
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                 |
+| ------------------- | -------------------------------------------------------------------- |
 | `__namedParameters` | [`QueryRuleProps`](/api/rx-model-react/interfaces/QueryRuleProps.md) |
 
 ## Returns

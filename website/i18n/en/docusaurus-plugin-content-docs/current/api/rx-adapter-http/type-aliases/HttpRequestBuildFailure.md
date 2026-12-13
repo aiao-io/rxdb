@@ -1,7 +1,7 @@
 # HttpRequestBuildFailure
 
 ```ts
-type HttpRequestBuildFailure = "body" | "id" | "headers" | "method" | "url";
+type HttpRequestBuildFailure = 'body' | 'id' | 'headers' | 'method' | 'url';
 ```
 
 Defined in: [rx-adapter-http/src/errors.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L233)

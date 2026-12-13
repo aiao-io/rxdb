@@ -10,8 +10,8 @@ Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter     | Type                                               | Description    |
+| ------------- | -------------------------------------------------- | -------------- |
 | `EntityClass` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 待判定的实体类 |
 
 ## Returns
@@ -31,5 +31,5 @@ Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx
 
 ```ts
 isSystemEntity(RxDBBranch); // true
-isSystemEntity(Recipe);     // false
+isSystemEntity(Recipe); // false
 ```

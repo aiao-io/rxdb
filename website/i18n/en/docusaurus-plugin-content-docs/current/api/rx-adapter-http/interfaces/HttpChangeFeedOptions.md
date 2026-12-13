@@ -31,7 +31,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-
 与 [HttpChangeFeedOptions.onUnavailable](#onunavailable) 对称：一个报「通道没了」，一个报「通道来货了」。
 不配它时通道行为完全不变。理由见 [HttpChangeFeedNotificationReport](/api/rx-adapter-http/interfaces/HttpChangeFeedNotificationReport.md)。
 
-***
+---
 
 ### onOpen? \{#onopen\}
 
@@ -62,9 +62,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-
 
 不配它时通道的行为完全不变。抛出的错误被丢弃，理由见 [HttpChangeFeedOpenHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedOpenHook.md)。
 
- 随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
+随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
 
-***
+---
 
 ### onUnavailable? \{#onunavailable\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-
 不配它时通道的行为完全不变（照常退避重连），只是没有嘴——而 D5 明确不给轮询降级，
 「连不上」的唯一出口就是这个回调。抛出的错误被丢弃，理由见 [HttpChangeFeedUnavailableHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md)。
 
-***
+---
 
 ### reconnectBaseDelayMs? \{#reconnectbasedelayms\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-
 
 退避重连的起步延迟（毫秒）。默认 `1000`；必须是 finite 正整数
 
-***
+---
 
 ### reconnectMaxDelayMs? \{#reconnectmaxdelayms\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-
 
 退避重连的延迟上限（毫秒）。默认 `30000`；必须是 finite 正整数且不小于起步延迟
 
-***
+---
 
 ### url \{#url\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:446](https://github.com/aiao-
 
 SSE 端点：绝对 URL，或相对于 `baseUrl` 的路径
 
-***
+---
 
 ### withCredentials? \{#withcredentials\}
 

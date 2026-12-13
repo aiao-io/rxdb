@@ -1,11 +1,7 @@
 # set()
 
 ```ts
-function set<T>(
-   object, 
-   path, 
-   value
-): T;
+function set<T>(object, path, value): T;
 ```
 
 Defined in: [utils/src/object/set.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/set.ts#L57)
@@ -16,17 +12,17 @@ Defined in: [utils/src/object/set.ts:57](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` |
+| Type Parameter                                       |
+| ---------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `object` | `T` | 要修改的对象 |
-| `path` | `string` | 点号或方括号路径 |
-| `value` | `unknown` | 要设置的值 |
+| Parameter | Type      | Description      |
+| --------- | --------- | ---------------- |
+| `object`  | `T`       | 要修改的对象     |
+| `path`    | `string`  | 点号或方括号路径 |
+| `value`   | `unknown` | 要设置的值       |
 
 ## Returns
 

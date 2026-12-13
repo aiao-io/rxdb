@@ -10,11 +10,11 @@ Defined in: [rx-model-react/src/entity-table/config.tsx:31](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | \{ `children?`: `ReactNode`; `value`: [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md); \} | `value` 为表格配置，`children` 为消费子树 |
-| `props.children?` | `ReactNode` | - |
-| `props.value` | [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md) | - |
+| Parameter         | Type                                                                                                                 | Description                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `props`           | \{ `children?`: `ReactNode`; `value`: [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md); \} | `value` 为表格配置，`children` 为消费子树 |
+| `props.children?` | `ReactNode`                                                                                                          | -                                         |
+| `props.value`     | [`EntityTableConfig`](/api/rx-model-react/interfaces/EntityTableConfig.md)                                           | -                                         |
 
 ## Returns
 

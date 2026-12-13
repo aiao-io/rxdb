@@ -1,9 +1,7 @@
 # Header()
 
 ```ts
-function Header(props): 
-  | ReactElement<unknown, string | JSXElementConstructor<any>>
-  | null;
+function Header(props): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
 Defined in: [rx-admin-react/src/layout/header.tsx:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/header.tsx#L147)
@@ -12,13 +10,13 @@ Defined in: [rx-admin-react/src/layout/header.tsx:147](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`HeaderProps`](/api/rx-admin-react/interfaces/HeaderProps.md) | 菜单与扩展槽。 |
+| Parameter | Type                                                           | Description    |
+| --------- | -------------------------------------------------------------- | -------------- |
+| `props`   | [`HeaderProps`](/api/rx-admin-react/interfaces/HeaderProps.md) | 菜单与扩展槽。 |
 
 ## Returns
 
-  \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
-  \| `null`
+\| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
+\| `null`
 
 顶栏元素；内容最大化时为空。

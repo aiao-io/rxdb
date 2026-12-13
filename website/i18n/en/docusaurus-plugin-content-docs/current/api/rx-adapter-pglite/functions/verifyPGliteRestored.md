@@ -10,10 +10,10 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:180](https:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `db` | [`PGliteQueryable`](/api/rx-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档 manifest |
+| Parameter  | Type                                                                      | Description                                          |
+| ---------- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `db`       | [`PGliteQueryable`](/api/rx-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)          | 归档 manifest                                        |
 
 ## Returns
 

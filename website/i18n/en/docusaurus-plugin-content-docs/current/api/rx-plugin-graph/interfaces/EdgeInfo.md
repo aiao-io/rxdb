@@ -14,12 +14,12 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://githu
 ### direction \{#direction\}
 
 ```ts
-direction: "in" | "out";
+direction: 'in' | 'out';
 ```
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
-***
+---
 
 ### sourceId \{#sourceid\}
 
@@ -29,7 +29,7 @@ sourceId: string;
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
-***
+---
 
 ### targetId \{#targetid\}
 

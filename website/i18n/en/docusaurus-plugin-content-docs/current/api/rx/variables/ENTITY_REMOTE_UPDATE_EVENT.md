@@ -1,7 +1,7 @@
 # ENTITY_REMOTE_UPDATE_EVENT
 
 ```ts
-const ENTITY_REMOTE_UPDATE_EVENT: "ENTITY_REMOTE_UPDATE";
+const ENTITY_REMOTE_UPDATE_EVENT: 'ENTITY_REMOTE_UPDATE';
 ```
 
 Defined in: [rx/src/rx-events.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L39)

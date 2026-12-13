@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `entity` | `object` | 待写入的实体实例或数据对象 |
+| Parameter  | Type                                                       | Description                |
+| ---------- | ---------------------------------------------------------- | -------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据                 |
+| `entity`   | `object`                                                   | 待写入的实体实例或数据对象 |
 
 ## Returns
 

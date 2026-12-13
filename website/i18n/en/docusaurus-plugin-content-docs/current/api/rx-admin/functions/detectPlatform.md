@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:164](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | [`PlatformSource`](/api/rx-admin/interfaces/PlatformSource.md) \| `undefined` | `navigator`；缺省（SSR / 测试）视为 `other`。 |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `source`  | [`PlatformSource`](/api/rx-admin/interfaces/PlatformSource.md) \| `undefined` | `navigator`；缺省（SSR / 测试）视为 `other`。 |
 
 ## Returns
 

@@ -28,8 +28,8 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:45](https://g
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                                | Description                                    |
+| --------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | `schema?` | \| `Record`&lt;`string`, [`KVSchemaEntry`](/api/rx-model/interfaces/KVSchemaEntry.md)&gt; \| `null` | 可选的键 Schema 定义；不传或为空时进入自由模式 |
 
 #### Returns
@@ -68,7 +68,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:207](https://
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:218](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `HTMLElement` \| `EventTarget` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -94,7 +94,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:218](https://
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:212](https://
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -128,9 +128,9 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:50](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

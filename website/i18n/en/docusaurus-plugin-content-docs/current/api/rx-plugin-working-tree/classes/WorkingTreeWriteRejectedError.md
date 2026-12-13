@@ -31,12 +31,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rejection` | \{ `entityName?`: `string`; `entrance`: \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`; `message`: `string`; \} | 拒绝现场：被拦的入口、解析得到的实体名（raw 通道上可能解析不出）、 以及已经拼好的文案 |
-| `rejection.entityName?` | `string` | - |
-| `rejection.entrance` | \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"` | - |
-| `rejection.message` | `string` | - |
+| Parameter               | Type                                                                                                                                                                                                                                                                                                                          | Description                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `rejection`             | \{ `entityName?`: `string`; `entrance`: \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`; `message`: `string`; \} | 拒绝现场：被拦的入口、解析得到的实体名（raw 通道上可能解析不出）、 以及已经拼好的文案 |
+| `rejection.entityName?` | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                     |
+| `rejection.entrance`    | \| `"unknown"` \| `"crud"` \| `"domain_recompute"` \| `"remote_entity_apply"` \| `"cleanup_expired"` \| `"projection_rewrite"` \| `"metadata_only_prefetch"` \| `"query_cache_maintenance"` \| `"raw_write"` \| `"bulk_write"` \| `"notify_external_update"`                                                                  | -                                                                                     |
+| `rejection.message`     | `string`                                                                                                                                                                                                                                                                                                                      | -                                                                                     |
 
 #### Returns
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:166](
 
 epic-006 指定的稳定错误码，取自 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md)
 
-***
+---
 
 ### entityName \{#entityname\}
 
@@ -90,12 +90,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:172](
 
 被写的实体名；raw 通道上解析不出实体时为 `undefined`
 
-***
+---
 
 ### entrance \{#entrance\}
 
 ```ts
-readonly entrance: 
+readonly entrance:
   | "unknown"
   | "crud"
   | "domain_recompute"
@@ -113,7 +113,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:169](
 
 被拦下的那条写入口
 
-***
+---
 
 ### message \{#message\}
 
@@ -127,7 +127,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -141,7 +141,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -155,7 +155,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -196,7 +196,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -235,9 +235,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -248,7 +248,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -260,9 +260,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

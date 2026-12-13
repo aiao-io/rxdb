@@ -11,9 +11,9 @@ Defined in: [utils/src/string/stringSingleline.ts:17](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 要处理的字符串 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `value`   | `string` | 要处理的字符串 |
 
 ## Returns
 

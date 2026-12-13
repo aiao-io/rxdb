@@ -10,8 +10,8 @@ Defined in: [rx-plugin-board/src/board-storage.ts:42](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
 | `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
 
 ## Returns

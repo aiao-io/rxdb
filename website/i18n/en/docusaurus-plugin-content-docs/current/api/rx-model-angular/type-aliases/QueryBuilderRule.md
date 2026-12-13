@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderRule⟨T⟩"
+sidebar_label: 'QueryBuilderRule⟨T⟩'
 ---
 
 # QueryBuilderRule`<T>`
@@ -14,9 +14,9 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型 |
+| Type Parameter                    | Default type                        | Description |
+| --------------------------------- | ----------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型    |
 
 ## Type Declaration
 
@@ -62,8 +62,8 @@ interface User {
 
 const rule: QueryBuilderRule<User> = {
   id: 'rule-1',
-  field: 'name',      // ✅ 类型安全：只能是 'name' | 'age' | 'active'
+  field: 'name', // ✅ 类型安全：只能是 'name' | 'age' | 'active'
   operator: 'contains',
-  value: 'John'       // ✅ 类型推断为 string
+  value: 'John' // ✅ 类型推断为 string
 };
 ```

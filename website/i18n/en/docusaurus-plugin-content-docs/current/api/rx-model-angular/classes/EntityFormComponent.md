@@ -27,7 +27,7 @@ readonly data: InputSignal<EntityFormData>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L264)
 
-***
+---
 
 ### displayValueMap \{#displayvaluemap\}
 
@@ -37,7 +37,7 @@ readonly displayValueMap: Signal<Map<string, string>>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:309](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L309)
 
-***
+---
 
 ### editableFields \{#editablefields\}
 
@@ -47,7 +47,7 @@ readonly editableFields: Signal<FormFieldConfig[]>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:290](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L290)
 
-***
+---
 
 ### fieldChanged \{#fieldchanged\}
 
@@ -57,7 +57,7 @@ readonly fieldChanged: OutputEmitterRef<FormFieldChangeEvent>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L269)
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -67,7 +67,7 @@ readonly fields: InputSignal<FormFieldConfig[]>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L263)
 
-***
+---
 
 ### formBinding \{#formbinding\}
 
@@ -79,7 +79,7 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:275](htt
 
 输入 signal 在组件实例化后才可读取，因此先建立空控制器，再由 effect 同步真实输入。
 
-***
+---
 
 ### formCancelled \{#formcancelled\}
 
@@ -89,7 +89,7 @@ readonly formCancelled: OutputEmitterRef<void>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L271)
 
-***
+---
 
 ### formData \{#formdata\}
 
@@ -99,7 +99,7 @@ readonly formData: Signal<EntityFormData>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:288](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L288)
 
-***
+---
 
 ### formInputSync \{#forminputsync\}
 
@@ -109,7 +109,7 @@ readonly formInputSync: EffectRef;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:276](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L276)
 
-***
+---
 
 ### formSubmitted \{#formsubmitted\}
 
@@ -119,7 +119,7 @@ readonly formSubmitted: OutputEmitterRef<EntityFormData>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L270)
 
-***
+---
 
 ### initialData \{#initialdata\}
 
@@ -129,7 +129,7 @@ readonly initialData: Signal<EntityFormData>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L287)
 
-***
+---
 
 ### isReadonly \{#isreadonly\}
 
@@ -139,7 +139,7 @@ readonly isReadonly: Signal<boolean>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:294](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L294)
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -149,7 +149,7 @@ readonly mode: InputSignal<FormMode>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:265](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L265)
 
-***
+---
 
 ### relatedEntityProvider \{#relatedentityprovider\}
 
@@ -161,7 +161,7 @@ readonly relatedEntityProvider: InputSignal<
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L266)
 
-***
+---
 
 ### relatedItemsMap \{#relateditemsmap\}
 
@@ -171,7 +171,7 @@ readonly relatedItemsMap: Signal<Map<string, RelatedEntityItem[]>>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:296](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L296)
 
-***
+---
 
 ### showActions \{#showactions\}
 
@@ -181,7 +181,7 @@ readonly showActions: InputSignal<boolean>;
 
 Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-form/rx-entity-form-angular.ts#L267)
 
-***
+---
 
 ### validationErrors \{#validationerrors\}
 
@@ -221,15 +221,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:457](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### colorValue() \{#colorvalue\}
 
@@ -243,15 +243,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:445](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### dateInputType() \{#dateinputtype\}
 
@@ -265,15 +265,15 @@ dateTime format 的显示模式映射到原生输入类型
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `"time"` \| `"date"` \| `"datetime-local"`
 
-***
+---
 
 ### datePipeFormat() \{#datepipeformat\}
 
@@ -287,15 +287,15 @@ dateTime format 的显示模式映射到 DatePipe 格式
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### enumOptionDisabled() \{#enumoptiondisabled\}
 
@@ -309,16 +309,16 @@ options 中声明 disabled 的值不可选
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
-| `value` | `string` |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| `value`   | `string`                                                                 |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### enumOptionLabel() \{#enumoptionlabel\}
 
@@ -332,16 +332,16 @@ enum / 多选值的展示 label（无 options 时退回原值）
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
-| `value` | `string` |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| `value`   | `string`                                                                 |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### isFieldReadonly() \{#isfieldreadonly\}
 
@@ -353,15 +353,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:345](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### isTextareaFormat() \{#istextareaformat\}
 
@@ -375,15 +375,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:361](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### isWideField() \{#iswidefield\}
 
@@ -397,15 +397,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:350](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### multiSelected() \{#multiselected\}
 
@@ -419,16 +419,16 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:462](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
-| `value` | `string` |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| `value`   | `string`                                                                 |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### numericBounds() \{#numericbounds\}
 
@@ -442,9 +442,9 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:387](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
@@ -468,7 +468,7 @@ min?: number;
 step?: number;
 ```
 
-***
+---
 
 ### numericUnitLabel() \{#numericunitlabel\}
 
@@ -482,15 +482,15 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:407](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### onCancel() \{#oncancel\}
 
@@ -504,7 +504,7 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:340](htt
 
 `void`
 
-***
+---
 
 ### onFieldChange() \{#onfieldchange\}
 
@@ -518,23 +518,23 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:323](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
-| `rawValue` | `unknown` |
+| Parameter  | Type                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
+| `field`    | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| `rawValue` | `unknown`                                                                |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onMultiSelectChange() \{#onmultiselectchange\}
 
 ```ts
 onMultiSelectChange(
-   field, 
-   value, 
+   field,
+   value,
    checked
 ): void;
 ```
@@ -545,17 +545,17 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:474](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
-| `value` | `string` |
-| `checked` | `boolean` |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| `value`   | `string`                                                                 |
+| `checked` | `boolean`                                                                |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onSubmit() \{#onsubmit\}
 
@@ -569,7 +569,7 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:334](htt
 
 `void`
 
-***
+---
 
 ### textInputType() \{#textinputtype\}
 
@@ -583,9 +583,9 @@ Defined in: [rx-model-angular/src/entity-form/rx-entity-form-angular.ts:431](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `field`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md) |
 
 #### Returns
 

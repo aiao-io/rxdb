@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
+| Parameter | Type                                                                                                                                       | Description                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `source`  | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
 
 ## Returns
 

@@ -9,14 +9,14 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:148](https://github.com/ai
 ### kind \{#kind\}
 
 ```ts
-kind: "file";
+kind: 'file';
 ```
 
 Defined in: [rx-plugin-storage/src/storage.helpers.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.helpers.ts#L150)
 
 用于可辨识联合的文件标记。
 
-***
+---
 
 ### meta \{#meta\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:156](https://github.com/ai
 
 与 OPFS 文件对应的持久化 metadata。
 
-***
+---
 
 ### name \{#name\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:152](https://github.com/ai
 
 文件名称。
 
-***
+---
 
 ### path \{#path\}
 

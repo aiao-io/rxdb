@@ -12,15 +12,15 @@ Defined in: [utils/src/crypto/decodeJWTPayload.ts:32](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
+| Type Parameter                    | Default type                        | Description                                                         |
+| --------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 期望的 payload 结构，由调用方声明（默认 `Record<string, unknown>`） |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `token` | `string` | 形如 `header.payload.signature` 的 JWT 字符串 |
+| Parameter | Type     | Description                                   |
+| --------- | -------- | --------------------------------------------- |
+| `token`   | `string` | 形如 `header.payload.signature` 的 JWT 字符串 |
 
 ## Returns
 

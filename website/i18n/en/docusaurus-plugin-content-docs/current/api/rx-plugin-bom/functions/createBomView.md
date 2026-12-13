@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/view-state.ts:267](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                               |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 ## Returns
 

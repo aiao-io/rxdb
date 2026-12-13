@@ -20,7 +20,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:46](https://github.c
 
 能把数组列展开成可索引文本
 
-***
+---
 
 ### containsFallback \{#containsfallback\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:44](https://github.c
 
 全表零命中时支持无索引的中缀兜底扫描
 
-***
+---
 
 ### fullTextIndex \{#fulltextindex\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:40](https://github.c
 
 具备可被索引加速的全文匹配（FTS5 虚拟表 / GIN + tsvector）
 
-***
+---
 
 ### snippet \{#snippet\}
 

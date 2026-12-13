@@ -24,7 +24,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:79](https://git
 
 失败原因，未经包装
 
-***
+---
 
 ### phase \{#phase\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:85](https://git
 
 失败发生的阶段
 
-***
+---
 
 ### rowIds \{#rowids\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:83](https://git
 
 未能派发出去的行
 
-***
+---
 
 ### tableName \{#tablename\}
 

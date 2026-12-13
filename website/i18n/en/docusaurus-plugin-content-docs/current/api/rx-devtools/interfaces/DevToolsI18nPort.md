@@ -20,7 +20,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:58](https://github.com/aiao-io/rx/blob
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### inspection$ \{#inspection\}
 

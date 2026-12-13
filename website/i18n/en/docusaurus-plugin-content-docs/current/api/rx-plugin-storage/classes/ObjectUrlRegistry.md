@@ -20,10 +20,10 @@ Defined in: [rx-plugin-storage/src/object-url.ts:37](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter     | Type                 | Description                                         |
+| ------------- | -------------------- | --------------------------------------------------- |
 | `createImpl?` | (`blob`) => `string` | 对象 URL 创建函数，默认使用 `URL.createObjectURL`。 |
-| `revokeImpl?` | (`url`) => `void` | 对象 URL 回收函数，默认使用 `URL.revokeObjectURL`。 |
+| `revokeImpl?` | (`url`) => `void`    | 对象 URL 回收函数，默认使用 `URL.revokeObjectURL`。 |
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: [rx-plugin-storage/src/object-url.ts:67](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### create() \{#create\}
 
@@ -77,15 +77,15 @@ Defined in: [rx-plugin-storage/src/object-url.ts:43](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `blob` | `Blob` |
+| Parameter | Type   |
+| --------- | ------ |
+| `blob`    | `Blob` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### createPreview() \{#createpreview\}
 
@@ -99,16 +99,16 @@ Defined in: [rx-plugin-storage/src/object-url.ts:50](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `blob` | `Blob` |
-| `type?` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `blob`    | `Blob`   |
+| `type?`   | `string` |
 
 #### Returns
 
 [`StoragePreviewResult`](/api/rx-plugin-storage/interfaces/StoragePreviewResult.md)
 
-***
+---
 
 ### revoke() \{#revoke\}
 
@@ -122,9 +122,9 @@ Defined in: [rx-plugin-storage/src/object-url.ts:61](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `url` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `url`     | `string` |
 
 #### Returns
 

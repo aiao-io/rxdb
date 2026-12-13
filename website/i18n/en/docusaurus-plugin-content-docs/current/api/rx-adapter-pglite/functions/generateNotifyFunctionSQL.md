@@ -10,6 +10,7 @@ Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:23](https://gi
 
 创建一个通用的 trigger function，可以在多个表上复用
 触发器会：
+
 1. 收集当前事务中的所有变更
 2. 批量发送 NOTIFY 消息（包含 operation 和 id 数组）
 3. 使用 JSON 格式传递 payload

@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/widgets/timezone.ts:83](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `zone` | `string` | IANA 名。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `zone`    | `string` | IANA 名。   |
 
 ## Returns
 

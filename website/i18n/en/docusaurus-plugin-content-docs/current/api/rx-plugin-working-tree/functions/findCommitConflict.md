@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:127](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `credentials` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 调用方捕获的三个位 |
-| `observed` | [`WorkingTreeRevisionSnapshot`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRevisionSnapshot.md) | 命令在写事务里读到的当前值 |
+| Parameter     | Type                                                                                                   | Description                |
+| ------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `credentials` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)           | 调用方捕获的三个位         |
+| `observed`    | [`WorkingTreeRevisionSnapshot`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRevisionSnapshot.md) | 命令在写事务里读到的当前值 |
 
 ## Returns
 

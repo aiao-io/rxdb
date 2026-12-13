@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 任意未受信输入 |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `value`   | `unknown` | 任意未受信输入 |
 
 ## Returns
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) `dtoVersion` 不匹配、已知键缺失或类型错误、
-  值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
+值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
 
 ## Remarks
 

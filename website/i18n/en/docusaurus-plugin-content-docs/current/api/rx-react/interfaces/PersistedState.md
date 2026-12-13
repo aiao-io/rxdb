@@ -1,5 +1,5 @@
 ---
-sidebar_label: "PersistedState⟨T⟩"
+sidebar_label: 'PersistedState⟨T⟩'
 ---
 
 # PersistedState`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx-react/src/use-persisted-state.ts:35](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | 状态值类型 |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Properties
 
@@ -31,7 +31,7 @@ Defined in: [rx-react/src/use-persisted-state.ts:58](https://github.com/aiao-io/
 配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
 只有这个字段能让调用方知道数据没落盘。
 
-***
+---
 
 ### setValue \{#setvalue\}
 
@@ -46,8 +46,8 @@ Defined in: [rx-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/
 #### Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `next` | `T` |
+| --------- | ---- |
+| `next`    | `T`  |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [rx-react/src/use-persisted-state.ts:50](https://github.com/aiao-io/
 函数 identity 跨渲染稳定，可以直接进依赖数组。
 写盘失败**不会抛错**：内存值照常更新，失败经 [PersistedState.persistError](#persisterror) 暴露。
 
-***
+---
 
 ### value \{#value\}
 

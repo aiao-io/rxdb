@@ -24,9 +24,9 @@ Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -82,7 +82,7 @@ async install(scope: LifecycleScope) {
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
-***
+---
 
 ### lifecycle \{#lifecycle\}
 
@@ -107,7 +107,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -123,7 +123,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -137,7 +137,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
-***
+---
 
 ### system \{#system\}
 
@@ -169,7 +169,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob
 
 `string`
 
-***
+---
 
 ### ecnDiff() \{#ecndiff\}
 
@@ -184,15 +184,15 @@ ECN 差异（US-515 AC#2）：生效前后两个评估日对涉及的头各解�
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ecnId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `ecnId`   | `string` |
 
 #### Returns
 
 `Promise`&lt;[`EcnDiffResult`](/api/rx-plugin-bom/interfaces/EcnDiffResult.md)&gt;
 
-***
+---
 
 ### ecnImpact() \{#ecnimpact\}
 
@@ -207,22 +207,22 @@ ECN 影响面（US-515 AC#1）：成员发生项的头物料按 ECN 生效日 wh
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ecnId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `ecnId`   | `string` |
 
 #### Returns
 
 `Promise`&lt;[`EcnImpactResult`](/api/rx-plugin-bom/interfaces/EcnImpactResult.md)&gt;
 
-***
+---
 
 ### expandBom() \{#expandbom\}
 
 ```ts
 expandBom(
-   context, 
-   target, 
+   context,
+   target,
    options?
 ): Promise<ExpansionResult>;
 ```
@@ -233,17 +233,17 @@ Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
-| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md) |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target`   | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
+| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md)   |
 
 #### Returns
 
 `Promise`&lt;[`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md)&gt;
 
-***
+---
 
 ### expandInstance() \{#expandinstance\}
 
@@ -257,23 +257,23 @@ Defined in: [rx-plugin-bom/src/plugin.ts:227](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rootId` | `string` |
+| Parameter  | Type                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `rootId`   | `string`                                                                              |
 | `options?` | [`BomInstanceQueryOptions`](/api/rx-plugin-bom/interfaces/BomInstanceQueryOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`BomInstanceTreeResult`](/api/rx-plugin-bom/interfaces/BomInstanceTreeResult.md)&gt;
 
-***
+---
 
 ### explodeBom() \{#explodebom\}
 
 ```ts
 explodeBom(
-   context, 
-   target, 
+   context,
+   target,
    options
 ): Promise<ExplosionResult>;
 ```
@@ -285,24 +285,24 @@ Defined in: [rx-plugin-bom/src/plugin.ts:299](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
-| `options` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md) |
+| `target`  | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
+| `options` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md)   |
 
 #### Returns
 
 `Promise`&lt;[`ExplosionResult`](/api/rx-plugin-bom/interfaces/ExplosionResult.md)&gt;
 
-***
+---
 
 ### exportBom() \{#exportbom\}
 
 ```ts
 exportBom(
-   context, 
-   target, 
+   context,
+   target,
    options?
 ): Promise<BomExportPayload>;
 ```
@@ -313,17 +313,17 @@ Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
-| `options?` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md) |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target`   | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
+| `options?` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md)   |
 
 #### Returns
 
 `Promise`&lt;[`BomExportPayload`](/api/rx-plugin-bom/interfaces/BomExportPayload.md)&gt;
 
-***
+---
 
 ### filterByAttr() \{#filterbyattr\}
 
@@ -337,16 +337,16 @@ Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"` |
-| `filters` | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
+| Parameter   | Type                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"`                           |
+| `filters`   | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
 
 #### Returns
 
 `Promise`&lt;`Record`&lt;`string`, `unknown`&gt;[]&gt;
 
-***
+---
 
 ### importBomDraft() \{#importbomdraft\}
 
@@ -360,15 +360,15 @@ Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | `payload` | `unknown` |
 
 #### Returns
 
 `Promise`&lt;[`BomImportResult`](/api/rx-plugin-bom/interfaces/BomImportResult.md)&gt;
 
-***
+---
 
 ### install() \{#install\}
 
@@ -382,9 +382,9 @@ Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -401,7 +401,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)
 
-***
+---
 
 ### loadHistory() \{#loadhistory\}
 
@@ -415,15 +415,15 @@ Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `batch` | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `batch`   | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### resolve() \{#resolve\}
 
@@ -437,23 +437,23 @@ Defined in: [rx-plugin-bom/src/plugin.ts:222](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
+| `target`  | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
 
 #### Returns
 
 `Promise`&lt;[`ResolutionResult`](/api/rx-plugin-bom/interfaces/ResolutionResult.md)&gt;
 
-***
+---
 
 ### rollupCost() \{#rollupcost\}
 
 ```ts
 rollupCost(
-   context, 
-   target, 
+   context,
+   target,
    options?
 ): Promise<CostRollupResult>;
 ```
@@ -465,22 +465,22 @@ Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`CostRollupContext`](/api/rx-plugin-bom/interfaces/CostRollupContext.md) |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
-| `options?` | \{ `batchQty?`: \{ `uom`: `string`; `value`: `string`; \}; `budgets?`: [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md); `signal?`: `AbortSignal`; \} |
-| `options.batchQty?` | \{ `uom`: `string`; `value`: `string`; \} |
-| `options.batchQty.uom` | `string` |
-| `options.batchQty.value` | `string` |
-| `options.budgets?` | [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md) |
-| `options.signal?` | `AbortSignal` |
+| Parameter                | Type                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `context`                | [`CostRollupContext`](/api/rx-plugin-bom/interfaces/CostRollupContext.md)                                                                                                      |
+| `target`                 | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)                                                                                                              |
+| `options?`               | \{ `batchQty?`: \{ `uom`: `string`; `value`: `string`; \}; `budgets?`: [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md); `signal?`: `AbortSignal`; \} |
+| `options.batchQty?`      | \{ `uom`: `string`; `value`: `string`; \}                                                                                                                                      |
+| `options.batchQty.uom`   | `string`                                                                                                                                                                       |
+| `options.batchQty.value` | `string`                                                                                                                                                                       |
+| `options.budgets?`       | [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md)                                                                                                      |
+| `options.signal?`        | `AbortSignal`                                                                                                                                                                  |
 
 #### Returns
 
 `Promise`&lt;[`CostRollupResult`](/api/rx-plugin-bom/interfaces/CostRollupResult.md)&gt;
 
-***
+---
 
 ### watchView() \{#watchview\}
 
@@ -494,9 +494,9 @@ Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) | 当前数据库中的完整解析上下文、目标、计划量、预算与公式参数 |
+| Parameter | Type                                                            | Description                                                |
+| --------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) | 当前数据库中的完整解析上下文、目标、计划量、预算与公式参数 |
 
 #### Returns
 
@@ -504,14 +504,14 @@ Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob
 
 同一读取快照的派生数据及后台刷新标记
 
-***
+---
 
 ### whereUsed() \{#whereused\}
 
 ```ts
 whereUsed(
-   context, 
-   target, 
+   context,
+   target,
    options?
 ): Promise<ExpansionResult>;
 ```
@@ -522,17 +522,17 @@ where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md) |
-| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md) |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target`   | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md)     |
+| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md)   |
 
 #### Returns
 
 `Promise`&lt;[`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md)&gt;
 
-***
+---
 
 ### whereUsedInstance() \{#whereusedinstance\}
 
@@ -546,9 +546,9 @@ Defined in: [rx-plugin-bom/src/plugin.ts:234](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`BomInstanceTraceTarget`](/api/rx-plugin-bom/interfaces/BomInstanceTraceTarget.md) |
+| Parameter  | Type                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `target`   | [`BomInstanceTraceTarget`](/api/rx-plugin-bom/interfaces/BomInstanceTraceTarget.md)   |
 | `options?` | [`BomInstanceQueryOptions`](/api/rx-plugin-bom/interfaces/BomInstanceQueryOptions.md) |
 
 #### Returns

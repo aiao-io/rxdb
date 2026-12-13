@@ -14,7 +14,7 @@ readonly events: readonly eventWithTime[];
 
 Defined in: [rx-plugin-replay/src/types.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L69)
 
-***
+---
 
 ### format \{#format\}
 
@@ -24,7 +24,7 @@ readonly format: "aiao-rx-replay-session";
 
 Defined in: [rx-plugin-replay/src/types.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L66)
 
-***
+---
 
 ### session \{#session\}
 
@@ -34,7 +34,7 @@ readonly session: ReplaySessionInfo;
 
 Defined in: [rx-plugin-replay/src/types.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L68)
 
-***
+---
 
 ### version \{#version\}
 

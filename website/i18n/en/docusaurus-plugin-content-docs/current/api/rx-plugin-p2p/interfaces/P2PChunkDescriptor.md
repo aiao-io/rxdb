@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:35](https://github.com/aiao-io/rx/blo
 
 块的 SHA-256（小写 hex）。
 
-***
+---
 
 ### index \{#index\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:29](https://github.com/aiao-io/rx/blo
 
 块序号，从 0 开始。
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:31](https://github.com/aiao-io/rx/blo
 
 块在文件内的起始字节。
 
-***
+---
 
 ### size \{#size\}
 

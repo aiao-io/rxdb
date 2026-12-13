@@ -10,11 +10,11 @@ Defined in: [rx-plugin-bom-react/src/bom-tree.tsx:30](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | \{ `commands`: [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md); `state`: [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md); \} | 共享状态与命令 |
-| `props.commands` | [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md) | - |
-| `props.state` | [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md) | - |
+| Parameter        | Type                                                                                                                                                                           | Description    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| `props`          | \{ `commands`: [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md); `state`: [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md); \} | 共享状态与命令 |
+| `props.commands` | [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md)                                                                                                    | -              |
+| `props.state`    | [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md)                                                                                                          | -              |
 
 ## Returns
 

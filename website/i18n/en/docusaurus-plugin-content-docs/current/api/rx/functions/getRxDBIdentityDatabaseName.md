@@ -10,10 +10,10 @@ Defined in: [rx/src/system/identity-binding.ts:145](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `baseName` | `string` | 应用自己的库名（用户可读的逻辑名） |
-| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 应用声明的身份 |
+| Parameter  | Type                                                 | Description                        |
+| ---------- | ---------------------------------------------------- | ---------------------------------- |
+| `baseName` | `string`                                             | 应用自己的库名（用户可读的逻辑名） |
+| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 应用声明的身份                     |
 
 ## Returns
 

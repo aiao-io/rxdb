@@ -10,8 +10,8 @@ SQLite 侧一条排他的两个触发器名：约束名加 `_i`（插入）/ `_u
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter        | Type     |
+| ---------------- | -------- |
 | `constraintName` | `string` |
 
 ## Returns

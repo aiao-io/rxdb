@@ -1,11 +1,7 @@
 # isValidOrderKey()
 
 ```ts
-function isValidOrderKey(
-   key, 
-   digits?, 
-   intDigits?
-): key is string;
+function isValidOrderKey(key, digits?, intDigits?): key is string;
 ```
 
 Defined in: [utils/src/indexing/fractional-indexing.ts:237](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/indexing/fractional-indexing.ts#L237)
@@ -18,11 +14,11 @@ Defined in: [utils/src/indexing/fractional-indexing.ts:237](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `unknown` | 待校验的值 |
-| `digits?` | `string` | 数字字母表，含义与 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) 相同 |
-| `intDigits?` | `string` | 头字母表，含义与 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) 相同 |
+| Parameter    | Type      | Description                                                                              |
+| ------------ | --------- | ---------------------------------------------------------------------------------------- |
+| `key`        | `unknown` | 待校验的值                                                                               |
+| `digits?`    | `string`  | 数字字母表，含义与 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) 相同 |
+| `intDigits?` | `string`  | 头字母表，含义与 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) 相同   |
 
 ## Returns
 

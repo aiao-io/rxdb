@@ -55,7 +55,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](ht
 
 `void`
 
-***
+---
 
 ### setInactiveStyles() \{#setinactivestyles\}
 

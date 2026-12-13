@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/check-repository-updates.ts:62](https://github.c
 
 是否有更新
 
-***
+---
 
 ### localLastPullRemoteChangeId \{#locallastpullremotechangeid\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-sync/src/check-repository-updates.ts:52](https://github.c
 
 本地最后拉取的远程 changeId
 
-***
+---
 
 ### pendingCount \{#pendingcount\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-sync/src/check-repository-updates.ts:57](https://github.c
 
 待拉取的变更数量
 
-***
+---
 
 ### remoteLatestChangeId \{#remotelatestchangeid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-sync/src/check-repository-updates.ts:47](https://github.c
 
 远程最新的 changeId
 
-***
+---
 
 ### repository \{#repository\}
 

@@ -32,8 +32,8 @@ Defined in: [rx/src/sync-state.ts:187](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
 | `sources` | [`SyncStateSources`](/api/rx/interfaces/SyncStateSources.md) |
 
 #### Returns
@@ -86,7 +86,7 @@ Defined in: [rx/src/sync-state.ts:311](https://github.com/aiao-io/rx/blob/3fcb13
 
 `void`
 
-***
+---
 
 ### bindPullableRefresh() \{#bindpullablerefresh\}
 
@@ -100,8 +100,8 @@ Defined in: [rx/src/sync-state.ts:273](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type         | Description                                                        |
+| --------- | ------------ | ------------------------------------------------------------------ |
 | `refresh` | () => `void` | 执行重算的回调，通常是 `SyncManager.refreshPullableCount()` 的包装 |
 
 #### Returns
@@ -118,7 +118,7 @@ Defined in: [rx/src/sync-state.ts:273](https://github.com/aiao-io/rx/blob/3fcb13
 回调**不得抛出、不得返回待处理的拒绝**：这里是即发即忘的信号跳板，
 既没有调用方能接住错误，也没有位置能重试。错误处理归执行者自己。
 
-***
+---
 
 ### bindPushableCount() \{#bindpushablecount\}
 
@@ -132,8 +132,8 @@ Defined in: [rx/src/sync-state.ts:228](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                         | Description                                      |
+| --------- | ---------------------------- | ------------------------------------------------ |
 | `source$` | `Observable`&lt;`number`&gt; | 待推数流，通常是 `HistoryManager.pushableCount$` |
 
 #### Returns
@@ -153,7 +153,7 @@ Defined in: [rx/src/sync-state.ts:228](https://github.com/aiao-io/rx/blob/3fcb13
 留着会让「没装历史插件」和「装了但一条都没待推」在面板上长得一模一样。
 QueryCache 出站数走 [reportOutboxCount](#reportoutboxcount)，不受这里影响。
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -169,7 +169,7 @@ Defined in: [rx/src/sync-state.ts:350](https://github.com/aiao-io/rx/blob/3fcb13
 
 `void`
 
-***
+---
 
 ### endRound() \{#endround\}
 
@@ -185,7 +185,7 @@ Defined in: [rx/src/sync-state.ts:316](https://github.com/aiao-io/rx/blob/3fcb13
 
 `void`
 
-***
+---
 
 ### reportConflict() \{#reportconflict\}
 
@@ -199,15 +199,15 @@ Defined in: [rx/src/sync-state.ts:331](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `report` | [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md) |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
+| `report`  | [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reportError() \{#reporterror\}
 
@@ -221,15 +221,15 @@ Defined in: [rx/src/sync-state.ts:321](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reportOfflineWrite() \{#reportofflinewrite\}
 
@@ -250,7 +250,7 @@ Defined in: [rx/src/sync-state.ts:305](https://github.com/aiao-io/rx/blob/3fcb13
 写路径只知道自己刚排了一条，不知道总数 —— 为了一个确定的 `+1` 再去数一遍全表，
 是拿一次库读换一个已知的答案。权威值由回推收尾时的重算给出。
 
-***
+---
 
 ### reportOutboxCount() \{#reportoutboxcount\}
 
@@ -264,9 +264,9 @@ Defined in: [rx/src/sync-state.ts:294](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `count` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `count`   | `number` |
 
 #### Returns
 
@@ -280,7 +280,7 @@ Defined in: [rx/src/sync-state.ts:294](https://github.com/aiao-io/rx/blob/3fcb13
 与 [reportOfflineWrite](#reportofflinewrite) 的分工：那个只知道「又多一条」，这个是回推收尾时
 重数一遍的权威值，会把此前累加出来的数整个覆盖掉。
 
-***
+---
 
 ### reportRejections() \{#reportrejections\}
 
@@ -294,8 +294,8 @@ Defined in: [rx/src/sync-state.ts:344](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                              | Description                          |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
 | `rejections` | readonly [`SyncRejection`](/api/rx/interfaces/SyncRejection.md)[] | 本轮被拒的实体；原样存入快照，不复制 |
 
 #### Returns
@@ -307,7 +307,7 @@ Defined in: [rx/src/sync-state.ts:344](https://github.com/aiao-io/rx/blob/3fcb13
 由 `@aiao/rx-plugin-sync` 的推送仓库在本地提交成功之后调用；提交失败不上报。
 空数组是「这一轮没有被拒」，不是「清空」：被拒是历史事实，与 [reportConflict](#reportconflict) 同理保留到下一轮被拒。
 
-***
+---
 
 ### reportSuccess() \{#reportsuccess\}
 
@@ -323,7 +323,7 @@ Defined in: [rx/src/sync-state.ts:326](https://github.com/aiao-io/rx/blob/3fcb13
 
 `void`
 
-***
+---
 
 ### requestPullableRefresh() \{#requestpullablerefresh\}
 

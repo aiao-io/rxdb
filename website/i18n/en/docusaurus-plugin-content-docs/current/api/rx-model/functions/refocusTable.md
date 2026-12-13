@@ -10,8 +10,8 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:35](http
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                   | Description     |
+| ----------- | -------------------------------------- | --------------- |
 | `container` | `HTMLElement` \| `null` \| `undefined` | VTable 容器元素 |
 
 ## Returns

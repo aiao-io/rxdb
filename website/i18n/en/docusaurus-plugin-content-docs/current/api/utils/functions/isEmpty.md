@@ -10,9 +10,9 @@ Defined in: [utils/src/types/isEmpty.ts:12](https://github.com/aiao-io/rx/blob/3
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 

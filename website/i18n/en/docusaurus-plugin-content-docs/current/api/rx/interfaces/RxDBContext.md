@@ -30,7 +30,7 @@ Defined in: [rx/src/rx.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb1
 tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
 的变更误判成他人变更再拉回来。
 
-***
+---
 
 ### userId? \{#userid\}
 

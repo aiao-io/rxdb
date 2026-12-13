@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:324](https://github.co
 
 消耗边的发生项键；未提供时沿用 occurrences 的既有判环合同。
 
-***
+---
 
 ### headers \{#headers\}
 
@@ -26,7 +26,7 @@ headers: Set<string>;
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:319](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L319)
 
-***
+---
 
 ### items \{#items\}
 
@@ -36,7 +36,7 @@ items: Set<string>;
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:317](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L317)
 
-***
+---
 
 ### lines \{#lines\}
 
@@ -46,7 +46,7 @@ lines: Set<string>;
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:320](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L320)
 
-***
+---
 
 ### occurrences \{#occurrences\}
 
@@ -58,7 +58,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:322](https://github.co
 
 全部发生项，供位号与工序分摊核对父依赖。
 
-***
+---
 
 ### revisions \{#revisions\}
 

@@ -5,6 +5,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:62](https://github.com/aiao
 版本管理器
 
 负责管理数据库的分支、撤销/重做与版本历史：
+
 - 分支管理（创建、删除、切换、合并），以及不切换就对比两条分支、预览一次合并
 - 撤销/重做操作（数据库级别）
 - Redo 栈的自动失效（当有新操作时）
@@ -36,7 +37,7 @@ push 与 undo 唯一的会合点。push 在远端往返之前认领区间，undo
 挂在 `VersionManager` 上是因为两边都只经它相遇：`pushRepository(vm, …)` 直接拿到它，
 `HistoryManager` 经 `rxdb.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -48,7 +49,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:159](https://github.com/aia
 
 宿主实例
 
-***
+---
 
 ### syncBridge \{#syncbridge\}
 
@@ -82,6 +83,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:147](https://github.com/aia
 远程待 pull 的变更数量流
 
 通过监听远程事件（INSERT/UPDATE/DELETE）累计：
+
 - 收到远程变更事件时计数+1
 - pull 完成后计数重置为 0
 
@@ -91,7 +93,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:147](https://github.com/aia
 
 `Observable`&lt;`number`&gt;
 
-***
+---
 
 ### pushableCount$ \{#pushablecount\}
 
@@ -107,6 +109,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:108](https://github.com/aia
 
 实时追踪本地未推送的有效变更，按记录数计：同一事务的变更算一条（一次 `saveMany()` 批量添加 10 条是 1），
 不在事务里的变更各算一条，与操作历史的条数一致：
+
 - 排除已撤销的变更（revertChangeId != null）
 - 排除从远程 pull 来的变更（remoteId != null）
 
@@ -114,7 +117,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:108](https://github.com/aia
 
 `Observable`&lt;`number`&gt;
 
-***
+---
 
 ### pushableHistories$ \{#pushablehistories\}
 
@@ -167,10 +170,10 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:522](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fromBranchId` | `string` | 起点分支 |
-| `toBranchId` | `string` | 终点分支 |
+| Parameter      | Type     | Description |
+| -------------- | -------- | ----------- |
+| `fromBranchId` | `string` | 起点分支    |
+| `toBranchId`   | `string` | 终点分支    |
 
 #### Returns
 
@@ -198,7 +201,7 @@ const { entries } = await rxdb.versionManager.compareBranches('main', 'feature')
 for (const entry of entries) console.log(entry.operation, entry.entity, entry.entityId, entry.patch);
 ```
 
-***
+---
 
 ### createBranch() \{#createbranch\}
 
@@ -212,16 +215,16 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:295](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchId` | `string` | 分支 id |
+| Parameter       | Type     | Description                |
+| --------------- | -------- | -------------------------- |
+| `branchId`      | `string` | 分支 id                    |
 | `fromChangeId?` | `number` | 从哪个 changeId 创建新分支 |
 
 #### Returns
 
 `Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -242,7 +245,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:264](https://github.com/aia
 幂等。事务深度与代次一并清零：拆卸可能发生在事务中途，留着计数会让下一个纪元
 以为自己开局就在一笔未结的事务里。
 
-***
+---
 
 ### getCurrentBranch() \{#getcurrentbranch\}
 
@@ -266,9 +269,9 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:649](https://github.com/aia
   （`sync-listeners` 的 `filterByBranch`），把整段包进事务能修好并发，
   但会让每次读都去抢并发度 1 的写队列槽位。
 - **冷路径**（查不到激活分支）才开事务，并在事务内**重做一遍检查**（双重检查）。
-否则两个并发调用会双双走到 `create`，第二个撞主键报错。
+  否则两个并发调用会双双走到 `create`，第二个撞主键报错。
 
-***
+---
 
 ### getLocalRepositories() \{#getlocalrepositories\}
 
@@ -287,9 +290,9 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:620](https://github.com/aia
 #### Returns
 
 `Promise`&lt;\{
-  `adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
-  `branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
-  `changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
+`adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
+`branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
+`changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` 与它们所属的本地适配器
@@ -299,7 +302,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:620](https://github.com/aia
 每次都经 `localAdapter$` 重新解析，不缓存：适配器随连接纪元换，缓下来的那一份
 会在重连之后指向已拆的旧实例。
 
-***
+---
 
 ### getRemoteRepositories() \{#getremoterepositories\}
 
@@ -318,9 +321,9 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:633](https://github.com/aia
 #### Returns
 
 `Promise`&lt;\{
-  `adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
-  `branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
-  `changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` 与它们所属的远端适配器
@@ -330,7 +333,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:633](https://github.com/aia
 未配置远端时 `remoteAdapter$` 不发值，调用会一直挂着 —— 这是有意的：同步路径
 本来就只在配了远端时才走，返回一个空壳只会把「没配远端」推迟到更深的地方才报。
 
-***
+---
 
 ### history() \{#history\}
 
@@ -344,14 +347,14 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:590](https://github.com/aia
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                                 | Description                                                                                                                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options?` | \| `T` \| `InstanceType`&lt;`T`&gt; \| readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 作用域选项： - 不传参数 → database 作用域（整个数据库） - EntityType 类 → repository 作用域（该实体的所有记录） - EntityType 类数组 → repositories 作用域（这几个实体合起来，两端都在其中的多对多中间表一并列入，US-316） - 实体实例 → entity 作用域（该实例的历史） |
 
 #### Returns
@@ -380,7 +383,7 @@ const ordersHistory = versionManager.history([Customer, IdCard, Order]);
 const entityHistory = versionManager.history(userInstance);
 ```
 
-***
+---
 
 ### init() \{#init\}
 
@@ -406,7 +409,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:175](https://github.com/aia
 （也必须）早于引导链跑：`HistoryManager` 的分支流要赶在第一条 `rxdb_change` 事件之前
 订阅上，装晚了那一批变更就不进历史。
 
-***
+---
 
 ### mergeBranch() \{#mergebranch\}
 
@@ -422,10 +425,10 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:467](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sourceBranchId` | `string` | 源分支 ID |
-| `options?` | [`MergeBranchOptions`](/api/rx/interfaces/MergeBranchOptions.md) | 合并选项 |
+| Parameter        | Type                                                             | Description |
+| ---------------- | ---------------------------------------------------------------- | ----------- |
+| `sourceBranchId` | `string`                                                         | 源分支 ID   |
+| `options?`       | [`MergeBranchOptions`](/api/rx/interfaces/MergeBranchOptions.md) | 合并选项    |
 
 #### Returns
 
@@ -436,6 +439,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:467](https://github.com/aia
 #### Remarks
 
 支持两种策略：
+
 - `squash`（默认）：将源分支所有变更压缩为最小操作集后一次性应用，目标分支只产生一组变更记录
 - `normal`：逐条应用源分支变更，每条变更在目标分支产生独立的变更记录（保留历史细节）
 
@@ -460,7 +464,7 @@ const result = await rxdb.versionManager.mergeBranch('feature-x', {
 });
 ```
 
-***
+---
 
 ### previewMerge() \{#previewmerge\}
 
@@ -474,10 +478,10 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:550](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sourceBranchId` | `string` | 源分支 |
-| `options?` | [`MergePreviewOptions`](/api/rx-plugin-history/interfaces/MergePreviewOptions.md) | 见 [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md)；按合并策略计算条目与 `merged` |
+| Parameter        | Type                                                                              | Description                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `sourceBranchId` | `string`                                                                          | 源分支                                                                                                            |
+| `options?`       | [`MergePreviewOptions`](/api/rx-plugin-history/interfaces/MergePreviewOptions.md) | 见 [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md)；按合并策略计算条目与 `merged` |
 
 #### Returns
 
@@ -502,7 +506,7 @@ const overwritten = preview.entries.filter(entry => entry.conflict !== null);
 if (overwritten.length === 0) await rxdb.versionManager.mergeBranch('feature');
 ```
 
-***
+---
 
 ### refreshChildForks() \{#refreshchildforks\}
 
@@ -525,7 +529,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:310](https://github.com/aia
 本类自己的建、删、合并、切分支已经调过；给经别的路径写分支行的插件用（工作树插件的从提交建分支）。
 分支表不写变更日志，活查询看不见这些写，只能显式通知。只影响视图：`undo()` / `redo()` 执行前本来就现查。
 
-***
+---
 
 ### removeBranch() \{#removebranch\}
 
@@ -539,15 +543,15 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:318](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchId` | `string` | 分支 id |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `branchId` | `string` | 分支 id     |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### resetSessionState() \{#resetsessionstate\}
 
@@ -568,7 +572,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:284](https://github.com/aia
 供切库 / 重连这类「本地数据整体换了一份」的场景调用。清的是**全部**分支而不只是
 当前分支 —— 换掉的是整个数据源，其它分支上那些 undo 条目指向的行同样已经不在了。
 
-***
+---
 
 ### restoreEntity() \{#restoreentity\}
 
@@ -585,15 +589,15 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aia
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 被删除的实体实例（需要包含 metadata 信息） |
+| Parameter | Type                                                                 | Description                                                 |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                            | 被删除的实体实例（需要包含 metadata 信息）                  |
 | `options` | [`RestoreEntityOptions`](/api/rx/interfaces/RestoreEntityOptions.md) | 恢复选项，包含 changeId（DELETE 类型的 RxDBChange 记录 ID） |
 
 #### Returns
@@ -602,7 +606,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aia
 
 恢复后的实体实例
 
-***
+---
 
 ### switchBranch() \{#switchbranch\}
 
@@ -616,9 +620,9 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:342](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchId` | `string` | 目标分支 ID |
+| Parameter        | Type                                                                                     | Description                                            |
+| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `branchId`       | `string`                                                                                 | 目标分支 ID                                            |
 | `preconditions?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 【可选】切换前要成立的条件；不传时行为与以往逐字节一致 |
 
 #### Returns

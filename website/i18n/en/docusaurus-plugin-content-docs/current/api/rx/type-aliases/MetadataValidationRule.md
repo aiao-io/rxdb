@@ -1,31 +1,31 @@
 # MetadataValidationRule
 
 ```ts
-type MetadataValidationRule = 
-  | "unknownFormat"
-  | "formatTypeMismatch"
-  | "formatOnRelation"
-  | "readonlyOnRelation"
-  | "missingFormatConfig"
-  | "invalidFormatConfig"
-  | "invalidRange"
-  | "missingEnum"
-  | "invalidEnumConfig"
-  | "duplicateEnum"
-  | "enumOptionsMismatch"
-  | "invalidOptionsConfig"
-  | "cardinalityConflict"
-  | "unsupportedRepositorySyncType"
-  | "missingQueryCacheAdapter"
-  | "invalidPermissions"
-  | "invalidAccess"
-  | "invalidManualOrder"
-  | "invalidCheck"
-  | "invalidIndexWhere"
-  | "invalidExclusion"
-  | "invalidGeneratedColumn"
-  | "invalidAdvancedIndex"
-  | "reservedName";
+type MetadataValidationRule =
+  | 'unknownFormat'
+  | 'formatTypeMismatch'
+  | 'formatOnRelation'
+  | 'readonlyOnRelation'
+  | 'missingFormatConfig'
+  | 'invalidFormatConfig'
+  | 'invalidRange'
+  | 'missingEnum'
+  | 'invalidEnumConfig'
+  | 'duplicateEnum'
+  | 'enumOptionsMismatch'
+  | 'invalidOptionsConfig'
+  | 'cardinalityConflict'
+  | 'unsupportedRepositorySyncType'
+  | 'missingQueryCacheAdapter'
+  | 'invalidPermissions'
+  | 'invalidAccess'
+  | 'invalidManualOrder'
+  | 'invalidCheck'
+  | 'invalidIndexWhere'
+  | 'invalidExclusion'
+  | 'invalidGeneratedColumn'
+  | 'invalidAdvancedIndex'
+  | 'reservedName';
 ```
 
 Defined in: [rx/src/entity/metadata-validate.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/metadata-validate.ts#L44)

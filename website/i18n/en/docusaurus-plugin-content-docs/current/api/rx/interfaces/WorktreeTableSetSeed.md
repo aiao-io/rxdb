@@ -24,7 +24,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/
 
 补丁是变更日志里的存储形态，加密列是信封；只含这套表的成员实体，落在表集之外的键整笔拒绝。
 
-***
+---
 
 ### branchId \{#branchid\}
 

@@ -43,23 +43,23 @@ BOM 控制器适配为 Vue 只读 `shallowRef`。命名、命令与输入跟踪�
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [BomViewBinding](/api/rx-plugin-bom-vue/interfaces/BomViewBinding.md) | Vue的只读shallowRef容器与共享命令。 |
-| [BomViewCommands](/api/rx-plugin-bom-vue/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。 |
-| [BomViewInput](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md) | 三框架共用的显式查询输入，不读取系统日期或全局数据库。 |
-| [BomViewState](/api/rx-plugin-bom-vue/interfaces/BomViewState.md) | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
+| Interface                                                               | Description                                                    |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [BomViewBinding](/api/rx-plugin-bom-vue/interfaces/BomViewBinding.md)   | Vue的只读shallowRef容器与共享命令。                            |
+| [BomViewCommands](/api/rx-plugin-bom-vue/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。                                 |
+| [BomViewInput](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md)       | 三框架共用的显式查询输入，不读取系统日期或全局数据库。         |
+| [BomViewState](/api/rx-plugin-bom-vue/interfaces/BomViewState.md)       | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [BomLineEditor](/api/rx-plugin-bom-vue/variables/BomLineEditor.md) | - |
+| Variable                                                           | Description |
+| ------------------------------------------------------------------ | ----------- |
+| [BomLineEditor](/api/rx-plugin-bom-vue/variables/BomLineEditor.md) | -           |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
+| Function                                                     | Description                                           |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
 | [useBomView](/api/rx-plugin-bom-vue/functions/useBomView.md) | 将显式数据库上的共享 BOM 控制器绑定到当前 Vue scope。 |
 
 ## References

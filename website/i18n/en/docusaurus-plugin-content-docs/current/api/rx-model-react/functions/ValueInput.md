@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:146](h
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`ValueInputProps`](/api/rx-model-react/interfaces/ValueInputProps.md) |
 
 ## Returns

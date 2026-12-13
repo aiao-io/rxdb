@@ -1,11 +1,7 @@
 # orderBy()
 
 ```ts
-function orderBy<T>(
-   collection, 
-   iteratees?, 
-   orders?
-): T[];
+function orderBy<T>(collection, iteratees?, orders?): T[];
 ```
 
 Defined in: [utils/src/array/orderBy.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/orderBy.ts#L18)
@@ -14,17 +10,17 @@ Defined in: [utils/src/array/orderBy.ts:18](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素类型 |
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `collection` | `T`[] | `undefined` | 要排序的数组 |
-| `iteratees?` | `string`[] | `[]` | 直接属性名，不解析嵌套路径 |
-| `orders?` | `SortOrder`[] | `[]` | 每个属性对应的排序方向，默认为 asc |
+| Parameter    | Type          | Default value | Description                        |
+| ------------ | ------------- | ------------- | ---------------------------------- |
+| `collection` | `T`[]         | `undefined`   | 要排序的数组                       |
+| `iteratees?` | `string`[]    | `[]`          | 直接属性名，不解析嵌套路径         |
+| `orders?`    | `SortOrder`[] | `[]`          | 每个属性对应的排序方向，默认为 asc |
 
 ## Returns
 

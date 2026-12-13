@@ -10,9 +10,9 @@ Defined in: [utils/src/date/canBeDate.ts:10](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value?` | `unknown` | Date、时间戳或日期字符串 |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `value?`  | `unknown` | Date、时间戳或日期字符串 |
 
 ## Returns
 

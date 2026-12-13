@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:230](https://github.com/aiao-io/r
 
 游标：只数 id 大于它的日志
 
-***
+---
 
 ### bucket \{#bucket\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:227](https://github.com/aiao-io/r
 
 分区；未分区的日志为 `null`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:224](https://github.com/aiao-io/r
 
 实体名
 
-***
+---
 
 ### excludeIds \{#excludeids\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:233](https://github.com/aiao-io/r
 
 本库推上去的远端 id（推送回执写下的 `RxDBChange.remoteId`）：落在范围里的不算
 
-***
+---
 
 ### namespace \{#namespace\}
 

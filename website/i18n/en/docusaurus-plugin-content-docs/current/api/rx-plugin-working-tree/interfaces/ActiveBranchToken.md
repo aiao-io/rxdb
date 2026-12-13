@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:272](https:/
 
 捕获时的 activation revision；每次切换分支 +1
 
-***
+---
 
 ### branchId \{#branchid\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:164](https://github.com/aiao-i
 
 connector 声明的档位；未协商成功时为 `null`。
 
-***
+---
 
 ### descriptors \{#descriptors\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:166](https://github.com/aiao-i
 
 connector 声明的 provider descriptor；未协商成功时为空。
 
-***
+---
 
 ### downgraded \{#downgraded\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:162](https://github.com/aiao-i
 
 已进入 v1 facade 却发现对端会说 v2——提示用户重连以升级。
 
-***
+---
 
 ### inflightRequests \{#inflightrequests\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:168](https://github.com/aiao-i
 
 在途请求数。
 
-***
+---
 
 ### inflightTransfers \{#inflighttransfers\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:170](https://github.com/aiao-i
 
 在途上传数。
 
-***
+---
 
 ### rejectedFrames \{#rejectedframes\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:174](https://github.com/aiao-i
 
 被拒帧数（含协商机拒掉的）；「拒绝」是可数的，「沉默」不是。
 
-***
+---
 
 ### rejection \{#rejection\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:172](https://github.com/aiao-i
 
 对端在协商期回报的错误。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:158](https://github.com/aiao-i
 
 当前 session；未协商或已断开时为 `null`。
 
-***
+---
 
 ### sessionOpen \{#sessionopen\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:160](https://github.com/aiao-i
 
 session 是否仍然开着。
 
-***
+---
 
 ### state \{#state\}
 
@@ -140,7 +140,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:210](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -156,7 +156,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:214](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -172,7 +172,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:216](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### download() \{#download\}
 
@@ -186,8 +186,8 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                          | Description                 |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------- |
 | `request` | [`DevToolsPanelDownloadRequest`](/api/rx-devtools/interfaces/DevToolsPanelDownloadRequest.md) | params 构造器与字节下沉口。 |
 
 #### Returns
@@ -196,7 +196,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-i
 
 永不 reject 的结果；三个分支的语义见 [DevToolsPanelDownloadResult](/api/rx-devtools/type-aliases/DevToolsPanelDownloadResult.md)。
 
-***
+---
 
 ### onEvent() \{#onevent\}
 
@@ -210,9 +210,9 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`event`) => `void` | 事件回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`event`) => `void` | 事件回调。  |
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-i
 
 () => `void`
 
-***
+---
 
 ### ping() \{#ping\}
 
@@ -236,7 +236,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:212](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### receive() \{#receive\}
 
@@ -250,22 +250,22 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:178](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `frame` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `frame`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### request() \{#request\}
 
 ```ts
 request(
-   domain, 
-   operation, 
+   domain,
+   operation,
    params
 ): Promise<DevToolsPanelRequestResult>;
 ```
@@ -276,11 +276,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `domain` | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
-| `operation` | `string` | 领域内的操作名。 |
-| `params` | `unknown` | 操作参数，按 provider 契约构造。 |
+| Parameter   | Type                                      | Description                      |
+| ----------- | ----------------------------------------- | -------------------------------- |
+| `domain`    | `"database"` \| `"files"` \| `"settings"` | provider 领域。                  |
+| `operation` | `string`                                  | 领域内的操作名。                 |
+| `params`    | `unknown`                                 | 操作参数，按 provider 契约构造。 |
 
 #### Returns
 
@@ -288,7 +288,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-i
 
 永不 reject 的结果。
 
-***
+---
 
 ### start() \{#start\}
 
@@ -304,7 +304,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:176](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### upload() \{#upload\}
 
@@ -318,8 +318,8 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:194](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                      | Description               |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
 | `request` | [`DevToolsPanelUploadRequest`](/api/rx-devtools/interfaces/DevToolsPanelUploadRequest.md) | params 构造器与字节来源。 |
 
 #### Returns

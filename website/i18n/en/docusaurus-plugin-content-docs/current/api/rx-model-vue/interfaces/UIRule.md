@@ -21,7 +21,7 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 字段名
 
-***
+---
 
 ### id \{#id\}
 
@@ -33,7 +33,7 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 规则唯一标识符
 
-***
+---
 
 ### operator \{#operator\}
 
@@ -45,7 +45,7 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 操作符
 
-***
+---
 
 ### value? \{#value\}
 
@@ -57,7 +57,7 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 规则值（可选）
 
-***
+---
 
 ### where? \{#where\}
 

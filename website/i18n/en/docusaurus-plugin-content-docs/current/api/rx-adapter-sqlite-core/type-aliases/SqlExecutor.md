@@ -25,9 +25,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:16](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns

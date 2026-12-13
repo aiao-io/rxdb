@@ -1,11 +1,7 @@
 # checkRestoreCompatibility()
 
 ```ts
-function checkRestoreCompatibility(
-   executor, 
-   codec, 
-   target
-): Promise<RestoreCompatibility>;
+function checkRestoreCompatibility(executor, codec, target): Promise<RestoreCompatibility>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L297)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
-| `codec` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文，见 [WorkingTreePatchCodecContext](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) |
-| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 恢复目标，见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| Parameter  | Type                                                                                                     | Description                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                                                                                              |
+| `codec`    | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文，见 [WorkingTreePatchCodecContext](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) |
+| `target`   | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)         | 恢复目标，见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)                 |
 
 ## Returns
 

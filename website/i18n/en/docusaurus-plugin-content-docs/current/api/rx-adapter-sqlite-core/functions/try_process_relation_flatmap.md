@@ -1,13 +1,7 @@
 # try_process_relation_flatmap()
 
 ```ts
-function try_process_relation_flatmap(
-   adapter, 
-   context, 
-   entityMetadata, 
-   strValue, 
-   parts
-): boolean;
+function try_process_relation_flatmap(adapter, context, entityMetadata, strValue, parts): boolean;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L86)
@@ -16,13 +10,13 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:86](https://github.co
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `context` | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md) |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `strValue` | `string` |
-| `parts` | `string`[] |
+| Parameter        | Type                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `context`        | [`JoinContext`](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md)                  |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                              |
+| `strValue`       | `string`                                                                                |
+| `parts`          | `string`[]                                                                              |
 
 ## Returns
 

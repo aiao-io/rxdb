@@ -27,7 +27,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:14
 
 新增模板行
 
-***
+---
 
 ### \_readonly? \{#_readonly\}
 
@@ -39,7 +39,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:12
 
 只读行（不可编辑、不可拖拽、不可删除）
 
-***
+---
 
 ### children? \{#children\}
 
@@ -51,7 +51,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:16
 
 树结构子节点
 
-***
+---
 
 ### hierarchyState? \{#hierarchystate\}
 

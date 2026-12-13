@@ -1,13 +1,7 @@
 # storageConstraintName()
 
 ```ts
-function storageConstraintName(
-   prefix, 
-   metadata, 
-   name, 
-   definition, 
-   kind
-): string;
+function storageConstraintName(prefix, metadata, name, definition, kind): string;
 ```
 
 Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/constraint-name.ts#L50)
@@ -16,13 +10,13 @@ Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `prefix` | `string` | `ck_` / `uq_` / `ex_` |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据 |
-| `name` | `string` | 作者给的约束名 |
-| `definition` | `string` | 规范化定义（哈希输入） |
-| `kind` | `string` | 错误消息里的约束种类，如 `CHECK`、`条件唯一索引` |
+| Parameter    | Type                                                       | Description                                      |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------ |
+| `prefix`     | `string`                                                   | `ck_` / `uq_` / `ex_`                            |
+| `metadata`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                             |
+| `name`       | `string`                                                   | 作者给的约束名                                   |
+| `definition` | `string`                                                   | 规范化定义（哈希输入）                           |
+| `kind`       | `string`                                                   | 错误消息里的约束种类，如 `CHECK`、`条件唯一索引` |
 
 ## Returns
 
@@ -31,4 +25,4 @@ Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rx/
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
-  或整名超 63 UTF-8 字节时（AC#15）
+或整名超 63 UTF-8 字节时（AC#15）

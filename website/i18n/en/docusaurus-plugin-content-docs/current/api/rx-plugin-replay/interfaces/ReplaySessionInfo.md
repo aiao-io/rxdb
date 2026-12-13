@@ -16,7 +16,7 @@ Defined in: [rx-plugin-replay/src/types.ts:53](https://github.com/aiao-io/rx/blo
 
 已落库事件的字节数之和（`JSON.stringify` 后的 UTF-8 长度）。
 
-***
+---
 
 ### eventCount \{#eventcount\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-replay/src/types.ts:51](https://github.com/aiao-io/rx/blo
 
 已落库事件数（含标记）。
 
-***
+---
 
 ### id \{#id\}
 
@@ -38,7 +38,7 @@ readonly id: string;
 
 Defined in: [rx-plugin-replay/src/types.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L43)
 
-***
+---
 
 ### lastEventAt \{#lasteventat\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-replay/src/types.ts:46](https://github.com/aiao-io/rx/blo
 
 最后一次成功落库那批里最大的事件时间戳；尚无事件时为 `null`。
 
-***
+---
 
 ### startedAt \{#startedat\}
 
@@ -60,7 +60,7 @@ readonly startedAt: Date;
 
 Defined in: [rx-plugin-replay/src/types.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L44)
 
-***
+---
 
 ### status \{#status\}
 
@@ -70,7 +70,7 @@ readonly status: ReplaySessionStatus;
 
 Defined in: [rx-plugin-replay/src/types.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L47)
 
-***
+---
 
 ### truncatedCode \{#truncatedcode\}
 

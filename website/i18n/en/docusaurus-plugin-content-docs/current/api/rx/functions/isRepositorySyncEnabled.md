@@ -10,8 +10,8 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                           | Description                                                   |
+| ----------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | `repoSync?` | [`RepositorySyncSwitch`](/api/rx/interfaces/RepositorySyncSwitch.md) \| `null` | 该仓库在当前分支上的同步记录；查不到时传 `undefined` / `null` |
 
 ## Returns
@@ -28,6 +28,6 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aia
 ## Example
 
 ```ts
-isRepositorySyncEnabled(undefined);        // true —— 还没同步过
+isRepositorySyncEnabled(undefined); // true —— 还没同步过
 isRepositorySyncEnabled({ enabled: false }); // false
 ```

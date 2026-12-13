@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:122](https://github.com/aiao
 
 显示名称
 
-***
+---
 
 ### id \{#id\}
 

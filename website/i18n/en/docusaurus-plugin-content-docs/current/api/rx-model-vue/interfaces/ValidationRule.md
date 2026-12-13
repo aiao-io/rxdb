@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 适用的字段类型（可选，undefined 表示适用于所有类型）
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 错误消息
 
-***
+---
 
 ### messageKey? \{#messagekey\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 内置文案目录键。
 
-***
+---
 
 ### name \{#name\}
 
@@ -52,12 +52,12 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 规则名称
 
-***
+---
 
 ### validate \{#validate\}
 
 ```ts
-validate: (context) => boolean;
+validate: context => boolean;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.ts:25
@@ -66,8 +66,8 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
 | `context` | [`ValidationContext`](/api/rx-model-vue/interfaces/ValidationContext.md) |
 
 #### Returns

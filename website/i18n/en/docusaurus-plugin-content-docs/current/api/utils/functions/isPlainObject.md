@@ -11,9 +11,9 @@ Defined in: [utils/src/types/isPlainObject.ts:27](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `object` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `object`  | `unknown` | 要检查的值  |
 
 ## Returns
 

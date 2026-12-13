@@ -16,10 +16,10 @@ Defined in: [rx-plugin-board/src/delete-service.ts:59](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -39,15 +39,15 @@ Defined in: [rx-plugin-board/src/delete-service.ts:166](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `plan` | [`DeletePlan`](/api/rx-plugin-board/type-aliases/DeletePlan.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `plan`    | [`DeletePlan`](/api/rx-plugin-board/type-aliases/DeletePlan.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### planBoardDelete() \{#planboarddelete\}
 
@@ -61,15 +61,15 @@ Defined in: [rx-plugin-board/src/delete-service.ts:121](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`BoardDeletePlan`](/api/rx-plugin-board/interfaces/BoardDeletePlan.md)&gt;
 
-***
+---
 
 ### planColumnDelete() \{#plancolumndelete\}
 
@@ -83,15 +83,15 @@ Defined in: [rx-plugin-board/src/delete-service.ts:90](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                      |
+| ---------- | --------------------------------------------------------- |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`ColumnDeletePlan`](/api/rx-plugin-board/interfaces/ColumnDeletePlan.md)&gt;
 
-***
+---
 
 ### planTaskDelete() \{#plantaskdelete\}
 
@@ -105,9 +105,9 @@ Defined in: [rx-plugin-board/src/delete-service.ts:65](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 

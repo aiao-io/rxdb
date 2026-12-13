@@ -1,11 +1,7 @@
 # stringTime()
 
 ```ts
-function stringTime(
-   key, 
-   value, 
-   config?
-): string;
+function stringTime(key, value, config?): string;
 ```
 
 Defined in: [utils/src/date/stringTime.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/stringTime.ts#L16)
@@ -14,11 +10,11 @@ Defined in: [utils/src/date/stringTime.ts:16](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | keyof `ParseTime` | 时间单位键名，对应 ParseTime 接口的属性 |
-| `value` | `number` | 时间数值 |
-| `config?` | `ParseTimeConfig` | 可选的配置对象，用于自定义单位名称 |
+| Parameter | Type              | Description                             |
+| --------- | ----------------- | --------------------------------------- |
+| `key`     | keyof `ParseTime` | 时间单位键名，对应 ParseTime 接口的属性 |
+| `value`   | `number`          | 时间数值                                |
+| `config?` | `ParseTimeConfig` | 可选的配置对象，用于自定义单位名称      |
 
 ## Returns
 

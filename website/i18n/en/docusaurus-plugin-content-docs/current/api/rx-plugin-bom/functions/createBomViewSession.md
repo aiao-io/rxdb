@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/view-session.ts:9](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `create` | (`db`, `input`) => [`BomViewHandle`](/api/rx-plugin-bom/interfaces/BomViewHandle.md) |
-| `publish` | (`state`) => `void` |
+| Parameter | Type                                                                                 |
+| --------- | ------------------------------------------------------------------------------------ |
+| `create`  | (`db`, `input`) => [`BomViewHandle`](/api/rx-plugin-bom/interfaces/BomViewHandle.md) |
+| `publish` | (`state`) => `void`                                                                  |
 
 ## Returns
 
@@ -28,14 +28,14 @@ commands: BomViewCommands;
 ### inputIdentity
 
 ```ts
-inputIdentity: (input) => string;
+inputIdentity: input => string;
 ```
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 #### Returns
 
@@ -59,10 +59,10 @@ sync: (db, input) => void;
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                               |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 #### Returns
 

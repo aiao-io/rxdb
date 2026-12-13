@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/wire.ts:231](https://github.com/aiao-io/rx/blob/
 
 仅双向消息需要且必须提供；单向消息提供了不一致的值会抛错。
 
-***
+---
 
 ### sequence \{#sequence\}
 
@@ -26,7 +26,7 @@ readonly sequence: number;
 
 Defined in: [rx-devtools/src/v2/wire.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L228)
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -36,7 +36,7 @@ readonly sessionId: string | null;
 
 Defined in: [rx-devtools/src/v2/wire.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L227)
 
-***
+---
 
 ### timestamp \{#timestamp\}
 

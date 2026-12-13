@@ -14,8 +14,8 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:152
 
 ```ts
 new SearchExecutionError(
-   message, 
-   cause?, 
+   message,
+   cause?,
    name?
 ): SearchExecutionError;
 ```
@@ -24,11 +24,11 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:155
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `message` | `string` | - |
-| `cause?` | `unknown` | 触发错误的原始异常 |
-| `name?` | `string` | - |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `message` | `string`  | -                  |
+| `cause?`  | `unknown` | 触发错误的原始异常 |
+| `name?`   | `string`  | -                  |
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:154
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
-***
+---
 
 ### message \{#message\}
 
@@ -68,7 +68,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 

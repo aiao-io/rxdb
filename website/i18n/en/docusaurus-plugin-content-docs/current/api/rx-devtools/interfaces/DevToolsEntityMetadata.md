@@ -23,7 +23,7 @@ Defined in: [rx-devtools/src/connector-types.ts:81](https://github.com/aiao-io/r
 
 计算属性元数据；连接器只读取名称与显示名。
 
-***
+---
 
 ### displayName? \{#displayname\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-devtools/src/connector-types.ts:85](https://github.com/aiao-io/r
 
 实体显示名。
 
-***
+---
 
 ### encryptedPropertyMap? \{#encryptedpropertymap\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-devtools/src/connector-types.ts:77](https://github.com/aiao-io/r
 
 声明为加密列的字段名集合；只读取键。
 
-***
+---
 
 ### foreignKeyRelationMap? \{#foreignkeyrelationmap\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-devtools/src/connector-types.ts:83](https://github.com/aiao-io/r
 
 外键关系元数据；连接器只读取关系类型与展示名称。
 
-***
+---
 
 ### name \{#name\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-devtools/src/connector-types.ts:73](https://github.com/aiao-io/r
 
 实体名称。
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-devtools/src/connector-types.ts:75](https://github.com/aiao-io/r
 
 实体所属 namespace；省略时按 `'public'` 处理。
 
-***
+---
 
 ### propertyMap? \{#propertymap\}
 

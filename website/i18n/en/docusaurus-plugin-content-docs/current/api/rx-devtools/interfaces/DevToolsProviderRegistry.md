@@ -40,15 +40,15 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:71](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
 [`DevToolsChunkSink`](/api/rx-devtools/interfaces/DevToolsChunkSink.md)
 
-***
+---
 
 ### createChunkSource() \{#createchunksource\}
 
@@ -62,8 +62,8 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                 |
+| ----------- | -------- | --------------------------- |
 | `requestId` | `string` | 触发这次下载的 REQUEST ID。 |
 
 #### Returns
@@ -82,7 +82,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao-io/rx/bl
 用 `requestId` 而不是另铸一个 ID 作键：provider 认回「我刚答应下载的那个文件」唯一可靠的
 依据就是那次调用本身，而 transferId 此刻还不存在（它由端点在本方法返回之后才铸造）。
 
-***
+---
 
 ### provider() \{#provider\}
 
@@ -96,9 +96,9 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:69](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `domain` | `"database"` \| `"files"` \| `"settings"` |
+| Parameter | Type                                      |
+| --------- | ----------------------------------------- |
+| `domain`  | `"database"` \| `"files"` \| `"settings"` |
 
 #### Returns
 

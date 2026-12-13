@@ -10,10 +10,10 @@ SQL 执行适配器：接受参数化 SQL 返回 FTS 行。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
-| `params` | readonly `unknown`[] |
+| Parameter | Type                 |
+| --------- | -------------------- |
+| `sql`     | `string`             |
+| `params`  | readonly `unknown`[] |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EventListener⟨T⟩"
+sidebar_label: 'EventListener⟨T⟩'
 ---
 
 # EventListener`<T>`
@@ -14,15 +14,15 @@ Defined in: [utils/src/tools/event.ts:7](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `data` | `T` |
+| --------- | ---- |
+| `data`    | `T`  |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:45](https://gi
 
 trailing 防抖间隔（毫秒），默认 [DEFAULT\_NOTIFY\_BATCH\_TIMEOUT\_MS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_BATCH_TIMEOUT_MS.md)。
 
-***
+---
 
 ### emit \{#emit\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:43](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`PGliteChangeEvent`](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `event`   | [`PGliteChangeEvent`](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### maxBatchWait? \{#maxbatchwait\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:47](https://gi
 
 窗口硬上限（毫秒），默认 [DEFAULT\_NOTIFY\_MAX\_BATCH\_WAIT\_MS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_MAX_BATCH_WAIT_MS.md)。
 
-***
+---
 
 ### maxPendingEvents? \{#maxpendingevents\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:49](https://gi
 
 窗口容量上限，默认 [DEFAULT\_NOTIFY\_MAX\_PENDING\_EVENTS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_MAX_PENDING_EVENTS.md)。
 
-***
+---
 
 ### onParseError? \{#onparseerror\}
 
@@ -76,15 +76,15 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:51](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### resolveDbName \{#resolvedbname\}
 

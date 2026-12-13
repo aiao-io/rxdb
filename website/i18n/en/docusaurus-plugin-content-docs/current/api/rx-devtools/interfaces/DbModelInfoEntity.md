@@ -14,7 +14,7 @@ model: DevToolsEntityModel;
 
 Defined in: [rx-devtools/src/types.ts:283](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L283)
 
-***
+---
 
 ### name \{#name\}
 
@@ -24,7 +24,7 @@ name: string;
 
 Defined in: [rx-devtools/src/types.ts:281](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L281)
 
-***
+---
 
 ### namespace \{#namespace\}
 

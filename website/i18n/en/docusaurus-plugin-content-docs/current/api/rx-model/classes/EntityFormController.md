@@ -20,8 +20,8 @@ Defined in: [rx-model/src/entity-form/headless.ts:132](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md) |
 
 #### Returns
@@ -62,7 +62,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:288](https://github.com/aiao-i
 
 [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)
 
-***
+---
 
 ### discardInput() \{#discardinput\}
 
@@ -76,8 +76,8 @@ Defined in: [rx-model/src/entity-form/headless.ts:266](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `fieldName` | `string` |
 
 #### Returns
@@ -89,7 +89,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:266](https://github.com/aiao-i
 控件在解析失败后回显最近合法值时调用（如受控输入绑定 `snapshot.data`）；
 保留原始输入的控件不要调用，解析错误会一直阻止提交，直到输入被修正。
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -105,12 +105,12 @@ Defined in: [rx-model/src/entity-form/headless.ts:299](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### getFieldState() \{#getfieldstate\}
 
 ```ts
-getFieldState(fieldName): 
+getFieldState(fieldName):
   | EntityFormFieldSnapshot
   | undefined;
 ```
@@ -121,16 +121,16 @@ Defined in: [rx-model/src/entity-form/headless.ts:150](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `fieldName` | `string` |
 
 #### Returns
 
-  \| [`EntityFormFieldSnapshot`](/api/rx-model/interfaces/EntityFormFieldSnapshot.md)
-  \| `undefined`
+\| [`EntityFormFieldSnapshot`](/api/rx-model/interfaces/EntityFormFieldSnapshot.md)
+\| `undefined`
 
-***
+---
 
 ### setData() \{#setdata\}
 
@@ -144,15 +144,15 @@ Defined in: [rx-model/src/entity-form/headless.ts:162](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md) |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setEntity() \{#setentity\}
 
@@ -166,20 +166,20 @@ Defined in: [rx-model/src/entity-form/headless.ts:173](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `entity`  | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setField() \{#setfield\}
 
 ```ts
-setField(fieldName, rawValue): 
+setField(fieldName, rawValue):
   | {
   event: FormFieldChangeEvent;
   ok: true;
@@ -196,26 +196,26 @@ Defined in: [rx-model/src/entity-form/headless.ts:215](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fieldName` | `string` |
-| `rawValue` | `unknown` |
+| Parameter   | Type      |
+| ----------- | --------- |
+| `fieldName` | `string`  |
+| `rawValue`  | `unknown` |
 
 #### Returns
 
-  \| \{
-  `event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
-  `ok`: `true`;
+\| \{
+`event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
+`ok`: `true`;
 \}
-  \| \{
-  `ok`: `false`;
-  `result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
+\| \{
+`ok`: `false`;
+`result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
 \}
 
 成功时返回规范化值，失败时保留最近一次合法值；失败的 `result` 与随之发布的 `validationErrors` 一样只含本次输入的解析错误，
 全量错误读 `snapshot.errors`。
 
-***
+---
 
 ### setFields() \{#setfields\}
 
@@ -229,15 +229,15 @@ Defined in: [rx-model/src/entity-form/headless.ts:178](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | readonly [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `fields`  | readonly [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setMode() \{#setmode\}
 
@@ -251,15 +251,15 @@ Defined in: [rx-model/src/entity-form/headless.ts:201](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `mode` | [`FormMode`](/api/rx-model/type-aliases/FormMode.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `mode`    | [`FormMode`](/api/rx-model/type-aliases/FormMode.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setRelatedEntityProvider() \{#setrelatedentityprovider\}
 
@@ -273,15 +273,15 @@ Defined in: [rx-model/src/entity-form/headless.ts:192](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
 | `provider` | \| [`RelatedEntityProvider`](/api/rx-model/interfaces/RelatedEntityProvider.md) \| `undefined` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### submit() \{#submit\}
 
@@ -297,7 +297,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:273](https://github.com/aiao-i
 
 [`EntityFormSubmitResult`](/api/rx-model/type-aliases/EntityFormSubmitResult.md)
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -311,15 +311,15 @@ Defined in: [rx-model/src/entity-form/headless.ts:155](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type       |
+| ---------- | ---------- |
 | `listener` | `Listener` |
 
 #### Returns
 
 () => `void`
 
-***
+---
 
 ### validate() \{#validate\}
 

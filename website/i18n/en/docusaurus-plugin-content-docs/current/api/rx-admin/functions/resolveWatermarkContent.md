@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/widgets/watermark.ts:30](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `content` | `string` | 偏好里的水印内容。 |
+| Parameter  | Type     | Description                  |
+| ---------- | -------- | ---------------------------- |
+| `content`  | `string` | 偏好里的水印内容。           |
 | `fallback` | `string` | 默认文案（用户名、应用名）。 |
 
 ## Returns

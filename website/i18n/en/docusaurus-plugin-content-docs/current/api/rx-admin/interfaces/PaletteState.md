@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/controller.ts:74](https://github.com/aiao-io/r
 
 搜索失败的异步源标识。
 
-***
+---
 
 ### groups \{#groups\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/controller.ts:76](https://github.com/aiao-io/r
 
 分组结果。
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/palette/controller.ts:72](https://github.com/aiao-io/r
 
 有异步源正在搜索。
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/palette/controller.ts:82](https://github.com/aiao-io/r
 
 `recent`：空查询时的最近使用 / 建议；`results`：查询结果。
 
-***
+---
 
 ### open \{#open\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/palette/controller.ts:68](https://github.com/aiao-io/r
 
 是否打开。
 
-***
+---
 
 ### query \{#query\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/palette/controller.ts:70](https://github.com/aiao-io/r
 
 查询文本。
 
-***
+---
 
 ### selectedIndex \{#selectedindex\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-admin/src/palette/controller.ts:80](https://github.com/aiao-io/r
 
 选中项下标。
 
-***
+---
 
 ### total \{#total\}
 

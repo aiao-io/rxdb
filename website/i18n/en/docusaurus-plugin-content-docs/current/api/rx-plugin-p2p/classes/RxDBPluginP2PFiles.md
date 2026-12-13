@@ -30,9 +30,9 @@ Defined in: [rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 要登记清单实体的数据库实例 |
+| Parameter | Type                              | Description                |
+| --------- | --------------------------------- | -------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 要登记清单实体的数据库实例 |
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rx/blob/
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rx/blob/
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 

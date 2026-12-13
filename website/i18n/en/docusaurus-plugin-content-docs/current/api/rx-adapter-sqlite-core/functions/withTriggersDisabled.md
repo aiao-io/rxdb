@@ -1,12 +1,7 @@
 # withTriggersDisabled()
 
 ```ts
-function withTriggersDisabled<T>(
-   adapter, 
-   tx, 
-   body, 
-   tableSet?
-): Promise<T>;
+function withTriggersDisabled<T>(adapter, tx, body, tableSet?): Promise<T>;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
@@ -15,18 +10,18 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined` | SQLite 适配器 |
-| `tx` | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md) | `undefined` | **当前**事务的执行器；三明治的三步必须落在同一事务里 |
-| `body` | () => `Promise`&lt;`T`&gt; | `undefined` | 窗口内要执行的写入，返回值原样透传 |
-| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | `adapter.tableSet` | 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下） |
+| Parameter   | Type                                                                                    | Default value      | Description                                                                   |
+| ----------- | --------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `adapter`   | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined`        | SQLite 适配器                                                                 |
+| `tx`        | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md)                | `undefined`        | **当前**事务的执行器；三明治的三步必须落在同一事务里                          |
+| `body`      | () => `Promise`&lt;`T`&gt;                                                              | `undefined`        | 窗口内要执行的写入，返回值原样透传                                            |
+| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | `adapter.tableSet` | 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下） |
 
 ## Returns
 
@@ -77,8 +72,5 @@ AggregateError `body` 与触发器重建**都**失败时抛出：`errors` 为
 ## Example
 
 ```typescript
-await adapter.runInTransaction(
-  tx => withTriggersDisabled(adapter, tx, () => writeRemoteRows(tx, rows)),
-  false
-);
+await adapter.runInTransaction(tx => withTriggersDisabled(adapter, tx, () => writeRemoteRows(tx, rows)), false);
 ```

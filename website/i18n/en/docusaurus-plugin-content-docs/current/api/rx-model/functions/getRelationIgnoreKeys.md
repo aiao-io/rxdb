@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:110](h
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                       | Description    |
+| ---------- | -------------------------------------------------------------------------- | -------------- |
 | `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) | 实体关系元数据 |
 
 ## Returns
@@ -29,5 +29,5 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:110](h
 
 ```typescript
 // ONE_TO_MANY: User.orders -> Order.owner
-getRelationIgnoreKeys(ordersRelation) // ['owner']
+getRelationIgnoreKeys(ordersRelation); // ['owner']
 ```

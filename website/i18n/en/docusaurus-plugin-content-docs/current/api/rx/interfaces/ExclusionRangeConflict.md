@@ -16,7 +16,7 @@ Defined in: [rx/src/RxDBError.ts:355](https://github.com/aiao-io/rx/blob/3fcb13b
 
 区间边界：`[)` 左闭右开、`[]` 两端闭合
 
-***
+---
 
 ### existing \{#existing\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/RxDBError.ts:359](https://github.com/aiao-io/rx/blob/3fcb13b
 
 已有冲突行在该维的 `[起点, 终点]`；`null` 即该侧无界
 
-***
+---
 
 ### from \{#from\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/RxDBError.ts:351](https://github.com/aiao-io/rx/blob/3fcb13b
 
 区间起点列（属性名）
 
-***
+---
 
 ### incoming \{#incoming\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/RxDBError.ts:357](https://github.com/aiao-io/rx/blob/3fcb13b
 
 本次写入行在该维的 `[起点, 终点]`；`null` 即该侧无界
 
-***
+---
 
 ### to \{#to\}
 

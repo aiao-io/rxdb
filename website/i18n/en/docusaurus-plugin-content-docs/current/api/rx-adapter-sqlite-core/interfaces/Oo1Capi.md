@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:62](https://github.com/aiao
 
 ```ts
 sqlite3_update_hook(
-   db, 
-   xUpdate, 
+   db,
+   xUpdate,
    userCtx
 ): number;
 ```
@@ -20,11 +20,11 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | `number` \| [`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md) |
-| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void` |
-| `userCtx` | `number` |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `db`      | `number` \| [`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md) |
+| `xUpdate` | (`userCtx`, `op`, `dbName`, `tableName`, `newRowId`) => `void`                     |
+| `userCtx` | `number`                                                                           |
 
 #### Returns
 

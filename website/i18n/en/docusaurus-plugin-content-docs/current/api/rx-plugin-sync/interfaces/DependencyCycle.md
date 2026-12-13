@@ -21,7 +21,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:97](https://github.com/aiao-
 
 断开环的外键；断不开时为 `null`
 
-***
+---
 
 ### members \{#members\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:95](https://github.com/aiao-
 
 环上的仓库：断得开时按断环之后父在前排列，断不开时按仓库键排序
 
-***
+---
 
 ### path \{#path\}
 

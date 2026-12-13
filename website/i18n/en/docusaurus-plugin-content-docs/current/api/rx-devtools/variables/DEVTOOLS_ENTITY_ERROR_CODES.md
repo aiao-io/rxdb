@@ -1,7 +1,7 @@
 # DEVTOOLS_ENTITY_ERROR_CODES
 
 ```ts
-const DEVTOOLS_ENTITY_ERROR_CODES: readonly ["ENTITY_NOT_FOUND", "ENTITY_AMBIGUOUS", "RX_NOT_READY", "KEYRING_LOCKED"];
+const DEVTOOLS_ENTITY_ERROR_CODES: readonly ['ENTITY_NOT_FOUND', 'ENTITY_AMBIGUOUS', 'RX_NOT_READY', 'KEYRING_LOCKED'];
 ```
 
 Defined in: [rx-devtools/src/types.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L333)

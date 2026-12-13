@@ -1,9 +1,7 @@
 # ReplayRecordingDbFactory
 
 ```ts
-type ReplayRecordingDbFactory = (entities) => 
-  | RxDB
-  | Promise<RxDB>;
+type ReplayRecordingDbFactory = (entities) => RxDB | Promise<RxDB>;
 ```
 
 Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L29)
@@ -12,14 +10,14 @@ Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                          |
+| ---------- | ------------------------------------------------------------- |
 | `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] |
 
 ## Returns
 
-  \| [`RxDB`](/api/rx/classes/RxDB.md)
-  \| `Promise`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;
+\| [`RxDB`](/api/rx/classes/RxDB.md)
+\| `Promise`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;
 
 ## Remarks
 

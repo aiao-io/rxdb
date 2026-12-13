@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:144](https://githu
 
 Pull 操作结果
 
-***
+---
 
 ### pushResult \{#pushresult\}
 

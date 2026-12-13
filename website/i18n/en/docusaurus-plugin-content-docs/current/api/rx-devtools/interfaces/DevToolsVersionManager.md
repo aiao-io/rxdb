@@ -31,15 +31,15 @@ Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-***
+---
 
 ### removeBranch() \{#removebranch\}
 
@@ -53,15 +53,15 @@ Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-***
+---
 
 ### switchBranch() \{#switchbranch\}
 
@@ -75,8 +75,8 @@ Defined in: [rx-devtools/src/connector-types.ts:55](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 
 #### Returns

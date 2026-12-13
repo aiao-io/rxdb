@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/ecn-api.ts:21](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type              | Description    |
+| --------- | ----------------- | -------------- |
 | `adapter` | `BomLocalAdapter` | 显式本地适配器 |
-| `ecnId` | `string` | 变更单标识 |
+| `ecnId`   | `string`          | 变更单标识     |
 
 ## Returns
 

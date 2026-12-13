@@ -10,11 +10,11 @@ Defined in: [code-editor/src/accessibility.ts:82](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | \{ `disabled?`: `boolean`; `readonly?`: `boolean`; \} | 初始化时的禁用 / 只读状态 |
-| `state.disabled?` | `boolean` | - |
-| `state.readonly?` | `boolean` | - |
+| Parameter         | Type                                                  | Description               |
+| ----------------- | ----------------------------------------------------- | ------------------------- |
+| `state`           | \{ `disabled?`: `boolean`; `readonly?`: `boolean`; \} | 初始化时的禁用 / 只读状态 |
+| `state.disabled?` | `boolean`                                             | -                         |
+| `state.readonly?` | `boolean`                                             | -                         |
 
 ## Returns
 

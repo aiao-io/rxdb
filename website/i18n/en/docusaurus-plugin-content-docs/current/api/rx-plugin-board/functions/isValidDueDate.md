@@ -11,9 +11,9 @@ Defined in: [rx-plugin-board/src/title.ts:23](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `value`   | `string` |
 
 ## Returns
 

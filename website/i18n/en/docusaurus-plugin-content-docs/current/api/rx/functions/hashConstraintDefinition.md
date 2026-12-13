@@ -10,8 +10,8 @@ Defined in: [rx/src/entity/constraint-name.ts:30](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type     |
+| ------------ | -------- |
 | `definition` | `string` |
 
 ## Returns

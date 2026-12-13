@@ -10,14 +10,14 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:583](https://g
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rg` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) |
-| `fam` | `Map`&lt;`string`, `string`&gt; |
-| `em?` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `ad?` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| Parameter      | Type                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `rg`           | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                             |
+| `fam`          | `Map`&lt;`string`, `string`&gt;                                                              |
+| `em?`          | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                   |
+| `ad?`          | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      |
 | `queryParams?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
-| `scope?` | [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md) |
+| `scope?`       | [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md)                           |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:38](https:
 
 `add()` 的状态：建好的可写检出位的登记行
 
-***
+---
 
 ### attachState \{#attachstate\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:34](https:
 
 `attach()` 的状态；**没有 empty**
 
-***
+---
 
 ### listState \{#liststate\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:30](https:
 
 `list()` 的状态；空即「没有登记着的检出位」
 
-***
+---
 
 ### mountMainState \{#mountmainstate\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:42](https:
 
 `mountMain()` 的状态
 
-***
+---
 
 ### mountState \{#mountstate\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:40](https:
 
 `mount()` 的状态
 
-***
+---
 
 ### openState \{#openstate\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:32](https:
 
 `open()` 的状态；**没有 empty**
 
-***
+---
 
 ### pruneState \{#prunestate\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:36](https:
 
 `prune()` 的状态；回收零个也是结果，不是 empty
 
-***
+---
 
 ### releaseState \{#releasestate\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:44](https:
 
 `release()` 的状态
 
-***
+---
 
 ### removeState \{#removestate\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:46](https:
 
 `remove()` 的状态
 
-***
+---
 
 ### renameState \{#renamestate\}
 

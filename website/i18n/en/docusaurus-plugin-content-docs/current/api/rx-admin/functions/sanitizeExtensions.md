@@ -11,10 +11,10 @@ Defined in: [rx-admin/src/preferences/schema/extension.ts:109](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `record` | `Record`&lt;`string`, `unknown`&gt; | 待清洗的记录。 |
-| `extensions` | readonly [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md)[] | 已注册扩展。 |
+| Parameter    | Type                                                                                | Description    |
+| ------------ | ----------------------------------------------------------------------------------- | -------------- |
+| `record`     | `Record`&lt;`string`, `unknown`&gt;                                                 | 待清洗的记录。 |
+| `extensions` | readonly [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md)[] | 已注册扩展。   |
 
 ## Returns
 

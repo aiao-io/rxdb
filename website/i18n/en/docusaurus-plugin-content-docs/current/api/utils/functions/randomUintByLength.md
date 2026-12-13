@@ -11,9 +11,9 @@ Defined in: [utils/src/random/randomUintByLength.ts:22](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `length?` | `number` | `15` | 数字的位数，默认 15（不是 16） |
+| Parameter | Type     | Default value | Description                    |
+| --------- | -------- | ------------- | ------------------------------ |
+| `length?` | `number` | `15`          | 数字的位数，默认 15（不是 16） |
 
 ## Returns
 

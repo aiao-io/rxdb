@@ -1,7 +1,7 @@
 # TREE_QUERY_TYPE_LIST
 
 ```ts
-const TREE_QUERY_TYPE_LIST: readonly ["findDescendants", "findAncestors", "countDescendants", "countAncestors"];
+const TREE_QUERY_TYPE_LIST: readonly ['findDescendants', 'findAncestors', 'countDescendants', 'countAncestors'];
 ```
 
 Defined in: [rx-plugin-tree/src/constants.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/constants.ts#L19)

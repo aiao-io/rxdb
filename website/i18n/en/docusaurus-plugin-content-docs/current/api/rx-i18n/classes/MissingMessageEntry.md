@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/entities.ts:119](https://github.com/aiao-io/rx/blob/3fc
 
 语言、命名空间、key 的编码。
 
-***
+---
 
 ### key \{#key\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/entities.ts:125](https://github.com/aiao-io/rx/blob/3fc
 
 缺失键。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/entities.ts:121](https://github.com/aiao-io/rx/blob/3fc
 
 缺失时语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-i18n/src/entities.ts:123](https://github.com/aiao-io/rx/blob/3fc
 
 命名空间。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

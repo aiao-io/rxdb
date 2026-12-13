@@ -10,16 +10,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:145](https:
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                          |
+| --------------------------------------- |
 | <a id="type-parameter-__typet"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `run` | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | 命令体 |
-| `signal?` | `AbortSignal` | 取消等待适配器；已进入事务的命令仍需执行完 |
+| Parameter | Type                                            | Description                                |
+| --------- | ----------------------------------------------- | ------------------------------------------ |
+| `run`     | (`executor`, `adapter`) => `Promise`&lt;`T`&gt; | 命令体                                     |
+| `signal?` | `AbortSignal`                                   | 取消等待适配器；已进入事务的命令仍需执行完 |
 
 ## Returns
 

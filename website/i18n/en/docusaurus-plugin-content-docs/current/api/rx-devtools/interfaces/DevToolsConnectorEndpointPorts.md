@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:97](https://github.com/aiao-io/rx/bl
 
 connector owner 本地配置的档位；wire 上回显的值不作数。
 
-***
+---
 
 ### clock \{#clock\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:95](https://github.com/aiao-io/rx/bl
 
 全部时限的唯一注入点。
 
-***
+---
 
 ### legacyHandshake \{#legacyhandshake\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:103](https://github.com/aiao-io/rx/b
 
 owner 自己构造的 eager v1 握手；端点只决定它何时出门。
 
-***
+---
 
 ### mutationPolicy \{#mutationpolicy\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:99](https://github.com/aiao-io/rx/bl
 
 connector owner 本地配置的写入开关。
 
-***
+---
 
 ### providers \{#providers\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:101](https://github.com/aiao-io/rx/b
 
 provider 接缝。
 
-***
+---
 
 ### send \{#send\}
 
@@ -78,15 +78,15 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:93](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### supportedVersions? \{#supportedversions\}
 

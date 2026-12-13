@@ -11,15 +11,15 @@ Defined in: [utils/src/object/deepFreeze.ts:62](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` | 对象类型 |
+| Type Parameter                                       | Description |
+| ---------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` | 对象类型    |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | `T` | 要深度冻结的对象 |
+| Parameter | Type | Description      |
+| --------- | ---- | ---------------- |
+| `target`  | `T`  | 要深度冻结的对象 |
 
 ## Returns
 

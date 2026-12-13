@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:77](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 查询文本。 |
-| `text` | `string` | 被匹配的文本。 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `query`   | `string` | 查询文本。     |
+| `text`    | `string` | 被匹配的文本。 |
 
 ## Returns
 

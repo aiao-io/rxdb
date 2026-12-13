@@ -88,6 +88,7 @@ readonly commit_capability_mismatch: "commit_capability_mismatch" = 'commit_capa
 #### Remarks
 
 三处共用本码：
+
 - adapter 四步 bypass 判定的第 3 步（写目标表 ∩ 版本化业务实体表 ≠ ∅ **且**
   被写列集 ⊄ untracked 字段域），见 contracts/adapter-contract.md；
 - `upsertMany()` / `deleteByIds()` 这两个够不到 `rawQuery` 的公开批量写方法；

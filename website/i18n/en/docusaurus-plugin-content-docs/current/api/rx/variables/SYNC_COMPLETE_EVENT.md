@@ -1,7 +1,7 @@
 # SYNC_COMPLETE_EVENT
 
 ```ts
-const SYNC_COMPLETE_EVENT: "SYNC_COMPLETE";
+const SYNC_COMPLETE_EVENT: 'SYNC_COMPLETE';
 ```
 
 Defined in: [rx/src/rx-events.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L113)

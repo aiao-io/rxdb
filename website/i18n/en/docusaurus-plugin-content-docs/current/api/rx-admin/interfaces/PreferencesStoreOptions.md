@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/store.ts:52](https://github.com/aiao-io/rx
 
 叶子取值约束，通常由 `deriveConstraints` 派生。
 
-***
+---
 
 ### debounceMs? \{#debouncems\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/store.ts:58](https://github.com/aiao-io/rx
 
 持久化防抖毫秒数，缺省 150。
 
-***
+---
 
 ### defaults? \{#defaults\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/preferences/store.ts:50](https://github.com/aiao-io/rx
 
 应用级默认树，缺省 [defaultPreferences](/api/rx-admin/variables/defaultPreferences.md)。
 
-***
+---
 
 ### extensions? \{#extensions\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/preferences/store.ts:54](https://github.com/aiao-io/rx
 
 业务扩展偏好，默认值并入默认树。
 
-***
+---
 
 ### host? \{#host\}
 
@@ -64,12 +64,12 @@ Defined in: [rx-admin/src/preferences/store.ts:60](https://github.com/aiao-io/rx
 
 宿主事件源：跨标签同步与页面隐藏时落盘；缺省不监听。
 
-***
+---
 
 ### migrateLegacy? \{#migratelegacy\}
 
 ```ts
-readonly migrateLegacy?: (storage) => 
+readonly migrateLegacy?: (storage) =>
   | DeepPartial<AdminPreferences>
   | null;
 ```
@@ -80,16 +80,16 @@ Defined in: [rx-admin/src/preferences/store.ts:56](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
 | `storage` | [`StorageLike`](/api/rx-admin/interfaces/StorageLike.md) |
 
 #### Returns
 
-  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-  \| `null`
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+\| `null`
 
-***
+---
 
 ### storage \{#storage\}
 
@@ -101,7 +101,7 @@ Defined in: [rx-admin/src/preferences/store.ts:46](https://github.com/aiao-io/rx
 
 持久化介质。
 
-***
+---
 
 ### storageKey? \{#storagekey\}
 

@@ -22,10 +22,10 @@ Defined in: [rx-adapter-http/src/http.interface.ts:224](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | \{ `entityName`: `string`; \} |
-| `ctx.entityName` | `string` |
+| Parameter        | Type                          |
+| ---------------- | ----------------------------- |
+| `ctx`            | \{ `entityName`: `string`; \} |
+| `ctx.entityName` | `string`                      |
 
 #### Returns
 

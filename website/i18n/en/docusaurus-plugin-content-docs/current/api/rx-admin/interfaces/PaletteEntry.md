@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/controller.ts:50](https://github.com/aiao-io/r
 
 在全部结果中的下标，键盘导航使用。
 
-***
+---
 
 ### item \{#item\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/controller.ts:44](https://github.com/aiao-io/r
 
 可执行项。
 
-***
+---
 
 ### segments \{#segments\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/palette/controller.ts:48](https://github.com/aiao-io/r
 
 主文本按命中切分的片段。
 
-***
+---
 
 ### sourceId \{#sourceid\}
 

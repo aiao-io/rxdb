@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-io
 
 协议内的方法名。
 
-***
+---
 
 ### params \{#params\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:49](https://github.com/aiao-io
 
 JSON 参数。
 
-***
+---
 
 ### payload \{#payload\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-io
 
 二进制负载。
 
-***
+---
 
 ### peer \{#peer\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-io
 
 已认证的对端身份。
 
-***
+---
 
 ### signal \{#signal\}
 

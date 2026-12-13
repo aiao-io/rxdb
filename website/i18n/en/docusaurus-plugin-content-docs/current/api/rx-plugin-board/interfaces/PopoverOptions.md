@@ -14,7 +14,7 @@ readonly align?: "end" | "start";
 
 Defined in: [rx-plugin-board/src/popover.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/popover.ts#L18)
 
-***
+---
 
 ### gap? \{#gap\}
 
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-board/src/popover.ts:20](https://github.com/aiao-io/rx/bl
 
 与触发器的间距，默认 4px。
 
-***
+---
 
 ### margin? \{#margin\}
 

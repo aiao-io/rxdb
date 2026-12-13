@@ -10,10 +10,10 @@ Defined in: [code-editor/src/language-resolution.ts:101](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `left` | \| [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) \| `undefined` | 上一次已生效的解析结果；`undefined` 表示还没解析过 |
-| `right` | [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) | 本次的解析结果 |
+| Parameter | Type                                                                                                          | Description                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `left`    | \| [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) \| `undefined` | 上一次已生效的解析结果；`undefined` 表示还没解析过 |
+| `right`   | [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md)                   | 本次的解析结果                                     |
 
 ## Returns
 

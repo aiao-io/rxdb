@@ -34,7 +34,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/ai
 
 创建时间
 
-***
+---
 
 ### id \{#id\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/ai
 
 固定为 `'singleton'`
 
-***
+---
 
 ### identityFingerprint \{#identityfingerprint\}
 
@@ -58,19 +58,19 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/ai
 
 绑定身份的指纹，见 `identityFingerprint()`
 
-***
+---
 
 ### identityKind \{#identitykind\}
 
 ```ts
-identityKind: "anon" | "user";
+identityKind: 'anon' | 'user';
 ```
 
 Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L151)
 
 绑定身份的种类
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

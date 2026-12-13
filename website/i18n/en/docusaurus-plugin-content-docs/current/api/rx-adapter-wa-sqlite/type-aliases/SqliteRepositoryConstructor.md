@@ -1,5 +1,5 @@
 ---
-sidebar_label: "SqliteRepositoryConstructor⟨T⟩"
+sidebar_label: 'SqliteRepositoryConstructor⟨T⟩'
 ---
 
 # SqliteRepositoryConstructor`<T>`
@@ -14,16 +14,16 @@ SQLite 仓库构造函数类型。
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RepositoryBase`](/api/rx/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
+| Type Parameter                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RepositoryBase`](/api/rx/classes/RepositoryBase.md)&lt;`AnyEntityType`&gt; |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Parameter    | Type                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                       |
 
 ## Returns
 

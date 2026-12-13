@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:92](https://github.com/aiao
 
 当前session确实允许清空诊断。
 
-***
+---
 
 ### getEntityMetadata \{#getentitymetadata\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:77](https://github.com/aiao
 
 实体元数据读取函数；异常按上游语义透传（不遮罩等于明文泄漏）。
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:90](https://github.com/aiao
 
 应用显式提供的国际化运行时。
 
-***
+---
 
 ### runtime \{#runtime\}
 
@@ -66,16 +66,16 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:88](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `eventType` | `string` | `RxDBEventMap` 的键。 |
-| `data` | `unknown` | 事件载荷；调用方不再持有它。 |
+| Parameter   | Type      | Description                  |
+| ----------- | --------- | ---------------------------- |
+| `eventType` | `string`  | `RxDBEventMap` 的键。        |
+| `data`      | `unknown` | 事件载荷；调用方不再持有它。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### getRxDB() \{#getrxdb\}
 

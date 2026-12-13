@@ -10,9 +10,9 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:84](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | [`CreateSearchHandleOptions`](/api/rx-plugin-search/interfaces/CreateSearchHandleOptions.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `opts`    | [`CreateSearchHandleOptions`](/api/rx-plugin-search/interfaces/CreateSearchHandleOptions.md) |
 
 ## Returns
 

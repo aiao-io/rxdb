@@ -19,10 +19,10 @@ Defined in: [rx/src/system/types.ts:696](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### entity? \{#entity\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/system/types.ts:679](https://github.com/aiao-io/rx/blob/3fcb
 
 实体
 
-***
+---
 
 ### entityId? \{#entityid\}
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/system/types.ts:683](https://github.com/aiao-io/rx/blob/3fcb
 
 实体 ID
 
-***
+---
 
 ### id? \{#id\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/system/types.ts:659](https://github.com/aiao-io/rx/blob/3fcb
 
 id
 
-***
+---
 
 ### inversePatch? \{#inversepatch\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/system/types.ts:687](https://github.com/aiao-io/rx/blob/3fcb
 
 逆向补丁
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/system/types.ts:675](https://github.com/aiao-io/rx/blob/3fcb
 
 命名空间
 
-***
+---
 
 ### patch? \{#patch\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/system/types.ts:691](https://github.com/aiao-io/rx/blob/3fcb
 
 补丁
 
-***
+---
 
 ### redoInvalidatedAt? \{#redoinvalidatedat\}
 
@@ -106,7 +106,7 @@ Defined in: [rx/src/system/types.ts:713](https://github.com/aiao-io/rx/blob/3fcb
 
 Redo 失效时间
 
-***
+---
 
 ### remoteId? \{#remoteid\}
 
@@ -118,7 +118,7 @@ Defined in: [rx/src/system/types.ts:663](https://github.com/aiao-io/rx/blob/3fcb
 
 远程 ID
 
-***
+---
 
 ### revertChangedAt? \{#revertchangedat\}
 
@@ -130,7 +130,7 @@ Defined in: [rx/src/system/types.ts:705](https://github.com/aiao-io/rx/blob/3fcb
 
 撤销时间
 
-***
+---
 
 ### revertChangeId? \{#revertchangeid\}
 
@@ -142,7 +142,7 @@ Defined in: [rx/src/system/types.ts:709](https://github.com/aiao-io/rx/blob/3fcb
 
 撤销变更 ID
 
-***
+---
 
 ### transactionId? \{#transactionid\}
 
@@ -154,7 +154,7 @@ Defined in: [rx/src/system/types.ts:671](https://github.com/aiao-io/rx/blob/3fcb
 
 事务 ID
 
-***
+---
 
 ### type? \{#type\}
 
@@ -166,7 +166,7 @@ Defined in: [rx/src/system/types.ts:667](https://github.com/aiao-io/rx/blob/3fcb
 
 类型
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -181,5 +181,5 @@ Defined in: [rx/src/system/types.ts:701](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```

@@ -10,8 +10,8 @@ Defined in: [code-editor/src/language-error.ts:48](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description      |
+| ---------- | -------- | ---------------- |
 | `language` | `string` | 未能解析的语言名 |
 
 ## Returns

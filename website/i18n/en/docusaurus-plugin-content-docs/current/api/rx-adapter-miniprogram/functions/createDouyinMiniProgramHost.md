@@ -14,9 +14,9 @@ Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tt` | [`MiniProgramDouyinApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md) | 抖音全局 `tt` |
+| Parameter  | Type                                                                                                     | Description        |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------ |
+| `tt`       | [`MiniProgramDouyinApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md)                 | 抖音全局 `tt`      |
 | `options?` | [`DouyinMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md) | 可选的真实全局对象 |
 
 ## Returns

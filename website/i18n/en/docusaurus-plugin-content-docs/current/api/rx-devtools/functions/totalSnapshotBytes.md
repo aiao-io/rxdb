@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:177](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `records` | readonly [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md)[] | 规范记录。 |
+| Parameter | Type                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| `records` | readonly [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md)[] | 规范记录。  |
 
 ## Returns
 

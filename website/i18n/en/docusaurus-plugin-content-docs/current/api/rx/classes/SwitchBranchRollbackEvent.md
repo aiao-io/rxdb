@@ -20,9 +20,9 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchName` | `string` | 分支名称 |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `branchName` | `string` | 分支名称    |
 
 #### Returns
 
@@ -48,12 +48,12 @@ Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SwitchBranchEventBase`](/api/rx/classes/SwitchBranchEventBase.md).[`branchName`](/api/rx/classes/SwitchBranchEventBase.md#branchname)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "SWITCH_BRANCH_ROLLBACK" = SWITCH_BRANCH_ROLLBACK;
+type: 'SWITCH_BRANCH_ROLLBACK' = SWITCH_BRANCH_ROLLBACK;
 ```
 
 Defined in: [rx/src/rx-events.ts:441](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L441)

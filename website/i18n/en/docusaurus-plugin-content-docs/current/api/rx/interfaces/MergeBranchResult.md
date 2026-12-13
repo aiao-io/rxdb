@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:681](https://githu
 
 合并的变更数量（应用到目标分支的实体操作数）
 
-***
+---
 
 ### sourceDeleted \{#sourcedeleted\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:691](https://githu
 
 源分支是否已删除
 
-***
+---
 
 ### sourceDeleteError? \{#sourcedeleteerror\}
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:701](https://githu
 否则调用方会以为没合并而重试，normal 策略下就是二次合并。
 合并成果照常由 `merged` 反映，这里只如实报告收尾没做成及其原因。
 
-***
+---
 
 ### strategy \{#strategy\}
 

@@ -10,10 +10,10 @@ Defined in: [rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | [parseRxDBBackupManifest](/api/rx/functions/parseRxDBBackupManifest.md) 的结果 |
-| `expected` | [`RxDBBackupCompatibility`](/api/rx/interfaces/RxDBBackupCompatibility.md) | 目标侧期望 |
+| Parameter  | Type                                                                       | Description                                                                    |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)           | [parseRxDBBackupManifest](/api/rx/functions/parseRxDBBackupManifest.md) 的结果 |
+| `expected` | [`RxDBBackupCompatibility`](/api/rx/interfaces/RxDBBackupCompatibility.md) | 目标侧期望                                                                     |
 
 ## Returns
 

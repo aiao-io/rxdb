@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/decimal.utils.ts:113](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | `unknown` | 入口值（接受指数写法、前导零、尾随零、`-0`） |
-| `field` | `string` | 字段名（错误消息点名用） |
+| Parameter | Type      | Description                                  |
+| --------- | --------- | -------------------------------------------- |
+| `input`   | `unknown` | 入口值（接受指数写法、前导零、尾随零、`-0`） |
+| `field`   | `string`  | 字段名（错误消息点名用）                     |
 
 ## Returns
 

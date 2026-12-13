@@ -17,7 +17,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:119](https://githu
 被压缩/丢弃的变更数量
 例如：INSERT → DELETE 的变更会被丢弃
 
-***
+---
 
 ### failed \{#failed\}
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:113](https://githu
 
 推送失败的变更数量
 
-***
+---
 
 ### failures \{#failures\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:134](https://githu
 也不能把「一个仓库失败」折算成 `failed += 1` —— `failed` 的单位是**变更条数**，
 混进仓库计数会直接破坏 `originalCount = pushed + failed + rejected + compacted`。
 
-***
+---
 
 ### originalCount \{#originalcount\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:125](https://githu
 压缩前的原始变更数量
 关系：originalCount = pushed + failed + rejected + compacted
 
-***
+---
 
 ### pushed \{#pushed\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:100](https://githu
 
 被远端接受（applied）的变更数量（压缩后）
 
-***
+---
 
 ### rejected \{#rejected\}
 

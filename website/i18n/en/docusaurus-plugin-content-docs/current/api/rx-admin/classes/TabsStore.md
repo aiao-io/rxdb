@@ -27,8 +27,8 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:102](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
 | `options` | [`TabsStoreOptions`](/api/rx-admin/interfaces/TabsStoreOptions.md) | 配置与存储。 |
 
 #### Returns
@@ -59,7 +59,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:94](https://github.com/aiao-io/rx/b
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
-***
+---
 
 ### value \{#value\}
 
@@ -97,9 +97,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:141](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 页签键。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
 
 #### Returns
 
@@ -107,7 +107,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:141](https://github.com/aiao-io/rx/
 
 应跳转的地址，见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
-***
+---
 
 ### closeAll() \{#closeall\}
 
@@ -125,7 +125,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:176](https://github.com/aiao-io/rx/
 
 见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
-***
+---
 
 ### closeLeft() \{#closeleft\}
 
@@ -139,9 +139,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:159](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 基准页签键。 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `key`     | `string` | 基准页签键。 |
 
 #### Returns
 
@@ -149,7 +149,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:159](https://github.com/aiao-io/rx/
 
 见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
-***
+---
 
 ### closeOthers() \{#closeothers\}
 
@@ -163,9 +163,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:150](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 保留的页签键。 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `key`     | `string` | 保留的页签键。 |
 
 #### Returns
 
@@ -173,7 +173,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:150](https://github.com/aiao-io/rx/
 
 见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
-***
+---
 
 ### closeRight() \{#closeright\}
 
@@ -187,9 +187,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:168](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 基准页签键。 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `key`     | `string` | 基准页签键。 |
 
 #### Returns
 
@@ -197,7 +197,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:168](https://github.com/aiao-io/rx/
 
 见 [CloseOutcome](/api/rx-admin/type-aliases/CloseOutcome.md)。
 
-***
+---
 
 ### deactivate() \{#deactivate\}
 
@@ -213,7 +213,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:132](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -229,7 +229,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:206](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### open() \{#open\}
 
@@ -243,16 +243,16 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:125](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `url` | `string` | 当前地址。 |
-| `title` | `string` | 标题。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `url`     | `string` | 当前地址。  |
+| `title`   | `string` | 标题。      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reorder() \{#reorder\}
 
@@ -266,16 +266,16 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:193](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 页签键。 |
-| `toIndex` | `number` | 目标下标。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
+| `toIndex` | `number` | 目标下标。  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### retitle() \{#retitle\}
 
@@ -289,15 +289,15 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:201](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                               | Description                            |
+| --------- | ---------------------------------- | -------------------------------------- |
 | `resolve` | (`url`) => `string` \| `undefined` | 由地址返回标题，`undefined` 保持原样。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -311,9 +311,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:116](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
@@ -325,7 +325,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:116](https://github.com/aiao-io/rx/
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
-***
+---
 
 ### togglePin() \{#togglepin\}
 
@@ -339,9 +339,9 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:184](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 页签键。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 页签键。    |
 
 #### Returns
 

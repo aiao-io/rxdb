@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RuleGroupBase⟨T, K, RT⟩"
+sidebar_label: 'RuleGroupBase⟨T, K, RT⟩'
 ---
 
 # RuleGroupBase`<T, K, RT>`
@@ -11,10 +11,10 @@ Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` |
-| <a id="type-parameter-k"></a> `K` |
+| Type Parameter                      |
+| ----------------------------------- |
+| <a id="type-parameter-t"></a> `T`   |
+| <a id="type-parameter-k"></a> `K`   |
 | <a id="type-parameter-rt"></a> `RT` |
 
 ## Properties
@@ -22,12 +22,12 @@ Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-i
 ### combinator \{#combinator\}
 
 ```ts
-combinator: "and" | "or";
+combinator: 'and' | 'or';
 ```
 
 Defined in: [rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L124)
 
-***
+---
 
 ### rules \{#rules\}
 

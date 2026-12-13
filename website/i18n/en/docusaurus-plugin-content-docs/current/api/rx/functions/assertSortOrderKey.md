@@ -10,10 +10,10 @@ Defined in: [rx/src/sortable/sortable.utils.ts:177](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `string` | 实体名，用于报错 |
-| `key` | `unknown` | 待校验的键 |
+| Parameter | Type      | Description      |
+| --------- | --------- | ---------------- |
+| `entity`  | `string`  | 实体名，用于报错 |
+| `key`     | `unknown` | 待校验的键       |
 
 ## Returns
 

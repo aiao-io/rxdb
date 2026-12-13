@@ -1,5 +1,5 @@
 ---
-sidebar_label: "InfiniteScrollResource⟨T⟩"
+sidebar_label: 'InfiniteScrollResource⟨T⟩'
 ---
 
 # InfiniteScrollResource`<T>`
@@ -20,8 +20,8 @@ RAN-014：状态字段一律是 ComputedRef 而非可写 `Ref` —— 早先 `is
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
 | <a id="type-parameter-t"></a> `T` | 实体实例类型。 |
 
 ## Properties
@@ -37,7 +37,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/rx/
 最近一次失败的错误，原样透传底层 `Error`（非 `Error` 载荷会被包成真正的 `Error`）。
 每次 `loadMore` / `refresh` 入口清空。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:107](https://github.com/aiao-io/rx/
 是否可能还有下一页。由**最后一页**决定：该页装满即为 `true`。
 页容量非正（`limit <= 0` 或 `NaN`）永远为 `false`；一次 next 都没有就 complete 也收敛为 `false`。
 
-***
+---
 
 ### isEmpty \{#isempty\}
 
@@ -63,7 +63,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:93](https://github.com/aiao-io/rx/b
 是否「加载完成且确实没有数据」：已挂载、数据库就绪、无错误、列表为空且不在加载中。
 出错或加载中一律为 `false`，因此它不会与 `error` 同时为真。
 
-***
+---
 
 ### isLoading \{#isloading\}
 
@@ -75,7 +75,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:97](https://github.com/aiao-io/rx/b
 
 是否有一次用户发起的加载在进行中。活查询自愈式重锚（见 RVU-004）不计入。
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:112](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### refresh \{#refresh\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-vue/src/useInfiniteScroll.ts:116](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### value \{#value\}
 

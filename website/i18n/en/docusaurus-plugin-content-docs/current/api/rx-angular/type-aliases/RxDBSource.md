@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBSource⟨T⟩"
+sidebar_label: 'RxDBSource⟨T⟩'
 ---
 
 # RxDBSource`<T>`
@@ -14,9 +14,9 @@ Defined in: [rx-angular/src/rx.provider.ts:24](https://github.com/aiao-io/rx/blo
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型，默认 [RxDB](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                | Default type                      | Description                                      |
+| ----------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型，默认 [RxDB](/api/rx/classes/RxDB.md) |
 
 ## Remarks
 

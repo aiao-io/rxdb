@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shell/types.ts:87](https://github.com/aiao-io/rx/blob/
 
 半深色侧栏 / 顶栏使用的深色主题名；可选主题里没有深色主题时为 `undefined`。
 
-***
+---
 
 ### isDark \{#isdark\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shell/types.ts:85](https://github.com/aiao-io/rx/blob/
 
 当前是否深色。
 
-***
+---
 
 ### options \{#options\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/shell/types.ts:81](https://github.com/aiao-io/rx/blob/
 
 可选主题。
 
-***
+---
 
 ### resolved \{#resolved\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/shell/types.ts:94](https://github.com/aiao-io/rx/blob/
 
 `void`
 
-***
+---
 
 ### label() \{#label\}
 
@@ -82,15 +82,15 @@ Defined in: [rx-admin/src/shell/types.ts:99](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 主题名或 `system`。 |
+| Parameter | Type     | Description         |
+| --------- | -------- | ------------------- |
+| `name`    | `string` | 主题名或 `system`。 |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### set() \{#set\}
 
@@ -104,9 +104,9 @@ Defined in: [rx-admin/src/shell/types.ts:92](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 主题名或 `system`。 |
+| Parameter | Type     | Description         |
+| --------- | -------- | ------------------- |
+| `name`    | `string` | 主题名或 `system`。 |
 
 #### Returns
 

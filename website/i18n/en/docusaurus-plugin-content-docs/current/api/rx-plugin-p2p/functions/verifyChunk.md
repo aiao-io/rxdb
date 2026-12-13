@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `bytes` | `Uint8Array` |
+| Parameter    | Type                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `bytes`      | `Uint8Array`                                                                                                    |
 | `descriptor` | `Pick`&lt;[`P2PChunkDescriptor`](/api/rx-plugin-p2p/interfaces/P2PChunkDescriptor.md), `"size"` \| `"hash"`&gt; |
 
 ## Returns

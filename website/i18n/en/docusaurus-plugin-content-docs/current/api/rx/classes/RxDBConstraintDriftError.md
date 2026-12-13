@@ -39,11 +39,11 @@ try {
 
 ```ts
 new RxDBConstraintDriftError(
-   entity, 
-   tableName, 
-   missing, 
-   extra, 
-   tableMissing?, 
+   entity,
+   tableName,
+   missing,
+   extra,
+   tableMissing?,
    changed?
 ): RxDBConstraintDriftError;
 ```
@@ -52,14 +52,14 @@ Defined in: [rx/src/RxDBError.ts:463](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `entity` | `string` | `undefined` | 发生漂移的实体名（元数据里的 `name`） |
-| `tableName` | `string` | `undefined` | 发生漂移的表名（元数据里的 `tableName`） |
-| `missing` | readonly `string`[] | `undefined` | 元数据声明了、库里没有的约束名 |
-| `extra` | readonly `string`[] | `undefined` | 库里存在、元数据没声明的约束名 |
-| `tableMissing?` | `boolean` | `false` | 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名 |
-| `changed?` | readonly `string`[] | `[]` | 名称相同但实际列、表达式、方法或生成模式不符的存储对象 |
+| Parameter       | Type                | Default value | Description                                                  |
+| --------------- | ------------------- | ------------- | ------------------------------------------------------------ |
+| `entity`        | `string`            | `undefined`   | 发生漂移的实体名（元数据里的 `name`）                        |
+| `tableName`     | `string`            | `undefined`   | 发生漂移的表名（元数据里的 `tableName`）                     |
+| `missing`       | readonly `string`[] | `undefined`   | 元数据声明了、库里没有的约束名                               |
+| `extra`         | readonly `string`[] | `undefined`   | 库里存在、元数据没声明的约束名                               |
+| `tableMissing?` | `boolean`           | `false`       | 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名 |
+| `changed?`      | readonly `string`[] | `[]`          | 名称相同但实际列、表达式、方法或生成模式不符的存储对象       |
 
 #### Returns
 
@@ -83,7 +83,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### changed \{#changed\}
 
@@ -95,7 +95,7 @@ Defined in: [rx/src/RxDBError.ts:475](https://github.com/aiao-io/rx/blob/3fcb13b
 
 名称相同但实际列、表达式、方法或生成模式不符的存储对象
 
-***
+---
 
 ### code \{#code\}
 
@@ -105,7 +105,7 @@ readonly code: "RX_CONSTRAINT_DRIFT";
 
 Defined in: [rx/src/RxDBError.ts:461](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L461)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -117,7 +117,7 @@ Defined in: [rx/src/RxDBError.ts:465](https://github.com/aiao-io/rx/blob/3fcb13b
 
 发生漂移的实体名（元数据里的 `name`）
 
-***
+---
 
 ### extra \{#extra\}
 
@@ -129,7 +129,7 @@ Defined in: [rx/src/RxDBError.ts:471](https://github.com/aiao-io/rx/blob/3fcb13b
 
 库里存在、元数据没声明的约束名
 
-***
+---
 
 ### message \{#message\}
 
@@ -143,7 +143,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### missing \{#missing\}
 
@@ -155,7 +155,7 @@ Defined in: [rx/src/RxDBError.ts:469](https://github.com/aiao-io/rx/blob/3fcb13b
 
 元数据声明了、库里没有的约束名
 
-***
+---
 
 ### name \{#name\}
 
@@ -169,7 +169,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -183,7 +183,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### tableMissing \{#tablemissing\}
 
@@ -195,7 +195,7 @@ Defined in: [rx/src/RxDBError.ts:473](https://github.com/aiao-io/rx/blob/3fcb13b
 
 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名
 
-***
+---
 
 ### tableName \{#tablename\}
 
@@ -207,7 +207,7 @@ Defined in: [rx/src/RxDBError.ts:467](https://github.com/aiao-io/rx/blob/3fcb13b
 
 发生漂移的表名（元数据里的 `tableName`）
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -248,7 +248,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -287,9 +287,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -300,7 +300,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -312,9 +312,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

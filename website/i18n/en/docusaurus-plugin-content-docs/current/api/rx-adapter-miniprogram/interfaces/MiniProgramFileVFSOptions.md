@@ -16,7 +16,7 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:115](https://github.c
 
 用于清理数据库文件的名称。
 
-***
+---
 
 ### fileSystem? \{#filesystem\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:119](https://github.c
 
 测试或宿主注入的文件系统，优先于 `host.getFileSystemManager()`。
 
-***
+---
 
 ### host \{#host\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:111](https://github.c
 
 小程序宿主，提供同步文件系统、默认目录与报错名称。
 
-***
+---
 
 ### name? \{#name\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:117](https://github.c
 
 VFS 名称。默认 `${host.platform}-file`。
 
-***
+---
 
 ### root? \{#root\}
 

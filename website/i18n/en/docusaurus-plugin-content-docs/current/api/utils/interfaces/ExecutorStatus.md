@@ -16,7 +16,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:17](https://github.com/aiao-i
 
 当前并发上限。
 
-***
+---
 
 ### queued \{#queued\}
 
@@ -28,7 +28,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:15](https://github.com/aiao-i
 
 仍在排队、尚未开始的任务数。
 
-***
+---
 
 ### running \{#running\}
 

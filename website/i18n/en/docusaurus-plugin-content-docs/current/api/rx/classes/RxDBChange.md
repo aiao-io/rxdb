@@ -35,7 +35,7 @@ Defined in: [rx/src/system/change.ts:720](https://github.com/aiao-io/rx/blob/3fc
 
 所属分支
 
-***
+---
 
 ### branchId? \{#branchid\}
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/system/change.ts:189](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`branchId`](/api/rx/interfaces/IRxDBChange.md#branchid)
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -66,14 +66,14 @@ Defined in: [rx/src/system/change.ts:330](https://github.com/aiao-io/rx/blob/3fc
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
 #### Implementation of
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`createdAt`](/api/rx/interfaces/IRxDBChange.md#createdat)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -89,7 +89,7 @@ Defined in: [rx/src/system/change.ts:179](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entity`](/api/rx/interfaces/IRxDBChange.md#entity)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -105,7 +105,7 @@ Defined in: [rx/src/system/change.ts:184](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entityId`](/api/rx/interfaces/IRxDBChange.md#entityid)
 
-***
+---
 
 ### id \{#id\}
 
@@ -121,7 +121,7 @@ id
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`id`](/api/rx/interfaces/IRxDBChange.md#id)
 
-***
+---
 
 ### inversePatch? \{#inversepatch\}
 
@@ -170,15 +170,18 @@ Defined in: [rx/src/system/change.ts:266](https://github.com/aiao-io/rx/blob/3fc
 #### Remarks
 
 **三种操作类型的 inversePatch 规则：**
+
 - **INSERT**: `inversePatch = null`（新增前无旧数据）
 - **UPDATE**: `inversePatch = { 变更字段的旧值 }`（仅记录变更字段，增量数据，**不含 id**）
 - **DELETE**: `inversePatch = { 完整的被删除数据 }`（除 id 外的所有字段，**不含 id**）
 
 **重要说明：**
+
 - ⚠️ `inversePatch` 和 `patch` **不包含 id 字段**，id 已记录在 `entityId` 中
 - 恢复数据时，使用 `entityId` 作为记录的 id
 
 **撤销操作逻辑：**
+
 - 撤销 INSERT → 执行 DELETE（使用 entityId）
 - 撤销 UPDATE → 执行 UPDATE（使用 entityId + inversePatch）
 - 撤销 DELETE → 执行 INSERT（使用 entityId + inversePatch）
@@ -187,7 +190,7 @@ Defined in: [rx/src/system/change.ts:266](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`inversePatch`](/api/rx/interfaces/IRxDBChange.md#inversepatch)
 
-***
+---
 
 ### localId? \{#localid\}
 
@@ -208,7 +211,7 @@ localId 存在时用于回填本地 change 的 remoteId。
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`localId`](/api/rx/interfaces/IRxDBChange.md#localid)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -224,7 +227,7 @@ Defined in: [rx/src/system/change.ts:174](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`namespace`](/api/rx/interfaces/IRxDBChange.md#namespace)
 
-***
+---
 
 ### patch? \{#patch\}
 
@@ -273,20 +276,24 @@ Defined in: [rx/src/system/change.ts:324](https://github.com/aiao-io/rx/blob/3fc
 #### Remarks
 
 **三种操作类型的 patch 规则：**
+
 - **INSERT**: `patch = { 完整的新增数据 }`（除 id 外的所有字段，**不含 id**）
 - **UPDATE**: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）
 - **DELETE**: `patch = null`（删除后无数据）
 
 **重要说明：**
+
 - ⚠️ `patch` 和 `inversePatch` **不包含 id 字段**，id 已记录在 `entityId` 中
 - 执行操作时，使用 `entityId` 作为记录的 id
 
 **重做操作逻辑：**
+
 - 重做 INSERT → 执行 INSERT（使用 entityId + patch 的完整数据）
 - 重做 UPDATE → 执行 UPDATE（使用 entityId + patch 的增量数据）
 - 重做 DELETE → 执行 DELETE（使用 entityId）
 
 **与 inversePatch 的对称关系：**
+
 - INSERT: `patch = 完整数据（不含 id）, inversePatch = null`
 - UPDATE: `patch = 新值增量（不含 id）, inversePatch = 旧值增量（不含 id）`
 - DELETE: `patch = null, inversePatch = 完整数据（不含 id）`
@@ -295,7 +302,7 @@ Defined in: [rx/src/system/change.ts:324](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`patch`](/api/rx/interfaces/IRxDBChange.md#patch)
 
-***
+---
 
 ### redoInvalidatedAt? \{#redoinvalidatedat\}
 
@@ -313,11 +320,13 @@ Redo 废弃时间戳
 #### Remarks
 
 **核心机制：**
+
 - 用户操作：创建 A → 创建 B → undo(B) → 创建 C
 - 此时 B 的 `redoInvalidatedAt` 被设置为 C 的创建时间
 - B 不再能被 redo，符合标准 undo/redo 栈行为
 
 **状态判断规则：**
+
 ```
 revertChangeId  | redoInvalidatedAt | 状态说明
 ----------------|-------------------|---------------------------
@@ -328,6 +337,7 @@ null            | 2025-01-11T10:00  | (不应出现此状态)
 ```
 
 **与 revertChangeId/revertChangedAt 的关系：**
+
 - `revertChangeId != null` → 已被撤销
 - `redoInvalidatedAt != null` → redo 机会已失效
 - 两者独立：撤销是用户主动操作，废弃是新操作触发的副作用
@@ -432,19 +442,17 @@ RxDBChange.findAll({
 RxDBChange.findAll({
   where: {
     combinator: 'and',
-    rules: [
-      `{ field: 'redoInvalidatedAt', operator: '!=', value: null }`
-    ]
+    rules: [`{ field: 'redoInvalidatedAt', operator: '!=', value: null }`]
   }
 });
 ```
 
 #### See
 
- - [revertChangeId](#revertchangeid) - 撤销标记，配合判断是否可 redo
- - [revertChangedAt](#revertchangedat) - 撤销时间戳
+- [revertChangeId](#revertchangeid) - 撤销标记，配合判断是否可 redo
+- [revertChangedAt](#revertchangedat) - 撤销时间戳
 
-***
+---
 
 ### rejectedAt? \{#rejectedat\}
 
@@ -462,12 +470,12 @@ Defined in: [rx/src/system/change.ts:162](https://github.com/aiao-io/rx/blob/3fc
 与 [RxDBChange.remoteId](#remoteid) 互斥——同一行最多其一非空，被拒的变更永远拿不到远端 ID。
 系统模式 7 才有这一列，6 及以前的旧行迁移后为 `null`，不回填。
 
-***
+---
 
 ### rejection? \{#rejection\}
 
 ```ts
-rejection?: 
+rejection?:
   | RemoteChangeRejection
   | null;
 ```
@@ -480,7 +488,7 @@ Defined in: [rx/src/system/change.ts:170](https://github.com/aiao-io/rx/blob/3fc
 
 与 [RxDBChange.rejectedAt](#rejectedat) 同时写入、同时为空。
 
-***
+---
 
 ### remoteId? \{#remoteid\}
 
@@ -493,7 +501,7 @@ Defined in: [rx/src/system/change.ts:152](https://github.com/aiao-io/rx/blob/3fc
 远程变更 ID
 说明这个变更是远程同步过来的
 
-***
+---
 
 ### revertChangedAt? \{#revertchangedat\}
 
@@ -510,11 +518,13 @@ Defined in: [rx/src/system/change.ts:424](https://github.com/aiao-io/rx/blob/3fc
 #### Remarks
 
 **状态标记规则：**
+
 - `revertChangedAt = null`：变更从未被撤销，处于正常生效状态
 - `revertChangedAt != null` 且 `revertChangeId != null`：变更已撤销，当前未生效
 - `revertChangedAt != null` 且 `revertChangeId = null`：变更曾被撤销后又恢复（redo）
 
 **redo 操作的特殊处理：**
+
 - 执行 redo 时，只清除 `revertChangeId`（设为 null）
 - **保留** `revertChangedAt` 时间戳，用于记录曾被撤销的历史
 - 这样可以追踪完整的操作历史：创建 → 撤销（记录时间）→ 恢复（保留时间）
@@ -589,7 +599,7 @@ Defined in: [rx/src/system/change.ts:424](https://github.com/aiao-io/rx/blob/3fc
 
 [revertChangeId](#revertchangeid) - 撤销标记 ID，配合此时间戳判断撤销状态
 
-***
+---
 
 ### revertChangeId? \{#revertchangeid\}
 
@@ -606,6 +616,7 @@ Defined in: [rx/src/system/change.ts:574](https://github.com/aiao-io/rx/blob/3fc
 #### Remarks
 
 **核心机制：**
+
 - 当执行 undo 操作时，**不会创建新的变更记录**
 - 而是在被撤销的变更上标记 `revertChangeId` 和 `revertChangedAt`
 - `revertChangeId` 指向 **下一个应该分配的 ID**（等于当前序列值 + 1）
@@ -613,6 +624,7 @@ Defined in: [rx/src/system/change.ts:574](https://github.com/aiao-io/rx/blob/3fc
 - 这样可以在变更历史中留下"撤销痕迹"，便于审计和时间线重建
 
 **ID 分配规则：**
+
 - 正常变更：使用序列的下一个值（如 1, 2, 3...）
 - 撤销变更：在原记录标记 revertChangeId，序列跳过一个号（预留空位）
 - 后续新变更：从跳过后的序列值继续（如 5, 6, 7...）
@@ -744,10 +756,10 @@ const txId = 'a1b2c3d4-...';
 
 #### See
 
- - [revertChangedAt](#revertchangedat) - 撤销操作的时间戳
- - [transactionId](#transactionid) - 事务 ID，用于批量撤销
+- [revertChangedAt](#revertchangedat) - 撤销操作的时间戳
+- [transactionId](#transactionid) - 事务 ID，用于批量撤销
 
-***
+---
 
 ### tableSetSuffix? \{#tablesetsuffix\}
 
@@ -759,7 +771,7 @@ Defined in: [rx/src/system/change.ts:192](https://github.com/aiao-io/rx/blob/3fc
 
 写入时的物理表集后缀；主表集与旧日志为 `null`，不参与远端同步。
 
-***
+---
 
 ### transactionId? \{#transactionid\}
 
@@ -776,12 +788,12 @@ Defined in: [rx/src/system/change.ts:198](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`transactionId`](/api/rx/interfaces/IRxDBChange.md#transactionid)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "INSERT" | "UPDATE" | "DELETE";
+type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
 Defined in: [rx/src/system/change.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change.ts#L213)
@@ -792,7 +804,7 @@ Defined in: [rx/src/system/change.ts:213](https://github.com/aiao-io/rx/blob/3fc
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`type`](/api/rx/interfaces/IRxDBChange.md#type)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -807,14 +819,14 @@ Defined in: [rx/src/system/change.ts:336](https://github.com/aiao-io/rx/blob/3fc
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
 #### Implementation of
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`updatedAt`](/api/rx/interfaces/IRxDBChange.md#updatedat)
 
-***
+---
 
 ### \[ENTITY\_STATIC\_TYPES\] \{#entity_static_types\}
 
@@ -824,7 +836,7 @@ static [ENTITY_STATIC_TYPES]: RxDBChangeStaticTypes;
 
 Defined in: [rx/src/system/change.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change.ts#L141)
 
-***
+---
 
 ### count \{#count\}
 
@@ -838,9 +850,9 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                    | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -866,7 +878,7 @@ RxDBChange.count({
 }).subscribe();
 ```
 
-***
+---
 
 ### find \{#find\}
 
@@ -880,9 +892,9 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                              | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -900,7 +912,7 @@ RxDBChange.find({
 }).subscribe();
 ```
 
-***
+---
 
 ### findAll \{#findall\}
 
@@ -914,9 +926,9 @@ findAll 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -935,7 +947,7 @@ RxDBChange.findAll({
 }).subscribe();
 ```
 
-***
+---
 
 ### findByCursor \{#findbycursor\}
 
@@ -949,15 +961,15 @@ findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                              | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBChange`[]&gt;
 
-***
+---
 
 ### findOne \{#findone\}
 
@@ -971,9 +983,9 @@ findOne 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -992,7 +1004,7 @@ RxDBChange.findOne({
 }).subscribe();
 ```
 
-***
+---
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -1006,9 +1018,9 @@ findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;*typeof* `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBChange`, [`RxDBChangeRuleGroup`](/api/rx/type-aliases/RxDBChangeRuleGroup.md), [`RxDBChangeOrderByField`](/api/rx/type-aliases/RxDBChangeOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -1026,7 +1038,7 @@ RxDBChange.findOneOrFail({
 }).subscribe();
 ```
 
-***
+---
 
 ### get \{#get\}
 
@@ -1040,9 +1052,9 @@ get 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | `number` | 查询选项 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `number` | 查询选项    |
 
 #### Returns
 

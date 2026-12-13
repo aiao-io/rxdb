@@ -13,9 +13,9 @@ Defined in: [utils/src/file/index.ts:19](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `bytes` | `number` | 字节数 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `bytes`   | `number` | 字节数      |
 
 ## Returns
 
@@ -27,5 +27,5 @@ Defined in: [utils/src/file/index.ts:19](https://github.com/aiao-io/rx/blob/3fcb
 
 ```ts
 formatFileSize(1536); // '1.5 KB'
-formatFileSize(-1);   // '0 B'
+formatFileSize(-1); // '0 B'
 ```

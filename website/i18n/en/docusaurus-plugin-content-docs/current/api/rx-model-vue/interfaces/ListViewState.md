@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:9
 
 用户指定的字段顺序，其余字段按模型声明顺序追加。
 
-***
+---
 
 ### groupBy \{#groupby\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:15
 
 分组字段，空值表示平铺展示。
 
-***
+---
 
 ### hiddenFields \{#hiddenfields\}
 
@@ -40,12 +40,12 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:11
 
 隐藏的数据字段，操作列与选择列始终保留。
 
-***
+---
 
 ### sorts \{#sorts\}
 
 ```ts
-sorts: OrderBy<string>[];
+sorts: (OrderBy < string) > [];
 ```
 
 Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:13

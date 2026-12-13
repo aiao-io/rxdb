@@ -10,8 +10,8 @@ Defined in: [rx-i18n/src/locale.ts:46](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type                                                                |
+| ------------- | ------------------------------------------------------------------- |
 | `preferences` | [`LocalePreferences`](/api/rx-i18n/interfaces/LocalePreferences.md) |
 
 ## Returns

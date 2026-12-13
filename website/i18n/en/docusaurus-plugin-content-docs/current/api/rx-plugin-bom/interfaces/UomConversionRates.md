@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/quantity/uom.ts:45](https://github.com/aiao-io/rx
 
 反向使用同一单位关系时乘以换算率，缺省按声明方向相除。
 
-***
+---
 
 ### itemRate? \{#itemrate\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/src/quantity/uom.ts:43](https://github.com/aiao-io/rx
 
 物料级换算率（同口径）。
 
-***
+---
 
 ### lineRate? \{#linerate\}
 

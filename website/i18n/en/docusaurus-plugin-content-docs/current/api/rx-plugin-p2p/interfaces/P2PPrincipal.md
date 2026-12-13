@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/identity.ts:8](https://github.com/aiao-io
 
 认证宿主为该用户登记的设备标识；同一用户的不同设备各自持有、各自撤回。
 
-***
+---
 
 ### principal \{#principal\}
 

@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts
 
 实体名称
 
-***
+---
 
 ### fields \{#fields\}
 

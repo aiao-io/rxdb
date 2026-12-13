@@ -1,7 +1,7 @@
 # SqliteChangeErrorPhase
 
 ```ts
-type SqliteChangeErrorPhase = "query" | "process";
+type SqliteChangeErrorPhase = 'query' | 'process';
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L65)

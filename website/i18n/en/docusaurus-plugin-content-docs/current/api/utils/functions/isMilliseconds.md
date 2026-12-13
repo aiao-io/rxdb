@@ -13,9 +13,9 @@ Defined in: [utils/src/date/isMilliseconds.ts:18](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待判断的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待判断的值  |
 
 ## Returns
 

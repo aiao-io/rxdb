@@ -21,7 +21,7 @@ Defined in: [rx/src/rx-adapter.ts:958](https://github.com/aiao-io/rx/blob/3fcb13
 
 实体名
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/rx-adapter.ts:956](https://github.com/aiao-io/rx/blob/3fcb13
 
 实体命名空间
 
-***
+---
 
 ### property \{#property\}
 

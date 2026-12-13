@@ -10,8 +10,8 @@ Defined in: [rx-plugin-bom/src/ext-storage.ts:63](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `options` | [`BomExtStorageOptions`](/api/rx-plugin-bom/interfaces/BomExtStorageOptions.md) |
 
 ## Returns

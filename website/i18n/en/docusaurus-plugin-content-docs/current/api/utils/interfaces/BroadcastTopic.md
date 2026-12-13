@@ -1,5 +1,5 @@
 ---
-sidebar_label: "BroadcastTopic⟨T⟩"
+sidebar_label: 'BroadcastTopic⟨T⟩'
 ---
 
 # BroadcastTopic`<T>`
@@ -8,9 +8,9 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:3](https://github.com/
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` |
+| Type Parameter                    | Default type |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | `unknown`    |
 
 ## Properties
 
@@ -33,7 +33,7 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:13](https://github.com
 UTL-009：以前 channel 的生命周期绑在 RxJS observer 计数上（最后一次退订就 close），
 于是「谁拥有这个资源」是隐式的、且会被订阅时机意外触发。现在改为**显式所有权**。
 
-***
+---
 
 ### emit \{#emit\}
 
@@ -46,14 +46,14 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:5](https://github.com/
 #### Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `message` | `T` |
+| --------- | ---- |
+| `message` | `T`  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### message$ \{#message\}
 

@@ -9,12 +9,12 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:26](https://github.com/aiao-io
 ### relation \{#relation\}
 
 ```ts
-relation: "added" | "one_to_one" | "split" | "merge" | "removed" | "resequenced";
+relation: 'added' | 'one_to_one' | 'split' | 'merge' | 'removed' | 'resequenced';
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L28)
 
-***
+---
 
 ### scopeId \{#scopeid\}
 
@@ -24,7 +24,7 @@ scopeId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L27)
 
-***
+---
 
 ### sourceLineId? \{#sourcelineid\}
 
@@ -34,7 +34,7 @@ sourceLineId?: string | null;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L29)
 
-***
+---
 
 ### sourceLinePath? \{#sourcelinepath\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:32](https://github.com/aiao-io
 
 路径级映射：自范围 EBOM 根头行起的逻辑行序列（非空、逐级相邻、末元素 = sourceLineId）；行级映射省略。
 
-***
+---
 
 ### targetLineId? \{#targetlineid\}
 

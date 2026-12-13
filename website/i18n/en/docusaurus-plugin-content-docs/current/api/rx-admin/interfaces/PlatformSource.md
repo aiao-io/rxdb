@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:152](https://github.com/aiao-io/rx/
 
 已废弃但普遍可用的平台名。
 
-***
+---
 
 ### userAgent? \{#useragent\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:154](https://github.com/aiao-io/rx/
 
 UA 字符串。
 
-***
+---
 
 ### userAgentData? \{#useragentdata\}
 

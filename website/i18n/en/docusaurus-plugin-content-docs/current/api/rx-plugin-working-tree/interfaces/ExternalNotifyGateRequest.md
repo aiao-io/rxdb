@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:37]
 
 这个数据库启用提交能力了吗
 
-***
+---
 
 ### entityName \{#entityname\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:31]
 
 被通知的实体名；出现在拒绝信息里
 
-***
+---
 
 ### targetClass \{#targetclass\}
 

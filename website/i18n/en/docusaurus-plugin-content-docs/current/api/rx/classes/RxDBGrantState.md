@@ -38,7 +38,7 @@ Defined in: [rx/src/grants/grant-state.ts:43](https://github.com/aiao-io/rx/blob
 
 规范化后的授权（`RxDBGrant[]`），读回时校验
 
-***
+---
 
 ### id \{#id\}
 
@@ -50,7 +50,7 @@ Defined in: [rx/src/grants/grant-state.ts:39](https://github.com/aiao-io/rx/blob
 
 恒为 RX\_GRANT\_STATE\_ID
 
-***
+---
 
 ### source \{#source\}
 
@@ -62,7 +62,7 @@ Defined in: [rx/src/grants/grant-state.ts:41](https://github.com/aiao-io/rx/blob
 
 快照来源（`RxDBGrantSource`），读回时校验
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:92](https://github.
 
 全部行的描述；没有对象时为空串。结构与行的描述都相同即内容相同。
 
-***
+---
 
 ### objects \{#objects\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:88](https://github.
 
 用户对象的 `type:name`（不含 `sqlite_` 开头的内部对象），按字典序。
 
-***
+---
 
 ### shape \{#shape\}
 

@@ -15,7 +15,7 @@ Defined in: [rx-plugin-board/src/query.ts:30](https://github.com/aiao-io/rx/blob
 ### combinator
 
 ```ts
-combinator: "and";
+combinator: 'and';
 ```
 
 ### rules

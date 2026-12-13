@@ -32,7 +32,7 @@ protected readonly breadcrumb: Signal<{
 
 Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L23)
 
-***
+---
 
 ### items \{#items\}
 
@@ -42,7 +42,7 @@ protected readonly items: Signal<BreadcrumbItem<LucideIconInput>[]>;
 
 Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L21)
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -52,7 +52,7 @@ protected readonly prefs: Signal<AdminPreferences>;
 
 Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L22)
 
-***
+---
 
 ### t \{#t\}
 
@@ -66,16 +66,16 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:20](https://git
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### visible \{#visible\}
 
@@ -97,10 +97,10 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:30](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `MouseEvent` |
-| `item` | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`LucideIconInput`&gt; |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
+| `event`   | `MouseEvent`                                                                            |
+| `item`    | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`LucideIconInput`&gt; |
 
 #### Returns
 

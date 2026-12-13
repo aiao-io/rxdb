@@ -35,10 +35,10 @@ Defined in: [rx/src/system/migration.ts:386](https://github.com/aiao-io/rx/blob/
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### id \{#id\}
 
@@ -50,7 +50,7 @@ Defined in: [rx/src/system/migration.ts:381](https://github.com/aiao-io/rx/blob/
 
 id
 
-***
+---
 
 ### name \{#name\}
 
@@ -62,7 +62,7 @@ Defined in: [rx/src/system/migration.ts:390](https://github.com/aiao-io/rx/blob/
 
 名称
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/system/migration.ts:447](https://github.com/aiao-io/rx/blob/
 
 `Promise`&lt;`RxDBMigration`&gt;
 
-***
+---
 
 ### reset \{#reset\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/system/migration.ts:451](https://github.com/aiao-io/rx/blob/
 
 `void`
 
-***
+---
 
 ### save \{#save\}
 
@@ -110,7 +110,7 @@ Defined in: [rx/src/system/migration.ts:455](https://github.com/aiao-io/rx/blob/
 
 `Promise`&lt;`RxDBMigration`&gt;
 
-***
+---
 
 ### \[ENTITY\_STATIC\_TYPES\] \{#entity_static_types\}
 
@@ -120,7 +120,7 @@ static [ENTITY_STATIC_TYPES]: RxDBMigrationStaticTypes;
 
 Defined in: [rx/src/system/migration.ts:376](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L376)
 
-***
+---
 
 ### count \{#count\}
 
@@ -134,15 +134,15 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                             | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
-***
+---
 
 ### find \{#find\}
 
@@ -156,15 +156,15 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                             | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBMigration`[]&gt;
 
-***
+---
 
 ### findAll \{#findall\}
 
@@ -178,15 +178,15 @@ findAll 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                   | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBMigration`[]&gt;
 
-***
+---
 
 ### findByCursor \{#findbycursor\}
 
@@ -200,15 +200,15 @@ findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                             | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBMigration`[]&gt;
 
-***
+---
 
 ### findOne \{#findone\}
 
@@ -222,15 +222,15 @@ findOne 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                   | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBMigration` \| `null`&gt;
 
-***
+---
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -244,15 +244,15 @@ findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;*typeof* `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                               | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBMigration`, [`RxDBMigrationRuleGroup`](/api/rx/type-aliases/RxDBMigrationRuleGroup.md), [`RxDBMigrationOrderByField`](/api/rx/type-aliases/RxDBMigrationOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBMigration`&gt;
 
-***
+---
 
 ### get \{#get\}
 
@@ -266,9 +266,9 @@ get 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | `number` | 查询选项 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `number` | 查询选项    |
 
 #### Returns
 

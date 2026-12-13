@@ -19,7 +19,7 @@ readonly options: PGliteClientOptions;
 
 Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L50)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 

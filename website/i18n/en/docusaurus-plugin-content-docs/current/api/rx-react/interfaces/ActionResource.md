@@ -1,5 +1,5 @@
 ---
-sidebar_label: "ActionResource⟨Options, RT⟩"
+sidebar_label: 'ActionResource⟨Options, RT⟩'
 ---
 
 # ActionResource`<Options, RT>`
@@ -10,10 +10,10 @@ Defined in: [rx-react/src/use-action.ts:11](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                                | Description                             |
+| --------------------------------------------- | --------------------------------------- |
 | <a id="type-parameter-options"></a> `Options` | `execute` 的入参类型；无入参时为 `void` |
-| <a id="type-parameter-rt"></a> `RT` | 异步函数的返回值类型 |
+| <a id="type-parameter-rt"></a> `RT`           | 异步函数的返回值类型                    |
 
 ## Properties
 
@@ -29,8 +29,8 @@ Defined in: [rx-react/src/use-action.ts:23](https://github.com/aiao-io/rx/blob/3
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | `options` | `Options` |
 
 #### Returns
@@ -44,7 +44,7 @@ Defined in: [rx-react/src/use-action.ts:23](https://github.com/aiao-io/rx/blob/3
 （含父组件的）或提交途中同步派发的事件里调用也是如此；挂起或被丢弃、没有提交的并发渲染
 不会改写它。
 
-***
+---
 
 ### isPending \{#ispending\}
 

@@ -10,9 +10,9 @@ Defined in: [utils/src/string/capitalize.ts:6](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `str` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `str`     | `string` |
 
 ## Returns
 

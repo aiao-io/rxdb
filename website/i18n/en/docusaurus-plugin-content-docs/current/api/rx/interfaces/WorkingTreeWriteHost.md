@@ -28,15 +28,15 @@ Defined in: [rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-i
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
+| Type Parameter                                                                                         |
+| ------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fun` | `T` |
+| Parameter         | Type      |
+| ----------------- | --------- |
+| `fun`             | `T`       |
 | `transactionLog?` | `boolean` |
 
 #### Returns

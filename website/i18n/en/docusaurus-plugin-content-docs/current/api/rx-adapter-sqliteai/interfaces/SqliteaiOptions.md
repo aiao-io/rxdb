@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:30](https://github.co
 
 `SqliteaiOptionsBase.batchTimeout`
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -45,14 +45,14 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 #### Default
 
 ```ts
-51200
+51200;
 ```
 
 #### Inherited from
 
 `SqliteaiOptionsBase.cacheSizeKb`
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -66,9 +66,9 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
@@ -84,7 +84,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.co
 
 `SqliteaiOptionsBase.locateFile`
 
-***
+---
 
 ### opfs? \{#opfs\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:13](https://github.co
 
 `SqliteaiOptionsBase.opfs`
 
-***
+---
 
 ### opfsFallback? \{#opfsfallback\}
 
@@ -118,7 +118,7 @@ Oo1ClientBase
 
 `SqliteaiOptionsBase.opfsFallback`
 
-***
+---
 
 ### opfsProxyPath? \{#opfsproxypath\}
 
@@ -132,7 +132,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:15](https://github.co
 
 `SqliteaiOptionsBase.opfsProxyPath`
 
-***
+---
 
 ### print? \{#print\}
 
@@ -144,9 +144,9 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
@@ -156,7 +156,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.co
 
 `SqliteaiOptionsBase.print`
 
-***
+---
 
 ### printErr? \{#printerr\}
 
@@ -168,9 +168,9 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
@@ -180,7 +180,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.co
 
 `SqliteaiOptionsBase.printErr`
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -190,7 +190,7 @@ repositories?: Record<string, SqliteaiRepositoryConstructor<RepositoryBase<AnyEn
 
 Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L50)
 
-***
+---
 
 ### sharedWorker? \{#sharedworker\}
 
@@ -204,7 +204,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:35](https://github.co
 
 `SqliteaiOptionsBase.sharedWorker`
 
-***
+---
 
 ### sharedWorkerInstance? \{#sharedworkerinstance\}
 
@@ -218,7 +218,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:36](https://github.co
 
 `SqliteaiOptionsBase.sharedWorkerInstance`
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 
@@ -232,7 +232,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:14](https://github.co
 
 `SqliteaiOptionsBase.wasmPath`
 
-***
+---
 
 ### worker? \{#worker\}
 
@@ -246,7 +246,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:33](https://github.co
 
 `SqliteaiOptionsBase.worker`
 
-***
+---
 
 ### workerInstance? \{#workerinstance\}
 

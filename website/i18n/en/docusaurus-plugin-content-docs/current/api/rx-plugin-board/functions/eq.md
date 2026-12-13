@@ -11,17 +11,17 @@ Defined in: [rx-plugin-board/src/query.ts:16](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-f"></a> `F` *extends* `string` |
-| <a id="type-parameter-v"></a> `V` *extends* `string` |
+| Type Parameter                                       |
+| ---------------------------------------------------- |
+| <a id="type-parameter-f"></a> `F` _extends_ `string` |
+| <a id="type-parameter-v"></a> `V` _extends_ `string` |
 
 ## Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `field` | `F` |
-| `value` | `V` |
+| --------- | ---- |
+| `field`   | `F`  |
+| `value`   | `V`  |
 
 ## Returns
 
@@ -36,7 +36,7 @@ field: F;
 ### operator
 
 ```ts
-operator: "=";
+operator: '=';
 ```
 
 ### value

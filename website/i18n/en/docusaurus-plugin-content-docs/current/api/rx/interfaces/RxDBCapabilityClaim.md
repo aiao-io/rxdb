@@ -16,7 +16,7 @@ Defined in: [rx/src/system/capability-watermark.ts:33](https://github.com/aiao-i
 
 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
-***
+---
 
 ### packageSpecifier \{#packagespecifier\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/system/capability-watermark.ts:39](https://github.com/aiao-i
 
 包说明符，如 `@aiao/rx-plugin-working-tree`；未认领时原样报给用户
 
-***
+---
 
 ### version \{#version\}
 

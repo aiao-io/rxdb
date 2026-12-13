@@ -10,9 +10,9 @@ Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | [`RxDBSource`](/api/rx-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
+| Parameter | Type                                                       | Description                               |
+| --------- | ---------------------------------------------------------- | ----------------------------------------- |
+| `source`  | [`RxDBSource`](/api/rx-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
 
 ## Returns
 
@@ -36,8 +36,8 @@ Angular 环境 providers
 
 ```typescript
 // 同步工厂（最常见）
-provideRxDB(setup_rx)
+provideRxDB(setup_rx);
 
 // 动态 import：桌面分支不进 web bundle
-provideRxDB(async () => (await import('./setup_rx_desktop')).default())
+provideRxDB(async () => (await import('./setup_rx_desktop')).default());
 ```

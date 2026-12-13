@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:52](https://github.com/aiao-io
 
 页起始下标；必须落在已物化的页边界上。
 
-***
+---
 
 ### snapshotId \{#snapshotid\}
 

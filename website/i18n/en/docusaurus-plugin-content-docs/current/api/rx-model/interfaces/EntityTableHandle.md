@@ -28,8 +28,8 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao
 
 ```ts
 changeCellValue(
-   col, 
-   row, 
+   col,
+   row,
    value
 ): void;
 ```
@@ -40,17 +40,17 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `col` | `number` |
-| `row` | `number` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `col`     | `number`  |
+| `row`     | `number`  |
+| `value`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### redrawTheme() \{#redrawtheme\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### restoreRecords() \{#restorerecords\}
 

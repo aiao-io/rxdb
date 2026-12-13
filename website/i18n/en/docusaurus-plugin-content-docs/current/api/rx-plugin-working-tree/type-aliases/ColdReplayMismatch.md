@@ -1,28 +1,28 @@
 # ColdReplayMismatch
 
 ```ts
-type ColdReplayMismatch = 
+type ColdReplayMismatch =
   | {
-  actual: unknown;
-  entity: string;
-  entityId: string;
-  field: string;
-  kind: "field_mismatch";
-  namespace: string;
-  replayed: unknown;
-}
+      actual: unknown;
+      entity: string;
+      entityId: string;
+      field: string;
+      kind: 'field_mismatch';
+      namespace: string;
+      replayed: unknown;
+    }
   | {
-  entity: string;
-  entityId: string;
-  kind: "replay_only_row";
-  namespace: string;
-}
+      entity: string;
+      entityId: string;
+      kind: 'replay_only_row';
+      namespace: string;
+    }
   | {
-  entity: string;
-  entityId: string;
-  kind: "business_only_row";
-  namespace: string;
-};
+      entity: string;
+      entityId: string;
+      kind: 'business_only_row';
+      namespace: string;
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L57)
@@ -39,7 +39,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:57](https://
   entity: string;
   entityId: string;
   field: string;
-  kind: "field_mismatch";
+  kind: 'field_mismatch';
   namespace: string;
   replayed: unknown;
 }
@@ -101,7 +101,7 @@ readonly replayed: unknown;
 
 重放得到的值；该列不存在时为 `undefined`
 
-***
+---
 
 ### Type Literal
 
@@ -109,7 +109,7 @@ readonly replayed: unknown;
 {
   entity: string;
   entityId: string;
-  kind: "replay_only_row";
+  kind: 'replay_only_row';
   namespace: string;
 }
 ```
@@ -146,7 +146,7 @@ readonly namespace: string;
 
 实体所属命名空间
 
-***
+---
 
 ### Type Literal
 
@@ -154,7 +154,7 @@ readonly namespace: string;
 {
   entity: string;
   entityId: string;
-  kind: "business_only_row";
+  kind: 'business_only_row';
   namespace: string;
 }
 ```

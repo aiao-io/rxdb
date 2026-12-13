@@ -1,12 +1,7 @@
 # validateEncryptedQuery()
 
 ```ts
-function validateEncryptedQuery(
-   metadata, 
-   args, 
-   resolveEntity?, 
-   normalizeField?
-): void;
+function validateEncryptedQuery(metadata, args, resolveEntity?, normalizeField?): void;
 ```
 
 Defined in: [rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/validate-encrypted-query.ts#L17)
@@ -18,16 +13,16 @@ Defined in: [rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://gi
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `args` | \{ `groupBy?`: readonly `string`[]; `orderBy?`: readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]; `projection?`: readonly `string`[]; `where?`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md); \} |
-| `args.groupBy?` | readonly `string`[] |
-| `args.orderBy?` | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
-| `args.projection?` | readonly `string`[] |
-| `args.where?` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) |
-| `resolveEntity?` | [`EncryptedEntityResolver`](/api/rx-adapter-encrypted/type-aliases/EncryptedEntityResolver.md) |
-| `normalizeField?` | `EncryptedFieldPathNormalizer` |
+| Parameter          | Type                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`         | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                                                                                                                |
+| `args`             | \{ `groupBy?`: readonly `string`[]; `orderBy?`: readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]; `projection?`: readonly `string`[]; `where?`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md); \} |
+| `args.groupBy?`    | readonly `string`[]                                                                                                                                                                                                       |
+| `args.orderBy?`    | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                                                                                                                                                     |
+| `args.projection?` | readonly `string`[]                                                                                                                                                                                                       |
+| `args.where?`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                                                                                                                                                          |
+| `resolveEntity?`   | [`EncryptedEntityResolver`](/api/rx-adapter-encrypted/type-aliases/EncryptedEntityResolver.md)                                                                                                                            |
+| `normalizeField?`  | `EncryptedFieldPathNormalizer`                                                                                                                                                                                            |
 
 ## Returns
 

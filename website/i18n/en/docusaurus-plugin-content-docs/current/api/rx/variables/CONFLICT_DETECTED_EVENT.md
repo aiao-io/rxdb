@@ -1,7 +1,7 @@
 # CONFLICT_DETECTED_EVENT
 
 ```ts
-const CONFLICT_DETECTED_EVENT: "CONFLICT_DETECTED";
+const CONFLICT_DETECTED_EVENT: 'CONFLICT_DETECTED';
 ```
 
 Defined in: [rx/src/rx-events.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L133)

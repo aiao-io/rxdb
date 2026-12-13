@@ -14,17 +14,17 @@ $rxdb: 1;
 
 Defined in: [rx-devtools/src/serializer.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L10)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "bigint";
+type: 'bigint';
 ```
 
 Defined in: [rx-devtools/src/serializer.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L11)
 
-***
+---
 
 ### value \{#value\}
 

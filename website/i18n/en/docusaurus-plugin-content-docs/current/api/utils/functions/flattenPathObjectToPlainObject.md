@@ -13,9 +13,9 @@ Defined in: [utils/src/object/flattenPathObjectToPlainObject.ts:99](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `Record`&lt;`string`, `unknown`&gt; | 键为点号或方括号路径的对象 |
+| Parameter | Type                                | Description                |
+| --------- | ----------------------------------- | -------------------------- |
+| `value`   | `Record`&lt;`string`, `unknown`&gt; | 键为点号或方括号路径的对象 |
 
 ## Returns
 

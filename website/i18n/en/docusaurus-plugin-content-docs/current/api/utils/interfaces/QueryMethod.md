@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryMethod()⟨TResult⟩"
+sidebar_label: 'QueryMethod()⟨TResult⟩'
 ---
 
 # QueryMethod()`<TResult>`
@@ -11,8 +11,8 @@ Repository 查询方法类型
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                                |
+| --------------------------------------------- |
 | <a id="type-parameter-tresult"></a> `TResult` |
 
 ```ts
@@ -26,8 +26,8 @@ Repository 查询方法类型
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | `options` | `unknown` |
 
 ## Returns

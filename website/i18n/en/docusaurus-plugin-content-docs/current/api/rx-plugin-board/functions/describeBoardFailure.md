@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/write-notifier.ts:35](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 ## Returns
 

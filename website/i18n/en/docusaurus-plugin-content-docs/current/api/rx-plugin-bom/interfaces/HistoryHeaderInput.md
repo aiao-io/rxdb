@@ -14,7 +14,7 @@ alternativeNo?: number;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L131)
 
-***
+---
 
 ### assemblyScrap? \{#assemblyscrap\}
 
@@ -24,7 +24,7 @@ assemblyScrap?: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L134)
 
-***
+---
 
 ### assemblyScrapConvention? \{#assemblyscrapconvention\}
 
@@ -34,7 +34,7 @@ assemblyScrapConvention?: "additive" | "yield";
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L135)
 
-***
+---
 
 ### baseQty? \{#baseqty\}
 
@@ -44,7 +44,7 @@ baseQty?: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L133)
 
-***
+---
 
 ### baseUom? \{#baseuom\}
 
@@ -54,7 +54,7 @@ baseUom?: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L132)
 
-***
+---
 
 ### bomType \{#bomtype\}
 
@@ -64,7 +64,7 @@ bomType: BomType;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L129)
 
-***
+---
 
 ### costLotQty? \{#costlotqty\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:137](https://github.com
 
 标准成本批量（US-514）：以头 base_uom 计；卷算必填。
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -86,7 +86,7 @@ createdAt?: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L144)
 
-***
+---
 
 ### ext? \{#ext\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:141](https://github.com
 
 扩展属性（US-519）：JSON 文本，与仓储同按 attr_def 校验（字典声明了头的必填属性时必须给出）。
 
-***
+---
 
 ### id? \{#id\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:143](https://github.com
 
 确定性装载的显式 id（US-525 种子）。
 
-***
+---
 
 ### jointCostShare? \{#jointcostshare\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:139](https://github.com
 
 第一主产物的固定成本份额，旧单产留空。
 
-***
+---
 
 ### lines \{#lines\}
 
@@ -168,7 +168,7 @@ occurrences: HistoryOccurrenceInput[];
 updatedAt?: Date;
 ```
 
-***
+---
 
 ### orgId \{#orgid\}
 
@@ -178,7 +178,7 @@ orgId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L130)
 
-***
+---
 
 ### revisionIndex \{#revisionindex\}
 
@@ -188,7 +188,7 @@ revisionIndex: number;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L128)
 
-***
+---
 
 ### routing? \{#routing\}
 
@@ -230,7 +230,7 @@ workCenterCode: string;
 workCenterId?: string;
 ```
 
-***
+---
 
 ### substituteGroups? \{#substitutegroups\}
 
@@ -275,10 +275,10 @@ members: object[];
 #### strategy
 
 ```ts
-strategy: "priority" | "proportional" | "manual";
+strategy: 'priority' | 'proportional' | 'manual';
 ```
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 

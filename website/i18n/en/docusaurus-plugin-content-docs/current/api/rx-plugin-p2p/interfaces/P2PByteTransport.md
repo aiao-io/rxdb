@@ -20,7 +20,7 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:11](https://github.com/aiao-io/r
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### receive \{#receive\}
 
@@ -34,15 +34,15 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:9](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type          |
+| --------- | ------------- |
 | `signal?` | `AbortSignal` |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
-***
+---
 
 ### send \{#send\}
 
@@ -56,9 +56,9 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:7](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `frame` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `frame`   | `Uint8Array` |
 
 #### Returns
 

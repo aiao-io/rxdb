@@ -1,19 +1,19 @@
 # RxDBBackupArchiveItem
 
 ```ts
-type RxDBBackupArchiveItem = 
+type RxDBBackupArchiveItem =
   | {
-  header: RxDBBackupEntryHeader;
-  type: "entry";
-}
+      header: RxDBBackupEntryHeader;
+      type: 'entry';
+    }
   | {
-  bytes: Uint8Array;
-  type: "data";
-}
+      bytes: Uint8Array;
+      type: 'data';
+    }
   | {
-  trailer: RxDBBackupTrailer;
-  type: "end";
-};
+      trailer: RxDBBackupTrailer;
+      type: 'end';
+    };
 ```
 
 Defined in: [rx/src/backup/backup-archive.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L47)

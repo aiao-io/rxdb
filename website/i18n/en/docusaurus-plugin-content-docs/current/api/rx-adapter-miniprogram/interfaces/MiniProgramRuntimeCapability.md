@@ -14,7 +14,7 @@ readonly available: boolean;
 
 Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L14)
 
-***
+---
 
 ### name \{#name\}
 
@@ -24,7 +24,7 @@ readonly name: string;
 
 Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L13)
 
-***
+---
 
 ### source? \{#source\}
 

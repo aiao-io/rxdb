@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:21](
 
 字段选择器组件。
 
-***
+---
 
 ### operatorSelector \{#operatorselector\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:23](
 
 操作符选择器组件。
 
-***
+---
 
 ### valueInput \{#valueinput\}
 

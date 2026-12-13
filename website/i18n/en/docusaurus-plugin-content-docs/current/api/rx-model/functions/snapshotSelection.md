@@ -12,9 +12,9 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:186](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
+| Parameter  | Type                                           | Description                            |
+| ---------- | ---------------------------------------------- | -------------------------------------- |
+| `table`    | `ListTableAll`                                 | 目标表格实例                           |
 | `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型 |
 
 ## Returns

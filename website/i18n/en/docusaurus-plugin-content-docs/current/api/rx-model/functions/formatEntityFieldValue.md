@@ -1,11 +1,7 @@
 # formatEntityFieldValue()
 
 ```ts
-function formatEntityFieldValue(
-   type, 
-   value, 
-   format?
-): string;
+function formatEntityFieldValue(type, value, format?): string;
 ```
 
 Defined in: [rx-model/src/entity-value.utils.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-value.utils.ts#L247)
@@ -14,10 +10,10 @@ Defined in: [rx-model/src/entity-value.utils.ts:247](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 字段类型 |
-| `value` | `unknown` | 字段值 |
+| Parameter | Type                                                 | Description          |
+| --------- | ---------------------------------------------------- | -------------------- |
+| `type`    | `string`                                             | 字段类型             |
+| `value`   | `unknown`                                            | 字段值               |
 | `format?` | [`FieldFormat`](/api/rx/type-aliases/FieldFormat.md) | 字段语义标注（可选） |
 
 ## Returns

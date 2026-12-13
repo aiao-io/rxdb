@@ -14,7 +14,7 @@ commands: BomViewCommands;
 
 Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L28)
 
-***
+---
 
 ### state \{#state\}
 

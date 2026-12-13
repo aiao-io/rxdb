@@ -8,9 +8,9 @@ Defined in: [utils/src/string/startCase.ts:10](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `value`   | `string` |
 
 ## Returns
 

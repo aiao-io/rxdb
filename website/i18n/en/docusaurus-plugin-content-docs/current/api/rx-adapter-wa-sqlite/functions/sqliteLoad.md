@@ -10,8 +10,8 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:356](https://github.c
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
 | `options` | [`LoadModuleOptions`](/api/rx-adapter-wa-sqlite/type-aliases/LoadModuleOptions.md) |
 
 ## Returns

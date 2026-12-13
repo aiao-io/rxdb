@@ -1,11 +1,9 @@
 # makeEditorForReadonly()
 
 ```ts
-function makeEditorForReadonly(editorName): 
-  | string
-  | IEditor<any, any>
-  | ((args) => string | IEditor<any, any>)
-  | undefined;
+function makeEditorForReadonly(
+  editorName
+): string | IEditor<any, any> | ((args) => string | IEditor<any, any>) | undefined;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:95
@@ -16,15 +14,15 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:95
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description              |
+| ------------ | -------- | ------------------------ |
 | `editorName` | `string` | 非只读行使用的编辑器名称 |
 
 ## Returns
 
-  \| `string`
-  \| `IEditor`&lt;`any`, `any`&gt;
-  \| ((`args`) => `string` \| `IEditor`&lt;`any`, `any`&gt;)
-  \| `undefined`
+\| `string`
+\| `IEditor`&lt;`any`, `any`&gt;
+\| ((`args`) => `string` \| `IEditor`&lt;`any`, `any`&gt;)
+\| `undefined`
 
 可挂载到 ColumnDefine.editor 的编辑器回调

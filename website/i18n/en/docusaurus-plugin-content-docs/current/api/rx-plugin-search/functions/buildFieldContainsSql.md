@@ -17,23 +17,24 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:148](https://github.com/
 fallback 排序权重整体劣后于 FTS 结果（rank 基数 1000000 + prefix_penalty 2）。
 
 参数顺序（named-positional `?N`）：
- - `?1` = `field`（命中列名字面量）
- - `?2 .. ?(tokenCount + 1)` = tokens（每个被 rank/where 共享引用）
- - `?(tokenCount + 2)` = snippetLength
- - `?(tokenCount + 3)` = limit
- - `?(tokenCount + 4)` = offset
+
+- `?1` = `field`（命中列名字面量）
+- `?2 .. ?(tokenCount + 1)` = tokens（每个被 rank/where 共享引用）
+- `?(tokenCount + 2)` = snippetLength
+- `?(tokenCount + 3)` = limit
+- `?(tokenCount + 4)` = offset
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | \{ `field`: `string`; `fieldIsArray?`: `boolean`; `primaryKey`: `string`; `sqlTable?`: `string`; `table`: `string`; `tokenCount`: `number`; \} |
-| `opts.field` | `string` |
-| `opts.fieldIsArray?` | `boolean` |
-| `opts.primaryKey` | `string` |
-| `opts.sqlTable?` | `string` |
-| `opts.table` | `string` |
-| `opts.tokenCount` | `number` |
+| Parameter            | Type                                                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `opts`               | \{ `field`: `string`; `fieldIsArray?`: `boolean`; `primaryKey`: `string`; `sqlTable?`: `string`; `table`: `string`; `tokenCount`: `number`; \} |
+| `opts.field`         | `string`                                                                                                                                       |
+| `opts.fieldIsArray?` | `boolean`                                                                                                                                      |
+| `opts.primaryKey`    | `string`                                                                                                                                       |
+| `opts.sqlTable?`     | `string`                                                                                                                                       |
+| `opts.table`         | `string`                                                                                                                                       |
+| `opts.tokenCount`    | `number`                                                                                                                                       |
 
 ## Returns
 

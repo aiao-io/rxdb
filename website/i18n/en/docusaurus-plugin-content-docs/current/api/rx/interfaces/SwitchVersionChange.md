@@ -1,5 +1,5 @@
 ---
-sidebar_label: "SwitchVersionChange⟨T⟩"
+sidebar_label: 'SwitchVersionChange⟨T⟩'
 ---
 
 # SwitchVersionChange`<T>`
@@ -8,26 +8,26 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:346](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
 ### inversePatch \{#inversepatch\}
 
 ```ts
-inversePatch: Partial<InstanceType<T>> | null;
+inversePatch: (Partial<InstanceType<T>>) | null;
 ```
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L348)
 
-***
+---
 
 ### patch \{#patch\}
 
 ```ts
-patch: Partial<InstanceType<T>> | null;
+patch: (Partial<InstanceType<T>>) | null;
 ```
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:347](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L347)

@@ -1,11 +1,7 @@
 # generate_entity_deletes_sql()
 
 ```ts
-function generate_entity_deletes_sql<T>(
-   metadata, 
-   tableSet, 
-   entities
-): string;
+function generate_entity_deletes_sql<T>(metadata, tableSet, entities): string;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/entity/deletes\_sql.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/deletes_sql.ts#L8)
@@ -14,17 +10,17 @@ Defined in: [rx-adapter-sqlite-core/src/entity/deletes\_sql.ts:8](https://github
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) |
-| `entities` | `InstanceType`&lt;`T`&gt;[] |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  |
+| `entities` | `InstanceType`&lt;`T`&gt;[]                                |
 
 ## Returns
 

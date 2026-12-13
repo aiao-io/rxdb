@@ -15,7 +15,7 @@ RxDB 实体变化指令
 <div [rxdbChangeDetector]="todo">{{ todo.title }}</div>
 
 <!-- 输入停止 200ms 后才重渲染 -->
-<div [rxdbChangeDetector]="todo" [debounceTime]="200">{{ todo.title }}</div>
+<div [debounceTime]="200" [rxdbChangeDetector]="todo">{{ todo.title }}</div>
 ```
 
 ## Remarks
@@ -60,7 +60,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.c
 
 仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
-***
+---
 
 ### debounceTime \{#debouncetime\}
 
@@ -79,7 +79,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.c
 
 仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
-***
+---
 
 ### rxdbChangeDetector \{#rxdbchangedetector\}
 

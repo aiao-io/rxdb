@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:217](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
-| `branchId` | `string` | 要校验的分支 |
+| `branchId` | `string`                                                           | 要校验的分支           |
 
 ## Returns
 

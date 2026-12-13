@@ -28,8 +28,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:177](ht
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description      |
+| ------------ | -------- | ---------------- |
 | `entityName` | `string` | 被操作实体的名字 |
 
 #### Returns

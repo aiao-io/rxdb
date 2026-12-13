@@ -11,9 +11,9 @@ JavaScript原始类型包括null、undefined、字符串、数字、布尔值、
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 

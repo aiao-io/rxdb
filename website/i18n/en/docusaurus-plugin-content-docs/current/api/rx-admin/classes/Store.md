@@ -1,5 +1,5 @@
 ---
-sidebar_label: "Store⟨T⟩"
+sidebar_label: 'Store⟨T⟩'
 ---
 
 # Store`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-admin/src/store.ts:24](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Implements
@@ -33,8 +33,8 @@ Defined in: [rx-admin/src/store.ts:38](https://github.com/aiao-io/rx/blob/3fcb13
 #### Parameters
 
 | Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `initial` | `T` | 初始值。 |
+| --------- | ---- | ----------- |
+| `initial` | `T`  | 初始值。    |
 
 #### Returns
 
@@ -95,14 +95,14 @@ Defined in: [rx-admin/src/store.ts:47](https://github.com/aiao-io/rx/blob/3fcb13
 #### Parameters
 
 | Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `next` | `T` | 新值。 |
+| --------- | ---- | ----------- |
+| `next`    | `T`  | 新值。      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -116,9 +116,9 @@ Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
@@ -130,7 +130,7 @@ Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/3fcb13
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
-***
+---
 
 ### update() \{#update\}
 
@@ -144,9 +144,9 @@ Defined in: [rx-admin/src/store.ts:56](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `project` | (`current`) => `T` | 纯函数。 |
+| Parameter | Type               | Description |
+| --------- | ------------------ | ----------- |
+| `project` | (`current`) => `T` | 纯函数。    |
 
 #### Returns
 

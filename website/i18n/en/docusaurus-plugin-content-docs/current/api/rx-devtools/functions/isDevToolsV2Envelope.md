@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:379](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待检查值，通常来自 `postMessage` / Port / IPC。 |
+| Parameter | Type      | Description                                     |
+| --------- | --------- | ----------------------------------------------- |
+| `value`   | `unknown` | 待检查值，通常来自 `postMessage` / Port / IPC。 |
 
 ## Returns
 

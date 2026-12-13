@@ -16,7 +16,7 @@ readonly isLocked: boolean;
 
 Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L161)
 
-***
+---
 
 ### lockChange$ \{#lockchange\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:160](https://github.com/
 
 `void`
 
-***
+---
 
 ### unlock() \{#unlock\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:159](https://github.com/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

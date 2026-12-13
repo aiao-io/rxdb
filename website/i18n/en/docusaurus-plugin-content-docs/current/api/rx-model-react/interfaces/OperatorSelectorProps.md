@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selecto
 
 字段元数据（优先于 fieldType 推导操作符）。
 
-***
+---
 
 ### fieldType? \{#fieldtype\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selecto
 
 字段类型（无元数据时按类型推导操作符），缺省 `'string'`。
 
-***
+---
 
 ### onOperatorChange? \{#onoperatorchange\}
 
@@ -42,15 +42,15 @@ Defined in: [rx-model-react/src/query-builder/operator-selector/operator-selecto
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `operator` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### selectedOperator? \{#selectedoperator\}
 

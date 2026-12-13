@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:119](ht
 
 重放顺序上**第一个**不兼容的 commit id
 
-***
+---
 
 ### direction \{#direction\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:122](ht
 
 这一步的重放方向，见 [RestoreReplayDirection](/api/rx-plugin-working-tree/type-aliases/RestoreReplayDirection.md)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:128](ht
 
 该 ChangeSet 的目标实体名
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:131](ht
 
 版本 manifest，见 [RestoreVersionManifest](/api/rx-plugin-working-tree/interfaces/RestoreVersionManifest.md)
 
-***
+---
 
 ### namespace \{#namespace\}
 

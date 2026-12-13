@@ -1,11 +1,7 @@
 # validateForm()
 
 ```ts
-function validateForm(
-   fields, 
-   data, 
-   i18n?
-): FormValidationResult;
+function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
 Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:18
@@ -14,11 +10,11 @@ Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:18
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fields` | [`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
-| `data` | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) | 表单数据 |
-| `i18n?` | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md) | - |
+| Parameter | Type                                                                     | Description  |
+| --------- | ------------------------------------------------------------------------ | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model-react/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| `data`    | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md)     | 表单数据     |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md)               | -            |
 
 ## Returns
 

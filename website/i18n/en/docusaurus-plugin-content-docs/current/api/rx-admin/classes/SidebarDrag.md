@@ -16,8 +16,8 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:18](https://github.com/aiao-io/
 
 ```ts
 new SidebarDrag(
-   preferences, 
-   handle, 
+   preferences,
+   handle,
    startX
 ): SidebarDrag;
 ```
@@ -28,11 +28,11 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:38](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `preferences` | [`PreferencesStore`](/api/rx-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。 |
-| `handle` | `Element` | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
-| `startX` | `number` | 按下时的指针横坐标。 |
+| Parameter     | Type                                                            | Description                                                     |
+| ------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| `preferences` | [`PreferencesStore`](/api/rx-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。                                      |
+| `handle`      | `Element`                                                       | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
+| `startX`      | `number`                                                        | 按下时的指针横坐标。                                            |
 
 #### Returns
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:71](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### end() \{#end\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:62](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### move() \{#move\}
 
@@ -106,8 +106,8 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:53](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type     | Description      |
+| --------- | -------- | ---------------- |
 | `clientX` | `number` | 指针当前横坐标。 |
 
 #### Returns

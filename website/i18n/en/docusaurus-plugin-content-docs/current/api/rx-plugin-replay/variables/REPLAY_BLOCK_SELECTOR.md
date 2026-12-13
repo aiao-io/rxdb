@@ -1,7 +1,7 @@
 # REPLAY_BLOCK_SELECTOR
 
 ```ts
-const REPLAY_BLOCK_SELECTOR: "[data-rx-replay-block]" = '[data-rx-replay-block]';
+const REPLAY_BLOCK_SELECTOR: '[data-rx-replay-block]' = '[data-rx-replay-block]';
 ```
 
 Defined in: [rx-plugin-replay/src/options.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L9)

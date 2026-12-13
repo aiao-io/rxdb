@@ -13,9 +13,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:100](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 数据库逻辑名，不得包含 `/` 或 `\` @returns 以 `/` 开头、以 `.sqlite3` 结尾的路径 |
+| Parameter | Type     | Description                                                                      |
+| --------- | -------- | -------------------------------------------------------------------------------- |
+| `dbName`  | `string` | 数据库逻辑名，不得包含 `/` 或 `\` @returns 以 `/` 开头、以 `.sqlite3` 结尾的路径 |
 
 ## Returns
 

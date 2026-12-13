@@ -5,6 +5,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:55](https://
 SQLite WASM 后端实现的抽象接口。
 
 实现：
+
 - WaSqliteBackend（packages/rx-adapter-wa-sqlite）
 - SqliteaiBackend（packages/rx-adapter-sqliteai）
 
@@ -24,7 +25,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https://
 
 `number`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -41,7 +42,7 @@ close() 之后调用其他方法必须抛错。
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### createFunction() \{#createfunction\}
 
@@ -55,16 +56,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | SQL 中可用的函数名（例如 'regexp'） |
-| `fn` | (...`args`) => [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md) | 实现函数 |
+| Parameter | Type                                                                                                      | Description                         |
+| --------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `name`    | `string`                                                                                                  | SQL 中可用的函数名（例如 'regexp'） |
+| `fn`      | (...`args`) => [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md) | 实现函数                            |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### exec() \{#exec\}
 
@@ -78,10 +79,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 要执行的 SQL 语句 |
-| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 可选的参数绑定 |
+| Parameter   | Type                                                                                         | Description       |
+| ----------- | -------------------------------------------------------------------------------------------- | ----------------- |
+| `sql`       | `string`                                                                                     | 要执行的 SQL 语句 |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 可选的参数绑定    |
 
 #### Returns
 
@@ -89,7 +90,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://
 
 包含受影响行数的执行结果
 
-***
+---
 
 ### open() \{#open\}
 
@@ -103,16 +104,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `filename` | `string` | 数据库文件名（例如 ':memory:'、'/mydb.sqlite3'） |
-| `options?` | [`SqliteBackendOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBackendOptions.md) | 与后端相关的初始化选项 |
+| Parameter  | Type                                                                                     | Description                                      |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `filename` | `string`                                                                                 | 数据库文件名（例如 ':memory:'、'/mydb.sqlite3'） |
+| `options?` | [`SqliteBackendOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBackendOptions.md) | 与后端相关的初始化选项                           |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### setUpdateHook() \{#setupdatehook\}
 
@@ -127,15 +128,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                             | Description            |
+| ---------- | ------------------------------------------------------------------------------------------------ | ---------------------- |
 | `callback` | [`UpdateHookCallback`](/api/rx-adapter-sqlite-core/type-aliases/UpdateHookCallback.md) \| `null` | 钩子函数，传 null 注销 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### version() \{#version\}
 

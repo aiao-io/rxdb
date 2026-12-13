@@ -1,7 +1,7 @@
 # assertMiniProgramPlatformId()
 
 ```ts
-function assertMiniProgramPlatformId(value): asserts value is "wechat" | "douyin" | "alipay";
+function assertMiniProgramPlatformId(value): asserts value is 'wechat' | 'douyin' | 'alipay';
 ```
 
 Defined in: [rx-adapter-miniprogram/src/host.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L77)
@@ -13,9 +13,9 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:77](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待判定的平台 id |
+| Parameter | Type      | Description     |
+| --------- | --------- | --------------- |
+| `value`   | `unknown` | 待判定的平台 id |
 
 ## Returns
 

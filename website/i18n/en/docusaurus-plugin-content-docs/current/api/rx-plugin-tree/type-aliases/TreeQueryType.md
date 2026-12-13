@@ -1,7 +1,7 @@
 # TreeQueryType
 
 ```ts
-type TreeQueryType = typeof TREE_QUERY_TYPE_LIST[number];
+type TreeQueryType = (typeof TREE_QUERY_TYPE_LIST)[number];
 ```
 
 Defined in: [rx-plugin-tree/src/constants.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/constants.ts#L24)

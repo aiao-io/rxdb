@@ -12,10 +12,10 @@ Defined in: [utils/src/number/numberStrip.ts:21](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | `number` | `undefined` | 需要处理的数字 |
-| `precision?` | `number` | `12` | 有效数字位数，默认为12位（范围1-21） |
+| Parameter    | Type     | Default value | Description                          |
+| ------------ | -------- | ------------- | ------------------------------------ |
+| `value`      | `number` | `undefined`   | 需要处理的数字                       |
+| `precision?` | `number` | `12`          | 有效数字位数，默认为12位（范围1-21） |
 
 ## Returns
 
@@ -26,15 +26,15 @@ Defined in: [utils/src/number/numberStrip.ts:21](https://github.com/aiao-io/rx/b
 ## Examples
 
 ```ts
-numberStrip(0.1 + 0.2);       // 返回 0.3（解决浮点数精度问题）
+numberStrip(0.1 + 0.2); // 返回 0.3（解决浮点数精度问题）
 ```
 
 ```ts
-numberStrip(1.2345);          // 返回 1.2345（默认12位有效数字）
+numberStrip(1.2345); // 返回 1.2345（默认12位有效数字）
 ```
 
 ```ts
-numberStrip(12345.6789, 6);   // 返回 12345.7（6位有效数字）
+numberStrip(12345.6789, 6); // 返回 12345.7（6位有效数字）
 ```
 
 ```ts

@@ -1,11 +1,7 @@
 # captureChanges()
 
 ```ts
-function captureChanges(
-   executor, 
-   host, 
-   options
-): Promise<number>;
+function captureChanges(executor, host, options): Promise<number>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
@@ -14,16 +10,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:565](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 业务写所在的那个事务 |
-| `host` | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主 |
-| `options` | \{ `changes`: readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[]; `origin`: [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md); `shouldCapture`: (`change`) => `boolean`; `token`: [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md); `unitId`: `string`; \} | 令牌、来源与变更列表 |
-| `options.changes` | readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[] | 待捕获的变更日志 |
-| `options.origin` | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md) | 单元来源 |
-| `options.shouldCapture` | (`change`) => `boolean` | 该实体要不要进工作树；untracked 域在这里被挡掉 |
-| `options.token` | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) | 本次写持有的 active 分支令牌 |
-| `options.unitId` | `string` | 整批共享的单元 id |
+| Parameter               | Type                                                                                                                                                                                                                                                                                                                                                                         | Description                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `executor`              | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                                                                                                                                                                                                                                                                                           | 业务写所在的那个事务                           |
+| `host`                  | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md)                                                                                                                                                                                                                                                                                 | 造实例用的实体管理器宿主                       |
+| `options`               | \{ `changes`: readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[]; `origin`: [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md); `shouldCapture`: (`change`) => `boolean`; `token`: [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md); `unitId`: `string`; \} | 令牌、来源与变更列表                           |
+| `options.changes`       | readonly [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)[]                                                                                                                                                                                                                                                                            | 待捕获的变更日志                               |
+| `options.origin`        | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md)                                                                                                                                                                                                                                                                                           | 单元来源                                       |
+| `options.shouldCapture` | (`change`) => `boolean`                                                                                                                                                                                                                                                                                                                                                      | 该实体要不要进工作树；untracked 域在这里被挡掉 |
+| `options.token`         | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)                                                                                                                                                                                                                                                                                           | 本次写持有的 active 分支令牌                   |
+| `options.unitId`        | `string`                                                                                                                                                                                                                                                                                                                                                                     | 整批共享的单元 id                              |
 
 ## Returns
 

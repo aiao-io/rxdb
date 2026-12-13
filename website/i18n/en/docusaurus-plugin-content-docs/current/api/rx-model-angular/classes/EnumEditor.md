@@ -5,6 +5,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:29
 枚举下拉选择编辑器
 
 从列定义的 `menuList` 动态读取可选项，支持键盘导航。
+
 - ↑ ↓：移动选中项
 - Enter / 点击：确认选中并关闭
 - Delete / Backspace：清空值并关闭
@@ -30,8 +31,8 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:40
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter      | Type                                                         | Description                                         |
+| -------------- | ------------------------------------------------------------ | --------------------------------------------------- |
 | `presetItems?` | [`EnumItem`](/api/rx-model-angular/interfaces/EnumItem.md)[] | 预设选项；不传时在 onStart 中从列定义 menuList 读取 |
 
 #### Returns
@@ -56,7 +57,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`IconListEditor`](/api/rx-model-angular/classes/IconListEditor.md).[`container`](/api/rx-model-angular/classes/IconListEditor.md#container)
 
-***
+---
 
 ### editCol \{#editcol\}
 
@@ -70,7 +71,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`editCol`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#editcol)
 
-***
+---
 
 ### editorType \{#editortype\}
 
@@ -86,7 +87,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`editorType`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#editortype)
 
-***
+---
 
 ### editRow \{#editrow\}
 
@@ -100,7 +101,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`editRow`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#editrow)
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -114,12 +115,12 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`messages`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#messages)
 
-***
+---
 
 ### table \{#table\}
 
 ```ts
-protected table: 
+protected table:
   | {
   getCellOriginValue(col, row): unknown;
 }
@@ -152,7 +153,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`focusedIndex`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#focusedindex)
 
-***
+---
 
 ### initialFocusIndex \{#initialfocusindex\}
 
@@ -172,7 +173,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:31
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`initialFocusIndex`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#initialfocusindex)
 
-***
+---
 
 ### itemCount \{#itemcount\}
 
@@ -206,9 +207,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -218,7 +219,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`adjustPosition`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#adjustposition)
 
-***
+---
 
 ### buildRows() \{#buildrows\}
 
@@ -230,9 +231,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:46
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `panel` | `HTMLDivElement` |
+| Parameter | Type             |
+| --------- | ---------------- |
+| `panel`   | `HTMLDivElement` |
 
 #### Returns
 
@@ -242,7 +243,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:46
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`buildRows`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#buildrows)
 
-***
+---
 
 ### close() \{#close\}
 
@@ -260,7 +261,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`close`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#close)
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -280,7 +281,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:44
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`getValue`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#getvalue)
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -294,9 +295,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | `HTMLElement` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `target`  | `HTMLElement` |
 
 #### Returns
 
@@ -306,7 +307,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`isEditorElement`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#iseditorelement)
 
-***
+---
 
 ### onDeleteKey() \{#ondeletekey\}
 
@@ -324,7 +325,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:45
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`onDeleteKey`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#ondeletekey)
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -344,7 +345,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`onEnd`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#onend)
 
-***
+---
 
 ### onFocusChange() \{#onfocuschange\}
 
@@ -356,10 +357,10 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:48
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
-| `prev` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
+| `prev`    | `number` |
 
 #### Returns
 
@@ -369,7 +370,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:48
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`onFocusChange`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#onfocuschange)
 
-***
+---
 
 ### onRowClick() \{#onrowclick\}
 
@@ -381,9 +382,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:47
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
@@ -393,7 +394,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:47
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`onRowClick`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#onrowclick)
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -407,9 +408,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:42
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`string`, `any`&gt; |
+| Parameter | Type                                 |
+| --------- | ------------------------------------ |
+| `ctx`     | `EditContext`&lt;`string`, `any`&gt; |
 
 #### Returns
 
@@ -419,7 +420,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:42
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`onStart`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#onstart)
 
-***
+---
 
 ### refocusTable() \{#refocustable\}
 
@@ -437,7 +438,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`refocusTable`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#refocustable)
 
-***
+---
 
 ### rowAt() \{#rowat\}
 
@@ -449,9 +450,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
@@ -461,7 +462,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-angular/classes/GlobalOverlayEditor.md).[`rowAt`](/api/rx-model-angular/classes/GlobalOverlayEditor.md#rowat)
 
-***
+---
 
 ### setFocused() \{#setfocused\}
 
@@ -473,9 +474,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 

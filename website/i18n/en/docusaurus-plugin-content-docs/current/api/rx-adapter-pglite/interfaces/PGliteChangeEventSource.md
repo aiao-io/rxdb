@@ -23,22 +23,22 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `T` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `T`                 |
 | `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -50,15 +50,15 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `T` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `T`                 |
 | `listener` | (`event`) => `void` |
 
 #### Returns

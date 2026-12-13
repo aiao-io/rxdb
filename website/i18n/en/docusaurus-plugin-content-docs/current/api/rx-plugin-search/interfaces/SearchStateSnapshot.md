@@ -9,14 +9,14 @@ Defined in: [rx-plugin-search/src/core/search-state.ts:10](https://github.com/ai
 ### error \{#error\}
 
 ```ts
-error: 
+error:
   | SearchExecutionError
   | undefined;
 ```
 
 Defined in: [rx-plugin-search/src/core/search-state.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-state.ts#L13)
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -26,7 +26,7 @@ hasMore: boolean;
 
 Defined in: [rx-plugin-search/src/core/search-state.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-state.ts#L14)
 
-***
+---
 
 ### results \{#results\}
 
@@ -36,7 +36,7 @@ results: readonly Readonly<SearchResult>[];
 
 Defined in: [rx-plugin-search/src/core/search-state.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-state.ts#L12)
 
-***
+---
 
 ### state \{#state\}
 

@@ -10,8 +10,8 @@ Defined in: [rx-i18n/src/locale.ts:23](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type     |
+| --------- | -------- |
 | `locale?` | `string` |
 
 ## Returns

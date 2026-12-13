@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:38](https://g
 
 [branchMaterializationPageFingerprint](/api/rx/functions/branchMaterializationPageFingerprint.md) 对 `payload` 算出的值
 
-***
+---
 
 ### payload \{#payload\}
 

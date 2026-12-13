@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/utils/date.ts:7](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `date` | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
+| Parameter | Type                                        | Description                                     |
+| --------- | ------------------------------------------- | ----------------------------------------------- |
+| `date`    | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
 
 ## Returns
 

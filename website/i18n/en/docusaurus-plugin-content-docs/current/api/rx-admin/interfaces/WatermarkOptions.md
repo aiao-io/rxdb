@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/widgets/watermark.ts:6](https://github.com/aiao-io/rx/
 
 透明度。
 
-***
+---
 
 ### height \{#height\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/widgets/watermark.ts:10](https://github.com/aiao-io/rx
 
 单元高度（px）。
 
-***
+---
 
 ### rotate \{#rotate\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/widgets/watermark.ts:4](https://github.com/aiao-io/rx/
 
 旋转角度（度）。
 
-***
+---
 
 ### width \{#width\}
 

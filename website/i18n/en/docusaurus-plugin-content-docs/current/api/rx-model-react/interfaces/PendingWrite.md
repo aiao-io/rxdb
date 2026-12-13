@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:53
 
 目标列索引
 
-***
+---
 
 ### field \{#field\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:59
 
 目标列字段名
 
-***
+---
 
 ### record \{#record\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:61
 
 目标行记录快照（写入时刻）
 
-***
+---
 
 ### row \{#row\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:55
 
 目标行索引
 
-***
+---
 
 ### value \{#value\}
 

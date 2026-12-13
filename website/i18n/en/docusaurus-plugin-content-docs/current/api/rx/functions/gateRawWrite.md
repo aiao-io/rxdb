@@ -1,11 +1,7 @@
 # gateRawWrite()
 
 ```ts
-function gateRawWrite<T>(
-   sql, 
-   context, 
-   execute
-): Promise<T>;
+function gateRawWrite<T>(sql, context, execute): Promise<T>;
 ```
 
 Defined in: [rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/raw-write-gate.ts#L79)
@@ -14,17 +10,17 @@ Defined in: [rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rx/
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description                                      |
+| --------------------------------- | ------------------------------------------------ |
 | <a id="type-parameter-t"></a> `T` | 语句执行体的返回类型；门禁原样透传，不做任何包装 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 待判定的语句原文 |
+| Parameter | Type                                                         | Description                                            |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| `sql`     | `string`                                                     | 待判定的语句原文                                       |
 | `context` | [`RawWriteContext`](/api/rx/type-aliases/RawWriteContext.md) | 取自 `RxDBAdapterLocalBase.workingTreeRawWriteContext` |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**语句执行体 |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                            | **还没被调用的**语句执行体                             |
 
 ## Returns
 

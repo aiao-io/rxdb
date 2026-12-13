@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:25](https://github.com/aiao
 
 变更所在列索引
 
-***
+---
 
 ### field \{#field\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:29](https://github.com/aiao
 
 变更的字段名
 
-***
+---
 
 ### record \{#record\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:33](https://github.com/aiao
 
 变更所在行记录
 
-***
+---
 
 ### row \{#row\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:27](https://github.com/aiao
 
 变更所在行索引
 
-***
+---
 
 ### value \{#value\}
 

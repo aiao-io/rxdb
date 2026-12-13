@@ -20,7 +20,7 @@ Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:16](https://g
 
 图标描边颜色（可选，配合 icon 使用）
 
-***
+---
 
 ### ~~icon?~~ \{#icon\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:14](https://g
 
 Lucide 图标数据（可选，配合 color 使用）
 
-***
+---
 
 ### ~~text~~ \{#text\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-model/src/entity-table/editors/icon-list-editor.ts:10](https://g
 
 显示文本
 
-***
+---
 
 ### ~~value~~ \{#value\}
 

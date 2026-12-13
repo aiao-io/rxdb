@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shell/types.ts:23](https://github.com/aiao-io/rx/blob/
 
 文档：根节点样式、标题、全屏。
 
-***
+---
 
 ### window? \{#window\}
 

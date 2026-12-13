@@ -13,10 +13,10 @@ Defined in: [code-editor/src/document-sync.ts:54](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `current` | `string` | 编辑器当前文档内容 |
-| `next` | `string` | 宿主希望写入的新内容 |
+| Parameter | Type     | Description          |
+| --------- | -------- | -------------------- |
+| `current` | `string` | 编辑器当前文档内容   |
+| `next`    | `string` | 宿主希望写入的新内容 |
 
 ## Returns
 

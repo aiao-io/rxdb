@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-state.ts:95](https://github.com/aiao-io/rx/blob/3fcb13b
 
 上一次冲突判定；不会被后续成功清空，它是历史事实
 
-***
+---
 
 ### lastError \{#lasterror\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-state.ts:93](https://github.com/aiao-io/rx/blob/3fcb13b
 
 上一次回推失败；成功一轮后清空
 
-***
+---
 
 ### lastRejections \{#lastrejections\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/sync-state.ts:103](https://github.com/aiao-io/rx/blob/3fcb13
 与 [SyncState.lastConflict](#lastconflict) 同理不会被后续成功清空；下一轮有被拒时整体替换，不合并。
 跨重启的完整列表查 `RxDBChange` 中 `rejectedAt` 不为空的行。
 
-***
+---
 
 ### online \{#online\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/sync-state.ts:81](https://github.com/aiao-io/rx/blob/3fcb13b
 
 远端当前是否可达
 
-***
+---
 
 ### pendingCount \{#pendingcount\}
 
@@ -74,7 +74,7 @@ Defined in: [rx/src/sync-state.ts:89](https://github.com/aiao-io/rx/blob/3fcb13b
 changelog 推送按事务计：同一事务的变更算一条（一次 `saveMany()` 是 1），不在事务里的变更各算一条；
 QueryCache 出站队列逐行重放，一行一条。
 
-***
+---
 
 ### syncing \{#syncing\}
 

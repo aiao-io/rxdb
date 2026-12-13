@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:287](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文 |
-| `rows` | readonly [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)[] | 落库行，调用方按 `sequence` 排好序 |
+| Parameter | Type                                                                                                     | Description                        |
+| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                   |
+| `rows`    | readonly [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)[]        | 落库行，调用方按 `sequence` 排好序 |
 
 ## Returns
 

@@ -22,8 +22,8 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:56](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type                                                 |
+| ------------- | ---------------------------------------------------- |
 | `moveItemFn?` | (`itemId`, `targetGroupId`, `targetIndex`) => `void` |
 
 #### Returns
@@ -36,8 +36,8 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:56](ht
 
 ```ts
 drop(
-   itemId, 
-   targetGroupId, 
+   itemId,
+   targetGroupId,
    targetIndex
 ): void;
 ```
@@ -48,17 +48,17 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:96](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter       | Type     |
+| --------------- | -------- |
+| `itemId`        | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex` | `number` |
+| `targetIndex`   | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### end() \{#end\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:106](h
 
 `void`
 
-***
+---
 
 ### getState() \{#getstate\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:66](ht
 
 [`QueryDragDropState`](/api/rx-model-react/interfaces/QueryDragDropState.md)
 
-***
+---
 
 ### leave() \{#leave\}
 
@@ -106,15 +106,15 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:91](ht
 
 `void`
 
-***
+---
 
 ### over() \{#over\}
 
 ```ts
 over(
-   targetItemId, 
-   dropMode, 
-   isValid, 
+   targetItemId,
+   dropMode,
+   isValid,
    depth
 ): void;
 ```
@@ -125,18 +125,18 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:84](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetItemId` | `string` |
-| `dropMode` | [`QueryDropMode`](/api/rx-model-react/type-aliases/QueryDropMode.md) |
-| `isValid` | `boolean` |
-| `depth` | `number` |
+| Parameter      | Type                                                                 |
+| -------------- | -------------------------------------------------------------------- |
+| `targetItemId` | `string`                                                             |
+| `dropMode`     | [`QueryDropMode`](/api/rx-model-react/type-aliases/QueryDropMode.md) |
+| `isValid`      | `boolean`                                                            |
+| `depth`        | `number`                                                             |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reset() \{#reset\}
 
@@ -150,7 +150,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:110](h
 
 `void`
 
-***
+---
 
 ### setMoveItemFn() \{#setmoveitemfn\}
 
@@ -164,15 +164,15 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:61](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
 | `moveItemFn` | (`itemId`, `targetGroupId`, `targetIndex`) => `void` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -186,15 +186,15 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:79](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `itemId`  | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -208,8 +208,8 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:71](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type         |
+| ---------- | ------------ |
 | `listener` | () => `void` |
 
 #### Returns

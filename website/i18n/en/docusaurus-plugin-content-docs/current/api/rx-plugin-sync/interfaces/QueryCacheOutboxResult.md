@@ -21,7 +21,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/ai
 
 被本地压缩抵消掉的原始变更行数
 
-***
+---
 
 ### conflicts \{#conflicts\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/ai
 只收解决器明确判 `KEEP_REMOTE` 的。「远端这行已经不在了」不算冲突：那种情况没有
 竞争写可比，本地意图是被收敛掉而不是被判负（见 `MISSING_REMOTE`）。
 
-***
+---
 
 ### discarded \{#discarded\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:107](https://github.com/ai
 
 LWW 判负、本地改动被丢弃的净操作数
 
-***
+---
 
 ### failures \{#failures\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/ai
 
 本轮的失败；非空即意味着水位线没有推进
 
-***
+---
 
 ### noop \{#noop\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/ai
 
 远端状态已经满足意图、一个请求都没发的净操作数
 
-***
+---
 
 ### originalCount \{#originalcount\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/ai
 
 读到的原始变更行数
 
-***
+---
 
 ### replayed \{#replayed\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/ai
 
 真的发出去并成功的净操作数
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -122,7 +122,7 @@ entity: string;
 namespace: string;
 ```
 
-***
+---
 
 ### skipped? \{#skipped\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/ai
 
 整轮被跳过时的原因（例如同步开关被关掉）
 
-***
+---
 
 ### watermark \{#watermark\}
 

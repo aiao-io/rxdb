@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:25
 
 外部传入的固定查询
 
-***
+---
 
 ### fullyLoaded \{#fullyloaded\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:27
 
 排序域已全部加载：没有下一页且不在加载中
 
-***
+---
 
 ### hasDrafts \{#hasdrafts\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:31
 
 存在未落库的草稿行
 
-***
+---
 
 ### hasPendingEdits \{#haspendingedits\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:33
 
 存在未完成的单元格编辑写入
 
-***
+---
 
 ### hasReadonlyRows \{#hasreadonlyrows\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:29
 
 存在只读行（无编辑权限）
 
-***
+---
 
 ### hasUserFilter \{#hasuserfilter\}
 
@@ -76,12 +76,12 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:21
 
 用户在筛选框里加了条件
 
-***
+---
 
 ### metadata \{#metadata\}
 
 ```ts
-readonly metadata: 
+readonly metadata:
   | ManualOrderListMetadata
   | undefined;
 ```
@@ -90,7 +90,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:17
 
 当前实体元数据；未注册实体为 `undefined`
 
-***
+---
 
 ### reorderPending \{#reorderpending\}
 
@@ -102,7 +102,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:35
 
 上一次拖拽的重排还没落定
 
-***
+---
 
 ### selectMode \{#selectmode\}
 
@@ -114,7 +114,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:23
 
 列表处于关联选择模式
 
-***
+---
 
 ### sortOrder \{#sortorder\}
 

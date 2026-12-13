@@ -17,9 +17,9 @@ Defined in: [utils/src/types/isBoolean.ts:38](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 
@@ -31,5 +31,5 @@ value is boolean \| BooleanObject
 
 ```ts
 const raw: unknown = new Boolean(false);
-if (isBooleanLike(raw) && raw.valueOf() === false) `{ ... }`
+if (isBooleanLike(raw) && raw.valueOf() === false) `{ ... }`;
 ```

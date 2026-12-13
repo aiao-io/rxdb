@@ -20,9 +20,9 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:69](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branch` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 分支行 |
+| Parameter | Type                                          | Description |
+| --------- | --------------------------------------------- | ----------- |
+| `branch`  | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 分支行      |
 
 ## Returns
 

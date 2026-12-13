@@ -1,5 +1,5 @@
 ---
-sidebar_label: "DevToolsV2Envelope⟨TType⟩"
+sidebar_label: 'DevToolsV2Envelope⟨TType⟩'
 ---
 
 # DevToolsV2Envelope`<TType>`
@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:196](https://github.com/aiao-io/rx/blob/
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-ttype"></a> `TType` *extends* [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) | [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) |
+| Type Parameter                                                                                                                        | Default type                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-ttype"></a> `TType` _extends_ [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) | [`DevToolsV2MessageType`](/api/rx-devtools/type-aliases/DevToolsV2MessageType.md) |
 
 ## Properties
 
@@ -24,7 +24,7 @@ readonly direction: DevToolsV2Direction;
 
 Defined in: [rx-devtools/src/v2/wire.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L199)
 
-***
+---
 
 ### payload \{#payload\}
 
@@ -34,7 +34,7 @@ readonly payload: DevToolsV2PayloadMap[TType];
 
 Defined in: [rx-devtools/src/v2/wire.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L203)
 
-***
+---
 
 ### protocol \{#protocol\}
 
@@ -44,7 +44,7 @@ readonly protocol: 2;
 
 Defined in: [rx-devtools/src/v2/wire.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L198)
 
-***
+---
 
 ### sequence \{#sequence\}
 
@@ -54,7 +54,7 @@ readonly sequence: number;
 
 Defined in: [rx-devtools/src/v2/wire.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L205)
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-devtools/src/v2/wire.ts:202](https://github.com/aiao-io/rx/blob/
 
 协商完成后为 UUID v4；仅 `PROTOCOL_HELLO` 为 `null`。
 
-***
+---
 
 ### source \{#source\}
 
@@ -76,7 +76,7 @@ readonly source: "@aiao/rx-devtools";
 
 Defined in: [rx-devtools/src/v2/wire.ts:197](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L197)
 
-***
+---
 
 ### timestamp \{#timestamp\}
 
@@ -86,7 +86,7 @@ readonly timestamp: number;
 
 Defined in: [rx-devtools/src/v2/wire.ts:204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L204)
 
-***
+---
 
 ### type \{#type\}
 

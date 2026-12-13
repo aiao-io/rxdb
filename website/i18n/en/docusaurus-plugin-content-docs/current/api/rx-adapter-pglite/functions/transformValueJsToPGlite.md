@@ -8,9 +8,9 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:368](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `value`    | `unknown`                                                                  |
 | `property` | [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:32](htt
 
 当前 active 分支
 
-***
+---
 
 ### path \{#path\}
 

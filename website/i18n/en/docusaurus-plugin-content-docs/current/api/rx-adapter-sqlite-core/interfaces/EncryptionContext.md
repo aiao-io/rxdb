@@ -17,7 +17,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:30](https://github.
 加密列的值已是信封：原样写下、不加密，遇到不是信封的值直接抛（只读检出位建快照，US-313）。
 打开时不碰密钥环。
 
-***
+---
 
 ### keyring \{#keyring\}
 
@@ -27,7 +27,7 @@ keyring: Keyring | null;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L23)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -37,12 +37,12 @@ namespace: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L24)
 
-***
+---
 
 ### resolveEntityMetadata? \{#resolveentitymetadata\}
 
 ```ts
-resolveEntityMetadata?: (entity, namespace) => 
+resolveEntityMetadata?: (entity, namespace) =>
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -51,12 +51,12 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:25](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `entity`    | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`

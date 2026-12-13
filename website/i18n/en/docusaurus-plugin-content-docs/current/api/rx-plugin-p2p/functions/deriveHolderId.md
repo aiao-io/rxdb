@@ -10,8 +10,8 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:44](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type                                                            |
+| ----------- | --------------------------------------------------------------- |
 | `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) |
 
 ## Returns

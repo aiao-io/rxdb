@@ -10,9 +10,9 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:423](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
+| Parameter | Type                              | Description |
+| --------- | --------------------------------- | ----------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例   |
 
 ## Returns
 

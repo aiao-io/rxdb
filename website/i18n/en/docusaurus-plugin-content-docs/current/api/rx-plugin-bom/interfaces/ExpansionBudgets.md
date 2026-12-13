@@ -17,7 +17,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:42](https://github.com/aiao-
 
 结果节点距根的最大边数（根 = 0），默认 128。
 
-***
+---
 
 ### expansions? \{#expansions\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:44](https://github.com/aiao-
 
 展开次数（每生成一个非根节点计一次，根不计），默认 100,000。
 
-***
+---
 
 ### paths? \{#paths\}
 

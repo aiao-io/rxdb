@@ -11,6 +11,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:45](https://github.com/aiao-
 ## Remarks
 
 语义要点：
+
 - 释放**逆序**执行（后登记的先撤销），且**串行**等待异步撤销结算。
 - 一个撤销动作抛错**不短路**其余动作；全部跑完后，恰好一个错误原样重抛，
   多于一个以 `AggregateError` 抛出并按执行顺序保留。
@@ -51,9 +52,9 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:81](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `label?` | `string` | `'anonymous'` | 诊断标签，缺省 `'anonymous'` |
+| Parameter | Type     | Default value | Description                  |
+| --------- | -------- | ------------- | ---------------------------- |
+| `label?`  | `string` | `'anonymous'` | 诊断标签，缺省 `'anonymous'` |
 
 #### Returns
 
@@ -103,30 +104,30 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:104](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `setup` | () => [`AcquireResult`](/api/utils/type-aliases/AcquireResult.md) | `undefined` | 执行副作用并返回其撤销方式；返回 `undefined` 表示无需释放。 **一次 `acquire()` 只包一步可能抛错的获取**——setup 里连做两步而第二步抛错时， 第一步造出的资源不会进入清单，宿主的回滚够不着它。N 个资源就写 N 次 `acquire()`， 按获取顺序分次登记即可安全回滚。 |
-| `label?` | `string` | `'anonymous'` | 诊断标签，缺省 `'anonymous'` |
+| Parameter | Type                                                              | Default value | Description                                                                                                                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `setup`   | () => [`AcquireResult`](/api/utils/type-aliases/AcquireResult.md) | `undefined`   | 执行副作用并返回其撤销方式；返回 `undefined` 表示无需释放。 **一次 `acquire()` 只包一步可能抛错的获取**——setup 里连做两步而第二步抛错时， 第一步造出的资源不会进入清单，宿主的回滚够不着它。N 个资源就写 N 次 `acquire()`， 按获取顺序分次登记即可安全回滚。 |
+| `label?`  | `string`                                                          | `'anonymous'` | 诊断标签，缺省 `'anonymous'`                                                                                                                                                                                                                                 |
 
 #### Returns
 
 [`ScopeDisposer`](/api/utils/type-aliases/ScopeDisposer.md)
 
 提前单独撤销这一条的句柄。调用后该条目出局，作用域释放时不会再碰它；
-  重复调用是空操作。句柄**不在**释放帧里（见 [LifecycleScope.dispose](#dispose) 的重入约定）：
-  从它触发的 disposer 里调本作用域的 `dispose()` 会如实释放整个作用域，而不是被当成
-  重入而空转。这条不构成互锁（本条目在 disposer 执行**之前**就已出清单，那一轮释放
-  不会等它），但它与释放帧内的行为不对称，依赖其中一种写法前请先确认自己在哪条路上。
+重复调用是空操作。句柄**不在**释放帧里（见 [LifecycleScope.dispose](#dispose) 的重入约定）：
+从它触发的 disposer 里调本作用域的 `dispose()` 会如实释放整个作用域，而不是被当成
+重入而空转。这条不构成互锁（本条目在 disposer 执行**之前**就已出清单，那一轮释放
+不会等它），但它与释放帧内的行为不对称，依赖其中一种写法前请先确认自己在哪条路上。
 
 #### Throws
 
 [LifecycleScopeDisposedError](/api/utils/classes/LifecycleScopeDisposedError.md) 作用域已不是 `active` 时同步抛出，
-  且 `setup` **不被执行**（不产生新资源）。`setup` **执行期间**（同步回调里）把本作用域
-  关闭掉则是另一种时序：`setup` 已经跑完、新资源已经到手，这里改为立即接管它的释放
-  （调用一次 disposer）后拒绝登记，而不是把它悄悄塞进一个已经清空过清单、
-  不会再被任何 `dispose()` 碰到的作用域（RV-063：曾经只检查状态就把 disposer 丢弃）。
+且 `setup` **不被执行**（不产生新资源）。`setup` **执行期间**（同步回调里）把本作用域
+关闭掉则是另一种时序：`setup` 已经跑完、新资源已经到手，这里改为立即接管它的释放
+（调用一次 disposer）后拒绝登记，而不是把它悄悄塞进一个已经清空过清单、
+不会再被任何 `dispose()` 碰到的作用域（RV-063：曾经只检查状态就把 disposer 丢弃）。
 
-***
+---
 
 ### child() \{#child\}
 
@@ -144,9 +145,9 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:133](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `label?` | `string` | `'anonymous'` | 诊断标签，缺省 `'anonymous'` |
+| Parameter | Type     | Default value | Description                  |
+| --------- | -------- | ------------- | ---------------------------- |
+| `label?`  | `string` | `'anonymous'` | 诊断标签，缺省 `'anonymous'` |
 
 #### Returns
 
@@ -157,11 +158,11 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:133](https://github.com/aiao
 #### Throws
 
 [LifecycleScopeDisposedError](/api/utils/classes/LifecycleScopeDisposedError.md) 作用域已不是 `active` 时同步抛出，
-  **不返回**任何作用域实例——建子作用域同样是一次登记，适用与
-  [LifecycleScope.acquire](#acquire) 相同的拒绝规则。静默返回一个挂在已释放父作用域下的
-  子作用域会让调用方以为登记成功了，而它永远不会被释放。
+**不返回**任何作用域实例——建子作用域同样是一次登记，适用与
+[LifecycleScope.acquire](#acquire) 相同的拒绝规则。静默返回一个挂在已释放父作用域下的
+子作用域会让调用方以为登记成功了，而它永远不会被释放。
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -182,7 +183,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:182](https://github.com/aiao
 #### Throws
 
 恰好一个撤销动作失败时**原样重抛**该错误；多于一个时抛 `AggregateError`，
-  其 `errors` 按**执行顺序**排列。无论是否失败，作用域都会进入 `disposed`。
+其 `errors` 按**执行顺序**排列。无论是否失败，作用域都会进入 `disposed`。
 
 #### Remarks
 
@@ -197,7 +198,7 @@ disposer **同步地**调用本作用域的 `dispose()`（`return () => scope.di
 in-flight 的那个 Promise，而这个 Promise 正等着这条 disposer 返回，必然互锁。
 要在异步收尾里释放，释放的应该是**子作用域**，不是自己。
 
-***
+---
 
 ### getEntries() \{#getentries\}
 
@@ -214,7 +215,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.ts:155](https://github.com/aiao
 [`ScopeEntry`](/api/utils/interfaces/ScopeEntry.md)[]
 
 按登记顺序排列的节点；普通条目的 `children` 为 `[]`，
-  子作用域条目递归到底。释放中与已释放的作用域返回空数组。
+子作用域条目递归到底。释放中与已释放的作用域返回空数组。
 
 #### Remarks
 

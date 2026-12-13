@@ -10,15 +10,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:573](h
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options?` | [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 服务选项 |
+| Parameter  | Type                                                                                              | Description |
+| ---------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| `options?` | [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 服务选项    |
 
 ## Returns
 

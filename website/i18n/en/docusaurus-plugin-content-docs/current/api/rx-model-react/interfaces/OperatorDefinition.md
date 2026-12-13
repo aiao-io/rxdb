@@ -17,7 +17,7 @@ Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:
 
 适用的字段类型
 
-***
+---
 
 ### key \{#key\}
 
@@ -29,7 +29,7 @@ Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:
 
 操作符键值（使用 RxDB 的 OperatorName）
 
-***
+---
 
 ### label \{#label\}
 
@@ -41,7 +41,7 @@ Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:
 
 显示标签（支持国际化）
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -53,17 +53,18 @@ Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:
 
 内置标签目录键；自定义 label 保持优先。
 
-***
+---
 
 ### valueType \{#valuetype\}
 
 ```ts
-valueType: "none" | "range" | "array" | "subquery" | "single";
+valueType: 'none' | 'range' | 'array' | 'subquery' | 'single';
 ```
 
 Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:26
 
 值类型
+
 - single: 单个值 (例如 "=")
 - array: 值数组 (例如 "in")
 - range: 范围值 [min, max] (例如 "between")

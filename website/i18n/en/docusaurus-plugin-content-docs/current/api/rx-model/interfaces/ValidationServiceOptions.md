@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:68](https
 
 自定义校验规则
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:64](https
 
 文案运行时。
 
-***
+---
 
 ### operatorRegistry? \{#operatorregistry\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:73](https
 
 操作符注册表
 
-***
+---
 
 ### useBuiltinRules? \{#usebuiltinrules\}
 
@@ -55,5 +55,5 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:79](https
 #### Default
 
 ```ts
-true
+true;
 ```

@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:588](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `record` | `unknown` | 待检查的行记录 |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `record`  | `unknown` | 待检查的行记录 |
 
 ## Returns
 

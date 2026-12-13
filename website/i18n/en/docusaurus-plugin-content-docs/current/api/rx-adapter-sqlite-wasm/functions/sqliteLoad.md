@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:134](https://github
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `dbName`  | `string`            |
 | `options` | `LoadModuleOptions` |
 
 ## Returns

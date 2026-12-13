@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:82](https://github.com/aiao-io
 
 时间端口；15 秒端到端 deadline 与 60 秒 cursor 过期都走它。
 
-***
+---
 
 ### source \{#source\}
 

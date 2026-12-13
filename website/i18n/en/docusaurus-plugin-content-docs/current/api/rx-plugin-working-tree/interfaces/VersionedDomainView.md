@@ -55,9 +55,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](ht
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `string` | 表名；大小写不敏感 |
+| Parameter | Type     | Description        |
+| --------- | -------- | ------------------ |
+| `table`   | `string` | 表名；大小写不敏感 |
 
 #### Returns
 

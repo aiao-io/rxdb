@@ -10,8 +10,8 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:19](https://github.co
 
 ```ts
 create(
-   name, 
-   module, 
+   name,
+   module,
    options?
 ): SQLiteVFS | Promise<SQLiteVFS>;
 ```
@@ -20,10 +20,10 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:20](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
-| `module` | `unknown` |
+| Parameter  | Type      |
+| ---------- | --------- |
+| `name`     | `string`  |
+| `module`   | `unknown` |
 | `options?` | `unknown` |
 
 #### Returns

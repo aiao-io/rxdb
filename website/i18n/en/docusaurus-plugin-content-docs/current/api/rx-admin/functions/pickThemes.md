@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/theme/themes.ts:63](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `names` | readonly `string`[] | 主题名，顺序即展示顺序。 |
+| Parameter | Type                | Description              |
+| --------- | ------------------- | ------------------------ |
+| `names`   | readonly `string`[] | 主题名，顺序即展示顺序。 |
 
 ## Returns
 

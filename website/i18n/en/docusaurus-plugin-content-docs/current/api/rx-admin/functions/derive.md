@@ -10,16 +10,16 @@ Defined in: [rx-admin/src/store.ts:92](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-s"></a> `S` *extends* readonly [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
-| <a id="type-parameter-r"></a> `R` |
+| Type Parameter                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-s"></a> `S` _extends_ readonly [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
+| <a id="type-parameter-r"></a> `R`                                                                                                    |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sources` | `S` | 源存储。 |
+| Parameter | Type                 | Description  |
+| --------- | -------------------- | ------------ |
+| `sources` | `S`                  | 源存储。     |
 | `project` | (...`values`) => `R` | 纯投影函数。 |
 
 ## Returns

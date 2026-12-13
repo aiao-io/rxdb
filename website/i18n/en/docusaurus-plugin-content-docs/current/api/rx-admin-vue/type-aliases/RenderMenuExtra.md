@@ -11,10 +11,10 @@ Defined in: [rx-admin-vue/src/types.ts:28](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `props` | \{ `node`: [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;; \} |
-| `props.node` | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt; |
+| Parameter    | Type                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `props`      | \{ `node`: [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;; \} |
+| `props.node` | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`Component`&gt;                |
 
 ## Returns
 

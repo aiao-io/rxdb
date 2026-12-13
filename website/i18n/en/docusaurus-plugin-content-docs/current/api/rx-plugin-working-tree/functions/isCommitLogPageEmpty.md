@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:287](https:/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `page` | [`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `page`    | [`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md) |
 
 ## Returns
 

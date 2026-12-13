@@ -10,10 +10,10 @@ Defined in: [rx-model/src/localized-metadata.ts:29](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                       | Description              |
+| ---------- | ---------------------------------------------------------- | ------------------------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 数据库声明的实体元数据。 |
-| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | 可检视目录的组件运行时。 |
+| `i18n?`    | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)       | 可检视目录的组件运行时。 |
 
 ## Returns
 

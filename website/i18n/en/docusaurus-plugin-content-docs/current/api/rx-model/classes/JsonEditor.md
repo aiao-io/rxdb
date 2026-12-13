@@ -5,6 +5,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:15](https://github
 JSON / KeyValue 编辑器
 
 浮层显示带语法提示的 textarea，适合编辑 json 和 keyValue 类型。
+
 - Ctrl+Enter：验证并提交
 - Escape：取消（恢复原始值）
 - 点击外部：best-effort 提交（JSON 合法则提交，否则保持原始值）
@@ -58,7 +59,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://githu
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -72,9 +73,9 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `HTMLElement` \| `EventTarget` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -84,7 +85,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://githu
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -104,7 +105,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://githu
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -118,9 +119,9 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:29](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

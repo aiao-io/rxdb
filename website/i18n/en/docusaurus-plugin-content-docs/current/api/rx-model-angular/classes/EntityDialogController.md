@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityDialogController⟨TResult, TData⟩"
+sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 ---
 
 # EntityDialogController`<TResult, TData>`
@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:16
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-tresult"></a> `TResult` | `unknown` |
-| <a id="type-parameter-tdata"></a> `TData` | `unknown` |
+| Type Parameter                                | Default type |
+| --------------------------------------------- | ------------ |
+| <a id="type-parameter-tresult"></a> `TResult` | `unknown`    |
+| <a id="type-parameter-tdata"></a> `TData`     | `unknown`    |
 
 ## Constructors
 
@@ -27,8 +27,8 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:20
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityDialogControllerOptions`](/api/rx-model-angular/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 #### Returns
@@ -67,15 +67,15 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:26
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | `result?` | `TResult` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -91,7 +91,7 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:35
 
 `void`
 
-***
+---
 
 ### open() \{#open\}
 
@@ -105,15 +105,15 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:24
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data?` | `TData` |
+| Parameter | Type    |
+| --------- | ------- |
+| `data?`   | `TData` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### resolve() \{#resolve\}
 
@@ -127,15 +127,15 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:28
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `result` | `TResult` |
+| Parameter | Type      |
+| --------- | --------- |
+| `result`  | `TResult` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setData() \{#setdata\}
 
@@ -149,9 +149,9 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:33
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `TData` \| `undefined` |
+| Parameter | Type                   |
+| --------- | ---------------------- |
+| `data`    | `TData` \| `undefined` |
 
 #### Returns
 
@@ -161,7 +161,7 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:33
 
 按 `structuralEqual` 比较（函数按引用），绑定每次渲染重建同样内容的对象不会反复发布、引发重渲染循环。
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -175,8 +175,8 @@ Defined in: packages/rx-model/dist/entity-dialog/headless.d.ts:22
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                       |
+| ---------- | ------------------------------------------ |
 | `listener` | `DialogListener`&lt;`TResult`, `TData`&gt; |
 
 #### Returns

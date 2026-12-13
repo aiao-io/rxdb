@@ -14,7 +14,7 @@ readonly adapterName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L53)
 
-***
+---
 
 ### createClient \{#createclient\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:56](ht
 
 `Promise`&lt;[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:52](ht
 
 目标实例：会被 `init()`，但必须尚未连接。
 
-***
+---
 
 ### shadowTablesWritable \{#shadowtableswritable\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:58](ht
 
 目标能否写影子表；不能时含影子表的归档在写入目标之前被拒绝。
 
-***
+---
 
 ### storage \{#storage\}
 

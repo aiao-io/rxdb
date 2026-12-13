@@ -15,7 +15,7 @@ batchTimeout?: number;
 
 Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L64)
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -25,7 +25,7 @@ cacheSizeKb?: number;
 
 Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L63)
 
-***
+---
 
 ### opfs? \{#opfs\}
 
@@ -35,7 +35,7 @@ opfs?: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L62)
 
-***
+---
 
 ### opfsFallback? \{#opfsfallback\}
 
@@ -48,5 +48,5 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:66](https://github.com/
 #### Default
 
 ```ts
-'throw'
+'throw';
 ```

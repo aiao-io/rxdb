@@ -1,9 +1,7 @@
 # getEntityPermissionRule()
 
 ```ts
-function getEntityPermissionRule(metadata, operation): 
-  | EntityOperationRule
-  | undefined;
+function getEntityPermissionRule(metadata, operation): EntityOperationRule | undefined;
 ```
 
 Defined in: [rx/src/entity/entity-permissions.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L70)
@@ -12,14 +10,14 @@ Defined in: [rx/src/entity/entity-permissions.ts:70](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据 |
-| `operation` | [`EntityOperation`](/api/rx/type-aliases/EntityOperation.md) | 写操作 |
+| Parameter   | Type                                                                                      | Description |
+| ----------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `metadata`  | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据  |
+| `operation` | [`EntityOperation`](/api/rx/type-aliases/EntityOperation.md)                              | 写操作      |
 
 ## Returns
 
-  \| [`EntityOperationRule`](/api/rx/interfaces/EntityOperationRule.md)
-  \| `undefined`
+\| [`EntityOperationRule`](/api/rx/interfaces/EntityOperationRule.md)
+\| `undefined`
 
 规则形式时为该规则；`'both'` / `'system'` 两种简写时为 `undefined`

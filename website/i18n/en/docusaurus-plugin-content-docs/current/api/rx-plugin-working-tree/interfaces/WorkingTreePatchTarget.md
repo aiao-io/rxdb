@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 
 目标实体名
 
-***
+---
 
 ### namespace \{#namespace\}
 

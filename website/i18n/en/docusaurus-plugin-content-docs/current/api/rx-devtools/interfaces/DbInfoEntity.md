@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/types.ts:210](https://github.com/aiao-io/rx/blob/3f
 
 该实体被 metadata 标记为加密的顶层字段名；查询结果里这些字段已被遮罩。
 
-***
+---
 
 ### name \{#name\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/types.ts:206](https://github.com/aiao-io/rx/blob/3f
 
 实体名（不含 namespace）。
 
-***
+---
 
 ### namespace \{#namespace\}
 

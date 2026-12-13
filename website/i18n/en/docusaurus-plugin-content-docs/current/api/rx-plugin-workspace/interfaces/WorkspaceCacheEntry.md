@@ -16,7 +16,7 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:152](https://github.
 
 草稿的持久化主键。
 
-***
+---
 
 ### data \{#data\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:160](https://github.
 
 与插件内部状态无共享引用的草稿深快照。
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:156](https://github.
 
 实体名。
 
-***
+---
 
 ### id \{#id\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:158](https://github.
 
 实体 UUID。
 
-***
+---
 
 ### namespace \{#namespace\}
 

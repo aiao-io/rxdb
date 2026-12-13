@@ -1,17 +1,17 @@
 # P2PSignalingMessage
 
 ```ts
-type P2PSignalingMessage = 
+type P2PSignalingMessage =
   | {
-  connectionId: string;
-  payload: unknown;
-  type: "offer" | "answer" | "ice";
-}
+      connectionId: string;
+      payload: unknown;
+      type: 'offer' | 'answer' | 'ice';
+    }
   | {
-  connectionId: string;
-  reason: "unauthorized" | "expired";
-  type: "reject";
-};
+      connectionId: string;
+      reason: 'unauthorized' | 'expired';
+      type: 'reject';
+    };
 ```
 
 Defined in: [rx-plugin-p2p/src/discovery.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/discovery.ts#L15)
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:15](https://github.com/aiao-io/rx/bl
 {
   connectionId: string;
   payload: unknown;
-  type: "offer" | "answer" | "ice";
+  type: 'offer' | 'answer' | 'ice';
 }
 ```
 
@@ -54,15 +54,15 @@ readonly type: "offer" | "answer" | "ice";
 
 SDP offer / answer 或 ICE candidate。
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   connectionId: string;
-  reason: "unauthorized" | "expired";
-  type: "reject";
+  reason: 'unauthorized' | 'expired';
+  type: 'reject';
 }
 ```
 

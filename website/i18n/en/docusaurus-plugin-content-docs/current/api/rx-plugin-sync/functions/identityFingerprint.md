@@ -10,9 +10,9 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:307](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 调用者身份 |
+| Parameter  | Type                                                 | Description |
+| ---------- | ---------------------------------------------------- | ----------- |
+| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 调用者身份  |
 
 ## Returns
 

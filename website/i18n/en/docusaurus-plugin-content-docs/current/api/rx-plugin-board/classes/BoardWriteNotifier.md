@@ -40,7 +40,7 @@ Defined in: [rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### next() \{#next\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-plugin-board/src/write-notifier.ts:25](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`BoardWriteEvent`](/api/rx-plugin-board/type-aliases/BoardWriteEvent.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `event`   | [`BoardWriteEvent`](/api/rx-plugin-board/type-aliases/BoardWriteEvent.md) |
 
 #### Returns
 

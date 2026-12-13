@@ -18,15 +18,15 @@ Defined in: [rx-adapter-http/src/http.interface.ts:212](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `body` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `body`    | `unknown` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### request() \{#request\}
 

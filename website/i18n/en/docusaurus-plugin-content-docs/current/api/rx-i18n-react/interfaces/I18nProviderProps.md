@@ -16,7 +16,7 @@ Defined in: [rx-i18n-react/src/use-i18n.tsx:23](https://github.com/aiao-io/rx/bl
 
 共享此运行时的组件。
 
-***
+---
 
 ### value \{#value\}
 

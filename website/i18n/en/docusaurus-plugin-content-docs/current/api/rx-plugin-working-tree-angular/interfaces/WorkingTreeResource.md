@@ -39,15 +39,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:119](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
-***
+---
 
 ### checkBranchFromCommitState \{#checkbranchfromcommitstate\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:87](https://
 
 上一次 `checkBranchFromCommit()` 的相位；**没有 empty** —— 能建与三种被拒成因都是结果
 
-***
+---
 
 ### commit \{#commit\}
 
@@ -73,16 +73,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:106](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `message` | `string` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `message` | `string`                                                                   |
 | `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
-***
+---
 
 ### commitChanges \{#commitchanges\}
 
@@ -96,15 +96,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:104](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
-***
+---
 
 ### commitChangesState \{#commitchangesstate\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:75](https://
 
 单个 commit 变更集的相位；零变更单元（基线节点）是 `empty`
 
-***
+---
 
 ### commitState \{#commitstate\}
 
@@ -128,7 +128,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:77](https://
 
 上一次 `commit()` 的相位；**没有 empty** —— 零未提交变更是 `empty_commit` 错误
 
-***
+---
 
 ### createBranchFromCommit \{#createbranchfromcommit\}
 
@@ -142,8 +142,8 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:121](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 | `commitId` | `string` |
 
@@ -151,7 +151,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:121](https:/
 
 `Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
-***
+---
 
 ### createBranchFromCommitState \{#createbranchfromcommitstate\}
 
@@ -163,7 +163,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:89](https://
 
 上一次 `createBranchFromCommit()` 的相位；**没有 empty** —— 建好了与三种被拒成因都是结果
 
-***
+---
 
 ### diff \{#diff\}
 
@@ -177,15 +177,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:100](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
-***
+---
 
 ### diffState \{#diffstate\}
 
@@ -197,7 +197,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:71](https://
 
 未提交改动的相位；零条目是 `empty`
 
-***
+---
 
 ### discard \{#discard\}
 
@@ -211,15 +211,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:108](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
-***
+---
 
 ### discardState \{#discardstate\}
 
@@ -231,7 +231,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:79](https://
 
 上一次 `discard()` 的相位；**没有 empty** —— `discardedCount: 0` 是成功的 no-op
 
-***
+---
 
 ### enable \{#enable\}
 
@@ -247,7 +247,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:94](https://
 
 `Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
-***
+---
 
 ### enableIfEmpty \{#enableifempty\}
 
@@ -263,7 +263,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:96](https://
 
 `Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
-***
+---
 
 ### enableIfEmptyState \{#enableifemptystate\}
 
@@ -275,7 +275,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:67](https://
 
 上一次 `enableIfEmpty()` 的相位；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
-***
+---
 
 ### enableState \{#enablestate\}
 
@@ -287,7 +287,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:65](https://
 
 上一次 `enable()` 的相位
 
-***
+---
 
 ### isEnabled \{#isenabled\}
 
@@ -303,7 +303,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:92](https://
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### isEnabledState \{#isenabledstate\}
 
@@ -315,7 +315,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:63](https://
 
 这个库启没启用提交能力；`boolean` 没有空形态，因此**没有 empty 相位**
 
-***
+---
 
 ### listCommits \{#listcommits\}
 
@@ -329,15 +329,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:102](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
 | `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
-***
+---
 
 ### listCommitsState \{#listcommitsstate\}
 
@@ -349,7 +349,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:73](https://
 
 提交历史的相位；空历史是 `empty`
 
-***
+---
 
 ### restore \{#restore\}
 
@@ -363,16 +363,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:110](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
-***
+---
 
 ### restoreSession \{#restoresession\}
 
@@ -389,10 +389,10 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:115](https:/
 #### Returns
 
 `Promise`&lt;
-  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-  \| `null`&gt;
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+\| `null`&gt;
 
-***
+---
 
 ### restoreSessionState \{#restoresessionstate\}
 
@@ -406,7 +406,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:83](https://
 
 未结束恢复会话的相位；没有会话是 `empty`，**带着**那个 `null`
 
-***
+---
 
 ### restoreState \{#restorestate\}
 
@@ -418,7 +418,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:81](https://
 
 上一次 `restore()` 的相位；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
-***
+---
 
 ### status \{#status\}
 
@@ -434,7 +434,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:98](https://
 
 `Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
-***
+---
 
 ### statusState \{#statusstate\}
 
@@ -446,7 +446,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:69](https://
 
 工作树摘要的相位；干净工作树是 `empty`，**带着**那份 status
 
-***
+---
 
 ### switchBranch \{#switchbranch\}
 
@@ -460,16 +460,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:117](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                 |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### switchBranchState \{#switchbranchstate\}
 

@@ -51,7 +51,7 @@ Defined in: [rx-devtools/src/sequence.ts:14](https://github.com/aiao-io/rx/blob/
 
 `number`
 
-***
+---
 
 ### reset() \{#reset\}
 

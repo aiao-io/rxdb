@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityChangeResource⟨T⟩"
+sidebar_label: 'EntityChangeResource⟨T⟩'
 ---
 
 # EntityChangeResource`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rx/b
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
 | <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Properties
@@ -26,7 +26,7 @@ Defined in: [rx-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rx/b
 
 patch 流的错误；实体切换时复位。
 
-***
+---
 
 ### revision \{#revision\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rx/b
 
 已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
-***
+---
 
 ### value \{#value\}
 

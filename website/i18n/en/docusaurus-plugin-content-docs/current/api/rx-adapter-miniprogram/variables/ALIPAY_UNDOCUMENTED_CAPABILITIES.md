@@ -1,7 +1,12 @@
 # ALIPAY_UNDOCUMENTED_CAPABILITIES
 
 ```ts
-const ALIPAY_UNDOCUMENTED_CAPABILITIES: readonly ["logic-layer-webassembly", "logic-layer-bigint", "worker-crypto-random", "object-prototype-global"];
+const ALIPAY_UNDOCUMENTED_CAPABILITIES: readonly [
+  'logic-layer-webassembly',
+  'logic-layer-bigint',
+  'worker-crypto-random',
+  'object-prototype-global'
+];
 ```
 
 Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L17)

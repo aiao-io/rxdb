@@ -21,7 +21,7 @@ Defined in: [rx/src/rx-adapter.ts:99](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/rx-adapter.ts:101](https://github.com/aiao-io/rx/blob/3fcb13
 
 实体主键
 
-***
+---
 
 ### namespace \{#namespace\}
 

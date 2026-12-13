@@ -23,16 +23,16 @@ Defined in: [rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `body` | `unknown` |
-| `ctx` | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `body`    | `unknown`                                                                 |
+| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 
 `unknown`[]
 
-***
+---
 
 ### request() \{#request\}
 
@@ -46,9 +46,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:139](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 

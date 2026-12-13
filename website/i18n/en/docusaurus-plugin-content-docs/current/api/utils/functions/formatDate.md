@@ -13,14 +13,14 @@ Defined in: [utils/src/file/index.ts:107](https://github.com/aiao-io/rx/blob/3fc
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `timestamp?` | `string` \| `number` \| `Date` | `undefined` | 毫秒时间戳、可被 `Date` 解析的字符串，或 `Date` 实例 |
-| `locale?` | `string` | `'zh-CN'` | 用户界面语言；省略时保持历史 `zh-CN` 输出 |
+| Parameter    | Type                           | Default value | Description                                          |
+| ------------ | ------------------------------ | ------------- | ---------------------------------------------------- |
+| `timestamp?` | `string` \| `number` \| `Date` | `undefined`   | 毫秒时间戳、可被 `Date` 解析的字符串，或 `Date` 实例 |
+| `locale?`    | `string`                       | `'zh-CN'`     | 用户界面语言；省略时保持历史 `zh-CN` 输出            |
 
 ## Returns
 
 `string`
 
 形如 `'2026/08/07 12:30'` 的字符串；`undefined` / `null` / 空串 /
-         解析不出有效时间（`Invalid Date`）时返回 `'-'`
+解析不出有效时间（`Invalid Date`）时返回 `'-'`

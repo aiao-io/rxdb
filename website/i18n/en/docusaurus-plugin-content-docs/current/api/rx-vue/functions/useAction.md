@@ -10,15 +10,15 @@ Defined in: [rx-vue/src/use-action.ts:54](https://github.com/aiao-io/rx/blob/3fc
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-options"></a> `Options` | `void` | 调用参数类型；默认 `void` 表示无参 |
-| <a id="type-parameter-rt"></a> `RT` | `unknown` | 异步函数的返回类型 |
+| Type Parameter                                | Default type | Description                        |
+| --------------------------------------------- | ------------ | ---------------------------------- |
+| <a id="type-parameter-options"></a> `Options` | `void`       | 调用参数类型；默认 `void` 表示无参 |
+| <a id="type-parameter-rt"></a> `RT`           | `unknown`    | 异步函数的返回类型                 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                 | Description                                             |
+| ----------- | ------------------------------------ | ------------------------------------------------------- |
 | `promiseFn` | (`options`) => `Promise`&lt;`RT`&gt; | 被包装的异步函数；在 setup 期捕获一次，之后不再重新读取 |
 
 ## Returns

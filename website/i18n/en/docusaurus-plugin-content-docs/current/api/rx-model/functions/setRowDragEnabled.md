@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:87](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例（建表时需开启 `rowSeriesNumber.dragOrder`） |
-| `enabled` | `boolean` | `false` 时所有行都不显示手柄 |
+| Parameter | Type           | Description                                              |
+| --------- | -------------- | -------------------------------------------------------- |
+| `table`   | `ListTableAll` | 目标表格实例（建表时需开启 `rowSeriesNumber.dragOrder`） |
+| `enabled` | `boolean`      | `false` 时所有行都不显示手柄                             |
 
 ## Returns
 

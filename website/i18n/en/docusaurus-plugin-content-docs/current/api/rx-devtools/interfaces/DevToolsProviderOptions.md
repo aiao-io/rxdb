@@ -39,7 +39,7 @@ Defined in: [rx-devtools/src/connector-types.ts:138](https://github.com/aiao-io/
 
 省略本字段 = 沿用连接器的自动探测；显式给 `undefined` = 不宣告 `files`。
 
-***
+---
 
 ### nativeFiles? \{#nativefiles\}
 
@@ -55,7 +55,7 @@ Defined in: [rx-devtools/src/connector-types.ts:115](https://github.com/aiao-io/
 
 不含 `runtime`：它由下面那个字段统一供给，见 [DevToolsProviderOptions.runtime](#runtime)。
 
-***
+---
 
 ### providerRegistry? \{#providerregistry\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-devtools/src/connector-types.ts:151](https://github.com/aiao-io/
 registry 不需要 `dispose`（[DevToolsProviderRegistry](/api/rx-devtools/interfaces/DevToolsProviderRegistry.md) 没有这个成员）：连接器
 断开时只做 no-op。持有订阅或计时器的实现请由注入方自行管理生命周期。
 
-***
+---
 
 ### runtime? \{#runtime\}
 
@@ -94,7 +94,7 @@ descriptor 显示用 runtime；缺省 `browser`。
 影响 `database` 与 `files`（OPFS 与原生后端都算）。唯一不受影响的是 `settings`——
 它的 runtime 跟着注入的 descriptor 走。
 
-***
+---
 
 ### settings? \{#settings\}
 

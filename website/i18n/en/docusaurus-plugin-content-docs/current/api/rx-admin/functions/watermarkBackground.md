@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/widgets/watermark.ts:57](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `content` | `string` | 水印文案。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `content` | `string` | 水印文案。  |
 
 ## Returns
 

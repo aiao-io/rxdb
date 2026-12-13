@@ -1,7 +1,7 @@
 # SYNC_ERROR_EVENT
 
 ```ts
-const SYNC_ERROR_EVENT: "SYNC_ERROR";
+const SYNC_ERROR_EVENT: 'SYNC_ERROR';
 ```
 
 Defined in: [rx/src/rx-events.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L116)

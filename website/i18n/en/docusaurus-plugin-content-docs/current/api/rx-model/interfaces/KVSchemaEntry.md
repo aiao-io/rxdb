@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:104](https://gith
 
 显示标签（默认用键名）
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:110](https://gith
 
 是否可以为 null
 
-***
+---
 
 ### required? \{#required\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:108](https://gith
 
 是否必填
 
-***
+---
 
 ### type? \{#type\}
 

@@ -14,17 +14,17 @@ jsonText?: true;
 
 Defined in: [rx/src/entity/storage-expression.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L25)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "jsonDocument";
+kind: 'jsonDocument';
 ```
 
 Defined in: [rx/src/entity/storage-expression.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L23)
 
-***
+---
 
 ### property \{#property\}
 

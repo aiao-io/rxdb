@@ -19,8 +19,8 @@ Defined in: [rx-devtools/src/buffer.ts:36](https://github.com/aiao-io/rx/blob/3f
 
 #### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Default value      |
+| ---------- | -------- | ------------------ |
 | `maxSize?` | `number` | `DEFAULT_MAX_SIZE` |
 
 #### Returns
@@ -45,7 +45,7 @@ Defined in: [rx-devtools/src/buffer.ts:27](https://github.com/aiao-io/rx/blob/3f
 
 `boolean`
 
-***
+---
 
 ### isFull \{#isfull\}
 
@@ -63,7 +63,7 @@ Defined in: [rx-devtools/src/buffer.ts:32](https://github.com/aiao-io/rx/blob/3f
 
 `boolean`
 
-***
+---
 
 ### length \{#length\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-devtools/src/buffer.ts:17](https://github.com/aiao-io/rx/blob/3f
 
 `number`
 
-***
+---
 
 ### maxSize \{#maxsize\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-devtools/src/buffer.ts:59](https://github.com/aiao-io/rx/blob/3f
 
 `void`
 
-***
+---
 
 ### flush() \{#flush\}
 
@@ -131,7 +131,7 @@ Defined in: [rx-devtools/src/buffer.ts:52](https://github.com/aiao-io/rx/blob/3f
 
 [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md)[]
 
-***
+---
 
 ### push() \{#push\}
 
@@ -145,9 +145,9 @@ Defined in: [rx-devtools/src/buffer.ts:44](https://github.com/aiao-io/rx/blob/3f
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `event`   | [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md) |
 
 #### Returns
 

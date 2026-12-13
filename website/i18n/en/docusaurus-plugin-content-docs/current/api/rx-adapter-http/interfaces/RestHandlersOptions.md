@@ -24,7 +24,7 @@ Defined in: [rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rx/blob/
 
 未列出的实体直接用实体名本身作路径片段。
 
-***
+---
 
 ### templates? \{#templates\}
 

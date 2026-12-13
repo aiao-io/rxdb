@@ -40,7 +40,7 @@ Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb1
 当前 RxDB 暂不主动触发 `down()`；保留它是为未来的"反向迁移"做准备，
 业务方应当实现幂等的回滚路径，便于分支合并时撤销未完成的变更。
 
-***
+---
 
 ### up() \{#up\}
 
@@ -54,8 +54,8 @@ Defined in: [rx/src/rx.interface.ts:40](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description              |
+| ---------- | ------------------------------------------------------------------ | ------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本次迁移所在事务的执行器 |
 
 #### Returns

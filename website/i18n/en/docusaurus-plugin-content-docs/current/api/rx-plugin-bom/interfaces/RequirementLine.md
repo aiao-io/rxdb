@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:131](https://github.com/aia
 
 子件物料 id。
 
-***
+---
 
 ### path \{#path\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:129](https://github.com/aia
 
 行发生项 id 序列（根→本节点）。
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:135](https://github.com/aia
 
 向上取整后的需求（规范十进制串）。
 
-***
+---
 
 ### revisionId \{#revisionid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:133](https://github.com/aia
 
 解析所得子件修订 id（评估日前无已发布修订时为 null）。
 
-***
+---
 
 ### steps \{#steps\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:139](https://github.com/aia
 
 七步中间值（算式面板展示输入）。
 
-***
+---
 
 ### uom \{#uom\}
 

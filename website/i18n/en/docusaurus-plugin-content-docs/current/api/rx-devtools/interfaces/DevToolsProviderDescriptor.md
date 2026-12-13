@@ -14,7 +14,7 @@ readonly domain: "database" | "files" | "settings";
 
 Defined in: [rx-devtools/src/provider/descriptor.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L85)
 
-***
+---
 
 ### kind \{#kind\}
 
@@ -24,7 +24,7 @@ readonly kind: "rxdb" | "unavailable" | "opfs" | "native-files" | "idb" | "sqlit
 
 Defined in: [rx-devtools/src/provider/descriptor.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L88)
 
-***
+---
 
 ### limits \{#limits\}
 
@@ -34,7 +34,7 @@ readonly limits: DevToolsProviderLimits;
 
 Defined in: [rx-devtools/src/provider/descriptor.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L92)
 
-***
+---
 
 ### operations \{#operations\}
 
@@ -60,12 +60,12 @@ Defined in: [rx-devtools/src/provider/descriptor.ts:90](https://github.com/aiao-
 
 协议定义顺序的有序子集；`unavailable` 时必须为空。
 
-***
+---
 
 ### reason? \{#reason\}
 
 ```ts
-readonly reason?: 
+readonly reason?:
   | "not_configured"
   | "permission_denied"
   | "runtime_unsupported"
@@ -76,7 +76,7 @@ Defined in: [rx-devtools/src/provider/descriptor.ts:94](https://github.com/aiao-
 
 仅当 `kind === 'unavailable'` 时存在且必填。
 
-***
+---
 
 ### runtime \{#runtime\}
 
@@ -86,7 +86,7 @@ readonly runtime: "browser" | "electron" | "tauri";
 
 Defined in: [rx-devtools/src/provider/descriptor.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L91)
 
-***
+---
 
 ### version \{#version\}
 

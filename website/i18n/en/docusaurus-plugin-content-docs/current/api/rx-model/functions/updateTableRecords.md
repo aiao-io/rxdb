@@ -1,12 +1,7 @@
 # updateTableRecords()
 
 ```ts
-function updateTableRecords(
-   table, 
-   records, 
-   prevColumns, 
-   newColumns
-): void;
+function updateTableRecords(table, records, prevColumns, newColumns): void;
 ```
 
 Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-operations.ts#L100)
@@ -15,12 +10,12 @@ Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:100](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
-| `records` | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 更新后的行数据 |
-| `prevColumns` | `ColumnsDefine` \| `undefined` | 更新前的列定义，用于读取旧列宽 |
-| `newColumns` | `ColumnsDefine` \| `undefined` | 更新后的列定义 |
+| Parameter     | Type                                                                   | Description                    |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `table`       | `ListTableAll`                                                         | 目标表格实例                   |
+| `records`     | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 更新后的行数据                 |
+| `prevColumns` | `ColumnsDefine` \| `undefined`                                         | 更新前的列定义，用于读取旧列宽 |
+| `newColumns`  | `ColumnsDefine` \| `undefined`                                         | 更新后的列定义                 |
 
 ## Returns
 

@@ -10,10 +10,10 @@ Defined in: [utils/src/string/decompressFromBase64Url.ts:9](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | `string` | `undefined` | URL 安全的 Base64 字符串 |
-| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'` | 压缩格式 |
+| Parameter | Type                                       | Default value | Description              |
+| --------- | ------------------------------------------ | ------------- | ------------------------ |
+| `value`   | `string`                                   | `undefined`   | URL 安全的 Base64 字符串 |
+| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'`   | 压缩格式                 |
 
 ## Returns
 

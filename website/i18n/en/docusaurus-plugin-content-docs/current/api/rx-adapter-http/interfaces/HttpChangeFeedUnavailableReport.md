@@ -23,7 +23,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:338](https://github.com/aiao-
 
 自上次连接成功以来的失败次数；`unsupported-runtime` 恒为 `0`
 
-***
+---
 
 ### data? \{#data\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:350](https://github.com/aiao-
 
 `malformed-message` 时的原始 `data` 文本；其余情形为 `undefined`
 
-***
+---
 
 ### message \{#message\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:352](https://github.com/aiao-
 
 现成的说明文案
 
-***
+---
 
 ### readyState? \{#readystate\}
 
@@ -64,12 +64,12 @@ Defined in: [rx-adapter-http/src/http.interface.ts:346](https://github.com/aiao-
 `0`（CONNECTING）表示浏览器自己正在重连，本包不插手；`2`（CLOSED）表示浏览器已放弃，
 重连由本包的退避接管。构造器直接抛错时没有实例可读，因此为 `undefined`。
 
-***
+---
 
 ### reason \{#reason\}
 
 ```ts
-reason: "unsupported-runtime" | "connection-error" | "malformed-message";
+reason: 'unsupported-runtime' | 'connection-error' | 'malformed-message';
 ```
 
 Defined in: [rx-adapter-http/src/http.interface.ts:336](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L336)
@@ -81,7 +81,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:336](https://github.com/aiao-
 - `connection-error`：连接建立失败或中途断开。
 - `malformed-message`：连接是好的，但这一条消息解析不出实体名。
 
-***
+---
 
 ### retryInMs? \{#retryinms\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:348](https://github.com/aiao-
 
 本包安排的下次重连延迟（毫秒）；本包这次不重连时为 `undefined`
 
-***
+---
 
 ### url \{#url\}
 

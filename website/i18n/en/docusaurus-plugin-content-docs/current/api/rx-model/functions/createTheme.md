@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:168](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `isDark` | `boolean` | 是否暗色模式 |
+| Parameter | Type                                                       | Description       |
+| --------- | ---------------------------------------------------------- | ----------------- |
+| `isDark`  | `boolean`                                                  | 是否暗色模式      |
 | `cssVars` | [`CSSVariables`](/api/rx-model/interfaces/CSSVariables.md) | 主题 CSS 变量集合 |
 
 ## Returns

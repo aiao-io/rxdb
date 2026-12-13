@@ -10,11 +10,11 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:337](https://github
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `args` | \{ `entity`: [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md); `ftsColumns`: readonly `string`[]; \} |
-| `args.entity` | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md) |
-| `args.ftsColumns` | readonly `string`[] |
+| Parameter         | Type                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `args`            | \{ `entity`: [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md); `ftsColumns`: readonly `string`[]; \} |
+| `args.entity`     | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md)                                                     |
+| `args.ftsColumns` | readonly `string`[]                                                                                                                        |
 
 ## Returns
 

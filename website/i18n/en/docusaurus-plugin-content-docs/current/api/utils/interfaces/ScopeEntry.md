@@ -21,7 +21,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:43](https://github
 
 普通条目为 `[]` 而不是 `undefined`——免去调用方每一层判空。
 
-***
+---
 
 ### label \{#label\}
 

@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/quantity/decimal.ts:42](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `decimal` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) | `undefined` | 待收敛值（可为负） |
-| `digits?` | `number` | `DECIMAL_KERNEL_SIGNIFICANT_DIGITS` | 有效数字位数（默认 34） |
+| Parameter | Type                                                  | Default value                       | Description             |
+| --------- | ----------------------------------------------------- | ----------------------------------- | ----------------------- |
+| `decimal` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) | `undefined`                         | 待收敛值（可为负）      |
+| `digits?` | `number`                                              | `DECIMAL_KERNEL_SIGNIFICANT_DIGITS` | 有效数字位数（默认 34） |
 
 ## Returns
 

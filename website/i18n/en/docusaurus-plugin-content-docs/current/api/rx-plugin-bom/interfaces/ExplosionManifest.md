@@ -14,7 +14,7 @@ algorithmVersion: string;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L154)
 
-***
+---
 
 ### context \{#context\}
 
@@ -24,7 +24,7 @@ context: ResolutionContext;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L144)
 
-***
+---
 
 ### conversions \{#conversions\}
 
@@ -54,7 +54,7 @@ rate: string | null;
 to: string;
 ```
 
-***
+---
 
 ### formulaGrammarVersion \{#formulagrammarversion\}
 
@@ -64,7 +64,7 @@ formulaGrammarVersion: string;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L153)
 
-***
+---
 
 ### formulaParams? \{#formulaparams\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:152](https://github.com/aia
 
 公式参数（调用方给过时记入，供审计）。
 
-***
+---
 
 ### headerIds \{#headerids\}
 
@@ -86,7 +86,7 @@ headerIds: string[];
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L147)
 
-***
+---
 
 ### occurrenceIds \{#occurrenceids\}
 
@@ -96,7 +96,7 @@ occurrenceIds: string[];
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L148)
 
-***
+---
 
 ### parentItemId \{#parentitemid\}
 
@@ -106,7 +106,7 @@ parentItemId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L145)
 
-***
+---
 
 ### parentRevisionId \{#parentrevisionid\}
 
@@ -116,7 +116,7 @@ parentRevisionId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L146)
 
-***
+---
 
 ### unresolved \{#unresolved\}
 

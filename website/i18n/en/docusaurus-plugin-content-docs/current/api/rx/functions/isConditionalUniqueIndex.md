@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:40](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `index`   | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) |
 
 ## Returns
 

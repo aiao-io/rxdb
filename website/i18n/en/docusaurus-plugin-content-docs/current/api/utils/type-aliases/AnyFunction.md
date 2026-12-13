@@ -10,8 +10,8 @@ Defined in: [utils/src/types/AnyFunction.ts:2](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | ...`args` | `never`[] |
 
 ## Returns

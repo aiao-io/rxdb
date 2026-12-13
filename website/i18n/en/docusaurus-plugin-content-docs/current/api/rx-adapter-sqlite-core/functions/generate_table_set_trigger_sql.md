@@ -1,12 +1,7 @@
 # generate_table_set_trigger_sql()
 
 ```ts
-function generate_table_set_trigger_sql(
-   adapter, 
-   tableSet, 
-   branchId, 
-   transactionId?
-): string;
+function generate_table_set_trigger_sql(adapter, tableSet, branchId, transactionId?): string;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
@@ -15,12 +10,12 @@ Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 重建哪一套表的触发器 |
-| `branchId` | `string` | 触发器写进变更日志的分支 |
-| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` `` | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
+| Parameter        | Type                                                                                    | Description                                               |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                             |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | 重建哪一套表的触发器                                      |
+| `branchId`       | `string`                                                                                | 触发器写进变更日志的分支                                  |
+| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                               | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
 
 ## Returns
 

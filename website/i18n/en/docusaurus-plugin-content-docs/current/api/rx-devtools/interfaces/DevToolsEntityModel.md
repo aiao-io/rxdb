@@ -14,7 +14,7 @@ displayName?: string;
 
 Defined in: [rx-devtools/src/types.ts:275](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L275)
 
-***
+---
 
 ### fields \{#fields\}
 

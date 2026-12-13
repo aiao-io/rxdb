@@ -10,11 +10,11 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:101](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `socket` | [`P2PTcpSocketLike`](/api/rx-plugin-p2p/interfaces/P2PTcpSocketLike.md) |
-| `options?` | \{ `requireEncryption?`: `boolean`; \} |
-| `options.requireEncryption?` | `boolean` |
+| Parameter                    | Type                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `socket`                     | [`P2PTcpSocketLike`](/api/rx-plugin-p2p/interfaces/P2PTcpSocketLike.md) |
+| `options?`                   | \{ `requireEncryption?`: `boolean`; \}                                  |
+| `options.requireEncryption?` | `boolean`                                                               |
 
 ## Returns
 

@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:66](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
-| `click` | [`HeaderSortClick`](/api/rx-model/interfaces/HeaderSortClick.md) | `sort_click` 事件参数 |
+| Parameter | Type                                                             | Description           |
+| --------- | ---------------------------------------------------------------- | --------------------- |
+| `table`   | `ListTableAll`                                                   | 目标表格实例          |
+| `click`   | [`HeaderSortClick`](/api/rx-model/interfaces/HeaderSortClick.md) | `sort_click` 事件参数 |
 
 ## Returns
 

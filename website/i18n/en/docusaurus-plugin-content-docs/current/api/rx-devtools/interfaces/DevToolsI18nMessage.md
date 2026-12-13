@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:20](https://github.com/aiao-io/rx/blob
 
 相同消息身份的当前最高优先级行。
 
-***
+---
 
 ### key \{#key\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:14](https://github.com/aiao-io/rx/blob
 
 文案 key。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:10](https://github.com/aiao-io/rx/blob
 
 规范化语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:12](https://github.com/aiao-io/rx/blob
 
 目录命名空间。
 
-***
+---
 
 ### source \{#source\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:18](https://github.com/aiao-io/rx/blob
 
 文案来源层。
 
-***
+---
 
 ### value \{#value\}
 

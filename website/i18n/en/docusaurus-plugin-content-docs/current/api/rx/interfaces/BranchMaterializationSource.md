@@ -29,8 +29,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type     | Description         |
+| ---------------- | -------- | ------------------- |
 | `targetBranchId` | `string` | 要物化的目标分支 id |
 
 #### Returns
@@ -43,7 +43,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://
 
 跑在**任何事务之外**：它要问远端，而网络 I/O 握着写事务不放会把整个库锁到超时。
 
-***
+---
 
 ### pages() \{#pages\}
 
@@ -57,8 +57,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                         | Description                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `request` | [`BranchMaterializationPageRequest`](/api/rx/interfaces/BranchMaterializationPageRequest.md) | 见 [BranchMaterializationPageRequest](/api/rx/interfaces/BranchMaterializationPageRequest.md) |
 
 #### Returns
@@ -75,7 +75,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://
 **每一页由工作树各自开一笔事务落库**，所以序列在第 N 页上抛出时，前 N 页已经在库里了
 ——下一次切换会接着第 N 页拉。
 
-***
+---
 
 ### projectPage() \{#projectpage\}
 
@@ -89,8 +89,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                                     | Description                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationProjectionContext`](/api/rx/interfaces/BranchMaterializationProjectionContext.md) | 见 [BranchMaterializationProjectionContext](/api/rx/interfaces/BranchMaterializationProjectionContext.md) |
 
 #### Returns
@@ -104,7 +104,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://
 跑在**屏障那笔事务**里，按页序逐页调；只算不写——写入由工作树经受信调用点统一落库，
 来源方不必为屏障里的写另开一张受信入口的票。
 
-***
+---
 
 ### resolveIntentDrift() \{#resolveintentdrift\}
 
@@ -118,8 +118,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                               | Description                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns
@@ -133,7 +133,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://
 续用旧 staging 之前与屏障复核时各调一次，都只能读本地、**不得问远端**：
 屏障里握着写事务。漂移的 staging 不能投影——它是按另一份 scope 或过滤条件拉下来的。
 
-***
+---
 
 ### settle() \{#settle\}
 
@@ -147,8 +147,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:171](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                               | Description                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns

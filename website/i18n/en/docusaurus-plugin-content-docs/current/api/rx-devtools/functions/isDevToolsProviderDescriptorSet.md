@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/descriptor.ts:189](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待检查值。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待检查值。  |
 
 ## Returns
 

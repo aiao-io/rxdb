@@ -1,16 +1,16 @@
 # RxDBReplayErrorCode
 
 ```ts
-type RxDBReplayErrorCode = 
-  | "no_dom"
-  | "already_recording"
-  | "store_limit"
-  | "recording_db_unavailable"
-  | "session_not_found"
-  | "session_recording"
-  | "working_tree_unavailable"
-  | "invalid_marker"
-  | "not_installed";
+type RxDBReplayErrorCode =
+  | 'no_dom'
+  | 'already_recording'
+  | 'store_limit'
+  | 'recording_db_unavailable'
+  | 'session_not_found'
+  | 'session_recording'
+  | 'working_tree_unavailable'
+  | 'invalid_marker'
+  | 'not_installed';
 ```
 
 Defined in: [rx-plugin-replay/src/errors.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/errors.ts#L14)

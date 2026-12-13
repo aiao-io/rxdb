@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:51](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `db` | `MaybeRefOrGetter`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; | 已连接并安装 BOM 插件的数据库；普通值（只读一次）、ref 或 getter |
-| `input` | `MaybeRefOrGetter`&lt;[`BomViewInput`](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md)&gt; | 完整的解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）、ref、getter 或响应式对象 |
+| Parameter | Type                                                                                          | Description                                                                                  |
+| --------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `db`      | `MaybeRefOrGetter`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;                                   | 已连接并安装 BOM 插件的数据库；普通值（只读一次）、ref 或 getter                             |
+| `input`   | `MaybeRefOrGetter`&lt;[`BomViewInput`](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md)&gt; | 完整的解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）、ref、getter 或响应式对象 |
 
 ## Returns
 
@@ -33,5 +33,8 @@ getter 或响应式对象：内容变化（含原地修改）时自动 `setInput
 
 ```ts
 const props = defineProps<{ db: RxDB; input: BomViewInput }>();
-const { state, commands } = useBomView(() => props.db, () => props.input);
+const { state, commands } = useBomView(
+  () => props.db,
+  () => props.input
+);
 ```

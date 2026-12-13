@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:115](https://github.com/aiao
 
 领域动作（首帧即完整，同一 `rxdb` 实例内引用稳定）。
 
-***
+---
 
 ### boards \{#boards\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:83](https://github.com/aiao-
 
 全部板（创建时间升序、同时刻按 id）。
 
-***
+---
 
 ### columns \{#columns\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:89](https://github.com/aiao-
 
 当前板的列（板内列序）。
 
-***
+---
 
 ### currentBoard \{#currentboard\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:87](https://github.com/aiao-
 
 当前板；无板为 `null`。
 
-***
+---
 
 ### currentBoardId \{#currentboardid\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:85](https://github.com/aiao-
 
 当前板 id（本地记录持久化）。
 
-***
+---
 
 ### labels \{#labels\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:93](https://github.com/aiao-
 
 当前板的板级标签（创建时间升序、同时刻按 id）。
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:99](https://github.com/aiao-
 
 首次读取或重试中：板列表与当前板数据都就绪前为 `true`，读取失败即为 `false`。
 
-***
+---
 
 ### readError \{#readerror\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:101](https://github.com/aiao
 
 读取失败原因；读取正常为 `null`。
 
-***
+---
 
 ### redoCount \{#redocount\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:107](https://github.com/aiao
 
 redo 栈深度（redo 入口禁用判据）。
 
-***
+---
 
 ### restoring \{#restoring\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:97](https://github.com/aiao-
 
 恢复中写门禁（US-534 / US-537）。
 
-***
+---
 
 ### retryReads \{#retryreads\}
 
@@ -140,12 +140,12 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:103](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### searchSource \{#searchsource\}
 
 ```ts
-readonly searchSource: 
+readonly searchSource:
   | BoardSearchSource
   | null;
 ```
@@ -154,12 +154,12 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:79](https://github.com/aiao-
 
 板级搜索源（US-539 阶段 B）；宿主未注入上游时为 `null`，注入后随上游重建。
 
-***
+---
 
 ### searchUnavailableReason \{#searchunavailablereason\}
 
 ```ts
-readonly searchUnavailableReason: 
+readonly searchUnavailableReason:
   | BoardSearchUnavailableReason
   | null;
 ```
@@ -168,7 +168,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:81](https://github.com/aiao-
 
 搜索入口不可用时的稳定原因。
 
-***
+---
 
 ### selectBoard \{#selectboard\}
 
@@ -182,15 +182,15 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:111](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setRestoring \{#setrestoring\}
 
@@ -204,15 +204,15 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:113](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `boolean` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `boolean` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### taskLabels \{#tasklabels\}
 
@@ -224,7 +224,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:95](https://github.com/aiao-
 
 任务 → 其标签（按标签创建顺序）。
 
-***
+---
 
 ### tasks \{#tasks\}
 
@@ -236,7 +236,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:91](https://github.com/aiao-
 
 当前板全部任务（各列库序）。
 
-***
+---
 
 ### undoCount \{#undocount\}
 
@@ -248,12 +248,12 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:105](https://github.com/aiao
 
 本次会话可撤销事务数（undo 入口禁用判据）。
 
-***
+---
 
 ### writeEvent \{#writeevent\}
 
 ```ts
-readonly writeEvent: 
+readonly writeEvent:
   | {
   kind: string;
   reason?: string;

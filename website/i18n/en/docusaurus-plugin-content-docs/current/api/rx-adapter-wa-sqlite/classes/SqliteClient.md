@@ -32,8 +32,8 @@ Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:142](https://github.com/ai
 
 ```ts
 addEventListener<T>(
-   type, 
-   listener, 
+   type,
+   listener,
    owner?
 ): void;
 ```
@@ -44,17 +44,17 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* keyof `WaSqliteClientEvents` |
+| Type Parameter                                                           |
+| ------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 变更类型 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
-| `owner?` | `string` | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](#release)） |
+| Parameter  | Type                                                                                             | Description                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `type`     | `T`                                                                                              | 变更类型                                                                         |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器                                                                           |
+| `owner?`   | `string`                                                                                         | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](#release)） |
 
 #### Returns
 
@@ -64,7 +64,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.
 
 `WaSqliteClientBase.addEventListener`
 
-***
+---
 
 ### beginSystemMigrationTransactionSql() \{#beginsystemmigrationtransactionsql\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:236](https://github.
 
 `WaSqliteClientBase.beginSystemMigrationTransactionSql`
 
-***
+---
 
 ### beginTransactionSql() \{#begintransactionsql\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:227](https://github.
 
 `WaSqliteClientBase.beginTransactionSql`
 
-***
+---
 
 ### describeBlankDatabase() \{#describeblankdatabase\}
 
@@ -130,7 +130,7 @@ Error 客户端未就绪
 
 `WaSqliteClientBase.describeBlankDatabase`
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -150,7 +150,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:263](https://github.
 
 `WaSqliteClientBase.disconnect`
 
-***
+---
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -167,16 +167,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* keyof `WaSqliteClientEvents` |
+| Type Parameter                                                             |
+| -------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `data` | `WaSqliteClientEvents`\[`T`\] | 事件数据 |
+| Parameter | Type                          | Description |
+| --------- | ----------------------------- | ----------- |
+| `type`    | `T`                           | 事件名      |
+| `data`    | `WaSqliteClientEvents`\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -190,7 +190,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 `WaSqliteClientBase.dispatchEvent`
 
-***
+---
 
 ### execute() \{#execute\}
 
@@ -204,9 +204,9 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -217,7 +217,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://github.
 
 `WaSqliteClientBase.execute`
 
-***
+---
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -231,16 +231,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* keyof `WaSqliteClientEvents` |
+| Type Parameter                                                             |
+| -------------------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                             | Description |
+| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| `type`     | `T`                                                                                              | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -252,14 +252,14 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 `WaSqliteClientBase.hasEventListener`
 
-***
+---
 
 ### init() \{#init\}
 
 ```ts
 init(
-   dbName, 
-   options, 
+   dbName,
+   options,
    owner?
 ): Promise<void>;
 ```
@@ -270,11 +270,11 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 库名 |
-| `options` | `TOptions` | 平台加载配置 |
-| `owner?` | `string` | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](#release)） |
+| Parameter | Type       | Description                                                                                               |
+| --------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `dbName`  | `string`   | 库名                                                                                                      |
+| `options` | `TOptions` | 平台加载配置                                                                                              |
+| `owner?`  | `string`   | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](#release)） |
 
 #### Returns
 
@@ -284,7 +284,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.
 
 `WaSqliteClientBase.init`
 
-***
+---
 
 ### release() \{#release\}
 
@@ -298,9 +298,9 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:179](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `owner` | `string` | `init` 时给的持有者键；没持有过的、已经交还过的只摘监听 |
+| Parameter | Type     | Description                                             |
+| --------- | -------- | ------------------------------------------------------- |
+| `owner`   | `string` | `init` 时给的持有者键；没持有过的、已经交还过的只摘监听 |
 
 #### Returns
 
@@ -316,7 +316,7 @@ SharedWorker 里只有这一个客户端，每个标签页都连着它：一个�
 
 `WaSqliteClientBase.release`
 
-***
+---
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -336,7 +336,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:62
 
 `WaSqliteClientBase.removeAllEventListeners`
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -352,16 +352,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-3"></a> `T` *extends* keyof `WaSqliteClientEvents` |
+| Type Parameter                                                             |
+| -------------------------------------------------------------------------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                             | Description |
+| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| `type`     | `T`                                                                                              | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -371,7 +371,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 `WaSqliteClientBase.removeEventListener`
 
-***
+---
 
 ### rollbackOrphanTransaction() \{#rollbackorphantransaction\}
 
@@ -402,7 +402,7 @@ Error 客户端未就绪
 
 `WaSqliteClientBase.rollbackOrphanTransaction`
 
-***
+---
 
 ### setChangeEventsMuted() \{#setchangeeventsmuted\}
 
@@ -416,9 +416,9 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `muted` | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
+| Parameter | Type      | Description                                        |
+| --------- | --------- | -------------------------------------------------- |
+| `muted`   | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
 
 #### Returns
 
@@ -432,7 +432,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.
 
 `WaSqliteClientBase.setChangeEventsMuted`
 
-***
+---
 
 ### version() \{#version\}
 

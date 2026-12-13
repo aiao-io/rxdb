@@ -13,8 +13,8 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                     | Description             |
+| --------- | -------------------------------------------------------- | ----------------------- |
 | `options` | `Pick`&lt;`ResolvedPGliteClientOptions`, `"dataDir"`&gt; | 至少含 `dataDir` 的选项 |
 
 ## Returns

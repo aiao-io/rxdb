@@ -17,7 +17,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/ai
 
 数据库名称
 
-***
+---
 
 ### recordAt \{#recordat\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:48](https://github.com/ai
 
 记录时间
 
-***
+---
 
 ### rowIds \{#rowids\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/ai
 
 受影响的行 ID 列表
 
-***
+---
 
 ### tableName \{#tablename\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/ai
 
 表名称
 
-***
+---
 
 ### type \{#type\}
 

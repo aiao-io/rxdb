@@ -33,9 +33,9 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 宿主实例 |
+| Parameter  | Type                                                                                                     | Description                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                                        | 宿主实例                             |
 | `options?` | [`RxDBPluginWorkingTreeOptions`](/api/rx-plugin-working-tree/interfaces/RxDBPluginWorkingTreeOptions.md) | 插件选项；`worktrees` 给只读检出位用 |
 
 #### Returns
@@ -94,7 +94,7 @@ stop: () => void;
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](/api/rx/interfaces/IRxDBPlugin.md#instancelifecycle)
 
-***
+---
 
 ### lifecycle \{#lifecycle\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-i
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -126,7 +126,7 @@ RxDB 插件唯一名称。
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -140,7 +140,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
-***
+---
 
 ### system \{#system\}
 
@@ -170,9 +170,9 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的激活作用域 |
+| Parameter | Type                                                     | Description              |
+| --------- | -------------------------------------------------------- | ------------------------ |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的激活作用域 |
 
 #### Returns
 

@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:51](https://git
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type        |
+| --------- | ----------- |
 | ...`args` | `unknown`[] |
 
 ## Returns

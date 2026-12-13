@@ -1,5 +1,5 @@
 ---
-sidebar_label: "WorkingTreeSuccessState⟨T⟩"
+sidebar_label: 'WorkingTreeSuccessState⟨T⟩'
 ---
 
 # WorkingTreeSuccessState`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://
 
 判别位
 
-***
+---
 
 ### value \{#value\}
 

@@ -29,9 +29,9 @@ Defined in: [rx-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter  | Type                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                            |
 | `options?` | [`RxDBReplayOptions`](/api/rx-plugin-replay/interfaces/RxDBReplayOptions.md) |
 
 #### Returns
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rx/bl
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
-***
+---
 
 ### lifecycle \{#lifecycle\}
 
@@ -87,7 +87,7 @@ Defined in: [rx-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rx/bl
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### manager \{#manager\}
 
@@ -99,7 +99,7 @@ Defined in: [rx-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rx/bl
 
 `rxdb.replay` 门面。
 
-***
+---
 
 ### name \{#name\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rx/bl
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### options \{#options\}
 
@@ -127,7 +127,7 @@ Defined in: [rx-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rx/bl
 
 补齐默认值、校验过的选项。
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -155,9 +155,9 @@ Defined in: [rx-plugin-replay/src/plugin.ts:48](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

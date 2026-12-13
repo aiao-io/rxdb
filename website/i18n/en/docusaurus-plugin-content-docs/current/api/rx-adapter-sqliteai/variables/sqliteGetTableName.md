@@ -10,10 +10,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/table-name-resolver.d.ts:13
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 逻辑名 |
-| `namespace` | `string` | 命名空间 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `name`      | `string` | 逻辑名      |
+| `namespace` | `string` | 命名空间    |
 
 ## Returns
 

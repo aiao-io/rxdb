@@ -10,8 +10,8 @@ Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type                                                          | Description                               |
+| ---------------- | ------------------------------------------------------------- | ----------------------------------------- |
 | `systemEntities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 本实例的系统表清单（核心五张 + 插件贡献） |
 
 ## Returns

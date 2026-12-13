@@ -10,8 +10,8 @@ Defined in: [rx-model/src/entity-form/headless.ts:383](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

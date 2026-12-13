@@ -14,7 +14,7 @@ componentScrap: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L52)
 
-***
+---
 
 ### editable \{#editable\}
 
@@ -24,7 +24,7 @@ editable: boolean;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L56)
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -34,7 +34,7 @@ effectiveFrom: Date;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L54)
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -44,7 +44,7 @@ effectiveTo: Date | null;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L55)
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -54,7 +54,7 @@ occurrenceId: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L50)
 
-***
+---
 
 ### operationSeq \{#operationseq\}
 
@@ -64,7 +64,7 @@ operationSeq: number | null;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L53)
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -74,7 +74,7 @@ qty: string | null;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L51)
 
-***
+---
 
 ### readOnlyReason \{#readonlyreason\}
 

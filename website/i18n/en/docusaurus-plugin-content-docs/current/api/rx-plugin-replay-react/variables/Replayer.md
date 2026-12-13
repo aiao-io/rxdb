@@ -17,5 +17,10 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao
 
 ```tsx
 const replayer = useRef<ReplayerRef>(null);
-<Replayer ref={replayer} replay={rxdb.replay} sessionId={sessionId} onCommitRestore={event => console.log(event.result)} />;
+<Replayer
+  ref={replayer}
+  replay={rxdb.replay}
+  sessionId={sessionId}
+  onCommitRestore={event => console.log(event.result)}
+/>;
 ```

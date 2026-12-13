@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:42](https://github.co
 
 外部传入的固定查询
 
-***
+---
 
 ### fullyLoaded \{#fullyloaded\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:44](https://github.co
 
 排序域已全部加载：没有下一页且不在加载中
 
-***
+---
 
 ### hasDrafts \{#hasdrafts\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:48](https://github.co
 
 存在未落库的草稿行
 
-***
+---
 
 ### hasPendingEdits \{#haspendingedits\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:50](https://github.co
 
 存在未完成的单元格编辑写入
 
-***
+---
 
 ### hasReadonlyRows \{#hasreadonlyrows\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:46](https://github.co
 
 存在只读行（无编辑权限）
 
-***
+---
 
 ### hasUserFilter \{#hasuserfilter\}
 
@@ -76,12 +76,12 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:38](https://github.co
 
 用户在筛选框里加了条件
 
-***
+---
 
 ### metadata \{#metadata\}
 
 ```ts
-readonly metadata: 
+readonly metadata:
   | ManualOrderListMetadata
   | undefined;
 ```
@@ -90,7 +90,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:34](https://github.co
 
 当前实体元数据；未注册实体为 `undefined`
 
-***
+---
 
 ### reorderPending \{#reorderpending\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:52](https://github.co
 
 上一次拖拽的重排还没落定
 
-***
+---
 
 ### selectMode \{#selectmode\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:40](https://github.co
 
 列表处于关联选择模式
 
-***
+---
 
 ### sortOrder \{#sortorder\}
 

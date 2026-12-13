@@ -30,14 +30,14 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:88](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `offset` | `number` | 起始偏移，等于此前已发出的字节数。 |
-| `length` | `number` | 需要的字节数，恒 ≤ 256 KiB。 |
+| Parameter | Type     | Description                        |
+| --------- | -------- | ---------------------------------- |
+| `offset`  | `number` | 起始偏移，等于此前已发出的字节数。 |
+| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB。       |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
 恰好 `length` 个字节；长度不符视为来源实现错误，本次上传以
-  `operation_failed` 结束并发出 `TRANSFER_CANCEL`。
+`operation_failed` 结束并发出 `TRANSFER_CANCEL`。

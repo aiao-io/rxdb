@@ -16,9 +16,9 @@ vite 读配置赛跑。平台不是 `weapp` / `tt`、或编译器不是 vite 时
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ctx` | [`TaroPluginContext`](/api/rx-taro/interfaces/TaroPluginContext.md) | Taro 注入的插件上下文 |
+| Parameter | Type                                                                | Description           |
+| --------- | ------------------------------------------------------------------- | --------------------- |
+| `ctx`     | [`TaroPluginContext`](/api/rx-taro/interfaces/TaroPluginContext.md) | Taro 注入的插件上下文 |
 
 ## Returns
 

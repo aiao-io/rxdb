@@ -14,17 +14,17 @@ currency: string;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L88)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "currency";
+kind: 'currency';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L87)
 
-***
+---
 
 ### max? \{#max\}
 
@@ -34,7 +34,7 @@ max?: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L90)
 
-***
+---
 
 ### min? \{#min\}
 
@@ -44,7 +44,7 @@ min?: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L89)
 
-***
+---
 
 ### step? \{#step\}
 

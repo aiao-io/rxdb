@@ -11,10 +11,10 @@ Defined in: [utils/src/number/numberStep.ts:30](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` | 需要取整的数值 |
-| `step` | `number` | 步长间隔，必须为正有限数 |
+| Parameter | Type     | Description              |
+| --------- | -------- | ------------------------ |
+| `value`   | `number` | 需要取整的数值           |
+| `step`    | `number` | 步长间隔，必须为正有限数 |
 
 ## Returns
 
@@ -29,11 +29,11 @@ step 不是正有限数
 ## Examples
 
 ```ts
-numberStep(7, 5);   // 返回 10（5的2倍）
+numberStep(7, 5); // 返回 10（5的2倍）
 ```
 
 ```ts
-numberStep(5, 5);   // 返回 5（5的1倍）
+numberStep(5, 5); // 返回 5（5的1倍）
 ```
 
 ```ts

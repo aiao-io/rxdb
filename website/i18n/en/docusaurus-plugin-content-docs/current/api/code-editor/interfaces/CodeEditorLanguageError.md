@@ -16,7 +16,7 @@ Defined in: [code-editor/src/language-error.ts:39](https://github.com/aiao-io/rx
 
 `load-failed` 时为 loader 的 rejection 值（任意类型）；`not-found` 时为 `undefined`。
 
-***
+---
 
 ### kind \{#kind\}
 
@@ -28,7 +28,7 @@ Defined in: [code-editor/src/language-error.ts:33](https://github.com/aiao-io/rx
 
 失败类别，见 [CodeEditorLanguageErrorKind](/api/code-editor/type-aliases/CodeEditorLanguageErrorKind.md)。
 
-***
+---
 
 ### language \{#language\}
 
@@ -40,7 +40,7 @@ Defined in: [code-editor/src/language-error.ts:35](https://github.com/aiao-io/rx
 
 触发失败的语言名，原样保留大小写以便直接回显给用户。
 
-***
+---
 
 ### message \{#message\}
 

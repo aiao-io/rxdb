@@ -10,9 +10,9 @@ Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `theme` | [`QueryBuilderTheme`](/api/rx-model-angular/interfaces/QueryBuilderTheme.md) |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
+| `theme`   | [`QueryBuilderTheme`](/api/rx-model-angular/interfaces/QueryBuilderTheme.md) |
 
 ## Returns
 

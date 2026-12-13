@@ -31,9 +31,9 @@ find(options): Promise<RxDBBranch[]>;
 
 ##### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                   | Description |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 ##### Returns
 
@@ -41,7 +41,7 @@ find(options): Promise<RxDBBranch[]>;
 
 命中的分支行
 
-***
+---
 
 ### changeRepository \{#changerepository\}
 

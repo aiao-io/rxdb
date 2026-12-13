@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:154
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `record` | `unknown` | 待检查的行记录 |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `record`  | `unknown` | 待检查的行记录 |
 
 ## Returns
 

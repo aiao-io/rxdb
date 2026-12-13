@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:62](https://github.com/aiao-io/r
 
 显示名称
 
-***
+---
 
 ### encrypted? \{#encrypted\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:95](https://github.com/aiao-io/r
 是否为加密列
 仅在元数据声明 `encrypted: true` 时输出该键
 
-***
+---
 
 ### enumValues? \{#enumvalues\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:74](https://github.com/aiao-io/r
 
 枚举类型的可选值
 
-***
+---
 
 ### field \{#field\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:60](https://github.com/aiao-io/r
 
 字段名
 
-***
+---
 
 ### format? \{#format\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:85](https://github.com/aiao-io/r
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 仅在元数据声明 `format` 时输出该键
 
-***
+---
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:76](https://github.com/aiao-io/r
 
 键值类型字段的 Schema
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:68](https://github.com/aiao-io/r
 
 是否可为空
 
-***
+---
 
 ### options? \{#options\}
 
@@ -103,7 +103,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:90](https://github.com/aiao-io/r
 枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 仅在元数据声明 `options` 时输出该键
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:66](https://github.com/aiao-io/r
 
 是否只读
 
-***
+---
 
 ### relatedEntityName? \{#relatedentityname\}
 
@@ -127,7 +127,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:78](https://github.com/aiao-io/r
 
 关系字段关联的实体名
 
-***
+---
 
 ### relatedNamespace? \{#relatednamespace\}
 
@@ -139,7 +139,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:80](https://github.com/aiao-io/r
 
 关系字段关联实体的命名空间
 
-***
+---
 
 ### required? \{#required\}
 
@@ -151,7 +151,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:70](https://github.com/aiao-io/r
 
 是否必填
 
-***
+---
 
 ### type \{#type\}
 
@@ -163,7 +163,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:64](https://github.com/aiao-io/r
 
 字段类型
 
-***
+---
 
 ### unique? \{#unique\}
 

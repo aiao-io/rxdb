@@ -10,9 +10,9 @@ RSA 加密
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `text` | `string` | 明文 |
+| Parameter      | Type     | Description  |
+| -------------- | -------- | ------------ |
+| `text`         | `string` | 明文         |
 | `publicKeyPem` | `string` | PEM 格式公钥 |
 
 ## Returns

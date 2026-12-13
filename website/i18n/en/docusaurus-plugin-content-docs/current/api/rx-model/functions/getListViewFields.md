@@ -10,8 +10,8 @@ Defined in: [rx-model/src/entity-list/list-view.ts:50](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                      |
+| --------- | ------------------------- |
 | `columns` | readonly `ColumnDefine`[] |
 
 ## Returns

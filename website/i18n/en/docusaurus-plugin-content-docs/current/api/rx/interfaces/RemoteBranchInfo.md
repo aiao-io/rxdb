@@ -14,7 +14,7 @@ createdAt?: string | null;
 
 Defined in: [rx/src/rx-adapter.ts:1198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1198)
 
-***
+---
 
 ### fromChangeId? \{#fromchangeid\}
 
@@ -24,7 +24,7 @@ fromChangeId?: number | null;
 
 Defined in: [rx/src/rx-adapter.ts:1196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1196)
 
-***
+---
 
 ### id \{#id\}
 
@@ -34,7 +34,7 @@ id: string;
 
 Defined in: [rx/src/rx-adapter.ts:1195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1195)
 
-***
+---
 
 ### parentId? \{#parentid\}
 
@@ -44,7 +44,7 @@ parentId?: string | null;
 
 Defined in: [rx/src/rx-adapter.ts:1197](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1197)
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 

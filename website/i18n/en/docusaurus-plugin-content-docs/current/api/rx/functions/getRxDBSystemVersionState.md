@@ -10,8 +10,8 @@ Defined in: [rx/src/system/migration.ts:285](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type                       | Description                                 |
+| ---------------- | -------------------------- | ------------------------------------------- |
 | `migrationNames` | `Iterable`&lt;`string`&gt; | `rxdb_migration` 全表的 `name` 列，顺序无关 |
 
 ## Returns

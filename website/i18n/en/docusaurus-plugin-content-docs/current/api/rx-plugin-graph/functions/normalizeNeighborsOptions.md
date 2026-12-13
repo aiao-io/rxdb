@@ -10,18 +10,18 @@ Defined in: [rx-plugin-graph/src/utils.ts:41](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-u"></a> `U` | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt; |
-| <a id="type-parameter-v"></a> `V` *extends* `object` | `object` |
+| Type Parameter                                                                                 | Default type                                                               |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -                                                                          |
+| <a id="type-parameter-u"></a> `U`                                                              | [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt; |
+| <a id="type-parameter-v"></a> `V` _extends_ `object`                                           | `object`                                                                   |
 
 ## Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt; | `undefined` |
-| `preserveZeroLevel?` | `boolean` | `false` |
+| Parameter            | Type                                                                                                   | Default value |
+| -------------------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| `options`            | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, `U`, `V`&gt; | `undefined`   |
+| `preserveZeroLevel?` | `boolean`                                                                                              | `false`       |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: [rx/src/sortable/sortable.utils.ts:60](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据 |
+| Parameter  | Type                                                                                      | Description |
+| ---------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据  |
 
 ## Returns
 

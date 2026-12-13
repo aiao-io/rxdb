@@ -20,7 +20,7 @@ Defined in: [rx/src/worktree-snapshot.interface.ts:51](https://github.com/aiao-i
 
 补丁是变更日志里的存储形态，加密列是信封；只含快照实例上有的实体。
 
-***
+---
 
 ### tables \{#tables\}
 

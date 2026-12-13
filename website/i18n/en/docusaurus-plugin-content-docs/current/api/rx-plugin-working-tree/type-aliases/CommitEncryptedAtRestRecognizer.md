@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:85](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 落库列里的值；调用方保证它既非 `null` 也非 `undefined` |
+| Parameter | Type      | Description                                            |
+| --------- | --------- | ------------------------------------------------------ |
+| `value`   | `unknown` | 落库列里的值；调用方保证它既非 `null` 也非 `undefined` |
 
 ## Returns
 

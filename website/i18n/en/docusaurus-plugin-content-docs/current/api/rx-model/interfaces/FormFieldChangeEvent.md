@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:62](https://github.com/aiao-
 
 字段名
 
-***
+---
 
 ### previousValue \{#previousvalue\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:68](https://github.com/aiao-
 
 变更前的值
 
-***
+---
 
 ### type \{#type\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:64](https://github.com/aiao-
 
 字段类型
 
-***
+---
 
 ### value \{#value\}
 

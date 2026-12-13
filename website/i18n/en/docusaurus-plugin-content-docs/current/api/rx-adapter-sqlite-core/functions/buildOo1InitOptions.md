@@ -12,9 +12,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项 |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
 
 ## Returns
 

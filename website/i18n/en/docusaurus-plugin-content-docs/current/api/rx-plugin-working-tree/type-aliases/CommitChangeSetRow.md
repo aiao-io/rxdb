@@ -1,16 +1,10 @@
 # CommitChangeSetRow
 
 ```ts
-type CommitChangeSetRow = Pick<CommitChangeSet, 
-  | "unitId"
-  | "transactionId"
-  | "namespace"
-  | "entity"
-  | "entityId"
-  | "operation"
-  | "patch"
-  | "inversePatch"
-  | "origin">;
+type CommitChangeSetRow = Pick<
+  CommitChangeSet,
+  'unitId' | 'transactionId' | 'namespace' | 'entity' | 'entityId' | 'operation' | 'patch' | 'inversePatch' | 'origin'
+>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L123)

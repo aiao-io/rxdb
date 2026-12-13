@@ -10,10 +10,10 @@ Defined in: [rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例 |
-| `hook` | [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md) | 接管四个挂载点的捕获运行时 |
+| Parameter | Type                                                                                     | Description                |
+| --------- | ---------------------------------------------------------------------------------------- | -------------------------- |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例                 |
+| `hook`    | [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md)                 | 接管四个挂载点的捕获运行时 |
 
 ## Returns
 

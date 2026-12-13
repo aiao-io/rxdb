@@ -11,15 +11,15 @@ VFS 已等待超时时，先探测句柄是否释放，确认后最多重新打�
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `open` | () => `Promise`&lt;`T`&gt; | 一次完整的打开（每次都新建 VFS 与连接） |
+| Parameter | Type                                                                                     | Description                                                                               |
+| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `open`    | () => `Promise`&lt;`T`&gt;                                                               | 一次完整的打开（每次都新建 VFS 与连接）                                                   |
 | `options` | [`OpfsOpenRetryOptions`](/api/rx-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) | 见 [OpfsOpenRetryOptions](/api/rx-adapter-sqlite-core/interfaces/OpfsOpenRetryOptions.md) |
 
 ## Returns

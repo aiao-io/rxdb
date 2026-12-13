@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:80](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                                                                                            |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------ |
 | `storageKey` | `string` | [SqliteBackupStorage](/api/rx-adapter-sqlite-core/type-aliases/SqliteBackupStorage.md) 的 `storageKey` |
 
 ## Returns

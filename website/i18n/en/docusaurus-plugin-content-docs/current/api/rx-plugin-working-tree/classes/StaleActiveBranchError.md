@@ -25,10 +25,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:378](https:/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                     | Description      |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------- |
 | `expected` | [`ExpectedActiveBranch`](/api/rx-plugin-working-tree/interfaces/ExpectedActiveBranch.md) | 调用方提出的断言 |
-| `actual` | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) | 库里当前的 token |
+| `actual`   | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)       | 库里当前的 token |
 
 #### Returns
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:372](https:/
 
 库里当前的 token
 
-***
+---
 
 ### cause? \{#cause\}
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:366](https:/
 
 稳定错误码，见 [CommitErrorCode.stale\_active\_branch](/api/rx-plugin-working-tree/variables/CommitErrorCode.md#stale_active_branch)
 
-***
+---
 
 ### expected \{#expected\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:369](https:/
 
 调用方提出的断言；`branchId` 为 `null` 表示只断言了代际（见 [ExpectedActiveBranch](/api/rx-plugin-working-tree/interfaces/ExpectedActiveBranch.md)）
 
-***
+---
 
 ### message \{#message\}
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -130,7 +130,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -171,7 +171,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -210,9 +210,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -223,7 +223,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -235,9 +235,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

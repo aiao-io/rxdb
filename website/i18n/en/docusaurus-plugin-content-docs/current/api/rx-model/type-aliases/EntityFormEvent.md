@@ -1,27 +1,27 @@
 # EntityFormEvent
 
 ```ts
-type EntityFormEvent = 
+type EntityFormEvent =
   | {
-  event: FormFieldChangeEvent;
-  type: "fieldChanged";
-}
+      event: FormFieldChangeEvent;
+      type: 'fieldChanged';
+    }
   | {
-  result: FormValidationResult;
-  type: "validationErrors";
-}
+      result: FormValidationResult;
+      type: 'validationErrors';
+    }
   | {
-  data: EntityFormData;
-  type: "reset";
-}
+      data: EntityFormData;
+      type: 'reset';
+    }
   | {
-  data: EntityFormData;
-  type: "submitted";
-}
+      data: EntityFormData;
+      type: 'submitted';
+    }
   | {
-  data: EntityFormData;
-  type: "cancelled";
-};
+      data: EntityFormData;
+      type: 'cancelled';
+    };
 ```
 
 Defined in: [rx-model/src/entity-form/headless.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/headless.ts#L63)

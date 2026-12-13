@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:64](https://github.com/aiao-io
 
 仅当本页是最后一页时为 `true`；**只有它为真时 panel 才可以下「两类缺失」的结论**。
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:62](https://github.com/aiao-io
 
 本页在全量记录中的起始下标。
 
-***
+---
 
 ### records \{#records\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:60](https://github.com/aiao-io
 
 本页记录，保持物化时的 `(logicalPath, id)` 次序。
 
-***
+---
 
 ### snapshotId \{#snapshotid\}
 

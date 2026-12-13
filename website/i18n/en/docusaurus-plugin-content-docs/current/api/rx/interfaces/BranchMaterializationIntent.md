@@ -23,7 +23,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:26](https://g
 
 本次冻结的终止水位；形状由来源方定，工作树只做键序无关的比对
 
-***
+---
 
 ### syncScope \{#syncscope\}
 

@@ -14,7 +14,7 @@ readonly entity: EntityType;
 
 Defined in: [rx/src/entity/storage-override.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-override.ts#L12)
 
-***
+---
 
 ### generatedColumns? \{#generatedcolumns\}
 
@@ -24,7 +24,7 @@ readonly generatedColumns?: readonly EntityGeneratedColumnMetadataOptions[];
 
 Defined in: [rx/src/entity/storage-override.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-override.ts#L13)
 
-***
+---
 
 ### indexes? \{#indexes\}
 

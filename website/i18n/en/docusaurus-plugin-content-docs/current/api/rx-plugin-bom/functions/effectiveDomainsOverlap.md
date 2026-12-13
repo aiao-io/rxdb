@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:135](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `a` | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
-| `b` | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `a`       | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
+| `b`       | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
 
 ## Returns
 

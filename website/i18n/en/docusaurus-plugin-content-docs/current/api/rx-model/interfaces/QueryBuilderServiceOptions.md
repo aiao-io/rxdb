@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderServiceOptions⟨T⟩"
+sidebar_label: 'QueryBuilderServiceOptions⟨T⟩'
 ---
 
 # QueryBuilderServiceOptions`<T>`
@@ -14,8 +14,8 @@ QueryBuilderService 选项
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -30,7 +30,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:49](ht
 
 配置选项
 
-***
+---
 
 ### fields? \{#fields\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:44](ht
 
 字段元数据
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:30](ht
 
 文案运行时。
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:39](ht
 
 初始 RxDB Query
 
-***
+---
 
 ### initialState? \{#initialstate\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:34](ht
 
 初始查询状态
 
-***
+---
 
 ### operatorRegistry? \{#operatorregistry\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:54](ht
 
 自定义操作符注册表
 
-***
+---
 
 ### queryConverter? \{#queryconverter\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:64](ht
 
 自定义转换器
 
-***
+---
 
 ### validationService? \{#validationservice\}
 

@@ -16,7 +16,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:139](https://github.com/ai
 
 编辑器内容区域失去焦点。
 
-***
+---
 
 ### change \{#change\}
 
@@ -28,7 +28,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:141](https://github.com/ai
 
 用户编辑导致的内容变化；宿主经 `value` 的程序化写入**不**触发。
 
-***
+---
 
 ### focus \{#focus\}
 
@@ -40,7 +40,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:143](https://github.com/ai
 
 编辑器内容区域获得焦点。
 
-***
+---
 
 ### language-error \{#language-error\}
 
@@ -61,7 +61,7 @@ CEV-004：这条路径此前只有一条 `console.error`，宿主完全观测不
 回调逐字一致：`kind` 为 `'not-found'` 时是配置错误，重试没有意义；
 为 `'load-failed'` 时通常是网络或分包问题，可以重试。
 
-***
+---
 
 ### update:value \{#updatevalue\}
 

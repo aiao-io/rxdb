@@ -12,9 +12,9 @@ Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `str` | `string` | 输入字符串，可以包含各种分隔符或混合大小写 |
+| Parameter | Type     | Description                                |
+| --------- | -------- | ------------------------------------------ |
+| `str`     | `string` | 输入字符串，可以包含各种分隔符或混合大小写 |
 
 ## Returns
 
@@ -25,19 +25,19 @@ Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blo
 ## Examples
 
 ```ts
-camelCase('hello-world');      // 返回 'helloWorld'
+camelCase('hello-world'); // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('Hello_World');      // 返回 'helloWorld'
+camelCase('Hello_World'); // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('hello world');      // 返回 'helloWorld'
+camelCase('hello world'); // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('HelloWorld');       // 返回 'helloWorld'
+camelCase('HelloWorld'); // 返回 'helloWorld'
 ```
 
 ```ts

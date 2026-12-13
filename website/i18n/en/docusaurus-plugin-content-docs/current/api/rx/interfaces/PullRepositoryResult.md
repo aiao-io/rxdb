@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:531](https://githu
 
 成功应用到本地的变更数量（压缩后）
 
-***
+---
 
 ### compacted \{#compacted\}
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:526](https://githu
 
 被压缩/丢弃的变更数量
 
-***
+---
 
 ### conflictsDeferred \{#conflictsdeferred\}
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:546](https://githu
 
 延后手动处理的冲突数量
 
-***
+---
 
 ### conflictsResolved \{#conflictsresolved\}
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:541](https://githu
 
 自动解决的冲突数量
 
-***
+---
 
 ### error? \{#error\}
 
@@ -68,7 +68,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:511](https://githu
 
 仓库同步失败时的错误信息
 
-***
+---
 
 ### failures \{#failures\}
 
@@ -86,7 +86,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:561](https://githu
 而「字段缺失」和「没有失败」是两件事。按策略跳过（`skipped`）不算失败，
 不进本清单。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -98,7 +98,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:536](https://githu
 
 是否还有更多变更需要拉取
 
-***
+---
 
 ### historyInvalidated \{#historyinvalidated\}
 
@@ -116,7 +116,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
-***
+---
 
 ### persistedProgress \{#persistedprogress\}
 
@@ -134,7 +134,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
-***
+---
 
 ### pulled \{#pulled\}
 
@@ -146,7 +146,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:521](https://githu
 
 从远程拉取的变更数量（压缩前）
 
-***
+---
 
 ### relatedResults? \{#relatedresults\}
 
@@ -158,7 +158,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:551](https://githu
 
 关联仓库的结果（includeRelated=true 时）
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -170,7 +170,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:501](https://githu
 
 仓库标识符
 
-***
+---
 
 ### skipped? \{#skipped\}
 
@@ -182,7 +182,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:516](https://githu
 
 仓库被跳过的原因
 
-***
+---
 
 ### success? \{#success\}
 

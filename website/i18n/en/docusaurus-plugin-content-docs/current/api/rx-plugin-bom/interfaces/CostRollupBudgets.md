@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:79](https://github.com/aiao-io/r
 
 根为 0 的最大明细深度，默认复用数量展开的 128。
 
-***
+---
 
 ### nodes? \{#nodes\}
 

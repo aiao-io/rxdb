@@ -47,9 +47,9 @@ Defined in: [rx/src/grants/grants.ts:120](https://github.com/aiao-io/rx/blob/3fc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 所属实例 |
+| Parameter | Type                              | Description |
+| --------- | --------------------------------- | ----------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 所属实例    |
 
 #### Returns
 
@@ -101,8 +101,8 @@ Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/3fc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                                      | Description          |
+| --------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
 | `adapter` | `Pick`&lt;[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md), `"bootstrapTransaction"`&gt; | 正在引导的本地适配器 |
 
 #### Returns
@@ -113,7 +113,7 @@ Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/3fc
 
 走引导期事务：此刻还在 `connect()` 里，普通查询的就绪门等的正是这一次 `connect()`，排进去就是等自己。
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -142,7 +142,7 @@ Defined in: [rx/src/grants/grants.ts:183](https://github.com/aiao-io/rx/blob/3fc
 没有实体声明作用域、或远端适配器不报告授权时什么都不做：快照由应用设入，这里没有可重读的来源。
 同步插件在每一轮进门时调它，应用在知道权限刚改过（如管理员调整了成员权限）时也可以调。
 
-***
+---
 
 ### refreshOnConnect() \{#refreshonconnect\}
 
@@ -158,9 +158,9 @@ Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/3fc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `remote` | `unknown` | 刚连上的远端适配器 |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `remote`  | `unknown` | 刚连上的远端适配器 |
 
 #### Returns
 
@@ -174,7 +174,7 @@ Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/3fc
 
 连不上远端（离线）不算失败：沿用上次的快照，下一次刷新再问。
 
-***
+---
 
 ### set() \{#set\}
 
@@ -188,9 +188,9 @@ Defined in: [rx/src/grants/grants.ts:135](https://github.com/aiao-io/rx/blob/3fc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `grants` | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限；同一作用域出现多次时合并 |
+| Parameter | Type                                                      | Description                                        |
+| --------- | --------------------------------------------------------- | -------------------------------------------------- |
+| `grants`  | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限；同一作用域出现多次时合并 |
 
 #### Returns
 

@@ -10,8 +10,8 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:131](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                 | Description  |
+| --------- | -------------------- | ------------ |
 | `options` | `GenerateSqlOptions` | SQL 生成选项 |
 
 ## Returns

@@ -10,13 +10,13 @@ Defined in: [rx-adapter-miniprogram/src/runtime-global.ts:69](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `host` | [`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md) | 小程序宿主 |
+| Parameter | Type                                                                           | Description |
+| --------- | ------------------------------------------------------------------------------ | ----------- |
+| `host`    | [`MiniProgramHost`](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md) | 小程序宿主  |
 
 ## Returns
 
-*typeof* `globalThis`
+_typeof_ `globalThis`
 
 运行时补丁写入、能力预检读取的全局对象
 

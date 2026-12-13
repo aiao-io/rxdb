@@ -12,10 +12,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:123](https://gith
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `pattern` | `string` | `undefined` | 正则表达式源串 |
-| `flags?` | `string` | `''` | 正则标志，默认空串 |
+| Parameter | Type     | Default value | Description        |
+| --------- | -------- | ------------- | ------------------ |
+| `pattern` | `string` | `undefined`   | 正则表达式源串     |
+| `flags?`  | `string` | `''`          | 正则标志，默认空串 |
 
 ## Returns
 

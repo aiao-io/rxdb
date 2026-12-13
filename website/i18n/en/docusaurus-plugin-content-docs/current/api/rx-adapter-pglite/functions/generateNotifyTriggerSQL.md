@@ -13,8 +13,8 @@ AFTER 触发器确保变更已提交
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                      |
+| ----------- | -------- | -------------------------------- |
 | `tableName` | `string` | 表名（例如 "public$RxDBChange"） |
 
 ## Returns

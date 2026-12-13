@@ -1,12 +1,7 @@
 # actionsColumn()
 
 ```ts
-function actionsColumn(
-   title, 
-   deleteLabel, 
-   canDelete, 
-   viewLabel?
-): ColumnDefine;
+function actionsColumn(title, deleteLabel, canDelete, viewLabel?): ColumnDefine;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:192
@@ -15,12 +10,12 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:192
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `title` | `string` | 列标题 |
-| `deleteLabel` | `string` | 删除按钮文案 |
-| `canDelete` | [`RecordDeletePredicate`](/api/rx-model-react/type-aliases/RecordDeletePredicate.md) | 逐行判定是否出删除按钮；与行是否只读无关（`update: 'system'` 的实体行只读仍可删） |
-| `viewLabel?` | `string` | 查看按钮文案（可选，不传则只显示删除按钮，不可删的行因此无图标） |
+| Parameter     | Type                                                                                 | Description                                                                       |
+| ------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `title`       | `string`                                                                             | 列标题                                                                            |
+| `deleteLabel` | `string`                                                                             | 删除按钮文案                                                                      |
+| `canDelete`   | [`RecordDeletePredicate`](/api/rx-model-react/type-aliases/RecordDeletePredicate.md) | 逐行判定是否出删除按钮；与行是否只读无关（`update: 'system'` 的实体行只读仍可删） |
+| `viewLabel?`  | `string`                                                                             | 查看按钮文案（可选，不传则只显示删除按钮，不可删的行因此无图标）                  |
 
 ## Returns
 

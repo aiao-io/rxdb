@@ -26,10 +26,10 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:30
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `isInteger?` | `boolean` | true 为整数模式，false（默认）为小数模式 |
-| `options?` | [`NumberEditorOptions`](/api/rx-model-vue/interfaces/NumberEditorOptions.md) | 可选行为配置（bigint 模式与值域约束） |
+| Parameter    | Type                                                                         | Description                              |
+| ------------ | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| `isInteger?` | `boolean`                                                                    | true 为整数模式，false（默认）为小数模式 |
+| `options?`   | [`NumberEditorOptions`](/api/rx-model-vue/interfaces/NumberEditorOptions.md) | 可选行为配置（bigint 模式与值域约束）    |
 
 #### Returns
 
@@ -61,9 +61,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:40
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -73,7 +73,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:40
 
 `IEditor.adjustPosition`
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -93,7 +93,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:34
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -107,9 +107,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:38
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `EventTarget` \| `HTMLElement` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `EventTarget` \| `HTMLElement` |
 
 #### Returns
 
@@ -119,7 +119,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:38
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -139,7 +139,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:36
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -153,9 +153,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:32
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

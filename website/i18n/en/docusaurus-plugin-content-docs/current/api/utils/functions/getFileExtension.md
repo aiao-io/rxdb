@@ -13,8 +13,8 @@ Defined in: [utils/src/file/index.ts:40](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description  |
+| ---------- | -------- | ------------ |
 | `filename` | `string` | 文件名或路径 |
 
 ## Returns
@@ -27,5 +27,5 @@ Defined in: [utils/src/file/index.ts:40](https://github.com/aiao-io/rx/blob/3fcb
 
 ```ts
 getFileExtension('a/b/C.PNG'); // 'png'
-getFileExtension('.bashrc');   // ''
+getFileExtension('.bashrc'); // ''
 ```

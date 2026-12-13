@@ -3,6 +3,7 @@
 Defined in: [rx-adapter-pglite/src/PGliteClient.ts:385](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L385)
 
 PGlite 客户端：封装 `@electric-sql/pglite` 实例，提供：
+
 - 统一的 query/exec/transaction API（对齐 [IPGliteClient](/api/rx-adapter-pglite/interfaces/IPGliteClient.md)）
 - 系统表（rxdb_change/rxdb_branch/rxdb_migration）NOTIFY 监听 + 批量分发
   （16ms trailing 防抖，另有 max-wait 与容量上限兜底，见 [PGliteNotificationBatcher](/api/rx-adapter-pglite/classes/PGliteNotificationBatcher.md)）
@@ -32,8 +33,8 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:423](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
+| Parameter           | Type                                                                                                          | Default value                 | Description                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
 | `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展（区间排他要的 `btree_gist`）； 默认不装载任何扩展 |
 
 #### Returns
@@ -82,16 +83,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:32
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -101,7 +102,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:32
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`addEventListener`](/api/utils/classes/EventDispatcher.md#addeventlistener)
 
-***
+---
 
 ### describeQuery() \{#describequery\}
 
@@ -115,10 +116,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:463](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要描述的查询 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要描述的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
@@ -136,7 +137,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:463](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`describeQuery`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#describequery)
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -160,7 +161,7 @@ durability flush 失败时仍会释放全部资源，随后抛出 `DURABILITY_LO
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`disconnect`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#disconnect)
 
-***
+---
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -177,16 +178,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `data` | [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\] | 事件数据 |
+| Parameter | Type                                                                                   | Description |
+| --------- | -------------------------------------------------------------------------------------- | ----------- |
+| `type`    | `T`                                                                                    | 事件名      |
+| `data`    | [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -200,7 +201,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`dispatchEvent`](/api/utils/classes/EventDispatcher.md#dispatchevent)
 
-***
+---
 
 ### exec() \{#exec\}
 
@@ -215,10 +216,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:455](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要执行的查询 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要执行的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
@@ -230,7 +231,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:455](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`exec`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#exec)
 
-***
+---
 
 ### flushPendingNotifications() \{#flushpendingnotifications\}
 
@@ -250,7 +251,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:542](https://github.com/aiao-
 
 调用时是否存在待处理事件
 
-***
+---
 
 ### forceClose() \{#forceclose\}
 
@@ -271,7 +272,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:568](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`forceClose`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#forceclose)
 
-***
+---
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -285,16 +286,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -306,7 +307,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`hasEventListener`](/api/utils/classes/EventDispatcher.md#haseventlistener)
 
-***
+---
 
 ### hasStoragePeer() \{#hasstoragepeer\}
 
@@ -326,7 +327,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:476](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`hasStoragePeer`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#hasstoragepeer)
 
-***
+---
 
 ### init() \{#init\}
 
@@ -343,9 +344,9 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:437](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 数据库名（用于 IndexedDB 持久化与 Worker 命名） |
+| Parameter | Type                                                                              | Description                                           |
+| --------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `dbName`  | `string`                                                                          | 数据库名（用于 IndexedDB 持久化与 Worker 命名）       |
 | `options` | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) | PGlite 选项；`store: 'memory'` 用于测试，其他值持久化 |
 
 #### Returns
@@ -356,14 +357,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:437](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`init`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#init)
 
-***
+---
 
 ### liveQuery() \{#livequery\}
 
 ```ts
 liveQuery<T>(
-   query, 
-   params?, 
+   query,
+   params?,
    callback?
 ): Promise<LiveQuery<T>>;
 ```
@@ -375,16 +376,16 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:527](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
-| `params?` | `unknown`[] \| `null` |
+| Parameter   | Type                  |
+| ----------- | --------------------- |
+| `query`     | `string`              |
+| `params?`   | `unknown`[] \| `null` |
 | `callback?` | (`results`) => `void` |
 
 #### Returns
@@ -395,14 +396,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:527](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`liveQuery`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#livequery)
 
-***
+---
 
 ### query() \{#query\}
 
 ```ts
 query<T>(
-   query, 
-   params?, 
+   query,
+   params?,
    options?
 ): Promise<Results<T>>;
 ```
@@ -414,17 +415,17 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:459](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要执行的查询语句 |
-| `params?` | `unknown`[] | 查询的可选参数 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description      |
+| ---------- | -------------- | ---------------- |
+| `query`    | `string`       | 要执行的查询语句 |
+| `params?`  | `unknown`[]    | 查询的可选参数   |
+| `options?` | `QueryOptions` | -                |
 
 #### Returns
 
@@ -436,7 +437,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:459](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`query`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#query)
 
-***
+---
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -456,7 +457,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:62
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeAllEventListeners`](/api/utils/classes/EventDispatcher.md#removealleventlisteners)
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -472,16 +473,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-5"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-5"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                                                                                      | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                       | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -491,7 +492,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeEventListener`](/api/utils/classes/EventDispatcher.md#removeeventlistener)
 
-***
+---
 
 ### runExclusive() \{#runexclusive\}
 
@@ -507,15 +508,15 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:471](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-6"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
+| Parameter | Type                       | Description  |
+| --------- | -------------------------- | ------------ |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
 
 #### Returns
 
@@ -533,7 +534,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:471](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`runExclusive`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#runexclusive)
 
-***
+---
 
 ### snapshotDataDir() \{#snapshotdatadir\}
 
@@ -547,15 +548,15 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:505](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-7"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | (`items`) => `Promise`&lt;`T`&gt; | 读取数据目录的回调 |
+| Parameter | Type                              | Description        |
+| --------- | --------------------------------- | ------------------ |
+| `fn`      | (`items`) => `Promise`&lt;`T`&gt; | 读取数据目录的回调 |
 
 #### Returns
 
@@ -584,7 +585,7 @@ RxDBBackupError `unsupported_combination` 运行时不在当前线程（OPFS-AHP
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`snapshotDataDir`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#snapshotdatadir)
 
-***
+---
 
 ### sql() \{#sql\}
 
@@ -600,16 +601,16 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:451](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-8"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                   |
+| ------------ | ---------------------- |
 | `sqlStrings` | `TemplateStringsArray` |
-| ...`params` | `unknown`[] |
+| ...`params`  | `unknown`[]            |
 
 #### Returns
 
@@ -620,14 +621,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:451](https://github.com/aiao-
 #### Example
 
 ```ts
-const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`
+const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 ```
 
 #### Implementation of
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`sql`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#sql)
 
-***
+---
 
 ### transaction() \{#transaction\}
 
@@ -641,14 +642,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:467](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-9"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                           | Description            |
+| ---------- | ------------------------------ | ---------------------- |
 | `callback` | (`tx`) => `Promise`&lt;`T`&gt; | 接收事务对象的回调函数 |
 
 #### Returns
@@ -661,7 +662,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:467](https://github.com/aiao-
 
 [`IPGliteClient`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md).[`transaction`](/api/rx-adapter-pglite/interfaces/IPGliteClient.md#transaction)
 
-***
+---
 
 ### version() \{#version\}
 

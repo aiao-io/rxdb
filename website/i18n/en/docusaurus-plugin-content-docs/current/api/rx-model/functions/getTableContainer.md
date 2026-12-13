@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:40](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
 
 ## Returns
 

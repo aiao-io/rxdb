@@ -10,9 +10,9 @@ Defined in: [rx/src/system/capability-watermark.ts:72](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `claim` | [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md) | 能力、版本与包说明符 |
+| Parameter | Type                                                               | Description          |
+| --------- | ------------------------------------------------------------------ | -------------------- |
+| `claim`   | [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md) | 能力、版本与包说明符 |
 
 ## Returns
 

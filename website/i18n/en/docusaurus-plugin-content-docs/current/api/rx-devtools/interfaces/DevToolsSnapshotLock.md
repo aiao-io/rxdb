@@ -18,16 +18,16 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:60](https://github
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                              |
+| ------------------------------------------- |
 | <a id="type-parameter-tvalue"></a> `TValue` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `signal` | `AbortSignal` | 中止信号。 |
-| `task` | () => `Promise`&lt;`TValue`&gt; | 锁内执行的物化。 |
+| Parameter | Type                            | Description      |
+| --------- | ------------------------------- | ---------------- |
+| `signal`  | `AbortSignal`                   | 中止信号。       |
+| `task`    | () => `Promise`&lt;`TValue`&gt; | 锁内执行的物化。 |
 
 #### Returns
 

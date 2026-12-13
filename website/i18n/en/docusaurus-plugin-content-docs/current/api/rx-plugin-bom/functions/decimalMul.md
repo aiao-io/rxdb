@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/quantity/decimal.ts:115](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `a` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
-| `b` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
+| Parameter | Type                                                  |
+| --------- | ----------------------------------------------------- |
+| `a`       | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
+| `b`       | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
 
 ## Returns
 

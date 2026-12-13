@@ -12,8 +12,8 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:181](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `options` | [`MiniProgramHostSelection`](/api/rx-adapter-miniprogram/type-aliases/MiniProgramHostSelection.md) |
 
 ## Returns

@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/storage-catalog.ts:130](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `sql`     | `string` |
 
 ## Returns
 

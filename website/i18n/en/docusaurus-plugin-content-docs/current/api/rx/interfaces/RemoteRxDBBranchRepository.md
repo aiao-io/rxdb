@@ -18,9 +18,9 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;*typeof* [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                     | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -28,7 +28,7 @@ count 查询
 
 返回查询结果数量
 
-***
+---
 
 ### create() \{#create\}
 
@@ -42,9 +42,9 @@ Defined in: [rx/src/system/types.remote.ts:42](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 要创建的实体 |
+| Parameter | Type                                          | Description  |
+| --------- | --------------------------------------------- | ------------ |
+| `entity`  | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 要创建的实体 |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/system/types.remote.ts:42](https://github.com/aiao-io/rx/blo
 
 返回创建后的实体
 
-***
+---
 
 ### find() \{#find\}
 
@@ -66,9 +66,9 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                               | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
@@ -76,7 +76,7 @@ find 查询
 
 返回查询结果数组
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -90,9 +90,9 @@ Defined in: [rx/src/system/types.remote.ts:60](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 要删除的实体 |
+| Parameter | Type                                          | Description  |
+| --------- | --------------------------------------------- | ------------ |
+| `entity`  | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 要删除的实体 |
 
 #### Returns
 
@@ -100,7 +100,7 @@ Defined in: [rx/src/system/types.remote.ts:60](https://github.com/aiao-io/rx/blo
 
 返回删除的实体
 
-***
+---
 
 ### update() \{#update\}
 
@@ -114,10 +114,10 @@ Defined in: [rx/src/system/types.remote.ts:50](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 要更新的实体 |
-| `patch` | `Partial`&lt;`InstanceType`&lt;*typeof* [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;&gt; | 更新数据 |
+| Parameter | Type                                                                                          | Description  |
+| --------- | --------------------------------------------------------------------------------------------- | ------------ |
+| `entity`  | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)                                                 | 要更新的实体 |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;&gt; | 更新数据     |
 
 #### Returns
 

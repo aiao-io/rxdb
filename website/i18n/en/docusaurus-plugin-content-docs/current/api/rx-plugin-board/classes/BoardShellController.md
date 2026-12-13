@@ -26,8 +26,8 @@ Defined in: [rx-plugin-board/src/board-shell.ts:208](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                        | Description                                          |
+| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `options` | [`BoardShellOptions`](/api/rx-plugin-board/interfaces/BoardShellOptions.md) | 宿主配置：实例工厂、适配器名、可选的演示数据与运行时 |
 
 #### Returns
@@ -84,7 +84,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/
 
 断开失败时抛出原错误（由组件记录）
 
-***
+---
 
 ### downloadBackup() \{#downloadbackup\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:298](https://github.com/aiao-io/
 
 Error 没有打开的看板；适配器不支持备份
 
-***
+---
 
 ### resetDemo() \{#resetdemo\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### restoreFromFile() \{#restorefromfile\}
 
@@ -134,15 +134,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:263](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type   | Description             |
+| --------- | ------ | ----------------------- |
 | `archive` | `Blob` | 用户选择的 `.rxdb` 归档 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### settleConfirm() \{#settleconfirm\}
 
@@ -156,15 +156,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:286](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type      | Description                                 |
+| ----------- | --------- | ------------------------------------------- |
 | `confirmed` | `boolean` | 用户点了确认为 `true`，取消或关闭为 `false` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -182,7 +182,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/
 
 启动流程结束（失败已写进 [BoardShellState.error](/api/rx-plugin-board/interfaces/BoardShellState.md#error)，不抛出）
 
-***
+---
 
 ### startEmpty() \{#startempty\}
 
@@ -198,7 +198,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### startSeed() \{#startseed\}
 

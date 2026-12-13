@@ -14,7 +14,7 @@ readonly columns: readonly Column[];
 
 Defined in: [rx-plugin-board/src/board-read.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-read.ts#L12)
 
-***
+---
 
 ### labels \{#labels\}
 
@@ -24,7 +24,7 @@ readonly labels: readonly BoardLabel[];
 
 Defined in: [rx-plugin-board/src/board-read.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-read.ts#L14)
 
-***
+---
 
 ### taskLabels \{#tasklabels\}
 
@@ -34,7 +34,7 @@ readonly taskLabels: ReadonlyMap<`${string}-${string}-${string}-${string}-${stri
 
 Defined in: [rx-plugin-board/src/board-read.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-read.ts#L15)
 
-***
+---
 
 ### tasks \{#tasks\}
 

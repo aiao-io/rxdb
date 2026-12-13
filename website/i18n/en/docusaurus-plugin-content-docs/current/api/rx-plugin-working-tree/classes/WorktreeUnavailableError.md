@@ -14,8 +14,8 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:50](https://
 
 ```ts
 new WorktreeUnavailableError(
-   reason, 
-   detail, 
+   reason,
+   detail,
    options?
 ): WorktreeUnavailableError;
 ```
@@ -24,11 +24,11 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:56](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `reason` | [`WorktreeUnavailableReason`](/api/rx-plugin-working-tree/type-aliases/WorktreeUnavailableReason.md) | 原因 |
-| `detail` | `string` | 人读的补充说明 |
-| `options?` | `ErrorOptions` | `cause`：引起它的原始错误（`schema_rebuild_failed` 带重建时的错误） |
+| Parameter  | Type                                                                                                 | Description                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `reason`   | [`WorktreeUnavailableReason`](/api/rx-plugin-working-tree/type-aliases/WorktreeUnavailableReason.md) | 原因                                                                |
+| `detail`   | `string`                                                                                             | 人读的补充说明                                                      |
+| `options?` | `ErrorOptions`                                                                                       | `cause`：引起它的原始错误（`schema_rebuild_failed` 带重建时的错误） |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### detail \{#detail\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:58](https://
 
 人读的补充说明
 
-***
+---
 
 ### message \{#message\}
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -92,7 +92,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### reason \{#reason\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:57](https://
 
 原因
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -118,7 +118,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -159,7 +159,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -198,9 +198,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -211,7 +211,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -223,9 +223,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

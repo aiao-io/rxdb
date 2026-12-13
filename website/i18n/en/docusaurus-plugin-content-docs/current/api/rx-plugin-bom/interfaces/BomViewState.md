@@ -14,7 +14,7 @@ editor: BomLineEditorState;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L77)
 
-***
+---
 
 ### error \{#error\}
 
@@ -24,7 +24,7 @@ error: unknown;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L75)
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -34,17 +34,17 @@ nodes: readonly BomViewNode[];
 
 Defined in: [rx-plugin-bom/src/view-types.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L71)
 
-***
+---
 
 ### phase \{#phase\}
 
 ```ts
-phase: "error" | "idle" | "loading" | "success" | "empty";
+phase: 'error' | 'idle' | 'loading' | 'success' | 'empty';
 ```
 
 Defined in: [rx-plugin-bom/src/view-types.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L70)
 
-***
+---
 
 ### quantityError \{#quantityerror\}
 
@@ -54,7 +54,7 @@ quantityError: unknown;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L74)
 
-***
+---
 
 ### refreshing \{#refreshing\}
 
@@ -64,12 +64,12 @@ refreshing: boolean;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L76)
 
-***
+---
 
 ### truncated \{#truncated\}
 
 ```ts
-truncated: 
+truncated:
   | {
   reason: TruncationReason;
 }
@@ -78,7 +78,7 @@ truncated:
 
 Defined in: [rx-plugin-bom/src/view-types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L73)
 
-***
+---
 
 ### unresolved \{#unresolved\}
 

@@ -14,7 +14,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:10](https://github.co
 
 目标 schema，默认 public
 
-***
+---
 
 ### table \{#table\}
 

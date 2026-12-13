@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:64](https://github.com/aiao-io/rx/blo
 
 已落盘的字节数。
 
-***
+---
 
 ### completedChunks \{#completedchunks\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:60](https://github.com/aiao-io/rx/blo
 
 已落盘的块数。
 
-***
+---
 
 ### totalBytes \{#totalbytes\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:66](https://github.com/aiao-io/rx/blo
 
 文件总字节数。
 
-***
+---
 
 ### totalChunks \{#totalchunks\}
 

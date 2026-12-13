@@ -27,10 +27,10 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:47](https://gi
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `items?` | \| [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[]) | `[]` | 候选实体列表，或每次打开时重新求值的工厂函数 |
-| `nullable?` | `boolean` | `false` | 是否允许空值，为 true 时列表首项为“(空)” |
+| Parameter   | Type                                                                                                                                                        | Default value | Description                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------------------------- |
+| `items?`    | \| [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[]) | `[]`          | 候选实体列表，或每次打开时重新求值的工厂函数 |
+| `nullable?` | `boolean`                                                                                                                                                   | `false`       | 是否允许空值，为 true 时列表首项为“(空)”     |
 
 #### Returns
 
@@ -62,9 +62,9 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:202](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -74,7 +74,7 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:202](https://g
 
 `IEditor.adjustPosition`
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:192](https://g
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -108,9 +108,9 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:197](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | `HTMLElement` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `target`  | `HTMLElement` |
 
 #### Returns
 
@@ -120,7 +120,7 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:197](https://g
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -140,7 +140,7 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:179](https://g
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -154,9 +154,9 @@ Defined in: [rx-model/src/entity-table/editors/relation-editor.ts:96](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`string`&gt; |
+| Parameter | Type                          |
+| --------- | ----------------------------- |
+| `ctx`     | `EditContext`&lt;`string`&gt; |
 
 #### Returns
 

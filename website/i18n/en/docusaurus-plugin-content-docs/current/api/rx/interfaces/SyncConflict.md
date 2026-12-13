@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rx/blob/3fcb13b
 
 判定时刻
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entity`](/api/rx/interfaces/SyncConflictReport.md#entity)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entityId`](/api/rx/interfaces/SyncConflictReport.md#entityid)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -68,12 +68,12 @@ Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`namespace`](/api/rx/interfaces/SyncConflictReport.md#namespace)
 
-***
+---
 
 ### winner \{#winner\}
 
 ```ts
-winner: "local" | "remote";
+winner: 'local' | 'remote';
 ```
 
 Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L29)

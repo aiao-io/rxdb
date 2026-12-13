@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:76](https
 
 字段名
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:86](https
 
 错误消息
 
-***
+---
 
 ### rule \{#rule\}
 

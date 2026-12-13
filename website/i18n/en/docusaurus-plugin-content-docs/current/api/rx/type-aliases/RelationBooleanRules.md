@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RelationBooleanRules⟨K, VT⟩"
+sidebar_label: 'RelationBooleanRules⟨K, VT⟩'
 ---
 
 # RelationBooleanRules`<K, VT>`
@@ -14,7 +14,7 @@ Defined in: [rx/src/repository/relation-query.interface.ts:75](https://github.co
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-k"></a> `K` |
+| Type Parameter                      |
+| ----------------------------------- |
+| <a id="type-parameter-k"></a> `K`   |
 | <a id="type-parameter-vt"></a> `VT` |

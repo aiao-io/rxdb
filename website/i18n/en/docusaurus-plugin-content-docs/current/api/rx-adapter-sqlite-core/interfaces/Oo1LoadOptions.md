@@ -25,7 +25,7 @@ batchTimeout?: number;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L30)
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -35,7 +35,7 @@ cacheSizeKb?: number;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L29)
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -47,15 +47,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:26](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### opfs? \{#opfs\}
 
@@ -65,7 +65,7 @@ opfs?: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L23)
 
-***
+---
 
 ### opfsProxyPath? \{#opfsproxypath\}
 
@@ -75,7 +75,7 @@ opfsProxyPath?: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L25)
 
-***
+---
 
 ### print? \{#print\}
 
@@ -87,15 +87,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:27](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### printErr? \{#printerr\}
 
@@ -107,15 +107,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:28](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 

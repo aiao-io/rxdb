@@ -1,12 +1,7 @@
 # getEntityObjectFromResult()
 
 ```ts
-function getEntityObjectFromResult<T>(
-   metadata, 
-   columns, 
-   rows, 
-   opts?
-): Promise<T>;
+function getEntityObjectFromResult<T>(metadata, columns, rows, opts?): Promise<T>;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:660](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L660)
@@ -15,18 +10,18 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:660](https://github
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` | [`EntityData`](/api/rx/type-aliases/EntityData.md) |
+| Type Parameter                                       | Default type                                       |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](/api/rx/type-aliases/EntityData.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `columns` | `string`[] | 列名数组 |
-| `rows` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 行数据数组 |
-| `opts?` | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) | - |
+| Parameter  | Type                                                                                         | Description |
+| ---------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                   | 实体元数据  |
+| `columns`  | `string`[]                                                                                   | 列名数组    |
+| `rows`     | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 行数据数组  |
+| `opts?`    | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md)           | -           |
 
 ## Returns
 

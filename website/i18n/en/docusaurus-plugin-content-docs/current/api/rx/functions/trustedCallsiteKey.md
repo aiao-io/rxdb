@@ -10,8 +10,8 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:299](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                                           | Description                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | `callsite` | `Pick`&lt;[`TrustedCallsite`](/api/rx/interfaces/TrustedCallsite.md), `"file"` \| `"symbol"` \| `"intent"`&gt; | 登记表的一行，或任何自报了这三段的声明 |
 
 ## Returns

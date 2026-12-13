@@ -18,7 +18,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:80](https://github.com/aiao
 虚拟件穿透，返回路径数含根。产出行（副产 / 废料 / 联产品）、未命中的阶梯行、未分摊的替代成员及其下的子树
 不是数量遍历的路径节点、不计预算，这类结构上展开可能先于数量展开截断。
 
-***
+---
 
 ### params? \{#params\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:74](https://github.com/aiao
 
 公式参数（公式行按语法版本求值用）。
 
-***
+---
 
 ### plannedQty \{#plannedqty\}
 
@@ -40,7 +40,7 @@ plannedQty: PlannedQuantity;
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L72)
 
-***
+---
 
 ### signal? \{#signal\}
 

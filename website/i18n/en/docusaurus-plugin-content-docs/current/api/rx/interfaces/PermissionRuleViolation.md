@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io
 
 [`PermissionViolation`](/api/rx/interfaces/PermissionViolation.md).[`entity`](/api/rx/interfaces/PermissionViolation.md#entity)
 
-***
+---
 
 ### id \{#id\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:149](https://github.com/aiao-io
 
 被拒的行
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io
 
 [`PermissionViolation`](/api/rx/interfaces/PermissionViolation.md).[`namespace`](/api/rx/interfaces/PermissionViolation.md#namespace)
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:130](https://github.com/aiao-io
 
 [`PermissionViolation`](/api/rx/interfaces/PermissionViolation.md).[`operation`](/api/rx/interfaces/PermissionViolation.md#operation)
 
-***
+---
 
 ### reason \{#reason\}
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:155](https://github.com/aiao-io
 
 被拒的原因
 
-***
+---
 
 ### requires \{#requires\}
 
@@ -96,7 +96,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:153](https://github.com/aiao-io
 
 所需的成员权限
 
-***
+---
 
 ### scope \{#scope\}
 

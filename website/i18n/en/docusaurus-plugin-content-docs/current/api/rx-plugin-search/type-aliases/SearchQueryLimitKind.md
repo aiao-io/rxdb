@@ -1,7 +1,7 @@
 # SearchQueryLimitKind
 
 ```ts
-type SearchQueryLimitKind = "queryLength" | "tokenCount" | "tokenLength";
+type SearchQueryLimitKind = 'queryLength' | 'tokenCount' | 'tokenLength';
 ```
 
 Defined in: [rx-plugin-search/src/types.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L176)

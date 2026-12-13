@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:303](https:/
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:306](https:/
 
 实体主键
 
-***
+---
 
 ### namespace \{#namespace\}
 

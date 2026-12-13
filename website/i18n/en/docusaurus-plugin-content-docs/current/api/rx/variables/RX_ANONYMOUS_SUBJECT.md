@@ -1,7 +1,7 @@
 # RX_ANONYMOUS_SUBJECT
 
 ```ts
-const RX_ANONYMOUS_SUBJECT: "anon";
+const RX_ANONYMOUS_SUBJECT: 'anon';
 ```
 
 Defined in: [rx/src/system/identity-binding.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L53)

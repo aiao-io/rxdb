@@ -11,8 +11,8 @@ Defined in: [rx-plugin-graph/src/@GraphEntity.ts:12](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter         | Type                                                                   |
+| ----------------- | ---------------------------------------------------------------------- |
 | `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) |
 
 ## Returns

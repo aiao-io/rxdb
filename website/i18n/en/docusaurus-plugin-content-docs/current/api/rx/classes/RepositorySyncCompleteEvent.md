@@ -12,9 +12,9 @@ Repository 同步完成事件
 
 ```ts
 new RepositorySyncCompleteEvent(
-   direction, 
-   namespace, 
-   entity, 
+   direction,
+   namespace,
+   entity,
    result
 ): RepositorySyncCompleteEvent;
 ```
@@ -23,18 +23,18 @@ Defined in: [rx/src/rx-events.ts:596](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向 |
-| `namespace` | `string` | 命名空间 |
-| `entity` | `string` | 实体名称 |
-| `result` | \{ `compacted?`: `number`; `conflictsDeferred?`: `number`; `conflictsResolved?`: `number`; `failed?`: `number`; `pulled?`: `number`; `pushed?`: `number`; \} | 同步结果统计 |
-| `result.compacted?` | `number` | - |
-| `result.conflictsDeferred?` | `number` | - |
-| `result.conflictsResolved?` | `number` | - |
-| `result.failed?` | `number` | - |
-| `result.pulled?` | `number` | - |
-| `result.pushed?` | `number` | - |
+| Parameter                   | Type                                                                                                                                                         | Description  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `direction`                 | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md)                                                                                 | 同步方向     |
+| `namespace`                 | `string`                                                                                                                                                     | 命名空间     |
+| `entity`                    | `string`                                                                                                                                                     | 实体名称     |
+| `result`                    | \{ `compacted?`: `number`; `conflictsDeferred?`: `number`; `conflictsResolved?`: `number`; `failed?`: `number`; `pulled?`: `number`; `pushed?`: `number`; \} | 同步结果统计 |
+| `result.compacted?`         | `number`                                                                                                                                                     | -            |
+| `result.conflictsDeferred?` | `number`                                                                                                                                                     | -            |
+| `result.conflictsResolved?` | `number`                                                                                                                                                     | -            |
+| `result.failed?`            | `number`                                                                                                                                                     | -            |
+| `result.pulled?`            | `number`                                                                                                                                                     | -            |
+| `result.pushed?`            | `number`                                                                                                                                                     | -            |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/rx-events.ts:598](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/rx-events.ts:602](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体名称
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -76,7 +76,7 @@ Defined in: [rx/src/rx-events.ts:600](https://github.com/aiao-io/rx/blob/3fcb13b
 
 命名空间
 
-***
+---
 
 ### result \{#result\}
 
@@ -124,7 +124,7 @@ pulled?: number;
 pushed?: number;
 ```
 
-***
+---
 
 ### type \{#type\}
 

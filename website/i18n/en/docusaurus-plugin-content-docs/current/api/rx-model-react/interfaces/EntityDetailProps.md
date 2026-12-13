@@ -24,7 +24,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:113](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`creationChain`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#creationchain)
 
-***
+---
 
 ### delegateSave? \{#delegatesave\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:111](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`delegateSave`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#delegatesave)
 
-***
+---
 
 ### editChain? \{#editchain\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:105](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`editChain`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#editchain)
 
-***
+---
 
 ### entityId? \{#entityid\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:103](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`entityId`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#entityid)
 
-***
+---
 
 ### fixedFormData? \{#fixedformdata\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:109](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`fixedFormData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#fixedformdata)
 
-***
+---
 
 ### formData? \{#formdata\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:100](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formdata)
 
-***
+---
 
 ### formFields? \{#formfields\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:99](https://gith
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formFields`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formfields)
 
-***
+---
 
 ### formMode? \{#formmode\}
 
@@ -130,7 +130,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:101](https://git
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`formMode`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#formmode)
 
-***
+---
 
 ### metadata? \{#metadata\}
 
@@ -144,7 +144,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:98](https://gith
 
 [`EntityDetailDialogData`](/api/rx-model-react/interfaces/EntityDetailDialogData.md).[`metadata`](/api/rx-model-react/interfaces/EntityDetailDialogData.md#metadata)
 
-***
+---
 
 ### name? \{#name\}
 
@@ -156,7 +156,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:121](https://git
 
 实体名（路由输入通道）。
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -168,7 +168,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:119](https://git
 
 实体命名空间（路由输入通道；与 metadata 二选一）。
 
-***
+---
 
 ### onFieldChanged? \{#onfieldchanged\}
 
@@ -182,15 +182,15 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:127](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `event`   | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onFormCancelled? \{#onformcancelled\}
 
@@ -206,7 +206,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:125](https://git
 
 `void`
 
-***
+---
 
 ### onFormSubmitted? \{#onformsubmitted\}
 
@@ -220,15 +220,15 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:123](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onValidationErrors? \{#onvalidationerrors\}
 
@@ -242,15 +242,15 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:129](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `result` | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `result`  | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 

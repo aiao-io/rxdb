@@ -106,53 +106,53 @@ await rxdb.versionManager.history().undo();
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md) | 「哪些变更此刻正在飞往远端」的进程内登记处。 |
-| [RxDBCrossScopeTransactionError](/api/rx-plugin-history/classes/RxDBCrossScopeTransactionError.md) | 作用域 undo / redo 撞上跨作用域事务 |
-| [RxDBPluginHistory](/api/rx-plugin-history/classes/RxDBPluginHistory.md) | 历史 / 撤销重做 / 分支插件。 |
+| Class                                                                                              | Description                                  |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md)                     | 「哪些变更此刻正在飞往远端」的进程内登记处。 |
+| [RxDBCrossScopeTransactionError](/api/rx-plugin-history/classes/RxDBCrossScopeTransactionError.md) | 作用域 undo / redo 撞上跨作用域事务          |
+| [RxDBPluginHistory](/api/rx-plugin-history/classes/RxDBPluginHistory.md)                           | 历史 / 撤销重做 / 分支插件。                 |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [BranchComparison](/api/rx-plugin-history/interfaces/BranchComparison.md) | `VersionManager.compareBranches()` 的回答。 |
-| [BranchDiffEntry](/api/rx-plugin-history/interfaces/BranchDiffEntry.md) | 一个实体在两条分支之间的差异。 |
-| [MergePreview](/api/rx-plugin-history/interfaces/MergePreview.md) | `VersionManager.previewMerge()` 的回答。 |
-| [MergePreviewEntry](/api/rx-plugin-history/interfaces/MergePreviewEntry.md) | 一次合并会落在目标分支上的一个实体。 |
-| [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md) | `VersionManager.previewMerge()` 的选项。 |
-| [NewBranchRowInput](/api/rx-plugin-history/interfaces/NewBranchRowInput.md) | [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md) 的入参：一条新分支在树上的位置，以及可选的点名提交。 |
-| [PushInFlightSession](/api/rx-plugin-history/interfaces/PushInFlightSession.md) | 一次 push 调用期间持有的认领句柄。 |
-| [SwitchBranchActionReaders](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) | 算切换分支所需操作要用到的最小仓库能力。 |
-| [SwitchBranchStep](/api/rx-plugin-history/interfaces/SwitchBranchStep.md) | 分支切换步骤 |
-| [SyncHistoryBridge](/api/rx-plugin-history/interfaces/SyncHistoryBridge.md) | 同步插件可见的历史侧能力。 |
-| [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md) | 版本管理器 |
+| Interface                                                                                   | Description                                                                                                                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [BranchComparison](/api/rx-plugin-history/interfaces/BranchComparison.md)                   | `VersionManager.compareBranches()` 的回答。                                                                                     |
+| [BranchDiffEntry](/api/rx-plugin-history/interfaces/BranchDiffEntry.md)                     | 一个实体在两条分支之间的差异。                                                                                                  |
+| [MergePreview](/api/rx-plugin-history/interfaces/MergePreview.md)                           | `VersionManager.previewMerge()` 的回答。                                                                                        |
+| [MergePreviewEntry](/api/rx-plugin-history/interfaces/MergePreviewEntry.md)                 | 一次合并会落在目标分支上的一个实体。                                                                                            |
+| [MergePreviewOptions](/api/rx-plugin-history/interfaces/MergePreviewOptions.md)             | `VersionManager.previewMerge()` 的选项。                                                                                        |
+| [NewBranchRowInput](/api/rx-plugin-history/interfaces/NewBranchRowInput.md)                 | [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md) 的入参：一条新分支在树上的位置，以及可选的点名提交。 |
+| [PushInFlightSession](/api/rx-plugin-history/interfaces/PushInFlightSession.md)             | 一次 push 调用期间持有的认领句柄。                                                                                              |
+| [SwitchBranchActionReaders](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) | 算切换分支所需操作要用到的最小仓库能力。                                                                                        |
+| [SwitchBranchStep](/api/rx-plugin-history/interfaces/SwitchBranchStep.md)                   | 分支切换步骤                                                                                                                    |
+| [SyncHistoryBridge](/api/rx-plugin-history/interfaces/SyncHistoryBridge.md)                 | 同步插件可见的历史侧能力。                                                                                                      |
+| [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md)                       | 版本管理器                                                                                                                      |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [BranchDiffOperation](/api/rx-plugin-history/type-aliases/BranchDiffOperation.md) | 一个实体在两侧之间的净操作。 |
-| [MergePreviewConflict](/api/rx-plugin-history/type-aliases/MergePreviewConflict.md) | 一次合并撞上目标分支分叉以来改动的四种情形。 |
-| [RxDBPluginHistoryOptions](/api/rx-plugin-history/type-aliases/RxDBPluginHistoryOptions.md) | 本插件当前不接受任何选项 |
+| Type Alias                                                                                  | Description                                  |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [BranchDiffOperation](/api/rx-plugin-history/type-aliases/BranchDiffOperation.md)           | 一个实体在两侧之间的净操作。                 |
+| [MergePreviewConflict](/api/rx-plugin-history/type-aliases/MergePreviewConflict.md)         | 一次合并撞上目标分支分叉以来改动的四种情形。 |
+| [RxDBPluginHistoryOptions](/api/rx-plugin-history/type-aliases/RxDBPluginHistoryOptions.md) | 本插件当前不接受任何选项                     |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
+| Variable                                                                   | Description    |
+| -------------------------------------------------------------------------- | -------------- |
 | [rxDBPluginHistory](/api/rx-plugin-history/variables/rxDBPluginHistory.md) | 历史插件工厂。 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [assert\_branch\_id\_free\_on\_remote](/api/rx-plugin-history/functions/assert_branch_id_free_on_remote.md) | 远端已有同名分支就拒绝。 |
-| [compute\_switch\_branch\_actions](/api/rx-plugin-history/functions/compute_switch_branch_actions.md) | 用给定的仓库算「从当前 active 分支切到 `branchId`」要落的增删改—— switch\_branch\_actions 的本体。 |
-| [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md) | 沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。 |
-| [find\_switch\_branch\_step](/api/rx-plugin-history/functions/find_switch_branch_step.md) | 算出树上两个节点之间的切换路径 |
-| [forkPointOf](/api/rx-plugin-history/functions/forkPointOf.md) | 读取分支的分叉点变更 id。 |
-| [get\_branch\_max\_change](/api/rx-plugin-history/functions/get_branch_max_change.md) | 读一条分支当前的 tip：它自己那些未被回滚的变更里 id 最大的那条。 |
-| [get\_switch\_version\_actions](/api/rx-plugin-history/functions/get_switch_version_actions.md) | 把一串变更折叠成切换版本要落的增删改。 |
-| [isIgnorableDetachedVersionEventError](/api/rx-plugin-history/functions/isIgnorableDetachedVersionEventError.md) | 判断游离事件任务的错误是否可忽略 |
-| [keep\_table\_set\_actions](/api/rx-plugin-history/functions/keep_table_set_actions.md) | 增量只留这套表管的实体，判定见 table\_set\_scope。 |
-| [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md) | 在调用方的事务里写下一条新分支：分支行，再加每个系统贡献方的那几行。 |
+| Function                                                                                                         | Description                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [assert\_branch\_id\_free\_on\_remote](/api/rx-plugin-history/functions/assert_branch_id_free_on_remote.md)      | 远端已有同名分支就拒绝。                                                                           |
+| [compute\_switch\_branch\_actions](/api/rx-plugin-history/functions/compute_switch_branch_actions.md)            | 用给定的仓库算「从当前 active 分支切到 `branchId`」要落的增删改—— switch\_branch\_actions 的本体。 |
+| [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)                     | 沿 `parentId` 从一条分支走到它所在树的根，返回途经的全部分支（含自己，根在最后）。                 |
+| [find\_switch\_branch\_step](/api/rx-plugin-history/functions/find_switch_branch_step.md)                        | 算出树上两个节点之间的切换路径                                                                     |
+| [forkPointOf](/api/rx-plugin-history/functions/forkPointOf.md)                                                   | 读取分支的分叉点变更 id。                                                                          |
+| [get\_branch\_max\_change](/api/rx-plugin-history/functions/get_branch_max_change.md)                            | 读一条分支当前的 tip：它自己那些未被回滚的变更里 id 最大的那条。                                   |
+| [get\_switch\_version\_actions](/api/rx-plugin-history/functions/get_switch_version_actions.md)                  | 把一串变更折叠成切换版本要落的增删改。                                                             |
+| [isIgnorableDetachedVersionEventError](/api/rx-plugin-history/functions/isIgnorableDetachedVersionEventError.md) | 判断游离事件任务的错误是否可忽略                                                                   |
+| [keep\_table\_set\_actions](/api/rx-plugin-history/functions/keep_table_set_actions.md)                          | 增量只留这套表管的实体，判定见 table\_set\_scope。                                                 |
+| [write\_new\_branch](/api/rx-plugin-history/functions/write_new_branch.md)                                       | 在调用方的事务里写下一条新分支：分支行，再加每个系统贡献方的那几行。                               |

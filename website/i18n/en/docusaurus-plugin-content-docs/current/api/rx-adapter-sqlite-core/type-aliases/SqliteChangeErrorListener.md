@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:91](https://git
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`SqliteChangeErrorEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `event`   | [`SqliteChangeErrorEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeErrorEvent.md) |
 
 ## Returns
 

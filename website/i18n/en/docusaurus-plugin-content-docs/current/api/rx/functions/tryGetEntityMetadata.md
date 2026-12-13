@@ -1,9 +1,7 @@
 # tryGetEntityMetadata()
 
 ```ts
-function tryGetEntityMetadata(target): 
-  | Readonly<EntityMetadataType>
-  | undefined;
+function tryGetEntityMetadata(target): Readonly<EntityMetadataType> | undefined;
 ```
 
 Defined in: [rx/src/rx-utils.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L59)
@@ -12,14 +10,14 @@ Defined in: [rx/src/rx-utils.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | `unknown` | 任意对象；不要求它是实体 |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `target`  | `unknown` | 任意对象；不要求它是实体 |
 
 ## Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`
 
 实体元数据对象，没有则 `undefined`
 

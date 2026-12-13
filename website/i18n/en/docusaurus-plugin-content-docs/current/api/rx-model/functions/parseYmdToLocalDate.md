@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/utils/date.ts:24](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ymd` | `string` \| `null` \| `undefined` | YYYY-MM-DD 格式的日期字符串 |
+| Parameter | Type                              | Description                 |
+| --------- | --------------------------------- | --------------------------- |
+| `ymd`     | `string` \| `null` \| `undefined` | YYYY-MM-DD 格式的日期字符串 |
 
 ## Returns
 

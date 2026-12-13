@@ -21,7 +21,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 标签唯一标识
 
-***
+---
 
 ### label \{#label\}
 
@@ -33,7 +33,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 标签显示名称
 
-***
+---
 
 ### type \{#type\}
 

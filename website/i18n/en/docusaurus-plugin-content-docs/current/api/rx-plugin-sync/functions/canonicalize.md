@@ -10,9 +10,9 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:346](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 任意可 JSON 化的值；`Date` 按 ISO 字符串编码 |
+| Parameter | Type      | Description                                  |
+| --------- | --------- | -------------------------------------------- |
+| `value`   | `unknown` | 任意可 JSON 化的值；`Date` 按 ISO 字符串编码 |
 
 ## Returns
 

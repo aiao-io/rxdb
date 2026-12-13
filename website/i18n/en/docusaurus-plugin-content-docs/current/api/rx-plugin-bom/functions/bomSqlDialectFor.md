@@ -10,8 +10,8 @@ Defined in: [rx-plugin-bom/src/resolve/bom-sql.ts:38](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type                    |
+| ------------- | ----------------------- |
 | `adapterName` | `string` \| `undefined` |
 
 ## Returns

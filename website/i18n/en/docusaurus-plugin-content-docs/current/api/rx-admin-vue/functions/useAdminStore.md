@@ -11,15 +11,15 @@ Defined in: [rx-admin-vue/src/context.ts:24](https://github.com/aiao-io/rx/blob/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `store` | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
+| Parameter | Type                                                                    | Description              |
+| --------- | ----------------------------------------------------------------------- | ------------------------ |
+| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 

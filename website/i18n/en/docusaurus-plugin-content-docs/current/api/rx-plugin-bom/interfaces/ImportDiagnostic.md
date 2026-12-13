@@ -9,7 +9,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:328](https://github.co
 ### kind \{#kind\}
 
 ```ts
-kind: 
+kind:
   | "item"
   | "revision"
   | "header"
@@ -22,7 +22,7 @@ kind:
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:330](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L330)
 
-***
+---
 
 ### message \{#message\}
 
@@ -32,7 +32,7 @@ message: string;
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:331](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L331)
 
-***
+---
 
 ### naturalKey \{#naturalkey\}
 

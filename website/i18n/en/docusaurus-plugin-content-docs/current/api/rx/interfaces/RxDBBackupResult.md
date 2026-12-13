@@ -29,7 +29,7 @@ Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/r
 
 [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`bytes`](/api/rx/interfaces/RxDBBackupTrailer.md#bytes)
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx
 
 [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`entries`](/api/rx/interfaces/RxDBBackupTrailer.md#entries)
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -55,7 +55,7 @@ readonly manifest: RxDBBackupManifest;
 
 Defined in: [rx/src/backup/backup.interface.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L114)
 
-***
+---
 
 ### scope \{#scope\}
 
@@ -65,7 +65,7 @@ readonly scope: RxDBBackupScope;
 
 Defined in: [rx/src/backup/backup.interface.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L115)
 
-***
+---
 
 ### sha256 \{#sha256\}
 

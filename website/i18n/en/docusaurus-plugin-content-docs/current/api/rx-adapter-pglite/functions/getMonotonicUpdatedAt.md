@@ -11,16 +11,16 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:77](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; |
-| `preferred?` | `Date` |
+| Parameter    | Type                      |
+| ------------ | ------------------------- |
+| `entity`     | `InstanceType`&lt;`T`&gt; |
+| `preferred?` | `Date`                    |
 
 ## Returns
 

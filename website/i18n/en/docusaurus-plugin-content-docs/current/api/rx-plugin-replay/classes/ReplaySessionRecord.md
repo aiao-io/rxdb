@@ -33,7 +33,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/rx/
 
 已落库事件行 `bytes` 之和。
 
-***
+---
 
 ### eventCount \{#eventcount\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/rx/
 
 已落库事件行数（含标记）。
 
-***
+---
 
 ### id \{#id\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/rx/
 
 主键，`start()` 时 `crypto.randomUUID()`。
 
-***
+---
 
 ### lastEventAt \{#lasteventat\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/rx/
 
 最后一次成功落库那批里最大的事件时间戳；尚无事件时为 `null`。
 
-***
+---
 
 ### nextSeq \{#nextseq\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/rx/
 
 下一条要落库事件的 `seq` 下界。
 
-***
+---
 
 ### startedAt \{#startedat\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/rx/
 
 `start()` 时刻。
 
-***
+---
 
 ### status \{#status\}
 
@@ -103,7 +103,7 @@ status: ReplaySessionStatus;
 
 Defined in: [rx-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/entities.ts#L39)
 
-***
+---
 
 ### truncatedCode \{#truncatedcode\}
 

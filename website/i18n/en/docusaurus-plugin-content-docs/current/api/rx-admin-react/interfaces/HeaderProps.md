@@ -16,7 +16,7 @@ Defined in: [rx-admin-react/src/layout/header.tsx:135](https://github.com/aiao-i
 
 品牌图标。
 
-***
+---
 
 ### end? \{#end\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin-react/src/layout/header.tsx:139](https://github.com/aiao-i
 
 顶栏部件区之后的扩展内容。
 
-***
+---
 
 ### menu \{#menu\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin-react/src/layout/header.tsx:133](https://github.com/aiao-i
 
 菜单树（顶部导航模式渲染为水平菜单）。
 
-***
+---
 
 ### start? \{#start\}
 

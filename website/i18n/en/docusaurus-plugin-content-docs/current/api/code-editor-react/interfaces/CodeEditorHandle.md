@@ -16,7 +16,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:46](https://github.com/aiao-io
 
 宿主 div 元素，未挂载或已卸载时为 null。
 
-***
+---
 
 ### view \{#view\}
 
@@ -42,7 +42,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:47](https://github.com/aiao-io
 
 `void`
 
-***
+---
 
 ### focus() \{#focus\}
 

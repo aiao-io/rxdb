@@ -64,8 +64,8 @@ Defined in: [rx-plugin-p2p/src/session/registry.ts:45](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
 | `session` | [`P2PPeerSession`](/api/rx-plugin-p2p/interfaces/P2PPeerSession.md) |
 
 #### Returns
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-p2p/src/session/registry.ts:45](https://github.com/aiao-i
 
 P2PSessionClosedError 会话在就绪前结束
 
-***
+---
 
 ### close() \{#close\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-plugin-p2p/src/session/registry.ts:67](https://github.com/aiao-i
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### get() \{#get\}
 
@@ -108,9 +108,9 @@ Defined in: [rx-plugin-p2p/src/session/registry.ts:62](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `peer` | [`P2PPeerIdentity`](/api/rx-plugin-p2p/interfaces/P2PPeerIdentity.md) |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `peer`    | [`P2PPeerIdentity`](/api/rx-plugin-p2p/interfaces/P2PPeerIdentity.md) |
 
 #### Returns
 

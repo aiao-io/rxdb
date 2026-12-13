@@ -20,7 +20,7 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/
 
 `Promise`&lt;[`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) \| `null`&gt;
 
-***
+---
 
 ### writeSingleton() \{#writesingleton\}
 
@@ -36,9 +36,9 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:33](https://github.com/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `row` | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `row`     | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns
 

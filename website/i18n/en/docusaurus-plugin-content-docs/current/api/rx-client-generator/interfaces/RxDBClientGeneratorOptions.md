@@ -20,7 +20,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:53](https://git
 #### Default
 
 ```ts
-3
+3;
 ```
 
 #### Examples
@@ -33,7 +33,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:53](https://git
 2 允许查询自己的基本属性 + 自己的关系的基本属性 + 自己关系的关系的基本属性
 ```
 
-***
+---
 
 ### splitFiles? \{#splitfiles\}
 
@@ -48,5 +48,5 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:58](https://git
 #### Default
 
 ```ts
-false
+false;
 ```

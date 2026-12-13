@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:181](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsNativeFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
+| Parameter | Type                                                                                                  | Description                                          |
+| --------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `ports`   | [`DevToolsNativeFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
 
 ## Returns
 

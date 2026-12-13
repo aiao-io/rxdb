@@ -28,7 +28,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:291](https://github.com/aiao-
 可选只是因为 transport 的 `sendJson` 对所有操作共用一个签名，而 `version` 这类
 操作没有实体。**实际触发本回调的两个操作都由实体驱动，所以这里恒有值。**
 
-***
+---
 
 ### message \{#message\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:303](https://github.com/aiao-
 
 现成的说明文案：两种成因都点到，且不选边
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:283](https://github.com/aiao-
 
 触发的操作名；参与条件缓存的只有 `fetchMetadata` / `findByIds` 两个
 
-***
+---
 
 ### responseType \{#responsetype\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:301](https://github.com/aiao-
 浏览器里跨源响应是 `'cors'`、同源是 `'basic'`，可作线索。Node（undici）下手工构造的
 `Response` 恒为 `'default'`，所以这是**线索而非判据**——判断留给拿得到部署拓扑的调用方。
 
-***
+---
 
 ### url \{#url\}
 

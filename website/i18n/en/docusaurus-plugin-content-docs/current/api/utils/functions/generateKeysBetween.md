@@ -1,13 +1,7 @@
 # generateKeysBetween()
 
 ```ts
-function generateKeysBetween(
-   a, 
-   b, 
-   n, 
-   digits?, 
-   intDigits?
-): string[];
+function generateKeysBetween(a, b, n, digits?, intDigits?): string[];
 ```
 
 Defined in: [utils/src/indexing/fractional-indexing.ts:591](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/indexing/fractional-indexing.ts#L591)
@@ -21,13 +15,13 @@ Defined in: [utils/src/indexing/fractional-indexing.ts:591](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `a` | `OrderKey` | 下界键（null 表示列表开头） |
-| `b` | `OrderKey` | 上界键（null 表示列表结尾） |
-| `n` | `number` | 要生成的键的数量 |
-| `digits?` | `string` | 数字字母表，语义见 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) |
-| `intDigits?` | `string` | 头字母表，语义见 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) |
+| Parameter    | Type       | Description                                                                         |
+| ------------ | ---------- | ----------------------------------------------------------------------------------- |
+| `a`          | `OrderKey` | 下界键（null 表示列表开头）                                                         |
+| `b`          | `OrderKey` | 上界键（null 表示列表结尾）                                                         |
+| `n`          | `number`   | 要生成的键的数量                                                                    |
+| `digits?`    | `string`   | 数字字母表，语义见 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md) |
+| `intDigits?` | `string`   | 头字母表，语义见 [generateKeyBetween](/api/utils/functions/generateKeyBetween.md)   |
 
 ## Returns
 

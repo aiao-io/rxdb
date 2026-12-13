@@ -56,7 +56,7 @@ unitFrom?: number | null;
 unitTo?: number | null;
 ```
 
-***
+---
 
 ### lineId? \{#lineid\}
 
@@ -66,7 +66,7 @@ lineId?: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L84)
 
-***
+---
 
 ### parentItemId \{#parentitemid\}
 
@@ -76,7 +76,7 @@ parentItemId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L81)
 
-***
+---
 
 ### parentRevisionId \{#parentrevisionid\}
 
@@ -86,7 +86,7 @@ parentRevisionId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L82)
 
-***
+---
 
 ### reason? \{#reason\}
 

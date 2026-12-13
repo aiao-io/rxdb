@@ -14,14 +14,15 @@ Defined in: [rx/src/system/change-codec.ts:433](https://github.com/aiao-io/rx/bl
   而不需要外部 schema 提示。
 
 用例：
+
 1. 加密 adapter 把这段字节作为 AES-GCM 的 AAD，参与完整性校验；
 2. [getRxDBEntityIdentityKey](/api/rx/functions/getRxDBEntityIdentityKey.md) 再把它 hex 化，得到稳定的"身份键"字符串。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 ## Returns
 

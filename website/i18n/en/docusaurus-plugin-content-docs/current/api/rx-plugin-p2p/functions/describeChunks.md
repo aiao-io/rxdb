@@ -10,8 +10,8 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:108](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `manifest` | `Pick`&lt;[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md), `"size"` \| `"chunkSize"` \| `"chunkHashes"`&gt; |
 
 ## Returns

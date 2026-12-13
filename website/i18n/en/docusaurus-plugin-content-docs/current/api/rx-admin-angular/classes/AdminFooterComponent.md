@@ -33,7 +33,7 @@ protected readonly copyright: Signal<{
 
 Defined in: [rx-admin-angular/src/layout/footer.component.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/footer.component.ts#L19)
 
-***
+---
 
 ### copyrightText \{#copyrighttext\}
 
@@ -43,7 +43,7 @@ protected readonly copyrightText: Signal<string>;
 
 Defined in: [rx-admin-angular/src/layout/footer.component.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/footer.component.ts#L20)
 
-***
+---
 
 ### icpHref \{#icphref\}
 
@@ -53,7 +53,7 @@ protected readonly icpHref: Signal<string | undefined>;
 
 Defined in: [rx-admin-angular/src/layout/footer.component.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/footer.component.ts#L24)
 
-***
+---
 
 ### layout \{#layout\}
 
@@ -63,7 +63,7 @@ protected readonly layout: Signal<LayoutState>;
 
 Defined in: [rx-admin-angular/src/layout/footer.component.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/footer.component.ts#L17)
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -73,7 +73,7 @@ protected readonly prefs: Signal<AdminPreferences>;
 
 Defined in: [rx-admin-angular/src/layout/footer.component.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/footer.component.ts#L18)
 
-***
+---
 
 ### t \{#t\}
 
@@ -87,10 +87,10 @@ Defined in: [rx-admin-angular/src/layout/footer.component.ts:16](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 

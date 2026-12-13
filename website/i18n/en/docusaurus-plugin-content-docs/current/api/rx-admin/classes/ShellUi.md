@@ -44,7 +44,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:38](https://github.com/aiao-io/rx/b
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
-***
+---
 
 ### value \{#value\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:94](https://github.com/aiao-io/rx/b
 
 `void`
 
-***
+---
 
 ### setDrawer() \{#setdrawer\}
 
@@ -98,15 +98,15 @@ Defined in: [rx-admin/src/layout/ui-state.ts:60](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `open` | `boolean` | 是否打开。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `open`    | `boolean` | 是否打开。  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setHoverExpanded() \{#sethoverexpanded\}
 
@@ -120,15 +120,15 @@ Defined in: [rx-admin/src/layout/ui-state.ts:68](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `expanded` | `boolean` | 是否展开。 |
+| Parameter  | Type      | Description |
+| ---------- | --------- | ----------- |
+| `expanded` | `boolean` | 是否展开。  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setMaximized() \{#setmaximized\}
 
@@ -142,15 +142,15 @@ Defined in: [rx-admin/src/layout/ui-state.ts:81](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type      | Description  |
+| ----------- | --------- | ------------ |
 | `maximized` | `boolean` | 是否最大化。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setNavigating() \{#setnavigating\}
 
@@ -164,15 +164,15 @@ Defined in: [rx-admin/src/layout/ui-state.ts:102](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type      | Description  |
+| ------------ | --------- | ------------ |
 | `navigating` | `boolean` | 是否进行中。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setPreferencesOpen() \{#setpreferencesopen\}
 
@@ -186,15 +186,15 @@ Defined in: [rx-admin/src/layout/ui-state.ts:89](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `open` | `boolean` | 是否打开。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `open`    | `boolean` | 是否打开。  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -208,9 +208,9 @@ Defined in: [rx-admin/src/layout/ui-state.ts:47](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
@@ -222,7 +222,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:47](https://github.com/aiao-io/rx/b
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
-***
+---
 
 ### toggleDrawer() \{#toggledrawer\}
 
@@ -238,7 +238,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:52](https://github.com/aiao-io/rx/b
 
 `void`
 
-***
+---
 
 ### toggleMaximize() \{#togglemaximize\}
 

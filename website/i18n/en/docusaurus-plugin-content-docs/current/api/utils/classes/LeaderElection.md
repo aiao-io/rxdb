@@ -44,9 +44,9 @@ Defined in: [utils/src/@browser/leader-election.ts:68](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 锁名称，相同名称的实例竞争同一个 leader 位置 |
+| Parameter | Type     | Description                                  |
+| --------- | -------- | -------------------------------------------- |
+| `name`    | `string` | 锁名称，相同名称的实例竞争同一个 leader 位置 |
 
 #### Returns
 
@@ -86,7 +86,7 @@ Defined in: [utils/src/@browser/leader-election.ts:100](https://github.com/aiao-
 
 `void`
 
-***
+---
 
 ### elect() \{#elect\}
 
@@ -100,8 +100,8 @@ Defined in: [utils/src/@browser/leader-election.ts:81](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                   | Description                       |
+| ---------- | ---------------------- | --------------------------------- |
 | `callback` | (`isLeader`) => `void` | 成为 leader 时回调，参数为 `true` |
 
 #### Returns

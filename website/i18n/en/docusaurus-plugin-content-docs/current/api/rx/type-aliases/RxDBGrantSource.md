@@ -1,7 +1,7 @@
 # RxDBGrantSource
 
 ```ts
-type RxDBGrantSource = "app" | "remote";
+type RxDBGrantSource = 'app' | 'remote';
 ```
 
 Defined in: [rx/src/grants/grant-snapshot.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L20)

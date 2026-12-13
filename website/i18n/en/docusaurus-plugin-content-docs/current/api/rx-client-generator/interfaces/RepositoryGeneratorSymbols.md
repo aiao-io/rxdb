@@ -25,7 +25,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 实体类要 `implements` 的接口名，从 [IRepositoryGenerator.entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
 引入；非空时取代默认的 `IEntity`。
 
-***
+---
 
 ### instanceMembers? \{#instancemembers\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 写入实体类的实例成员名。
 
-***
+---
 
 ### types? \{#types\}
 

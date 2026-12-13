@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 自定义校验规则
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 文案运行时。
 
-***
+---
 
 ### operatorRegistry? \{#operatorregistry\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 操作符注册表
 
-***
+---
 
 ### useBuiltinRules? \{#usebuiltinrules\}
 
@@ -55,5 +55,5 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 #### Default
 
 ```ts
-true
+true;
 ```

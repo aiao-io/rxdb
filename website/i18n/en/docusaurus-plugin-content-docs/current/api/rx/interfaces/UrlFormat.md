@@ -13,12 +13,12 @@ URL。
 ### kind \{#kind\}
 
 ```ts
-kind: "url";
+kind: 'url';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L51)
 
-***
+---
 
 ### schemes? \{#schemes\}
 

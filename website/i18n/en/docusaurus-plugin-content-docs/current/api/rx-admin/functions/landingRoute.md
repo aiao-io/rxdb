@@ -10,15 +10,15 @@ Defined in: [rx-admin/src/layout/menu.ts:106](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `node` | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt; | 菜单节点。 |
+| Parameter | Type                                                          | Description |
+| --------- | ------------------------------------------------------------- | ----------- |
+| `node`    | [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt; | 菜单节点。  |
 
 ## Returns
 

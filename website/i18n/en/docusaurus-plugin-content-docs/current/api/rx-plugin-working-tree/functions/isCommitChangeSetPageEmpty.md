@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:26](https://git
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `page` | [`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `page`    | [`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md) |
 
 ## Returns
 

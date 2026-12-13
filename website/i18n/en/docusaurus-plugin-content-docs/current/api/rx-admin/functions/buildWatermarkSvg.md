@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/widgets/watermark.ts:41](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `content` | `string` | `undefined` | 水印文案。 |
-| `options?` | [`WatermarkOptions`](/api/rx-admin/interfaces/WatermarkOptions.md) | `DEFAULT_WATERMARK_OPTIONS` | 单元参数。 |
+| Parameter  | Type                                                               | Default value               | Description |
+| ---------- | ------------------------------------------------------------------ | --------------------------- | ----------- |
+| `content`  | `string`                                                           | `undefined`                 | 水印文案。  |
+| `options?` | [`WatermarkOptions`](/api/rx-admin/interfaces/WatermarkOptions.md) | `DEFAULT_WATERMARK_OPTIONS` | 单元参数。  |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/controller.ts:18](https://github.com/aiao-io/r
 
 图标，类型由三端绑定决定。
 
-***
+---
 
 ### id \{#id\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/controller.ts:10](https://github.com/aiao-io/r
 
 唯一标识，用于记录最近使用。
 
-***
+---
 
 ### keywords? \{#keywords\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/palette/controller.ts:16](https://github.com/aiao-io/r
 
 额外检索词。
 
-***
+---
 
 ### label \{#label\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/palette/controller.ts:12](https://github.com/aiao-io/r
 
 主文本。
 
-***
+---
 
 ### run \{#run\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/palette/controller.ts:20](https://github.com/aiao-io/r
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### sublabel? \{#sublabel\}
 

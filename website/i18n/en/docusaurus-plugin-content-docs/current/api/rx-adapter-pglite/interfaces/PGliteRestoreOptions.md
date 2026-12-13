@@ -22,9 +22,9 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:73](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `stage` | [`PGliteRestoreStage`](/api/rx-adapter-pglite/type-aliases/PGliteRestoreStage.md) |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `stage`   | [`PGliteRestoreStage`](/api/rx-adapter-pglite/type-aliases/PGliteRestoreStage.md) |
 
 #### Returns
 
@@ -34,7 +34,7 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:73](https:/
 
 用于进度展示与崩溃注入测试；回调抛错等同恢复失败，会走完整的失败清理。
 
-***
+---
 
 ### signal? \{#signal\}
 

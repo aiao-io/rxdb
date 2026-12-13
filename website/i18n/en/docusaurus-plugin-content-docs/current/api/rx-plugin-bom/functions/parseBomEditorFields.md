@@ -10,9 +10,9 @@ Defined in: [rx-plugin-bom/src/view-fields.ts:37](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | [`BomEditorFields`](/api/rx-plugin-bom/interfaces/BomEditorFields.md) |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `fields`  | [`BomEditorFields`](/api/rx-plugin-bom/interfaces/BomEditorFields.md) |
 
 ## Returns
 

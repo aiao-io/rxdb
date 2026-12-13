@@ -1,9 +1,7 @@
 # Sidebar()
 
 ```ts
-function Sidebar(props): 
-  | ReactElement<unknown, string | JSXElementConstructor<any>>
-  | null;
+function Sidebar(props): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
 Defined in: [rx-admin-react/src/layout/sidebar.tsx:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L121)
@@ -12,13 +10,13 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:121](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`SidebarProps`](/api/rx-admin-react/interfaces/SidebarProps.md) | 菜单与品牌。 |
+| Parameter | Type                                                             | Description  |
+| --------- | ---------------------------------------------------------------- | ------------ |
+| `props`   | [`SidebarProps`](/api/rx-admin-react/interfaces/SidebarProps.md) | 菜单与品牌。 |
 
 ## Returns
 
-  \| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
-  \| `null`
+\| `ReactElement`&lt;`unknown`, `string` \| `JSXElementConstructor`&lt;`any`&gt;&gt;
+\| `null`
 
 侧栏元素；布局不需要侧栏时为空。

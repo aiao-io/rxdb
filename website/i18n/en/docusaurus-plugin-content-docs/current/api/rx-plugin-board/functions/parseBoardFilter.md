@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:181](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `query`   | `string` |
 
 ## Returns
 

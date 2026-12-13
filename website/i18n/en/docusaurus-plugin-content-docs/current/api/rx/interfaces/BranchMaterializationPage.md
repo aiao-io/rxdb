@@ -24,7 +24,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:38](https://g
 
 [`BranchMaterializationPagePayload`](/api/rx/interfaces/BranchMaterializationPagePayload.md).[`fingerprint`](/api/rx/interfaces/BranchMaterializationPagePayload.md#fingerprint)
 
-***
+---
 
 ### pageIndex \{#pageindex\}
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:44](https://g
 
 从 0 起的密集页序
 
-***
+---
 
 ### payload \{#payload\}
 

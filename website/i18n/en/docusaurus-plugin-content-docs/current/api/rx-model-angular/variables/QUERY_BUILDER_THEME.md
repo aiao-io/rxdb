@@ -12,5 +12,5 @@ QueryBuilder 主题注入 Token
 
 ```typescript
 // 在应用根模块提供自定义主题
-providers: [provideQueryBuilderTheme(QUERY_BUILDER_XXX_THEME)]
+providers: [provideQueryBuilderTheme(QUERY_BUILDER_XXX_THEME)];
 ```

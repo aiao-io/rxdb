@@ -1,11 +1,7 @@
 # extractFieldsFromMetadata()
 
 ```ts
-function extractFieldsFromMetadata(
-   metadata, 
-   allModels, 
-   config?
-): FieldMetadata[];
+function extractFieldsFromMetadata(metadata, allModels, config?): FieldMetadata[];
 ```
 
 Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:100
@@ -14,11 +10,11 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter   | Type                                                                              | Description      |
+| ----------- | --------------------------------------------------------------------------------- | ---------------- |
+| `metadata`  | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                        | 实体元数据       |
 | `allModels` | `Map`&lt;`string`, [`ModelInfo`](/api/rx-model-react/interfaces/ModelInfo.md)&gt; | 所有模型的映射表 |
-| `config?` | [`FieldExtractorConfig`](/api/rx-model-react/interfaces/FieldExtractorConfig.md) | 字段提取器配置 |
+| `config?`   | [`FieldExtractorConfig`](/api/rx-model-react/interfaces/FieldExtractorConfig.md)  | 字段提取器配置   |
 
 ## Returns
 
@@ -29,6 +25,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 ## Remarks
 
 此函数会递归提取实体的所有字段，包括：
+
 1. 系统字段（id, createdAt, updatedAt 等）
 2. 实体属性字段
 3. 外键字段
@@ -37,11 +34,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 ## Example
 
 ```typescript
-const fields = extractFieldsFromMetadata(
-  userMetadata,
-  modelMap,
-  `{ relationQueryDeep: 3 }`
-);
+const fields = extractFieldsFromMetadata(userMetadata, modelMap, `{ relationQueryDeep: 3 }`);
 // 返回: [
 //   { name: 'id', displayName: 'ID', type: 'string' },
 //   { name: 'name', displayName: '姓名', type: 'string' },

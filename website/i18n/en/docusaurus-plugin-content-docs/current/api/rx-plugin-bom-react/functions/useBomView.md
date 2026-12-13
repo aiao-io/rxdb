@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `db` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 完整解析上下文、目标、计划量、预算与公式参数 |
+| Parameter | Type                                                                  | Description                                       |
+| --------- | --------------------------------------------------------------------- | ------------------------------------------------- |
+| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                                     | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 完整解析上下文、目标、计划量、预算与公式参数      |
 
 ## Returns
 

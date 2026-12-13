@@ -1,11 +1,7 @@
 # calcPopoverPosition()
 
 ```ts
-function calcPopoverPosition(
-   triggerRect, 
-   gap?, 
-   minSpaceBelow?
-): object;
+function calcPopoverPosition(triggerRect, gap?, minSpaceBelow?): object;
 ```
 
 Defined in: [rx-model/src/query-builder/utils/popover-position.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/popover-position.ts#L9)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/query-builder/utils/popover-position.ts:9](https://git
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `triggerRect` | `DOMRect` | `undefined` | 触发按钮的 DOMRect |
-| `gap?` | `number` | `2` | 触发元素与弹出层之间的间距（单位 px，默认 2） |
-| `minSpaceBelow?` | `number` | `120` | 判断下方空间是否充足的阈值（单位 px，默认 120） |
+| Parameter        | Type      | Default value | Description                                     |
+| ---------------- | --------- | ------------- | ----------------------------------------------- |
+| `triggerRect`    | `DOMRect` | `undefined`   | 触发按钮的 DOMRect                              |
+| `gap?`           | `number`  | `2`           | 触发元素与弹出层之间的间距（单位 px，默认 2）   |
+| `minSpaceBelow?` | `number`  | `120`         | 判断下方空间是否充足的阈值（单位 px，默认 120） |
 
 ## Returns
 

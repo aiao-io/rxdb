@@ -1,7 +1,10 @@
 # getRemoteSystemRepositories()
 
 ```ts
-function getRemoteSystemRepositories(rxdb, until?): Promise<{
+function getRemoteSystemRepositories(
+  rxdb,
+  until?
+): Promise<{
   adapter: RemoteRxDBAdapter;
   branchRepository: RemoteRxDBBranchRepository;
   changeRepository: RemoteRxDBChangeRepository;
@@ -14,15 +17,15 @@ Defined in: [rx/src/system/system-repositories.ts:127](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
-| `until?` | `Observable`&lt;`unknown`&gt; | 可选：发出时放弃等待并抛 [RxDBError](/api/rx/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
+| Parameter | Type                              | Description                                                                                        |
+| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例                                                                                          |
+| `until?`  | `Observable`&lt;`unknown`&gt;     | 可选：发出时放弃等待并抛 [RxDBError](/api/rx/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
 
 ## Returns
 
 `Promise`&lt;\{
-  `adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
-  `branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
-  `changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;

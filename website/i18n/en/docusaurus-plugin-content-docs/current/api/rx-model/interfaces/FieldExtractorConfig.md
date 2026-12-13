@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:39](ht
 
 关系查询深度，默认 4
 
-***
+---
 
 ### systemFields? \{#systemfields\}
 

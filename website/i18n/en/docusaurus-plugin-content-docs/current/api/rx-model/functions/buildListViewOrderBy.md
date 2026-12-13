@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-list/list-view.ts:84](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `state` | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md) |
+| Parameter  | Type                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `state`    | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md)                                         |
 | `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
 
 ## Returns

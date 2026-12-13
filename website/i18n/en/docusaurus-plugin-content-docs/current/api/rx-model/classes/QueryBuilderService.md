@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderService⟨T⟩"
+sidebar_label: 'QueryBuilderService⟨T⟩'
 ---
 
 # QueryBuilderService`<T>`
@@ -11,8 +11,8 @@ QueryBuilder 核心服务
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -27,8 +27,8 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:136](h
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                              | Description                                          |
+| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 查询构建器配置（schema / initialQuery / 嵌套上限等） |
 
 #### Returns
@@ -47,7 +47,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:133](h
 
 RxDB Query 格式的 Observable
 
-***
+---
 
 ### rootGroup$ \{#rootgroup\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:123](h
 
 根规则组的 Observable
 
-***
+---
 
 ### state$ \{#state\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:118](h
 
 状态变更的 Observable 流
 
-***
+---
 
 ### validation$ \{#validation\}
 
@@ -97,16 +97,16 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:269](h
 
 #### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `parentGroupId?` | `string` \| `null` | `null` |
-| `combinator?` | `"and"` \| `"or"` | `DEFAULT_COMBINATOR` |
+| Parameter        | Type               | Default value        |
+| ---------------- | ------------------ | -------------------- |
+| `parentGroupId?` | `string` \| `null` | `null`               |
+| `combinator?`    | `"and"` \| `"or"`  | `DEFAULT_COMBINATOR` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### addRule() \{#addrule\}
 
@@ -120,16 +120,16 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:245](h
 
 #### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `parentGroupId?` | `string` \| `null` | `null` |
-| `rule?` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; | `undefined` |
+| Parameter        | Type                                                                                  | Default value |
+| ---------------- | ------------------------------------------------------------------------------------- | ------------- |
+| `parentGroupId?` | `string` \| `null`                                                                    | `null`        |
+| `rule?`          | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; | `undefined`   |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### clear() \{#clear\}
 
@@ -145,7 +145,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:374](h
 
 `void`
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -161,7 +161,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:381](h
 
 `void`
 
-***
+---
 
 ### fromRxDBQuery() \{#fromrxdbquery\}
 
@@ -178,15 +178,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:401](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`   | \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### getConfig() \{#getconfig\}
 
@@ -202,7 +202,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:200](h
 
 [`QueryBuilderConfig`](/api/rx-model/interfaces/QueryBuilderConfig.md)&lt;`T`&gt;
 
-***
+---
 
 ### getFields() \{#getfields\}
 
@@ -218,7 +218,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:221](h
 
 [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[]
 
-***
+---
 
 ### getMaxNestingLevel() \{#getmaxnestinglevel\}
 
@@ -234,7 +234,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:207](h
 
 `number`
 
-***
+---
 
 ### getOperatorRegistry() \{#getoperatorregistry\}
 
@@ -250,7 +250,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:236](h
 
 [`OperatorRegistry`](/api/rx-model/classes/OperatorRegistry.md)
 
-***
+---
 
 ### getState() \{#getstate\}
 
@@ -266,7 +266,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:193](h
 
 [`QueryBuilderState`](/api/rx-model/interfaces/QueryBuilderState.md)&lt;`T`&gt;
 
-***
+---
 
 ### isValid() \{#isvalid\}
 
@@ -282,14 +282,14 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:421](h
 
 `boolean`
 
-***
+---
 
 ### moveItem() \{#moveitem\}
 
 ```ts
 moveItem(
-   itemId, 
-   targetGroupId, 
+   itemId,
+   targetGroupId,
    targetIndex
 ): void;
 ```
@@ -300,17 +300,17 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:334](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter       | Type     |
+| --------------- | -------- |
+| `itemId`        | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex` | `number` |
+| `targetIndex`   | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -324,15 +324,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:319](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `itemId`  | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setFields() \{#setfields\}
 
@@ -347,15 +347,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:229](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setMaxNestingLevel() \{#setmaxnestinglevel\}
 
@@ -369,15 +369,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:214](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `level` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `level`   | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -393,7 +393,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:391](h
 
 [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
-***
+---
 
 ### updateGroupCombinator() \{#updategroupcombinator\}
 
@@ -407,16 +407,16 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:310](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `groupId` | `string` |
+| Parameter    | Type              |
+| ------------ | ----------------- |
+| `groupId`    | `string`          |
 | `combinator` | `"and"` \| `"or"` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### updateRule() \{#updaterule\}
 
@@ -430,16 +430,16 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:297](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ruleId` | `string` |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
+| `ruleId`  | `string`                                                                              |
 | `updates` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### validate() \{#validate\}
 

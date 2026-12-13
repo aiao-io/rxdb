@@ -1,7 +1,7 @@
 # labelTextColor()
 
 ```ts
-function labelTextColor(color): "#000000" | "#ffffff";
+function labelTextColor(color): '#000000' | '#ffffff';
 ```
 
 Defined in: [rx-plugin-board/src/label-text-color.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-text-color.ts#L34)
@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/label-text-color.ts:34](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `color` | `string` | 标签颜色，`#rgb` 或 `#rrggbb` |
+| Parameter | Type     | Description                   |
+| --------- | -------- | ----------------------------- |
+| `color`   | `string` | 标签颜色，`#rgb` 或 `#rrggbb` |
 
 ## Returns
 

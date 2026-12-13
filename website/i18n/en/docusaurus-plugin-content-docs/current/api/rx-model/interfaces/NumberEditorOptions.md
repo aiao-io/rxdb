@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:9](https://githu
 
 true 为 64 位大整数模式（值类型 bigint）
 
-***
+---
 
 ### max? \{#max\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:13](https://gith
 
 最大值（含）
 
-***
+---
 
 ### min? \{#min\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:11](https://gith
 
 最小值（含）
 
-***
+---
 
 ### step? \{#step\}
 

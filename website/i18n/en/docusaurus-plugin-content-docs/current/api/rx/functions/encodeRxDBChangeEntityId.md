@@ -17,9 +17,9 @@ number / bigint 都带前缀、版本号与类型 tag，靠 tag 在反序列化�
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 ## Returns
 

@@ -26,8 +26,8 @@ Defined in: [rx-admin/src/palette/controller.ts:159](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                               | Description        |
+| --------- | ---------------------------------------------------------------------------------- | ------------------ |
 | `options` | [`PaletteControllerOptions`](/api/rx-admin/interfaces/PaletteControllerOptions.md) | 偏好、存储与防抖。 |
 
 #### Returns
@@ -58,7 +58,7 @@ Defined in: [rx-admin/src/palette/controller.ts:151](https://github.com/aiao-io/
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
-***
+---
 
 ### value \{#value\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-admin/src/palette/controller.ts:203](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### hover() \{#hover\}
 
@@ -112,15 +112,15 @@ Defined in: [rx-admin/src/palette/controller.ts:239](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `index` | `number` | 下标。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `index`   | `number` | 下标。      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### moveSelection() \{#moveselection\}
 
@@ -134,15 +134,15 @@ Defined in: [rx-admin/src/palette/controller.ts:229](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `delta` | `number` | 位移，通常是 ±1。 |
+| Parameter | Type     | Description       |
+| --------- | -------- | ----------------- |
+| `delta`   | `number` | 位移，通常是 ±1。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### open() \{#open\}
 
@@ -158,7 +158,7 @@ Defined in: [rx-admin/src/palette/controller.ts:197](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### registerSource() \{#registersource\}
 
@@ -172,14 +172,14 @@ Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | [`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md) | 来源。 |
+| Parameter | Type                                                         | Description |
+| --------- | ------------------------------------------------------------ | ----------- |
+| `source`  | [`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md) | 来源。      |
 
 #### Returns
 
 注销函数：中止该来源进行中的搜索并移除它的结果与失败提示；
-  同一标识已换成别的来源后再调用，或重复调用，都不做任何事。
+同一标识已换成别的来源后再调用，或重复调用，都不做任何事。
 
 () => `void`
 
@@ -187,7 +187,7 @@ Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/
 
 标识重复，或既不是同步源也不是异步源时抛错。
 
-***
+---
 
 ### select() \{#select\}
 
@@ -201,15 +201,15 @@ Defined in: [rx-admin/src/palette/controller.ts:247](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `index?` | `number` | 要执行的下标，缺省为当前选中项。 |
+| Parameter | Type     | Description                      |
+| --------- | -------- | -------------------------------- |
+| `index?`  | `number` | 要执行的下标，缺省为当前选中项。 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### setQuery() \{#setquery\}
 
@@ -223,15 +223,15 @@ Defined in: [rx-admin/src/palette/controller.ts:218](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 查询文本。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `query`   | `string` | 查询文本。  |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -245,9 +245,9 @@ Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
@@ -259,7 +259,7 @@ Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
-***
+---
 
 ### toggle() \{#toggle\}
 

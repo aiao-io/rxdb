@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:108](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个写事务的执行器；本函数**不自己开事务** |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位全部必填 |
+| Parameter  | Type                                                                                         | Description                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                          |
+| `options`  | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeDiscardOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardOptions.md)；三个捕获位全部必填 |
 
 ## Returns
 

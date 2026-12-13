@@ -14,7 +14,7 @@ readonly activeTab: string;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L13)
 
-***
+---
 
 ### error \{#error\}
 
@@ -24,7 +24,7 @@ readonly error: unknown;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L18)
 
-***
+---
 
 ### form \{#form\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:16](https://github.com/aiao-
 
 同一详情草稿的表单快照。
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -46,7 +46,7 @@ readonly mode: "create" | "view" | "edit";
 
 Defined in: [rx-model/src/entity-detail/headless.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L12)
 
-***
+---
 
 ### open \{#open\}
 
@@ -56,7 +56,7 @@ readonly open: boolean;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L19)
 
-***
+---
 
 ### saving \{#saving\}
 
@@ -66,7 +66,7 @@ readonly saving: boolean;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L17)
 
-***
+---
 
 ### tabs \{#tabs\}
 

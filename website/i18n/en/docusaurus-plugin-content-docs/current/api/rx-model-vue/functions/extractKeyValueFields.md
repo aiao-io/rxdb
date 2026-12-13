@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                                             | Description                     |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------- |
 | `properties` | [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md)[] | keyValue 属性的子属性元数据列表 |
 
 ## Returns

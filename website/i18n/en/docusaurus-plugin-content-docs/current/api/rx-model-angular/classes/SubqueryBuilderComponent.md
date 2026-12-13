@@ -8,6 +8,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 用于 EXISTS/NOT EXISTS 操作符的嵌套查询条件。
 支持：
+
 - 添加子条件
 - 嵌套规则组
 - 清空子条件
@@ -42,7 +43,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 字段列表
 
-***
+---
 
 ### hasRules \{#hasrules\}
 
@@ -54,7 +55,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 是否有规则
 
-***
+---
 
 ### initialQuery \{#initialquery\}
 
@@ -68,7 +69,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 初始查询
 
-***
+---
 
 ### maxDepth \{#maxdepth\}
 
@@ -80,7 +81,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 最大嵌套层级
 
-***
+---
 
 ### queryChange \{#querychange\}
 
@@ -97,7 +98,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 查询变更事件
 
-***
+---
 
 ### rootGroup \{#rootgroup\}
 
@@ -109,7 +110,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 根规则组
 
-***
+---
 
 ### validationChange \{#validationchange\}
 
@@ -137,7 +138,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -169,7 +170,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 `void`
 
-***
+---
 
 ### handleClear() \{#handleclear\}
 
@@ -185,7 +186,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 `void`
 
-***
+---
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -205,7 +206,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 `OnDestroy.ngOnDestroy`
 
-***
+---
 
 ### onAddGroup() \{#onaddgroup\}
 
@@ -219,15 +220,15 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `parentId` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onAddRule() \{#onaddrule\}
 
@@ -241,17 +242,17 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;; \} |
-| `event.parentId` | `string` |
-| `event.rule` | `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt; |
+| Parameter        | Type                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;; \} |
+| `event.parentId` | `string`                                                                                                          |
+| `event.rule`     | `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;                                      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRemoveItem() \{#onremoveitem\}
 
@@ -265,15 +266,15 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateCombinator() \{#onupdatecombinator\}
 
@@ -287,17 +288,17 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
-| `event.combinator` | `"and"` \| `"or"` |
-| `event.id` | `string` |
+| Parameter          | Type                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `event`            | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
+| `event.combinator` | `"and"` \| `"or"`                                      |
+| `event.id`         | `string`                                               |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateRule() \{#onupdaterule\}
 
@@ -311,11 +312,11 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;; \} |
-| `event.id` | `string` |
-| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt; |
+| Parameter       | Type                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                  |
+| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
 

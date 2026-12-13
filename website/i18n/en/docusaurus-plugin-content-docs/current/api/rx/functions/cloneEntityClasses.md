@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/clone-entity-classes.ts:147](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entities` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 待克隆的实体类，顺序保留 |
+| Parameter  | Type                                                                           | Description                                                                     |
+| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `entities` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                           | 待克隆的实体类，顺序保留                                                        |
 | `options?` | [`CloneEntityClassesOptions`](/api/rx/interfaces/CloneEntityClassesOptions.md) | 见 [CloneEntityClassesOptions](/api/rx/interfaces/CloneEntityClassesOptions.md) |
 
 ## Returns

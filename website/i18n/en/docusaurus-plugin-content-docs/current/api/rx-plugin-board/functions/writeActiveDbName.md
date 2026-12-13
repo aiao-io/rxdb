@@ -10,10 +10,10 @@ Defined in: [rx-plugin-board/src/board-storage.ts:29](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
 | `storage` | [`BoardStorage`](/api/rx-plugin-board/interfaces/BoardStorage.md) |
-| `dbName` | `string` |
+| `dbName`  | `string`                                                          |
 
 ## Returns
 

@@ -12,8 +12,8 @@ Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ```ts
 new ConflictDetectedEvent(
-   conflicts, 
-   resolved, 
+   conflicts,
+   resolved,
    deferred
 ): ConflictDetectedEvent;
 ```
@@ -22,11 +22,11 @@ Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 发现的冲突列表 |
-| `resolved` | `number` | 已自动解决的数量 |
-| `deferred` | `number` | 延迟处理的数量 |
+| Parameter   | Type                                           | Description      |
+| ----------- | ---------------------------------------------- | ---------------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 发现的冲突列表   |
+| `resolved`  | `number`                                       | 已自动解决的数量 |
+| `deferred`  | `number`                                       | 延迟处理的数量   |
 
 #### Returns
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rx/blob/3fcb13b
 
 发现的冲突列表
 
-***
+---
 
 ### deferred \{#deferred\}
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rx/blob/3fcb13b
 
 延迟处理的数量
 
-***
+---
 
 ### resolved \{#resolved\}
 
@@ -68,7 +68,7 @@ Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rx/blob/3fcb13b
 
 已自动解决的数量
 
-***
+---
 
 ### type \{#type\}
 

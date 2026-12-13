@@ -18,8 +18,8 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:120](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `requestId` | `string` |
 
 #### Returns
@@ -34,7 +34,7 @@ connector 侧的 `createChunkSource(requestId)` 只拿得到它，provider 想�
 
 它抛出时 `download()` 原样 reject，登记照常拆掉——与 [DevToolsPanelUploadRequest.params](/api/rx-devtools/interfaces/DevToolsPanelUploadRequest.md#params) 同。
 
-***
+---
 
 ### sink \{#sink\}
 

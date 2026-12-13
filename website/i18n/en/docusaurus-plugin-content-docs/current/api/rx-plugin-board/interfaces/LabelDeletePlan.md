@@ -14,7 +14,7 @@ readonly labelId: `${string}-${string}-${string}-${string}-${string}`;
 
 Defined in: [rx-plugin-board/src/label-service.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L25)
 
-***
+---
 
 ### labelName \{#labelname\}
 
@@ -24,7 +24,7 @@ readonly labelName: string;
 
 Defined in: [rx-plugin-board/src/label-service.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L26)
 
-***
+---
 
 ### taskLabelIds \{#tasklabelids\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/core/schema-validator.ts:40](https://github.co
 
 实体名（如 `Article`）
 
-***
+---
 
 ### field \{#field\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/core/schema-validator.ts:42](https://github.co
 
 字段名（property 声明的 name，Uncapitalize）
 
-***
+---
 
 ### type \{#type\}
 

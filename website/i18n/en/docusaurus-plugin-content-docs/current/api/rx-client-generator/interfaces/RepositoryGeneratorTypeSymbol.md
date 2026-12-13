@@ -16,7 +16,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 是否被 `index.d.ts` 再导出；split 模式下导出名另占一个作用域。
 
-***
+---
 
 ### name \{#name\}
 

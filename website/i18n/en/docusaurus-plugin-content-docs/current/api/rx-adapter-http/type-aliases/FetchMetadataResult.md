@@ -1,12 +1,12 @@
 # FetchMetadataResult
 
 ```ts
-type FetchMetadataResult = 
+type FetchMetadataResult =
   | QueryCacheEntityMetadata[]
   | {
-  nextPageToken?: string;
-  rows: QueryCacheEntityMetadata[];
-};
+      nextPageToken?: string;
+      rows: QueryCacheEntityMetadata[];
+    };
 ```
 
 Defined in: [rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L90)
@@ -19,7 +19,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-i
 
 形态 1（`offset`）：短页终止（`rows.length < limit` 即末页）
 
-***
+---
 
 ### Type Literal
 

@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:79](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `result` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | SQLite 查询结果 |
+| Parameter | Type                                                                                   | Description     |
+| --------- | -------------------------------------------------------------------------------------- | --------------- |
+| `result`  | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | SQLite 查询结果 |
 
 ## Returns
 

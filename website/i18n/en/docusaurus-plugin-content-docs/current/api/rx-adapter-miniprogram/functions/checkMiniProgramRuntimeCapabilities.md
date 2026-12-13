@@ -13,8 +13,8 @@ Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:103](https://git
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `options` | [`MiniProgramRuntimeCapabilityOptions`](/api/rx-adapter-miniprogram/type-aliases/MiniProgramRuntimeCapabilityOptions.md) |
 
 ## Returns

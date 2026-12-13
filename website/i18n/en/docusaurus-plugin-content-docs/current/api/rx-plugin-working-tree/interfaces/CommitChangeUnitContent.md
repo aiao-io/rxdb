@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github
 
 实体主键
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github
 
 反向字段变更包，用于恢复；NEW 无反向内容时为 `null`
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github
 
 实体命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github
 
 操作类型
 
-***
+---
 
 ### origin \{#origin\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github
 
 变更来源；远端同步产生的未提交变化是 `remote_sync`
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github
 
 正向字段变更包；DELETE 无正向内容时为 `null`
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github
 
 所属事务 id；非事务写入为 `null`
 
-***
+---
 
 ### unitId \{#unitid\}
 

@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.
 
 实体主键
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.
 
 逆向补丁
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.
 
 实体命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.
 
 操作类型
 
-***
+---
 
 ### origin \{#origin\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.
 
 变更来源；`remote_sync` **不豁免**（硬裁决 6）
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.
 
 正向补丁
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.
 
 所属事务 id；单次 `save()` 为 `null`
 
-***
+---
 
 ### unitId \{#unitid\}
 

@@ -11,6 +11,7 @@ Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.co
 不依赖任何第三方 UI 库。
 
 支持两种使用方式：
+
 1. 直接模板使用：监听 `(fieldChange)` output 事件
 2. 通过 NgComponentOutlet 注入：传入 `fieldChangeFn` 回调 input
 
@@ -38,7 +39,7 @@ Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.co
 
 直接模板使用时的 output 事件
 
-***
+---
 
 ### fieldChangeFn \{#fieldchangefn\}
 
@@ -50,7 +51,7 @@ Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.co
 
 通过 NgComponentOutlet 注入时使用的回调 input
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -60,7 +61,7 @@ readonly fields: InputSignal<FieldMetadata[]>;
 
 Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L36)
 
-***
+---
 
 ### fieldTree \{#fieldtree\}
 
@@ -70,7 +71,7 @@ readonly fieldTree: Signal<FieldTreeNode[]>;
 
 Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L46)
 
-***
+---
 
 ### placeholder \{#placeholder\}
 
@@ -80,7 +81,7 @@ readonly placeholder: InputSignal<string | undefined>;
 
 Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.component.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/field-selector/field-selector.component.ts#L38)
 
-***
+---
 
 ### selectedField \{#selectedfield\}
 
@@ -106,7 +107,7 @@ Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.co
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -134,9 +135,9 @@ Defined in: [rx-model-angular/src/query-builder/field-selector/field-selector.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `field`   | `string` |
 
 #### Returns
 

@@ -32,7 +32,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-
 
 声明该方法的抽象基类名
 
-***
+---
 
 ### method \{#method\}
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-
 
 方法名
 
-***
+---
 
 ### parameters \{#parameters\}
 

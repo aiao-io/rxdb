@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:105
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tree` | [`FieldTreeNode`](/api/rx-model-vue/interfaces/FieldTreeNode.md)[] | 字段树 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `tree`    | [`FieldTreeNode`](/api/rx-model-vue/interfaces/FieldTreeNode.md)[] | 字段树      |
 
 ## Returns
 

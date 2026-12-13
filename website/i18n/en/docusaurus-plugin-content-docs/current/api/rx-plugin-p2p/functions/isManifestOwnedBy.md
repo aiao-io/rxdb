@@ -10,10 +10,10 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:139](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `manifest` | `Pick`&lt;[`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md), `"holderId"`&gt; |
-| `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) |
+| Parameter   | Type                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `manifest`  | `Pick`&lt;[`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md), `"holderId"`&gt; |
+| `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md)                                       |
 
 ## Returns
 

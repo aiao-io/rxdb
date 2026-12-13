@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:19](https://github.com/aiao-io/
 
 本端的清单；块大小可以与请求方不同，取数按请求方的字节区间。
 
-***
+---
 
 ### readRange \{#readrange\}
 
@@ -30,10 +30,10 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:21](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `offset` | `number` |
-| `size` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `offset`  | `number` |
+| `size`    | `number` |
 
 #### Returns
 

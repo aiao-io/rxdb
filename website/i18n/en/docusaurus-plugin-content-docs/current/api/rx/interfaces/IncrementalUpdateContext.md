@@ -1,5 +1,5 @@
 ---
-sidebar_label: "IncrementalUpdateContext⟨T⟩"
+sidebar_label: 'IncrementalUpdateContext⟨T⟩'
 ---
 
 # IncrementalUpdateContext`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:266](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:268](https://github.com/aiao-io/
 
 更新前/后完整实体的惰性缓存，供 handler 取 before/after 态
 
-***
+---
 
 ### classification \{#classification\}
 

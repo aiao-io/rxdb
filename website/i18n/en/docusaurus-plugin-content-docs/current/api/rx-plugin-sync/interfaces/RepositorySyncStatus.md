@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:43](https://github
 
 分支 ID
 
-***
+---
 
 ### enabled \{#enabled\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:53](https://github
 
 是否启用同步
 
-***
+---
 
 ### lastPulledAt \{#lastpulledat\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:68](https://github
 
 最后一次拉取时间戳
 
-***
+---
 
 ### lastPullRemoteChangeId \{#lastpullremotechangeid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:73](https://github
 
 最后一次拉取到的远端 changeId
 
-***
+---
 
 ### lastPushedAt \{#lastpushedat\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:63](https://github
 
 最后一次推送时间戳
 
-***
+---
 
 ### lastPushedChangeId \{#lastpushedchangeid\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:58](https://github
 
 最后一次推送的 changeId
 
-***
+---
 
 ### pullableCount \{#pullablecount\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:83](https://github
 
 可供拉取的变更数量
 
-***
+---
 
 ### pushableCount \{#pushablecount\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:78](https://github
 
 待推送的记录数：一个事务一条，不在事务里的变更各一条（与操作历史同口径）
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-plugin-sync/src/get-repository-sync-status.ts:38](https://github
 
 仓库标识
 
-***
+---
 
 ### syncType \{#synctype\}
 

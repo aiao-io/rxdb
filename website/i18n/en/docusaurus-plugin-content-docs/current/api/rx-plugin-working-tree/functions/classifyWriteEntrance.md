@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:304](
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                     | Description                    |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
 | `request` | [`WriteEntranceRequest`](/api/rx-plugin-working-tree/interfaces/WriteEntranceRequest.md) | 谁在写、写哪一类表、写了哪些列 |
 
 ## Returns

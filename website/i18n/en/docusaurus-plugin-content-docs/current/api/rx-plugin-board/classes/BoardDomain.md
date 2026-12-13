@@ -24,10 +24,10 @@ Defined in: [rx-plugin-board/src/board-domain.ts:22](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -47,17 +47,17 @@ Defined in: [rx-plugin-board/src/board-domain.ts:28](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | \{ `description?`: `string`; `title`: `string`; \} |
-| `input.description?` | `string` |
-| `input.title` | `string` |
+| Parameter            | Type                                               |
+| -------------------- | -------------------------------------------------- |
+| `input`              | \{ `description?`: `string`; `title`: `string`; \} |
+| `input.description?` | `string`                                           |
+| `input.title`        | `string`                                           |
 
 #### Returns
 
 `Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
-***
+---
 
 ### createColumn() \{#createcolumn\}
 
@@ -71,16 +71,16 @@ Defined in: [rx-plugin-board/src/board-domain.ts:41](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | \{ `title`: `string`; \} |
-| `input.title` | `string` |
+| Parameter     | Type                     |
+| ------------- | ------------------------ |
+| `input`       | \{ `title`: `string`; \} |
+| `input.title` | `string`                 |
 
 #### Returns
 
 `Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
-***
+---
 
 ### createTask() \{#createtask\}
 
@@ -94,17 +94,17 @@ Defined in: [rx-plugin-board/src/board-domain.ts:51](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | \{ `columnId`: `` `${string}-${string}-${string}-${string}-${string}` ``; `title`: `string`; \} |
-| `input.columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `input.title` | `string` |
+| Parameter        | Type                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `input`          | \{ `columnId`: `` `${string}-${string}-${string}-${string}-${string}` ``; `title`: `string`; \} |
+| `input.columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                       |
+| `input.title`    | `string`                                                                                        |
 
 #### Returns
 
 `Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)&gt;
 
-***
+---
 
 ### listTasksOfBoard() \{#listtasksofboard\}
 
@@ -118,15 +118,15 @@ Defined in: [rx-plugin-board/src/board-domain.ts:123](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)[]&gt;
 
-***
+---
 
 ### requireBoard() \{#requireboard\}
 
@@ -140,15 +140,15 @@ Defined in: [rx-plugin-board/src/board-domain.ts:92](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
-***
+---
 
 ### requireColumnInBoard() \{#requirecolumninboard\}
 
@@ -162,16 +162,16 @@ Defined in: [rx-plugin-board/src/board-domain.ts:101](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                      |
+| ---------- | --------------------------------------------------------- |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `boardId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
-***
+---
 
 ### requireTaskInBoard() \{#requiretaskinboard\}
 
@@ -185,16 +185,16 @@ Defined in: [rx-plugin-board/src/board-domain.ts:113](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`Task`](/api/rx-plugin-board/classes/Task.md)&gt;
 
-***
+---
 
 ### updateBoard() \{#updateboard\}
 
@@ -208,18 +208,18 @@ Defined in: [rx-plugin-board/src/board-domain.ts:61](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `patch` | \{ `description?`: `string`; `title?`: `string`; \} |
-| `patch.description?` | `string` |
-| `patch.title?` | `string` |
+| Parameter            | Type                                                      |
+| -------------------- | --------------------------------------------------------- |
+| `boardId`            | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `patch`              | \{ `description?`: `string`; `title?`: `string`; \}       |
+| `patch.description?` | `string`                                                  |
+| `patch.title?`       | `string`                                                  |
 
 #### Returns
 
 `Promise`&lt;[`Board`](/api/rx-plugin-board/classes/Board.md)&gt;
 
-***
+---
 
 ### updateColumn() \{#updatecolumn\}
 
@@ -233,17 +233,17 @@ Defined in: [rx-plugin-board/src/board-domain.ts:78](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `patch` | \{ `title`: `string`; \} |
-| `patch.title` | `string` |
+| Parameter     | Type                                                      |
+| ------------- | --------------------------------------------------------- |
+| `columnId`    | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `patch`       | \{ `title`: `string`; \}                                  |
+| `patch.title` | `string`                                                  |
 
 #### Returns
 
 `Promise`&lt;[`Column`](/api/rx-plugin-board/classes/Column.md)&gt;
 
-***
+---
 
 ### updateTaskTitle() \{#updatetasktitle\}
 
@@ -257,10 +257,10 @@ Defined in: [rx-plugin-board/src/board-domain.ts:85](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `title` | `string` |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `title`   | `string`                                                  |
 
 #### Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:46](https://github.
 
 条目类型。
 
-***
+---
 
 ### lastModified \{#lastmodified\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:50](https://github.
 
 最后修改时间（epoch 毫秒）。
 
-***
+---
 
 ### name \{#name\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:44](https://github.
 
 条目在所属目录内的逻辑名。
 
-***
+---
 
 ### size \{#size\}
 

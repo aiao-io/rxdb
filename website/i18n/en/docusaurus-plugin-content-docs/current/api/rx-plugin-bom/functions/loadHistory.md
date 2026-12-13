@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/history-api.ts:5](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `batch` | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `adapter` | `BomLocalAdapter`                                                         |
+| `batch`   | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
 
 ## Returns
 

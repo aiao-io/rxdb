@@ -21,7 +21,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aia
 
 失败的实体 id；整批性失败（例如元数据探测失败）时为 `null`
 
-***
+---
 
 ### error \{#error\}
 

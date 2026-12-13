@@ -9,12 +9,12 @@ UI 规则组（宽松类型）。
 ### combinator \{#combinator\}
 
 ```ts
-combinator: "and" | "or";
+combinator: 'and' | 'or';
 ```
 
 Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L20)
 
-***
+---
 
 ### id \{#id\}
 
@@ -24,7 +24,7 @@ id: string;
 
 Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L19)
 
-***
+---
 
 ### rules \{#rules\}
 

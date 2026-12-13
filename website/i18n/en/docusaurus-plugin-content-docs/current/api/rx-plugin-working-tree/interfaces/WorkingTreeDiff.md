@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:120](https://github
 
 比较的左端：工作树基于的那个 commit；分支还没有任何提交时为 `null`
 
-***
+---
 
 ### branchId \{#branchid\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:117](https://github
 
 摊开的是哪条分支
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:129](https://github
 
 实体粒度的行；事务粒度下恒为空数组
 
-***
+---
 
 ### granularity \{#granularity\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:126](https://github
 
 本次实际使用的粒度
 
-***
+---
 
 ### nextCursor \{#nextcursor\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:135](https://github
 
 续读游标；本页已到末尾时为 `null`
 
-***
+---
 
 ### transactions \{#transactions\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:132](https://github
 
 事务粒度的组；实体粒度下恒为空数组
 
-***
+---
 
 ### workingTreeRevision \{#workingtreerevision\}
 

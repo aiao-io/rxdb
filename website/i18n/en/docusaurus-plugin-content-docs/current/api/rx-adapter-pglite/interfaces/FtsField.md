@@ -18,7 +18,7 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/r
 对 `PropertyType.stringArray` 的建表映射一致。此前无条件按 JSONB 生成
 `jsonb_array_elements_text(NEW.<col>)`，在适配器**自己建的表**上是 42883（PGL-007）。
 
-***
+---
 
 ### isArray \{#isarray\}
 
@@ -29,10 +29,11 @@ readonly isArray: boolean;
 Defined in: [rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/types.ts#L35)
 
 是否为 `StringArrayProperty`：
-- `true`  → 数组列，trigger 按 [FtsField.arrayKind](#arraykind) 展开成空格分隔文本
+
+- `true` → 数组列，trigger 按 [FtsField.arrayKind](#arraykind) 展开成空格分隔文本
 - `false` → 普通 `TEXT` 列，trigger 直接读 `NEW.<field>`
 
-***
+---
 
 ### name \{#name\}
 

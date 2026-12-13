@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:34
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                     | Description    |
+| ----------- | ------------------------------------------------------------------------ | -------------- |
 | `clipboard` | [`ClipboardContent`](/api/rx-model-vue/type-aliases/ClipboardContent.md) | 内部剪贴板内容 |
 
 ## Returns

@@ -32,8 +32,8 @@ try {
 
 ```ts
 new RxDBDependencyFailedError(
-   repository, 
-   dependency, 
+   repository,
+   dependency,
    cause
 ): RxDBDependencyFailedError;
 ```
@@ -42,11 +42,11 @@ Defined in: [rx/src/sync-contract/cascade-contract.ts:129](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                                 | Description                  |
+| ------------ | -------------------------------------------------------------------- | ---------------------------- |
 | `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 因依赖失败而没有被同步的仓库 |
-| `dependency` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 直接导致阻断的依赖仓库 |
-| `cause` | `Error` | 依赖仓库失败的根因 |
+| `dependency` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 直接导致阻断的依赖仓库       |
+| `cause`      | `Error`                                                              | 依赖仓库失败的根因           |
 
 #### Returns
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/sync-contract/cascade-contract.ts:135](https://github.com/ai
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### dependency \{#dependency\}
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/sync-contract/cascade-contract.ts:133](https://github.com/ai
 
 直接导致阻断的依赖仓库
 
-***
+---
 
 ### message \{#message\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -124,7 +124,7 @@ Defined in: [rx/src/sync-contract/cascade-contract.ts:131](https://github.com/ai
 
 因依赖失败而没有被同步的仓库
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -138,7 +138,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -179,7 +179,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -218,9 +218,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -231,7 +231,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -243,9 +243,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

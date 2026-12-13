@@ -10,8 +10,8 @@ Defined in: [rx-devtools/src/native/settings-provider.ts:33](https://github.com/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                     | Description                                             |
+| --------- | ---------------------------------------- | ------------------------------------------------------- |
 | `runtime` | `"browser"` \| `"electron"` \| `"tauri"` | 显示用的宿主来源；只进 descriptor，不参与任何行为分支。 |
 
 ## Returns

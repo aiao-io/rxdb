@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:102](https://github.com/aiao-io/
 
 本地适配器名（`rxdb.adapter(name, …)` 注册的那个）。
 
-***
+---
 
 ### createRxdb \{#createrxdb\}
 
@@ -32,15 +32,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:100](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `dbName`  | `string` |
 
 #### Returns
 
 [`RxDB`](/api/rx/classes/RxDB.md)
 
-***
+---
 
 ### onRxdbActivated? \{#onrxdbactivated\}
 
@@ -54,15 +54,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:106](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### runtime? \{#runtime\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:108](https://github.com/aiao-io/
 
 浏览器能力（默认 [browserBoardShellRuntime](/api/rx-plugin-board/functions/browserBoardShellRuntime.md)）。
 
-***
+---
 
 ### seed? \{#seed\}
 
@@ -88,9 +88,9 @@ Defined in: [rx-plugin-board/src/board-shell.ts:104](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 

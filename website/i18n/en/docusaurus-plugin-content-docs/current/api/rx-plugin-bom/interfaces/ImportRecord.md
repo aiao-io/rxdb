@@ -14,12 +14,12 @@ data: Record<string, unknown>;
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L247)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: 
+kind:
   | "item"
   | "revision"
   | "header"
@@ -32,7 +32,7 @@ kind:
 
 Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L245)
 
-***
+---
 
 ### naturalKey \{#naturalkey\}
 

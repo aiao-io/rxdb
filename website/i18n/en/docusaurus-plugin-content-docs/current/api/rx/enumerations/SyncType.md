@@ -6,6 +6,7 @@ Defined in: [rx/src/entity/sync-options.interface.ts:28](https://github.com/aiao
 定义不同的数据同步策略，控制本地数据和远程数据之间的同步方式
 
 支持三种同步策略:
+
 - Full: 全量同步，同步所有数据
 - Filter: 条件同步，根据过滤条件同步部分数据
 - none: 不同步，可以配置为只使用本地数据或只使用远程数据
@@ -15,43 +16,43 @@ Defined in: [rx/src/entity/sync-options.interface.ts:28](https://github.com/aiao
 ### Filter \{#filter\}
 
 ```ts
-Filter: "filter";
+Filter: 'filter';
 ```
 
 Defined in: [rx/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-options.interface.ts#L37)
 
 根据过滤条件同步
 
-***
+---
 
 ### Full \{#full\}
 
 ```ts
-Full: "full";
+Full: 'full';
 ```
 
 Defined in: [rx/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-options.interface.ts#L32)
 
 全量同步
 
-***
+---
 
 ### None \{#none\}
 
 ```ts
-None: "none";
+None: 'none';
 ```
 
 Defined in: [rx/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-options.interface.ts#L58)
 
 不同步
 
-***
+---
 
 ### QueryCache \{#querycache\}
 
 ```ts
-QueryCache: "QueryCache";
+QueryCache: 'QueryCache';
 ```
 
 Defined in: [rx/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-options.interface.ts#L53)

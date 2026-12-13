@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/host-context.ts:31](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `ctx`     | [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 ## Returns
 

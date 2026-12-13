@@ -16,7 +16,7 @@ Defined in: [rx-admin-react/src/layout/menu-tree.tsx:128](https://github.com/aia
 
 菜单项右侧附加内容。
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin-react/src/layout/menu-tree.tsx:124](https://github.com/aia
 
 菜单树。
 
-***
+---
 
 ### rail \{#rail\}
 

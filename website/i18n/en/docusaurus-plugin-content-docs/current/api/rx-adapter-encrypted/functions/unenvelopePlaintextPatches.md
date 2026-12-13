@@ -11,9 +11,9 @@ Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:51](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `args` | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `args`    | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/authorization.ts:107](https://github.com/aiao-io
 
 本地配置的档位。
 
-***
+---
 
 ### descriptors \{#descriptors\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/authorization.ts:111](https://github.com/aiao-io
 
 本 session 存在的 provider 声明。
 
-***
+---
 
 ### domain \{#domain\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/authorization.ts:113](https://github.com/aiao-io
 
 请求的领域。
 
-***
+---
 
 ### mutationPolicy \{#mutationpolicy\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/authorization.ts:109](https://github.com/aiao-io
 
 本地配置的写入开关。
 
-***
+---
 
 ### operation \{#operation\}
 

@@ -10,10 +10,10 @@ Defined in: [utils/src/string/stringTemplate.ts:16](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `templateString` | `string` | 模板字符串 |
-| `data` | `unknown` | 模板数据 |
+| Parameter        | Type      | Description |
+| ---------------- | --------- | ----------- |
+| `templateString` | `string`  | 模板字符串  |
+| `data`           | `unknown` | 模板数据    |
 
 ## Returns
 

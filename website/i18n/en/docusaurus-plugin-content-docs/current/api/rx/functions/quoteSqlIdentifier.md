@@ -10,8 +10,8 @@ Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                                                 |
+| ------------ | -------- | ----------------------------------------------------------- |
 | `identifier` | `string` | 标识符原文，通常取自实体元数据的 `tableName` / `columnName` |
 
 ## Returns

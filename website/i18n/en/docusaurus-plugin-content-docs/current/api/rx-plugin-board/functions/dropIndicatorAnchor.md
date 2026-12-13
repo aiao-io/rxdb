@@ -1,12 +1,13 @@
 # dropIndicatorAnchor()
 
 ```ts
-function dropIndicatorAnchor(target, visibleIds): 
-  | {
-  mode: "before" | "after";
+function dropIndicatorAnchor(
+  target,
+  visibleIds
+): {
+  mode: 'before' | 'after';
   taskId: `${string}-${string}-${string}-${string}-${string}`;
-}
-  | null;
+} | null;
 ```
 
 Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L121)
@@ -16,18 +17,18 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) | - |
-| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[] | 目标列当前可见的卡片 id |
+| Parameter    | Type                                                                    | Description             |
+| ------------ | ----------------------------------------------------------------------- | ----------------------- |
+| `target`     | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) | -                       |
+| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[]    | 目标列当前可见的卡片 id |
 
 ## Returns
 
-  \| \{
-  `mode`: `"before"` \| `"after"`;
-  `taskId`: `` `${string}-${string}-${string}-${string}-${string}` ``;
+\| \{
+`mode`: `"before"` \| `"after"`;
+`taskId`: `` `${string}-${string}-${string}-${string}-${string}` ``;
 \}
-  \| `null`
+\| `null`
 
 ## Remarks
 

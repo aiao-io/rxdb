@@ -16,7 +16,7 @@ DELETE: PGliteChangeEvent;
 
 Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
 
-***
+---
 
 ### INSERT \{#insert\}
 
@@ -26,7 +26,7 @@ INSERT: PGliteChangeEvent;
 
 Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
 
-***
+---
 
 ### UPDATE \{#update\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryConverter⟨T⟩"
+sidebar_label: 'QueryConverter⟨T⟩'
 ---
 
 # QueryConverter`<T>`
@@ -11,8 +11,8 @@ Query 转换服务
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -27,9 +27,9 @@ Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:33](
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options?` | [`QueryConverterOptions`](/api/rx-model/interfaces/QueryConverterOptions.md) | 转换器配置 |
+| Parameter  | Type                                                                         | Description |
+| ---------- | ---------------------------------------------------------------------------- | ----------- |
+| `options?` | [`QueryConverterOptions`](/api/rx-model/interfaces/QueryConverterOptions.md) | 转换器配置  |
 
 #### Returns
 
@@ -49,9 +49,9 @@ Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:66](
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
+| Parameter | Type                                                              | Description             |
+| --------- | ----------------------------------------------------------------- | ----------------------- |
+| `query`   | [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
 
 #### Returns
 
@@ -66,7 +66,7 @@ const converter = new QueryConverter<User>();
 const state = converter.fromRxDBQuery(rxdbQuery);
 ```
 
-***
+---
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -80,9 +80,9 @@ Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:50](
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`QueryBuilderState`](/api/rx-model/interfaces/QueryBuilderState.md)&lt;`T`&gt; | QueryBuilder 状态 |
+| Parameter | Type                                                                            | Description       |
+| --------- | ------------------------------------------------------------------------------- | ----------------- |
+| `state`   | [`QueryBuilderState`](/api/rx-model/interfaces/QueryBuilderState.md)&lt;`T`&gt; | QueryBuilder 状态 |
 
 #### Returns
 

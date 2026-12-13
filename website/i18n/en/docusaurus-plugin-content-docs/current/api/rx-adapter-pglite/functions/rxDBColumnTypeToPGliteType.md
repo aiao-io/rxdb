@@ -12,8 +12,8 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:244](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
 | `property` | [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

@@ -1,11 +1,7 @@
 # resolveBom()
 
 ```ts
-function resolveBom(
-   adapter, 
-   context, 
-   target
-): Promise<ResolutionResult>;
+function resolveBom(adapter, context, target): Promise<ResolutionResult>;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/resolver.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolver.ts#L89)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-bom/src/resolve/resolver.ts:89](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | `BomLocalAdapter` | 本地适配器（全部读取在 `adapter.transaction` 的一个读事务里，AC#15） |
-| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) | 解析上下文 |
-| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) | 解析目标（按时点或显式修订） |
+| Parameter | Type                                                                      | Description                                                          |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `adapter` | `BomLocalAdapter`                                                         | 本地适配器（全部读取在 `adapter.transaction` 的一个读事务里，AC#15） |
+| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) | 解析上下文                                                           |
+| `target`  | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         | 解析目标（按时点或显式修订）                                         |
 
 ## Returns
 

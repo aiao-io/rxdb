@@ -10,9 +10,9 @@ Defined in: [rx/src/system/migration.ts:336](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
+| Parameter | Type                                                                     | Description                                                                        |
+| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `state`   | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
 
 ## Returns
 

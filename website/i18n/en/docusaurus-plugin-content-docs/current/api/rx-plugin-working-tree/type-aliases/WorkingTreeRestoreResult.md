@@ -1,31 +1,31 @@
 # WorkingTreeRestoreResult
 
 ```ts
-type WorkingTreeRestoreResult = 
+type WorkingTreeRestoreResult =
   | {
-  ok: true;
-  restoredCount: number;
-  sessionId: string | null;
-  workingTreeRevision: number;
-}
+      ok: true;
+      restoredCount: number;
+      sessionId: string | null;
+      workingTreeRevision: number;
+    }
   | {
-  conflict: CommitConflict;
-  ok: false;
-  reason: "conflict";
-}
+      conflict: CommitConflict;
+      ok: false;
+      reason: 'conflict';
+    }
   | {
-  ok: false;
-  reason: "dirty_working_tree";
-}
+      ok: false;
+      reason: 'dirty_working_tree';
+    }
   | {
-  incompatible: RestoreIncompatibility;
-  ok: false;
-  reason: "incompatible_schema";
-}
+      incompatible: RestoreIncompatibility;
+      ok: false;
+      reason: 'incompatible_schema';
+    }
   | {
-  ok: false;
-  reason: "unreachable_target";
-};
+      ok: false;
+      reason: 'unreachable_target';
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L102)
@@ -77,7 +77,7 @@ readonly workingTreeRevision: number;
 
 本次调用之后的工作树 revision；no-op 时等于调用前的值
 
-***
+---
 
 ### Type Literal
 
@@ -85,7 +85,7 @@ readonly workingTreeRevision: number;
 {
   conflict: CommitConflict;
   ok: false;
-  reason: "conflict";
+  reason: 'conflict';
 }
 ```
 
@@ -113,14 +113,14 @@ readonly reason: "conflict";
 
 判别位
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   ok: false;
-  reason: "dirty_working_tree";
+  reason: 'dirty_working_tree';
 }
 ```
 
@@ -140,7 +140,7 @@ readonly reason: "dirty_working_tree";
 
 判别位
 
-***
+---
 
 ### Type Literal
 
@@ -148,7 +148,7 @@ readonly reason: "dirty_working_tree";
 {
   incompatible: RestoreIncompatibility;
   ok: false;
-  reason: "incompatible_schema";
+  reason: 'incompatible_schema';
 }
 ```
 
@@ -176,14 +176,14 @@ readonly reason: "incompatible_schema";
 
 判别位
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   ok: false;
-  reason: "unreachable_target";
+  reason: 'unreachable_target';
 }
 ```
 

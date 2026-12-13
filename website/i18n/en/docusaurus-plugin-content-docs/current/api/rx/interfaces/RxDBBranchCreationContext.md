@@ -22,7 +22,7 @@ Defined in: [rx/src/rx-plugin-system.ts:66](https://github.com/aiao-io/rx/blob/3
 
 刚写进去的分支 id
 
-***
+---
 
 ### executor \{#executor\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/rx-plugin-system.ts:63](https://github.com/aiao-io/rx/blob/3
 
 正在写这条分支的事务执行器
 
-***
+---
 
 ### fromCommitId? \{#fromcommitid\}
 

@@ -26,10 +26,10 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:55](https://gith
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `isInteger?` | `boolean` | `false` | true 为整数模式，false（默认）为小数模式 |
-| `options?` | [`NumberEditorOptions`](/api/rx-model/interfaces/NumberEditorOptions.md) | `{}` | 可选行为配置（bigint 模式与值域约束） |
+| Parameter    | Type                                                                     | Default value | Description                              |
+| ------------ | ------------------------------------------------------------------------ | ------------- | ---------------------------------------- |
+| `isInteger?` | `boolean`                                                                | `false`       | true 为整数模式，false（默认）为小数模式 |
+| `options?`   | [`NumberEditorOptions`](/api/rx-model/interfaces/NumberEditorOptions.md) | `{}`          | 可选行为配置（bigint 模式与值域约束）    |
 
 #### Returns
 
@@ -61,9 +61,9 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -73,7 +73,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://git
 
 `IEditor.adjustPosition`
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://git
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -107,9 +107,9 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `HTMLElement` \| `EventTarget` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -119,7 +119,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://git
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -139,7 +139,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://git
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -153,9 +153,9 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:68](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

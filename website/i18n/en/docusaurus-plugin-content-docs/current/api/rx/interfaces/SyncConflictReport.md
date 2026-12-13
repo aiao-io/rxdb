@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/3fcb13b
 
 判定涉及的实体主键
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -44,12 +44,12 @@ Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体命名空间
 
-***
+---
 
 ### winner \{#winner\}
 
 ```ts
-winner: "local" | "remote";
+winner: 'local' | 'remote';
 ```
 
 Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L29)

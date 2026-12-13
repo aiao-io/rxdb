@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:94](https://github.com/aiao-
 
 出错字段名
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:96](https://github.com/aiao-
 
 错误提示信息
 
-***
+---
 
 ### reason? \{#reason\}
 
@@ -43,7 +43,7 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:98](https://github.com/aiao-
 #### kind
 
 ```ts
-kind: "validation" | "parse";
+kind: 'validation' | 'parse';
 ```
 
 区分字段约束校验与输入解析失败。

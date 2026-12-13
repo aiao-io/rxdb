@@ -14,7 +14,7 @@ readonly inversePatch: Readonly<Record<string, unknown>> | null;
 
 Defined in: [rx/src/system/exclusion-write-order.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L37)
 
-***
+---
 
 ### patch \{#patch\}
 

@@ -1,11 +1,7 @@
 # mappingCoverage()
 
 ```ts
-function mappingCoverage(
-   adapter, 
-   scopeId, 
-   context
-): Promise<MappingCoverageResult>;
+function mappingCoverage(adapter, scopeId, context): Promise<MappingCoverageResult>;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map-api.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map-api.ts#L10)
@@ -14,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map-api.ts:10](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `scopeId` | `string` |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `adapter` | `BomLocalAdapter`                                                         |
+| `scopeId` | `string`                                                                  |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
 
 ## Returns

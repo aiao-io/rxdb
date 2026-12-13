@@ -10,16 +10,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:222](https:/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `emit` | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeCommandState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCommandState.md)&lt;`T`&gt;&gt; | 状态去处 |
-| `run` | () => `Promise`&lt;`T`&gt; | 真正的调用 |
+| Parameter | Type                                                                                                                                                                                                          | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `emit`    | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeCommandState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCommandState.md)&lt;`T`&gt;&gt; | 状态去处    |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                    | 真正的调用  |
 
 ## Returns
 

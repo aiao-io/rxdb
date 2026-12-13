@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:61](https://github.com/aiao-io
 
 改绑到的远端身份
 
-***
+---
 
 ### previousBackendIds \{#previousbackendids\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:63](https://github.com/aiao-io
 
 被换掉的旧身份（去重）；原本未绑定的记录不计入
 
-***
+---
 
 ### rebound \{#rebound\}
 

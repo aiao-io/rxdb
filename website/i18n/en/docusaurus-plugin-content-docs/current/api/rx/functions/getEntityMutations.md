@@ -10,14 +10,14 @@ Defined in: [rx/src/entity/entity.utils.ts:469](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                |
+| --------- | ----------------------------------------------------------------------------------- |
 | `options` | [`EntityMutationsOptions`](/api/rx/interfaces/EntityMutationsOptions.md)&lt;`T`&gt; |
 
 ## Returns

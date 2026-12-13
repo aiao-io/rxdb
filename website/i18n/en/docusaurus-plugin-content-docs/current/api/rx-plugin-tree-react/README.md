@@ -59,9 +59,9 @@ export function CategoryTree({ rootId }: { readonly rootId: string }) {
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [useCountAncestors](/api/rx-plugin-tree-react/functions/useCountAncestors.md) | 统计树实体的祖先数量。 |
+| Function                                                                          | Description            |
+| --------------------------------------------------------------------------------- | ---------------------- |
+| [useCountAncestors](/api/rx-plugin-tree-react/functions/useCountAncestors.md)     | 统计树实体的祖先数量。 |
 | [useCountDescendants](/api/rx-plugin-tree-react/functions/useCountDescendants.md) | 统计树实体的后代数量。 |
-| [useFindAncestors](/api/rx-plugin-tree-react/functions/useFindAncestors.md) | 查找树实体的全部祖先。 |
-| [useFindDescendants](/api/rx-plugin-tree-react/functions/useFindDescendants.md) | 查找树实体的全部后代。 |
+| [useFindAncestors](/api/rx-plugin-tree-react/functions/useFindAncestors.md)       | 查找树实体的全部祖先。 |
+| [useFindDescendants](/api/rx-plugin-tree-react/functions/useFindDescendants.md)   | 查找树实体的全部后代。 |

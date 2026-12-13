@@ -21,7 +21,7 @@ Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/r
 
 文件数据总字节数。
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx
 
 条目数（文件 + 目录）。
 
-***
+---
 
 ### sha256 \{#sha256\}
 

@@ -72,7 +72,7 @@ async install(scope: LifecycleScope) {
 }
 ```
 
-***
+---
 
 ### instanceLifecycle? \{#instancelifecycle\}
 
@@ -111,7 +111,7 @@ stop(): void;
 
 `void`
 
-***
+---
 
 ### lifecycle? \{#lifecycle\}
 
@@ -132,7 +132,7 @@ Defined in: [rx/src/rx-plugin.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc
 之所以要显式标记而不是去看 `install.length` 有没有形参：转译产物、`Function.prototype.bind`
 与压缩器都会改写形参个数，把它当契约会误判。
 
-***
+---
 
 ### name \{#name\}
 
@@ -144,7 +144,7 @@ Defined in: [rx/src/rx-plugin.ts:108](https://github.com/aiao-io/rx/blob/3fcb13b
 
 插件名，用于日志与宿主侧的错误归因
 
-***
+---
 
 ### system? \{#system\}
 
@@ -165,7 +165,7 @@ Defined in: [rx/src/rx-plugin.ts:121](https://github.com/aiao-io/rx/blob/3fcb13b
 带本字段的插件必须在 `connect()` 之前 `use()`：晚了宿主会**抛错**而不是静默跳过。
 静默跳过的后果是一个「装了插件、表却没建」的库，而那不产生任何编译错误。
 
-***
+---
 
 ### worktreeTableSet? \{#worktreetableset\}
 
@@ -207,7 +207,7 @@ Defined in: [rx/src/rx-plugin.ts:188](https://github.com/aiao-io/rx/blob/3fcb13b
 版本里进行，并在迁移文档记录。在此之前调用契约不变——已迁移的插件删掉它即可，
 双版本插件保留它也不会被清理两次。
 
-***
+---
 
 ### install() \{#install\}
 
@@ -221,9 +221,9 @@ Defined in: [rx/src/rx-plugin.ts:175](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

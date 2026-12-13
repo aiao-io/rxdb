@@ -10,8 +10,8 @@ Defined in: [rx-admin/src/shell/builtins.ts:88](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                        | Description                                      |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
 | `commands` | () => readonly [`ShellCommand`](/api/rx-admin/interfaces/ShellCommand.md)[] | 命令读取函数，每次打开面板时重新读取以跟随语言。 |
 
 ## Returns

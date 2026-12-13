@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityType⟨StaticTypes, Instance⟩"
+sidebar_label: 'EntityType⟨StaticTypes, Instance⟩'
 ---
 
 # EntityType`<StaticTypes, Instance>`
@@ -17,10 +17,10 @@ Defined in: [rx/src/entity/entity.interface.ts:107](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-statictypes"></a> `StaticTypes` *extends* `object` | `object` | 类侧的静态方法类型声明（如 `findOptions` / `idType`）， 缺省 `object` 表示走 DerivedEntityStaticType 的自动派生路径。 |
-| <a id="type-parameter-instance"></a> `Instance` *extends* `object` | `object` | `new` 出来的实例形状，仅在适配器做条件类型推断时有用。 |
+| Type Parameter                                                           | Default type | Description                                                                                                           |
+| ------------------------------------------------------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-statictypes"></a> `StaticTypes` _extends_ `object` | `object`     | 类侧的静态方法类型声明（如 `findOptions` / `idType`）， 缺省 `object` 表示走 DerivedEntityStaticType 的自动派生路径。 |
+| <a id="type-parameter-instance"></a> `Instance` _extends_ `object`       | `object`     | `new` 出来的实例形状，仅在适配器做条件类型推断时有用。                                                                |
 
 ## Remarks
 

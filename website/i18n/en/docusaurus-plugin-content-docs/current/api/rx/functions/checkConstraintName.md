@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/check-constraint.ts:450](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `check` | [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       |
+| `check`    | [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md) |
 
 ## Returns
 

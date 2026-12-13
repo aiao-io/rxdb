@@ -40,7 +40,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/a
 
 新增
 
-***
+---
 
 ### delete? \{#delete\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/a
 
 删除
 
-***
+---
 
 ### update? \{#update\}
 

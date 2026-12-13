@@ -10,9 +10,9 @@ Defined in: [rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `string` | 对端实体名 |
+| Parameter   | Type     | Description          |
+| ----------- | -------- | -------------------- |
+| `entity`    | `string` | 对端实体名           |
 | `namespace` | `string` | 对端实体所在命名空间 |
 
 ## Returns

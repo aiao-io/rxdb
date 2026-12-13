@@ -1,11 +1,7 @@
 # isRemoteNewer()
 
 ```ts
-function isRemoteNewer(
-   remoteUpdatedAt, 
-   localUpdatedAt, 
-   context
-): boolean;
+function isRemoteNewer(remoteUpdatedAt, localUpdatedAt, context): boolean;
 ```
 
 Defined in: [rx/src/repository/updated-at.utils.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/updated-at.utils.ts#L47)
@@ -14,11 +10,11 @@ Defined in: [rx/src/repository/updated-at.utils.ts:47](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `remoteUpdatedAt` | `string` | 远端时间串 |
-| `localUpdatedAt` | `string` | 本地时间串 |
-| `context` | `string` | 报错时用于定位的上下文 |
+| Parameter         | Type     | Description            |
+| ----------------- | -------- | ---------------------- |
+| `remoteUpdatedAt` | `string` | 远端时间串             |
+| `localUpdatedAt`  | `string` | 本地时间串             |
+| `context`         | `string` | 报错时用于定位的上下文 |
 
 ## Returns
 

@@ -15,10 +15,11 @@ readonly isArray: boolean;
 Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L14)
 
 是否为 `StringArrayProperty`：
-- `true`  → 原表存为 JSON 数组文本，trigger 用 `json_each + group_concat` 子查询展开
+
+- `true` → 原表存为 JSON 数组文本，trigger 用 `json_each + group_concat` 子查询展开
 - `false` → 普通 `TEXT` 列，trigger 直接读 `NEW.<field>` / `OLD.<field>`
 
-***
+---
 
 ### name \{#name\}
 

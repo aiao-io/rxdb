@@ -16,7 +16,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:35](https://gi
 
 `postgres-<major>`：PostgreSQL 只保证同一大版本内数据目录可互通。
 
-***
+---
 
 ### version \{#version\}
 

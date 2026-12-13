@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityListController⟨T⟩"
+sidebar_label: 'EntityListController⟨T⟩'
 ---
 
 # EntityListController`<T>`
@@ -14,9 +14,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:98](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Constructors
 
@@ -30,8 +30,8 @@ Defined in: [rx-model/src/entity-list/headless.ts:127](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityListControllerOptions`](/api/rx-model/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -72,7 +72,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:405](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### create() \{#create\}
 
@@ -86,9 +86,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:284](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `data`    | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
@@ -99,7 +99,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:284](https://github.com/aiao-i
 没有数据源时，未受约束的视图（无查询、无排序的首页）与默认列表的 `id desc`（UUID v7，最新在前）一致：
 新记录排在最前并保持每页条数，被挤出本页的最旧一条连同选择一起移出；受约束的视图判断不了新记录的位置，清空当前页等宿主补数据。
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:410](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -129,15 +129,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:242](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `loader?` | \| ((`context`) => \| [`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;) \| `undefined` |
 
 #### Returns
 
 `Promise`&lt;readonly `T`[]&gt;
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -151,15 +151,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:349](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ids` | readonly `string`[] |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `ids`     | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### select() \{#select\}
 
@@ -173,15 +173,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:392](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ids` | readonly `string`[] |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `ids`     | readonly `string`[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setCapabilities() \{#setcapabilities\}
 
@@ -195,15 +195,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:235](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter      | Type                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------- |
 | `capabilities` | [`EntityCapabilities`](/api/rx-model/interfaces/EntityCapabilities.md) \| `undefined` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setError() \{#seterror\}
 
@@ -217,15 +217,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:229](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setLoading() \{#setloading\}
 
@@ -239,15 +239,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:223](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | `loading` | `boolean` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setPage() \{#setpage\}
 
@@ -261,16 +261,16 @@ Defined in: [rx-model/src/entity-list/headless.ts:201](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `page` | `number` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `page`      | `number` |
 | `pageSize?` | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setQuery() \{#setquery\}
 
@@ -284,15 +284,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:177](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `query`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setRecords() \{#setrecords\}
 
@@ -306,16 +306,16 @@ Defined in: [rx-model/src/entity-list/headless.ts:213](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type           |
+| --------- | -------------- |
 | `records` | readonly `T`[] |
-| `total?` | `number` |
+| `total?`  | `number`       |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setSorts() \{#setsorts\}
 
@@ -329,15 +329,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:187](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sorts` | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `sorts`   | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -351,15 +351,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:145](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                      |
+| ---------- | ------------------------- |
 | `listener` | `ListListener`&lt;`T`&gt; |
 
 #### Returns
 
 () => `void`
 
-***
+---
 
 ### syncInput() \{#syncinput\}
 
@@ -373,9 +373,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:155](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | [`EntityListInput`](/api/rx-model/type-aliases/EntityListInput.md)&lt;`T`&gt; |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `input`   | [`EntityListInput`](/api/rx-model/type-aliases/EntityListInput.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -386,7 +386,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:155](https://github.com/aiao-i
 按查询、排序、分页、记录、能力的次序应用，同一批输入里的新记录不会被随后的翻页清掉。
 查询、排序、分页与记录缺省时保持当前状态；能力按输入原样同步，缺省即不再约束。
 
-***
+---
 
 ### toggleSelection() \{#toggleselection\}
 
@@ -400,15 +400,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:399](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### update() \{#update\}
 
@@ -422,9 +422,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:309](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `id`      | `string`                            |
 | `changes` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns

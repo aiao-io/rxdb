@@ -10,10 +10,10 @@ Emscripten 自定义实例化回调。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
 | `instance` | [`MiniProgramWasmInstance`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md) |
-| `module?` | `unknown` |
+| `module?`  | `unknown`                                                                                      |
 
 ## Returns
 

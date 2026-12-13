@@ -10,6 +10,7 @@ Repository 生成器接口
 ## Remarks
 
 生成器采用两阶段生成：
+
 1. **generateProperties()**: 生成 Repository 特有的计算属性、缓存属性等（可选）
 2. **generateMethods()**: 生成 Repository 特有的查询方法（必需）
 
@@ -72,7 +73,7 @@ CLI 的静态求值取不到它的值；而基类元数据又必须在分析实�
 只声明了本字段而没有 [entityBaseModuleSpecifier](#entitybasemodulespecifier) 的生成器不会被分析器采纳：
 少了包名就只能按类名匹配，用户自己写的同名类会被顶替。
 
-***
+---
 
 ### entityBaseModuleSpecifier? \{#entitybasemodulespecifier\}
 
@@ -84,7 +85,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 实体运行时基类的来源模块；未设置时使用 @aiao/rx。
 
-***
+---
 
 ### name \{#name\}
 
@@ -100,7 +101,7 @@ Generator 名称
 #### Example
 
 ```ts
-'Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository'
+('Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository');
 ```
 
 ## Methods
@@ -108,7 +109,7 @@ Generator 名称
 ### declareSymbols()? \{#declaresymbols\}
 
 ```ts
-declareSymbols?(metadata): RepositoryGeneratorSymbols;
+declareSymbols ? metadata : RepositoryGeneratorSymbols;
 ```
 
 Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
@@ -117,8 +118,8 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                       | Description      |
+| ---------- | ---------------------------------------------------------- | ---------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 当前实体的元数据 |
 
 #### Returns
@@ -133,7 +134,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 只能由生成器自己申报。不实现本方法的生成器不占任何名字——它写出的符号因此
 不参与预检，冲突要等到 [generate](#generate) 落盘阶段的成员校验才暴露。
 
-***
+---
 
 ### generate() \{#generate\}
 
@@ -147,9 +148,9 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文 |
+| Parameter | Type                                                                          | Description |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns
 

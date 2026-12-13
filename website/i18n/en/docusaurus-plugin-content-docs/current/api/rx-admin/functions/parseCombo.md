@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:72](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `combo` | `string` | 以 `+` 连接的修饰键与主键；主键为加号时写 `Plus`。 |
+| Parameter | Type     | Description                                        |
+| --------- | -------- | -------------------------------------------------- |
+| `combo`   | `string` | 以 `+` 连接的修饰键与主键；主键为加号时写 `Plus`。 |
 
 ## Returns
 

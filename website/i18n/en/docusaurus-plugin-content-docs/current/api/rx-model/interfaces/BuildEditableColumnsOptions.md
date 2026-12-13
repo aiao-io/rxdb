@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:40](htt
 
 操作列标题（默认「操作」）
 
-***
+---
 
 ### createdAtTitle? \{#createdattitle\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:46](htt
 
 创建时间列标题（默认「创建时间」）
 
-***
+---
 
 ### deleteLabel? \{#deletelabel\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:42](htt
 
 删除按钮文案（默认「删除」）
 
-***
+---
 
 ### grants? \{#grants\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:57](htt
 
 没传时规则形式的行一律不出删除。快照变了要重新构建列，操作列才会按新快照出图标。
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:36](htt
 
 组件翻译与格式化运行时。
 
-***
+---
 
 ### readOnly? \{#readonly\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:50](htt
 
 实体所在的实例是只读的（`rxdb.readOnly`）：所有列都不可编辑，操作列只剩查看
 
-***
+---
 
 ### relatedItemsProviderFactory? \{#relateditemsproviderfactory\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:38](htt
 
 关联实体候选 provider 工厂（按外键字段与关联实体名返回 provider）
 
-***
+---
 
 ### updatedAtTitle? \{#updatedattitle\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:48](htt
 
 更新时间列标题（默认「更新时间」）
 
-***
+---
 
 ### viewLabel? \{#viewlabel\}
 

@@ -20,9 +20,9 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:115](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `init?` | [`EncryptedErrorInit`](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md) & `object` |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `init?`   | [`EncryptedErrorInit`](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md) & `object` |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/r
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`cause`](/api/rx-adapter-encrypted/classes/EncryptedError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:114](https://github.com/aiao-io/
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`code`](/api/rx-adapter-encrypted/classes/EncryptedError.md#code)
 
-***
+---
 
 ### entity? \{#entity\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/r
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`entity`](/api/rx-adapter-encrypted/classes/EncryptedError.md#entity)
 
-***
+---
 
 ### hint? \{#hint\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/r
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`hint`](/api/rx-adapter-encrypted/classes/EncryptedError.md#hint)
 
-***
+---
 
 ### message \{#message\}
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`message`](/api/rx-adapter-encrypted/classes/EncryptedError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`name`](/api/rx-adapter-encrypted/classes/EncryptedError.md#name)
 
-***
+---
 
 ### property? \{#property\}
 
@@ -130,7 +130,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/r
 
 [`EncryptedError`](/api/rx-adapter-encrypted/classes/EncryptedError.md).[`property`](/api/rx-adapter-encrypted/classes/EncryptedError.md#property)
 
-***
+---
 
 ### stack? \{#stack\}
 

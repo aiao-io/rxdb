@@ -10,10 +10,10 @@ Defined in: [utils/src/string/compressToBase64Url.ts:9](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | `string` | `undefined` | 待压缩字符串 |
-| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'` | 压缩格式 |
+| Parameter | Type                                       | Default value | Description  |
+| --------- | ------------------------------------------ | ------------- | ------------ |
+| `value`   | `string`                                   | `undefined`   | 待压缩字符串 |
+| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'`   | 压缩格式     |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EventDispatcher⟨Events⟩"
+sidebar_label: 'EventDispatcher⟨Events⟩'
 ---
 
 # EventDispatcher`<Events>`
@@ -9,6 +9,7 @@ Defined in: [utils/src/tools/event.ts:27](https://github.com/aiao-io/rx/blob/3fc
 类型安全的同步事件调度器。
 
 派发语义与 DOM `EventTarget` 对齐：
+
 - `dispatchEvent` 对监听器集合取**快照**后再遍历。派发过程中新增的监听器
   不会收到本次事件，要等下一次派发；派发过程中移除的监听器**仍会**被本次调用到。
 - 监听器抛出的异常不被吞掉，直接向调用方冒泡，后续监听器不再执行。
@@ -23,9 +24,9 @@ Defined in: [utils/src/tools/event.ts:27](https://github.com/aiao-io/rx/blob/3fc
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-events"></a> `Events` *extends* `object` | [`EventMap`](/api/utils/interfaces/EventMap.md) |
+| Type Parameter                                                 | Default type                                    |
+| -------------------------------------------------------------- | ----------------------------------------------- |
+| <a id="type-parameter-events"></a> `Events` _extends_ `object` | [`EventMap`](/api/utils/interfaces/EventMap.md) |
 
 ## Implements
 
@@ -57,16 +58,16 @@ Defined in: [utils/src/tools/event.ts:36](https://github.com/aiao-io/rx/blob/3fc
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `string` \| `number` \| `symbol` |
+| Type Parameter                                                               |
+| ---------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                               | Description |
+| ---------- | ---------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -76,7 +77,7 @@ Defined in: [utils/src/tools/event.ts:36](https://github.com/aiao-io/rx/blob/3fc
 
 [`IEventDispatcher`](/api/utils/interfaces/IEventDispatcher.md).[`addEventListener`](/api/utils/interfaces/IEventDispatcher.md#addeventlistener)
 
-***
+---
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -93,16 +94,16 @@ Defined in: [utils/src/tools/event.ts:81](https://github.com/aiao-io/rx/blob/3fc
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* `string` \| `number` \| `symbol` |
+| Type Parameter                                                                 |
+| ------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `data` | `Events`\[`T`\] | 事件数据 |
+| Parameter | Type            | Description |
+| --------- | --------------- | ----------- |
+| `type`    | `T`             | 事件名      |
+| `data`    | `Events`\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -116,7 +117,7 @@ Defined in: [utils/src/tools/event.ts:81](https://github.com/aiao-io/rx/blob/3fc
 
 [`IEventDispatcher`](/api/utils/interfaces/IEventDispatcher.md).[`dispatchEvent`](/api/utils/interfaces/IEventDispatcher.md#dispatchevent)
 
-***
+---
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -130,16 +131,16 @@ Defined in: [utils/src/tools/event.ts:52](https://github.com/aiao-io/rx/blob/3fc
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* `string` \| `number` \| `symbol` |
+| Type Parameter                                                                 |
+| ------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-2"></a> `T` _extends_ `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                               | Description |
+| ---------- | ---------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -151,7 +152,7 @@ Defined in: [utils/src/tools/event.ts:52](https://github.com/aiao-io/rx/blob/3fc
 
 [`IEventDispatcher`](/api/utils/interfaces/IEventDispatcher.md).[`hasEventListener`](/api/utils/interfaces/IEventDispatcher.md#haseventlistener)
 
-***
+---
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -171,7 +172,7 @@ Defined in: [utils/src/tools/event.ts:90](https://github.com/aiao-io/rx/blob/3fc
 
 [`IEventDispatcher`](/api/utils/interfaces/IEventDispatcher.md).[`removeAllEventListeners`](/api/utils/interfaces/IEventDispatcher.md#removealleventlisteners)
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -187,16 +188,16 @@ Defined in: [utils/src/tools/event.ts:64](https://github.com/aiao-io/rx/blob/3fc
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-3"></a> `T` *extends* `string` \| `number` \| `symbol` |
+| Type Parameter                                                                 |
+| ------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-3"></a> `T` _extends_ `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                               | Description |
+| ---------- | ---------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; | 监听器      |
 
 #### Returns
 

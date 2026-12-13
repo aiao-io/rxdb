@@ -33,14 +33,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:97](https://github.com/ai
 #### Example
 
 ```typescript
-properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }]
+properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }];
 ```
 
 #### Inherited from
 
 `IEntityObject.check`
 
-***
+---
 
 ### columnName? \{#columnname\}
 
@@ -57,19 +57,19 @@ Defined in: [rx/src/entity/property-types.interface.ts:39](https://github.com/ai
 
 `IEntityObject.columnName`
 
-***
+---
 
 ### default? \{#default\}
 
 ```ts
-default?: 
+default?:
   | `${string}-${string}-${string}-${string}-${string}`
   | (() => `${string}-${string}-${string}-${string}-${string}`);
 ```
 
 Defined in: [rx/src/entity/property-types.interface.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L208)
 
-***
+---
 
 ### displayName? \{#displayname\}
 
@@ -84,14 +84,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:45](https://github.com/ai
 #### Example
 
 ```ts
-"用户", "订单项"
+('用户', '订单项');
 ```
 
 #### Inherited from
 
 `IEntityObject.displayName`
 
-***
+---
 
 ### encrypted? \{#encrypted\}
 
@@ -110,14 +110,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:86](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.encrypted`
 
-***
+---
 
 ### name \{#name\}
 
@@ -134,7 +134,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:33](https://github.com/ai
 
 `IEntityObject.name`
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -149,14 +149,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:66](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.nullable`
 
-***
+---
 
 ### primary? \{#primary\}
 
@@ -168,7 +168,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:206](https://github.com/a
 
 是否为主键
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -185,14 +185,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:60](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.readonly`
 
-***
+---
 
 ### required? \{#required\}
 
@@ -210,14 +210,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:75](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.required`
 
-***
+---
 
 ### sortable? \{#sortable\}
 
@@ -232,24 +232,24 @@ Defined in: [rx/src/entity/property-types.interface.ts:109](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `ISortable.sortable`
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: uuid | "uuid";
+type: uuid | 'uuid';
 ```
 
 Defined in: [rx/src/entity/property-types.interface.ts:207](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L207)
 
-***
+---
 
 ### unique? \{#unique\}
 
@@ -265,7 +265,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:52](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from

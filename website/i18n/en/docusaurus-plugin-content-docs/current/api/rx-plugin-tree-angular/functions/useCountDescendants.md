@@ -10,16 +10,16 @@ Defined in: [rx-plugin-tree-angular/src/use-tree.ts:41](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`TreeEntityType`](/api/rx-plugin-tree/type-aliases/TreeEntityType.md) |
+| Type Parameter                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`TreeEntityType`](/api/rx-plugin-tree/type-aliases/TreeEntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类 |
-| `options` | `UseOptions`&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | 树查询参数 |
+| Parameter    | Type                                                                                                                       | Description |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                                                        | 实体类      |
+| `options`    | `UseOptions`&lt;[`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countDescendantsOptions"`&gt;&gt; | 树查询参数  |
 
 ## Returns
 

@@ -29,7 +29,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:89](https://g
 
 [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md).[`executor`](/api/rx/interfaces/BranchMaterializationBarrierContext.md#executor)
 
-***
+---
 
 ### intent \{#intent\}
 
@@ -45,7 +45,7 @@ staging 上冻结的那份意图
 
 [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md).[`intent`](/api/rx/interfaces/BranchMaterializationBarrierContext.md#intent)
 
-***
+---
 
 ### page \{#page\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:95](https://g
 
 这一页
 
-***
+---
 
 ### targetBranchId \{#targetbranchid\}
 

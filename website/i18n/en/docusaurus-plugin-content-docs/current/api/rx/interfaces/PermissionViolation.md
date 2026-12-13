@@ -25,7 +25,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io
 
 实体名（元数据里的 `name`）
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -37,7 +37,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io
 
 实体所在命名空间
 
-***
+---
 
 ### operation \{#operation\}
 

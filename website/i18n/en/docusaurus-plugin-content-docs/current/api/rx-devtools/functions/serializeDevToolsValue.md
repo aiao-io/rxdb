@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/serializer.ts:215](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 作为只读诊断信息公开的运行时值。 |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `value`   | `unknown` | 作为只读诊断信息公开的运行时值。 |
 
 ## Returns
 

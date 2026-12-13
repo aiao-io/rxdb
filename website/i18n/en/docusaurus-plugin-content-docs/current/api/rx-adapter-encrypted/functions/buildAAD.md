@@ -13,15 +13,15 @@ v2 确定性 AAD 构造器。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `parts` | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
-| `parts.columnName` | `string` |
-| `parts.databaseNamespace` | `string` |
-| `parts.entityNamespace` | `string` |
-| `parts.kid` | `string` |
-| `parts.primaryKey` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
-| `parts.tableName` | `string` |
+| Parameter                 | Type                                                                                                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parts`                   | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
+| `parts.columnName`        | `string`                                                                                                                                                                                                |
+| `parts.databaseNamespace` | `string`                                                                                                                                                                                                |
+| `parts.entityNamespace`   | `string`                                                                                                                                                                                                |
+| `parts.kid`               | `string`                                                                                                                                                                                                |
+| `parts.primaryKey`        | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)                                                                                                                                                  |
+| `parts.tableName`         | `string`                                                                                                                                                                                                |
 
 ## Returns
 

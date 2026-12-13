@@ -1,9 +1,7 @@
 # takeDeclaredWrite()
 
 ```ts
-function takeDeclaredWrite(scope): 
-  | ResolvedTrustedWrite
-  | undefined;
+function takeDeclaredWrite(scope): ResolvedTrustedWrite | undefined;
 ```
 
 Defined in: [rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
@@ -12,13 +10,13 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | `object` | 声明时用的同一个作用域对象 |
+| Parameter | Type     | Description                |
+| --------- | -------- | -------------------------- |
+| `scope`   | `object` | 声明时用的同一个作用域对象 |
 
 ## Returns
 
-  \| [`ResolvedTrustedWrite`](/api/rx/interfaces/ResolvedTrustedWrite.md)
-  \| `undefined`
+\| [`ResolvedTrustedWrite`](/api/rx/interfaces/ResolvedTrustedWrite.md)
+\| `undefined`
 
 已解析入口的声明；没有声明时为 `undefined`

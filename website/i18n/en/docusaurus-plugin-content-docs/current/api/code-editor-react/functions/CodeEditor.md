@@ -10,8 +10,8 @@ CodeMirror 代码编辑器 React 组件
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                      |
+| ------------------- | ------------------------------------------------------------------------- |
 | `__namedParameters` | [`CodeEditorProps`](/api/code-editor-react/interfaces/CodeEditorProps.md) |
 
 ## Returns
@@ -26,13 +26,6 @@ import { CodeEditor } from '@aiao/code-editor-react';
 function App() {
   const [code, setCode] = useState('SELECT * FROM users');
 
-  return (
-    <CodeEditor
-      value={code}
-      onChange={setCode}
-      language="sql"
-      theme="dark"
-    />
-  );
+  return <CodeEditor value={code} onChange={setCode} language="sql" theme="dark" />;
 }
 ```

@@ -14,7 +14,7 @@ asOfDate?: Date;
 
 Defined in: [rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L9)
 
-***
+---
 
 ### maxDepth? \{#maxdepth\}
 
@@ -24,7 +24,7 @@ maxDepth?: number;
 
 Defined in: [rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L10)
 
-***
+---
 
 ### maxNodes? \{#maxnodes\}
 

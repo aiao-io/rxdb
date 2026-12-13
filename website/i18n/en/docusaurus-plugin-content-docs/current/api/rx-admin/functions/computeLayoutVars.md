@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/shell/root-binding.ts:21](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `layout` | [`LayoutState`](/api/rx-admin/interfaces/LayoutState.md) | 推导出的布局。 |
+| Parameter | Type                                                     | Description    |
+| --------- | -------------------------------------------------------- | -------------- |
+| `layout`  | [`LayoutState`](/api/rx-admin/interfaces/LayoutState.md) | 推导出的布局。 |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderSnapshot⟨T⟩"
+sidebar_label: 'QueryBuilderSnapshot⟨T⟩'
 ---
 
 # QueryBuilderSnapshot`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:19](https://github.
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -24,7 +24,7 @@ readonly fields: readonly FieldMetadata[];
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L21)
 
-***
+---
 
 ### query \{#query\}
 
@@ -34,7 +34,7 @@ readonly query: RuleGroup<T>;
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L22)
 
-***
+---
 
 ### readonly \{#readonly\}
 
@@ -44,7 +44,7 @@ readonly readonly: boolean;
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L25)
 
-***
+---
 
 ### state \{#state\}
 
@@ -54,7 +54,7 @@ readonly state: QueryBuilderState<T>;
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L20)
 
-***
+---
 
 ### valid \{#valid\}
 
@@ -64,7 +64,7 @@ readonly valid: boolean;
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L24)
 
-***
+---
 
 ### validation \{#validation\}
 

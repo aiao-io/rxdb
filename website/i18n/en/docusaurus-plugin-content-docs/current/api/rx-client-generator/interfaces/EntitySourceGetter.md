@@ -16,7 +16,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:70](https://git
 
 追加到 getter 声明上的 TSDoc 行。
 
-***
+---
 
 ### name \{#name\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:64](https://git
 
 生成到实体上的 getter 名称。
 
-***
+---
 
 ### returnType \{#returntype\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:66](https://git
 
 getter 的 TypeScript 返回类型文本。
 
-***
+---
 
 ### runtime \{#runtime\}
 

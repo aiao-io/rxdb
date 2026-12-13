@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:41](https://github.com/aiao-io
 
 二进制负载；带负载的应答按批量帧排队，让位于控制帧。
 
-***
+---
 
 ### result? \{#result\}
 

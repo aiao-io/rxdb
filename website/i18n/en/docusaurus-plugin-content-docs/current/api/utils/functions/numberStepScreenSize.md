@@ -1,11 +1,7 @@
 # numberStepScreenSize()
 
 ```ts
-function numberStepScreenSize(
-   value, 
-   step?, 
-   devicePixelRatio?
-): number;
+function numberStepScreenSize(value, step?, devicePixelRatio?): number;
 ```
 
 Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/number/numberStepScreenSize.ts#L16)
@@ -15,11 +11,11 @@ Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | `number` | `undefined` | 原始数值 |
-| `step?` | `number` | `80` | 步长间隔，默认80 |
-| `devicePixelRatio?` | `number` | `1` | 设备像素比，默认1，用于高DPI屏幕调整 |
+| Parameter           | Type     | Default value | Description                          |
+| ------------------- | -------- | ------------- | ------------------------------------ |
+| `value`             | `number` | `undefined`   | 原始数值                             |
+| `step?`             | `number` | `80`          | 步长间隔，默认80                     |
+| `devicePixelRatio?` | `number` | `1`           | 设备像素比，默认1，用于高DPI屏幕调整 |
 
 ## Returns
 

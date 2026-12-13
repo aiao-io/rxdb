@@ -16,7 +16,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:84](https://github.co
 
 只返回 id 大于它的历史，传上一页最后一条的 `id`；不传从头读
 
-***
+---
 
 ### limit? \{#limit\}
 

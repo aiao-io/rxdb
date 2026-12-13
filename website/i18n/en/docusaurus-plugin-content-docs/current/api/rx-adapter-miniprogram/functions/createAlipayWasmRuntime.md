@@ -13,10 +13,10 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `my` | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my` |
-| `webAssembly` | [`AlipayStandardWasmApi`](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md) | 逻辑层的标准 `WebAssembly` |
+| Parameter     | Type                                                                                                                                                        | Description                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `my`          | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my`            |
+| `webAssembly` | [`AlipayStandardWasmApi`](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md)                                                                  | 逻辑层的标准 `WebAssembly` |
 
 ## Returns
 

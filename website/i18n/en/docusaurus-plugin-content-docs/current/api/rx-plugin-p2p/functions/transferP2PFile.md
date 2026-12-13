@@ -13,8 +13,8 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:482](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `options` | [`P2PTransferOptions`](/api/rx-plugin-p2p/interfaces/P2PTransferOptions.md) |
 
 ## Returns

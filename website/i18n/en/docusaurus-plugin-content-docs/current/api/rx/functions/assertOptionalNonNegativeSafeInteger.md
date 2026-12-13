@@ -10,10 +10,10 @@ Defined in: [rx/src/repository/number-validation.utils.ts:11](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` \| `undefined` | 待校验的值 |
-| `errorMessage` | `string` | 校验失败时使用的错误信息 |
+| Parameter      | Type                    | Description              |
+| -------------- | ----------------------- | ------------------------ |
+| `value`        | `number` \| `undefined` | 待校验的值               |
+| `errorMessage` | `string`                | 校验失败时使用的错误信息 |
 
 ## Returns
 

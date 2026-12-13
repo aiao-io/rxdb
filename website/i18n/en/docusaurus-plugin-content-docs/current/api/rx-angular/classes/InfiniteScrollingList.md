@@ -1,5 +1,5 @@
 ---
-sidebar_label: "InfiniteScrollingList⟨T⟩"
+sidebar_label: 'InfiniteScrollingList⟨T⟩'
 ---
 
 # InfiniteScrollingList`<T>`
@@ -21,9 +21,9 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体构造器类型 |
+| Type Parameter                                                                                 | Description    |
+| ---------------------------------------------------------------------------------------------- | -------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体构造器类型 |
 
 ## Constructors
 
@@ -31,8 +31,8 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao
 
 ```ts
 new InfiniteScrollingList<T>(
-   rxdb, 
-   EntityType, 
+   rxdb,
+   EntityType,
    options
 ): InfiniteScrollingList<T>;
 ```
@@ -41,11 +41,11 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:138](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
-| `EntityType` | `T` | 实体构造器 |
-| `options` | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载 |
+| Parameter    | Type                                                                                        | Description                                                        |
+| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                           | RxDB 实例                                                          |
+| `EntityType` | `T`                                                                                         | 实体构造器                                                         |
+| `options`    | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载 |
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:119](https://github.com/aia
 
 最近一次加载错误；下一次成功加载会清空它。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -75,7 +75,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:123](https://github.com/aia
 
 是否仍可能存在下一页；某页返回不足 `limit` 条即置 `false`。
 
-***
+---
 
 ### hasValue \{#hasvalue\}
 
@@ -87,7 +87,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:127](https://github.com/aia
 
 是否已有任何数据（与 [isEmpty](#isempty) 不同，不考虑加载/错误态）。
 
-***
+---
 
 ### isEmpty \{#isempty\}
 
@@ -97,7 +97,7 @@ readonly isEmpty: Signal<boolean>;
 
 Defined in: [rx-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L129)
 
-***
+---
 
 ### isLoading \{#isloading\}
 
@@ -109,7 +109,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:121](https://github.com/aia
 
 当前是否正在加载新页面。
 
-***
+---
 
 ### value \{#value\}
 
@@ -147,7 +147,7 @@ RAN-002：方法体整体包在 untracked 里。它先读 `isLoading` / `hasMore
 的依赖 —— 某页 `next` 把 `isLoading` 置回 false 就唤醒 effect 并立刻请求下一页，
 trigger 从未再变却一路翻到底。隔离后只有调用方自己声明的依赖参与触发。
 
-***
+---
 
 ### refresh() \{#refresh\}
 

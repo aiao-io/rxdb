@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:39](ht
 
 枚举选项列表。
 
-***
+---
 
 ### errorMessage? \{#errormessage\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:45](ht
 
 校验错误提示（显示为 tooltip 与错误样式）。
 
-***
+---
 
 ### fieldType? \{#fieldtype\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:33](ht
 
 字段类型，缺省 `'string'`。
 
-***
+---
 
 ### onValueChange? \{#onvaluechange\}
 
@@ -54,15 +54,15 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:47](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onWhereChange? \{#onwherechange\}
 
@@ -76,15 +76,15 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:49](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `where` | \| [`QueryBuilderRuleGroup`](/api/rx-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
+| Parameter | Type                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `where`   | \| [`QueryBuilderRuleGroup`](/api/rx-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `undefined` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### operator? \{#operator\}
 
@@ -96,7 +96,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:35](ht
 
 操作符，缺省 `'='`。
 
-***
+---
 
 ### relationFields? \{#relationfields\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:41](ht
 
 关系字段的目标字段列表（exists 子查询用）。
 
-***
+---
 
 ### value? \{#value\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:37](ht
 
 当前值，缺省 `''`。
 
-***
+---
 
 ### where? \{#where\}
 

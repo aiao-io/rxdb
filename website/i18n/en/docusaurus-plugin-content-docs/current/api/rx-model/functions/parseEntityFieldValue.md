@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-value.utils.ts:112](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 字段类型 |
-| `raw` | `unknown` | 原始值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `type`    | `string`  | 字段类型    |
+| `raw`     | `unknown` | 原始值      |
 
 ## Returns
 

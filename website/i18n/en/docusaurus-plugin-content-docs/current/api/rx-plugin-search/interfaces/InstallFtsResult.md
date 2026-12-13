@@ -14,7 +14,7 @@ readonly fields: readonly FtsField[];
 
 Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/fts5-runtime.ts#L73)
 
-***
+---
 
 ### status \{#status\}
 
@@ -24,7 +24,7 @@ readonly status: "installed" | "already_installed" | "repaired";
 
 Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/fts5-runtime.ts#L72)
 
-***
+---
 
 ### tableName \{#tablename\}
 

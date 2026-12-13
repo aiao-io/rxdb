@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:186](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。 |
-| `key` | `string` | 页签键。 |
+| Parameter | Type                                                 | Description |
+| --------- | ---------------------------------------------------- | ----------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。  |
+| `key`     | `string`                                             | 页签键。    |
 
 ## Returns
 

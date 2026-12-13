@@ -10,10 +10,10 @@ Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `left` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
-| `right` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传 |
+| Parameter | Type                                                                                | Description                            |
+| --------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
+| `left`    | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
+| `right`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传   |
 
 ## Returns
 

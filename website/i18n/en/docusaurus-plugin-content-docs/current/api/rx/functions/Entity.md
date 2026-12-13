@@ -10,6 +10,7 @@ Defined in: [rx/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rx
 用于将类标记为 RxDB 实体，并处理元数据、代理和生命周期
 
 该装饰器会：
+
 1. 转换并存储实体元数据
 2. 处理实体的默认值和初始值
 3. 为实体创建代理，以支持变更跟踪和关系管理
@@ -17,8 +18,8 @@ Defined in: [rx/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter         | Type                                                                   | Description                                                |
+| ----------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) | 实体元数据选项，包含名称、显示名称、属性、关系、索引等配置 |
 
 ## Returns

@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:52](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | - |
-| `options` | `TriggerOptions` | 触发器选项，见 TriggerOptions |
+| Parameter        | Type                                                       | Description                   |
+| ---------------- | ---------------------------------------------------------- | ----------------------------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | -                             |
+| `options`        | `TriggerOptions`                                           | 触发器选项，见 TriggerOptions |
 
 ## Returns
 

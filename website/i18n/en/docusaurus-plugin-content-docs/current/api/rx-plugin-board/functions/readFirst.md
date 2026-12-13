@@ -10,15 +10,15 @@ Defined in: [rx-plugin-board/src/query.ts:33](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `Observable`&lt;readonly `T`[]&gt; \| `Promise`&lt;`T`[]&gt; |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `query`   | `Observable`&lt;readonly `T`[]&gt; \| `Promise`&lt;`T`[]&gt; |
 
 ## Returns
 

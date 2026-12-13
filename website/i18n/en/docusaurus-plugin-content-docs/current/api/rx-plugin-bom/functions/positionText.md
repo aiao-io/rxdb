@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:75](https://github.co
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `source` | `string` |
-| `offset` | `number` \| `undefined` |
+| Parameter | Type                    |
+| --------- | ----------------------- |
+| `source`  | `string`                |
+| `offset`  | `number` \| `undefined` |
 
 ## Returns
 

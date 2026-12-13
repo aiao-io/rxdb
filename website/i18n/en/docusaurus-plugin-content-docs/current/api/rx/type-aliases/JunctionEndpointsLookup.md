@@ -10,8 +10,8 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:70](https://github.com
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

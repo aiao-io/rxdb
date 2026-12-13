@@ -10,10 +10,10 @@ Defined in: [rx/src/backup/backup-archive.ts:103](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `error` | `unknown` | 原始异常 |
-| `message` | `string` | 人读说明 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `error`   | `unknown` | 原始异常    |
+| `message` | `string`  | 人读说明    |
 
 ## Returns
 

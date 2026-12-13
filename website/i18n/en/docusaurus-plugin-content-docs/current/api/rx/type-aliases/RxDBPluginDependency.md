@@ -1,10 +1,7 @@
 # RxDBPluginDependency
 
 ```ts
-type RxDBPluginDependency = 
-  | "adapter:local"
-  | "adapter:remote"
-  | `plugin:${Uncapitalize<string>}`;
+type RxDBPluginDependency = 'adapter:local' | 'adapter:remote' | `plugin:${Uncapitalize<string>}`;
 ```
 
 Defined in: [rx/src/rx-plugin.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L51)
@@ -22,5 +19,6 @@ Defined in: [rx/src/rx-plugin.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc
 不一致，查表必然落空。
 
 就绪判据分两种，语义都是「可用」而不是「存在」：
+
 - `adapter:*` —— 该适配器的引导链（迁移、建表、索引 reconcile）已经跑完
 - `plugin:*` —— 该插件已进入 `active`

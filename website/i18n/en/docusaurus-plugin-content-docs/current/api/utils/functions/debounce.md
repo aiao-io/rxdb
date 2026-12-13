@@ -11,16 +11,16 @@ Defined in: [utils/src/function/debounce.ts:29](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-func"></a> `Func` *extends* [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被防抖的函数类型 |
+| Type Parameter                                                                                            | Description      |
+| --------------------------------------------------------------------------------------------------------- | ---------------- |
+| <a id="type-parameter-func"></a> `Func` _extends_ [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被防抖的函数类型 |
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `func` | `Func` | `undefined` | 需要防抖的函数 |
-| `waitMilliseconds?` | `number` | `50` | 延迟执行的毫秒数，默认为50ms |
+| Parameter           | Type     | Default value | Description                  |
+| ------------------- | -------- | ------------- | ---------------------------- |
+| `func`              | `Func`   | `undefined`   | 需要防抖的函数               |
+| `waitMilliseconds?` | `number` | `50`          | 延迟执行的毫秒数，默认为50ms |
 
 ## Returns
 
@@ -36,7 +36,7 @@ const handleSearch = debounce((query: string) => {
   console.log('搜索:', query);
 }, 300);
 // 输入框变化时调用
-input.addEventListener('input', (e) => handleSearch(e.target.value));
+input.addEventListener('input', e => handleSearch(e.target.value));
 ```
 
 ```ts

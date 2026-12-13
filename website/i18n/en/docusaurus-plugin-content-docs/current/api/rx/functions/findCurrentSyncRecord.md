@@ -1,12 +1,7 @@
 # findCurrentSyncRecord()
 
 ```ts
-function findCurrentSyncRecord(
-   rxdb, 
-   namespace, 
-   entity, 
-   tableSet?
-): Promise<RxDBSync | undefined>;
+function findCurrentSyncRecord(rxdb, namespace, entity, tableSet?): Promise<RxDBSync | undefined>;
 ```
 
 Defined in: [rx/src/sync-contract/sync-record-utils.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-record-utils.ts#L50)
@@ -17,11 +12,11 @@ Defined in: [rx/src/sync-contract/sync-record-utils.ts:50](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | `undefined` | RxDB 实例 |
-| `namespace` | `string` | `undefined` | 命名空间 |
-| `entity` | `string` | `undefined` | 实体名 |
+| Parameter   | Type                                                      | Default value           | Description                                                                   |
+| ----------- | --------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md)                         | `undefined`             | RxDB 实例                                                                     |
+| `namespace` | `string`                                                  | `undefined`             | 命名空间                                                                      |
+| `entity`    | `string`                                                  | `undefined`             | 实体名                                                                        |
 | `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | 按哪一套表持有的分支找记录，缺省是本实例挂的那套；QueryCache 出站队列传主表集 |
 
 ## Returns

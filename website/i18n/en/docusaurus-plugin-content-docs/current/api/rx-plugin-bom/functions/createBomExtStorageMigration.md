@@ -1,11 +1,7 @@
 # createBomExtStorageMigration()
 
 ```ts
-function createBomExtStorageMigration(
-   name, 
-   dialect, 
-   declarations
-): MigrationType;
+function createBomExtStorageMigration(name, dialect, declarations): MigrationType;
 ```
 
 Defined in: [rx-plugin-bom/src/ext-storage.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/ext-storage.ts#L219)
@@ -14,10 +10,10 @@ Defined in: [rx-plugin-bom/src/ext-storage.ts:219](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
-| `dialect` | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) |
+| Parameter      | Type                                                                              |
+| -------------- | --------------------------------------------------------------------------------- |
+| `name`         | `string`                                                                          |
+| `dialect`      | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md)                        |
 | `declarations` | readonly [`EntityStorageOverride`](/api/rx/interfaces/EntityStorageOverride.md)[] |
 
 ## Returns

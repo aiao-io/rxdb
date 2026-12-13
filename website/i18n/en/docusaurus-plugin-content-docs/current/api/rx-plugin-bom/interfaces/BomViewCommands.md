@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:96](https://github.com/aiao-io/rx/b
 
 `Promise`&lt;[`ExplosionResult`](/api/rx-plugin-bom/interfaces/ExplosionResult.md)&gt;
 
-***
+---
 
 ### loadOccurrence() \{#loadoccurrence\}
 
@@ -38,15 +38,15 @@ Defined in: [rx-plugin-bom/src/view-types.ts:92](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:88](https://github.com/aiao-io/rx/b
 
 `void`
 
-***
+---
 
 ### saveOccurrence() \{#saveoccurrence\}
 
@@ -76,15 +76,15 @@ Defined in: [rx-plugin-bom/src/view-types.ts:94](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `patch` | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `patch`   | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### setInput() \{#setinput\}
 
@@ -99,15 +99,15 @@ Defined in: [rx-plugin-bom/src/view-types.ts:86](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### toggle() \{#toggle\}
 
@@ -121,9 +121,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:90](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | readonly `string`[] |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `path`    | readonly `string`[] |
 
 #### Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:187](https://github.
 
 已关联的实体 ID 集合（选择模式下过滤掉）。
 
-***
+---
 
 ### creationChain? \{#creationchain\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:177](https://github.
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建。
 
-***
+---
 
 ### draftParentEntity? \{#draftparententity\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:173](https://github.
 
 草稿父实体（级联新增场景）。
 
-***
+---
 
 ### editChain? \{#editchain\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:179](https://github.
 
 已打开详情对话框的记录 id 栈（含祖先记录），防无限套娃。
 
-***
+---
 
 ### fixedFormData? \{#fixedformdata\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:171](https://github.
 
 预填充的外键数据（级联新增时传递给子实体对话框）。
 
-***
+---
 
 ### fixedQuery? \{#fixedquery\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:167](https://github.
 
 固定查询条件，与用户筛选条件做 AND 合并（用于关系属性过滤）。
 
-***
+---
 
 ### initialFilter? \{#initialfilter\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:169](https://github.
 
 外部导航传入的初始筛选条件（JSON 字符串）。
 
-***
+---
 
 ### mode? \{#mode\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:185](https://github.
 
 列表模式：default=普通列表, select=选择模式（带 checkbox 列）。
 
-***
+---
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:165](https://github.
 
 实体名（必填）。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:163](https://github.
 
 实体命名空间（必填）。
 
-***
+---
 
 ### onSelectionCancelled? \{#onselectioncancelled\}
 
@@ -140,7 +140,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:193](https://github.
 
 `void`
 
-***
+---
 
 ### onSelectionConfirmed? \{#onselectionconfirmed\}
 
@@ -154,15 +154,15 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:191](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
 | `entities` | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md)[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onViewEntity? \{#onviewentity\}
 
@@ -176,15 +176,15 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:189](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### parentEntity? \{#parententity\}
 
@@ -196,7 +196,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:183](https://github.
 
 父实体实例（用于 M2M 关系操作）。
 
-***
+---
 
 ### parentRelationName? \{#parentrelationname\}
 
@@ -208,7 +208,7 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:175](https://github.
 
 父实体上关系属性名（如 'children'）。
 
-***
+---
 
 ### relationKind? \{#relationkind\}
 

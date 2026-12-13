@@ -34,7 +34,7 @@ occurrenceId: string;
 revisionId: string;
 ```
 
-***
+---
 
 ### context \{#context\}
 
@@ -44,7 +44,7 @@ context: ResolutionContext;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L98)
 
-***
+---
 
 ### headerIds \{#headerids\}
 
@@ -54,7 +54,7 @@ headerIds: string[];
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L101)
 
-***
+---
 
 ### occurrenceIds \{#occurrenceids\}
 
@@ -64,7 +64,7 @@ occurrenceIds: string[];
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L102)
 
-***
+---
 
 ### parentItemId \{#parentitemid\}
 
@@ -74,7 +74,7 @@ parentItemId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L99)
 
-***
+---
 
 ### parentRevisionId \{#parentrevisionid\}
 
@@ -84,7 +84,7 @@ parentRevisionId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L100)
 
-***
+---
 
 ### unresolved \{#unresolved\}
 

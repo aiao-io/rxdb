@@ -1,11 +1,7 @@
 # restoreTableRecords()
 
 ```ts
-function restoreTableRecords(
-   table, 
-   records, 
-   committed
-): void;
+function restoreTableRecords(table, records, committed): void;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:87
@@ -14,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:87
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
-| `records` | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 交给表格的那份记录数组（会被原地改回） |
+| Parameter   | Type                                                                                    | Description                            |
+| ----------- | --------------------------------------------------------------------------------------- | -------------------------------------- |
+| `table`     | `ListTableAll`                                                                          | 目标表格实例                           |
+| `records`   | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[]          | 交给表格的那份记录数组（会被原地改回） |
 | `committed` | readonly [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 最近一次 `setRecords` 时记下的顺序副本 |
 
 ## Returns

@@ -1,7 +1,7 @@
 # JUNCTION_ID_NAMESPACE
 
 ```ts
-const JUNCTION_ID_NAMESPACE: "9fb02b21-84d4-40f2-8847-bb5c3878b0e0" = '9fb02b21-84d4-40f2-8847-bb5c3878b0e0';
+const JUNCTION_ID_NAMESPACE: '9fb02b21-84d4-40f2-8847-bb5c3878b0e0' = '9fb02b21-84d4-40f2-8847-bb5c3878b0e0';
 ```
 
 Defined in: [rx/src/entity/many-to-many-entity.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/many-to-many-entity.ts#L36)

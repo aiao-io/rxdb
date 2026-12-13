@@ -18,8 +18,8 @@ Defined in: [rx/src/rx-events.ts:363](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `entities` | [`RxDBEntityLocalRemovedEventData`](/api/rx/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -36,12 +36,12 @@ readonly entities: RxDBEntityLocalRemovedEventData<EntityType>[];
 
 Defined in: [rx/src/rx-events.ts:363](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L363)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "ENTITY_LOCAL_REMOVE" = ENTITY_LOCAL_REMOVE_EVENT;
+type: 'ENTITY_LOCAL_REMOVE' = ENTITY_LOCAL_REMOVE_EVENT;
 ```
 
 Defined in: [rx/src/rx-events.ts:362](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L362)

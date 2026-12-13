@@ -27,7 +27,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://gi
 
 本层主表别名
 
-***
+---
 
 ### reservedAliases \{#reservedaliases\}
 

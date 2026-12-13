@@ -26,15 +26,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
-***
+---
 
 ### commit \{#commit\}
 
@@ -48,16 +48,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:93
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `message` | `string` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `message` | `string`                                                                   |
 | `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
-***
+---
 
 ### commitChanges \{#commitchanges\}
 
@@ -71,15 +71,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:91
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
-***
+---
 
 ### createBranchFromCommit \{#createbranchfromcommit\}
 
@@ -93,8 +93,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 | `commitId` | `string` |
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 
 `Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
-***
+---
 
 ### diff \{#diff\}
 
@@ -116,15 +116,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:87
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
-***
+---
 
 ### discard \{#discard\}
 
@@ -138,15 +138,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:95
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
-***
+---
 
 ### enable \{#enable\}
 
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:81
 
 `Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
-***
+---
 
 ### enableIfEmpty \{#enableifempty\}
 
@@ -178,7 +178,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:83
 
 `Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
-***
+---
 
 ### isEnabled \{#isenabled\}
 
@@ -194,7 +194,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:79
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### listCommits \{#listcommits\}
 
@@ -208,15 +208,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:89
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
 | `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
-***
+---
 
 ### restore \{#restore\}
 
@@ -230,16 +230,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:97
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
-***
+---
 
 ### restoreSession \{#restoresession\}
 
@@ -256,10 +256,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 #### Returns
 
 `Promise`&lt;
-  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-  \| `null`&gt;
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+\| `null`&gt;
 
-***
+---
 
 ### status \{#status\}
 
@@ -275,7 +275,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:85
 
 `Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
-***
+---
 
 ### switchBranch \{#switchbranch\}
 
@@ -289,9 +289,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                 |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns

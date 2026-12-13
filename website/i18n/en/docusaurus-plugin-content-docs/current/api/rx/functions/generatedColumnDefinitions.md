@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/storage-ddl.ts:8](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `dialect` | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) |
+| `dialect`  | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) |
 
 ## Returns
 

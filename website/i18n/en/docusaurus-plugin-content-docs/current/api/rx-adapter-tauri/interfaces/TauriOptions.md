@@ -41,7 +41,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`batchTimeout`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#batchtimeout)
 
-***
+---
 
 ### databaseName? \{#databasename\}
 
@@ -63,7 +63,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`databaseName`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#databasename)
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -77,7 +77,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`repositories`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#repositories)
 
-***
+---
 
 ### transport \{#transport\}
 

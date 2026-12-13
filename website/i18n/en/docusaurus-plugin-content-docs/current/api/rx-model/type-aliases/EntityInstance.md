@@ -19,8 +19,8 @@ RxDB 实体实例（用于 CRUD 操作）。
 
 ## Properties
 
-| Property | Modifier | Type | Defined in |
-| ------ | ------ | ------ | ------ |
+| Property                      | Modifier   | Type     | Defined in                                    |
+| ----------------------------- | ---------- | -------- | --------------------------------------------- |
 | <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/src/entity-list/types.ts:14 |
 
 ## Methods
@@ -37,7 +37,7 @@ Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### save() \{#save\}
 

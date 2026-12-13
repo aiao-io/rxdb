@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/trusted-callsite-capture.ts
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                       | Description  |
+| ---------- | ---------------------------------------------------------- | ------------ |
 | `callsite` | [`TrustedCallsite`](/api/rx/interfaces/TrustedCallsite.md) | 登记表的一行 |
 
 ## Returns

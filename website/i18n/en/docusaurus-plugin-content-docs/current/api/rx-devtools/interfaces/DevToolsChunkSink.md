@@ -36,7 +36,7 @@ Defined in: [rx-devtools/src/provider/types.ts:109](https://github.com/aiao-io/r
 
 目标文件确实转正后 resolve；reject 时调用方会转去 [discard](#discard)。
 
-***
+---
 
 ### discard() \{#discard\}
 
@@ -58,7 +58,7 @@ Defined in: [rx-devtools/src/provider/types.ts:119](https://github.com/aiao-io/r
 
 必须幂等：取消、两道超时、写失败与 dispose 都可能触发它。
 
-***
+---
 
 ### write() \{#write\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-devtools/src/provider/types.ts:102](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | `Uint8Array` | 本块字节；调用方不再持有它。 |
+| Parameter | Type         | Description                  |
+| --------- | ------------ | ---------------------------- |
+| `data`    | `Uint8Array` | 本块字节；调用方不再持有它。 |
 
 #### Returns
 

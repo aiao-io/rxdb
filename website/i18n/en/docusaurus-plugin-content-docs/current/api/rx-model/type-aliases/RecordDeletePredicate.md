@@ -10,9 +10,9 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:662](https://gith
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; |
+| Parameter | Type                                                  |
+| --------- | ----------------------------------------------------- |
+| `record`  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; |
 
 ## Returns
 

@@ -1,17 +1,17 @@
 # ReplayRestoreResult
 
 ```ts
-type ReplayRestoreResult = 
+type ReplayRestoreResult =
   | {
-  ok: true;
-  restoredCount: number;
-  sessionId: string | null;
-  workingTreeRevision: number;
-}
+      ok: true;
+      restoredCount: number;
+      sessionId: string | null;
+      workingTreeRevision: number;
+    }
   | {
-  ok: false;
-  reason: ReplayRestoreRejection;
-};
+      ok: false;
+      reason: ReplayRestoreRejection;
+    };
 ```
 
 Defined in: [rx-plugin-replay/src/types.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L17)
@@ -61,7 +61,7 @@ readonly workingTreeRevision: number;
 
 本次调用之后的工作树 revision
 
-***
+---
 
 ### Type Literal
 

@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/entity-permissions.ts:60](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 权限声明里的一个值 |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `value`   | `unknown` | 权限声明里的一个值 |
 
 ## Returns
 

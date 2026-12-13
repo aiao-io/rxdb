@@ -24,7 +24,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:65](https://github.com/aiao-
 
 持有外键的仓库
 
-***
+---
 
 ### name \{#name\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:69](https://github.com/aiao-
 
 关系名或复合外键名
 
-***
+---
 
 ### nullable \{#nullable\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:81](https://github.com/aiao-
 
 能不能先写空
 
-***
+---
 
 ### nullableProperties \{#nullableproperties\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:83](https://github.com/aiao-
 
 先写空时置空的那些属性：`properties` 里可空的那几个
 
-***
+---
 
 ### properties \{#properties\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:71](https://github.com/aiao-
 
 本侧参与外键的属性
 
-***
+---
 
 ### referencedIdProperty? \{#referencedidproperty\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:79](https://github.com/aiao-
 复合外键引用的是别的唯一列（不含 `id`）时没有：只凭本行的值认不出被引用的是哪一行，成环时这条外键不参与
 推送并组与拉取补齐。手写的图省略外键时补出的边同样没有。
 
-***
+---
 
 ### to \{#to\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FixedRowDrop⟨Id⟩"
+sidebar_label: 'FixedRowDrop⟨Id⟩'
 ---
 
 # FixedRowDrop`<Id>`
@@ -13,8 +13,8 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:15](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-id"></a> `Id` |
 
 ## Properties
@@ -29,7 +29,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:21](https://github.com/aiao-io
 
 被拖行的下标
 
-***
+---
 
 ### id \{#id\}
 
@@ -41,7 +41,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:17](https://github.com/aiao-io
 
 被拖行的 id
 
-***
+---
 
 ### ids \{#ids\}
 
@@ -53,7 +53,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:19](https://github.com/aiao-io
 
 起拖时（也即松手时）的 id 序列
 
-***
+---
 
 ### toIndex \{#toindex\}
 

@@ -10,16 +10,16 @@ Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `unknown` | 实体实例类型 |
+| Type Parameter                                        | Description  |
+| ----------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | 实体实例类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt; | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
-| `options?` | [`EntityChangeOptions`](/api/rx-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-vue/interfaces/EntityChangeOptions.md) |
+| Parameter  | Type                                                                   | Description                                                              |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                           | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
+| `options?` | [`EntityChangeOptions`](/api/rx-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-vue/interfaces/EntityChangeOptions.md)  |
 
 ## Returns
 

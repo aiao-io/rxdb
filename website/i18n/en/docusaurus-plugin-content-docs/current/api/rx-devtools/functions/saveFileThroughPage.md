@@ -10,10 +10,10 @@ Defined in: [rx-devtools/src/connector-providers.ts:76](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `file` | `File` | 要保存的文件。 |
-| `name` | `string` | 建议的文件名。 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `file`    | `File`   | 要保存的文件。 |
+| `name`    | `string` | 建议的文件名。 |
 
 ## Returns
 

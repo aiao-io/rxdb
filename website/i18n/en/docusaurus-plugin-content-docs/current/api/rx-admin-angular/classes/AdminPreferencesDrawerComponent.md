@@ -29,7 +29,7 @@ protected readonly active: WritableSignal<PreferenceTab>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L30)
 
-***
+---
 
 ### copyState \{#copystate\}
 
@@ -39,7 +39,7 @@ protected readonly copyState: WritableSignal<"copy" | "copied" | "copyFailed">;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L32)
 
-***
+---
 
 ### current \{#current\}
 
@@ -49,7 +49,7 @@ protected readonly current: Signal<DrawerTab>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L33)
 
-***
+---
 
 ### hasDiff \{#hasdiff\}
 
@@ -59,7 +59,7 @@ protected readonly hasDiff: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L29)
 
-***
+---
 
 ### importing \{#importing\}
 
@@ -69,7 +69,7 @@ protected readonly importing: WritableSignal<boolean>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L31)
 
-***
+---
 
 ### shell \{#shell\}
 
@@ -79,7 +79,7 @@ protected readonly shell: AdminShell<LucideIconInput>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L25)
 
-***
+---
 
 ### t \{#t\}
 
@@ -93,16 +93,16 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:26
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### tabs \{#tabs\}
 
@@ -112,7 +112,7 @@ protected readonly tabs: Signal<readonly DrawerTab[]>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L28)
 
-***
+---
 
 ### ui \{#ui\}
 
@@ -122,7 +122,7 @@ protected readonly ui: Signal<ShellUiState>;
 
 Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/preferences/preferences-drawer.component.ts#L27)
 
-***
+---
 
 ### X \{#x\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:40
 
 `void`
 
-***
+---
 
 ### copy() \{#copy\}
 
@@ -160,7 +160,7 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:58
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### isLabelled() \{#islabelled\}
 
@@ -174,15 +174,15 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:54
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `row` | [`DrawerRow`](/api/rx-admin/interfaces/DrawerRow.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `row`     | [`DrawerRow`](/api/rx-admin/interfaces/DrawerRow.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### isStacked() \{#isstacked\}
 
@@ -196,15 +196,15 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:49
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `row` | [`DrawerRow`](/api/rx-admin/interfaces/DrawerRow.md) |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `row`     | [`DrawerRow`](/api/rx-admin/interfaces/DrawerRow.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### onBackdropClick() \{#onbackdropclick\}
 
@@ -216,9 +216,9 @@ Defined in: [rx-admin-angular/src/preferences/preferences-drawer.component.ts:44
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `MouseEvent` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `event`   | `MouseEvent` |
 
 #### Returns
 

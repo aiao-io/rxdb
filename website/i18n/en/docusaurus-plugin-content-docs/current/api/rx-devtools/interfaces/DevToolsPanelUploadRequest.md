@@ -18,8 +18,8 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:138](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type     |
+| ------------ | -------- |
 | `transferId` | `string` |
 
 #### Returns
@@ -35,7 +35,7 @@ transferId。让调用方自己拼，好过本模块往调用方的对象里塞�
 它抛出时 `upload()` 原样 reject——那是调用方的接线错误，不伪装成协议错误；
 这次上传的登记与计时器照常拆掉，什么帧都不会发出。
 
-***
+---
 
 ### source \{#source\}
 

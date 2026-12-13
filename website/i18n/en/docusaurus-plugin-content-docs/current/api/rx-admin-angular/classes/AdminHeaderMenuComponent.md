@@ -26,7 +26,7 @@ protected readonly activeId: Signal<string | undefined>;
 
 Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L26)
 
-***
+---
 
 ### ChevronDown \{#chevrondown\}
 
@@ -36,7 +36,7 @@ protected readonly ChevronDown: typeof LucideChevronDown = LucideChevronDown;
 
 Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L25)
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:29](https://gi
 
 菜单树。
 
-***
+---
 
 ### t \{#t\}
 
@@ -62,16 +62,16 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:23](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### url \{#url\}
 
@@ -93,10 +93,10 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:31](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `MouseEvent` |
-| `node` | `Node` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `event`   | `MouseEvent` |
+| `node`    | `Node`       |
 
 #### Returns
 

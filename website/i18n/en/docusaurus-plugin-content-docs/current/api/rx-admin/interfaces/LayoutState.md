@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:36](https://github.com/aiao-io/
 
 Logo 放在顶栏（顶部导航与顶栏+侧栏）而不是侧栏头部。
 
-***
+---
 
 ### contentMaxWidth \{#contentmaxwidth\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:50](https://github.com/aiao-io/
 
 内容区最大宽度（px），`null` 不限。
 
-***
+---
 
 ### contentPadding \{#contentpadding\}
 
@@ -64,7 +64,7 @@ readonly right: number;
 readonly top: number;
 ```
 
-***
+---
 
 ### footerFixed \{#footerfixed\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:46](https://github.com/aiao-io/
 
 页脚固定在视口底部。
 
-***
+---
 
 ### footerHeight \{#footerheight\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:48](https://github.com/aiao-io/
 
 页脚高度（px）。
 
-***
+---
 
 ### headerHeight \{#headerheight\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:32](https://github.com/aiao-io/
 
 顶栏高度（px）。
 
-***
+---
 
 ### headerMenu \{#headermenu\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:34](https://github.com/aiao-io/
 
 顶栏渲染水平菜单。
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:18](https://github.com/aiao-io/
 
 生效的布局模式（移动端一律按侧栏导航，侧栏以抽屉呈现）。
 
-***
+---
 
 ### semiDarkHeader \{#semidarkheader\}
 
@@ -136,7 +136,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:61](https://github.com/aiao-io/
 
 顶栏使用半深色。
 
-***
+---
 
 ### semiDarkSidebar \{#semidarksidebar\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:59](https://github.com/aiao-io/
 
 侧栏使用半深色。
 
-***
+---
 
 ### showBreadcrumb \{#showbreadcrumb\}
 
@@ -160,7 +160,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:40](https://github.com/aiao-io/
 
 是否显示面包屑。
 
-***
+---
 
 ### showFooter \{#showfooter\}
 
@@ -172,7 +172,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:44](https://github.com/aiao-io/
 
 是否显示页脚。
 
-***
+---
 
 ### showHeader \{#showheader\}
 
@@ -184,7 +184,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:30](https://github.com/aiao-io/
 
 是否渲染顶栏。
 
-***
+---
 
 ### showMenuToggle \{#showmenutoggle\}
 
@@ -196,7 +196,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:38](https://github.com/aiao-io/
 
 顶栏显示菜单开关按钮。
 
-***
+---
 
 ### showSidebar \{#showsidebar\}
 
@@ -208,7 +208,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:20](https://github.com/aiao-io/
 
 是否渲染侧栏。
 
-***
+---
 
 ### showTabbar \{#showtabbar\}
 
@@ -220,7 +220,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:42](https://github.com/aiao-io/
 
 是否显示页签栏。
 
-***
+---
 
 ### sidebarCollapsed \{#sidebarcollapsed\}
 
@@ -232,7 +232,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:24](https://github.com/aiao-io/
 
 侧栏折叠为图标轨（仅桌面）。
 
-***
+---
 
 ### sidebarDrawer \{#sidebardrawer\}
 
@@ -244,7 +244,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:22](https://github.com/aiao-io/
 
 侧栏以抽屉（覆盖层）呈现。
 
-***
+---
 
 ### sidebarExpandedWidth \{#sidebarexpandedwidth\}
 
@@ -256,7 +256,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:28](https://github.com/aiao-io/
 
 侧栏展开宽度（px），悬停展开与抽屉使用。
 
-***
+---
 
 ### sidebarWidth \{#sidebarwidth\}
 

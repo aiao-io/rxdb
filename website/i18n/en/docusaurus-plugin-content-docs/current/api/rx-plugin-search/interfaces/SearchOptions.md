@@ -17,7 +17,7 @@ Defined in: [rx-plugin-search/src/types.ts:19](https://github.com/aiao-io/rx/blo
 限定参与聚合的 collection（接受实体名或表名）；默认聚合插件级排除规则之外的
 全部 searchable collection。包含未知名称或解析后范围为空时抛错（fail-fast）。
 
-***
+---
 
 ### debounce? \{#debounce\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-search/src/types.ts:10](https://github.com/aiao-io/rx/blo
 
 输入防抖窗口（ms）；默认 300，传 `0` 关闭防抖
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-search/src/types.ts:21](https://github.com/aiao-io/rx/blo
 
 订阅初次建立时立即执行的初始查询
 
-***
+---
 
 ### pageSize? \{#pagesize\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-search/src/types.ts:12](https://github.com/aiao-io/rx/blo
 
 单页返回条数；默认 50
 
-***
+---
 
 ### snippetLength? \{#snippetlength\}
 

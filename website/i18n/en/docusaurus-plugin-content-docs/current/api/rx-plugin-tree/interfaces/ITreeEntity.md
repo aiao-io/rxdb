@@ -30,7 +30,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:112
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdAt`](/api/rx/interfaces/IEntity.md#createdat)
 
-***
+---
 
 ### createdBy? \{#createdby\}
 
@@ -46,7 +46,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:120
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdBy`](/api/rx/interfaces/IEntity.md#createdby)
 
-***
+---
 
 ### hasChildren? \{#haschildren\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://gith
 是否有子节点。由 `TreeAdjacencyListEntityBase` 的计算属性自动填充，应用层只读。
 未启用 `features.tree.hasChildren` 的实体此字段为 `null`。
 
-***
+---
 
 ### id \{#id\}
 
@@ -75,7 +75,7 @@ id
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`id`](/api/rx/interfaces/IEntity.md#id)
 
-***
+---
 
 ### parentId? \{#parentid\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://gith
 一棵树的 `parentId` 指向的正是另一个节点的 `id`，两者必须允许同样的类型
 （`string | number | bigint`），否则数值主键的树在类型层根本无法表达。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -105,7 +105,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:116
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedAt`](/api/rx/interfaces/IEntity.md#updatedat)
 
-***
+---
 
 ### updatedBy? \{#updatedby\}
 

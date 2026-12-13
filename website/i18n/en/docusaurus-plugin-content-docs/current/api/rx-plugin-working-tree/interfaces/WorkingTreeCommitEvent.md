@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commit-event.t
 
 这笔提交落在哪条分支上
 
-***
+---
 
 ### commitId \{#commitid\}
 

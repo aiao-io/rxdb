@@ -6,6 +6,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:19](https://github
 
 中断的同步（`RxDBPartialSyncError`）与「跑完但什么都没做」的同步，
 光看 `pulled` / `applied` 这些计数区分不出来：
+
 - 只回填了自己推送变更的 `remoteId`、只推进了水位线的轮次，`applied` 也是 0，
   但写已经提交了，重试必须从新水位线继续；
 - 远端变更被压缩全部抵消时 `pulled > 0` 却没有任何实体数据被改写，
@@ -33,7 +34,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github
 
 为 true 表示 undo/redo 的历史边界已经失效，必须清空撤销历史。
 
-***
+---
 
 ### persistedProgress \{#persistedprogress\}
 

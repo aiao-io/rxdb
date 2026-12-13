@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderState⟨T⟩"
+sidebar_label: 'QueryBuilderState⟨T⟩'
 ---
 
 # QueryBuilderState`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:101](https
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties

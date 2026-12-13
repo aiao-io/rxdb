@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 色点颜色（可选，显示在复选框左侧）
 
-***
+---
 
 ### disabled? \{#disabled\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 是否禁用（只影响展示与选择，不改变合法性）
 
-***
+---
 
 ### id \{#id\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/multiselect-editor.d.ts:
 
 选项唯一标识（也是存储值）
 
-***
+---
 
 ### name \{#name\}
 

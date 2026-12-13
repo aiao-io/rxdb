@@ -12,8 +12,8 @@ injectEntityFormHeadless 的等价命名别名。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `options` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityFormControllerOptions`](/api/rx-model-angular/interfaces/EntityFormControllerOptions.md)&gt; |
 
 ## Returns

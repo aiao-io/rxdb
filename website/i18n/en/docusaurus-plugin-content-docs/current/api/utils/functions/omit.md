@@ -10,17 +10,17 @@ Defined in: [utils/src/object/omit.ts:10](https://github.com/aiao-io/rx/blob/3fc
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` | 输入对象类型 |
-| <a id="type-parameter-keys"></a> `Keys` *extends* `string` \| `number` \| `symbol` | 删除的键类型 |
+| Type Parameter                                                                     | Description  |
+| ---------------------------------------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ `object`                               | 输入对象类型 |
+| <a id="type-parameter-keys"></a> `Keys` _extends_ `string` \| `number` \| `symbol` | 删除的键类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `obj` | `T` | 源对象 |
-| `keys` | `Keys`[] | 要删除的键 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `obj`     | `T`      | 源对象      |
+| `keys`    | `Keys`[] | 要删除的键  |
 
 ## Returns
 

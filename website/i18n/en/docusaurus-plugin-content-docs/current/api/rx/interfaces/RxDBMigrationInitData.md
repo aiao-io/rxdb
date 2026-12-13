@@ -19,10 +19,10 @@ Defined in: [rx/src/system/types.ts:611](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### id? \{#id\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/system/types.ts:602](https://github.com/aiao-io/rx/blob/3fcb
 
 id
 
-***
+---
 
 ### name? \{#name\}
 

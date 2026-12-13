@@ -1,9 +1,7 @@
 # parseCapabilityWatermark()
 
 ```ts
-function parseCapabilityWatermark(name): 
-  | RxDBCapabilityClaim
-  | undefined;
+function parseCapabilityWatermark(name): RxDBCapabilityClaim | undefined;
 ```
 
 Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L90)
@@ -12,14 +10,14 @@ Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | `rxdb_migration."name"` 的一行 |
+| Parameter | Type     | Description                    |
+| --------- | -------- | ------------------------------ |
+| `name`    | `string` | `rxdb_migration."name"` 的一行 |
 
 ## Returns
 
-  \| [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)
-  \| `undefined`
+\| [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)
+\| `undefined`
 
 不带能力前缀时为 `undefined`
 

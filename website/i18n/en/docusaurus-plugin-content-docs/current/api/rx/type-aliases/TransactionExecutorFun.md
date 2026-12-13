@@ -1,5 +1,5 @@
 ---
-sidebar_label: "TransactionExecutorFun⟨T⟩"
+sidebar_label: 'TransactionExecutorFun⟨T⟩'
 ---
 
 # TransactionExecutorFun`<T>`
@@ -14,14 +14,14 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:177](https://g
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` |
+| Type Parameter                    | Default type |
+| --------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) |
 
 ## Returns

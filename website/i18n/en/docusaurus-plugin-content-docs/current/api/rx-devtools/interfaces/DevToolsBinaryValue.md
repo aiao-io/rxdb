@@ -14,7 +14,7 @@ $rxdb: 1;
 
 Defined in: [rx-devtools/src/serializer.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L17)
 
-***
+---
 
 ### byteLength \{#bytelength\}
 
@@ -24,27 +24,27 @@ byteLength: number;
 
 Defined in: [rx-devtools/src/serializer.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L21)
 
-***
+---
 
 ### encoding \{#encoding\}
 
 ```ts
-encoding: "base64url";
+encoding: 'base64url';
 ```
 
 Defined in: [rx-devtools/src/serializer.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L19)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "binary";
+type: 'binary';
 ```
 
 Defined in: [rx-devtools/src/serializer.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L18)
 
-***
+---
 
 ### value \{#value\}
 

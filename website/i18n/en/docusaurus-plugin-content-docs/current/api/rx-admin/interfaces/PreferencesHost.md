@@ -18,16 +18,16 @@ Defined in: [rx-admin/src/preferences/store.ts:38](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"storage"` \| `"pagehide"` |
-| `listener` | (`event`) => `void` |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
+| `type`     | `"storage"` \| `"pagehide"` |
+| `listener` | (`event`) => `void`         |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -41,10 +41,10 @@ Defined in: [rx-admin/src/preferences/store.ts:40](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"storage"` \| `"pagehide"` |
-| `listener` | (`event`) => `void` |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
+| `type`     | `"storage"` \| `"pagehide"` |
+| `listener` | (`event`) => `void`         |
 
 #### Returns
 

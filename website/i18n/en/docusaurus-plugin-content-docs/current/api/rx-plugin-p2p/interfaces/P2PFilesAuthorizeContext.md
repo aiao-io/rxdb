@@ -24,7 +24,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rx/blo
 
 [`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md).[`contentHash`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md#contenthash)
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rx/blo
 
 [`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md).[`offset`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md#offset)
 
-***
+---
 
 ### peer \{#peer\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:32](https://github.com/aiao-io/
 
 已认证的对端身份。
 
-***
+---
 
 ### signal \{#signal\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:34](https://github.com/aiao-io/
 
 对端取消这次请求、或会话结束时中止。
 
-***
+---
 
 ### size \{#size\}
 

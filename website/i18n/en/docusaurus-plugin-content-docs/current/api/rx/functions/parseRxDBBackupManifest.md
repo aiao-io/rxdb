@@ -10,9 +10,9 @@ Defined in: [rx/src/backup/backup-manifest.ts:76](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | `JSON.parse` 的结果 |
+| Parameter | Type      | Description         |
+| --------- | --------- | ------------------- |
+| `value`   | `unknown` | `JSON.parse` 的结果 |
 
 ## Returns
 

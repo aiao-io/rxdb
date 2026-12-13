@@ -10,9 +10,9 @@ Defined in: [rx-adapter-encrypted/src/envelope.ts:115](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `env` | [`CryptoEnvelope`](/api/rx-adapter-encrypted/interfaces/CryptoEnvelope.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `env`     | [`CryptoEnvelope`](/api/rx-adapter-encrypted/interfaces/CryptoEnvelope.md) |
 
 ## Returns
 

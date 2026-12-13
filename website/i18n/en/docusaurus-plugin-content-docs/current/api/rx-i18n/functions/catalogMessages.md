@@ -10,8 +10,8 @@ Defined in: [rx-i18n/src/catalog.ts:44](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                          |
+| --------- | ------------------------------------------------------------- |
 | `catalog` | [`MessageCatalog`](/api/rx-i18n/interfaces/MessageCatalog.md) |
 
 ## Returns

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RepositoryInstance⟨T⟩"
+sidebar_label: 'RepositoryInstance⟨T⟩'
 ---
 
 # RepositoryInstance`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx/src/rx-adapter.ts:107](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 

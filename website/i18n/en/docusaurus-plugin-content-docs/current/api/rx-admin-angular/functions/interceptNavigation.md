@@ -10,10 +10,10 @@ Defined in: [rx-admin-angular/src/layout/intercept-navigation.ts:6](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | `MouseEvent` | 点击事件。 |
-| `go` | () => `void` | 导航动作。 |
+| Parameter | Type         | Description |
+| --------- | ------------ | ----------- |
+| `event`   | `MouseEvent` | 点击事件。  |
+| `go`      | () => `void` | 导航动作。  |
 
 ## Returns
 

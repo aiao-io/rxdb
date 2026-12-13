@@ -10,11 +10,11 @@ Defined in: [rx/src/entity/storage-override.ts:113](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `db` | \{ `config`: `Pick`&lt;[`RxDB`](/api/rx/classes/RxDB.md)\[`"config"`\], `"entityStorage"`&gt;; \} |
-| `db.config` | `Pick`&lt;[`RxDB`](/api/rx/classes/RxDB.md)\[`"config"`\], `"entityStorage"`&gt; |
-| `entity` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Parameter   | Type                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| `db`        | \{ `config`: `Pick`&lt;[`RxDB`](/api/rx/classes/RxDB.md)\[`"config"`\], `"entityStorage"`&gt;; \} |
+| `db.config` | `Pick`&lt;[`RxDB`](/api/rx/classes/RxDB.md)\[`"config"`\], `"entityStorage"`&gt;                  |
+| `entity`    | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                                |
 
 ## Returns
 

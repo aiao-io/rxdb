@@ -20,7 +20,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:55](https://github.com/aiao-io/rx/blob
 
 `string`
 
-***
+---
 
 ### hasher? \{#hasher\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:53](https://github.com/aiao-io/rx/blob
 
 哈希器，缺省 [webCryptoHasher](/api/rx-admin/variables/webCryptoHasher.md)。
 
-***
+---
 
 ### host? \{#host\}
 
@@ -52,9 +52,9 @@ addEventListener(type, listener): void;
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"storage"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `"storage"`         |
 | `listener` | (`event`) => `void` |
 
 ##### Returns
@@ -69,16 +69,16 @@ removeEventListener(type, listener): void;
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"storage"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `"storage"`         |
 | `listener` | (`event`) => `void` |
 
 ##### Returns
 
 `void`
 
-***
+---
 
 ### passwordKey? \{#passwordkey\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:51](https://github.com/aiao-io/rx/blob
 
 密码的存储键，缺省 [LOCK\_PASSWORD\_KEY](/api/rx-admin/variables/LOCK_PASSWORD_KEY.md)。
 
-***
+---
 
 ### stateKey? \{#statekey\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:49](https://github.com/aiao-io/rx/blob
 
 锁定状态的存储键，缺省 [LOCK\_STATE\_KEY](/api/rx-admin/variables/LOCK_STATE_KEY.md)。
 
-***
+---
 
 ### storage \{#storage\}
 

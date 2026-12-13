@@ -10,7 +10,7 @@ Defined in: [rx-model/src/entity-list/types.ts:22](https://github.com/aiao-io/rx
 
 ## Properties
 
-| Property | Type | Defined in |
-| ------ | ------ | ------ |
+| Property                                      | Type              | Defined in                                    |
+| --------------------------------------------- | ----------------- | --------------------------------------------- |
 | <a id="property-combinator"></a> `combinator` | `"and"` \| `"or"` | packages/rx-model/src/entity-list/types.ts:22 |
-| <a id="property-rules"></a> `rules` | `unknown`[] | packages/rx-model/src/entity-list/types.ts:22 |
+| <a id="property-rules"></a> `rules`           | `unknown`[]       | packages/rx-model/src/entity-list/types.ts:22 |

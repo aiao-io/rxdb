@@ -10,9 +10,9 @@ Defined in: [rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
+| Parameter | Type                              | Description        |
+| --------- | --------------------------------- | ------------------ |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 

@@ -1,7 +1,7 @@
 # RX_SYSTEM_SCHEMA_WATERMARK
 
 ```ts
-const RX_SYSTEM_SCHEMA_WATERMARK: "__rxdb_system_schema__:9";
+const RX_SYSTEM_SCHEMA_WATERMARK: '__rxdb_system_schema__:9';
 ```
 
 Defined in: [rx/src/system/migration.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L97)

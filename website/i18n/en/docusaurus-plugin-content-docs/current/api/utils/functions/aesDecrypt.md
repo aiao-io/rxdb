@@ -1,11 +1,7 @@
 # aesDecrypt()
 
 ```ts
-function aesDecrypt(
-   cipherText, 
-   keyString, 
-   ivString
-): Promise<string>;
+function aesDecrypt(cipherText, keyString, ivString): Promise<string>;
 ```
 
 Defined in: [utils/src/crypto/aesDecrypt.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/crypto/aesDecrypt.ts#L18)
@@ -14,11 +10,11 @@ Defined in: [utils/src/crypto/aesDecrypt.ts:18](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cipherText` | `string` | Base64 编码的密文字符串 |
-| `keyString` | `string` | Base64 编码的 AES 密钥字符串 |
-| `ivString` | `string` | Base64 编码的初始化向量字符串 |
+| Parameter    | Type     | Description                   |
+| ------------ | -------- | ----------------------------- |
+| `cipherText` | `string` | Base64 编码的密文字符串       |
+| `keyString`  | `string` | Base64 编码的 AES 密钥字符串  |
+| `ivString`   | `string` | Base64 编码的初始化向量字符串 |
 
 ## Returns
 

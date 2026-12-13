@@ -21,8 +21,8 @@ Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:4
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 
 #### Returns
@@ -46,14 +46,14 @@ Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:4
 #### Returns
 
 `Promise`&lt;
-  \| [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)
-  \| `null`&gt;
+\| [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)
+\| `null`&gt;
 
 #### Implementation of
 
 [`KeyringStorageBinding`](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md).[`readSingleton`](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md#readsingleton)
 
-***
+---
 
 ### writeSingleton() \{#writesingleton\}
 
@@ -69,9 +69,9 @@ Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:6
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `row` | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `row`     | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns
 

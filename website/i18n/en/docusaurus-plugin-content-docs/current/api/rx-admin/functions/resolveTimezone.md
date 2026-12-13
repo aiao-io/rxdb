@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/widgets/timezone.ts:74](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `preference` | `string` | 偏好值。 |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `preference` | `string` | 偏好值。    |
 
 ## Returns
 

@@ -2,12 +2,12 @@
 
 ```ts
 function generate_entity_inserts_sql<T>(
-   metadata, 
-   tableSet, 
-   entities, 
-   context?, 
-   encryption?, 
-   options?
+  metadata,
+  tableSet,
+  entities,
+  context?,
+  encryption?,
+  options?
 ): Promise<{
   params: SQLiteCompatibleType[];
   sql: string;
@@ -20,24 +20,24 @@ Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://githu
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) |
-| `entities` | `InstanceType`&lt;`T`&gt;[] |
-| `context?` | [`RxDBContext`](/api/rx/interfaces/RxDBContext.md) |
+| Parameter     | Type                                                                               |
+| ------------- | ---------------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                          |
+| `entities`    | `InstanceType`&lt;`T`&gt;[]                                                        |
+| `context?`    | [`RxDBContext`](/api/rx/interfaces/RxDBContext.md)                                 |
 | `encryption?` | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) |
-| `options?` | [`InsertsSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertsSqlOptions.md) |
+| `options?`    | [`InsertsSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertsSqlOptions.md) |
 
 ## Returns
 
 `Promise`&lt;\{
-  `params`: [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[];
-  `sql`: `string`;
+`params`: [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[];
+`sql`: `string`;
 \}&gt;

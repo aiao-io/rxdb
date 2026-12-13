@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/i18n-port.ts:77](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 未受信任的响应或事件数据。 |
+| Parameter | Type      | Description                |
+| --------- | --------- | -------------------------- |
+| `value`   | `unknown` | 未受信任的响应或事件数据。 |
 
 ## Returns
 

@@ -18,8 +18,8 @@ VTable 自定义多选编辑器
 
 ```ts
 new MultiSelectEditor(
-   options, 
-   selectedIds?, 
+   options,
+   selectedIds?,
    onCommit?
 ): MultiSelectEditor;
 ```
@@ -30,11 +30,11 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:61](https:/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`MultiSelectOption`](/api/rx-model/interfaces/MultiSelectOption.md)[] | 全部可选项 |
-| `selectedIds?` | `string`[] \| `null` | 初始选中的选项 ID；不传（null / undefined）时从单元格 origin 值读取 |
-| `onCommit?` | (`ids`) => `void` | 结束编辑时的提交回调，收到当前选中的 ID 列表 |
+| Parameter      | Type                                                                   | Description                                                         |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `options`      | [`MultiSelectOption`](/api/rx-model/interfaces/MultiSelectOption.md)[] | 全部可选项                                                          |
+| `selectedIds?` | `string`[] \| `null`                                                   | 初始选中的选项 ID；不传（null / undefined）时从单元格 origin 值读取 |
+| `onCommit?`    | (`ids`) => `void`                                                      | 结束编辑时的提交回调，收到当前选中的 ID 列表                        |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:102](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`container`](/api/rx-model/classes/GlobalOverlayEditor.md#container)
 
-***
+---
 
 ### editCol \{#editcol\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:104](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editCol`](/api/rx-model/classes/GlobalOverlayEditor.md#editcol)
 
-***
+---
 
 ### editorType \{#editortype\}
 
@@ -88,7 +88,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editorType`](/api/rx-model/classes/GlobalOverlayEditor.md#editortype)
 
-***
+---
 
 ### editRow \{#editrow\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:105](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`editRow`](/api/rx-model/classes/GlobalOverlayEditor.md#editrow)
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -116,12 +116,12 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:100](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`messages`](/api/rx-model/classes/GlobalOverlayEditor.md#messages)
 
-***
+---
 
 ### table \{#table\}
 
 ```ts
-protected table: 
+protected table:
   | {
   getCellOriginValue(col, row): unknown;
 }
@@ -154,7 +154,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:110](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`focusedIndex`](/api/rx-model/classes/GlobalOverlayEditor.md#focusedindex)
 
-***
+---
 
 ### initialFocusIndex \{#initialfocusindex\}
 
@@ -174,7 +174,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:43](https:/
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`initialFocusIndex`](/api/rx-model/classes/GlobalOverlayEditor.md#initialfocusindex)
 
-***
+---
 
 ### itemCount \{#itemcount\}
 
@@ -208,9 +208,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`adjustPosition`](/api/rx-model/classes/GlobalOverlayEditor.md#adjustposition)
 
-***
+---
 
 ### buildRows() \{#buildrows\}
 
@@ -232,9 +232,9 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:89](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `panel` | `HTMLDivElement` |
+| Parameter | Type             |
+| --------- | ---------------- |
+| `panel`   | `HTMLDivElement` |
 
 #### Returns
 
@@ -244,7 +244,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:89](https:/
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`buildRows`](/api/rx-model/classes/GlobalOverlayEditor.md#buildrows)
 
-***
+---
 
 ### close() \{#close\}
 
@@ -262,7 +262,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:235](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`close`](/api/rx-model/classes/GlobalOverlayEditor.md#close)
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -282,7 +282,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:85](https:/
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`getValue`](/api/rx-model/classes/GlobalOverlayEditor.md#getvalue)
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -296,9 +296,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | `HTMLElement` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `target`  | `HTMLElement` |
 
 #### Returns
 
@@ -308,7 +308,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`isEditorElement`](/api/rx-model/classes/GlobalOverlayEditor.md#iseditorelement)
 
-***
+---
 
 ### onDeleteKey() \{#ondeletekey\}
 
@@ -326,7 +326,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:231](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onDeleteKey`](/api/rx-model/classes/GlobalOverlayEditor.md#ondeletekey)
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -346,7 +346,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:79](https:/
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onEnd`](/api/rx-model/classes/GlobalOverlayEditor.md#onend)
 
-***
+---
 
 ### onFocusChange() \{#onfocuschange\}
 
@@ -358,10 +358,10 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:164](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
-| `prev` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
+| `prev`    | `number` |
 
 #### Returns
 
@@ -371,7 +371,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:164](https:
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onFocusChange`](/api/rx-model/classes/GlobalOverlayEditor.md#onfocuschange)
 
-***
+---
 
 ### onRowClick() \{#onrowclick\}
 
@@ -383,9 +383,9 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:151](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
@@ -395,7 +395,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:151](https:
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onRowClick`](/api/rx-model/classes/GlobalOverlayEditor.md#onrowclick)
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -409,9 +409,9 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:70](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`string`, `any`&gt; |
+| Parameter | Type                                 |
+| --------- | ------------------------------------ |
+| `ctx`     | `EditContext`&lt;`string`, `any`&gt; |
 
 #### Returns
 
@@ -421,7 +421,7 @@ Defined in: [rx-model/src/entity-table/editors/multiselect-editor.ts:70](https:/
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`onStart`](/api/rx-model/classes/GlobalOverlayEditor.md#onstart)
 
-***
+---
 
 ### refocusTable() \{#refocustable\}
 
@@ -439,7 +439,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:240](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`refocusTable`](/api/rx-model/classes/GlobalOverlayEditor.md#refocustable)
 
-***
+---
 
 ### rowAt() \{#rowat\}
 
@@ -451,9 +451,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:220](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
@@ -463,7 +463,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:220](htt
 
 [`GlobalOverlayEditor`](/api/rx-model/classes/GlobalOverlayEditor.md).[`rowAt`](/api/rx-model/classes/GlobalOverlayEditor.md#rowat)
 
-***
+---
 
 ### setFocused() \{#setfocused\}
 
@@ -475,9 +475,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:224](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 

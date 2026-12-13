@@ -21,5 +21,5 @@ Defined in: [utils/src/@browser/IdleTimer.ts:32](https://github.com/aiao-io/rx/b
 #### Default
 
 ```ts
-2000
+2000;
 ```

@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:78](https://github.com/aiao-io/
 
 这一行可新建
 
-***
+---
 
 ### createReason? \{#createreason\}
 

@@ -20,8 +20,8 @@ SQLite 侧的 [TransactionExecutor](/api/rx/interfaces/TransactionExecutor.md) �
 
 ```ts
 new SqliteTransactionExecutor(
-   adapter, 
-   client, 
+   adapter,
+   client,
    id
 ): SqliteTransactionExecutor;
 ```
@@ -30,11 +30,11 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `client` | [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md) |
-| `id` | `string` |
+| `client`  | [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)        |
+| `id`      | `string`                                                                                |
 
 #### Returns
 
@@ -80,7 +80,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)
 
-***
+---
 
 ### state \{#state\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`state`](/api/rx/interfaces/TransactionExecutor.md#state)
 
-***
+---
 
 ### tableSet \{#tableset\}
 
@@ -147,9 +147,9 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -161,7 +161,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 SQLite 侧特有的透传入口，与既有的 `transaction(async tx => tx.execute(sql))` 写法保持兼容。
 跨适配器可移植的入口是 [query](#query)。
 
-***
+---
 
 ### getRepository() \{#getrepository\}
 
@@ -175,15 +175,15 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
+| Parameter    | Type | Description |
+| ------------ | ---- | ----------- |
+| `EntityType` | `T`  | 实体类型    |
 
 #### Returns
 
@@ -214,14 +214,14 @@ await adapter.transaction(async executor => {
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`getRepository`](/api/rx/interfaces/TransactionExecutor.md#getrepository)
 
-***
+---
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 mergeChanges(
-   actions, 
-   localChanges?, 
+   actions,
+   localChanges?,
    disableTriggers?
 ): Promise<void>;
 ```
@@ -232,11 +232,11 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | `undefined` | 压缩后的变更操作集合 |
-| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | `undefined` | 需要一并写入本地 `RxDBChange` 表的记录 |
-| `disableTriggers?` | `boolean` | `false` | 是否禁用变更触发器（pull 等场景） |
+| Parameter          | Type                                                                  | Default value | Description                            |
+| ------------------ | --------------------------------------------------------------------- | ------------- | -------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  | `undefined`   | 压缩后的变更操作集合                   |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | `undefined`   | 需要一并写入本地 `RxDBChange` 表的记录 |
+| `disableTriggers?` | `boolean`                                                             | `false`       | 是否禁用变更触发器（pull 等场景）      |
 
 #### Returns
 
@@ -255,7 +255,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`mergeChanges`](/api/rx/interfaces/TransactionExecutor.md#mergechanges)
 
-***
+---
 
 ### mutations() \{#mutations\}
 
@@ -269,14 +269,14 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                    | Description  |
+| --------- | ----------------------------------------------------------------------- | ------------ |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
 
 #### Returns
@@ -287,7 +287,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`mutations`](/api/rx/interfaces/TransactionExecutor.md#mutations)
 
-***
+---
 
 ### query() \{#query\}
 
@@ -301,10 +301,10 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | SQL 语句 |
-| `params?` | readonly `unknown`[] | 绑定参数 |
+| Parameter | Type                 | Description |
+| --------- | -------------------- | ----------- |
+| `sql`     | `string`             | SQL 语句    |
+| `params?` | readonly `unknown`[] | 绑定参数    |
 
 #### Returns
 
@@ -314,7 +314,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`query`](/api/rx/interfaces/TransactionExecutor.md#query)
 
-***
+---
 
 ### removeMany() \{#removemany\}
 
@@ -328,14 +328,14 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                        | Description  |
+| ---------- | --------------------------- | ------------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] | 待删除的实体 |
 
 #### Returns
@@ -346,7 +346,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`removeMany`](/api/rx/interfaces/TransactionExecutor.md#removemany)
 
-***
+---
 
 ### run() \{#run\}
 
@@ -360,15 +360,15 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fun` | (`executor`) => `Promise`&lt;`T`&gt; | 内层工作，参数是同一个事务的 executor |
+| Parameter | Type                                 | Description                           |
+| --------- | ------------------------------------ | ------------------------------------- |
+| `fun`     | (`executor`) => `Promise`&lt;`T`&gt; | 内层工作，参数是同一个事务的 executor |
 
 #### Returns
 
@@ -383,7 +383,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`run`](/api/rx/interfaces/TransactionExecutor.md#run)
 
-***
+---
 
 ### saveMany() \{#savemany\}
 
@@ -397,14 +397,14 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-4"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                        | Description  |
+| ---------- | --------------------------- | ------------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] | 待保存的实体 |
 
 #### Returns
@@ -420,7 +420,7 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md).[`saveMany`](/api/rx/interfaces/TransactionExecutor.md#savemany)
 
-***
+---
 
 ### settle() \{#settle\}
 
@@ -436,15 +436,15 @@ Defined in: [rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `state` | `"committed"` \| `"rolled-back"` |
+| Parameter | Type                             |
+| --------- | -------------------------------- |
+| `state`   | `"committed"` \| `"rolled-back"` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### tableRef() \{#tableref\}
 
@@ -458,8 +458,8 @@ SQLite 家族的物理表引用：`namespace` 是表名前缀，拼成 `"rxdb$rx
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                                               |
+| ------------ | -------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns

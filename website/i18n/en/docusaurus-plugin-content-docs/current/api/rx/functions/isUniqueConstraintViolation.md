@@ -10,9 +10,9 @@ Defined in: [rx/src/system/migration.ts:224](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cause` | `unknown` | 适配器抛出的原始错误 |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `cause`   | `unknown` | 适配器抛出的原始错误 |
 
 ## Returns
 

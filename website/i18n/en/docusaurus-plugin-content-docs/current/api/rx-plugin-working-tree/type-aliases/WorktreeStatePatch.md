@@ -10,16 +10,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:71](https:
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-__typek"></a> `K` *extends* keyof [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md) |
+| Type Parameter                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-__typek"></a> `K` _extends_ keyof [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `K` | 哪一格 |
-| `state` | [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md)\[`K`\] | 新相位 |
+| Parameter | Type                                                                                          | Description |
+| --------- | --------------------------------------------------------------------------------------------- | ----------- |
+| `key`     | `K`                                                                                           | 哪一格      |
+| `state`   | [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md)\[`K`\] | 新相位      |
 
 ## Returns
 

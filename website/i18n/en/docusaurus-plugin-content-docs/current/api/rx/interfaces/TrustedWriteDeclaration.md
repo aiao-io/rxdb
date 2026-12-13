@@ -31,7 +31,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/
 调用点从 `packages/rx/src/version/` 搬进了 `@aiao/rx-plugin-history` 与
 `@aiao/rx-plugin-sync`，基名键正是为此：搬迁只换了目录，键一格都没动。
 
-***
+---
 
 ### intent \{#intent\}
 
@@ -43,7 +43,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/
 
 调用点自报的意图
 
-***
+---
 
 ### symbol \{#symbol\}
 

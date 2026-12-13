@@ -50,40 +50,40 @@ import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [RxDBAdapterSqliteai](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteai.md) | 基于 `@sqliteai/sqlite-wasm` 的 RxDB 本地存储适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类 |
-| [SqliteaiClient](/api/rx-adapter-sqliteai/classes/SqliteaiClient.md) | SqliteAI 的 oo1 客户端实现。 |
-| [SqliteRepository](/api/rx-adapter-sqliteai/classes/SqliteRepository.md) | 操作实体仓库 |
+| Class                                                                                | Description                                           |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| [RxDBAdapterSqliteai](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteai.md)       | 基于 `@sqliteai/sqlite-wasm` 的 RxDB 本地存储适配器。 |
+| [RxDBAdapterSqliteError](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                              |
+| [SqliteaiClient](/api/rx-adapter-sqliteai/classes/SqliteaiClient.md)                 | SqliteAI 的 oo1 客户端实现。                          |
+| [SqliteRepository](/api/rx-adapter-sqliteai/classes/SqliteRepository.md)             | 操作实体仓库                                          |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [GenerateSqlResult](/api/rx-adapter-sqliteai/interfaces/GenerateSqlResult.md) | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
-| [SqliteaiOptions](/api/rx-adapter-sqliteai/interfaces/SqliteaiOptions.md) | SqliteAI 适配器完整选项（含可选的自定义 Repository 注册表）。 |
+| Interface                                                                     | Description                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [GenerateSqlResult](/api/rx-adapter-sqliteai/interfaces/GenerateSqlResult.md) | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。               |
+| [SqliteaiOptions](/api/rx-adapter-sqliteai/interfaces/SqliteaiOptions.md)     | SqliteAI 适配器完整选项（含可选的自定义 Repository 注册表）。 |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [SqliteaiLoadOptions](/api/rx-adapter-sqliteai/type-aliases/SqliteaiLoadOptions.md) | `sqliteaiLoad` 接受的运行期选项子集（剥离 worker / repository 配置）。 |
+| Type Alias                                                                                              | Description                                                                      |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [SqliteaiLoadOptions](/api/rx-adapter-sqliteai/type-aliases/SqliteaiLoadOptions.md)                     | `sqliteaiLoad` 接受的运行期选项子集（剥离 worker / repository 配置）。           |
 | [SqliteaiRepositoryConstructor](/api/rx-adapter-sqliteai/type-aliases/SqliteaiRepositoryConstructor.md) | 自定义 Repository 类的构造器签名（用户可覆盖默认 Repository / TreeRepository）。 |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [BATCH\_TIMEOUT](/api/rx-adapter-sqliteai/variables/BATCH_TIMEOUT.md) | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
-| [buildRuleGroup](/api/rx-adapter-sqliteai/variables/buildRuleGroup.md) | 生成 ruleGroup sql 查询条件 |
-| [ROWID](/api/rx-adapter-sqliteai/variables/ROWID.md) | sqlite 行 id 列名 |
-| [sqliteGetTableName](/api/rx-adapter-sqliteai/variables/sqliteGetTableName.md) | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
-| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqliteai/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。 |
+| Variable                                                                                           | Description                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [BATCH\_TIMEOUT](/api/rx-adapter-sqliteai/variables/BATCH_TIMEOUT.md)                              | 变更事件批处理超时档位（毫秒）。 越短延迟越低但 CPU 唤醒越频繁；越长越省电但 UI 响应延后。 - `IMMEDIATE` (0): 同步派发，仅在测试场景使用 - `FAST` (4): 约一帧内合并 - `BALANCED` (16): 默认值，约一帧（60fps） - `POWER_SAVE` (50): 移动端 / 后台场景 |
+| [buildRuleGroup](/api/rx-adapter-sqliteai/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件                                                                                                                                                                                                                           |
+| [ROWID](/api/rx-adapter-sqliteai/variables/ROWID.md)                                               | sqlite 行 id 列名                                                                                                                                                                                                                                     |
+| [sqliteGetTableName](/api/rx-adapter-sqliteai/variables/sqliteGetTableName.md)                     | 拼主表集的物理名：`<命名空间>$<逻辑名>`。                                                                                                                                                                                                             |
+| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqliteai/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。                                                                                                                                                                                                                          |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [createSqliteClient](/api/rx-adapter-sqliteai/functions/createSqliteClient.md) | 创建 SqliteAI 客户端实例并完成初始化。 |
-| [sqliteaiLoad](/api/rx-adapter-sqliteai/functions/sqliteaiLoad.md) | 加载 SqliteAI WASM 模块（带模块级缓存）。 |
+| Function                                                                       | Description                               |
+| ------------------------------------------------------------------------------ | ----------------------------------------- |
+| [createSqliteClient](/api/rx-adapter-sqliteai/functions/createSqliteClient.md) | 创建 SqliteAI 客户端实例并完成初始化。    |
+| [sqliteaiLoad](/api/rx-adapter-sqliteai/functions/sqliteaiLoad.md)             | 加载 SqliteAI WASM 模块（带模块级缓存）。 |

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryTask⟨T, RT⟩"
+sidebar_label: 'QueryTask⟨T, RT⟩'
 ---
 
 # QueryTask`<T, RT>`
@@ -9,6 +9,7 @@ Defined in: [rx/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rx/b
 查询任务实现
 
 封装查询任务的创建和生命周期管理
+
 - 管理任务的刷新和销毁信号
 - 处理观察者的订阅和取消订阅
 - 维护实体类型依赖关系
@@ -16,10 +17,10 @@ Defined in: [rx/src/repository/QueryTask.ts:116](https://github.com/aiao-io/rx/b
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-rt"></a> `RT` | `unknown` |
+| Type Parameter                                                                                 | Default type |
+| ---------------------------------------------------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -            |
+| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
 
 ## Constructors
 
@@ -33,9 +34,9 @@ Defined in: [rx/src/repository/QueryTask.ts:260](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opt` | [`QueryTaskOptions`](/api/rx/interfaces/QueryTaskOptions.md)&lt;`T`, `RT`&gt; |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `opt`     | [`QueryTaskOptions`](/api/rx/interfaces/QueryTaskOptions.md)&lt;`T`, `RT`&gt; |
 
 #### Returns
 
@@ -53,7 +54,7 @@ Defined in: [rx/src/repository/QueryTask.ts:186](https://github.com/aiao-io/rx/b
 
 是否把查询结果按实体或实体数组自动缓存
 
-***
+---
 
 ### cacheKey \{#cachekey\}
 
@@ -63,7 +64,7 @@ readonly cacheKey: string;
 
 Defined in: [rx/src/repository/QueryTask.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L180)
 
-***
+---
 
 ### destroy$ \{#destroy\}
 
@@ -76,7 +77,7 @@ Defined in: [rx/src/repository/QueryTask.ts:198](https://github.com/aiao-io/rx/b
 查询销毁流
 当查询任务被销毁时触发
 
-***
+---
 
 ### entityType \{#entitytype\}
 
@@ -86,7 +87,7 @@ readonly entityType: T;
 
 Defined in: [rx/src/repository/QueryTask.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L181)
 
-***
+---
 
 ### getFingerprint \{#getfingerprint\}
 
@@ -101,14 +102,14 @@ Defined in: [rx/src/repository/QueryTask.ts:252](https://github.com/aiao-io/rx/b
 #### Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `result` | `RT` |
+| --------- | ---- |
+| `result`  | `RT` |
 
 #### Returns
 
 [`Fingerprint`](/api/rx/type-aliases/Fingerprint.md)[]
 
-***
+---
 
 ### observerCount \{#observercount\}
 
@@ -121,7 +122,7 @@ Defined in: [rx/src/repository/QueryTask.ts:237](https://github.com/aiao-io/rx/b
 观察者数量
 记录当前有多少个订阅者正在监听此查询结果
 
-***
+---
 
 ### observers \{#observers\}
 
@@ -134,12 +135,12 @@ Defined in: [rx/src/repository/QueryTask.ts:167](https://github.com/aiao-io/rx/b
 观察者集合
 存储所有订阅此查询结果的观察者
 
-***
+---
 
 ### options \{#options\}
 
 ```ts
-readonly options: 
+readonly options:
   | EntityStaticType<T, "idType">
   | FindOneOptions<T, RuleGroup<InstanceType<T>>, string>
   | FindOneOrFailOptions<T, RuleGroup<InstanceType<T>>, string>
@@ -153,7 +154,7 @@ Defined in: [rx/src/repository/QueryTask.ts:231](https://github.com/aiao-io/rx/b
 
 查询选项
 
-***
+---
 
 ### refresh$ \{#refresh\}
 
@@ -166,7 +167,7 @@ Defined in: [rx/src/repository/QueryTask.ts:192](https://github.com/aiao-io/rx/b
 刷新触发流
 每次刷新时发送刷新次数，用于触发查询重新执行
 
-***
+---
 
 ### refreshCount \{#refreshcount\}
 
@@ -179,7 +180,7 @@ Defined in: [rx/src/repository/QueryTask.ts:242](https://github.com/aiao-io/rx/b
 刷新次数
 记录查询被刷新执行的总次数
 
-***
+---
 
 ### relationEntityTypes \{#relationentitytypes\}
 
@@ -192,7 +193,7 @@ Defined in: [rx/src/repository/QueryTask.ts:204](https://github.com/aiao-io/rx/b
 关联实体类型集合
 存储查询中涉及到的所有关联实体类型
 
-***
+---
 
 ### result? \{#result\}
 
@@ -205,7 +206,7 @@ Defined in: [rx/src/repository/QueryTask.ts:247](https://github.com/aiao-io/rx/b
 查询结果
 缓存的最新查询结果数据
 
-***
+---
 
 ### result$ \{#result-1\}
 
@@ -218,7 +219,7 @@ Defined in: [rx/src/repository/QueryTask.ts:258](https://github.com/aiao-io/rx/b
 查询结果流
 通过 Observable 发送查询结果的响应式流
 
-***
+---
 
 ### resultEntityIds \{#resultentityids\}
 
@@ -230,7 +231,7 @@ Defined in: [rx/src/repository/QueryTask.ts:209](https://github.com/aiao-io/rx/b
 
 查询的实体 ID 集合
 
-***
+---
 
 ### resultEntitySet \{#resultentityset\}
 
@@ -243,7 +244,7 @@ Defined in: [rx/src/repository/QueryTask.ts:215](https://github.com/aiao-io/rx/b
 查询的实体集合
 存储查询结果中包含的所有实体实例
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -253,7 +254,7 @@ readonly rxdb: RxDB;
 
 Defined in: [rx/src/repository/QueryTask.ts:182](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L182)
 
-***
+---
 
 ### serialize \{#serialize\}
 
@@ -267,9 +268,9 @@ Defined in: [rx/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `data`    | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -282,12 +283,12 @@ Defined in: [rx/src/repository/QueryTask.ts:179](https://github.com/aiao-io/rx/b
 是**两套还原语义**——本函数走的是 `createEntityRef`，认实体缓存，同一 id 还是同一个对象；
 手搓一份 `Object.assign` 出来的实例绕过缓存，于是同一行在不同查询里成了两个对象。
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-readonly type: 
+readonly type:
   | "find"
   | "get"
   | "findOne"
@@ -331,7 +332,7 @@ Defined in: [rx/src/repository/QueryTask.ts:288](https://github.com/aiao-io/rx/b
 这些订阅者既收不到新数据也永远不会结束，`toArray()` / `lastValueFrom()` 之类
 等终止信号的算子会永久挂起。
 
-***
+---
 
 ### error() \{#error\}
 
@@ -345,9 +346,9 @@ Defined in: [rx/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `err`     | `unknown` |
 
 #### Returns
 
@@ -358,7 +359,7 @@ Defined in: [rx/src/repository/QueryTask.ts:387](https://github.com/aiao-io/rx/b
 先经 `onError` 让宿主停止复用本任务，再按快照分发：错误回调里同步重订阅的观察者
 属于下一代，不收这一轮的错误。
 
-***
+---
 
 ### next() \{#next\}
 
@@ -372,16 +373,16 @@ Defined in: [rx/src/repository/QueryTask.ts:375](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `result` | `RT` | `undefined` | 查询结果 |
-| `autoCache?` | `boolean` | `true` | 是否自动缓存结果实体 |
+| Parameter    | Type      | Default value | Description          |
+| ------------ | --------- | ------------- | -------------------- |
+| `result`     | `RT`      | `undefined`   | 查询结果             |
+| `autoCache?` | `boolean` | `true`        | 是否自动缓存结果实体 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### refresh() \{#refresh-1\}
 
@@ -397,7 +398,7 @@ Defined in: [rx/src/repository/QueryTask.ts:395](https://github.com/aiao-io/rx/b
 
 `void`
 
-***
+---
 
 ### run() \{#run\}
 

@@ -16,10 +16,10 @@ Defined in: [rx-plugin-board/src/label-service.ts:32](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -37,17 +37,17 @@ Defined in: [rx-plugin-board/src/label-service.ts:37](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | \{ `color`: `string`; `name`: `string`; \} |
-| `input.color` | `string` |
-| `input.name` | `string` |
+| Parameter     | Type                                       |
+| ------------- | ------------------------------------------ |
+| `input`       | \{ `color`: `string`; `name`: `string`; \} |
+| `input.color` | `string`                                   |
+| `input.name`  | `string`                                   |
 
 #### Returns
 
 `Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)&gt;
 
-***
+---
 
 ### executeLabelDelete() \{#executelabeldelete\}
 
@@ -61,15 +61,15 @@ Defined in: [rx-plugin-board/src/label-service.ts:79](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `plan` | [`LabelDeletePlan`](/api/rx-plugin-board/interfaces/LabelDeletePlan.md) |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `plan`    | [`LabelDeletePlan`](/api/rx-plugin-board/interfaces/LabelDeletePlan.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### listLabels() \{#listlabels\}
 
@@ -85,7 +85,7 @@ Defined in: [rx-plugin-board/src/label-service.ts:100](https://github.com/aiao-i
 
 `Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)[]&gt;
 
-***
+---
 
 ### planLabelDelete() \{#planlabeldelete\}
 
@@ -99,15 +99,15 @@ Defined in: [rx-plugin-board/src/label-service.ts:69](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `labelId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`LabelDeletePlan`](/api/rx-plugin-board/interfaces/LabelDeletePlan.md)&gt;
 
-***
+---
 
 ### recolorLabel() \{#recolorlabel\}
 
@@ -119,16 +119,16 @@ Defined in: [rx-plugin-board/src/label-service.ts:61](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `labelId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `color` | `string` |
+| `color`   | `string`                                                  |
 
 #### Returns
 
 `Promise`&lt;[`BoardLabel`](/api/rx-plugin-board/classes/BoardLabel.md)&gt;
 
-***
+---
 
 ### renameLabel() \{#renamelabel\}
 
@@ -140,10 +140,10 @@ Defined in: [rx-plugin-board/src/label-service.ts:53](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
 | `labelId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `name` | `string` |
+| `name`    | `string`                                                  |
 
 #### Returns
 

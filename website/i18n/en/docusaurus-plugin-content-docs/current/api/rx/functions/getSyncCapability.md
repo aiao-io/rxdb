@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型 |
+| Parameter  | Type                                                               | Description |
+| ---------- | ------------------------------------------------------------------ | ----------- |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型    |
 
 ## Returns
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aia
 ## Example
 
 ```ts
-getSyncCapability('remote');     // `{ pull: true,  push: false, offlineWrite: false }`
+getSyncCapability('remote'); // `{ pull: true,  push: false, offlineWrite: false }`
 getSyncCapability('querycache'); // `{ pull: true,  push: false, offlineWrite: true }`
-getSyncCapability('local');      // `{ pull: false, push: false, offlineWrite: false }`
+getSyncCapability('local'); // `{ pull: false, push: false, offlineWrite: false }`
 ```

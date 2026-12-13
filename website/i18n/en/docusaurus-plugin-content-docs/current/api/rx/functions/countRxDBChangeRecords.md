@@ -10,16 +10,16 @@ Defined in: [rx/src/sync-contract/change-records.ts:44](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-w"></a> `W` *extends* [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
+| Type Parameter                                                                                           |
+| -------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `count` | [`RxDBChangeCounter`](/api/rx/type-aliases/RxDBChangeCounter.md)&lt;`W`&gt; | 按条件数变更行 |
-| `where` | `W` | 要数的那批变更 |
+| Parameter | Type                                                                        | Description    |
+| --------- | --------------------------------------------------------------------------- | -------------- |
+| `count`   | [`RxDBChangeCounter`](/api/rx/type-aliases/RxDBChangeCounter.md)&lt;`W`&gt; | 按条件数变更行 |
+| `where`   | `W`                                                                         | 要数的那批变更 |
 
 ## Returns
 

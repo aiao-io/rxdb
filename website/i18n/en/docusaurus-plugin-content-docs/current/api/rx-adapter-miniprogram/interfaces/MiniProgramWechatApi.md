@@ -34,20 +34,20 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:29](https://gi
 
 [`MiniProgramFileSystemManager`](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)
 
-***
+---
 
 ### getRandomValues()? \{#getrandomvalues\}
 
 ```ts
-getRandomValues?(options): unknown;
+getRandomValues ? options : unknown;
 ```
 
 Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L30)
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                             |
+| --------- | -------------------------------- |
 | `options` | `MiniProgramRandomValuesOptions` |
 
 #### Returns

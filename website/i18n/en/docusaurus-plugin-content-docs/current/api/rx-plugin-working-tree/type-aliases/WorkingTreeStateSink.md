@@ -1,5 +1,5 @@
 ---
-sidebar_label: "WorkingTreeStateSink⟨S⟩"
+sidebar_label: 'WorkingTreeStateSink⟨S⟩'
 ---
 
 # WorkingTreeStateSink`<S>`
@@ -14,15 +14,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:202](https:/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-s"></a> `S` |
 
 ## Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `state` | `S` |
+| --------- | ---- |
+| `state`   | `S`  |
 
 ## Returns
 

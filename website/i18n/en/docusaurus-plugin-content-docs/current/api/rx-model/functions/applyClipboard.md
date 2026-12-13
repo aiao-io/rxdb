@@ -1,11 +1,7 @@
 # applyClipboard()
 
 ```ts
-function applyClipboard(
-   table, 
-   clipboard, 
-   columns?
-): PendingWrite[];
+function applyClipboard(table, clipboard, columns?): PendingWrite[];
 ```
 
 Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:242](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L242)
@@ -17,11 +13,11 @@ cellType 必须一致；行/列数不足时循环复用。
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
-| `clipboard` | [`ClipboardContent`](/api/rx-model/type-aliases/ClipboardContent.md) | 内部剪贴板内容 |
-| `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型、枚举选项与列级只读标记 |
+| Parameter   | Type                                                                 | Description                                                    |
+| ----------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `table`     | `ListTableAll`                                                       | 目标表格实例                                                   |
+| `clipboard` | [`ClipboardContent`](/api/rx-model/type-aliases/ClipboardContent.md) | 内部剪贴板内容                                                 |
+| `columns?`  | readonly `Record`&lt;`string`, `unknown`&gt;[]                       | 列定义列表（可选），用于读取列属性类型、枚举选项与列级只读标记 |
 
 ## Returns
 

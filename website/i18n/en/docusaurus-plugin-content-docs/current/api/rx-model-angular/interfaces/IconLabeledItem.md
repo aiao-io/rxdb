@@ -20,7 +20,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15
 
 图标描边颜色（可选，配合 icon 使用）
 
-***
+---
 
 ### ~~icon?~~ \{#icon\}
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13
 
 Lucide 图标数据（可选，配合 color 使用）
 
-***
+---
 
 ### ~~text~~ \{#text\}
 
@@ -44,7 +44,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9
 
 显示文本
 
-***
+---
 
 ### ~~value~~ \{#value\}
 

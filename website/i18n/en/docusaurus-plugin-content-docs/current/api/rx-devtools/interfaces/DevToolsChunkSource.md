@@ -50,7 +50,7 @@ Defined in: [rx-devtools/src/provider/types.ts:158](https://github.com/aiao-io/r
 区分终态，是因为它有「临时产物要不要转正」这个决定；读侧没有任何东西需要转正，
 因此只有一个出口，也就不存在漏掉某一条终态路径的可能。
 
-***
+---
 
 ### read() \{#read\}
 
@@ -64,14 +64,14 @@ Defined in: [rx-devtools/src/provider/types.ts:146](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `offset` | `number` | 起始偏移，等于此前已读出的字节数。 |
-| `length` | `number` | 需要的字节数，恒 ≤ 256 KiB 且 \> 0。 |
+| Parameter | Type     | Description                          |
+| --------- | -------- | ------------------------------------ |
+| `offset`  | `number` | 起始偏移，等于此前已读出的字节数。   |
+| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB 且 \> 0。 |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
 恰好 `length` 个字节。长度不符视为实现错误，本次传输以 `operation_failed`
-  终结——短读被当成正常结果的话，对端收到的是一个静默截断的文件。
+终结——短读被当成正常结果的话，对端收到的是一个静默截断的文件。

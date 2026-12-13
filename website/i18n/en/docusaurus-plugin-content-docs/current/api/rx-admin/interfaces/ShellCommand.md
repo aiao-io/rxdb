@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shell/types.ts:69](https://github.com/aiao-io/rx/blob/
 
 唯一标识。
 
-***
+---
 
 ### keywords? \{#keywords\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shell/types.ts:73](https://github.com/aiao-io/rx/blob/
 
 额外检索词。
 
-***
+---
 
 ### label \{#label\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/shell/types.ts:71](https://github.com/aiao-io/rx/blob/
 
 显示文本。
 
-***
+---
 
 ### run \{#run\}
 

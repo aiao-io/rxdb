@@ -5,6 +5,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:56](https://github.com/aiao-i
 PostgreSQL 方言实现
 
 关键差异：
+
 - 参数占位符：$1, $2, $3（而不是 SQLite 的 ?）
 - RETURNING 子句：支持返回插入/更新的行
 - 标识符转义：双引号
@@ -41,9 +42,9 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `identifier` | `string` | 标识符 |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `identifier` | `string` | 标识符      |
 
 #### Returns
 
@@ -55,14 +56,14 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`escapeIdentifier`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#escapeidentifier)
 
-***
+---
 
 ### generateBatchInsert() \{#generatebatchinsert\}
 
 ```ts
 generateBatchInsert(
-   tableName, 
-   columns, 
+   tableName,
+   columns,
    rowCount
 ): string;
 ```
@@ -73,11 +74,11 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableName` | `string` | 表名 |
-| `columns` | `string`[] | 列名数组 |
-| `rowCount` | `number` | 行数 |
+| Parameter   | Type       | Description |
+| ----------- | ---------- | ----------- |
+| `tableName` | `string`   | 表名        |
+| `columns`   | `string`[] | 列名数组    |
+| `rowCount`  | `number`   | 行数        |
 
 #### Returns
 
@@ -85,16 +86,16 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-i
 
 SQL 语句
 
-***
+---
 
 ### generateBatchUpdate() \{#generatebatchupdate\}
 
 ```ts
 generateBatchUpdate(
-   tableName, 
-   pkColumn, 
-   updateColumns, 
-   rowCount?, 
+   tableName,
+   pkColumn,
+   updateColumns,
+   rowCount?,
    columnTypes?
 ): string;
 ```
@@ -117,13 +118,13 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `tableName` | `string` | `undefined` | 表名 |
-| `pkColumn` | `string` | `undefined` | 主键列名 |
-| `updateColumns` | `string`[] | `undefined` | 更新列名数组 |
-| `rowCount?` | `number` | `1` | 批量行数，默认 1 |
-| `columnTypes?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}` | 列名 → PostgreSQL 类型，用于生成 `::type` 转换；未给出的列按 text 处理 |
+| Parameter       | Type                                                 | Default value | Description                                                            |
+| --------------- | ---------------------------------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `tableName`     | `string`                                             | `undefined`   | 表名                                                                   |
+| `pkColumn`      | `string`                                             | `undefined`   | 主键列名                                                               |
+| `updateColumns` | `string`[]                                           | `undefined`   | 更新列名数组                                                           |
+| `rowCount?`     | `number`                                             | `1`           | 批量行数，默认 1                                                       |
+| `columnTypes?`  | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}`          | 列名 → PostgreSQL 类型，用于生成 `::type` 转换；未给出的列按 text 处理 |
 
 #### Returns
 
@@ -135,7 +136,7 @@ SQL 模板
 
 `rowCount` 小于 1 或 `updateColumns` 为空
 
-***
+---
 
 ### getConcatOperator() \{#getconcatoperator\}
 
@@ -157,7 +158,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getConcatOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getconcatoperator)
 
-***
+---
 
 ### getJsonExtractOperator() \{#getjsonextractoperator\}
 
@@ -179,7 +180,7 @@ JSON 提取操作符
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getJsonExtractOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getjsonextractoperator)
 
-***
+---
 
 ### getParameterPlaceholder() \{#getparameterplaceholder\}
 
@@ -193,9 +194,9 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `index` | `number` | 参数索引（从 1 开始） |
+| Parameter | Type     | Description           |
+| --------- | -------- | --------------------- |
+| `index`   | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
@@ -207,7 +208,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getParameterPlaceholder`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getparameterplaceholder)
 
-***
+---
 
 ### getReturningClause() \{#getreturningclause\}
 

@@ -19,10 +19,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:466](https://githu
 #### Default
 
 ```ts
-1000
+1000;
 ```
 
-***
+---
 
 ### includeRelated? \{#includerelated\}
 
@@ -35,16 +35,18 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:482](https://githu
 是否包含关联实体（级联同步）
 
 为 true 时：
+
 - 连同目标所在的连通分量一起推：它引用的父实体、引用它的子实体，以及沿外键能连到的其余实体
 - 跨仓顺序只由外键决定：删除子先父后，新建与修改父先子后
 - 示例：推送 Post 时会先推它引用的 User，推送 User 时会一并推引用它的 Post
 
 为 false 时：
+
 - 仅同步指定的仓库
 - 可能导致远程数据不完整
 
 #### Default
 
 ```ts
-true
+true;
 ```

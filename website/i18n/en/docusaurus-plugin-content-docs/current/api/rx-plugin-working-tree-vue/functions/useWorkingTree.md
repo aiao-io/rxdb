@@ -17,7 +17,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:165](https://git
 ## Throws
 
 没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
-  原样抛出创建异常（与 `useRxDB` 同语义）
+原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 

@@ -1,17 +1,17 @@
 # ConditionAst
 
 ```ts
-type ConditionAst = 
-  | ConditionAtomBase & object
-  | ConditionAtomBase & object
+type ConditionAst =
+  | (ConditionAtomBase & object)
+  | (ConditionAtomBase & object)
   | {
-  kind: "and" | "or";
-  operands: ConditionAst[];
-}
+      kind: 'and' | 'or';
+      operands: ConditionAst[];
+    }
   | {
-  kind: "not";
-  operand: ConditionAst;
-};
+      kind: 'not';
+      operand: ConditionAst;
+    };
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L109)

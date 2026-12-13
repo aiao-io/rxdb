@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:792](h
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md) | adapter 上下文 |
+| Parameter | Type                                                                                 | Description    |
+| --------- | ------------------------------------------------------------------------------------ | -------------- |
+| `input`   | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md) | adapter 上下文 |
 
 ## Returns
 

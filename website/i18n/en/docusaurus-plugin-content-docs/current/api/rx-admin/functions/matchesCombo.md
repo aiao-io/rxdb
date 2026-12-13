@@ -1,11 +1,7 @@
 # matchesCombo()
 
 ```ts
-function matchesCombo(
-   event, 
-   combo, 
-   platform
-): boolean;
+function matchesCombo(event, combo, platform): boolean;
 ```
 
 Defined in: [rx-admin/src/shortcuts/combo.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L100)
@@ -14,11 +10,11 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:100](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) | 键盘事件。 |
-| `combo` | [`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md) | 解析后的组合键。 |
-| `platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | 运行平台。 |
+| Parameter  | Type                                                                 | Description      |
+| ---------- | -------------------------------------------------------------------- | ---------------- |
+| `event`    | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md)           | 键盘事件。       |
+| `combo`    | [`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md)             | 解析后的组合键。 |
+| `platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | 运行平台。       |
 
 ## Returns
 

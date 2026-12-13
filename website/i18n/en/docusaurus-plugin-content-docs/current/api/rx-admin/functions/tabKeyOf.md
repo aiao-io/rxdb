@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:42](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `url` | `string` | 地址。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `url`     | `string` | 地址。      |
 
 ## Returns
 

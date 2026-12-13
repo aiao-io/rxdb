@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/entity-field.utils.ts:72](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `field` | `string` |
+| `field`    | `string`                                                   |
 
 ## Returns
 

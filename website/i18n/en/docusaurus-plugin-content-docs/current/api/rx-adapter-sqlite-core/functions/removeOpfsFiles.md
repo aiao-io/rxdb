@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:59](https://git
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `names` | readonly `string`[] | 文件名（库文件与它的日志旁文件） |
+| Parameter | Type                | Description                      |
+| --------- | ------------------- | -------------------------------- |
+| `names`   | readonly `string`[] | 文件名（库文件与它的日志旁文件） |
 
 ## Returns
 

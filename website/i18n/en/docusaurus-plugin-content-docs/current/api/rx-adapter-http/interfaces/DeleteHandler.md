@@ -20,9 +20,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:205](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`DeleteContext`](/api/rx-adapter-http/interfaces/DeleteContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`DeleteContext`](/api/rx-adapter-http/interfaces/DeleteContext.md) |
 
 #### Returns
 

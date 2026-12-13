@@ -23,7 +23,7 @@ entityName: string;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L60)
 
-***
+---
 
 ### limit \{#limit\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:65](https://github.com/aiao-i
 
 来自 `pageSize`，适配器保证为 finite 正整数
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:63](https://github.com/aiao-i
 
 本页起始偏移；token 形态可忽略
 
-***
+---
 
 ### pageToken? \{#pagetoken\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:75](https://github.com/aiao-i
 那种游标会在 Repository 里被编译成 `where` 规则组、可以拆字段比较，适配器根本看不到；
 这个只能原样送回远端。同名会让人以为后者也能拆开看。
 
-***
+---
 
 ### where \{#where\}
 

@@ -10,7 +10,7 @@ Defined in: packages/rx-model/dist/entity-list/types.d.ts:21
 
 ## Properties
 
-| Property | Type | Defined in |
-| ------ | ------ | ------ |
+| Property                                      | Type              | Defined in                                       |
+| --------------------------------------------- | ----------------- | ------------------------------------------------ |
 | <a id="property-combinator"></a> `combinator` | `"and"` \| `"or"` | packages/rx-model/dist/entity-list/types.d.ts:22 |
-| <a id="property-rules"></a> `rules` | `unknown`[] | packages/rx-model/dist/entity-list/types.d.ts:23 |
+| <a id="property-rules"></a> `rules`           | `unknown`[]       | packages/rx-model/dist/entity-list/types.d.ts:23 |

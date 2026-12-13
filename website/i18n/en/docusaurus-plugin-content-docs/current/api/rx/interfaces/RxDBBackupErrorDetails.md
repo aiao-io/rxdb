@@ -16,7 +16,7 @@ Defined in: [rx/src/backup/backup-error.ts:53](https://github.com/aiao-io/rx/blo
 
 归档或现场的实际值。
 
-***
+---
 
 ### expected? \{#expected\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/backup/backup-error.ts:51](https://github.com/aiao-io/rx/blo
 
 目标期望的值。
 
-***
+---
 
 ### field? \{#field\}
 

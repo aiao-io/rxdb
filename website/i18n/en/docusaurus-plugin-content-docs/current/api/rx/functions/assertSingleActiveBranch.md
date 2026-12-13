@@ -10,8 +10,8 @@ Defined in: [rx/src/system/active-branch-guard.ts:372](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
 
 ## Returns

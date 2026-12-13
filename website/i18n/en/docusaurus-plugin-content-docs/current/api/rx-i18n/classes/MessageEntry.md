@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/entities.ts:52](https://github.com/aiao-io/rx/blob/3fcb
 
 locale、namespace、key 的确定性 JSON 编码。
 
-***
+---
 
 ### key \{#key\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/entities.ts:58](https://github.com/aiao-io/rx/blob/3fcb
 
 文案键。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/entities.ts:54](https://github.com/aiao-io/rx/blob/3fcb
 
 规范化语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-i18n/src/entities.ts:56](https://github.com/aiao-io/rx/blob/3fcb
 
 命名空间。
 
-***
+---
 
 ### source \{#source\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-i18n/src/entities.ts:62](https://github.com/aiao-io/rx/blob/3fcb
 
 本地覆盖的来源标记。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-i18n/src/entities.ts:64](https://github.com/aiao-io/rx/blob/3fcb
 
 最近更新时间。
 
-***
+---
 
 ### value \{#value\}
 

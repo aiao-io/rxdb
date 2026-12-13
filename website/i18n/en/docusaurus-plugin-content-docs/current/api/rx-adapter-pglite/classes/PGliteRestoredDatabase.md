@@ -26,8 +26,8 @@ await rxdb.connect('pglite');
 
 ```ts
 new PGliteRestoredDatabase(
-   pglite, 
-   rxdb, 
+   pglite,
+   rxdb,
    extensions
 ): PGliteRestoredDatabase;
 ```
@@ -38,11 +38,11 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `pglite` | `PGlite` |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `extensions` | readonly `string`[] |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `pglite`     | `PGlite`                          |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `extensions` | readonly `string`[]               |
 
 #### Returns
 
@@ -82,10 +82,10 @@ adapter 连接前的准入检查：领取方必须是恢复时校验过的那个
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 领取方 |
-| `extensions` | readonly `string`[] | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
+| Parameter    | Type                              | Description                                              |
+| ------------ | --------------------------------- | -------------------------------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) | 领取方                                                   |
+| `extensions` | readonly `string`[]               | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns
 
@@ -100,7 +100,7 @@ adapter 连接前的准入检查：领取方必须是恢复时校验过的那个
 
 RxDBBackupError `invalid_state` 不是校验过的实例、扩展不一致或已领取
 
-***
+---
 
 ### close() \{#close\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https:
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### take() \{#take\}
 
@@ -132,9 +132,9 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dbName` | `string` | 领取方的库名（`rxdb.config.dbName`） |
+| Parameter    | Type                | Description                                         |
+| ------------ | ------------------- | --------------------------------------------------- |
+| `dbName`     | `string`            | 领取方的库名（`rxdb.config.dbName`）                |
 | `extensions` | readonly `string`[] | 领取方加载的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns

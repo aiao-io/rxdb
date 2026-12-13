@@ -20,7 +20,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:62](https://github.co
 
 `void`
 
-***
+---
 
 ### error \{#error\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:56](https://github.co
 
 最近一次执行错误（只读）
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:58](https://github.co
 
 是否还有下一页（只读）
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:60](https://github.co
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### query \{#query\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:50](https://github.co
 
 可写 signal；写入即触发底层 `handle.setQuery`（插件防抖）
 
-***
+---
 
 ### results \{#results\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:52](https://github.co
 
 当前结果（只读）
 
-***
+---
 
 ### retry \{#retry\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-search-angular/src/inject-search.ts:64](https://github.co
 
 `void`
 
-***
+---
 
 ### state \{#state\}
 

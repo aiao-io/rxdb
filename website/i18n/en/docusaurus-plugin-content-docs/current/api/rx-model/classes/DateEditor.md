@@ -5,6 +5,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:15](https://github
 日期时间选择编辑器
 
 直接覆盖单元格显示原生 datetime-local 输入框。
+
 - Enter / Tab：确认
 - Escape：取消（恢复原始值）
 - 点击外部：确认并关闭
@@ -58,7 +59,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:132](https://githu
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -72,9 +73,9 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `HTMLElement` \| `EventTarget` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -84,7 +85,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://githu
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -104,7 +105,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:137](https://githu
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -118,9 +119,9 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:27](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

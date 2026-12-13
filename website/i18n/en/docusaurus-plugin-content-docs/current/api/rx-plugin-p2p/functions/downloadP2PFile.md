@@ -10,8 +10,8 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `options` | [`P2PDownloadOptions`](/api/rx-plugin-p2p/interfaces/P2PDownloadOptions.md) |
 
 ## Returns

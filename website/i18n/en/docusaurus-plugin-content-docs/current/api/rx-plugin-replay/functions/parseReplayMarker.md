@@ -10,9 +10,9 @@ Defined in: [rx-plugin-replay/src/markers.ts:65](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `eventWithTime` |
+| Parameter | Type            |
+| --------- | --------------- |
+| `event`   | `eventWithTime` |
 
 ## Returns
 

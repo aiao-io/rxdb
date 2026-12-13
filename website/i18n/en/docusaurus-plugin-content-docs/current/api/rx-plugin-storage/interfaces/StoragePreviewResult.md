@@ -20,7 +20,7 @@ Defined in: [rx-plugin-storage/src/object-url.ts:15](https://github.com/aiao-io/
 
 `void`
 
-***
+---
 
 ### type \{#type\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-storage/src/object-url.ts:13](https://github.com/aiao-io/
 
 调用方渲染预览时应使用的 MIME 类型。
 
-***
+---
 
 ### url \{#url\}
 

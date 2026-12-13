@@ -10,9 +10,9 @@ Defined in: [utils/src/types/isNumber.ts:2](https://github.com/aiao-io/rx/blob/3
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 ## Returns
 

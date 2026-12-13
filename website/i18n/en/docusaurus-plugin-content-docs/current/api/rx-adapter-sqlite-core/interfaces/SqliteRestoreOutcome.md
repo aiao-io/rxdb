@@ -16,7 +16,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:65](ht
 
 内存目标恢复出来的连接（变更事件已恢复采集），由 adapter 接管；持久化目标为空。
 
-***
+---
 
 ### result \{#result\}
 

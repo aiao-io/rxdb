@@ -1,5 +1,5 @@
 ---
-sidebar_label: "SqliteTreeRepository⟨T⟩"
+sidebar_label: 'SqliteTreeRepository⟨T⟩'
 ---
 
 # SqliteTreeRepository`<T>`
@@ -27,9 +27,9 @@ forcedUpdate 同时把 `state.origin` 重置为数据库行，从而抵消 **P0-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Implements
 
@@ -47,10 +47,10 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:21](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T` |
+| Parameter    | Type                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
+| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `EntityType` | `T`                                                                                     |
 
 #### Returns
 
@@ -74,7 +74,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:22](h
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`adapter`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#adapter)
 
-***
+---
 
 ### EntityType \{#entitytype\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`EntityType`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#entitytype)
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:19](h
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`metadata`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#metadata)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -116,7 +116,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`rxdb`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#rxdb)
 
-***
+---
 
 ### \_STATIC\_METHODS \{#_static_methods\}
 
@@ -171,8 +171,8 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 
 ```ts
 addQueryCache(
-   sqliteSuccessResult, 
-   forcedUpdate?, 
+   sqliteSuccessResult,
+   forcedUpdate?,
    submissions?
 ): Promise<InstanceType<T>[]>;
 ```
@@ -183,11 +183,11 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70](h
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | `undefined` | - |
-| `forcedUpdate?` | `boolean` | `false` | 强制刷新，在数据有的情况下也会更新数据，在修改数据的情况下需要 |
-| `submissions?` | `SqliteWriteSubmissions`&lt;`T`&gt; | `undefined` | 写入回执专用：本次写入的提交记录（按被写的实体索引），回填时保留提交之后的新编辑 |
+| Parameter             | Type                                                                                   | Default value | Description                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------- |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | `undefined`   | -                                                                                |
+| `forcedUpdate?`       | `boolean`                                                                              | `false`       | 强制刷新，在数据有的情况下也会更新数据，在修改数据的情况下需要                   |
+| `submissions?`        | `SqliteWriteSubmissions`&lt;`T`&gt;                                                    | `undefined`   | 写入回执专用：本次写入的提交记录（按被写的实体索引），回填时保留提交之后的新编辑 |
 
 #### Returns
 
@@ -197,7 +197,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70](h
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`addQueryCache`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#addquerycache)
 
-***
+---
 
 ### count() \{#count\}
 
@@ -211,8 +211,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](https
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -229,7 +229,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](https
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`count`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#count)
 
-***
+---
 
 ### countAncestors() \{#countancestors\}
 
@@ -243,8 +243,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:46](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -260,7 +260,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:46](h
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countancestors)
 
-***
+---
 
 ### countDescendants() \{#countdescendants\}
 
@@ -274,8 +274,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:34](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -291,7 +291,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:34](h
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
 
-***
+---
 
 ### create() \{#create\}
 
@@ -305,9 +305,9 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](https
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
@@ -323,7 +323,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](https
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`create`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#create)
 
-***
+---
 
 ### createEntityRef() \{#createentityref\}
 
@@ -337,9 +337,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
@@ -357,7 +357,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`createEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#createentityref)
 
-***
+---
 
 ### find() \{#find\}
 
@@ -371,9 +371,9 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](https
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件 |
+| Parameter | Type                                                                                       | Description |
+| --------- | ------------------------------------------------------------------------------------------ | ----------- |
+| `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件    |
 
 #### Returns
 
@@ -401,7 +401,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](https
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`find`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#find)
 
-***
+---
 
 ### findAncestors() \{#findancestors\}
 
@@ -415,8 +415,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:40](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -432,7 +432,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:40](h
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#findancestors)
 
-***
+---
 
 ### findByRowIds() \{#findbyrowids\}
 
@@ -444,10 +444,10 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:29](h
 
 #### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `rowIds` | `bigint`[] | `undefined` |
-| `forceRefresh?` | `boolean` | `false` |
+| Parameter       | Type       | Default value |
+| --------------- | ---------- | ------------- |
+| `rowIds`        | `bigint`[] | `undefined`   |
+| `forceRefresh?` | `boolean`  | `false`       |
 
 #### Returns
 
@@ -457,7 +457,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:29](h
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`findByRowIds`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#findbyrowids)
 
-***
+---
 
 ### findDescendants() \{#finddescendants\}
 
@@ -471,8 +471,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:28](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -488,7 +488,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteTreeRepository.ts:28](h
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
 
-***
+---
 
 ### findOne() \{#findone\}
 
@@ -500,8 +500,8 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOneOptions"`&gt; |
 
 #### Returns
@@ -512,7 +512,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](https
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`findOne`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#findone)
 
-***
+---
 
 ### get() \{#get\}
 
@@ -524,9 +524,9 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:24](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
 
 #### Returns
 
@@ -536,12 +536,12 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:24](https
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`get`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#get)
 
-***
+---
 
 ### getEntityRef() \{#getentityref\}
 
 ```ts
-getEntityRef(id): 
+getEntityRef(id):
   | EntityInstanceType<T>
   | undefined;
 ```
@@ -552,14 +552,14 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-  \| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
-  \| `undefined`
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| `undefined`
 
 缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
@@ -567,7 +567,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`getEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#getentityref)
 
-***
+---
 
 ### hasEntityRef() \{#hasentityref\}
 
@@ -581,9 +581,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
@@ -600,7 +600,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`hasEntityRef`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#hasentityref)
 
-***
+---
 
 ### mergeQueryCache() \{#mergequerycache\}
 
@@ -614,10 +614,10 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:96](h
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter             | Type                                                                                   | Description          |
+| --------------------- | -------------------------------------------------------------------------------------- | -------------------- |
 | `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) | 查询或更新后的结果集 |
-| `applySaved?` | (`data`) => `void` | - |
+| `applySaved?`         | (`data`) => `void`                                                                     | -                    |
 
 #### Returns
 
@@ -634,7 +634,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:96](h
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`mergeQueryCache`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#mergequerycache)
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -648,9 +648,9 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:112](http
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
@@ -666,7 +666,7 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:112](http
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`remove`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#remove)
 
-***
+---
 
 ### update() \{#update\}
 
@@ -680,10 +680,10 @@ Defined in: [rx-adapter-sqlite-core/src/repository/SqliteRepository.ts:91](https
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待更新的实体（提供 `id` 与最新字段） |
-| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 
@@ -710,7 +710,7 @@ Supabase 返回新建实例，入参实体的基线不前移、`patch` 不清空
 
 [`SqliteRepository`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md).[`update`](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md#update)
 
-***
+---
 
 ### updateEntity() \{#updateentity\}
 
@@ -724,10 +724,10 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体 |
-| `update` | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 

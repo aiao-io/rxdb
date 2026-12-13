@@ -21,7 +21,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16
 
 应用作用域内的逻辑数据库名，例如 `app.sqlite3`。
 
-***
+---
 
 ### engine \{#engine\}
 

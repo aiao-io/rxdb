@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:52](https://github.com/aia
 
 控件。
 
-***
+---
 
 ### enabled \{#enabled\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:56](https://github.com/aia
 
 是否可操作。
 
-***
+---
 
 ### hint? \{#hint\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:50](https://github.com/aia
 
 说明。
 
-***
+---
 
 ### id \{#id\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:44](https://github.com/aia
 
 偏好项标识。
 
-***
+---
 
 ### label \{#label\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:48](https://github.com/aia
 
 标题。
 
-***
+---
 
 ### labelHidden \{#labelhidden\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:58](https://github.com/aia
 
 标题与所在分组标题重复（分组只有这一行）时为 `true`：视觉上隐藏标题，仍保留给辅助技术。
 
-***
+---
 
 ### path \{#path\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:46](https://github.com/aia
 
 偏好路径。
 
-***
+---
 
 ### value \{#value\}
 
@@ -114,9 +114,9 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:60](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 #### Returns
 

@@ -1,15 +1,15 @@
 # PGliteBackupStorage
 
 ```ts
-type PGliteBackupStorage = 
+type PGliteBackupStorage =
   | {
-  kind: "memory";
-}
+      kind: 'memory';
+    }
   | {
-  kind: "idb";
-  name: string;
-  storageKey: string;
-};
+      kind: 'idb';
+      name: string;
+      storageKey: string;
+    };
 ```
 
 Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L39)
@@ -22,17 +22,17 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://gi
 
 ```ts
 {
-  kind: "memory";
+  kind: 'memory';
 }
 ```
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
-  kind: "idb";
+  kind: 'idb';
   name: string;
   storageKey: string;
 }

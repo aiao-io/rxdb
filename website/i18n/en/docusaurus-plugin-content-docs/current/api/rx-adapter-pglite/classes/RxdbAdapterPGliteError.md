@@ -21,8 +21,8 @@ PGlite 适配器错误类
 
 ```ts
 new RxdbAdapterPGliteError(
-   message, 
-   code?, 
+   message,
+   code?,
    originalError?
 ): RxdbAdapterPGliteError;
 ```
@@ -31,11 +31,11 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:164](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `message` | `string` | 人类可读的错误描述 |
-| `code?` | `string` | 可选错误码（如 `DUPLICATE_ENTITY`、`INVALID_SQL`），便于上层分支处理 |
-| `originalError?` | `Error` | 可选底层错误（如 PGlite 抛出的原始 Error），保留 stack |
+| Parameter        | Type     | Description                                                          |
+| ---------------- | -------- | -------------------------------------------------------------------- |
+| `message`        | `string` | 人类可读的错误描述                                                   |
+| `code?`          | `string` | 可选错误码（如 `DUPLICATE_ENTITY`、`INVALID_SQL`），便于上层分支处理 |
+| `originalError?` | `Error`  | 可选底层错误（如 PGlite 抛出的原始 Error），保留 stack               |
 
 #### Returns
 
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
-***
+---
 
 ### code? \{#code\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:152](https://github.com/aiao-
 
 错误代码（例如：[INVALID\_QUERY\_ERROR\_CODE](/api/rx-adapter-pglite/variables/INVALID_QUERY_ERROR_CODE.md)、DUPLICATE_ENTITY、INVALID_SQL）
 
-***
+---
 
 ### message \{#message\}
 
@@ -85,7 +85,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
-***
+---
 
 ### name \{#name\}
 
@@ -99,7 +99,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
-***
+---
 
 ### originalError? \{#originalerror\}
 
@@ -111,7 +111,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:157](https://github.com/aiao-
 
 原始错误对象（如果是从其他错误转换而来）
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -125,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -166,7 +166,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -205,9 +205,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -218,7 +218,7 @@ a();
 
 `Error.captureStackTrace`
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -230,9 +230,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

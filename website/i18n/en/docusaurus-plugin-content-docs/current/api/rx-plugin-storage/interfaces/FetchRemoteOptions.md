@@ -21,7 +21,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:109](https://github.com/ai
 未提供时 fetch 将使用响应的 `Content-Type` 头（自动 strip `; charset=...` 等参数）；
 两者都缺失会抛 [StorageMimeTypeMissingError](/api/rx-plugin-storage/classes/StorageMimeTypeMissingError.md)，不做 `application/octet-stream` 兜底。
 
-***
+---
 
 ### signal? \{#signal\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:111](https://github.com/ai
 
 透传给底层 fetch 的 AbortSignal；触发时抛 `AbortError`。
 
-***
+---
 
 ### url \{#url\}
 

@@ -11,10 +11,10 @@ Defined in: [rx/src/system/exclusion-write-order.ts:103](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `change` | [`ExclusionUpdateChange`](/api/rx/interfaces/ExclusionUpdateChange.md) | 更新的新旧值（属性名为键） |
+| Parameter  | Type                                                                   | Description                |
+| ---------- | ---------------------------------------------------------------------- | -------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 实体元数据                 |
+| `change`   | [`ExclusionUpdateChange`](/api/rx/interfaces/ExclusionUpdateChange.md) | 更新的新旧值（属性名为键） |
 
 ## Returns
 

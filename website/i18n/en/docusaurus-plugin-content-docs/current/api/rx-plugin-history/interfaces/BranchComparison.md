@@ -16,7 +16,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:76](https://github.com/aiao
 
 有差异的实体，按 `namespace:entity:entityId` 排序；两侧一样时为空数组
 
-***
+---
 
 ### fromBranchId \{#frombranchid\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:70](https://github.com/aiao
 
 起点分支
 
-***
+---
 
 ### toBranchId \{#tobranchid\}
 

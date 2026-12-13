@@ -13,8 +13,8 @@ Defined in: [utils/src/cron/describeCron.ts:329](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description       |
+| ------------ | -------- | ----------------- |
 | `expression` | `string` | cron 表达式字符串 |
 
 ## Returns
@@ -30,8 +30,8 @@ Defined in: [utils/src/cron/describeCron.ts:329](https://github.com/aiao-io/rx/b
 ## Example
 
 ```ts
-describeCron('* * * * *');       // '每天 每分钟 执行'
-describeCron('0 9 * * 1-5');     // '每个工作日 09:00 执行'
-describeCron('0 0 1 1 *');       // '1月1 号 00:00 执行'
-describeCron('30 18 * * 5');     // '每周五 18:30 执行'
+describeCron('* * * * *'); // '每天 每分钟 执行'
+describeCron('0 9 * * 1-5'); // '每个工作日 09:00 执行'
+describeCron('0 0 1 1 *'); // '1月1 号 00:00 执行'
+describeCron('30 18 * * 5'); // '每周五 18:30 执行'
 ```

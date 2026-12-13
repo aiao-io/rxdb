@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:71](https://github.com/aia
 
 控件。
 
-***
+---
 
 ### enabledWhen? \{#enabledwhen\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:73](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `prefs` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) |
+| Parameter | Type                                                               |
+| --------- | ------------------------------------------------------------------ |
+| `prefs`   | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### hint? \{#hint\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:69](https://github.com/aia
 
 字面量说明。
 
-***
+---
 
 ### hintKey? \{#hintkey\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:67](https://github.com/aia
 
 说明翻译键。
 
-***
+---
 
 ### id \{#id\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:51](https://github.com/aia
 
 唯一标识，内置项等于 `path`。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:65](https://github.com/aia
 
 字面量标题，无 `labelKey` 时使用。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:63](https://github.com/aia
 
 翻译键，缺省为 `prefs.item.<path>`。
 
-***
+---
 
 ### path \{#path\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:53](https://github.com/aia
 
 偏好树点分路径。
 
-***
+---
 
 ### section \{#section\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:57](https://github.com/aia
 
 分组标识；翻译键为 `prefs.section.<section>`，扩展可改用 `sectionLabel`。
 
-***
+---
 
 ### sectionKey? \{#sectionkey\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:61](https://github.com/aia
 
 分组标题翻译键，优先于字面量标题。
 
-***
+---
 
 ### sectionLabel? \{#sectionlabel\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:59](https://github.com/aia
 
 分组字面量标题（扩展用）。
 
-***
+---
 
 ### tab \{#tab\}
 

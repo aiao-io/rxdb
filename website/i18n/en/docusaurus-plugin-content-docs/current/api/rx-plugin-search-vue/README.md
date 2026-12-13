@@ -55,28 +55,28 @@ rx-plugin-search-vue - Vue 集成层
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
+| Class                                                                             | Description                                                                                                                             |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | [SearchExecutionError](/api/rx-plugin-search-vue/classes/SearchExecutionError.md) | 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search-vue/interfaces/SearchHandle.md#retry) 恢复。 |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [SearchHandle](/api/rx-plugin-search-vue/interfaces/SearchHandle.md) | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。 |
-| [SearchOptions](/api/rx-plugin-search-vue/interfaces/SearchOptions.md) | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
-| [SearchResult](/api/rx-plugin-search-vue/interfaces/SearchResult.md) | 单条搜索命中。 |
-| [SearchSourceLike](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。 |
-| [UseSearchReturn](/api/rx-plugin-search-vue/interfaces/UseSearchReturn.md) | [useSearch](/api/rx-plugin-search-vue/functions/useSearch.md) 返回值。 |
+| Interface                                                                    | Description                                                                                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [SearchHandle](/api/rx-plugin-search-vue/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchOptions](/api/rx-plugin-search-vue/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
+| [SearchResult](/api/rx-plugin-search-vue/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
+| [SearchSourceLike](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [UseSearchReturn](/api/rx-plugin-search-vue/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-vue/functions/useSearch.md) 返回值。                                                   |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
+| Type Alias                                                           | Description                 |
+| -------------------------------------------------------------------- | --------------------------- |
 | [SearchState](/api/rx-plugin-search-vue/type-aliases/SearchState.md) | `SearchHandle` 状态机五态。 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
+| Function                                                      | Description                                           |
+| ------------------------------------------------------------- | ----------------------------------------------------- |
 | [useSearch](/api/rx-plugin-search-vue/functions/useSearch.md) | 将 `SearchHandle` 的响应式输出适配为 Vue composable。 |

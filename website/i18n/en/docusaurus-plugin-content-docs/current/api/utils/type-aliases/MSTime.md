@@ -1,10 +1,7 @@
 # MSTime
 
 ```ts
-type MSTime = 
-  | `${number}`
-  | `${number}${MSUnitAnyCase}`
-  | `${number} ${MSUnitAnyCase}`;
+type MSTime = `${number}` | `${number}${MSUnitAnyCase}` | `${number} ${MSUnitAnyCase}`;
 ```
 
 Defined in: [utils/src/date/msTimeToMilliseconds.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/msTimeToMilliseconds.ts#L91)

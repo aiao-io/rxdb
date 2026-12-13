@@ -10,15 +10,15 @@ Defined in: [rx-react/src/use-action.ts:58](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-options"></a> `Options` | `void` | `execute` 的入参类型 |
-| <a id="type-parameter-rt"></a> `RT` | `unknown` | 异步函数的返回值类型 |
+| Type Parameter                                | Default type | Description          |
+| --------------------------------------------- | ------------ | -------------------- |
+| <a id="type-parameter-options"></a> `Options` | `void`       | `execute` 的入参类型 |
+| <a id="type-parameter-rt"></a> `RT`           | `unknown`    | 异步函数的返回值类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                 | Description                            |
+| ----------- | ------------------------------------ | -------------------------------------- |
 | `promiseFn` | (`options`) => `Promise`&lt;`RT`&gt; | 真正执行的异步函数；每次渲染可以传新的 |
 
 ## Returns

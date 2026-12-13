@@ -10,8 +10,8 @@ Defined in: [rx/src/system/active-branch-guard.ts:112](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description     |
+| ---------- | -------- | --------------- |
 | `branchId` | `string` | 待校验的分支 id |
 
 ## Returns

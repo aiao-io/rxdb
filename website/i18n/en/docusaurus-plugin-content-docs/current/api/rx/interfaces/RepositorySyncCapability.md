@@ -22,7 +22,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aia
 （`create` / `update` / `delete` / `findByIds` / `fetchMetadata`），没有 changelog
 端点，但它有本地行缓存可写、有出站队列可重放。
 
-***
+---
 
 ### pull \{#pull\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao
 
 能否从远端拉取
 
-***
+---
 
 ### push \{#push\}
 

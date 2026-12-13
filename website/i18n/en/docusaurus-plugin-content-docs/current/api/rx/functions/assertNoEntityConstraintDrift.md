@@ -10,9 +10,9 @@ Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `report` | [`EntityConstraintDriftReport`](/api/rx/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rx/interfaces/EntityConstraintDriftReport.md) |
+| Parameter | Type                                                                               | Description                                                                                   |
+| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `report`  | [`EntityConstraintDriftReport`](/api/rx/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rx/interfaces/EntityConstraintDriftReport.md) |
 
 ## Returns
 

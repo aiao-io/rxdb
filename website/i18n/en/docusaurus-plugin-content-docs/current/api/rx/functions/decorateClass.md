@@ -3,12 +3,7 @@
 ## Call Signature
 
 ```ts
-function __decorateClass<TTarget>(
-   decorators, 
-   target, 
-   key?, 
-   kind?
-): TTarget;
+function __decorateClass<TTarget>(decorators, target, key?, kind?): TTarget;
 ```
 
 Defined in: [rx/src/rx-utils.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L157)
@@ -17,18 +12,18 @@ Defined in: [rx/src/rx-utils.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-ttarget"></a> `TTarget` *extends* `object` |
+| Type Parameter                                                   |
+| ---------------------------------------------------------------- |
+| <a id="type-parameter-ttarget"></a> `TTarget` _extends_ `object` |
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                           | Description                                      |
+| ------------ | ------------------------------ | ------------------------------------------------ |
 | `decorators` | readonly `DecoratorFunction`[] | 装饰器列表；某个装饰器返回假值时沿用上一步的结果 |
-| `target` | `TTarget` | 被装饰的类（类装饰器）或成员所在的对象 |
-| `key?` | `PropertyKey` | 成员名；类装饰器分支不用 |
-| `kind?` | `0` | 省略或 0：类装饰器，返回装饰后的类 |
+| `target`     | `TTarget`                      | 被装饰的类（类装饰器）或成员所在的对象           |
+| `key?`       | `PropertyKey`                  | 成员名；类装饰器分支不用                         |
+| `kind?`      | `0`                            | 省略或 0：类装饰器，返回装饰后的类               |
 
 ### Returns
 
@@ -50,12 +45,7 @@ Todo = __decorateClass([Entity({ name: 'Todo', properties: [] })], Todo);
 ## Call Signature
 
 ```ts
-function __decorateClass(
-   decorators, 
-   target, 
-   key, 
-   kind
-): PropertyDescriptor | undefined;
+function __decorateClass(decorators, target, key, kind): PropertyDescriptor | undefined;
 ```
 
 Defined in: [rx/src/rx-utils.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L172)
@@ -64,12 +54,12 @@ Defined in: [rx/src/rx-utils.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表 |
-| `target` | `object` | 成员所在的对象 |
-| `key` | `PropertyKey` | 成员名 |
-| `kind` | `1` | 1 |
+| Parameter    | Type                           | Description    |
+| ------------ | ------------------------------ | -------------- |
+| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表     |
+| `target`     | `object`                       | 成员所在的对象 |
+| `key`        | `PropertyKey`                  | 成员名         |
+| `kind`       | `1`                            | 1              |
 
 ### Returns
 
@@ -80,12 +70,7 @@ Defined in: [rx/src/rx-utils.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc
 ## Call Signature
 
 ```ts
-function __decorateClass(
-   decorators, 
-   target, 
-   key, 
-   kind
-): unknown;
+function __decorateClass(decorators, target, key, kind): unknown;
 ```
 
 Defined in: [rx/src/rx-utils.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L187)
@@ -94,12 +79,12 @@ Defined in: [rx/src/rx-utils.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表 |
-| `target` | `object` | 字段所在的对象 |
-| `key` | `PropertyKey` | 字段名 |
-| `kind` | `number` | 大于 1 的装饰器种类 |
+| Parameter    | Type                           | Description         |
+| ------------ | ------------------------------ | ------------------- |
+| `decorators` | readonly `DecoratorFunction`[] | 装饰器列表          |
+| `target`     | `object`                       | 字段所在的对象      |
+| `key`        | `PropertyKey`                  | 字段名              |
+| `kind`       | `number`                       | 大于 1 的装饰器种类 |
 
 ### Returns
 

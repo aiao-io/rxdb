@@ -8,9 +8,9 @@ Defined in: [utils/src/types/isIntArray.ts:4](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `value`   | `unknown` |
 
 ## Returns
 

@@ -1,7 +1,7 @@
 # RESTORE_TARGET_KEY
 
 ```ts
-const RESTORE_TARGET_KEY: "rxdb-board-restore-target" = 'rxdb-board-restore-target';
+const RESTORE_TARGET_KEY: 'rxdb-board-restore-target' = 'rxdb-board-restore-target';
 ```
 
 Defined in: [rx-plugin-board/src/board-storage.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-storage.ts#L23)

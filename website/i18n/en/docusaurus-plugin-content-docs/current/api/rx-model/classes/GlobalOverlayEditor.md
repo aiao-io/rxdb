@@ -5,6 +5,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:92](http
 全局浮层列表编辑器抽象基类
 
 提供通用基础设施，子类只需关注内容渲染与选择逻辑：
+
 - `document.body` 固定浮层 + 智能上下翻转定位
 - 点击外部关闭、Escape 关闭
 - 键盘导航（↑ ↓ Enter）
@@ -12,6 +13,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:92](http
 - `refocusTable` 焦点还原
 
 ### 子类实现要求
+
 1. 声明 `readonly editorType: string`
 2. 实现 `buildRows(panel)` — 将行渲染到面板，行必须设置 `data-idx`
 3. 实现 `get itemCount()` — 总行数
@@ -55,7 +57,7 @@ protected container: HTMLElement | null = null;
 
 Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L102)
 
-***
+---
 
 ### editCol \{#editcol\}
 
@@ -65,7 +67,7 @@ protected editCol: number = 0;
 
 Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L104)
 
-***
+---
 
 ### editorType \{#editortype\}
 
@@ -77,7 +79,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:115](htt
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名，子类赋值）
 
-***
+---
 
 ### editRow \{#editrow\}
 
@@ -87,7 +89,7 @@ protected editRow: number = 0;
 
 Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L105)
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -97,12 +99,12 @@ protected readonly messages: ModelEditorI18n;
 
 Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L100)
 
-***
+---
 
 ### table \{#table\}
 
 ```ts
-protected table: 
+protected table:
   | {
   getCellOriginValue(col, row): unknown;
 }
@@ -127,7 +129,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:110](htt
 
 `number`
 
-***
+---
 
 ### initialFocusIndex \{#initialfocusindex\}
 
@@ -143,7 +145,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:107](htt
 
 `number`
 
-***
+---
 
 ### itemCount \{#itemcount\}
 
@@ -173,9 +175,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rect` | `RectProps` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `rect`    | `RectProps` |
 
 #### Returns
 
@@ -185,7 +187,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:212](htt
 
 `IEditor.adjustPosition`
 
-***
+---
 
 ### buildRows() \{#buildrows\}
 
@@ -197,15 +199,15 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:216](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `panel` | `HTMLDivElement` |
+| Parameter | Type             |
+| --------- | ---------------- |
+| `panel`   | `HTMLDivElement` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -219,7 +221,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:235](htt
 
 `void`
 
-***
+---
 
 ### getValue() \{#getvalue\}
 
@@ -239,7 +241,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:204](htt
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -253,9 +255,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | `HTMLElement` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `target`  | `HTMLElement` |
 
 #### Returns
 
@@ -265,7 +267,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:207](htt
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onDeleteKey() \{#ondeletekey\}
 
@@ -279,7 +281,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:231](htt
 
 `void`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -299,7 +301,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:192](htt
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onFocusChange() \{#onfocuschange\}
 
@@ -311,16 +313,16 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:218](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
-| `prev` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
+| `prev`    | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRowClick() \{#onrowclick\}
 
@@ -332,15 +334,15 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:217](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -354,9 +356,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:156](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`string`&gt; |
+| Parameter | Type                          |
+| --------- | ----------------------------- |
+| `ctx`     | `EditContext`&lt;`string`&gt; |
 
 #### Returns
 
@@ -366,7 +368,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:156](htt
 
 `IEditor.onStart`
 
-***
+---
 
 ### refocusTable() \{#refocustable\}
 
@@ -380,7 +382,7 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:240](htt
 
 `void`
 
-***
+---
 
 ### rowAt() \{#rowat\}
 
@@ -392,15 +394,15 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:220](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 
 `HTMLElement` \| `null`
 
-***
+---
 
 ### setFocused() \{#setfocused\}
 
@@ -412,9 +414,9 @@ Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:224](htt
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `idx` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `idx`     | `number` |
 
 #### Returns
 

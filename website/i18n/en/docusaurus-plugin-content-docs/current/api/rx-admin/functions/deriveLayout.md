@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/layout/layout-state.ts:77](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`LayoutInput`](/api/rx-admin/interfaces/LayoutInput.md) | 偏好、视口、最大化与菜单状态。 |
+| Parameter | Type                                                     | Description                    |
+| --------- | -------------------------------------------------------- | ------------------------------ |
+| `input`   | [`LayoutInput`](/api/rx-admin/interfaces/LayoutInput.md) | 偏好、视口、最大化与菜单状态。 |
 
 ## Returns
 

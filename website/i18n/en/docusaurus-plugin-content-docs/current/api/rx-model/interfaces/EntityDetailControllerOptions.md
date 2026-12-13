@@ -18,7 +18,7 @@ readonly activeTab?: string;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L25)
 
-***
+---
 
 ### data? \{#data\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:84](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`data`](/api/rx-model/interfaces/EntityFormControllerOptions.md#data)
 
-***
+---
 
 ### entity? \{#entity\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:85](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`entity`](/api/rx-model/interfaces/EntityFormControllerOptions.md#entity)
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:83](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`fields`](/api/rx-model/interfaces/EntityFormControllerOptions.md#fields)
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:87](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`i18n`](/api/rx-model/interfaces/EntityFormControllerOptions.md#i18n)
 
-***
+---
 
 ### mode? \{#mode\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:86](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`mode`](/api/rx-model/interfaces/EntityFormControllerOptions.md#mode)
 
-***
+---
 
 ### open? \{#open\}
 
@@ -98,7 +98,7 @@ readonly open?: boolean;
 
 Defined in: [rx-model/src/entity-detail/headless.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L26)
 
-***
+---
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:88](https://github.com/aiao-io
 
 [`EntityFormControllerOptions`](/api/rx-model/interfaces/EntityFormControllerOptions.md).[`relatedEntityProvider`](/api/rx-model/interfaces/EntityFormControllerOptions.md#relatedentityprovider)
 
-***
+---
 
 ### tabs? \{#tabs\}
 

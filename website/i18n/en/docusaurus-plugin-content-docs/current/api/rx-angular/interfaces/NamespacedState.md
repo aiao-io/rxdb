@@ -21,7 +21,7 @@ Defined in: [rx-angular/src/use-state.ts:253](https://github.com/aiao-io/rx/blob
 配额超限、循环引用、BigInt 等都会让写盘失败而 signal 值照常更新 ——
 只有这个字段能让调用方知道数据没落盘（RAN-010）。
 
-***
+---
 
 ### signal \{#signal\}
 
@@ -36,15 +36,15 @@ Defined in: [rx-angular/src/use-state.ts:245](https://github.com/aiao-io/rx/blob
 #### Type Parameters
 
 | Type Parameter |
-| ------ |
-| `T` |
+| -------------- |
+| `T`            |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `initialValue` | `T` | 首次注册时的初值；盘上已有值时以盘上值为准 |
-| `options?` | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效 |
+| Parameter      | Type                             | Description                                    |
+| -------------- | -------------------------------- | ---------------------------------------------- |
+| `initialValue` | `T`                              | 首次注册时的初值；盘上已有值时以盘上值为准     |
+| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效 |
 
 #### Returns
 

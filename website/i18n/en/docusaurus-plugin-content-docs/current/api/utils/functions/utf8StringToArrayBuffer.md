@@ -10,9 +10,9 @@ Defined in: [utils/src/string/utf8StringToArrayBuffer.ts:6](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `str` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `str`     | `string` |
 
 ## Returns
 

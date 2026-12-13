@@ -1,5 +1,5 @@
 ---
-sidebar_label: "WorkingTreeEmptyState⟨T⟩"
+sidebar_label: 'WorkingTreeEmptyState⟨T⟩'
 ---
 
 # WorkingTreeEmptyState`<T>`
@@ -16,8 +16,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:74](https://
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:76](https://
 
 判别位
 
-***
+---
 
 ### value \{#value\}
 

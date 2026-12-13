@@ -10,9 +10,9 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:58](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `raw` | `string` \| `null` | 存储列原文；NULL = 全部批次 |
+| Parameter | Type               | Description                 |
+| --------- | ------------------ | --------------------------- |
+| `raw`     | `string` \| `null` | 存储列原文；NULL = 全部批次 |
 
 ## Returns
 

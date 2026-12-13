@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | [`PropertyType`](/api/rx-model-angular/type-aliases/PropertyType.md) | 字段类型 |
+| Parameter    | Type                                                                             | Description                                            |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `type`       | [`PropertyType`](/api/rx-model-angular/type-aliases/PropertyType.md)             | 字段类型                                               |
 | `operators?` | [`OperatorDefinition`](/api/rx-model-angular/interfaces/OperatorDefinition.md)[] | 操作符定义列表（默认使用内置操作符 DEFAULT_OPERATORS） |
 
 ## Returns

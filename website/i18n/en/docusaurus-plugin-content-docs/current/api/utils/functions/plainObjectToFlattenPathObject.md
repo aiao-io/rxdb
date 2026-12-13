@@ -19,9 +19,9 @@ Defined in: [utils/src/object/plainObjectToFlattenPathObject.ts:85](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `object` | `object` | 待扁平化对象 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `object`  | `object` | 待扁平化对象 |
 
 ## Returns
 

@@ -12,8 +12,8 @@ Defined in: [rx-plugin-search/src/core/schema-validator.ts:79](https://github.co
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------- |
 | `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns

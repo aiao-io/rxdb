@@ -23,9 +23,9 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `reason` | `unknown` | 触发放弃的原始错误，供实现方记录或透传。 |
+| Parameter | Type      | Description                              |
+| --------- | --------- | ---------------------------------------- |
+| `reason`  | `unknown` | 触发放弃的原始错误，供实现方记录或透传。 |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://
 
 本方法**不得抛出**：它只在错误处理路径上被调用，二次抛错会覆盖掉真正的失败原因。
 
-***
+---
 
 ### close() \{#close\}
 
@@ -51,7 +51,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### write() \{#write\}
 
@@ -65,9 +65,9 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `chunk` | `Uint8Array`&lt;`ArrayBuffer`&gt; \| `Blob` |
+| Parameter | Type                                        |
+| --------- | ------------------------------------------- |
+| `chunk`   | `Uint8Array`&lt;`ArrayBuffer`&gt; \| `Blob` |
 
 #### Returns
 

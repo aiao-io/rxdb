@@ -1,11 +1,7 @@
 # restorePGliteDatabase()
 
 ```ts
-function restorePGliteDatabase(
-   source, 
-   target, 
-   options?
-): Promise<PGliteRestoreResult>;
+function restorePGliteDatabase(source, target, options?): Promise<PGliteRestoreResult>;
 ```
 
 Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:418](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L418)
@@ -14,11 +10,11 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:418](https:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; | 归档字节流 |
-| `target` | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 尚未连接的目标实例与其 adapter 选项 |
-| `options?` | [`PGliteRestoreOptions`](/api/rx-adapter-pglite/interfaces/PGliteRestoreOptions.md) | 取消信号与阶段回调 |
+| Parameter  | Type                                                                                | Description                         |
+| ---------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| `source`   | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                       | 归档字节流                          |
+| `target`   | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md)   | 尚未连接的目标实例与其 adapter 选项 |
+| `options?` | [`PGliteRestoreOptions`](/api/rx-adapter-pglite/interfaces/PGliteRestoreOptions.md) | 取消信号与阶段回调                  |
 
 ## Returns
 

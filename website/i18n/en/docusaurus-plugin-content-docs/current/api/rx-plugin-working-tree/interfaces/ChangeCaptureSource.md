@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:65](http
 
 捕获拿它核对「这条变更确实记在本实例的当前分支上」（US-314 B1.4）。
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:52](http
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:54](http
 
 实体主键
 
-***
+---
 
 ### id \{#id\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:44](http
 
 `rxdb_change.id`；尚未落库的变更传 `null`
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:58](http
 
 逆向补丁
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:50](http
 
 实体命名空间
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:56](http
 
 正向补丁
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:48](http
 
 产生该变更的事务 id
 
-***
+---
 
 ### type \{#type\}
 

@@ -1,7 +1,7 @@
 # OpfsFallback
 
 ```ts
-type OpfsFallback = "memory" | "throw";
+type OpfsFallback = 'memory' | 'throw';
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L55)

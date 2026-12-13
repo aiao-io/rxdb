@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/types.ts:64](https://github.com/aiao-io/rx/blo
 
 collection 表名
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/types.ts:62](https://github.com/aiao-io/rx/blo
 
 命中记录所在实体名（如 `Article`、`Comment`）
 
-***
+---
 
 ### id \{#id\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-search/src/types.ts:66](https://github.com/aiao-io/rx/blo
 
 记录主键（string 化）
 
-***
+---
 
 ### matchedField \{#matchedfield\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-search/src/types.ts:70](https://github.com/aiao-io/rx/blo
 
 命中字段名
 
-***
+---
 
 ### rank \{#rank\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-search/src/types.ts:68](https://github.com/aiao-io/rx/blo
 
 BM25 rank，值越小越相关
 
-***
+---
 
 ### snippet \{#snippet\}
 

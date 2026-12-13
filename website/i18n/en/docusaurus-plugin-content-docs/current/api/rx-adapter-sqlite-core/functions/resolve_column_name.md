@@ -12,9 +12,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https://g
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fieldName` | `string` |
+| Parameter         | Type                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `fieldName`       | `string`                                                                           |
 | `entityMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; |
 
 ## Returns

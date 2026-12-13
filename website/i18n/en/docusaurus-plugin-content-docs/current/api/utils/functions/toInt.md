@@ -10,9 +10,9 @@ Defined in: [utils/src/number/toInt.ts:22](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` \| `number` | 要转换的值，可以是数字或字符串 |
+| Parameter | Type                 | Description                    |
+| --------- | -------------------- | ------------------------------ |
+| `value`   | `string` \| `number` | 要转换的值，可以是数字或字符串 |
 
 ## Returns
 

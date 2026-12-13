@@ -1,5 +1,5 @@
 ---
-sidebar_label: "InfiniteScrollResource⟨T⟩"
+sidebar_label: 'InfiniteScrollResource⟨T⟩'
 ---
 
 # InfiniteScrollResource`<T>`
@@ -8,8 +8,8 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:88](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -24,7 +24,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:96](https://github.com/aiao-io/rx
 
 最近一次加载错误。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:98](https://github.com/aiao-io/rx
 
 是否仍可能存在下一页。
 
-***
+---
 
 ### isEmpty \{#isempty\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:92](https://github.com/aiao-io/rx
 
 已完成首次加载且结果为空。
 
-***
+---
 
 ### isLoading \{#isloading\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:94](https://github.com/aiao-io/rx
 
 当前是否正在加载新页面。
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:100](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### refresh \{#refresh\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-react/src/useInfiniteScroll.ts:102](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### value \{#value\}
 

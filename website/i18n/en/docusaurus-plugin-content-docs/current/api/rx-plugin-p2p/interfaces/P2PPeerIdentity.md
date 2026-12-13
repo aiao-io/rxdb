@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/identity.ts:16](https://github.com/aiao-i
 
 运行实例标识：同一设备上的多个实例（标签页、应用进程）各不相同。
 
-***
+---
 
 ### principal \{#principal\}
 

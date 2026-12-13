@@ -16,7 +16,7 @@ Defined in: [rx/src/system/types.ts:769](https://github.com/aiao-io/rx/blob/3fcb
 
 是否激活
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -31,10 +31,10 @@ Defined in: [rx/src/system/types.ts:786](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### fromChangeId? \{#fromchangeid\}
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/system/types.ts:773](https://github.com/aiao-io/rx/blob/3fcb
 
 来源变更 ID
 
-***
+---
 
 ### id? \{#id\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/system/types.ts:765](https://github.com/aiao-io/rx/blob/3fcb
 
 id
 
-***
+---
 
 ### local? \{#local\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/system/types.ts:777](https://github.com/aiao-io/rx/blob/3fcb
 
 是否本地
 
-***
+---
 
 ### remote? \{#remote\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/system/types.ts:781](https://github.com/aiao-io/rx/blob/3fcb
 
 是否远程
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -97,5 +97,5 @@ Defined in: [rx/src/system/types.ts:791](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```

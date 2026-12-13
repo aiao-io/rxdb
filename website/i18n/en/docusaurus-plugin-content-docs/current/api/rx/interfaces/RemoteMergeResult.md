@@ -23,7 +23,7 @@ Defined in: [rx/src/rx-adapter.ts:54](https://github.com/aiao-io/rx/blob/3fcb13b
 
 本次远端最大变更 id
 
-***
+---
 
 ### results \{#results\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "AdapterRepositoryConstructor⟨Adapter, RT⟩"
+sidebar_label: 'AdapterRepositoryConstructor⟨Adapter, RT⟩'
 ---
 
 # AdapterRepositoryConstructor`<Adapter, RT>`
@@ -14,16 +14,16 @@ Defined in: [rx/src/rx-adapter.ts:135](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-adapter"></a> `Adapter` *extends* `object` | [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md) |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter                                                                                                 | Default type                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| <a id="type-parameter-adapter"></a> `Adapter` _extends_ `object`                                               | [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md)          |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `Adapter` |
+| Parameter    | Type                                               |
+| ------------ | -------------------------------------------------- |
+| `adapter`    | `Adapter`                                          |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Returns

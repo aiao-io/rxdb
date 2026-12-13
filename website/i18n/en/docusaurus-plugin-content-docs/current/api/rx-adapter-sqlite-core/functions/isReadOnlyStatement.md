@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:48](https://github.
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `sql`     | `string` |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:109](h
 
 触发器与弹层最小宽度，缺省 `'14rem'`。
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:103](h
 
 树节点。
 
-***
+---
 
 ### onSelectChange? \{#onselectchange\}
 
@@ -42,15 +42,15 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:111](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `value`   | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### placeholder? \{#placeholder\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:107](h
 
 占位文案，缺省 `'请选择'`。
 
-***
+---
 
 ### selected? \{#selected\}
 

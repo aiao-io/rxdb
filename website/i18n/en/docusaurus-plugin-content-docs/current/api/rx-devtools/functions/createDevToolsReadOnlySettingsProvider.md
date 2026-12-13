@@ -10,8 +10,8 @@ Defined in: [rx-devtools/src/provider/read-only-settings.ts:30](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                                                      | Description                                                |
+| ------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `descriptor` | [`DevToolsProviderDescriptor`](/api/rx-devtools/interfaces/DevToolsProviderDescriptor.md) | 该端的 settings descriptor；`operations` 只应含 `export`。 |
 
 ## Returns

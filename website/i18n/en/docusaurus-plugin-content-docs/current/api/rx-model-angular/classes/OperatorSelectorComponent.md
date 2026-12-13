@@ -11,6 +11,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 支持搜索过滤和键盘导航。
 
 支持两种使用方式：
+
 1. 直接模板使用：监听 `(operatorChange)` output 事件
 2. 通过 NgComponentOutlet 注入：传入 `operatorChangeFn` 回调 input
 
@@ -36,7 +37,7 @@ readonly fieldMetadata: InputSignal<FieldMetadata | undefined>;
 
 Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
 
-***
+---
 
 ### fieldType \{#fieldtype\}
 
@@ -46,7 +47,7 @@ readonly fieldType: InputSignal<string>;
 
 Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
 
-***
+---
 
 ### operatorChange \{#operatorchange\}
 
@@ -58,7 +59,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 
 直接模板使用时的 output 事件
 
-***
+---
 
 ### operatorChangeFn \{#operatorchangefn\}
 
@@ -70,7 +71,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 
 通过 NgComponentOutlet 注入时使用的回调 input
 
-***
+---
 
 ### operatorOptions \{#operatoroptions\}
 
@@ -80,7 +81,7 @@ readonly operatorOptions: Signal<object[]>;
 
 Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
 
-***
+---
 
 ### selectedOperator \{#selectedoperator\}
 
@@ -106,7 +107,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -134,9 +135,9 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `op` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `op`      | `string` |
 
 #### Returns
 

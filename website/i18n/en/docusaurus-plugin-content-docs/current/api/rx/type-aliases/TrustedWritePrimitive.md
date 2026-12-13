@@ -1,11 +1,8 @@
 # TrustedWritePrimitive
 
 ```ts
-type TrustedWritePrimitive = 
-  | "adapter.switchBranch"
-  | "adapter.mergeChanges"
-  | "executor.mergeChanges"
-  | "adapter.transaction";
+type TrustedWritePrimitive =
+  'adapter.switchBranch' | 'adapter.mergeChanges' | 'executor.mergeChanges' | 'adapter.transaction';
 ```
 
 Defined in: [rx/src/trusted-write/trusted-write-intent.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-intent.ts#L93)

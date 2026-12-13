@@ -1,9 +1,7 @@
 # deriveWriteBlockedReason
 
 ```ts
-const deriveWriteBlockedReason: (metadata, context?) => 
-  | EntityWriteBlockedReason
-  | undefined;
+const deriveWriteBlockedReason: (metadata, context?) => EntityWriteBlockedReason | undefined;
 ```
 
 Defined in: packages/rx-model/dist/entity-capabilities.d.ts:119
@@ -12,14 +10,14 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:119
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据（只读其中的 `permissions`） |
-| `context?` | [`EntityCapabilityContext`](/api/rx-model-vue/interfaces/EntityCapabilityContext.md) | 实例侧上下文，见 [EntityCapabilityContext](/api/rx-model-vue/interfaces/EntityCapabilityContext.md) |
+| Parameter  | Type                                                                                      | Description                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"permissions"`&gt; | 实体元数据（只读其中的 `permissions`）                                                              |
+| `context?` | [`EntityCapabilityContext`](/api/rx-model-vue/interfaces/EntityCapabilityContext.md)      | 实例侧上下文，见 [EntityCapabilityContext](/api/rx-model-vue/interfaces/EntityCapabilityContext.md) |
 
 ## Returns
 
-  \| [`EntityWriteBlockedReason`](/api/rx-model-vue/type-aliases/EntityWriteBlockedReason.md)
-  \| `undefined`
+\| [`EntityWriteBlockedReason`](/api/rx-model-vue/type-aliases/EntityWriteBlockedReason.md)
+\| `undefined`
 
 只读实例为 `'read-only-instance'`；有规则形式的操作而快照没传或未取到为 `'grants-unknown'`；否则 `undefined`

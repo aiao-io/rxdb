@@ -1,11 +1,7 @@
 # reorderTab()
 
 ```ts
-function reorderTab(
-   state, 
-   key, 
-   toIndex
-): TabsState;
+function reorderTab(state, key, toIndex): TabsState;
 ```
 
 Defined in: [rx-admin/src/tabs/tabs-ops.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/tabs/tabs-ops.ts#L199)
@@ -14,11 +10,11 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:199](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。 |
-| `key` | `string` | 页签键。 |
-| `toIndex` | `number` | 目标下标（相对整条页签栏）。 |
+| Parameter | Type                                                 | Description                  |
+| --------- | ---------------------------------------------------- | ---------------------------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。                   |
+| `key`     | `string`                                             | 页签键。                     |
+| `toIndex` | `number`                                             | 目标下标（相对整条页签栏）。 |
 
 ## Returns
 

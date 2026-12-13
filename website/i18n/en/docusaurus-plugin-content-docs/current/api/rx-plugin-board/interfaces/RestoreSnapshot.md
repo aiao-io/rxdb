@@ -9,7 +9,7 @@ Defined in: [rx-plugin-board/src/restore-machine.ts:26](https://github.com/aiao-
 ### failure \{#failure\}
 
 ```ts
-readonly failure: 
+readonly failure:
   | {
   kind: "archive_invalid" | "restore_failed" | "readback_failed";
   reason: string;
@@ -19,7 +19,7 @@ readonly failure:
 
 Defined in: [rx-plugin-board/src/restore-machine.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/restore-machine.ts#L37)
 
-***
+---
 
 ### pendingSwitch \{#pendingswitch\}
 
@@ -31,7 +31,7 @@ Defined in: [rx-plugin-board/src/restore-machine.ts:36](https://github.com/aiao-
 
 待切换记录是否在写（重载后据此连接新库并读回）。
 
-***
+---
 
 ### restoringMarker \{#restoringmarker\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-board/src/restore-machine.ts:34](https://github.com/aiao-
 恢复中标记是否在写（所有页面据此暂停写入）：选定归档起，直到重载后读回成功或失败清理。
 切换中仍在写——其他页面在重载读回的窗口里写旧库，切换后这些写入就留在了不再打开的库里。
 
-***
+---
 
 ### state \{#state\}
 
@@ -54,7 +54,7 @@ readonly state: RestoreState;
 
 Defined in: [rx-plugin-board/src/restore-machine.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/restore-machine.ts#L27)
 
-***
+---
 
 ### targetDbName \{#targetdbname\}
 

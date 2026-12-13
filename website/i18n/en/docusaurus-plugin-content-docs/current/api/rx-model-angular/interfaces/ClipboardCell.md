@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:12
 
 单元格类型
 
-***
+---
 
 ### col \{#col\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:6
 
 列索引
 
-***
+---
 
 ### field \{#field\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:8
 
 字段名
 
-***
+---
 
 ### propertyType? \{#propertytype\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:14
 
 属性类型
 
-***
+---
 
 ### value \{#value\}
 

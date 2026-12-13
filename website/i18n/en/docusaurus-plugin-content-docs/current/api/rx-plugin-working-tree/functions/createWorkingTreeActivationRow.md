@@ -1,11 +1,7 @@
 # createWorkingTreeActivationRow()
 
 ```ts
-function createWorkingTreeActivationRow(
-   entityManager, 
-   branchGenerationSeq, 
-   id?
-): WorkingTreeActivationState;
+function createWorkingTreeActivationRow(entityManager, branchGenerationSeq, id?): WorkingTreeActivationState;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L97)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:97](htt
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | `undefined` | 用于 `instantiate()` 的实体管理器 |
-| `branchGenerationSeq` | `number` | `undefined` | 已发放到的分支代际号；新库为 0，既有库为迁移里补发的分支数；可写检出位的行不发放代际，填 0 |
-| `id?` | `string` | `WORKING_TREE_ACTIVATION_STATE_ID` | 行主键，缺省是主检出位那一行；可写检出位传 [activationStateIdOf](/api/rx-plugin-working-tree/functions/activationStateIdOf.md) 的结果 |
+| Parameter             | Type                                                   | Default value                      | Description                                                                                                                           |
+| --------------------- | ------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `entityManager`       | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | `undefined`                        | 用于 `instantiate()` 的实体管理器                                                                                                     |
+| `branchGenerationSeq` | `number`                                               | `undefined`                        | 已发放到的分支代际号；新库为 0，既有库为迁移里补发的分支数；可写检出位的行不发放代际，填 0                                            |
+| `id?`                 | `string`                                               | `WORKING_TREE_ACTIVATION_STATE_ID` | 行主键，缺省是主检出位那一行；可写检出位传 [activationStateIdOf](/api/rx-plugin-working-tree/functions/activationStateIdOf.md) 的结果 |
 
 ## Returns
 

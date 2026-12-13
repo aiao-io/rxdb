@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:42](https://github.com/aiao-io/rx
 
 为 `true` 的实体走按区同步
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:36](https://github.com/aiao-io/rx
 
 实体名
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:33](https://github.com/aiao-io/rx
 
 实体命名空间
 
-***
+---
 
 ### tableName \{#tablename\}
 

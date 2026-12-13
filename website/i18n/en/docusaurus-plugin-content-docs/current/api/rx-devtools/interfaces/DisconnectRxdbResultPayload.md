@@ -22,7 +22,7 @@ Defined in: [rx-devtools/src/types.ts:174](https://github.com/aiao-io/rx/blob/3f
 
 失败原因；成功时为 `null`。
 
-***
+---
 
 ### requestId \{#requestid\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-devtools/src/types.ts:170](https://github.com/aiao-io/rx/blob/3f
 
 回显请求的 `requestId`，用于把结果对回发起方。
 
-***
+---
 
 ### status \{#status\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-devtools/src/types.ts:176](https://github.com/aiao-io/rx/blob/3f
 
 断开走到了哪条路径。
 
-***
+---
 
 ### success \{#success\}
 

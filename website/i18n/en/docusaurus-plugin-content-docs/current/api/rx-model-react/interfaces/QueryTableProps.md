@@ -18,16 +18,16 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:39](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | `Record`&lt;`string`, `unknown`&gt; |
-| `field` | `string` |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `record`  | `Record`&lt;`string`, `unknown`&gt; |
+| `field`   | `string`                            |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### cellErrorDetector? \{#cellerrordetector\}
 
@@ -41,16 +41,16 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:35](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
-| `field` | `string` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| `field`   | `string`                                                                   |
 
 #### Returns
 
 `string` \| `null`
 
-***
+---
 
 ### columns \{#columns\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:27](https://github.
 
 列定义。
 
-***
+---
 
 ### emptyState? \{#emptystate\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:55](https://github.
 
 空态插槽（对应 Angular 的 `[emptyState]` 内容投影）。
 
-***
+---
 
 ### filterBar? \{#filterbar\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:53](https://github.
 
 筛选栏插槽（对应 Angular 的 `[filterBar]` 内容投影）。
 
-***
+---
 
 ### filteredCount? \{#filteredcount\}
 
@@ -98,7 +98,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:45](https://github.
 
 筛选后结果数。
 
-***
+---
 
 ### idField? \{#idfield\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:29](https://github.
 
 主键字段名，缺省 `'id'`。
 
-***
+---
 
 ### isDarkMode? \{#isdarkmode\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:37](https://github.
 
 暗色模式；缺省时自动探测。
 
-***
+---
 
 ### loading? \{#loading\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:47](https://github.
 
 是否显示加载状态。
 
-***
+---
 
 ### loadingMore? \{#loadingmore\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:49](https://github.
 
 加载更多中。
 
-***
+---
 
 ### loadMore? \{#loadmore\}
 
@@ -162,7 +162,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:51](https://github.
 
 `void`
 
-***
+---
 
 ### nonClearableFields? \{#nonclearablefields\}
 
@@ -174,7 +174,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:31](https://github.
 
 不可清空的字段集合。
 
-***
+---
 
 ### onBatchUpdated? \{#onbatchupdated\}
 
@@ -188,15 +188,15 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:63](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
 | `mutations` | [`BatchChangeItem`](/api/rx-model-react/interfaces/BatchChangeItem.md)[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onCellChanged? \{#oncellchanged\}
 
@@ -210,15 +210,15 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:57](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`CellChangeEvent`](/api/rx-model-react/interfaces/CellChangeEvent.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `event`   | [`CellChangeEvent`](/api/rx-model-react/interfaces/CellChangeEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onIconClicked? \{#oniconclicked\}
 
@@ -232,17 +232,17 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:61](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md); \} |
-| `event.name` | `string` |
-| `event.record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| Parameter      | Type                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md); \} |
+| `event.name`   | `string`                                                                                                      |
+| `event.record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)                                    |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRowDeleted? \{#onrowdeleted\}
 
@@ -256,15 +256,15 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:59](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRowMoved? \{#onrowmoved\}
 
@@ -278,15 +278,15 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:69](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `move` | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
+| Parameter | Type                                                             |
+| --------- | ---------------------------------------------------------------- |
+| `move`    | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRowReordered? \{#onrowreordered\}
 
@@ -300,15 +300,15 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:65](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type       |
+| ------------ | ---------- |
 | `orderedIds` | `string`[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onScrollNearBottom? \{#onscrollnearbottom\}
 
@@ -324,7 +324,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:71](https://github.
 
 `void`
 
-***
+---
 
 ### onSortClicked? \{#onsortclicked\}
 
@@ -338,17 +338,17 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:73](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `field`: `unknown`; `order`: `unknown`; \} |
-| `event.field` | `unknown` |
-| `event.order` | `unknown` |
+| Parameter     | Type                                          |
+| ------------- | --------------------------------------------- |
+| `event`       | \{ `field`: `unknown`; `order`: `unknown`; \} |
+| `event.field` | `unknown`                                     |
+| `event.order` | `unknown`                                     |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### queryActive? \{#queryactive\}
 
@@ -360,7 +360,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:41](https://github.
 
 查询条件是否激活（显示筛选状态标签）。
 
-***
+---
 
 ### records \{#records\}
 
@@ -372,7 +372,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:25](https://github.
 
 表格记录。
 
-***
+---
 
 ### rowDragEnabled? \{#rowdragenabled\}
 
@@ -384,7 +384,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:67](https://github.
 
 是否显示行拖动手柄，缺省 `true`。
 
-***
+---
 
 ### tableOptions? \{#tableoptions\}
 
@@ -396,7 +396,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:33](https://github.
 
 透传给 VTable 的额外表格选项。
 
-***
+---
 
 ### totalCount? \{#totalcount\}
 

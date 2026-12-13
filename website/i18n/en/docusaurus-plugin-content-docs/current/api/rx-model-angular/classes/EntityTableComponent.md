@@ -5,6 +5,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 通用实体数据表格组件
 
 基于 VTable 提供高性能表格渲染，支持：
+
 - 单元格编辑（文本、开关、复选框、下拉）
 - 剪贴板操作（Ctrl+C/V，TSV 格式）
 - 拖拽排序
@@ -41,7 +42,7 @@ readonly batchUpdated: OutputEmitterRef<BatchChangeItem[]>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L124)
 
-***
+---
 
 ### cellChanged \{#cellchanged\}
 
@@ -51,7 +52,7 @@ readonly cellChanged: OutputEmitterRef<CellChangeEvent>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L121)
 
-***
+---
 
 ### cellClearable \{#cellclearable\}
 
@@ -63,7 +64,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 业务层回调判断单元格是否可清空（返回 false 跳过），替代领域特定的硬编码逻辑
 
-***
+---
 
 ### cellErrorDetector \{#cellerrordetector\}
 
@@ -73,7 +74,7 @@ readonly cellErrorDetector: InputSignal<((record, field) => string | null) | und
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L109)
 
-***
+---
 
 ### cellTooltip \{#celltooltip\}
 
@@ -89,7 +90,7 @@ readonly cellTooltip: WritableSignal<
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L132)
 
-***
+---
 
 ### columns \{#columns\}
 
@@ -99,7 +100,7 @@ readonly columns: InputSignal<ColumnsDefine | undefined>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L104)
 
-***
+---
 
 ### headerHeight \{#headerheight\}
 
@@ -109,7 +110,7 @@ readonly headerHeight: WritableSignal<number>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L133)
 
-***
+---
 
 ### iconClicked \{#iconclicked\}
 
@@ -122,7 +123,7 @@ readonly iconClicked: OutputEmitterRef<{
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L123)
 
-***
+---
 
 ### idField \{#idfield\}
 
@@ -132,7 +133,7 @@ readonly idField: InputSignal<string>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L106)
 
-***
+---
 
 ### isDarkMode \{#isdarkmode\}
 
@@ -142,7 +143,7 @@ readonly isDarkMode: InputSignal<boolean | undefined>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L105)
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -152,7 +153,7 @@ readonly loading: InputSignal<boolean>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L110)
 
-***
+---
 
 ### loadingMore \{#loadingmore\}
 
@@ -164,7 +165,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 加载更多中状态（已有数据，底部小 spinner，不拦截滚动）
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -176,7 +177,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 触底时加载更多数据的回调，由表格内部在滚动到底部时调用
 
-***
+---
 
 ### nonClearableFields \{#nonclearablefields\}
 
@@ -186,7 +187,7 @@ readonly nonClearableFields: InputSignal<ReadonlySet<string>>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L107)
 
-***
+---
 
 ### records \{#records\}
 
@@ -196,7 +197,7 @@ readonly records: InputSignal<EntityTableRecord[]>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L103)
 
-***
+---
 
 ### rowDeleted \{#rowdeleted\}
 
@@ -206,7 +207,7 @@ readonly rowDeleted: OutputEmitterRef<EntityTableRecord>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L122)
 
-***
+---
 
 ### rowDragEnabled \{#rowdragenabled\}
 
@@ -218,7 +219,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 是否显示行拖动手柄，缺省 `true`；运行时切换即时生效（建表需开启 `rowSeriesNumber.dragOrder`）
 
-***
+---
 
 ### rowMoved \{#rowmoved\}
 
@@ -230,7 +231,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 单行拖放：被拖行与落点前后邻居（US-028）
 
-***
+---
 
 ### rowReordered \{#rowreordered\}
 
@@ -240,7 +241,7 @@ readonly rowReordered: OutputEmitterRef<string[]>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L125)
 
-***
+---
 
 ### scrollNearBottom \{#scrollnearbottom\}
 
@@ -250,7 +251,7 @@ readonly scrollNearBottom: OutputEmitterRef<void>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L128)
 
-***
+---
 
 ### sortClicked \{#sortclicked\}
 
@@ -265,7 +266,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 列头排序点击；业务层接管查询排序，表格不执行客户端排序
 
-***
+---
 
 ### tableContainer \{#tablecontainer\}
 
@@ -275,7 +276,7 @@ readonly tableContainer: Signal<ElementRef<HTMLDivElement> | undefined>;
 
 Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.component.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-table/entity-table/entity-table.component.ts#L100)
 
-***
+---
 
 ### tableOptions \{#tableoptions\}
 
@@ -301,7 +302,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -317,7 +318,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 (`key`, `params?`) => `string`
 
-***
+---
 
 ### tableInstance \{#tableinstance\}
 
@@ -347,8 +348,8 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 ```ts
 changeCellValue(
-   col, 
-   row, 
+   col,
+   row,
    value
 ): void;
 ```
@@ -360,11 +361,11 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `col` | `number` |
-| `row` | `number` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `col`     | `number`  |
+| `row`     | `number`  |
+| `value`   | `unknown` |
 
 #### Returns
 
@@ -374,7 +375,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 [`EntityTableHandle`](/api/rx-model-angular/interfaces/EntityTableHandle.md).[`changeCellValue`](/api/rx-model-angular/interfaces/EntityTableHandle.md#changecellvalue)
 
-***
+---
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -395,7 +396,7 @@ before a directive, pipe, or service instance is destroyed.
 
 `OnDestroy.ngOnDestroy`
 
-***
+---
 
 ### redrawTheme() \{#redrawtheme\}
 
@@ -415,7 +416,7 @@ Defined in: [rx-model-angular/src/entity-table/entity-table/entity-table.compone
 
 [`EntityTableHandle`](/api/rx-model-angular/interfaces/EntityTableHandle.md).[`redrawTheme`](/api/rx-model-angular/interfaces/EntityTableHandle.md#redrawtheme)
 
-***
+---
 
 ### restoreRecords() \{#restorerecords\}
 

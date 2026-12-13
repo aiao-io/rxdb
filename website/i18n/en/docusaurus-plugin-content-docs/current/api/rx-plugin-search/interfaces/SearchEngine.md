@@ -18,9 +18,9 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:77](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | [`SearchEngineQuery`](/api/rx-plugin-search/interfaces/SearchEngineQuery.md) |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
+| `query`   | [`SearchEngineQuery`](/api/rx-plugin-search/interfaces/SearchEngineQuery.md) |
 
 #### Returns
 

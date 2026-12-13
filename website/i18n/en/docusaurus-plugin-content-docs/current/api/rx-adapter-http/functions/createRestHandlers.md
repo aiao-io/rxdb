@@ -10,8 +10,8 @@ Defined in: [rx-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                            | Description                |
+| ---------- | ------------------------------------------------------------------------------- | -------------------------- |
 | `options?` | [`RestHandlersOptions`](/api/rx-adapter-http/interfaces/RestHandlersOptions.md) | 资源映射与逐操作的模板覆盖 |
 
 ## Returns
@@ -28,15 +28,15 @@ auth、提取 `status`、翻页、分块、单次发射仍全在适配器一侧�
 
 默认模板（方法 / 路径）：
 
-| 操作             | 方法    | 路径                | 默认产出 |
-| ---------------- | ------- | ------------------- | -------- |
-| `fetchMetadata`  | `POST`  | `:entity/metadata`  | 是（不可关） |
-| `findByIds`      | `POST`  | `:entity/by-ids`    | 是（不可关） |
-| `create`         | `POST`  | `:entity`           | 是       |
-| `update`         | `PATCH` | `:entity/:id`       | 是       |
-| `delete`         | `POST`  | `:entity/delete`    | 是       |
-| `version`        | `GET`   | —                   | 否       |
-| `isTableExisted` | `HEAD`  | —                   | 否       |
+| 操作             | 方法    | 路径               | 默认产出     |
+| ---------------- | ------- | ------------------ | ------------ |
+| `fetchMetadata`  | `POST`  | `:entity/metadata` | 是（不可关） |
+| `findByIds`      | `POST`  | `:entity/by-ids`   | 是（不可关） |
+| `create`         | `POST`  | `:entity`          | 是           |
+| `update`         | `PATCH` | `:entity/:id`      | 是           |
+| `delete`         | `POST`  | `:entity/delete`   | 是           |
+| `version`        | `GET`   | —                  | 否           |
+| `isTableExisted` | `HEAD`  | —                  | 否           |
 
 最后两行的路径栏是 `—` 而**不是**留空：这两个操作没有默认路径，不配
 `templates.version.path` / `templates.isTableExisted.path` 就整个不产出 handler。
@@ -50,13 +50,17 @@ auth、提取 `status`、翻页、分块、单次发射仍全在适配器一侧�
 ## Example
 
 ```typescript
-rxdb.adapter('http', db => new RxDBAdapterHttp(db, {
-  baseUrl: 'https://api.example.com/v1',
-  handlers: createRestHandlers({
-    resources: { Recipe: 'recipes' },
-    templates: `{ version: { path: 'meta/version' }, delete: null }`
-  })
-}));
+rxdb.adapter(
+  'http',
+  db =>
+    new RxDBAdapterHttp(db, {
+      baseUrl: 'https://api.example.com/v1',
+      handlers: createRestHandlers({
+        resources: { Recipe: 'recipes' },
+        templates: `{ version: { path: 'meta/version' }, delete: null }`
+      })
+    })
+);
 // fetchMetadata → POST https://api.example.com/v1/recipes/metadata
 // update        → PATCH https://api.example.com/v1/recipes/{id}
 // delete        → 不产出，repo.delete() 走 AC#4 的 fail-fast
@@ -65,4 +69,4 @@ rxdb.adapter('http', db => new RxDBAdapterHttp(db, {
 ## Throws
 
 HttpConfigError 模板路径为空 / 含 `?`、`#`、空白 / 方法非法 / 占位符集合不匹配 /
-  关闭了必选 handler / `resources` 的值不是合法路径片段
+关闭了必选 handler / `resources` 的值不是合法路径片段

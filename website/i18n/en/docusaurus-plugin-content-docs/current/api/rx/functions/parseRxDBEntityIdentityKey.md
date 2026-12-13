@@ -12,9 +12,9 @@ Defined in: [rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
 
 ## Returns
 

@@ -5,6 +5,7 @@ Defined in: [rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/
 解析参与聚合的 collection 范围。
 
 优先级（自上而下，逐级求交集）：
+
 1. `candidates`：拥有 `searchable` 字段（已通过 schema 校验）的 collection 名集合
 2. `excludedCollections`：插件级全局排除（[SearchPluginOptions.excludedCollections](/api/rx-plugin-search/interfaces/SearchPluginOptions.md#excludedcollections)）
 3. `requested`：单次调用 [SearchOptions.collections](/api/rx-plugin-search/interfaces/SearchOptions.md#collections) 显式 allowlist；未传时等价 1∩2
@@ -21,7 +22,7 @@ readonly candidates: readonly string[];
 
 Defined in: [rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/scope-resolver.ts#L14)
 
-***
+---
 
 ### excludedCollections? \{#excludedcollections\}
 
@@ -31,7 +32,7 @@ readonly excludedCollections?: readonly string[];
 
 Defined in: [rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/scope-resolver.ts#L15)
 
-***
+---
 
 ### requested? \{#requested\}
 

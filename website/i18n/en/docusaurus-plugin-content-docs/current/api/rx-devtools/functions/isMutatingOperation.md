@@ -10,10 +10,10 @@ Defined in: [rx-devtools/src/v2/authorization.ts:158](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `domain` | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
-| `operation` | `string` | 操作名。 |
+| Parameter   | Type                                      | Description     |
+| ----------- | ----------------------------------------- | --------------- |
+| `domain`    | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
+| `operation` | `string`                                  | 操作名。        |
 
 ## Returns
 

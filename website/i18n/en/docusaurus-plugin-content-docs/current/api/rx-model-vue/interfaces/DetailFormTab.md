@@ -24,7 +24,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 [`DetailTabBase`](/api/rx-model-vue/interfaces/DetailTabBase.md).[`key`](/api/rx-model-vue/interfaces/DetailTabBase.md#key)
 
-***
+---
 
 ### label \{#label\}
 
@@ -40,12 +40,12 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 [`DetailTabBase`](/api/rx-model-vue/interfaces/DetailTabBase.md).[`label`](/api/rx-model-vue/interfaces/DetailTabBase.md#label)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "form";
+type: 'form';
 ```
 
 Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:22

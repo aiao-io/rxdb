@@ -17,4 +17,4 @@ Defined in: [rx-vue/src/rx-vue.ts:225](https://github.com/aiao-io/rx/blob/3fcb13
 ## Throws
 
 没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
-  原样抛出创建异常（与 Angular / React 同语义）。
+原样抛出创建异常（与 Angular / React 同语义）。

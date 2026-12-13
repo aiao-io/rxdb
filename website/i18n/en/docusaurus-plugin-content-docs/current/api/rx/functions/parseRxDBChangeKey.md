@@ -10,8 +10,8 @@ Defined in: [rx/src/sync-contract/VersionManager.utils.ts:17](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description  |
+| ----------- | -------- | ------------ |
 | `entityKey` | `string` | 实体键字符串 |
 
 ## Returns

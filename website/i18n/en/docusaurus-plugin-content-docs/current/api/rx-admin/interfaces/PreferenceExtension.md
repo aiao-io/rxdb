@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:83](https://github.com/aia
 
 默认值，类型必须与 `type` 匹配。
 
-***
+---
 
 ### hint? \{#hint\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:89](https://github.com/aia
 
 字面量说明。
 
-***
+---
 
 ### hintKey? \{#hintkey\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:91](https://github.com/aia
 
 说明翻译键。
 
-***
+---
 
 ### key \{#key\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:79](https://github.com/aia
 
 扩展键，唯一。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:85](https://github.com/aia
 
 字面量标题。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:87](https://github.com/aia
 
 标题翻译键。
 
-***
+---
 
 ### max? \{#max\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:101](https://github.com/ai
 
 `number` 的上限。
 
-***
+---
 
 ### min? \{#min\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:99](https://github.com/aia
 
 `number` 的下限。
 
-***
+---
 
 ### options? \{#options\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:97](https://github.com/aia
 
 `select` 的选项。
 
-***
+---
 
 ### section? \{#section\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:93](https://github.com/aia
 
 分组标题，缺省归入「通用」分组。
 
-***
+---
 
 ### sectionKey? \{#sectionkey\}
 
@@ -136,7 +136,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:95](https://github.com/aia
 
 分组标题翻译键，优先于字面量标题。
 
-***
+---
 
 ### step? \{#step\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:103](https://github.com/ai
 
 `number` 的步长。
 
-***
+---
 
 ### type \{#type\}
 

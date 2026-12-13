@@ -11,8 +11,8 @@ Defined in: [rx-admin/src/bootstrap.ts:17](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                           | Description                      |
+| --------- | ------------------------------------------------------------------------------ | -------------------------------- |
 | `options` | [`BootstrapScriptOptions`](/api/rx-admin/interfaces/BootstrapScriptOptions.md) | 存储键与 `system` 对应的主题名。 |
 
 ## Returns

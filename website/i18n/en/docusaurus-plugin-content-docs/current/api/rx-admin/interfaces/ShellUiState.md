@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:6](https://github.com/aiao-io/rx/bl
 
 移动端侧栏抽屉是否打开。
 
-***
+---
 
 ### hoverExpanded \{#hoverexpanded\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:8](https://github.com/aiao-io/rx/bl
 
 折叠的侧栏是否因悬停而临时展开。
 
-***
+---
 
 ### maximized \{#maximized\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:10](https://github.com/aiao-io/rx/b
 
 内容最大化。
 
-***
+---
 
 ### navigating \{#navigating\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:16](https://github.com/aiao-io/rx/b
 
 路由导航进行中（驱动顶部进度条与加载遮罩）。
 
-***
+---
 
 ### preferencesOpen \{#preferencesopen\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:12](https://github.com/aiao-io/rx/b
 
 偏好抽屉是否打开。
 
-***
+---
 
 ### refreshKey \{#refreshkey\}
 

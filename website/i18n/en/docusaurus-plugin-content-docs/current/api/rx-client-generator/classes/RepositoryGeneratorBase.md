@@ -52,7 +52,7 @@ CLI 的静态求值取不到它的值；而基类元数据又必须在分析实�
 
 [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`abstractEntityMetadata`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#abstractentitymetadata)
 
-***
+---
 
 ### entityBaseModuleSpecifier? \{#entitybasemodulespecifier\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:99](h
 
 [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`entityBaseModuleSpecifier`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
 
-***
+---
 
 ### name \{#name\}
 
@@ -84,7 +84,7 @@ Generator 名称
 #### Example
 
 ```ts
-'Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository'
+('Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository');
 ```
 
 #### Implementation of
@@ -105,19 +105,19 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:234](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
-| `config` | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \} |
-| `config.docs` | `string`[] |
-| `config.name` | `string` |
-| `config.returnType` | `string` |
+| Parameter           | Type                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `context`           | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
+| `config`            | \{ `docs`: `string`[]; `name`: `string`; `returnType`: `string`; \}           |
+| `config.docs`       | `string`[]                                                                    |
+| `config.name`       | `string`                                                                      |
+| `config.returnType` | `string`                                                                      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### addInstanceProperty() \{#addinstanceproperty\}
 
@@ -131,19 +131,19 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:252](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
-| `config` | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \} |
-| `config.docs` | `string`[] |
-| `config.name` | `string` |
-| `config.type` | `string` |
+| Parameter     | Type                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| `context`     | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
+| `config`      | \{ `docs`: `string`[]; `name`: `string`; `type`: `string`; \}                 |
+| `config.docs` | `string`[]                                                                    |
+| `config.name` | `string`                                                                      |
+| `config.type` | `string`                                                                      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### addStaticMethod() \{#addstaticmethod\}
 
@@ -157,29 +157,29 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:153](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
-| `config` | \{ `baseSignature?`: \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}; `example?`: `string`; `method`: `string`; `metHodDoc?`: `string`; `options`: `string`; `optionsIsRequired?`: `boolean`; `registerOptions?`: `boolean`; `resultWrapper?`: `"Observable"` \| `"Promise"`; `returnType`: `string`; \} |
-| `config.baseSignature?` | \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \} |
-| `config.baseSignature.entityBase` | `string` |
-| `config.baseSignature.options` | `string` |
-| `config.baseSignature.parameterName?` | `string` |
-| `config.baseSignature.returnType` | `string` |
-| `config.example?` | `string` |
-| `config.method` | `string` |
-| `config.metHodDoc?` | `string` |
-| `config.options` | `string` |
-| `config.optionsIsRequired?` | `boolean` |
-| `config.registerOptions?` | `boolean` |
-| `config.resultWrapper?` | `"Observable"` \| `"Promise"` |
-| `config.returnType` | `string` |
+| Parameter                             | Type                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `context`                             | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md)                                                                                                                                                                                                                                                                                   |
+| `config`                              | \{ `baseSignature?`: \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}; `example?`: `string`; `method`: `string`; `metHodDoc?`: `string`; `options`: `string`; `optionsIsRequired?`: `boolean`; `registerOptions?`: `boolean`; `resultWrapper?`: `"Observable"` \| `"Promise"`; `returnType`: `string`; \} |
+| `config.baseSignature?`               | \{ `entityBase`: `string`; `options`: `string`; `parameterName?`: `string`; `returnType`: `string`; \}                                                                                                                                                                                                                                                          |
+| `config.baseSignature.entityBase`     | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.baseSignature.options`        | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.baseSignature.parameterName?` | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.baseSignature.returnType`     | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.example?`                     | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.method`                       | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.metHodDoc?`                   | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.options`                      | `string`                                                                                                                                                                                                                                                                                                                                                        |
+| `config.optionsIsRequired?`           | `boolean`                                                                                                                                                                                                                                                                                                                                                       |
+| `config.registerOptions?`             | `boolean`                                                                                                                                                                                                                                                                                                                                                       |
+| `config.resultWrapper?`               | `"Observable"` \| `"Promise"`                                                                                                                                                                                                                                                                                                                                   |
+| `config.returnType`                   | `string`                                                                                                                                                                                                                                                                                                                                                        |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### addTypeImport() \{#addtypeimport\}
 
@@ -193,10 +193,10 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:141](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
-| `name` | `string` |
+| `name`    | `string`                                                                      |
 
 #### Returns
 
@@ -207,7 +207,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:141](
 树实体的基类与配套选项类型（`TreeAdjacencyListEntityBase` / `FindTreeOptions`）在
 `@aiao/rx-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rx`。
 
-***
+---
 
 ### generate() \{#generate\}
 
@@ -221,9 +221,9 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:104](
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文 |
+| Parameter | Type                                                                          | Description |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
 
 #### Returns
 
@@ -233,7 +233,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:104](
 
 [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md).[`generate`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#generate)
 
-***
+---
 
 ### generateMethods() \{#generatemethods\}
 
@@ -247,15 +247,15 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:132](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### generateProperties() \{#generateproperties\}
 
@@ -270,8 +270,8 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:125](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
 | `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) |
 
 #### Returns
@@ -291,7 +291,7 @@ protected generateProperties(context: GeneratorContext): void {
 }
 ```
 
-***
+---
 
 ### getIdType() \{#getidtype\}
 
@@ -305,8 +305,8 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:270](
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                               |
+| ---------- | ---------------------------------------------------------------------------------- |
 | `metadata` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; |
 
 #### Returns

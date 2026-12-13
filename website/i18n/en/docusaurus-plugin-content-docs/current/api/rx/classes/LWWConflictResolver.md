@@ -64,9 +64,9 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息 |
+| Parameter  | Type                                         | Description |
+| ---------- | -------------------------------------------- | ----------- |
+| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/
 
 [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md).[`resolve`](/api/rx/interfaces/ConflictResolver.md#resolve)
 
-***
+---
 
 ### resolveAll() \{#resolveall\}
 
@@ -94,9 +94,9 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表 |
+| Parameter   | Type                                           | Description |
+| ----------- | ---------------------------------------------- | ----------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns
 

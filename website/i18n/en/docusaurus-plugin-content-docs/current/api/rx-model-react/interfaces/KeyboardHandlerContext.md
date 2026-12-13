@@ -9,7 +9,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:3
 ### getColDef() \{#getcoldef\}
 
 ```ts
-getColDef(col): 
+getColDef(col):
   | {
   cellType?: string;
   field?: string;
@@ -23,9 +23,9 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:14
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `col` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `col`     | `number` |
 
 #### Returns
 
@@ -54,16 +54,16 @@ field?: string;
 
 字段名
 
-***
+---
 
 `undefined`
 
-***
+---
 
 ### getSelectedCell() \{#getselectedcell\}
 
 ```ts
-getSelectedCell(): 
+getSelectedCell():
   | {
   col: number;
   row: number;
@@ -102,11 +102,11 @@ row: number;
 
 行索引
 
-***
+---
 
 `null`
 
-***
+---
 
 ### getTable() \{#gettable\}
 
@@ -122,14 +122,14 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:5
 
 `ListTableAll` \| `null`
 
-***
+---
 
 ### onCellChange() \{#oncellchange\}
 
 ```ts
 onCellChange(
-   col, 
-   row, 
+   col,
+   row,
    value
 ): void;
 ```
@@ -140,17 +140,17 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:27
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `col` | `number` |
-| `row` | `number` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `col`     | `number`  |
+| `row`     | `number`  |
+| `value`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onCopy() \{#oncopy\}
 
@@ -166,7 +166,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:21
 
 `void`
 
-***
+---
 
 ### onDelete() \{#ondelete\}
 
@@ -182,7 +182,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:25
 
 `void`
 
-***
+---
 
 ### onPaste() \{#onpaste\}
 

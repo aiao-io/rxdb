@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:88](https://
 
 抛出来的错误；`instanceof` 与 `code` 都保留
 
-***
+---
 
 ### phase \{#phase\}
 

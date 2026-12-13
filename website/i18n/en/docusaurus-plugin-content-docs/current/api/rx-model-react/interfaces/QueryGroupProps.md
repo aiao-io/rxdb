@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:151](h
 
 是否允许展开/收起组，缺省 `true`。
 
-***
+---
 
 ### depth? \{#depth\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:145](h
 
 嵌套深度，缺省 `0`。
 
-***
+---
 
 ### dragDropHandler? \{#dragdrophandler\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:149](h
 
 拖拽状态管理器；缺省时不渲染拖拽手柄。
 
-***
+---
 
 ### errors? \{#errors\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:143](h
 
 校验错误列表。
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:141](h
 
 字段列表。
 
-***
+---
 
 ### group \{#group\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:139](h
 
 规则组。
 
-***
+---
 
 ### maxDepth? \{#maxdepth\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:147](h
 
 最大嵌套层级，缺省 `5`。
 
-***
+---
 
 ### onAddGroup? \{#onaddgroup\}
 
@@ -102,15 +102,15 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:155](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `parentId` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onAddRule? \{#onaddrule\}
 
@@ -124,17 +124,17 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:153](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;; \} |
-| `event.parentId` | `string` |
-| `event.rule` | `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt; |
+| Parameter        | Type                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;; \} |
+| `event.parentId` | `string`                                                                                                        |
+| `event.rule`     | `Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;                                      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRemoveItem? \{#onremoveitem\}
 
@@ -148,15 +148,15 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:157](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateCombinator? \{#onupdatecombinator\}
 
@@ -170,17 +170,17 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:161](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
-| `event.combinator` | `"and"` \| `"or"` |
-| `event.id` | `string` |
+| Parameter          | Type                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `event`            | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
+| `event.combinator` | `"and"` \| `"or"`                                      |
+| `event.id`         | `string`                                               |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateRule? \{#onupdaterule\}
 
@@ -194,11 +194,11 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:159](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt;; \} |
-| `event.id` | `string` |
-| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt; |
+| Parameter       | Type                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                |
+| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
 

@@ -12,8 +12,8 @@ Defined in: [rx-model/src/entity-detail/headless.ts:189](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns

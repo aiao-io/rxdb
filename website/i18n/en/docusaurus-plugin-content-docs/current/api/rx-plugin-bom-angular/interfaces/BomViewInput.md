@@ -14,7 +14,7 @@ budgets?: ExpansionBudgets;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:12
 
-***
+---
 
 ### context \{#context\}
 
@@ -24,7 +24,7 @@ context: ResolutionContext;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:9
 
-***
+---
 
 ### params? \{#params\}
 
@@ -34,7 +34,7 @@ params?: Record<string, string>;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:13
 
-***
+---
 
 ### plannedQty \{#plannedqty\}
 
@@ -44,7 +44,7 @@ plannedQty: PlannedQuantity;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:11
 
-***
+---
 
 ### target \{#target\}
 

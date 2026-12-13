@@ -10,9 +10,9 @@ Defined in: [utils/src/async/sleep.ts:10](https://github.com/aiao-io/rx/blob/3fc
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ms` | `number` | 等待的毫秒数 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `ms`      | `number` | 等待的毫秒数 |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:90](https://github.
 
 宿主文件能力。
 
-***
+---
 
 ### maxTransferBytes \{#maxtransferbytes\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:92](https://github.
 
 descriptor 声明的单次传输上限；必须是 host 的**真实**上限。
 
-***
+---
 
 ### runtime \{#runtime\}
 
@@ -48,7 +48,7 @@ descriptor 显示用的宿主来源。
 
 只进 descriptor，不参与任何行为分支：同一个 kind 在不同 runtime 下的操作与限额必须相同。
 
-***
+---
 
 ### snapshot? \{#snapshot\}
 

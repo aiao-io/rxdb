@@ -16,7 +16,7 @@ Defined in: [code-editor/src/document-sync.ts:22](https://github.com/aiao-io/rx/
 
 替换起点（含）。
 
-***
+---
 
 ### insert \{#insert\}
 
@@ -28,7 +28,7 @@ Defined in: [code-editor/src/document-sync.ts:26](https://github.com/aiao-io/rx/
 
 替换进去的文本。
 
-***
+---
 
 ### to \{#to\}
 

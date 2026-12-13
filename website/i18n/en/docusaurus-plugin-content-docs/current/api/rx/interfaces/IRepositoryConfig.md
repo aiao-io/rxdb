@@ -1,5 +1,5 @@
 ---
-sidebar_label: "IRepositoryConfig⟨RT⟩"
+sidebar_label: 'IRepositoryConfig⟨RT⟩'
 ---
 
 # IRepositoryConfig`<RT>`
@@ -17,9 +17,9 @@ IRepositoryConfig 统一注册配置
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter                                                                                                 | Default type                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Properties
 
@@ -31,12 +31,12 @@ class: RepositoryConstructor<RT>;
 
 Defined in: [rx/src/rx.types.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L65)
 
-***
+---
 
 ### entityGenerator? \{#entitygenerator\}
 
 ```ts
-entityGenerator?: (metadata) => 
+entityGenerator?: (metadata) =>
   | EntityType
   | EntityType[];
 ```
@@ -47,16 +47,16 @@ Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 #### Returns
 
-  \| [`EntityType`](/api/rx/type-aliases/EntityType.md)
-  \| [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
+\| [`EntityType`](/api/rx/type-aliases/EntityType.md)
+\| [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
 
-***
+---
 
 ### unsupportedPermissionRules? \{#unsupportedpermissionrules\}
 
@@ -83,7 +83,7 @@ rxdb.repository('GraphRepository', {
 });
 ```
 
-***
+---
 
 ### unsupportedSyncTypes? \{#unsupportedsynctypes\}
 

@@ -10,9 +10,9 @@ Defined in: packages/rx-plugin-replay/dist/restore.d.ts:15
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `reason` | [`ReplayRestoreRejection`](/api/rx-plugin-replay/type-aliases/ReplayRestoreRejection.md) | `ReplayRestoreResult` 的 `reason` |
+| Parameter | Type                                                                                     | Description                       |
+| --------- | ---------------------------------------------------------------------------------------- | --------------------------------- |
+| `reason`  | [`ReplayRestoreRejection`](/api/rx-plugin-replay/type-aliases/ReplayRestoreRejection.md) | `ReplayRestoreResult` 的 `reason` |
 
 ## Returns
 

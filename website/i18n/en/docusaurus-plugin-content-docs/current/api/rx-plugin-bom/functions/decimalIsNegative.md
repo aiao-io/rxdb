@@ -10,8 +10,8 @@ Defined in: [rx-plugin-bom/src/quantity/decimal.ts:96](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                  |
+| --------- | ----------------------------------------------------- |
 | `decimal` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
 
 ## Returns

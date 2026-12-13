@@ -24,7 +24,7 @@ Alt（Option）是否按下。
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`altKey`](/api/rx-admin/interfaces/KeyEventLike.md#altkey)
 
-***
+---
 
 ### code \{#code\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:11](https://github.com/aiao-io/rx/b
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`code`](/api/rx-admin/interfaces/KeyEventLike.md#code)
 
-***
+---
 
 ### ctrlKey \{#ctrlkey\}
 
@@ -56,7 +56,7 @@ Ctrl 是否按下。
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`ctrlKey`](/api/rx-admin/interfaces/KeyEventLike.md#ctrlkey)
 
-***
+---
 
 ### isComposing? \{#iscomposing\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:24](https://github.com/aiao-io/r
 
 输入法组合中。
 
-***
+---
 
 ### key \{#key\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:9](https://github.com/aiao-io/rx/bl
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`key`](/api/rx-admin/interfaces/KeyEventLike.md#key)
 
-***
+---
 
 ### metaKey \{#metakey\}
 
@@ -100,7 +100,7 @@ Meta（Command / Windows）是否按下。
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`metaKey`](/api/rx-admin/interfaces/KeyEventLike.md#metakey)
 
-***
+---
 
 ### repeat? \{#repeat\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:26](https://github.com/aiao-io/r
 
 长按重复触发。
 
-***
+---
 
 ### shiftKey \{#shiftkey\}
 
@@ -128,7 +128,7 @@ Shift 是否按下。
 
 [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md).[`shiftKey`](/api/rx-admin/interfaces/KeyEventLike.md#shiftkey)
 
-***
+---
 
 ### target? \{#target\}
 

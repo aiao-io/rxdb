@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 字段列表。
 
-***
+---
 
 ### initialQuery? \{#initialquery\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 初始查询（只应用一次）。
 
-***
+---
 
 ### maxDepth? \{#maxdepth\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 最大嵌套层级，缺省 `3`。
 
-***
+---
 
 ### onQueryChange? \{#onquerychange\}
 
@@ -54,15 +54,15 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | \| \{ `combinator`: `"and"` \| `"or"`; `rules`: `unknown`[]; \} \| `undefined` |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
+| `query`   | \| \{ `combinator`: `"and"` \| `"or"`; `rules`: `unknown`[]; \} \| `undefined` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onValidationChange? \{#onvalidationchange\}
 
@@ -76,9 +76,9 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `result` | [`ValidationResult`](/api/rx-model-react/interfaces/ValidationResult.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `result`  | [`ValidationResult`](/api/rx-model-react/interfaces/ValidationResult.md) |
 
 #### Returns
 

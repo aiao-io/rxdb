@@ -1,7 +1,7 @@
 # SQLITE_BACKUP_ENGINE_COMPATIBILITY
 
 ```ts
-const SQLITE_BACKUP_ENGINE_COMPATIBILITY: "sqlite-3" = 'sqlite-3';
+const SQLITE_BACKUP_ENGINE_COMPATIBILITY: 'sqlite-3' = 'sqlite-3';
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L13)

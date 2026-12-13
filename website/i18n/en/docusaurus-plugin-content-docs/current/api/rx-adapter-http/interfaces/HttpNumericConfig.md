@@ -21,7 +21,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:512](https://github.com/aiao-
 一页 / 一块各占一个条目，所以上限要按**并发活跃查询的总页数**估，不是按实体数。
 取太小会让翻页里最热的首页被反复挤出，退化成没有缓存（不产生错误结果）。
 
-***
+---
 
 ### idChunkSize \{#idchunksize\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:498](https://github.com/aiao-
 
 `findByIds` 单块 id 数。默认 `100`（对标 `SUPABASE_IN_CHUNK_SIZE`）
 
-***
+---
 
 ### maxEmptyPages \{#maxemptypages\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:500](https://github.com/aiao-
 
 token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 
-***
+---
 
 ### maxPages \{#maxpages\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:502](https://github.com/aiao-
 
 单次 `fetchMetadata` 总页数上限。默认 `1000`；触顶是**抛错不是截断**
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:496](https://github.com/aiao-
 
 单页条数，透传为 handler 的 `ctx.limit`。默认 `1000`（对标 `SUPABASE_PAGE_SIZE`）
 
-***
+---
 
 ### requestTimeoutMs \{#requesttimeoutms\}
 

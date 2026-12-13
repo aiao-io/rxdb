@@ -27,10 +27,10 @@ Defined in: [rx-plugin-bom/src/types.ts:120](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `path` | `string`[] | `undefined` | 环路径（物料 id 序列）。 |
-| `unionOnly?` | `boolean` | `false` | 是否只是并集环（路径上无边同时生效）。 |
+| Parameter    | Type       | Default value | Description                            |
+| ------------ | ---------- | ------------- | -------------------------------------- |
+| `path`       | `string`[] | `undefined`   | 环路径（物料 id 序列）。               |
+| `unionOnly?` | `boolean`  | `false`       | 是否只是并集环（路径上无边同时生效）。 |
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`cause`](/api/rx-plugin-bom/classes/BomError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-bom/src/types.ts:113](https://github.com/aiao-io/rx/blob/
 
 三框架原样透传的稳定错误码。
 
-***
+---
 
 ### message \{#message\}
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`message`](/api/rx-plugin-bom/classes/BomError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`name`](/api/rx-plugin-bom/classes/BomError.md#name)
 
-***
+---
 
 ### path \{#path\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-bom/src/types.ts:122](https://github.com/aiao-io/rx/blob/
 
 环路径（物料 id 序列）。
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`stack`](/api/rx-plugin-bom/classes/BomError.md#stack)
 
-***
+---
 
 ### unionOnly \{#uniononly\}
 
@@ -132,7 +132,7 @@ Defined in: [rx-plugin-bom/src/types.ts:124](https://github.com/aiao-io/rx/blob/
 
 是否只是并集环（路径上无边同时生效）。
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -203,7 +203,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -242,9 +242,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -255,7 +255,7 @@ a();
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -267,9 +267,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

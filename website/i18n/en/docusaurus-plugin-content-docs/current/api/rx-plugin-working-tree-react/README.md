@@ -39,8 +39,8 @@ export function CommitBar() {
 
   return (
     <div>
-      `{tree.statusState.phase === 'empty' && <span>没有未提交的改动</span>}`
-      `{tree.statusState.phase === 'success' && <span>{tree.statusState.value.entryCount} 条未提交</span>}`
+      `{tree.statusState.phase === 'empty' && <span>没有未提交的改动</span>}` `
+      {tree.statusState.phase === 'success' && <span>{tree.statusState.value.entryCount} 条未提交</span>}`
       <button disabled={tree.commitState.phase === 'loading'} onClick={() => void save()}>
         提交
       </button>
@@ -127,14 +127,14 @@ Vue [`@aiao/rx-plugin-working-tree-vue`](/api/rx-plugin-working-tree-vue/README.
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [WorkingTreeResource](/api/rx-plugin-working-tree-react/type-aliases/WorkingTreeResource.md) | [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。 |
-| [WorktreesResource](/api/rx-plugin-working-tree-react/type-aliases/WorktreesResource.md) | [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md) 在当前 render 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
+| Type Alias                                                                                   | Description                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [WorkingTreeResource](/api/rx-plugin-working-tree-react/type-aliases/WorkingTreeResource.md) | [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。                                     |
+| [WorktreesResource](/api/rx-plugin-working-tree-react/type-aliases/WorktreesResource.md)     | [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md) 在当前 render 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) | 读写当前数据库的工作树。 |
-| [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md) | 读写当前数据库的检出位：只读检出位与可写检出位。 |
+| Function                                                                        | Description                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) | 读写当前数据库的工作树。                         |
+| [useWorktrees](/api/rx-plugin-working-tree-react/functions/useWorktrees.md)     | 读写当前数据库的检出位：只读检出位与可写检出位。 |

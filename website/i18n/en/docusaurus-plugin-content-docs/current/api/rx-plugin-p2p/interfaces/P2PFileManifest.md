@@ -20,7 +20,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rx/blo
 
 每块的 SHA-256（小写 hex），按块序排列。
 
-***
+---
 
 ### chunkSize \{#chunksize\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rx/blo
 
 定长块大小（末块可更短）；块划分以请求方清单为准。
 
-***
+---
 
 ### contentHash \{#contenthash\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rx/blob
 
 整个文件的 SHA-256（小写 hex），内容寻址的主键。
 
-***
+---
 
 ### fileName \{#filename\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rx/blo
 
 展示用文件名；不参与内容校验。
 
-***
+---
 
 ### holderId? \{#holderid\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:21](https://github.com/aiao-io/rx/blo
 
 持有者由认证身份派生；基础分块 API 可暂不设置，发布同步清单时必须存在。
 
-***
+---
 
 ### size \{#size\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rx/blo
 
 文件字节数。
 
-***
+---
 
 ### sourceUrl? \{#sourceurl\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rx/blo
 
 服务器回退下载地址。
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 

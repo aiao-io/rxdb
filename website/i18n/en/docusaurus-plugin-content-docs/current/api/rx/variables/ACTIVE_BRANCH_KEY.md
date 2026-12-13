@@ -1,7 +1,7 @@
 # ACTIVE_BRANCH_KEY
 
 ```ts
-const ACTIVE_BRANCH_KEY: "*active*" = '*active*';
+const ACTIVE_BRANCH_KEY: '*active*' = '*active*';
 ```
 
 Defined in: [rx/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L54)

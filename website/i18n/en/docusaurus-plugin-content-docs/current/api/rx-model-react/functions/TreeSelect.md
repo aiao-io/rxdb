@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:117](h
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`TreeSelectProps`](/api/rx-model-react/interfaces/TreeSelectProps.md) |
 
 ## Returns

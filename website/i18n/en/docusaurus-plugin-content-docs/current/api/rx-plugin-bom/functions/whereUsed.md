@@ -1,12 +1,7 @@
 # whereUsed()
 
 ```ts
-function whereUsed(
-   adapter, 
-   context, 
-   target, 
-   options?
-): Promise<ExpansionResult>;
+function whereUsed(adapter, context, target, options?): Promise<ExpansionResult>;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/expansion-api.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion-api.ts#L52)
@@ -15,12 +10,12 @@ Defined in: [rx-plugin-bom/src/resolve/expansion-api.ts:52](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target` | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md) |
-| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md) |
+| Parameter  | Type                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `adapter`  | `BomLocalAdapter`                                                         |
+| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target`   | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md)     |
+| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md)   |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.co
 
 是否支持 asyncify wasm 构建。
 
-***
+---
 
 ### jsContext \{#jscontext\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.co
 
 是否支持 Window 等普通 JavaScript 上下文。
 
-***
+---
 
 ### multipleConnections \{#multipleconnections\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.co
 
 是否支持多个连接共享同一存储。
 
-***
+---
 
 ### name \{#name\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:26](https://github.co
 
 VFS 预设名称。
 
-***
+---
 
 ### sharedWorker \{#sharedworker\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.co
 
 是否支持 SharedWorker。
 
-***
+---
 
 ### sync \{#sync\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.co
 
 是否支持同步 wasm 构建。
 
-***
+---
 
 ### vfsModule \{#vfsmodule\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:28](https://github.co
 
 `Promise`&lt;[`WaSqliteVfsFactory`](/api/rx-adapter-wa-sqlite/interfaces/WaSqliteVfsFactory.md)&gt;
 
-***
+---
 
 ### vfsOptions? \{#vfsoptions\}
 
@@ -107,7 +107,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.co
 
 传给 VFS 工厂的固定选项。
 
-***
+---
 
 ### worker \{#worker\}
 

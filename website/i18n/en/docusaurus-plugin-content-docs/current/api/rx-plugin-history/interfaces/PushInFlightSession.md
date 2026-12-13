@@ -22,10 +22,10 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `repositoryKey` | `string` | `namespace:entity` |
-| `maxChangeId` | `number` | 本轮送出的最大 change id |
+| Parameter       | Type     | Description              |
+| --------------- | -------- | ------------------------ |
+| `repositoryKey` | `string` | `namespace:entity`       |
+| `maxChangeId`   | `number` | 本轮送出的最大 change id |
 
 #### Returns
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-
 同一仓库重复认领取**较大**者：级联路径分相位推同一份计划，后一相位不该把
 前一相位已经罩住的区间缩回去。
 
-***
+---
 
 ### release() \{#release\}
 

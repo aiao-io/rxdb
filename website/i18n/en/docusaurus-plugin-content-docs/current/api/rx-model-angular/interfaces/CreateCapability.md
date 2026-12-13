@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:53
 
 这一行可新建
 
-***
+---
 
 ### createReason? \{#createreason\}
 

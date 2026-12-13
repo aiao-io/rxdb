@@ -28,7 +28,7 @@ SQLite 页缓存，单位 KB。
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`cacheSizeKb`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#cachesizekb)
 
-***
+---
 
 ### databaseRoot? \{#databaseroot\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://g
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`databaseRoot`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#databaseroot)
 
-***
+---
 
 ### host? \{#host\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:234](https://g
 
 与 `wechat` 互斥。
 
-***
+---
 
 ### moduleFactory \{#modulefactory\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://g
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`moduleFactory`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#modulefactory)
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://g
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`repositories`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#repositories)
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://g
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`wasmPath`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#wasmpath)
 
-***
+---
 
 ### wasmRuntime \{#wasmruntime\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:209](https://g
 
 [`WaSqliteMiniProgramBaseOptions`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md).[`wasmRuntime`](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md#wasmruntime)
 
-***
+---
 
 ### wechat \{#wechat\}
 

@@ -16,8 +16,8 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:264](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type      | Description                  |
+| --------- | --------- | ---------------------------- |
 | `payload` | `unknown` | 已解析的 JSON 值（记录数组） |
 
 ## Returns

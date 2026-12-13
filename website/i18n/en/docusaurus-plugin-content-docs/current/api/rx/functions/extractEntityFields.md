@@ -8,8 +8,8 @@ Defined in: [rx/src/entity/entity-field.utils.ts:125](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

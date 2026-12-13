@@ -11,9 +11,9 @@ Defined in: [utils/src/async/nextMacroTask.ts:17](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `unknown` | 要延迟执行的函数 |
+| Parameter | Type            | Description      |
+| --------- | --------------- | ---------------- |
+| `fn`      | () => `unknown` | 要延迟执行的函数 |
 
 ## Returns
 

@@ -40,7 +40,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](htt
 没有任何一条变更走过 `bumpWorkingTreeRevision()` 时不发语句。必须在**同一个事务**里调用，
 且排在全部条目落盘之后：反过来的话，条目写失败时 revision 已经 +1，而它是 commit 的 CAS 依据。
 
-***
+---
 
 ### portFor() \{#portfor\}
 
@@ -54,9 +54,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](htt
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
+| Parameter | Type                                                                                   | Description        |
+| --------- | -------------------------------------------------------------------------------------- | ------------------ |
+| `key`     | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
 
 #### Returns
 

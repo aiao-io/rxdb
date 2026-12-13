@@ -10,9 +10,9 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:181](https:/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 ## Returns
 

@@ -1,12 +1,7 @@
 # generateKeyBetween()
 
 ```ts
-function generateKeyBetween(
-   a, 
-   b, 
-   digits?, 
-   intDigits?
-): string;
+function generateKeyBetween(a, b, digits?, intDigits?): string;
 ```
 
 Defined in: [utils/src/indexing/fractional-indexing.ts:492](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/indexing/fractional-indexing.ts#L492)
@@ -29,12 +24,12 @@ Defined in: [utils/src/indexing/fractional-indexing.ts:492](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `a` | `OrderKey` | 下界键（null 表示列表开头） |
-| `b` | `OrderKey` | 上界键（null 表示列表结尾） |
-| `digits?` | `string` | 数字字母表，字符须为单字节（字符码 0-255）且按字符码升序；默认 [BASE\_62\_DIGITS](/api/utils/variables/BASE_62_DIGITS.md)。 因 `intDigits` 默认取自 `digits`，奇数长度的 `digits` 必须搭配显式的偶数长度 `intDigits` |
-| `intDigits?` | `string` | 头字母表，须为偶数长度且按字符码升序；前半段为负长度头，后半段为正长度头。 最外侧字符标记最长的整数部分，跨越中点的两个字符标记最短的（长度 2）。 整数部分最多增长到最外侧的头，因此更短的字母表会限制键的整数部分能变得多大/多小 |
+| Parameter    | Type       | Description                                                                                                                                                                                                                       |
+| ------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a`          | `OrderKey` | 下界键（null 表示列表开头）                                                                                                                                                                                                       |
+| `b`          | `OrderKey` | 上界键（null 表示列表结尾）                                                                                                                                                                                                       |
+| `digits?`    | `string`   | 数字字母表，字符须为单字节（字符码 0-255）且按字符码升序；默认 [BASE\_62\_DIGITS](/api/utils/variables/BASE_62_DIGITS.md)。 因 `intDigits` 默认取自 `digits`，奇数长度的 `digits` 必须搭配显式的偶数长度 `intDigits`              |
+| `intDigits?` | `string`   | 头字母表，须为偶数长度且按字符码升序；前半段为负长度头，后半段为正长度头。 最外侧字符标记最长的整数部分，跨越中点的两个字符标记最短的（长度 2）。 整数部分最多增长到最外侧的头，因此更短的字母表会限制键的整数部分能变得多大/多小 |
 
 ## Returns
 

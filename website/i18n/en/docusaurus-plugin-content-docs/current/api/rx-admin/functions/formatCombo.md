@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:136](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `combo` | [`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md) | 解析后的组合键。 |
-| `platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | 运行平台。 |
+| Parameter  | Type                                                                 | Description      |
+| ---------- | -------------------------------------------------------------------- | ---------------- |
+| `combo`    | [`ParsedCombo`](/api/rx-admin/interfaces/ParsedCombo.md)             | 解析后的组合键。 |
+| `platform` | [`ShortcutPlatform`](/api/rx-admin/type-aliases/ShortcutPlatform.md) | 运行平台。       |
 
 ## Returns
 

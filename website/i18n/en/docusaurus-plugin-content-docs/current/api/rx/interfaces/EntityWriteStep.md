@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityWriteStep⟨T⟩"
+sidebar_label: 'EntityWriteStep⟨T⟩'
 ---
 
 # EntityWriteStep`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx/src/system/exclusion-write-order.ts:132](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx/src/system/exclusion-write-order.ts:138](https://github.com/aiao
 
 这一步写入的实体（同类型内保持原顺序）
 
-***
+---
 
 ### EntityType \{#entitytype\}
 
@@ -38,7 +38,7 @@ Defined in: [rx/src/system/exclusion-write-order.ts:136](https://github.com/aiao
 
 实体类型
 
-***
+---
 
 ### kind \{#kind\}
 

@@ -60,7 +60,7 @@ Defined in: [rx/src/system/branch.ts:157](https://github.com/aiao-io/rx/blob/3fc
 
 是否激活
 
-***
+---
 
 ### activeKey? \{#activekey\}
 
@@ -87,7 +87,7 @@ Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rx/blob/3fc
 先过 `WorktreeBranchHeldError.throwIfHeld`：点亮写的是哨兵，正好把持有键覆盖掉，唯一约束撞不上。
 清旧哨兵也只能按值清，按「非空」清会连持有键一起抹掉。
 
-***
+---
 
 ### changes$ \{#changes\}
 
@@ -99,7 +99,7 @@ Defined in: [rx/src/system/branch.ts:208](https://github.com/aiao-io/rx/blob/3fc
 
 变更
 
-***
+---
 
 ### children$ \{#children\}
 
@@ -111,7 +111,7 @@ Defined in: [rx/src/system/branch.ts:218](https://github.com/aiao-io/rx/blob/3fc
 
 子分支
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -126,10 +126,10 @@ Defined in: [rx/src/system/branch.ts:192](https://github.com/aiao-io/rx/blob/3fc
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### fromChangeId? \{#fromchangeid\}
 
@@ -141,7 +141,7 @@ Defined in: [rx/src/system/branch.ts:186](https://github.com/aiao-io/rx/blob/3fc
 
 来源变更 ID
 
-***
+---
 
 ### id \{#id\}
 
@@ -153,7 +153,7 @@ Defined in: [rx/src/system/branch.ts:143](https://github.com/aiao-io/rx/blob/3fc
 
 id
 
-***
+---
 
 ### local \{#local\}
 
@@ -165,7 +165,7 @@ Defined in: [rx/src/system/branch.ts:147](https://github.com/aiao-io/rx/blob/3fc
 
 本地分支
 
-***
+---
 
 ### parent$ \{#parent\}
 
@@ -177,7 +177,7 @@ Defined in: [rx/src/system/branch.ts:203](https://github.com/aiao-io/rx/blob/3fc
 
 父分支
 
-***
+---
 
 ### parentId? \{#parentid\}
 
@@ -189,7 +189,7 @@ Defined in: [rx/src/system/branch.ts:181](https://github.com/aiao-io/rx/blob/3fc
 
 父分支 ID
 
-***
+---
 
 ### remote \{#remote\}
 
@@ -201,7 +201,7 @@ Defined in: [rx/src/system/branch.ts:152](https://github.com/aiao-io/rx/blob/3fc
 
 线上已有分支
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -217,7 +217,7 @@ Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rx/blob/3fc
 
 `Promise`&lt;`RxDBBranch`&gt;
 
-***
+---
 
 ### reset \{#reset\}
 
@@ -233,7 +233,7 @@ Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rx/blob/3fc
 
 `void`
 
-***
+---
 
 ### save \{#save\}
 
@@ -249,7 +249,7 @@ Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rx/blob/3fc
 
 `Promise`&lt;`RxDBBranch`&gt;
 
-***
+---
 
 ### syncs$ \{#syncs\}
 
@@ -261,7 +261,7 @@ Defined in: [rx/src/system/branch.ts:213](https://github.com/aiao-io/rx/blob/3fc
 
 syncs - 此分支的 Repository 同步记录
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -276,10 +276,10 @@ Defined in: [rx/src/system/branch.ts:198](https://github.com/aiao-io/rx/blob/3fc
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### \[ENTITY\_STATIC\_TYPES\] \{#entity_static_types\}
 
@@ -289,7 +289,7 @@ static [ENTITY_STATIC_TYPES]: RxDBBranchStaticTypes;
 
 Defined in: [rx/src/system/branch.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L139)
 
-***
+---
 
 ### count \{#count\}
 
@@ -303,15 +303,15 @@ count 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                    | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
-***
+---
 
 ### find \{#find\}
 
@@ -325,15 +325,15 @@ find 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                              | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
-***
+---
 
 ### findAll \{#findall\}
 
@@ -347,15 +347,15 @@ findAll 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
-***
+---
 
 ### findByCursor \{#findbycursor\}
 
@@ -369,15 +369,15 @@ findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                              | Description |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
-***
+---
 
 ### findOne \{#findone\}
 
@@ -391,15 +391,15 @@ findOne 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                    | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch` \| `null`&gt;
 
-***
+---
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -413,15 +413,15 @@ findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
+| Parameter | Type                                                                                                                                                                                                                                                | Description |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`&gt;
 
-***
+---
 
 ### get \{#get\}
 
@@ -435,9 +435,9 @@ get 查询
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | `string` | 查询选项 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `options` | `string` | 查询选项    |
 
 #### Returns
 

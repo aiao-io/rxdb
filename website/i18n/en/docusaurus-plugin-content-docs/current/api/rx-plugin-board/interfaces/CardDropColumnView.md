@@ -14,7 +14,7 @@ readonly cards: readonly object[];
 
 Defined in: [rx-plugin-board/src/drop-resolution.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L21)
 
-***
+---
 
 ### columnId \{#columnid\}
 
@@ -24,7 +24,7 @@ readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 
 Defined in: [rx-plugin-board/src/drop-resolution.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L19)
 
-***
+---
 
 ### rect \{#rect\}
 
@@ -58,7 +58,7 @@ readonly right: number;
 readonly top: number;
 ```
 
-***
+---
 
 ### taskIds \{#taskids\}
 

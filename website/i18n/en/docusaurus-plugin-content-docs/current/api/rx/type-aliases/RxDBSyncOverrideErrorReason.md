@@ -1,12 +1,7 @@
 # RxDBSyncOverrideErrorReason
 
 ```ts
-type RxDBSyncOverrideErrorReason = 
-  | "unregistered"
-  | "system-entity"
-  | "duplicate"
-  | "invalid-entry"
-  | "invalid-sync";
+type RxDBSyncOverrideErrorReason = 'unregistered' | 'system-entity' | 'duplicate' | 'invalid-entry' | 'invalid-sync';
 ```
 
 Defined in: [rx/src/entity/sync-override.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L43)

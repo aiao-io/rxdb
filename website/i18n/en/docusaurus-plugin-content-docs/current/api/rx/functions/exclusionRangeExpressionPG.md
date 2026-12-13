@@ -10,9 +10,9 @@ PG 侧一维区间的 `EXCLUDE` 元素表达式。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `range` | [`CompiledExclusionRange`](/api/rx/interfaces/CompiledExclusionRange.md) |
+| Parameter | Type                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| `range`   | [`CompiledExclusionRange`](/api/rx/interfaces/CompiledExclusionRange.md) |
 
 ## Returns
 

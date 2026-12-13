@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/catalog.ts:24](https://github.com/aiao-io/rx/blob/3fcb1
 
 文案键。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/catalog.ts:20](https://github.com/aiao-io/rx/blob/3fcb1
 
 规范化语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/catalog.ts:22](https://github.com/aiao-io/rx/blob/3fcb1
 
 命名空间。
 
-***
+---
 
 ### value \{#value\}
 

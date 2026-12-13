@@ -10,10 +10,10 @@ Defined in: [utils/src/object/createQueryOptionsKey.ts:92](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `options` | `unknown` | `undefined` | 查询选项；`after` / `before` 允许是真实实体实例 |
-| `label?` | `string` | `'Query options'` | 错误信息前缀，用于让报错带上调用方语境（如 `'RxDB query options'`） |
+| Parameter | Type      | Default value     | Description                                                         |
+| --------- | --------- | ----------------- | ------------------------------------------------------------------- |
+| `options` | `unknown` | `undefined`       | 查询选项；`after` / `before` 允许是真实实体实例                     |
+| `label?`  | `string`  | `'Query options'` | 错误信息前缀，用于让报错带上调用方语境（如 `'RxDB query options'`） |
 
 ## Returns
 
@@ -50,7 +50,14 @@ RVU-001 / RRE-002：`FindByCursorOptions.after/before` 的公开类型就是 `In
 
 ```ts
 const key = createQueryOptionsKey(
-  { where, orderBy: [{ field: 'createdAt', sort: 'desc' }, { field: 'id', sort: 'asc' }], after: entity },
+  {
+    where,
+    orderBy: [
+      { field: 'createdAt', sort: 'desc' },
+      { field: 'id', sort: 'asc' }
+    ],
+    after: entity
+  },
   'RxDB query options'
 );
 // 同 identity 的新实例算出同一个 key；换一条游标才会变

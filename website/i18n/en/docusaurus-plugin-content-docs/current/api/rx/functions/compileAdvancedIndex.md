@@ -1,13 +1,7 @@
 # compileAdvancedIndex()
 
 ```ts
-function compileAdvancedIndex(
-   metadata, 
-   index, 
-   dialect
-): 
-  | CompiledAdvancedIndex
-  | null;
+function compileAdvancedIndex(metadata, index, dialect): CompiledAdvancedIndex | null;
 ```
 
 Defined in: [rx/src/entity/advanced-index.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L117)
@@ -16,13 +10,13 @@ Defined in: [rx/src/entity/advanced-index.ts:117](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `index` | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) |
-| `dialect` | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       |
+| `index`    | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) |
+| `dialect`  | [`StorageDialect`](/api/rx/type-aliases/StorageDialect.md)                       |
 
 ## Returns
 
-  \| [`CompiledAdvancedIndex`](/api/rx/interfaces/CompiledAdvancedIndex.md)
-  \| `null`
+\| [`CompiledAdvancedIndex`](/api/rx/interfaces/CompiledAdvancedIndex.md)
+\| `null`

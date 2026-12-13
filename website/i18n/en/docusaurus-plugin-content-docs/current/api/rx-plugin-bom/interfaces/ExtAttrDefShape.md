@@ -14,7 +14,7 @@ appliesTo: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L49)
 
-***
+---
 
 ### code \{#code\}
 
@@ -24,7 +24,7 @@ code: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L45)
 
-***
+---
 
 ### dataType \{#datatype\}
 
@@ -34,7 +34,7 @@ dataType: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L46)
 
-***
+---
 
 ### enumValues \{#enumvalues\}
 
@@ -44,7 +44,7 @@ enumValues: string[] | null;
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L48)
 
-***
+---
 
 ### required \{#required\}
 

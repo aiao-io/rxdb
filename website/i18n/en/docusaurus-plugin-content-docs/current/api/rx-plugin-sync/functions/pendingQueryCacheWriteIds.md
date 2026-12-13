@@ -1,11 +1,7 @@
 # pendingQueryCacheWriteIds()
 
 ```ts
-function pendingQueryCacheWriteIds(
-   rxdb, 
-   namespace, 
-   entity
-): Promise<ReadonlySet<string>>;
+function pendingQueryCacheWriteIds(rxdb, namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
 Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L477)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
-| `namespace` | `string` | 命名空间 |
-| `entity` | `string` | 实体名 |
+| Parameter   | Type                              | Description |
+| ----------- | --------------------------------- | ----------- |
+| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例   |
+| `namespace` | `string`                          | 命名空间    |
+| `entity`    | `string`                          | 实体名      |
 
 ## Returns
 

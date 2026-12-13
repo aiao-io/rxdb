@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:604](https://github
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `sql` | `string` | `undefined` | SQL 模板字符串 |
-| `params?` | readonly `unknown`[] | `[]` | 参数数组 |
+| Parameter | Type                 | Default value | Description    |
+| --------- | -------------------- | ------------- | -------------- |
+| `sql`     | `string`             | `undefined`   | SQL 模板字符串 |
+| `params?` | readonly `unknown`[] | `[]`          | 参数数组       |
 
 ## Returns
 

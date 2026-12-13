@@ -30,7 +30,7 @@ asyncify glue 与非 asyncify wasm 的 import/export 不兼容，混搭会在实
 
 `SqliteOptionsBase.async`
 
-***
+---
 
 ### batchTimeout? \{#batchtimeout\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:67](https://github.com
 
 `SqliteOptionsBase.batchTimeout`
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -67,14 +67,14 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 #### Default
 
 ```ts
-51200
+51200;
 ```
 
 #### Inherited from
 
 `SqliteOptionsBase.cacheSizeKb`
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -88,9 +88,9 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:63](https://github.com
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
@@ -100,7 +100,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:63](https://github.com
 
 `SqliteOptionsBase.locateFile`
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -110,7 +110,7 @@ repositories?: Record<string, SqliteRepositoryConstructor<RepositoryBase<AnyEnti
 
 Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L78)
 
-***
+---
 
 ### sharedWorker? \{#sharedworker\}
 
@@ -126,7 +126,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:48](https://github.com
 
 `SqliteOptionsBase.sharedWorker`
 
-***
+---
 
 ### sharedWorkerInstance? \{#sharedworkerinstance\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:54](https://github.com
 
 `SqliteOptionsBase.sharedWorkerInstance`
 
-***
+---
 
 ### vfs? \{#vfs\}
 
@@ -160,7 +160,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:20](https://github.com
 
 `SqliteOptionsBase.vfs`
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 
@@ -182,7 +182,7 @@ wasm 产物的完整 URL。
 
 `SqliteOptionsBase.wasmPath`
 
-***
+---
 
 ### worker? \{#worker\}
 
@@ -198,7 +198,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:40](https://github.com
 
 `SqliteOptionsBase.worker`
 
-***
+---
 
 ### workerInstance? \{#workerinstance\}
 
@@ -218,7 +218,7 @@ Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:46](https://github.com
 
 `SqliteOptionsBase.workerInstance`
 
-***
+---
 
 ### workerOwnership? \{#workerownership\}
 

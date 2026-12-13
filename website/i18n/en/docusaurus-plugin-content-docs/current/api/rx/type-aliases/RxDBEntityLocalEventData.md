@@ -1,11 +1,11 @@
 ---
-sidebar_label: "RxDBEntityLocalEventData⟨T⟩"
+sidebar_label: 'RxDBEntityLocalEventData⟨T⟩'
 ---
 
 # RxDBEntityLocalEventData`<T>`
 
 ```ts
-type RxDBEntityLocalEventData<T> = 
+type RxDBEntityLocalEventData<T> =
   | RxDBEntityLocalNewEventData<T>
   | RxDBEntityLocalCreatedEventData<T>
   | RxDBEntityLocalUpdatedEventData<T>
@@ -18,6 +18,6 @@ RxDB 实体本地事件数据联合类型
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |

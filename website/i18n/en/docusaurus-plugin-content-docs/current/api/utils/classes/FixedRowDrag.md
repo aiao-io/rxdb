@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FixedRowDrag⟨Id⟩"
+sidebar_label: 'FixedRowDrag⟨Id⟩'
 ---
 
 # FixedRowDrag`<Id>`
@@ -34,9 +34,9 @@ handle.addEventListener('pointerdown', event => drag.start(event, index));
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-id"></a> `Id` | `unknown` |
+| Type Parameter                      | Default type |
+| ----------------------------------- | ------------ |
+| <a id="type-parameter-id"></a> `Id` | `unknown`    |
 
 ## Constructors
 
@@ -50,8 +50,8 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:85](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
 | `options` | [`FixedRowDragOptions`](/api/utils/interfaces/FixedRowDragOptions.md)&lt;`Id`&gt; |
 
 #### Returns
@@ -92,7 +92,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:115](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -108,7 +108,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:121](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -124,10 +124,10 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:97](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `PointerEvent` |
-| `fromIndex` | `number` |
+| Parameter   | Type           |
+| ----------- | -------------- |
+| `event`     | `PointerEvent` |
+| `fromIndex` | `number`       |
 
 #### Returns
 

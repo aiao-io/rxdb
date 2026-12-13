@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:236](https://github.co
 
 v2已发布输出主数据声明，待目标库预先具备。
 
-***
+---
 
 ### exportedAt \{#exportedat\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:240](https://github.co
 
 导出时点（ISO 文本；同上下文无写入时两次导出逐字节一致，AC#9）。
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:242](https://github.co
 
 resolution manifest（US-508 / AC#9）。
 
-***
+---
 
 ### orgId \{#orgid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:238](https://github.co
 
 组织/工厂（AC#4：组织维度在契约里显式）。
 
-***
+---
 
 ### version? \{#version\}
 

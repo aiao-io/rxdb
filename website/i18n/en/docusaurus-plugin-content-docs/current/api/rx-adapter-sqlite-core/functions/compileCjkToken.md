@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:88](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `token` | `string` | 已清洗的查询 token（不含 FTS5 保留字符） |
+| Parameter | Type     | Description                              |
+| --------- | -------- | ---------------------------------------- |
+| `token`   | `string` | 已清洗的查询 token（不含 FTS5 保留字符） |
 
 ## Returns
 

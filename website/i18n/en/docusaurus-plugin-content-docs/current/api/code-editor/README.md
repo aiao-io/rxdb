@@ -73,53 +73,53 @@ LanguageDescription.matchFilename(SUPPORT_LANGUAGES, 'icon.svg'); // XML
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [CodeEditorAccessibilityState](/api/code-editor/interfaces/CodeEditorAccessibilityState.md) | 计算内部 textbox 无障碍属性的输入。 |
-| [CodeEditorLanguageDescription](/api/code-editor/interfaces/CodeEditorLanguageDescription.md) | - |
-| [CodeEditorLanguageError](/api/code-editor/interfaces/CodeEditorLanguageError.md) | 一次语言失败的结构化描述。 |
-| [CodeEditorLanguageSupport](/api/code-editor/interfaces/CodeEditorLanguageSupport.md) | - |
-| [DocumentChangeSpec](/api/code-editor/interfaces/DocumentChangeSpec.md) | 一次文档替换的范围与内容，字段与 CodeMirror 的 `ChangeSpec` 兼容。 |
+| Interface                                                                                     | Description                                                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [CodeEditorAccessibilityState](/api/code-editor/interfaces/CodeEditorAccessibilityState.md)   | 计算内部 textbox 无障碍属性的输入。                                |
+| [CodeEditorLanguageDescription](/api/code-editor/interfaces/CodeEditorLanguageDescription.md) | -                                                                  |
+| [CodeEditorLanguageError](/api/code-editor/interfaces/CodeEditorLanguageError.md)             | 一次语言失败的结构化描述。                                         |
+| [CodeEditorLanguageSupport](/api/code-editor/interfaces/CodeEditorLanguageSupport.md)         | -                                                                  |
+| [DocumentChangeSpec](/api/code-editor/interfaces/DocumentChangeSpec.md)                       | 一次文档替换的范围与内容，字段与 CodeMirror 的 `ChangeSpec` 兼容。 |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [CodeEditorExtension](/api/code-editor/type-aliases/CodeEditorExtension.md) | - |
-| [CodeEditorLanguageErrorKind](/api/code-editor/type-aliases/CodeEditorLanguageErrorKind.md) | 语言失败的类别。 |
-| [CodeEditorTheme](/api/code-editor/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型 |
-| [ResolvedCodeEditorLanguage](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) | 一次语言解析的结果。 |
+| Type Alias                                                                                  | Description          |
+| ------------------------------------------------------------------------------------------- | -------------------- |
+| [CodeEditorExtension](/api/code-editor/type-aliases/CodeEditorExtension.md)                 | -                    |
+| [CodeEditorLanguageErrorKind](/api/code-editor/type-aliases/CodeEditorLanguageErrorKind.md) | 语言失败的类别。     |
+| [CodeEditorTheme](/api/code-editor/type-aliases/CodeEditorTheme.md)                         | CodeEditor 主题类型  |
+| [ResolvedCodeEditorLanguage](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md)   | 一次语言解析的结果。 |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [CSS](/api/code-editor/variables/CSS.md) | - |
-| [HTML](/api/code-editor/variables/HTML.md) | - |
-| [JavaScript](/api/code-editor/variables/JavaScript.md) | - |
-| [JSON](/api/code-editor/variables/JSON.md) | JSON 语言描述，由 `@codemirror/lang-json` 提供**严格 JSON** 解析器。 |
-| [JSX](/api/code-editor/variables/JSX.md) | - |
-| [Markdown](/api/code-editor/variables/Markdown.md) | - |
-| [PostgreSQL](/api/code-editor/variables/PostgreSQL.md) | - |
-| [Python](/api/code-editor/variables/Python.md) | - |
-| [Sass](/api/code-editor/variables/Sass.md) | - |
-| [SCSS](/api/code-editor/variables/SCSS.md) | - |
-| [SQL](/api/code-editor/variables/SQL.md) | - |
-| [SQLite](/api/code-editor/variables/SQLite.md) | - |
+| Variable                                                              | Description                                                                       |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [CSS](/api/code-editor/variables/CSS.md)                              | -                                                                                 |
+| [HTML](/api/code-editor/variables/HTML.md)                            | -                                                                                 |
+| [JavaScript](/api/code-editor/variables/JavaScript.md)                | -                                                                                 |
+| [JSON](/api/code-editor/variables/JSON.md)                            | JSON 语言描述，由 `@codemirror/lang-json` 提供**严格 JSON** 解析器。              |
+| [JSX](/api/code-editor/variables/JSX.md)                              | -                                                                                 |
+| [Markdown](/api/code-editor/variables/Markdown.md)                    | -                                                                                 |
+| [PostgreSQL](/api/code-editor/variables/PostgreSQL.md)                | -                                                                                 |
+| [Python](/api/code-editor/variables/Python.md)                        | -                                                                                 |
+| [Sass](/api/code-editor/variables/Sass.md)                            | -                                                                                 |
+| [SCSS](/api/code-editor/variables/SCSS.md)                            | -                                                                                 |
+| [SQL](/api/code-editor/variables/SQL.md)                              | -                                                                                 |
+| [SQLite](/api/code-editor/variables/SQLite.md)                        | -                                                                                 |
 | [SUPPORT\_LANGUAGES](/api/code-editor/variables/SUPPORT_LANGUAGES.md) | 全部内置语言描述：上游 `@codemirror/language-data` 的语言，加上本仓覆盖的 15 个。 |
-| [TSX](/api/code-editor/variables/TSX.md) | - |
-| [TypeScript](/api/code-editor/variables/TypeScript.md) | - |
-| [XML](/api/code-editor/variables/XML.md) | - |
+| [TSX](/api/code-editor/variables/TSX.md)                              | -                                                                                 |
+| [TypeScript](/api/code-editor/variables/TypeScript.md)                | -                                                                                 |
+| [XML](/api/code-editor/variables/XML.md)                              | -                                                                                 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [buildCodeEditorContentAttributes](/api/code-editor/functions/buildCodeEditorContentAttributes.md) | 把无障碍状态转换成 `EditorView.contentAttributes` 的属性字典。 |
-| [codeEditorLanguageLoadFailed](/api/code-editor/functions/codeEditorLanguageLoadFailed.md) | 构造「语言加载失败」的错误载荷。 |
-| [codeEditorLanguageNotFound](/api/code-editor/functions/codeEditorLanguageNotFound.md) | 构造「语言名查不到」的错误载荷。 |
-| [computeMinimalDocumentChange](/api/code-editor/functions/computeMinimalDocumentChange.md) | 计算把 `current` 变成 `next` 所需的最小替换区间。 |
-| [findLanguageByName](/api/code-editor/functions/findLanguageByName.md) | - |
-| [isSameResolvedLanguage](/api/code-editor/functions/isSameResolvedLanguage.md) | 判断两次解析结果是否等价 —— 等价即「无需重新加载或重配置语言」。 |
-| [resolveCodeEditorLanguage](/api/code-editor/functions/resolveCodeEditorLanguage.md) | 解析当前应当使用的语言描述。 |
-| [shouldAutoFocusCodeEditor](/api/code-editor/functions/shouldAutoFocusCodeEditor.md) | 判断初始化时是否应当执行 `autoFocus`。 |
+| Function                                                                                           | Description                                                      |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [buildCodeEditorContentAttributes](/api/code-editor/functions/buildCodeEditorContentAttributes.md) | 把无障碍状态转换成 `EditorView.contentAttributes` 的属性字典。   |
+| [codeEditorLanguageLoadFailed](/api/code-editor/functions/codeEditorLanguageLoadFailed.md)         | 构造「语言加载失败」的错误载荷。                                 |
+| [codeEditorLanguageNotFound](/api/code-editor/functions/codeEditorLanguageNotFound.md)             | 构造「语言名查不到」的错误载荷。                                 |
+| [computeMinimalDocumentChange](/api/code-editor/functions/computeMinimalDocumentChange.md)         | 计算把 `current` 变成 `next` 所需的最小替换区间。                |
+| [findLanguageByName](/api/code-editor/functions/findLanguageByName.md)                             | -                                                                |
+| [isSameResolvedLanguage](/api/code-editor/functions/isSameResolvedLanguage.md)                     | 判断两次解析结果是否等价 —— 等价即「无需重新加载或重配置语言」。 |
+| [resolveCodeEditorLanguage](/api/code-editor/functions/resolveCodeEditorLanguage.md)               | 解析当前应当使用的语言描述。                                     |
+| [shouldAutoFocusCodeEditor](/api/code-editor/functions/shouldAutoFocusCodeEditor.md)               | 判断初始化时是否应当执行 `autoFocus`。                           |

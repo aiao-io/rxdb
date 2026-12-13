@@ -10,10 +10,10 @@ Defined in: [rx-plugin-board/src/focus-trap.ts:44](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `root` | `HTMLElement` | 当前看板的根元素 |
-| `backwards` | `boolean` | 是否按下 Shift + Tab |
+| Parameter   | Type          | Description          |
+| ----------- | ------------- | -------------------- |
+| `root`      | `HTMLElement` | 当前看板的根元素     |
+| `backwards` | `boolean`     | 是否按下 Shift + Tab |
 
 ## Returns
 

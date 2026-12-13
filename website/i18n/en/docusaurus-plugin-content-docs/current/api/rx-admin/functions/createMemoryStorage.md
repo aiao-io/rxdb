@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/storage.ts:16](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `initial?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 初始内容。 |
+| Parameter  | Type                                                 | Description |
+| ---------- | ---------------------------------------------------- | ----------- |
+| `initial?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 初始内容。  |
 
 ## Returns
 

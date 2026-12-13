@@ -11,10 +11,10 @@ Defined in: [utils/src/random/randomFloat.ts:17](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `min?` | `number` | `Number.MIN_SAFE_INTEGER` | 最小值（包含），默认为 Number.MIN_SAFE_INTEGER |
-| `max?` | `number` | `Number.MAX_SAFE_INTEGER` | 最大值（不包含），默认为 Number.MAX_SAFE_INTEGER |
+| Parameter | Type     | Default value             | Description                                      |
+| --------- | -------- | ------------------------- | ------------------------------------------------ |
+| `min?`    | `number` | `Number.MIN_SAFE_INTEGER` | 最小值（包含），默认为 Number.MIN_SAFE_INTEGER   |
+| `max?`    | `number` | `Number.MAX_SAFE_INTEGER` | 最大值（不包含），默认为 Number.MAX_SAFE_INTEGER |
 
 ## Returns
 

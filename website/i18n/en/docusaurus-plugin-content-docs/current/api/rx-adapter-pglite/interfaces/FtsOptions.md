@@ -17,7 +17,7 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:73](https://github.com/aiao-io/r
 PostgreSQL `regconfig`（决定 `to_tsvector` 的语言行为）。
 默认 [DEFAULT\_FTS\_REGCONFIG](/api/rx-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)。
 
-***
+---
 
 ### schema? \{#schema\}
 

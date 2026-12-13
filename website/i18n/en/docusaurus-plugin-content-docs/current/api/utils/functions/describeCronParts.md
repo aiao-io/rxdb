@@ -12,8 +12,8 @@ Defined in: [utils/src/cron/describeCron.ts:356](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description       |
+| ------------ | -------- | ----------------- |
 | `expression` | `string` | cron 表达式字符串 |
 
 ## Returns

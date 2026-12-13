@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/controller.ts:30](https://github.com/aiao-io/r
 
 分组标题字面量。
 
-***
+---
 
 ### groupLabelKey? \{#grouplabelkey\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/controller.ts:28](https://github.com/aiao-io/r
 
 分组标题翻译键。
 
-***
+---
 
 ### id \{#id\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/palette/controller.ts:26](https://github.com/aiao-io/r
 
 唯一标识。
 
-***
+---
 
 ### items? \{#items\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-admin/src/palette/controller.ts:32](https://github.com/aiao-io/r
 
 readonly [`PaletteItem`](/api/rx-admin/interfaces/PaletteItem.md)[]
 
-***
+---
 
 ### minQueryLength? \{#minquerylength\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/palette/controller.ts:36](https://github.com/aiao-io/r
 
 异步源触发搜索的最短查询长度，缺省 1。
 
-***
+---
 
 ### remember? \{#remember\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-admin/src/palette/controller.ts:38](https://github.com/aiao-io/r
 
 选中后是否记入最近使用；缺省同步源记录、异步源不记录。
 
-***
+---
 
 ### search? \{#search\}
 
@@ -94,10 +94,10 @@ Defined in: [rx-admin/src/palette/controller.ts:34](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
-| `signal` | `AbortSignal` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `query`   | `string`      |
+| `signal`  | `AbortSignal` |
 
 #### Returns
 

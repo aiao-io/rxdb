@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:17](https://github.com/aiao-io/rx/blo
 
 是否命中。
 
-***
+---
 
 ### text \{#text\}
 

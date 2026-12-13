@@ -16,7 +16,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:71
 
 本地适配器名（`rxdb.adapter(name, …)` 注册的那个）。
 
-***
+---
 
 ### createRxdb \{#createrxdb\}
 
@@ -32,15 +32,15 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:69
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `dbName`  | `string` |
 
 #### Returns
 
 [`RxDB`](/api/rx/classes/RxDB.md)
 
-***
+---
 
 ### onRxdbActivated? \{#onrxdbactivated\}
 
@@ -54,15 +54,15 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:75
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### runtime? \{#runtime\}
 
@@ -74,7 +74,7 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:77
 
 浏览器能力（默认 [browserBoardShellRuntime](/api/rx-plugin-board/functions/browserBoardShellRuntime.md)）。
 
-***
+---
 
 ### seed? \{#seed\}
 
@@ -88,9 +88,9 @@ Defined in: packages/rx-plugin-board/dist/board-shell.d.ts:73
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 

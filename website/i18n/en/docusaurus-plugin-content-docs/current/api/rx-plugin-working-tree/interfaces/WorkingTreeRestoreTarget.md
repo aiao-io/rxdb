@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:50](htt
 
 目标 commit 的 id；必须在当前分支 HEAD 的可达父链上（FR-033）
 
-***
+---
 
 ### entities? \{#entities\}
 

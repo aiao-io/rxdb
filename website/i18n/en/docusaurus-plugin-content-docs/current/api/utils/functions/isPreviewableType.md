@@ -12,8 +12,8 @@ Defined in: [utils/src/file/index.ts:57](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description  |
+| ---------- | -------- | ------------ |
 | `filename` | `string` | 文件名或路径 |
 
 ## Returns

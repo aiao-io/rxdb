@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderController⟨T⟩"
+sidebar_label: 'QueryBuilderController⟨T⟩'
 ---
 
 # QueryBuilderController`<T>`
@@ -14,8 +14,8 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:34
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -30,8 +30,8 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:38
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rx-model-angular/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -70,16 +70,16 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:46
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter        | Type               |
+| ---------------- | ------------------ |
 | `parentGroupId?` | `string` \| `null` |
-| `combinator?` | `"and"` \| `"or"` |
+| `combinator?`    | `"and"` \| `"or"`  |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### addRule() \{#addrule\}
 
@@ -93,16 +93,16 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:44
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `parentGroupId?` | `string` \| `null` |
-| `rule?` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model-angular/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
+| Parameter        | Type                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `parentGroupId?` | `string` \| `null`                                                                                                             |
+| `rule?`          | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model-angular/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### clear() \{#clear\}
 
@@ -118,7 +118,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:56
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -134,7 +134,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:64
 
 `void`
 
-***
+---
 
 ### fromRxDBQuery() \{#fromrxdbquery\}
 
@@ -148,22 +148,22 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:58
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | \| [`RuleGroup`](/api/rx-model-angular/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `query`   | \| [`RuleGroup`](/api/rx-model-angular/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model-angular/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### moveItem() \{#moveitem\}
 
 ```ts
 moveItem(
-   itemId, 
-   targetGroupId, 
+   itemId,
+   targetGroupId,
    targetIndex
 ): void;
 ```
@@ -174,17 +174,17 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:54
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter       | Type     |
+| --------------- | -------- |
+| `itemId`        | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex` | `number` |
+| `targetIndex`   | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -198,15 +198,15 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:52
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `itemId`  | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setFields() \{#setfields\}
 
@@ -220,15 +220,15 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:42
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fields` | [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[] |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model-angular/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -242,15 +242,15 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:40
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                       |
+| ---------- | -------------------------- |
 | `listener` | `QueryListener`&lt;`T`&gt; |
 
 #### Returns
 
 () => `void`
 
-***
+---
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -266,7 +266,7 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:60
 
 [`RuleGroup`](/api/rx-model-angular/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
-***
+---
 
 ### updateGroupCombinator() \{#updategroupcombinator\}
 
@@ -280,16 +280,16 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:50
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `groupId` | `string` |
+| Parameter    | Type              |
+| ------------ | ----------------- |
+| `groupId`    | `string`          |
 | `combinator` | `"and"` \| `"or"` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### updateRule() \{#updaterule\}
 
@@ -303,16 +303,16 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:48
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ruleId` | `string` |
+| Parameter | Type                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ruleId`  | `string`                                                                                                                       |
 | `updates` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model-angular/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### validate() \{#validate\}
 

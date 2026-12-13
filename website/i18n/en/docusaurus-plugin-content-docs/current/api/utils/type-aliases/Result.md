@@ -1,5 +1,5 @@
 ---
-sidebar_label: "Result⟨T, ErrorDataType⟩"
+sidebar_label: 'Result⟨T, ErrorDataType⟩'
 ---
 
 # Result`<T, ErrorDataType>`
@@ -14,7 +14,7 @@ Defined in: [utils/src/type-definition/result-types.ts:14](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` |
-| <a id="type-parameter-errordatatype"></a> `ErrorDataType` | `unknown` |
+| Type Parameter                                            | Default type |
+| --------------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T`                         | `unknown`    |
+| <a id="type-parameter-errordatatype"></a> `ErrorDataType` | `unknown`    |

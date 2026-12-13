@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:21
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 输入控件类型（getInputType 的返回值） |
+| Parameter | Type     | Description                           |
+| --------- | -------- | ------------------------------------- |
+| `type`    | `string` | 输入控件类型（getInputType 的返回值） |
 
 ## Returns
 

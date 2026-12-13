@@ -14,12 +14,12 @@ readonly marker: ReplayCommitMarker;
 
 Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L26)
 
-***
+---
 
 ### result \{#result\}
 
 ```ts
-readonly result: 
+readonly result:
   | ReplayRestoreResult
   | {
   error: Error;

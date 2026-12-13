@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryTableControllerOptions⟨T⟩"
+sidebar_label: 'QueryTableControllerOptions⟨T⟩'
 ---
 
 # QueryTableControllerOptions`<T>`
@@ -14,9 +14,9 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:9
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                                   | Default type                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -32,12 +32,12 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:71
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`capabilities`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#capabilities)
 
-***
+---
 
 ### load? \{#load\}
 
 ```ts
-readonly load?: (context) => 
+readonly load?: (context) =>
   | EntityListLoadResult<T>
   | Promise<EntityListLoadResult<T>>;
 ```
@@ -48,20 +48,20 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:73
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
 | `context` | [`EntityListLoadContext`](/api/rx-model-vue/interfaces/EntityListLoadContext.md) |
 
 #### Returns
 
-  \| [`EntityListLoadResult`](/api/rx-model-vue/interfaces/EntityListLoadResult.md)&lt;`T`&gt;
-  \| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model-vue/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;
+\| [`EntityListLoadResult`](/api/rx-model-vue/interfaces/EntityListLoadResult.md)&lt;`T`&gt;
+\| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model-vue/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;
 
 #### Inherited from
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`load`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#load)
 
-***
+---
 
 ### onCreate? \{#oncreate\}
 
@@ -73,9 +73,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `data`    | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
@@ -85,7 +85,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:74
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`onCreate`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#oncreate)
 
-***
+---
 
 ### onDelete? \{#ondelete\}
 
@@ -98,8 +98,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
 #### Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `record` | `T` |
+| --------- | ---- |
+| `record`  | `T`  |
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:76
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`onDelete`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#ondelete)
 
-***
+---
 
 ### onUpdate? \{#onupdate\}
 
@@ -121,9 +121,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | `T` |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `record`  | `T`                                 |
 | `changes` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
@@ -134,7 +134,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:75
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`onUpdate`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#onupdate)
 
-***
+---
 
 ### page? \{#page\}
 
@@ -148,7 +148,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:68
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`page`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#page)
 
-***
+---
 
 ### pageSize? \{#pagesize\}
 
@@ -162,7 +162,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:69
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`pageSize`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#pagesize)
 
-***
+---
 
 ### query? \{#query\}
 
@@ -176,7 +176,7 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:10
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`query`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#query)
 
-***
+---
 
 ### records? \{#records\}
 
@@ -190,7 +190,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:70
 
 [`EntityListControllerOptions`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md).[`records`](/api/rx-model-vue/interfaces/EntityListControllerOptions.md#records)
 
-***
+---
 
 ### sorts? \{#sorts\}
 

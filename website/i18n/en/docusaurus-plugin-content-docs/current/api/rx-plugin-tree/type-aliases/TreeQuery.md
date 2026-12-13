@@ -1,15 +1,11 @@
 ---
-sidebar_label: "TreeQuery⟨T⟩"
+sidebar_label: 'TreeQuery⟨T⟩'
 ---
 
 # TreeQuery`<T>`
 
 ```ts
-type TreeQuery<T> = 
-  | FindDescendantsQuery<T>
-  | FindAncestorsQuery<T>
-  | CountDescendantsQuery<T>
-  | CountAncestorsQuery<T>;
+type TreeQuery<T> = FindDescendantsQuery<T> | FindAncestorsQuery<T> | CountDescendantsQuery<T> | CountAncestorsQuery<T>;
 ```
 
 Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L56)
@@ -18,9 +14,9 @@ Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:56](https://github
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Remarks
 

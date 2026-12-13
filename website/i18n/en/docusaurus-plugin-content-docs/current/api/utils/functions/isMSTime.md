@@ -16,9 +16,9 @@ https://github.com/vercel/ms
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待判断的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 待判断的值  |
 
 ## Returns
 

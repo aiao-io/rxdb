@@ -44,7 +44,7 @@ Defined in: [rx/src/rx-adapter.ts:282](https://github.com/aiao-io/rx/blob/3fcb13
 建表与系统迁移都在这里发生（见 `isCurrentRxDBSystemVersion`），因此它可能很慢，
 也可能因为库比本进程新而抛 `UnsupportedRxDBSystemVersionError`。
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/rx-adapter.ts:291](https://github.com/aiao-io/rx/blob/3fcb13
 与 `RxDB.destroy()` 不同，断开是**可逆**的：同一个适配器实例之后还能再 `connect()`。
 实现须幂等——未连接时调用是空操作而不是抛错。
 
-***
+---
 
 ### getRepository() \{#getrepository\}
 
@@ -79,16 +79,16 @@ Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)              | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `EntityType` | `T` |
+| Parameter    | Type |
+| ------------ | ---- |
+| `EntityType` | `T`  |
 
 #### Returns
 
@@ -99,7 +99,7 @@ Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/3fcb13
 返回的是适配器轴的仓储（见 [AdapterRepositoryConstructor](/api/rx/type-aliases/AdapterRepositoryConstructor.md)），
 与用户通常拿到的门面仓储 `RxDB.getRepository()` 不是同一个对象。
 
-***
+---
 
 ### isTableExisted() \{#istableexisted\}
 
@@ -113,8 +113,8 @@ Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                                               |
+| ------------ | -------------------------------------------------- |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
@@ -125,7 +125,7 @@ Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/3fcb13
 
 问的是**物理表**，不是元数据里有没有登记这个实体。
 
-***
+---
 
 ### mutations() \{#mutations\}
 
@@ -139,21 +139,21 @@ Defined in: [rx/src/rx-adapter.ts:327](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-***
+---
 
 ### rawQuery()? \{#rawquery\}
 
@@ -167,9 +167,9 @@ Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter | Type        |
+| --------- | ----------- |
+| `sql`     | `string`    |
 | `params?` | `unknown`[] |
 
 #### Returns
@@ -186,7 +186,7 @@ Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/3fcb13
 
 走这里的写不经过实体 Proxy，因此也不会产生实体事件，缓存里的实例不会自动刷新。
 
-***
+---
 
 ### removeMany() \{#removemany\}
 
@@ -200,14 +200,14 @@ Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -216,7 +216,7 @@ Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/3fcb13
 
 被删除的实体
 
-***
+---
 
 ### saveMany() \{#savemany\}
 
@@ -230,14 +230,14 @@ Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-3"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -246,7 +246,7 @@ Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/3fcb13
 
 落库后的实体；主键、数据库端默认值等由库回填的字段在这里才有值
 
-***
+---
 
 ### version() \{#version\}
 

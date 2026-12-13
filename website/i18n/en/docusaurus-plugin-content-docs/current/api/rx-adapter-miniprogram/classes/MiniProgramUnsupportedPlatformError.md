@@ -22,10 +22,10 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:50](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `platform` | `string` |
-| `entry` | `MiniProgramUnsupportedPlatform` |
+| Parameter  | Type                             |
+| ---------- | -------------------------------- |
+| `platform` | `string`                         |
+| `entry`    | `MiniProgramUnsupportedPlatform` |
 
 #### Returns
 
@@ -47,7 +47,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:48](https://github.com/aiao-io/r
 
 矩阵 YAML 里该平台的 `blockers`。
 
-***
+---
 
 ### cause? \{#cause\}
 
@@ -61,7 +61,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`cause`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#cause)
 
-***
+---
 
 ### knownPlatforms \{#knownplatforms\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:24](https://github.com/aiao-io/r
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`knownPlatforms`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#knownplatforms)
 
-***
+---
 
 ### message \{#message\}
 
@@ -91,7 +91,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`message`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -105,7 +105,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`name`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#name)
 
-***
+---
 
 ### platform \{#platform\}
 
@@ -121,7 +121,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:22](https://github.com/aiao-io/r
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`platform`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#platform)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -135,7 +135,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`stack`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -176,7 +176,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -215,9 +215,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -228,7 +228,7 @@ a();
 
 [`MiniProgramUnknownPlatformError`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md).[`captureStackTrace`](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -240,9 +240,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

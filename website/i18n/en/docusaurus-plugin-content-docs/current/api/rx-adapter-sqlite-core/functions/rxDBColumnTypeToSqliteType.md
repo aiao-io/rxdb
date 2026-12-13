@@ -10,11 +10,11 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:129](https://github
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `property` | \{ `encrypted?`: `boolean`; `type`: `string`; \} |
-| `property.encrypted?` | `boolean` |
-| `property.type` | `string` |
+| Parameter             | Type                                             |
+| --------------------- | ------------------------------------------------ |
+| `property`            | \{ `encrypted?`: `boolean`; `type`: `string`; \} |
+| `property.encrypted?` | `boolean`                                        |
+| `property.type`       | `string`                                         |
 
 ## Returns
 

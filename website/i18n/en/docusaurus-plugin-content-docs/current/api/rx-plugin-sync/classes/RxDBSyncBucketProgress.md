@@ -33,7 +33,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:50](https://github.com/aia
 
 本地分支
 
-***
+---
 
 ### bucket \{#bucket\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:52](https://github.com/aia
 
 远端分区
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:70](https://github.com/aia
 
 创建时间
 
-***
+---
 
 ### cursor \{#cursor\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:60](https://github.com/aia
 
 增量日志的游标：已应用到的最大远端日志 id
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:48](https://github.com/aia
 
 实体名
 
-***
+---
 
 ### filterFingerprint \{#filterfingerprint\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:54](https://github.com/aia
 
 实体同步规则的指纹，见 `filterFingerprint()`
 
-***
+---
 
 ### id \{#id\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:44](https://github.com/aia
 
 由作用域各字段算出的稳定 id
 
-***
+---
 
 ### lastPulledAt \{#lastpulledat\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:68](https://github.com/aia
 
 最近一次拉取时间
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:46](https://github.com/aia
 
 实体命名空间
 
-***
+---
 
 ### remoteBackendId \{#remotebackendid\}
 
@@ -141,7 +141,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:66](https://github.com/aia
 
 进度所属的远端身份；远端换了就作废
 
-***
+---
 
 ### snapshotAfterId \{#snapshotafterid\}
 
@@ -153,7 +153,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:58](https://github.com/aia
 
 快照已读到的最后一行 id（`String(row.id)`）；还没读过时为 `null`
 
-***
+---
 
 ### snapshotComplete \{#snapshotcomplete\}
 
@@ -165,7 +165,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:62](https://github.com/aia
 
 快照是否已读完
 
-***
+---
 
 ### snapshotPoint \{#snapshotpoint\}
 
@@ -177,7 +177,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:56](https://github.com/aia
 
 开始读快照时远端该分区的日志水位；快照读完后游标从这里接着拉增量
 
-***
+---
 
 ### snapshotRunId \{#snapshotrunid\}
 
@@ -189,7 +189,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:64](https://github.com/aia
 
 本轮快照的标识；快照读完时没被这一轮碰到的映射行就是过期行
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

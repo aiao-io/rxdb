@@ -17,7 +17,7 @@ Defined in: [rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rx/blob
 ## Throws
 
 没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
-  原样抛出创建异常（与 `useRxDB` 同语义）
+原样抛出创建异常（与 `useRxDB` 同语义）
 
 ## Example
 

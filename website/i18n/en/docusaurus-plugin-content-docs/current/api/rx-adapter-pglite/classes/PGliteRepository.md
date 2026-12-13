@@ -1,5 +1,5 @@
 ---
-sidebar_label: "PGliteRepository⟨T⟩"
+sidebar_label: 'PGliteRepository⟨T⟩'
 ---
 
 # PGliteRepository`<T>`
@@ -25,9 +25,9 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:21](https://gi
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Implements
 
@@ -45,10 +45,10 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:18](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) |
-| `EntityType` | `T` |
+| Parameter    | Type                                                                       |
+| ------------ | -------------------------------------------------------------------------- |
+| `adapter`    | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) |
+| `EntityType` | `T`                                                                        |
 
 #### Returns
 
@@ -72,7 +72,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:19](https:
 
 `PGliteRepositoryBase.adapter`
 
-***
+---
 
 ### EntityType \{#entitytype\}
 
@@ -86,7 +86,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 
 `PGliteRepositoryBase.EntityType`
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:16](https:
 
 `PGliteRepositoryBase.metadata`
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -114,7 +114,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 `PGliteRepositoryBase.rxdb`
 
-***
+---
 
 ### \_STATIC\_METHODS \{#_static_methods\}
 
@@ -169,8 +169,8 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 
 ```ts
 protected addQueryCache(
-   result, 
-   forcedUpdate?, 
+   result,
+   forcedUpdate?,
    submissions?
 ): Promise<InstanceType<T>[]>;
 ```
@@ -181,11 +181,11 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https:
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `result` | `Results`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; | `undefined` | 查询或写入回执 |
-| `forcedUpdate?` | `boolean` | `true` | 命中缓存的实体按外部数据刷新（脏实体逐字段避让本地编辑） |
-| `submissions?` | \| `ReadonlyMap`&lt;`InstanceType`&lt;`T`&gt;, \{ `mark`: `number`; `submitted`: `object`; \}&gt; \| ((`data`) => `void`) | `undefined` | 写入回执专用：本次写入的提交记录（提交值 + 提交时的编辑序号，按被写的实体索引）， 命中的实体按 `EntityStatus.applyWriteResult` 收尾，以返回行推进基线并保留提交之后的新编辑 |
+| Parameter       | Type                                                                                                                      | Default value | Description                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `result`        | `Results`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                                                      | `undefined`   | 查询或写入回执                                                                                                                                                              |
+| `forcedUpdate?` | `boolean`                                                                                                                 | `true`        | 命中缓存的实体按外部数据刷新（脏实体逐字段避让本地编辑）                                                                                                                    |
+| `submissions?`  | \| `ReadonlyMap`&lt;`InstanceType`&lt;`T`&gt;, \{ `mark`: `number`; `submitted`: `object`; \}&gt; \| ((`data`) => `void`) | `undefined`   | 写入回执专用：本次写入的提交记录（提交值 + 提交时的编辑序号，按被写的实体索引）， 命中的实体按 `EntityStatus.applyWriteResult` 收尾，以返回行推进基线并保留提交之后的新编辑 |
 
 #### Returns
 
@@ -195,7 +195,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:48](https:
 
 `PGliteRepositoryBase.addQueryCache`
 
-***
+---
 
 ### count() \{#count\}
 
@@ -209,8 +209,8 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -223,7 +223,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:52](https://gi
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`count`](/api/rx/interfaces/IRepository.md#count)
 
-***
+---
 
 ### create() \{#create\}
 
@@ -237,9 +237,9 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
@@ -251,7 +251,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:58](https://gi
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`create`](/api/rx/interfaces/IRepository.md#create)
 
-***
+---
 
 ### createEntityRef() \{#createentityref\}
 
@@ -265,9 +265,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
+| Parameter | Type                                                                      | Description                            |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
@@ -285,7 +285,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 `PGliteRepositoryBase.createEntityRef`
 
-***
+---
 
 ### find() \{#find\}
 
@@ -299,8 +299,8 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                       | Description                                                       |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -318,7 +318,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:40](https://gi
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`find`](/api/rx/interfaces/IRepository.md#find)
 
-***
+---
 
 ### findAll() \{#findall\}
 
@@ -330,15 +330,15 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:46](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findAllOptions"`&gt; |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-***
+---
 
 ### findByRowIds() \{#findbyrowids\}
 
@@ -353,9 +353,9 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rowIds` | (`string` \| `number`)[] | 行 ID 数组（string \| number） |
+| Parameter | Type                     | Description                    |
+| --------- | ------------------------ | ------------------------------ |
+| `rowIds`  | (`string` \| `number`)[] | 行 ID 数组（string \| number） |
 
 #### Returns
 
@@ -367,7 +367,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepositoryBase.ts:33](https:
 
 `PGliteRepositoryBase.findByRowIds`
 
-***
+---
 
 ### findOne() \{#findone\}
 
@@ -379,15 +379,15 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:34](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOneOptions"`&gt; |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
-***
+---
 
 ### get() \{#get\}
 
@@ -399,20 +399,20 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:22](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
+| Parameter | Type                                                                                  |
+| --------- | ------------------------------------------------------------------------------------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
-***
+---
 
 ### getEntityRef() \{#getentityref\}
 
 ```ts
-getEntityRef(id): 
+getEntityRef(id):
   | EntityInstanceType<T>
   | undefined;
 ```
@@ -423,14 +423,14 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
-  \| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
-  \| `undefined`
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| `undefined`
 
 缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
@@ -438,7 +438,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 `PGliteRepositoryBase.getEntityRef`
 
-***
+---
 
 ### hasEntityRef() \{#hasentityref\}
 
@@ -452,9 +452,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
 
 #### Returns
 
@@ -471,7 +471,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 `PGliteRepositoryBase.hasEntityRef`
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -485,9 +485,9 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
@@ -499,7 +499,7 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:99](https://gi
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`remove`](/api/rx/interfaces/IRepository.md#remove)
 
-***
+---
 
 ### update() \{#update\}
 
@@ -513,10 +513,10 @@ Defined in: [rx-adapter-pglite/src/repository/PGliteRepository.ts:78](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待更新的实体（提供 `id` 与最新字段） |
-| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 
@@ -539,7 +539,7 @@ Supabase 返回新建实例，入参实体的基线不前移、`patch` 不清空
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`update`](/api/rx/interfaces/IRepository.md#update)
 
-***
+---
 
 ### updateEntity() \{#updateentity\}
 
@@ -553,10 +553,10 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体 |
-| `update` | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
+| Parameter | Type                      | Description                                             |
+| --------- | ------------------------- | ------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
+| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 

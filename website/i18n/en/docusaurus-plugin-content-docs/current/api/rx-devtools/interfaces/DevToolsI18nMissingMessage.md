@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:26](https://github.com/aiao-io/rx/blob
 
 诊断行身份。
 
-***
+---
 
 ### key \{#key\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:32](https://github.com/aiao-io/rx/blob
 
 缺失 key。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:28](https://github.com/aiao-io/rx/blob
 
 缺失时的语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:30](https://github.com/aiao-io/rx/blob
 
 目录命名空间。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | RxDB 属性类型 |
+| Parameter | Type                                                   | Description   |
+| --------- | ------------------------------------------------------ | ------------- |
+| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | RxDB 属性类型 |
 
 ## Returns
 
@@ -23,7 +23,7 @@ QueryBuilder 属性类型
 ## Example
 
 ```typescript
-mapPropertyType(PropertyType.string) // 'string'
-mapPropertyType(PropertyType.number) // 'number'
-mapPropertyType(PropertyType.boolean) // 'boolean'
+mapPropertyType(PropertyType.string); // 'string'
+mapPropertyType(PropertyType.number); // 'number'
+mapPropertyType(PropertyType.boolean); // 'boolean'
 ```

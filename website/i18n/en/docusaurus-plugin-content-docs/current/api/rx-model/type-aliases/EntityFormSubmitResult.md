@@ -1,16 +1,16 @@
 # EntityFormSubmitResult
 
 ```ts
-type EntityFormSubmitResult = 
+type EntityFormSubmitResult =
   | {
-  changes: Record<string, unknown>;
-  data: EntityFormData;
-  valid: true;
-}
+      changes: Record<string, unknown>;
+      data: EntityFormData;
+      valid: true;
+    }
   | {
-  result: FormValidationResult;
-  valid: false;
-};
+      result: FormValidationResult;
+      valid: false;
+    };
 ```
 
 Defined in: [rx-model/src/entity-form/headless.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/headless.ts#L77)

@@ -19,8 +19,8 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/a
 
 ```ts
 new BoardColumnSortService(
-   rxdb, 
-   ctx, 
+   rxdb,
+   ctx,
    notifier
 ): BoardColumnSortService;
 ```
@@ -29,11 +29,11 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
-| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md) |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
 #### Returns
 
@@ -51,10 +51,10 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `mode` | [`ColumnSortMode`](/api/rx-plugin-board/type-aliases/ColumnSortMode.md) |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| `mode`     | [`ColumnSortMode`](/api/rx-plugin-board/type-aliases/ColumnSortMode.md) |
 
 #### Returns
 

@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:96](https://github.
 
 这一页读的是哪个分支；恒为读取时刻的 active 分支
 
-***
+---
 
 ### entries \{#entries\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:102](https://github
 
 提交节点，最新在前
 
-***
+---
 
 ### headCommitId \{#headcommitid\}
 

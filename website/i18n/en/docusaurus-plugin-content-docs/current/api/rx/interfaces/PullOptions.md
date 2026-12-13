@@ -25,7 +25,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://githu
 运行时可自动应用的解决结果只有 `KEEP_LOCAL` 与 `KEEP_REMOTE`，
 详见 [ConflictResolution](/api/rx/type-aliases/ConflictResolution.md)。
 
-***
+---
 
 ### fetchAll? \{#fetchall\}
 
@@ -44,10 +44,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:169](https://githu
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### limit? \{#limit\}
 
@@ -62,10 +62,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://githu
 #### Default
 
 ```ts
-1000
+1000;
 ```
 
-***
+---
 
 ### repositoryFilter? \{#repositoryfilter\}
 
@@ -81,9 +81,9 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:177](https://githu
 #### Examples
 
 ```ts
-['Todo', 'User']
+['Todo', 'User'];
 ```
 
 ```ts
-[{ namespace: 'public', entity: 'Todo' }]
+[{ namespace: 'public', entity: 'Todo' }];
 ```

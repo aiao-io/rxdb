@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:71](https://github.com/aiao-
 readonly upstream: BoardSearchUpstream;
 ```
 
-***
+---
 
 ### searchUnavailableReason? \{#searchunavailablereason\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-board-react/src/use-board.ts:73](https://github.com/aiao-
 
 搜索不可用时由宿主说明原因。
 
-***
+---
 
 ### storage? \{#storage\}
 

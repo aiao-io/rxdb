@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:98](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `text` | `string` | 原文。 |
-| `ranges` | readonly [`MatchRange`](/api/rx-admin/type-aliases/MatchRange.md)[] | 命中区间。 |
+| Parameter | Type                                                                | Description |
+| --------- | ------------------------------------------------------------------- | ----------- |
+| `text`    | `string`                                                            | 原文。      |
+| `ranges`  | readonly [`MatchRange`](/api/rx-admin/type-aliases/MatchRange.md)[] | 命中区间。  |
 
 ## Returns
 

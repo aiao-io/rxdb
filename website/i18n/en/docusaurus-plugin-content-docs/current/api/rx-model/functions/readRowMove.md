@@ -1,11 +1,7 @@
 # readRowMove()
 
 ```ts
-function readRowMove(
-   table, 
-   idField, 
-   change
-): RowMoveEvent | null;
+function readRowMove(table, idField, change): RowMoveEvent | null;
 ```
 
 Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L66)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:66](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 已完成换位的表格实例（VTable 先 `changeRecordOrder` 再派发事件） |
-| `idField` | `string` | 记录主键字段名 |
-| `change` | [`HeaderPositionChange`](/api/rx-model/interfaces/HeaderPositionChange.md) | `change_header_position` 的事件参数 |
+| Parameter | Type                                                                       | Description                                                      |
+| --------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `table`   | `ListTableAll`                                                             | 已完成换位的表格实例（VTable 先 `changeRecordOrder` 再派发事件） |
+| `idField` | `string`                                                                   | 记录主键字段名                                                   |
+| `change`  | [`HeaderPositionChange`](/api/rx-model/interfaces/HeaderPositionChange.md) | `change_header_position` 的事件参数                              |
 
 ## Returns
 

@@ -11,10 +11,10 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:42](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | `undefined` | 参与建库的实体（`rxdb.config.entities`） |
-| `resolveMetadata?` | (`entity`) => [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `getEntityMetadata` | - |
+| Parameter          | Type                                                                     | Default value       | Description                              |
+| ------------------ | ------------------------------------------------------------------------ | ------------------- | ---------------------------------------- |
+| `entities`         | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]            | `undefined`         | 参与建库的实体（`rxdb.config.entities`） |
+| `resolveMetadata?` | (`entity`) => [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `getEntityMetadata` | -                                        |
 
 ## Returns
 

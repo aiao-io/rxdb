@@ -20,15 +20,15 @@ Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:64](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `tableName` | `string` |
 
 #### Returns
 
 `Promise`&lt;readonly `object`[]&gt;
 
-***
+---
 
 ### recordMigration() \{#recordmigration\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:66](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 

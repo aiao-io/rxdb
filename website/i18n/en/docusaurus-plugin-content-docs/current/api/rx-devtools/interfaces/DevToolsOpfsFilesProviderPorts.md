@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:56](https://github.c
 
 descriptor 声明的单次传输上限。
 
-***
+---
 
 ### runtime? \{#runtime\}
 
@@ -50,12 +50,12 @@ OPFS 根目录的唯一入口；provider 不直接碰 `navigator`。
 
 `Promise`&lt;`FileSystemDirectoryHandle`&gt;
 
-***
+---
 
 ### saveToDisk()? \{#savetodisk\}
 
 ```ts
-saveToDisk?(file, name): Promise<void>;
+saveToDisk ? (file, name) : Promise<void>;
 ```
 
 Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L72)
@@ -64,10 +64,10 @@ Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:72](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `file` | `File` |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `file`    | `File`   |
+| `name`    | `string` |
 
 #### Returns
 

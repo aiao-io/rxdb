@@ -14,12 +14,12 @@ colorSpace?: "hex" | "hsl" | "hsv" | "lab" | "lch" | "rgb";
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L74)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "color";
+kind: 'color';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L73)

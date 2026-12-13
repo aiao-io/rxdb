@@ -1,7 +1,7 @@
 # ScopedIdentityKind
 
 ```ts
-type ScopedIdentityKind = "anon" | "user";
+type ScopedIdentityKind = 'anon' | 'user';
 ```
 
 Defined in: [rx-plugin-sync/src/scoped-sync.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L262)

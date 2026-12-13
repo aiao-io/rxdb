@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:24](https://github.co
 
 规则组合方式
 
-***
+---
 
 ### rules \{#rules\}
 

@@ -33,10 +33,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要描述的查询 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要描述的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-
 代理客户端提供不了它。适配器自身一处都没调用，声明成必需只会把「本地实现不了」
 变成「必须编一个假的」。
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### exec() \{#exec\}
 
@@ -79,10 +79,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要执行的查询 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description  |
+| ---------- | -------------- | ------------ |
+| `query`    | `string`       | 要执行的查询 |
+| `options?` | `QueryOptions` | -            |
 
 #### Returns
 
@@ -90,7 +90,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-
 
 查询的结果
 
-***
+---
 
 ### forceClose() \{#forceclose\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### hasStoragePeer()? \{#hasstoragepeer\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-
 
 `boolean`
 
-***
+---
 
 ### init() \{#init\}
 
@@ -134,23 +134,23 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                          |
 | `options` | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### liveQuery()? \{#livequery\}
 
 ```ts
 liveQuery?<T>(
-   query, 
-   params?, 
+   query,
+   params?,
    callback?
 ): Promise<LiveQuery<T>>;
 ```
@@ -161,17 +161,17 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | SQL |
-| `params?` | `unknown`[] \| `null` | 参数 |
-| `callback?` | (`results`) => `void` | 结果回调 |
+| Parameter   | Type                  | Description |
+| ----------- | --------------------- | ----------- |
+| `query`     | `string`              | SQL         |
+| `params?`   | `unknown`[] \| `null` | 参数        |
+| `callback?` | (`results`) => `void` | 结果回调    |
 
 #### Returns
 
@@ -182,14 +182,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-
 可选：`LiveQuery` 句柄带着订阅与 `unsubscribe`，代理实现需要自建一整套跨进程订阅
 生命周期。[RxDBAdapterPGlite.liveQuery](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md#livequery) 已按能力判定并快速失败。
 
-***
+---
 
 ### query() \{#query\}
 
 ```ts
 query<T>(
-   query, 
-   params?, 
+   query,
+   params?,
    options?
 ): Promise<Results<T>>;
 ```
@@ -201,17 +201,17 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `query` | `string` | 要执行的查询语句 |
-| `params?` | `unknown`[] | 查询的可选参数 |
-| `options?` | `QueryOptions` | - |
+| Parameter  | Type           | Description      |
+| ---------- | -------------- | ---------------- |
+| `query`    | `string`       | 要执行的查询语句 |
+| `params?`  | `unknown`[]    | 查询的可选参数   |
+| `options?` | `QueryOptions` | -                |
 
 #### Returns
 
@@ -219,12 +219,12 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-
 
 查询的结果
 
-***
+---
 
 ### runExclusive()? \{#runexclusive\}
 
 ```ts
-runExclusive?<T>(fn): Promise<T>;
+runExclusive ? <T>fn : Promise<T>;
 ```
 
 Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L299)
@@ -235,15 +235,15 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
+| Parameter | Type                       | Description  |
+| --------- | -------------------------- | ------------ |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 要运行的函数 |
 
 #### Returns
 
@@ -257,12 +257,12 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-
 跨进程传不过去；真要代理，只能让 renderer 在整个 `fn` 期间扣住主进程那条唯一连接，
 而 renderer 崩溃时这把锁就永远松不开了。
 
-***
+---
 
 ### snapshotDataDir()? \{#snapshotdatadir\}
 
 ```ts
-snapshotDataDir?<T>(fn): Promise<T>;
+snapshotDataDir ? <T>fn : Promise<T>;
 ```
 
 Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L312)
@@ -271,15 +271,15 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-3"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fn` | (`items`) => `Promise`&lt;`T`&gt; |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `fn`      | (`items`) => `Promise`&lt;`T`&gt; |
 
 #### Returns
 
@@ -291,7 +291,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-
 Worker 客户端不提供，[RxDBAdapterPGlite.backup](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md#backup) 据此报 `unsupported_combination`。
 `fn` 返回之前快照一直有效，期间数据库被独占。
 
-***
+---
 
 ### sql() \{#sql\}
 
@@ -307,16 +307,16 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-4"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                   |
+| ------------ | ---------------------- |
 | `sqlStrings` | `TemplateStringsArray` |
-| ...`params` | `unknown`[] |
+| ...`params`  | `unknown`[]            |
 
 #### Returns
 
@@ -327,10 +327,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-
 #### Example
 
 ```ts
-const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`
+const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 ```
 
-***
+---
 
 ### transaction() \{#transaction\}
 
@@ -344,14 +344,14 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-5"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                           | Description            |
+| ---------- | ------------------------------ | ---------------------- |
 | `callback` | (`tx`) => `Promise`&lt;`T`&gt; | 接收事务对象的回调函数 |
 
 #### Returns
@@ -360,7 +360,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-
 
 事务的结果
 
-***
+---
 
 ### version() \{#version\}
 

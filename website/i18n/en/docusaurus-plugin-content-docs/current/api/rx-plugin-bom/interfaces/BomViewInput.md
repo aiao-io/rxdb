@@ -14,7 +14,7 @@ budgets?: ExpansionBudgets;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L13)
 
-***
+---
 
 ### context \{#context\}
 
@@ -24,7 +24,7 @@ context: ResolutionContext;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L10)
 
-***
+---
 
 ### params? \{#params\}
 
@@ -34,7 +34,7 @@ params?: Record<string, string>;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L14)
 
-***
+---
 
 ### plannedQty \{#plannedqty\}
 
@@ -44,7 +44,7 @@ plannedQty: PlannedQuantity;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L12)
 
-***
+---
 
 ### target \{#target\}
 

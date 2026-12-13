@@ -12,10 +12,10 @@ Defined in: [rx-model/src/query-builder/utils/schema-factory.ts:40](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | RxDB 实体元数据 |
-| `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器选项 |
+| Parameter  | Type                                                                     | Description     |
+| ---------- | ------------------------------------------------------------------------ | --------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)               | RxDB 实体元数据 |
+| `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器选项      |
 
 ## Returns
 
@@ -41,6 +41,6 @@ const fieldsWithComputed = createSchemaFromEntity(userMetadata, {
 
 // 自定义过滤器
 const onlyStringFields = createSchemaFromEntity(userMetadata, {
-  fieldFilter: (field) => field.type === 'string'
+  fieldFilter: field => field.type === 'string'
 });
 ```

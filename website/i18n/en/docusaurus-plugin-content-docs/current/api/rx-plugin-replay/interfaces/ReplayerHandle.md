@@ -20,7 +20,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:41](https://github.
 
 `void`
 
-***
+---
 
 ### pause() \{#pause\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:37](https://github.
 
 `void`
 
-***
+---
 
 ### play() \{#play\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:35](https://github.
 
 `void`
 
-***
+---
 
 ### seek() \{#seek\}
 
@@ -66,15 +66,15 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:39](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `timeMs` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `timeMs`  | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### update() \{#update\}
 
@@ -88,8 +88,8 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:33](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | `Partial`&lt;`Pick`&lt;[`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md), `"replay"` \| `"sessionId"` \| `"initialTime"`&gt;&gt; |
 
 #### Returns

@@ -21,7 +21,7 @@ Defined in: [rx-devtools/src/types.ts:226](https://github.com/aiao-io/rx/blob/3f
 
 本页授予 DevTools 的能力档；面板据此禁用越权按钮。
 
-***
+---
 
 ### dbName \{#dbname\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-devtools/src/types.ts:224](https://github.com/aiao-io/rx/blob/3f
 
 被观测数据库名。
 
-***
+---
 
 ### entities \{#entities\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-devtools/src/types.ts:228](https://github.com/aiao-io/rx/blob/3f
 
 已注册且带可用元数据的实体列表。
 
-***
+---
 
 ### version \{#version\}
 

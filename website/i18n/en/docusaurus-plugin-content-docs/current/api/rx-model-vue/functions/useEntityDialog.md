@@ -10,15 +10,15 @@ Vue 对话框生命周期绑定。
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-tresult"></a> `TResult` | `unknown` |
-| <a id="type-parameter-tdata"></a> `TData` | `unknown` |
+| Type Parameter                                | Default type |
+| --------------------------------------------- | ------------ |
+| <a id="type-parameter-tresult"></a> `TResult` | `unknown`    |
+| <a id="type-parameter-tdata"></a> `TData`     | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityDialogControllerOptions`](/api/rx-model-vue/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns

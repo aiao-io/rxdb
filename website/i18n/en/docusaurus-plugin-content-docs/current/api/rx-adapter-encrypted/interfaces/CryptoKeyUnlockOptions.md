@@ -22,7 +22,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/
 
 `UnlockLifecycleOptions.idleTimeoutMs`
 
-***
+---
 
 ### key \{#key\}
 
@@ -32,7 +32,7 @@ key: CryptoKey;
 
 Defined in: [rx-adapter-encrypted/src/keyring.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L71)
 
-***
+---
 
 ### legacyEnvelopePolicy? \{#legacyenvelopepolicy\}
 

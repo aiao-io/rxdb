@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 错误列表
 
-***
+---
 
 ### valid \{#valid\}
 

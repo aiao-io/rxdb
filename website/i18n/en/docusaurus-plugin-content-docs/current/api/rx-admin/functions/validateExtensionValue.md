@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/preferences/schema/extension.ts:12](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。 |
-| `value` | `unknown` | 待校验的值。 |
+| Parameter   | Type                                                                     | Description  |
+| ----------- | ------------------------------------------------------------------------ | ------------ |
+| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。   |
+| `value`     | `unknown`                                                                | 待校验的值。 |
 
 ## Returns
 

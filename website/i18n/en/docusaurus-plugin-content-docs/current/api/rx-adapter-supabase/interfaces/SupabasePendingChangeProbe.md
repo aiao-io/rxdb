@@ -20,7 +20,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:124](https://github.c
 
 游标：只数 id 大于它的日志
 
-***
+---
 
 ### bucket \{#bucket\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:121](https://github.c
 
 分区；数未分区日志时为 `null`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:118](https://github.c
 
 实体名
 
-***
+---
 
 ### excludeIds \{#excludeids\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:127](https://github.c
 
 本库推上去的远端 id（推送回执写下的 `RxDBChange.remoteId`）：落在范围里的不算
 
-***
+---
 
 ### namespace \{#namespace\}
 

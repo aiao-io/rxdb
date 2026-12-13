@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts:87](http
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | `SqliteBackupExecutor` | 客户端 |
+| Parameter  | Type                   | Description |
+| ---------- | ---------------------- | ----------- |
+| `executor` | `SqliteBackupExecutor` | 客户端      |
 
 ## Returns
 

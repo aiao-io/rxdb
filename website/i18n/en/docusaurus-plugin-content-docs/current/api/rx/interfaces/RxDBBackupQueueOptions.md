@@ -16,7 +16,7 @@ Defined in: [rx/src/backup/backup-queue.ts:11](https://github.com/aiao-io/rx/blo
 
 错误信息里的操作名，例如 `PGlite backup`。
 
-***
+---
 
 ### signal? \{#signal\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/backup/backup-queue.ts:7](https://github.com/aiao-io/rx/blob
 
 取消信号：只在排队期间生效。
 
-***
+---
 
 ### timeoutMs \{#timeoutms\}
 

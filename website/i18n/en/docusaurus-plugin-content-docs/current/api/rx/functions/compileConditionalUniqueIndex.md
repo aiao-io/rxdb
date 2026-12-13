@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据 |
-| `index` | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) | 声明了 `where` 的索引 |
+| Parameter  | Type                                                                             | Description                             |
+| ---------- | -------------------------------------------------------------------------------- | --------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       | `transitionMetadata()` 产出的实体元数据 |
+| `index`    | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) | 声明了 `where` 的索引                   |
 
 ## Returns
 
@@ -24,4 +24,4 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/ai
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 没有 `unique`、列不存在、where 不在单行白名单内、
-  索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）
+索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）

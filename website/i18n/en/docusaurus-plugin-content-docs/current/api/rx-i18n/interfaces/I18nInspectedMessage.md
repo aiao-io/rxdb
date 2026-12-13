@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/inspection.ts:16](https://github.com/aiao-io/rx/blob/3f
 
 此行是相同语言、命名空间及 key 的最高优先级版本。
 
-***
+---
 
 ### key \{#key\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/inspection.ts:10](https://github.com/aiao-io/rx/blob/3f
 
 文案 key。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/inspection.ts:6](https://github.com/aiao-io/rx/blob/3fc
 
 规范化语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/inspection.ts:8](https://github.com/aiao-io/rx/blob/3fc
 
 目录命名空间。
 
-***
+---
 
 ### source \{#source\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-i18n/src/inspection.ts:14](https://github.com/aiao-io/rx/blob/3f
 
 bundle、remote 或 db 存储层。
 
-***
+---
 
 ### value \{#value\}
 

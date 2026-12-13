@@ -27,7 +27,7 @@ Defined in: [rx/src/rx-plugin-system.ts:98](https://github.com/aiao-io/rx/blob/3
 
 即将被删、此刻仍在库里的分支 id
 
-***
+---
 
 ### executor \{#executor\}
 

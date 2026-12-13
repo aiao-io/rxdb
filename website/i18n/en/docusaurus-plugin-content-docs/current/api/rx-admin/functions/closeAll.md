@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:174](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。 |
+| Parameter | Type                                                 | Description |
+| --------- | ---------------------------------------------------- | ----------- |
+| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。  |
 
 ## Returns
 

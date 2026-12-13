@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:36](https://github.com/aiao-io
 
 当前表单值。
 
-***
+---
 
 ### dirty \{#dirty\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:44](https://github.com/aiao-io
 
 数据是否相对最近一次输入发生变化。
 
-***
+---
 
 ### errors \{#errors\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:40](https://github.com/aiao-io
 
 当前字段错误。
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:32](https://github.com/aiao-io
 
 完整字段配置。
 
-***
+---
 
 ### fieldStates \{#fieldstates\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:34](https://github.com/aiao-io
 
 每个字段当前值、错误、只读状态和默认展示文本。
 
-***
+---
 
 ### initialData \{#initialdata\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:38](https://github.com/aiao-io
 
 最近一次输入数据，用于取消。
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:30](https://github.com/aiao-io
 
 当前模式。
 
-***
+---
 
 ### readonly \{#readonly\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:46](https://github.com/aiao-io
 
 view 模式或字段只读时为 true。
 
-***
+---
 
 ### valid \{#valid\}
 

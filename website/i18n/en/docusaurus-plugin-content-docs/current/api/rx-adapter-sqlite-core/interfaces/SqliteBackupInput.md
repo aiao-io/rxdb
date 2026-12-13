@@ -14,7 +14,7 @@ readonly adapterName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L56)
 
-***
+---
 
 ### client \{#client\}
 
@@ -24,7 +24,7 @@ readonly client: SqliteBackupExecutor;
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L57)
 
-***
+---
 
 ### queue \{#queue\}
 
@@ -34,7 +34,7 @@ readonly queue: AsyncQueueExecutor;
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L59)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -44,7 +44,7 @@ readonly rxdb: RxDB;
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L55)
 
-***
+---
 
 ### shadowTablesWritable \{#shadowtableswritable\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://gith
 
 同一 adapter 恢复时能否写影子表；不能时含影子表的库在写出任何字节前被拒绝。
 
-***
+---
 
 ### storage \{#storage\}
 

@@ -10,10 +10,10 @@ QueryCache 适配器契约里的实体标识：`public` 命名空间写裸实体
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                                |
+| ----------- | -------- | ------------------------------------------ |
 | `namespace` | `string` | 实体命名空间（`EntityMetadata.namespace`） |
-| `entity` | `string` | 实体名（`EntityMetadata.name`） |
+| `entity`    | `string` | 实体名（`EntityMetadata.name`）            |
 
 ## Returns
 

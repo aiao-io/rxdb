@@ -1,12 +1,7 @@
 # buildExtFilterSql()
 
 ```ts
-function buildExtFilterSql(
-   dialect, 
-   tableName, 
-   filters, 
-   metadata?
-): object;
+function buildExtFilterSql(dialect, tableName, filters, metadata?): object;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:410](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L410)
@@ -15,19 +10,19 @@ Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:410](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `dialect` | [`ExtFilterDialect`](/api/rx-plugin-bom/type-aliases/ExtFilterDialect.md) | 'sqlite'（json_extract）或 'pglite'（jsonb 操作符） |
-| `tableName` | `string` | ext 列所属表的引用文本（如 bomSqlDialectFor(adapter).table('bom_item')）； 传空字符串则列不加表限定（单表查询无歧义） |
-| `filters` | [`ExtFilter`](/api/rx-plugin-bom/interfaces/ExtFilter.md)[] | 过滤条件（按序 AND 组合） |
-| `metadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | - |
+| Parameter   | Type                                                                               | Description                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `dialect`   | [`ExtFilterDialect`](/api/rx-plugin-bom/type-aliases/ExtFilterDialect.md)          | 'sqlite'（json_extract）或 'pglite'（jsonb 操作符）                                                                   |
+| `tableName` | `string`                                                                           | ext 列所属表的引用文本（如 bomSqlDialectFor(adapter).table('bom_item')）； 传空字符串则列不加表限定（单表查询无歧义） |
+| `filters`   | [`ExtFilter`](/api/rx-plugin-bom/interfaces/ExtFilter.md)[]                        | 过滤条件（按序 AND 组合）                                                                                             |
+| `metadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | -                                                                                                                     |
 
 ## Returns
 
 `object`
 
 `{ sql }` 谓词片段（每条过滤自带括号）；无过滤时 sql 为空字符串。
-  查询执行面把片段拼进 WHERE（本模块只生成 SQL，不绑定参数、不执行）
+查询执行面把片段拼进 WHERE（本模块只生成 SQL，不绑定参数、不执行）
 
 ### sql
 

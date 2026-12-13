@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FindAllOptions⟨T, U, W⟩"
+sidebar_label: 'FindAllOptions⟨T, U, W⟩'
 ---
 
 # FindAllOptions`<T, U, W>`
@@ -10,11 +10,11 @@ FindAll 查询选项
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-u"></a> `U` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` *extends* `string` | `string` |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
 
 ## Properties
 
@@ -30,7 +30,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:206](https://github.co
 
 #### Example
 
-```ts
+````ts
 orderBy: [
   \{ field: 'createdAt', sort: 'desc' \},
   \{ field: 'id', sort: 'asc' \} // 必须包含唯一值排序
@@ -42,7 +42,7 @@ orderBy: [
 
 ```ts
 where: U;
-```
+````
 
 Defined in: [rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L195)
 

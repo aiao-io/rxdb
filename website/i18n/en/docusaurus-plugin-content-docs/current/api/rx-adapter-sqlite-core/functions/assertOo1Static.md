@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:103](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | sqlite-wasm 初始化函数返回的未知值 |
+| Parameter | Type      | Description                        |
+| --------- | --------- | ---------------------------------- |
+| `value`   | `unknown` | sqlite-wasm 初始化函数返回的未知值 |
 
 ## Returns
 

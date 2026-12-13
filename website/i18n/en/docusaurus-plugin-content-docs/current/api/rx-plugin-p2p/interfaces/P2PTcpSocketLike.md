@@ -32,7 +32,7 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:14](https://github.com/a
 
 `void`
 
-***
+---
 
 ### off() \{#off\}
 
@@ -48,9 +48,9 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:20](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"data"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `event`    | `"data"`            |
 | `listener` | (`chunk`) => `void` |
 
 ##### Returns
@@ -67,9 +67,9 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:21](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"error"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `event`    | `"error"`           |
 | `listener` | (`error`) => `void` |
 
 ##### Returns
@@ -86,16 +86,16 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:22](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"close"` \| `"drain"` |
-| `listener` | () => `void` |
+| Parameter  | Type                   |
+| ---------- | ---------------------- |
+| `event`    | `"close"` \| `"drain"` |
+| `listener` | () => `void`           |
 
 ##### Returns
 
 `void`
 
-***
+---
 
 ### on() \{#on\}
 
@@ -111,9 +111,9 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:16](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"data"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `event`    | `"data"`            |
 | `listener` | (`chunk`) => `void` |
 
 ##### Returns
@@ -130,9 +130,9 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:17](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"error"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `event`    | `"error"`           |
 | `listener` | (`error`) => `void` |
 
 ##### Returns
@@ -149,16 +149,16 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:18](https://github.com/a
 
 ##### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `"close"` \| `"drain"` |
-| `listener` | () => `void` |
+| Parameter  | Type                   |
+| ---------- | ---------------------- |
+| `event`    | `"close"` \| `"drain"` |
+| `listener` | () => `void`           |
 
 ##### Returns
 
 `void`
 
-***
+---
 
 ### write() \{#write\}
 
@@ -172,9 +172,9 @@ Defined in: [rx-plugin-p2p/src/session/tcp-transport.ts:12](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `data`    | `Uint8Array` |
 
 #### Returns
 

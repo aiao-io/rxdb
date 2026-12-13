@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:115](https
 
 实体名称
 
-***
+---
 
 ### fields \{#fields\}
 

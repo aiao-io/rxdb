@@ -11,9 +11,9 @@ Defined in: [utils/src/types/isArray.ts:19](https://github.com/aiao-io/rx/blob/3
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `arg` | `any` |
+| Parameter | Type  |
+| --------- | ----- |
+| `arg`     | `any` |
 
 ## Returns
 

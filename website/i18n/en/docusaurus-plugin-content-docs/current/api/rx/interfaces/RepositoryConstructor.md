@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RepositoryConstructor⟨RT⟩"
+sidebar_label: 'RepositoryConstructor⟨RT⟩'
 ---
 
 # RepositoryConstructor`<RT>`
@@ -19,9 +19,9 @@ Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter                                                                                                 | Default type                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Constructors
 
@@ -35,8 +35,8 @@ Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | ...`args` | `never`[] |
 
 #### Returns
@@ -53,10 +53,10 @@ Defined in: [rx/src/rx-adapter.ts:124](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `RT`\[`"EntityType"`\] |
+| Parameter    | Type                              |
+| ------------ | --------------------------------- |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `EntityType` | `RT`\[`"EntityType"`\]            |
 
 #### Returns
 

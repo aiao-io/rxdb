@@ -62,7 +62,7 @@ readonly storage: string;
 
 源存储后端，例如 `memory` / `idb`，仅作记录。
 
-***
+---
 
 ### constraintFingerprint? \{#constraintfingerprint\}
 
@@ -79,7 +79,7 @@ Defined in: [rx/src/backup/backup.interface.ts:71](https://github.com/aiao-io/rx
 0.0.28 及更早写的归档没有这一项：恢复时只比其余各项（这类归档能核对的上限），只差约束的配置要等
 `connect()` 的约束漂移检查才发现。旧版本读到带这一项的归档会忽略它，格式版本不变。
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -91,12 +91,12 @@ Defined in: [rx/src/backup/backup.interface.ts:40](https://github.com/aiao-io/rx
 
 快照捕获时间（ISO 8601）。
 
-***
+---
 
 ### encryption \{#encryption\}
 
 ```ts
-readonly encryption: 
+readonly encryption:
   | {
   authDomain: string;
 }
@@ -107,7 +107,7 @@ Defined in: [rx/src/backup/backup.interface.ts:73](https://github.com/aiao-io/rx
 
 加密认证域；无加密列时为 `null`。
 
-***
+---
 
 ### format \{#format\}
 
@@ -117,7 +117,7 @@ readonly format: "rx-backup";
 
 Defined in: [rx/src/backup/backup.interface.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L37)
 
-***
+---
 
 ### formatVersion \{#formatversion\}
 
@@ -127,7 +127,7 @@ readonly formatVersion: 1;
 
 Defined in: [rx/src/backup/backup.interface.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L38)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -157,7 +157,7 @@ readonly version: string;
 
 源 RxDB 版本，仅作记录；数据兼容性由下面两个版本号决定。
 
-***
+---
 
 ### schemaFingerprint \{#schemafingerprint\}
 
@@ -169,7 +169,7 @@ Defined in: [rx/src/backup/backup.interface.ts:63](https://github.com/aiao-io/rx
 
 [computeRxDBSchemaFingerprint](/api/rx/functions/computeRxDBSchemaFingerprint.md) 的结果。
 
-***
+---
 
 ### scope \{#scope\}
 

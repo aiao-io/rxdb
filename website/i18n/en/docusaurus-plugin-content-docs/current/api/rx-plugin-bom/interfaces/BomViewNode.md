@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:61](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`depth`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#depth)
 
-***
+---
 
 ### description \{#description\}
 
@@ -34,7 +34,7 @@ description: string | null;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L30)
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:73](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`effectiveFrom`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#effectivefrom)
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:75](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`effectiveTo`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#effectiveto)
 
-***
+---
 
 ### expanded \{#expanded\}
 
@@ -76,7 +76,7 @@ expanded: boolean;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L33)
 
-***
+---
 
 ### hasChildren \{#haschildren\}
 
@@ -86,7 +86,7 @@ hasChildren: boolean;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L32)
 
-***
+---
 
 ### itemId \{#itemid\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:63](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`itemId`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#itemid)
 
-***
+---
 
 ### itemNo \{#itemno\}
 
@@ -112,7 +112,7 @@ itemNo: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L29)
 
-***
+---
 
 ### key \{#key\}
 
@@ -122,7 +122,7 @@ key: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L28)
 
-***
+---
 
 ### lineNo \{#lineno\}
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:71](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`lineNo`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#lineno)
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:67](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`occurrenceId`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#occurrenceid)
 
-***
+---
 
 ### path \{#path\}
 
@@ -170,7 +170,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:59](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`path`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#path)
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -186,7 +186,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:69](https://github.com/aiao-
 
 [`ExpansionNode`](/api/rx-plugin-bom/interfaces/ExpansionNode.md).[`qty`](/api/rx-plugin-bom/interfaces/ExpansionNode.md#qty)
 
-***
+---
 
 ### quantity \{#quantity\}
 
@@ -196,7 +196,7 @@ quantity: PlannedQuantity | null;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L31)
 
-***
+---
 
 ### revisionId \{#revisionid\}
 

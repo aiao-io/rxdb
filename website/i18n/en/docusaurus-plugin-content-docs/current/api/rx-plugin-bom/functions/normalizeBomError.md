@@ -10,9 +10,9 @@ Defined in: [rx-plugin-bom/src/types.ts:222](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cause` | `unknown` | 底层错误（适配器抛出的包装错误） |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `cause`   | `unknown` | 底层错误（适配器抛出的包装错误） |
 
 ## Returns
 

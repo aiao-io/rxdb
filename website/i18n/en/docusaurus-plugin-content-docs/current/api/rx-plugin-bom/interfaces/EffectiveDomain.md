@@ -19,7 +19,7 @@ effectiveFrom: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L25)
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -29,7 +29,7 @@ effectiveTo: Date | null;
 
 Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L26)
 
-***
+---
 
 ### lotCodes \{#lotcodes\}
 
@@ -39,7 +39,7 @@ lotCodes: string[] | null;
 
 Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L29)
 
-***
+---
 
 ### unitFrom \{#unitfrom\}
 
@@ -49,7 +49,7 @@ unitFrom: number | null;
 
 Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L27)
 
-***
+---
 
 ### unitTo \{#unitto\}
 

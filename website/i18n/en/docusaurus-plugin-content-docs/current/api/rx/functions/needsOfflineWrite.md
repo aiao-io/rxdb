@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:312](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter     | Type                                                                                                                        | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                  |
 | `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
@@ -24,11 +24,11 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:312](https://github.com/aia
 ## Example
 
 ```ts
-needsOfflineWrite(metadataFull);       // true
+needsOfflineWrite(metadataFull); // true
 needsOfflineWrite(metadataQueryCache); // true  （经 REST 动词重放，不走 changelog）
-needsOfflineWrite(metadataRemote);     // false （没有本地存储，无处可写）
-needsOfflineWrite(metadataLocal);      // false （没有远端，无处可重放）
-needsOfflineWrite(metadataNone);       // false
+needsOfflineWrite(metadataRemote); // false （没有本地存储，无处可写）
+needsOfflineWrite(metadataLocal); // false （没有远端，无处可重放）
+needsOfflineWrite(metadataNone); // false
 ```
 
 ## Remarks

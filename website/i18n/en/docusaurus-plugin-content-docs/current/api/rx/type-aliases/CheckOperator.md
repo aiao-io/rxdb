@@ -1,7 +1,7 @@
 # CheckOperator
 
 ```ts
-type CheckOperator = typeof CHECK_OPERATORS[number];
+type CheckOperator = (typeof CHECK_OPERATORS)[number];
 ```
 
 Defined in: [rx/src/entity/check-constraint.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L57)

@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:20
 
 字段名。
 
-***
+---
 
 ### sortable \{#sortable\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:24
 
 是否支持数据库排序与分组。
 
-***
+---
 
 ### title \{#title\}
 

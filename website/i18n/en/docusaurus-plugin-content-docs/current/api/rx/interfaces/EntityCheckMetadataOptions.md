@@ -8,10 +8,12 @@ Defined in: [rx/src/entity/check-constraint.ts:116](https://github.com/aiao-io/r
 
 ```typescript
 @Entity({
-  checks: [{
-    name: 'unit_range',
-    rule: `{ combinator: 'and', rules: [{ field: 'unitFrom', operator: '<=', ref: 'unitTo' }] }`
-  }]
+  checks: [
+    {
+      name: 'unit_range',
+      rule: `{ combinator: 'and', rules: [{ field: 'unitFrom', operator: '<=', ref: 'unitTo' }] }`
+    }
+  ]
 })
 class Item extends EntityBase {}
 ```
@@ -28,7 +30,7 @@ Defined in: [rx/src/entity/check-constraint.ts:118](https://github.com/aiao-io/r
 
 作者给的约束名，限 `[a-z][a-z0-9_]*`，进确定性约束名的中段。
 
-***
+---
 
 ### rule \{#rule\}
 

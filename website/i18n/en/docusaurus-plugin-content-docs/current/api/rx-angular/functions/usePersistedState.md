@@ -1,12 +1,7 @@
 # usePersistedState()
 
 ```ts
-function usePersistedState<T>(
-   namespace, 
-   name, 
-   initialValue, 
-   options?
-): PersistedState<T>;
+function usePersistedState<T>(namespace, name, initialValue, options?): PersistedState<T>;
 ```
 
 Defined in: [rx-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-persisted-state.ts#L69)
@@ -15,18 +10,18 @@ Defined in: [rx-angular/src/use-persisted-state.ts:69](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | 状态值类型 |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 状态命名空间 |
-| `name` | `string` | 键名；与 `namespace` 各自转义后组成持久化键 |
-| `initialValue` | `T` | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
-| `options?` | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效 |
+| Parameter      | Type                             | Description                                        |
+| -------------- | -------------------------------- | -------------------------------------------------- |
+| `namespace`    | `string`                         | 状态命名空间                                       |
+| `name`         | `string`                         | 键名；与 `namespace` 各自转义后组成持久化键        |
+| `initialValue` | `T`                              | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
+| `options?`     | `CreateSignalOptions`&lt;`T`&gt; | 传给 Angular `signal()` 的选项，仅首次注册生效     |
 
 ## Returns
 

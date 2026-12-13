@@ -20,7 +20,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:44](https://github.com/aiao-io/rx/bl
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### connect \{#connect\}
 
@@ -34,16 +34,16 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:42](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
-| `signal?` | `AbortSignal` |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| `signal?` | `AbortSignal`                                                             |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-***
+---
 
 ### discover \{#discover\}
 
@@ -57,10 +57,10 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:40](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `contentHash` | `string` |
-| `signal?` | `AbortSignal` |
+| Parameter     | Type          |
+| ------------- | ------------- |
+| `contentHash` | `string`      |
+| `signal?`     | `AbortSignal` |
 
 #### Returns
 

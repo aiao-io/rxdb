@@ -18,10 +18,10 @@ Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向 |
-| `error` | `Error` | 错误信息 |
+| Parameter   | Type                                                     | Description |
+| ----------- | -------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向    |
+| `error`     | `Error`                                                  | 错误信息    |
 
 #### Returns
 
@@ -39,7 +39,7 @@ Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### error \{#error\}
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rx/blob/3fcb13b
 
 错误信息
 
-***
+---
 
 ### type \{#type\}
 

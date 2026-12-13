@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                                            | Description                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | `entities` | readonly [`VersionedDomainEntityInput`](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md)[] | 全部已登记实体；**不会被修改** |
 
 ## Returns
@@ -48,19 +48,33 @@ RxDBError 某条登记报不出任何物理表名时
 
 ```ts
 const domain = buildVersionedDomain([
-  { entityName: 'Post', namespace: 'public', physicalTableNames: ['post', 'public$post'],
-    syncType: SyncType.Full, derivedIndexColumns: ['title_norm'] },
-  { entityName: 'ProductCache', namespace: 'public', physicalTableNames: ['productcache'],
-    syncType: SyncType.QueryCache },
-  { entityName: 'FileMeta', namespace: 'storage', physicalTableNames: ['file_meta'],
-    syncType: SyncType.None, log: false }
+  {
+    entityName: 'Post',
+    namespace: 'public',
+    physicalTableNames: ['post', 'public$post'],
+    syncType: SyncType.Full,
+    derivedIndexColumns: ['title_norm']
+  },
+  {
+    entityName: 'ProductCache',
+    namespace: 'public',
+    physicalTableNames: ['productcache'],
+    syncType: SyncType.QueryCache
+  },
+  {
+    entityName: 'FileMeta',
+    namespace: 'storage',
+    physicalTableNames: ['file_meta'],
+    syncType: SyncType.None,
+    log: false
+  }
 ]);
 
-domain.classifyEntity('Post');                     // 'tracked'
-domain.classifyEntity('ProductCache');             // 'untracked'
-domain.classifyEntity('FileMeta');                 // 'untracked' —— 关闭了变更日志
-domain.classifyEntity('Post', 'shop');             // 'tracked' —— 没这条登记，按默认值
-domain.hasEntity('Post', 'shop');                  // false —— 与上一行的区别就在这里
-domain.isUntrackedField('Post', 'title_norm');     // true —— 登记过的派生列
-domain.isUntrackedField('Comment', 'title_norm');  // false —— 别的表的同名列不跟着豁免
+domain.classifyEntity('Post'); // 'tracked'
+domain.classifyEntity('ProductCache'); // 'untracked'
+domain.classifyEntity('FileMeta'); // 'untracked' —— 关闭了变更日志
+domain.classifyEntity('Post', 'shop'); // 'tracked' —— 没这条登记，按默认值
+domain.hasEntity('Post', 'shop'); // false —— 与上一行的区别就在这里
+domain.isUntrackedField('Post', 'title_norm'); // true —— 登记过的派生列
+domain.isUntrackedField('Comment', 'title_norm'); // false —— 别的表的同名列不跟着豁免
 ```

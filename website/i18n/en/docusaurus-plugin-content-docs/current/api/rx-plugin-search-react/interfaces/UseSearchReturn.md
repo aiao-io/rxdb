@@ -20,12 +20,12 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:47](https://github.com/aia
 
 `void`
 
-***
+---
 
 ### error \{#error\}
 
 ```ts
-error: 
+error:
   | SearchExecutionError
   | undefined;
 ```
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:41](https://github.com/aia
 
 最近一次执行错误
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:43](https://github.com/aia
 
 是否还有下一页
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:45](https://github.com/aia
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### query \{#query\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:33](https://github.com/aia
 
 当前查询词
 
-***
+---
 
 ### results \{#results\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:37](https://github.com/aia
 
 当前结果
 
-***
+---
 
 ### retry \{#retry\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:49](https://github.com/aia
 
 `void`
 
-***
+---
 
 ### setQuery \{#setquery\}
 
@@ -116,15 +116,15 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:35](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `q` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `q`       | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### state \{#state\}
 

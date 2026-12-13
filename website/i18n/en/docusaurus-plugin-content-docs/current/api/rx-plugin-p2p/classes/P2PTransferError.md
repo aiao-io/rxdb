@@ -24,12 +24,12 @@ Defined in: [rx-plugin-p2p/src/errors.ts:17](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `message` | `string` | 错误说明 |
-| `options?` | \{ `cause?`: `unknown`; `retryable?`: `boolean`; \} | `cause` 为底层原因；`retryable` 默认为 true |
-| `options.cause?` | `unknown` | - |
-| `options.retryable?` | `boolean` | - |
+| Parameter            | Type                                                | Description                                 |
+| -------------------- | --------------------------------------------------- | ------------------------------------------- |
+| `message`            | `string`                                            | 错误说明                                    |
+| `options?`           | \{ `cause?`: `unknown`; `retryable?`: `boolean`; \} | `cause` 为底层原因；`retryable` 默认为 true |
+| `options.cause?`     | `unknown`                                           | -                                           |
+| `options.retryable?` | `boolean`                                           | -                                           |
 
 #### Returns
 
@@ -53,7 +53,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
-***
+---
 
 ### code \{#code\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-p2p/src/errors.ts:9](https://github.com/aiao-io/rx/blob/3
 
 稳定的错误码，便于跨 realm 识别。
 
-***
+---
 
 ### message \{#message\}
 
@@ -79,7 +79,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
-***
+---
 
 ### name \{#name\}
 
@@ -93,7 +93,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
-***
+---
 
 ### retryable \{#retryable\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-p2p/src/errors.ts:11](https://github.com/aiao-io/rx/blob/
 
 换来源（其他 peer 或服务器）重试是否可能成功。
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -119,7 +119,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -160,7 +160,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -199,9 +199,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -212,7 +212,7 @@ a();
 
 `Error.captureStackTrace`
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -224,9 +224,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

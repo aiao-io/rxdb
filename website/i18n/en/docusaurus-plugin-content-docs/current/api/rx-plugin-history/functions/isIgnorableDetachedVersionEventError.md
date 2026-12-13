@@ -12,9 +12,9 @@ Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `error` | `unknown` | 任务抛出的错误 |
+| Parameter | Type      | Description    |
+| --------- | --------- | -------------- |
+| `error`   | `unknown` | 任务抛出的错误 |
 
 ## Returns
 
@@ -25,6 +25,7 @@ Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.co
 ## Remarks
 
 包括：
+
 - errno 44 = ENODEV（Emscripten IDBFS 连接关闭）
 - name === 'AbortError'
 - adapter shutdown 错误（统一字符串匹配模式）

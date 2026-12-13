@@ -9,14 +9,14 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:138](https://github.com/ai
 ### kind \{#kind\}
 
 ```ts
-kind: "directory";
+kind: 'directory';
 ```
 
 Defined in: [rx-plugin-storage/src/storage.helpers.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.helpers.ts#L140)
 
 用于可辨识联合的目录标记。
 
-***
+---
 
 ### name \{#name\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:142](https://github.com/ai
 
 目录名称。
 
-***
+---
 
 ### path \{#path\}
 

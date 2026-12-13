@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:80](https://
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:83](https://
 
 实体主键
 
-***
+---
 
 ### fingerprint \{#fingerprint\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:95](https://
 
 最新一次写入后的指纹
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:92](https://
 
 **首次捕获**的逆向 patch
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:77](https://
 
 实体所属命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:86](https://
 
 折叠后相对 HEAD 的净操作
 
-***
+---
 
 ### origin \{#origin\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:98](https://
 
 最新一次写入的来源
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:89](https://
 
 最新合成的正向 patch
 
-***
+---
 
 ### sourceChangeId \{#sourcechangeid\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:107](https:/
 
 最新一次写入的来源 change；仅诊断
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:104](https:/
 
 最新一次写入所属的事务
 
-***
+---
 
 ### unitId \{#unitid\}
 

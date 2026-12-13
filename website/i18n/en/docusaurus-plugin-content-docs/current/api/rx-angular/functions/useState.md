@@ -10,8 +10,8 @@ Defined in: [rx-angular/src/use-state.ts:286](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description                                  |
+| ----------- | -------- | -------------------------------------------- |
 | `namespace` | `string` | 状态命名空间，与 name 组成 localStorage 的键 |
 
 ## Returns

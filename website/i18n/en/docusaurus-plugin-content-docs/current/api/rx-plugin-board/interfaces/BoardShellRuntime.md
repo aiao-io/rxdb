@@ -30,16 +30,16 @@ Defined in: [rx-plugin-board/src/board-shell.ts:90](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `archive` | `Blob` |
+| Parameter  | Type     |
+| ---------- | -------- |
+| `archive`  | `Blob`   |
 | `fileName` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### listDatabases() \{#listdatabases\}
 
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:84](https://github.com/aiao-io/r
 
 `Promise`&lt;readonly `string`[]&gt;
 
-***
+---
 
 ### reload() \{#reload\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:88](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### watchStorage() \{#watchstorage\}
 
@@ -85,15 +85,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:86](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                       |
+| ---------- | -------------------------- |
 | `listener` | (`key`, `value`) => `void` |
 
 #### Returns
 
 () => `void`
 
-***
+---
 
 ### withLock() \{#withlock\}
 
@@ -108,16 +108,16 @@ Defined in: [rx-plugin-board/src/board-shell.ts:82](https://github.com/aiao-io/r
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type                       |
+| ----------- | -------------------------- |
 | `operation` | () => `Promise`&lt;`T`&gt; |
-| `wait` | `boolean` |
+| `wait`      | `boolean`                  |
 
 #### Returns
 

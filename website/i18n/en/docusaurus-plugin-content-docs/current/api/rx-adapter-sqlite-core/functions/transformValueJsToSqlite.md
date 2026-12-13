@@ -1,9 +1,7 @@
 # transformValueJsToSqlite()
 
 ```ts
-function transformValueJsToSqlite(value, property): 
-  | SQLiteCompatibleType
-  | undefined;
+function transformValueJsToSqlite(value, property): SQLiteCompatibleType | undefined;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L168)
@@ -12,14 +10,14 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:168](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | JS 值 |
-| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md) | 属性元数据 |
+| Parameter  | Type                                                                                                                                                            | Description |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `value`    | `unknown`                                                                                                                                                       | JS 值       |
+| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md) | 属性元数据  |
 
 ## Returns
 
-  \| [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)
-  \| `undefined`
+\| [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)
+\| `undefined`
 
 SQLite 兼容的值

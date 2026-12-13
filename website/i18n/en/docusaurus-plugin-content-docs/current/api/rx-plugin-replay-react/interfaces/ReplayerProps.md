@@ -16,7 +16,7 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:16](https://github.com/aiao
 
 加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`。
 
-***
+---
 
 ### onCommitRestore? \{#oncommitrestore\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:20](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `event`   | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onTimeChange? \{#ontimechange\}
 
@@ -52,15 +52,15 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:18](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `timeMs` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `timeMs`  | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### replay \{#replay\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:12](https://github.com/aiao
 
 录制门面（`rxdb.replay`）。换实例会重新加载。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 

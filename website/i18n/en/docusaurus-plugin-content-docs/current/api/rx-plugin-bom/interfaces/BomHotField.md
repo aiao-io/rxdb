@@ -14,7 +14,7 @@ readonly code: string;
 
 Defined in: [rx-plugin-bom/src/ext-storage.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/ext-storage.ts#L26)
 
-***
+---
 
 ### dataType \{#datatype\}
 
@@ -24,7 +24,7 @@ readonly dataType: JsonScalarDataType;
 
 Defined in: [rx-plugin-bom/src/ext-storage.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/ext-storage.ts#L27)
 
-***
+---
 
 ### scope \{#scope\}
 

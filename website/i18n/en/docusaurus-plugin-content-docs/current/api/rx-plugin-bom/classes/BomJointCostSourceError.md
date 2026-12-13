@@ -14,8 +14,8 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:4](https://github.co
 
 ```ts
 new BomJointCostSourceError(
-   outputRevisionId, 
-   candidates, 
+   outputRevisionId,
+   candidates,
    selected
 ): BomJointCostSourceError;
 ```
@@ -24,11 +24,11 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:7](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `outputRevisionId` | `string` |
-| `candidates` | readonly `string`[] |
-| `selected` | `string` \| `undefined` |
+| Parameter          | Type                    |
+| ------------------ | ----------------------- |
+| `outputRevisionId` | `string`                |
+| `candidates`       | readonly `string`[]     |
+| `selected`         | `string` \| `undefined` |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`cause`](/api/rx-plugin-bom/classes/BomCostError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -62,7 +62,7 @@ readonly code: "BOM_JOINT_COST_SOURCE" = 'BOM_JOINT_COST_SOURCE';
 
 Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L5)
 
-***
+---
 
 ### message \{#message\}
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`message`](/api/rx-plugin-bom/classes/BomCostError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`name`](/api/rx-plugin-bom/classes/BomCostError.md#name)
 
-***
+---
 
 ### payload \{#payload\}
 
@@ -118,7 +118,7 @@ outputRevisionId: string;
 selected: string | null;
 ```
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -132,7 +132,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`stack`](/api/rx-plugin-bom/classes/BomCostError.md#stack)
 
-***
+---
 
 ### subject \{#subject\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost-error.ts:5](https://github.com/aiao
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`subject`](/api/rx-plugin-bom/classes/BomCostError.md#subject)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -189,7 +189,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -228,9 +228,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -241,7 +241,7 @@ a();
 
 [`BomCostError`](/api/rx-plugin-bom/classes/BomCostError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomCostError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -253,9 +253,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

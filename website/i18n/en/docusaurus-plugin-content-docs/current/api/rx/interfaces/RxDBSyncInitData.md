@@ -19,10 +19,10 @@ Defined in: [rx/src/system/types.ts:549](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```
 
-***
+---
 
 ### enabled? \{#enabled\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/system/types.ts:544](https://github.com/aiao-io/rx/blob/3fcb
 
 是否启用
 
-***
+---
 
 ### entity? \{#entity\}
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/system/types.ts:519](https://github.com/aiao-io/rx/blob/3fcb
 
 实体
 
-***
+---
 
 ### id? \{#id\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/system/types.ts:511](https://github.com/aiao-io/rx/blob/3fcb
 
 id
 
-***
+---
 
 ### lastPulledAt? \{#lastpulledat\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/system/types.ts:536](https://github.com/aiao-io/rx/blob/3fcb
 
 最后拉取时间
 
-***
+---
 
 ### lastPullRemoteChangeId? \{#lastpullremotechangeid\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/system/types.ts:540](https://github.com/aiao-io/rx/blob/3fcb
 
 最后拉取的远程变更 ID
 
-***
+---
 
 ### lastPushedAt? \{#lastpushedat\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/system/types.ts:532](https://github.com/aiao-io/rx/blob/3fcb
 
 最后推送时间
 
-***
+---
 
 ### lastPushedChangeId? \{#lastpushedchangeid\}
 
@@ -106,7 +106,7 @@ Defined in: [rx/src/system/types.ts:528](https://github.com/aiao-io/rx/blob/3fcb
 
 最后推送的变更 ID
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -118,7 +118,7 @@ Defined in: [rx/src/system/types.ts:515](https://github.com/aiao-io/rx/blob/3fcb
 
 命名空间
 
-***
+---
 
 ### syncType? \{#synctype\}
 
@@ -133,10 +133,10 @@ Defined in: [rx/src/system/types.ts:524](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-'none'
+'none';
 ```
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -151,5 +151,5 @@ Defined in: [rx/src/system/types.ts:554](https://github.com/aiao-io/rx/blob/3fcb
 #### Default
 
 ```ts
-new Date()
+new Date();
 ```

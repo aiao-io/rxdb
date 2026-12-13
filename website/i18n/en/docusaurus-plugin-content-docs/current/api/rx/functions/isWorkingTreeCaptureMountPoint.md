@@ -10,8 +10,8 @@ Defined in: [rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                                             | Description        |
+| ----------- | ------------------------------------------------------------------------------------------------ | ------------------ |
 | `signature` | [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md) | 待判定的写原语签名 |
 
 ## Returns

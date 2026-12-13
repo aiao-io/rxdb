@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:117](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsNativeSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsNativeSnapshotPorts.md) | 独占锁、epoch 与两侧读取。 |
+| Parameter | Type                                                                                        | Description                |
+| --------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| `ports`   | [`DevToolsNativeSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsNativeSnapshotPorts.md) | 独占锁、epoch 与两侧读取。 |
 
 ## Returns
 

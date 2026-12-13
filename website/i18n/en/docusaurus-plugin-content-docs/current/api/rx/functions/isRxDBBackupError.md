@@ -10,10 +10,10 @@ Defined in: [rx/src/backup/backup-error.ts:95](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `error` | `unknown` | 任意捕获值 |
-| `code?` | [`RxDBBackupErrorCode`](/api/rx/type-aliases/RxDBBackupErrorCode.md) | 期望的分类；省略时只判断类型 |
+| Parameter | Type                                                                 | Description                  |
+| --------- | -------------------------------------------------------------------- | ---------------------------- |
+| `error`   | `unknown`                                                            | 任意捕获值                   |
+| `code?`   | [`RxDBBackupErrorCode`](/api/rx/type-aliases/RxDBBackupErrorCode.md) | 期望的分类；省略时只判断类型 |
 
 ## Returns
 

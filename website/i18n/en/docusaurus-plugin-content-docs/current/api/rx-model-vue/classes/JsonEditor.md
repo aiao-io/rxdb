@@ -5,6 +5,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:11
 JSON / KeyValue 编辑器
 
 浮层显示带语法提示的 textarea，适合编辑 json 和 keyValue 类型。
+
 - Ctrl+Enter：验证并提交
 - Escape：取消（恢复原始值）
 - 点击外部：best-effort 提交（JSON 合法则提交，否则保持原始值）
@@ -58,7 +59,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:18
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -72,9 +73,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:22
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `EventTarget` \| `HTMLElement` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `EventTarget` \| `HTMLElement` |
 
 #### Returns
 
@@ -84,7 +85,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:22
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -104,7 +105,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:20
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -118,9 +119,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/json-editor.d.ts:16
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

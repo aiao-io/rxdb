@@ -39,9 +39,9 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
+| Parameter | Type                                                           | Description        |
+| --------- | -------------------------------------------------------------- | ------------------ |
+| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com
 继承数据库默认 `None + local + remote` 时这里的 `type` 仍是 `None`，而 `resolveType`
 判为 `full`。要判同步类型用 `resolveType`，别读这里的 `.type`。
 
-***
+---
 
 ### resolveType() \{#resolvetype\}
 
@@ -69,9 +69,9 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
+| Parameter | Type                                                           | Description        |
+| --------- | -------------------------------------------------------------- | ------------------ |
+| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 

@@ -17,8 +17,8 @@ Defined in: [rx/src/system/change-codec.ts:455](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type         | Description                                                                          |
+| --------- | ------------ | ------------------------------------------------------------------------------------ |
 | `encoded` | `Uint8Array` | [encodeRxDBEntityIdentity](/api/rx/functions/encodeRxDBEntityIdentity.md) 产出的字节 |
 
 ## Returns

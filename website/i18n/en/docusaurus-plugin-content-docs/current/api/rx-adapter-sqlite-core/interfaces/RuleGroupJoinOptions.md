@@ -20,7 +20,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.c
 
 查询根表别名，缺省为主表别名 `_`
 
-***
+---
 
 ### fieldAliasMap? \{#fieldaliasmap\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.c
 命中的字段直接使用给定 SQL，跳过关系解析。子查询用它把裸字段与外键名绑定到子查询根表；
 树递归成员用它保住 `children.<字段>` ≡「递归成员自身列」这条既有约定。
 
-***
+---
 
 ### reservedAliases? \{#reservedaliases\}
 

@@ -1,9 +1,7 @@
 # RelatedItemsProviderFactory
 
 ```ts
-type RelatedItemsProviderFactory = (fkField, relatedEntityName) => 
-  | (() => RelatedEntityItem[])
-  | undefined;
+type RelatedItemsProviderFactory = (fkField, relatedEntityName) => (() => RelatedEntityItem[]) | undefined;
 ```
 
 Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L28)
@@ -12,12 +10,12 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:28](htt
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fkField` | `string` |
+| Parameter           | Type     |
+| ------------------- | -------- |
+| `fkField`           | `string` |
 | `relatedEntityName` | `string` |
 
 ## Returns
 
-  \| (() => [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[])
-  \| `undefined`
+\| (() => [`RelatedEntityItem`](/api/rx-model/interfaces/RelatedEntityItem.md)[])
+\| `undefined`

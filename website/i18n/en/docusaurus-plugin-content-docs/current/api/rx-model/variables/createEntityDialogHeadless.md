@@ -1,7 +1,8 @@
 # createEntityDialogHeadless
 
 ```ts
-const createEntityDialogHeadless: <TResult, TData>(options) => EntityDialogController<TResult, TData> = createEntityDialogController;
+const createEntityDialogHeadless: <TResult, TData>(options) => EntityDialogController<TResult, TData> =
+  createEntityDialogController;
 ```
 
 Defined in: [rx-model/src/entity-dialog/headless.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-dialog/headless.ts#L107)
@@ -12,15 +13,15 @@ Defined in: [rx-model/src/entity-dialog/headless.ts:107](https://github.com/aiao
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-__typetresult"></a> `TResult` | `unknown` |
-| <a id="type-parameter-__typetdata"></a> `TData` | `unknown` |
+| Type Parameter                                      | Default type |
+| --------------------------------------------------- | ------------ |
+| <a id="type-parameter-__typetresult"></a> `TResult` | `unknown`    |
+| <a id="type-parameter-__typetdata"></a> `TData`     | `unknown`    |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `options?` | [`EntityDialogControllerOptions`](/api/rx-model/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt; |
 
 ## Returns

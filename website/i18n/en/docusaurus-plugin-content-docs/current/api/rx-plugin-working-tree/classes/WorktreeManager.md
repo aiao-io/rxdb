@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:151](https:
 
 ```ts
 new WorktreeManager(
-   rxdb, 
-   runEnabled, 
+   rxdb,
+   runEnabled,
    options
 ): WorktreeManager;
 ```
@@ -22,11 +22,11 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:167](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例 |
+| Parameter    | Type                                                                                                 | Description                          |
+| ------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                                    | 主实例                               |
 | `runEnabled` | [`WorktreeTransactionRunner`](/api/rx-plugin-working-tree/type-aliases/WorktreeTransactionRunner.md) | 门面的受管事务；主库事务都经它的门禁 |
-| `options` | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined` | 插件的 `worktrees` 选项 |
+| `options`    | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined`        | 插件的 `worktrees` 选项              |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:328](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchId` | `string` | 要在检出位里检出的分支；本地要有完整数据 |
+| Parameter  | Type                                                                                 | Description                                                                           |
+| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                             | 要在检出位里检出的分支；本地要有完整数据                                              |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) | 见 [WorktreeAddOptions](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
@@ -74,7 +74,7 @@ WorktreeBranchHeldError 分支已被持有：主检出位正停在它上面，�
 （检出位里切分支只推进它，B2.2）。没给名字时取分支 id，被占了就加 `-2`、`-3`。
 GitHub Desktop 建完会切过去，对应 [WorktreeManager.mount](#mount)。
 
-***
+---
 
 ### attach() \{#attach\}
 
@@ -88,9 +88,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
+| Parameter | Type     | Description                                         |
+| --------- | -------- | --------------------------------------------------- |
+| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https:
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `in_use`：它正在别处打开着；`not_found`：没有这个持久、已建完的检出位，
 或者登记行还在、快照库却已经不在了（此时连带回收登记行）；`schema_mismatch`：建它之后应用的实体结构变了，要重新打开一个
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -121,7 +121,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https:
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### list() \{#list\}
 
@@ -139,7 +139,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https:
 
 登记行
 
-***
+---
 
 ### mount() \{#mount\}
 
@@ -153,9 +153,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
+| Parameter | Type     | Description                                         |
+| --------- | -------- | --------------------------------------------------- |
+| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
@@ -175,7 +175,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https:
 应用升级改了实体、或插件建在表上的附属对象变了，指纹就不符：在挂载的这笔事务里按新结构整套重建（US-314 B2.6），
 见 `#rebuild`。
 
-***
+---
 
 ### mountMain() \{#mountmain\}
 
@@ -191,7 +191,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https:
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### open() \{#open\}
 
@@ -205,9 +205,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) | `{ branchId }` 分支视图，`{ commitId }` 提交视图 |
+| Parameter  | Type                                                                                   | Description                                                                             |
+| ---------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         | `{ branchId }` 分支视图，`{ commitId }` 提交视图                                        |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) | 见 [WorktreeOpenOptions](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
@@ -221,7 +221,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https:
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) 没配置快照库、后端不支持、运行时没有 Web Locks；分支不存在或本地只有
 metadata；提交不可达、路径上有认不出的实体、或有进行中的恢复（与 `restore()` 同一口径）
 
-***
+---
 
 ### prune() \{#prune\}
 
@@ -251,7 +251,7 @@ AggregateError 有检出位没回收掉；其余的照常回收
 没配快照库时只读检出位跳过（它们的库连不上）；可写检出位的表在主库里，照常回收。
 连接期判定有孤儿（判据同上、且锁没人持有）时，插件在连上之后跑一次，见 `worktree-startup-reclaim.ts`。
 
-***
+---
 
 ### release() \{#release\}
 
@@ -265,9 +265,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 检出位 id；本上下文没认领它时什么也不做 |
+| Parameter | Type     | Description                             |
+| --------- | -------- | --------------------------------------- |
+| `id`      | `string` | 检出位 id；本上下文没认领它时什么也不做 |
 
 #### Returns
 
@@ -277,7 +277,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https:
 
 持久归属的之后任何一处都能再 [WorktreeManager.mount](#mount)；会话归属的留给 `prune()` 回收。
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -291,9 +291,9 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 检出位 id；登记行已经不在时什么也不做 |
+| Parameter | Type     | Description                           |
+| --------- | -------- | ------------------------------------- |
+| `id`      | `string` | 检出位 id；登记行已经不在时什么也不做 |
 
 #### Returns
 
@@ -307,7 +307,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https:
 
 未提交的改动留在分支上：检出位里的写都记进了那条分支的变更日志，之后切过去照样读得到（git 删 worktree 时它们会丢，这里不会）。
 
-***
+---
 
 ### rename() \{#rename\}
 
@@ -321,10 +321,10 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https:
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | `string` | 检出位 id |
-| `name` | `string` | 新名字：去掉首尾空白后不能为空，不能与另一个可写检出位重名 |
+| Parameter | Type     | Description                                                |
+| --------- | -------- | ---------------------------------------------------------- |
+| `id`      | `string` | 检出位 id                                                  |
+| `name`    | `string` | 新名字：去掉首尾空白后不能为空，不能与另一个可写检出位重名 |
 
 #### Returns
 
@@ -340,7 +340,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https:
 
 主检出位没有登记行，改不了名。名字只是给人看的标签：表集、持有键与锁都按 id 走，改名不碰它们，也不用认领。
 
-***
+---
 
 ### stop() \{#stop\}
 

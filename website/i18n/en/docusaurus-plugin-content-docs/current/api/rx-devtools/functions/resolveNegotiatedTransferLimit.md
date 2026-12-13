@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/limits.ts:37](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `limits` | `unknown` | panel / connector / provider 各自声明的上限。 |
+| Parameter | Type      | Description                                   |
+| --------- | --------- | --------------------------------------------- |
+| `limits`  | `unknown` | panel / connector / provider 各自声明的上限。 |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/theme/themes.ts:6](https://github.com/aiao-io/rx/blob/
 
 是否深色主题。
 
-***
+---
 
 ### name \{#name\}
 

@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:38](https://
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:41](https://
 
 实体主键
 
-***
+---
 
 ### fingerprint \{#fingerprint\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:53](https://
 
 写入后的实体指纹
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:50](https://
 
 逆向 patch；`insert` 为 `null`
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:35](https://
 
 实体所属命名空间
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:44](https://
 
 这一次写是什么操作
 
-***
+---
 
 ### origin \{#origin\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:56](https://
 
 这一次写的来源
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:47](https://
 
 正向 patch；`delete` 为 `null`
 
-***
+---
 
 ### sourceChangeId \{#sourcechangeid\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:65](https://
 
 触发这次捕获的 `RxDBChange`；**仅诊断**，不得作为重放数据来源
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:62](https://
 
 所属事务；无显式事务时为 `null`
 
-***
+---
 
 ### unitId \{#unitid\}
 

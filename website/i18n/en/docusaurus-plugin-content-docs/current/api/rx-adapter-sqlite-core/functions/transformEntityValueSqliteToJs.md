@@ -10,16 +10,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:797](https://github
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` | [`EntityData`](/api/rx/type-aliases/EntityData.md) |
+| Type Parameter                                       | Default type                                       |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` | [`EntityData`](/api/rx/type-aliases/EntityData.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `entity` | [`EntityData`](/api/rx/type-aliases/EntityData.md) | 实体对象，键为数据库列名 |
+| Parameter  | Type                                                       | Description              |
+| ---------- | ---------------------------------------------------------- | ------------------------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据               |
+| `entity`   | [`EntityData`](/api/rx/type-aliases/EntityData.md)         | 实体对象，键为数据库列名 |
 
 ## Returns
 

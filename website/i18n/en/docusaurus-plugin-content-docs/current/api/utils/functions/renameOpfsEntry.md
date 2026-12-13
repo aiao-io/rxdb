@@ -1,12 +1,7 @@
 # renameOpfsEntry()
 
 ```ts
-function renameOpfsEntry(
-   parent, 
-   oldName, 
-   newName, 
-   kind
-): Promise<void>;
+function renameOpfsEntry(parent, oldName, newName, kind): Promise<void>;
 ```
 
 Defined in: [utils/src/@browser/opfs-rename.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/opfs-rename.ts#L42)
@@ -15,12 +10,12 @@ Defined in: [utils/src/@browser/opfs-rename.ts:42](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `parent` | `FileSystemDirectoryHandle` | 包含源条目的目录。 |
-| `oldName` | `string` | 现有源名称。 |
-| `newName` | `string` | 请求的目标名称。 |
-| `kind` | [`OpfsEntryKind`](/api/utils/type-aliases/OpfsEntryKind.md) | 源条目类型。 |
+| Parameter | Type                                                        | Description        |
+| --------- | ----------------------------------------------------------- | ------------------ |
+| `parent`  | `FileSystemDirectoryHandle`                                 | 包含源条目的目录。 |
+| `oldName` | `string`                                                    | 现有源名称。       |
+| `newName` | `string`                                                    | 请求的目标名称。   |
+| `kind`    | [`OpfsEntryKind`](/api/utils/type-aliases/OpfsEntryKind.md) | 源条目类型。       |
 
 ## Returns
 

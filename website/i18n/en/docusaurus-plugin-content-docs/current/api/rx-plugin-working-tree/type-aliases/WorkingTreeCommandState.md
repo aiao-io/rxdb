@@ -1,15 +1,12 @@
 ---
-sidebar_label: "WorkingTreeCommandState⟨T⟩"
+sidebar_label: 'WorkingTreeCommandState⟨T⟩'
 ---
 
 # WorkingTreeCommandState`<T>`
 
 ```ts
-type WorkingTreeCommandState<T> = 
-  | WorkingTreeIdleState
-  | WorkingTreeLoadingState
-  | WorkingTreeSuccessState<T>
-  | WorkingTreeErrorState;
+type WorkingTreeCommandState<T> =
+  WorkingTreeIdleState | WorkingTreeLoadingState | WorkingTreeSuccessState<T> | WorkingTreeErrorState;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L100)
@@ -18,8 +15,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:100](https:/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Remarks

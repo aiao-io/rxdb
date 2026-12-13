@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:110](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `a` | \[`number` \| `null`, `number` \| `null`\] |
-| `b` | \[`number` \| `null`, `number` \| `null`\] |
+| Parameter | Type                                       |
+| --------- | ------------------------------------------ |
+| `a`       | \[`number` \| `null`, `number` \| `null`\] |
+| `b`       | \[`number` \| `null`, `number` \| `null`\] |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:70](https://github.com/
 
 与对端协商出的最高共同版本；无交集时为 `null`。
 
-***
+---
 
 ### rejectedFrames \{#rejectedframes\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:72](https://github.com/
 
 被状态机拒绝的帧数。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:68](https://github.com/
 
 本次 transport connection 的 session 身份，构造时即铸造。
 
-***
+---
 
 ### state \{#state\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:86](https://github.com/
 
 `void`
 
-***
+---
 
 ### receive() \{#receive\}
 
@@ -82,15 +82,15 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:84](https://github.com/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `frame` | `unknown` | 已解析、未校验的入站值。 |
+| Parameter | Type      | Description              |
+| --------- | --------- | ------------------------ |
+| `frame`   | `unknown` | 已解析、未校验的入站值。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 

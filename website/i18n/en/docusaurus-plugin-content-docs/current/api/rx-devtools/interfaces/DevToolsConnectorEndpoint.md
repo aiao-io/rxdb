@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:119](https://github.com/aiao-io/rx/b
 
 在途出站（下载）transfer 数。
 
-***
+---
 
 ### inflightRequests \{#inflightrequests\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:115](https://github.com/aiao-io/rx/b
 
 在途 request 数。
 
-***
+---
 
 ### inflightTransfers \{#inflighttransfers\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:117](https://github.com/aiao-io/rx/b
 
 在途入站 transfer 数。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:111](https://github.com/aiao-io/rx/b
 
 本端点铸造的 session 身份；构造即固定，握手成功与否都不变。
 
-***
+---
 
 ### sessionOpen \{#sessionopen\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:139](https://github.com/aiao-io/rx/b
 
 `void`
 
-***
+---
 
 ### emitEvent() \{#emitevent\}
 
@@ -94,10 +94,10 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `eventType` | `string` | 事件类型；语义由 provider 定义，端点不解释。 |
-| `data` | `unknown` | 事件载荷；端点不加工，遮罩是 provider 的职责。 |
+| Parameter   | Type      | Description                                    |
+| ----------- | --------- | ---------------------------------------------- |
+| `eventType` | `string`  | 事件类型；语义由 provider 定义，端点不解释。   |
+| `data`      | `unknown` | 事件载荷；端点不加工，遮罩是 provider 的职责。 |
 
 #### Returns
 
@@ -111,7 +111,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/b
 不满足发送条件时静默丢弃，且不报错——事件没有 `requestId`，对端没有任何在等的东西，
 回一条错误只会在 `none` 档上凭空造出一条下行帧。
 
-***
+---
 
 ### receive() \{#receive\}
 
@@ -125,15 +125,15 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:123](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `frame` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `frame`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 

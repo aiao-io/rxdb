@@ -14,17 +14,17 @@ display?: "date" | "datetime" | "time";
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L124)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "dateTime";
+kind: 'dateTime';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L122)
 
-***
+---
 
 ### timezone? \{#timezone\}
 

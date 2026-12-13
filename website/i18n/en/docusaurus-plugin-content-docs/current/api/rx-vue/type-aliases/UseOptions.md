@@ -1,5 +1,5 @@
 ---
-sidebar_label: "UseOptions⟨T⟩"
+sidebar_label: 'UseOptions⟨T⟩'
 ---
 
 # UseOptions`<T>`
@@ -14,8 +14,8 @@ Defined in: [rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Remarks

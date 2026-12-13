@@ -1,7 +1,7 @@
 # EntityWriteBlockedReason
 
 ```ts
-type EntityWriteBlockedReason = "read-only-instance" | "grants-unknown";
+type EntityWriteBlockedReason = 'read-only-instance' | 'grants-unknown';
 ```
 
 Defined in: packages/rx-model/dist/entity-capabilities.d.ts:63

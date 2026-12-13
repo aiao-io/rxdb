@@ -1,23 +1,23 @@
 ---
-sidebar_label: "QueryBuilderEvent⟨T⟩"
+sidebar_label: 'QueryBuilderEvent⟨T⟩'
 ---
 
 # QueryBuilderEvent`<T>`
 
 ```ts
-type QueryBuilderEvent<T> = 
+type QueryBuilderEvent<T> =
   | {
-  state: QueryBuilderState<T>;
-  type: "stateChanged";
-}
+      state: QueryBuilderState<T>;
+      type: 'stateChanged';
+    }
   | {
-  fields: readonly FieldMetadata[];
-  type: "fieldsChanged";
-}
+      fields: readonly FieldMetadata[];
+      type: 'fieldsChanged';
+    }
   | {
-  type: "validationChanged";
-  validation: ValidationResult;
-};
+      type: 'validationChanged';
+      validation: ValidationResult;
+    };
 ```
 
 Defined in: [rx-model/src/query-builder/services/headless.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L29)
@@ -26,6 +26,6 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:29](https://github.
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                    | Default type                        |
+| --------------------------------- | ----------------------------------- |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |

@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:60](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `history` | readonly `string`[] | 当前历史。 |
-| `key` | `string` | 被访问的页签键。 |
+| Parameter | Type                | Description      |
+| --------- | ------------------- | ---------------- |
+| `history` | readonly `string`[] | 当前历史。       |
+| `key`     | `string`            | 被访问的页签键。 |
 
 ## Returns
 

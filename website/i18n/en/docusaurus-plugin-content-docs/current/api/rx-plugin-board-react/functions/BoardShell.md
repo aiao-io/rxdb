@@ -11,8 +11,8 @@ Defined in: [rx-plugin-board-react/src/board-shell.tsx:196](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
 | `__namedParameters` | [`BoardShellProps`](/api/rx-plugin-board-react/interfaces/BoardShellProps.md) |
 
 ## Returns

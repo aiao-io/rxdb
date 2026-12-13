@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBProviderType⟨T⟩"
+sidebar_label: 'RxDBProviderType⟨T⟩'
 ---
 
 # RxDBProviderType`<T>`
@@ -14,15 +14,15 @@ RxDB Provider 组件类型。
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `props` | [`ProviderProps`](/api/rx-react/interfaces/ProviderProps.md)&lt;`T`&gt; |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `props`   | [`ProviderProps`](/api/rx-react/interfaces/ProviderProps.md)&lt;`T`&gt; |
 
 ## Returns
 

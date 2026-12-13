@@ -10,8 +10,8 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:59](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type     | Description                               |
+| --------- | -------- | ----------------------------------------- |
 | `version` | `string` | `SHOW server_version` 的原文，例如 `17.5` |
 
 ## Returns

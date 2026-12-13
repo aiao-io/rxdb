@@ -1,14 +1,11 @@
 ---
-sidebar_label: "RxDBInput⟨T⟩"
+sidebar_label: 'RxDBInput⟨T⟩'
 ---
 
 # RxDBInput`<T>`
 
 ```ts
-type RxDBInput<T> = 
-  | RxDBSource<T>
-  | Ref<T | undefined>
-  | undefined;
+type RxDBInput<T> = RxDBSource<T> | Ref<T | undefined> | undefined;
 ```
 
 Defined in: [rx-vue/src/rx-vue.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/rx-vue.ts#L33)
@@ -17,9 +14,9 @@ Defined in: [rx-vue/src/rx-vue.ts:33](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Remarks
 

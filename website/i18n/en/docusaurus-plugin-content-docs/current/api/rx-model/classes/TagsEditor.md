@@ -5,6 +5,7 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:21](https://github
 标签（数组）输入编辑器
 
 浮层显示标签芯片 + 输入框，适合编辑 stringArray / numberArray 类型。
+
 - Enter 或逗号：添加当前输入为新标签
 - Backspace（输入框为空时）：移除最后一个标签
 - 点击 × ：移除对应标签
@@ -31,9 +32,9 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:40](https://github
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `mode?` | [`TagsMode`](/api/rx-model/type-aliases/TagsMode.md) | `'string'` | 标签模式，'string'（默认）或 'number' |
+| Parameter | Type                                                 | Default value | Description                           |
+| --------- | ---------------------------------------------------- | ------------- | ------------------------------------- |
+| `mode?`   | [`TagsMode`](/api/rx-model/type-aliases/TagsMode.md) | `'string'`    | 标签模式，'string'（默认）或 'number' |
 
 #### Returns
 
@@ -71,7 +72,7 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:158](https://githu
 
 `IEditor.getValue`
 
-***
+---
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -85,9 +86,9 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:172](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `el` | `HTMLElement` \| `EventTarget` |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `el`      | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -97,7 +98,7 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:172](https://githu
 
 `IEditor.isEditorElement`
 
-***
+---
 
 ### onEnd() \{#onend\}
 
@@ -117,7 +118,7 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:166](https://githu
 
 `IEditor.onEnd`
 
-***
+---
 
 ### onStart() \{#onstart\}
 
@@ -131,9 +132,9 @@ Defined in: [rx-model/src/entity-table/editors/tags-editor.ts:46](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type                           |
+| --------- | ------------------------------ |
+| `ctx`     | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

@@ -1,11 +1,7 @@
 # formDataToEntityChanges()
 
 ```ts
-function formDataToEntityChanges(
-   original, 
-   formData, 
-   fields
-): Record<string, unknown>;
+function formDataToEntityChanges(original, formData, fields): Record<string, unknown>;
 ```
 
 Defined in: [rx-model/src/entity-form/form-data.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/form-data.ts#L34)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/entity-form/form-data.ts:34](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `original` | `Record`&lt;`string`, `unknown`&gt; | 原实体对象 |
-| `formData` | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md) | 表单数据 |
-| `fields` | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| Parameter  | Type                                                               | Description  |
+| ---------- | ------------------------------------------------------------------ | ------------ |
+| `original` | `Record`&lt;`string`, `unknown`&gt;                                | 原实体对象   |
+| `formData` | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)     | 表单数据     |
+| `fields`   | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 

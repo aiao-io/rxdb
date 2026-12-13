@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://
 
 [`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md).[`entity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md#entity)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://
 
 [`ColdReplayIdentity`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md).[`entityId`](/api/rx-plugin-working-tree/interfaces/ColdReplayIdentity.md#entityid)
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:45](https://
 
 列名 → 列值；缺一个键与该键为 `null` 是**两件事**
 
-***
+---
 
 ### namespace \{#namespace\}
 

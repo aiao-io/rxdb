@@ -15,7 +15,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-
 
 字段只有 URL：「连上了」本身就是全部事实，`EventSource` 的 `open` 事件不带任何别的信息。
 
- 随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
+随 [HttpAdapterOptions.changeFeed](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md#changefeed) 一起不在 1.0 兼容承诺内。
 
 ## Properties
 

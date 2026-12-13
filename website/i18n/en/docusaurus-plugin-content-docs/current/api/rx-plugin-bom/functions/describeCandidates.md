@@ -11,8 +11,8 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:154](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type       |
+| ------------ | ---------- |
 | `candidates` | `object`[] |
 
 ## Returns

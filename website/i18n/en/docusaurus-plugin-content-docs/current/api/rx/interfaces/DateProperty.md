@@ -35,14 +35,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:97](https://github.com/ai
 #### Example
 
 ```typescript
-properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }]
+properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }];
 ```
 
 #### Inherited from
 
 `IEntityObject.check`
 
-***
+---
 
 ### columnName? \{#columnname\}
 
@@ -59,7 +59,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:39](https://github.com/ai
 
 `IEntityObject.columnName`
 
-***
+---
 
 ### default? \{#default\}
 
@@ -69,7 +69,7 @@ default?: Date | (() => Date) | "CURRENT_TIMESTAMP";
 
 Defined in: [rx/src/entity/property-types.interface.ts:367](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L367)
 
-***
+---
 
 ### displayName? \{#displayname\}
 
@@ -84,14 +84,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:45](https://github.com/ai
 #### Example
 
 ```ts
-"用户", "订单项"
+('用户', '订单项');
 ```
 
 #### Inherited from
 
 `IEntityObject.displayName`
 
-***
+---
 
 ### encrypted? \{#encrypted\}
 
@@ -110,14 +110,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:86](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.encrypted`
 
-***
+---
 
 ### format? \{#format\}
 
@@ -132,10 +132,12 @@ Defined in: [rx/src/entity/property-types.interface.ts:372](https://github.com/a
 #### Default
 
 ```ts
-{ kind: 'dateTime' }
+{
+  kind: 'dateTime';
+}
 ```
 
-***
+---
 
 ### name \{#name\}
 
@@ -152,7 +154,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:33](https://github.com/ai
 
 `IEntityObject.name`
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -167,14 +169,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:66](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.nullable`
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -191,14 +193,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:60](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.readonly`
 
-***
+---
 
 ### required? \{#required\}
 
@@ -216,14 +218,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:75](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.required`
 
-***
+---
 
 ### sortable? \{#sortable\}
 
@@ -238,24 +240,24 @@ Defined in: [rx/src/entity/property-types.interface.ts:109](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `ISortable.sortable`
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: date | "date";
+type: date | 'date';
 ```
 
 Defined in: [rx/src/entity/property-types.interface.ts:366](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L366)
 
-***
+---
 
 ### unique? \{#unique\}
 
@@ -271,7 +273,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:52](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from

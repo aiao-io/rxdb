@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:335](https://github.com/aiao-i
 
 当前新出现（基线没有）的步骤。
 
-***
+---
 
 ### differences \{#differences\}
 
@@ -43,15 +43,15 @@ current: MappingStep | null;
 #### kind
 
 ```ts
-kind: "changed" | "missing";
+kind: 'changed' | 'missing';
 ```
 
-***
+---
 
 ### invalid \{#invalid\}
 
 ```ts
-invalid: 
+invalid:
   | {
   reason: string;
 }
@@ -63,7 +63,7 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:331](https://github.com/aiao-i
 路径失效（与覆盖率 `invalid` 同一判据与原因文本）：路径级映射失去相邻性、源行或目标行失去该侧范围成员资格；
 不算无缺口，也不只靠差异步骤消失来表达。差异照常给出；仍有效为 null。
 
-***
+---
 
 ### mappingId \{#mappingid\}
 
@@ -73,7 +73,7 @@ mappingId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:321](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L321)
 
-***
+---
 
 ### relation \{#relation\}
 
@@ -83,7 +83,7 @@ relation: string;
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:322](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L322)
 
-***
+---
 
 ### targetLineId \{#targetlineid\}
 
@@ -95,12 +95,12 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:324](https://github.com/aiao-i
 
 映射的目标行（`removed` 无目标行时为 null）。
 
-***
+---
 
 ### undecidable \{#undecidable\}
 
 ```ts
-undecidable: 
+undecidable:
   | {
   reason: string;
 }

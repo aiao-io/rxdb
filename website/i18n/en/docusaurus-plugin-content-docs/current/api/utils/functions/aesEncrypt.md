@@ -14,16 +14,16 @@ AES 加密
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `text` | `string` | 明文 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `text`    | `string` | 明文        |
 
 ## Returns
 
 `Promise`&lt;\{
-  `cipherText`: `string`;
-  `iv`: `string`;
-  `key`: `string`;
+`cipherText`: `string`;
+`iv`: `string`;
+`key`: `string`;
 \}&gt;
 
 加密结果。返回的 key 必须与密文分开存储并独立保护

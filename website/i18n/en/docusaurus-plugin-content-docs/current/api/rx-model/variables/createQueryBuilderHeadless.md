@@ -12,14 +12,14 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:197](https://github
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                          | Default type                        |
+| --------------------------------------- | ----------------------------------- |
 | <a id="type-parameter-__typet"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rx-model/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

@@ -1,14 +1,14 @@
 # DevToolsSnapshotCaptureResult
 
 ```ts
-type DevToolsSnapshotCaptureResult = 
+type DevToolsSnapshotCaptureResult =
   | {
-  outcome: "captured";
-  records: readonly DevToolsSnapshotRecord[];
-}
+      outcome: 'captured';
+      records: readonly DevToolsSnapshotRecord[];
+    }
   | {
-  outcome: "invalidated";
-};
+      outcome: 'invalidated';
+    };
 ```
 
 Defined in: [rx-devtools/src/provider/types.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L56)

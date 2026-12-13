@@ -10,9 +10,9 @@ Defined in: [rx/src/rx-events.ts:735](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | [`RxDBEvent`](/api/rx/type-aliases/RxDBEvent.md) | 待判定的事件 |
+| Parameter | Type                                             | Description  |
+| --------- | ------------------------------------------------ | ------------ |
+| `event`   | [`RxDBEvent`](/api/rx/type-aliases/RxDBEvent.md) | 待判定的事件 |
 
 ## Returns
 
@@ -27,5 +27,6 @@ Defined in: [rx/src/rx-events.ts:735](https://github.com/aiao-io/rx/blob/3fcb13b
 COMMIT 才重放监听器，那一刻标志早已复位，**事件自身的标记是识别来源的唯一线索**。
 
 两个消费方：
+
 - 网关：跨 tab 事件不再二次广播，防回声成环；
 - [RxDB](/api/rx/classes/RxDB.md) 的事务回滚：只丢弃本地事件，他 tab 已提交的变更照常派发。

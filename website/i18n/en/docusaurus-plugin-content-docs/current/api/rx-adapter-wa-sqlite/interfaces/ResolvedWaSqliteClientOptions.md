@@ -14,7 +14,7 @@ readonly batchTimeout: number;
 
 Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L42)
 
-***
+---
 
 ### cacheSizeKb \{#cachesizekb\}
 
@@ -24,7 +24,7 @@ readonly cacheSizeKb: number;
 
 Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L43)
 
-***
+---
 
 ### identity \{#identity\}
 

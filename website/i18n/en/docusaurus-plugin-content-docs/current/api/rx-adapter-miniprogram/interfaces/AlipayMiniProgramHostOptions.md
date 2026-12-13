@@ -19,7 +19,7 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:29](https://github.com/a
 由 `my.createWorker('workers/index.js', { useExperimentalWorker: true })` 建出，
 要在 `app.json` 的 `workers` 声明目录、在 `mini.project.json` 的 `transpile.script.ignore` 里跳过转译。
 
-***
+---
 
 ### runtimeGlobal? \{#runtimeglobal\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:40](https://github.com/a
 真实全局对象，见 [MiniProgramHost.runtimeGlobal](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md#runtimeglobal)；缺省时环境有 `globalThis` 就用它（iOS 真机），
 没有（开发者工具模拟器）就经 `Object.prototype` getter 找出来。
 
-***
+---
 
 ### webAssembly \{#webassembly\}
 

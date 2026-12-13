@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/catalog.ts:7](https://github.com/aiao-io/rx/blob/3fcb13
 
 BCP 47 语言标签。
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/catalog.ts:11](https://github.com/aiao-io/rx/blob/3fcb1
 
 key 到 ICU 源文案；空字符串合法。
 
-***
+---
 
 ### namespace \{#namespace\}
 

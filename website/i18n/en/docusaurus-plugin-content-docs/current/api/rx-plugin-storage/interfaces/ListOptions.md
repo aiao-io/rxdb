@@ -22,7 +22,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:68](https://github.com/aia
 想要「根目录及其全部子目录」请显式传 [ListOptions.recursive](#recursive)，
 不要靠省略 `path` 来表达（STOR-005）。
 
-***
+---
 
 ### recursive? \{#recursive\}
 

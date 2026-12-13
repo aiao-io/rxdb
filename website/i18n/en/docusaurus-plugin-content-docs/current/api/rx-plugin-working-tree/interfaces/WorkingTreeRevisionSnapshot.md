@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:101](htt
 
 `CommitBranchRef.headRevision` 的当前值
 
-***
+---
 
 ### token \{#token\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:98](http
 
 事务里读到的 active 分支令牌
 
-***
+---
 
 ### workingTreeRevision \{#workingtreerevision\}
 

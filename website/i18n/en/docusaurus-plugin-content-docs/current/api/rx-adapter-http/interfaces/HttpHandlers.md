@@ -23,7 +23,7 @@ onCreate?: CreateHandler;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L241)
 
-***
+---
 
 ### onDelete? \{#ondelete\}
 
@@ -33,7 +33,7 @@ onDelete?: DeleteHandler;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L243)
 
-***
+---
 
 ### onFetchMetadata \{#onfetchmetadata\}
 
@@ -43,7 +43,7 @@ onFetchMetadata: FetchMetadataHandler;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L239)
 
-***
+---
 
 ### onFindByIds \{#onfindbyids\}
 
@@ -53,7 +53,7 @@ onFindByIds: FindByIdsHandler;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L240)
 
-***
+---
 
 ### onIsTableExisted? \{#onistableexisted\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-
 
 未配置则复用 `onFetchMetadata` 的 `limit: 1` 探测
 
-***
+---
 
 ### onUpdate? \{#onupdate\}
 
@@ -75,7 +75,7 @@ onUpdate?: UpdateHandler;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L242)
 
-***
+---
 
 ### onVersion? \{#onversion\}
 

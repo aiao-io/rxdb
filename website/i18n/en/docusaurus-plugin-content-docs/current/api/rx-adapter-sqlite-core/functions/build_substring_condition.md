@@ -1,11 +1,7 @@
 # build_substring_condition()
 
 ```ts
-function build_substring_condition(
-   fieldSql, 
-   operator, 
-   value
-): string;
+function build_substring_condition(fieldSql, operator, value): string;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L447)
@@ -14,11 +10,11 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:447](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fieldSql` | `string` | 已限定的列 SQL |
-| `operator` | `string` | 子串类操作符 |
-| `value` | `unknown` | 规则值 |
+| Parameter  | Type      | Description    |
+| ---------- | --------- | -------------- |
+| `fieldSql` | `string`  | 已限定的列 SQL |
+| `operator` | `string`  | 子串类操作符   |
+| `value`    | `unknown` | 规则值         |
 
 ## Returns
 

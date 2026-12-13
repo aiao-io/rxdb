@@ -1,7 +1,7 @@
 # MAIN_BRANCH_ID
 
 ```ts
-const MAIN_BRANCH_ID: "main" = 'main';
+const MAIN_BRANCH_ID: 'main' = 'main';
 ```
 
 Defined in: [rx/src/system/active-branch-guard.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L135)

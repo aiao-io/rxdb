@@ -10,10 +10,10 @@ Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:51](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `entityName` | `string` | `undefined` | 表名 |
-| `namespace?` | `string` | `'public'` | schema 名，默认 `public` |
+| Parameter    | Type     | Default value | Description              |
+| ------------ | -------- | ------------- | ------------------------ |
+| `entityName` | `string` | `undefined`   | 表名                     |
+| `namespace?` | `string` | `'public'`    | schema 名，默认 `public` |
 
 ## Returns
 

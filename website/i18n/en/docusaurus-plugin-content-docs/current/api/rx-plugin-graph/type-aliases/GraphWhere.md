@@ -1,13 +1,11 @@
 ---
-sidebar_label: "GraphWhere⟨T⟩"
+sidebar_label: 'GraphWhere⟨T⟩'
 ---
 
 # GraphWhere`<T>`
 
 ```ts
-type GraphWhere<T> = 
-  | RuleGroup<InstanceType<T>>
-  | Partial<Record<Extract<keyof InstanceType<T>, string>, unknown>>;
+type GraphWhere<T> = RuleGroup<InstanceType<T>> | Partial<Record<Extract<keyof InstanceType<T>, string>, unknown>>;
 ```
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L26)
@@ -16,9 +14,9 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:26](https://githu
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Remarks
 

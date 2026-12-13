@@ -10,10 +10,10 @@ Defined in: [rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `contribution` | [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md) | 待注册的贡献 |
-| `pluginName` | `string` | 报错里用来归因的插件名 |
+| Parameter      | Type                                                                     | Description            |
+| -------------- | ------------------------------------------------------------------------ | ---------------------- |
+| `contribution` | [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md) | 待注册的贡献           |
+| `pluginName`   | `string`                                                                 | 报错里用来归因的插件名 |
 
 ## Returns
 

@@ -12,10 +12,10 @@ Defined in: [rx-plugin-search/src/core/search-handle.ts:45](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
-| `page` | `number` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `query`   | `string`      |
+| `page`    | `number`      |
 | `signal?` | `AbortSignal` |
 
 ## Returns

@@ -10,16 +10,16 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](htt
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                                | Description                                  |
+| --------------------------------------------- | -------------------------------------------- |
 | <a id="type-parameter-tresult"></a> `TResult` | 写原语的返回类型；门禁原样透传，不做任何包装 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                     | Description                  |
+| --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
 | `request` | [`BulkWriteGateRequest`](/api/rx-plugin-working-tree/interfaces/BulkWriteGateRequest.md) | 实体名、方法、目标类与能力位 |
-| `run` | () => `TResult` | **还没被调用的**写原语工厂 |
+| `run`     | () => `TResult`                                                                          | **还没被调用的**写原语工厂   |
 
 ## Returns
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](htt
 ## Throws
 
 [WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md) 目标是版本化业务实体表且已启用提交能力时**同步**抛出；
-  此时 `run` 一次都不会被调用
+此时 `run` 一次都不会被调用
 
 ## Remarks
 

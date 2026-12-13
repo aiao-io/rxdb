@@ -29,7 +29,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:61](https
 
 提交作者；落进不可变历史的 `Commit.author`
 
-***
+---
 
 ### expectedBranch \{#expectedbranch\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](http
 
 [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedBranch`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedbranch)
 
-***
+---
 
 ### expectedHeadRevision \{#expectedheadrevision\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](http
 
 [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedHeadRevision`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedheadrevision)
 
-***
+---
 
 ### expectedWorkingTreeRevision \{#expectedworkingtreerevision\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](http
 
 [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md).[`expectedWorkingTreeRevision`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md#expectedworkingtreerevision)
 
-***
+---
 
 ### operationId \{#operationid\}
 

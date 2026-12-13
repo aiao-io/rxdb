@@ -14,7 +14,7 @@ matches: BomInstanceTraceMatch[];
 
 Defined in: [rx-plugin-bom/src/instance.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L58)
 
-***
+---
 
 ### truncated \{#truncated\}
 

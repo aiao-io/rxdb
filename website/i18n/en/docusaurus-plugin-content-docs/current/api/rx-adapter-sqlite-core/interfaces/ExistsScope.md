@@ -29,7 +29,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://gi
 
 [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md).[`alias`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md#alias)
 
-***
+---
 
 ### junctionAlias \{#junctionalias\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:80](https://gi
 
 MANY_TO_MANY 中间表的别名
 
-***
+---
 
 ### outerAlias \{#outeralias\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://gi
 
 外层实体（关联条件里「当前实体」那一侧）的别名
 
-***
+---
 
 ### reservedAliases \{#reservedaliases\}
 

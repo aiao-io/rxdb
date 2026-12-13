@@ -10,9 +10,9 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:186](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 标识符原文 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `value`   | `string` | 标识符原文  |
 
 ## Returns
 

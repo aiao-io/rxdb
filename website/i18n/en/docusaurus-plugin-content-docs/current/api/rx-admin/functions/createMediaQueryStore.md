@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/media.ts:22](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                                    | Description                                             |
+| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
 | `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为 `false`。 |
-| `query` | `string` | 媒体查询。 |
+| `query`      | `string`                                                                | 媒体查询。                                              |
 
 ## Returns
 

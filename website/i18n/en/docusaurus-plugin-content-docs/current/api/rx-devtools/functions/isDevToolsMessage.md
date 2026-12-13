@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/types.ts:644](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `data`    | `unknown` |
 
 ## Returns
 

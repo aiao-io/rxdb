@@ -11,15 +11,15 @@ Defined in: [utils/src/number/tryToNumber.ts:26](https://github.com/aiao-io/rx/b
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `T` | 要尝试转换的值 |
+| Parameter | Type | Description    |
+| --------- | ---- | -------------- |
+| `value`   | `T`  | 要尝试转换的值 |
 
 ## Returns
 

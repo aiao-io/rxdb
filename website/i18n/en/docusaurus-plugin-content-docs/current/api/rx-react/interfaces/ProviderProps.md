@@ -1,5 +1,5 @@
 ---
-sidebar_label: "ProviderProps⟨T⟩"
+sidebar_label: 'ProviderProps⟨T⟩'
 ---
 
 # ProviderProps`<T>`
@@ -19,9 +19,9 @@ RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此�
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -35,7 +35,7 @@ Defined in: [rx-react/src/rx-react.tsx:43](https://github.com/aiao-io/rx/blob/3f
 
 Provider 子树；未提供时渲染空节点。
 
-***
+---
 
 ### db \{#db\}
 

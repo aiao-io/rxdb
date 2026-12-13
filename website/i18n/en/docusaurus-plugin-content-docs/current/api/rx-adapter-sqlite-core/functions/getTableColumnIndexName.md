@@ -1,11 +1,7 @@
 # getTableColumnIndexName()
 
 ```ts
-function getTableColumnIndexName(
-   metadata, 
-   property, 
-   tableSet
-): string;
+function getTableColumnIndexName(metadata, property, tableSet): string;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L138)
@@ -14,11 +10,11 @@ Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:138](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter  | Type                                                                                                                                                        | Description      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                                                  | 实体元数据       |
 | `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) | 属性或关系元数据 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 表集 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                                                                                                   | 表集             |
 
 ## Returns
 

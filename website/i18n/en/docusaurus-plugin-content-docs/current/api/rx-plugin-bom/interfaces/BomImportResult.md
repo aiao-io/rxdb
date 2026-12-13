@@ -14,7 +14,7 @@ committed: boolean;
 
 Defined in: [rx-plugin-bom/src/resolve/integration.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L53)
 
-***
+---
 
 ### diagnostics \{#diagnostics\}
 
@@ -24,7 +24,7 @@ diagnostics: ImportDiagnostic[];
 
 Defined in: [rx-plugin-bom/src/resolve/integration.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L54)
 
-***
+---
 
 ### headerIds \{#headerids\}
 

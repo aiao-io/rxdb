@@ -10,8 +10,8 @@ Defined in: [rx-devtools/src/connector.ts:1098](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                |
+| ---------- | ------------------------------------------------------------------- |
 | `options?` | [`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md) |
 
 ## Returns

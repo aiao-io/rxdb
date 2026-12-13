@@ -33,14 +33,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:97](https://github.com/ai
 #### Example
 
 ```typescript
-properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }]
+properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', value: 0 } }];
 ```
 
 #### Inherited from
 
 `IEntityObject.check`
 
-***
+---
 
 ### columnName? \{#columnname\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:39](https://github.com/ai
 
 `IEntityObject.columnName`
 
-***
+---
 
 ### default? \{#default\}
 
@@ -69,7 +69,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:272](https://github.com/a
 
 默认值
 
-***
+---
 
 ### displayName? \{#displayname\}
 
@@ -84,14 +84,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:45](https://github.com/ai
 #### Example
 
 ```ts
-"用户", "订单项"
+('用户', '订单项');
 ```
 
 #### Inherited from
 
 `IEntityObject.displayName`
 
-***
+---
 
 ### encrypted? \{#encrypted\}
 
@@ -110,14 +110,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:86](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.encrypted`
 
-***
+---
 
 ### enum \{#enum\}
 
@@ -133,10 +133,10 @@ Defined in: [rx/src/entity/property-types.interface.ts:268](https://github.com/a
 #### Example
 
 ```ts
-['active', 'inactive', 'pending']
+['active', 'inactive', 'pending'];
 ```
 
-***
+---
 
 ### format? \{#format\}
 
@@ -151,10 +151,12 @@ Defined in: [rx/src/entity/property-types.interface.ts:283](https://github.com/a
 #### Default
 
 ```ts
-{ kind: 'singleSelect' }
+{
+  kind: 'singleSelect';
+}
 ```
 
-***
+---
 
 ### name \{#name\}
 
@@ -171,7 +173,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:33](https://github.com/ai
 
 `IEntityObject.name`
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -186,14 +188,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:66](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.nullable`
 
-***
+---
 
 ### options? \{#options\}
 
@@ -205,7 +207,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:287](https://github.com/a
 
 枚举值的展示元数据，键必须是 `enum` 的子集
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -222,14 +224,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:60](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.readonly`
 
-***
+---
 
 ### required? \{#required\}
 
@@ -247,14 +249,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:75](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `IEntityObject.required`
 
-***
+---
 
 ### searchable? \{#searchable\}
 
@@ -269,14 +271,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:278](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### See
 
 @aiao/rx-plugin-search
 
-***
+---
 
 ### sortable? \{#sortable\}
 
@@ -291,14 +293,14 @@ Defined in: [rx/src/entity/property-types.interface.ts:109](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from
 
 `ISortable.sortable`
 
-***
+---
 
 ### type \{#type\}
 
@@ -310,7 +312,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:262](https://github.com/a
 
 属性类型
 
-***
+---
 
 ### unique? \{#unique\}
 
@@ -326,7 +328,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:52](https://github.com/ai
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Inherited from

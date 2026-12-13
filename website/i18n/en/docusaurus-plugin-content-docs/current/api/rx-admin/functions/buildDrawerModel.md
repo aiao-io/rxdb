@@ -11,9 +11,9 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:163](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`DrawerModelInput`](/api/rx-admin/interfaces/DrawerModelInput.md) | 偏好、偏好项、翻译与写入函数。 |
+| Parameter | Type                                                               | Description                    |
+| --------- | ------------------------------------------------------------------ | ------------------------------ |
+| `input`   | [`DrawerModelInput`](/api/rx-admin/interfaces/DrawerModelInput.md) | 偏好、偏好项、翻译与写入函数。 |
 
 ## Returns
 

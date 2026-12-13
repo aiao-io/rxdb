@@ -1,11 +1,7 @@
 # compileCheckRuleGroup()
 
 ```ts
-function compileCheckRuleGroup(
-   metadata, 
-   group, 
-   subject
-): string;
+function compileCheckRuleGroup(metadata, group, subject): string;
 ```
 
 Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L418)
@@ -14,11 +10,11 @@ Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据 |
-| `group` | [`CheckRuleGroup`](/api/rx/interfaces/CheckRuleGroup.md) | 单行规则组 |
-| `subject` | `string` | 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where` |
+| Parameter  | Type                                                       | Description                                                                  |
+| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据                                      |
+| `group`    | [`CheckRuleGroup`](/api/rx/interfaces/CheckRuleGroup.md)   | 单行规则组                                                                   |
+| `subject`  | `string`                                                   | 错误消息的主语，如 `CHECK qty_xor_formula`、`条件唯一索引 released 的 where` |
 
 ## Returns
 
@@ -29,7 +25,7 @@ Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/r
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
-  超值域字面量、畸形规则组等，消息点名主语与原因（AC#9 / AC#15）
+超值域字面量、畸形规则组等，消息点名主语与原因（AC#9 / AC#15）
 
 ## Remarks
 

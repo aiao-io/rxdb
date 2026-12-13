@@ -22,7 +22,7 @@ Defined in: [rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/r
 
 创建时间
 
-***
+---
 
 ### createdBy? \{#createdby\}
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/r
 
 创建人
 
-***
+---
 
 ### id \{#id\}
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/entity/entity.interface.ts:168](https://github.com/aiao-io/r
 
 id
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/r
 
 更新时间
 
-***
+---
 
 ### updatedBy? \{#updatedby\}
 

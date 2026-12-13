@@ -1,14 +1,14 @@
 # WorkingTreeBranchFromCommitCheck
 
 ```ts
-type WorkingTreeBranchFromCommitCheck = 
+type WorkingTreeBranchFromCommitCheck =
   | {
-  ok: true;
-}
+      ok: true;
+    }
   | {
-  ok: false;
-  reason: WorkingTreeBranchFromCommitRejection;
-};
+      ok: false;
+      reason: WorkingTreeBranchFromCommitRejection;
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L38)
@@ -33,7 +33,7 @@ readonly ok: true;
 
 判别位：能拿来建分支
 
-***
+---
 
 ### Type Literal
 

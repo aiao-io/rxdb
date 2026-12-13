@@ -10,10 +10,10 @@ Defined in: [rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 锁名 |
-| `mode` | `LockMode` | `exclusive` 给恢复，`shared` 给正常连接 |
+| Parameter | Type       | Description                             |
+| --------- | ---------- | --------------------------------------- |
+| `name`    | `string`   | 锁名                                    |
+| `mode`    | `LockMode` | `exclusive` 给恢复，`shared` 给正常连接 |
 
 ## Returns
 

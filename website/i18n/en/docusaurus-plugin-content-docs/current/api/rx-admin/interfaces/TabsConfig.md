@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:32](https://github.com/aiao-io/rx/b
 
 页签上限，0 不限。
 
-***
+---
 
 ### persist \{#persist\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/tabs/tabs-store.ts:30](https://github.com/aiao-io/rx/b
 
 持久化位置。
 
-***
+---
 
 ### visitHistory \{#visithistory\}
 

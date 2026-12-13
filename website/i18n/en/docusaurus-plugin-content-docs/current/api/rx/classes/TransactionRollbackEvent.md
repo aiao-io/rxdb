@@ -16,8 +16,8 @@ Defined in: [rx/src/rx-events.ts:412](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter        | Type     | Description                                                                                         |
+| ---------------- | -------- | --------------------------------------------------------------------------------------------------- |
 | `transactionId?` | `string` | 要回滚的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致 |
 
 #### Returns
@@ -36,12 +36,12 @@ Defined in: [rx/src/rx-events.ts:412](https://github.com/aiao-io/rx/blob/3fcb13b
 
 要回滚的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "TRANSACTION_ROLLBACK" = TRANSACTION_ROLLBACK;
+type: 'TRANSACTION_ROLLBACK' = TRANSACTION_ROLLBACK;
 ```
 
 Defined in: [rx/src/rx-events.ts:409](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L409)

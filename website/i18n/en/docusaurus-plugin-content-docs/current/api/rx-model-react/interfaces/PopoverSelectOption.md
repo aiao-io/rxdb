@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/popover-select/popover-select.tsx:
 
 显示文本。
 
-***
+---
 
 ### value \{#value\}
 

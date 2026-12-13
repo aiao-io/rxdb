@@ -15,9 +15,9 @@ Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 
@@ -28,6 +28,6 @@ Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob
 ## Example
 
 ```ts
-isBoolean(false);              // true
+isBoolean(false); // true
 isBoolean(new Boolean(false)); // false
 ```

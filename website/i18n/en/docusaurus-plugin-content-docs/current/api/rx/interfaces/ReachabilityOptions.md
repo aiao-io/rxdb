@@ -18,16 +18,16 @@ Defined in: [rx/src/network/reachability.ts:57](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"online"` \| `"offline"` |
-| `listener` | () => `void` |
+| Parameter  | Type                      |
+| ---------- | ------------------------- |
+| `type`     | `"online"` \| `"offline"` |
+| `listener` | () => `void`              |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### baseDelayMs? \{#basedelayms\}
 
@@ -39,7 +39,7 @@ Defined in: [rx/src/network/reachability.ts:43](https://github.com/aiao-io/rx/bl
 
 退避起始间隔，默认 1000ms
 
-***
+---
 
 ### maxDelayMs? \{#maxdelayms\}
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/network/reachability.ts:46](https://github.com/aiao-io/rx/bl
 
 退避封顶间隔，默认 30000ms
 
-***
+---
 
 ### navigatorOnLine? \{#navigatoronline\}
 
@@ -71,7 +71,7 @@ Defined in: [rx/src/network/reachability.ts:54](https://github.com/aiao-io/rx/bl
 
 不传时自动探测全局 `navigator`；显式传 `undefined` 之外的值可用于测试与非浏览器宿主。
 
-***
+---
 
 ### removeEventListener? \{#removeeventlistener\}
 
@@ -85,10 +85,10 @@ Defined in: [rx/src/network/reachability.ts:60](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"online"` \| `"offline"` |
-| `listener` | () => `void` |
+| Parameter  | Type                      |
+| ---------- | ------------------------- |
+| `type`     | `"online"` \| `"offline"` |
+| `listener` | () => `void`              |
 
 #### Returns
 

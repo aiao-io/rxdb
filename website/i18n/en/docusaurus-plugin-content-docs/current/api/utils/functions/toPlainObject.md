@@ -12,9 +12,9 @@ Defined in: [utils/src/object/toPlainObject.ts:9](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要转换的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要转换的值  |
 
 ## Returns
 

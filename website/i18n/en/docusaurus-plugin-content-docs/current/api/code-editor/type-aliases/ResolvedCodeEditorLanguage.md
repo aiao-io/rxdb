@@ -1,18 +1,18 @@
 # ResolvedCodeEditorLanguage
 
 ```ts
-type ResolvedCodeEditorLanguage = 
+type ResolvedCodeEditorLanguage =
   | {
-  kind: "none";
-}
+      kind: 'none';
+    }
   | {
-  kind: "not-found";
-  name: string;
-}
+      kind: 'not-found';
+      name: string;
+    }
   | {
-  description: CodeEditorLanguageDescription;
-  kind: "found";
-};
+      description: CodeEditorLanguageDescription;
+      kind: 'found';
+    };
 ```
 
 Defined in: [code-editor/src/language-resolution.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/language-resolution.ts#L31)
@@ -30,7 +30,7 @@ Defined in: [code-editor/src/language-resolution.ts:31](https://github.com/aiao-
 
 ```ts
 {
-  kind: "none";
+  kind: 'none';
 }
 ```
 
@@ -42,13 +42,13 @@ readonly kind: "none";
 
 明确不需要语法高亮：语言名为空、为 `'plaintext'`，或候选列表为空。
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
-  kind: "not-found";
+  kind: 'not-found';
   name: string;
 }
 ```
@@ -69,14 +69,14 @@ readonly name: string;
 
 未能解析的语言名，原样保留大小写以便出现在错误信息里。
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   description: CodeEditorLanguageDescription;
-  kind: "found";
+  kind: 'found';
 }
 ```
 

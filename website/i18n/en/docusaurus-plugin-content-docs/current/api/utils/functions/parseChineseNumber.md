@@ -12,12 +12,14 @@ Defined in: [utils/src/string/parseChineseNumber.ts:84](https://github.com/aiao-
 而不是逐字符的十进制位移 —— 后者无法表达 `十五万` 这类段级乘法（UTL-015）。
 
 支持字符集：
+
 - 数字：`〇零一二两三四五六七八九`、财务大写 `壹贰叁肆伍陆柒捌玖`、ASCII `0-9`
 - 段内单位：`十拾百佰千仟`
 - 段级单位：`万亿`
 - 负号：以 `负` 或 `-` 开头
 
 语义约定：
+
 - 连续数字字符按位组成一个数（`10000` → 10000，`15万` → 150000）
 - 段内单位必须严格递减（`一百千`、`十十` 抛错）
 - 同一个段级单位不得连续复用（`一万二万` 抛错；`一万亿`、`一亿二千万` 合法）
@@ -26,9 +28,9 @@ Defined in: [utils/src/string/parseChineseNumber.ts:84](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `s` | `string` | 待解析字符串，允许首尾空白 |
+| Parameter | Type     | Description                |
+| --------- | -------- | -------------------------- |
+| `s`       | `string` | 待解析字符串，允许首尾空白 |
 
 ## Returns
 

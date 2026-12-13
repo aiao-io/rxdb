@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:904](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsPanelEndpointPorts`](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
+| Parameter | Type                                                                                      | Description      |
+| --------- | ----------------------------------------------------------------------------------------- | ---------------- |
+| `ports`   | [`DevToolsPanelEndpointPorts`](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 

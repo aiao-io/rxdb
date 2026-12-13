@@ -27,8 +27,8 @@ Defined in: [rx-admin/src/preferences/store.ts:113](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                             | Description                |
+| --------- | -------------------------------------------------------------------------------- | -------------------------- |
 | `options` | [`PreferencesStoreOptions`](/api/rx-admin/interfaces/PreferencesStoreOptions.md) | 存储、默认值、约束与扩展。 |
 
 #### Returns
@@ -51,7 +51,7 @@ Defined in: [rx-admin/src/preferences/store.ts:94](https://github.com/aiao-io/rx
 
 生效的默认树（应用默认值 + 扩展默认值）。
 
-***
+---
 
 ### hasDiff \{#hasdiff\}
 
@@ -87,7 +87,7 @@ Defined in: [rx-admin/src/preferences/store.ts:104](https://github.com/aiao-io/r
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
-***
+---
 
 ### value \{#value\}
 
@@ -127,12 +127,12 @@ Defined in: [rx-admin/src/preferences/store.ts:207](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### diff() \{#diff\}
 
 ```ts
-diff(): 
+diff():
   | DeepPartial<AdminPreferences>
   | null;
 ```
@@ -143,12 +143,12 @@ Defined in: [rx-admin/src/preferences/store.ts:170](https://github.com/aiao-io/r
 
 #### Returns
 
-  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-  \| `null`
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+\| `null`
 
 差异；无差异返回 `null`。
 
-***
+---
 
 ### exportJson() \{#exportjson\}
 
@@ -166,7 +166,7 @@ Defined in: [rx-admin/src/preferences/store.ts:178](https://github.com/aiao-io/r
 
 相对默认值的差异 JSON，无差异为 `{}`。
 
-***
+---
 
 ### flush() \{#flush\}
 
@@ -182,7 +182,7 @@ Defined in: [rx-admin/src/preferences/store.ts:196](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### importJson() \{#importjson\}
 
@@ -196,9 +196,9 @@ Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `json` | `string` | [exportJson](#exportjson) 产出的文本。 |
+| Parameter | Type     | Description                            |
+| --------- | -------- | -------------------------------------- |
+| `json`    | `string` | [exportJson](#exportjson) 产出的文本。 |
 
 #### Returns
 
@@ -206,7 +206,7 @@ Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/r
 
 成功，或失败原因；失败时当前偏好保持不变。
 
-***
+---
 
 ### reset() \{#reset\}
 
@@ -222,7 +222,7 @@ Defined in: [rx-admin/src/preferences/store.ts:162](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### setPath() \{#setpath\}
 
@@ -236,16 +236,16 @@ Defined in: [rx-admin/src/preferences/store.ts:157](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `path` | `string` | 偏好路径，如 `theme.colorPrimary`。 |
-| `value` | `unknown` | 新值。 |
+| Parameter | Type      | Description                         |
+| --------- | --------- | ----------------------------------- |
+| `path`    | `string`  | 偏好路径，如 `theme.colorPrimary`。 |
+| `value`   | `unknown` | 新值。                              |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -259,9 +259,9 @@ Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `listener` | (`value`) => `void` | 变更回调。 |
+| Parameter  | Type                | Description |
+| ---------- | ------------------- | ----------- |
+| `listener` | (`value`) => `void` | 变更回调。  |
 
 #### Returns
 
@@ -273,7 +273,7 @@ Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/r
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
-***
+---
 
 ### update() \{#update\}
 
@@ -287,9 +287,9 @@ Defined in: [rx-admin/src/preferences/store.ts:148](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `patch` | [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
+| Parameter | Type                                                                                                                                 | Description              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `patch`   | [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
 
 #### Returns
 

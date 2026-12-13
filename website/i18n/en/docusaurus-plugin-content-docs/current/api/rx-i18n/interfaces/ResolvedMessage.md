@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/catalog.ts:34](https://github.com/aiao-io/rx/blob/3fcb1
 
 命中的语言。
 
-***
+---
 
 ### source? \{#source\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/catalog.ts:36](https://github.com/aiao-io/rx/blob/3fcb1
 
 命中的来源。
 
-***
+---
 
 ### value \{#value\}
 

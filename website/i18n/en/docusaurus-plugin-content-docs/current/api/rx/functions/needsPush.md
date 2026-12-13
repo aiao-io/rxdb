@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:287](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter     | Type                                                                                                                        | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                  |
 | `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
@@ -24,11 +24,11 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:287](https://github.com/aia
 ## Example
 
 ```ts
-needsPush(metadataFull);   // true  (full)
+needsPush(metadataFull); // true  (full)
 needsPush(metadataFilter); // true  (filter - 本地变更不受 filter 限制)
 needsPush(metadataRemote); // false (remote)
-needsPush(metadataLocal);  // false (local —— 只在本地，不与远端同步)
-needsPush(metadataNone);   // false (none)
+needsPush(metadataLocal); // false (local —— 只在本地，不与远端同步)
+needsPush(metadataNone); // false (none)
 ```
 
 ## Remarks

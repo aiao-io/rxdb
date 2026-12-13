@@ -51,21 +51,21 @@ Defined in: [rx/src/schema/SchemaManager.ts:241](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `meta` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | - |
+| Parameter  | Type                                                                       | Description  |
+| ---------- | -------------------------------------------------------------------------- | ------------ |
+| `meta`     | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                 | -            |
 | `relation` | [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) | 当前关系属性 |
 
 #### Returns
 
 `FindMappedRelationResult`&lt;[`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md)&gt;
 
-***
+---
 
 ### getEntityMetadata() \{#getentitymetadata\}
 
 ```ts
-getEntityMetadata(name, namespace): 
+getEntityMetadata(name, namespace):
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -76,22 +76,22 @@ Defined in: [rx/src/schema/SchemaManager.ts:360](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `name`      | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`
 
-***
+---
 
 ### getEntityMetadataByTableName() \{#getentitymetadatabytablename\}
 
 ```ts
-getEntityMetadataByTableName(tableName, namespace): 
+getEntityMetadataByTableName(tableName, namespace):
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -102,17 +102,17 @@ Defined in: [rx/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableName` | `string` | 数据库表名 |
-| `namespace` | `string` | 命名空间 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `tableName` | `string` | 数据库表名  |
+| `namespace` | `string` | 命名空间    |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`
 
-***
+---
 
 ### getEntityType() \{#getentitytype\}
 
@@ -126,22 +126,22 @@ Defined in: [rx/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rx/b
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `name`      | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
 `T` \| `undefined`
 
-***
+---
 
 ### getEntityTypeByTableName() \{#getentitytypebytablename\}
 
@@ -155,22 +155,22 @@ Defined in: [rx/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rx/b
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableName` | `string` | 数据库表名 |
-| `namespace` | `string` | 命名空间 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `tableName` | `string` | 数据库表名  |
+| `namespace` | `string` | 命名空间    |
 
 #### Returns
 
 `T` \| `undefined`
 
-***
+---
 
 ### getFieldRelations() \{#getfieldrelations\}
 
@@ -184,16 +184,16 @@ Defined in: [rx/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | - |
-| `field` | `string` | 查询条件的字段 |
+| Parameter  | Type                                                       | Description    |
+| ---------- | ---------------------------------------------------------- | -------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | -              |
+| `field`    | `string`                                                   | 查询条件的字段 |
 
 #### Returns
 
 `GetFieldRelationsResult`
 
-***
+---
 
 ### init() \{#init\}
 
@@ -229,7 +229,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rx/b
 不是模块级的 `SYSTEM_ENTITIES`。后者是判定用的活视图、只增不减：拿它来注入，进程里
 只要有任何一个库装了某个贡献方，没装的库也会被建出那些表、吃它们的迁移。
 
-***
+---
 
 ### isJunctionEntity() \{#isjunctionentity\}
 
@@ -243,9 +243,9 @@ Defined in: [rx/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
+| Parameter | Type                                                                                                                                        | Description                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `target`  | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns
 
@@ -253,7 +253,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx/b
 
 生成的中间表为 `true`；接入方声明的实体（哪怕形状像中间表）为 `false`
 
-***
+---
 
 ### isReferenced() \{#isreferenced\}
 
@@ -267,9 +267,9 @@ Defined in: [rx/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
+| Parameter | Type                                                                                                                                        | Description                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `target`  | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns
 
@@ -282,12 +282,12 @@ Defined in: [rx/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rx/b
 删除被引用的实体时，本地外键会级联删除或置空引用它的行。删除入口据此把删除放进带事务号的事务里，
 源删除与级联写入记成同一个事务，撤销一次就能整组恢复。
 
-***
+---
 
 ### junctionEndpointsOf() \{#junctionendpointsof\}
 
 ```ts
-junctionEndpointsOf(target): 
+junctionEndpointsOf(target):
   | readonly [Readonly<EntityMetadataType>, Readonly<EntityMetadataType>]
   | undefined;
 ```
@@ -298,14 +298,14 @@ Defined in: [rx/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
+| Parameter | Type                                                                                                                                        | Description                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `target`  | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
 
 #### Returns
 
-  \| readonly \[`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;\]
-  \| `undefined`
+\| readonly \[`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;\]
+\| `undefined`
 
 两端实体的元数据，按 `namespace:name` 排序；不是本实例生成的中间表时为 `undefined`
 

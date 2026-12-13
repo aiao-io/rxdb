@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:117
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description       |
+| ----------- | -------- | ----------------- |
 | `maxDepth?` | `number` | 最大深度，默认 10 |
 
 ## Returns

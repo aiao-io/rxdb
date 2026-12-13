@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/metadata-validate.ts:998](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `errors` | readonly [`EntityMetadataValidationError`](/api/rx/interfaces/EntityMetadataValidationError.md)[] | 已聚合的违规列表 |
+| Parameter | Type                                                                                              | Description      |
+| --------- | ------------------------------------------------------------------------------------------------- | ---------------- |
+| `errors`  | readonly [`EntityMetadataValidationError`](/api/rx/interfaces/EntityMetadataValidationError.md)[] | 已聚合的违规列表 |
 
 ## Returns
 

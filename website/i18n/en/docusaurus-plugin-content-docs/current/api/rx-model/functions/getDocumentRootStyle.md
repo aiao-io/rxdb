@@ -1,7 +1,7 @@
 # getDocumentRootStyle()
 
 ```ts
-function getDocumentRootStyle(): Pick<CSSStyleDeclaration, "getPropertyValue"> | undefined;
+function getDocumentRootStyle(): Pick<CSSStyleDeclaration, 'getPropertyValue'> | undefined;
 ```
 
 Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-theme.ts#L50)

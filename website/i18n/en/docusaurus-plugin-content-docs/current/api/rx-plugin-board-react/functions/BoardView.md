@@ -11,8 +11,8 @@ Defined in: [rx-plugin-board-react/src/board-view.tsx:107](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                        |
+| ------------------- | --------------------------------------------------------------------------- |
 | `__namedParameters` | [`BoardViewProps`](/api/rx-plugin-board-react/interfaces/BoardViewProps.md) |
 
 ## Returns

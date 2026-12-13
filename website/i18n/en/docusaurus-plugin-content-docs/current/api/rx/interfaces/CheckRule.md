@@ -20,12 +20,12 @@ Defined in: [rx/src/entity/check-constraint.ts:85](https://github.com/aiao-io/rx
 
 参与比较的字段（属性名，不支持关系路径）。
 
-***
+---
 
 ### operator \{#operator\}
 
 ```ts
-operator: 
+operator:
   | "="
   | "!="
   | "<"
@@ -44,7 +44,7 @@ Defined in: [rx/src/entity/check-constraint.ts:87](https://github.com/aiao-io/rx
 
 操作符，限 [CHECK\_OPERATORS](/api/rx/variables/CHECK_OPERATORS.md)。
 
-***
+---
 
 ### ref? \{#ref\}
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/entity/check-constraint.ts:91](https://github.com/aiao-io/rx
 
 对字段比较的目标字段（同实体另一列）。
 
-***
+---
 
 ### value? \{#value\}
 

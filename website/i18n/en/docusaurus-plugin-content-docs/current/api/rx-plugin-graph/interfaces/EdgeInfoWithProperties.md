@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EdgeInfoWithProperties⟨EdgeProperties⟩"
+sidebar_label: 'EdgeInfoWithProperties⟨EdgeProperties⟩'
 ---
 
 # EdgeInfoWithProperties`<EdgeProperties>`
@@ -18,8 +18,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:88](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
@@ -27,7 +27,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:88](https://githu
 ### direction \{#direction\}
 
 ```ts
-direction: "in" | "out";
+direction: 'in' | 'out';
 ```
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://githu
 
 [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md).[`direction`](/api/rx-plugin-graph/interfaces/EdgeInfo.md#direction)
 
-***
+---
 
 ### properties \{#properties\}
 
@@ -46,7 +46,7 @@ properties: EdgeProperties | null;
 
 Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L89)
 
-***
+---
 
 ### sourceId \{#sourceid\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://githu
 
 [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md).[`sourceId`](/api/rx-plugin-graph/interfaces/EdgeInfo.md#sourceid)
 
-***
+---
 
 ### targetId \{#targetid\}
 

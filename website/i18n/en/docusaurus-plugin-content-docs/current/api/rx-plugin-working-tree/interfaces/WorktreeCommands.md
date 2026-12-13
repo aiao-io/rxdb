@@ -18,16 +18,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `branchId` | `string`                                                                             |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
-***
+---
 
 ### attach \{#attach\}
 
@@ -41,15 +41,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-***
+---
 
 ### list \{#list\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https:
 
 `Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
-***
+---
 
 ### mount \{#mount\}
 
@@ -79,15 +79,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### mountMain \{#mountmain\}
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https:
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### open \{#open\}
 
@@ -117,16 +117,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-***
+---
 
 ### prune \{#prune\}
 
@@ -142,7 +142,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https:
 
 `Promise`&lt;readonly `string`[]&gt;
 
-***
+---
 
 ### release \{#release\}
 
@@ -156,15 +156,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -178,15 +178,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### rename \{#rename\}
 
@@ -200,10 +200,10 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:94](https:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
+| `name`    | `string` |
 
 #### Returns
 

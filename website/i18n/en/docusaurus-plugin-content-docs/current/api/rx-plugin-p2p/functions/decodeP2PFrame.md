@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:203](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `bytes` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `bytes`   | `Uint8Array` |
 
 ## Returns
 

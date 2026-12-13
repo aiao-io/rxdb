@@ -18,10 +18,10 @@ Tauri 的命令调用函数，通常是 `@tauri-apps/api/core` 的 `invoke`。
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `command` | `string` | 命令名 |
-| `args` | `Record`&lt;`string`, `unknown`&gt; | 命令参数 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `command` | `string`                            | 命令名      |
+| `args`    | `Record`&lt;`string`, `unknown`&gt; | 命令参数    |
 
 #### Returns
 
@@ -29,7 +29,7 @@ Tauri 的命令调用函数，通常是 `@tauri-apps/api/core` 的 `invoke`。
 
 命令返回值（JSON 形状）
 
-***
+---
 
 ### listen \{#listen\}
 
@@ -43,12 +43,12 @@ Tauri 的事件订阅函数，通常是 `@tauri-apps/api/event` 的 `listen`。
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | `string` | 事件名 |
-| `handler` | (`event`) => `void` | 事件回调 |
-| `options?` | \{ `target?`: `string`; \} | 订阅选项；本传输层只用 `target`，见 [TauriHostTransportOptions.target](#target) |
-| `options.target?` | `string` | - |
+| Parameter         | Type                       | Description                                                                     |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `event`           | `string`                   | 事件名                                                                          |
+| `handler`         | (`event`) => `void`        | 事件回调                                                                        |
+| `options?`        | \{ `target?`: `string`; \} | 订阅选项；本传输层只用 `target`，见 [TauriHostTransportOptions.target](#target) |
+| `options.target?` | `string`                   | -                                                                               |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Tauri 的事件订阅函数，通常是 `@tauri-apps/api/event` 的 `listen`。
 
 解除订阅的函数
 
-***
+---
 
 ### onListenError? \{#onlistenerror\}
 
@@ -70,9 +70,9 @@ Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:93](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `error` | `unknown` | `listen` 注册失败的原因，或某条推送解码 / 分发失败的原因 |
+| Parameter | Type      | Description                                              |
+| --------- | --------- | -------------------------------------------------------- |
+| `error`   | `unknown` | `listen` 注册失败的原因，或某条推送解码 / 分发失败的原因 |
 
 #### Returns
 
@@ -85,7 +85,7 @@ Defined in: [rx-adapter-tauri/src/tauri-host-transport.ts:93](https://github.com
 
 实现**不应抛出**：它是从 Tauri 的事件回调里同步调用的，抛出去无人接管。
 
-***
+---
 
 ### target \{#target\}
 

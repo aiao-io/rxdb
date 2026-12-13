@@ -34,7 +34,7 @@ Defined in: [rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rx/bl
 
 覆盖目标：`entities` 里注册的业务实体类
 
-***
+---
 
 ### sync \{#sync\}
 

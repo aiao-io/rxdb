@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:31](https://github.c
 
 表单数据（字段名 → 值）。
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:29](https://github.c
 
 表单字段配置。
 
-***
+---
 
 ### mode? \{#mode\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:33](https://github.c
 
 表单模式（view / edit / create），缺省 `view`。
 
-***
+---
 
 ### onFieldChanged? \{#onfieldchanged\}
 
@@ -54,15 +54,15 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:44](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `event`   | [`FormFieldChangeEvent`](/api/rx-model-react/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onFormCancelled? \{#onformcancelled\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:48](https://github.c
 
 `void`
 
-***
+---
 
 ### onFormSubmitted? \{#onformsubmitted\}
 
@@ -92,15 +92,15 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:46](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `data`    | [`EntityFormData`](/api/rx-model-react/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onValidationErrors? \{#onvalidationerrors\}
 
@@ -114,15 +114,15 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:50](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `result` | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
+| Parameter | Type                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `result`  | [`FormValidationResult`](/api/rx-model-react/interfaces/FormValidationResult.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 
@@ -139,7 +139,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:40](https://github.c
 候选按 provider 实例缓存：候选数据变化时传入一个新的 provider 才会重算下拉
 （`EntityList` 随关联列表资源的每次发射换新）。
 
-***
+---
 
 ### showActions? \{#showactions\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:87](https:/
 
 名字（GitHub Desktop 的 Worktree name），缺省用分支 id
 
-***
+---
 
 ### owner? \{#owner\}
 

@@ -10,9 +10,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:232](https://github
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `entity`  | [`EncryptedAwareEntity`](/api/rx-adapter-encrypted/interfaces/EncryptedAwareEntity.md) |
 
 ## Returns
 

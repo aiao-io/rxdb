@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:53
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rx-model-react/interfaces/EntityDetailControllerOptions.md) |
 
 ## Returns

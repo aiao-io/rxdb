@@ -12,9 +12,9 @@ Defined in: [utils/src/string/rmb.ts:20](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `number` | 金额，负数以「欠」开头 |
+| Parameter | Type     | Description            |
+| --------- | -------- | ---------------------- |
+| `value`   | `number` | 金额，负数以「欠」开头 |
 
 ## Returns
 

@@ -18,9 +18,9 @@ Defined in: [rx/src/rx-events.ts:493](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向 |
+| Parameter   | Type                                                     | Description |
+| ----------- | -------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向    |
 
 #### Returns
 
@@ -38,7 +38,7 @@ Defined in: [rx/src/rx-events.ts:495](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### type \{#type\}
 

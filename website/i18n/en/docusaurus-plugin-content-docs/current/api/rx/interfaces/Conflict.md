@@ -18,7 +18,7 @@ Defined in: [rx/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rx/
 
 共同祖先数据（用于三方合并，可选）
 
-***
+---
 
 ### entityKey \{#entitykey\}
 
@@ -30,7 +30,7 @@ Defined in: [rx/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rx/
 
 实体键：`${namespace}:${entity}:${entityId}`
 
-***
+---
 
 ### local \{#local\}
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rx/
 
 本地变更
 
-***
+---
 
 ### remote \{#remote\}
 

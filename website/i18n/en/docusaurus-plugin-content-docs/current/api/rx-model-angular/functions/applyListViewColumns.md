@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:31
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columns` | readonly `ColumnDefine`[] |
-| `state` | [`ListViewState`](/api/rx-model-angular/interfaces/ListViewState.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `columns` | readonly `ColumnDefine`[]                                            |
+| `state`   | [`ListViewState`](/api/rx-model-angular/interfaces/ListViewState.md) |
 
 ## Returns
 

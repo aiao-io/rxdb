@@ -26,7 +26,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:264](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`abstract`](/api/rx/interfaces/EntityMetadataOptions.md#abstract)
 
-***
+---
 
 ### access? \{#access\}
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:408](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`access`](/api/rx/interfaces/EntityMetadataOptions.md#access)
 
-***
+---
 
 ### checkMap \{#checkmap\}
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:111](https://github.com/aiao-io
 实体全部 CHECK 约束的映射（继承合并后的全集，含属性级 `check` 编译出的项）
 键为作者给的约束 `name`，值为 CHECK 元数据
 
-***
+---
 
 ### checks \{#checks\}
 
@@ -84,7 +84,13 @@ Defined in: [rx/src/entity/metadata.interface.ts:34](https://github.com/aiao-io/
       rule: {
         combinator: 'or',
         rules: [
-          { combinator: 'and', rules: [{ field: 'qty', operator: 'notNull' }, { field: 'qtyFormula', operator: 'null' }] },
+          {
+            combinator: 'and',
+            rules: [
+              { field: 'qty', operator: 'notNull' },
+              { field: 'qtyFormula', operator: 'null' }
+            ]
+          },
           `{ combinator: 'and', rules: [{ field: 'qty', operator: 'null' }, { field: 'qtyFormula', operator: 'notNull' }] }`
         ]
       }
@@ -102,7 +108,7 @@ class Item extends EntityBase {}
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`checks`](/api/rx/interfaces/EntityMetadataOptions.md#checks)
 
-***
+---
 
 ### columnNameToPropertyName \{#columnnametopropertyname\}
 
@@ -115,7 +121,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:96](https://github.com/aiao-io/
 列名到属性名的反向映射
 用于将数据库列名映射回 JS 属性名
 
-***
+---
 
 ### computedProperties \{#computedproperties\}
 
@@ -129,10 +135,12 @@ Defined in: [rx/src/entity/metadata.interface.ts:30](https://github.com/aiao-io/
 动态计算的只读属性，不存储在数据库中
 
 ## 使用条件
+
 - 必须在 `features` 中启用对应功能（如 `tree:{ hasChildren: true }`）
 - 仅在实体上可读，不可修改
 
 ## 计算来源
+
 1. **数据库查询**：例如树结构的 `hasChildren` 属性
 2. **类方法**：通过 getter 方法计算，如 `fullName = firstName + lastName`
 3. **复杂逻辑**：基于业务规则动态生成（待实现）
@@ -141,9 +149,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:30](https://github.com/aiao-io/
 
 ```typescript
 // 树结构中的计算属性
-computedProperties: [
-  `{ name: 'hasChildren', type: PropertyType.boolean }`
-]
+computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 ```
 
 **注意：** 当前仅在树结构（`tree` feature）中使用
@@ -152,7 +158,7 @@ computedProperties: [
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`computedProperties`](/api/rx/interfaces/EntityMetadataOptions.md#computedproperties)
 
-***
+---
 
 ### computedPropertyMap \{#computedpropertymap\}
 
@@ -165,7 +171,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:55](https://github.com/aiao-io/
 实体所有计算属性的映射
 键为属性名，值为属性元数据
 
-***
+---
 
 ### defaultValueProperties \{#defaultvalueproperties\}
 
@@ -178,7 +184,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:61](https://github.com/aiao-io/
 有默认值的属性列表
 包含所有设置了默认值的属性元数据
 
-***
+---
 
 ### displayName \{#displayname\}
 
@@ -193,14 +199,14 @@ Defined in: [rx/src/entity/entity-options.interface.ts:216](https://github.com/a
 #### Example
 
 ```ts
-"用户", "订单项"
+('用户', '订单项');
 ```
 
 #### Inherited from
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`displayName`](/api/rx/interfaces/EntityMetadataOptions.md#displayname)
 
-***
+---
 
 ### encryptedPropertyMap \{#encryptedpropertymap\}
 
@@ -214,7 +220,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:124](https://github.com/aiao-io
 仅包含 `encrypted: true` 的 property，键为属性名。
 若实体没有加密属性，size 为 0。
 
-***
+---
 
 ### exclusionMap \{#exclusionmap\}
 
@@ -227,7 +233,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:117](https://github.com/aiao-io
 实体全部区间排他约束的映射（继承合并后的全集）
 键为作者给的约束 `name`，值为区间排他元数据
 
-***
+---
 
 ### exclusions \{#exclusions\}
 
@@ -270,7 +276,7 @@ class BomLineOccurrence extends EntityBase {}
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`exclusions`](/api/rx/interfaces/EntityMetadataOptions.md#exclusions)
 
-***
+---
 
 ### extends \{#extends\}
 
@@ -287,7 +293,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:222](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`extends`](/api/rx/interfaces/EntityMetadataOptions.md#extends)
 
-***
+---
 
 ### features? \{#features\}
 
@@ -303,7 +309,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:396](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`features`](/api/rx/interfaces/EntityMetadataOptions.md#features)
 
-***
+---
 
 ### foreignKeyColumnNames \{#foreignkeycolumnnames\}
 
@@ -316,7 +322,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:90](https://github.com/aiao-io/
 实体外键列名列表（数据库列名）
 包含所有外键字段的数据库列名
 
-***
+---
 
 ### foreignKeyNames \{#foreignkeynames\}
 
@@ -329,7 +335,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:84](https://github.com/aiao-io/
 实体外键名称列表（JS 属性名）
 包含所有外键字段的 JS 属性名
 
-***
+---
 
 ### foreignKeyRelationMap \{#foreignkeyrelationmap\}
 
@@ -341,7 +347,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:72](https://github.com/aiao-io/
 
 实体外键关系的映射
 
-***
+---
 
 ### foreignKeyRelations \{#foreignkeyrelations\}
 
@@ -354,7 +360,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:78](https://github.com/aiao-io/
 实体外键关系列表
 包含所有涉及外键的关系元数据
 
-***
+---
 
 ### foreignKeys \{#foreignkeys\}
 
@@ -403,7 +409,7 @@ name: Uncapitalize<string>;
 #### onDelete?
 
 ```ts
-onDelete?: 
+onDelete?:
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -419,25 +425,25 @@ onDelete?:
 
 ```typescript
 // 删除用户时级联删除订单
-onDelete: OnDeleteAction.CASCADE
+onDelete: OnDeleteAction.CASCADE;
 
 // 删除分类时将产品的分类ID设为NULL
-onDelete: OnDeleteAction.SET_NULL
+onDelete: OnDeleteAction.SET_NULL;
 
 // 如果有订单则不允许删除用户
-onDelete: OnDeleteAction.RESTRICT
+onDelete: OnDeleteAction.RESTRICT;
 ```
 
 ##### Default
 
 ```ts
-根据关系类型自动推断
+根据关系类型自动推断;
 ```
 
 #### onUpdate?
 
 ```ts
-onUpdate?: 
+onUpdate?:
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -453,10 +459,10 @@ onUpdate?:
 
 ```typescript
 // 更新用户ID时级联更新订单的user_id
-onUpdate: OnUpdateAction.CASCADE
+onUpdate: OnUpdateAction.CASCADE;
 
 // 不允许更新主键（推荐）
-onUpdate: OnUpdateAction.RESTRICT
+onUpdate: OnUpdateAction.RESTRICT;
 ```
 
 ##### Default
@@ -477,7 +483,7 @@ properties: [string, ...string[]];
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`foreignKeys`](/api/rx/interfaces/EntityMetadataOptions.md#foreignkeys)
 
-***
+---
 
 ### generatedColumnMap \{#generatedcolumnmap\}
 
@@ -489,7 +495,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:105](https://github.com/aiao-io
 
 继承合并后的只读生成列声明，独立于可写属性与日志列。
 
-***
+---
 
 ### generatedColumns? \{#generatedcolumns\}
 
@@ -505,7 +511,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:298](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`generatedColumns`](/api/rx/interfaces/EntityMetadataOptions.md#generatedcolumns)
 
-***
+---
 
 ### indexes \{#indexes\}
 
@@ -522,7 +528,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:32](https://github.com/aiao-io/
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`indexes`](/api/rx/interfaces/EntityMetadataOptions.md#indexes)
 
-***
+---
 
 ### indexMap \{#indexmap\}
 
@@ -535,7 +541,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:102](https://github.com/aiao-io
 实体所有索引的映射
 键为索引名，值为索引元数据
 
-***
+---
 
 ### log? \{#log\}
 
@@ -562,14 +568,14 @@ Defined in: [rx/src/entity/entity-options.interface.ts:253](https://github.com/a
 #### Default
 
 ```ts
-true
+true;
 ```
 
 #### Inherited from
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`log`](/api/rx/interfaces/EntityMetadataOptions.md#log)
 
-***
+---
 
 ### manualOrder? \{#manualorder\}
 
@@ -596,7 +602,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:444](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Example
@@ -622,7 +628,7 @@ class Todo extends EntityBase implements ISortableEntity {
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`manualOrder`](/api/rx/interfaces/EntityMetadataOptions.md#manualorder)
 
-***
+---
 
 ### name \{#name\}
 
@@ -638,7 +644,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:203](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`name`](/api/rx/interfaces/EntityMetadataOptions.md#name)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -656,20 +662,20 @@ Defined in: [rx/src/entity/entity-options.interface.ts:198](https://github.com/a
 #### Example
 
 ```ts
-"app", "system"
+('app', 'system');
 ```
 
 #### Default
 
 ```ts
-"public"
+'public';
 ```
 
 #### Inherited from
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`namespace`](/api/rx/interfaces/EntityMetadataOptions.md#namespace)
 
-***
+---
 
 ### permissions? \{#permissions\}
 
@@ -689,7 +695,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:43](https://github.com/aiao-io/
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`permissions`](/api/rx/interfaces/EntityMetadataOptions.md#permissions)
 
-***
+---
 
 ### properties \{#properties\}
 
@@ -706,7 +712,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:29](https://github.com/aiao-io/
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`properties`](/api/rx/interfaces/EntityMetadataOptions.md#properties)
 
-***
+---
 
 ### propertyMap \{#propertymap\}
 
@@ -719,7 +725,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:49](https://github.com/aiao-io/
 实体所有属性的映射
 键为属性名，值为属性元数据
 
-***
+---
 
 ### relationMap \{#relationmap\}
 
@@ -732,7 +738,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:67](https://github.com/aiao-io/
 实体所有关系的映射
 键为关系属性名，值为关系元数据
 
-***
+---
 
 ### relations \{#relations\}
 
@@ -746,6 +752,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:31](https://github.com/aiao-io/
 自己定义的关系，不包括继承的
 
 定义实体与其他实体之间的关联关系，支持四种关系类型：
+
 - ONE_TO_ONE：一对一关系，如用户和用户资料
 - ONE_TO_MANY：一对多关系，如用户和用户的多篇文章
 - MANY_TO_ONE：多对一关系，如多篇文章和一个作者
@@ -757,7 +764,7 @@ Defined in: [rx/src/entity/metadata.interface.ts:31](https://github.com/aiao-io/
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`relations`](/api/rx/interfaces/EntityMetadataOptions.md#relations)
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -779,14 +786,14 @@ Defined in: [rx/src/entity/entity-options.interface.ts:235](https://github.com/a
 #### Default
 
 ```ts
-"Repository"
+'Repository';
 ```
 
 #### Inherited from
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`repository`](/api/rx/interfaces/EntityMetadataOptions.md#repository)
 
-***
+---
 
 ### sync? \{#sync\}
 
@@ -802,7 +809,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:258](https://github.com/a
 
 [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md).[`sync`](/api/rx/interfaces/EntityMetadataOptions.md#sync)
 
-***
+---
 
 ### tableName \{#tablename\}
 
@@ -834,9 +841,9 @@ Defined in: [rx/src/entity/metadata.interface.ts:131](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 要检查的属性名 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `name`    | `string` | 要检查的属性名 |
 
 #### Returns
 

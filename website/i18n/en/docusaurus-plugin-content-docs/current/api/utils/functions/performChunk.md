@@ -12,16 +12,16 @@ Defined in: [utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array` | `T`[] | 要执行的数据组 |
-| `consumer` | (`data`, `index`) => `void` | 消费者函数 |
+| Parameter  | Type                        | Description    |
+| ---------- | --------------------------- | -------------- |
+| `array`    | `T`[]                       | 要执行的数据组 |
+| `consumer` | (`data`, `index`) => `void` | 消费者函数     |
 
 ## Returns
 

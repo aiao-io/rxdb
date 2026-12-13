@@ -10,8 +10,8 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `options` | [`P2PSessionOptions`](/api/rx-plugin-p2p/interfaces/P2PSessionOptions.md) |
 
 ## Returns

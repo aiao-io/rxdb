@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:468](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ast` | [`ConditionAst`](/api/rx-plugin-bom/type-aliases/ConditionAst.md) | 已解析的条件 AST |
-| `selection` | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合；未给的特征按未选中求值） |
+| Parameter   | Type                                                              | Description                                                |
+| ----------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `ast`       | [`ConditionAst`](/api/rx-plugin-bom/type-aliases/ConditionAst.md) | 已解析的条件 AST                                           |
+| `selection` | `Record`&lt;`string`, `string`[]&gt;                              | 配置输入（特征 code → 选中值集合；未给的特征按未选中求值） |
 
 ## Returns
 

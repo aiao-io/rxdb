@@ -10,9 +10,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:314](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `report` | [`HttpEtagUnreadableReport`](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
+| Parameter | Type                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `report`  | [`HttpEtagUnreadableReport`](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
 
 ## Returns
 

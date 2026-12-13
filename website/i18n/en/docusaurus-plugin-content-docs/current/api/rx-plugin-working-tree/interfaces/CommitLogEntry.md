@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:77](https://github.
 
 提交者；未记录时为 `null`
 
-***
+---
 
 ### changeSetCount \{#changesetcount\}
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:83](https://github.
 
 本次提交的变更单元数
 
-***
+---
 
 ### commitId \{#commitid\}
 
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:62](https://github.
 
 提交 id
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:80](https://github.
 
 数据库时间
 
-***
+---
 
 ### firstParentId \{#firstparentid\}
 
@@ -71,7 +71,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:68](https://github.
 
 第一父；根节点为 `null`
 
-***
+---
 
 ### kind \{#kind\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:71](https://github.
 
 提交种类；`baseline` / `branch_baseline` 是系统根节点，不是用户提交
 
-***
+---
 
 ### message \{#message\}
 
@@ -95,7 +95,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:74](https://github.
 
 提交消息
 
-***
+---
 
 ### parentIds \{#parentids\}
 

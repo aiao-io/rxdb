@@ -10,9 +10,9 @@ OPFS 根目录下的库文件此刻是否被别的上下文占着同步访问句
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fileName` | `string` | 库文件名 |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `fileName` | `string` | 库文件名    |
 
 ## Returns
 

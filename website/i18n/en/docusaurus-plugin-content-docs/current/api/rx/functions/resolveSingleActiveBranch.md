@@ -10,10 +10,10 @@ Defined in: [rx/src/system/active-branch-guard.ts:351](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 迁移那个事务的执行器 |
-| `host` | [`ActiveBranchEntityHost`](/api/rx/interfaces/ActiveBranchEntityHost.md) | 需要新建 `main` 时用来 `instantiate` |
+| Parameter  | Type                                                                     | Description                          |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)       | 迁移那个事务的执行器                 |
+| `host`     | [`ActiveBranchEntityHost`](/api/rx/interfaces/ActiveBranchEntityHost.md) | 需要新建 `main` 时用来 `instantiate` |
 
 ## Returns
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:351](https://github.com/aiao-i
 ## Throws
 
 [AmbiguousActiveBranchError](/api/rx/classes/AmbiguousActiveBranchError.md) 有多行 active 时；**一行都不改**，
-  由调用方回滚整条迁移
+由调用方回滚整条迁移
 
 ## Throws
 

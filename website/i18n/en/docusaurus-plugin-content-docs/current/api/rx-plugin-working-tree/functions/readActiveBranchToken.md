@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description            |
+| ---------- | ------------------------------------------------------------------ | ---------------------- |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
 
 ## Returns

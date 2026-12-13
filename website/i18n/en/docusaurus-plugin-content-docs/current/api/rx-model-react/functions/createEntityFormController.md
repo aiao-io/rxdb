@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:136
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
 | `options` | [`EntityFormControllerOptions`](/api/rx-model-react/interfaces/EntityFormControllerOptions.md) |
 
 ## Returns

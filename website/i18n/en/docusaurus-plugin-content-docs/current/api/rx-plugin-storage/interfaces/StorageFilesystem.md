@@ -40,15 +40,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:82](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:145](https:/
 
 `void`
 
-***
+---
 
 ### ensureDirectory() \{#ensuredirectory\}
 
@@ -78,15 +78,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:79](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### ensureRoot() \{#ensureroot\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:76](https://
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### fileExists() \{#fileexists\}
 
@@ -116,15 +116,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:97](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### list() \{#list\}
 
@@ -138,8 +138,8 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:94](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -151,7 +151,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:94](https://
 返回**惰性**序列：服务层需要「先物化再删除」时会自行收集成数组，
 实现方不必也不应提前物化。
 
-***
+---
 
 ### moveDirectory() \{#movedirectory\}
 
@@ -165,16 +165,16 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:142](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `fromPath` | `string` |
-| `toPath` | `string` |
+| `toPath`   | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### moveFile() \{#movefile\}
 
@@ -188,16 +188,16 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:136](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `fromPath` | `string` |
-| `toPath` | `string` |
+| `toPath`   | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### openRead() \{#openread\}
 
@@ -211,8 +211,8 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:119](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -223,7 +223,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:119](https:/
 
 读写隔离保证与 [StorageFilesystem.readBlob](#readblob) 相同 —— 也就是没有保证。
 
-***
+---
 
 ### openWrite() \{#openwrite\}
 
@@ -237,15 +237,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:122](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`StorageFileWriter`](/api/rx-plugin-storage/interfaces/StorageFileWriter.md)&gt;
 
-***
+---
 
 ### readBlob() \{#readblob\}
 
@@ -259,8 +259,8 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:111](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -277,7 +277,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:111](https:/
 因此串行化由服务层的路径锁负责，而不是靠这里。需要先读后写的调用方仍应用
 [StorageFilesystem.openRead](#openread) 转存到临时文件，不要把返回值当长期快照留着。
 
-***
+---
 
 ### removeDirectory() \{#removedirectory\}
 
@@ -291,15 +291,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:85](https://
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### removeFile() \{#removefile\}
 
@@ -313,15 +313,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:125](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### supportsDirectoryMove() \{#supportsdirectorymove\}
 
@@ -335,15 +335,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:139](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### supportsFileMove() \{#supportsfilemove\}
 
@@ -357,8 +357,8 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:133](https:/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns

@@ -32,7 +32,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:112
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`createdAt`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#createdat)
 
-***
+---
 
 ### createdBy? \{#createdby\}
 
@@ -48,7 +48,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:120
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`createdBy`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#createdby)
 
-***
+---
 
 ### hasChildren? \{#haschildren\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://gith
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`hasChildren`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#haschildren)
 
-***
+---
 
 ### id \{#id\}
 
@@ -81,7 +81,7 @@ id
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`id`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#id)
 
-***
+---
 
 ### parentId? \{#parentid\}
 
@@ -99,7 +99,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://gith
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`parentId`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#parentid)
 
-***
+---
 
 ### sortOrder? \{#sortorder\}
 
@@ -109,7 +109,7 @@ sortOrder?: string | null;
 
 Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L33)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -125,7 +125,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:116
 
 [`ITreeEntity`](/api/rx-plugin-tree/interfaces/ITreeEntity.md).[`updatedAt`](/api/rx-plugin-tree/interfaces/ITreeEntity.md#updatedat)
 
-***
+---
 
 ### updatedBy? \{#updatedby\}
 

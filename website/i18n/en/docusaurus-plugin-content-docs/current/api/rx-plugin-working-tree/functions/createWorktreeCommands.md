@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `database` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例 |
-| `patch` | [`WorktreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorktreeStatePatch.md) | 状态落点 |
+| Parameter  | Type                                                                                   | Description |
+| ---------- | -------------------------------------------------------------------------------------- | ----------- |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                      | 主实例      |
+| `patch`    | [`WorktreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorktreeStatePatch.md) | 状态落点    |
 
 ## Returns
 

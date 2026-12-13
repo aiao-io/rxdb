@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:174
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `label` | `string` | 删除按钮文字 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `label`   | `string` | 删除按钮文字 |
 
 ## Returns
 

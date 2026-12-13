@@ -16,7 +16,7 @@ Defined in: [rx-adapter-http/src/rest.ts:40](https://github.com/aiao-io/rx/blob/
 
 缺省取该操作的默认方法，见 [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md)
 
-***
+---
 
 ### path \{#path\}
 

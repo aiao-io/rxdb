@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:42](https://github.com/aiao
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`alternativeNo`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#alternativeno)
 
-***
+---
 
 ### asOfDate \{#asofdate\}
 
@@ -46,12 +46,12 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:66](https://github.com/aiao-io/r
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`asOfDate`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#asofdate)
 
-***
+---
 
 ### bomType \{#bomtype\}
 
 ```ts
-bomType: "ebom" | "mbom" | "sales";
+bomType: 'ebom' | 'mbom' | 'sales';
 ```
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L64)
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:64](https://github.com/aiao-io/r
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`bomType`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#bomtype)
 
-***
+---
 
 ### configSelection? \{#configselection\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:26](https://github.com/aiao
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`configSelection`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#configselection)
 
-***
+---
 
 ### currency \{#currency\}
 
@@ -86,7 +86,7 @@ currency: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L67)
 
-***
+---
 
 ### formulaParams? \{#formulaparams\}
 
@@ -96,7 +96,7 @@ formulaParams?: Record<string, string>;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L69)
 
-***
+---
 
 ### jointCostSources? \{#jointcostsources\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:71](https://github.com/aiao-io/r
 
 已解析输出修订到生产头的显式联产成本来源。
 
-***
+---
 
 ### lot? \{#lot\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:30](https://github.com/aiao
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`lot`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#lot)
 
-***
+---
 
 ### orgId \{#orgid\}
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:65](https://github.com/aiao-io/r
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`orgId`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#orgid)
 
-***
+---
 
 ### rateDate \{#ratedate\}
 
@@ -148,7 +148,7 @@ rateDate: Date;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L68)
 
-***
+---
 
 ### substituteAvailabilities? \{#substituteavailabilities\}
 
@@ -168,7 +168,7 @@ priority 组的成员可用量上限（US-512 AC#4）：只在 priority 且最�
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`substituteAvailabilities`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#substituteavailabilities)
 
-***
+---
 
 ### substituteSelections? \{#substituteselections\}
 
@@ -189,7 +189,7 @@ primary 需求分配（manual × allow_mix=true）。未给且组 strategy=manua
 
 [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md).[`substituteSelections`](/api/rx-plugin-bom/interfaces/ResolutionContext.md#substituteselections)
 
-***
+---
 
 ### unit? \{#unit\}
 

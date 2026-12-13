@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/connector-providers.ts:126](https://github.com/aiao
 
 已由连接器能力档与写策略计算的诊断清空许可。
 
-***
+---
 
 ### database? \{#database\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/connector-providers.ts:98](https://github.com/aiao-
 
 RxDB 接入口；省略即不宣告 `database` 领域。
 
-***
+---
 
 ### getRootDirectory? \{#getrootdirectory\}
 
@@ -44,7 +44,7 @@ OPFS 根目录入口；省略即本页没有 OPFS，`files` 领域不宣告。
 
 `Promise`&lt;`FileSystemDirectoryHandle`&gt;
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-devtools/src/connector-providers.ts:124](https://github.com/aiao
 
 应用显式注入的国际化结构端口。
 
-***
+---
 
 ### nativeFiles? \{#nativefiles\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-devtools/src/connector-providers.ts:106](https://github.com/aiao
 不含 `runtime`：它由本层的 [ConnectorProviderPorts.runtime](#runtime) 统一喂给每个 descriptor，
 在这里再收一次就等于给「files 与 database 报不同宿主」留了一个入口。
 
-***
+---
 
 ### runtime? \{#runtime\}
 
@@ -96,7 +96,7 @@ descriptor 显示用 runtime；缺省 `browser`。
 注意 runtime 不绑定 kind：`kind: 'native-files'` 本身是宿主无关的，Electron 与 Tauri
 用的是同一个 kind、同一套操作与限额，runtime 只说明「这份数据来自哪个宿主」。
 
-***
+---
 
 ### saveToDisk? \{#savetodisk\}
 
@@ -110,16 +110,16 @@ Defined in: [rx-devtools/src/connector-providers.ts:96](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `file` | `File` |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `file`    | `File`   |
+| `name`    | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### settings? \{#settings\}
 

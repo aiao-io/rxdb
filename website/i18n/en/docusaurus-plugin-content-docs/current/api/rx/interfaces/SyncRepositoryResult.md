@@ -26,7 +26,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
-***
+---
 
 ### persistedProgress \{#persistedprogress\}
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
-***
+---
 
 ### pullResult \{#pullresult\}
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:641](https://githu
 
 拉取结果
 
-***
+---
 
 ### pushResult \{#pushresult\}
 

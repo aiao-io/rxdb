@@ -14,7 +14,7 @@ componentScrap: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L110)
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -24,7 +24,7 @@ effectiveFrom: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L112)
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -34,7 +34,7 @@ effectiveTo: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L113)
 
-***
+---
 
 ### operationSeq \{#operationseq\}
 
@@ -44,7 +44,7 @@ operationSeq: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L111)
 
-***
+---
 
 ### qty \{#qty\}
 

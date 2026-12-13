@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:15](https://github.co
 
 适配器会设为 `arraybuffer`。
 
-***
+---
 
 ### bufferedAmount \{#bufferedamount\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:17](https://github.co
 
 已排队但尚未发出的字节数。
 
-***
+---
 
 ### bufferedAmountLowThreshold \{#bufferedamountlowthreshold\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:19](https://github.co
 
 `bufferedamountlow` 事件的触发阈值，适配器会设置它。
 
-***
+---
 
 ### readyState \{#readystate\}
 
@@ -66,16 +66,16 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:25](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void` |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `type`     | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
+| `listener` | (`event`) => `void`                                                             |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -91,7 +91,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:23](https://github.co
 
 `void`
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -105,16 +105,16 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:27](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void` |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `type`     | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
+| `listener` | (`event`) => `void`                                                             |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### send() \{#send\}
 
@@ -128,9 +128,9 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:21](https://github.co
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `ArrayBuffer` \| `ArrayBufferView`&lt;`ArrayBufferLike`&gt; |
+| Parameter | Type                                                        |
+| --------- | ----------------------------------------------------------- |
+| `data`    | `ArrayBuffer` \| `ArrayBufferView`&lt;`ArrayBufferLike`&gt; |
 
 #### Returns
 

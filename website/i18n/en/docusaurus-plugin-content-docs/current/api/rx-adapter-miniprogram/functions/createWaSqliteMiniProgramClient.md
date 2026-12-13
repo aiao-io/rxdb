@@ -10,9 +10,9 @@ Defined in: [rx-adapter-miniprogram/src/create-client.ts:97](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter | Type                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------- |
+| `dbName`  | `string`                                                                                                             |
 | `options` | [`WaSqliteMiniProgramAdapterOptions`](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) |
 
 ## Returns

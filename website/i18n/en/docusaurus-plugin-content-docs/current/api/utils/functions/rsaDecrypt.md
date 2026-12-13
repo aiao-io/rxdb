@@ -10,10 +10,10 @@ RSA 解密
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cipherText` | `string` | Base64 编码密文 |
-| `privateKeyPem` | `string` | PEM 格式私钥 |
+| Parameter       | Type     | Description     |
+| --------------- | -------- | --------------- |
+| `cipherText`    | `string` | Base64 编码密文 |
+| `privateKeyPem` | `string` | PEM 格式私钥    |
 
 ## Returns
 

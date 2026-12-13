@@ -10,8 +10,8 @@ Defined in: [rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) |
 
 ## Returns

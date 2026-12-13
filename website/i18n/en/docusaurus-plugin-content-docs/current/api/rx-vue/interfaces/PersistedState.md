@@ -1,5 +1,5 @@
 ---
-sidebar_label: "PersistedState⟨T⟩"
+sidebar_label: 'PersistedState⟨T⟩'
 ---
 
 # PersistedState`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | 状态值类型 |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Properties
 
@@ -31,7 +31,7 @@ Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rx
 配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
 只有这个字段能让调用方知道数据没落盘。
 
-***
+---
 
 ### value \{#value\}
 

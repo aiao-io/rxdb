@@ -32,8 +32,8 @@ Defined in: [utils/src/@browser/IdleTimer.ts:71](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                            | Description                                                                                |
+| ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `options?` | [`IdleTimerOptions`](/api/utils/interfaces/IdleTimerOptions.md) | 见 [IdleTimerOptions](/api/utils/interfaces/IdleTimerOptions.md)；不传则 `timeout` 为 2000 |
 
 #### Returns
@@ -78,7 +78,7 @@ Defined in: [utils/src/@browser/IdleTimer.ts:118](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -100,7 +100,7 @@ Defined in: [utils/src/@browser/IdleTimer.ts:89](https://github.com/aiao-io/rx/b
 
 `Error` 实例已 [IdleTimer.destroy](#destroy)；destroy 后的实例不可复活，请新建
 
-***
+---
 
 ### stop() \{#stop\}
 

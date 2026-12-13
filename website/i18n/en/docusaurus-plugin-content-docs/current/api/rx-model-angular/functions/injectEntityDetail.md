@@ -10,8 +10,8 @@ Defined in: [rx-model-angular/src/headless/bindings.ts:142](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityDetailControllerOptions`](/api/rx-model-angular/interfaces/EntityDetailControllerOptions.md)&gt; |
 
 ## Returns

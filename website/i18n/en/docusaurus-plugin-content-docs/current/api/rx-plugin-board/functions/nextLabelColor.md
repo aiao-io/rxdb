@@ -12,8 +12,8 @@ Defined in: [rx-plugin-board/src/palette.ts:25](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                |
+| ------------ | ------------------- |
 | `usedColors` | readonly `string`[] |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:201](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
 | `executor` | [`FtsExecutor`](/api/rx-plugin-search/type-aliases/FtsExecutor.md) |
 
 ## Returns

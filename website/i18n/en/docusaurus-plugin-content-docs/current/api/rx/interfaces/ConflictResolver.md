@@ -37,9 +37,9 @@ Defined in: [rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息 |
+| Parameter  | Type                                         | Description |
+| ---------- | -------------------------------------------- | ----------- |
+| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息    |
 
 #### Returns
 
@@ -47,12 +47,12 @@ Defined in: [rx/src/sync-contract/conflict.ts:79](https://github.com/aiao-io/rx/
 
 冲突解决结果
 
-***
+---
 
 ### resolveAll()? \{#resolveall\}
 
 ```ts
-resolveAll?(conflicts): Promise<ConflictResolution[]>;
+resolveAll ? conflicts : Promise<ConflictResolution[]>;
 ```
 
 Defined in: [rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L89)
@@ -63,9 +63,9 @@ Defined in: [rx/src/sync-contract/conflict.ts:89](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表 |
+| Parameter   | Type                                           | Description |
+| ----------- | ---------------------------------------------- | ----------- |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表    |
 
 #### Returns
 

@@ -1,11 +1,7 @@
 # update_entity_from_sqlite_result()
 
 ```ts
-function update_entity_from_sqlite_result<T>(
-   adapter, 
-   EntityType, 
-   sqliteSuccessResult
-): Promise<void>;
+function update_entity_from_sqlite_result<T>(adapter, EntityType, sqliteSuccessResult): Promise<void>;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L177)
@@ -15,17 +11,17 @@ Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:177](http
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T` |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md) |
+| Parameter             | Type                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `adapter`             | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
+| `EntityType`          | `T`                                                                                     |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)  |
 
 ## Returns
 

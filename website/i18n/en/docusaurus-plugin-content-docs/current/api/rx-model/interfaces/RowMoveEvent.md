@@ -21,7 +21,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:20](https://gith
 
 被拖动行的主键
 
-***
+---
 
 ### nextId \{#nextid\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:24](https://gith
 
 落点之后那一行的主键；落到尾部为 `null`
 
-***
+---
 
 ### prevId \{#previd\}
 

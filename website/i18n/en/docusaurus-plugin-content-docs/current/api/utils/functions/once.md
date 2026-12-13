@@ -11,15 +11,15 @@ Defined in: [utils/src/function/once.ts:29](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-f"></a> `F` *extends* () => `unknown` | 被包装的函数类型，必须是无参数函数 |
+| Type Parameter                                              | Description                        |
+| ----------------------------------------------------------- | ---------------------------------- |
+| <a id="type-parameter-f"></a> `F` _extends_ () => `unknown` | 被包装的函数类型，必须是无参数函数 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `func` | `F` | 需要限制只执行一次的函数 |
+| Parameter | Type | Description              |
+| --------- | ---- | ------------------------ |
+| `func`    | `F`  | 需要限制只执行一次的函数 |
 
 ## Returns
 

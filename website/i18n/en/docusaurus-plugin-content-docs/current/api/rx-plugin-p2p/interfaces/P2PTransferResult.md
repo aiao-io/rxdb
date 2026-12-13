@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:76](https://github.com/aiao-io/rx/blo
 
 落盘的字节数（含续传前已完成的部分）。
 
-***
+---
 
 ### completedChunks \{#completedchunks\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:74](https://github.com/aiao-io/rx/blo
 
 落盘并通过校验的块数。
 
-***
+---
 
 ### contentHash \{#contenthash\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:72](https://github.com/aiao-io/rx/blo
 
 已校验的内容哈希。
 
-***
+---
 
 ### sourcesUsed \{#sourcesused\}
 

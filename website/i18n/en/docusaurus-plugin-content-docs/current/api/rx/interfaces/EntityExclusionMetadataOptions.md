@@ -8,14 +8,16 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:64](https://github.com/aiao-i
 
 ```typescript
 @Entity({
-  exclusions: [{
-    name: 'occurrence_no_overlap',
-    equal: ['bomLineId'],
-    ranges: [
-      { from: 'effectiveFrom', to: 'effectiveTo', bounds: '[)' },
-      `{ from: 'unitFrom', to: 'unitTo', bounds: '[]' }`
-    ]
-  }]
+  exclusions: [
+    {
+      name: 'occurrence_no_overlap',
+      equal: ['bomLineId'],
+      ranges: [
+        { from: 'effectiveFrom', to: 'effectiveTo', bounds: '[)' },
+        `{ from: 'unitFrom', to: 'unitTo', bounds: '[]' }`
+      ]
+    }
+  ]
 })
 class BomLineOccurrence extends EntityBase {}
 ```
@@ -32,7 +34,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:68](https://github.com/aiao-i
 
 相等列（属性名或关系外键名），至少一列；任一列为 NULL 的行不参与冲突（两后端一致）。
 
-***
+---
 
 ### name \{#name\}
 
@@ -44,7 +46,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:66](https://github.com/aiao-i
 
 作者给的约束名，限 `[a-z][a-z0-9_]*`，进确定性约束名的中段。
 
-***
+---
 
 ### ranges \{#ranges\}
 

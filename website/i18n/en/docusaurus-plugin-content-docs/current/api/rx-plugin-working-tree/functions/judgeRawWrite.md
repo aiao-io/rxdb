@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:782](
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 原始语句，可以是以分号分隔的语句批 |
-| `context` | [`RawWriteJudgmentContext`](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 能力位与版本化域 |
+| Parameter | Type                                                                                           | Description                        |
+| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `sql`     | `string`                                                                                       | 原始语句，可以是以分号分隔的语句批 |
+| `context` | [`RawWriteJudgmentContext`](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 能力位与版本化域                   |
 
 ## Returns
 

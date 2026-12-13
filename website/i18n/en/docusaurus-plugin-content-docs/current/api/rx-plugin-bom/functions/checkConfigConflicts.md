@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:137](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `constraints` | `ConfigConstraintInput`[] | 依赖约束（含已解析的两侧条件） |
-| `selection` | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合） |
+| Parameter     | Type                                 | Description                        |
+| ------------- | ------------------------------------ | ---------------------------------- |
+| `constraints` | `ConfigConstraintInput`[]            | 依赖约束（含已解析的两侧条件）     |
+| `selection`   | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合） |
 
 ## Returns
 

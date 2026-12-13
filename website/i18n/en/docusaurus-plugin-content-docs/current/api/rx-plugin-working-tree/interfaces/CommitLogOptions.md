@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:48](https://github.
 
 只要动过这个实体的提交
 
-***
+---
 
 ### limit? \{#limit\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:39](https://github.
 
 从 HEAD 端起最多返回多少条；不给则返回整条可达历史
 
-***
+---
 
 ### since? \{#since\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:42](https://github.
 
 只要数据库时间 ≥ 它的提交
 
-***
+---
 
 ### until? \{#until\}
 

@@ -20,7 +20,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:36](https://github.com/aiao-i
 
 适配器负责 JSON 序列化
 
-***
+---
 
 ### headers? \{#headers\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:45](https://github.com/aiao-i
 在同一条 URL 上按租户 / 语言分投影是安全的，两个投影各占各的缓存条目。
 三组 header 里只有它进指纹，另外两组的取舍见 `conditionalRequests`。
 
-***
+---
 
 ### method \{#method\}
 
@@ -48,7 +48,7 @@ method: HttpMethod;
 
 Defined in: [rx-adapter-http/src/http.interface.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L34)
 
-***
+---
 
 ### url \{#url\}
 

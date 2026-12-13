@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/i18n/index.ts:22](https://github.com/aiao-io/rx/blob/3
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `locale?` | `string` | 初始语言，缺省跟随宿主语言。 |
+| Parameter       | Type     | Description                                 |
+| --------------- | -------- | ------------------------------------------- |
+| `locale?`       | `string` | 初始语言，缺省跟随宿主语言。                |
 | `deviceLocale?` | `string` | 宿主语言；省略时读取 `navigator.language`。 |
 
 ## Returns

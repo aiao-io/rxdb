@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FindTreeOptions⟨T, WhereType⟩"
+sidebar_label: 'FindTreeOptions⟨T, WhereType⟩'
 ---
 
 # FindTreeOptions`<T, WhereType>`
@@ -10,17 +10,17 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:6](https
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-wheretype"></a> `WhereType` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| Type Parameter                                                                                 | Default type                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
+| <a id="type-parameter-wheretype"></a> `WhereType`                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
 
 ## Properties
 
 ### entityId? \{#entityid\}
 
 ```ts
-entityId?: 
+entityId?:
   | EntityStaticType<T, "idType">
   | null;
 ```
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](http
 
 查询的根实体 ID
 
-***
+---
 
 ### level? \{#level\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](http
 不传时递归深度由各 SQL 适配器内部的失控保护常量兜底（防脏数据把 `parentId` 连成环），
 那是实现细节而非查询语义：正常树不会触到。
 
-***
+---
 
 ### where? \{#where\}
 

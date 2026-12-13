@@ -1,23 +1,27 @@
 # WorktreeHeldBranchWhere
 
 ```ts
-type WorktreeHeldBranchWhere = 
+type WorktreeHeldBranchWhere =
   | {
-  combinator: "and";
-  rules: [{
-     field: "activated";
-     operator: "=";
-     value: true;
-  }];
-}
+      combinator: 'and';
+      rules: [
+        {
+          field: 'activated';
+          operator: '=';
+          value: true;
+        }
+      ];
+    }
   | {
-  combinator: "and";
-  rules: [{
-     field: "activeKey";
-     operator: "=";
-     value: string;
-  }];
-};
+      combinator: 'and';
+      rules: [
+        {
+          field: 'activeKey';
+          operator: '=';
+          value: string;
+        }
+      ];
+    };
 ```
 
 Defined in: [rx/src/system/worktree-table-set.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L72)

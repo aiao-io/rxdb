@@ -10,9 +10,9 @@ Defined in: [rx/src/system/constraint-drift.ts:78](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 ## Returns
 

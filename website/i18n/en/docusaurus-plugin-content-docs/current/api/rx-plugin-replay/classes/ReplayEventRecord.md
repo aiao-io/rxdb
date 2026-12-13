@@ -32,7 +32,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:90](https://github.com/aiao-io/rx/
 
 `JSON.stringify(data)` 的 UTF-8 字节数。
 
-***
+---
 
 ### data \{#data\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:88](https://github.com/aiao-io/rx/
 
 整条 rrweb 事件。
 
-***
+---
 
 ### id \{#id\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:78](https://github.com/aiao-io/rx/
 
 主键，`${sessionId}:${seq}`。
 
-***
+---
 
 ### seq \{#seq\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:82](https://github.com/aiao-io/rx/
 
 会话内严格递增，跨刷新连续。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:80](https://github.com/aiao-io/rx/
 
 所属会话（不建外键，删除由插件按序执行）。
 
-***
+---
 
 ### timestamp \{#timestamp\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-replay/src/entities.ts:86](https://github.com/aiao-io/rx/
 
 rrweb 事件的 `timestamp`（epoch ms）。
 
-***
+---
 
 ### type \{#type\}
 

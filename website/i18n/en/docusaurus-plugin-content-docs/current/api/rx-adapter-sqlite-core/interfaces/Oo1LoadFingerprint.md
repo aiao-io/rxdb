@@ -26,7 +26,7 @@ readonly hasLocateFile: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L272)
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -40,15 +40,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### opfs \{#opfs\}
 
@@ -58,7 +58,7 @@ readonly opfs: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L269)
 
-***
+---
 
 ### opfsProxyPath \{#opfsproxypath\}
 
@@ -68,7 +68,7 @@ readonly opfsProxyPath: string | undefined;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L271)
 
-***
+---
 
 ### wasmPath \{#wasmpath\}
 

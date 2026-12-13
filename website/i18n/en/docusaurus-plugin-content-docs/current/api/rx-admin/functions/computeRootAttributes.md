@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/theme/style.ts:63](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `prefs` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。 |
-| `resolvedTheme` | `string` | 已解析的具体主题名。 |
+| Parameter       | Type                                                               | Description          |
+| --------------- | ------------------------------------------------------------------ | -------------------- |
+| `prefs`         | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。               |
+| `resolvedTheme` | `string`                                                           | 已解析的具体主题名。 |
 
 ## Returns
 

@@ -18,7 +18,7 @@ readonly HEAP32: Int32Array;
 
 Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L172)
 
-***
+---
 
 ### HEAPU8 \{#heapu8\}
 
@@ -40,23 +40,23 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:174](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `database` | `number` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `database`  | `number` |
 | `statement` | `number` |
 
 #### Returns
 
 `number`
 
-***
+---
 
 ### setValue() \{#setvalue\}
 
 ```ts
 setValue(
-   pointer, 
-   value, 
+   pointer,
+   value,
    type
 ): void;
 ```
@@ -65,24 +65,24 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:177](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `pointer` | `number` |
-| `value` | `number` |
-| `type` | `"double"` |
+| Parameter | Type       |
+| --------- | ---------- |
+| `pointer` | `number`   |
+| `value`   | `number`   |
+| `type`    | `"double"` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### stringToUTF8() \{#stringtoutf8\}
 
 ```ts
 stringToUTF8(
-   value, 
-   pointer, 
+   value,
+   pointer,
    maximumBytes
 ): void;
 ```
@@ -91,17 +91,17 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:176](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `string` |
-| `pointer` | `number` |
+| Parameter      | Type     |
+| -------------- | -------- |
+| `value`        | `string` |
+| `pointer`      | `number` |
 | `maximumBytes` | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### UTF8ToString() \{#utf8tostring\}
 
@@ -113,8 +113,8 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:175](https://g
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type     |
+| --------- | -------- |
 | `pointer` | `number` |
 
 #### Returns

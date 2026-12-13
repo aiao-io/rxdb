@@ -1,50 +1,50 @@
 ---
-sidebar_label: "EntityListEvent⟨T⟩"
+sidebar_label: 'EntityListEvent⟨T⟩'
 ---
 
 # EntityListEvent`<T>`
 
 ```ts
-type EntityListEvent<T> = 
+type EntityListEvent<T> =
   | {
-  query: unknown;
-  type: "queryChanged";
-}
+      query: unknown;
+      type: 'queryChanged';
+    }
   | {
-  page: number;
-  pageSize: number;
-  type: "pageChanged";
-}
+      page: number;
+      pageSize: number;
+      type: 'pageChanged';
+    }
   | {
-  records: readonly T[];
-  type: "recordsChanged";
-}
+      records: readonly T[];
+      type: 'recordsChanged';
+    }
   | {
-  selectedIds: readonly string[];
-  type: "selectionChanged";
-}
+      selectedIds: readonly string[];
+      type: 'selectionChanged';
+    }
   | {
-  type: "loadStarted";
-}
+      type: 'loadStarted';
+    }
   | {
-  records: readonly T[];
-  type: "loadFinished";
-}
+      records: readonly T[];
+      type: 'loadFinished';
+    }
   | {
-  record: T;
-  type: "created";
-}
+      record: T;
+      type: 'created';
+    }
   | {
-  record: T;
-  type: "updated";
-}
+      record: T;
+      type: 'updated';
+    }
   | {
-  ids: readonly string[];
-  type: "deleted";
-}
+      ids: readonly string[];
+      type: 'deleted';
+    }
   | {
-  type: "statusChanged";
-};
+      type: 'statusChanged';
+    };
 ```
 
 Defined in: [rx-model/src/entity-list/headless.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L25)
@@ -53,6 +53,6 @@ Defined in: [rx-model/src/entity-list/headless.ts:25](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |

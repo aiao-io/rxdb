@@ -10,10 +10,10 @@ Defined in: [rx/src/entity/entity-value.utils.ts:252](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`EntityFieldConfig`](/api/rx/interfaces/EntityFieldConfig.md) |
-| `value` | `unknown` |
+| Parameter | Type                                                           |
+| --------- | -------------------------------------------------------------- |
+| `field`   | [`EntityFieldConfig`](/api/rx/interfaces/EntityFieldConfig.md) |
+| `value`   | `unknown`                                                      |
 
 ## Returns
 

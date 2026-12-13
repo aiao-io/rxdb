@@ -14,7 +14,7 @@ readonly domain: "database" | "files" | "settings";
 
 Defined in: [rx-devtools/src/v2/wire.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L130)
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -24,7 +24,7 @@ readonly operation: string;
 
 Defined in: [rx-devtools/src/v2/wire.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L131)
 
-***
+---
 
 ### params \{#params\}
 
@@ -34,7 +34,7 @@ readonly params: unknown;
 
 Defined in: [rx-devtools/src/v2/wire.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L132)
 
-***
+---
 
 ### requestId \{#requestid\}
 

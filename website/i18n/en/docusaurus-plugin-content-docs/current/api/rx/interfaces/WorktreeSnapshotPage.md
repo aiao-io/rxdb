@@ -16,12 +16,12 @@ Defined in: [rx/src/worktree-snapshot.interface.ts:28](https://github.com/aiao-i
 
 本页行数
 
-***
+---
 
 ### next \{#next\}
 
 ```ts
-readonly next: 
+readonly next:
   | WorktreeSnapshotCursor
   | null;
 ```
@@ -30,7 +30,7 @@ Defined in: [rx/src/worktree-snapshot.interface.ts:30](https://github.com/aiao-i
 
 下一页从哪接着读；`null` 即这张表已读完
 
-***
+---
 
 ### rows \{#rows\}
 

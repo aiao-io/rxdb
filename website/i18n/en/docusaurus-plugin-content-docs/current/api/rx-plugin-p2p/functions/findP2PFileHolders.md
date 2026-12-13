@@ -10,10 +10,10 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `records` | readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
-| `contentHash` | `string` |
+| Parameter     | Type                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `records`     | readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
+| `contentHash` | `string`                                                                             |
 
 ## Returns
 

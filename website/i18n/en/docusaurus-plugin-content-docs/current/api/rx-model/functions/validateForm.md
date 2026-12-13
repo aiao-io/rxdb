@@ -1,11 +1,7 @@
 # validateForm()
 
 ```ts
-function validateForm(
-   fields, 
-   data, 
-   i18n?
-): FormValidationResult;
+function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
 Defined in: [rx-model/src/entity-form/form-validation.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/form-validation.ts#L32)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/entity-form/form-validation.ts:32](https://github.com/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fields` | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
-| `data` | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md) | 表单数据 |
-| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
+| Parameter | Type                                                               | Description  |
+| --------- | ------------------------------------------------------------------ | ------------ |
+| `fields`  | [`FormFieldConfig`](/api/rx-model/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| `data`    | [`EntityFormData`](/api/rx-model/interfaces/EntityFormData.md)     | 表单数据     |
+| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)               | -            |
 
 ## Returns
 

@@ -1,11 +1,7 @@
 # flattenFieldTree()
 
 ```ts
-function flattenFieldTree(
-   nodes, 
-   separator?, 
-   prefix?
-): object[];
+function flattenFieldTree(nodes, separator?, prefix?): object[];
 ```
 
 Defined in: [rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:263](https://github.
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `nodes` | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | `undefined` | 字段树节点 |
-| `separator?` | `string` | `' › '` | 层级分隔符（默认 ' › '） |
-| `prefix?` | `string` | `''` | 前缀路径（递归用） |
+| Parameter    | Type                                                           | Default value | Description              |
+| ------------ | -------------------------------------------------------------- | ------------- | ------------------------ |
+| `nodes`      | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | `undefined`   | 字段树节点               |
+| `separator?` | `string`                                                       | `' › '`       | 层级分隔符（默认 ' › '） |
+| `prefix?`    | `string`                                                       | `''`          | 前缀路径（递归用）       |
 
 ## Returns
 

@@ -1,21 +1,21 @@
 # SqliteBackupStorage
 
 ```ts
-type SqliteBackupStorage = 
+type SqliteBackupStorage =
   | {
-  kind: "memory";
-  label: string;
-}
+      kind: 'memory';
+      label: string;
+    }
   | {
-  kind: "persistent";
-  label: string;
-  storageKey: string;
-}
+      kind: 'persistent';
+      label: string;
+      storageKey: string;
+    }
   | {
-  actual: string;
-  field: string;
-  kind: "unsupported";
-};
+      actual: string;
+      field: string;
+      kind: 'unsupported';
+    };
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L25)
@@ -32,7 +32,7 @@ adapter 当前配置对应的存储后端，决定能否备份 / 恢复以及恢
 
 ```ts
 {
-  kind: "memory";
+  kind: 'memory';
   label: string;
 }
 ```
@@ -51,13 +51,13 @@ readonly label: string;
 
 写进 manifest 的 `adapter.storage`，例如 `memory`。
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
-  kind: "persistent";
+  kind: 'persistent';
   label: string;
   storageKey: string;
 }
@@ -85,7 +85,7 @@ readonly storageKey: string;
 
 同一份持久化库的唯一键，锁名以它为准。
 
-***
+---
 
 ### Type Literal
 
@@ -93,7 +93,7 @@ readonly storageKey: string;
 {
   actual: string;
   field: string;
-  kind: "unsupported";
+  kind: 'unsupported';
 }
 ```
 

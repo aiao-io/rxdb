@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:42](https://github.com/aiao-io/rx/blob
 
 可用目录语言。
 
-***
+---
 
 ### canClearMissing \{#canclearmissing\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:48](https://github.com/aiao-io/rx/blob
 
 当前 session 同时满足能力档、写策略、provider 与清空端口。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:40](https://github.com/aiao-io/rx/blob
 
 当前生效语言。
 
-***
+---
 
 ### messages \{#messages\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:44](https://github.com/aiao-io/rx/blob
 
 含被覆盖版本的目录行。
 
-***
+---
 
 ### missingMessages \{#missingmessages\}
 

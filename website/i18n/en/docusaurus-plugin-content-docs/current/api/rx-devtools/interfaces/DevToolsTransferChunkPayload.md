@@ -14,7 +14,7 @@ readonly chunkIndex: number;
 
 Defined in: [rx-devtools/src/v2/wire.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L165)
 
-***
+---
 
 ### dataBase64 \{#database64\}
 
@@ -26,7 +26,7 @@ Defined in: [rx-devtools/src/v2/wire.ts:168](https://github.com/aiao-io/rx/blob/
 
 RFC 4648 标准字母表 + 规范填充；**规范性由 transfer 状态机判定**，见下方说明。
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -36,7 +36,7 @@ readonly offset: number;
 
 Defined in: [rx-devtools/src/v2/wire.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L166)
 
-***
+---
 
 ### transferId \{#transferid\}
 

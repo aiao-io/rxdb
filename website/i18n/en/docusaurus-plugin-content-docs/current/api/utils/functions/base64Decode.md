@@ -10,9 +10,9 @@ base64 解码
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 字符串 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `value`   | `string` | 字符串      |
 
 ## Returns
 

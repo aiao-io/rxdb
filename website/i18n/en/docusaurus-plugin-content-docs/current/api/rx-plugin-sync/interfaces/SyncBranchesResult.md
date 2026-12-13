@@ -21,7 +21,7 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/
 
 本轮在本地新建的远端分支数。
 
-***
+---
 
 ### skipped \{#skipped\}
 
@@ -46,7 +46,7 @@ id），也可能单纯因为它的父本轮被跳过——后一种情形下这
 一直占位——调用方要区分这两类，看 [skipReasons](#skipreasons)。要不要记一个持久的「已知坏行」
 标记，登记在 `requirements/roadmap.md`「epic-006 评审顺延的架构项」。
 
-***
+---
 
 ### skipReasons \{#skipreasons\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/
 外部当「id 列表」消费，改成对象数组是破坏性变更；`Record<id, reason>` 是纯增量，
 只读 `skipped` 的既有调用方不受影响。
 
-***
+---
 
 ### total \{#total\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/
 
 远端本轮交回的分支总数，含被跳过的。
 
-***
+---
 
 ### updated \{#updated\}
 

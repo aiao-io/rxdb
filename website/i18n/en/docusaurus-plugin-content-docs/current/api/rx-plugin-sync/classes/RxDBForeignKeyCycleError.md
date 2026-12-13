@@ -30,9 +30,9 @@ for (const { error } of failures) {
 
 ```ts
 new RxDBForeignKeyCycleError(
-   repository, 
-   cycle, 
-   reason, 
+   repository,
+   cycle,
+   reason,
    detail?
 ): RxDBForeignKeyCycleError;
 ```
@@ -41,12 +41,12 @@ Defined in: [rx-plugin-sync/src/foreign-key-cycle-error.ts:33](https://github.co
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 没有被同步的仓库 |
-| `cycle` | [`DependencyCycle`](/api/rx-plugin-sync/interfaces/DependencyCycle.md) | 它所在的环 |
-| `reason` | [`RxDBForeignKeyCycleReason`](/api/rx-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 原因 |
-| `detail?` | `string` | 补充说明：要补写的外键、不支持的成员 |
+| Parameter    | Type                                                                                         | Description                          |
+| ------------ | -------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md)                         | 没有被同步的仓库                     |
+| `cycle`      | [`DependencyCycle`](/api/rx-plugin-sync/interfaces/DependencyCycle.md)                       | 它所在的环                           |
+| `reason`     | [`RxDBForeignKeyCycleReason`](/api/rx-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 原因                                 |
+| `detail?`    | `string`                                                                                     | 补充说明：要补写的外键、不支持的成员 |
 
 #### Returns
 
@@ -70,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### cycle \{#cycle\}
 
@@ -82,7 +82,7 @@ Defined in: [rx-plugin-sync/src/foreign-key-cycle-error.ts:37](https://github.co
 
 它所在的环
 
-***
+---
 
 ### message \{#message\}
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -110,7 +110,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### reason \{#reason\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-plugin-sync/src/foreign-key-cycle-error.ts:39](https://github.co
 
 原因
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-plugin-sync/src/foreign-key-cycle-error.ts:35](https://github.co
 
 没有被同步的仓库
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -148,7 +148,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -189,7 +189,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -228,9 +228,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -241,7 +241,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -253,9 +253,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

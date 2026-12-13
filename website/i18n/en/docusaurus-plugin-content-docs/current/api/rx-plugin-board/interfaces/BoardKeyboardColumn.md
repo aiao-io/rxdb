@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao
 
 [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md).[`columnId`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md#columnid)
 
-***
+---
 
 ### taskIds \{#taskids\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao
 
 [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md).[`taskIds`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md#taskids)
 
-***
+---
 
 ### visibleIds \{#visibleids\}
 

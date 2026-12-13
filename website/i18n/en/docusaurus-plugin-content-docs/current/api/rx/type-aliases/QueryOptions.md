@@ -1,11 +1,11 @@
 ---
-sidebar_label: "QueryOptions⟨T⟩"
+sidebar_label: 'QueryOptions⟨T⟩'
 ---
 
 # QueryOptions`<T>`
 
 ```ts
-type QueryOptions<T> = 
+type QueryOptions<T> =
   | GetQuery<T>
   | FindOneQuery<T>
   | FindOneOrFailQuery<T>
@@ -22,9 +22,9 @@ Defined in: [rx/src/repository/QueryManager.interface.ts:91](https://github.com/
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 查询针对的实体类 |
+| Type Parameter                                                                                 | Description      |
+| ---------------------------------------------------------------------------------------------- | ---------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 查询针对的实体类 |
 
 ## Remarks
 

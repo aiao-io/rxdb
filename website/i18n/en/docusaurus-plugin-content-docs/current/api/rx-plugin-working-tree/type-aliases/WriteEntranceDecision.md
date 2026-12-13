@@ -1,23 +1,23 @@
 # WriteEntranceDecision
 
 ```ts
-type WriteEntranceDecision = 
+type WriteEntranceDecision =
   | {
-  kind: "capture";
-  origin: WriteEntryOrigin;
-  pushableChange: boolean;
-  revisionBump: true;
-}
+      kind: 'capture';
+      origin: WriteEntryOrigin;
+      pushableChange: boolean;
+      revisionBump: true;
+    }
   | {
-  kind: "no_capture";
-  reason: NoCaptureReason;
-  revisionBump: false;
-}
+      kind: 'no_capture';
+      reason: NoCaptureReason;
+      revisionBump: false;
+    }
   | {
-  code: typeof commit_capability_mismatch;
-  kind: "reject";
-  revisionBump: false;
-};
+      code: typeof commit_capability_mismatch;
+      kind: 'reject';
+      revisionBump: false;
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L125)
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](
 
 ```ts
 {
-  kind: "capture";
+  kind: 'capture';
   origin: WriteEntryOrigin;
   pushableChange: boolean;
   revisionBump: true;
@@ -69,13 +69,13 @@ readonly revisionBump: true;
 
 恒为 `true`：落单元与递增 revision 同生同死
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
-  kind: "no_capture";
+  kind: 'no_capture';
   reason: NoCaptureReason;
   revisionBump: false;
 }
@@ -105,14 +105,14 @@ readonly revisionBump: false;
 
 恒为 `false`
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   code: typeof commit_capability_mismatch;
-  kind: "reject";
+  kind: 'reject';
   revisionBump: false;
 }
 ```

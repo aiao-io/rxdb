@@ -16,7 +16,7 @@ Defined in: [rx/src/system/types.ts:649](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### findAllOptions \{#findalloptions\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/system/types.ts:641](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### findByCursorOptions \{#findbycursoroptions\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/system/types.ts:645](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### findOneOptions \{#findoneoptions\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/system/types.ts:637](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### findOneOrFailOptions \{#findoneorfailoptions\}
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/system/types.ts:629](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### findOptions \{#findoptions\}
 
@@ -76,7 +76,7 @@ Defined in: [rx/src/system/types.ts:633](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### getOptions \{#getoptions\}
 
@@ -88,7 +88,7 @@ Defined in: [rx/src/system/types.ts:625](https://github.com/aiao-io/rx/blob/3fcb
 
 查询选项
 
-***
+---
 
 ### idType \{#idtype\}
 

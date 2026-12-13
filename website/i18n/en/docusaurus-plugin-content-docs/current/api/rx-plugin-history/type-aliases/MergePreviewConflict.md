@@ -1,21 +1,21 @@
 # MergePreviewConflict
 
 ```ts
-type MergePreviewConflict = 
+type MergePreviewConflict =
   | {
-  fields: readonly string[];
-  kind: "overwrite";
-}
+      fields: readonly string[];
+      kind: 'overwrite';
+    }
   | {
-  fields: readonly string[];
-  kind: "delete_edited";
-}
+      fields: readonly string[];
+      kind: 'delete_edited';
+    }
   | {
-  kind: "update_deleted";
-}
+      kind: 'update_deleted';
+    }
   | {
-  kind: "revive_deleted";
-};
+      kind: 'revive_deleted';
+    };
 ```
 
 Defined in: [rx-plugin-history/src/branch-compare.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L93)

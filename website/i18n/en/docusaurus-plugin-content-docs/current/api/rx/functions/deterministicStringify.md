@@ -12,9 +12,9 @@ Defined in: [rx/src/rx-utils.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `val` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `val`     | `unknown` |
 
 ## Returns
 

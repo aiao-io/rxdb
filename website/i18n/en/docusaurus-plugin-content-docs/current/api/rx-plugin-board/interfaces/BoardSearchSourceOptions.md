@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:48](https://githu
 
 查询防抖（默认沿用引擎 300ms）。
 
-***
+---
 
 ### pageSize? \{#pagesize\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:50](https://githu
 
 板内页大小（固定，三端对拍同值）。
 
-***
+---
 
 ### refreshAuditMs? \{#refreshauditms\}
 

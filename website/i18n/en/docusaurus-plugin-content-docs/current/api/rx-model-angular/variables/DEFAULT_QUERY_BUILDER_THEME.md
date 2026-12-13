@@ -17,5 +17,5 @@ Defined in: [rx-model-angular/src/query-builder/theme/default-query-builder-them
 
 ```typescript
 // 默认主题无需额外配置，开箱即用
-imports: [QueryBuilderComponent]
+imports: [QueryBuilderComponent];
 ```

@@ -12,9 +12,9 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:202](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型 |
+| Parameter  | Type                                                               | Description |
+| ---------- | ------------------------------------------------------------------ | ----------- |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型    |
 
 ## Returns
 

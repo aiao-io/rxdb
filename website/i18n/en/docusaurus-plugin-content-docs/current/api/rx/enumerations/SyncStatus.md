@@ -16,31 +16,31 @@ Defined in: [rx/src/repository/repository.interface.ts:83](https://github.com/ai
 ### Never \{#never\}
 
 ```ts
-Never: "Never";
+Never: 'Never';
 ```
 
 Defined in: [rx/src/repository/repository.interface.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L97)
 
 从未同步
 
-***
+---
 
 ### Synced \{#synced\}
 
 ```ts
-Synced: "Synced";
+Synced: 'Synced';
 ```
 
 Defined in: [rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L87)
 
 已同步
 
-***
+---
 
 ### Syncing \{#syncing\}
 
 ```ts
-Syncing: "Syncing";
+Syncing: 'Syncing';
 ```
 
 Defined in: [rx/src/repository/repository.interface.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L92)

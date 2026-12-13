@@ -20,7 +20,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:47](https://github.com/aia
 
 ONE_TO_MANY: 关联实体中指向当前实体的外键字段，如 'ownerId'
 
-***
+---
 
 ### key \{#key\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aia
 
 [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`key`](/api/rx-model/interfaces/DetailTabBase.md#key)
 
-***
+---
 
 ### label \{#label\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aia
 
 [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`label`](/api/rx-model/interfaces/DetailTabBase.md#label)
 
-***
+---
 
 ### mappedProperty? \{#mappedproperty\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:49](https://github.com/aia
 
 MANY_TO_MANY: 关联实体中指向当前实体的关系属性名，如 'orderItems'
 
-***
+---
 
 ### relatedEntityName \{#relatedentityname\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:41](https://github.com/aia
 
 关联实体名
 
-***
+---
 
 ### relatedNamespace \{#relatednamespace\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:43](https://github.com/aia
 
 关联实体命名空间
 
-***
+---
 
 ### relationKind \{#relationkind\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:45](https://github.com/aia
 
 关系类型
 
-***
+---
 
 ### relationName \{#relationname\}
 
@@ -112,12 +112,12 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:39](https://github.com/aia
 
 关系名
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "table";
+type: 'table';
 ```
 
 Defined in: [rx-model/src/entity-detail/interfaces.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L37)

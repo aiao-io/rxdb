@@ -10,9 +10,9 @@ Defined in: [rx-plugin-bom/src/view-fields.ts:14](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 ## Returns
 

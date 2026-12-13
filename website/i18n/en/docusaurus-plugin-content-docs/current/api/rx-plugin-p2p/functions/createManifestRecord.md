@@ -10,12 +10,12 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:112](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md) |
-| `options` | \{ `now?`: `number`; `principal`: [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md); \} |
-| `options.now?` | `number` |
-| `options.principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) |
+| Parameter           | Type                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `manifest`          | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                 |
+| `options`           | \{ `now?`: `number`; `principal`: [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md); \} |
+| `options.now?`      | `number`                                                                                              |
+| `options.principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md)                                       |
 
 ## Returns
 

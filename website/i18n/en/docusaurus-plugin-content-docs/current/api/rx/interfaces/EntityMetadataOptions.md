@@ -6,6 +6,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:189](https://github.com/a
 用于配置 `@Entity` 装饰器的完整选项，定义实体的结构和行为
 
 这个接口是实体定义的核心，包含了实体的所有配置信息：
+
 - 基本信息：名称、命名空间、显示名称
 - 结构信息：属性、关系、索引
 - 行为信息：抽象类标记、日志配置、同步策略
@@ -41,7 +42,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:264](https://github.com/a
 是否为抽象实体
 抽象类是不能被实例化的
 
-***
+---
 
 ### access? \{#access\}
 
@@ -53,7 +54,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:408](https://github.com/a
 
 行所属的作用域，见 [EntityAccessOptions](/api/rx/interfaces/EntityAccessOptions.md)；规则形式的写权限要求声明它
 
-***
+---
 
 ### checks? \{#checks\}
 
@@ -82,7 +83,13 @@ Defined in: [rx/src/entity/entity-options.interface.ts:360](https://github.com/a
       rule: {
         combinator: 'or',
         rules: [
-          { combinator: 'and', rules: [{ field: 'qty', operator: 'notNull' }, { field: 'qtyFormula', operator: 'null' }] },
+          {
+            combinator: 'and',
+            rules: [
+              { field: 'qty', operator: 'notNull' },
+              { field: 'qtyFormula', operator: 'null' }
+            ]
+          },
           `{ combinator: 'and', rules: [{ field: 'qty', operator: 'null' }, { field: 'qtyFormula', operator: 'notNull' }] }`
         ]
       }
@@ -96,7 +103,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:360](https://github.com/a
 class Item extends EntityBase {}
 ```
 
-***
+---
 
 ### computedProperties? \{#computedproperties\}
 
@@ -110,10 +117,12 @@ Defined in: [rx/src/entity/entity-options.interface.ts:295](https://github.com/a
 动态计算的只读属性，不存储在数据库中
 
 ## 使用条件
+
 - 必须在 `features` 中启用对应功能（如 `tree:{ hasChildren: true }`）
 - 仅在实体上可读，不可修改
 
 ## 计算来源
+
 1. **数据库查询**：例如树结构的 `hasChildren` 属性
 2. **类方法**：通过 getter 方法计算，如 `fullName = firstName + lastName`
 3. **复杂逻辑**：基于业务规则动态生成（待实现）
@@ -122,14 +131,12 @@ Defined in: [rx/src/entity/entity-options.interface.ts:295](https://github.com/a
 
 ```typescript
 // 树结构中的计算属性
-computedProperties: [
-  `{ name: 'hasChildren', type: PropertyType.boolean }`
-]
+computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 ```
 
 **注意：** 当前仅在树结构（`tree` feature）中使用
 
-***
+---
 
 ### displayName? \{#displayname\}
 
@@ -144,10 +151,10 @@ Defined in: [rx/src/entity/entity-options.interface.ts:216](https://github.com/a
 #### Example
 
 ```ts
-"用户", "订单项"
+('用户', '订单项');
 ```
 
-***
+---
 
 ### exclusions? \{#exclusions\}
 
@@ -186,7 +193,7 @@ PG 落成 `EXCLUDE USING gist`（`btree_gist` 由适配器加载），SQLite 落
 class BomLineOccurrence extends EntityBase {}
 ```
 
-***
+---
 
 ### extends? \{#extends\}
 
@@ -199,7 +206,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:222](https://github.com/a
 继承的实体名称列表
 表示当前实体继承自哪些实体
 
-***
+---
 
 ### features? \{#features\}
 
@@ -211,7 +218,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:396](https://github.com/a
 
 功能特性
 
-***
+---
 
 ### foreignKeys? \{#foreignkeys\}
 
@@ -225,7 +232,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:325](https://github.com/a
 
 单列关系仍使用 `relations`；只有需要把多列作为一个整体校验时才使用本配置。
 
-***
+---
 
 ### generatedColumns? \{#generatedcolumns\}
 
@@ -237,7 +244,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:298](https://github.com/a
 
 数据库只读生成列；不进入可写属性、补丁、日志或重放值。
 
-***
+---
 
 ### indexes? \{#indexes\}
 
@@ -250,7 +257,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:318](https://github.com/a
 实体的索引配置
 自己定义的索引，不包括继承的
 
-***
+---
 
 ### log? \{#log\}
 
@@ -277,10 +284,10 @@ Defined in: [rx/src/entity/entity-options.interface.ts:253](https://github.com/a
 #### Default
 
 ```ts
-true
+true;
 ```
 
-***
+---
 
 ### manualOrder? \{#manualorder\}
 
@@ -307,7 +314,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:444](https://github.com/a
 #### Default
 
 ```ts
-false
+false;
 ```
 
 #### Example
@@ -329,7 +336,7 @@ class Todo extends EntityBase implements ISortableEntity {
 }
 ```
 
-***
+---
 
 ### name \{#name\}
 
@@ -341,7 +348,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:203](https://github.com/a
 
 名称
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -359,16 +366,16 @@ Defined in: [rx/src/entity/entity-options.interface.ts:198](https://github.com/a
 #### Example
 
 ```ts
-"app", "system"
+('app', 'system');
 ```
 
 #### Default
 
 ```ts
-"public"
+'public';
 ```
 
-***
+---
 
 ### permissions? \{#permissions\}
 
@@ -384,7 +391,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:403](https://github.com/a
 
 三操作都是 `'both'`
 
-***
+---
 
 ### properties? \{#properties\}
 
@@ -397,7 +404,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:270](https://github.com/a
 实体的属性表
 自己定义的属性，不包括继承的
 
-***
+---
 
 ### relations? \{#relations\}
 
@@ -411,6 +418,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:312](https://github.com/a
 自己定义的关系，不包括继承的
 
 定义实体与其他实体之间的关联关系，支持四种关系类型：
+
 - ONE_TO_ONE：一对一关系，如用户和用户资料
 - ONE_TO_MANY：一对多关系，如用户和用户的多篇文章
 - MANY_TO_ONE：多对一关系，如多篇文章和一个作者
@@ -418,7 +426,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:312](https://github.com/a
 
 系统会根据关系配置自动处理外键、查询和关联操作
 
-***
+---
 
 ### repository? \{#repository\}
 
@@ -440,10 +448,10 @@ Defined in: [rx/src/entity/entity-options.interface.ts:235](https://github.com/a
 #### Default
 
 ```ts
-"Repository"
+'Repository';
 ```
 
-***
+---
 
 ### sync? \{#sync\}
 
@@ -455,7 +463,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:258](https://github.com/a
 
 实体同步配置
 
-***
+---
 
 ### tableName? \{#tablename\}
 

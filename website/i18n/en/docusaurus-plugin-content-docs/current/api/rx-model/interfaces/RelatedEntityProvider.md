@@ -18,8 +18,8 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:112](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type     |
+| ------------ | -------- |
 | `entityName` | `string` |
 | `namespace?` | `string` |
 

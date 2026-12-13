@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
 | `__namedParameters` | [`FieldSelectorProps`](/api/rx-model-react/interfaces/FieldSelectorProps.md) |
 
 ## Returns

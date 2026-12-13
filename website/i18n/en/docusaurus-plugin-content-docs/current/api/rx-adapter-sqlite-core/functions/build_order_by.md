@@ -1,12 +1,7 @@
 # build_order_by()
 
 ```ts
-function build_order_by(
-   orderBy?, 
-   metadata?, 
-   adapter?, 
-   fieldAliasMap?
-): string | undefined;
+function build_order_by(orderBy?, metadata?, adapter?, fieldAliasMap?): string | undefined;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.ts#L72)
@@ -15,12 +10,12 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.ts:72](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `orderBy?` | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] | 排序条件 |
-| `metadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体元数据 |
-| `adapter?` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器实例 |
-| `fieldAliasMap?` | `Map`&lt;`string`, `string`&gt; | 字段到 JOIN 别名 / json_extract 表达式的映射 |
+| Parameter        | Type                                                                                    | Description                                  |
+| ---------------- | --------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `orderBy?`       | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                            | 排序条件                                     |
+| `metadata?`      | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;      | 实体元数据                                   |
+| `adapter?`       | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器实例                            |
+| `fieldAliasMap?` | `Map`&lt;`string`, `string`&gt;                                                         | 字段到 JOIN 别名 / json_extract 表达式的映射 |
 
 ## Returns
 

@@ -92,7 +92,7 @@ watermarkContent: string;
 
 水印文案，空串使用宿主提供的默认文案。
 
-***
+---
 
 ### breadcrumb \{#breadcrumb\}
 
@@ -144,7 +144,7 @@ styleType: BreadcrumbStyle;
 
 风格。
 
-***
+---
 
 ### content \{#content\}
 
@@ -204,7 +204,7 @@ right: number;
 top: number;
 ```
 
-***
+---
 
 ### copyright \{#copyright\}
 
@@ -264,7 +264,7 @@ icpLink: string;
 
 备案链接。
 
-***
+---
 
 ### extension \{#extension\}
 
@@ -276,7 +276,7 @@ Defined in: [rx-admin/src/preferences/types.ts:220](https://github.com/aiao-io/r
 
 应用注册的扩展偏好，键为扩展 key。
 
-***
+---
 
 ### footer \{#footer\}
 
@@ -312,7 +312,7 @@ height: number;
 
 高度（px）。
 
-***
+---
 
 ### header \{#header\}
 
@@ -340,7 +340,7 @@ menuAlign: MenuAlign;
 
 顶部导航菜单对齐。
 
-***
+---
 
 ### logo \{#logo\}
 
@@ -376,7 +376,7 @@ source: string;
 
 图片地址，空串只显示文字。
 
-***
+---
 
 ### navigation \{#navigation\}
 
@@ -404,7 +404,7 @@ styleType: NavigationStyle;
 
 菜单风格。
 
-***
+---
 
 ### palette \{#palette\}
 
@@ -432,7 +432,7 @@ recents: number;
 
 空查询时显示的最近使用条数，0 关闭。
 
-***
+---
 
 ### shortcuts \{#shortcuts\}
 
@@ -460,7 +460,7 @@ enable: boolean;
 
 总开关。
 
-***
+---
 
 ### sidebar \{#sidebar\}
 
@@ -528,7 +528,7 @@ width: number;
 
 展开宽度（px）。
 
-***
+---
 
 ### tabbar \{#tabbar\}
 
@@ -620,7 +620,7 @@ wheelable: boolean;
 
 滚轮横向滚动页签。
 
-***
+---
 
 ### theme \{#theme\}
 
@@ -680,7 +680,7 @@ semiDarkSidebar: boolean;
 
 半深色侧栏。
 
-***
+---
 
 ### transition \{#transition\}
 
@@ -724,7 +724,7 @@ progress: boolean;
 
 顶部进度条。
 
-***
+---
 
 ### widget \{#widget\}
 

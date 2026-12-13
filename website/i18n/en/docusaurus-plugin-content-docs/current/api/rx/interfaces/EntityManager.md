@@ -5,6 +5,7 @@ Defined in: [rx/src/entity/entity-manager.ts:90](https://github.com/aiao-io/rx/b
 实体管理器
 
 负责管理实体的整个生命周期，包括：
+
 1. 实体的创建、更新和删除
 2. 实体缓存管理
 3. 实体关系处理
@@ -41,15 +42,15 @@ Defined in: [rx/src/entity/entity-manager.ts:390](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 要缓存的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要缓存的实体实例 |
 
 #### Returns
 
@@ -62,7 +63,7 @@ Defined in: [rx/src/entity/entity-manager.ts:390](https://github.com/aiao-io/rx/
 `getEntityRef(T, undefined)` 会返回其中随机一个 —— 稀疏水合据此更新，改的是另一条记录。
 主键随后被赋值时由 [reindexEntityCache](#reindexentitycache) 补登记（Proxy set 拦截触发），不会漏。
 
-***
+---
 
 ### cleanAllCache() \{#cleanallcache\}
 
@@ -83,7 +84,7 @@ Defined in: [rx/src/entity/entity-manager.ts:264](https://github.com/aiao-io/rx/
 逐个仓储隔离销毁：某个仓储 `destroy()` 抛错不能让后续仓储漏销毁，也不能让
 缓存清空本身被跳过。保留首个异常，清空收尾后统一抛出，调用方仍能看到原始错误。
 
-***
+---
 
 ### create() \{#create\}
 
@@ -98,15 +99,15 @@ Defined in: [rx/src/entity/entity-manager.ts:594](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
 
 #### Returns
 
@@ -118,14 +119,14 @@ Defined in: [rx/src/entity/entity-manager.ts:594](https://github.com/aiao-io/rx/
 
 如果创建失败，抛出错误
 
-***
+---
 
 ### createEntityRef() \{#createentityref\}
 
 ```ts
 createEntityRef<T>(
-   EntityType, 
-   data, 
+   EntityType,
+   data,
    status?
 ): EntityInstanceType<T>;
 ```
@@ -138,17 +139,17 @@ Defined in: [rx/src/entity/entity-manager.ts:327](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
-| `data` | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 实体数据，必须包含id |
-| `status?` | `EntityStatusOptions`&lt;`T`&gt; | 可选的实体状态配置 |
+| Parameter    | Type                                                                      | Description          |
+| ------------ | ------------------------------------------------------------------------- | -------------------- |
+| `EntityType` | `T`                                                                       | 实体类型             |
+| `data`       | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 实体数据，必须包含id |
+| `status?`    | `EntityStatusOptions`&lt;`T`&gt;                                          | 可选的实体状态配置   |
 
 #### Returns
 
@@ -156,7 +157,7 @@ Defined in: [rx/src/entity/entity-manager.ts:327](https://github.com/aiao-io/rx/
 
 创建或获取的实体实例
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -181,12 +182,12 @@ Defined in: [rx/src/entity/entity-manager.ts:291](https://github.com/aiao-io/rx/
 解绑对象是 `init()` 时实际绑定的实体类，而不是此刻的 `config.entities`：
 插件在作用域释放时摘掉的实体同样要解绑，否则实体类会永久绑在已拆掉的实例上。
 
-***
+---
 
 ### getEntityRef() \{#getentityref\}
 
 ```ts
-getEntityRef<T>(EntityType, id): 
+getEntityRef<T>(EntityType, id):
   | EntityInstanceType<T>
   | undefined;
 ```
@@ -198,25 +199,25 @@ Defined in: [rx/src/entity/entity-manager.ts:357](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-3"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID |
+| Parameter    | Type                                                                                  | Description |
+| ------------ | ------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                   | 实体类型    |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
 
-  \| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
-  \| `undefined`
+\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+\| `undefined`
 
 实体实例，如果不存在则返回 undefined
 
-***
+---
 
 ### getRepository() \{#getrepository\}
 
@@ -231,16 +232,16 @@ Defined in: [rx/src/entity/entity-manager.ts:697](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-4"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`Repository`](/api/rx/classes/Repository.md)&lt;`T`, [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;&gt; | - |
+| Type Parameter                                                                                                                                                        | Description |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                                                                      | 实体类型    |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`Repository`](/api/rx/classes/Repository.md)&lt;`T`, [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt;&gt; | -           |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
+| Parameter    | Type | Description |
+| ------------ | ---- | ----------- |
+| `EntityType` | `T`  | 实体类型    |
 
 #### Returns
 
@@ -248,7 +249,7 @@ Defined in: [rx/src/entity/entity-manager.ts:697](https://github.com/aiao-io/rx/
 
 实体仓库实例
 
-***
+---
 
 ### hasEntityRef() \{#hasentityref\}
 
@@ -263,16 +264,16 @@ Defined in: [rx/src/entity/entity-manager.ts:373](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-5"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-5"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID |
+| Parameter    | Type                                                                                  | Description |
+| ------------ | ------------------------------------------------------------------------------------- | ----------- |
+| `EntityType` | `T`                                                                                   | 实体类型    |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体ID      |
 
 #### Returns
 
@@ -280,7 +281,7 @@ Defined in: [rx/src/entity/entity-manager.ts:373](https://github.com/aiao-io/rx/
 
 如果实体在缓存中存在则返回 true
 
-***
+---
 
 ### init() \{#init\}
 
@@ -294,7 +295,7 @@ Defined in: [rx/src/entity/entity-manager.ts:131](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### instantiate() \{#instantiate\}
 
@@ -310,22 +311,22 @@ Defined in: [rx/src/entity/entity-manager.ts:309](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-6"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-6"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `EntityType` | `T` |
-| `initData?` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| Parameter    | Type                                       |
+| ------------ | ------------------------------------------ |
+| `EntityType` | `T`                                        |
+| `initData?`  | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; |
 
 #### Returns
 
 `InstanceType`&lt;`T`&gt;
 
-***
+---
 
 ### mutations() \{#mutations\}
 
@@ -339,14 +340,14 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-7"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-7"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                    | Description  |
+| --------- | ----------------------------------------------------------------------- | ------------ |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量修改选项 |
 
 #### Returns
@@ -360,7 +361,7 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 #### Throws
 
 [PermissionDeniedError](/api/rx/classes/PermissionDeniedError.md) 批内有只许系统写的操作；或批内有规则形式的写、某一行的作用域上没有所需权限
-  （US-029，前像与判定在写入的同一个事务里）；清单列出全部违规，一条都不写
+（US-029，前像与判定在写入的同一个事务里）；清单列出全部违规，一条都不写
 
 #### Throws
 
@@ -370,14 +371,14 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 批内有实体不是在本实例此刻挂的那套表上建出、读出的；一条都不写
 
-***
+---
 
 ### notifyExternalUpdate() \{#notifyexternalupdate\}
 
 ```ts
 notifyExternalUpdate<T>(
-   EntityType, 
-   id, 
+   EntityType,
+   id,
    patch
 ): void;
 ```
@@ -390,17 +391,17 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-8"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                   |
+| ------------------------------------------------------------------------------------------------ |
+| <a id="type-parameter-t-8"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | `T` | 实体类型 |
-| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID |
-| `patch` | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt; | 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」） |
+| Parameter    | Type                                                                                  | Description                                                               |
+| ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `EntityType` | `T`                                                                                   | 实体类型                                                                  |
+| `id`         | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID                                                                   |
+| `patch`      | `Readonly`&lt;`Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;&gt;                          | 变更的字段；跨 tab 广播只带其中的普通字段（见 remarks 的「跨 tab 契约」） |
 
 #### Returns
 
@@ -413,7 +414,7 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 #### Throws
 
 已启用提交能力的库上、目标是版本化业务实体时，由捕获钩子抛出写拒绝错误；
-  此时一条事件都不会派发
+此时一条事件都不会派发
 
 #### Remarks
 
@@ -431,6 +432,7 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 
 **跨 tab 契约。** 这条事件也会经 `RxDBTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
 只含普通字段的快照（本 tab 里的订阅者收到的仍是原 `patch`）：
+
 - 值是实体实例（或装着实体实例的数组）的关系属性**不随事件跨 tab** —— 实体实例是 Proxy，
   结构化克隆不了，到了另一个 tab 也只会是个冒充实体的普通对象。关系变化请**同时给出外键列**
   （如 `authorId`），对端靠外键列还原关系；`patch` 里只有关系对象、没有外键列时，
@@ -438,7 +440,7 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 - 只过滤顶层键：嵌在 json 值里的实体实例不支持，`postMessage` 会因结构化克隆不了而抛
   `DataCloneError`。
 
-***
+---
 
 ### reindexEntityCache() \{#reindexentitycache\}
 
@@ -452,16 +454,16 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-9"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                   | Description |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| <a id="type-parameter-t-9"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
-| `previousId` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined` |
+| Parameter    | Type                                                                  | Description                                                        |
+| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `entity`     | `InstanceType`&lt;`T`&gt;                                             | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
+| `previousId` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined`                     |
 
 #### Returns
 
@@ -470,6 +472,7 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 #### Remarks
 
 由 `createEntityProxy` 的 `set` 拦截调用，覆盖两种情形：
+
 - **构造后才有身份**（主键无默认值，如 `RxDBBranch.id`）：此时旧槽不存在，只需登记新槽。
   不补这一步，调用方手上的实例永远进不了身份缓存，后续 hydrate 会另造一个实例去更新，
   两个对象各持一份状态（RXD-070）。
@@ -478,7 +481,7 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 
 旧槽只在确实存着**这一个**实例时才删：同 id 的其他引用不该被本次改名波及。
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -493,15 +496,15 @@ Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-10"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-10"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
 
 #### Returns
 
@@ -513,7 +516,7 @@ Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/
 
 如果删除失败，抛出错误
 
-***
+---
 
 ### removeEntityCache() \{#removeentitycache\}
 
@@ -528,21 +531,21 @@ Defined in: [rx/src/entity/entity-manager.ts:427](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-11"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-11"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 要移除的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 要移除的实体实例 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### removeMany() \{#removemany\}
 
@@ -556,21 +559,21 @@ Defined in: [rx/src/entity/entity-manager.ts:495](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-12"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-12"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
 
 `Promise`&lt;`any`[]&gt;
 
-***
+---
 
 ### reset() \{#reset\}
 
@@ -584,15 +587,15 @@ Defined in: [rx/src/entity/entity-manager.ts:578](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-13"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-13"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `InstanceType`&lt;`T`&gt; |
+| Parameter | Type                      |
+| --------- | ------------------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; |
 
 #### Returns
 
@@ -606,7 +609,7 @@ Defined in: [rx/src/entity/entity-manager.ts:578](https://github.com/aiao-io/rx/
 所以正解是让实现变同步去迎合声明，而不是把 4 处声明改成 `Promise<void>`：
 后者会让所有既有的 `entity.reset()` 调用点凭空多出一个未处理的 Promise。
 
-***
+---
 
 ### resetForWorktreeTableSet() \{#resetforworktreetableset\}
 
@@ -628,7 +631,7 @@ Defined in: [rx/src/entity/entity-manager.ts:249](https://github.com/aiao-io/rx/
 不走 [EntityManager.cleanAllCache](#cleanallcache)：那会销毁仓储，活查询的观察者随之 complete，订阅方再也收不到结果。
 没有 `refreshAllQueries` 的仓储（不继承核心 `Repository` 的自定义仓储）没有交给 QueryManager 的活查询，跳过。
 
-***
+---
 
 ### save() \{#save\}
 
@@ -644,15 +647,15 @@ Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-14"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-14"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; |
+| Parameter | Type                      |
+| --------- | ------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; |
 
 #### Returns
 
@@ -660,7 +663,7 @@ Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/
 
 保存后的实体实例
 
-***
+---
 
 ### saveMany() \{#savemany\}
 
@@ -674,21 +677,21 @@ Defined in: [rx/src/entity/entity-manager.ts:475](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-15"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                    |
+| ------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-15"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                        |
+| ---------- | --------------------------- |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
-***
+---
 
 ### update() \{#update\}
 
@@ -703,15 +706,15 @@ Defined in: [rx/src/entity/entity-manager.ts:615](https://github.com/aiao-io/rx/
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t-16"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                    | Description |
+| ------------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t-16"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `data` | `InstanceType`&lt;`T`&gt; | 要更新的实体实例 |
+| Parameter | Type                      | Description      |
+| --------- | ------------------------- | ---------------- |
+| `data`    | `InstanceType`&lt;`T`&gt; | 要更新的实体实例 |
 
 #### Returns
 

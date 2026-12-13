@@ -10,10 +10,10 @@ Defined in: [rx-plugin-storage/src/paths.ts:121](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type                    |
+| --------------- | ----------------------- |
 | `directoryPath` | `string` \| `undefined` |
-| `fileName` | `string` |
+| `fileName`      | `string`                |
 
 ## Returns
 

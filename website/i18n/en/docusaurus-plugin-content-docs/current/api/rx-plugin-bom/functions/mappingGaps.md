@@ -1,11 +1,7 @@
 # mappingGaps()
 
 ```ts
-function mappingGaps(
-   adapter, 
-   scopeId, 
-   context
-): Promise<MappingGapsResult>;
+function mappingGaps(adapter, scopeId, context): Promise<MappingGapsResult>;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/bom-map-api.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map-api.ts#L17)
@@ -14,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map-api.ts:17](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `scopeId` | `string` |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `adapter` | `BomLocalAdapter`                                                         |
+| `scopeId` | `string`                                                                  |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
 
 ## Returns

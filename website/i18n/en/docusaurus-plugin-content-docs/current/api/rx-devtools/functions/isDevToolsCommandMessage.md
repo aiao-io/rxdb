@@ -10,8 +10,8 @@ Defined in: [rx-devtools/src/types.ts:697](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
 | `message` | [`AnyDevToolsMessage`](/api/rx-devtools/type-aliases/AnyDevToolsMessage.md) |
 
 ## Returns

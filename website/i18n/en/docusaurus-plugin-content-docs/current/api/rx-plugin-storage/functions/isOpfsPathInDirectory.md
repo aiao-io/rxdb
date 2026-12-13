@@ -10,9 +10,9 @@ Defined in: [rx-plugin-storage/src/paths.ts:145](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opfsPath` | `string` |
+| Parameter        | Type     |
+| ---------------- | -------- |
+| `opfsPath`       | `string` |
 | `directoryPath?` | `string` |
 
 ## Returns

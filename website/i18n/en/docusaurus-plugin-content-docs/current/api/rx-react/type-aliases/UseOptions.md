@@ -1,5 +1,5 @@
 ---
-sidebar_label: "UseOptions⟨T⟩"
+sidebar_label: 'UseOptions⟨T⟩'
 ---
 
 # UseOptions`<T>`
@@ -14,8 +14,8 @@ React 查询 hook 接受的选项形态。
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
 | <a id="type-parameter-t"></a> `T` | 查询选项类型。 |
 
 ## Remarks

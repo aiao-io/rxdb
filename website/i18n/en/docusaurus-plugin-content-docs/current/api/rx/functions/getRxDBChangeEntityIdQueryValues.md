@@ -14,9 +14,9 @@ Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ids` | readonly [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)[] |
+| Parameter | Type                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `ids`     | readonly [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)[] |
 
 ## Returns
 

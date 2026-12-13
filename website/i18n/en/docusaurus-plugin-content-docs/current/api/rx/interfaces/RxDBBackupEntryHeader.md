@@ -14,7 +14,7 @@ readonly kind: "file" | "directory";
 
 Defined in: [rx/src/backup/backup-archive.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L35)
 
-***
+---
 
 ### path \{#path\}
 
@@ -26,7 +26,7 @@ Defined in: [rx/src/backup/backup-archive.ts:34](https://github.com/aiao-io/rx/b
 
 相对引擎数据目录的 POSIX 路径；不以 `/` 开头，不含空段、`.`、`..`、反斜杠或 NUL。
 
-***
+---
 
 ### size \{#size\}
 

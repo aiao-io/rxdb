@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:332](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tree` | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | 字段树 |
+| Parameter | Type                                                           | Description |
+| --------- | -------------------------------------------------------------- | ----------- |
+| `tree`    | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | 字段树      |
 
 ## Returns
 

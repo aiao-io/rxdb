@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](h
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
+| Parameter | Type                                                           | Description    |
+| --------- | -------------------------------------------------------------- | -------------- |
+| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
 
 ## Returns
 
@@ -23,6 +23,7 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](h
 ## Remarks
 
 排序规则：
+
 1. 按层级深度排序（字段名中 '.' 的数量）
 2. 同一层级按字段名字母顺序排序
 

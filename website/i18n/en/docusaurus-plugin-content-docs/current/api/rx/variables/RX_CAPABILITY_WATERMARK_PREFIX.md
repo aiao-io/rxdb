@@ -1,7 +1,7 @@
 # RX_CAPABILITY_WATERMARK_PREFIX
 
 ```ts
-const RX_CAPABILITY_WATERMARK_PREFIX: "__rxdb_capability__:";
+const RX_CAPABILITY_WATERMARK_PREFIX: '__rxdb_capability__:';
 ```
 
 Defined in: [rx/src/system/capability-watermark.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L28)

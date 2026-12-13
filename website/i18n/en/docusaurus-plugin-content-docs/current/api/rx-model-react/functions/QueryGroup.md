@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:167](h
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`QueryGroupProps`](/api/rx-model-react/interfaces/QueryGroupProps.md) |
 
 ## Returns

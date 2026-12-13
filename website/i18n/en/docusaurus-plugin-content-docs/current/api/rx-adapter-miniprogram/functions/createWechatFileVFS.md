@@ -10,10 +10,10 @@ Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:559](https://github.c
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `module` | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md) |
-| `options` | [`WechatFileVFSOptions`](/api/rx-adapter-miniprogram/interfaces/WechatFileVFSOptions.md) |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `module`  | [`WaSqliteEmscriptenModule`](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md) |
+| `options` | [`WechatFileVFSOptions`](/api/rx-adapter-miniprogram/interfaces/WechatFileVFSOptions.md)         |
 
 ## Returns
 

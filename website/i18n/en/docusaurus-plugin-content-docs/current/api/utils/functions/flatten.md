@@ -11,15 +11,15 @@ Defined in: [utils/src/array/flatten.ts:24](https://github.com/aiao-io/rx/blob/3
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description        |
+| --------------------------------- | ------------------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素的基础类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array` | (`T` \| `T`[])[] | 输入数组，包含基础类型元素和/或嵌套一层的数组 |
+| Parameter | Type             | Description                                   |
+| --------- | ---------------- | --------------------------------------------- |
+| `array`   | (`T` \| `T`[])[] | 输入数组，包含基础类型元素和/或嵌套一层的数组 |
 
 ## Returns
 

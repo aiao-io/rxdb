@@ -20,7 +20,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:36](https://
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:39](https://
 
 实体主键
 
-***
+---
 
 ### namespace \{#namespace\}
 

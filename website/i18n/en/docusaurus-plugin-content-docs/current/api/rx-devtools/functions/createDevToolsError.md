@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/errors.ts:146](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `code` | [`DevToolsErrorCode`](/api/rx-devtools/type-aliases/DevToolsErrorCode.md) | 穷举联合中的错误码。 |
+| Parameter  | Type                                                                          | Description                         |
+| ---------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| `code`     | [`DevToolsErrorCode`](/api/rx-devtools/type-aliases/DevToolsErrorCode.md)     | 穷举联合中的错误码。                |
 | `options?` | [`DevToolsErrorOptions`](/api/rx-devtools/interfaces/DevToolsErrorOptions.md) | 可选的 `retryable` 与脱敏 message。 |
 
 ## Returns

@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/entity-list/entity-list.tsx:199](https://github.
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`EntityListProps`](/api/rx-model-react/interfaces/EntityListProps.md) |
 
 ## Returns

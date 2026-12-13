@@ -12,10 +12,10 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:162](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `candidates` | `object`[] |
-| `unit` | `number` \| `undefined` |
+| Parameter    | Type                    |
+| ------------ | ----------------------- |
+| `candidates` | `object`[]              |
+| `unit`       | `number` \| `undefined` |
 
 ## Returns
 

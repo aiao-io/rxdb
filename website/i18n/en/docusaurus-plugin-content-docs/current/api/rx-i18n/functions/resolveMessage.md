@@ -1,12 +1,7 @@
 # resolveMessage()
 
 ```ts
-function resolveMessage(
-   messages, 
-   locales, 
-   namespace, 
-   key
-): ResolvedMessage;
+function resolveMessage(messages, locales, namespace, key): ResolvedMessage;
 ```
 
 Defined in: [rx-i18n/src/catalog.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L55)
@@ -15,12 +10,12 @@ Defined in: [rx-i18n/src/catalog.ts:55](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `messages` | readonly [`CatalogMessage`](/api/rx-i18n/interfaces/CatalogMessage.md)[] |
-| `locales` | readonly `string`[] |
-| `namespace` | `string` |
-| `key` | `string` |
+| Parameter   | Type                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| `messages`  | readonly [`CatalogMessage`](/api/rx-i18n/interfaces/CatalogMessage.md)[] |
+| `locales`   | readonly `string`[]                                                      |
+| `namespace` | `string`                                                                 |
+| `key`       | `string`                                                                 |
 
 ## Returns
 

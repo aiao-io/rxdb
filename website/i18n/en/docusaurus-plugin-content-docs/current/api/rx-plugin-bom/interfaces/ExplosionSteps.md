@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:95](https://github.com/aiao
 
 第 2 步 P'：装配损耗后。
 
-***
+---
 
 ### componentScrapped \{#componentscrapped\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:99](https://github.com/aiao
 
 第 4 步 G'：组件损耗后（含固定损耗）。
 
-***
+---
 
 ### converted \{#converted\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:103](https://github.com/aia
 
 第 6 步 D：换算到子件库存单位。
 
-***
+---
 
 ### gross \{#gross\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:97](https://github.com/aiao
 
 第 3 步 G：组件毛需求（行 UoM；定量 / 公式 / 阶梯命中行）。
 
-***
+---
 
 ### operationScrapped \{#operationscrapped\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:101](https://github.com/aia
 
 第 5 步 G″：工序损耗（从投料工序含至末工序逐道累乘；无工序行为 null）。
 
-***
+---
 
 ### phantom \{#phantom\}
 
@@ -85,7 +85,7 @@ revisionId: string | null;
 #### source
 
 ```ts
-source: "override" | "revision" | "fallback";
+source: 'override' | 'revision' | 'fallback';
 ```
 
 #### value
@@ -94,7 +94,7 @@ source: "override" | "revision" | "fallback";
 value: boolean;
 ```
 
-***
+---
 
 ### planned \{#planned\}
 

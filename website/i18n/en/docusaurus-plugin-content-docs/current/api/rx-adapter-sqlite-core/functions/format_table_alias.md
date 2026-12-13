@@ -8,9 +8,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:59](https://gi
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `alias` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `alias`   | `string` |
 
 ## Returns
 

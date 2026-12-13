@@ -14,7 +14,7 @@ ecnId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L103)
 
-***
+---
 
 ### ecnNo \{#ecnno\}
 
@@ -24,7 +24,7 @@ ecnNo: string;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L104)
 
-***
+---
 
 ### effectiveDate \{#effectivedate\}
 
@@ -34,7 +34,7 @@ effectiveDate: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/ecn.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L105)
 
-***
+---
 
 ### headers \{#headers\}
 

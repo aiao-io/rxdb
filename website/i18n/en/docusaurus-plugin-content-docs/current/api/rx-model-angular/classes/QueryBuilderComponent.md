@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryBuilderComponent⟨T⟩"
+sidebar_label: 'QueryBuilderComponent⟨T⟩'
 ---
 
 # QueryBuilderComponent`<T>`
@@ -11,6 +11,7 @@ Angular Query Builder 主组件
 ## Description
 
 提供可视化的查询条件构建界面，支持：
+
 - 传入 SchemaInfo 或 FieldMetadata[] 定义可用字段
 - 拖拽重排规则和分组
 - 嵌套分组（最大 5 层）
@@ -19,17 +20,14 @@ Angular Query Builder 主组件
 ## Example
 
 ```html
-<rx-query-builder
-  [schema]="schema"
-  (queryChange)="onQueryChange($event)"
-/>
+<rx-query-builder (queryChange)="onQueryChange($event)" [schema]="schema" />
 ```
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` |
+| Type Parameter                                       |
+| ---------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` |
 
 ## Implements
 
@@ -59,7 +57,7 @@ readonly dragDropHandler: QueryDragDropHandler;
 
 Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.component.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-builder/query-builder.component.ts#L181)
 
-***
+---
 
 ### enableCollapse \{#enablecollapse\}
 
@@ -71,7 +69,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 是否开启分组展开/收起功能（默认开启）
 
-***
+---
 
 ### enableDrag \{#enabledrag\}
 
@@ -83,7 +81,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 是否开启拖拽排序功能（默认开启）
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -95,7 +93,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 字段列表（直接传入，优先于 schema）
 
-***
+---
 
 ### fieldsComputed \{#fieldscomputed\}
 
@@ -107,7 +105,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 计算后的字段列表
 
-***
+---
 
 ### hasRules \{#hasrules\}
 
@@ -119,7 +117,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 是否有规则
 
-***
+---
 
 ### height \{#height\}
 
@@ -131,7 +129,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 内容区域最大高度（超出后滚动），支持任意 CSS 长度值，如 `'400px'`、`'50vh'`
 
-***
+---
 
 ### initialQuery \{#initialquery\}
 
@@ -145,7 +143,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 初始查询条件（可选）
 
-***
+---
 
 ### maxDepth \{#maxdepth\}
 
@@ -157,7 +155,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 最大嵌套层级（默认 5）
 
-***
+---
 
 ### queryChange \{#querychange\}
 
@@ -169,7 +167,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 查询条件变更事件
 
-***
+---
 
 ### rootGroup \{#rootgroup\}
 
@@ -181,7 +179,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 根规则组
 
-***
+---
 
 ### schema \{#schema\}
 
@@ -193,7 +191,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 Schema 信息，包含字段定义
 
-***
+---
 
 ### validationChange \{#validationchange\}
 
@@ -205,7 +203,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 验证状态变更事件
 
-***
+---
 
 ### validationErrors \{#validationerrors\}
 
@@ -233,7 +231,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
-***
+---
 
 ### t \{#t\}
 
@@ -265,7 +263,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 `void`
 
-***
+---
 
 ### clearAll() \{#clearall\}
 
@@ -281,7 +279,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 `void`
 
-***
+---
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -301,7 +299,7 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 `OnDestroy.ngOnDestroy`
 
-***
+---
 
 ### onAddGroup() \{#onaddgroup\}
 
@@ -315,15 +313,15 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `parentId` | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onAddRule() \{#onaddrule\}
 
@@ -337,17 +335,17 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;; \} |
-| `event.parentId` | `string` |
-| `event.rule` | `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt; |
+| Parameter        | Type                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `event`          | \{ `parentId`: `string`; `rule`: `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;; \} |
+| `event.parentId` | `string`                                                                                                          |
+| `event.rule`     | `Omit`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md), `"id"`&gt;                                      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onKeyDown() \{#onkeydown\}
 
@@ -361,15 +359,15 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `KeyboardEvent` |
+| Parameter | Type            |
+| --------- | --------------- |
+| `event`   | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onRemoveItem() \{#onremoveitem\}
 
@@ -383,15 +381,15 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateCombinator() \{#onupdatecombinator\}
 
@@ -405,17 +403,17 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
-| `event.combinator` | `"and"` \| `"or"` |
-| `event.id` | `string` |
+| Parameter          | Type                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `event`            | \{ `combinator`: `"and"` \| `"or"`; `id`: `string`; \} |
+| `event.combinator` | `"and"` \| `"or"`                                      |
+| `event.id`         | `string`                                               |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onUpdateRule() \{#onupdaterule\}
 
@@ -429,11 +427,11 @@ Defined in: [rx-model-angular/src/query-builder/query-builder/query-builder.comp
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;; \} |
-| `event.id` | `string` |
-| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt; |
+| Parameter       | Type                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                  |
+| `event.updates` | `Partial`&lt;[`UIRule`](/api/rx-model-angular/interfaces/UIRule.md)&gt;                                   |
 
 #### Returns
 

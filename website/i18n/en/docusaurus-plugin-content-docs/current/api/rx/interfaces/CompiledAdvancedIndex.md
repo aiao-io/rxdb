@@ -14,7 +14,7 @@ columns: readonly string[];
 
 Defined in: [rx/src/entity/advanced-index.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L14)
 
-***
+---
 
 ### definition \{#definition\}
 
@@ -24,7 +24,7 @@ definition: string;
 
 Defined in: [rx/src/entity/advanced-index.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L20)
 
-***
+---
 
 ### expression? \{#expression\}
 
@@ -34,7 +34,7 @@ expression?: string;
 
 Defined in: [rx/src/entity/advanced-index.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L15)
 
-***
+---
 
 ### method \{#method\}
 
@@ -44,7 +44,7 @@ method: StorageIndexMethod;
 
 Defined in: [rx/src/entity/advanced-index.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L16)
 
-***
+---
 
 ### name \{#name\}
 
@@ -54,7 +54,7 @@ name: string;
 
 Defined in: [rx/src/entity/advanced-index.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L13)
 
-***
+---
 
 ### operatorClass? \{#operatorclass\}
 
@@ -64,7 +64,7 @@ operatorClass?: "jsonb_ops";
 
 Defined in: [rx/src/entity/advanced-index.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L18)
 
-***
+---
 
 ### requiredExtensions \{#requiredextensions\}
 
@@ -74,7 +74,7 @@ requiredExtensions: readonly string[];
 
 Defined in: [rx/src/entity/advanced-index.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L19)
 
-***
+---
 
 ### unique \{#unique\}
 

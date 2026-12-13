@@ -31,16 +31,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:68](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `branchId` | `string`                                                                             |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
-***
+---
 
 ### addState \{#addstate\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:46](https://git
 
 上一次 `add()` 的相位：建好的可写检出位的登记行
 
-***
+---
 
 ### attach \{#attach\}
 
@@ -66,15 +66,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:64](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-***
+---
 
 ### attachState \{#attachstate\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:42](https://git
 
 上一次 `attach()` 的相位；**没有 empty**
 
-***
+---
 
 ### list \{#list\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:60](https://git
 
 `Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
-***
+---
 
 ### listState \{#liststate\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:38](https://git
 
 上一次 `list()` 的相位；没有登记着的检出位是 `empty`
 
-***
+---
 
 ### mount \{#mount\}
 
@@ -128,15 +128,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:70](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### mounted \{#mounted\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:58](https://git
 
 本实例此刻挂的那套表；换挂收尾之后才变，重建之后是同后缀的新实例
 
-***
+---
 
 ### mountMain \{#mountmain\}
 
@@ -164,7 +164,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:72](https://git
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### mountMainState \{#mountmainstate\}
 
@@ -176,7 +176,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:50](https://git
 
 上一次 `mountMain()` 的相位
 
-***
+---
 
 ### mountState \{#mountstate\}
 
@@ -188,7 +188,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:48](https://git
 
 上一次 `mount()` 的相位
 
-***
+---
 
 ### open \{#open\}
 
@@ -202,16 +202,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:62](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) |
+| Parameter  | Type                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
-***
+---
 
 ### openState \{#openstate\}
 
@@ -223,7 +223,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:40](https://git
 
 上一次 `open()` 的相位；**没有 empty**
 
-***
+---
 
 ### prune \{#prune\}
 
@@ -239,7 +239,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:66](https://git
 
 `Promise`&lt;readonly `string`[]&gt;
 
-***
+---
 
 ### pruneState \{#prunestate\}
 
@@ -251,7 +251,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:44](https://git
 
 上一次 `prune()` 的相位；回收零个也是结果
 
-***
+---
 
 ### release \{#release\}
 
@@ -265,15 +265,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:74](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### releaseState \{#releasestate\}
 
@@ -285,7 +285,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:52](https://git
 
 上一次 `release()` 的相位
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -299,15 +299,15 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:76](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### removeState \{#removestate\}
 
@@ -319,7 +319,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:54](https://git
 
 上一次 `remove()` 的相位
 
-***
+---
 
 ### rename \{#rename\}
 
@@ -333,16 +333,16 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:78](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
+| `name`    | `string` |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
-***
+---
 
 ### renameState \{#renamestate\}
 

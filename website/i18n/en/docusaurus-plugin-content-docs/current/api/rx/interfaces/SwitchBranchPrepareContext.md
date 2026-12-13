@@ -23,7 +23,7 @@ Defined in: [rx/src/rx-adapter.ts:176](https://github.com/aiao-io/rx/blob/3fcb13
 
 切换事务的执行器；回调在这里做的读写与本次切换在同一个事务内
 
-***
+---
 
 ### targetBranchId \{#targetbranchid\}
 

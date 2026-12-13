@@ -11,9 +11,9 @@ Defined in: [rx/src/entity/entity.utils.ts:30](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 要检查的字段名 |
+| Parameter | Type     | Description    |
+| --------- | -------- | -------------- |
+| `key`     | `string` | 要检查的字段名 |
 
 ## Returns
 

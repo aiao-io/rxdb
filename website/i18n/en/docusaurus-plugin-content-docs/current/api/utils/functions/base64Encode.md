@@ -10,9 +10,9 @@ Defined in: [utils/src/crypto/base64Encode.ts:36](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` \| `number`[] \| `ArrayBuffer` \| `Uint8Array`&lt;`ArrayBufferLike`&gt; | UTF-8 字符串或字节数据 |
+| Parameter | Type                                                                             | Description            |
+| --------- | -------------------------------------------------------------------------------- | ---------------------- |
+| `value`   | `string` \| `number`[] \| `ArrayBuffer` \| `Uint8Array`&lt;`ArrayBufferLike`&gt; | UTF-8 字符串或字节数据 |
 
 ## Returns
 

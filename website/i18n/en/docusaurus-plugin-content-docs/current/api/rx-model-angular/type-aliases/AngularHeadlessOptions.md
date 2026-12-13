@@ -1,5 +1,5 @@
 ---
-sidebar_label: "AngularHeadlessOptions⟨T⟩"
+sidebar_label: 'AngularHeadlessOptions⟨T⟩'
 ---
 
 # AngularHeadlessOptions`<T>`
@@ -14,6 +14,6 @@ Angular 输入可以是普通快照、signal 或返回快照的 getter。
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |

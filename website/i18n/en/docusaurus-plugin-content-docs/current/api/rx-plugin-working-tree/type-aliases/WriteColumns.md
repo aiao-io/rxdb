@@ -1,17 +1,17 @@
 # WriteColumns
 
 ```ts
-type WriteColumns = 
+type WriteColumns =
   | {
-  kind: "whole_row";
-}
+      kind: 'whole_row';
+    }
   | {
-  kind: "unknown";
-}
+      kind: 'unknown';
+    }
   | {
-  kind: "columns";
-  names: readonly string[];
-};
+      kind: 'columns';
+      names: readonly string[];
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L50)
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:50](h
 
 ```ts
 {
-  kind: "whole_row";
+  kind: 'whole_row';
 }
 ```
 
@@ -38,13 +38,13 @@ readonly kind: "whole_row";
 
 判别位：整行替换
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
-  kind: "unknown";
+  kind: 'unknown';
 }
 ```
 
@@ -58,7 +58,7 @@ readonly kind: "unknown";
 
 判别位：被写列解析不出
 
-***
+---
 
 ### Type Literal
 

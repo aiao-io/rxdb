@@ -21,7 +21,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:170](https://github.com/ai
 
 宿主 `div` 元素（CodeMirror 挂载所在的容器），未挂载或已卸载时为 null。
 
-***
+---
 
 ### view \{#view\}
 
@@ -49,7 +49,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:172](https://github.com/ai
 
 `void`
 
-***
+---
 
 ### focus() \{#focus\}
 

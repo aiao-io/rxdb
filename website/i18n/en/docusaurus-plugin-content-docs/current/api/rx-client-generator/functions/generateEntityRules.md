@@ -1,14 +1,7 @@
 # generateEntityRules()
 
 ```ts
-function generateEntityRules(
-   generator, 
-   metadata, 
-   firstMetadata?, 
-   ignoreKeys?, 
-   result?, 
-   patch?
-): RuleTypeData[];
+function generateEntityRules(generator, metadata, firstMetadata?, ignoreKeys?, result?, patch?): RuleTypeData[];
 ```
 
 Defined in: [rx-client-generator/src/generators/entity-rules.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L289)
@@ -17,14 +10,14 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:289](https://git
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `generator` | [`RxDBClientGenerator`](/api/rx-client-generator/classes/RxDBClientGenerator.md) | `undefined` | 持有全部实体元数据的生成器实例，用于解析关系对端 |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `undefined` | 当前递归层级的实体元数据 |
-| `firstMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | `undefined` | 递归起点的实体元数据，缺省时取 `metadata` |
-| `ignoreKeys?` | `string`[] | `[]` | 本层需要跳过的属性名，避免关系回环重复展开 |
-| `result?` | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[] | `[]` | 累积结果数组，递归时透传 |
-| `patch?` | `PatchData`[] | `[]` | 从递归起点到当前层的路径片段，用于拼出 `a.b.c` 形式的规则键 |
+| Parameter        | Type                                                                               | Default value | Description                                                 |
+| ---------------- | ---------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------- |
+| `generator`      | [`RxDBClientGenerator`](/api/rx-client-generator/classes/RxDBClientGenerator.md)   | `undefined`   | 持有全部实体元数据的生成器实例，用于解析关系对端            |
+| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         | `undefined`   | 当前递归层级的实体元数据                                    |
+| `firstMetadata?` | `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | `undefined`   | 递归起点的实体元数据，缺省时取 `metadata`                   |
+| `ignoreKeys?`    | `string`[]                                                                         | `[]`          | 本层需要跳过的属性名，避免关系回环重复展开                  |
+| `result?`        | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[]            | `[]`          | 累积结果数组，递归时透传                                    |
+| `patch?`         | `PatchData`[]                                                                      | `[]`          | 从递归起点到当前层的路径片段，用于拼出 `a.b.c` 形式的规则键 |
 
 ## Returns
 

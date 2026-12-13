@@ -16,7 +16,7 @@ Defined in: [rx/src/entity/many-to-many-entity.ts:47](https://github.com/aiao-io
 
 中间表上指向这一端的外键属性名，如 `categoriesId`
 
-***
+---
 
 ### id \{#id\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/many-to-many-entity.ts:49](https://github.com/aiao-io
 
 这一端实体的主键
 
-***
+---
 
 ### uuid \{#uuid\}
 

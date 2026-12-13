@@ -10,9 +10,9 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:114](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`SearchBackendId`](/api/rx-plugin-search/type-aliases/SearchBackendId.md) | 后端标识 |
+| Parameter | Type                                                                       | Description |
+| --------- | -------------------------------------------------------------------------- | ----------- |
+| `id`      | [`SearchBackendId`](/api/rx-plugin-search/type-aliases/SearchBackendId.md) | 后端标识    |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/board-read.ts:113](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接的看板实例 |
+| Parameter | Type                                                                | Description             |
+| --------- | ------------------------------------------------------------------- | ----------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                   | 已连接的看板实例        |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` | 当前板，未选板时为 null |
 
 ## Returns

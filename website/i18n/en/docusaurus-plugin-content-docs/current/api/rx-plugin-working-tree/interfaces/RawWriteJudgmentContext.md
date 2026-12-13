@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](h
 
 这个数据库启用提交能力了吗；未启用即第 1 步放行
 
-***
+---
 
 ### domain \{#domain\}
 

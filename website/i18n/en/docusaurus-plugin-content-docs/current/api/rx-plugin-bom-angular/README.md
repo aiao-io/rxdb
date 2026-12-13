@@ -43,22 +43,22 @@ rx-plugin-bom-angular - Angular 集成层
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
+| Class                                                                | Description                                                                                 |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [BomLineEditor](/api/rx-plugin-bom-angular/classes/BomLineEditor.md) | 经共享领域命令保存合法发生项的原生表单（对齐 React `BomLineEditor`、Vue `BomLineEditor`）。 |
-| [BomTree](/api/rx-plugin-bom-angular/classes/BomTree.md) | 展示共享可见路径与查询状态的 BOM 树（对齐 React `BomTree`、Vue `BomTree`）。 |
+| [BomTree](/api/rx-plugin-bom-angular/classes/BomTree.md)             | 展示共享可见路径与查询状态的 BOM 树（对齐 React `BomTree`、Vue `BomTree`）。                |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [BomViewBinding](/api/rx-plugin-bom-angular/interfaces/BomViewBinding.md) | Angular signal 与共享 BOM 命令。 |
-| [BomViewCommands](/api/rx-plugin-bom-angular/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。 |
-| [BomViewInput](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) | 三框架共用的显式查询输入，不读取系统日期或全局数据库。 |
-| [BomViewState](/api/rx-plugin-bom-angular/interfaces/BomViewState.md) | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
+| Interface                                                                   | Description                                                    |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [BomViewBinding](/api/rx-plugin-bom-angular/interfaces/BomViewBinding.md)   | Angular signal 与共享 BOM 命令。                               |
+| [BomViewCommands](/api/rx-plugin-bom-angular/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。                                 |
+| [BomViewInput](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md)       | 三框架共用的显式查询输入，不读取系统日期或全局数据库。         |
+| [BomViewState](/api/rx-plugin-bom-angular/interfaces/BomViewState.md)       | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
+| Function                                                         | Description                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | [useBomView](/api/rx-plugin-bom-angular/functions/useBomView.md) | 在 Angular 注入上下文绑定显式数据库上的共享 BOM 控制器，随宿主销毁释放。 |

@@ -22,7 +22,7 @@ Defined in: [rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`branchId`](/api/rx/interfaces/IRxDBChange.md#branchid)
 
-***
+---
 
 ### clientId? \{#clientid\}
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`clientId`](/api/rx/interfaces/IRxDBChange.md#clientid)
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`createdAt`](/api/rx/interfaces/IRxDBChange.md#createdat)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -66,7 +66,7 @@ Defined in: [rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rx/
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entity`](/api/rx/interfaces/IRxDBChange.md#entity)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entityId`](/api/rx/interfaces/IRxDBChange.md#entityid)
 
-***
+---
 
 ### id \{#id\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/system/system.interface.ts:28](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`id`](/api/rx/interfaces/IRxDBChange.md#id)
 
-***
+---
 
 ### inversePatch? \{#inversepatch\}
 
@@ -108,7 +108,7 @@ Defined in: [rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`inversePatch`](/api/rx/interfaces/IRxDBChange.md#inversepatch)
 
-***
+---
 
 ### localId? \{#localid\}
 
@@ -122,7 +122,7 @@ Defined in: [rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`localId`](/api/rx/interfaces/IRxDBChange.md#localid)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -136,7 +136,7 @@ Defined in: [rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rx/
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`namespace`](/api/rx/interfaces/IRxDBChange.md#namespace)
 
-***
+---
 
 ### patch? \{#patch\}
 
@@ -150,7 +150,7 @@ Defined in: [rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`patch`](/api/rx/interfaces/IRxDBChange.md#patch)
 
-***
+---
 
 ### transactionId? \{#transactionid\}
 
@@ -164,12 +164,12 @@ Defined in: [rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`transactionId`](/api/rx/interfaces/IRxDBChange.md#transactionid)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "INSERT" | "UPDATE" | "DELETE";
+type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
 Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L12)
@@ -178,7 +178,7 @@ Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rx
 
 [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`type`](/api/rx/interfaces/IRxDBChange.md#type)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

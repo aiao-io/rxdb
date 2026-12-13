@@ -5,6 +5,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:153](https://github.c
 Supabase Adapter 配置选项
 
 支持两种初始化方式：
+
 1. 传入 URL + Key，适配器内部创建客户端
 2. 传入已有的 SupabaseClient 实例，复用现有客户端
 
@@ -24,7 +25,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:161](https://github.c
 
 自定义 Supabase 客户端（优先级高于 URL + Key）
 
-***
+---
 
 ### rlsCheck? \{#rlscheck\}
 
@@ -46,7 +47,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:175](https://github.c
 因而目标表权限和 RLS policy 都按调用者身份判定，不要求 `FORCE ROW LEVEL SECURITY`。
 自检不验证 policy 内容、认证 claims、tenant ownership 或表级 grants。
 
-***
+---
 
 ### supabaseKey? \{#supabasekey\}
 
@@ -58,7 +59,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:158](https://github.c
 
 Supabase API Key（与 supabaseUrl 配合使用）
 
-***
+---
 
 ### supabaseUrl? \{#supabaseurl\}
 

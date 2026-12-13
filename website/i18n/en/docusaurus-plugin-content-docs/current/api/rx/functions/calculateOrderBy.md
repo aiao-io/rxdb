@@ -10,16 +10,16 @@ Defined in: [rx/src/query/query-matching.utils.ts:504](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `result` | `T`[] | 待排序的结果，**不就地修改**，返回新数组 |
-| `orderBy` | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] | 排序字段与方向，按数组顺序逐级比较 |
+| Parameter | Type                                                         | Description                              |
+| --------- | ------------------------------------------------------------ | ---------------------------------------- |
+| `result`  | `T`[]                                                        | 待排序的结果，**不就地修改**，返回新数组 |
+| `orderBy` | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] | 排序字段与方向，按数组顺序逐级比较       |
 
 ## Returns
 

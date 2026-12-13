@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:283](https:/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `diff` | [`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
+| Parameter | Type                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
+| `diff`    | [`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
 
 ## Returns
 

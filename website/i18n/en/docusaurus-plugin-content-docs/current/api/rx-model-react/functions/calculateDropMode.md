@@ -1,11 +1,7 @@
 # calculateDropMode()
 
 ```ts
-function calculateDropMode(
-   clientY, 
-   rect, 
-   isGroup
-): QueryDropMode;
+function calculateDropMode(clientY, rect, isGroup): QueryDropMode;
 ```
 
 Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L121)
@@ -14,10 +10,10 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:121](h
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `clientY` | `number` |
-| `rect` | `DOMRect` |
+| Parameter | Type      |
+| --------- | --------- |
+| `clientY` | `number`  |
+| `rect`    | `DOMRect` |
 | `isGroup` | `boolean` |
 
 ## Returns

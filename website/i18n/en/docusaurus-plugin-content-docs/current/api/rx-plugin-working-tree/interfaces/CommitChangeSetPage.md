@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:20](https://git
 
 读的是哪个 commit；与入参逐字相同
 
-***
+---
 
 ### entries \{#entries\}
 

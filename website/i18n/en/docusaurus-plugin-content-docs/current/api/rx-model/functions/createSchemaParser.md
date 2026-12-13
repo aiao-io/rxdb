@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:312](h
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                     | Description    |
+| ---------- | ------------------------------------------------------------------------ | -------------- |
 | `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器配置选项 |
 
 ## Returns

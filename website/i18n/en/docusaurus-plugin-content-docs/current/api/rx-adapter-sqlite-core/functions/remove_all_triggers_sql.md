@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/table/remove\_trigger\_sql.ts:24](https:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 删哪一套表的触发器 |
+| Parameter  | Type                                                                                    | Description        |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------ |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器      |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | 删哪一套表的触发器 |
 
 ## Returns
 

@@ -12,10 +12,10 @@ Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://git
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | - |
+| Parameter  | Type                                                                       | Description       |
+| ---------- | -------------------------------------------------------------------------- | ----------------- |
+| `adapter`  | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                 |
 
 ## Returns
 

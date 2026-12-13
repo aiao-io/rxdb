@@ -10,9 +10,9 @@ Defined in: [utils/src/string/kebabCase.ts:11](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `str` | `string` | 输入字符串 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `str`     | `string` | 输入字符串  |
 
 ## Returns
 

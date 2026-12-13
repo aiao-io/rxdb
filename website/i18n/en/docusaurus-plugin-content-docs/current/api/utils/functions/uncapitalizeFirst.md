@@ -8,9 +8,9 @@ Defined in: [utils/src/string/uncapitalize.ts:1](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `lower` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `lower`   | `string` |
 
 ## Returns
 

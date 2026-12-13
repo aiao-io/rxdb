@@ -30,16 +30,16 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:84
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `ListTableAll` |
+| Parameter  | Type                                           |
+| ---------- | ---------------------------------------------- |
+| `table`    | `ListTableAll`                                 |
 | `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### paste() \{#paste\}
 
@@ -53,9 +53,9 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:86
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `ListTableAll` |
+| Parameter  | Type                                           |
+| ---------- | ---------------------------------------------- |
+| `table`    | `ListTableAll`                                 |
 | `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] |
 
 #### Returns

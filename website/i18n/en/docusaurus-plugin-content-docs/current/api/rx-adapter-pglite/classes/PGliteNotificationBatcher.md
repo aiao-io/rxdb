@@ -20,8 +20,8 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:87](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
 | `options` | [`PGliteNotificationBatcherOptions`](/api/rx-adapter-pglite/interfaces/PGliteNotificationBatcherOptions.md) |
 
 #### Returns
@@ -46,7 +46,7 @@ trailing 防抖间隔（毫秒）。
 
 `number`
 
-***
+---
 
 ### hasScheduledFlush \{#hasscheduledflush\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:83](https://gi
 
 `boolean`
 
-***
+---
 
 ### pendingCount \{#pendingcount\}
 
@@ -96,16 +96,16 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:100](https://g
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type     | Description                   |
+| --------- | -------- | ----------------------------- |
 | `channel` | `string` | 频道名，形如 `<table>_notify` |
-| `payload` | `string` | 触发器写入的 JSON 文本 |
+| `payload` | `string` | 触发器写入的 JSON 文本        |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### clear() \{#clear\}
 
@@ -121,7 +121,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:166](https://g
 
 `void`
 
-***
+---
 
 ### flush() \{#flush\}
 

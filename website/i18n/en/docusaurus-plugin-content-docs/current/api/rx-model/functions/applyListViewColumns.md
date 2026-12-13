@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-list/list-view.ts:65](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columns` | readonly `ColumnDefine`[] |
-| `state` | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md) |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `columns` | readonly `ColumnDefine`[]                                    |
+| `state`   | [`ListViewState`](/api/rx-model/interfaces/ListViewState.md) |
 
 ## Returns
 

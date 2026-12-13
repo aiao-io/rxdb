@@ -16,7 +16,7 @@ Defined in: [rx-plugin-sync/src/cleanup-expired.ts:59](https://github.com/aiao-i
 
 被清理的记录数量
 
-***
+---
 
 ### removedIds? \{#removedids\}
 

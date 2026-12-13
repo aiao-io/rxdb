@@ -24,8 +24,8 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:66](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                  | Description                                            |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `document` | [`FullscreenDocument`](/api/rx-admin/interfaces/FullscreenDocument.md) \| `undefined` | 文档；缺省（SSR / 测试）时切换为空操作并标记为不支持。 |
 
 #### Returns
@@ -50,7 +50,7 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:53](https://github.com/aiao-io/r
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`boolean`&gt;
 
-***
+---
 
 ### unsupported \{#unsupported\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin/src/widgets/fullscreen.ts:90](https://github.com/aiao-io/r
 
 `void`
 
-***
+---
 
 ### toggle() \{#toggle\}
 

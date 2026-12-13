@@ -18,15 +18,15 @@ Defined in: [rx-plugin-board/src/board-shell.ts:65](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sink` | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| Parameter | Type                                                          |
+| --------- | ------------------------------------------------------------- |
+| `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
-***
+---
 
 ### cleanupIncompleteRestore() \{#cleanupincompleterestore\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:69](https://github.com/aiao-io/r
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### dropStorage() \{#dropstorage\}
 
@@ -58,7 +58,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:71](https://github.com/aiao-io/r
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### restore() \{#restore\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-plugin-board/src/board-shell.ts:67](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `source` | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| Parameter | Type                                                          |
+| --------- | ------------------------------------------------------------- |
+| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
 
 #### Returns
 

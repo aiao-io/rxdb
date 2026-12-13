@@ -35,8 +35,8 @@ Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `sessionId` | `string` |
 
 #### Returns
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError`：`session_recording`（正在录制）、`session_not_found`
 
-***
+---
 
 ### exportSession() \{#exportsession\}
 
@@ -61,8 +61,8 @@ Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `sessionId` | `string` |
 
 #### Returns
@@ -73,7 +73,7 @@ Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError('session_not_found')`
 
-***
+---
 
 ### listCommitMarkers() \{#listcommitmarkers\}
 
@@ -87,8 +87,8 @@ Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type     |
+| ----------- | -------- |
 | `sessionId` | `string` |
 
 #### Returns
@@ -99,7 +99,7 @@ Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError('session_not_found')`
 
-***
+---
 
 ### listSessions() \{#listsessions\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rx/bl
 
 `Promise`&lt;[`ReplaySessionInfo`](/api/rx-plugin-replay/interfaces/ReplaySessionInfo.md)[]&gt;
 
-***
+---
 
 ### readEvents() \{#readevents\}
 
@@ -129,10 +129,10 @@ Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sessionId` | `string` |
-| `range?` | [`ReplayEventRange`](/api/rx-plugin-replay/interfaces/ReplayEventRange.md) |
+| Parameter   | Type                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| `sessionId` | `string`                                                                   |
+| `range?`    | [`ReplayEventRange`](/api/rx-plugin-replay/interfaces/ReplayEventRange.md) |
 
 #### Returns
 
@@ -142,7 +142,7 @@ Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError('session_not_found')`
 
-***
+---
 
 ### restoreToCommit() \{#restoretocommit\}
 
@@ -156,8 +156,8 @@ Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
@@ -168,7 +168,7 @@ Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
 
-***
+---
 
 ### start() \{#start\}
 
@@ -190,7 +190,7 @@ Defined in: [rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rx/bl
 
 `RxDBReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
 
-***
+---
 
 ### stop() \{#stop\}
 
@@ -206,7 +206,7 @@ Defined in: [rx-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rx/bl
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### usage() \{#usage\}
 

@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:233](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | SQLite 类型的值 |
-| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md) | 实体属性元数据 |
+| Parameter  | Type                                                                                                                                                            | Description     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `value`    | `unknown`                                                                                                                                                       | SQLite 类型的值 |
+| `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`KeyValuePropertyMetadata`](/api/rx/type-aliases/KeyValuePropertyMetadata.md) | 实体属性元数据  |
 
 ## Returns
 

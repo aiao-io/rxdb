@@ -21,7 +21,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.co
 主查询是主表别名 `_`，EXISTS 子查询是 `child`，递归 CTE 的递归成员是 `children`。
 关系路径的第一跳挂到这个别名上，否则子查询里的 JOIN 会引用外层的表（SQLC-010）。
 
-***
+---
 
 ### fieldAliasMap \{#fieldaliasmap\}
 
@@ -31,7 +31,7 @@ fieldAliasMap: Map<string, string>;
 
 Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L43)
 
-***
+---
 
 ### joinMap \{#joinmap\}
 
@@ -41,7 +41,7 @@ joinMap: Map<Readonly<EntityMetadataType>, JoinOptions[]>;
 
 Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L41)
 
-***
+---
 
 ### relationAliasMap \{#relationaliasmap\}
 
@@ -51,7 +51,7 @@ relationAliasMap: Map<string, string>;
 
 Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L44)
 
-***
+---
 
 ### usedAliases \{#usedaliases\}
 

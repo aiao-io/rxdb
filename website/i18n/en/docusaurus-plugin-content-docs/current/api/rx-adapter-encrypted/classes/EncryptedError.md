@@ -31,10 +31,10 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:74](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 该错误类的稳定公开标识，**必须**是字面量。 这里不能写 `new.target.name`：那读的是构造函数身份，minify 一过就退化成 `"n"` / `"r"` 这种单字母。源码单测对此免疫（源码不会被 mangle）， 退化只在装进用户项目的产物里才现形——所以字面量是唯一的防线，改这里务必手工 在打包产物上复核一次。 |
-| `init?` | [`EncryptedErrorInit`](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md) | 结构化上下文 |
+| Parameter | Type                                                                               | Description                                                                                                                                                                                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`    | `string`                                                                           | 该错误类的稳定公开标识，**必须**是字面量。 这里不能写 `new.target.name`：那读的是构造函数身份，minify 一过就退化成 `"n"` / `"r"` 这种单字母。源码单测对此免疫（源码不会被 mangle）， 退化只在装进用户项目的产物里才现形——所以字面量是唯一的防线，改这里务必手工 在打包产物上复核一次。 |
+| `init?`   | [`EncryptedErrorInit`](/api/rx-adapter-encrypted/interfaces/EncryptedErrorInit.md) | 结构化上下文                                                                                                                                                                                                                                                                           |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/r
 
 `Error.cause`
 
-***
+---
 
 ### code \{#code\}
 
@@ -68,7 +68,7 @@ abstract readonly code: EncryptedErrorCode;
 
 Defined in: [rx-adapter-encrypted/src/errors.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L59)
 
-***
+---
 
 ### entity? \{#entity\}
 
@@ -78,7 +78,7 @@ readonly entity?: string;
 
 Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L60)
 
-***
+---
 
 ### hint? \{#hint\}
 
@@ -88,7 +88,7 @@ readonly hint?: string;
 
 Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L62)
 
-***
+---
 
 ### message \{#message\}
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
-***
+---
 
 ### name \{#name\}
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
-***
+---
 
 ### property? \{#property\}
 
@@ -126,7 +126,7 @@ readonly property?: string;
 
 Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L61)
 
-***
+---
 
 ### stack? \{#stack\}
 

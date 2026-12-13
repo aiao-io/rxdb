@@ -13,7 +13,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:57](https://github.com/
 ### entrance \{#entrance\}
 
 ```ts
-readonly entrance: 
+readonly entrance:
   | "unknown"
   | "crud"
   | "domain_recompute"
@@ -31,7 +31,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:59](https://github.com/
 
 该登记行在写入口语义矩阵里的行
 
-***
+---
 
 ### file \{#file\}
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:47](https://github.com/
 
 [`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md).[`file`](/api/rx/interfaces/TrustedWriteDeclaration.md#file)
 
-***
+---
 
 ### intent \{#intent\}
 
@@ -69,7 +69,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:53](https://github.com/
 
 [`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md).[`intent`](/api/rx/interfaces/TrustedWriteDeclaration.md#intent)
 
-***
+---
 
 ### symbol \{#symbol\}
 

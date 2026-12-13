@@ -1,12 +1,7 @@
 # flushQueryCacheOutbox()
 
 ```ts
-function flushQueryCacheOutbox(
-   rxdb, 
-   namespace, 
-   entity, 
-   options?
-): Promise<QueryCacheOutboxResult>;
+function flushQueryCacheOutbox(rxdb, namespace, entity, options?): Promise<QueryCacheOutboxResult>;
 ```
 
 Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L239)
@@ -15,13 +10,13 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:239](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例，用来取分支、本地/远端适配器与实体配置 |
-| `namespace` | `string` | 实体命名空间 |
-| `entity` | `string` | 实体名 |
-| `options?` | \{ `conflictResolver?`: [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md); \} | 可选的冲突解决器；默认 [LWWConflictResolver](/api/rx/classes/LWWConflictResolver.md) |
-| `options.conflictResolver?` | [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md) | - |
+| Parameter                   | Type                                                                                     | Description                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `rxdb`                      | [`RxDB`](/api/rx/classes/RxDB.md)                                                        | RxDB 实例，用来取分支、本地/远端适配器与实体配置                                     |
+| `namespace`                 | `string`                                                                                 | 实体命名空间                                                                         |
+| `entity`                    | `string`                                                                                 | 实体名                                                                               |
+| `options?`                  | \{ `conflictResolver?`: [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md); \} | 可选的冲突解决器；默认 [LWWConflictResolver](/api/rx/classes/LWWConflictResolver.md) |
+| `options.conflictResolver?` | [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md)                             | -                                                                                    |
 
 ## Returns
 

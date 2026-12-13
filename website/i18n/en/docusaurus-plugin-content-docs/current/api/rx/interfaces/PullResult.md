@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:68](https://github
 
 成功应用到本地的变更数量（压缩后）
 
-***
+---
 
 ### compacted \{#compacted\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:63](https://github
 被压缩/丢弃的变更数量
 例如：INSERT → DELETE 的变更会被丢弃
 
-***
+---
 
 ### conflictsDeferred \{#conflictsdeferred\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:83](https://github
 
 延后处理的冲突数量
 
-***
+---
 
 ### conflictsResolved \{#conflictsresolved\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:78](https://github
 
 自动解决的冲突数量
 
-***
+---
 
 ### failures \{#failures\}
 
@@ -71,7 +71,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:90](https://github
 
 多仓库聚合时不能只留第一个错误，否则后面几个仓库的失败无处可查。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -83,7 +83,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:73](https://github
 
 是否还有更多数据需要拉取
 
-***
+---
 
 ### historyInvalidated \{#historyinvalidated\}
 
@@ -101,7 +101,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`historyInvalidated`](/api/rx/interfaces/SyncProgress.md#historyinvalidated)
 
-***
+---
 
 ### persistedProgress \{#persistedprogress\}
 
@@ -119,7 +119,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github
 
 [`SyncProgress`](/api/rx/interfaces/SyncProgress.md).[`persistedProgress`](/api/rx/interfaces/SyncProgress.md#persistedprogress)
 
-***
+---
 
 ### pulled \{#pulled\}
 

@@ -38,8 +38,8 @@ Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:84](https://github.c
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                    |
+| ------------ | -------- | ------------------------------ |
 | `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:84](https://github.c
 
 该 ID 没有登记过的上传时抛出——无主 sink 会把一处接线错误写成一个真实文件。
 
-***
+---
 
 ### invoke() \{#invoke\}
 
@@ -66,10 +66,10 @@ Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operation` | `string` | 已授权的操作名。 |
-| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

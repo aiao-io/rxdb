@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/logical-path.ts:46](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `path` | `unknown` | wire 上的路径值；非字符串一律判非法。 |
+| Parameter | Type      | Description                           |
+| --------- | --------- | ------------------------------------- |
+| `path`    | `unknown` | wire 上的路径值；非字符串一律判非法。 |
 
 ## Returns
 

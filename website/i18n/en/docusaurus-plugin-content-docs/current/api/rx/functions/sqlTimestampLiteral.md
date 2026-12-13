@@ -10,9 +10,9 @@ Defined in: [rx/src/system/sql-literal.ts:116](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `Date` | 时刻 |
+| Parameter | Type   | Description |
+| --------- | ------ | ----------- |
+| `value`   | `Date` | 时刻        |
 
 ## Returns
 
@@ -28,4 +28,4 @@ SQLite 家族本就把 `PropertyType.date` 存成 ISO TEXT。
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
-  在 SQLite 上安静落库，在 PGlite 上要到执行时才炸
+在 SQLite 上安静落库，在 PGlite 上要到执行时才炸

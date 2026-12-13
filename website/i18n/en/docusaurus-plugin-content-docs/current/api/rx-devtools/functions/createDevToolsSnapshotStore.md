@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:360](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsSnapshotPorts.md) | 时钟与物化来源。 |
+| Parameter | Type                                                                            | Description      |
+| --------- | ------------------------------------------------------------------------------- | ---------------- |
+| `ports`   | [`DevToolsSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsSnapshotPorts.md) | 时钟与物化来源。 |
 
 ## Returns
 

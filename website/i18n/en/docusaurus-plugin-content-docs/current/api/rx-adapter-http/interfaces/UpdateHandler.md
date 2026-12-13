@@ -18,16 +18,16 @@ Defined in: [rx-adapter-http/src/http.interface.ts:195](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `body` | `unknown` |
-| `ctx` | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `body`    | `unknown`                                                           |
+| `ctx`     | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### request() \{#request\}
 
@@ -39,9 +39,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:193](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`UpdateContext`](/api/rx-adapter-http/interfaces/UpdateContext.md) |
 
 #### Returns
 

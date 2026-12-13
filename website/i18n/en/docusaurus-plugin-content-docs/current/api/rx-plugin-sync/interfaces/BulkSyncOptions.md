@@ -19,10 +19,10 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:76](https://github.com/aiao-io/rx/b
 #### Default
 
 ```ts
-3
+3;
 ```
 
-***
+---
 
 ### concurrent? \{#concurrent\}
 
@@ -41,10 +41,10 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:70](https://github.com/aiao-io/rx/b
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### operation? \{#operation\}
 
@@ -59,10 +59,10 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:44](https://github.com/aiao-io/rx/b
 #### Default
 
 ```ts
-'sync'
+'sync';
 ```
 
-***
+---
 
 ### pull? \{#pull\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:55](https://github.com/aiao-io/rx/b
 
 拉取选项（应用于所有仓库）
 
-***
+---
 
 ### push? \{#push\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:60](https://github.com/aiao-io/rx/b
 
 推送选项（应用于所有仓库）
 
-***
+---
 
 ### repositories? \{#repositories\}
 

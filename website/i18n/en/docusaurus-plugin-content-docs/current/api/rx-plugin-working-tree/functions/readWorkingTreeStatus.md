@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:183](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description                                |
+| ---------- | ------------------------------------------------------------------ | ------------------------------------------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器；本函数不自己开事务 |
 
 ## Returns

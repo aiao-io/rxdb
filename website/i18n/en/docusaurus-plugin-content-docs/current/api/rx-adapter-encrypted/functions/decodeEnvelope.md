@@ -10,9 +10,9 @@ Defined in: [rx-adapter-encrypted/src/envelope.ts:126](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `text` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `text`    | `string` |
 
 ## Returns
 

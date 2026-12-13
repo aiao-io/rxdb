@@ -10,9 +10,9 @@ FTS5 列过滤表达式：`<field> : (<compiled.match>)`
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | `string` |
+| Parameter  | Type            |
+| ---------- | --------------- |
+| `field`    | `string`        |
 | `compiled` | `CompiledQuery` |
 
 ## Returns

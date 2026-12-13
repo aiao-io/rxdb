@@ -14,7 +14,7 @@ Defined in: [rx-model/src/entity-form/headless.ts:74](https://github.com/aiao-io
 
 ## Properties
 
-| Property | Modifier | Type | Defined in |
-| ------ | ------ | ------ | ------ |
+| Property                              | Modifier   | Type                                                                       | Defined in                                       |
+| ------------------------------------- | ---------- | -------------------------------------------------------------------------- | ------------------------------------------------ |
 | <a id="property-result"></a> `result` | `readonly` | [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md) | packages/rx-model/src/entity-form/headless.ts:74 |
-| <a id="property-type"></a> `type` | `readonly` | `"validationChanged"` | packages/rx-model/src/entity-form/headless.ts:74 |
+| <a id="property-type"></a> `type`     | `readonly` | `"validationChanged"`                                                      | packages/rx-model/src/entity-form/headless.ts:74 |

@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `client` | `unknown` | [wrapWithComlink](/api/rx-adapter-sqlite-core/functions/wrapWithComlink.md) / [wrapWithComlinkEndpoint](/api/rx-adapter-sqlite-core/functions/wrapWithComlinkEndpoint.md) 的返回值，或 `undefined` |
+| Parameter | Type      | Description                                                                                                                                                                                        |
+| --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client`  | `unknown` | [wrapWithComlink](/api/rx-adapter-sqlite-core/functions/wrapWithComlink.md) / [wrapWithComlinkEndpoint](/api/rx-adapter-sqlite-core/functions/wrapWithComlinkEndpoint.md) 的返回值，或 `undefined` |
 
 ## Returns
 

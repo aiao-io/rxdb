@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/quantity/formula.ts:237](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `formula` | `string` | 公式文本（持久化时连同 [FORMULA\_GRAMMAR\_VERSION](/api/rx-plugin-bom/variables/FORMULA_GRAMMAR_VERSION.md) 一起记） |
-| `params` | `Record`&lt;`string`, `string`&gt; | 命名参数（值走入口规范化，接受指数写法） |
+| Parameter | Type                               | Description                                                                                                          |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `formula` | `string`                           | 公式文本（持久化时连同 [FORMULA\_GRAMMAR\_VERSION](/api/rx-plugin-bom/variables/FORMULA_GRAMMAR_VERSION.md) 一起记） |
+| `params`  | `Record`&lt;`string`, `string`&gt; | 命名参数（值走入口规范化，接受指数写法）                                                                             |
 
 ## Returns
 

@@ -29,7 +29,7 @@ Defined in: [rx-devtools/src/v2/clock.ts:40](https://github.com/aiao-io/rx/blob/
 
 只用于计算「已过去多久」，不得当作 wire 上的 `timestamp` 之外的身份来源。
 
-***
+---
 
 ### setTimeout() \{#settimeout\}
 
@@ -43,10 +43,10 @@ Defined in: [rx-devtools/src/v2/clock.ts:49](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `handler` | () => `void` | 到期回调；实现不得吞掉它抛出的异常。 |
-| `delayMs` | `number` | 延时毫秒数，必须是非负 safe integer。 |
+| Parameter | Type         | Description                           |
+| --------- | ------------ | ------------------------------------- |
+| `handler` | () => `void` | 到期回调；实现不得吞掉它抛出的异常。  |
+| `delayMs` | `number`     | 延时毫秒数，必须是非负 safe integer。 |
 
 #### Returns
 

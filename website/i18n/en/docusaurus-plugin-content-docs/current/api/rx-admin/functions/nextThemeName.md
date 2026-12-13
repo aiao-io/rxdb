@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/theme/themes.ts:94](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `current` | `string` | 当前主题偏好。 |
-| `themes` | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。 |
+| Parameter | Type                                                                | Description    |
+| --------- | ------------------------------------------------------------------- | -------------- |
+| `current` | `string`                                                            | 当前主题偏好。 |
+| `themes`  | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。     |
 
 ## Returns
 

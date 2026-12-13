@@ -13,9 +13,9 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:161](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `wechat` | [`MiniProgramWechatApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md) |
+| Parameter | Type                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `wechat`  | [`MiniProgramWechatApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md) |
 
 ## Returns
 

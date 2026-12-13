@@ -26,10 +26,10 @@ Defined in: [rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `source` | `ReadableStreamDefaultReader`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
-| `signal?` | `AbortSignal` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `source`  | `ReadableStreamDefaultReader`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `signal?` | `AbortSignal`                                                              |
 
 #### Returns
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rx/
 
 条目头、数据片段或结束
 
-***
+---
 
 ### readManifest() \{#readmanifest\}
 

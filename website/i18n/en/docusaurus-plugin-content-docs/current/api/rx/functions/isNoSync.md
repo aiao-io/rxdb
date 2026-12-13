@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:331](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| Parameter     | Type                                                                                                                        | Description                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                  |
 | `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
@@ -24,8 +24,8 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:331](https://github.com/aia
 ## Example
 
 ```ts
-isNoSync(metadataFull);   // false
+isNoSync(metadataFull); // false
 isNoSync(metadataRemote); // false
-isNoSync(metadataLocal);  // false
-isNoSync(metadataNone);   // true (系统表)
+isNoSync(metadataLocal); // false
+isNoSync(metadataNone); // true (系统表)
 ```

@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:610](https://githu
 
 被压缩/丢弃的变更数量
 
-***
+---
 
 ### error? \{#error\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:581](https://githu
 
 仓库同步失败时的错误信息
 
-***
+---
 
 ### failed \{#failed\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:605](https://githu
 
 推送失败的变更数量
 
-***
+---
 
 ### failures \{#failures\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:631](https://githu
 而「字段缺失」和「没有失败」是两件事。按策略跳过（`skipped`）不算失败，
 不进本清单。
 
-***
+---
 
 ### originalCount \{#originalcount\}
 
@@ -71,7 +71,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:616](https://githu
 原始未推送变更数量（压缩前）
 关系：originalCount = pushed + failed + rejected + compacted
 
-***
+---
 
 ### pushed \{#pushed\}
 
@@ -83,7 +83,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:591](https://githu
 
 被远端接受（applied）的变更数量（压缩后）
 
-***
+---
 
 ### rejected \{#rejected\}
 
@@ -100,7 +100,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:600](https://githu
 只在回执与水位线一起落库成功时计入；未落库（某批失败、本地提交失败、被依赖阻断）时为 0，
 那些条目算进 `failed`，下一轮会原样重推。
 
-***
+---
 
 ### relatedResults? \{#relatedresults\}
 
@@ -112,7 +112,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:621](https://githu
 
 关联仓库的结果（includeRelated=true 时）
 
-***
+---
 
 ### repository \{#repository\}
 
@@ -124,7 +124,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:571](https://githu
 
 仓库标识符
 
-***
+---
 
 ### skipped? \{#skipped\}
 
@@ -136,7 +136,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:586](https://githu
 
 仓库被跳过的原因
 
-***
+---
 
 ### success? \{#success\}
 

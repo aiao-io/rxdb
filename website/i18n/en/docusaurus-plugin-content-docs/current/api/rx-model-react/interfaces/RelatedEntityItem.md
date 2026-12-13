@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:110
 
 显示名称
 
-***
+---
 
 ### id \{#id\}
 

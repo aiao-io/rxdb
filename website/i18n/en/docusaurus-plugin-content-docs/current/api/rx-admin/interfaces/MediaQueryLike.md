@@ -30,16 +30,16 @@ Defined in: [rx-admin/src/media.ts:8](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"change"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `"change"`          |
 | `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -53,9 +53,9 @@ Defined in: [rx-admin/src/media.ts:10](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `"change"` |
+| Parameter  | Type                |
+| ---------- | ------------------- |
+| `type`     | `"change"`          |
 | `listener` | (`event`) => `void` |
 
 #### Returns

@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:140
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `args` | `StylePropertyFunctionArg` | VTable 回调参数 |
+| Parameter | Type                       | Description     |
+| --------- | -------------------------- | --------------- |
+| `args`    | `StylePropertyFunctionArg` | VTable 回调参数 |
 
 ## Returns
 

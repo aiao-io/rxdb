@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:66](https://github.com/aia
 
 分组标识。
 
-***
+---
 
 ### rows \{#rows\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:70](https://github.com/aia
 
 分组内的设置行。
 
-***
+---
 
 ### title \{#title\}
 

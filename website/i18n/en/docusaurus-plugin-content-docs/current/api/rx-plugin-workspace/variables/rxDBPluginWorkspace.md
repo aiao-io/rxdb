@@ -10,9 +10,9 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `db` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
+| Parameter  | Type                                                                                              | Description                        |
+| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `db`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                                 | RxDB 实例                          |
 | `options?` | [`RxDBPluginWorkspaceOptions`](/api/rx-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | 首次安装时使用的配置；已安装时忽略 |
 
 ## Returns

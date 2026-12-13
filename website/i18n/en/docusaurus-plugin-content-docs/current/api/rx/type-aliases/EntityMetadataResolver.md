@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/entity-field.utils.ts:191](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `entity`    | `string` |
 | `namespace` | `string` |
 
 ## Returns

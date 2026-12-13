@@ -10,9 +10,9 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:451](https:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
+| Parameter | Type                                                                              | Description            |
+| --------- | --------------------------------------------------------------------------------- | ---------------------- |
+| `target`  | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
 
 ## Returns
 

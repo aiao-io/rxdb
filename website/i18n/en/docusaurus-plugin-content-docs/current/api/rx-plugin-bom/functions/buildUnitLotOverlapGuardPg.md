@@ -11,8 +11,8 @@ PGlite 侧三维重叠守卫：plpgsql 函数 + 触发器（与 SQLite 同口径
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

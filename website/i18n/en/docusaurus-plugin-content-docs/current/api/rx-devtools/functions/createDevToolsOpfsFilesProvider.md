@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:198](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsOpfsFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsOpfsFilesProviderPorts.md) | OPFS 根入口、传输上限与可选的页面保存路径。 |
+| Parameter | Type                                                                                              | Description                                 |
+| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `ports`   | [`DevToolsOpfsFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsOpfsFilesProviderPorts.md) | OPFS 根入口、传输上限与可选的页面保存路径。 |
 
 ## Returns
 

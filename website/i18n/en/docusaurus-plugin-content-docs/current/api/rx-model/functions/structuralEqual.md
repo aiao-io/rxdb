@@ -12,10 +12,10 @@ Defined in: [rx-model/src/structural-equal.ts:10](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `a` | `unknown` | 参与比较的第一个值 |
-| `b` | `unknown` | 参与比较的第二个值 |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `a`       | `unknown` | 参与比较的第一个值 |
+| `b`       | `unknown` | 参与比较的第二个值 |
 
 ## Returns
 

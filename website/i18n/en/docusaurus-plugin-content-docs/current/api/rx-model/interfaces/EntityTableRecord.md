@@ -27,7 +27,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:15](https://github.com/aiao
 
 新增模板行
 
-***
+---
 
 ### \_readonly? \{#_readonly\}
 
@@ -39,7 +39,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:13](https://github.com/aiao
 
 只读行（不可编辑、不可拖拽、不可删除）
 
-***
+---
 
 ### children? \{#children\}
 
@@ -51,7 +51,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:17](https://github.com/aiao
 
 树结构子节点
 
-***
+---
 
 ### hierarchyState? \{#hierarchystate\}
 

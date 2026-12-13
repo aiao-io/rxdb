@@ -25,12 +25,12 @@ Defined in: [rx/src/rx-plugin-system.ts:164](https://github.com/aiao-io/rx/blob/
 
 当前分支 id；一条 active 分支都没有时为 `null`
 
-***
+---
 
 ### preconditions \{#preconditions\}
 
 ```ts
-readonly preconditions: 
+readonly preconditions:
   | RxDBBranchSwitchPreconditions
   | undefined;
 ```
@@ -39,7 +39,7 @@ Defined in: [rx/src/rx-plugin-system.ts:170](https://github.com/aiao-io/rx/blob/
 
 调用方提出的前置条件；没提出时是 `undefined`，与空对象是同一件事
 
-***
+---
 
 ### targetBranchId \{#targetbranchid\}
 

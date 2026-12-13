@@ -22,7 +22,7 @@ Defined in: [rx-devtools/src/types.ts:85](https://github.com/aiao-io/rx/blob/3fc
 
 本页授予 DevTools 的能力档。
 
-***
+---
 
 ### protocolVersion \{#protocolversion\}
 

@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:48](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableName` | `string` | 物理名 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `tableName` | `string` | 物理名      |
 
 ## Returns
 

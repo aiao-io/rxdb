@@ -16,8 +16,8 @@ Defined in: [rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
 | `options` | [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns
@@ -70,7 +70,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-
 
 `void`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### open() \{#open\}
 
@@ -118,7 +118,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### save() \{#save\}
 
@@ -132,15 +132,15 @@ Defined in: [rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                            |
+| --------- | ----------------------------------------------- |
 | `onSave?` | (`result`) => `void` \| `Promise`&lt;`void`&gt; |
 
 #### Returns
 
 `Promise`&lt;[`EntityFormSubmitResult`](/api/rx-model/type-aliases/EntityFormSubmitResult.md)&gt;
 
-***
+---
 
 ### selectTab() \{#selecttab\}
 
@@ -154,20 +154,20 @@ Defined in: [rx-model/src/entity-detail/headless.ts:71](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `key`     | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### setField() \{#setfield\}
 
 ```ts
-setField(field, value): 
+setField(field, value):
   | {
   event: FormFieldChangeEvent;
   ok: true;
@@ -184,23 +184,23 @@ Defined in: [rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | `string` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `field`   | `string`  |
+| `value`   | `unknown` |
 
 #### Returns
 
-  \| \{
-  `event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
-  `ok`: `true`;
+\| \{
+`event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
+`ok`: `true`;
 \}
-  \| \{
-  `ok`: `false`;
-  `result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
+\| \{
+`ok`: `false`;
+`result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
 \}
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -214,15 +214,15 @@ Defined in: [rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type             |
+| ---------- | ---------------- |
 | `listener` | `DetailListener` |
 
 #### Returns
 
 () => `void`
 
-***
+---
 
 ### validate() \{#validate\}
 

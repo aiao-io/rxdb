@@ -18,8 +18,8 @@ Defined in: [rx-devtools/src/connector.ts:201](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                | Description                                                                                                     |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `options?` | [`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md) | 连接器配置，缺省项见 [DevToolsOptions](/api/rx-devtools/interfaces/DevToolsOptions.md) 各成员的 `@defaultValue` |
 
 #### Returns
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/connector.ts:193](https://github.com/aiao-io/rx/blo
 
 [`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md)
 
-***
+---
 
 ### connected \{#connected\}
 
@@ -75,7 +75,7 @@ buffer 会一次性冲出。[disconnect](#disconnect) 与 `DISCONNECT` 命令都
 
 `boolean`
 
-***
+---
 
 ### enabled \{#enabled\}
 
@@ -124,14 +124,14 @@ Defined in: [rx-devtools/src/connector.ts:270](https://github.com/aiao-io/rx/blo
 `DISCONNECT` 在关端口**之前**发，且刻意走当前信道（还握着手就走私有端口）——
 先关端口的话这条告别消息会被丢进已关闭的信道，对端只能等超时。
 
-***
+---
 
 ### init() \{#init\}
 
 ```ts
 init(
-   rxdb, 
-   getEntityMetadata?, 
+   rxdb,
+   getEntityMetadata?,
    options?
 ): void;
 ```
@@ -142,11 +142,11 @@ Defined in: [rx-devtools/src/connector.ts:228](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md) | 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言 |
-| `getEntityMetadata?` | [`GetEntityMetadataFn`](/api/rx-devtools/type-aliases/GetEntityMetadataFn.md) | 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、 `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文） |
-| `options?` | `Pick`&lt;[`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。 |
+| Parameter            | Type                                                                                                              | Description                                                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rxdb`               | [`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md)                                                   | 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言                                                                                                                                          |
+| `getEntityMetadata?` | [`GetEntityMetadataFn`](/api/rx-devtools/type-aliases/GetEntityMetadataFn.md)                                     | 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、 `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文） |
+| `options?`           | `Pick`&lt;[`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。                                                                                                                                           |
 
 #### Returns
 

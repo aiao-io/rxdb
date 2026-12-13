@@ -16,7 +16,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:104](https://github.c
 
 业务表有 `rxdb_bucket` 列、按授权分区同步时为 `true`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:98](https://github.co
 
 实体名
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:95](https://github.co
 
 实体命名空间，即业务表所在 schema
 
-***
+---
 
 ### tableName \{#tablename\}
 

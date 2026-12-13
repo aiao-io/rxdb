@@ -16,12 +16,12 @@ Defined in: [rx/src/rx-adapter.ts:77](https://github.com/aiao-io/rx/blob/3fcb13b
 
 数据库 SQLSTATE，例如 `42501`
 
-***
+---
 
 ### dependsOn? \{#dependson\}
 
 ```ts
-dependsOn?: 
+dependsOn?:
   | RemoteEntityRef
   | {
   constraint: string;
@@ -32,7 +32,7 @@ Defined in: [rx/src/rx-adapter.ts:85](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `reason = 'dependency'` 时指向父实体；无法定位时给出约束名
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/rx-adapter.ts:83](https://github.com/aiao-io/rx/blob/3fcb13b
 
 被拒的实体
 
-***
+---
 
 ### message \{#message\}
 
@@ -56,12 +56,12 @@ Defined in: [rx/src/rx-adapter.ts:81](https://github.com/aiao-io/rx/blob/3fcb13b
 
 远端原始消息
 
-***
+---
 
 ### reason \{#reason\}
 
 ```ts
-reason: "denied" | "gone" | "dependency";
+reason: 'denied' | 'gone' | 'dependency';
 ```
 
 Defined in: [rx/src/rx-adapter.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L79)

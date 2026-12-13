@@ -10,15 +10,15 @@ Defined in: [rx/src/sync-contract/VersionManager.utils.ts:9](https://github.com/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `change` | `T` | RxDBChange 实例 |
+| Parameter | Type | Description     |
+| --------- | ---- | --------------- |
+| `change`  | `T`  | RxDBChange 实例 |
 
 ## Returns
 

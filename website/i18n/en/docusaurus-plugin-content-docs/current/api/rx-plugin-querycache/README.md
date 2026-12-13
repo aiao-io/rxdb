@@ -85,19 +85,19 @@ rxdb.use(rxDBPluginQueryCache);
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [QueryCacheEngine](/api/rx-plugin-querycache/classes/QueryCacheEngine.md) | QueryCache 同步策略仓库 |
+| Class                                                                             | Description             |
+| --------------------------------------------------------------------------------- | ----------------------- |
+| [QueryCacheEngine](/api/rx-plugin-querycache/classes/QueryCacheEngine.md)         | QueryCache 同步策略仓库 |
 | [RxDBPluginQueryCache](/api/rx-plugin-querycache/classes/RxDBPluginQueryCache.md) | QueryCache 读引擎插件。 |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
+| Type Alias                                                                                           | Description              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------ |
 | [RxDBPluginQueryCacheOptions](/api/rx-plugin-querycache/type-aliases/RxDBPluginQueryCacheOptions.md) | 本插件当前不接受任何选项 |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
+| Variable                                                                            | Description                 |
+| ----------------------------------------------------------------------------------- | --------------------------- |
 | [rxDBPluginQueryCache](/api/rx-plugin-querycache/variables/rxDBPluginQueryCache.md) | QueryCache 读引擎插件工厂。 |

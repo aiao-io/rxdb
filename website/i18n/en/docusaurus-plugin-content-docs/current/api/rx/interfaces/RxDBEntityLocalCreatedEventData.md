@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBEntityLocalCreatedEventData⟨T⟩"
+sidebar_label: 'RxDBEntityLocalCreatedEventData⟨T⟩'
 ---
 
 # RxDBEntityLocalCreatedEventData`<T>`
@@ -19,9 +19,9 @@ Defined in: [rx/src/rx-events.ts:246](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -39,7 +39,7 @@ Defined in: [rx/src/rx-events.ts:210](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.branchId`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/rx-events.ts:204](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.entity`
 
-***
+---
 
 ### entityType? \{#entitytype\}
 
@@ -71,12 +71,12 @@ Defined in: [rx/src/rx-events.ts:208](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.entityType`
 
-***
+---
 
 ### id \{#id\}
 
 ```ts
-id: EntityStaticType<T, "idType">;
+id: EntityStaticType<T, 'idType'>;
 ```
 
 Defined in: [rx/src/rx-events.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L206)
@@ -87,7 +87,7 @@ Defined in: [rx/src/rx-events.ts:206](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.id`
 
-***
+---
 
 ### inversePatch \{#inversepatch\}
 
@@ -97,7 +97,7 @@ inversePatch: null;
 
 Defined in: [rx/src/rx-events.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L250)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -113,7 +113,7 @@ Defined in: [rx/src/rx-events.ts:202](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.namespace`
 
-***
+---
 
 ### origin? \{#origin\}
 
@@ -129,7 +129,7 @@ Defined in: [rx/src/rx-events.ts:214](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.origin`
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -139,7 +139,7 @@ patch: Readonly<InstanceType<T>>;
 
 Defined in: [rx/src/rx-events.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L249)
 
-***
+---
 
 ### recordAt \{#recordat\}
 
@@ -155,7 +155,7 @@ Defined in: [rx/src/rx-events.ts:212](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.recordAt`
 
-***
+---
 
 ### tableSetSuffix? \{#tablesetsuffix\}
 
@@ -176,12 +176,12 @@ Defined in: [rx/src/rx-events.ts:222](https://github.com/aiao-io/rx/blob/3fcb13b
 
 `RxDBEntityLocalEventDataBase.tableSetSuffix`
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "INSERT" | "UPDATE" | "DELETE" | "NEW";
+type: 'INSERT' | 'UPDATE' | 'DELETE' | 'NEW';
 ```
 
 Defined in: [rx/src/rx-events.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L200)

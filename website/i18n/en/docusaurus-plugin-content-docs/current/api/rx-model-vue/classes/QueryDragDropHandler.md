@@ -16,8 +16,8 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:42](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type                                                 |
+| ------------ | ---------------------------------------------------- |
 | `moveItemFn` | (`itemId`, `targetGroupId`, `targetIndex`) => `void` |
 
 #### Returns
@@ -42,8 +42,8 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:35](h
 
 ```ts
 drop(
-   itemId, 
-   targetGroupId, 
+   itemId,
+   targetGroupId,
    targetIndex
 ): void;
 ```
@@ -54,17 +54,17 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:63](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter       | Type     |
+| --------------- | -------- |
+| `itemId`        | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex` | `number` |
+| `targetIndex`   | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### end() \{#end\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:73](h
 
 `void`
 
-***
+---
 
 ### leave() \{#leave\}
 
@@ -96,15 +96,15 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:57](h
 
 `void`
 
-***
+---
 
 ### over() \{#over\}
 
 ```ts
 over(
-   targetItemId, 
-   dropMode, 
-   isValid, 
+   targetItemId,
+   dropMode,
+   isValid,
    depth
 ): void;
 ```
@@ -115,18 +115,18 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:50](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetItemId` | `string` |
-| `dropMode` | [`QueryDropMode`](/api/rx-model-vue/type-aliases/QueryDropMode.md) |
-| `isValid` | `boolean` |
-| `depth` | `number` |
+| Parameter      | Type                                                               |
+| -------------- | ------------------------------------------------------------------ |
+| `targetItemId` | `string`                                                           |
+| `dropMode`     | [`QueryDropMode`](/api/rx-model-vue/type-aliases/QueryDropMode.md) |
+| `isValid`      | `boolean`                                                          |
+| `depth`        | `number`                                                           |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -140,9 +140,9 @@ Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:45](h
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `itemId` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `itemId`  | `string` |
 
 #### Returns
 

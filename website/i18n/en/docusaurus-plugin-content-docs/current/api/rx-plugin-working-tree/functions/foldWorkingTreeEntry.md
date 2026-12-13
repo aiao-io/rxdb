@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https:/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                                                     | Description                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `existing` | \| [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 该实体已有的未提交单元；没有则传 `undefined` |
-| `write` | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md) | 这一次被捕获的写 |
+| `write`    | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)                               | 这一次被捕获的写                             |
 
 ## Returns
 

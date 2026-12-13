@@ -20,8 +20,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:153](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type     | Description                    |
+| --------- | -------- | ------------------------------ |
 | `rootDir` | `string` | 已规范化的存储根目录相对路径。 |
 
 #### Returns
@@ -58,8 +58,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -70,7 +70,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`directoryExists`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#directoryexists)
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:297](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`dispose`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#dispose)
 
-***
+---
 
 ### ensureDirectory() \{#ensuredirectory\}
 
@@ -104,8 +104,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`ensureDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#ensuredirectory)
 
-***
+---
 
 ### ensureRoot() \{#ensureroot\}
 
@@ -136,7 +136,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:156](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`ensureRoot`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#ensureroot)
 
-***
+---
 
 ### fileExists() \{#fileexists\}
 
@@ -150,8 +150,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`fileExists`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#fileexists)
 
-***
+---
 
 ### list() \{#list\}
 
@@ -176,8 +176,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -193,7 +193,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`list`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#list)
 
-***
+---
 
 ### moveDirectory() \{#movedirectory\}
 
@@ -207,10 +207,10 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `fromPath` | `string` |
-| `toPath` | `string` |
+| `toPath`   | `string` |
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`moveDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#movedirectory)
 
-***
+---
 
 ### moveFile() \{#movefile\}
 
@@ -234,10 +234,10 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `fromPath` | `string` |
-| `toPath` | `string` |
+| `toPath`   | `string` |
 
 #### Returns
 
@@ -247,7 +247,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`moveFile`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#movefile)
 
-***
+---
 
 ### openRead() \{#openread\}
 
@@ -261,8 +261,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -277,7 +277,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`openRead`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#openread)
 
-***
+---
 
 ### openWrite() \{#openwrite\}
 
@@ -291,8 +291,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -303,7 +303,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`openWrite`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#openwrite)
 
-***
+---
 
 ### readBlob() \{#readblob\}
 
@@ -317,8 +317,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -339,7 +339,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`readBlob`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#readblob)
 
-***
+---
 
 ### removeDirectory() \{#removedirectory\}
 
@@ -353,8 +353,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -365,7 +365,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`removeDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#removedirectory)
 
-***
+---
 
 ### removeFile() \{#removefile\}
 
@@ -379,8 +379,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns
@@ -391,7 +391,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`removeFile`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#removefile)
 
-***
+---
 
 ### supportsDirectoryMove() \{#supportsdirectorymove\}
 
@@ -405,8 +405,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter       | Type     |
+| --------------- | -------- |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -417,7 +417,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`supportsDirectoryMove`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#supportsdirectorymove)
 
-***
+---
 
 ### supportsFileMove() \{#supportsfilemove\}
 
@@ -431,8 +431,8 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:267](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `filePath` | `string` |
 
 #### Returns

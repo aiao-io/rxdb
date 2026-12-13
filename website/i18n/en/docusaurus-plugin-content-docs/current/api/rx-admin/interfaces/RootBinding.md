@@ -18,16 +18,16 @@ Defined in: [rx-admin/src/shell/root-binding.ts:40](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `attributes` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 属性。 |
-| `style` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 样式（自定义属性或普通 CSS 属性名）。 |
+| Parameter    | Type                                                 | Description                           |
+| ------------ | ---------------------------------------------------- | ------------------------------------- |
+| `attributes` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 属性。                                |
+| `style`      | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | 样式（自定义属性或普通 CSS 属性名）。 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### clear() \{#clear\}
 

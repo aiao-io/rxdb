@@ -10,9 +10,9 @@ Defined in: [rx/src/system/sql-literal.ts:101](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `boolean` | 布尔值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `boolean` | 布尔值      |
 
 ## Returns
 

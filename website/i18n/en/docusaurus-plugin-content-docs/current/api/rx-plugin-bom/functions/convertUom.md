@@ -1,12 +1,7 @@
 # convertUom()
 
 ```ts
-function convertUom(
-   value, 
-   from, 
-   to, 
-   rates?
-): string;
+function convertUom(value, from, to, rates?): string;
 ```
 
 Defined in: [rx-plugin-bom/src/quantity/uom.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/uom.ts#L114)
@@ -15,12 +10,12 @@ Defined in: [rx-plugin-bom/src/quantity/uom.ts:114](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 规范十进制串 |
-| `from` | `string` | 源单位 |
-| `to` | `string` | 目标单位 |
-| `rates?` | [`UomConversionRates`](/api/rx-plugin-bom/interfaces/UomConversionRates.md) | 跨量纲的显式换算率（行级覆盖物料级）；direction 为 reverse 时反向使用原声明，相乘而非相除 |
+| Parameter | Type                                                                        | Description                                                                               |
+| --------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `value`   | `string`                                                                    | 规范十进制串                                                                              |
+| `from`    | `string`                                                                    | 源单位                                                                                    |
+| `to`      | `string`                                                                    | 目标单位                                                                                  |
+| `rates?`  | [`UomConversionRates`](/api/rx-plugin-bom/interfaces/UomConversionRates.md) | 跨量纲的显式换算率（行级覆盖物料级）；direction 为 reverse 时反向使用原声明，相乘而非相除 |
 
 ## Returns
 

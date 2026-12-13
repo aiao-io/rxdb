@@ -21,8 +21,8 @@ Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                                         |
+| ------------ | -------- | --------------------------------------------------- |
 | `capability` | `string` | 能力名，与 `RxDBSystemContribution.capability` 同值 |
 
 #### Returns
@@ -41,7 +41,7 @@ Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/3fcb13b
 
 能力名，与 `RxDBSystemContribution.capability` 同值
 
-***
+---
 
 ### type \{#type\}
 

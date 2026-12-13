@@ -16,7 +16,7 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:32](https://github.com/ai
 
 索引列的物理列名（按声明序）。
 
-***
+---
 
 ### name \{#name\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:30](https://github.com/ai
 
 确定性索引名（`uq_` 起头，含定义哈希）。
 
-***
+---
 
 ### normalized \{#normalized\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:34](https://github.com/ai
 
 列是否按 `normalized` 口径参与比较（`lower(COALESCE(CAST(列 AS TEXT), ''))`）。
 
-***
+---
 
 ### where \{#where\}
 

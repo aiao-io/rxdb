@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityBase⟨Id⟩"
+sidebar_label: 'EntityBase⟨Id⟩'
 ---
 
 # EntityBase`<Id>`
@@ -16,8 +16,7 @@ Defined in: [rx/src/entity/entity-base.ts:100](https://github.com/aiao-io/rx/blo
 
 ```typescript
 @Entity({ name: 'User' })
-class User extends EntityBase {
-}
+class User extends EntityBase {}
 ```
 
 ## Implements
@@ -73,9 +72,9 @@ class User extends EntityBase {
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-id"></a> `Id` *extends* [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
+| Type Parameter                                                                                       | Default type                           |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
 
 ## Implements
 
@@ -96,8 +95,8 @@ Defined in: [rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter   | Type      |
+| ----------- | --------- |
 | `initData?` | `unknown` |
 
 #### Returns
@@ -121,7 +120,7 @@ Defined in: [rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rx/blo
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdAt`](/api/rx/interfaces/IEntity.md#createdat)
 
-***
+---
 
 ### createdBy? \{#createdby\}
 
@@ -138,7 +137,7 @@ Defined in: [rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rx/blo
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdBy`](/api/rx/interfaces/IEntity.md#createdby)
 
-***
+---
 
 ### id \{#id\}
 
@@ -155,7 +154,7 @@ Defined in: [rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rx/blo
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`id`](/api/rx/interfaces/IEntity.md#id)
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -171,7 +170,7 @@ Defined in: [rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rx/blo
 
 `Promise`&lt;`EntityBase`&lt;`Id`&gt;&gt;
 
-***
+---
 
 ### reset \{#reset\}
 
@@ -187,7 +186,7 @@ Defined in: [rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### save \{#save\}
 
@@ -209,7 +208,7 @@ Defined in: [rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rx/blo
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
 完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -226,7 +225,7 @@ Defined in: [rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rx/blo
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedAt`](/api/rx/interfaces/IEntity.md#updatedat)
 
-***
+---
 
 ### updatedBy? \{#updatedby\}
 
@@ -243,7 +242,7 @@ Defined in: [rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rx/blo
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedBy`](/api/rx/interfaces/IEntity.md#updatedby)
 
-***
+---
 
 ### count \{#count\}
 
@@ -257,15 +256,15 @@ Defined in: [rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                      | Description               |
+| --------- | ------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                             | -                         |
 | `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -274,7 +273,7 @@ Defined in: [rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rx/blo
 
 Observable 包装的数量
 
-***
+---
 
 ### find \{#find\}
 
@@ -288,15 +287,15 @@ Defined in: [rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                    | Description                                 |
+| --------- | ----------------------------------------------------------------------- | ------------------------------------------- |
+| `this`    | new () => `T`                                                           | -                                           |
 | `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -305,7 +304,7 @@ Defined in: [rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rx/blo
 
 Observable 包装的实体实例数组
 
-***
+---
 
 ### findAll \{#findall\}
 
@@ -319,15 +318,15 @@ Defined in: [rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                          | Description                                   |
+| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                 | -                                             |
 | `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -336,7 +335,7 @@ Defined in: [rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rx/blo
 
 Observable 包装的实体实例数组
 
-***
+---
 
 ### findByCursor \{#findbycursor\}
 
@@ -350,15 +349,15 @@ Defined in: [rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                                    | Description                                   |
+| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `this`    | new () => `T`                                                                           | -                                             |
 | `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -367,7 +366,7 @@ Defined in: [rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rx/blo
 
 Observable 包装的实体实例数组
 
-***
+---
 
 ### findOne \{#findone\}
 
@@ -381,15 +380,15 @@ Defined in: [rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                          | Description               |
+| --------- | ----------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                 | -                         |
 | `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -398,7 +397,7 @@ Defined in: [rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rx/blo
 
 Observable 包装的实体实例或 null
 
-***
+---
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -412,15 +411,15 @@ Defined in: [rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
+| Parameter | Type                                                                                      | Description               |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
+| `this`    | new () => `T`                                                                             | -                         |
 | `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -429,7 +428,7 @@ Defined in: [rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rx/blo
 
 Observable 包装的实体实例
 
-***
+---
 
 ### get \{#get\}
 
@@ -443,16 +442,16 @@ Defined in: [rx/src/entity/entity-base.ts:136](https://github.com/aiao-io/rx/blo
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| `T` *extends* `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                           |
+| ---------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `this` | new () => `T` | - |
-| `id` | `T`\[`"id"`\] | 实体的唯一标识符 |
+| Parameter | Type          | Description      |
+| --------- | ------------- | ---------------- |
+| `this`    | new () => `T` | -                |
+| `id`      | `T`\[`"id"`\] | 实体的唯一标识符 |
 
 #### Returns
 

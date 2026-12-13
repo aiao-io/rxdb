@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/inspection.ts:22](https://github.com/aiao-io/rx/blob/3f
 
 诊断行身份。
 
-***
+---
 
 ### key \{#key\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/inspection.ts:28](https://github.com/aiao-io/rx/blob/3f
 
 缺失 key。
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/inspection.ts:24](https://github.com/aiao-io/rx/blob/3f
 
 缺失时的当前语言。
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/inspection.ts:26](https://github.com/aiao-io/rx/blob/3f
 
 目录命名空间。
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

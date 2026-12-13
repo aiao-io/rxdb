@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:49](https://github.com/
 
 固定审计时间戳（US-525 AC#1）；缺省走系统时钟。
 
-***
+---
 
 ### defaultPhantom? \{#defaultphantom\}
 
@@ -26,7 +26,7 @@ defaultPhantom?: boolean;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L45)
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -36,7 +36,7 @@ effectiveFrom: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L44)
 
-***
+---
 
 ### id? \{#id\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:47](https://github.com/
 
 确定性装载的显式 id（US-525 种子）；缺省走 uuid 默认值。
 
-***
+---
 
 ### itemId \{#itemid\}
 
@@ -58,7 +58,7 @@ itemId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L42)
 
-***
+---
 
 ### revisionNo \{#revisionno\}
 
@@ -68,7 +68,7 @@ revisionNo: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L43)
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 

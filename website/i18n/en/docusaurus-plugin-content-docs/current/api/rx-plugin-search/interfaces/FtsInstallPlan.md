@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/core/fts5-installer.ts:48](https://github.com/
 
 已抽取的可搜索字段列表
 
-***
+---
 
 ### primaryKey \{#primarykey\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/core/fts5-installer.ts:46](https://github.com/
 
 原表主键列名（external-content 模式 `content_rowid`）
 
-***
+---
 
 ### schema? \{#schema\}
 
@@ -52,7 +52,7 @@ pg 后端此前照搬 `sqlTableName`，于是所有 DDL 与查询都指向一张
 只由 pg-tsvector 的 `SearchBackend.bindPlan` 经适配器的表名解析器填：主表集是 namespace 本身，
 可写检出位的影子表是 `<namespace>$<后缀>`（US-314 B2.5）。拿 namespace 直接当 schema，影子表永远找不到。
 
-***
+---
 
 ### signature \{#signature\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-search/src/core/fts5-installer.ts:50](https://github.com/
 
 schema 签名（用于运行时漂移检测）
 
-***
+---
 
 ### sqlTableName? \{#sqltablename\}
 
@@ -81,7 +81,7 @@ SQLite 物理表名（含 namespace 前缀，如 `public$article`）。
 extractFtsPlanFromMetadata 给的是主表集的；可写检出位的影子表由 `SearchBackend.bindPlan`
 按适配器的表名解析器换成那套表的（`public$article$wt_x`，US-314 B2.5）。
 
-***
+---
 
 ### tableName \{#tablename\}
 

@@ -14,7 +14,7 @@ readonly page: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L41)
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -24,7 +24,7 @@ readonly pageSize: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L42)
 
-***
+---
 
 ### query \{#query\}
 
@@ -34,7 +34,7 @@ readonly query: unknown;
 
 Defined in: [rx-model/src/entity-list/headless.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L39)
 
-***
+---
 
 ### signal \{#signal\}
 
@@ -44,7 +44,7 @@ readonly signal: AbortSignal;
 
 Defined in: [rx-model/src/entity-list/headless.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L43)
 
-***
+---
 
 ### sorts \{#sorts\}
 

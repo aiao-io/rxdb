@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/cascade-contract.ts:42](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 仓库标识 |
+| Parameter    | Type                                                                 | Description |
+| ------------ | -------------------------------------------------------------------- | ----------- |
+| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 仓库标识    |
 
 ## Returns
 

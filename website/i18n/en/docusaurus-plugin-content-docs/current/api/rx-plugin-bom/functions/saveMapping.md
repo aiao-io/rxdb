@@ -1,7 +1,10 @@
 # saveMapping()
 
 ```ts
-function saveMapping(adapter, input): Promise<{
+function saveMapping(
+  adapter,
+  input
+): Promise<{
   mapId: string;
 }>;
 ```
@@ -12,13 +15,13 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map-api.ts:6](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `input` | [`MappingSaveInput`](/api/rx-plugin-bom/interfaces/MappingSaveInput.md) |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `adapter` | `BomLocalAdapter`                                                       |
+| `input`   | [`MappingSaveInput`](/api/rx-plugin-bom/interfaces/MappingSaveInput.md) |
 
 ## Returns
 
 `Promise`&lt;\{
-  `mapId`: `string`;
+`mapId`: `string`;
 \}&gt;

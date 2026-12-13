@@ -13,16 +13,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://git
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `config` | `Record`&lt;`string`, `unknown`&gt; | 要合并到现有配置中的字段 |
-| `run` | () => `Promise`&lt;`T`&gt; | 在配置生效期间执行的异步函数 |
+| Parameter | Type                                | Description                  |
+| --------- | ----------------------------------- | ---------------------------- |
+| `config`  | `Record`&lt;`string`, `unknown`&gt; | 要合并到现有配置中的字段     |
+| `run`     | () => `Promise`&lt;`T`&gt;          | 在配置生效期间执行的异步函数 |
 
 ## Returns
 

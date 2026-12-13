@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:32](http
 
 校验错误列表。
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:30](http
 
 字段列表。
 
-***
+---
 
 ### onRemove? \{#onremove\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:36](http
 
 `void`
 
-***
+---
 
 ### onUpdate? \{#onupdate\}
 
@@ -58,17 +58,17 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:34](http
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRuleWithWhere`](/api/rx-model-react/type-aliases/UIRuleWithWhere.md)&gt;; \} |
-| `event.id` | `string` |
-| `event.updates` | `Partial`&lt;[`UIRuleWithWhere`](/api/rx-model-react/type-aliases/UIRuleWithWhere.md)&gt; |
+| Parameter       | Type                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `event`         | \{ `id`: `string`; `updates`: `Partial`&lt;[`UIRuleWithWhere`](/api/rx-model-react/type-aliases/UIRuleWithWhere.md)&gt;; \} |
+| `event.id`      | `string`                                                                                                                    |
+| `event.updates` | `Partial`&lt;[`UIRuleWithWhere`](/api/rx-model-react/type-aliases/UIRuleWithWhere.md)&gt;                                   |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### rule \{#rule\}
 

@@ -1,7 +1,13 @@
 # DevToolsSnapshotRecord
 
 ```ts
-type DevToolsSnapshotRecord = readonly [side: DevToolsSnapshotSide, logicalPath: string, id: string | null, size: number | null, contentVersion: string | null];
+type DevToolsSnapshotRecord = readonly [
+  side: DevToolsSnapshotSide,
+  logicalPath: string,
+  id: string | null,
+  size: number | null,
+  contentVersion: string | null
+];
 ```
 
 Defined in: [rx-devtools/src/provider/types.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L41)

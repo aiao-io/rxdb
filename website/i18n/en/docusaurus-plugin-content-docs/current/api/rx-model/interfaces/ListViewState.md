@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-list/list-view.ts:11](https://github.com/aiao-i
 
 用户指定的字段顺序，其余字段按模型声明顺序追加。
 
-***
+---
 
 ### groupBy \{#groupby\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-list/list-view.ts:17](https://github.com/aiao-i
 
 分组字段，空值表示平铺展示。
 
-***
+---
 
 ### hiddenFields \{#hiddenfields\}
 
@@ -40,12 +40,12 @@ Defined in: [rx-model/src/entity-list/list-view.ts:13](https://github.com/aiao-i
 
 隐藏的数据字段，操作列与选择列始终保留。
 
-***
+---
 
 ### sorts \{#sorts\}
 
 ```ts
-sorts: OrderBy<string>[];
+sorts: (OrderBy < string) > [];
 ```
 
 Defined in: [rx-model/src/entity-list/list-view.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view.ts#L15)

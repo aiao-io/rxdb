@@ -25,7 +25,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-
 
 通知里的发起方 `clientId`；载荷没带时为 `undefined`
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-
 
 通知里的实体名，原样透出（本客户端没注册的名字也会出现在这里，见 D9）
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-
 
 通知里的命名空间；载荷没带时为 `'public'`
 
-***
+---
 
 ### suppressed \{#suppressed\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-
 `true` 时本包**没有**调用 `RxDB.invalidateRemoteEntity`——这不是错误，是本机刚写完、
 本地已是最新，再查一次远端纯属白跑。
 
-***
+---
 
 ### url \{#url\}
 

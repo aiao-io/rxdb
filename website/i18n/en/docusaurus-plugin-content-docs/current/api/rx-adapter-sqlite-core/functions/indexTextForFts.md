@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 原始字段文本 |
+| Parameter | Type     | Description  |
+| --------- | -------- | ------------ |
+| `value`   | `string` | 原始字段文本 |
 
 ## Returns
 
@@ -34,5 +34,5 @@ CJK 段与紧邻的拉丁/数字之间会补一个空格（SQLC-013）：`unicod
 
 ```ts
 indexTextForFts('rxdb 全文搜索'); // 'rxdb 全文 文搜 搜索'
-indexTextForFts('rxdb搜索');      // 'rxdb 搜索'
+indexTextForFts('rxdb搜索'); // 'rxdb 搜索'
 ```

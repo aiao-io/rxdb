@@ -16,9 +16,9 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:79](https://githu
 
 ```ts
 new BoardSearchSource(
-   rxdb, 
-   ctx, 
-   upstream, 
+   rxdb,
+   ctx,
+   upstream,
    options?
 ): BoardSearchSource;
 ```
@@ -27,11 +27,11 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:80](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
-| `upstream` | [`BoardSearchUpstream`](/api/rx-plugin-board/interfaces/BoardSearchUpstream.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                         |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md)           |
+| `upstream` | [`BoardSearchUpstream`](/api/rx-plugin-board/interfaces/BoardSearchUpstream.md)           |
 | `options?` | [`BoardSearchSourceOptions`](/api/rx-plugin-board/interfaces/BoardSearchSourceOptions.md) |
 
 #### Returns
@@ -50,9 +50,9 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:87](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `query`   | `string` |
 
 #### Returns
 

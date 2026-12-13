@@ -14,7 +14,7 @@ dbName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L53)
 
-***
+---
 
 ### recordAt \{#recordat\}
 
@@ -24,7 +24,7 @@ recordAt: Date;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L56)
 
-***
+---
 
 ### rowIds \{#rowids\}
 
@@ -34,7 +34,7 @@ rowIds: bigint[];
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L55)
 
-***
+---
 
 ### tableName \{#tablename\}
 
@@ -44,7 +44,7 @@ tableName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.interface.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.interface.ts#L54)
 
-***
+---
 
 ### type \{#type\}
 

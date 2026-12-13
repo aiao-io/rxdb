@@ -10,9 +10,9 @@ Defined in: [utils/src/array/sortBy.ts:17](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `PropertyKey` | 用于排序的直接属性名 |
+| Parameter | Type          | Description          |
+| --------- | ------------- | -------------------- |
+| `key`     | `PropertyKey` | 用于排序的直接属性名 |
 
 ## Returns
 

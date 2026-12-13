@@ -1,7 +1,7 @@
 # EntityFieldType
 
 ```ts
-type EntityFieldType = 
+type EntityFieldType =
   | PropertyType
   | `${bigint}`
   | `${binary}`
@@ -16,9 +16,9 @@ type EntityFieldType =
   | `${stringArray}`
   | `${keyValue}`
   | `${json}`
-  | "oneToOne"
-  | "manyToOne"
-  | "computed";
+  | 'oneToOne'
+  | 'manyToOne'
+  | 'computed';
 ```
 
 Defined in: [rx-model/src/entity-field.utils.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-field.utils.ts#L22)

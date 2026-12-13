@@ -38,8 +38,8 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                    |
+| ------------ | -------- | ------------------------------ |
 | `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
@@ -56,7 +56,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 
 [`DevToolsFilesProviderWithSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md).[`createChunkSink`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md#createchunksink)
 
-***
+---
 
 ### createChunkSource() \{#createchunksource\}
 
@@ -70,8 +70,8 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type     | Description            |
+| ----------- | -------- | ---------------------- |
 | `requestId` | `string` | `download` 请求的 ID。 |
 
 #### Returns
@@ -84,7 +84,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 
 [`DevToolsFilesProviderWithSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md).[`createChunkSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md#createchunksource)
 
-***
+---
 
 ### dispose() \{#dispose\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:144](https://github
 幂等。快照仓库持有 15 s deadline 与 60 s cursor idle 两路计时器，session 拆除时
 必须一并回收——provider 按 session 装配，仓库因此也是 session 级资源。
 
-***
+---
 
 ### invoke() \{#invoke\}
 
@@ -119,10 +119,10 @@ Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `operation` | `string` | 已授权的操作名。 |
-| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter   | Type      | Description                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `operation` | `string`  | 已授权的操作名。                                                                                       |
+| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

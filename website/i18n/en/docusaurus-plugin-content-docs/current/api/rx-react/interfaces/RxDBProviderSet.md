@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBProviderSet⟨T⟩"
+sidebar_label: 'RxDBProviderSet⟨T⟩'
 ---
 
 # RxDBProviderSet`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx-react/src/rx-react.tsx:58](https://github.com/aiao-io/rx/blob/3f
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx-react/src/rx-react.tsx:60](https://github.com/aiao-io/rx/blob/3f
 
 与 `useRxDB` 共享 context 的 Provider 组件。
 
-***
+---
 
 ### useHasRxDBProvider \{#usehasrxdbprovider\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-react/src/rx-react.tsx:66](https://github.com/aiao-io/rx/blob/3f
 
 `boolean`
 
-***
+---
 
 ### useRxDB \{#userxdb\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-react/src/rx-react.tsx:62](https://github.com/aiao-io/rx/blob/3f
 
 读取显式传入或 context 中的数据库实例；未就绪时抛错。
 
-***
+---
 
 ### useRxDBOptional \{#userxdboptional\}
 

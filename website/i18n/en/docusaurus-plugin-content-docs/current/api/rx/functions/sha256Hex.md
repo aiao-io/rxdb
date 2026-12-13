@@ -10,8 +10,8 @@ Defined in: [rx/src/system/sha256.ts:134](https://github.com/aiao-io/rx/blob/3fc
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type         | Description                  |
+| --------- | ------------ | ---------------------------- |
 | `message` | `Uint8Array` | 待摘要的字节；**不会**被改动 |
 
 ## Returns

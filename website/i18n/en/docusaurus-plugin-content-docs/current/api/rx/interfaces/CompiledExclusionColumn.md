@@ -16,7 +16,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-i
 
 物理列名。
 
-***
+---
 
 ### field \{#field\}
 

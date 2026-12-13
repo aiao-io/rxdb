@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/preferences/merge.ts:162](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tree` | `unknown` | 偏好树。 |
-| `path` | `string` | 点分路径。 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `tree`    | `unknown` | 偏好树。    |
+| `path`    | `string`  | 点分路径。  |
 
 ## Returns
 

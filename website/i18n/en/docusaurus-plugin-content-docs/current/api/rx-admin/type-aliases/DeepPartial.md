@@ -1,11 +1,15 @@
 ---
-sidebar_label: "DeepPartial⟨T⟩"
+sidebar_label: 'DeepPartial⟨T⟩'
 ---
 
 # DeepPartial`<T>`
 
 ```ts
-type DeepPartial<T> = { [K in keyof T]?: T[K] extends readonly unknown[] ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K] };
+type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends readonly unknown[] ? T[K]
+  : T[K] extends object ? DeepPartial<T[K]>
+  : T[K];
+};
 ```
 
 Defined in: [rx-admin/src/preferences/types.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L224)
@@ -14,6 +18,6 @@ Defined in: [rx-admin/src/preferences/types.ts:224](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |

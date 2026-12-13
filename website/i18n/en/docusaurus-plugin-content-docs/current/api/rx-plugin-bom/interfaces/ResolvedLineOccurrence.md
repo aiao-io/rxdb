@@ -14,7 +14,7 @@ childItemId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L61)
 
-***
+---
 
 ### childRevisionId \{#childrevisionid\}
 
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:63](https://github.com/aiao
 
 precise 锁版；NULL = imprecise（跟随评估日已发布的最新修订）。
 
-***
+---
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -36,7 +36,7 @@ effectiveFrom: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L75)
 
-***
+---
 
 ### effectiveTo \{#effectiveto\}
 
@@ -46,7 +46,7 @@ effectiveTo: Date | null;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L76)
 
-***
+---
 
 ### formulaGrammarVersion? \{#formulagrammarversion\}
 
@@ -58,7 +58,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:74](https://github.com/aiao
 
 公式行使用的语法版本。
 
-***
+---
 
 ### lineId \{#lineid\}
 
@@ -68,7 +68,7 @@ lineId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L58)
 
-***
+---
 
 ### lineNo \{#lineno\}
 
@@ -78,7 +78,7 @@ lineNo: number;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L59)
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -88,7 +88,7 @@ occurrenceId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/resolution.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L60)
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:70](https://github.com/aiao
 
 规范十进制串；公式行的 qty 为空（US-511 阶段 A）。
 
-***
+---
 
 ### qtyFormula? \{#qtyformula\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:72](https://github.com/aiao
 
 公式行的表达式；普通数量行不增加此字段。
 
-***
+---
 
 ### resolvedChildRevisionId \{#resolvedchildrevisionid\}
 

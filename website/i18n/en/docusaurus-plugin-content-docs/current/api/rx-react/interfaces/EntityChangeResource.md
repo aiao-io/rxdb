@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityChangeResource⟨T⟩"
+sidebar_label: 'EntityChangeResource⟨T⟩'
 ---
 
 # EntityChangeResource`<T>`
@@ -10,8 +10,8 @@ Defined in: [rx-react/src/use-entity-change.ts:35](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
 | <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Properties
@@ -26,7 +26,7 @@ Defined in: [rx-react/src/use-entity-change.ts:46](https://github.com/aiao-io/rx
 
 patch 流的错误；实体或时间窗切换时复位。
 
-***
+---
 
 ### revision \{#revision\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-react/src/use-entity-change.ts:48](https://github.com/aiao-io/rx
 
 已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
-***
+---
 
 ### value \{#value\}
 

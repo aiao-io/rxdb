@@ -1,12 +1,7 @@
 # setCellSwitchState()
 
 ```ts
-function setCellSwitchState(
-   table, 
-   col, 
-   row, 
-   value
-): void;
+function setCellSwitchState(table, col, row, value): void;
 ```
 
 Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L27)
@@ -15,12 +10,12 @@ Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `ListTableAll` | 目标表格实例 |
-| `col` | `number` | 列索引 |
-| `row` | `number` | 行索引 |
-| `value` | `boolean` | 目标布尔状态 |
+| Parameter | Type           | Description  |
+| --------- | -------------- | ------------ |
+| `table`   | `ListTableAll` | 目标表格实例 |
+| `col`     | `number`       | 列索引       |
+| `row`     | `number`       | 行索引       |
+| `value`   | `boolean`      | 目标布尔状态 |
 
 ## Returns
 

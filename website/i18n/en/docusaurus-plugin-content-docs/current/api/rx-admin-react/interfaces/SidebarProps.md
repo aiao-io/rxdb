@@ -16,7 +16,7 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-
 
 品牌图标。
 
-***
+---
 
 ### menu \{#menu\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-
 
 菜单树。
 
-***
+---
 
 ### renderMenuExtra? \{#rendermenuextra\}
 

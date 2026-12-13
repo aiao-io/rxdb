@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:301](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cached` | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 缓存模块对应的指纹 |
-| `requested` | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 本次调用的指纹 |
+| Parameter   | Type                                                                                 | Description        |
+| ----------- | ------------------------------------------------------------------------------------ | ------------------ |
+| `cached`    | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 缓存模块对应的指纹 |
+| `requested` | [`Oo1LoadFingerprint`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadFingerprint.md) | 本次调用的指纹     |
 
 ## Returns
 

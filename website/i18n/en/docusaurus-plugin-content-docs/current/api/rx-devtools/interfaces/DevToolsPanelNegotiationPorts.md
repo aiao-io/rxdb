@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:50](https://github.com/aiao
 
 1,000 ms 决策窗口的唯一计时来源。
 
-***
+---
 
 ### send \{#send\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:48](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsPanelNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsPanelNegotiationMessage.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### supportedVersions? \{#supportedversions\}
 

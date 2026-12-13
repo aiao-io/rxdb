@@ -10,9 +10,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | host 返回的未校验负载 |
+| Parameter | Type      | Description           |
+| --------- | --------- | --------------------- |
+| `value`   | `unknown` | host 返回的未校验负载 |
 
 ## Returns
 

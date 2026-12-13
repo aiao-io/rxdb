@@ -16,29 +16,29 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:10](https://github.com/
 
 行创建时的 Unix 毫秒时间戳。
 
-***
+---
 
 ### id \{#id\}
 
 ```ts
-id: "singleton";
+id: 'singleton';
 ```
 
 Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L8)
 
-***
+---
 
 ### kdf \{#kdf\}
 
 ```ts
-kdf: "pbkdf2-sha256-600000";
+kdf: 'pbkdf2-sha256-600000';
 ```
 
 Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L12)
 
 密钥派生函数标识，当前固定不变。
 
-***
+---
 
 ### kid \{#kid\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:16](https://github.com/
 
 Base64url 编码的 8 字节随机数。
 
-***
+---
 
 ### salt \{#salt\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:14](https://github.com/
 
 Base64url 编码的 16 字节随机数。
 
-***
+---
 
 ### verifier \{#verifier\}
 

@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:41](https://github.com/aiao
 
 字段名到新值的映射
 
-***
+---
 
 ### recordId \{#recordid\}
 

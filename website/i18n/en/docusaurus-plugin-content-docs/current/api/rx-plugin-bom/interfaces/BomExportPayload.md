@@ -18,7 +18,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:56](https://github.com
 
 v2联产的已发布输出依赖；v1不增加空字段。
 
-***
+---
 
 ### designators \{#designators\}
 
@@ -28,7 +28,7 @@ designators: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L49)
 
-***
+---
 
 ### exportedAt \{#exportedat\}
 
@@ -38,7 +38,7 @@ exportedAt: string;
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L41)
 
-***
+---
 
 ### headers \{#headers\}
 
@@ -48,7 +48,7 @@ headers: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L46)
 
-***
+---
 
 ### items \{#items\}
 
@@ -58,7 +58,7 @@ items: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L44)
 
-***
+---
 
 ### lines \{#lines\}
 
@@ -68,7 +68,7 @@ lines: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L47)
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -78,7 +78,7 @@ manifest: Record<string, unknown>;
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L43)
 
-***
+---
 
 ### occurrences \{#occurrences\}
 
@@ -88,7 +88,7 @@ occurrences: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L48)
 
-***
+---
 
 ### operationSplits \{#operationsplits\}
 
@@ -98,7 +98,7 @@ operationSplits: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L51)
 
-***
+---
 
 ### orgId \{#orgid\}
 
@@ -108,7 +108,7 @@ orgId: string;
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L42)
 
-***
+---
 
 ### outputs \{#outputs\}
 
@@ -118,7 +118,7 @@ outputs: OutputLine[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L53)
 
-***
+---
 
 ### penetrations \{#penetrations\}
 
@@ -128,7 +128,7 @@ penetrations: PenetrationRecord[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L54)
 
-***
+---
 
 ### requirementLines \{#requirementlines\}
 
@@ -138,7 +138,7 @@ requirementLines: RequirementLine[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L52)
 
-***
+---
 
 ### revisions \{#revisions\}
 
@@ -148,7 +148,7 @@ revisions: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L45)
 
-***
+---
 
 ### substituteGroups \{#substitutegroups\}
 
@@ -158,7 +158,7 @@ substituteGroups: unknown[];
 
 Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L50)
 
-***
+---
 
 ### version \{#version\}
 

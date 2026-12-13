@@ -1,15 +1,15 @@
 # DevToolsProviderResult
 
 ```ts
-type DevToolsProviderResult = 
+type DevToolsProviderResult =
   | {
-  outcome: "ok";
-  result: unknown;
-}
+      outcome: 'ok';
+      result: unknown;
+    }
   | {
-  error: DevToolsErrorPayload;
-  outcome: "failed";
-};
+      error: DevToolsErrorPayload;
+      outcome: 'failed';
+    };
 ```
 
 Defined in: [rx-devtools/src/provider/types.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L167)

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:59](https://github.com/aiao-io/r
 
 宿主提供了演示数据：显示「装载演示数据 / 重置为演示数据」。
 
-***
+---
 
 ### confirm \{#confirm\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:55](https://github.com/aiao-io/r
 
 待确认的操作；`null` 表示没有确认对话框。
 
-***
+---
 
 ### error \{#error\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:53](https://github.com/aiao-io/r
 
 最近一次失败的说明（启动页与看板页都显示）；成功打开新库后清除。
 
-***
+---
 
 ### phase \{#phase\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:49](https://github.com/aiao-io/r
 
 当前阶段：组件据此切换启动页 / 准备中 / 恢复中 / 看板。
 
-***
+---
 
 ### restore \{#restore\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:57](https://github.com/aiao-io/r
 
 本页发起的恢复流程快照；重载后按待切换记录重建为「切换中」。
 
-***
+---
 
 ### rxdb \{#rxdb\}
 

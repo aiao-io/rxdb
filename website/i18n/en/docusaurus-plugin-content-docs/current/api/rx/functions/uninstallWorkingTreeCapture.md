@@ -10,9 +10,9 @@ Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
+| Parameter | Type                                                                                     | Description                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
 
 ## Returns
 

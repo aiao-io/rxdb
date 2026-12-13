@@ -10,10 +10,10 @@ Defined in: [rx-admin-react/src/layout/menu-tree.tsx:15](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `event` | `MouseEvent` | 点击事件。 |
-| `go` | () => `void` | 导航动作。 |
+| Parameter | Type         | Description |
+| --------- | ------------ | ----------- |
+| `event`   | `MouseEvent` | 点击事件。  |
+| `go`      | () => `void` | 导航动作。  |
 
 ## Returns
 

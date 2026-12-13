@@ -14,7 +14,7 @@ dtoVersion: 1;
 
 Defined in: [rx/src/entity/entity-field.utils.ts:329](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L329)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -24,7 +24,7 @@ entity: string;
 
 Defined in: [rx/src/entity/entity-field.utils.ts:330](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L330)
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -34,7 +34,7 @@ fields: EntityFieldDescriptor[];
 
 Defined in: [rx/src/entity/entity-field.utils.ts:332](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L332)
 
-***
+---
 
 ### namespace \{#namespace\}
 

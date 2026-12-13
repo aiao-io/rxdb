@@ -1,7 +1,7 @@
 # readableContentFor()
 
 ```ts
-function readableContentFor(hex, fallback?): "#ffffff" | "#000000";
+function readableContentFor(hex, fallback?): '#ffffff' | '#000000';
 ```
 
 Defined in: [rx-admin/src/theme/style.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/style.ts#L26)
@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/theme/style.ts:26](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `hex` | `string` | `undefined` | `#rrggbb` 背景色。 |
-| `fallback?` | `"#ffffff"` \| `"#000000"` | `'#ffffff'` | 无法解析时的前景色。 |
+| Parameter   | Type                       | Default value | Description          |
+| ----------- | -------------------------- | ------------- | -------------------- |
+| `hex`       | `string`                   | `undefined`   | `#rrggbb` 背景色。   |
+| `fallback?` | `"#ffffff"` \| `"#000000"` | `'#ffffff'`   | 无法解析时的前景色。 |
 
 ## Returns
 

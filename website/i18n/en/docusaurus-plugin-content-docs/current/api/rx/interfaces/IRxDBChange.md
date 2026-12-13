@@ -18,7 +18,7 @@ branchId?: string;
 
 Defined in: [rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L11)
 
-***
+---
 
 ### clientId? \{#clientid\}
 
@@ -28,7 +28,7 @@ clientId?: string;
 
 Defined in: [rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L17)
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rx
 
 编辑时刻：变更在发起端写入本地的时刻。远端适配器推送时原样保留，`LWWConflictResolver` 比的就是它
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -50,7 +50,7 @@ entity: string;
 
 Defined in: [rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L9)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -60,7 +60,7 @@ entityId: RxDBEntityId;
 
 Defined in: [rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L10)
 
-***
+---
 
 ### id \{#id\}
 
@@ -70,7 +70,7 @@ id: number;
 
 Defined in: [rx/src/system/system.interface.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L7)
 
-***
+---
 
 ### inversePatch? \{#inversepatch\}
 
@@ -80,7 +80,7 @@ inversePatch?: Record<string, unknown> | null;
 
 Defined in: [rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L14)
 
-***
+---
 
 ### localId? \{#localid\}
 
@@ -90,7 +90,7 @@ localId?: number | null;
 
 Defined in: [rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L16)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -100,7 +100,7 @@ namespace: string;
 
 Defined in: [rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L8)
 
-***
+---
 
 ### patch? \{#patch\}
 
@@ -110,7 +110,7 @@ patch?: Record<string, unknown> | null;
 
 Defined in: [rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L13)
 
-***
+---
 
 ### transactionId? \{#transactionid\}
 
@@ -120,17 +120,17 @@ transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 
 Defined in: [rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L15)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "INSERT" | "UPDATE" | "DELETE";
+type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
 Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L12)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

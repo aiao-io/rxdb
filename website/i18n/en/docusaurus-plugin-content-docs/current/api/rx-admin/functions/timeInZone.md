@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/widgets/timezone.ts:105](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `zone` | `string` | IANA 名。 |
-| `date` | `Date` | 时刻。 |
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `zone`    | `string` | IANA 名。   |
+| `date`    | `Date`   | 时刻。      |
 
 ## Returns
 

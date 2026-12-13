@@ -9,7 +9,7 @@ QueryCache 适配器接口（远程）
 ### create()? \{#create\}
 
 ```ts
-create?<T>(entityName, data): Observable<T>;
+create ? <T>(entityName, data) : Observable<T>;
 ```
 
 Defined in: [rx/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L39)
@@ -18,22 +18,22 @@ Defined in: [rx/src/repository/query-cache.interface.ts:39](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type     |
+| ------------ | -------- |
 | `entityName` | `string` |
-| `data` | `T` |
+| `data`       | `T`      |
 
 #### Returns
 
 `Observable`&lt;`T`&gt;
 
-***
+---
 
 ### delete()? \{#delete\}
 
@@ -47,16 +47,16 @@ Defined in: [rx/src/repository/query-cache.interface.ts:43](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entityName` | `string` |
-| `ids` | `string` \| `string`[] |
+| Parameter    | Type                   |
+| ------------ | ---------------------- |
+| `entityName` | `string`               |
+| `ids`        | `string` \| `string`[] |
 
 #### Returns
 
 `Observable`&lt;`void`&gt;
 
-***
+---
 
 ### fetchMetadata() \{#fetchmetadata\}
 
@@ -70,22 +70,22 @@ Defined in: [rx/src/repository/query-cache.interface.ts:35](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                                |
+| --------------------------------------------- |
 | <a id="type-parameter-tentity"></a> `TEntity` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entityName` | `string` |
-| `query` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`TEntity`&gt; |
+| Parameter    | Type                                                              |
+| ------------ | ----------------------------------------------------------------- |
+| `entityName` | `string`                                                          |
+| `query`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`TEntity`&gt; |
 
 #### Returns
 
 `Observable`&lt;[`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[]&gt;
 
-***
+---
 
 ### findByIds() \{#findbyids\}
 
@@ -99,31 +99,27 @@ Defined in: [rx/src/repository/query-cache.interface.ts:37](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-1"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entityName` | `string` |
-| `ids` | `string`[] |
+| Parameter    | Type       |
+| ------------ | ---------- |
+| `entityName` | `string`   |
+| `ids`        | `string`[] |
 
 #### Returns
 
 `Observable`&lt;`T`[]&gt;
 
-***
+---
 
 ### update()? \{#update\}
 
 ```ts
-update?<T>(
-   entityName, 
-   id, 
-   data
-): Observable<T>;
+update ? <T>(entityName, id, data) : Observable<T>;
 ```
 
 Defined in: [rx/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L41)
@@ -132,17 +128,17 @@ Defined in: [rx/src/repository/query-cache.interface.ts:41](https://github.com/a
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-t-2"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entityName` | `string` |
-| `id` | `string` |
-| `data` | `Partial`&lt;`T`&gt; |
+| Parameter    | Type                 |
+| ------------ | -------------------- |
+| `entityName` | `string`             |
+| `id`         | `string`             |
+| `data`       | `Partial`&lt;`T`&gt; |
 
 #### Returns
 

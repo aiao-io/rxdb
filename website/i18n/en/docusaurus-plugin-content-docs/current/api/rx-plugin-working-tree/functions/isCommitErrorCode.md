@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:211](https:
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 待判定的值，通常取自 `catch` 到的对象上的 `code` |
+| Parameter | Type      | Description                                      |
+| --------- | --------- | ------------------------------------------------ |
+| `value`   | `unknown` | 待判定的值，通常取自 `catch` 到的对象上的 `code` |
 
 ## Returns
 

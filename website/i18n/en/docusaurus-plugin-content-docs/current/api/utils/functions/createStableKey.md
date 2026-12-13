@@ -10,10 +10,10 @@ Defined in: [utils/src/object/createStableKey.ts:76](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | `unknown` | `undefined` | 待序列化的值 |
-| `label?` | `string` | `'Value'` | 错误信息前缀，用于让调用方的报错带上业务语境（如 `'RxDB query options'`） |
+| Parameter | Type      | Default value | Description                                                               |
+| --------- | --------- | ------------- | ------------------------------------------------------------------------- |
+| `value`   | `unknown` | `undefined`   | 待序列化的值                                                              |
+| `label?`  | `string`  | `'Value'`     | 错误信息前缀，用于让调用方的报错带上业务语境（如 `'RxDB query options'`） |
 
 ## Returns
 

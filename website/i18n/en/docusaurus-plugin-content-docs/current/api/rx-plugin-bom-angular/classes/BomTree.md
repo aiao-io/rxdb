@@ -36,7 +36,7 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:143](https://github.com/aiao-
 
 共享控制器命令，原样透传。
 
-***
+---
 
 ### errorText \{#errortext\}
 
@@ -50,15 +50,15 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:152](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `error` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `error`   | `unknown` |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### focused \{#focused\}
 
@@ -68,7 +68,7 @@ readonly focused: WritableSignal<string | null>;
 
 Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L145)
 
-***
+---
 
 ### hasFocused \{#hasfocused\}
 
@@ -78,7 +78,7 @@ readonly hasFocused: Signal<boolean>;
 
 Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L151)
 
-***
+---
 
 ### interactionError \{#interactionerror\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:147](https://github.com/aiao-
 
 行加载失败的原始错误；按节点数组身份失效，对照行编辑器表单错误随 `editor.value` 重置。
 
-***
+---
 
 ### rows \{#rows\}
 
@@ -100,7 +100,7 @@ readonly rows: Signal<readonly ElementRef<HTMLLIElement>[]>;
 
 Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L144)
 
-***
+---
 
 ### state \{#state\}
 
@@ -124,22 +124,22 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:154](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `node` | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
+| Parameter | Type                                                          |
+| --------- | ------------------------------------------------------------- |
+| `node`    | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### keyDown() \{#keydown\}
 
 ```ts
 keyDown(
-   event, 
-   _node, 
+   event,
+   _node,
    index
 ): void;
 ```
@@ -148,11 +148,11 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:165](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `KeyboardEvent` |
-| `_node` | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
-| `index` | `number` |
+| Parameter | Type                                                          |
+| --------- | ------------------------------------------------------------- |
+| `event`   | `KeyboardEvent`                                               |
+| `_node`   | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
+| `index`   | `number`                                                      |
 
 #### Returns
 

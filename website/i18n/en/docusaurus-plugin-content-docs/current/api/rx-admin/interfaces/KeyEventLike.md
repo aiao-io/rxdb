@@ -20,7 +20,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:17](https://github.com/aiao-io/rx/b
 
 Alt（Option）是否按下。
 
-***
+---
 
 ### code \{#code\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:11](https://github.com/aiao-io/rx/b
 
 物理键位。
 
-***
+---
 
 ### ctrlKey \{#ctrlkey\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:13](https://github.com/aiao-io/rx/b
 
 Ctrl 是否按下。
 
-***
+---
 
 ### key \{#key\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:9](https://github.com/aiao-io/rx/bl
 
 产生的字符值。
 
-***
+---
 
 ### metaKey \{#metakey\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:15](https://github.com/aiao-io/rx/b
 
 Meta（Command / Windows）是否按下。
 
-***
+---
 
 ### shiftKey \{#shiftkey\}
 

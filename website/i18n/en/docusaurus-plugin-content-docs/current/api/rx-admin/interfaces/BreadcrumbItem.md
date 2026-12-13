@@ -1,5 +1,5 @@
 ---
-sidebar_label: "BreadcrumbItem⟨TIcon⟩"
+sidebar_label: 'BreadcrumbItem⟨TIcon⟩'
 ---
 
 # BreadcrumbItem`<TIcon>`
@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/layout/menu.ts:22](https://github.com/aiao-io/rx/blob/
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-ticon"></a> `TIcon` | `unknown` |
+| Type Parameter                            | Default type |
+| ----------------------------------------- | ------------ |
+| <a id="type-parameter-ticon"></a> `TIcon` | `unknown`    |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx-admin/src/layout/menu.ts:28](https://github.com/aiao-io/rx/blob/
 
 图标。
 
-***
+---
 
 ### id \{#id\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-admin/src/layout/menu.ts:24](https://github.com/aiao-io/rx/blob/
 
 标识。
 
-***
+---
 
 ### label \{#label\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-admin/src/layout/menu.ts:26](https://github.com/aiao-io/rx/blob/
 
 文本。
 
-***
+---
 
 ### route? \{#route\}
 

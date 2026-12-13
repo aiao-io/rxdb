@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:
 
 可用字段列表。
 
-***
+---
 
 ### onFieldChange? \{#onfieldchange\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `field`   | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### placeholder? \{#placeholder\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-model-react/src/query-builder/field-selector/field-selector.tsx:
 
 占位文案，缺省 `'选择字段'`。
 
-***
+---
 
 ### selectedField? \{#selectedfield\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "ReorderBetween⟨Id⟩"
+sidebar_label: 'ReorderBetween⟨Id⟩'
 ---
 
 # ReorderBetween`<Id>`
@@ -15,8 +15,8 @@ Defined in: [rx/src/sortable/sortable.interface.ts:74](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                      | Description  |
+| ----------------------------------- | ------------ |
 | <a id="type-parameter-id"></a> `Id` | 实体主键类型 |
 
 ## Properties
@@ -31,7 +31,7 @@ Defined in: [rx/src/sortable/sortable.interface.ts:80](https://github.com/aiao-i
 
 可选的期望目标分组；键集合与分组字段一致，事务内发现邻居已换组时报 staleTarget。
 
-***
+---
 
 ### nextId \{#nextid\}
 
@@ -43,7 +43,7 @@ Defined in: [rx/src/sortable/sortable.interface.ts:78](https://github.com/aiao-i
 
 目标位置之后的那一行；移到尾部时为 `null`
 
-***
+---
 
 ### prevId \{#previd\}
 

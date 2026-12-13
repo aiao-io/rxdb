@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:145](https
 
 字段描述
 
-***
+---
 
 ### displayName \{#displayname\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:135](https
 
 显示名称
 
-***
+---
 
 ### enum? \{#enum\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:160](https
 
 枚举值（如果适用）
 
-***
+---
 
 ### isRelation? \{#isrelation\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:170](https
 
 是否是关系字段
 
-***
+---
 
 ### keyValueFields? \{#keyvaluefields\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:190](https
 
 keyValue 子属性字段列表（用于嵌套属性查询）
 
-***
+---
 
 ### name \{#name\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:130](https
 
 字段名称
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:155](https
 
 是否可空
 
-***
+---
 
 ### pattern? \{#pattern\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:165](https
 
 正则验证（字符串类型）
 
-***
+---
 
 ### relationFields? \{#relationfields\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:185](https
 
 关系目标实体的字段列表（用于 EXISTS 子查询）
 
-***
+---
 
 ### relationKind? \{#relationkind\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:180](https
 
 关系类型（1:1, 1:m, m:1, m:n）
 
-***
+---
 
 ### relationTarget? \{#relationtarget\}
 
@@ -136,7 +136,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:175](https
 
 关系目标实体名称
 
-***
+---
 
 ### required? \{#required\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:150](https
 
 是否必填
 
-***
+---
 
 ### type \{#type\}
 

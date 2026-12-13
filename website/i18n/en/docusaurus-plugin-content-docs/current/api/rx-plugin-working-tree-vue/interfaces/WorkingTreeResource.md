@@ -40,15 +40,15 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:114](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
-***
+---
 
 ### checkBranchFromCommitState \{#checkbranchfromcommitstate\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:82](https://gith
 
 上一次 `checkBranchFromCommit()` 的相位；**没有 empty** —— 能建与三种被拒成因都是结果
 
-***
+---
 
 ### commit \{#commit\}
 
@@ -74,16 +74,16 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:101](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `message` | `string` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `message` | `string`                                                                   |
 | `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
-***
+---
 
 ### commitChanges \{#commitchanges\}
 
@@ -97,15 +97,15 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:99](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
-***
+---
 
 ### commitChangesState \{#commitchangesstate\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:70](https://gith
 
 单个 commit 变更集的相位；零变更单元（基线节点）是 `empty`
 
-***
+---
 
 ### commitState \{#commitstate\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:72](https://gith
 
 上一次 `commit()` 的相位；**没有 empty** —— 零未提交变更是 `empty_commit` 错误
 
-***
+---
 
 ### createBranchFromCommit \{#createbranchfromcommit\}
 
@@ -143,8 +143,8 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 | `commitId` | `string` |
 
@@ -152,7 +152,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://git
 
 `Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
-***
+---
 
 ### createBranchFromCommitState \{#createbranchfromcommitstate\}
 
@@ -164,7 +164,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:84](https://gith
 
 上一次 `createBranchFromCommit()` 的相位；**没有 empty** —— 建好了与三种被拒成因都是结果
 
-***
+---
 
 ### diff \{#diff\}
 
@@ -178,15 +178,15 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:95](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
-***
+---
 
 ### diffState \{#diffstate\}
 
@@ -198,7 +198,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:66](https://gith
 
 未提交改动的相位；零条目是 `empty`
 
-***
+---
 
 ### discard \{#discard\}
 
@@ -212,15 +212,15 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:103](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
 | `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
-***
+---
 
 ### discardState \{#discardstate\}
 
@@ -232,7 +232,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:74](https://gith
 
 上一次 `discard()` 的相位；**没有 empty** —— `discardedCount: 0` 是成功的 no-op
 
-***
+---
 
 ### enable \{#enable\}
 
@@ -248,7 +248,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:89](https://gith
 
 `Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
-***
+---
 
 ### enableIfEmpty \{#enableifempty\}
 
@@ -264,7 +264,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:91](https://gith
 
 `Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
-***
+---
 
 ### enableIfEmptyState \{#enableifemptystate\}
 
@@ -276,7 +276,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:62](https://gith
 
 上一次 `enableIfEmpty()` 的相位；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
-***
+---
 
 ### enableState \{#enablestate\}
 
@@ -288,7 +288,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:60](https://gith
 
 上一次 `enable()` 的相位
 
-***
+---
 
 ### isEnabled \{#isenabled\}
 
@@ -304,7 +304,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:87](https://gith
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### isEnabledState \{#isenabledstate\}
 
@@ -316,7 +316,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:58](https://gith
 
 这个库启没启用提交能力；`boolean` 没有空形态，因此**没有 empty 相位**
 
-***
+---
 
 ### listCommits \{#listcommits\}
 
@@ -330,15 +330,15 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:97](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
 | `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
-***
+---
 
 ### listCommitsState \{#listcommitsstate\}
 
@@ -350,7 +350,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:68](https://gith
 
 提交历史的相位；空历史是 `empty`
 
-***
+---
 
 ### restore \{#restore\}
 
@@ -364,16 +364,16 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:105](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
+| Parameter | Type                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
-***
+---
 
 ### restoreSession \{#restoresession\}
 
@@ -390,10 +390,10 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:110](https://git
 #### Returns
 
 `Promise`&lt;
-  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-  \| `null`&gt;
+\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+\| `null`&gt;
 
-***
+---
 
 ### restoreSessionState \{#restoresessionstate\}
 
@@ -407,7 +407,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:78](https://gith
 
 未结束恢复会话的相位；没有会话是 `empty`，**带着**那个 `null`
 
-***
+---
 
 ### restoreState \{#restorestate\}
 
@@ -419,7 +419,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:76](https://gith
 
 上一次 `restore()` 的相位；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
-***
+---
 
 ### status \{#status\}
 
@@ -435,7 +435,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:93](https://gith
 
 `Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
-***
+---
 
 ### statusState \{#statusstate\}
 
@@ -447,7 +447,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:64](https://gith
 
 工作树摘要的相位；干净工作树是 `empty`，**带着**那份 status
 
-***
+---
 
 ### switchBranch \{#switchbranch\}
 
@@ -461,16 +461,16 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:112](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `branchId` | `string` |
+| Parameter  | Type                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `branchId` | `string`                                                                                 |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### switchBranchState \{#switchbranchstate\}
 

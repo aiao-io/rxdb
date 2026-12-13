@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                             |
+| ------------------- | -------------------------------------------------------------------------------- |
 | `__namedParameters` | [`SubqueryBuilderProps`](/api/rx-model-react/interfaces/SubqueryBuilderProps.md) |
 
 ## Returns

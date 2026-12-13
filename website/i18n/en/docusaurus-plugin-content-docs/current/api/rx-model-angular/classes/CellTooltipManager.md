@@ -32,7 +32,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:25
 
 `void`
 
-***
+---
 
 ### hide() \{#hide\}
 
@@ -46,25 +46,25 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:23
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter    | Type              |
+| ------------ | ----------------- |
 | `setTooltip` | (`tip`) => `void` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### showError() \{#showerror\}
 
 ```ts
 showError(
-   table, 
-   col, 
-   row, 
-   content, 
-   setTooltip, 
+   table,
+   col,
+   row,
+   content,
+   setTooltip,
    delay?
 ): void;
 ```
@@ -75,14 +75,14 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-tooltip.d.ts:17
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `ListTableAll` |
-| `col` | `number` |
-| `row` | `number` |
-| `content` | `string` |
+| Parameter    | Type              |
+| ------------ | ----------------- |
+| `table`      | `ListTableAll`    |
+| `col`        | `number`          |
+| `row`        | `number`          |
+| `content`    | `string`          |
 | `setTooltip` | (`tip`) => `void` |
-| `delay?` | `number` |
+| `delay?`     | `number`          |
 
 #### Returns
 

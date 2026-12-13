@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/bootstrap.ts:8](https://github.com/aiao-io/rx/blob/3fc
 
 `system` 在深色系统下对应的主题名，缺省 `dark`。
 
-***
+---
 
 ### lightTheme? \{#lighttheme\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/bootstrap.ts:6](https://github.com/aiao-io/rx/blob/3fc
 
 `system` 在浅色系统下对应的主题名，缺省 `light`。
 
-***
+---
 
 ### storageKey \{#storagekey\}
 

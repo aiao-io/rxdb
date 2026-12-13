@@ -11,9 +11,9 @@ Defined in: [utils/src/types/isNil.ts:20](https://github.com/aiao-io/rx/blob/3fc
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryTableSnapshot⟨T⟩"
+sidebar_label: 'QueryTableSnapshot⟨T⟩'
 ---
 
 # QueryTableSnapshot`<T>`
@@ -14,9 +14,9 @@ Defined in: [rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`capabilities`](/api/rx-model/interfaces/EntityListSnapshot.md#capabilities)
 
-***
+---
 
 ### error \{#error\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`error`](/api/rx-model/interfaces/EntityListSnapshot.md#error)
 
-***
+---
 
 ### hasNext \{#hasnext\}
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`hasNext`](/api/rx-model/interfaces/EntityListSnapshot.md#hasnext)
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`loading`](/api/rx-model/interfaces/EntityListSnapshot.md#loading)
 
-***
+---
 
 ### page \{#page\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`page`](/api/rx-model/interfaces/EntityListSnapshot.md#page)
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`pageSize`](/api/rx-model/interfaces/EntityListSnapshot.md#pagesize)
 
-***
+---
 
 ### query \{#query\}
 
@@ -118,7 +118,7 @@ Defined in: [rx-model/src/entity-table/headless.ts:12](https://github.com/aiao-i
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`query`](/api/rx-model/interfaces/EntityListSnapshot.md#query)
 
-***
+---
 
 ### records \{#records\}
 
@@ -132,7 +132,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`records`](/api/rx-model/interfaces/EntityListSnapshot.md#records)
 
-***
+---
 
 ### selectedIds \{#selectedids\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`selectedIds`](/api/rx-model/interfaces/EntityListSnapshot.md#selectedids)
 
-***
+---
 
 ### sorts \{#sorts\}
 
@@ -160,7 +160,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`sorts`](/api/rx-model/interfaces/EntityListSnapshot.md#sorts)
 
-***
+---
 
 ### total \{#total\}
 

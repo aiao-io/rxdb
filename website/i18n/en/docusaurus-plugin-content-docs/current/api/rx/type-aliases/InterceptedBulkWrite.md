@@ -1,7 +1,7 @@
 # InterceptedBulkWrite
 
 ```ts
-type InterceptedBulkWrite = "upsert_many" | "delete_by_ids";
+type InterceptedBulkWrite = 'upsert_many' | 'delete_by_ids';
 ```
 
 Defined in: [rx/src/capture/capture-interceptor.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L43)

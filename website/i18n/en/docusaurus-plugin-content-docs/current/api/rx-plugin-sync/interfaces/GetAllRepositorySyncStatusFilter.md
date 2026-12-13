@@ -19,7 +19,7 @@ Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:27](https://gi
 如果为 false，则仅返回禁用的仓库
 如果为 undefined，则返回全部
 
-***
+---
 
 ### hasPendingChanges? \{#haspendingchanges\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-sync/src/get-all-repository-sync-status.ts:35](https://gi
 如果为 false，则仅返回没有待处理变更的仓库
 如果为 undefined，则返回全部
 
-***
+---
 
 ### syncType? \{#synctype\}
 

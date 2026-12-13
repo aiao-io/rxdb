@@ -27,9 +27,9 @@ new OpfsRouteSync(): OpfsRouteSync;
 
 ```ts
 sync(
-   available, 
-   routePath, 
-   getCurrentPath, 
+   available,
+   routePath,
+   getCurrentPath,
    actions
 ): Promise<void>;
 ```
@@ -40,16 +40,16 @@ Defined in: [utils/src/@browser/opfs-route-sync.ts:32](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `available` | `boolean` | OPFS 是否可用；`false` 时直接 resolve，不记录路径也不触发任何回调 |
-| `routePath` | `string` | 目标路径 |
-| `getCurrentPath` | () => `string` | 读取当前已展示路径，用于跳过无变化的导航；每轮循环读一次 |
-| `actions` | [`OpfsRouteActions`](/api/utils/interfaces/OpfsRouteActions.md) | 见 [OpfsRouteActions](/api/utils/interfaces/OpfsRouteActions.md) |
+| Parameter        | Type                                                            | Description                                                       |
+| ---------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `available`      | `boolean`                                                       | OPFS 是否可用；`false` 时直接 resolve，不记录路径也不触发任何回调 |
+| `routePath`      | `string`                                                        | 目标路径                                                          |
+| `getCurrentPath` | () => `string`                                                  | 读取当前已展示路径，用于跳过无变化的导航；每轮循环读一次          |
+| `actions`        | [`OpfsRouteActions`](/api/utils/interfaces/OpfsRouteActions.md) | 见 [OpfsRouteActions](/api/utils/interfaces/OpfsRouteActions.md)  |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
 本轮 drain 的 Promise；并发调用共享同一个实例。
-         `actions` 抛错时以同一个异常 reject，**所有共享这轮的调用方一起 reject**
+`actions` 抛错时以同一个异常 reject，**所有共享这轮的调用方一起 reject**

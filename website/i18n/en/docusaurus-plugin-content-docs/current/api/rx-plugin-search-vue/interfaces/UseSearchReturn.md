@@ -20,21 +20,19 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:93](https://github.com/aiao-
 
 `void`
 
-***
+---
 
 ### error \{#error\}
 
 ```ts
-error: Readonly<Ref<
-  | SearchExecutionError
-  | undefined>>;
+error: Readonly<Ref<SearchExecutionError | undefined>>;
 ```
 
 Defined in: [rx-plugin-search-vue/src/use-search.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search-vue/src/use-search.ts#L87)
 
 最近一次执行错误（只读）。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -46,7 +44,7 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:89](https://github.com/aiao-
 
 是否还有下一页（只读）。
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -62,7 +60,7 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:91](https://github.com/aiao-
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### query \{#query\}
 
@@ -74,7 +72,7 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:74](https://github.com/aiao-
 
 可读写查询词；支持 `v-model` 与直接赋值。这是**唯一**可写的输出。
 
-***
+---
 
 ### results \{#results\}
 
@@ -92,7 +90,7 @@ SRCHV-003：四个由 handle 驱动的输出一律只读。早先原样返回内
 调用方能把 `idle` 伪造成 `error`，在下一次 Observable emission 之前
 UI 与真实句柄永久分叉。Angular 用只读 `Signal`、React 只返回值，此处对齐。
 
-***
+---
 
 ### retry \{#retry\}
 
@@ -108,7 +106,7 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:95](https://github.com/aiao-
 
 `void`
 
-***
+---
 
 ### state \{#state\}
 

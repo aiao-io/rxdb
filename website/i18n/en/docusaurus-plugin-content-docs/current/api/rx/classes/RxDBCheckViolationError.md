@@ -38,9 +38,9 @@ try {
 
 ```ts
 new RxDBCheckViolationError(
-   entity, 
-   constraint, 
-   conflicts, 
+   entity,
+   constraint,
+   conflicts,
    cause?
 ): RxDBCheckViolationError;
 ```
@@ -49,12 +49,12 @@ Defined in: [rx/src/RxDBError.ts:326](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `string` | 违反约束的实体名（元数据里的 `name`） |
-| `constraint` | `string` | 约束名（`ck_` 起头的确定性名） |
-| `conflicts` | readonly `object`[] | 约束引用的列与该行送出的值（列名是物理列名） |
-| `cause?` | `unknown` | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)） |
+| Parameter    | Type                | Description                                                                                                       |
+| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `entity`     | `string`            | 违反约束的实体名（元数据里的 `name`）                                                                             |
+| `constraint` | `string`            | 约束名（`ck_` 起头的确定性名）                                                                                    |
+| `conflicts`  | readonly `object`[] | 约束引用的列与该行送出的值（列名是物理列名）                                                                      |
+| `cause?`     | `unknown`           | 适配器抛出的原始违约错误（仓库 `cause` 惯例，见 [RxDBPartialSyncError](/api/rx/classes/RxDBPartialSyncError.md)） |
 
 #### Returns
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/RxDBError.ts:334](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -90,7 +90,7 @@ readonly code: "RX_CHECK_VIOLATION";
 
 Defined in: [rx/src/RxDBError.ts:324](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L324)
 
-***
+---
 
 ### conflicts \{#conflicts\}
 
@@ -102,7 +102,7 @@ Defined in: [rx/src/RxDBError.ts:332](https://github.com/aiao-io/rx/blob/3fcb13b
 
 约束引用的列与该行送出的值（列名是物理列名）
 
-***
+---
 
 ### constraint \{#constraint\}
 
@@ -114,7 +114,7 @@ Defined in: [rx/src/RxDBError.ts:330](https://github.com/aiao-io/rx/blob/3fcb13b
 
 约束名（`ck_` 起头的确定性名）
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -126,7 +126,7 @@ Defined in: [rx/src/RxDBError.ts:328](https://github.com/aiao-io/rx/blob/3fcb13b
 
 违反约束的实体名（元数据里的 `name`）
 
-***
+---
 
 ### message \{#message\}
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -154,7 +154,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -168,7 +168,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -209,7 +209,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -248,9 +248,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -261,7 +261,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -273,9 +273,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

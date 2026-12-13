@@ -29,7 +29,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:17](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`chunkHashes`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#chunkhashes)
 
-***
+---
 
 ### chunkSize \{#chunksize\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:15](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`chunkSize`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#chunksize)
 
-***
+---
 
 ### contentHash \{#contenthash\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:9](https://github.com/aiao-io/rx/blob
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`contentHash`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#contenthash)
 
-***
+---
 
 ### fileName \{#filename\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:11](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`fileName`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#filename)
 
-***
+---
 
 ### holderId \{#holderid\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:19](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`holderId`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#holderid)
 
-***
+---
 
 ### id \{#id\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:17](https://github.com/aiao-io/rx/blo
 
 由 `contentHash` 与 `holderId` 派生的主键，同一设备对同一内容的写入幂等。
 
-***
+---
 
 ### size \{#size\}
 
@@ -121,7 +121,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:13](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`size`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#size)
 
-***
+---
 
 ### sourceUrl? \{#sourceurl\}
 
@@ -137,7 +137,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:19](https://github.com/aiao-io/rx/blo
 
 [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md).[`sourceUrl`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md#sourceurl)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityListControllerOptions⟨T⟩"
+sidebar_label: 'EntityListControllerOptions⟨T⟩'
 ---
 
 # EntityListControllerOptions`<T>`
@@ -14,9 +14,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:53](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -28,12 +28,12 @@ readonly capabilities?: EntityCapabilities;
 
 Defined in: [rx-model/src/entity-list/headless.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L59)
 
-***
+---
 
 ### load? \{#load\}
 
 ```ts
-readonly load?: (context) => 
+readonly load?: (context) =>
   | EntityListLoadResult<T>
   | Promise<EntityListLoadResult<T>>;
 ```
@@ -44,16 +44,16 @@ Defined in: [rx-model/src/entity-list/headless.ts:61](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                         |
+| --------- | ---------------------------------------------------------------------------- |
 | `context` | [`EntityListLoadContext`](/api/rx-model/interfaces/EntityListLoadContext.md) |
 
 #### Returns
 
-  \| [`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;
-  \| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;
+\| [`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;
+\| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt;
 
-***
+---
 
 ### onCreate? \{#oncreate\}
 
@@ -65,15 +65,15 @@ Defined in: [rx-model/src/entity-list/headless.ts:62](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `data`    | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
 `T` \| `Promise`&lt;`T`&gt;
 
-***
+---
 
 ### onDelete? \{#ondelete\}
 
@@ -86,14 +86,14 @@ Defined in: [rx-model/src/entity-list/headless.ts:64](https://github.com/aiao-io
 #### Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `record` | `T` |
+| --------- | ---- |
+| `record`  | `T`  |
 
 #### Returns
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### onUpdate? \{#onupdate\}
 
@@ -105,16 +105,16 @@ Defined in: [rx-model/src/entity-list/headless.ts:63](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | `T` |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `record`  | `T`                                 |
 | `changes` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
 `void` \| `T` \| `Promise`&lt;`void` \| `T`&gt;
 
-***
+---
 
 ### page? \{#page\}
 
@@ -124,7 +124,7 @@ readonly page?: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L56)
 
-***
+---
 
 ### pageSize? \{#pagesize\}
 
@@ -134,7 +134,7 @@ readonly pageSize?: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L57)
 
-***
+---
 
 ### query? \{#query\}
 
@@ -144,7 +144,7 @@ readonly query?: unknown;
 
 Defined in: [rx-model/src/entity-list/headless.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L54)
 
-***
+---
 
 ### records? \{#records\}
 
@@ -154,7 +154,7 @@ readonly records?: readonly T[];
 
 Defined in: [rx-model/src/entity-list/headless.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L58)
 
-***
+---
 
 ### sorts? \{#sorts\}
 

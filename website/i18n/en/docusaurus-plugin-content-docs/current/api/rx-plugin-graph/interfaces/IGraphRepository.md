@@ -1,5 +1,5 @@
 ---
-sidebar_label: "IGraphRepository⟨T, V, EdgeInfoType⟩"
+sidebar_label: 'IGraphRepository⟨T, V, EdgeInfoType⟩'
 ---
 
 # IGraphRepository`<T, V, EdgeInfoType>`
@@ -14,11 +14,11 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:335](https://gith
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-v"></a> `V` *extends* [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptionsFull`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsFull.md) |
-| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType` | [`GraphEdgeInfoType`](/api/rx-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`V`&gt; |
+| Type Parameter                                                                                                            | Default type                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)                            | -                                                                                        |
+| <a id="type-parameter-v"></a> `V` _extends_ [`EdgeFilterOptions`](/api/rx-plugin-graph/type-aliases/EdgeFilterOptions.md) | [`EdgeFilterOptionsFull`](/api/rx-plugin-graph/interfaces/EdgeFilterOptionsFull.md)      |
+| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                                                   | [`GraphEdgeInfoType`](/api/rx-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`V`&gt; |
 
 ## Methods
 
@@ -26,9 +26,9 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:335](https://gith
 
 ```ts
 addEdge(
-   from, 
-   to, 
-   weight?, 
+   from,
+   to,
+   weight?,
    properties?
 ): Promise<void>;
 ```
@@ -39,11 +39,11 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:443](https://gith
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `from` | `InstanceType`&lt;`T`&gt; | 起始节点 |
-| `to` | `InstanceType`&lt;`T`&gt; | 目标节点 |
-| `weight?` | `number` \| `null` | 边权重（需要在元数据中启用 features.graph.weight） |
+| Parameter     | Type                                                                                                      | Description                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `from`        | `InstanceType`&lt;`T`&gt;                                                                                 | 起始节点                                               |
+| `to`          | `InstanceType`&lt;`T`&gt;                                                                                 | 目标节点                                               |
+| `weight?`     | `number` \| `null`                                                                                        | 边权重（需要在元数据中启用 features.graph.weight）     |
 | `properties?` | \| [`GraphEdgeProperties`](/api/rx-plugin-graph/type-aliases/GraphEdgeProperties.md)&lt;`V`&gt; \| `null` | 边属性（需要在元数据中启用 features.graph.properties） |
 
 #### Returns
@@ -59,7 +59,7 @@ await User.addEdge(userA, userB, 8, {
 });
 ```
 
-***
+---
 
 ### count() \{#count\}
 
@@ -73,8 +73,8 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                        | Description                                                         |
+| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -87,7 +87,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`count`](/api/rx/interfaces/IRepository.md#count)
 
-***
+---
 
 ### countNeighbors() \{#countneighbors\}
 
@@ -101,8 +101,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:394](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns
@@ -125,7 +125,7 @@ const count = await User.countNeighbors({
 });
 ```
 
-***
+---
 
 ### create() \{#create\}
 
@@ -139,9 +139,9 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:40
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
+| Parameter | Type                      | Description                                                                                          |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
@@ -153,7 +153,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:40
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`create`](/api/rx/interfaces/IRepository.md#create)
 
-***
+---
 
 ### find() \{#find\}
 
@@ -167,8 +167,8 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                                       | Description                                                       |
+| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -186,7 +186,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`find`](/api/rx/interfaces/IRepository.md#find)
 
-***
+---
 
 ### findNeighbors() \{#findneighbors\}
 
@@ -200,8 +200,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:373](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;`T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns
@@ -240,7 +240,7 @@ const partners = await User.findNeighbors({
 });
 ```
 
-***
+---
 
 ### findPaths() \{#findpaths\}
 
@@ -254,8 +254,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:425](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                  |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`FindPathsOptions`](/api/rx-plugin-graph/interfaces/FindPathsOptions.md)&lt;`T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;`T`&gt;, `V`&gt; |
 
 #### Returns
@@ -290,7 +290,7 @@ const paths = await City.findPaths({
 // paths[0].totalWeight => 500（总权重）
 ```
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -304,9 +304,9 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:65
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
+| Parameter | Type                      | Description                  |
+| --------- | ------------------------- | ---------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
@@ -318,7 +318,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:65
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`remove`](/api/rx/interfaces/IRepository.md#remove)
 
-***
+---
 
 ### removeEdge() \{#removeedge\}
 
@@ -332,10 +332,10 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:459](https://gith
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `from` | `InstanceType`&lt;`T`&gt; | 起始节点 |
-| `to` | `InstanceType`&lt;`T`&gt; | 目标节点 |
+| Parameter | Type                      | Description |
+| --------- | ------------------------- | ----------- |
+| `from`    | `InstanceType`&lt;`T`&gt; | 起始节点    |
+| `to`      | `InstanceType`&lt;`T`&gt; | 目标节点    |
 
 #### Returns
 
@@ -345,7 +345,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:459](https://gith
 
 对于无向图，会同时删除双向边
 
-***
+---
 
 ### update() \{#update\}
 
@@ -359,10 +359,10 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:58
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `InstanceType`&lt;`T`&gt; | 待更新的实体（提供 `id` 与最新字段） |
-| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
+| Parameter | Type                                       | Description                          |
+| --------- | ------------------------------------------ | ------------------------------------ |
+| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
+| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 

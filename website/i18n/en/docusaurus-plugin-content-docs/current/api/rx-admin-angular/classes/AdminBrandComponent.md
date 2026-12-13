@@ -27,7 +27,7 @@ protected readonly brandTitle: Signal<string>;
 
 Defined in: [rx-admin-angular/src/layout/brand.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/brand.component.ts#L35)
 
-***
+---
 
 ### icon \{#icon\}
 
@@ -39,7 +39,7 @@ Defined in: [rx-admin-angular/src/layout/brand.component.ts:41](https://github.c
 
 没有 Logo 图片时显示的图标模板。
 
-***
+---
 
 ### logo \{#logo\}
 
@@ -53,7 +53,7 @@ protected readonly logo: Signal<{
 
 Defined in: [rx-admin-angular/src/layout/brand.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/brand.component.ts#L33)
 
-***
+---
 
 ### prefs \{#prefs\}
 
@@ -63,7 +63,7 @@ protected readonly prefs: Signal<AdminPreferences>;
 
 Defined in: [rx-admin-angular/src/layout/brand.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/brand.component.ts#L32)
 
-***
+---
 
 ### revision \{#revision\}
 
@@ -73,7 +73,7 @@ protected readonly revision: Signal<number>;
 
 Defined in: [rx-admin-angular/src/layout/brand.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/brand.component.ts#L34)
 
-***
+---
 
 ### shell \{#shell\}
 
@@ -95,9 +95,9 @@ Defined in: [rx-admin-angular/src/layout/brand.component.ts:43](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `MouseEvent` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `event`   | `MouseEvent` |
 
 #### Returns
 

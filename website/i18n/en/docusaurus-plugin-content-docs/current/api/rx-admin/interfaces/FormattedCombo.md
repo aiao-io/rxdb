@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:125](https://github.com/aiao-io/rx/
 
 逐个键帽，供界面逐个渲染。
 
-***
+---
 
 ### text \{#text\}
 

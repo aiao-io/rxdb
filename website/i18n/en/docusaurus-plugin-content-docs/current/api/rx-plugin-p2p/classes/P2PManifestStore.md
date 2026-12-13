@@ -48,22 +48,22 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:224](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type     |
+| ------------- | -------- |
 | `contentHash` | `string` |
 
 #### Returns
 
 readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]
 
-***
+---
 
 ### revoke() \{#revoke\}
 
 ```ts
 revoke(
-   contentHash, 
-   holderId, 
+   contentHash,
+   holderId,
    revokedAt?
 ): boolean;
 ```
@@ -74,11 +74,11 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:210](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `contentHash` | `string` | - |
-| `holderId` | `string` | - |
-| `revokedAt?` | `number` | 持有方时钟上的撤回时刻；省略时撤回本地当前这条声明 |
+| Parameter     | Type     | Description                                        |
+| ------------- | -------- | -------------------------------------------------- |
+| `contentHash` | `string` | -                                                  |
+| `holderId`    | `string` | -                                                  |
+| `revokedAt?`  | `number` | 持有方时钟上的撤回时刻；省略时撤回本地当前这条声明 |
 
 #### Returns
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:210](https://github.com/aiao-io/rx/bl
 晚到的旧撤回删不掉持有方此后重新登记的声明。墓碑按 ID 只升不降，取已有墓碑与本次撤回版本中
 较大者，不用本机时钟；乱序或重复的撤回都不会让更旧的声明复活。
 
-***
+---
 
 ### upsert() \{#upsert\}
 
@@ -109,9 +109,9 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:180](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 #### Returns
 
@@ -121,7 +121,7 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:180](https://github.com/aiao-io/rx/bl
 
 TypeError 记录不符合内容寻址规则
 
-***
+---
 
 ### upsertForSubject() \{#upsertforsubject\}
 
@@ -135,10 +135,10 @@ Defined in: [rx-plugin-p2p/src/manifest.ts:194](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
-| `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md) |
+| Parameter   | Type                                                                      |
+| ----------- | ------------------------------------------------------------------------- |
+| `record`    | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| `principal` | [`P2PPrincipal`](/api/rx-plugin-p2p/interfaces/P2PPrincipal.md)           |
 
 #### Returns
 

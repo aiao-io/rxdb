@@ -1,11 +1,7 @@
 # buildFtsTriggersSql()
 
 ```ts
-function buildFtsTriggersSql(
-   table, 
-   fields, 
-   options?
-): string;
+function buildFtsTriggersSql(table, fields, options?): string;
 ```
 
 Defined in: [rx-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts#L83)
@@ -17,6 +13,7 @@ Defined in: [rx-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://github.
 这样既省去 AFTER trigger 的额外写入，也避免了删除/虚拟表同步的开销。
 
 返回 SQL 包含 3 条语句（以 `;` 分隔）：
+
 1. `CREATE OR REPLACE FUNCTION "<table>__fts_update"()` —— 计算并写入 `NEW."_fts"`
 2. `DROP TRIGGER IF EXISTS "<table>__fts_trg" ON "<table>"` —— 幂等清理
 3. `CREATE TRIGGER "<table>__fts_trg" BEFORE INSERT OR UPDATE ON "<table>" FOR EACH ROW EXECUTE FUNCTION "<table>__fts_update"()`
@@ -26,11 +23,11 @@ Defined in: [rx-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `table` | `string` | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)） |
-| `fields` | readonly [`FtsField`](/api/rx-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 的字段（顺序影响 `concat_ws` 中字段拼接顺序，对 ranking 有轻微影响） |
-| `options?` | [`FtsOptions`](/api/rx-adapter-pglite/interfaces/FtsOptions.md) | 可选 `regconfig`（默认 [DEFAULT\_FTS\_REGCONFIG](/api/rx-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)）与 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema) |
+| Parameter  | Type                                                                   | Description                                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table`    | `string`                                                               | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)）                                                                          |
+| `fields`   | readonly [`FtsField`](/api/rx-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 的字段（顺序影响 `concat_ws` 中字段拼接顺序，对 ranking 有轻微影响）                                                                                                               |
+| `options?` | [`FtsOptions`](/api/rx-adapter-pglite/interfaces/FtsOptions.md)        | 可选 `regconfig`（默认 [DEFAULT\_FTS\_REGCONFIG](/api/rx-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)）与 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema) |
 
 ## Returns
 

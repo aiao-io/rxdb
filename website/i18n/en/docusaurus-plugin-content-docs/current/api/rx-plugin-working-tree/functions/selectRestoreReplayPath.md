@@ -1,11 +1,7 @@
 # selectRestoreReplayPath()
 
 ```ts
-function selectRestoreReplayPath(
-   executor, 
-   headCommitId, 
-   targetCommitId
-): Promise<readonly string[] | undefined>;
+function selectRestoreReplayPath(executor, headCommitId, targetCommitId): Promise<readonly string[] | undefined>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L211)
@@ -14,18 +10,18 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
-| `headCommitId` | `string` \| `null` | 当前分支 HEAD；空分支为 `null` |
-| `targetCommitId` | `string` | 目标 commit id |
+| Parameter        | Type                                                               | Description                    |
+| ---------------- | ------------------------------------------------------------------ | ------------------------------ |
+| `executor`       | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器                 |
+| `headCommitId`   | `string` \| `null`                                                 | 当前分支 HEAD；空分支为 `null` |
+| `targetCommitId` | `string`                                                           | 目标 commit id                 |
 
 ## Returns
 
 `Promise`&lt;readonly `string`[] \| `undefined`&gt;
 
 要逐个应用 `inversePatch` 的节点，按重放顺序（HEAD 在前）；
-  目标不在 HEAD 的可达父链上时返回 `undefined`
+目标不在 HEAD 的可达父链上时返回 `undefined`
 
 ## Remarks
 

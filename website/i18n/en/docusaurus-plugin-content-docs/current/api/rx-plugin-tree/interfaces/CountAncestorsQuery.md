@@ -1,5 +1,5 @@
 ---
-sidebar_label: "CountAncestorsQuery⟨T⟩"
+sidebar_label: 'CountAncestorsQuery⟨T⟩'
 ---
 
 # CountAncestorsQuery`<T>`
@@ -11,9 +11,9 @@ CountAncestors 查询任务
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -25,12 +25,12 @@ options: FindTreeOptions<T>;
 
 Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L45)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "countAncestors";
+type: 'countAncestors';
 ```
 
 Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L44)

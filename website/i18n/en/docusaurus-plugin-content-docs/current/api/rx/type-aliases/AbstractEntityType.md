@@ -14,8 +14,8 @@ Defined in: [rx/src/entity/entity.interface.ts:157](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type      |
+| --------- | --------- |
 | ...`args` | `never`[] |
 
 ## Returns

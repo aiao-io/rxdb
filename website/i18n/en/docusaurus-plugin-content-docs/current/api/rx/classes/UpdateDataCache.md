@@ -1,5 +1,5 @@
 ---
-sidebar_label: "UpdateDataCache⟨T⟩"
+sidebar_label: 'UpdateDataCache⟨T⟩'
 ---
 
 # UpdateDataCache`<T>`
@@ -16,9 +16,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Constructors
 
@@ -32,10 +32,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
-| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt; |
+| Parameter   | Type                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| `data`      | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
+| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                                  |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/
 ### getData() \{#getdata\}
 
 ```ts
-getData(id): 
+getData(id):
   | RxDBEntityLocalUpdatedEventData<T>
   | undefined;
 ```
@@ -57,16 +57,16 @@ Defined in: [rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 
-  \| [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
-  \| `undefined`
+\| [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
+\| `undefined`
 
-***
+---
 
 ### getSerializedBefore() \{#getserializedbefore\}
 
@@ -89,15 +89,15 @@ where 判定错误。这里以更新后实体为底叠加本批合并后的 inve
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | 实体 id |
+| Parameter | Type                                                   | Description |
+| --------- | ------------------------------------------------------ | ----------- |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | 实体 id     |
 
 #### Returns
 
 `InstanceType`&lt;`T`&gt; \| `undefined`
 
-***
+---
 
 ### getSerializedUpdate() \{#getserializedupdate\}
 
@@ -111,9 +111,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type                                                   |
+| --------- | ------------------------------------------------------ |
+| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 

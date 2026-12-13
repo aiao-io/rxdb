@@ -16,7 +16,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:17](https://github.
 
 就绪后落在的时刻：相对会话起点的 ms，默认 0。
 
-***
+---
 
 ### onCommitRestore? \{#oncommitrestore\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:21](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) |
+| Parameter | Type                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `event`   | [`ReplayerCommitRestoreEvent`](/api/rx-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onTimeChange? \{#ontimechange\}
 
@@ -52,15 +52,15 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:19](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `timeMs` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `timeMs`  | `number` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### replay \{#replay\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:13](https://github.
 
 读事件、读标记、恢复到 commit 的来源，通常是 `rxdb.replay`。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 

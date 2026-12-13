@@ -30,10 +30,10 @@ Defined in: [rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
-| `raw` | [`RawWritePrimitives`](/api/rx/interfaces/RawWritePrimitives.md) | 未经拦截的五个原语 |
+| Parameter | Type                                                                                     | Description                                                  |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 被装上挂载点的适配器实例；同时是适配器级写意图声明的作用域键 |
+| `raw`     | [`RawWritePrimitives`](/api/rx/interfaces/RawWritePrimitives.md)                         | 未经拦截的五个原语                                           |
 
 #### Returns
 
@@ -46,14 +46,14 @@ Defined in: [rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-
 运行时得拿同一个对象才查得到；`raw` 则是捕获自己发写的唯一安全入口，
 走被拦截的那份会立刻递归回挂载点自己。
 
-***
+---
 
 ### gateExternalNotify() \{#gateexternalnotify\}
 
 ```ts
 gateExternalNotify<T>(
-   entityName, 
-   namespace, 
+   entityName,
+   namespace,
    notify
 ): T;
 ```
@@ -64,17 +64,17 @@ Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description                      |
+| --------------------------------- | -------------------------------- |
 | <a id="type-parameter-t"></a> `T` | 通知体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 被通知的实体名 |
-| `namespace` | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
-| `notify` | () => `T` | **还没被调用的**通知体 |
+| Parameter    | Type                    | Description                   |
+| ------------ | ----------------------- | ----------------------------- |
+| `entityName` | `string`                | 被通知的实体名                |
+| `namespace`  | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
+| `notify`     | () => `T`               | **还没被调用的**通知体        |
 
 #### Returns
 
@@ -95,7 +95,7 @@ Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-
 **门包着通知体，不是通知之后补的一句断言**：拿到的是还没被调用的回调，「先判定」于是在
 类型上就是唯一写法；写成先派发再检查的话，拒绝也阻止不了事件已经发出去。
 
-***
+---
 
 ### gateRawWrite() \{#gaterawwrite\}
 
@@ -109,15 +109,15 @@ Defined in: [rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-
 
 #### Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                      | Description                          |
+| ----------------------------------- | ------------------------------------ |
 | <a id="type-parameter-t-1"></a> `T` | 语句执行体的返回类型；放行时原样透传 |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 待判定的语句原文 |
+| Parameter | Type                              | Description            |
+| --------- | --------------------------------- | ---------------------- |
+| `sql`     | `string`                          | 待判定的语句原文       |
 | `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**执行体 |
 
 #### Returns
@@ -137,15 +137,15 @@ Defined in: [rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-
 能力位为假直接放行，为真转交到这里。**判定实现一个字都不在核心**——它认的是语句词法、
 表名的六种物理形态与受信意图，三样都随捕获规则变。
 
-***
+---
 
 ### interceptBulkWrite() \{#interceptbulkwrite\}
 
 ```ts
 interceptBulkWrite(
-   host, 
-   next, 
-   entityName, 
+   host,
+   next,
+   entityName,
    operation
 ): Observable<void>;
 ```
@@ -156,27 +156,27 @@ Defined in: [rx/src/capture/capture-interceptor.ts:163](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | () => `Observable`&lt;`void`&gt; |
-| `entityName` | `string` |
-| `operation` | [`InterceptedBulkWrite`](/api/rx/type-aliases/InterceptedBulkWrite.md) |
+| Parameter    | Type                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `host`       | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)   |
+| `next`       | () => `Observable`&lt;`void`&gt;                                       |
+| `entityName` | `string`                                                               |
+| `operation`  | [`InterceptedBulkWrite`](/api/rx/type-aliases/InterceptedBulkWrite.md) |
 
 #### Returns
 
 `Observable`&lt;`void`&gt;
 
-***
+---
 
 ### interceptMergeChanges() \{#interceptmergechanges\}
 
 ```ts
 interceptMergeChanges(
-   host, 
-   next, 
-   actions, 
-   localChanges?, 
+   host,
+   next,
+   actions,
+   localChanges?,
    disableTriggers?
 ): Promise<number | void>;
 ```
@@ -187,26 +187,26 @@ Defined in: [rx/src/capture/capture-interceptor.ts:147](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md) |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) |
-| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean` |
+| Parameter          | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
+| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)        |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
+| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                             |
 
 #### Returns
 
 `Promise`&lt;`number` \| `void`&gt;
 
-***
+---
 
 ### interceptSwitchBranch() \{#interceptswitchbranch\}
 
 ```ts
 interceptSwitchBranch(
-   host, 
-   next, 
+   host,
+   next,
    options
 ): Promise<void>;
 ```
@@ -217,25 +217,25 @@ Defined in: [rx/src/capture/capture-interceptor.ts:156](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | (`options`) => `Promise`&lt;`void`&gt; |
-| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `host`    | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`    | (`options`) => `Promise`&lt;`void`&gt;                               |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)   |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### interceptTransaction() \{#intercepttransaction\}
 
 ```ts
 interceptTransaction(
-   host, 
-   next, 
-   fun, 
+   host,
+   next,
+   fun,
    transactionLog?
 ): Promise<unknown>;
 ```
@@ -246,12 +246,12 @@ Defined in: [rx/src/capture/capture-interceptor.ts:139](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `host` | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
-| `next` | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt; |
-| `fun` | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean` |
+| Parameter         | Type                                                                 |
+| ----------------- | -------------------------------------------------------------------- |
+| `host`            | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md) |
+| `next`            | (`fun`, `transactionLog?`) => `Promise`&lt;`unknown`&gt;             |
+| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md)           |
+| `transactionLog?` | `boolean`                                                            |
 
 #### Returns
 

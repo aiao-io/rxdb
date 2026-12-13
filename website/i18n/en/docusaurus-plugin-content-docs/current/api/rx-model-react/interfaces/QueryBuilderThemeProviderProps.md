@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:45](
 
 消费子树。
 
-***
+---
 
 ### theme \{#theme\}
 

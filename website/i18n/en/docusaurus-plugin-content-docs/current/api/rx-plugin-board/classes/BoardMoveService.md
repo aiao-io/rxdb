@@ -18,8 +18,8 @@ Defined in: [rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/
 
 ```ts
 new BoardMoveService(
-   rxdb, 
-   ctx, 
+   rxdb,
+   ctx,
    notifier
 ): BoardMoveService;
 ```
@@ -28,11 +28,11 @@ Defined in: [rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
-| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md) |
+| Parameter  | Type                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
 #### Returns
 
@@ -52,18 +52,18 @@ Defined in: [rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `target` | \{ `nextId`: `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`; `prevId`: `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`; \} |
-| `target.nextId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
-| `target.prevId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
+| Parameter       | Type                                                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columnId`      | `` `${string}-${string}-${string}-${string}-${string}` ``                                                                                                           |
+| `target`        | \{ `nextId`: `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`; `prevId`: `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`; \} |
+| `target.nextId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`                                                                                                 |
+| `target.prevId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null`                                                                                                 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### moveTask() \{#movetask\}
 
@@ -77,10 +77,10 @@ Defined in: [rx-plugin-board/src/move-service.ts:29](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `target` | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) |
+| Parameter | Type                                                                    |
+| --------- | ----------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``               |
+| `target`  | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) |
 
 #### Returns
 

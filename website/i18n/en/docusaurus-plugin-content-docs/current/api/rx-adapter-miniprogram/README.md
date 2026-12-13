@@ -277,88 +277,88 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 ## Classes
 
-| Class | Description |
-| ------ | ------ |
-| [AlipayUndocumentedCapabilityError](/api/rx-adapter-miniprogram/classes/AlipayUndocumentedCapabilityError.md) | 连接时发现支付宝宿主依赖的某项无文档能力不可用。 |
-| [MiniProgramUnknownPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md) | 传入的平台 id 不在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。 |
-| [MiniProgramUnsupportedPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnsupportedPlatformError.md) | 传入的平台 id 被可行性矩阵判为 `unsupported`。 |
-| [RxDBAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md) | 微信小程序单连接 wa-sqlite adapter。 |
-| [WaSqliteMiniProgramClient](/api/rx-adapter-miniprogram/classes/WaSqliteMiniProgramClient.md) | 小程序专用 wa-sqlite 客户端（宿主由 `wechat` 或 `host` 注入）。 |
+| Class                                                                                                             | Description                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [AlipayUndocumentedCapabilityError](/api/rx-adapter-miniprogram/classes/AlipayUndocumentedCapabilityError.md)     | 连接时发现支付宝宿主依赖的某项无文档能力不可用。                                                                           |
+| [MiniProgramUnknownPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md)         | 传入的平台 id 不在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。 |
+| [MiniProgramUnsupportedPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnsupportedPlatformError.md) | 传入的平台 id 被可行性矩阵判为 `unsupported`。                                                                             |
+| [RxDBAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)           | 微信小程序单连接 wa-sqlite adapter。                                                                                       |
+| [WaSqliteMiniProgramClient](/api/rx-adapter-miniprogram/classes/WaSqliteMiniProgramClient.md)                     | 小程序专用 wa-sqlite 客户端（宿主由 `wechat` 或 `host` 注入）。                                                            |
 
 ## Interfaces
 
-| Interface | Description |
-| ------ | ------ |
-| [AlipayMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/AlipayMiniProgramHostOptions.md) | [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md) 的参数。 |
-| [AlipayRandomWorker](/api/rx-adapter-miniprogram/interfaces/AlipayRandomWorker.md) | `my.createWorker('workers/index.js', { useExperimentalWorker: true })` 返回的 Worker；消息是普通对象。 |
-| [AlipayStandardWasmApi](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md) | 逻辑层的标准 `WebAssembly` 子集。 |
-| [DouyinMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md) | [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md) 的可选参数。 |
-| [MiniProgramAlipayApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md) | 支付宝宿主需要的全局 `my` 成员。 |
-| [MiniProgramAlipayRawFileSystem](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayRawFileSystem.md) | 支付宝同步文件系统的原始形态：每个方法都返回结果对象，失败不抛。 |
-| [MiniProgramDouyinApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md) | adapter 需要的抖音运行时能力（全局 `tt`）。 |
-| [MiniProgramFileSystemManager](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md) | 微信小程序同步文件系统的最小契约。 |
-| [MiniProgramFileVFS](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFS.md) | 小程序同步文件 VFS 句柄。 |
-| [MiniProgramFileVFSOptions](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md) | 平台无关的小程序文件 VFS 配置。 |
-| [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md) | 平台无关的小程序宿主：同步文件、用户数据目录、安全随机源与平台 id。 |
-| [MiniProgramHostCapabilityNames](/api/rx-adapter-miniprogram/interfaces/MiniProgramHostCapabilityNames.md) | host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getFileSystemManager`）。 |
-| [MiniProgramRuntimeCapability](/api/rx-adapter-miniprogram/interfaces/MiniProgramRuntimeCapability.md) | 小程序运行 RxDB 所需的一项能力。 |
-| [MiniProgramWasmInstance](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md) | `WXWebAssembly.instantiate` 返回的最小实例结构。 |
-| [MiniProgramWasmRuntime](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmRuntime.md) | 小程序平台提供的 WASM 运行时（微信 `WXWebAssembly`、抖音 `TTWebAssembly`）。 |
-| [MiniProgramWechatApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md) | adapter 需要的微信运行时能力。 |
-| [WaSqliteEmscriptenModule](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md) | wa-sqlite Emscripten 模块中由 adapter 与 VFS 直接使用的字段。 |
-| [WaSqliteMiniProgramBaseOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md) | 与宿主注入方式无关的 adapter 配置。 |
+| Interface                                                                                                  | Description                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [AlipayMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/AlipayMiniProgramHostOptions.md)     | [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md) 的参数。        |
+| [AlipayRandomWorker](/api/rx-adapter-miniprogram/interfaces/AlipayRandomWorker.md)                         | `my.createWorker('workers/index.js', { useExperimentalWorker: true })` 返回的 Worker；消息是普通对象。              |
+| [AlipayStandardWasmApi](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md)                   | 逻辑层的标准 `WebAssembly` 子集。                                                                                   |
+| [DouyinMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md)     | [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md) 的可选参数。    |
+| [MiniProgramAlipayApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md)                     | 支付宝宿主需要的全局 `my` 成员。                                                                                    |
+| [MiniProgramAlipayRawFileSystem](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayRawFileSystem.md) | 支付宝同步文件系统的原始形态：每个方法都返回结果对象，失败不抛。                                                    |
+| [MiniProgramDouyinApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md)                     | adapter 需要的抖音运行时能力（全局 `tt`）。                                                                         |
+| [MiniProgramFileSystemManager](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileSystemManager.md)     | 微信小程序同步文件系统的最小契约。                                                                                  |
+| [MiniProgramFileVFS](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFS.md)                         | 小程序同步文件 VFS 句柄。                                                                                           |
+| [MiniProgramFileVFSOptions](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md)           | 平台无关的小程序文件 VFS 配置。                                                                                     |
+| [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)                               | 平台无关的小程序宿主：同步文件、用户数据目录、安全随机源与平台 id。                                                 |
+| [MiniProgramHostCapabilityNames](/api/rx-adapter-miniprogram/interfaces/MiniProgramHostCapabilityNames.md) | host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getFileSystemManager`）。                                     |
+| [MiniProgramRuntimeCapability](/api/rx-adapter-miniprogram/interfaces/MiniProgramRuntimeCapability.md)     | 小程序运行 RxDB 所需的一项能力。                                                                                    |
+| [MiniProgramWasmInstance](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md)               | `WXWebAssembly.instantiate` 返回的最小实例结构。                                                                    |
+| [MiniProgramWasmRuntime](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmRuntime.md)                 | 小程序平台提供的 WASM 运行时（微信 `WXWebAssembly`、抖音 `TTWebAssembly`）。                                        |
+| [MiniProgramWechatApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md)                     | adapter 需要的微信运行时能力。                                                                                      |
+| [WaSqliteEmscriptenModule](/api/rx-adapter-miniprogram/interfaces/WaSqliteEmscriptenModule.md)             | wa-sqlite Emscripten 模块中由 adapter 与 VFS 直接使用的字段。                                                       |
+| [WaSqliteMiniProgramBaseOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramBaseOptions.md) | 与宿主注入方式无关的 adapter 配置。                                                                                 |
 | [WaSqliteMiniProgramHostOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramHostOptions.md) | 以平台无关的 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md) 注入宿主的 adapter 配置。 |
-| [WaSqliteMiniProgramOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramOptions.md) | 微信小程序版 wa-sqlite adapter 配置（微信便利形状）。 |
-| [WaSqliteModuleFactoryOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteModuleFactoryOptions.md) | 传给小程序版 wa-sqlite glue 的初始化参数。 |
-| [WechatFileVFSOptions](/api/rx-adapter-miniprogram/interfaces/WechatFileVFSOptions.md) | 微信文件 VFS 配置。 |
+| [WaSqliteMiniProgramOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteMiniProgramOptions.md)         | 微信小程序版 wa-sqlite adapter 配置（微信便利形状）。                                                               |
+| [WaSqliteModuleFactoryOptions](/api/rx-adapter-miniprogram/interfaces/WaSqliteModuleFactoryOptions.md)     | 传给小程序版 wa-sqlite glue 的初始化参数。                                                                          |
+| [WechatFileVFSOptions](/api/rx-adapter-miniprogram/interfaces/WechatFileVFSOptions.md)                     | 微信文件 VFS 配置。                                                                                                 |
 
 ## Type Aliases
 
-| Type Alias | Description |
-| ------ | ------ |
-| [AlipayUndocumentedCapability](/api/rx-adapter-miniprogram/type-aliases/AlipayUndocumentedCapability.md) | 支付宝宿主依赖的一项无文档能力。 |
-| [MiniProgramFileLayout](/api/rx-adapter-miniprogram/type-aliases/MiniProgramFileLayout.md) | 数据库文件在宿主文件系统上的存储布局。 |
-| [MiniProgramHostSelection](/api/rx-adapter-miniprogram/type-aliases/MiniProgramHostSelection.md) | 宿主注入方式：微信便利形状 `wechat`，或平台无关的 `host`，二者恰好其一。 |
-| [MiniProgramPlatformId](/api/rx-adapter-miniprogram/type-aliases/MiniProgramPlatformId.md) | 已登记的小程序平台 id。 |
-| [MiniProgramRuntimeCapabilityOptions](/api/rx-adapter-miniprogram/type-aliases/MiniProgramRuntimeCapabilityOptions.md) | 运行时预检需要的配置：模块工厂、WASM 运行时、宿主，以及可选的数据库目录。 |
-| [MiniProgramRuntimeGlobal](/api/rx-adapter-miniprogram/type-aliases/MiniProgramRuntimeGlobal.md) | 运行时补丁写入、能力预检读取的全局对象。 |
-| [MiniProgramWasmHost](/api/rx-adapter-miniprogram/type-aliases/MiniProgramWasmHost.md) | 加载 wasm 用到的宿主字段。 |
-| [ReceiveWasmInstance](/api/rx-adapter-miniprogram/type-aliases/ReceiveWasmInstance.md) | Emscripten 自定义实例化回调。 |
-| [WaSqliteMiniProgramAdapterOptions](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md) | adapter 与客户端接收的配置：`wechat` 与 `host` 二选一。 |
-| [WaSqliteMiniProgramRepositoryConstructor](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramRepositoryConstructor.md) | 小程序 adapter 可替换的仓库构造器。 |
-| [WaSqliteModuleFactory](/api/rx-adapter-miniprogram/type-aliases/WaSqliteModuleFactory.md) | wa-sqlite Emscripten glue 导出的模块工厂，由 `loadSubframeModuleFactory()` 提供。 |
-| [WechatFileVFS](/api/rx-adapter-miniprogram/type-aliases/WechatFileVFS.md) | 微信同步文件 VFS 句柄。 |
+| Type Alias                                                                                                                       | Description                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [AlipayUndocumentedCapability](/api/rx-adapter-miniprogram/type-aliases/AlipayUndocumentedCapability.md)                         | 支付宝宿主依赖的一项无文档能力。                                                  |
+| [MiniProgramFileLayout](/api/rx-adapter-miniprogram/type-aliases/MiniProgramFileLayout.md)                                       | 数据库文件在宿主文件系统上的存储布局。                                            |
+| [MiniProgramHostSelection](/api/rx-adapter-miniprogram/type-aliases/MiniProgramHostSelection.md)                                 | 宿主注入方式：微信便利形状 `wechat`，或平台无关的 `host`，二者恰好其一。          |
+| [MiniProgramPlatformId](/api/rx-adapter-miniprogram/type-aliases/MiniProgramPlatformId.md)                                       | 已登记的小程序平台 id。                                                           |
+| [MiniProgramRuntimeCapabilityOptions](/api/rx-adapter-miniprogram/type-aliases/MiniProgramRuntimeCapabilityOptions.md)           | 运行时预检需要的配置：模块工厂、WASM 运行时、宿主，以及可选的数据库目录。         |
+| [MiniProgramRuntimeGlobal](/api/rx-adapter-miniprogram/type-aliases/MiniProgramRuntimeGlobal.md)                                 | 运行时补丁写入、能力预检读取的全局对象。                                          |
+| [MiniProgramWasmHost](/api/rx-adapter-miniprogram/type-aliases/MiniProgramWasmHost.md)                                           | 加载 wasm 用到的宿主字段。                                                        |
+| [ReceiveWasmInstance](/api/rx-adapter-miniprogram/type-aliases/ReceiveWasmInstance.md)                                           | Emscripten 自定义实例化回调。                                                     |
+| [WaSqliteMiniProgramAdapterOptions](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramAdapterOptions.md)               | adapter 与客户端接收的配置：`wechat` 与 `host` 二选一。                           |
+| [WaSqliteMiniProgramRepositoryConstructor](/api/rx-adapter-miniprogram/type-aliases/WaSqliteMiniProgramRepositoryConstructor.md) | 小程序 adapter 可替换的仓库构造器。                                               |
+| [WaSqliteModuleFactory](/api/rx-adapter-miniprogram/type-aliases/WaSqliteModuleFactory.md)                                       | wa-sqlite Emscripten glue 导出的模块工厂，由 `loadSubframeModuleFactory()` 提供。 |
+| [WechatFileVFS](/api/rx-adapter-miniprogram/type-aliases/WechatFileVFS.md)                                                       | 微信同步文件 VFS 句柄。                                                           |
 
 ## Variables
 
-| Variable | Description |
-| ------ | ------ |
-| [ADAPTER\_NAME](/api/rx-adapter-miniprogram/variables/ADAPTER_NAME.md) | adapter 名称。 |
-| [ALIPAY\_UNDOCUMENTED\_CAPABILITIES](/api/rx-adapter-miniprogram/variables/ALIPAY_UNDOCUMENTED_CAPABILITIES.md) | 支付宝宿主依赖的无文档能力，与矩阵 YAML 里 alipay 的 `undocumented` 逐项一致（单测核对）。 |
-| [ALIPAY\_WASM\_TEXT\_COPY\_SUFFIX](/api/rx-adapter-miniprogram/variables/ALIPAY_WASM_TEXT_COPY_SUFFIX.md) | 代码包里 wasm 的 base64 文本副本的后缀：`wa-sqlite/wa-sqlite.wasm` 的副本是 `wa-sqlite/wa-sqlite.wasm.base64.txt`。 |
-| [DEFAULT\_WASM\_PATH](/api/rx-adapter-miniprogram/variables/DEFAULT_WASM_PATH.md) | 默认代码包内 wasm 路径。 |
-| [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) | 已登记的小程序平台 id。 |
-| [SUBFRAME\_WASM\_SUBPATH](/api/rx-adapter-miniprogram/variables/SUBFRAME_WASM_SUBPATH.md) | `@subframe7536/sqlite-wasm` 暴露 wasm 二进制的公共子路径，供打包器复制进代码包。 |
+| Variable                                                                                                        | Description                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [ADAPTER\_NAME](/api/rx-adapter-miniprogram/variables/ADAPTER_NAME.md)                                          | adapter 名称。                                                                                                      |
+| [ALIPAY\_UNDOCUMENTED\_CAPABILITIES](/api/rx-adapter-miniprogram/variables/ALIPAY_UNDOCUMENTED_CAPABILITIES.md) | 支付宝宿主依赖的无文档能力，与矩阵 YAML 里 alipay 的 `undocumented` 逐项一致（单测核对）。                          |
+| [ALIPAY\_WASM\_TEXT\_COPY\_SUFFIX](/api/rx-adapter-miniprogram/variables/ALIPAY_WASM_TEXT_COPY_SUFFIX.md)       | 代码包里 wasm 的 base64 文本副本的后缀：`wa-sqlite/wa-sqlite.wasm` 的副本是 `wa-sqlite/wa-sqlite.wasm.base64.txt`。 |
+| [DEFAULT\_WASM\_PATH](/api/rx-adapter-miniprogram/variables/DEFAULT_WASM_PATH.md)                               | 默认代码包内 wasm 路径。                                                                                            |
+| [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md)              | 已登记的小程序平台 id。                                                                                             |
+| [SUBFRAME\_WASM\_SUBPATH](/api/rx-adapter-miniprogram/variables/SUBFRAME_WASM_SUBPATH.md)                       | `@subframe7536/sqlite-wasm` 暴露 wasm 二进制的公共子路径，供打包器复制进代码包。                                    |
 
 ## Functions
 
-| Function | Description |
-| ------ | ------ |
-| [assertMiniProgramPlatformId](/api/rx-adapter-miniprogram/functions/assertMiniProgramPlatformId.md) | 判定平台 id，不需要宿主：已登记的放行，未登记的直接抛错。宿主路径（[resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md)、 运行时预检、VFS）用的是同一个判定，所以报错逐字一致。 |
-| [assertMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/assertMiniProgramRuntimeCapabilities.md) | 缺少硬依赖时在加载 WASM 前给出完整能力清单。 |
-| [checkMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/checkMiniProgramRuntimeCapabilities.md) | 检查小程序逻辑层运行完整 RxDB/wa-sqlite 所需的能力。 |
-| [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md) | 把支付宝全局 `my` 适配成宿主。 |
-| [createAlipayWasmRuntime](/api/rx-adapter-miniprogram/functions/createAlipayWasmRuntime.md) | 支付宝逻辑层的 wasm 运行时：按 readAlipayCodePackageWasm 取字节，交给标准 `WebAssembly.instantiate`。 |
-| [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md) | 把抖音全局 `tt` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。 |
-| [createMiniProgramFileVFS](/api/rx-adapter-miniprogram/functions/createMiniProgramFileVFS.md) | 创建单连接、回滚日志模式的小程序同步文件 VFS。 |
-| [createWaSqliteMiniProgramClient](/api/rx-adapter-miniprogram/functions/createWaSqliteMiniProgramClient.md) | 创建并初始化小程序专用 wa-sqlite 客户端。 |
-| [createWechatFileVFS](/api/rx-adapter-miniprogram/functions/createWechatFileVFS.md) | 创建单连接、回滚日志模式的微信同步文件 VFS；`createMiniProgramFileVFS` 的微信封装。 |
-| [createWechatMiniProgramHost](/api/rx-adapter-miniprogram/functions/createWechatMiniProgramHost.md) | 把微信全局 `wx` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。 |
-| [isMiniProgramPlatformId](/api/rx-adapter-miniprogram/functions/isMiniProgramPlatformId.md) | 判断值是否为已登记的平台 id。 |
-| [loadSubframeModuleFactory](/api/rx-adapter-miniprogram/functions/loadSubframeModuleFactory.md) | 载入 `@subframe7536/sqlite-wasm` 的同步 wa-sqlite 模块工厂。 |
-| [loadWaSqliteMiniProgramModule](/api/rx-adapter-miniprogram/functions/loadWaSqliteMiniProgramModule.md) | 使用小程序 WASM 运行时加载同步 wa-sqlite Emscripten 模块。 |
-| [resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md) | 从 `{ wechat }` 或 `{ host }` 解析出唯一的宿主，并校验平台 id。 |
-| [resolveMiniProgramRuntimeGlobal](/api/rx-adapter-miniprogram/functions/resolveMiniProgramRuntimeGlobal.md) | 解析宿主的真实全局对象：`host.runtimeGlobal` 优先，否则用环境里的 `globalThis`。 |
+| Function                                                                                                              | Description                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [assertMiniProgramPlatformId](/api/rx-adapter-miniprogram/functions/assertMiniProgramPlatformId.md)                   | 判定平台 id，不需要宿主：已登记的放行，未登记的直接抛错。宿主路径（[resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md)、 运行时预检、VFS）用的是同一个判定，所以报错逐字一致。 |
+| [assertMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/assertMiniProgramRuntimeCapabilities.md) | 缺少硬依赖时在加载 WASM 前给出完整能力清单。                                                                                                                                                                         |
+| [checkMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/checkMiniProgramRuntimeCapabilities.md)   | 检查小程序逻辑层运行完整 RxDB/wa-sqlite 所需的能力。                                                                                                                                                                 |
+| [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md)                   | 把支付宝全局 `my` 适配成宿主。                                                                                                                                                                                       |
+| [createAlipayWasmRuntime](/api/rx-adapter-miniprogram/functions/createAlipayWasmRuntime.md)                           | 支付宝逻辑层的 wasm 运行时：按 readAlipayCodePackageWasm 取字节，交给标准 `WebAssembly.instantiate`。                                                                                                                |
+| [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md)                   | 把抖音全局 `tt` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。                                                                                                                |
+| [createMiniProgramFileVFS](/api/rx-adapter-miniprogram/functions/createMiniProgramFileVFS.md)                         | 创建单连接、回滚日志模式的小程序同步文件 VFS。                                                                                                                                                                       |
+| [createWaSqliteMiniProgramClient](/api/rx-adapter-miniprogram/functions/createWaSqliteMiniProgramClient.md)           | 创建并初始化小程序专用 wa-sqlite 客户端。                                                                                                                                                                            |
+| [createWechatFileVFS](/api/rx-adapter-miniprogram/functions/createWechatFileVFS.md)                                   | 创建单连接、回滚日志模式的微信同步文件 VFS；`createMiniProgramFileVFS` 的微信封装。                                                                                                                                  |
+| [createWechatMiniProgramHost](/api/rx-adapter-miniprogram/functions/createWechatMiniProgramHost.md)                   | 把微信全局 `wx` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。                                                                                                                |
+| [isMiniProgramPlatformId](/api/rx-adapter-miniprogram/functions/isMiniProgramPlatformId.md)                           | 判断值是否为已登记的平台 id。                                                                                                                                                                                        |
+| [loadSubframeModuleFactory](/api/rx-adapter-miniprogram/functions/loadSubframeModuleFactory.md)                       | 载入 `@subframe7536/sqlite-wasm` 的同步 wa-sqlite 模块工厂。                                                                                                                                                         |
+| [loadWaSqliteMiniProgramModule](/api/rx-adapter-miniprogram/functions/loadWaSqliteMiniProgramModule.md)               | 使用小程序 WASM 运行时加载同步 wa-sqlite Emscripten 模块。                                                                                                                                                           |
+| [resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md)                             | 从 `{ wechat }` 或 `{ host }` 解析出唯一的宿主，并校验平台 id。                                                                                                                                                      |
+| [resolveMiniProgramRuntimeGlobal](/api/rx-adapter-miniprogram/functions/resolveMiniProgramRuntimeGlobal.md)           | 解析宿主的真实全局对象：`host.runtimeGlobal` 优先，否则用环境里的 `globalThis`。                                                                                                                                     |
 
 ## References
 
@@ -366,7 +366,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 Renames and re-exports [RxDBAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)
 
-***
+---
 
 ### WaSqliteMiniprogramOptions \{#wasqliteminiprogramoptions\}
 

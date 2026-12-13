@@ -1,9 +1,7 @@
 # findCheckByConstraintName()
 
 ```ts
-function findCheckByConstraintName(metadata, constraintName): 
-  | EntityCheckMetadataOptions
-  | undefined;
+function findCheckByConstraintName(metadata, constraintName): EntityCheckMetadataOptions | undefined;
 ```
 
 Defined in: [rx/src/entity/check-constraint.ts:496](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L496)
@@ -12,14 +10,14 @@ Defined in: [rx/src/entity/check-constraint.ts:496](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `constraintName` | `string` |
+| Parameter        | Type                                                       |
+| ---------------- | ---------------------------------------------------------- |
+| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `constraintName` | `string`                                                   |
 
 ## Returns
 
-  \| [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md)
-  \| `undefined`
+\| [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md)
+\| `undefined`
 
 约束名匹配的声明；没声明过（或编译失败）时为 `undefined`

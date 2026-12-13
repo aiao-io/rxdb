@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:101](https:
 
 检出位 id，即登记行的主键
 
-***
+---
 
 ### owner \{#owner\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https:
 
 归属
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https:
 
 公开写入口抛 `RxDBReadOnlyError`。实体类是主实例的克隆：查询要用 [WorktreeView.entityOf](#entityof) 换过的类。
 
-***
+---
 
 ### target \{#target\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https:
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### entityOf() \{#entityof\}
 
@@ -86,15 +86,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https:
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityClass` | `T` | 主实例上的实体类 |
+| Parameter     | Type | Description      |
+| ------------- | ---- | ---------------- |
+| `EntityClass` | `T`  | 主实例上的实体类 |
 
 #### Returns
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https:
 
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `incomplete_entities`：快照里没有这个实体
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https:
 
 新的视图；本视图随之关闭
 
-***
+---
 
 ### release() \{#release\}
 

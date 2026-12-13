@@ -20,7 +20,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:41](https://github.com/aia
 
 桌面宿主用它把内容写进应用数据目录（US-504），使 metadata 与文件同属一个备份域。
 
-***
+---
 
 ### previewLimitBytes? \{#previewlimitbytes\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:34](https://github.com/aia
 
 允许创建预览 URL 的最大字节数；默认值为 50 MiB。
 
-***
+---
 
 ### rootDir? \{#rootdir\}
 

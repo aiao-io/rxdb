@@ -1,37 +1,32 @@
 # queryNeedRefreshCreate()
 
 ```ts
-function queryNeedRefreshCreate<T>(
-   task, 
-   changes, 
-   refresh_rules, 
-   recalculate_rules
-): object;
+function queryNeedRefreshCreate<T>(task, changes, refresh_rules, recalculate_rules): object;
 ```
 
 Defined in: [rx/src/query/need\_refresh\_create.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/need_refresh_create.ts#L24)
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `task` | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt; |
-| `changes` | [`RxDBEntityLocalCreatedEventData`](/api/rx/interfaces/RxDBEntityLocalCreatedEventData.md)&lt;`T`&gt;[] |
-| `refresh_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md) |
-| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md) |
+| Parameter           | Type                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `task`              | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt;                                                  |
+| `changes`           | [`RxDBEntityLocalCreatedEventData`](/api/rx/interfaces/RxDBEntityLocalCreatedEventData.md)&lt;`T`&gt;[] |
+| `refresh_rules`     | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
+| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
 
 ## Returns
 
 ### current\_entities
 
 ```ts
-current_entities: RxDBEntityLocalCreatedEventData<T>[];
+current_entities: (RxDBEntityLocalCreatedEventData < T) > [];
 ```
 
 ### recalculate
@@ -53,5 +48,5 @@ refresh: boolean;
 ### relation\_entities
 
 ```ts
-relation_entities: RxDBEntityLocalCreatedEventData<T>[];
+relation_entities: (RxDBEntityLocalCreatedEventData < T) > [];
 ```

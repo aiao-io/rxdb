@@ -11,9 +11,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:281](https://github.com/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `query`   | `string`                                                                      |
 | `context` | [`BoardFilterContext`](/api/rx-plugin-board/interfaces/BoardFilterContext.md) |
 
 ## Returns

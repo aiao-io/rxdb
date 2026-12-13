@@ -22,10 +22,10 @@ Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:23](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `diagnostics` | [`RxDBChangePipelineTimeoutDiagnostics`](/api/rx-adapter-pglite/interfaces/RxDBChangePipelineTimeoutDiagnostics.md) |
-| `cause` | `Error` |
+| `cause`       | `Error`                                                                                                             |
 
 #### Returns
 
@@ -49,7 +49,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`cause`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#cause)
 
-***
+---
 
 ### code? \{#code\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:152](https://github.com/aiao-
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`code`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#code)
 
-***
+---
 
 ### diagnostics \{#diagnostics\}
 
@@ -75,7 +75,7 @@ readonly diagnostics: RxDBChangePipelineTimeoutDiagnostics;
 
 Defined in: [rx-adapter-pglite/src/change-pipeline.types.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/change-pipeline.types.ts#L21)
 
-***
+---
 
 ### message \{#message\}
 
@@ -89,7 +89,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`message`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -103,7 +103,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`name`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#name)
 
-***
+---
 
 ### originalError? \{#originalerror\}
 
@@ -119,7 +119,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:157](https://github.com/aiao-
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`originalError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#originalerror)
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -133,7 +133,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`stack`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -174,7 +174,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -213,9 +213,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -226,7 +226,7 @@ a();
 
 [`RxdbAdapterPGliteError`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md).[`captureStackTrace`](/api/rx-adapter-pglite/classes/RxdbAdapterPGliteError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -238,9 +238,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

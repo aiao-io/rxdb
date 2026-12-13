@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EdgeFilterOptionsWithProperties⟨EdgeProperties⟩"
+sidebar_label: 'EdgeFilterOptionsWithProperties⟨EdgeProperties⟩'
 ---
 
 # EdgeFilterOptionsWithProperties`<EdgeProperties>`
@@ -18,8 +18,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
+| Type Parameter                                              | Default type                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties

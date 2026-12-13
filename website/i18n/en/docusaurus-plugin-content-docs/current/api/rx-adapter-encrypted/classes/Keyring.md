@@ -20,9 +20,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | `CreateKeyringOptions` |
+| Parameter | Type                   |
+| --------- | ---------------------- |
+| `opts`    | `CreateKeyringOptions` |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io
 
 `boolean`
 
-***
+---
 
 ### kid \{#kid\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io
 
 `string` \| `null`
 
-***
+---
 
 ### lockChange$ \{#lockchange\}
 
@@ -108,9 +108,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `args` | [`DecryptArgs`](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `args`    | [`DecryptArgs`](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md) |
 
 #### Returns
 
@@ -124,7 +124,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io
 
 [EncryptedDecryptError](/api/rx-adapter-encrypted/classes/EncryptedDecryptError.md) 信封损坏、kid/AAD 不匹配、鉴权失败或旧版读取未获授权
 
-***
+---
 
 ### encrypt() \{#encrypt\}
 
@@ -138,9 +138,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `args` | [`EncryptArgs`](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `args`    | [`EncryptArgs`](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md) |
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io
 
 [EncryptedLockedError](/api/rx-adapter-encrypted/classes/EncryptedLockedError.md) 调用时已锁定，或操作完成前密钥被清掉（`lock()` 或重新 `unlock()`）
 
-***
+---
 
 ### isInitialized() \{#isinitialized\}
 
@@ -166,7 +166,7 @@ keyring 单例行是否已经初始化。此检查不会解锁或校验 verifier
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### lock() \{#lock\}
 
@@ -182,7 +182,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io
 
 `void`
 
-***
+---
 
 ### touch() \{#touch\}
 
@@ -200,7 +200,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io
 
 `void`
 
-***
+---
 
 ### unlock() \{#unlock\}
 
@@ -214,9 +214,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

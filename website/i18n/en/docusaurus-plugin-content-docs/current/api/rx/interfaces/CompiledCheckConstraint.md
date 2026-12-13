@@ -16,7 +16,7 @@ Defined in: [rx/src/entity/check-constraint.ts:460](https://github.com/aiao-io/r
 
 规范化 SQL 表达式（可直接嵌入 `CONSTRAINT ... CHECK (...)`）。
 
-***
+---
 
 ### name \{#name\}
 

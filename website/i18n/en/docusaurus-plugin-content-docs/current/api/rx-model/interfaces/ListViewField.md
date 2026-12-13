@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-list/list-view.ts:23](https://github.com/aiao-i
 
 字段名。
 
-***
+---
 
 ### sortable \{#sortable\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-list/list-view.ts:27](https://github.com/aiao-i
 
 是否支持数据库排序与分组。
 
-***
+---
 
 ### title \{#title\}
 

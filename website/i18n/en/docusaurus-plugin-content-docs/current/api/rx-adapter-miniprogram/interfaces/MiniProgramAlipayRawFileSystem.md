@@ -18,15 +18,15 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:23](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `path`    | `string` |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### mkdirSync() \{#mkdirsync\}
 
@@ -38,16 +38,16 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:24](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter    | Type      |
+| ------------ | --------- |
+| `path`       | `string`  |
 | `recursive?` | `boolean` |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### readFileSync() \{#readfilesync\}
 
@@ -61,16 +61,16 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:26](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter   | Type     |
+| ----------- | -------- |
+| `path`      | `string` |
 | `encoding?` | `string` |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### unlinkSync() \{#unlinksync\}
 
@@ -82,22 +82,22 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:29](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `path`    | `string` |
 
 #### Returns
 
 `unknown`
 
-***
+---
 
 ### writeFileSync() \{#writefilesync\}
 
 ```ts
 writeFileSync(
-   path, 
-   data, 
+   path,
+   data,
    encoding
 ): unknown;
 ```
@@ -108,10 +108,10 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:28](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | `string` |
-| `data` | `string` |
+| Parameter  | Type       |
+| ---------- | ---------- |
+| `path`     | `string`   |
+| `data`     | `string`   |
 | `encoding` | `"base64"` |
 
 #### Returns

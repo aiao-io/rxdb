@@ -1,7 +1,7 @@
 # EntityOperation
 
 ```ts
-type EntityOperation = "create" | "update" | "delete";
+type EntityOperation = 'create' | 'update' | 'delete';
 ```
 
 Defined in: [rx/src/entity/entity-options.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L43)

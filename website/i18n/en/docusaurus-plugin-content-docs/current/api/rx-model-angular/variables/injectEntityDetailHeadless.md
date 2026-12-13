@@ -12,8 +12,8 @@ injectEntityDetailHeadless 的等价命名别名。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `options` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityDetailControllerOptions`](/api/rx-model-angular/interfaces/EntityDetailControllerOptions.md)&gt; |
 
 ## Returns

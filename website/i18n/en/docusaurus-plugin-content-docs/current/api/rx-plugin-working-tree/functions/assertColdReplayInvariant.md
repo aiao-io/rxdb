@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:365](https:/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`ColdReplayInvariantInput`](/api/rx-plugin-working-tree/interfaces/ColdReplayInvariantInput.md) | HEAD 投影、全部单元、业务表实际内容 |
+| Parameter | Type                                                                                             | Description                         |
+| --------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| `input`   | [`ColdReplayInvariantInput`](/api/rx-plugin-working-tree/interfaces/ColdReplayInvariantInput.md) | HEAD 投影、全部单元、业务表实际内容 |
 
 ## Returns
 

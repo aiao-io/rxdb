@@ -22,9 +22,9 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:71](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `stage` | [`SqliteRestoreStage`](/api/rx-adapter-sqlite-core/type-aliases/SqliteRestoreStage.md) |
+| Parameter | Type                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `stage`   | [`SqliteRestoreStage`](/api/rx-adapter-sqlite-core/type-aliases/SqliteRestoreStage.md) |
 
 #### Returns
 
@@ -34,7 +34,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:71](ht
 
 用于进度展示与崩溃注入测试；回调抛错等同恢复失败，会走完整的失败清理。
 
-***
+---
 
 ### signal? \{#signal\}
 
@@ -50,7 +50,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
 
 [`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md).[`signal`](/api/rx/interfaces/RxDBRestoreOptions.md#signal)
 
-***
+---
 
 ### sourceAdapterName? \{#sourceadaptername\}
 

@@ -16,9 +16,9 @@ FTS5 虚拟表 reset 命令：清空索引但保留表结构。
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
+| Parameter | Type                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| `plan`    | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns
 

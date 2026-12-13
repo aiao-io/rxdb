@@ -16,7 +16,7 @@ Defined in: [rx/src/worktree-snapshot.interface.ts:36](https://github.com/aiao-i
 
 快照实例上的实体类：与主实例的实体同命名空间、同名
 
-***
+---
 
 ### pages \{#pages\}
 

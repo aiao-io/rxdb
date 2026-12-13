@@ -21,10 +21,10 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `records` | [`ImportRecord`](/api/rx-plugin-bom/interfaces/ImportRecord.md)[] | 已解析的导入记录（[parseImportPayload](/api/rx-plugin-bom/functions/parseImportPayload.md) 产出） |
-| `existing` | [`ExistingBomKeySets`](/api/rx-plugin-bom/interfaces/ExistingBomKeySets.md) | 库内已有自然键集 |
+| Parameter  | Type                                                                        | Description                                                                                       |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `records`  | [`ImportRecord`](/api/rx-plugin-bom/interfaces/ImportRecord.md)[]           | 已解析的导入记录（[parseImportPayload](/api/rx-plugin-bom/functions/parseImportPayload.md) 产出） |
+| `existing` | [`ExistingBomKeySets`](/api/rx-plugin-bom/interfaces/ExistingBomKeySets.md) | 库内已有自然键集                                                                                  |
 
 ## Returns
 

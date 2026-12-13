@@ -1,35 +1,35 @@
 # BoardWriteEvent
 
 ```ts
-type BoardWriteEvent = 
+type BoardWriteEvent =
   | {
-  kind: "move-committed";
-  taskId: string;
-}
+      kind: 'move-committed';
+      taskId: string;
+    }
   | {
-  kind: "move-failed";
-  reason: string;
-  taskId: string;
-}
+      kind: 'move-failed';
+      reason: string;
+      taskId: string;
+    }
   | {
-  columnId: string;
-  kind: "column-move-committed";
-}
+      columnId: string;
+      kind: 'column-move-committed';
+    }
   | {
-  columnId: string;
-  kind: "column-move-failed";
-  reason: string;
-}
+      columnId: string;
+      kind: 'column-move-failed';
+      reason: string;
+    }
   | {
-  columnId: string;
-  kind: "sort-committed";
-  written: boolean;
-}
+      columnId: string;
+      kind: 'sort-committed';
+      written: boolean;
+    }
   | {
-  columnId: string;
-  kind: "sort-failed";
-  reason: string;
-};
+      columnId: string;
+      kind: 'sort-failed';
+      reason: string;
+    };
 ```
 
 Defined in: [rx-plugin-board/src/write-notifier.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/write-notifier.ts#L11)

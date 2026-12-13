@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:40](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 逻辑名 |
-| `namespace` | `string` | 命名空间 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `name`      | `string` | 逻辑名      |
+| `namespace` | `string` | 命名空间    |
 
 ## Returns
 

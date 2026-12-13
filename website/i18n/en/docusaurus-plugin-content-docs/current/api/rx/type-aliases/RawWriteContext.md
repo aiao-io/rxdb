@@ -1,14 +1,14 @@
 # RawWriteContext
 
 ```ts
-type RawWriteContext = 
+type RawWriteContext =
   | {
-  capabilityEnabled: false;
-}
+      capabilityEnabled: false;
+    }
   | {
-  capabilityEnabled: true;
-  gate: RawWriteGate;
-};
+      capabilityEnabled: true;
+      gate: RawWriteGate;
+    };
 ```
 
 Defined in: [rx/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/raw-write-gate.ts#L45)
@@ -33,7 +33,7 @@ readonly capabilityEnabled: false;
 
 这个数据库没有启用提交能力；raw 写无条件放行
 
-***
+---
 
 ### Type Literal
 

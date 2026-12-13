@@ -1,11 +1,7 @@
 # buildRules()
 
 ```ts
-function buildRules(
-   entityRules, 
-   rxdbNamedImports, 
-   siblingNamedImports?
-): string[];
+function buildRules(entityRules, rxdbNamedImports, siblingNamedImports?): string[];
 ```
 
 Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGeneratorBase.ts#L57)
@@ -14,11 +10,11 @@ Defined in: [rx-client-generator/src/generators/RepositoryGeneratorBase.ts:57](h
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityRules` | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[] | [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) 产出的规则数据 |
-| `rxdbNamedImports` | `Set`&lt;`string`&gt; | 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐 |
-| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt; | 同目录实体文件的命名导入集合，关系递归产生的 `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记 |
+| Parameter              | Type                                                                    | Description                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `entityRules`          | [`RuleTypeData`](/api/rx-client-generator/interfaces/RuleTypeData.md)[] | [generateEntityRules](/api/rx-client-generator/functions/generateEntityRules.md) 产出的规则数据          |
+| `rxdbNamedImports`     | `Set`&lt;`string`&gt;                                                   | 从 `@aiao/rx` 引入的规则名集合，渲染时就地补齐                                                           |
+| `siblingNamedImports?` | `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt;                            | 同目录实体文件的命名导入集合，关系递归产生的 `Partial<XxxKeyValue>` 会登记到对端实体名下；不传则跳过登记 |
 
 ## Returns
 

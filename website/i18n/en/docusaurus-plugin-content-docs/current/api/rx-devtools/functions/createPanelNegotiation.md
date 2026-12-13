@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/negotiation-panel.ts:281](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsPanelNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
+| Parameter | Type                                                                                            | Description      |
+| --------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| `ports`   | [`DevToolsPanelNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 

@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:101](ht
 
 当前客户端的 change codec 版本；等于 `RX_CHANGE_CODEC_VERSION`
 
-***
+---
 
 ### entityResolved \{#entityresolved\}
 

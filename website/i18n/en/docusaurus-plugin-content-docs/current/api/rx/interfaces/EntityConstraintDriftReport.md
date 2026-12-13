@@ -16,7 +16,7 @@ Defined in: [rx/src/system/constraint-drift.ts:39](https://github.com/aiao-io/rx
 
 库里实际的约束名（适配器已过滤到比对范围内）
 
-***
+---
 
 ### changed? \{#changed\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/system/constraint-drift.ts:41](https://github.com/aiao-io/rx
 
 同名对象的实际定义与声明不符；目录读取方按白名单结构比对
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/system/constraint-drift.ts:31](https://github.com/aiao-io/rx
 
 实体名（元数据里的 `name`）
 
-***
+---
 
 ### expected \{#expected\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/system/constraint-drift.ts:37](https://github.com/aiao-io/rx
 
 元数据确定性生成的约束名（`ck_` / `uq_` / `ex_`，由适配器按本方言的对象形态拼好）
 
-***
+---
 
 ### tableMissing \{#tablemissing\}
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/system/constraint-drift.ts:35](https://github.com/aiao-io/rx
 
 表本身在目录里不存在（缺表）。与「有表但约束不一致」分开点名（fail-fast）。
 
-***
+---
 
 ### tableName \{#tablename\}
 

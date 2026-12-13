@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/i18n.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 随应用发布的目录。
 
-***
+---
 
 ### defaultLocale? \{#defaultlocale\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/i18n.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 默认语言，缺省 zh-Hans。
 
-***
+---
 
 ### deviceLocale? \{#devicelocale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/i18n.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 宿主语言，缺省 navigator.language。
 
-***
+---
 
 ### hostLocale? \{#hostlocale\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-i18n/src/i18n.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc
 嵌入宿主下发的语言：会话期内始终优先于已持久化的用户偏好与设备语言，
 仅用户显式 setLocale() 后让位；不写入偏好存储。
 
-***
+---
 
 ### locale? \{#locale\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-i18n/src/i18n.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 初始显式语言；已持久化的用户偏好优先。
 
-***
+---
 
 ### namespace? \{#namespace\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-i18n/src/i18n.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 t() 的默认命名空间，缺省 app。
 
-***
+---
 
 ### rxdb? \{#rxdb\}
 

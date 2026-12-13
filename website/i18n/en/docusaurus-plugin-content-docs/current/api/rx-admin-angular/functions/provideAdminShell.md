@@ -11,9 +11,9 @@ Defined in: [rx-admin-angular/src/context.ts:34](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `shell` | [`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`LucideIconInput`&gt; | 由 `createAdminShell` 创建的外壳。 |
+| Parameter | Type                                                                            | Description                        |
+| --------- | ------------------------------------------------------------------------------- | ---------------------------------- |
+| `shell`   | [`AdminShell`](/api/rx-admin/interfaces/AdminShell.md)&lt;`LucideIconInput`&gt; | 由 `createAdminShell` 创建的外壳。 |
 
 ## Returns
 
@@ -24,6 +24,9 @@ Defined in: [rx-admin-angular/src/context.ts:34](https://github.com/aiao-io/rx/b
 ## Example
 
 ```ts
-const shell = createAdminShell<AdminIcon>({ navigate: url => void router.navigateByUrl(url), brand: { title: '工作台' } });
+const shell = createAdminShell<AdminIcon>({
+  navigate: url => void router.navigateByUrl(url),
+  brand: { title: '工作台' }
+});
 bootstrapApplication(App, { providers: [provideAdminShell(shell)] });
 ```

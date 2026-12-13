@@ -1,7 +1,7 @@
 # ExclusionRangeKind
 
 ```ts
-type ExclusionRangeKind = "timestamp" | "integer" | "bigint";
+type ExclusionRangeKind = 'timestamp' | 'integer' | 'bigint';
 ```
 
 Defined in: [rx/src/entity/exclusion-constraint.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L77)

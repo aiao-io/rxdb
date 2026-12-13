@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:54](https://github.com/
 
 owner 本地可信配置的档位；在 HANDSHAKE 里只是**告知**，不是权限输入。
 
-***
+---
 
 ### clock \{#clock\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:52](https://github.com/
 
 时间戳来源。
 
-***
+---
 
 ### descriptors \{#descriptors\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:56](https://github.com/
 
 本 session 存在的 provider descriptor。
 
-***
+---
 
 ### legacyHandshake \{#legacyhandshake\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:58](https://github.com/
 
 owner 构造的 eager v1 握手；本模块只决定它何时出门。
 
-***
+---
 
 ### send \{#send\}
 
@@ -66,15 +66,15 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:50](https://github.com/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### supportedVersions? \{#supportedversions\}
 

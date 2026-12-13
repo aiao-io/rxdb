@@ -1,11 +1,7 @@
 # deriveRowCapabilities()
 
 ```ts
-function deriveRowCapabilities(
-   metadata, 
-   record, 
-   context?
-): RowCapabilities;
+function deriveRowCapabilities(metadata, record, context?): RowCapabilities;
 ```
 
 Defined in: [rx-model/src/entity-capabilities.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L158)
@@ -14,10 +10,10 @@ Defined in: [rx-model/src/entity-capabilities.ts:158](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | `Declared` | 实体元数据（只读其中的 `permissions` 与 `access`） |
-| `record` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; | 这一行的字段值（表格记录或实体实例）；规则形式按其中的作用域属性取作用域 |
+| Parameter  | Type                                                                             | Description                                                                                     |
+| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `metadata` | `Declared`                                                                       | 实体元数据（只读其中的 `permissions` 与 `access`）                                              |
+| `record`   | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                            | 这一行的字段值（表格记录或实体实例）；规则形式按其中的作用域属性取作用域                        |
 | `context?` | [`EntityCapabilityContext`](/api/rx-model/interfaces/EntityCapabilityContext.md) | 实例侧上下文，见 [EntityCapabilityContext](/api/rx-model/interfaces/EntityCapabilityContext.md) |
 
 ## Returns

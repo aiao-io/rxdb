@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:22](https://github.com/aiao-io/rx/blo
 
 peer 标识，用于隔离坏 peer 与汇报 `sourcesUsed`。
 
-***
+---
 
 ### requestChunk \{#requestchunk\}
 
@@ -30,10 +30,10 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                  |
+| --------- | --------------------------------------------------------------------- |
 | `request` | [`P2PChunkRequest`](/api/rx-plugin-p2p/interfaces/P2PChunkRequest.md) |
-| `signal` | `AbortSignal` |
+| `signal`  | `AbortSignal`                                                         |
 
 #### Returns
 

@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:177](https:/
 
 `checkBranchFromCommit()` 的状态；**没有 empty** —— 能建与三种被拒成因都是结果
 
-***
+---
 
 ### commitChangesState \{#commitchangesstate\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:159](https:/
 
 `commitChanges()` 的状态；空即「这个 commit 没有任何变更单元」（基线节点）
 
-***
+---
 
 ### commitState \{#commitstate\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:162](https:/
 
 `commit()` 的状态；**没有 empty**
 
-***
+---
 
 ### createBranchFromCommitState \{#createbranchfromcommitstate\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:180](https:/
 
 `createBranchFromCommit()` 的状态；**没有 empty** —— 建好了与三种被拒成因都是结果
 
-***
+---
 
 ### diffState \{#diffstate\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:153](https:/
 
 `diff()` 的状态；空即「没有可展示的改动」
 
-***
+---
 
 ### discardState \{#discardstate\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:165](https:/
 
 `discard()` 的状态；**没有 empty**
 
-***
+---
 
 ### enableIfEmptyState \{#enableifemptystate\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:147](https:/
 
 `enableIfEmpty()` 的状态；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
-***
+---
 
 ### enableState \{#enablestate\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:144](https:/
 
 `enable()` 的状态
 
-***
+---
 
 ### isEnabledState \{#isenabledstate\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:141](https:/
 
 `isEnabled()` 的状态
 
-***
+---
 
 ### listCommitsState \{#listcommitsstate\}
 
@@ -141,7 +141,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:156](https:/
 
 `listCommits()` 的状态；空即「这个分支还没有历史」
 
-***
+---
 
 ### restoreSessionState \{#restoresessionstate\}
 
@@ -155,7 +155,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:171](https:/
 
 `restoreSession()` 的状态；空即「当前分支没有未结束的恢复会话」
 
-***
+---
 
 ### restoreState \{#restorestate\}
 
@@ -167,7 +167,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:168](https:/
 
 `restore()` 的状态；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
-***
+---
 
 ### statusState \{#statusstate\}
 
@@ -179,7 +179,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:150](https:/
 
 `status()` 的状态；空即「没有未提交变更」
 
-***
+---
 
 ### switchBranchState \{#switchbranchstate\}
 

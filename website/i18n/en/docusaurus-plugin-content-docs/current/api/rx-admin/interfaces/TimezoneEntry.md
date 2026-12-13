@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/widgets/timezone.ts:56](https://github.com/aiao-io/rx/
 
 城市名（取自 IANA 名）。
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/widgets/timezone.ts:58](https://github.com/aiao-io/rx/
 
 当前时刻的 UTC 偏移，如 `GMT+8`。
 
-***
+---
 
 ### region \{#region\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/widgets/timezone.ts:54](https://github.com/aiao-io/rx/
 
 地理分组。
 
-***
+---
 
 ### zone \{#zone\}
 

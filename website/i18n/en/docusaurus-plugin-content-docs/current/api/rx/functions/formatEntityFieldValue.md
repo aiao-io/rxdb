@@ -8,10 +8,10 @@ Defined in: [rx/src/entity/entity-value.utils.ts:199](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | `string` |
-| `value` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `type`    | `string`  |
+| `value`   | `unknown` |
 
 ## Returns
 

@@ -10,8 +10,8 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:442](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                                                     |
+| ------------ | -------- | --------------------------------------------------------------- |
 | `expression` | `string` | 条件表达式文本（持久化时连同语法版本一起记入 config_condition） |
 
 ## Returns

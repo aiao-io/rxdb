@@ -11,11 +11,11 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:206](https://github.co
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `expansion` | \{ `truncated`: \| \{ `reason`: `string`; \} \| `null`; \} | 展开结果（截断标记；`null` = 完整） |
-| `expansion.truncated` | \| \{ `reason`: `string`; \} \| `null` | - |
-| `unresolved` | `object`[] | 未解析行（各含候选集合） |
+| Parameter             | Type                                                       | Description                         |
+| --------------------- | ---------------------------------------------------------- | ----------------------------------- |
+| `expansion`           | \{ `truncated`: \| \{ `reason`: `string`; \} \| `null`; \} | 展开结果（截断标记；`null` = 完整） |
+| `expansion.truncated` | \| \{ `reason`: `string`; \} \| `null`                     | -                                   |
+| `unresolved`          | `object`[]                                                 | 未解析行（各含候选集合）            |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "Oo1ClientBase⟨TLoadOptions⟩"
+sidebar_label: 'Oo1ClientBase⟨TLoadOptions⟩'
 ---
 
 # Oo1ClientBase`<TLoadOptions>`
@@ -35,9 +35,9 @@ wa-sqlite 走 C API，**不**复用这里。
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-tloadoptions"></a> `TLoadOptions` *extends* [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) | [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) |
+| Type Parameter                                                                                                                                             | Default type                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| <a id="type-parameter-tloadoptions"></a> `TLoadOptions` _extends_ [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) | [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) |
 
 ## Implements
 
@@ -69,7 +69,7 @@ protected db: Oo1Database;
 
 Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L100)
 
-***
+---
 
 ### sqlite3 \{#sqlite3\}
 
@@ -112,10 +112,10 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `type` | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
-| `handler` | (`event`) => `void` |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
+| `handler` | (`event`) => `void`                                                                |
 
 #### Returns
 
@@ -129,7 +129,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`addEventListener`](/api/utils/classes/EventDispatcher.md#addeventlistener)
 
-***
+---
 
 ### beginSystemMigrationTransactionSql() \{#beginsystemmigrationtransactionsql\}
 
@@ -149,7 +149,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:160](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginSystemMigrationTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#beginsystemmigrationtransactionsql)
 
-***
+---
 
 ### beginTransactionSql() \{#begintransactionsql\}
 
@@ -178,7 +178,7 @@ Comlink 远端客户端即便实现是同步的也会返回 Promise，注册方�
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#begintransactionsql)
 
-***
+---
 
 ### describeBlankDatabase() \{#describeblankdatabase\}
 
@@ -200,7 +200,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:169](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`describeBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase)
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -218,7 +218,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:180](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`disconnect`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#disconnect)
 
-***
+---
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -235,16 +235,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `data` | [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\] | 事件数据 |
+| Parameter | Type                                                                                  | Description |
+| --------- | ------------------------------------------------------------------------------------- | ----------- |
+| `type`    | `T`                                                                                   | 事件名      |
+| `data`    | [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\] | 事件数据    |
 
 #### Returns
 
@@ -258,7 +258,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`dispatchEvent`](/api/utils/classes/EventDispatcher.md#dispatchevent)
 
-***
+---
 
 ### execute() \{#execute\}
 
@@ -272,10 +272,10 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | SQL 语句 |
-| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 绑定参数 |
+| Parameter   | Type                                                                                         | Description |
+| ----------- | -------------------------------------------------------------------------------------------- | ----------- |
+| `sql`       | `string`                                                                                     | SQL 语句    |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 绑定参数    |
 
 #### Returns
 
@@ -291,7 +291,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`execute`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#execute)
 
-***
+---
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -305,16 +305,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                                                                                     | Description |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                      | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -326,7 +326,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`hasEventListener`](/api/utils/classes/EventDispatcher.md#haseventlistener)
 
-***
+---
 
 ### init() \{#init\}
 
@@ -338,16 +338,16 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:113](https://github.com
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dbName` | `string` |
+| Parameter  | Type           |
+| ---------- | -------------- |
+| `dbName`   | `string`       |
 | `options?` | `TLoadOptions` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### loadModule() \{#loadmodule\}
 
@@ -361,15 +361,15 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:241](https://github.com
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type           |
+| ---------- | -------------- |
 | `options?` | `TLoadOptions` |
 
 #### Returns
 
 `Promise`&lt;[`Oo1Static`](/api/rx-adapter-sqlite-core/interfaces/Oo1Static.md)&gt;
 
-***
+---
 
 ### normalizeRowId() \{#normalizerowid\}
 
@@ -386,15 +386,15 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:249](https://github.com
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rowId` | `number` \| `bigint` |
+| Parameter | Type                 |
+| --------- | -------------------- |
+| `rowId`   | `number` \| `bigint` |
 
 #### Returns
 
 `bigint`
 
-***
+---
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -414,7 +414,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:62
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeAllEventListeners`](/api/utils/classes/EventDispatcher.md#removealleventlisteners)
 
-***
+---
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -430,16 +430,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-2"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `T` | 事件名 |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器 |
+| Parameter  | Type                                                                                                                                                     | Description |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `type`     | `T`                                                                                                                                                      | 事件名      |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
 
 #### Returns
 
@@ -449,7 +449,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeEventListener`](/api/utils/classes/EventDispatcher.md#removeeventlistener)
 
-***
+---
 
 ### setChangeEventsMuted() \{#setchangeeventsmuted\}
 
@@ -463,9 +463,9 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `muted` | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
+| Parameter | Type      | Description                                        |
+| --------- | --------- | -------------------------------------------------- |
+| `muted`   | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
 
 #### Returns
 
@@ -475,7 +475,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`setChangeEventsMuted`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#setchangeeventsmuted)
 
-***
+---
 
 ### version() \{#version\}
 

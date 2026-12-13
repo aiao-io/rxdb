@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:42](https://github.com/aiao-io/rx/blo
 
 上次已完成的块；要求提供 `readChunk`，读不出或校验不过的块会重新拉取。
 
-***
+---
 
 ### concurrency? \{#concurrency\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:44](https://github.com/aiao-io/rx/blo
 
 同时在途的块请求数，1～8；默认取 2 与持有 peer 数中的较大者。
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:30](https://github.com/aiao-io/rx/blo
 
 请求方信任的清单：块划分与校验都以它为准。
 
-***
+---
 
 ### maxAttemptsPerChunk? \{#maxattemptsperchunk\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:46](https://github.com/aiao-io/rx/blo
 
 单个块最多尝试次数；默认为 peer 数的两倍且不少于 2。
 
-***
+---
 
 ### maxPeerFailures? \{#maxpeerfailures\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:48](https://github.com/aiao-io/rx/blo
 
 peer 连续失败多少次后被隔离，默认 3；送达一个有效块即清零。
 
-***
+---
 
 ### onProgress? \{#onprogress\}
 
@@ -78,15 +78,15 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:54](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                          |
+| ---------- | ----------------------------------------------------------------------------- |
 | `progress` | [`P2PTransferProgress`](/api/rx-plugin-p2p/interfaces/P2PTransferProgress.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### readChunk? \{#readchunk\}
 
@@ -102,15 +102,15 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:40](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `index`   | `number` |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
-***
+---
 
 ### requestTimeoutMs? \{#requesttimeoutms\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:50](https://github.com/aiao-io/rx/blo
 
 单次块请求超时（毫秒），1～2147483647，默认 30000；不理会取消信号的 source 也会按时放弃。
 
-***
+---
 
 ### signal? \{#signal\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:52](https://github.com/aiao-io/rx/blo
 
 取消整个传输；原因原样透传给调用方。
 
-***
+---
 
 ### sources \{#sources\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:32](https://github.com/aiao-io/rx/blo
 
 已认证的持有 peer；按负载分配块，连续失败的 peer 被隔离。
 
-***
+---
 
 ### writeChunk \{#writechunk\}
 
@@ -160,10 +160,10 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:34](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | `number` |
-| `bytes` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `index`   | `number`     |
+| `bytes`   | `Uint8Array` |
 
 #### Returns
 

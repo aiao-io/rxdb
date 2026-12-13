@@ -10,10 +10,10 @@ Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:101](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 表集 |
+| Parameter    | Type                                                      | Description |
+| ------------ | --------------------------------------------------------- | ----------- |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)        | 实体类型    |
+| `tableSet`   | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 表集        |
 
 ## Returns
 

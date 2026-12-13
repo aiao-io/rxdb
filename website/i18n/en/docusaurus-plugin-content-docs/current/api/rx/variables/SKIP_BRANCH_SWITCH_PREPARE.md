@@ -1,7 +1,7 @@
 # SKIP_BRANCH_SWITCH_PREPARE
 
 ```ts
-const SKIP_BRANCH_SWITCH_PREPARE: SwitchBranchOptions["prepare"];
+const SKIP_BRANCH_SWITCH_PREPARE: SwitchBranchOptions['prepare'];
 ```
 
 Defined in: [rx/src/rx-adapter.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L247)

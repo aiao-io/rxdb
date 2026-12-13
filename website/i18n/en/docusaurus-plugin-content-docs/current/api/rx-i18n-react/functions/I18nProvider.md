@@ -10,9 +10,9 @@ Defined in: [rx-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `props` | [`I18nProviderProps`](/api/rx-i18n-react/interfaces/I18nProviderProps.md) | 运行时与子组件。 |
+| Parameter | Type                                                                      | Description      |
+| --------- | ------------------------------------------------------------------------- | ---------------- |
+| `props`   | [`I18nProviderProps`](/api/rx-i18n-react/interfaces/I18nProviderProps.md) | 运行时与子组件。 |
 
 ## Returns
 

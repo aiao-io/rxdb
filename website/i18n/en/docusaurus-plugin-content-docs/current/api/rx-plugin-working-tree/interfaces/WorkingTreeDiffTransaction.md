@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github
 
 组内单元，保持读出的顺序
 
-***
+---
 
 ### transactionId \{#transactionid\}
 

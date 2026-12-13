@@ -1,5 +1,5 @@
 ---
-sidebar_label: "SwitchVersionActions⟨T⟩"
+sidebar_label: 'SwitchVersionActions⟨T⟩'
 ---
 
 # SwitchVersionActions`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:354](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:359](https://githu
 需要删除的实体键集合 key
 key 格式：`${namespace}:${entityName}:${entityId}`
 
-***
+---
 
 ### inserts \{#inserts\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:371](https://githu
 需要插入的实体键集合 key
 key 格式：`${namespace}:${entityName}:${entityId}`
 
-***
+---
 
 ### updateRxDBChangeSequence? \{#updaterxdbchangesequence\}
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:377](https://githu
 更新 RxDBChange 序列号
 local only, 不会同步到远程
 
-***
+---
 
 ### updates \{#updates\}
 

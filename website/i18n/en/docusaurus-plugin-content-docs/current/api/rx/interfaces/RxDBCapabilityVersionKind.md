@@ -25,7 +25,7 @@ Defined in: [rx/src/system/migration.ts:150](https://github.com/aiao-io/rx/blob/
 
 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
-***
+---
 
 ### kind \{#kind\}
 

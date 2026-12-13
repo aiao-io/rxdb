@@ -29,7 +29,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`host`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#host)
 
-***
+---
 
 ### method \{#method\}
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`method`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#method)
 
-***
+---
 
 ### ordinal \{#ordinal\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:60](https://github.com/aiao-
 
 对应契约 §1 表格的第几行
 
-***
+---
 
 ### parameters \{#parameters\}
 
@@ -73,7 +73,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`parameters`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#parameters)
 
-***
+---
 
 ### why \{#why\}
 

@@ -1,15 +1,15 @@
 # BranchNotMaterializedReason
 
 ```ts
-type BranchNotMaterializedReason = 
-  | "stage_missing"
-  | "stage_incomplete"
-  | "intent_drift"
-  | "target_already_materialized"
-  | "stage_tampered"
-  | "source_unavailable"
-  | "source_failed"
-  | "page_conflict";
+type BranchNotMaterializedReason =
+  | 'stage_missing'
+  | 'stage_incomplete'
+  | 'intent_drift'
+  | 'target_already_materialized'
+  | 'stage_tampered'
+  | 'source_unavailable'
+  | 'source_failed'
+  | 'page_conflict';
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L89)

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryCacheSessionContext⟨T⟩"
+sidebar_label: 'QueryCacheSessionContext⟨T⟩'
 ---
 
 # QueryCacheSessionContext`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:91](https://githu
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
+| Type Parameter                                                                                 | Description |
+| ---------------------------------------------------------------------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:95](https://githu
 
 元数据里的实体名（打包压缩后 `EntityType.name` 不可靠）
 
-***
+---
 
 ### EntityType \{#entitytype\}
 
@@ -38,7 +38,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:93](https://githu
 
 实体类
 
-***
+---
 
 ### localCacheFirst \{#localcachefirst\}
 
@@ -50,7 +50,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:97](https://githu
 
 `sync.local.localCacheFirst`，由调用点在联合类型已收窄处取出
 
-***
+---
 
 ### pendingWriteIds \{#pendingwriteids\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:114](https://gith
 是 B5 的全部内容：读路径插件对写回出站的实现保持零依赖 —— 两个插件谁都不认识谁，
 只在 `Repository` 这一行相遇。
 
-***
+---
 
 ### reachability \{#reachability\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:101](https://gith
 
 远端可达性监视器
 
-***
+---
 
 ### syncStaleTime \{#syncstaletime\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:99](https://githu
 
 `sync.local.syncStaleTime`；`undefined` 表示用实现侧的缺省窗口
 
-***
+---
 
 ### syncState \{#syncstate\}
 

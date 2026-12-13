@@ -10,9 +10,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:13](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entity` | `Record`&lt;`string`, `unknown`&gt; \| `null` \| `undefined` |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `entity`  | `Record`&lt;`string`, `unknown`&gt; \| `null` \| `undefined` |
 
 ## Returns
 

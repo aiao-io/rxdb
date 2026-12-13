@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:13
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个只读事务的执行器 |
-| `targetBranchId` | `string` | 要切过去的分支 id |
+| Parameter        | Type                                                               | Description                |
+| ---------------- | ------------------------------------------------------------------ | -------------------------- |
+| `executor`       | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个只读事务的执行器 |
+| `targetBranchId` | `string`                                                           | 要切过去的分支 id          |
 
 ## Returns
 

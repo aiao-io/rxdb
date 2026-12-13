@@ -1,11 +1,7 @@
 # filterByAttr()
 
 ```ts
-function filterByAttr(
-   adapter, 
-   appliesTo, 
-   filters
-): Promise<Record<string, unknown>[]>;
+function filterByAttr(adapter, appliesTo, filters): Promise<Record<string, unknown>[]>;
 ```
 
 Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:426](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L426)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:426](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | `BomLocalAdapter` |
-| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"` |
-| `filters` | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
+| Parameter   | Type                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `adapter`   | `BomLocalAdapter`                                                               |
+| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"`                           |
+| `filters`   | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
 
 ## Returns
 

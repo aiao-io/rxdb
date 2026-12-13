@@ -1,5 +1,5 @@
 ---
-sidebar_label: "InfiniteScrollResource⟨T⟩"
+sidebar_label: 'InfiniteScrollResource⟨T⟩'
 ---
 
 # InfiniteScrollResource`<T>`
@@ -21,8 +21,8 @@ RAN-009：`isLoading` / `error` / `hasMore` 早先声明为 `WritableSignal`，
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -37,7 +37,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao-i
 
 最近一次加载错误；下一次成功加载会清空它。
 
-***
+---
 
 ### hasMore \{#hasmore\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao-i
 
 是否仍可能存在下一页。返回不足一页即置 `false`。
 
-***
+---
 
 ### isEmpty \{#isempty\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao-i
 
 已完成首次加载且结果为空。首次加载完成前恒为 `false`。
 
-***
+---
 
 ### isLoading \{#isloading\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao-i
 
 当前是否正在加载新页面。
 
-***
+---
 
 ### loadMore \{#loadmore\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### refresh \{#refresh\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao-i
 
 `void`
 
-***
+---
 
 ### value \{#value\}
 

@@ -12,9 +12,9 @@ Repository 同步错误事件
 
 ```ts
 new RepositorySyncErrorEvent(
-   direction, 
-   namespace, 
-   entity, 
+   direction,
+   namespace,
+   entity,
    error
 ): RepositorySyncErrorEvent;
 ```
@@ -23,12 +23,12 @@ Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向 |
-| `namespace` | `string` | 命名空间 |
-| `entity` | `string` | 实体名称 |
-| `error` | `Error` | 错误信息 |
+| Parameter   | Type                                                                         | Description |
+| ----------- | ---------------------------------------------------------------------------- | ----------- |
+| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向    |
+| `namespace` | `string`                                                                     | 命名空间    |
+| `entity`    | `string`                                                                     | 实体名称    |
+| `error`     | `Error`                                                                      | 错误信息    |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体名称
 
-***
+---
 
 ### error \{#error\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/3fcb13b
 
 错误信息
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/3fcb13b
 
 命名空间
 
-***
+---
 
 ### type \{#type\}
 

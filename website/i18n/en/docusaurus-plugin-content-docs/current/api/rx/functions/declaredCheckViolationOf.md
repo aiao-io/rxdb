@@ -10,10 +10,10 @@ Defined in: [rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cause` | `unknown` | 适配器抛出的原始错误 |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 写入实体的元数据 |
+| Parameter  | Type                                                       | Description          |
+| ---------- | ---------------------------------------------------------- | -------------------- |
+| `cause`    | `unknown`                                                  | 适配器抛出的原始错误 |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 写入实体的元数据     |
 
 ## Returns
 

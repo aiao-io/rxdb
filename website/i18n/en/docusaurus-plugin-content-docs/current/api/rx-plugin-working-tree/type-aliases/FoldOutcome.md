@@ -1,21 +1,21 @@
 # FoldOutcome
 
 ```ts
-type FoldOutcome = 
+type FoldOutcome =
   | {
-  entry: WorkingTreeEntryRow;
-  entryCountDelta: 1;
-  kind: "insert";
-}
+      entry: WorkingTreeEntryRow;
+      entryCountDelta: 1;
+      kind: 'insert';
+    }
   | {
-  entry: WorkingTreeEntryRow;
-  entryCountDelta: 0;
-  kind: "update";
-}
+      entry: WorkingTreeEntryRow;
+      entryCountDelta: 0;
+      kind: 'update';
+    }
   | {
-  entryCountDelta: -1;
-  kind: "remove";
-};
+      entryCountDelta: -1;
+      kind: 'remove';
+    };
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L111)
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:111](https:/
 {
   entry: WorkingTreeEntryRow;
   entryCountDelta: 1;
-  kind: "insert";
+  kind: 'insert';
 }
 ```
 
@@ -58,7 +58,7 @@ readonly kind: "insert";
 
 这个实体此前没有未提交单元
 
-***
+---
 
 ### Type Literal
 
@@ -66,7 +66,7 @@ readonly kind: "insert";
 {
   entry: WorkingTreeEntryRow;
   entryCountDelta: 0;
-  kind: "update";
+  kind: 'update';
 }
 ```
 
@@ -94,14 +94,14 @@ readonly kind: "update";
 
 折进了已有单元
 
-***
+---
 
 ### Type Literal
 
 ```ts
 {
   entryCountDelta: -1;
-  kind: "remove";
+  kind: 'remove';
 }
 ```
 

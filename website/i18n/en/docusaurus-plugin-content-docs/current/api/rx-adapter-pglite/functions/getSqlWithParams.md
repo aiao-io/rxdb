@@ -11,10 +11,10 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:586](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `sql` | `string` | `undefined` |
-| `params?` | `unknown`[] | `[]` |
+| Parameter | Type        | Default value |
+| --------- | ----------- | ------------- |
+| `sql`     | `string`    | `undefined`   |
+| `params?` | `unknown`[] | `[]`          |
 
 ## Returns
 

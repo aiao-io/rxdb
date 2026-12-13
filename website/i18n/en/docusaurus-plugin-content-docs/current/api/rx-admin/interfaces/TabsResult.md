@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:28](https://github.com/aiao-io/rx/blo
 
 活动页签被关闭时的下一个地址；`null` 表示无页签可去，由调用方决定（通常回首页）。
 
-***
+---
 
 ### state \{#state\}
 

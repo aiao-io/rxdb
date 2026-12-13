@@ -33,7 +33,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:76](https://
 
 分支视图是目标分支；提交视图是提交所在的分支
 
-***
+---
 
 ### commitId \{#commitid\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:79](https://
 
 提交视图的提交 id；分支视图为 `null`
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:109](https:/
 
 登记时间
 
-***
+---
 
 ### dbName \{#dbname\}
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:91](https://
 
 快照库的逻辑库名（交给快照实例的 `dbName`），回收时按它找库；可写检出位没有快照库，为 `null`
 
-***
+---
 
 ### id \{#id\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:67](https://
 
 检出位 id
 
-***
+---
 
 ### kind \{#kind\}
 
@@ -93,7 +93,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:73](https://
 
 HEAD 的种类
 
-***
+---
 
 ### lastAccessedAt \{#lastaccessedat\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:112](https:/
 
 最后一次打开或刷新的时间
 
-***
+---
 
 ### mode \{#mode\}
 
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:70](https://
 
 只读还是可写
 
-***
+---
 
 ### name \{#name\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:97](https://
 
 名字（GitHub Desktop 的 Worktree name）；只读检出位为 `null`
 
-***
+---
 
 ### owner \{#owner\}
 
@@ -141,7 +141,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:100](https:/
 
 归属
 
-***
+---
 
 ### schemaFingerprint \{#schemafingerprint\}
 
@@ -153,7 +153,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:106](https:/
 
 复制的实体（可写检出位是那套表的成员）的结构指纹；应用的实体结构变了，持久的检出位就不能再直接打开
 
-***
+---
 
 ### sourceBranchId \{#sourcebranchid\}
 
@@ -165,7 +165,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:82](https://
 
 建快照（可写检出位是播种）时主库的 active 分支；建完之前为 `null`
 
-***
+---
 
 ### sourceChangeId \{#sourcechangeid\}
 
@@ -177,7 +177,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:85](https://
 
 建快照（播种）时 active 分支停在哪条变更上；没有自有变更或建完之前为 `null`
 
-***
+---
 
 ### state \{#state\}
 
@@ -189,7 +189,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:103](https:/
 
 是否已建完
 
-***
+---
 
 ### tableSetSuffix \{#tablesetsuffix\}
 
@@ -201,7 +201,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:94](https://
 
 可写检出位那套影子表的后缀（持有键由它推出）；只读检出位为 `null`
 
-***
+---
 
 ### targetChangeId \{#targetchangeid\}
 

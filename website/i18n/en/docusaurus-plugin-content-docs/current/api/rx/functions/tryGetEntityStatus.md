@@ -10,15 +10,15 @@ Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `target` | `unknown` | 任意对象；不要求它是已挂载的实体 |
+| Parameter | Type      | Description                      |
+| --------- | --------- | -------------------------------- |
+| `target`  | `unknown` | 任意对象；不要求它是已挂载的实体 |
 
 ## Returns
 

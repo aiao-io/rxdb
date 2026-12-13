@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/wire.ts:103](https://github.com/aiao-io/rx/blob/
 
 connector owner 本地配置的档位；**只是告知**，panel 不得据此放宽自身校验。
 
-***
+---
 
 ### descriptors \{#descriptors\}
 

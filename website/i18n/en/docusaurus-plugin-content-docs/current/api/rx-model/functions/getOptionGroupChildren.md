@@ -10,9 +10,9 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:359](https://github.
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `maxDepth?` | `number` | `10` | 最大深度，默认 10 |
+| Parameter   | Type     | Default value | Description       |
+| ----------- | -------- | ------------- | ----------------- |
+| `maxDepth?` | `number` | `10`          | 最大深度，默认 10 |
 
 ## Returns
 

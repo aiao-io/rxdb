@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityListSnapshot⟨T⟩"
+sidebar_label: 'EntityListSnapshot⟨T⟩'
 ---
 
 # EntityListSnapshot`<T>`
@@ -14,9 +14,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:8](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter                                                                                               | Default type                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -28,7 +28,7 @@ readonly capabilities?: EntityCapabilities;
 
 Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L21)
 
-***
+---
 
 ### error \{#error\}
 
@@ -38,7 +38,7 @@ readonly error: unknown;
 
 Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L20)
 
-***
+---
 
 ### hasNext \{#hasnext\}
 
@@ -50,7 +50,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io
 
 是否还有下一页；数据源未提供总数时为空。
 
-***
+---
 
 ### loading \{#loading\}
 
@@ -60,7 +60,7 @@ readonly loading: boolean;
 
 Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L19)
 
-***
+---
 
 ### page \{#page\}
 
@@ -70,7 +70,7 @@ readonly page: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L11)
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -80,7 +80,7 @@ readonly pageSize: number;
 
 Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L12)
 
-***
+---
 
 ### query \{#query\}
 
@@ -90,7 +90,7 @@ readonly query: unknown;
 
 Defined in: [rx-model/src/entity-list/headless.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L9)
 
-***
+---
 
 ### records \{#records\}
 
@@ -100,7 +100,7 @@ readonly records: readonly T[];
 
 Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L13)
 
-***
+---
 
 ### selectedIds \{#selectedids\}
 
@@ -110,7 +110,7 @@ readonly selectedIds: readonly string[];
 
 Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L18)
 
-***
+---
 
 ### sorts \{#sorts\}
 
@@ -120,7 +120,7 @@ readonly sorts: readonly OrderBy<string>[];
 
 Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L10)
 
-***
+---
 
 ### total \{#total\}
 

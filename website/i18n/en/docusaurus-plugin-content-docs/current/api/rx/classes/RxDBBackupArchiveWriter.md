@@ -33,10 +33,10 @@ Defined in: [rx/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sink` | `WritableStreamDefaultWriter`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
-| `signal?` | `AbortSignal` |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `sink`    | `WritableStreamDefaultWriter`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `signal?` | `AbortSignal`                                                              |
 
 #### Returns
 
@@ -56,15 +56,15 @@ Defined in: [rx/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `header` | [`RxDBBackupEntryHeader`](/api/rx/interfaces/RxDBBackupEntryHeader.md) | 条目头 |
+| Parameter | Type                                                                   | Description |
+| --------- | ---------------------------------------------------------------------- | ----------- |
+| `header`  | [`RxDBBackupEntryHeader`](/api/rx/interfaces/RxDBBackupEntryHeader.md) | 条目头      |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### finish() \{#finish\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rx/
 
 结束标记内容
 
-***
+---
 
 ### writeData() \{#writedata\}
 
@@ -97,15 +97,15 @@ Defined in: [rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `bytes` | `Uint8Array` | 数据 |
+| Parameter | Type         | Description |
+| --------- | ------------ | ----------- |
+| `bytes`   | `Uint8Array` | 数据        |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### writeManifest() \{#writemanifest\}
 
@@ -119,9 +119,9 @@ Defined in: [rx/src/backup/backup-archive.ts:156](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档元数据 |
+| Parameter  | Type                                                             | Description |
+| ---------- | ---------------------------------------------------------------- | ----------- |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档元数据  |
 
 #### Returns
 

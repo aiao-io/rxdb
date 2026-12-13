@@ -1,12 +1,7 @@
 # getInputType()
 
 ```ts
-function getInputType(
-   fieldType, 
-   operator, 
-   enumOptions?, 
-   operatorRegistry?
-): string;
+function getInputType(fieldType, operator, enumOptions?, operatorRegistry?): string;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:14
@@ -15,12 +10,12 @@ Defined in: packages/rx-model/dist/query-builder/utils/value-input.d.ts:14
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fieldType` | `string` | 字段类型（如 'string'、'number'、'date'、'enum' 等） |
-| `operator` | `string` | 运算符 key（如 'between'、'in'、'null' 等） |
-| `enumOptions?` | `unknown`[] | 字段的枚举选项列表 |
-| `operatorRegistry?` | [`OperatorRegistry`](/api/rx-model-angular/classes/OperatorRegistry.md) | 运算符注册表（默认使用全局默认注册表） |
+| Parameter           | Type                                                                    | Description                                          |
+| ------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| `fieldType`         | `string`                                                                | 字段类型（如 'string'、'number'、'date'、'enum' 等） |
+| `operator`          | `string`                                                                | 运算符 key（如 'between'、'in'、'null' 等）          |
+| `enumOptions?`      | `unknown`[]                                                             | 字段的枚举选项列表                                   |
+| `operatorRegistry?` | [`OperatorRegistry`](/api/rx-model-angular/classes/OperatorRegistry.md) | 运算符注册表（默认使用全局默认注册表）               |
 
 ## Returns
 

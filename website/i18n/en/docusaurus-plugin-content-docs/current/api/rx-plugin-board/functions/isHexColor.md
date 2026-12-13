@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/label-text-color.ts:19](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `color` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `color`   | `string` |
 
 ## Returns
 

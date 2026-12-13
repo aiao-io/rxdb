@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:84
 
 出错字段名
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:86
 
 错误提示信息
 
-***
+---
 
 ### reason? \{#reason\}
 
@@ -43,7 +43,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:88
 #### kind
 
 ```ts
-kind: "validation" | "parse";
+kind: 'validation' | 'parse';
 ```
 
 区分字段约束校验与输入解析失败。

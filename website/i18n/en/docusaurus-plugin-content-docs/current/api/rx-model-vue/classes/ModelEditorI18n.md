@@ -22,8 +22,8 @@ new ModelEditorI18n(): ModelEditorI18n;
 
 ```ts
 bind(
-   element, 
-   property, 
+   element,
+   property,
    render
 ): void;
 ```
@@ -34,24 +34,24 @@ Defined in: packages/rx-model/dist/i18n.d.ts:32
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `element` | `HTMLElement` |
-| `property` | `string` |
-| `render` | () => `string` |
+| Parameter  | Type           |
+| ---------- | -------------- |
+| `element`  | `HTMLElement`  |
+| `property` | `string`       |
+| `render`   | () => `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### bindValue() \{#bindvalue\}
 
 ```ts
 bindValue(
-   element, 
-   property, 
+   element,
+   property,
    value
 ): void;
 ```
@@ -62,17 +62,17 @@ Defined in: packages/rx-model/dist/i18n.d.ts:34
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `element` | `HTMLElement` |
-| `property` | `string` |
-| `value` | `string` |
+| Parameter  | Type          |
+| ---------- | ------------- |
+| `element`  | `HTMLElement` |
+| `property` | `string`      |
+| `value`    | `string`      |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### clear() \{#clear\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/i18n.d.ts:36
 
 `void`
 
-***
+---
 
 ### start() \{#start\}
 
@@ -102,15 +102,15 @@ Defined in: packages/rx-model/dist/i18n.d.ts:28
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `table`   | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### t() \{#t\}
 
@@ -124,9 +124,9 @@ Defined in: packages/rx-model/dist/i18n.d.ts:30
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `key` | `string` |
+| Parameter | Type                                |
+| --------- | ----------------------------------- |
+| `key`     | `string`                            |
 | `params?` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns

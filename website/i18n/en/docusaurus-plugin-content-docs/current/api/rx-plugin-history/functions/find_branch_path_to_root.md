@@ -27,9 +27,9 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:96](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branch` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 起点分支 |
+| Parameter   | Type                                                                         | Description                    |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| `branch`    | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)                                | 起点分支                       |
 | `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt; | 分支 id → 分支；必须是全量集合 |
 
 ## Returns

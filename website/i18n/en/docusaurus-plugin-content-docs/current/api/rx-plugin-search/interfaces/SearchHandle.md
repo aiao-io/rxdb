@@ -21,7 +21,7 @@ Defined in: [rx-plugin-search/src/types.ts:89](https://github.com/aiao-io/rx/blo
 
 最近一次执行错误；空查询与归一化后为空不视为错误
 
-***
+---
 
 ### hasMore$ \{#hasmore\}
 
@@ -33,7 +33,7 @@ Defined in: [rx-plugin-search/src/types.ts:91](https://github.com/aiao-io/rx/blo
 
 是否还有下一页结果可加载
 
-***
+---
 
 ### results$ \{#results\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-search/src/types.ts:85](https://github.com/aiao-io/rx/blo
 
 响应式只读快照；数组与元素均在运行时冻结
 
-***
+---
 
 ### state$ \{#state\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-plugin-search/src/types.ts:97](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-search/src/types.ts:101](https://github.com/aiao-io/rx/bl
 
 `void`
 
-***
+---
 
 ### loadMore() \{#loadmore\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-search/src/types.ts:95](https://github.com/aiao-io/rx/blo
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### retry() \{#retry\}
 
@@ -121,7 +121,7 @@ Defined in: [rx-plugin-search/src/types.ts:99](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### setQuery() \{#setquery\}
 
@@ -135,9 +135,9 @@ Defined in: [rx-plugin-search/src/types.ts:93](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `query`   | `string` |
 
 #### Returns
 

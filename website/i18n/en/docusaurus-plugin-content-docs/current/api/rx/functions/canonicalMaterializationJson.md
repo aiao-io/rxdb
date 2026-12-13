@@ -12,9 +12,9 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:192](https://
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 任意 JSON 可表达的值 |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `value`   | `unknown` | 任意 JSON 可表达的值 |
 
 ## Returns
 

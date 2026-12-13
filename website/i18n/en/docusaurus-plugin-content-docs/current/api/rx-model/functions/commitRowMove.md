@@ -10,10 +10,10 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:142](https://github.c
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `move` | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) | 表格读出的拖放结果 |
-| `hooks` | [`RowMoveCommitHooks`](/api/rx-model/interfaces/RowMoveCommitHooks.md) | 界面钩子 |
+| Parameter | Type                                                                   | Description        |
+| --------- | ---------------------------------------------------------------------- | ------------------ |
+| `move`    | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
+| `hooks`   | [`RowMoveCommitHooks`](/api/rx-model/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
 
 ## Returns
 

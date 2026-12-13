@@ -1,7 +1,7 @@
 # MINI_PROGRAM_PLATFORM_IDS
 
 ```ts
-const MINI_PROGRAM_PLATFORM_IDS: readonly ["wechat", "douyin", "alipay"];
+const MINI_PROGRAM_PLATFORM_IDS: readonly ['wechat', 'douyin', 'alipay'];
 ```
 
 Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L52)

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "QueryCacheLocalReader⟨T⟩"
+sidebar_label: 'QueryCacheLocalReader⟨T⟩'
 ---
 
 # QueryCacheLocalReader`<T>`
@@ -20,8 +20,8 @@ QueryCache 读侧的本地出口（US-020 D8）。
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description  |
+| --------------------------------- | ------------ |
 | <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Methods
@@ -38,10 +38,10 @@ Defined in: [rx/src/repository/query-cache.interface.ts:95](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `options` | \{ `where`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt;; \} | 仅 `where`；`limit` / `offset` / `orderBy` 由上层门面负责 |
-| `options.where` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | - |
+| Parameter       | Type                                                                        | Description                                               |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `options`       | \{ `where`: [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt;; \} | 仅 `where`；`limit` / `offset` / `orderBy` 由上层门面负责 |
+| `options.where` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt;                 | -                                                         |
 
 #### Returns
 

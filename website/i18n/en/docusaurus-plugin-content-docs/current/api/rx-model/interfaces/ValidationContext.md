@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https
 
 枚举值
 
-***
+---
 
 ### fieldType \{#fieldtype\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https
 
 字段类型
 
-***
+---
 
 ### operator \{#operator\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https
 
 操作符
 
-***
+---
 
 ### pattern? \{#pattern\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https
 
 正则验证
 
-***
+---
 
 ### required? \{#required\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https
 
 是否必填
 
-***
+---
 
 ### value \{#value\}
 

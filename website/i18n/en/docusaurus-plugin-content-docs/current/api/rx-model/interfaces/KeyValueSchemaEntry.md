@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:46](https://github.com/aiao-io/r
 
 键的显示名称
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:52](https://github.com/aiao-io/r
 
 是否可为空
 
-***
+---
 
 ### required? \{#required\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-field.utils.ts:50](https://github.com/aiao-io/r
 
 是否必填
 
-***
+---
 
 ### type? \{#type\}
 

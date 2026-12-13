@@ -9,7 +9,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:59](https://github.com/aiao-io
 ### handle \{#handle\}
 
 ```ts
-readonly handle: (request) => 
+readonly handle: (request) =>
   | P2PHandlerResult
   | Promise<P2PHandlerResult>;
 ```
@@ -20,16 +20,16 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
 | `request` | [`P2PInboundRequest`](/api/rx-plugin-p2p/interfaces/P2PInboundRequest.md) |
 
 #### Returns
 
-  \| [`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)
-  \| `Promise`&lt;[`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)&gt;
+\| [`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)
+\| `Promise`&lt;[`P2PHandlerResult`](/api/rx-plugin-p2p/interfaces/P2PHandlerResult.md)&gt;
 
-***
+---
 
 ### maxConcurrentRequests? \{#maxconcurrentrequests\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-io
 
 同时处理的入站请求数，1～32，缺省 8；超出的排队，应答发不出去时名额一直占着。
 
-***
+---
 
 ### name \{#name\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-io
 
 协议名，例如 `p2p.files`；在 hello 里声明。
 
-***
+---
 
 ### version \{#version\}
 

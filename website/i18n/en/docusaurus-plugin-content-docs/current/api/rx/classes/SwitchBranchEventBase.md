@@ -27,9 +27,9 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchName` | `string` | 分支名称 |
+| Parameter    | Type     | Description |
+| ------------ | -------- | ----------- |
+| `branchName` | `string` | 分支名称    |
 
 #### Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/errors.ts:86](https://github.com/aiao-io/rx/blob
 
 穷举联合中的错误码。
 
-***
+---
 
 ### message? \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/v2/errors.ts:90](https://github.com/aiao-io/rx/blob
 
 可选的脱敏说明；必须通过 [isRedactedErrorMessage](/api/rx-devtools/functions/isRedactedErrorMessage.md)。
 
-***
+---
 
 ### retryable \{#retryable\}
 

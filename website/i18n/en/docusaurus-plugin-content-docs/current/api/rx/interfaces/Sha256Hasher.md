@@ -25,7 +25,7 @@ Defined in: [rx/src/system/sha256.ts:167](https://github.com/aiao-io/rx/blob/3fc
 
 `string`
 
-***
+---
 
 ### update() \{#update\}
 
@@ -39,9 +39,9 @@ Defined in: [rx/src/system/sha256.ts:165](https://github.com/aiao-io/rx/blob/3fc
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `bytes` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `bytes`   | `Uint8Array` |
 
 #### Returns
 

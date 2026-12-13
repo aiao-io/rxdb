@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/src/host-context.ts:15](https://github.com/aiao-io/
 
 当前板 id；尚未选板（启动选择阶段）为 `null`。
 
-***
+---
 
 ### restoring \{#restoring\}
 

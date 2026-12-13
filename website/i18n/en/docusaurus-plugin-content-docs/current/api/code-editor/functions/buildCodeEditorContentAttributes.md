@@ -10,9 +10,9 @@ Defined in: [code-editor/src/accessibility.ts:61](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `state` | [`CodeEditorAccessibilityState`](/api/code-editor/interfaces/CodeEditorAccessibilityState.md) | 当前的无障碍状态 |
+| Parameter | Type                                                                                          | Description      |
+| --------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| `state`   | [`CodeEditorAccessibilityState`](/api/code-editor/interfaces/CodeEditorAccessibilityState.md) | 当前的无障碍状态 |
 
 ## Returns
 

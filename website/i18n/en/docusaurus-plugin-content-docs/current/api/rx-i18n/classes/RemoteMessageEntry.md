@@ -36,7 +36,7 @@ locale、namespace、key 的确定性 JSON 编码。
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`id`](/api/rx-i18n/classes/MessageEntry.md#id)
 
-***
+---
 
 ### key \{#key\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/entities.ts:93](https://github.com/aiao-io/rx/blob/3fcb
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`key`](/api/rx-i18n/classes/MessageEntry.md#key)
 
-***
+---
 
 ### locale \{#locale\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-i18n/src/entities.ts:89](https://github.com/aiao-io/rx/blob/3fcb
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`locale`](/api/rx-i18n/classes/MessageEntry.md#locale)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-i18n/src/entities.ts:91](https://github.com/aiao-io/rx/blob/3fcb
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`namespace`](/api/rx-i18n/classes/MessageEntry.md#namespace)
 
-***
+---
 
 ### source \{#source\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-i18n/src/entities.ts:97](https://github.com/aiao-io/rx/blob/3fcb
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`source`](/api/rx-i18n/classes/MessageEntry.md#source)
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-i18n/src/entities.ts:99](https://github.com/aiao-io/rx/blob/3fcb
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`updatedAt`](/api/rx-i18n/classes/MessageEntry.md#updatedat)
 
-***
+---
 
 ### value \{#value\}
 

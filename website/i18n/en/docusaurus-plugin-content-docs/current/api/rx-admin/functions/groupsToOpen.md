@@ -1,11 +1,7 @@
 # groupsToOpen()
 
 ```ts
-function groupsToOpen<T>(
-   nodes, 
-   url, 
-   known?
-): string[];
+function groupsToOpen<T>(nodes, url, known?): string[];
 ```
 
 Defined in: [rx-admin/src/layout/menu.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L172)
@@ -17,17 +13,17 @@ Defined in: [rx-admin/src/layout/menu.ts:172](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `nodes` | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 当前菜单树。 |
-| `url` | `string` | 当前地址。 |
-| `known?` | `ReadonlySet`&lt;`string`&gt; | 此前已见过的分组 id。 |
+| Parameter | Type                                                                     | Description           |
+| --------- | ------------------------------------------------------------------------ | --------------------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 当前菜单树。          |
+| `url`     | `string`                                                                 | 当前地址。            |
+| `known?`  | `ReadonlySet`&lt;`string`&gt;                                            | 此前已见过的分组 id。 |
 
 ## Returns
 

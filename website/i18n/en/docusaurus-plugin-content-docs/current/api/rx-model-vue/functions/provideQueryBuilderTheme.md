@@ -10,9 +10,9 @@ Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:41](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `theme` | [`QueryBuilderTheme`](/api/rx-model-vue/interfaces/QueryBuilderTheme.md) | 主题配置 |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `theme`   | [`QueryBuilderTheme`](/api/rx-model-vue/interfaces/QueryBuilderTheme.md) | 主题配置    |
 
 ## Returns
 

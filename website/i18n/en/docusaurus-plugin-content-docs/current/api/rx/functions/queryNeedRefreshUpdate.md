@@ -1,13 +1,7 @@
 # queryNeedRefreshUpdate()
 
 ```ts
-function queryNeedRefreshUpdate<T>(
-   task, 
-   changes, 
-   refresh_rules, 
-   recalculate_rules, 
-   readFields?
-): object;
+function queryNeedRefreshUpdate<T>(task, changes, refresh_rules, recalculate_rules, readFields?): object;
 ```
 
 Defined in: [rx/src/query/need\_refresh\_update.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/need_refresh_update.ts#L146)
@@ -16,19 +10,19 @@ Defined in: [rx/src/query/need\_refresh\_update.ts:146](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `task` | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt; | `undefined` | 查询任务 |
-| `changes` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | `undefined` | 本批更新事件，可含关系实体的事件 |
-| `refresh_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md) | `undefined` | 命中即回 SQL 的规则组 |
-| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md) | `undefined` | 命中即走 JS 增量的规则组 |
-| `readFields?` | `Iterable`&lt;`string`&gt; | `[]` | 任务在 where / orderBy 之外还读的实体属性（树查询的 `parentId`） |
+| Parameter           | Type                                                                                                    | Default value | Description                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
+| `task`              | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt;                                                  | `undefined`   | 查询任务                                                         |
+| `changes`           | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | `undefined`   | 本批更新事件，可含关系实体的事件                                 |
+| `refresh_rules`     | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        | `undefined`   | 命中即回 SQL 的规则组                                            |
+| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        | `undefined`   | 命中即走 JS 增量的规则组                                         |
+| `readFields?`       | `Iterable`&lt;`string`&gt;                                                                              | `[]`          | 任务在 where / orderBy 之外还读的实体属性（树查询的 `parentId`） |
 
 ## Returns
 
@@ -45,7 +39,7 @@ count_boundary_crossed: boolean = false;
 ### current\_entities
 
 ```ts
-current_entities: RxDBEntityLocalUpdatedEventData<T>[];
+current_entities: (RxDBEntityLocalUpdatedEventData < T) > [];
 ```
 
 ### recalculate
@@ -63,5 +57,5 @@ refresh: boolean = true;
 ### relation\_entities
 
 ```ts
-relation_entities: RxDBEntityLocalUpdatedEventData<T>[];
+relation_entities: (RxDBEntityLocalUpdatedEventData < T) > [];
 ```

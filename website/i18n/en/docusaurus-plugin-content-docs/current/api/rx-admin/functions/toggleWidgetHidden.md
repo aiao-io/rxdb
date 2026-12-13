@@ -10,10 +10,10 @@ Defined in: [rx-admin/src/widgets/widget-order.ts:36](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `hidden` | readonly [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[] | 当前隐藏集合。 |
-| `key` | [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md) | 部件键。 |
+| Parameter | Type                                                              | Description    |
+| --------- | ----------------------------------------------------------------- | -------------- |
+| `hidden`  | readonly [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)[] | 当前隐藏集合。 |
+| `key`     | [`WidgetKey`](/api/rx-admin/type-aliases/WidgetKey.md)            | 部件键。       |
 
 ## Returns
 

@@ -19,8 +19,8 @@ Defined in: [rx-plugin-p2p/src/session/errors.ts:59](https://github.com/aiao-io/
 
 ```ts
 new P2PRequestError(
-   code, 
-   message, 
+   code,
+   message,
    options?
 ): P2PRequestError;
 ```
@@ -29,12 +29,12 @@ Defined in: [rx-plugin-p2p/src/session/errors.ts:68](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `code` | `string` | 拒绝原因 |
-| `message` | `string` | 可诊断的说明（发给对端时截断到协议上限） |
-| `options?` | \{ `cause?`: `unknown`; \} | `cause` 为底层原因 |
-| `options.cause?` | `unknown` | - |
+| Parameter        | Type                       | Description                              |
+| ---------------- | -------------------------- | ---------------------------------------- |
+| `code`           | `string`                   | 拒绝原因                                 |
+| `message`        | `string`                   | 可诊断的说明（发给对端时截断到协议上限） |
+| `options?`       | \{ `cause?`: `unknown`; \} | `cause` 为底层原因                       |
+| `options.cause?` | `unknown`                  | -                                        |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
-***
+---
 
 ### code \{#code\}
 
@@ -70,7 +70,7 @@ Defined in: [rx-plugin-p2p/src/session/errors.ts:61](https://github.com/aiao-io/
 
 稳定的拒绝原因，跨 realm 也能识别。
 
-***
+---
 
 ### message \{#message\}
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
-***
+---
 
 ### name \{#name\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -153,7 +153,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -192,9 +192,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -205,7 +205,7 @@ a();
 
 `Error.captureStackTrace`
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -217,9 +217,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

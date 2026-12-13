@@ -1,7 +1,7 @@
 # DevToolsErrorOrigin
 
 ```ts
-type DevToolsErrorOrigin = "dom" | "node" | "rust";
+type DevToolsErrorOrigin = 'dom' | 'node' | 'rust';
 ```
 
 Defined in: [rx-devtools/src/v2/error-mapping.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/error-mapping.ts#L36)

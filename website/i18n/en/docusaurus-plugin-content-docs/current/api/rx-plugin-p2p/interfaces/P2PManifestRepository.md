@@ -9,7 +9,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:65](https://github.com/aiao-io/rx/bl
 ### findHolders \{#findholders\}
 
 ```ts
-readonly findHolders: (contentHash) => 
+readonly findHolders: (contentHash) =>
   | readonly P2PManifestRecord[]
   | Promise<readonly P2PManifestRecord[]>;
 ```
@@ -20,16 +20,16 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:71](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type     |
+| ------------- | -------- |
 | `contentHash` | `string` |
 
 #### Returns
 
-  \| readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]
-  \| `Promise`&lt;readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]&gt;
+\| readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]
+\| `Promise`&lt;readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[]&gt;
 
-***
+---
 
 ### revoke \{#revoke\}
 
@@ -43,17 +43,17 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:69](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter     | Type     |
+| ------------- | -------- |
 | `contentHash` | `string` |
-| `holderId` | `string` |
-| `revokedAt?` | `number` |
+| `holderId`    | `string` |
+| `revokedAt?`  | `number` |
 
 #### Returns
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### upsert \{#upsert\}
 
@@ -67,9 +67,9 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:67](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `record` | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `record`  | [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md) |
 
 #### Returns
 

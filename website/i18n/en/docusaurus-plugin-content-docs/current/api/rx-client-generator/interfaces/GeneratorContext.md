@@ -17,7 +17,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 类方法声明数组
 
-***
+---
 
 ### classProperties \{#classproperties\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 类属性声明数组
 
-***
+---
 
 ### file \{#file\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 源文件
 
-***
+---
 
 ### generator \{#generator\}
 
@@ -53,7 +53,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 生成器实例
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -65,7 +65,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 实体元数据
 
-***
+---
 
 ### namedImportsByModule \{#namedimportsbymodule\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 Repository 插件按模块登记的额外命名导入。
 
-***
+---
 
 ### rxdbNamedImports \{#rxdbnamedimports\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 
 rxdb 命名导入集合
 
-***
+---
 
 ### siblingNamedImports \{#siblingnamedimports\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 split 模式下每个实体独占一个 `.d.ts`，这些名字必须从 `./<对端实体>.js` 导入，
 否则生成的规则类型引用未声明标识符（TS2304）。单文件模式下同处一处，不需要导入。
 
-***
+---
 
 ### staticTypesInterface \{#statictypesinterface\}
 

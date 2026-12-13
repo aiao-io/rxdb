@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/palette/controller.ts:62](https://github.com/aiao-io/r
 
 结果。
 
-***
+---
 
 ### id \{#id\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/palette/controller.ts:56](https://github.com/aiao-io/r
 
 来源标识。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/palette/controller.ts:60](https://github.com/aiao-io/r
 
 标题字面量。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 

@@ -12,7 +12,7 @@ Defined in: [rx/src/entity/sync-options.interface.ts:173](https://github.com/aia
 ```typescript
 const remoteMetadata: QueryCacheEntityMetadata[] = [
   { id: 'entity-1', updatedAt: '2026-01-12T10:00:00Z' },
-  { id: 'entity-2', updatedAt: '2026-01-12T09:30:00Z' },
+  { id: 'entity-2', updatedAt: '2026-01-12T09:30:00Z' }
 ];
 ```
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/sync-options.interface.ts:175](https://github.com/aia
 
 实体唯一标识
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

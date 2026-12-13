@@ -11,9 +11,9 @@ Defined in: [rx-model/src/query-builder/utils/value-input.ts:96](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `text` | `string` | 逗号分隔的字符串 |
+| Parameter   | Type     | Description                                        |
+| ----------- | -------- | -------------------------------------------------- |
+| `text`      | `string` | 逗号分隔的字符串                                   |
 | `fieldType` | `string` | 字段类型；为 'number' 时各项解析为数字并过滤无效值 |
 
 ## Returns

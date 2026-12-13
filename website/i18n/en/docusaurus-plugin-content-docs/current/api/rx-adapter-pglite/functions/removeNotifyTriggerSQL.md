@@ -10,9 +10,9 @@ Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:108](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableName` | `string` | 表名 |
+| Parameter   | Type     | Description |
+| ----------- | -------- | ----------- |
+| `tableName` | `string` | 表名        |
 
 ## Returns
 

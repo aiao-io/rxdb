@@ -16,9 +16,9 @@ Defined in: [rx-model/src/entity-list/list-view-settings.ts:20](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `root` | `HTMLElement` |
+| Parameter | Type                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `root`    | `HTMLElement`                                                                                        |
 | `options` | [`ListViewSettingsControllerOptions`](/api/rx-model/interfaces/ListViewSettingsControllerOptions.md) |
 
 #### Returns

@@ -18,10 +18,10 @@ Defined in: [rx/src/rx-events.ts:507](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向 |
-| `result` | \| [`PullResult`](/api/rx/interfaces/PullResult.md) \| [`PushResult`](/api/rx/interfaces/PushResult.md) | 同步结果 |
+| Parameter   | Type                                                                                                    | Description |
+| ----------- | ------------------------------------------------------------------------------------------------------- | ----------- |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md)                                                | 同步方向    |
+| `result`    | \| [`PullResult`](/api/rx/interfaces/PullResult.md) \| [`PushResult`](/api/rx/interfaces/PushResult.md) | 同步结果    |
 
 #### Returns
 
@@ -39,12 +39,12 @@ Defined in: [rx/src/rx-events.ts:509](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### result \{#result\}
 
 ```ts
-readonly result: 
+readonly result:
   | PullResult
   | PushResult;
 ```
@@ -53,7 +53,7 @@ Defined in: [rx/src/rx-events.ts:511](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步结果
 
-***
+---
 
 ### type \{#type\}
 

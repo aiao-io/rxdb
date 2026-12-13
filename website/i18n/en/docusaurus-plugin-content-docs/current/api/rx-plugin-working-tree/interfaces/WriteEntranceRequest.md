@@ -20,7 +20,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:98](h
 
 这个数据库启用提交能力了吗
 
-***
+---
 
 ### columns \{#columns\}
 
@@ -32,12 +32,12 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:86](h
 
 这次写碰了哪些列
 
-***
+---
 
 ### entrance \{#entrance\}
 
 ```ts
-readonly entrance: 
+readonly entrance:
   | "unknown"
   | "crud"
   | "domain_recompute"
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:77](h
 
 谁在写
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -67,7 +67,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:83](h
 
 写的是哪一种操作
 
-***
+---
 
 ### targetClass \{#targetclass\}
 
@@ -79,7 +79,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:80](h
 
 写的是哪一类表
 
-***
+---
 
 ### untrackedFields \{#untrackedfields\}
 

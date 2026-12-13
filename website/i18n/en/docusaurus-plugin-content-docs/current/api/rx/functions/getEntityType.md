@@ -10,8 +10,8 @@ Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                       | Description                                                                                          |
+| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据（由 [getEntityMetadata](/api/rx/functions/getEntityMetadata.md) 或 `SchemaManager` 取得） |
 
 ## Returns

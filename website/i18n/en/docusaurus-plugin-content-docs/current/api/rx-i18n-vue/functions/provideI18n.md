@@ -10,8 +10,8 @@ Defined in: [rx-i18n-vue/src/use-i18n.ts:33](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                   | Description      |
+| --------- | -------------------------------------- | ---------------- |
 | `runtime` | [`I18n`](/api/rx-i18n/classes/I18n.md) | 已创建的运行时。 |
 
 ## Returns

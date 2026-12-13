@@ -1,5 +1,5 @@
 ---
-sidebar_label: "CountNeighborsQuery⟨T⟩"
+sidebar_label: 'CountNeighborsQuery⟨T⟩'
 ---
 
 # CountNeighborsQuery`<T>`
@@ -11,9 +11,9 @@ CountNeighbors 查询任务
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -25,12 +25,12 @@ options: FindNeighborsOptions<T>;
 
 Defined in: [rx-plugin-graph/src/graph-query.interface.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-query.interface.ts#L19)
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "countNeighbors";
+type: 'countNeighbors';
 ```
 
 Defined in: [rx-plugin-graph/src/graph-query.interface.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-query.interface.ts#L18)

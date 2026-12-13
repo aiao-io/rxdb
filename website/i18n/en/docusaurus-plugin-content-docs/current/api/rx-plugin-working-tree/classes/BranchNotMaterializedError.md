@@ -28,10 +28,10 @@ staging（它本身没坏，重判一次续用位置再接着拉），`target_al
 
 ```ts
 new BranchNotMaterializedError(
-   branchId, 
-   attemptId, 
-   reason, 
-   detail, 
+   branchId,
+   attemptId,
+   reason,
+   detail,
    cause?
 ): BranchNotMaterializedError;
 ```
@@ -40,13 +40,13 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `branchId` | `string` | 物化失败的目标分支 id |
-| `attemptId` | `string` \| `null` | 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null` |
-| `reason` | [`BranchNotMaterializedReason`](/api/rx-plugin-working-tree/type-aliases/BranchNotMaterializedReason.md) | 成因 |
-| `detail` | `string` | 人读的补充说明 |
-| `cause?` | `unknown` | 来源方抛出的原始错误；只有 `source_failed` 带它 |
+| Parameter   | Type                                                                                                     | Description                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `branchId`  | `string`                                                                                                 | 物化失败的目标分支 id                                              |
+| `attemptId` | `string` \| `null`                                                                                       | 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null` |
+| `reason`    | [`BranchNotMaterializedReason`](/api/rx-plugin-working-tree/type-aliases/BranchNotMaterializedReason.md) | 成因                                                               |
+| `detail`    | `string`                                                                                                 | 人读的补充说明                                                     |
+| `cause?`    | `unknown`                                                                                                | 来源方抛出的原始错误；只有 `source_failed` 带它                    |
 
 #### Returns
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null`
 
-***
+---
 
 ### branchId \{#branchid\}
 
@@ -90,7 +90,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 物化失败的目标分支 id
 
-***
+---
 
 ### cause? \{#cause\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -118,7 +118,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 错误码，恒为 [CommitErrorCode.branch\_not\_materialized](/api/rx-plugin-working-tree/variables/CommitErrorCode.md#branch_not_materialized)
 
-***
+---
 
 ### detail \{#detail\}
 
@@ -130,7 +130,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 人读的补充说明
 
-***
+---
 
 ### message \{#message\}
 
@@ -144,7 +144,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -158,7 +158,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### reason \{#reason\}
 
@@ -170,7 +170,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 成因
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -184,7 +184,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -225,7 +225,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -264,9 +264,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -277,7 +277,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -289,9 +289,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

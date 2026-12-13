@@ -1,11 +1,7 @@
 # decodeRxDBChangePatch()
 
 ```ts
-function decodeRxDBChangePatch(
-   metadata, 
-   patch, 
-   resolveEntityMetadata?
-): Record<string, unknown> | null;
+function decodeRxDBChangePatch(metadata, patch, resolveEntityMetadata?): Record<string, unknown> | null;
 ```
 
 Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L324)
@@ -17,10 +13,10 @@ Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `patch` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined` |
+| Parameter                | Type                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `metadata`               | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                     |
+| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 |
 | `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rx/type-aliases/RxDBChangeEntityMetadataResolver.md) |
 
 ## Returns

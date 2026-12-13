@@ -20,7 +20,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:50](https://github.com/aiao-io/
 
 没传与快照未取到一样，规则形式一律关闭。界面要随快照变化重算（订阅 `rxdb.grants.snapshot$`）。
 
-***
+---
 
 ### readOnly? \{#readonly\}
 

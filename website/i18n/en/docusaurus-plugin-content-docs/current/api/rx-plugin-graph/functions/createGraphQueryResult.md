@@ -10,15 +10,15 @@ Defined in: [rx-plugin-graph/src/graph-query-result.ts:4](https://github.com/aia
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `items` | `T`[] |
+| Parameter   | Type      |
+| ----------- | --------- |
+| `items`     | `T`[]     |
 | `truncated` | `boolean` |
 
 ## Returns

@@ -1,7 +1,7 @@
 # getFileCategory()
 
 ```ts
-function getFileCategory(filename): "image" | "audio" | "video" | "code" | "text" | "archive" | "unknown";
+function getFileCategory(filename): 'image' | 'audio' | 'video' | 'code' | 'text' | 'archive' | 'unknown';
 ```
 
 Defined in: [utils/src/file/index.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/file/index.ts#L83)
@@ -13,8 +13,8 @@ Defined in: [utils/src/file/index.ts:83](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description  |
+| ---------- | -------- | ------------ |
 | `filename` | `string` | 文件名或路径 |
 
 ## Returns

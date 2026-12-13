@@ -1,5 +1,5 @@
 ---
-sidebar_label: "PersistedStateEntry⟨T⟩"
+sidebar_label: 'PersistedStateEntry⟨T⟩'
 ---
 
 # PersistedStateEntry`<T>`
@@ -15,9 +15,9 @@ Defined in: [utils/src/@browser/persisted-state.ts:59](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | 状态值类型 |
+| Type Parameter                    | Description |
+| --------------------------------- | ----------- |
+| <a id="type-parameter-t"></a> `T` | 状态值类型  |
 
 ## Properties
 
@@ -50,7 +50,7 @@ Defined in: [utils/src/@browser/persisted-state.ts:68](https://github.com/aiao-i
 内存中的当前值；引用在两次 [PersistedStateEntry.set](#set) 之间保持稳定，
 可直接用作 React `useSyncExternalStore` 的 snapshot。
 
-***
+---
 
 ### persistError() \{#persisterror\}
 
@@ -73,7 +73,7 @@ Defined in: [utils/src/@browser/persisted-state.ts:89](https://github.com/aiao-i
 配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
 只有这个字段能让调用方知道数据没落盘（RAN-010）。
 
-***
+---
 
 ### set() \{#set\}
 
@@ -88,8 +88,8 @@ Defined in: [utils/src/@browser/persisted-state.ts:79](https://github.com/aiao-i
 #### Parameters
 
 | Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `next` | `T` | 新值 |
+| --------- | ---- | ----------- |
+| `next`    | `T`  | 新值        |
 
 #### Returns
 
@@ -101,7 +101,7 @@ Defined in: [utils/src/@browser/persisted-state.ts:79](https://github.com/aiao-i
 暴露给调用方（RAN-010）。订阅者无论落盘成功与否都会收到通知 ——
 `persistError` 的变化本身就是订阅者要看的状态变化。
 
-***
+---
 
 ### subscribe() \{#subscribe\}
 
@@ -115,8 +115,8 @@ Defined in: [utils/src/@browser/persisted-state.ts:96](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type         | Description                                                        |
+| ---------- | ------------ | ------------------------------------------------------------------ |
 | `listener` | () => `void` | 值或 `persistError` 变化后调用；不接收参数，请在回调里重新 `get()` |
 
 #### Returns

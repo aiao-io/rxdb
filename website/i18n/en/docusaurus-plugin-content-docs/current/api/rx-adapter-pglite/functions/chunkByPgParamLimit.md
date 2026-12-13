@@ -10,15 +10,15 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:213](https://github.com/aiao-
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rows` | `T`[] | 数据行 |
+| Parameter      | Type     | Description        |
+| -------------- | -------- | ------------------ |
+| `rows`         | `T`[]    | 数据行             |
 | `paramsPerRow` | `number` | 每行占用的参数个数 |
 
 ## Returns

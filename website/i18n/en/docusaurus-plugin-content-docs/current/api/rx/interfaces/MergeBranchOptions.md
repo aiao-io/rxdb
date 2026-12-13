@@ -19,10 +19,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:671](https://githu
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### strategy? \{#strategy\}
 
@@ -37,5 +37,5 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:665](https://githu
 #### Default
 
 ```ts
-'squash'
+'squash';
 ```

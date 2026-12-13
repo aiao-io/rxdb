@@ -1,7 +1,7 @@
 # HttpResponseType
 
 ```ts
-type HttpResponseType = "basic" | "cors" | "default" | "error" | "opaque" | "opaqueredirect";
+type HttpResponseType = 'basic' | 'cors' | 'default' | 'error' | 'opaque' | 'opaqueredirect';
 ```
 
 Defined in: [rx-adapter-http/src/http.interface.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L270)

@@ -10,9 +10,9 @@ Defined in: [rx-plugin-tree/src/repository/tree-level.utils.ts:10](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `level` | `number` \| `undefined` | 查询深度 |
+| Parameter | Type                    | Description |
+| --------- | ----------------------- | ----------- |
+| `level`   | `number` \| `undefined` | 查询深度    |
 
 ## Returns
 

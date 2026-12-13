@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:59](https://github.com/aiao
 
 目标列索引
 
-***
+---
 
 ### field \{#field\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:65](https://github.com/aiao
 
 目标列字段名
 
-***
+---
 
 ### record \{#record\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:67](https://github.com/aiao
 
 目标行记录快照（写入时刻）
 
-***
+---
 
 ### row \{#row\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:61](https://github.com/aiao
 
 目标行索引
 
-***
+---
 
 ### value \{#value\}
 

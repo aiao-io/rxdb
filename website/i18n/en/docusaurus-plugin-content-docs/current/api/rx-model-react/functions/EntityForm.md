@@ -10,8 +10,8 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:161](https://github.
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter           | Type                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
 | `__namedParameters` | [`EntityFormProps`](/api/rx-model-react/interfaces/EntityFormProps.md) |
 
 ## Returns

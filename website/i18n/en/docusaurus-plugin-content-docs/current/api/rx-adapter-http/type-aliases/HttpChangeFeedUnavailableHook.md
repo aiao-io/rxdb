@@ -10,9 +10,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:361](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `report` | [`HttpChangeFeedUnavailableReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) |
+| Parameter | Type                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `report`  | [`HttpChangeFeedUnavailableReport`](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) |
 
 ## Returns
 

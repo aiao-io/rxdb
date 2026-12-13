@@ -1,11 +1,7 @@
 # nextGridFocus()
 
 ```ts
-function nextGridFocus(
-   columns, 
-   currentId, 
-   direction
-): `${string}-${string}-${string}-${string}-${string}` | null;
+function nextGridFocus(columns, currentId, direction): `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
 Defined in: [rx-plugin-board/src/keyboard.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L47)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-board/src/keyboard.ts:47](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columns` | readonly [`BoardGridColumn`](/api/rx-plugin-board/interfaces/BoardGridColumn.md)[] |
-| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `direction` | [`BoardGridDirection`](/api/rx-plugin-board/type-aliases/BoardGridDirection.md) |
+| Parameter   | Type                                                                               |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `columns`   | readonly [`BoardGridColumn`](/api/rx-plugin-board/interfaces/BoardGridColumn.md)[] |
+| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` ``                          |
+| `direction` | [`BoardGridDirection`](/api/rx-plugin-board/type-aliases/BoardGridDirection.md)    |
 
 ## Returns
 

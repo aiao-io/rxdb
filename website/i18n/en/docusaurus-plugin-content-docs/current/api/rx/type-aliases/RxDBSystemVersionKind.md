@@ -1,7 +1,7 @@
 # RxDBSystemVersionKind
 
 ```ts
-type RxDBSystemVersionKind = "system schema" | "change codec";
+type RxDBSystemVersionKind = 'system schema' | 'change codec';
 ```
 
 Defined in: [rx/src/system/migration.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L135)

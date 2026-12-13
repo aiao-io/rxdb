@@ -20,7 +20,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:12](https://github.com/aiao-io/rx/blo
 
 请求的内容哈希。
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:14](https://github.com/aiao-io/rx/blo
 
 区间在文件内的起始字节。
 
-***
+---
 
 ### size \{#size\}
 

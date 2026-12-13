@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:148](https://github.com/aiao-i
 
 请求超时的唯一计时来源。
 
-***
+---
 
 ### send \{#send\}
 
@@ -30,15 +30,15 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:146](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------- |
 | `message` | [`DevToolsPanelNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsPanelNegotiationMessage.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### supportedVersions? \{#supportedversions\}
 

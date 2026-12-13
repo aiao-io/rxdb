@@ -14,7 +14,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:140](https://github.c
 
 检查失败时仅告警还是直接阻断连接
 
-***
+---
 
 ### rpcName? \{#rpcname\}
 
@@ -26,7 +26,7 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:137](https://github.c
 
 自检使用的 RPC 名称
 
-***
+---
 
 ### tables? \{#tables\}
 

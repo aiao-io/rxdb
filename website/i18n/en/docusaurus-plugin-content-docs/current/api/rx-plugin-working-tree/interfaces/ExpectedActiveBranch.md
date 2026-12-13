@@ -28,7 +28,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https:/
 
 调用方捕获或断言的 activation revision
 
-***
+---
 
 ### branchId \{#branchid\}
 

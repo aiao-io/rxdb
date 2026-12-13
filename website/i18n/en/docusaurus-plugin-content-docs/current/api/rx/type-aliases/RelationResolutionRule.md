@@ -1,10 +1,7 @@
 # RelationResolutionRule
 
 ```ts
-type RelationResolutionRule = 
-  | "missingRelationPrimary"
-  | "multipleRelationPrimaries"
-  | "unsupportedRelationValueType";
+type RelationResolutionRule = 'missingRelationPrimary' | 'multipleRelationPrimaries' | 'unsupportedRelationValueType';
 ```
 
 Defined in: [rx/src/entity/metadata-validate.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/metadata-validate.ts#L77)

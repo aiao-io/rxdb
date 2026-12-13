@@ -10,15 +10,15 @@ Defined in: [utils/src/types/isFunction.ts:6](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
 | Parameter | Type |
-| ------ | ------ |
-| `value` | `T` |
+| --------- | ---- |
+| `value`   | `T`  |
 
 ## Returns
 

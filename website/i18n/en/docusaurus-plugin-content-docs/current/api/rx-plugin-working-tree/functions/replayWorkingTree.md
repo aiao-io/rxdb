@@ -10,10 +10,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:198](https:/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `head` | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | HEAD 的业务数据投影 |
-| `entries` | readonly `WorkingTreeEntry`[] | 该分支上全部未提交单元，**顺序无关** |
+| Parameter | Type                                                                                   | Description                          |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------ |
+| `head`    | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | HEAD 的业务数据投影                  |
+| `entries` | readonly `WorkingTreeEntry`[]                                                          | 该分支上全部未提交单元，**顺序无关** |
 
 ## Returns
 

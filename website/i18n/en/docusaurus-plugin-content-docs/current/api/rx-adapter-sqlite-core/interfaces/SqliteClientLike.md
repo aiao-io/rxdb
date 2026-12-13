@@ -11,8 +11,8 @@ wa-sqlite 的 SqliteClient 与 sqliteai 的 SqliteaiClient 都满足该契约。
 
 ```ts
 addEventListener(
-   type, 
-   handler, 
+   type,
+   handler,
    owner?
 ): void | Promise<void>;
 ```
@@ -23,17 +23,17 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:23](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 变更类型 |
-| `handler` | (`event`) => `void` | 监听器 |
-| `owner?` | `string` | 登记它的持有者（见 [SqliteClientLike.release](#release)）；不认识持有者的客户端忽略这一项 |
+| Parameter | Type                                                                               | Description                                                                               |
+| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 变更类型                                                                                  |
+| `handler` | (`event`) => `void`                                                                | 监听器                                                                                    |
+| `owner?`  | `string`                                                                           | 登记它的持有者（见 [SqliteClientLike.release](#release)）；不认识持有者的客户端忽略这一项 |
 
 #### Returns
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### beginSystemMigrationTransactionSql()? \{#beginsystemmigrationtransactionsql\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:62](https://github.
 
 `string` \| `Promise`&lt;`string`&gt;
 
-***
+---
 
 ### beginTransactionSql()? \{#begintransactionsql\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:60](https://github.
 
 Comlink 远端客户端即便实现是同步的也会返回 Promise，注册方必须 await。
 
-***
+---
 
 ### describeBlankDatabase()? \{#describeblankdatabase\}
 
@@ -96,7 +96,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:82](https://github.
 实现在同一个已加载的模块上开一条临时 `:memory:` 连接，用 `describeSqliteDatabase()` 描述后关闭。
 恢复只把恰好等于这份描述的目标当作空库。不实现此方法的客户端不支持恢复。
 
-***
+---
 
 ### disconnect() \{#disconnect\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:14](https://github.
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### execute() \{#execute\}
 
@@ -122,21 +122,21 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:13](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter   | Type                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `sql`       | `string`                                                                                     |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
 
 `Promise`&lt;[`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)&gt;
 
-***
+---
 
 ### release()? \{#release\}
 
 ```ts
-release?(owner): Promise<void>;
+release ? owner : Promise<void>;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L40)
@@ -146,9 +146,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:40](https://github.
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `owner` | `string` | `init` 与 `addEventListener` 时给的持有者键；没持有过的、已经交还过的什么都不做 |
+| Parameter | Type     | Description                                                                     |
+| --------- | -------- | ------------------------------------------------------------------------------- |
+| `owner`   | `string` | `init` 与 `addEventListener` 时给的持有者键；没持有过的、已经交还过的什么都不做 |
 
 #### Returns
 
@@ -161,7 +161,7 @@ SharedWorker 里只有一个客户端，每个连上来的标签页拿到的都�
 监听要按持有者摘：Comlink 每传一次监听都在 worker 里造一个新代理，按引用摘不掉。
 不实现此方法的客户端不能经 SharedWorker 共用。
 
-***
+---
 
 ### rollbackOrphanTransaction()? \{#rollbackorphantransaction\}
 
@@ -182,7 +182,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:48](https://github.
 共用一条连接的标签页死在事务中间，它那笔事务就一直开着：语句已经送到连接上，`COMMIT` / `ROLLBACK` 再也不会来。
 跨标签页的锁随标签页一起放开，下一个拿到锁的先调它。只在拿着跨标签页的锁时调，否则会回滚别人正在跑的事务。
 
-***
+---
 
 ### setChangeEventsMuted()? \{#setchangeeventsmuted\}
 
@@ -196,9 +196,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:73](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `muted` | `boolean` |
+| Parameter | Type      |
+| --------- | --------- |
+| `muted`   | `boolean` |
 
 #### Returns
 
@@ -212,7 +212,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:73](https://github.
 静音是整个客户端的，不分持有者。SharedWorker 上共用的客户端不会被静音：SharedWorker 传输不支持备份与恢复
 （`unsupported_combination`，`field` 为 `transport`）。
 
-***
+---
 
 ### version() \{#version\}
 

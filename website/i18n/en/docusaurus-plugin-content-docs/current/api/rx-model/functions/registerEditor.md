@@ -12,10 +12,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:55](https://githu
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | 编辑器名称 |
-| `editor` | `unknown` | 编辑器实例 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `name`    | `string`  | 编辑器名称  |
+| `editor`  | `unknown` | 编辑器实例  |
 
 ## Returns
 

@@ -35,7 +35,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 
 [`RxDBContext`](/api/rx/interfaces/RxDBContext.md).[`clientId`](/api/rx/interfaces/RxDBContext.md#clientid)
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -45,7 +45,7 @@ createdAt?: Date;
 
 Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L178)
 
-***
+---
 
 ### returning? \{#returning\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-i
 
 是否返回数据
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 
@@ -69,7 +69,7 @@ Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-i
 
 自定义更新时间
 
-***
+---
 
 ### userId? \{#userid\}
 

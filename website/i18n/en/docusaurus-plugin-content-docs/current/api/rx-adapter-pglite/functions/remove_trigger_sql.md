@@ -12,10 +12,10 @@ Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:25](https://git
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | - |
+| Parameter        | Type                                                       | Description |
+| ---------------- | ---------------------------------------------------------- | ----------- |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | -           |
 
 ## Returns
 

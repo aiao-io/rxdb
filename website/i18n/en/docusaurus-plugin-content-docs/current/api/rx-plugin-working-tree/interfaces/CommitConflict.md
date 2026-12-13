@@ -25,7 +25,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:61](http
 
 事务里读到的当前值
 
-***
+---
 
 ### branchId \{#branchid\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:64](http
 
 **当前** active 分支 id；与捕获的分支不同时，这就是调用方认错分支的证据
 
-***
+---
 
 ### expected \{#expected\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:58](http
 
 调用方捕获的值
 
-***
+---
 
 ### kind \{#kind\}
 

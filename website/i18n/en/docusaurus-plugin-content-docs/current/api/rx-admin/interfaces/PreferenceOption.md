@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:16](https://github.com/aia
 
 字面量文案，无 `labelKey` 时使用。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:14](https://github.com/aia
 
 翻译键。
 
-***
+---
 
 ### value \{#value\}
 

@@ -11,16 +11,16 @@ Defined in: [utils/src/array/chunk.ts:15](https://github.com/aiao-io/rx/blob/3fc
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
 | <a id="type-parameter-t"></a> `T` | 数组元素的类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array` | readonly `T`[] | 要分割的数组（只读，不能为null/undefined） |
-| `size` | `number` | 每个块的大小，必须是正整数 |
+| Parameter | Type           | Description                                |
+| --------- | -------------- | ------------------------------------------ |
+| `array`   | readonly `T`[] | 要分割的数组（只读，不能为null/undefined） |
+| `size`    | `number`       | 每个块的大小，必须是正整数                 |
 
 ## Returns
 

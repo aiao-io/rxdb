@@ -10,9 +10,9 @@ Defined in: [rx-model/src/i18n.ts:34](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `table` | `object` |
+| Parameter | Type                                                 |
+| --------- | ---------------------------------------------------- |
+| `table`   | `object`                                             |
 | `runtime` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) |
 
 ## Returns

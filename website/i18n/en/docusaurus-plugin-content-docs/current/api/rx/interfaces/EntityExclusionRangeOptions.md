@@ -9,14 +9,14 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-i
 ### bounds \{#bounds\}
 
 ```ts
-bounds: "[)" | "[]";
+bounds: '[)' | '[]';
 ```
 
 Defined in: [rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L43)
 
 区间边界。
 
-***
+---
 
 ### from \{#from\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-i
 
 区间起点列（属性名）；值为 NULL 即该侧无界。
 
-***
+---
 
 ### to \{#to\}
 

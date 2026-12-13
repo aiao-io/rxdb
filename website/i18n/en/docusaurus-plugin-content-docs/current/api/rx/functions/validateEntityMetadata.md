@@ -2,10 +2,10 @@
 
 ```ts
 function validateEntityMetadata(
-   metadata, 
-   databaseSync?, 
-   isSyncTypeUnsupported?, 
-   isPermissionRuleUnsupported?
+  metadata,
+  databaseSync?,
+  isSyncTypeUnsupported?,
+  isPermissionRuleUnsupported?
 ): readonly EntityMetadataValidationError[];
 ```
 
@@ -15,12 +15,12 @@ Defined in: [rx/src/entity/metadata-validate.ts:968](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据 |
-| `databaseSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 数据库级 `rxdb.config.sync`；实体没写 `sync` 时由它生效。 也可以传实例的解析器 `rxdb.entitySync`，此时连同实例覆盖一起按生效配置校验。 省略即只看实体自己的声明 |
-| `isSyncTypeUnsupported?` | `SyncTypeRestrictionLookup` | 仓储级同步策略限制查询，见 SyncTypeRestrictionLookup。 省略即核心不认识任何仓储限制 |
-| `isPermissionRuleUnsupported?` | `PermissionRuleRestrictionLookup` | 仓储级规则形式限制查询，见 PermissionRuleRestrictionLookup。 省略即核心不认识任何仓储限制 |
+| Parameter                      | Type                                                                                                                        | Description                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`                     | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | `transitionMetadata()` 产出的实体元数据                                                                                                                         |
+| `databaseSync?`                | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 数据库级 `rxdb.config.sync`；实体没写 `sync` 时由它生效。 也可以传实例的解析器 `rxdb.entitySync`，此时连同实例覆盖一起按生效配置校验。 省略即只看实体自己的声明 |
+| `isSyncTypeUnsupported?`       | `SyncTypeRestrictionLookup`                                                                                                 | 仓储级同步策略限制查询，见 SyncTypeRestrictionLookup。 省略即核心不认识任何仓储限制                                                                             |
+| `isPermissionRuleUnsupported?` | `PermissionRuleRestrictionLookup`                                                                                           | 仓储级规则形式限制查询，见 PermissionRuleRestrictionLookup。 省略即核心不认识任何仓储限制                                                                       |
 
 ## Returns
 

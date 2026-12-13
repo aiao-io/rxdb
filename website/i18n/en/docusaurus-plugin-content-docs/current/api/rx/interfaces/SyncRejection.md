@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-state.ts:71](https://github.com/aiao-io/rx/blob/3fcb13b
 
 推送提交时刻
 
-***
+---
 
 ### changeIds \{#changeids\}
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/sync-state.ts:73](https://github.com/aiao-io/rx/blob/3fcb13b
 
 该实体被一并标为被拒的本地变更 id（`RxDBChange.id`）
 
-***
+---
 
 ### code \{#code\}
 
@@ -48,12 +48,12 @@ Defined in: [rx/src/sync-state.ts:57](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`code`](/api/rx/interfaces/SyncRejectionReport.md#code)
 
-***
+---
 
 ### dependsOn? \{#dependson\}
 
 ```ts
-dependsOn?: 
+dependsOn?:
   | RemoteEntityRef
   | {
   constraint: string;
@@ -68,7 +68,7 @@ Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`dependsOn`](/api/rx/interfaces/SyncRejectionReport.md#dependson)
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`entity`](/api/rx/interfaces/SyncRejectionReport.md#entity)
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -100,7 +100,7 @@ Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`entityId`](/api/rx/interfaces/SyncRejectionReport.md#entityid)
 
-***
+---
 
 ### message \{#message\}
 
@@ -116,7 +116,7 @@ Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`message`](/api/rx/interfaces/SyncRejectionReport.md#message)
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -132,12 +132,12 @@ Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`namespace`](/api/rx/interfaces/SyncRejectionReport.md#namespace)
 
-***
+---
 
 ### op \{#op\}
 
 ```ts
-op: "INSERT" | "UPDATE" | "DELETE";
+op: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
 Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L55)
@@ -148,12 +148,12 @@ Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13b
 
 [`SyncRejectionReport`](/api/rx/interfaces/SyncRejectionReport.md).[`op`](/api/rx/interfaces/SyncRejectionReport.md#op)
 
-***
+---
 
 ### reason \{#reason\}
 
 ```ts
-reason: "denied" | "gone" | "dependency";
+reason: 'denied' | 'gone' | 'dependency';
 ```
 
 Defined in: [rx/src/sync-state.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L59)

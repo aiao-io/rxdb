@@ -10,8 +10,8 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:230](https://
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                | Description                |
+| --------- | ----------------------------------- | -------------------------- |
 | `payload` | `Record`&lt;`string`, `unknown`&gt; | 该页原样落库的那份 payload |
 
 ## Returns

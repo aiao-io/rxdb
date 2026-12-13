@@ -9,12 +9,12 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:95](https://github.com/a
 ### kind \{#kind\}
 
 ```ts
-kind: "percentage";
+kind: 'percentage';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L96)
 
-***
+---
 
 ### max? \{#max\}
 
@@ -24,7 +24,7 @@ max?: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L99)
 
-***
+---
 
 ### min? \{#min\}
 
@@ -34,17 +34,17 @@ min?: number;
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L98)
 
-***
+---
 
 ### scale \{#scale\}
 
 ```ts
-scale: "0..1" | "0..100";
+scale: '0..1' | '0..100';
 ```
 
 Defined in: [rx/src/entity/cascade-options.interface.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L97)
 
-***
+---
 
 ### step? \{#step\}
 

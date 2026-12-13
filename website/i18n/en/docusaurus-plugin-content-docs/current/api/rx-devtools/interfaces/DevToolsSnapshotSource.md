@@ -18,9 +18,9 @@ Defined in: [rx-devtools/src/provider/types.ts:73](https://github.com/aiao-io/rx
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `signal` | `AbortSignal` | 中止信号；已中止或中止后应尽快停止等待并回收临时资源。 |
+| Parameter | Type          | Description                                            |
+| --------- | ------------- | ------------------------------------------------------ |
+| `signal`  | `AbortSignal` | 中止信号；已中止或中止后应尽快停止等待并回收临时资源。 |
 
 #### Returns
 

@@ -14,7 +14,7 @@ editor: BomLineEditorState;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:74
 
-***
+---
 
 ### error \{#error\}
 
@@ -24,7 +24,7 @@ error: unknown;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:72
 
-***
+---
 
 ### nodes \{#nodes\}
 
@@ -34,17 +34,17 @@ nodes: readonly BomViewNode[];
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:68
 
-***
+---
 
 ### phase \{#phase\}
 
 ```ts
-phase: "error" | "loading" | "idle" | "empty" | "success";
+phase: 'error' | 'loading' | 'idle' | 'empty' | 'success';
 ```
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:67
 
-***
+---
 
 ### quantityError \{#quantityerror\}
 
@@ -54,7 +54,7 @@ quantityError: unknown;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:71
 
-***
+---
 
 ### refreshing \{#refreshing\}
 
@@ -64,12 +64,12 @@ refreshing: boolean;
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:73
 
-***
+---
 
 ### truncated \{#truncated\}
 
 ```ts
-truncated: 
+truncated:
   | {
   reason: TruncationReason;
 }
@@ -78,7 +78,7 @@ truncated:
 
 Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:70
 
-***
+---
 
 ### unresolved \{#unresolved\}
 

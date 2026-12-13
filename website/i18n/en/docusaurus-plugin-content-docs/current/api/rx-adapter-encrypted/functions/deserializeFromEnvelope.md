@@ -13,9 +13,9 @@ bigint 与 date 均严格校验，避免把损坏负载静默改写成合法业�
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `bytes` | `Uint8Array` |
+| Parameter  | Type           |
+| ---------- | -------------- |
+| `bytes`    | `Uint8Array`   |
 | `property` | `PropertyLike` |
 
 ## Returns

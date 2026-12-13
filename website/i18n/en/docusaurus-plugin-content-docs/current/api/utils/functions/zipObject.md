@@ -11,17 +11,17 @@ Defined in: [utils/src/object/zipObject.ts:29](https://github.com/aiao-io/rx/blo
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-k"></a> `K` *extends* `string` \| `number` \| `symbol` | 键的类型，必须是字符串、数字或符号 |
-| <a id="type-parameter-v"></a> `V` | 值的类型 |
+| Type Parameter                                                               | Description                        |
+| ---------------------------------------------------------------------------- | ---------------------------------- |
+| <a id="type-parameter-k"></a> `K` _extends_ `string` \| `number` \| `symbol` | 键的类型，必须是字符串、数字或符号 |
+| <a id="type-parameter-v"></a> `V`                                            | 值的类型                           |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `keys` | `K`[] | 键数组 |
-| `values` | `V` \| ((`key`, `idx`) => `V`) \| `V`[] | 值来源，可以是： - 固定值：所有键都使用相同的值 - 值数组：按索引对应键赋值 - 值生成函数：根据键和索引动态生成值 |
+| Parameter | Type                                    | Description                                                                                                     |
+| --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `keys`    | `K`[]                                   | 键数组                                                                                                          |
+| `values`  | `V` \| ((`key`, `idx`) => `V`) \| `V`[] | 值来源，可以是： - 固定值：所有键都使用相同的值 - 值数组：按索引对应键赋值 - 值生成函数：根据键和索引动态生成值 |
 
 ## Returns
 

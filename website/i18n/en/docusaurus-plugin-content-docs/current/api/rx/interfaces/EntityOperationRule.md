@@ -17,7 +17,7 @@ epic-015 的六项（`read` / `edit` / `comment` / `review` / `merge` / `manage`
 ## Example
 
 ```typescript
-permissions: `{ update: { requires: 'edit' } }`
+permissions: `{ update: { requires: 'edit' } }`;
 ```
 
 ## Properties

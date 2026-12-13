@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:254](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsConnectorNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
+| Parameter | Type                                                                                                    | Description                                        |
+| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `ports`   | [`DevToolsConnectorNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
 
 ## Returns
 

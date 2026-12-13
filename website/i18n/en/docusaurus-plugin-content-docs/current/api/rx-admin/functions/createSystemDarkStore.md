@@ -10,8 +10,8 @@ Defined in: [rx-admin/src/theme/system-theme.ts:11](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type                                                                    | Description                                         |
+| ------------ | ----------------------------------------------------------------------- | --------------------------------------------------- |
 | `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为浅色。 |
 
 ## Returns

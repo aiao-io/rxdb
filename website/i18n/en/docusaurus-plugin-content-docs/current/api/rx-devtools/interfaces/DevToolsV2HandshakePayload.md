@@ -14,7 +14,7 @@ readonly capabilities: DevToolsHandshakeCapabilities;
 
 Defined in: [rx-devtools/src/v2/wire.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L118)
 
-***
+---
 
 ### protocolVersion \{#protocolversion\}
 
@@ -24,7 +24,7 @@ readonly protocolVersion: 2;
 
 Defined in: [rx-devtools/src/v2/wire.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L116)
 
-***
+---
 
 ### sessionId \{#sessionid\}
 

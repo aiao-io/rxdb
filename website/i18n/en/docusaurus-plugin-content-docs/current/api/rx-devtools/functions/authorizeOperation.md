@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/authorization.ts:172](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `input` | [`DevToolsAuthorizationInput`](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
+| Parameter | Type                                                                                      | Description                    |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| `input`   | [`DevToolsAuthorizationInput`](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
 
 ## Returns
 

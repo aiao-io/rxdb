@@ -25,7 +25,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:215](https://g
 
 SQLite 页缓存，单位 KB。
 
-***
+---
 
 ### databaseRoot? \{#databaseroot\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:213](https://g
 
 数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
 
-***
+---
 
 ### moduleFactory \{#modulefactory\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:207](https://g
 
 同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:217](https://g
 
 覆盖默认仓库实现。
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:211](https://g
 
 代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。
 
-***
+---
 
 ### wasmRuntime \{#wasmruntime\}
 

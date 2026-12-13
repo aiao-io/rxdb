@@ -26,16 +26,16 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:55](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `total?` | `boolean` |
+| Parameter    | Type      |
+| ------------ | --------- |
+| `total?`     | `boolean` |
 | `sixtyFour?` | `boolean` |
 
 #### Returns
 
 `number`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -49,14 +49,14 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:54](https://github.com/aiao
 
 `void`
 
-***
+---
 
 ### createFunction() \{#createfunction\}
 
 ```ts
 createFunction(
-   name, 
-   func, 
+   name,
+   func,
    options?
 ): this;
 ```
@@ -65,17 +65,17 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:56](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
-| `func` | (...`args`) => `unknown` |
+| Parameter  | Type                       |
+| ---------- | -------------------------- |
+| `name`     | `string`                   |
+| `func`     | (...`args`) => `unknown`   |
 | `options?` | `Oo1CreateFunctionOptions` |
 
 #### Returns
 
 `this`
 
-***
+---
 
 ### exec() \{#exec\}
 
@@ -87,34 +87,34 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:47](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | \{ `bind?`: `unknown`[]; `columnNames?`: `string`[]; `resultRows?`: `unknown`[][]; `rowMode?`: `string`; `sql`: `string`; \} |
-| `opts.bind?` | `unknown`[] |
-| `opts.columnNames?` | `string`[] |
-| `opts.resultRows?` | `unknown`[][] |
-| `opts.rowMode?` | `string` |
-| `opts.sql` | `string` |
+| Parameter           | Type                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `opts`              | \{ `bind?`: `unknown`[]; `columnNames?`: `string`[]; `resultRows?`: `unknown`[][]; `rowMode?`: `string`; `sql`: `string`; \} |
+| `opts.bind?`        | `unknown`[]                                                                                                                  |
+| `opts.columnNames?` | `string`[]                                                                                                                   |
+| `opts.resultRows?`  | `unknown`[][]                                                                                                                |
+| `opts.rowMode?`     | `string`                                                                                                                     |
+| `opts.sql`          | `string`                                                                                                                     |
 
 #### Returns
 
 `this`
 
-***
+---
 
 ### prepare()? \{#prepare\}
 
 ```ts
-prepare?(sql): Oo1PreparedStatement;
+prepare ? sql : Oo1PreparedStatement;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L46)
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `sql` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `sql`     | `string` |
 
 #### Returns
 

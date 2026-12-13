@@ -1,11 +1,7 @@
 # sanitizePreferences()
 
 ```ts
-function sanitizePreferences(
-   raw, 
-   defaults, 
-   constraints?
-): AdminPreferences;
+function sanitizePreferences(raw, defaults, constraints?): AdminPreferences;
 ```
 
 Defined in: [rx-admin/src/preferences/merge.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/merge.ts#L148)
@@ -15,11 +11,11 @@ Defined in: [rx-admin/src/preferences/merge.ts:148](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `raw` | `unknown` | 待清洗的输入（来自存储、导入或补丁合并结果）。 |
-| `defaults` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 默认树，决定形状与回退值。 |
-| `constraints?` | [`PreferenceConstraints`](/api/rx-admin/type-aliases/PreferenceConstraints.md) | 叶子约束。 |
+| Parameter      | Type                                                                           | Description                                    |
+| -------------- | ------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `raw`          | `unknown`                                                                      | 待清洗的输入（来自存储、导入或补丁合并结果）。 |
+| `defaults`     | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)             | 默认树，决定形状与回退值。                     |
+| `constraints?` | [`PreferenceConstraints`](/api/rx-admin/type-aliases/PreferenceConstraints.md) | 叶子约束。                                     |
 
 ## Returns
 

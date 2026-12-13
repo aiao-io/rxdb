@@ -16,7 +16,7 @@ Defined in: [rx-i18n/src/locale.ts:10](https://github.com/aiao-io/rx/blob/3fcb13
 
 调用方默认语言：UI 应用默认语言或数据实体默认内容语言。
 
-***
+---
 
 ### deviceLocale \{#devicelocale\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-i18n/src/locale.ts:8](https://github.com/aiao-io/rx/blob/3fcb13b
 
 宿主语言。
 
-***
+---
 
 ### devicePreferredLocale? \{#devicepreferredlocale\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-i18n/src/locale.ts:6](https://github.com/aiao-io/rx/blob/3fcb13b
 
 当前设备上用户显式选择的语言。
 
-***
+---
 
 ### locale? \{#locale\}
 

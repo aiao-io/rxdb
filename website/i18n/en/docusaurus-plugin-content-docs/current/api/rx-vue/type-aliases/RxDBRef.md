@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBRef⟨T⟩"
+sidebar_label: 'RxDBRef⟨T⟩'
 ---
 
 # RxDBRef`<T>`
@@ -14,6 +14,6 @@ injector 返回的只读数据库引用；`undefined` 表示数据库尚未就�
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter                                                                |
+| ----------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |

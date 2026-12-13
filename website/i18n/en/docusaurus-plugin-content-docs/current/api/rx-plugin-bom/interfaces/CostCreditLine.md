@@ -14,7 +14,7 @@ amount: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L124)
 
-***
+---
 
 ### childItemId \{#childitemid\}
 
@@ -24,7 +24,7 @@ childItemId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L118)
 
-***
+---
 
 ### creditPrice \{#creditprice\}
 
@@ -34,7 +34,7 @@ creditPrice: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L123)
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -44,7 +44,7 @@ occurrenceId: string;
 
 Defined in: [rx-plugin-bom/src/quantity/cost.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L117)
 
-***
+---
 
 ### outQty \{#outqty\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:120](https://github.com/aiao-io/
 
 按抵减价的计价单位折算后的副产量。
 
-***
+---
 
 ### outUom \{#outuom\}
 

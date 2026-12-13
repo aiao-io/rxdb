@@ -10,9 +10,9 @@ Defined in: [rx-plugin-board/src/title.ts:9](https://github.com/aiao-io/rx/blob/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `raw` | `unknown` |
+| Parameter | Type      |
+| --------- | --------- |
+| `raw`     | `unknown` |
 
 ## Returns
 

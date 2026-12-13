@@ -18,17 +18,17 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:64](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `fieldName` | `string` |
-| `metadata?` | \{ `displayName?`: `string`; \} |
-| `metadata.displayName?` | `string` |
+| Parameter               | Type                            |
+| ----------------------- | ------------------------------- |
+| `fieldName`             | `string`                        |
+| `metadata?`             | \{ `displayName?`: `string`; \} |
+| `metadata.displayName?` | `string`                        |
 
 #### Returns
 
 `string`
 
-***
+---
 
 ### entityMetadataMap? \{#entitymetadatamap\}
 
@@ -41,7 +41,7 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:54](ht
 实体元数据映射（用于解析关系字段的目标实体字段）
 键为实体名称，值为实体元数据
 
-***
+---
 
 ### fieldFilter? \{#fieldfilter\}
 
@@ -55,15 +55,15 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:59](ht
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `field` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
+| Parameter | Type                                                         |
+| --------- | ------------------------------------------------------------ |
+| `field`   | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
 
 #### Returns
 
 `boolean`
 
-***
+---
 
 ### includeComputedProperties? \{#includecomputedproperties\}
 
@@ -78,10 +78,10 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:42](ht
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### includeForeignKeys? \{#includeforeignkeys\}
 
@@ -96,10 +96,10 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:36](ht
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### includeRelations? \{#includerelations\}
 
@@ -114,5 +114,5 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:48](ht
 #### Default
 
 ```ts
-false
+false;
 ```

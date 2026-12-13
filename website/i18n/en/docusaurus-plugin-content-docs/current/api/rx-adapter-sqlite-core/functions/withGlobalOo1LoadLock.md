@@ -13,15 +13,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://gi
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `run` | () => `Promise`&lt;`T`&gt; | 执行实际加载的异步函数 |
+| Parameter | Type                       | Description            |
+| --------- | -------------------------- | ---------------------- |
+| `run`     | () => `Promise`&lt;`T`&gt; | 执行实际加载的异步函数 |
 
 ## Returns
 

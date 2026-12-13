@@ -1,5 +1,5 @@
 ---
-sidebar_label: "AdminShellOptions⟨TIcon⟩"
+sidebar_label: 'AdminShellOptions⟨TIcon⟩'
 ---
 
 # AdminShellOptions`<TIcon>`
@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/shell/types.ts:27](https://github.com/aiao-io/rx/blob/
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-ticon"></a> `TIcon` | `unknown` |
+| Type Parameter                            | Default type |
+| ----------------------------------------- | ------------ |
+| <a id="type-parameter-ticon"></a> `TIcon` | `unknown`    |
 
 ## Properties
 
@@ -48,7 +48,7 @@ readonly titleKey?: string;
 
 应用运行时默认命名空间中的品牌翻译键。
 
-***
+---
 
 ### defaults? \{#defaults\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-admin/src/shell/types.ts:49](https://github.com/aiao-io/rx/blob/
 
 应用级默认偏好，覆盖包内默认值。
 
-***
+---
 
 ### extensions? \{#extensions\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-admin/src/shell/types.ts:51](https://github.com/aiao-io/rx/blob/
 
 业务扩展偏好，显示在「拓展」页签。
 
-***
+---
 
 ### homeUrl? \{#homeurl\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin/src/shell/types.ts:35](https://github.com/aiao-io/rx/blob/
 
 首页地址：关闭最后一个页签后回到这里，缺省 `/`。
 
-***
+---
 
 ### host? \{#host\}
 
@@ -96,7 +96,7 @@ Defined in: [rx-admin/src/shell/types.ts:63](https://github.com/aiao-io/rx/blob/
 
 宿主对象，缺省取全局。
 
-***
+---
 
 ### i18n? \{#i18n\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-admin/src/shell/types.ts:45](https://github.com/aiao-io/rx/blob/
 
 应用自己的国际化运行时；需要把 `adminMessages` 加入它的 `catalogs`。缺省使用跟随宿主语言的静态运行时。
 
-***
+---
 
 ### initialUrl? \{#initialurl\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-admin/src/shell/types.ts:33](https://github.com/aiao-io/rx/blob/
 
 初始地址，缺省取 `window.location.pathname`。
 
-***
+---
 
 ### lockHasher? \{#lockhasher\}
 
@@ -132,7 +132,7 @@ Defined in: [rx-admin/src/shell/types.ts:61](https://github.com/aiao-io/rx/blob/
 
 锁屏密码哈希，缺省 PBKDF2-SHA256（Web Crypto）。
 
-***
+---
 
 ### menu? \{#menu\}
 
@@ -144,12 +144,12 @@ Defined in: [rx-admin/src/shell/types.ts:31](https://github.com/aiao-io/rx/blob/
 
 初始导航菜单，之后用 [AdminShell.setMenu](/api/rx-admin/interfaces/AdminShell.md#setmenu) 更新。
 
-***
+---
 
 ### migrateLegacy? \{#migratelegacy\}
 
 ```ts
-readonly migrateLegacy?: (storage) => 
+readonly migrateLegacy?: (storage) =>
   | DeepPartial<AdminPreferences>
   | null;
 ```
@@ -160,16 +160,16 @@ Defined in: [rx-admin/src/shell/types.ts:53](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
 | `storage` | [`StorageLike`](/api/rx-admin/interfaces/StorageLike.md) |
 
 #### Returns
 
-  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-  \| `null`
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+\| `null`
 
-***
+---
 
 ### mobileBreakpoint? \{#mobilebreakpoint\}
 
@@ -181,7 +181,7 @@ Defined in: [rx-admin/src/shell/types.ts:59](https://github.com/aiao-io/rx/blob/
 
 移动端断点（px），缺省 768。
 
-***
+---
 
 ### navigate \{#navigate\}
 
@@ -195,15 +195,15 @@ Defined in: [rx-admin/src/shell/types.ts:29](https://github.com/aiao-io/rx/blob/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `url` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `url`     | `string` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### storage? \{#storage\}
 
@@ -227,7 +227,7 @@ readonly local?: StorageLike;
 readonly session?: StorageLike;
 ```
 
-***
+---
 
 ### storagePrefix? \{#storageprefix\}
 
@@ -239,7 +239,7 @@ Defined in: [rx-admin/src/shell/types.ts:57](https://github.com/aiao-io/rx/blob/
 
 存储键前缀，同源多应用时用于隔离，缺省 `aiao.admin`。
 
-***
+---
 
 ### themes? \{#themes\}
 

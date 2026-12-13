@@ -16,8 +16,8 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:246](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------- |
 | `options?` | [`RxDBClientGeneratorOptions`](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md) |
 
 #### Returns
@@ -34,7 +34,7 @@ config: Required<RxDBClientGeneratorOptions>;
 
 Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L241)
 
-***
+---
 
 ### entityMetadataOptionsMap \{#entitymetadataoptionsmap\}
 
@@ -44,7 +44,7 @@ entityMetadataOptionsMap: Map<string, EntityMetadataOptions[]>;
 
 Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L233)
 
-***
+---
 
 ### metadataMap \{#metadatamap\}
 
@@ -54,7 +54,7 @@ metadataMap: Map<string, Readonly<EntityMetadataType>>;
 
 Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L238)
 
-***
+---
 
 ### metadataOptionsSet \{#metadataoptionsset\}
 
@@ -64,7 +64,7 @@ metadataOptionsSet: Set<EntityMetadataOptions>;
 
 Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L236)
 
-***
+---
 
 ### metadataSet \{#metadataset\}
 
@@ -74,7 +74,7 @@ metadataSet: Set<Readonly<EntityMetadataType>>;
 
 Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L237)
 
-***
+---
 
 ### project \{#project\}
 
@@ -90,8 +90,8 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:239](https://gi
 
 ```ts
 addEntity(
-   value, 
-   options?, 
+   value,
+   options?,
    sourceGetters?
 ): void;
 ```
@@ -104,11 +104,11 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:276](https://gi
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `value` | \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`EntityType`](/api/rx/type-aliases/EntityType.md) | `undefined` | 实体元数据配置或由 `@Entity` 装饰的实体类 |
-| `options?` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | `undefined` | 继承的抽象元数据配置；省略时按 `extends` 的第一个父类型自动查找 |
-| `sourceGetters?` | readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySourceGetter.md)[] | `[]` | 需要追加到生成实体上的 getter 定义 |
+| Parameter        | Type                                                                                                                            | Default value | Description                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
+| `value`          | \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`EntityType`](/api/rx/type-aliases/EntityType.md) | `undefined`   | 实体元数据配置或由 `@Entity` 装饰的实体类                       |
+| `options?`       | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[]                                                        | `undefined`   | 继承的抽象元数据配置；省略时按 `extends` 的第一个父类型自动查找 |
+| `sourceGetters?` | readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySourceGetter.md)[]                                    | `[]`          | 需要追加到生成实体上的 getter 定义                              |
 
 #### Returns
 
@@ -118,7 +118,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:276](https://gi
 
 实体名、属性、关系或 getter 与生成成员冲突时抛出
 
-***
+---
 
 ### exec() \{#exec\}
 
@@ -141,7 +141,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:403](https://gi
 
 元数据或生成符号校验失败时抛出
 
-***
+---
 
 ### generateEntityJsFile() \{#generateentityjsfile\}
 
@@ -158,12 +158,12 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:431](https://gi
 
 `void`
 
-***
+---
 
 ### getMetadata() \{#getmetadata\}
 
 ```ts
-getMetadata(mappedEntity, mappedNamespace?): 
+getMetadata(mappedEntity, mappedNamespace?):
   | Readonly<EntityMetadataType>
   | undefined;
 ```
@@ -174,24 +174,24 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:336](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `mappedEntity` | `string` | 实体绑定名称 |
+| Parameter          | Type     | Description                                                                                       |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------- |
+| `mappedEntity`     | `string` | 实体绑定名称                                                                                      |
 | `mappedNamespace?` | `string` | namespace；省略时使用 [NAMESPACE\_PUBLIC](/api/rx-client-generator/variables/NAMESPACE_PUBLIC.md) |
 
 #### Returns
 
-  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-  \| `undefined`
+\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+\| `undefined`
 
 对应元数据；不存在时返回 `undefined`
 
-***
+---
 
 ### getRepositoryGenerator() \{#getrepositorygenerator\}
 
 ```ts
-getRepositoryGenerator(name): 
+getRepositoryGenerator(name):
   | IRepositoryGenerator
   | undefined;
 ```
@@ -202,18 +202,18 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:391](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `name` | `string` | Repository 名称 |
+| Parameter | Type     | Description     |
+| --------- | -------- | --------------- |
+| `name`    | `string` | Repository 名称 |
 
 #### Returns
 
-  \| [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)
-  \| `undefined`
+\| [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)
+\| `undefined`
 
 对应的生成器，如果不存在则返回 undefined
 
-***
+---
 
 ### getSourceFiles() \{#getsourcefiles\}
 
@@ -235,7 +235,7 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:423](https://gi
 
 尚未调用 [exec](#exec) 时抛出
 
-***
+---
 
 ### getSourceGetters() \{#getsourcegetters\}
 
@@ -249,8 +249,8 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:314](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                       | Description        |
+| ---------- | ---------------------------------------------------------- | ------------------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 已登记的实体元数据 |
 
 #### Returns
@@ -259,7 +259,7 @@ readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySource
 
 登记过的 getter 快照；没有附加 getter 时返回空数组
 
-***
+---
 
 ### registerAbstractMetadata() \{#registerabstractmetadata\}
 
@@ -273,16 +273,16 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:346](https://gi
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `abstractEntityName` | `string` | 抽象实体绑定名称 |
-| `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 抽象实体的元数据选项，按父类顺序应用 |
+| Parameter            | Type                                                                     | Description                          |
+| -------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `abstractEntityName` | `string`                                                                 | 抽象实体绑定名称                     |
+| `metadataOptions`    | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 抽象实体的元数据选项，按父类顺序应用 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### registerRepositoryGenerator() \{#registerrepositorygenerator\}
 
@@ -306,8 +306,8 @@ generator.page.ts）走不到 CLI 那一层，一个与已注册生成器同名�
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter   | Type                                                                                  | Description           |
+| ----------- | ------------------------------------------------------------------------------------- | --------------------- |
 | `generator` | [`IRepositoryGenerator`](/api/rx-client-generator/interfaces/IRepositoryGenerator.md) | Repository 生成器实例 |
 
 #### Returns
@@ -325,7 +325,7 @@ const generator = new RxDBClientGenerator();
 generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 ```
 
-***
+---
 
 ### setMetadata() \{#setmetadata\}
 
@@ -343,8 +343,8 @@ Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:325](https://gi
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 #### Returns

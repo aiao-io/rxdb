@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/shell/root-binding.ts:50](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `root` | [`RootTarget`](/api/rx-admin/interfaces/RootTarget.md) | 根节点。 |
+| Parameter | Type                                                   | Description |
+| --------- | ------------------------------------------------------ | ----------- |
+| `root`    | [`RootTarget`](/api/rx-admin/interfaces/RootTarget.md) | 根节点。    |
 
 ## Returns
 

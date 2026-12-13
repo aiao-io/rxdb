@@ -10,9 +10,9 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:799](
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sql` | `string` | 原始语句，可以是以分号分隔的语句批 |
+| Parameter | Type     | Description                        |
+| --------- | -------- | ---------------------------------- |
+| `sql`     | `string` | 原始语句，可以是以分号分隔的语句批 |
 
 ## Returns
 

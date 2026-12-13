@@ -16,7 +16,7 @@ Defined in: [rx-plugin-history/src/create-branch.ts:17](https://github.com/aiao-
 
 新分支的 id；调用方已经确认它可用、本地不存在
 
-***
+---
 
 ### fromChangeId \{#fromchangeid\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-history/src/create-branch.ts:21](https://github.com/aiao-
 
 分叉点：父分支上的一条变更 id；`null` 是停在父分支自己的分叉点上
 
-***
+---
 
 ### fromCommitId? \{#fromcommitid\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-history/src/create-branch.ts:23](https://github.com/aiao-
 
 点名的源提交，原样交给贡献方（见 `RxDBBranchCreationContext.fromCommitId`）
 
-***
+---
 
 ### parentId \{#parentid\}
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: "EntityInstanceType⟨T⟩"
+sidebar_label: 'EntityInstanceType⟨T⟩'
 ---
 
 # EntityInstanceType`<T>`
@@ -16,9 +16,9 @@ Defined in: [rx/src/entity/entity.interface.ts:129](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型（构造函数侧） |
+| Type Parameter                                                                                 | Description            |
+| ---------------------------------------------------------------------------------------------- | ---------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型（构造函数侧） |
 
 ## Remarks
 

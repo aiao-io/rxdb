@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:4](https://github.com/aiao-io/rx/blob
 
 唯一键，等于去掉查询串与哈希的路径。
 
-***
+---
 
 ### pinned \{#pinned\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:10](https://github.com/aiao-io/rx/blo
 
 固定：不可被关闭，排在最前。
 
-***
+---
 
 ### title \{#title\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/tabs/tabs-ops.ts:8](https://github.com/aiao-io/rx/blob
 
 标题。
 
-***
+---
 
 ### url \{#url\}
 

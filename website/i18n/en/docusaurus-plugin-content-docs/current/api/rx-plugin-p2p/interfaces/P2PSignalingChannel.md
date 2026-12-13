@@ -20,7 +20,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rx/bl
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### receive \{#receive\}
 
@@ -34,15 +34,15 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type          |
+| --------- | ------------- |
 | `signal?` | `AbortSignal` |
 
 #### Returns
 
 `Promise`&lt;[`P2PSignalingMessage`](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md)&gt;
 
-***
+---
 
 ### send \{#send\}
 
@@ -56,8 +56,8 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
 | `message` | [`P2PSignalingMessage`](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md) |
 
 #### Returns

@@ -10,9 +10,9 @@ Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:148](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ext` | `unknown` | 对象，或对象 JSON 文本 |
+| Parameter | Type      | Description            |
+| --------- | --------- | ---------------------- |
+| `ext`     | `unknown` | 对象，或对象 JSON 文本 |
 
 ## Returns
 
@@ -23,4 +23,4 @@ Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:148](https://github.com/aiao-
 ## Throws
 
 BomExtAttrError - 字符串输入不是合法 JSON、非对象输入（数组 / 标量 / null），
-  或对象含无法序列化的值（函数 / symbol / bigint / Date / 非有限数值）
+或对象含无法序列化的值（函数 / symbol / bigint / Date / 非有限数值）

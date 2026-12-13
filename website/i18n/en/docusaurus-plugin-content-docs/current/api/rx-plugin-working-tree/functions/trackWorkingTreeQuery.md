@@ -1,11 +1,7 @@
 # trackWorkingTreeQuery()
 
 ```ts
-function trackWorkingTreeQuery<T>(
-   emit, 
-   isEmpty, 
-   run
-): Promise<T>;
+function trackWorkingTreeQuery<T>(emit, isEmpty, run): Promise<T>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L250)
@@ -14,17 +10,17 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:250](https:/
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `emit` | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeQueryState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeQueryState.md)&lt;`T`&gt;&gt; | 状态去处 |
-| `isEmpty` | (`value`) => `boolean` | 判空谓词；只在成功结果上求值 |
-| `run` | () => `Promise`&lt;`T`&gt; | 真正的调用 |
+| Parameter | Type                                                                                                                                                                                                      | Description                  |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `emit`    | [`WorkingTreeStateSink`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)&lt;[`WorkingTreeQueryState`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeQueryState.md)&lt;`T`&gt;&gt; | 状态去处                     |
+| `isEmpty` | (`value`) => `boolean`                                                                                                                                                                                    | 判空谓词；只在成功结果上求值 |
+| `run`     | () => `Promise`&lt;`T`&gt;                                                                                                                                                                                | 真正的调用                   |
 
 ## Returns
 

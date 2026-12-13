@@ -10,15 +10,15 @@ Defined in: [utils/src/array/needArray.ts:12](https://github.com/aiao-io/rx/blob
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` | 输入值类型 |
+| Type Parameter                    | Default type | Description |
+| --------------------------------- | ------------ | ----------- |
+| <a id="type-parameter-t"></a> `T` | `unknown`    | 输入值类型  |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `T` | 需要标准化为数组的值 |
+| Parameter | Type | Description          |
+| --------- | ---- | -------------------- |
+| `value`   | `T`  | 需要标准化为数组的值 |
 
 ## Returns
 

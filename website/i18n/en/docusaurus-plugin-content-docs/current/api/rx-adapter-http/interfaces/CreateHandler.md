@@ -18,10 +18,10 @@ Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `body` | `unknown` |
-| `ctx` | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `body`    | `unknown`                                                           |
+| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-
 
 回执带 `updatedAt` 时须是带时区的 ISO 8601，适配器归一后才交给 core（与 metadata 同口径）。
 
-***
+---
 
 ### request() \{#request\}
 
@@ -47,9 +47,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io
 
 二进制负载。
 
-***
+---
 
 ### result \{#result\}
 

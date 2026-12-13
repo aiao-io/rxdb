@@ -24,9 +24,9 @@ Defined in: [rx-plugin-search/src/types.ts:199](https://github.com/aiao-io/rx/bl
 
 #### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `adapter` | `string` | `undefined` | 实际探测到的 adapter 名 |
+| Parameter | Type     | Default value                                        | Description                                                                                                                                                                 |
+| --------- | -------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adapter` | `string` | `undefined`                                          | 实际探测到的 adapter 名                                                                                                                                                     |
 | `reason?` | `string` | `'no search backend is registered for this adapter'` | 可判别的拒绝原因。 不写「名字不在白名单里」这种同义反复：调用方需要据此区分 「这个 adapter 的存储引擎根本没有全文能力」与 「有能力但尚未实测放行」两种情况（US-703 AC#8）。 |
 
 #### Returns
@@ -49,7 +49,7 @@ Defined in: [rx-plugin-search/src/types.ts:201](https://github.com/aiao-io/rx/bl
 
 实际探测到的 adapter 名
 
-***
+---
 
 ### cause? \{#cause\}
 
@@ -63,7 +63,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
-***
+---
 
 ### message \{#message\}
 
@@ -77,7 +77,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -91,7 +91,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
-***
+---
 
 ### reason \{#reason\}
 
@@ -107,7 +107,7 @@ Defined in: [rx-plugin-search/src/types.ts:209](https://github.com/aiao-io/rx/bl
 「这个 adapter 的存储引擎根本没有全文能力」与
 「有能力但尚未实测放行」两种情况（US-703 AC#8）。
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -121,7 +121,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -162,7 +162,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -201,9 +201,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -214,7 +214,7 @@ a();
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -226,9 +226,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

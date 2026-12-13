@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:97](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `lotCodes` | `string`[] \| `null` | 批次集合；NULL = 全部批次 |
-| `lot` | `string` \| `undefined` | 查询批次；未给 = 全部批次（恒真） |
+| Parameter  | Type                    | Description                       |
+| ---------- | ----------------------- | --------------------------------- |
+| `lotCodes` | `string`[] \| `null`    | 批次集合；NULL = 全部批次         |
+| `lot`      | `string` \| `undefined` | 查询批次；未给 = 全部批次（恒真） |
 
 ## Returns
 

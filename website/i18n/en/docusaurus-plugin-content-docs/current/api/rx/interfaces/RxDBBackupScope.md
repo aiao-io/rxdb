@@ -21,7 +21,7 @@ Defined in: [rx/src/backup/backup.interface.ts:20](https://github.com/aiao-io/rx
 
 数据库全部持久化状态（用户表、系统表、变更历史、keyring 非秘密元数据）。
 
-***
+---
 
 ### externalFiles \{#externalfiles\}
 

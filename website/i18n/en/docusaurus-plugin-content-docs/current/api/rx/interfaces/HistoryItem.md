@@ -15,7 +15,7 @@ changeId: number;
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:282](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L282)
 
-***
+---
 
 ### changes \{#changes\}
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:321](https://githu
 
 该历史项包含的所有变更
 
-***
+---
 
 ### count \{#count\}
 
@@ -39,7 +39,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:326](https://githu
 
 变更数量
 
-***
+---
 
 ### createdAt \{#createdat\}
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:331](https://githu
 
 最新变更的时间戳
 
-***
+---
 
 ### description \{#description\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:311](https://githu
 - 多条变更：「事务: 创建2条, 更新3条」
 ```
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:297](https://githu
 
 实体名称
 
-***
+---
 
 ### fingerprint \{#fingerprint\}
 
@@ -94,7 +94,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:287](https://githu
 
 唯一指纹，用于标识该历史项
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -106,7 +106,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:292](https://githu
 
 命名空间
 
-***
+---
 
 ### redoInvalidated \{#redoinvalidated\}
 
@@ -119,7 +119,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:343](https://githu
 Redo 是否失效
 true 表示该历史项的 redo 操作已被废弃（任意一个 change 被废弃即为 true）
 
-***
+---
 
 ### reverted \{#reverted\}
 
@@ -132,7 +132,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:337](https://githu
 是否已撤销
 true 表示该历史项已被撤销（任意一个 change 被撤销即为 true）
 
-***
+---
 
 ### transactionId \{#transactionid\}
 
@@ -144,12 +144,12 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:316](https://githu
 
 事务ID
 
-***
+---
 
 ### type \{#type\}
 
 ```ts
-type: "INSERT" | "UPDATE" | "DELETE" | "TRANSACTION";
+type: 'INSERT' | 'UPDATE' | 'DELETE' | 'TRANSACTION';
 ```
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:302](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L302)

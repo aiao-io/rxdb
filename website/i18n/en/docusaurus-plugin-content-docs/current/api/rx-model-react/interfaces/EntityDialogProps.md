@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:28](https://gith
 
 投影内容。
 
-***
+---
 
 ### onCloseRequested? \{#oncloserequested\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:30](https://gith
 
 `void`
 
-***
+---
 
 ### title \{#title\}
 

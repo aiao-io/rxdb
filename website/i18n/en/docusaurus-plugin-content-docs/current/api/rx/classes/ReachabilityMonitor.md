@@ -52,8 +52,8 @@ Defined in: [rx/src/network/reachability.ts:152](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                               |
+| ---------- | ------------------------------------------------------------------ |
 | `options?` | [`ReachabilityOptions`](/api/rx/interfaces/ReachabilityOptions.md) |
 
 #### Returns
@@ -72,7 +72,7 @@ Defined in: [rx/src/network/reachability.ts:135](https://github.com/aiao-io/rx/b
 
 当前可达性判断的变化流（已去重，订阅即得当前值）
 
-***
+---
 
 ### wakeup$ \{#wakeup\}
 
@@ -128,7 +128,7 @@ Defined in: [rx/src/network/reachability.ts:231](https://github.com/aiao-io/rx/b
 
 幂等。`destroy()` 之后 [ReachabilityMonitor.report](#report) 不再改变状态。
 
-***
+---
 
 ### report() \{#report\}
 
@@ -142,9 +142,9 @@ Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `error` | `unknown` | 调用抛出的错误；调用成功时传 `null` |
+| Parameter | Type      | Description                         |
+| --------- | --------- | ----------------------------------- |
+| `error`   | `unknown` | 调用抛出的错误；调用成功时传 `null` |
 
 #### Returns
 
@@ -155,7 +155,7 @@ Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rx/b
 认不出的错误（含所有带数字 `status` 的 HTTP 响应）**不改变状态**：拿到了状态码
 就说明连接是通的，401 / 422 / 503 都是远端给出的回答，不是网线断了。
 
-***
+---
 
 ### watch() \{#watch\}
 

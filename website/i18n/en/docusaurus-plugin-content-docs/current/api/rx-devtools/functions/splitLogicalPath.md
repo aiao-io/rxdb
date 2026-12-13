@@ -1,11 +1,11 @@
 # splitLogicalPath()
 
 ```ts
-function splitLogicalPath(path): 
+function splitLogicalPath(path):
   | {
-  name: string;
-  parent: readonly string[];
-}
+      name: string;
+      parent: readonly string[];
+    }
   | undefined;
 ```
 
@@ -15,17 +15,17 @@ Defined in: [rx-devtools/src/provider/logical-path.ts:72](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `path` | `unknown` | wire 上的路径值。 |
+| Parameter | Type      | Description       |
+| --------- | --------- | ----------------- |
+| `path`    | `unknown` | wire 上的路径值。 |
 
 ## Returns
 
-  \| \{
-  `name`: `string`;
-  `parent`: readonly `string`[];
+\| \{
+`name`: `string`;
+`parent`: readonly `string`[];
 \}
-  \| `undefined`
+\| `undefined`
 
 父目录段与末段；路径非法或指向根时为 `undefined`。
 

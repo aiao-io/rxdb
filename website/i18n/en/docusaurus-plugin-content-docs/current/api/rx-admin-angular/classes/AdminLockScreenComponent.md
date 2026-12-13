@@ -27,7 +27,7 @@ protected readonly locked: Signal<boolean>;
 
 Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/lock/lock-screen.component.ts#L123)
 
-***
+---
 
 ### t \{#t\}
 
@@ -41,10 +41,10 @@ Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:122](https://git
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 

@@ -16,10 +16,10 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://g
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器 |
-| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
+| Parameter | Type                                                                                    | Description                                                                  |
+| --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                                                |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)                      | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
 
 ## Returns
 

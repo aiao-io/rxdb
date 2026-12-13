@@ -10,9 +10,9 @@ Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `string` | 字符串原文（可能来自调用方，如分支 ID） |
+| Parameter | Type     | Description                             |
+| --------- | -------- | --------------------------------------- |
+| `value`   | `string` | 字符串原文（可能来自调用方，如分支 ID） |
 
 ## Returns
 
@@ -29,4 +29,4 @@ Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 值含 NUL 时：PostgreSQL 会拒绝整条语句，SQLite 会静默截断，
-  两种结果都比抛错难排查
+两种结果都比抛错难排查

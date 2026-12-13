@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBResource⟨T⟩"
+sidebar_label: 'RxDBResource⟨T⟩'
 ---
 
 # RxDBResource`<T>`
@@ -8,8 +8,8 @@ Defined in: [rx-angular/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -24,7 +24,7 @@ Defined in: [rx-angular/src/hooks.ts:27](https://github.com/aiao-io/rx/blob/3fcb
 
 资源的错误
 
-***
+---
 
 ### hasValue \{#hasvalue\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-angular/src/hooks.ts:33](https://github.com/aiao-io/rx/blob/3fcb
 
 资源是否有值
 
-***
+---
 
 ### isEmpty \{#isempty\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-angular/src/hooks.ts:31](https://github.com/aiao-io/rx/blob/3fcb
 
 资源是否为空
 
-***
+---
 
 ### isLoading \{#isloading\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-angular/src/hooks.ts:29](https://github.com/aiao-io/rx/blob/3fcb
 
 资源的加载状态
 
-***
+---
 
 ### value \{#value\}
 

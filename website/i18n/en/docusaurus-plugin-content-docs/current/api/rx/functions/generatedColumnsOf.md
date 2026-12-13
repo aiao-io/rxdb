@@ -10,8 +10,8 @@ Defined in: [rx/src/entity/generated-column.ts:32](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                                       |
+| ---------- | ---------------------------------------------------------- |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

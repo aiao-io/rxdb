@@ -15,7 +15,7 @@ dbName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
 
-***
+---
 
 ### rowId \{#rowid\}
 
@@ -25,7 +25,7 @@ rowId: bigint;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
 
-***
+---
 
 ### tableName \{#tablename\}
 
@@ -35,7 +35,7 @@ tableName: string;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
 
-***
+---
 
 ### type \{#type\}
 

@@ -12,10 +12,10 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:134](https://gi
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scriptUrl` | `string` \| `URL` | 原始 worker URL（来自 sqlite3 内部 `new Worker(...)`） |
-| `opfsProxyPath` | `string` | 用户指定的替代路径 |
+| Parameter       | Type              | Description                                            |
+| --------------- | ----------------- | ------------------------------------------------------ |
+| `scriptUrl`     | `string` \| `URL` | 原始 worker URL（来自 sqlite3 内部 `new Worker(...)`） |
+| `opfsProxyPath` | `string`          | 用户指定的替代路径                                     |
 
 ## Returns
 

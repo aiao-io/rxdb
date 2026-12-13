@@ -14,7 +14,7 @@ candidates: readonly object[];
 
 Defined in: [rx-plugin-bom/src/view-types.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L40)
 
-***
+---
 
 ### key \{#key\}
 
@@ -24,12 +24,12 @@ key: string;
 
 Defined in: [rx-plugin-bom/src/view-types.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L38)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "unit" | "lot" | "manual" | "alternative";
+kind: 'unit' | 'lot' | 'manual' | 'alternative';
 ```
 
 Defined in: [rx-plugin-bom/src/view-types.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L39)

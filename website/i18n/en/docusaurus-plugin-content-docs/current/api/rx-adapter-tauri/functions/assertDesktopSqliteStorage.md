@@ -10,9 +10,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:81
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `storage` | [`DesktopStorage`](/api/rx-adapter-tauri/type-aliases/DesktopStorage.md) | 存储配置 |
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `storage` | [`DesktopStorage`](/api/rx-adapter-tauri/type-aliases/DesktopStorage.md) | 存储配置    |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx/src/system/exclusion-violation.ts:35](https://github.com/aiao-io
 
 约束名（`ex_` 起头才可能是元数据声明的）
 
-***
+---
 
 ### detail? \{#detail\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/system/exclusion-violation.ts:37](https://github.com/aiao-io
 
 PG 的 `DETAIL` 原文（`Key (…)=(…) conflicts with existing key (…)=(…).`）
 
-***
+---
 
 ### payload? \{#payload\}
 

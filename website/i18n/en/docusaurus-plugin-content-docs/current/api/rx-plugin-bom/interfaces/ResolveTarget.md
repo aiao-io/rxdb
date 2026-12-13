@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolver.ts:15](https://github.com/aiao-i
 
 按评估日取该物料已发布的最新修订（US-508 AC#6）。
 
-***
+---
 
 ### parentRevisionId? \{#parentrevisionid\}
 

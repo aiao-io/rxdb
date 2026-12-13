@@ -17,7 +17,7 @@ SQLite 外键约束是在数据库层面自动执行的
 ### onDelete? \{#ondelete\}
 
 ```ts
-onDelete?: 
+onDelete?:
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -35,27 +35,27 @@ Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/a
 
 ```typescript
 // 删除用户时级联删除订单
-onDelete: OnDeleteAction.CASCADE
+onDelete: OnDeleteAction.CASCADE;
 
 // 删除分类时将产品的分类ID设为NULL
-onDelete: OnDeleteAction.SET_NULL
+onDelete: OnDeleteAction.SET_NULL;
 
 // 如果有订单则不允许删除用户
-onDelete: OnDeleteAction.RESTRICT
+onDelete: OnDeleteAction.RESTRICT;
 ```
 
 #### Default
 
 ```ts
-根据关系类型自动推断
+根据关系类型自动推断;
 ```
 
-***
+---
 
 ### onUpdate? \{#onupdate\}
 
 ```ts
-onUpdate?: 
+onUpdate?:
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -73,10 +73,10 @@ Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/a
 
 ```typescript
 // 更新用户ID时级联更新订单的user_id
-onUpdate: OnUpdateAction.CASCADE
+onUpdate: OnUpdateAction.CASCADE;
 
 // 不允许更新主键（推荐）
-onUpdate: OnUpdateAction.RESTRICT
+onUpdate: OnUpdateAction.RESTRICT;
 ```
 
 #### Default

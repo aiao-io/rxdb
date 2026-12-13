@@ -10,15 +10,15 @@ Defined in: [rx-react/src/use-entity-change.ts:102](https://github.com/aiao-io/r
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `unknown` | 实体实例类型 |
+| Type Parameter                                        | Description  |
+| ----------------------------------------------------- | ------------ |
+| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | 实体实例类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entity` | `T` \| `undefined` | 要监听的实体实例；为 `undefined` 时不建立订阅 |
+| Parameter  | Type                                                                     | Description                                                               |
+| ---------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `entity`   | `T` \| `undefined`                                                       | 要监听的实体实例；为 `undefined` 时不建立订阅                             |
 | `options?` | [`EntityChangeOptions`](/api/rx-react/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-react/interfaces/EntityChangeOptions.md) |
 
 ## Returns

@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-value.utils.d.ts:20
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 字段类型 |
-| `raw` | `unknown` | 原始值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `type`    | `string`  | 字段类型    |
+| `raw`     | `unknown` | 原始值      |
 
 ## Returns
 

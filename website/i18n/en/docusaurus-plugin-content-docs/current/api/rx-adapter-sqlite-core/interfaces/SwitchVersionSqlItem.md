@@ -17,7 +17,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:95](https
 更新项是否排在全部插入之前执行（声明了区间排他的实体，US-030 AC#14）。
 语句已按「收窄类在前」排好，见核心 `orderExclusionUpdates`。
 
-***
+---
 
 ### changes \{#changes\}
 
@@ -27,7 +27,7 @@ changes: Map<RxDBEntityId, SwitchVersionChangeData>;
 
 Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L90)
 
-***
+---
 
 ### ids \{#ids\}
 
@@ -37,7 +37,7 @@ ids: Set<RxDBEntityId>;
 
 Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L86)
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -47,7 +47,7 @@ metadata: EntityMetadata;
 
 Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L85)
 
-***
+---
 
 ### selectStatements? \{#selectstatements\}
 
@@ -57,7 +57,7 @@ selectStatements?: SqliteStatement[];
 
 Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L88)
 
-***
+---
 
 ### statements \{#statements\}
 
@@ -67,7 +67,7 @@ statements: SqliteStatement[];
 
 Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L87)
 
-***
+---
 
 ### successResults? \{#successresults\}
 

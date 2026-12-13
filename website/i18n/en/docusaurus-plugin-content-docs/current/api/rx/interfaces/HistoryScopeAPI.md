@@ -17,7 +17,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:249](https://githu
 
 历史记录总数
 
-***
+---
 
 ### histories$ \{#histories\}
 
@@ -29,24 +29,22 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:243](https://githu
 
 历史记录流
 
-***
+---
 
 ### redoBarrier$ \{#redobarrier\}
 
 ```ts
-redoBarrier$: Observable<
-  | {
+redoBarrier$: Observable<{
   branchIds: readonly string[];
-  reason: "inherited_by_branch";
-}
-  | null>;
+  reason: 'inherited_by_branch';
+} | null>;
 ```
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L269)
 
 重做栈停在哪儿的原因，口径同 [HistoryScopeAPI.undoBarrier$](#undobarrier)
 
-***
+---
 
 ### redoCount$ \{#redocount\}
 
@@ -58,7 +56,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:253](https://githu
 
 可重做数量
 
-***
+---
 
 ### redoHistories$ \{#redohistories\}
 
@@ -70,7 +68,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:247](https://githu
 
 可重做的历史记录流
 
-***
+---
 
 ### type \{#type\}
 
@@ -80,17 +78,15 @@ type: HistoryScopeType;
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L241)
 
-***
+---
 
 ### undoBarrier$ \{#undobarrier\}
 
 ```ts
-undoBarrier$: Observable<
-  | {
+undoBarrier$: Observable<{
   branchIds: readonly string[];
-  reason: "inherited_by_branch";
-}
-  | null>;
+  reason: 'inherited_by_branch';
+} | null>;
 ```
 
 Defined in: [rx/src/sync-contract/VersionManager.interface.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L262)
@@ -103,7 +99,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:262](https://githu
 切回当前分支时读到错值，所以它们不进 [HistoryScopeAPI.undoHistories$](#undohistories)，`undo()` 也撤不到；
 撤销栈停在分叉点，这里说明为什么。删掉继承它们的子分支之后限制随之解除。
 
-***
+---
 
 ### undoCount$ \{#undocount\}
 
@@ -115,7 +111,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:251](https://githu
 
 可撤销数量
 
-***
+---
 
 ### undoHistories$ \{#undohistories\}
 
@@ -141,15 +137,15 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:274](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `step?` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `step?`   | `number` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### undo() \{#undo\}
 
@@ -163,9 +159,9 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:272](https://githu
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `step?` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `step?`   | `number` |
 
 #### Returns
 

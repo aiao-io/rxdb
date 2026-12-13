@@ -1,23 +1,23 @@
 # PropertyTypeString
 
 ```ts
-type PropertyTypeString = 
-  | "uuid"
-  | "string"
-  | "enum"
-  | "number"
-  | "integer"
-  | "bigint"
-  | "boolean"
-  | "date"
-  | "binary"
-  | "stringArray"
-  | "numberArray"
-  | "keyValue"
-  | "json"
-  | "oneToOne"
-  | "manyToOne"
-  | "computed";
+type PropertyTypeString =
+  | 'uuid'
+  | 'string'
+  | 'enum'
+  | 'number'
+  | 'integer'
+  | 'bigint'
+  | 'boolean'
+  | 'date'
+  | 'binary'
+  | 'stringArray'
+  | 'numberArray'
+  | 'keyValue'
+  | 'json'
+  | 'oneToOne'
+  | 'manyToOne'
+  | 'computed';
 ```
 
 Defined in: [rx-model/src/entity-table/columns/column-utils.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L28)

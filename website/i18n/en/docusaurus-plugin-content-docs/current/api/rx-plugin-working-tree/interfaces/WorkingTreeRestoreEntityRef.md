@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](htt
 
 目标实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](htt
 
 目标行的主键值
 
-***
+---
 
 ### namespace \{#namespace\}
 

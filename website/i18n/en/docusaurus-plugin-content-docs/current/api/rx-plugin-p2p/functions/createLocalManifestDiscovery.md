@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `store` | [`P2PManifestStore`](/api/rx-plugin-p2p/classes/P2PManifestStore.md) |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
+| `store`   | [`P2PManifestStore`](/api/rx-plugin-p2p/classes/P2PManifestStore.md) |
 
 ## Returns
 

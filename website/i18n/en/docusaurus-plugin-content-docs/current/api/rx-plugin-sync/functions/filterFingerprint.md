@@ -10,9 +10,9 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `filter` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则；没有规则时为 `undefined` |
+| Parameter | Type                                                            | Description                            |
+| --------- | --------------------------------------------------------------- | -------------------------------------- |
+| `filter`  | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则；没有规则时为 `undefined` |
 
 ## Returns
 

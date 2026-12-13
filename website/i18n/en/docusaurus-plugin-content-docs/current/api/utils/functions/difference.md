@@ -12,16 +12,16 @@ Defined in: [utils/src/array/difference.ts:30](https://github.com/aiao-io/rx/blo
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description    |
+| --------------------------------- | -------------- |
 | <a id="type-parameter-t"></a> `T` | 数组元素的类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array1` | `T`[] | 源数组，从中筛选差异元素 |
-| `array2` | `T`[] | 比较数组，用于判断元素是否应被排除 |
+| Parameter | Type  | Description                        |
+| --------- | ----- | ---------------------------------- |
+| `array1`  | `T`[] | 源数组，从中筛选差异元素           |
+| `array2`  | `T`[] | 比较数组，用于判断元素是否应被排除 |
 
 ## Returns
 

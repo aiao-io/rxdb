@@ -16,7 +16,7 @@ readonly isLocked: boolean;
 
 Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L111)
 
-***
+---
 
 ### lockChange$ \{#lockchange\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://github
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### lock() \{#lock\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://github
 
 `void`
 
-***
+---
 
 ### unlock() \{#unlock\}
 
@@ -66,9 +66,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `opts` | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type                                                                       |
+| --------- | -------------------------------------------------------------------------- |
+| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

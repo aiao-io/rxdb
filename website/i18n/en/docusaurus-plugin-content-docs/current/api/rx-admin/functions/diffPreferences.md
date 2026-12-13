@@ -1,9 +1,7 @@
 # diffPreferences()
 
 ```ts
-function diffPreferences(current, base): 
-  | DeepPartial<AdminPreferences>
-  | null;
+function diffPreferences(current, base): DeepPartial<AdminPreferences> | null;
 ```
 
 Defined in: [rx-admin/src/preferences/merge.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/merge.ts#L75)
@@ -12,14 +10,14 @@ Defined in: [rx-admin/src/preferences/merge.ts:75](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `current` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 当前偏好。 |
-| `base` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 基线偏好。 |
+| Parameter | Type                                                               | Description |
+| --------- | ------------------------------------------------------------------ | ----------- |
+| `current` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 当前偏好。  |
+| `base`    | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 基线偏好。  |
 
 ## Returns
 
-  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-  \| `null`
+\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+\| `null`
 
 差异；无差异返回 `null`。

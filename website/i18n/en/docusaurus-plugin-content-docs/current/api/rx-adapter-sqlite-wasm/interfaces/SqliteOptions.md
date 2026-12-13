@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:67](https://github.c
 
 `SqliteOptionsBase.batchTimeout`
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -45,14 +45,14 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 #### Default
 
 ```ts
-51200
+51200;
 ```
 
 #### Inherited from
 
 `SqliteOptionsBase.cacheSizeKb`
 
-***
+---
 
 ### fsRoot? \{#fsroot\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:36](https://github.c
 
 `SqliteOptionsBase.fsRoot`
 
-***
+---
 
 ### idbLockPolicy? \{#idblockpolicy\}
 
@@ -83,14 +83,14 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:42](https://github.c
 #### Default
 
 ```ts
-'shared+hint'
+'shared+hint';
 ```
 
 #### Inherited from
 
 `SqliteOptions`.[`idbLockPolicy`](#idblockpolicy)
 
-***
+---
 
 ### idbLockTimeout? \{#idblocktimeout\}
 
@@ -105,14 +105,14 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:48](https://github.c
 #### Default
 
 ```ts
-Infinity
+Infinity;
 ```
 
 #### Inherited from
 
 `SqliteOptionsBase.idbLockTimeout`
 
-***
+---
 
 ### readonly? \{#readonly\}
 
@@ -128,7 +128,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:31](https://github.c
 
 `SqliteOptionsBase.readonly`
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -138,7 +138,7 @@ repositories?: Record<string, SqliteRepositoryConstructor<RepositoryBase<Reposit
 
 Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts#L81)
 
-***
+---
 
 ### sharedWorker? \{#sharedworker\}
 
@@ -152,7 +152,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:52](https://github.c
 
 `SqliteOptionsBase.sharedWorker`
 
-***
+---
 
 ### sharedWorkerInstance? \{#sharedworkerinstance\}
 
@@ -166,7 +166,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:53](https://github.c
 
 `SqliteOptionsBase.sharedWorkerInstance`
 
-***
+---
 
 ### vfs? \{#vfs\}
 
@@ -182,7 +182,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:21](https://github.c
 
 `SqliteOptionsBase.vfs`
 
-***
+---
 
 ### wasmUrl? \{#wasmurl\}
 
@@ -198,7 +198,7 @@ wasm 文件 URL。不传则由 @subframe7536/sqlite-wasm 使用其内置默认�
 
 `SqliteOptionsBase.wasmUrl`
 
-***
+---
 
 ### worker? \{#worker\}
 
@@ -212,7 +212,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:50](https://github.c
 
 `SqliteOptionsBase.worker`
 
-***
+---
 
 ### workerInstance? \{#workerinstance\}
 
@@ -226,7 +226,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:51](https://github.c
 
 `SqliteOptionsBase.workerInstance`
 
-***
+---
 
 ### workerOwnership? \{#workerownership\}
 

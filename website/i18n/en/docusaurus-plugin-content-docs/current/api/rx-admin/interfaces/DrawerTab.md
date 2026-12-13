@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:76](https://github.com/aia
 
 页签标识。
 
-***
+---
 
 ### label \{#label\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:78](https://github.com/aia
 
 页签标题。
 
-***
+---
 
 ### sections \{#sections\}
 

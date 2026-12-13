@@ -18,12 +18,12 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:15](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `options` | \{ `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
-| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md) |
-| `options.signal?` | `AbortSignal` |
-| `options.token?` | `string` |
+| Parameter          | Type                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `options`          | \{ `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
+| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                                                  |
+| `options.signal?`  | `AbortSignal`                                                                                                                          |
+| `options.token?`   | `string`                                                                                                                               |
 
 #### Returns
 

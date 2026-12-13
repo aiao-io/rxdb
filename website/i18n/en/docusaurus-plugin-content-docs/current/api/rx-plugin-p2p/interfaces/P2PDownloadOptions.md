@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rx/blo
 
 上次已完成的块；要求提供 `readChunk`。
 
-***
+---
 
 ### concurrency? \{#concurrency\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rx/blo
 
 同时在途的块请求数，1～8。
 
-***
+---
 
 ### fallback? \{#fallback\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rx/blo
 
 服务器回退下载器；不配置时 P2P 失败直接报错。
 
-***
+---
 
 ### manifest \{#manifest\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rx/blo
 
 请求方信任的清单。
 
-***
+---
 
 ### onProgress? \{#onprogress\}
 
@@ -66,20 +66,20 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `progress` | \{ `bytesTransferred`: `number`; `completedChunks`: `number`; `route`: `"p2p"` \| `"server"`; `totalBytes`: `number`; `totalChunks`: `number`; \} |
-| `progress.bytesTransferred` | `number` |
-| `progress.completedChunks` | `number` |
-| `progress.route` | `"p2p"` \| `"server"` |
-| `progress.totalBytes` | `number` |
-| `progress.totalChunks` | `number` |
+| Parameter                   | Type                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `progress`                  | \{ `bytesTransferred`: `number`; `completedChunks`: `number`; `route`: `"p2p"` \| `"server"`; `totalBytes`: `number`; `totalChunks`: `number`; \} |
+| `progress.bytesTransferred` | `number`                                                                                                                                          |
+| `progress.completedChunks`  | `number`                                                                                                                                          |
+| `progress.route`            | `"p2p"` \| `"server"`                                                                                                                             |
+| `progress.totalBytes`       | `number`                                                                                                                                          |
+| `progress.totalChunks`      | `number`                                                                                                                                          |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### readChunk? \{#readchunk\}
 
@@ -93,15 +93,15 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `index`   | `number` |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
-***
+---
 
 ### requestTimeoutMs? \{#requesttimeoutms\}
 
@@ -113,7 +113,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rx/blo
 
 单次块请求超时（毫秒）。
 
-***
+---
 
 ### signal? \{#signal\}
 
@@ -125,7 +125,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rx/blo
 
 取消整个下载。
 
-***
+---
 
 ### sources \{#sources\}
 
@@ -137,7 +137,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rx/blo
 
 已认证的持有 peer；为空时直接走服务器。
 
-***
+---
 
 ### token? \{#token\}
 
@@ -149,7 +149,7 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rx/blo
 
 服务器下载使用的认证凭据。
 
-***
+---
 
 ### writeChunk \{#writechunk\}
 
@@ -163,10 +163,10 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:35](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `index` | `number` |
-| `bytes` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `index`   | `number`     |
+| `bytes`   | `Uint8Array` |
 
 #### Returns
 

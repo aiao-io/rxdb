@@ -12,9 +12,9 @@ Repository 同步开始事件
 
 ```ts
 new RepositorySyncBeginEvent(
-   direction, 
-   namespace, 
-   entity, 
+   direction,
+   namespace,
+   entity,
    includeRelated
 ): RepositorySyncBeginEvent;
 ```
@@ -23,12 +23,12 @@ Defined in: [rx/src/rx-events.ts:576](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向 |
-| `namespace` | `string` | 命名空间 |
-| `entity` | `string` | 实体名称 |
-| `includeRelated` | `boolean` | 是否包含关联实体 |
+| Parameter        | Type                                                                         | Description      |
+| ---------------- | ---------------------------------------------------------------------------- | ---------------- |
+| `direction`      | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向         |
+| `namespace`      | `string`                                                                     | 命名空间         |
+| `entity`         | `string`                                                                     | 实体名称         |
+| `includeRelated` | `boolean`                                                                    | 是否包含关联实体 |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/rx-events.ts:578](https://github.com/aiao-io/rx/blob/3fcb13b
 
 同步方向
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/rx-events.ts:582](https://github.com/aiao-io/rx/blob/3fcb13b
 
 实体名称
 
-***
+---
 
 ### includeRelated \{#includerelated\}
 
@@ -70,7 +70,7 @@ Defined in: [rx/src/rx-events.ts:584](https://github.com/aiao-io/rx/blob/3fcb13b
 
 是否包含关联实体
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/rx-events.ts:580](https://github.com/aiao-io/rx/blob/3fcb13b
 
 命名空间
 
-***
+---
 
 ### type \{#type\}
 

@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/preferences/schema/extension.ts:98](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `extensions` | readonly [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md)[] | 扩展声明。 |
+| Parameter    | Type                                                                                | Description |
+| ------------ | ----------------------------------------------------------------------------------- | ----------- |
+| `extensions` | readonly [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md)[] | 扩展声明。  |
 
 ## Returns
 

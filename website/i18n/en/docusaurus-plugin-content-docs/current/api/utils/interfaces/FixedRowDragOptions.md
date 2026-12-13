@@ -1,5 +1,5 @@
 ---
-sidebar_label: "FixedRowDragOptions⟨Id⟩"
+sidebar_label: 'FixedRowDragOptions⟨Id⟩'
 ---
 
 # FixedRowDragOptions`<Id>`
@@ -10,8 +10,8 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:27](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                      |
+| ----------------------------------- |
 | <a id="type-parameter-id"></a> `Id` |
 
 ## Properties
@@ -31,7 +31,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:38](https://github.com/aiao-io
 
 readonly `Id`[]
 
-***
+---
 
 ### listElement \{#listelement\}
 
@@ -47,7 +47,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:33](https://github.com/aiao-io
 
 `HTMLElement`
 
-***
+---
 
 ### onChange \{#onchange\}
 
@@ -61,15 +61,15 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:40](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `state` | [`FixedRowDragState`](/api/utils/interfaces/FixedRowDragState.md) \| `null` |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `state`   | [`FixedRowDragState`](/api/utils/interfaces/FixedRowDragState.md) \| `null` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onDrop \{#ondrop\}
 
@@ -83,15 +83,15 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:42](https://github.com/aiao-io
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `drop` | [`FixedRowDrop`](/api/utils/interfaces/FixedRowDrop.md)&lt;`Id`&gt; |
+| Parameter | Type                                                                |
+| --------- | ------------------------------------------------------------------- |
+| `drop`    | [`FixedRowDrop`](/api/utils/interfaces/FixedRowDrop.md)&lt;`Id`&gt; |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### rowHeight \{#rowheight\}
 
@@ -103,7 +103,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:29](https://github.com/aiao-io
 
 行高（px），必须是正有限数；虚拟列表的 itemSize
 
-***
+---
 
 ### scrollElement \{#scrollelement\}
 

@@ -17,7 +17,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:31](https://github.com/ai
 
 受影响的行 ID 数组
 
-***
+---
 
 ### operation \{#operation\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/ai
 
 操作类型
 
-***
+---
 
 ### table \{#table\}
 

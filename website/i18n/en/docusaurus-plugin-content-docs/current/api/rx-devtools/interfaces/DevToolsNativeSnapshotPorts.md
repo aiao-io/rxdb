@@ -36,7 +36,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:73](https://github
 
 只要求「同一时点内两次调用相等」，不要求单调或可解析——本模块只做等值比较。
 
-***
+---
 
 ### readCommittedFiles() \{#readcommittedfiles\}
 
@@ -50,15 +50,15 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:77](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `signal` | `AbortSignal` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `signal`  | `AbortSignal` |
 
 #### Returns
 
 `Promise`&lt;readonly [`DevToolsSnapshotEntry`](/api/rx-devtools/interfaces/DevToolsSnapshotEntry.md)[]&gt;
 
-***
+---
 
 ### readMetadata() \{#readmetadata\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:75](https://github
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `signal` | `AbortSignal` |
+| Parameter | Type          |
+| --------- | ------------- |
+| `signal`  | `AbortSignal` |
 
 #### Returns
 

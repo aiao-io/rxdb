@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:840](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports` | [`DevToolsConnectorEndpointPorts`](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md) | 收发、时钟、本地授权配置与 provider 接缝。 |
+| Parameter | Type                                                                                              | Description                                |
+| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `ports`   | [`DevToolsConnectorEndpointPorts`](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md) | 收发、时钟、本地授权配置与 provider 接缝。 |
 
 ## Returns
 

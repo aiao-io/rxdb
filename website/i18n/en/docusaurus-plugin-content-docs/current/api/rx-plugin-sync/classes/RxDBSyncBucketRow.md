@@ -32,7 +32,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:114](https://github.com/ai
 
 本地分支
 
-***
+---
 
 ### bucket \{#bucket\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:116](https://github.com/ai
 
 远端分区
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:112](https://github.com/ai
 
 实体名
 
-***
+---
 
 ### entityId \{#entityid\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:120](https://github.com/ai
 
 实体 id 的身份键（`getRxDBEntityIdentityKey()`）
 
-***
+---
 
 ### filterFingerprint \{#filterfingerprint\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:118](https://github.com/ai
 
 实体同步规则的指纹
 
-***
+---
 
 ### id \{#id\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:108](https://github.com/ai
 
 由作用域各字段与实体 id 算出的稳定 id
 
-***
+---
 
 ### namespace \{#namespace\}
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:110](https://github.com/ai
 
 实体命名空间
 
-***
+---
 
 ### snapshotRunId \{#snapshotrunid\}
 

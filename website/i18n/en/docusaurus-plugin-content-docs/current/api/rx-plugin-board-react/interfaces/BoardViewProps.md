@@ -20,7 +20,7 @@ Defined in: [rx-plugin-board-react/src/board-view.tsx:21](https://github.com/aia
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### rxdb \{#rxdb\}
 

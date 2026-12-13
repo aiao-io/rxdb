@@ -1,7 +1,7 @@
 # ENTITY_REMOTE_REMOVE_EVENT
 
 ```ts
-const ENTITY_REMOTE_REMOVE_EVENT: "ENTITY_REMOTE_REMOVE";
+const ENTITY_REMOTE_REMOVE_EVENT: 'ENTITY_REMOTE_REMOVE';
 ```
 
 Defined in: [rx/src/rx-events.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L42)

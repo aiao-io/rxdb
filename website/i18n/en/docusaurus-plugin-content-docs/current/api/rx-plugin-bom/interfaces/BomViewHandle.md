@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:96](https://github.com/aiao-io/rx/b
 
 [`BomViewCommands`](/api/rx-plugin-bom/interfaces/BomViewCommands.md).[`calculate`](/api/rx-plugin-bom/interfaces/BomViewCommands.md#calculate)
 
-***
+---
 
 ### destroy() \{#destroy\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:104](https://github.com/aiao-io/rx/
 
 `void`
 
-***
+---
 
 ### loadOccurrence() \{#loadoccurrence\}
 
@@ -70,9 +70,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:92](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `id` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `id`      | `string` |
 
 #### Returns
 
@@ -82,7 +82,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:92](https://github.com/aiao-io/rx/b
 
 [`BomViewCommands`](/api/rx-plugin-bom/interfaces/BomViewCommands.md).[`loadOccurrence`](/api/rx-plugin-bom/interfaces/BomViewCommands.md#loadoccurrence)
 
-***
+---
 
 ### refresh() \{#refresh\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:88](https://github.com/aiao-io/rx/b
 
 [`BomViewCommands`](/api/rx-plugin-bom/interfaces/BomViewCommands.md).[`refresh`](/api/rx-plugin-bom/interfaces/BomViewCommands.md#refresh)
 
-***
+---
 
 ### saveOccurrence() \{#saveoccurrence\}
 
@@ -116,9 +116,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:94](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `patch` | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
+| Parameter | Type                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| `patch`   | [`BomOccurrencePatch`](/api/rx-plugin-bom/type-aliases/BomOccurrencePatch.md) |
 
 #### Returns
 
@@ -128,7 +128,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:94](https://github.com/aiao-io/rx/b
 
 [`BomViewCommands`](/api/rx-plugin-bom/interfaces/BomViewCommands.md).[`saveOccurrence`](/api/rx-plugin-bom/interfaces/BomViewCommands.md#saveoccurrence)
 
-***
+---
 
 ### setInput() \{#setinput\}
 
@@ -143,9 +143,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:86](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
+| Parameter | Type                                                            |
+| --------- | --------------------------------------------------------------- |
+| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 #### Returns
 
@@ -155,7 +155,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:86](https://github.com/aiao-io/rx/b
 
 [`BomViewCommands`](/api/rx-plugin-bom/interfaces/BomViewCommands.md).[`setInput`](/api/rx-plugin-bom/interfaces/BomViewCommands.md#setinput)
 
-***
+---
 
 ### toggle() \{#toggle\}
 
@@ -169,9 +169,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:90](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `path` | readonly `string`[] |
+| Parameter | Type                |
+| --------- | ------------------- |
+| `path`    | readonly `string`[] |
 
 #### Returns
 

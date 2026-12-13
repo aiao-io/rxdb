@@ -16,7 +16,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:104](https://github.com/aiao-
 
 相等列。
 
-***
+---
 
 ### name \{#name\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:102](https://github.com/aiao-
 
 确定性约束名（`ex_` 起头，含定义哈希）。
 
-***
+---
 
 ### ranges \{#ranges\}
 

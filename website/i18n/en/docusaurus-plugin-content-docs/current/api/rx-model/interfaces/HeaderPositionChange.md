@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:36](https://gith
 
 拖动的是行还是列
 
-***
+---
 
 ### source \{#source\}
 
@@ -40,7 +40,7 @@ readonly col: number;
 readonly row: number;
 ```
 
-***
+---
 
 ### target \{#target\}
 

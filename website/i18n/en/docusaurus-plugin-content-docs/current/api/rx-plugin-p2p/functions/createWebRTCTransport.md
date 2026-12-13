@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:114](https://github.c
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `channel` | [`P2PDataChannelLike`](/api/rx-plugin-p2p/interfaces/P2PDataChannelLike.md) |
+| Parameter  | Type                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `channel`  | [`P2PDataChannelLike`](/api/rx-plugin-p2p/interfaces/P2PDataChannelLike.md)               |
 | `options?` | [`P2PWebRTCTransportOptions`](/api/rx-plugin-p2p/interfaces/P2PWebRTCTransportOptions.md) |
 
 ## Returns

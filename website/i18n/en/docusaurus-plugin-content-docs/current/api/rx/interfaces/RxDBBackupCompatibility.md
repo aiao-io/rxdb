@@ -14,7 +14,7 @@ readonly adapterName: string;
 
 Defined in: [rx/src/backup/backup.interface.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L80)
 
-***
+---
 
 ### authDomain \{#authdomain\}
 
@@ -26,7 +26,7 @@ Defined in: [rx/src/backup/backup.interface.ts:91](https://github.com/aiao-io/rx
 
 目标的加密认证域；目标实体没有加密列时为 `null`。
 
-***
+---
 
 ### changeCodecVersion \{#changecodecversion\}
 
@@ -36,7 +36,7 @@ readonly changeCodecVersion: number;
 
 Defined in: [rx/src/backup/backup.interface.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L86)
 
-***
+---
 
 ### constraintFingerprint \{#constraintfingerprint\}
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/backup/backup.interface.ts:89](https://github.com/aiao-io/rx
 
 目标的实体级存储约束指纹（[getRxDBBackupConstraintFingerprint](/api/rx/functions/getRxDBBackupConstraintFingerprint.md)）。
 
-***
+---
 
 ### engine \{#engine\}
 
@@ -58,7 +58,7 @@ readonly engine: string;
 
 Defined in: [rx/src/backup/backup.interface.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L81)
 
-***
+---
 
 ### engineCompatibility \{#enginecompatibility\}
 
@@ -68,7 +68,7 @@ readonly engineCompatibility: string;
 
 Defined in: [rx/src/backup/backup.interface.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L82)
 
-***
+---
 
 ### extensions \{#extensions\}
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/backup/backup.interface.ts:84](https://github.com/aiao-io/rx
 
 目标能提供的扩展。
 
-***
+---
 
 ### schemaFingerprint \{#schemafingerprint\}
 
@@ -90,7 +90,7 @@ readonly schemaFingerprint: string;
 
 Defined in: [rx/src/backup/backup.interface.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L87)
 
-***
+---
 
 ### systemSchemaVersion \{#systemschemaversion\}
 

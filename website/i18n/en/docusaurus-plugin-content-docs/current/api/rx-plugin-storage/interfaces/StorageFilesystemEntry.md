@@ -16,7 +16,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:27](https://
 
 条目类型。
 
-***
+---
 
 ### name \{#name\}
 

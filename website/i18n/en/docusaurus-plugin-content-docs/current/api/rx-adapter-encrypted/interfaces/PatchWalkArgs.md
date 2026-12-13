@@ -14,7 +14,7 @@ entity: EntityMetadata;
 
 Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L8)
 
-***
+---
 
 ### keyring \{#keyring\}
 
@@ -24,7 +24,7 @@ keyring: Keyring;
 
 Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L11)
 
-***
+---
 
 ### patch \{#patch\}
 
@@ -34,7 +34,7 @@ patch: Record<string, unknown>;
 
 Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L10)
 
-***
+---
 
 ### primaryKeyString \{#primarykeystring\}
 

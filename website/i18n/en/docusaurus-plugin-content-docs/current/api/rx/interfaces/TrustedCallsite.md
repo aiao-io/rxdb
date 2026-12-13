@@ -14,7 +14,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:103](https://github.co
 ### entrance \{#entrance\}
 
 ```ts
-readonly entrance: 
+readonly entrance:
   | "unknown"
   | "crud"
   | "domain_recompute"
@@ -32,7 +32,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:125](https://github.co
 
 该意图在写入口语义矩阵里的行
 
-***
+---
 
 ### file \{#file\}
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:113](https://github.co
 全面失配，而失配的九行里没有一行是真的漂了。基名与符号名一起唯一定位一处调用点，
 重名由 T066 在全仓扫描时兜住（同名文件里出现同键声明会被报成重复登记）。
 
-***
+---
 
 ### intent \{#intent\}
 
@@ -63,7 +63,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:122](https://github.co
 
 调用点自报的意图
 
-***
+---
 
 ### symbol \{#symbol\}
 
@@ -75,7 +75,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:116](https://github.co
 
 实际发起该次批量重写的最内层具名函数
 
-***
+---
 
 ### verifiedAtLine \{#verifiedatline\}
 
@@ -87,7 +87,7 @@ Defined in: [rx/src/trusted-write/trusted-write-intent.ts:128](https://github.co
 
 本次核对时的行号；**仅供存档**，不参与登记键
 
-***
+---
 
 ### writePrimitive \{#writeprimitive\}
 

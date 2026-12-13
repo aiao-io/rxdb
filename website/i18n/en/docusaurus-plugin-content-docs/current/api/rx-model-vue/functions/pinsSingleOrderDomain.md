@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:44
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `groupFields` | readonly `string`[] | 实体声明的分组字段 |
-| `fixedQuery` | [`ListFixedQuery`](/api/rx-model-vue/interfaces/ListFixedQuery.md) \| `undefined` | 列表的固定查询 |
+| Parameter     | Type                                                                              | Description        |
+| ------------- | --------------------------------------------------------------------------------- | ------------------ |
+| `groupFields` | readonly `string`[]                                                               | 实体声明的分组字段 |
+| `fixedQuery`  | [`ListFixedQuery`](/api/rx-model-vue/interfaces/ListFixedQuery.md) \| `undefined` | 列表的固定查询     |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:47](https://github
 
 失败的根因（嵌套的 `RxDBPartialSyncError` 已解包）
 
-***
+---
 
 ### repository? \{#repository\}
 

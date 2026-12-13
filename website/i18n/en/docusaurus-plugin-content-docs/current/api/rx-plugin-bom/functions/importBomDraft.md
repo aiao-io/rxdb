@@ -10,10 +10,10 @@ Defined in: [rx-plugin-bom/src/resolve/integration-api.ts:29](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `adapter` | `BomLocalAdapter` | 显式本地适配器 |
-| `payload` | `unknown` | 待校验的版本化数据 |
+| Parameter | Type              | Description        |
+| --------- | ----------------- | ------------------ |
+| `adapter` | `BomLocalAdapter` | 显式本地适配器     |
+| `payload` | `unknown`         | 待校验的版本化数据 |
 
 ## Returns
 

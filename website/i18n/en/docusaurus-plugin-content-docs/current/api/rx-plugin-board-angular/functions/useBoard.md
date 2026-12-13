@@ -10,10 +10,10 @@ Defined in: [rx-plugin-board-angular/src/use-board.ts:175](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体） |
-| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-angular/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage） |
+| Parameter  | Type                                                                            | Description                                           |
+| ---------- | ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-angular/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                     |
 
 ## Returns
 

@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:31](https://gith
 
 `SqliteOfficialOptionsBase.batchTimeout`
 
-***
+---
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -45,14 +45,14 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 #### Default
 
 ```ts
-51200
+51200;
 ```
 
 #### Inherited from
 
 `SqliteOfficialOptionsBase.cacheSizeKb`
 
-***
+---
 
 ### locateFile? \{#locatefile\}
 
@@ -66,9 +66,9 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:23](https://gith
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `name` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `name`    | `string` |
 
 #### Returns
 
@@ -84,7 +84,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:23](https://gith
 
 `SqliteOfficialOptionsBase.locateFile`
 
-***
+---
 
 ### opfs? \{#opfs\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:10](https://gith
 
 `SqliteOfficialOptionsBase.opfs`
 
-***
+---
 
 ### opfsFallback? \{#opfsfallback\}
 
@@ -120,7 +120,7 @@ Oo1ClientBase
 
 `SqliteOfficialOptionsBase.opfsFallback`
 
-***
+---
 
 ### opfsProxyPath? \{#opfsproxypath\}
 
@@ -136,7 +136,7 @@ OPFS proxy worker 文件的显式 URL。
 
 `SqliteOfficialOptionsBase.opfsProxyPath`
 
-***
+---
 
 ### print? \{#print\}
 
@@ -150,9 +150,9 @@ sqlite 标准输出处理函数；不能传给 worker。
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
@@ -162,7 +162,7 @@ sqlite 标准输出处理函数；不能传给 worker。
 
 `SqliteOfficialOptionsBase.print`
 
-***
+---
 
 ### printErr? \{#printerr\}
 
@@ -176,9 +176,9 @@ sqlite 标准错误处理函数；不能传给 worker。
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `msg` | `string` |
+| Parameter | Type     |
+| --------- | -------- |
+| `msg`     | `string` |
 
 #### Returns
 
@@ -188,7 +188,7 @@ sqlite 标准错误处理函数；不能传给 worker。
 
 `SqliteOfficialOptionsBase.printErr`
 
-***
+---
 
 ### repositories? \{#repositories\}
 
@@ -200,7 +200,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:53](https://gith
 
 按实体名覆盖默认 Repository / TreeRepository 的构造器。
 
-***
+---
 
 ### sharedWorker? \{#sharedworker\}
 
@@ -216,7 +216,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:39](https://gith
 
 `SqliteOfficialOptionsBase.sharedWorker`
 
-***
+---
 
 ### sharedWorkerInstance? \{#sharedworkerinstance\}
 
@@ -232,7 +232,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:41](https://gith
 
 `SqliteOfficialOptionsBase.sharedWorkerInstance`
 
-***
+---
 
 ### wasmPath? \{#wasmpath\}
 
@@ -248,7 +248,7 @@ sqlite WASM 文件的显式 URL。
 
 `SqliteOfficialOptionsBase.wasmPath`
 
-***
+---
 
 ### worker? \{#worker\}
 
@@ -264,7 +264,7 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:35](https://gith
 
 `SqliteOfficialOptionsBase.worker`
 
-***
+---
 
 ### workerInstance? \{#workerinstance\}
 

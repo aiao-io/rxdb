@@ -14,7 +14,7 @@ readonly branchId: string;
 
 Defined in: [rx-plugin-replay/src/types.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L78)
 
-***
+---
 
 ### commitId \{#commitid\}
 
@@ -24,7 +24,7 @@ readonly commitId: string;
 
 Defined in: [rx-plugin-replay/src/types.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L77)
 
-***
+---
 
 ### seq \{#seq\}
 
@@ -34,7 +34,7 @@ readonly seq: number;
 
 Defined in: [rx-plugin-replay/src/types.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L74)
 
-***
+---
 
 ### timestamp \{#timestamp\}
 

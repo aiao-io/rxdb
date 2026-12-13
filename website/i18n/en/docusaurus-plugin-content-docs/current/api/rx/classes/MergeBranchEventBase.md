@@ -27,9 +27,9 @@ Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/3fcb13b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sourceBranch` | `string` | 源分支名称 |
+| Parameter      | Type     | Description  |
+| -------------- | -------- | ------------ |
+| `sourceBranch` | `string` | 源分支名称   |
 | `targetBranch` | `string` | 目标分支名称 |
 
 #### Returns
@@ -48,7 +48,7 @@ Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/3fcb13b
 
 源分支名称
 
-***
+---
 
 ### targetBranch \{#targetbranch\}
 

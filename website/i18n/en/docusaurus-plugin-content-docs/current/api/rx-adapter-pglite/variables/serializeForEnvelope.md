@@ -18,9 +18,9 @@ bigint 限定为有符号 64 位。文本类型照原样编码，`Uint8Array` �
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `value` | `unknown` |
+| Parameter  | Type           |
+| ---------- | -------------- |
+| `value`    | `unknown`      |
 | `property` | `PropertyLike` |
 
 ## Returns

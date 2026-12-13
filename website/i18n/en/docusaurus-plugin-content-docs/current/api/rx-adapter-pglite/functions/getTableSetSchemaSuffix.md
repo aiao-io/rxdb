@@ -10,9 +10,9 @@ Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:80](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 影子表集 |
+| Parameter  | Type                                                      | Description |
+| ---------- | --------------------------------------------------------- | ----------- |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 影子表集    |
 
 ## Returns
 

@@ -10,10 +10,10 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:90](https://github.com/aia
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `source` | [`SearchSourceLike`](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`） |
-| `options?` | [`SearchOptions`](/api/rx-plugin-search-react/interfaces/SearchOptions.md) | 单次调用级 [SearchOptions](/api/rx-plugin-search-react/interfaces/SearchOptions.md) |
+| Parameter  | Type                                                                             | Description                                                                         |
+| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `source`   | [`SearchSourceLike`](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）                             |
+| `options?` | [`SearchOptions`](/api/rx-plugin-search-react/interfaces/SearchOptions.md)       | 单次调用级 [SearchOptions](/api/rx-plugin-search-react/interfaces/SearchOptions.md) |
 
 ## Returns
 

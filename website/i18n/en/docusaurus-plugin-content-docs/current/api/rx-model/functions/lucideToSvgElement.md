@@ -1,11 +1,7 @@
 # lucideToSvgElement()
 
 ```ts
-function lucideToSvgElement(
-   icon, 
-   color, 
-   size?
-): SVGSVGElement;
+function lucideToSvgElement(icon, color, size?): SVGSVGElement;
 ```
 
 Defined in: [rx-model/src/entity-table/editors/lucide-svg.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/lucide-svg.ts#L55)
@@ -14,11 +10,11 @@ Defined in: [rx-model/src/entity-table/editors/lucide-svg.ts:55](https://github.
 
 ## Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `icon` | [`IconData`](/api/rx-model/type-aliases/IconData.md) | `undefined` | lucide 图标数据 |
-| `color` | `string` | `undefined` | stroke 颜色（不合法时回退 currentColor） |
-| `size?` | `number` | `13` | 宽高像素，默认 13 |
+| Parameter | Type                                                 | Default value | Description                              |
+| --------- | ---------------------------------------------------- | ------------- | ---------------------------------------- |
+| `icon`    | [`IconData`](/api/rx-model/type-aliases/IconData.md) | `undefined`   | lucide 图标数据                          |
+| `color`   | `string`                                             | `undefined`   | stroke 颜色（不合法时回退 currentColor） |
+| `size?`   | `number`                                             | `13`          | 宽高像素，默认 13                        |
 
 ## Returns
 

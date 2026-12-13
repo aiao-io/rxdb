@@ -16,7 +16,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/
 
 更新前匹配条件的实体 ID
 
-***
+---
 
 ### matchNowIds \{#matchnowids\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/
 
 当前匹配条件的实体 ID
 
-***
+---
 
 ### newlyMatchedIds \{#newlymatchedids\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/
 
 从 "不匹配" 变为 "匹配" 的实体
 
-***
+---
 
 ### newlyUnmatchedIds \{#newlyunmatchedids\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/
 
 从 "匹配" 变为 "不匹配" 的实体
 
-***
+---
 
 ### stillMatchedIds \{#stillmatchedids\}
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/
 
 更新前后都匹配的实体
 
-***
+---
 
 ### updatedIds \{#updatedids\}
 

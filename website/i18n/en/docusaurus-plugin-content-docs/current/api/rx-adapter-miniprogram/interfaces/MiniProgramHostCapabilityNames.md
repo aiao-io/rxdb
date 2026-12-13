@@ -16,7 +16,7 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:60](https://gi
 
 同步文件系统入口。
 
-***
+---
 
 ### userDataPath \{#userdatapath\}
 

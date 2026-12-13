@@ -12,10 +12,10 @@ Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter          | Type                 | Description           |
+| ------------------ | -------------------- | --------------------- |
 | `changeRepository` | `BranchChangeReader` | 见 BranchChangeReader |
-| `branchId` | `string` | 分支 id |
+| `branchId`         | `string`             | 分支 id               |
 
 ## Returns
 

@@ -29,10 +29,10 @@ Defined in: [rx/src/system/identity-binding.ts:41](https://github.com/aiao-io/rx
 #### Example
 
 ```ts
-'https://project-a.supabase.co'
+'https://project-a.supabase.co';
 ```
 
-***
+---
 
 ### subject \{#subject\}
 

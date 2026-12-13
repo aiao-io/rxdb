@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:127](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                               | Description    |
+| ---------- | ------------------------------------------------------------------ | -------------- |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
 
 ## Returns

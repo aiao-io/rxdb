@@ -1,11 +1,7 @@
 # validateEntityFieldValue()
 
 ```ts
-function validateEntityFieldValue(
-   field, 
-   value, 
-   i18n?
-): FieldValidationError | null;
+function validateEntityFieldValue(field, value, i18n?): FieldValidationError | null;
 ```
 
 Defined in: packages/rx-model/dist/entity-value.utils.d.ts:58
@@ -14,11 +10,11 @@ Defined in: packages/rx-model/dist/entity-value.utils.d.ts:58
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `field` | [`EntityFieldConfig`](/api/rx-model-vue/interfaces/EntityFieldConfig.md) | 字段配置 |
-| `value` | `unknown` | 待校验的字段值 |
-| `i18n?` | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) | - |
+| Parameter | Type                                                                     | Description    |
+| --------- | ------------------------------------------------------------------------ | -------------- |
+| `field`   | [`EntityFieldConfig`](/api/rx-model-vue/interfaces/EntityFieldConfig.md) | 字段配置       |
+| `value`   | `unknown`                                                                | 待校验的字段值 |
+| `i18n?`   | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)                 | -              |
 
 ## Returns
 

@@ -23,10 +23,10 @@ Defined in: [rx/src/backup/backup.interface.ts:140](https://github.com/aiao-io/r
 #### Default Value
 
 ```ts
-30000
+30000;
 ```
 
-***
+---
 
 ### signal? \{#signal\}
 

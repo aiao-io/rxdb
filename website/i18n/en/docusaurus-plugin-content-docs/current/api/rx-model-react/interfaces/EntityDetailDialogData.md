@@ -16,7 +16,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:113](https://git
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
 
-***
+---
 
 ### delegateSave? \{#delegatesave\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:111](https://git
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
-***
+---
 
 ### editChain? \{#editchain\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:105](https://git
 
 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
-***
+---
 
 ### entityId? \{#entityid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:103](https://git
 
 编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
-***
+---
 
 ### fixedFormData? \{#fixedformdata\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:109](https://git
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
-***
+---
 
 ### formData \{#formdata\}
 
@@ -74,7 +74,7 @@ formData: EntityFormData;
 
 Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L100)
 
-***
+---
 
 ### formFields \{#formfields\}
 
@@ -84,7 +84,7 @@ formFields: FormFieldConfig[];
 
 Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L99)
 
-***
+---
 
 ### formMode \{#formmode\}
 
@@ -94,7 +94,7 @@ formMode: FormMode;
 
 Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L101)
 
-***
+---
 
 ### metadata \{#metadata\}
 
@@ -104,7 +104,7 @@ metadata: EntityMetadata;
 
 Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L98)
 
-***
+---
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:107](https://git
 
 关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）
 
-***
+---
 
 ### relationFieldAction? \{#relationfieldaction\}
 

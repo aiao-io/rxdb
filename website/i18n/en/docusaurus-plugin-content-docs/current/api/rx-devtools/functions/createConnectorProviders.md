@@ -10,9 +10,9 @@ Defined in: [rx-devtools/src/connector-providers.ts:173](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `ports?` | [`ConnectorProviderPorts`](/api/rx-devtools/interfaces/ConnectorProviderPorts.md) | 本页可用的宿主入口。 |
+| Parameter | Type                                                                              | Description          |
+| --------- | --------------------------------------------------------------------------------- | -------------------- |
+| `ports?`  | [`ConnectorProviderPorts`](/api/rx-devtools/interfaces/ConnectorProviderPorts.md) | 本页可用的宿主入口。 |
 
 ## Returns
 

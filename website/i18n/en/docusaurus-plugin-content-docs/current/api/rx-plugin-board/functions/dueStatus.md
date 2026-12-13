@@ -10,10 +10,10 @@ Defined in: [rx-plugin-board/src/due-status.ts:14](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type               |
+| --------- | ------------------ |
 | `dueDate` | `string` \| `null` |
-| `today` | `string` |
+| `today`   | `string`           |
 
 ## Returns
 

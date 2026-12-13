@@ -10,10 +10,10 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:333](https://github
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `host` | `HTMLElement` | 回放器挂载的元素，原有子节点会被替换 |
-| `options` | [`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md) | 会话来源与回调 |
+| Parameter | Type                                                                     | Description                          |
+| --------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `host`    | `HTMLElement`                                                            | 回放器挂载的元素，原有子节点会被替换 |
+| `options` | [`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md) | 会话来源与回调                       |
 
 ## Returns
 

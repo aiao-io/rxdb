@@ -10,9 +10,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:39](https://git
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `args` | `unknown`[] | 任意 console 风格的参数列表 |
+| Parameter | Type        | Description                 |
+| --------- | ----------- | --------------------------- |
+| `args`    | `unknown`[] | 任意 console 风格的参数列表 |
 
 ## Returns
 

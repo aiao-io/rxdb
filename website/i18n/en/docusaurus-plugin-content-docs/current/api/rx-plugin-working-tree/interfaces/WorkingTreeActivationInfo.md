@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:48](htt
 
 激活态 revision；switch branch CAS 成功后 +1（递增归 US-308）
 
-***
+---
 
 ### branchGenerationSeq \{#branchgenerationseq\}
 

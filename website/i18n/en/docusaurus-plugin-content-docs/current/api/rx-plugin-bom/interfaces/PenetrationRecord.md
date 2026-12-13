@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:115](https://github.com/aia
 
 虚拟件物料 id。
 
-***
+---
 
 ### childPlanned \{#childplanned\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:123](https://github.com/aia
 
 换算到子头基准单位后作为 P 的值。
 
-***
+---
 
 ### converted \{#converted\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:121](https://github.com/aia
 
 第 6 步 D（子件库存单位）。
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:113](https://github.com/aia
 
 穿透边（行发生项 id）。
 
-***
+---
 
 ### path \{#path\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:111](https://github.com/aia
 
 到穿透发生项的路径。
 
-***
+---
 
 ### revisionId \{#revisionid\}
 
@@ -76,12 +76,12 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:117](https://github.com/aia
 
 解析所得虚拟件修订 id。
 
-***
+---
 
 ### source \{#source\}
 
 ```ts
-source: "override" | "revision";
+source: 'override' | 'revision';
 ```
 
 Defined in: [rx-plugin-bom/src/quantity/explosion.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L119)

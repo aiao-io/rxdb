@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBMutationsMap⟨T⟩"
+sidebar_label: 'RxDBMutationsMap⟨T⟩'
 ---
 
 # RxDBMutationsMap`<T>`
@@ -18,9 +18,9 @@ Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter                                                                                 | Default type                                       |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -32,7 +32,7 @@ create: Map<T, Set<InstanceType<T>>>;
 
 Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L151)
 
-***
+---
 
 ### remove \{#remove\}
 
@@ -42,7 +42,7 @@ remove: Map<T, Set<InstanceType<T>>>;
 
 Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L152)
 
-***
+---
 
 ### update \{#update\}
 

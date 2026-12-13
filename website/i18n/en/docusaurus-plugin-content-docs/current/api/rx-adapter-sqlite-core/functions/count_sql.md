@@ -1,11 +1,7 @@
 # count_sql()
 
 ```ts
-function count_sql(
-   adapter, 
-   metadata, 
-   options
-): GenerateSqlResult;
+function count_sql(adapter, metadata, options): GenerateSqlResult;
 ```
 
 Defined in: [rx-adapter-sqlite-core/src/query/count\_sql.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/count_sql.ts#L33)
@@ -14,11 +10,11 @@ Defined in: [rx-adapter-sqlite-core/src/query/count\_sql.ts:33](https://github.c
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md), `object`&gt; |
+| Parameter  | Type                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `adapter`  | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                                  |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                               |
+| `options`  | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md), `object`&gt; |
 
 ## Returns
 

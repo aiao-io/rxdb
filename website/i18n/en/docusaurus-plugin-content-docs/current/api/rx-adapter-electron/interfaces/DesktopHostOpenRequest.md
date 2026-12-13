@@ -21,7 +21,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 与 wasm 客户端的同名选项同义。批处理落在 host 侧而不是 renderer 侧：
 合并发生在事件跨进程之前，省下的正是本来要一条条搬过 IPC 的那些消息。
 
-***
+---
 
 ### kind \{#kind\}
 
@@ -31,7 +31,7 @@ readonly kind: "open";
 
 Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104
 
-***
+---
 
 ### storage \{#storage\}
 

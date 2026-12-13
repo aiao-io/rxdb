@@ -1,12 +1,7 @@
 # resolveMenuMove()
 
 ```ts
-function resolveMenuMove(
-   columns, 
-   movedId, 
-   targetColumnId, 
-   position
-): CardDropTarget | null;
+function resolveMenuMove(columns, movedId, targetColumnId, position): CardDropTarget | null;
 ```
 
 Defined in: [rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L151)
@@ -15,12 +10,12 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `columns` | readonly [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)[] |
-| `movedId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `position` | `number` |
+| Parameter        | Type                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `columns`        | readonly [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)[] |
+| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
+| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
+| `position`       | `number`                                                                                 |
 
 ## Returns
 

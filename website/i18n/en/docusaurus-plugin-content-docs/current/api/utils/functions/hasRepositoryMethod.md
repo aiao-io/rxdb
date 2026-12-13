@@ -10,10 +10,10 @@ Defined in: [utils/src/types/repository-query.ts:79](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `obj` | `unknown` | 要检查的对象 |
-| `methodName` | `string` | 方法名称 |
+| Parameter    | Type      | Description  |
+| ------------ | --------- | ------------ |
+| `obj`        | `unknown` | 要检查的对象 |
+| `methodName` | `string`  | 方法名称     |
 
 ## Returns
 

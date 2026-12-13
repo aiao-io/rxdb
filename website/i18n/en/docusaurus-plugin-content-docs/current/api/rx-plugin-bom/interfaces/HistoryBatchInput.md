@@ -14,7 +14,7 @@ batchNo: string;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L185)
 
-***
+---
 
 ### createdAt? \{#createdat\}
 
@@ -24,7 +24,7 @@ createdAt?: Date;
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:211](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L211)
 
-***
+---
 
 ### ecns? \{#ecns\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:188](https://github.com
 
 ECN 变更单（US-515 阶段 C 种子）：draft 装载 + 发布转移，盖批次号跳过追溯检查。
 
-***
+---
 
 ### headerOverlays? \{#headeroverlays\}
 
@@ -98,7 +98,7 @@ occurrenceAdds?: object[];
 
 既有逻辑行上追加发生项（改量 / 改版 = 截止 + 同逻辑行引入）。
 
-***
+---
 
 ### headers \{#headers\}
 
@@ -108,7 +108,7 @@ headers: HistoryHeaderInput[];
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L208)
 
-***
+---
 
 ### id? \{#id\}
 
@@ -120,7 +120,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:210](https://github.com
 
 确定性装载的显式批次行 id 与固定审计时间戳（US-525 种子）；缺省走默认值。
 
-***
+---
 
 ### revisions \{#revisions\}
 
@@ -130,7 +130,7 @@ revisions: HistoryRevisionInput[];
 
 Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L186)
 
-***
+---
 
 ### updatedAt? \{#updatedat\}
 

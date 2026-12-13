@@ -18,7 +18,7 @@ Defined in: [rx/src/repository/query-cache.interface.ts:25](https://github.com/a
 
 实体唯一标识
 
-***
+---
 
 ### updatedAt \{#updatedat\}
 

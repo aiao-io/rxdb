@@ -11,9 +11,9 @@ Defined in: [utils/src/types/isDate.ts:25](https://github.com/aiao-io/rx/blob/3f
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `value` | `unknown` | 要检查的值 |
+| Parameter | Type      | Description |
+| --------- | --------- | ----------- |
+| `value`   | `unknown` | 要检查的值  |
 
 ## Returns
 

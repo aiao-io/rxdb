@@ -19,7 +19,7 @@ Repository 级 pull 过程中使用的冲突解决器。
 当前运行时仅支持自动的 KEEP_LOCAL 和 KEEP_REMOTE 解决策略。
 MERGE 和 DEFER 作为待办项暂未实现。
 
-***
+---
 
 ### fetchAll? \{#fetchall\}
 
@@ -38,10 +38,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://githu
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### filter? \{#filter\}
 
@@ -65,7 +65,7 @@ filter: {
 }
 ```
 
-***
+---
 
 ### includeRelated? \{#includerelated\}
 
@@ -78,21 +78,23 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://githu
 是否包含关联实体（级联同步）
 
 为 true 时：
+
 - 自动拉取所有父实体（外键引用）
 - 按拓扑顺序：父 -\> 子
 - 示例：拉取 Post 时会自动拉取 User
 
 为 false 时：
+
 - 仅同步指定的仓库
 - 如果父实体未同步，可能导致外键约束错误
 
 #### Default
 
 ```ts
-true
+true;
 ```
 
-***
+---
 
 ### limit? \{#limit\}
 
@@ -107,5 +109,5 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://githu
 #### Default
 
 ```ts
-1000
+1000;
 ```

@@ -19,10 +19,10 @@ Defined in: [rx-plugin-sync/src/cleanup-expired.ts:49](https://github.com/aiao-i
 #### Default
 
 ```ts
-false
+false;
 ```
 
-***
+---
 
 ### filter? \{#filter\}
 

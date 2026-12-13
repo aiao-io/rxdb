@@ -14,16 +14,16 @@ Defined in: [utils/src/object/pickBy.ts:10](https://github.com/aiao-io/rx/blob/3
 
 ### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* `object` |
-| <a id="type-parameter-k"></a> `K` *extends* `string` |
+| Type Parameter                                       |
+| ---------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ `object` |
+| <a id="type-parameter-k"></a> `K` _extends_ `string` |
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `object` | `T` | 源对象 |
+| Parameter   | Type                           | Description      |
+| ----------- | ------------------------------ | ---------------- |
+| `object`    | `T`                            | 源对象           |
 | `predicate` | (`value`, `key`) => `key is K` | 收窄键的类型谓词 |
 
 ### Returns
@@ -48,15 +48,15 @@ Defined in: [utils/src/object/pickBy.ts:25](https://github.com/aiao-io/rx/blob/3
 
 ### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* `object` |
+| Type Parameter                                         |
+| ------------------------------------------------------ |
+| <a id="type-parameter-t-1"></a> `T` _extends_ `object` |
 
 ### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `object` | `T` | 源对象 |
+| Parameter   | Type                          | Description          |
+| ----------- | ----------------------------- | -------------------- |
+| `object`    | `T`                           | 源对象               |
 | `predicate` | (`value`, `key`) => `boolean` | 返回 true 时保留属性 |
 
 ### Returns

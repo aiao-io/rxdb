@@ -14,7 +14,7 @@ dataType: JsonScalarDataType;
 
 Defined in: [rx/src/entity/storage-expression.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L17)
 
-***
+---
 
 ### jsonText? \{#jsontext\}
 
@@ -24,7 +24,7 @@ jsonText?: true;
 
 Defined in: [rx/src/entity/storage-expression.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L18)
 
-***
+---
 
 ### key \{#key\}
 
@@ -34,17 +34,17 @@ key: string;
 
 Defined in: [rx/src/entity/storage-expression.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L16)
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "jsonScalar";
+kind: 'jsonScalar';
 ```
 
 Defined in: [rx/src/entity/storage-expression.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L14)
 
-***
+---
 
 ### property \{#property\}
 

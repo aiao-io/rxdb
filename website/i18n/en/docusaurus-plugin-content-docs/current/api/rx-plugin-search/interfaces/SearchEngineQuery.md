@@ -16,7 +16,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:61](https://github.com/a
 
 已编译查询；`null` 直接返回空数组
 
-***
+---
 
 ### entity \{#entity\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:53](https://github.com/a
 
 业务实体名（面向展示）
 
-***
+---
 
 ### fields \{#fields\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:57](https://github.com/a
 
 参与搜索的字段列表；顺序 = FTS5 列声明顺序（列索引从 0 起）
 
-***
+---
 
 ### fieldSpecs? \{#fieldspecs\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:59](https://github.com/a
 
 字段元数据，用于构造 array/scalar 安全 snippet
 
-***
+---
 
 ### offset \{#offset\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:65](https://github.com/a
 
 内存 over-fetch 偏移。每字段子查询取 `offset + pageSize` 行，SQL OFFSET 固定为 0
 
-***
+---
 
 ### pageSize \{#pagesize\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:63](https://github.com/a
 
 单页结果数上限
 
-***
+---
 
 ### primaryKey \{#primarykey\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:55](https://github.com/a
 
 业务表主键列名（= FTS5 rowid）
 
-***
+---
 
 ### schema? \{#schema\}
 
@@ -104,7 +104,7 @@ PostgreSQL schema 名（= 实体的 `namespace`）；SQLite 后端忽略。
 不能互相替代：pg 适配器建的是 `"<namespace>"."<table>"`，
 sqlite 适配器建的是 `<namespace>$<table>`。
 
-***
+---
 
 ### snippetLength? \{#snippetlength\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:67](https://github.com/a
 
 snippet 长度（字符），默认 120
 
-***
+---
 
 ### sqlTable? \{#sqltable\}
 
@@ -128,7 +128,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:43](https://github.com/a
 
 SQLite 物理表名（含 namespace 前缀）
 
-***
+---
 
 ### table \{#table\}
 

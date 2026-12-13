@@ -16,7 +16,7 @@ Defined in: [rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rx/b
 
 录制库工厂，必填。见 [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md)。
 
-***
+---
 
 ### flush? \{#flush\}
 
@@ -44,7 +44,7 @@ readonly maxEvents?: number;
 
 最多缓冲条数。@defaultValue 200
 
-***
+---
 
 ### limits? \{#limits\}
 
@@ -72,7 +72,7 @@ readonly storeBytes?: number;
 
 录制库总量上限；达到后拒绝开始新会话。必须 ≥ `sessionBytes`。@defaultValue 128 MiB
 
-***
+---
 
 ### record? \{#record\}
 

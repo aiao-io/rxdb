@@ -1,11 +1,7 @@
 # createWorkingTreeCaptureBatch()
 
 ```ts
-function createWorkingTreeCaptureBatch(
-   executor, 
-   host, 
-   token
-): WorkingTreeCaptureBatch;
+function createWorkingTreeCaptureBatch(executor, host, token): WorkingTreeCaptureBatch;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L348)
@@ -14,11 +10,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 业务写所在的那个事务 |
-| `host` | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主 |
-| `token` | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) | 本批写持有的 active 分支令牌 |
+| Parameter  | Type                                                                                         | Description                  |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 业务写所在的那个事务         |
+| `host`     | [`WorkingTreeCaptureHost`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureHost.md) | 造实例用的实体管理器宿主     |
+| `token`    | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 本批写持有的 active 分支令牌 |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md) |
+| Parameter   | Type                                                                         |
+| ----------- | ---------------------------------------------------------------------------- |
+| `manifest`  | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)        |
 | `readRange` | (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
 
 ## Returns

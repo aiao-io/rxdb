@@ -18,15 +18,15 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:47](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                  |
+| ---------- | --------------------- |
 | `listener` | (`message`) => `void` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### postMessage() \{#postmessage\}
 
@@ -38,8 +38,8 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:46](https://github.c
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type     |
+| --------- | -------- |
 | `message` | `object` |
 
 #### Returns

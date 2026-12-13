@@ -1,10 +1,10 @@
 # parseCheckConstraintViolation()
 
 ```ts
-function parseCheckConstraintViolation(cause): 
+function parseCheckConstraintViolation(cause):
   | {
-  constraintName: string;
-}
+      constraintName: string;
+    }
   | undefined;
 ```
 
@@ -14,15 +14,15 @@ Defined in: [rx/src/system/check-violation.ts:45](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `cause` | `unknown` | 适配器抛出的原始错误 |
+| Parameter | Type      | Description          |
+| --------- | --------- | -------------------- |
+| `cause`   | `unknown` | 适配器抛出的原始错误 |
 
 ## Returns
 
-  \| \{
-  `constraintName`: `string`;
+\| \{
+`constraintName`: `string`;
 \}
-  \| `undefined`
+\| `undefined`
 
 约束名；不是 CHECK 违约时返回 `undefined`

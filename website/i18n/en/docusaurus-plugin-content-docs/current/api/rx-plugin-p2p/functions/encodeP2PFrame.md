@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `frame` | [`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `frame`   | [`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) |
 
 ## Returns
 

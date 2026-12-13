@@ -35,9 +35,9 @@ Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter  | Type                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                           |
 | `options?` | [`RxDBStoragePluginOptions`](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) |
 
 #### Returns
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -80,7 +80,7 @@ RxDB 插件唯一名称。
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -126,9 +126,9 @@ Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) |
+| Parameter | Type                                                     |
+| --------- | -------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) |
 
 #### Returns
 

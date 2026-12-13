@@ -16,7 +16,7 @@ Defined in: [rx-plugin-replay/src/types.ts:59](https://github.com/aiao-io/rx/blo
 
 全部会话 `bytes` 之和。
 
-***
+---
 
 ### limits \{#limits\}
 
@@ -38,7 +38,7 @@ readonly sessionBytes: number;
 readonly storeBytes: number;
 ```
 
-***
+---
 
 ### sessionCount \{#sessioncount\}
 

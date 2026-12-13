@@ -24,16 +24,16 @@ Defined in: [rx-adapter-http/src/http.interface.ts:120](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `body` | `unknown` |
-| `ctx` | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `body`    | `unknown`                                                                         |
+| `ctx`     | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns
 
 [`FetchMetadataResult`](/api/rx-adapter-http/type-aliases/FetchMetadataResult.md)
 
-***
+---
 
 ### request() \{#request\}
 
@@ -47,9 +47,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:118](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `ctx` | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
+| Parameter | Type                                                                              |
+| --------- | --------------------------------------------------------------------------------- |
+| `ctx`     | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns
 

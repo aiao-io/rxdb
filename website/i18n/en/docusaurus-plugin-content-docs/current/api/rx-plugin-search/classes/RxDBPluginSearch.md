@@ -5,13 +5,14 @@ Defined in: [rx-plugin-search/src/plugin.ts:181](https://github.com/aiao-io/rx/b
 `@aiao/rx-plugin-search` 主类。
 
 职责：
- - `createRxDatabase` 阶段校验 adapter（fail-fast）
- - `install()` 阶段安装 FTS5 + backfill + 缓存 searchable 索引（时机由宿主按
-   [RxDBPluginSearch.inject](#inject) 决定，插件自己不等依赖）
- - 在 [RxDB](/api/rx/classes/RxDB.md) 上挂载 `search` / `searchCollection` 入口
- - 订阅 `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` 向注册的 handle 派发静默重查
- - 可写检出位的影子表各有一份全文索引（US-314 B2.5）：建表集时在同一笔事务里建，挂上一套还没有的表时补建；
-   查询按本实例挂着的那套表解析表名，换挂之后已注册的 handle 重查
+
+- `createRxDatabase` 阶段校验 adapter（fail-fast）
+- `install()` 阶段安装 FTS5 + backfill + 缓存 searchable 索引（时机由宿主按
+  [RxDBPluginSearch.inject](#inject) 决定，插件自己不等依赖）
+- 在 [RxDB](/api/rx/classes/RxDB.md) 上挂载 `search` / `searchCollection` 入口
+- 订阅 `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` 向注册的 handle 派发静默重查
+- 可写检出位的影子表各有一份全文索引（US-314 B2.5）：建表集时在同一笔事务里建，挂上一套还没有的表时补建；
+  查询按本实例挂着的那套表解析表名，换挂之后已注册的 handle 重查
 
 ## Extends
 
@@ -33,9 +34,9 @@ Defined in: [rx-plugin-search/src/plugin.ts:292](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter  | Type                                                                             |
+| ---------- | -------------------------------------------------------------------------------- |
+| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                |
 | `options?` | [`SearchPluginOptions`](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) |
 
 #### Returns
@@ -70,7 +71,7 @@ Defined in: [rx-plugin-search/src/plugin.ts:225](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
-***
+---
 
 ### lifecycle \{#lifecycle\}
 
@@ -93,7 +94,7 @@ Defined in: [rx-plugin-search/src/plugin.ts:235](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
-***
+---
 
 ### name \{#name\}
 
@@ -109,7 +110,7 @@ Defined in: [rx-plugin-search/src/plugin.ts:236](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
-***
+---
 
 ### options \{#options\}
 
@@ -121,7 +122,7 @@ Defined in: [rx-plugin-search/src/plugin.ts:238](https://github.com/aiao-io/rx/b
 
 插件级默认项（页大小、防抖、snippet、排除 collection）
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -135,7 +136,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
-***
+---
 
 ### worktreeTableSet \{#worktreetableset\}
 
@@ -179,13 +180,13 @@ Defined in: [rx-plugin-search/src/plugin.ts:288](https://github.com/aiao-io/rx/b
 
 一个连接纪元一格 deferred，各态如下：
 
-| 时机                          | `ready`                       |
-| ----------------------------- | ----------------------------- |
-| `connect()` 之前 / 依赖未就绪 | **pending**                   |
-| 安装中                        | pending                       |
-| 安装成功                      | resolve                       |
-| 安装失败                      | reject（原始安装错误）        |
-| 作用域被释放（断连 / 回滚）   | reject（`destroyed`）         |
+| 时机                          | `ready`                |
+| ----------------------------- | ---------------------- |
+| `connect()` 之前 / 依赖未就绪 | **pending**            |
+| 安装中                        | pending                |
+| 安装成功                      | resolve                |
+| 安装失败                      | reject（原始安装错误） |
+| 作用域被释放（断连 / 回滚）   | reject（`destroyed`）  |
 
 「未安装先 reject」的老口径被 pending 取代是有意的：依赖调度落地之后，
 「还没轮到装」与「装不起来」不再是同一件事，前者只是还没到时候。老口径下
@@ -216,16 +217,16 @@ Defined in: [rx-plugin-search/src/plugin.ts:404](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter       | Type                                                                   | Description                                    |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | `performSearch` | [`PerformSearch`](/api/rx-plugin-search/type-aliases/PerformSearch.md) | 真实查询执行函数；入参是归一化后的查询词与页号 |
-| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) | 单次调用级覆盖（debounce / initialQuery） |
+| `options?`      | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md)   | 单次调用级覆盖（debounce / initialQuery）      |
 
 #### Returns
 
 [`SearchHandle`](/api/rx-plugin-search/interfaces/SearchHandle.md)
 
-***
+---
 
 ### install() \{#install\}
 
@@ -239,9 +240,9 @@ Defined in: [rx-plugin-search/src/plugin.ts:302](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type                                                     | Description                                                           |
+| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -258,7 +259,7 @@ Defined in: [rx-plugin-search/src/plugin.ts:302](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)
 
-***
+---
 
 ### search() \{#search\}
 
@@ -276,9 +277,9 @@ Defined in: [rx-plugin-search/src/plugin.ts:353](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `query` | `string` \| `Observable`&lt;`string`&gt; |
+| Parameter  | Type                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| `query`    | `string` \| `Observable`&lt;`string`&gt;                             |
 | `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
@@ -294,14 +295,14 @@ Defined in: [rx-plugin-search/src/plugin.ts:353](https://github.com/aiao-io/rx/b
 
 `install()` 失败时抛出原始安装错误。
 
-***
+---
 
 ### searchCollection() \{#searchcollection\}
 
 ```ts
 searchCollection(
-   collection, 
-   query, 
+   collection,
+   query,
    options?
 ): SearchHandle;
 ```
@@ -315,11 +316,11 @@ Defined in: [rx-plugin-search/src/plugin.ts:378](https://github.com/aiao-io/rx/b
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `collection` | `string` |
-| `query` | `string` \| `Observable`&lt;`string`&gt; |
-| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
+| Parameter    | Type                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `collection` | `string`                                                             |
+| `query`      | `string` \| `Observable`&lt;`string`&gt;                             |
+| `options?`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 

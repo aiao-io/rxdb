@@ -10,15 +10,15 @@ Defined in: [utils/src/array/flattenDeep.ts:11](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
+| Type Parameter                    | Description        |
+| --------------------------------- | ------------------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素的基础类型 |
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `array` | `NestedArray`&lt;`T`&gt; | 任意深度的嵌套数组 |
+| Parameter | Type                     | Description        |
+| --------- | ------------------------ | ------------------ |
+| `array`   | `NestedArray`&lt;`T`&gt; | 任意深度的嵌套数组 |
 
 ## Returns
 

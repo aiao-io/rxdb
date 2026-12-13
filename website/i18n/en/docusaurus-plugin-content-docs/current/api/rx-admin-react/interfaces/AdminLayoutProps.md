@@ -16,7 +16,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:25](https://github.com/a
 
 品牌图标（没有 Logo 图片时显示）。
 
-***
+---
 
 ### children \{#children\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:21](https://github.com/a
 
 路由出口。
 
-***
+---
 
 ### headerEnd? \{#headerend\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:31](https://github.com/a
 
 顶栏部件区之后的扩展内容。
 
-***
+---
 
 ### headerStart? \{#headerstart\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:29](https://github.com/a
 
 顶栏部件区之前的扩展内容。
 
-***
+---
 
 ### menu \{#menu\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:17](https://github.com/a
 
 导航菜单。
 
-***
+---
 
 ### navigating? \{#navigating\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:23](https://github.com/a
 
 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
-***
+---
 
 ### renderMenuExtra? \{#rendermenuextra\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-admin-react/src/layout/admin-layout.tsx:27](https://github.com/a
 
 菜单项右侧附加内容，如数量徽标。
 
-***
+---
 
 ### url \{#url\}
 

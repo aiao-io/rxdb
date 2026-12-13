@@ -16,7 +16,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:17](https
 
 适用的字段类型（可选，undefined 表示适用于所有类型）
 
-***
+---
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:22](https
 
 错误消息
 
-***
+---
 
 ### messageKey? \{#messagekey\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:25](https
 
 内置文案目录键。
 
-***
+---
 
 ### name \{#name\}
 
@@ -52,12 +52,12 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:12](https
 
 规则名称
 
-***
+---
 
 ### validate \{#validate\}
 
 ```ts
-validate: (context) => boolean;
+validate: context => boolean;
 ```
 
 Defined in: [rx-model/src/query-builder/models/validation.interface.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L31)
@@ -66,8 +66,8 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:31](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                 |
+| --------- | -------------------------------------------------------------------- |
 | `context` | [`ValidationContext`](/api/rx-model/interfaces/ValidationContext.md) |
 
 #### Returns

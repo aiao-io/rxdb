@@ -1,7 +1,7 @@
 # BoardGridDirection
 
 ```ts
-type BoardGridDirection = "up" | "down" | "left" | "right" | "first" | "last";
+type BoardGridDirection = 'up' | 'down' | 'left' | 'right' | 'first' | 'last';
 ```
 
 Defined in: [rx-plugin-board/src/keyboard.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L13)

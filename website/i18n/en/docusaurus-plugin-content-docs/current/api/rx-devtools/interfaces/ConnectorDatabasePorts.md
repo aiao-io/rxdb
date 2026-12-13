@@ -28,16 +28,16 @@ Defined in: [rx-devtools/src/connector-providers.ts:147](https://github.com/aiao
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `eventType` | `string` |
-| `data` | `unknown` |
+| Parameter   | Type      |
+| ----------- | --------- |
+| `eventType` | `string`  |
+| `data`      | `unknown` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### getEntityMetadata \{#getentitymetadata\}
 
@@ -49,7 +49,7 @@ Defined in: [rx-devtools/src/connector-providers.ts:145](https://github.com/aiao
 
 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。
 
-***
+---
 
 ### getRxDB \{#getrxdb\}
 

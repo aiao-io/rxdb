@@ -1,5 +1,5 @@
 ---
-sidebar_label: "RxDBPartialSyncError⟨T⟩"
+sidebar_label: 'RxDBPartialSyncError⟨T⟩'
 ---
 
 # RxDBPartialSyncError`<T>`
@@ -15,6 +15,7 @@ pull 按仓库逐个应用变更并逐个推进水位线，中途失败时前面
 重试会从新水位线继续，中间那段既不重放也不告警。
 
 收到本错误时：
+
 - `result` 是失败前已完成部分的真实统计，可直接用于展示/记账；
 - `cause` 是中断同步的原始错误；
 - **不要**假设数据回到了同步前的状态。
@@ -39,9 +40,9 @@ try {
 
 ## Type Parameters
 
-| Type Parameter | Default type | Description |
-| ------ | ------ | ------ |
-| <a id="type-parameter-t"></a> `T` | `unknown` | 该次同步的结果类型（如 `PullResult`） |
+| Type Parameter                    | Default type | Description                           |
+| --------------------------------- | ------------ | ------------------------------------- |
+| <a id="type-parameter-t"></a> `T` | `unknown`    | 该次同步的结果类型（如 `PullResult`） |
 
 ## Constructors
 
@@ -55,10 +56,10 @@ Defined in: [rx/src/RxDBError.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `result` | `T` | 失败前已完成部分的统计 |
-| `cause` | `Error` | 中断同步的原始错误 |
+| Parameter | Type    | Description            |
+| --------- | ------- | ---------------------- |
+| `result`  | `T`     | 失败前已完成部分的统计 |
+| `cause`   | `Error` | 中断同步的原始错误     |
 
 #### Returns
 
@@ -84,7 +85,7 @@ Defined in: [rx/src/RxDBError.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
-***
+---
 
 ### code \{#code\}
 
@@ -94,7 +95,7 @@ readonly code: "RX_PARTIAL_SYNC";
 
 Defined in: [rx/src/RxDBError.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L38)
 
-***
+---
 
 ### message \{#message\}
 
@@ -108,7 +109,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
-***
+---
 
 ### name \{#name\}
 
@@ -122,7 +123,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
-***
+---
 
 ### result \{#result\}
 
@@ -134,7 +135,7 @@ Defined in: [rx/src/RxDBError.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc
 
 失败前已完成部分的统计
 
-***
+---
 
 ### stack? \{#stack\}
 
@@ -148,7 +149,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
-***
+---
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -189,7 +190,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack;  // Similar to `new Error().stack`
+myObject.stack; // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -228,9 +229,9 @@ a();
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `targetObject` | `object` |
+| Parameter         | Type       |
+| ----------------- | ---------- |
+| `targetObject`    | `object`   |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -241,7 +242,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
-***
+---
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -253,9 +254,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `err` | `Error` |
+| Parameter     | Type         |
+| ------------- | ------------ |
+| `err`         | `Error`      |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -26,9 +26,9 @@ Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                              |
+| --------- | --------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/rx-adapter.ts:381](https://github.com/aiao-io/rx/blob/3fcb13
 
 [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`repository_cache`](/api/rx/classes/RxDBAdapterBase.md#repository_cache)
 
-***
+---
 
 ### repository\_map \{#repository_map\}
 
@@ -66,7 +66,7 @@ Defined in: [rx/src/rx-adapter.ts:380](https://github.com/aiao-io/rx/blob/3fcb13
 
 [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`repository_map`](/api/rx/classes/RxDBAdapterBase.md#repository_map)
 
-***
+---
 
 ### rxdb \{#rxdb\}
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/rx-adapter.ts:383](https://github.com/aiao-io/rx/blob/3fcb13
 
 [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`rxdb`](/api/rx/classes/RxDBAdapterBase.md#rxdb)
 
-***
+---
 
 ### supportsDeferredForeignKeys \{#supportsdeferredforeignkeys\}
 
@@ -125,27 +125,27 @@ Defined in: [rx/src/rx-adapter.ts:998](https://github.com/aiao-io/rx/blob/3fcb13
 远端重建与变更日志清空都必须换一个新值，不能拿连接地址、项目名这类重建后不变的东西代替。
 不支持变更日志同步的适配器直接抛不支持错误，不要返回占位值。
 
-***
+---
 
 ### branchExists()? \{#branchexists\}
 
 ```ts
-branchExists?(branchId): Promise<boolean>;
+branchExists ? branchId : Promise<boolean>;
 ```
 
 Defined in: [rx/src/rx-adapter.ts:1186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1186)
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type     |
+| ---------- | -------- |
 | `branchId` | `string` |
 
 #### Returns
 
 `Promise`&lt;`boolean`&gt;
 
-***
+---
 
 ### callerGrants()? \{#callergrants\}
 
@@ -173,7 +173,7 @@ Defined in: [rx/src/rx-adapter.ts:1035](https://github.com/aiao-io/rx/blob/3fcb1
 成员关系改了，下一次请求就该生效。读不到时抛错：服务端没部署对应函数这类配置错误让连接失败，
 连不上远端（离线）时核心沿用上次的快照。
 
-***
+---
 
 ### callerIdentity() \{#calleridentity\}
 
@@ -204,7 +204,7 @@ Defined in: [rx/src/rx-adapter.ts:1014](https://github.com/aiao-io/rx/blob/3fcb1
 不是抽象方法：只有声明了身份的实例才会问它，不支持它的适配器照常使用；
 声明了身份却问到不支持的适配器时，抛错而不是当作通过——无法核对就等于没有这道防线。
 
-***
+---
 
 ### fetchMetadata() \{#fetchmetadata\}
 
@@ -221,10 +221,10 @@ Defined in: [rx/src/rx-adapter.ts:1159](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 实体名称 |
-| `query` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件 |
+| Parameter    | Type                                                              | Description |
+| ------------ | ----------------------------------------------------------------- | ----------- |
+| `entityName` | `string`                                                          | 实体名称    |
+| `query`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`unknown`&gt; | 查询条件    |
 
 #### Returns
 
@@ -235,10 +235,9 @@ Defined in: [rx/src/rx-adapter.ts:1159](https://github.com/aiao-io/rx/blob/3fcb1
 #### Example
 
 ```typescript
-adapter.fetchMetadata('Product', { where: { status: 'active' } })
-  .subscribe(metadata => {
-    // metadata: [{ id: 'p1', updatedAt: '2026-01-12T10:00:00Z' }, ...]
-  });
+adapter.fetchMetadata('Product', { where: { status: 'active' } }).subscribe(metadata => {
+  // metadata: [{ id: 'p1', updatedAt: '2026-01-12T10:00:00Z' }, ...]
+});
 ```
 
 #### Remarks
@@ -247,6 +246,7 @@ adapter.fetchMetadata('Product', { where: { status: 'active' } })
 
 **1. 恰好发射一次全量结果，然后 `complete`。**
 分页实现要把所有页拼好再发一次，不能每页一发。原因是两个调用点的语义正好相反：
+
 - `QueryCacheEngine`（`#syncQuery` / `#syncAndReadLocal`）用 `forkJoin` —— 只保留**最后一次**
   发射，且**不 complete 就永远不产出**。逐页发射会静默丢掉除末页以外的全部元数据，
   进而把它们误判成 orphan 并从本地缓存中驱逐。
@@ -265,7 +265,7 @@ adapter.fetchMetadata('Product', { where: { status: 'active' } })
 分类错了不会报错，只会让 `find({ offlineFallback: true })` 在断网时不返回缓存而是抛异常；
 反向错了（把 RLS 拒绝当成离线）则会让调用方拿到陈旧缓存而看不到真正的失败原因。
 
-***
+---
 
 ### findByIds() \{#findbyids\}
 
@@ -281,16 +281,16 @@ Defined in: [rx/src/rx-adapter.ts:1182](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `entityName` | `string` | 实体名称 |
-| `ids` | `string`[] | 需要获取的实体 ID 列表 |
+| Parameter    | Type       | Description            |
+| ------------ | ---------- | ---------------------- |
+| `entityName` | `string`   | 实体名称               |
+| `ids`        | `string`[] | 需要获取的实体 ID 列表 |
 
 #### Returns
 
@@ -301,10 +301,9 @@ Defined in: [rx/src/rx-adapter.ts:1182](https://github.com/aiao-io/rx/blob/3fcb1
 #### Example
 
 ```typescript
-adapter.findByIds('Product', ['p1', 'p2', 'p3'])
-  .subscribe(products => {
-    // products: [{ id: 'p1', name: 'Product A', ... }, ...]
-  });
+adapter.findByIds('Product', ['p1', 'p2', 'p3']).subscribe(products => {
+  // products: [{ id: 'p1', name: 'Product A', ... }, ...]
+});
 ```
 
 #### Remarks
@@ -312,14 +311,14 @@ adapter.findByIds('Product', ['p1', 'p2', 'p3'])
 与 RxDBAdapter.fetchMetadata 同契约：**恰好发射一次**（`ids` 分块查询要合并后再发，
 调用方同样用 `forkJoin`）并 `complete`；传输失败要抛能被 `isNetworkError` 判 `true` 的错误。
 
-***
+---
 
 ### getChangeCount() \{#getchangecount\}
 
 ```ts
 abstract getChangeCount(
-   sinceId, 
-   repositoryFilter?, 
+   sinceId,
+   repositoryFilter?,
    branchId?
 ): Promise<{
   count: number;
@@ -336,22 +335,22 @@ Defined in: [rx/src/rx-adapter.ts:1070](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sinceId` | `number` | 起始 changeId（不包含该 ID） |
-| `repositoryFilter?` | `string`[] | 可选的实体过滤列表 |
-| `branchId?` | `string` | 可选的分支 ID（只计数该分支的变更） |
+| Parameter           | Type       | Description                         |
+| ------------------- | ---------- | ----------------------------------- |
+| `sinceId`           | `number`   | 起始 changeId（不包含该 ID）        |
+| `repositoryFilter?` | `string`[] | 可选的实体过滤列表                  |
+| `branchId?`         | `string`   | 可选的分支 ID（只计数该分支的变更） |
 
 #### Returns
 
 `Promise`&lt;\{
-  `count`: `number`;
-  `latestChangeId`: `number`;
+`count`: `number`;
+`latestChangeId`: `number`;
 \}&gt;
 
 变更数量和最新 changeId
 
-***
+---
 
 ### getRepository() \{#getrepository\}
 
@@ -363,16 +362,16 @@ Defined in: [rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter | Default type |
-| ------ | ------ |
-| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
-| <a id="type-parameter-rt"></a> `RT` *extends* [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter                                                                                              | Default type                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)            | -                                                             |
+| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `EntityType` | `T` |
+| Parameter    | Type |
+| ------------ | ---- |
+| `EntityType` | `T`  |
 
 #### Returns
 
@@ -382,15 +381,15 @@ Defined in: [rx/src/rx-adapter.ts:385](https://github.com/aiao-io/rx/blob/3fcb13
 
 [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md).[`getRepository`](/api/rx/classes/RxDBAdapterBase.md#getrepository)
 
-***
+---
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 abstract mergeChanges(
-   actions, 
-   branchId?, 
-   changes?, 
+   actions,
+   branchId?,
+   changes?,
    options?
 ): Promise<RemoteMergeResult>;
 ```
@@ -400,6 +399,7 @@ Defined in: [rx/src/rx-adapter.ts:1098](https://github.com/aiao-io/rx/blob/3fcb1
 应用压缩后的变更到远程实体表
 
 实现策略（Supabase）：
+
 1. 将 actions (Map) 转换为 RemoteChange 记录
 2. 在事务中：
    a) 写入远程 RemoteChange 表（用于其他客户端 pull）
@@ -407,12 +407,12 @@ Defined in: [rx/src/rx-adapter.ts:1098](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合（从本地 push 来的） |
-| `branchId?` | `string` | 分支 ID（用于在远程变更记录中设置 branchId） |
-| `changes?` | [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)[] | 完整的原始变更记录（可选，用于保留完整的变更历史） |
-| `options?` | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md) | 可选项：先写空、再补写的外键（只发给声明了 [supportsDeferredForeignKeys](#supportsdeferredforeignkeys) 的实现） |
+| Parameter   | Type                                                                 | Description                                                                                                     |
+| ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `actions`   | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合（从本地 push 来的）                                                                        |
+| `branchId?` | `string`                                                             | 分支 ID（用于在远程变更记录中设置 branchId）                                                                    |
+| `changes?`  | [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)[]                 | 完整的原始变更记录（可选，用于保留完整的变更历史）                                                              |
+| `options?`  | [`RemoteMergeOptions`](/api/rx/interfaces/RemoteMergeOptions.md)     | 可选项：先写空、再补写的外键（只发给声明了 [supportsDeferredForeignKeys](#supportsdeferredforeignkeys) 的实现） |
 
 #### Returns
 
@@ -425,7 +425,7 @@ Defined in: [rx/src/rx-adapter.ts:1098](https://github.com/aiao-io/rx/blob/3fcb1
 提供 `changes` 时，实现必须以客户端 ID 和本地 change ID 作为幂等键。相同批次重试时不得重复执行
 实体副作用，并且必须为每个本地 change ID 返回首次提交得到的同一个远端 ID。
 
-***
+---
 
 ### pullBranches()? \{#pullbranches\}
 
@@ -439,16 +439,16 @@ Defined in: [rx/src/rx-adapter.ts:1188](https://github.com/aiao-io/rx/blob/3fcb1
 
 `Promise`&lt;[`RemoteBranchInfo`](/api/rx/interfaces/RemoteBranchInfo.md)[]&gt;
 
-***
+---
 
 ### pullChanges() \{#pullchanges\}
 
 ```ts
 abstract pullChanges(
-   sinceId, 
-   limit?, 
-   repositoryFilter?, 
-   filter?, 
+   sinceId,
+   limit?,
+   repositoryFilter?,
+   filter?,
    branchId?
 ): Promise<RemoteChange[]>;
 ```
@@ -459,13 +459,13 @@ Defined in: [rx/src/rx-adapter.ts:1051](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `sinceId` | `number` | 拉取此 ID 之后的变更（不包含该 ID） |
-| `limit?` | `number` | 最大拉取数量 |
-| `repositoryFilter?` | `string`[] | 可选的实体过滤列表（用于 repository-level sync） |
-| `filter?` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) | 可选的行级过滤条件（用于 SyncType.Filter） |
-| `branchId?` | `string` | 可选的分支 ID（只拉取该分支的变更） |
+| Parameter           | Type                                             | Description                                      |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| `sinceId`           | `number`                                         | 拉取此 ID 之后的变更（不包含该 ID）              |
+| `limit?`            | `number`                                         | 最大拉取数量                                     |
+| `repositoryFilter?` | `string`[]                                       | 可选的实体过滤列表（用于 repository-level sync） |
+| `filter?`           | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) | 可选的行级过滤条件（用于 SyncType.Filter）       |
+| `branchId?`         | `string`                                         | 可选的分支 ID（只拉取该分支的变更）              |
 
 #### Returns
 
@@ -478,14 +478,14 @@ Defined in: [rx/src/rx-adapter.ts:1051](https://github.com/aiao-io/rx/blob/3fcb1
 当提供 filter 参数时，会通过 JOIN 实体表并应用过滤条件，
 只返回满足条件的实体对应的变更记录。
 
-***
+---
 
 ### pullChangesBatch()? \{#pullchangesbatch\}
 
 ```ts
 pullChangesBatch?(
-   requests, 
-   limit, 
+   requests,
+   limit,
    branchIds?
 ): Promise<RemoteChange[]>;
 ```
@@ -499,11 +499,11 @@ Defined in: [rx/src/rx-adapter.ts:1116](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `requests` | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
-| `limit` | `number` | 最大拉取数量 |
-| `branchIds?` | `string`[] | 分支 ID 列表（支持包含祖先分支） |
+| Parameter    | Type                                                           | Description                                        |
+| ------------ | -------------------------------------------------------------- | -------------------------------------------------- |
+| `requests`   | [`PullBatchRequest`](/api/rx/interfaces/PullBatchRequest.md)[] | 每个实体的拉取请求（namespace + 实体名 + sinceId） |
+| `limit`      | `number`                                                       | 最大拉取数量                                       |
+| `branchIds?` | `string`[]                                                     | 分支 ID 列表（支持包含祖先分支）                   |
 
 #### Returns
 
@@ -511,33 +511,35 @@ Defined in: [rx/src/rx-adapter.ts:1116](https://github.com/aiao-io/rx/blob/3fcb1
 
 变更记录数组，按 id ASC 排序
 
-***
+---
 
 ### pushBranches()? \{#pushbranches\}
 
 ```ts
-pushBranches?(branches): Promise<{
-  skipped: string[];
-  synced: number;
-}>;
+pushBranches ? branches : (
+  Promise<{
+    skipped: string[];
+    synced: number;
+  }>
+);
 ```
 
 Defined in: [rx/src/rx-adapter.ts:1184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1184)
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                                  |
+| ---------- | ------------------------------------- |
 | `branches` | `Record`&lt;`string`, `unknown`&gt;[] |
 
 #### Returns
 
 `Promise`&lt;\{
-  `skipped`: `string`[];
-  `synced`: `number`;
+`skipped`: `string`[];
+`synced`: `number`;
 \}&gt;
 
-***
+---
 
 ### repository() \{#repository\}
 
@@ -549,15 +551,15 @@ Defined in: [rx/src/rx-adapter.ts:387](https://github.com/aiao-io/rx/blob/3fcb13
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-rt-1"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
+| Type Parameter                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-rt-1"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `repositoryName` | `string` |
+| Parameter         | Type                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `repositoryName`  | `string`                                                                                                                    |
 | `RepositoryClass` | [`AdapterRepositoryConstructor`](/api/rx/type-aliases/AdapterRepositoryConstructor.md)&lt;`RxDBAdapterRemoteBase`, `RT`&gt; |
 
 #### Returns

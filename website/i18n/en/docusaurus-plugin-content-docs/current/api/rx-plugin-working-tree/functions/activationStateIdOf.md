@@ -10,8 +10,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:65](htt
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                      | Description      |
+| ---------- | --------------------------------------------------------- | ---------------- |
 | `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 本实例挂的那套表 |
 
 ## Returns

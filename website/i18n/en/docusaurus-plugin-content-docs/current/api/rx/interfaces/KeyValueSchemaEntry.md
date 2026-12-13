@@ -12,7 +12,7 @@ label?: string;
 
 Defined in: [rx/src/entity/entity-field.utils.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L47)
 
-***
+---
 
 ### nullable? \{#nullable\}
 
@@ -22,7 +22,7 @@ nullable?: boolean;
 
 Defined in: [rx/src/entity/entity-field.utils.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L50)
 
-***
+---
 
 ### required? \{#required\}
 
@@ -32,7 +32,7 @@ required?: boolean;
 
 Defined in: [rx/src/entity/entity-field.utils.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L49)
 
-***
+---
 
 ### type? \{#type\}
 

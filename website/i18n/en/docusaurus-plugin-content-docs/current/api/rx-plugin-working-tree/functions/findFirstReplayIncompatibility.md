@@ -1,13 +1,7 @@
 # findFirstReplayIncompatibility()
 
 ```ts
-function findFirstReplayIncompatibility(
-   executor, 
-   codec, 
-   path
-): Promise<
-  | RestoreIncompatibility
-  | undefined>;
+function findFirstReplayIncompatibility(executor, codec, path): Promise<RestoreIncompatibility | undefined>;
 ```
 
 Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
@@ -16,17 +10,17 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](ht
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
-| `codec` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；这里只用到 `resolveTargetMetadata` |
-| `path` | readonly `string`[] | 重放路径，按重放顺序 |
+| Parameter  | Type                                                                                                     | Description                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                                       | 当前事务执行器                                       |
+| `codec`    | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；这里只用到 `resolveTargetMetadata` |
+| `path`     | readonly `string`[]                                                                                      | 重放路径，按重放顺序                                 |
 
 ## Returns
 
 `Promise`&lt;
-  \| [`RestoreIncompatibility`](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md)
-  \| `undefined`&gt;
+\| [`RestoreIncompatibility`](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md)
+\| `undefined`&gt;
 
 首个不兼容节点，全兼容则 `undefined`
 

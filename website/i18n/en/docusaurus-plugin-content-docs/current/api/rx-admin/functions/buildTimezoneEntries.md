@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/widgets/timezone.ts:136](https://github.com/aiao-io/rx
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `now` | `Date` | 时刻。 |
+| Parameter | Type   | Description |
+| --------- | ------ | ----------- |
+| `now`     | `Date` | 时刻。      |
 
 ## Returns
 

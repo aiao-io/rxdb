@@ -18,15 +18,15 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:42](https://github.com/aiao-io/
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter | Type                                                                                    |
+| --------- | --------------------------------------------------------------------------------------- |
 | `context` | [`P2PFilesAuthorizeContext`](/api/rx-plugin-p2p/interfaces/P2PFilesAuthorizeContext.md) |
 
 #### Returns
 
 `void` \| `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### contents? \{#contents\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-plugin-p2p/src/files-protocol.ts:40](https://github.com/aiao-io/
 
 本端持有的内容表。
 
-***
+---
 
 ### maxConcurrentRequests? \{#maxconcurrentrequests\}
 

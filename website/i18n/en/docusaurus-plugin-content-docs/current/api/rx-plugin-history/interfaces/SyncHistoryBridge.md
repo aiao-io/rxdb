@@ -52,7 +52,7 @@ pull 开始前签发结算令牌。
 必须在真正发起 pull **之前**取：拉取期间到达的远端事件描述的是快照之后的新变更，
 结算时要能看出来，否则「完整同步」的归零会把它们一起吞掉。
 
-***
+---
 
 ### captureUndoHistory() \{#captureundohistory\}
 
@@ -66,8 +66,8 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type     | Description        |
+| ---------- | -------- | ------------------ |
 | `branchId` | `string` | 同步读取的来源分支 |
 
 #### Returns
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com
 
 () => `void`
 
-***
+---
 
 ### clearUndoHistory() \{#clearundohistory\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com
 
 `void`
 
-***
+---
 
 ### incrementPullableCount() \{#incrementpullablecount\}
 
@@ -106,15 +106,15 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:109](https://github.co
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `count` | `number` | 本次事件里属于当前激活分支的条数 |
+| Parameter | Type     | Description                      |
+| --------- | -------- | -------------------------------- |
+| `count`   | `number` | 本次事件里属于当前激活分支的条数 |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### reconcilePullableCount() \{#reconcilepullablecount\}
 
@@ -128,10 +128,10 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.co
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `count` | `number` | 按各仓库持久化水位线算出的待拉总数 |
+| Parameter | Type     | Description                                                    |
+| --------- | -------- | -------------------------------------------------------------- |
+| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `count`   | `number` | 按各仓库持久化水位线算出的待拉总数                             |
 
 #### Returns
 
@@ -140,7 +140,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.co
 用上了为 `true`；令牌签发之后有 pull 结算过（或会话重置）时为 `false`：
 这次数的是拉取之前的游标，计数不动，调用方该重算（US-233）
 
-***
+---
 
 ### settleAbortedPull() \{#settleabortedpull\}
 
@@ -154,10 +154,10 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `pulled` | `number` | 抛错前已经真实落库的条数，一条都没落时传 0 |
+| Parameter | Type     | Description                                                    |
+| --------- | -------- | -------------------------------------------------------------- |
+| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `pulled`  | `number` | 抛错前已经真实落库的条数，一条都没落时传 0                     |
 
 #### Returns
 
@@ -167,14 +167,14 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com
 
 令牌必须收回，否则代次永远停在旧值，后续结算全被判成「并发」。
 
-***
+---
 
 ### settlePull() \{#settlepull\}
 
 ```ts
 settlePull(
-   token, 
-   options, 
+   token,
+   options,
    result
 ): void;
 ```
@@ -185,17 +185,17 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `options` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项 |
-| `result` | [`PullResult`](/api/rx/interfaces/PullResult.md) | pull 的结果 |
+| Parameter | Type                                                              | Description                                                    |
+| --------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| `token`   | `number`                                                          | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `options` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项                                             |
+| `result`  | [`PullResult`](/api/rx/interfaces/PullResult.md)                  | pull 的结果                                                    |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### syncing() \{#syncing\}
 
@@ -209,15 +209,15 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:49](https://github.com
 
 #### Type Parameters
 
-| Type Parameter |
-| ------ |
+| Type Parameter                    |
+| --------------------------------- |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `fn` | () => `Promise`&lt;`T`&gt; | 同步动作 |
+| Parameter | Type                       | Description |
+| --------- | -------------------------- | ----------- |
+| `fn`      | () => `Promise`&lt;`T`&gt; | 同步动作    |
 
 #### Returns
 

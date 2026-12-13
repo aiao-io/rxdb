@@ -16,10 +16,10 @@ Defined in: [rx-plugin-board/src/detail-service.ts:53](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type                                                                            |
+| --------- | ------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -39,22 +39,22 @@ Defined in: [rx-plugin-board/src/detail-service.ts:59](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md)&gt;
 
-***
+---
 
 ### saveTaskDraft() \{#savetaskdraft\}
 
 ```ts
 saveTaskDraft(
-   taskId, 
-   snapshot, 
+   taskId,
+   snapshot,
    draft
 ): Promise<SaveTaskDraftResult>;
 ```
@@ -65,24 +65,24 @@ Defined in: [rx-plugin-board/src/detail-service.ts:85](https://github.com/aiao-i
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter  | Type                                                                        |
+| ---------- | --------------------------------------------------------------------------- |
+| `taskId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
 | `snapshot` | [`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md) |
-| `draft` | [`TaskDraft`](/api/rx-plugin-board/interfaces/TaskDraft.md) |
+| `draft`    | [`TaskDraft`](/api/rx-plugin-board/interfaces/TaskDraft.md)                 |
 
 #### Returns
 
 `Promise`&lt;[`SaveTaskDraftResult`](/api/rx-plugin-board/type-aliases/SaveTaskDraftResult.md)&gt;
 
-***
+---
 
 ### saveTaskFields() \{#savetaskfields\}
 
 ```ts
 saveTaskFields(
-   taskId, 
-   base, 
+   taskId,
+   base,
    patch
 ): Promise<SaveTaskDraftResult>;
 ```
@@ -93,11 +93,11 @@ Defined in: [rx-plugin-board/src/detail-service.ts:187](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `base` | [`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md) |
-| `patch` | [`TaskFieldPatch`](/api/rx-plugin-board/type-aliases/TaskFieldPatch.md) |
+| Parameter | Type                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` ``                   |
+| `base`    | [`TaskDraftSnapshot`](/api/rx-plugin-board/interfaces/TaskDraftSnapshot.md) |
+| `patch`   | [`TaskFieldPatch`](/api/rx-plugin-board/type-aliases/TaskFieldPatch.md)     |
 
 #### Returns
 

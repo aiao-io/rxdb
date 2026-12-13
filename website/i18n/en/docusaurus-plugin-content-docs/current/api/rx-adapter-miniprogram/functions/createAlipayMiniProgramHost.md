@@ -18,9 +18,9 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `my` | [`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md) | 支付宝全局 `my` |
+| Parameter | Type                                                                                                     | Description                                              |
+| --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `my`      | [`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md)                 | 支付宝全局 `my`                                          |
 | `options` | [`AlipayMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/AlipayMiniProgramHostOptions.md) | 随机数 Worker、逻辑层 `WebAssembly` 与可选的真实全局对象 |
 
 ## Returns

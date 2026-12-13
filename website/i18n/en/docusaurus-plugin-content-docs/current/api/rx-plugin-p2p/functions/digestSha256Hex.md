@@ -10,9 +10,9 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:73](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `bytes` | `Uint8Array` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `bytes`   | `Uint8Array` |
 
 ## Returns
 

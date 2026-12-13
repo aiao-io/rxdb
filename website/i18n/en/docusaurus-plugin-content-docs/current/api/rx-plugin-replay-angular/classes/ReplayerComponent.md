@@ -12,7 +12,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:50](https://gith
 ## Example
 
 ```html
-<ao-replayer #replayer [replay]="rxdb.replay" [sessionId]="sessionId" (aoCommitRestore)="onRestore($event)" />
+<ao-replayer (aoCommitRestore)="onRestore($event)" [replay]="rxdb.replay" [sessionId]="sessionId" #replayer />
 <button (click)="replayer.play()">播放</button>
 ```
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:73](https://gith
 
 点 commit 标记后的恢复结果（成功、四种拒绝或抛错）。
 
-***
+---
 
 ### aoTimeChange \{#aotimechange\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:71](https://gith
 
 播放 / 跳转导致回放时刻变化（ms）。
 
-***
+---
 
 ### initialTime \{#initialtime\}
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:68](https://gith
 
 加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`。
 
-***
+---
 
 ### replay \{#replay\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:64](https://gith
 
 录制门面（`rxdb.replay`）。换实例会重新加载。
 
-***
+---
 
 ### sessionId \{#sessionid\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:112](https://git
 
 `void`
 
-***
+---
 
 ### play() \{#play\}
 
@@ -122,7 +122,7 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:107](https://git
 
 `void`
 
-***
+---
 
 ### seek() \{#seek\}
 
@@ -136,9 +136,9 @@ Defined in: [rx-plugin-replay-angular/src/replayer.component.ts:117](https://git
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `timeMs` | `number` |
+| Parameter | Type     |
+| --------- | -------- |
+| `timeMs`  | `number` |
 
 #### Returns
 

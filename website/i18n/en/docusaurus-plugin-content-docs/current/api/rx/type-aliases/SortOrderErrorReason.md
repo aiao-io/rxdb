@@ -1,14 +1,14 @@
 # SortOrderErrorReason
 
 ```ts
-type SortOrderErrorReason = 
-  | "notManualOrder"
-  | "invalidKey"
-  | "corruptAnchor"
-  | "unsupportedPrimary"
-  | "invalidTarget"
-  | "notFound"
-  | "staleTarget";
+type SortOrderErrorReason =
+  | 'notManualOrder'
+  | 'invalidKey'
+  | 'corruptAnchor'
+  | 'unsupportedPrimary'
+  | 'invalidTarget'
+  | 'notFound'
+  | 'staleTarget';
 ```
 
 Defined in: [rx/src/sortable/sortable-error.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable-error.ts#L15)

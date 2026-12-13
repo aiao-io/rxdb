@@ -29,15 +29,15 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### list() \{#list\}
 
@@ -51,15 +51,15 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;readonly [`DevToolsNativeEntry`](/api/rx-devtools/interfaces/DevToolsNativeEntry.md)[]&gt;
 
-***
+---
 
 ### openRead() \{#openread\}
 
@@ -73,15 +73,15 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;[`DevToolsChunkSource`](/api/rx-devtools/interfaces/DevToolsChunkSource.md)&gt;
 
-***
+---
 
 ### openWrite() \{#openwrite\}
 
@@ -95,8 +95,8 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns
@@ -108,7 +108,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.
 契约与 [DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 一致：`commit()` 之前目标文件不得对其他读者可见，
 `discard()` 必须清干净临时产物。AC#47 的「失败/取消/超时无半写文件」就落在这一条上。
 
-***
+---
 
 ### remove() \{#remove\}
 
@@ -122,15 +122,15 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
-***
+---
 
 ### stat() \{#stat\}
 
@@ -144,8 +144,8 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:70](https://github.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
+| Parameter  | Type                |
+| ---------- | ------------------- |
 | `segments` | readonly `string`[] |
 
 #### Returns

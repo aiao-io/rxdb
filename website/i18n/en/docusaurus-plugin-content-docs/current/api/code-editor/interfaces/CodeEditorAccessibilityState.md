@@ -19,7 +19,7 @@ Defined in: [code-editor/src/accessibility.ts:27](https://github.com/aiao-io/rx/
 
 描述性文本元素的 id，映射到 `aria-describedby`。
 
-***
+---
 
 ### disabled? \{#disabled\}
 
@@ -31,7 +31,7 @@ Defined in: [code-editor/src/accessibility.ts:29](https://github.com/aiao-io/rx/
 
 编辑器当前是否处于**有效禁用**状态（`disabled` 与表单禁用汇合后的结果）。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -43,7 +43,7 @@ Defined in: [code-editor/src/accessibility.ts:31](https://github.com/aiao-io/rx/
 
 可访问名称，映射到 `aria-label`。
 
-***
+---
 
 ### labelledBy? \{#labelledby\}
 

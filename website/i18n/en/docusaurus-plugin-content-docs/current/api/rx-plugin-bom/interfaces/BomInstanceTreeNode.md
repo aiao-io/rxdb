@@ -18,7 +18,7 @@ depth: number;
 
 Defined in: [rx-plugin-bom/src/instance.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L31)
 
-***
+---
 
 ### id \{#id\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:16](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`id`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#id)
 
-***
+---
 
 ### installedAt \{#installedat\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:25](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`installedAt`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#installedat)
 
-***
+---
 
 ### itemId \{#itemid\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:18](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemid)
 
-***
+---
 
 ### itemNo \{#itemno\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:19](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemNo`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemno)
 
-***
+---
 
 ### itemRevisionId \{#itemrevisionid\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:17](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemRevisionId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemrevisionid)
 
-***
+---
 
 ### lotCode \{#lotcode\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:24](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`lotCode`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#lotcode)
 
-***
+---
 
 ### parentInstanceId \{#parentinstanceid\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:21](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`parentInstanceId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#parentinstanceid)
 
-***
+---
 
 ### path \{#path\}
 
@@ -126,7 +126,7 @@ path: string[];
 
 Defined in: [rx-plugin-bom/src/instance.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L32)
 
-***
+---
 
 ### removedAt \{#removedat\}
 
@@ -140,7 +140,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:26](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`removedAt`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#removedat)
 
-***
+---
 
 ### revisionNo \{#revisionno\}
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:20](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`revisionNo`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#revisionno)
 
-***
+---
 
 ### serialNumber \{#serialnumber\}
 
@@ -168,7 +168,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:23](https://github.com/aiao-io/rx/blo
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`serialNumber`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#serialnumber)
 
-***
+---
 
 ### sourceOccurrenceId \{#sourceoccurrenceid\}
 

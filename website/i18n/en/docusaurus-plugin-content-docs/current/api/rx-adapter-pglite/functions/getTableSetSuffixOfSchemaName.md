@@ -10,8 +10,8 @@ Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:91](https://github.com
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter    | Type     | Description                   |
+| ------------ | -------- | ----------------------------- |
 | `schemaName` | `string` | `pg_namespace` 里的 schema 名 |
 
 ## Returns

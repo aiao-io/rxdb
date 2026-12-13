@@ -14,7 +14,7 @@ readonly field: BoardFilterField;
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L32)
 
-***
+---
 
 ### negated \{#negated\}
 
@@ -24,7 +24,7 @@ readonly negated: boolean;
 
 Defined in: [rx-plugin-board/src/filter/board-filter.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L34)
 
-***
+---
 
 ### values \{#values\}
 

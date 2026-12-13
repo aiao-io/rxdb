@@ -29,7 +29,7 @@ protected readonly Search: typeof LucideSearch = LucideSearch;
 
 Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L35)
 
-***
+---
 
 ### shell \{#shell\}
 
@@ -39,7 +39,7 @@ protected readonly shell: AdminShell<LucideIconInput>;
 
 Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L32)
 
-***
+---
 
 ### state \{#state\}
 
@@ -49,7 +49,7 @@ protected readonly state: Signal<PaletteState>;
 
 Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L34)
 
-***
+---
 
 ### t \{#t\}
 
@@ -63,10 +63,10 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:33](https
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `key` | `string` | 文案键。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
+| Parameter | Type                                | Description |
+| --------- | ----------------------------------- | ----------- |
+| `key`     | `string`                            | 文案键。    |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
 
 #### Returns
 
@@ -84,15 +84,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:76](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entry` | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `entry`   | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### close() \{#close\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:44](https
 
 `void`
 
-***
+---
 
 ### groupLabel() \{#grouplabel\}
 
@@ -118,15 +118,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:68](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `group` | [`PaletteGroup`](/api/rx-admin/interfaces/PaletteGroup.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `group`   | [`PaletteGroup`](/api/rx-admin/interfaces/PaletteGroup.md) |
 
 #### Returns
 
 `string` \| `undefined`
 
-***
+---
 
 ### hover() \{#hover\}
 
@@ -138,15 +138,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:72](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entry` | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `entry`   | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### iconOf() \{#iconof\}
 
@@ -158,15 +158,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:80](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `entry` | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
+| Parameter | Type                                                       |
+| --------- | ---------------------------------------------------------- |
+| `entry`   | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
 
 #### Returns
 
 `LucideIconInput` \| `undefined`
 
-***
+---
 
 ### onBackdropClick() \{#onbackdropclick\}
 
@@ -178,15 +178,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:48](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `MouseEvent` |
+| Parameter | Type         |
+| --------- | ------------ |
+| `event`   | `MouseEvent` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onKeyDown() \{#onkeydown\}
 
@@ -198,15 +198,15 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:56](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `KeyboardEvent` |
+| Parameter | Type            |
+| --------- | --------------- |
+| `event`   | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
-***
+---
 
 ### onQuery() \{#onquery\}
 
@@ -218,9 +218,9 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:52](https
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `event` | `Event` |
+| Parameter | Type    |
+| --------- | ------- |
+| `event`   | `Event` |
 
 #### Returns
 

@@ -12,10 +12,10 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:524](https://gith
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `type` | `string` | 属性类型 |
-| `raw` | `unknown` | 编辑器输入的原始值 |
+| Parameter | Type      | Description        |
+| --------- | --------- | ------------------ |
+| `type`    | `string`  | 属性类型           |
+| `raw`     | `unknown` | 编辑器输入的原始值 |
 
 ## Returns
 

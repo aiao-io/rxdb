@@ -16,7 +16,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:21](https://github.com/aiao-io
 
 协议内的方法名。
 
-***
+---
 
 ### params? \{#params\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:23](https://github.com/aiao-io
 
 JSON 参数，缺省为 `null`。
 
-***
+---
 
 ### payload? \{#payload\}
 

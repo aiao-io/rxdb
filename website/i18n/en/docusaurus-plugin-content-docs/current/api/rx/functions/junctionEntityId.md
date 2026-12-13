@@ -10,9 +10,9 @@ Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `junction` | [`JunctionName`](/api/rx/interfaces/JunctionName.md) | 中间表实体的命名空间与名字 |
+| Parameter   | Type                                                                                                                                                | Description                |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `junction`  | [`JunctionName`](/api/rx/interfaces/JunctionName.md)                                                                                                | 中间表实体的命名空间与名字 |
 | `endpoints` | readonly \[[`JunctionEndpointKey`](/api/rx/interfaces/JunctionEndpointKey.md), [`JunctionEndpointKey`](/api/rx/interfaces/JunctionEndpointKey.md)\] | 两端的外键与主键，顺序无关 |
 
 ## Returns
@@ -20,7 +20,7 @@ Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io
 `` `${string}-${string}-${string}-${string}-${string}` ``
 
 uuid v5：名字是 `rxdb-junction:v1:<namespace>.<中间表名>|<外键>=<主键>|<外键>=<主键>`，外键按属性名排序，
-  主键里的 `%` 与 `|` 先转义成 `%25`、`%7C`
+主键里的 `%` 与 `|` 先转义成 `%25`、`%7C`
 
 ## Throws
 

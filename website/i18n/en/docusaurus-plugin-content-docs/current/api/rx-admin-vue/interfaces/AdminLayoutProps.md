@@ -16,7 +16,7 @@ Defined in: [rx-admin-vue/src/types.ts:17](https://github.com/aiao-io/rx/blob/3f
 
 导航菜单。
 
-***
+---
 
 ### navigating? \{#navigating\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin-vue/src/types.ts:21](https://github.com/aiao-io/rx/blob/3f
 
 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。
 
-***
+---
 
 ### url \{#url\}
 

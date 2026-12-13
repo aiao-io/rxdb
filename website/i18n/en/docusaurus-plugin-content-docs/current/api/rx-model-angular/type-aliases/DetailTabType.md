@@ -1,7 +1,7 @@
 # DetailTabType
 
 ```ts
-type DetailTabType = "form" | "table";
+type DetailTabType = 'form' | 'table';
 ```
 
 Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:5

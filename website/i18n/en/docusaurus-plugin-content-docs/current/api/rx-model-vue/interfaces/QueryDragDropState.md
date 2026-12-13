@@ -14,7 +14,7 @@ depth?: number;
 
 Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L27)
 
-***
+---
 
 ### draggedItemId \{#draggeditemid\}
 
@@ -24,7 +24,7 @@ draggedItemId: string | null;
 
 Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L23)
 
-***
+---
 
 ### dropMode \{#dropmode\}
 
@@ -34,7 +34,7 @@ dropMode: QueryDropMode | null;
 
 Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L25)
 
-***
+---
 
 ### isValidTarget \{#isvalidtarget\}
 
@@ -44,7 +44,7 @@ isValidTarget: boolean;
 
 Defined in: [rx-model-vue/src/query-builder/query-group/query-drag-drop.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/query-builder/query-group/query-drag-drop.ts#L26)
 
-***
+---
 
 ### targetItemId \{#targetitemid\}
 

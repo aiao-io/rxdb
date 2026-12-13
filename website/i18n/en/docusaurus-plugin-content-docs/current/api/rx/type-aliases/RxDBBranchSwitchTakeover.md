@@ -1,7 +1,7 @@
 # RxDBBranchSwitchTakeover
 
 ```ts
-type RxDBBranchSwitchTakeover = "switched" | "not_applicable";
+type RxDBBranchSwitchTakeover = 'switched' | 'not_applicable';
 ```
 
 Defined in: [rx/src/rx-plugin-system.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L181)

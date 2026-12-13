@@ -1,5 +1,5 @@
 ---
-sidebar_label: "Ranked⟨T⟩"
+sidebar_label: 'Ranked⟨T⟩'
 ---
 
 # Ranked`<T>`
@@ -10,9 +10,9 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:121](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter |
-| ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`Rankable`](/api/rx-admin/interfaces/Rankable.md) |
+| Type Parameter                                                                                 |
+| ---------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`Rankable`](/api/rx-admin/interfaces/Rankable.md) |
 
 ## Properties
 
@@ -26,7 +26,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:123](https://github.com/aiao-io/rx/bl
 
 原候选。
 
-***
+---
 
 ### labelRanges \{#labelranges\}
 
@@ -38,7 +38,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:127](https://github.com/aiao-io/rx/bl
 
 主文本的命中区间；仅在次要文本命中时为空。
 
-***
+---
 
 ### score \{#score\}
 

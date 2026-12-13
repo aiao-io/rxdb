@@ -12,10 +12,10 @@ Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `version` | [`VersionManager`](/api/rx-plugin-history/interfaces/VersionManager.md) | 取远端配置与远端仓库 |
-| `branchId` | `string` | 要建的分支 id |
+| Parameter  | Type                                                                    | Description          |
+| ---------- | ----------------------------------------------------------------------- | -------------------- |
+| `version`  | [`VersionManager`](/api/rx-plugin-history/interfaces/VersionManager.md) | 取远端配置与远端仓库 |
+| `branchId` | `string`                                                                | 要建的分支 id        |
 
 ## Returns
 

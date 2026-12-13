@@ -10,8 +10,8 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:22
 
 ## Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter  | Type                                                                             | Description      |
+| ---------- | -------------------------------------------------------------------------------- | ---------------- |
 | `options?` | [`OperatorRegistryOptions`](/api/rx-model/interfaces/OperatorRegistryOptions.md) | 操作符注册表选项 |
 
 ## Returns

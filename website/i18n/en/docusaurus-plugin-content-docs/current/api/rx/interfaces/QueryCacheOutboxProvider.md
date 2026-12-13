@@ -23,10 +23,10 @@ Defined in: [rx/src/repository/query-cache-outbox.interface.ts:39](https://githu
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `namespace` | `string` | 命名空间 |
-| `entity` | `string` | 元数据里的实体名 |
+| Parameter   | Type     | Description      |
+| ----------- | -------- | ---------------- |
+| `namespace` | `string` | 命名空间         |
+| `entity`    | `string` | 元数据里的实体名 |
 
 #### Returns
 

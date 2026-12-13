@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:62](https://github.com/aiao-io/r
 
 组合键文本。
 
-***
+---
 
 ### enabled \{#enabled\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:72](https://github.com/aiao-io/r
 
 是否启用（总开关开启且未被单独关闭）。
 
-***
+---
 
 ### id \{#id\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:60](https://github.com/aiao-io/r
 
 标识。
 
-***
+---
 
 ### keys \{#keys\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:68](https://github.com/aiao-io/r
 
 键帽。
 
-***
+---
 
 ### label? \{#label\}
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:66](https://github.com/aiao-io/r
 
 说明字面量。
 
-***
+---
 
 ### labelKey? \{#labelkey\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:64](https://github.com/aiao-io/r
 
 说明翻译键。
 
-***
+---
 
 ### text \{#text\}
 

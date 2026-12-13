@@ -16,7 +16,7 @@ Defined in: [rx/src/rx-plugin-system.ts:192](https://github.com/aiao-io/rx/blob/
 
 当前分支 id；这次失败没有切走，它仍然是 active 的那一条
 
-***
+---
 
 ### error \{#error\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/rx-plugin-system.ts:198](https://github.com/aiao-io/rx/blob/
 
 让这次切换失败的那个错误；贡献方按自己认识的类型去认，认不出就什么都不做
 
-***
+---
 
 ### targetBranchId \{#targetbranchid\}
 

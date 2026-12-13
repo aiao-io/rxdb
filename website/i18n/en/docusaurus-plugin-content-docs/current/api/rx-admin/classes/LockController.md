@@ -23,8 +23,8 @@ Defined in: [rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rx/blob
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
+| Parameter | Type                                                                         | Description          |
+| --------- | ---------------------------------------------------------------------------- | -------------------- |
 | `options` | [`LockControllerOptions`](/api/rx-admin/interfaces/LockControllerOptions.md) | 存储、哈希器与宿主。 |
 
 #### Returns
@@ -65,7 +65,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### hasPassword() \{#haspassword\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob
 
 `boolean`
 
-***
+---
 
 ### lock() \{#lock\}
 
@@ -97,7 +97,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### resetPassword() \{#resetpassword\}
 
@@ -113,7 +113,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### setPassword() \{#setpassword\}
 
@@ -127,9 +127,9 @@ Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `password` | `string` | 明文密码。 |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `password` | `string` | 明文密码。  |
 
 #### Returns
 
@@ -139,7 +139,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blo
 
 密码为空，或环境缺少 Web Crypto 时抛错。
 
-***
+---
 
 ### unlock() \{#unlock\}
 
@@ -155,7 +155,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blo
 
 `void`
 
-***
+---
 
 ### unlockWith() \{#unlockwith\}
 
@@ -169,9 +169,9 @@ Defined in: [rx-admin/src/widgets/lock.ts:124](https://github.com/aiao-io/rx/blo
 
 #### Parameters
 
-| Parameter | Type | Description |
-| ------ | ------ | ------ |
-| `password` | `string` | 明文密码。 |
+| Parameter  | Type     | Description |
+| ---------- | -------- | ----------- |
+| `password` | `string` | 明文密码。  |
 
 #### Returns
 

@@ -18,7 +18,7 @@ batchCost: string;
 
 Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L16)
 
-***
+---
 
 ### itemId \{#itemid\}
 
@@ -32,12 +32,12 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:4](https://github.com/aiao
 
 `JointCostOutputInput.itemId`
 
-***
+---
 
 ### kind \{#kind\}
 
 ```ts
-kind: "primary" | "coproduct";
+kind: 'primary' | 'coproduct';
 ```
 
 Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:3](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L3)
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:3](https://github.com/aiao
 
 `JointCostOutputInput.kind`
 
-***
+---
 
 ### lineId \{#lineid\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:6](https://github.com/aiao
 
 `JointCostOutputInput.lineId`
 
-***
+---
 
 ### lineNo \{#lineno\}
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:8](https://github.com/aiao
 
 `JointCostOutputInput.lineNo`
 
-***
+---
 
 ### occurrenceId \{#occurrenceid\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:7](https://github.com/aiao
 
 `JointCostOutputInput.occurrenceId`
 
-***
+---
 
 ### qty \{#qty\}
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:9](https://github.com/aiao
 
 `JointCostOutputInput.qty`
 
-***
+---
 
 ### revisionId \{#revisionid\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:5](https://github.com/aiao
 
 `JointCostOutputInput.revisionId`
 
-***
+---
 
 ### share \{#share\}
 
@@ -130,7 +130,7 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:11](https://github.com/aia
 
 `JointCostOutputInput.share`
 
-***
+---
 
 ### unitCost \{#unitcost\}
 
@@ -140,7 +140,7 @@ unitCost: string;
 
 Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L17)
 
-***
+---
 
 ### uom \{#uom\}
 
