@@ -19,6 +19,7 @@ import {
   serverOrders,
   setQuantity,
   signIn,
+  syncRoundSettled,
   tokenOf,
   type Product,
   type ServerOrder,
@@ -275,6 +276,7 @@ test.describe('ADMIN-US-286 AC#18：管理端配用户端的全流程——上�
   }) => {
     await addToCart(shopper, lamp);
     await expectServerCart(request, alice, { [lamp.id]: 1 });
+    await syncRoundSettled(shopper);
     const resume = await pauseSync(shopper, shop);
     await mergeChange(admin, '改价', () => changePrice(admin, lamp.name, 15));
     await checkout(shopper);
@@ -306,6 +308,7 @@ test.describe('ADMIN-US-286 AC#18：管理端配用户端的全流程——上�
     await addToCart(shopper, lamp);
     await addToCart(shopper, pen);
     await expectServerCart(request, alice, { [lamp.id]: 1, [pen.id]: 1 });
+    await syncRoundSettled(shopper);
     const resume = await pauseSync(shopper, shop);
     await mergeChange(admin, '撤下', () => makeInternal(admin, lamp.name));
     await checkout(shopper);

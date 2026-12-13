@@ -30,6 +30,7 @@ import {
   setQuantity,
   shellCached,
   signIn,
+  syncRoundSettled,
   tokenOf,
   type Product,
   type Shop
@@ -47,10 +48,11 @@ async function signedIn(page: Page, shop: Shop, account: Account): Promise<void>
   await filterCatalog(page, shop);
 }
 
-/** 加入购物车，等它到了服务端（之后的步骤从「购物车里有这些商品」开始）。 */
+/** 加入购物车，等它到了服务端、推送的那一轮也结束（之后的步骤从「购物车里有这些商品」开始，暂停同步或断网不会打断推送的收尾）。 */
 async function cartWith(page: Page, shop: Shop, account: Account, products: Product[]): Promise<void> {
   for (const product of products) await addToCart(page, product);
   await expectServerCart(page.request, account, Object.fromEntries(products.map(product => [product.id, 1])));
+  await syncRoundSettled(page);
 }
 
 /** 「我的订单」里的一张订单（按订单号）。 */

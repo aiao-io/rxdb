@@ -387,6 +387,19 @@ export async function checkout(page: Page): Promise<void> {
   await page.getByTestId('checkout-confirm').click();
 }
 
+/**
+ * 等这一页正在进行的一轮自动同步结束：一轮进行时结算入口停用（用户端的 `store.sync().running`），所以要求购物车里有可结算的商品。
+ *
+ * @remarks
+ * 服务端有了购物车的改动时，推送的那一轮可能还在收尾：写回本机的推送状态还要再请求服务端。这时暂停自动同步（{@link pauseSync}）
+ * 或断网会打断收尾，本机留下没推上去的记录，随后的结算按「购物车还有没推上去的改动」不提交、留在待提交队列。暂停之前先等这一轮结束。
+ *
+ * @param page - 页面
+ */
+export async function syncRoundSettled(page: Page): Promise<void> {
+  await expect(page.getByTestId('checkout')).toBeEnabled(period);
+}
+
 /** 等服务端的购物车与期望一致（商品 → 数量）。 */
 export async function expectServerCart(
   request: APIRequestContext,
