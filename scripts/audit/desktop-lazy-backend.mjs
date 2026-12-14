@@ -127,9 +127,19 @@ export async function walkEagerGraph(distDir, seeds) {
     }
   }
 
-  // 走出零条边说明正则与产物的 import 写法对不上了（压缩器换了引号风格之类）——
-  // 那样首屏图会退化成「只有 index.html 里那几个」，标记自然都"不在图里"，门禁假绿。
-  assert.ok(staticEdges > 0, `${distDir}：沿静态 import 一条边都没走出去，正则多半与产物对不上了`);
+  // 走出零条边有两种可能：正则与产物的 import 写法对不上了（压缩器换了引号风格之类），
+  // 或者入口 chunk 把静态依赖全内联了（chunk 优化器按体积合并，改名缩短了标识符就可能越过阈值）。
+  // 前者会让首屏图退化成「只有 index.html 里那几个」，标记自然都"不在图里"，门禁假绿；后者没问题。
+  // 区分办法：产物里别的 chunk 还能匹配到静态 import，就说明正则仍认得这份产物。
+  if (staticEdges === 0) {
+    let elsewhere = 0;
+    for (const name of await listChunks(distDir)) {
+      if (eager.has(name)) continue;
+      const source = await readFile(path.join(distDir, name), 'utf8');
+      elsewhere += [...source.matchAll(STATIC_IMPORT_PATTERN)].length;
+    }
+    assert.ok(elsewhere > 0, `${distDir}：沿静态 import 一条边都没走出去，正则多半与产物对不上了`);
+  }
   return eager;
 }
 

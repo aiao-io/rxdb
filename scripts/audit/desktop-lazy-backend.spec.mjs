@@ -133,6 +133,19 @@ test('一条静态边都走不出去时报错，而不是退化成"只有入口"
   await assert.rejects(() => walkEagerGraph(dist, eagerSeeds(INDEX_HTML)), /一条边都没走出去/);
 });
 
+test('入口把静态依赖全内联、别的 chunk 仍有静态边时通过（chunk 优化器合并过入口）', async () => {
+  const dist = await makeDist({
+    'index.html': INDEX_HTML,
+    'main.js': 'export const load=()=>import(`./chunk-a.js`);',
+    'chunk-a.js': 'import{b}from"./chunk-b.js";export const a=b;',
+    'chunk-b.js': 'export const b=1;'
+  });
+
+  const eager = await walkEagerGraph(dist, eagerSeeds(INDEX_HTML));
+
+  assert.deepEqual([...eager], ['main.js']);
+});
+
 test('两条分支各自成惰性 chunk 时通过', async () => {
   const dist = await makeDist(healthyDist());
 
