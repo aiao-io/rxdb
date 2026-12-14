@@ -29,7 +29,7 @@
     "@codingame/monaco-vscode-editor-api": "39.0.3",
     "@codingame/monaco-vscode-files-service-override": "39.0.3",
     "@codingame/monaco-vscode-languages-service-override": "39.0.3",
-    "@codingame/monaco-vscode-model-service-override": "39.0.3",
+    "@codingame/monaco-vscode-model-service-override": "41.0.0",
     "@codingame/monaco-vscode-notifications-service-override": "39.0.3",
     "@codingame/monaco-vscode-storage-service-override": "39.0.3",
     "@codingame/monaco-vscode-theme-service-override": "39.0.3",
