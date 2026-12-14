@@ -68,14 +68,10 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：阶段 A 用网关单测（`aiao-desktop/gateway/*.spec.mjs`）与真实网关的浏览器回归（`aiao-desktop/gateway/browser/`）；阶段 B 按 [LAN 验收套件](../../plans/lan-acceptance-kit.md) 在真实授权设备上取证。
+验收证据：阶段 A 用网关单测（`aiao-desktop/gateway/*.spec.mjs`）与真实网关的浏览器回归（`pnpm nx run aiao-desktop:gateway-files-browser-test`，对正式构建跑 `aiao-desktop/gateway/browser/remote-files.spec.mjs`）；阶段 B 先过同一条浏览器回归的本机档，再按 [LAN 验收套件](../../plans/lan-acceptance-kit.md) 在真实授权设备上取证（AC#14 的确认卡延迟由套件的 files 段采样）。逐轮的环境、观察与保留项记在 [US-219 验收记录](../../plans/ADESK-US-219-evidence.md)。
 
-阶段 A（本机档）2026-12-14 通过：`pnpm nx run aiao-desktop:gateway-files-browser-test` 在 macOS 本机 Chromium 160 上对正式构建连跑 3 轮全部通过，逐条对应 AC#1～AC#9 的观察记在[证据](../../evidence/2026-12-14/remote-files-local-browser.json)里；同批 `aiao-desktop-web:test` 270 个文件 3403 条、`aiao-desktop:gateway-test` 172 条全部通过。保留：
-
-- AC#4 的取消：回环上几百 KB 的拉取在能点到「取消」之前就结束，「下一块之前生效的取消」与进度上报由传输单测覆盖，浏览器回归没有单独点取消。
-- AC#9 的读屏：键盘路径、焦点落点、Chromium 无障碍树里的名称与说明、axe 扫描（0 违规）属于自动化检查，不替代人工 VoiceOver 验收（[ADESK-US-108](../desktop/ADESK-US-108-accessibility.md)）。
-
-阶段 B 的功能 2026-12-14 先在本机档实现并通过（AC#10～AC#13 标 ⚠️：关闭判据是局域网档，待按 LAN 套件在 A/B 两机取证；AC#14 的确认卡延迟只能在局域网档测）：同一条浏览器回归的第三个用例覆盖未授权目标的不可选项与登记入口、新建 / 改名 / 移动 / 删除的确认卡（删除写明条目数与不可撤销，藏着受保护内容的文件夹在发卡前被拒绝）、上传与同内容免传、带版本的覆盖、断线时进行中的请求失败且不重放、重连后按游标补齐，连跑 3 轮通过，[证据](../../evidence/2026-12-14/remote-files-stage-b-local-browser.json)。
+- 阶段 A 的 AC#1～AC#9 按本机档通过；AC#4 的「取消」由传输单测覆盖，AC#9 的读屏属于自动化检查（无障碍树、axe），不替代人工 VoiceOver 验收（[ADESK-US-108](../desktop/ADESK-US-108-accessibility.md)）。
+- 阶段 B 的 AC#10～AC#13 在本机档通过、标 ⚠️：关闭判据是局域网档；AC#14 只能在局域网档测，套件已就绪、只做过本机回环演练。
 
 ## 技术笔记
 

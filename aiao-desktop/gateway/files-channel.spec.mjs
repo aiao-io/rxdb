@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { channel } from 'node:diagnostics_channel';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { filesChannel } from './files-channel.mjs';
+import { FILES_CONFIRM_CHANNEL, filesChannel } from './files-channel.mjs';
 import { filesIndex, filesRoots } from './files-index.mjs';
 
 async function setup(t, options) {
@@ -448,4 +449,15 @@ test('覆盖上传的确认卡标明覆盖；过大的块或乱序的块直接�
     data: big.subarray(0, 10).toString('base64')
   });
   assert.equal((await next('files_error', 'o2')).error, 'invalid');
+});
+
+test('确认卡发出时在诊断通道报一次起算点，只带操作名', async t => {
+  const { channel: files, next } = await setup(t);
+  const seen = [];
+  const listener = message => seen.push(message);
+  channel(FILES_CONFIRM_CHANNEL).subscribe(listener);
+  t.after(() => channel(FILES_CONFIRM_CHANNEL).unsubscribe(listener));
+  files.command({ kind: 'files_mkdir', requestId: 'p1', root: 'r0', parent: '', name: 'probe' });
+  await next('files_confirm', 'p1');
+  assert.deepEqual(seen, [{ operation: 'mkdir' }]);
 });

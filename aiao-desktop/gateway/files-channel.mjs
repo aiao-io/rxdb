@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { channel } from 'node:diagnostics_channel';
 import { browsableName } from './files-index.mjs';
 
 /** 写操作确认卡的等待上限，与提问、文件授权的 60 秒口径一致；超时视为拒绝。 */
@@ -6,6 +7,10 @@ export const FILES_CONFIRM_MS = 60_000;
 
 const REQUEST_ID = /^[\w-]{1,64}$/u;
 const PROGRESS_STEP = 1024 * 1024;
+
+/** 局域网验收的起算点（US-219 AC#14）：确认卡发出前一刻，只带操作名，不带路径或内容。 */
+export const FILES_CONFIRM_CHANNEL = 'aiao.desktop.gateway.files-confirm';
+const confirmed = channel(FILES_CONFIRM_CHANNEL);
 
 /** 上传块解码后的上限：入站帧限 32 KiB，base64 膨胀三分之一后仍要放得下。 */
 export const FILES_UPLOAD_CHUNK = 24 * 1024;
@@ -66,6 +71,7 @@ export function filesChannel(index, send, { confirmMs = FILES_CONFIRM_MS } = {})
     const timer = setTimeout(() => resolve('expired'), confirmMs);
     timer.unref?.();
     confirmations.set(id, { requestId, resolve });
+    if (confirmed.hasSubscribers) confirmed.publish({ operation: card.operation });
     send({ kind: 'files_confirm', id, requestId, ...card });
     return promise.finally(() => {
       clearTimeout(timer);
