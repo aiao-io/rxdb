@@ -17,6 +17,21 @@
  *
  * D 类冻结值（变更行 `entityId` 前缀 `__rxdb_change_id__:`、值信封键 `$rxdbChangeValue`）**不在**改写范围：
  * 触发器函数体的改写只换系统表名与 GUC 两个记号，见 {@link LEGACY_TRIGGER_BODY_REWRITES}。
+ *
+ * 旧 → 新清单（PGlite）：
+ * | 对象 | 旧名 | 现名 | 怎么改 |
+ * | --- | --- | --- | --- |
+ * | 系统 schema | `rxdb` | `rx` | `ALTER SCHEMA … RENAME`；之后重建只含墓碑迁移表的 `rxdb` |
+ * | 系统表 | `rxdb.rxdb_X`（由 {@link CURRENT_SYSTEM_TABLE_NAMES} 反推） | `rx.rx_X` | 按目录逐张 `RENAME` |
+ * | 密钥环 | `rxdb_db_keyring`（`search_path`，即 `public`） | `rx_db_keyring` | 同事务 `RENAME`，读路径另有护栏 |
+ * | 序列 | `rxdb_change_id_seq`、`rxdb_migration_id_seq` | `rx_change_id_seq`、`rx_migration_id_seq` | {@link makePostgresObjectName} 重算 |
+ * | 主键 / 非空约束 | `<旧表>_pkey`、`<旧表>_<列>_not_null` | `<现表>_pkey`、`<现表>_<列>_not_null` | 同上 |
+ * | 外键 | `rxdb.rxdb_X_<列>_fk` | `rx.rx_X_<列>_fk` | 换段 |
+ * | 索引 | `idx_rxdb_rxdb_X_<属性>`、`idx_rxdb_X_<索引>` | `idx_rx_rx_X_<属性>`、`idx_rx_X_<索引>` | 换段；截短的查 {@link LEGACY_TRUNCATED_INDEX_RENAMES} |
+ * | 通知触发器 / 频道 | `rxdb_{change,branch,migration}_notify_trigger`、`rxdb_*_notify` | `rx_*_notify_trigger`、`rx_*_notify` | 删旧重建；频道随表名 |
+ * | 变更触发器函数体 | `"rxdb"."rxdb_change"`、`rxdb.transaction_id` | `"rx"."rx_change"`、`rx.transaction_id` | 重建，或只换这两个记号 |
+ * | 迁移表行名 | `__rxdb_…`（能力行包名 `@aiao/rxdb-…`） | `__rx_…`（`@aiao/rx-…`） | 改写；旧引导指纹删除 |
+ * | 恢复标记 IndexedDB 库 | {@link LEGACY_PGLITE_RESTORE_MARKER_DATABASE} | `rx-pglite-restore` | 两边都读、都删，只写现名 |
  */
 import { capabilityWatermarkName, parseCapabilityWatermark, RX_CAPABILITY_WATERMARK_PREFIX } from '@aiao/rx';
 

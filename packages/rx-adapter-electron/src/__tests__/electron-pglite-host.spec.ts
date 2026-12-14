@@ -398,11 +398,7 @@ describe('createElectronPgliteHost', () => {
   });
 
   it('订阅的频道就是渲染进程那三张系统表', () => {
-    expect([...DESKTOP_PGLITE_WATCH_CHANNELS]).toEqual([
-      'rx_change_notify',
-      'rx_branch_notify',
-      'rx_migration_notify'
-    ]);
+    expect([...DESKTOP_PGLITE_WATCH_CHANNELS]).toEqual(['rx_change_notify', 'rx_branch_notify', 'rx_migration_notify']);
   });
 
   it('失败一律走应答而不是 reject，错误码原样过 IPC', async () => {

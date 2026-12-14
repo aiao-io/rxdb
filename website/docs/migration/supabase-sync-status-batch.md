@@ -1,6 +1,6 @@
 # Supabase 同步状态一轮问完
 
-> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./rx-identifier-rename.md)的整批命令升级，它已包含本页的服务端变更；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
+> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./persisted-identifiers.md)的整批命令升级，它已包含本页的服务端变更；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
 
 US-236 给同步状态统计加了两个只读函数，把「每个仓库各问一遍」改成「一轮问一次」：`rxdb_entity_sync_infos(p_entities)` 一次答完多个实体的登记信息，`rxdb_pending_change_counts(p_probes, p_branch_ids)` 一次数清多个仓库的待拉数。
 

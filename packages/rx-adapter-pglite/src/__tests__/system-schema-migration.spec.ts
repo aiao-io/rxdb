@@ -788,10 +788,9 @@ describe('PGlite system schema migration', () => {
       await adapter.internalQuery(`DELETE FROM "rx"."rx_migration" WHERE "name" = $1::text`, [
         RX_SYSTEM_SCHEMA_WATERMARK
       ]);
-      await adapter.internalQuery(
-        `INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1::text, now())`,
-        [`${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`]
-      );
+      await adapter.internalQuery(`INSERT INTO "rx"."rx_migration" ("name", "executedAt") VALUES ($1::text, now())`, [
+        `${RX_SYSTEM_SCHEMA_WATERMARK_PREFIX}${RX_SYSTEM_SCHEMA_VERSION - 1}`
+      ]);
     };
 
     it('给每一套现存的影子表集按持有分支重建触发器', async () => {

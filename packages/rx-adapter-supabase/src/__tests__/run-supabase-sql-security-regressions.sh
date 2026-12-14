@@ -71,11 +71,13 @@ CASES=(
   bucketed-push
   bucketed-documented-policy
   bucketed-guards
+  legacy-bucket-column
   anon-sync-protocol
   branch-ownership
   realtime-notifications
   production-grants-idempotent
   sync-access-upgrade
+  rename-upgrade
   change-history
   caller-grants
   deferred-cycle

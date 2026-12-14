@@ -246,6 +246,76 @@ describe('桌面 PGlite 数据目录', () => {
     await reopened.disconnectAll();
   });
 
+  // 本用例里的旧名（schema `rxdb`、表 `rxdb_*`、`rxdb.transaction_id`、`__rxdb_` 行名）是故意的：它把一个现名库就地退回
+  // `@aiao/rxdb` 0.0.28 的形状，验的是旧库经 IPC 第一次连接时，升级语句全部走宿主那一侧的同一个事务落地。
+  it('旧名（@aiao/rxdb 时代）的数据目录：经 IPC 首次连接就地改成现名，旧数据可读、变更日志接着记', async () => {
+    const ws = createWorkspace();
+    const first = ws.startHost();
+    const rx = await connectAiaoRx(first);
+    const article = await new Article({ title: '旧库', body: '改名', category: 'tech', authorId: 'author-1' }).save();
+    await rx.disconnectAll();
+
+    const seedSession = await openRawSession(first);
+    const changesBefore = await rawQuery(first, seedSession, 'SELECT count(*)::int AS n FROM "rx"."rx_change"');
+    await send(first, {
+      kind: 'pg.exec',
+      sessionId: seedSession,
+      sql: `
+        ALTER SCHEMA "rx" RENAME TO "rxdb";
+        DO $$ DECLARE t record; BEGIN
+          FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'rxdb' LOOP
+            EXECUTE format('ALTER TABLE rxdb.%I RENAME TO %I', t.tablename, 'rxdb_' || substr(t.tablename, 4));
+          END LOOP;
+        END $$;
+        ALTER TRIGGER "rx_change_notify_trigger" ON "rxdb"."rxdb_change" RENAME TO "rxdb_change_notify_trigger";
+        ALTER TRIGGER "rx_branch_notify_trigger" ON "rxdb"."rxdb_branch" RENAME TO "rxdb_branch_notify_trigger";
+        ALTER TRIGGER "rx_migration_notify_trigger" ON "rxdb"."rxdb_migration" RENAME TO "rxdb_migration_notify_trigger";
+        DO $$ DECLARE f record; BEGIN
+          FOR f IN SELECT pg_get_functiondef(p.oid) AS def FROM pg_proc p
+            JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND strpos(p.prosrc, '"rx"."rx_change"') > 0
+          LOOP
+            EXECUTE replace(replace(f.def, '"rx"."rx_change"', '"rxdb"."rxdb_change"'),
+              '''rx.transaction_id''', '''rxdb.transaction_id''');
+          END LOOP;
+        END $$;
+        UPDATE "rxdb"."rxdb_migration" SET "name" = '__rxdb_' || substr("name", 6) WHERE "name" LIKE '\\_\\_rx\\_%';
+        UPDATE "rxdb"."rxdb_migration" SET "name" = '__rxdb_system_schema__:7'
+          WHERE "name" LIKE '\\_\\_rxdb\\_system\\_schema\\_\\_:%';
+      `
+    });
+    await ws.stopHost();
+
+    const second = ws.startHost();
+    const reopened = await connectAiaoRx(second);
+    const reloaded = await firstValueFrom(reopened.entityManager.getRepository(Article).get(article.id));
+    expect(reloaded.title).toBe('旧库');
+    await new Article({ title: '升级后', body: '照常记日志', category: 'tech', authorId: 'author-1' }).save();
+
+    const session = await openRawSession(second);
+    expect(await rawQuery(second, session, `SELECT tablename FROM pg_tables WHERE schemaname = 'rxdb'`)).toEqual([
+      { tablename: 'rxdb_migration' }
+    ]);
+    expect(await rawQuery(second, session, 'SELECT count(*)::int AS n FROM "rx"."rx_change"')).toEqual([
+      { n: Number(changesBefore[0]?.['n']) + 1 }
+    ]);
+    expect(
+      await rawQuery(
+        second,
+        session,
+        `SELECT tgname FROM pg_trigger WHERE tgrelid = '"rx"."rx_change"'::regclass AND NOT tgisinternal`
+      )
+    ).toEqual([{ tgname: 'rx_change_notify_trigger' }]);
+    const watermarks = await rawQuery(
+      second,
+      session,
+      `SELECT "name" FROM "rx"."rx_migration" WHERE "name" LIKE '\\_\\_rx\\_system\\_schema\\_\\_:%' ORDER BY "name"`
+    );
+    expect(watermarks.map(row => row['name'])).toContain('__rx_system_schema__:10');
+
+    await reopened.disconnectAll();
+  });
+
   it('disconnect 之后目录句柄已释放，目录可被重命名（AC#9）', async () => {
     const ws = createWorkspace();
     const host = ws.startHost();

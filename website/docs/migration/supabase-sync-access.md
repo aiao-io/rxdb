@@ -1,6 +1,6 @@
 # Supabase 日志同步只对已登录身份开放
 
-> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库（包括 0.0.28）按[落盘与跨进程标识符改名](./rx-identifier-rename.md)升级：那条整批命令就是下文第 2 步的命令在最前面加上改名脚本；第 3 步补登分支所有者的 SQL 在改名之后执行，表名写 `rx_*`。
+> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库（包括 0.0.28）按[落盘与跨进程标识符改名](./persisted-identifiers.md)升级：那条整批命令就是下文第 2 步的命令在最前面加上改名脚本；第 3 步补登分支所有者的 SQL 在改名之后执行，表名写 `rx_*`。
 
 本文记录 US-225 的旧协议权限迁移，重点是未分区 `rxdb_change` 日志、通用拉取、推送、分支登记和实时通知。当前按授权分区同步见<a href="/docs/adapters/supabase#按授权分区同步">Supabase 适配器文档</a>。分区实体部署新版 SQL 后，anon 可以通过按区只读 RPC 读取授权的 `public` 区，authenticated 可以读取 `rxdb_caller_buckets()` 返回的分区。
 
@@ -46,7 +46,7 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: supabase })
 
 ### 2. 更新服务端 SQL
 
-四份文件在同一个事务里按顺序执行，任一步失败整批回滚，库停在升级前的状态；整批可以重复执行。0.0.29 起这些文件建的是 `rx_*` 新名对象：库里还是 `rxdb_*` 旧名时，在最前面加上 `-f docker/sql/production/rx-rename-upgrade.sql`，否则新旧两套对象会并存（详见[落盘与跨进程标识符改名](./rx-identifier-rename.md)）：
+四份文件在同一个事务里按顺序执行，任一步失败整批回滚，库停在升级前的状态；整批可以重复执行。0.0.29 起这些文件建的是 `rx_*` 新名对象：库里还是 `rxdb_*` 旧名时，在最前面加上 `-f docker/sql/production/rx-rename-upgrade.sql`，否则新旧两套对象会并存（详见[落盘与跨进程标识符改名](./persisted-identifiers.md)）：
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \

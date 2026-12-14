@@ -1,6 +1,6 @@
 # Supabase 远端身份与远端重置
 
-> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./rx-identifier-rename.md)的整批命令升级：其中的 `rx-sync-access-upgrade.sql` 会补建远端身份表，不必再手工执行下文第 1 步；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
+> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./persisted-identifiers.md)的整批命令升级：其中的 `rx-sync-access-upgrade.sql` 会补建远端身份表，不必再手工执行下文第 1 步；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
 
 `@aiao/rx-adapter-supabase` 拉取远端变更时，以 `rxdb_change` 的自增 `id` 为游标。这个 `id` 只在同一个库里单调：
 库被推倒重建，或者变更日志被 `TRUNCATE ... RESTART IDENTITY` 清空之后，`id` 从头计数，已有客户端的游标会越过新库的全部 `id`：

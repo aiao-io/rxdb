@@ -1,3 +1,4 @@
+import { FTS_BIGRAM_SQL_FUNCTION_NAMES, indexTextForFts } from '@aiao/rx-adapter-sqlite-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SQLiteAPI } from '../sqlite-api.type.js';
 
@@ -195,6 +196,19 @@ describe('SqliteClient regexp 函数', () => {
     await invoke(regexpReplace!, 10, new Uint32Array([1, 2, 3]));
 
     expect(harness.result).toHaveBeenCalledWith(10, 'null');
+  });
+
+  // 改名之前的库里已落盘的 FTS 触发器按旧函数名调用：现名与旧名都要注册，且是同一份变换
+  it('bigram 函数的现名与旧名都注册，结果一致', async () => {
+    const harness = await createFunctionHarness();
+    expect(FTS_BIGRAM_SQL_FUNCTION_NAMES).toHaveLength(2);
+    harness.values.set(1, '全文搜索');
+    for (const [index, name] of FTS_BIGRAM_SQL_FUNCTION_NAMES.entries()) {
+      const fn = harness.functions.get(name);
+      expect(fn, name).toBeDefined();
+      await invoke(fn!, 20 + index, new Uint32Array([1]));
+      expect(harness.result).toHaveBeenCalledWith(20 + index, indexTextForFts('全文搜索'));
+    }
   });
 
   it('rx_fts_bigram 对 NULL 原样返回 NULL', async () => {

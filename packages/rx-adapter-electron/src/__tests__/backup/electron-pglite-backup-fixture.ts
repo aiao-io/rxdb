@@ -691,8 +691,7 @@ export interface ChangeRow {
  * @returns 按 id 排序的历史
  */
 export const readChanges = async (adapter: AiaoRxAdapterElectronPGlite): Promise<ChangeRow[]> =>
-  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id'))
-    .rows;
+  (await adapter.query<ChangeRow>('SELECT id, type, entity, "entityId", patch FROM "rx"."rx_change" ORDER BY id')).rows;
 
 /**
  * 用户可见 schema 里的索引、触发器与序列：恢复必须原样带回这些数据库对象。

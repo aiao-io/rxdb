@@ -135,7 +135,12 @@ const hasHealthyRuntimeObjects = (plan: FtsInstallPlan, objects: ReadonlyMap<str
 
   const source = normalizeSql(quote_sql_identifier(table));
   const ftsName = normalizeSql(quote_sql_identifier(fts));
-  const fieldTokens = plan.fields.flatMap(field => [normalizeSql(quote_sql_identifier(field.name)), 'rx_fts_bigram']);
+  // 只认现名 bigram 函数：改名之前的库里，触发器按旧名调用它，在这里判为不健康，整套按现名重建
+  //（客户端同时注册了旧名，所以重建之前的那段窗口里写入不会报 no such function）
+  const fieldTokens = plan.fields.flatMap(field => [
+    normalizeSql(quote_sql_identifier(field.name)),
+    normalizeSql(FTS_BIGRAM_SQL_FUNCTION)
+  ]);
   const triggerRequirements = [
     [`${fts}_ai`, `after insert on ${source}`],
     [`${fts}_ad`, `after delete on ${source}`],

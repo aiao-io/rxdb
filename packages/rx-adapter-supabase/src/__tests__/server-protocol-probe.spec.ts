@@ -2,7 +2,7 @@
  * @fileoverview 连接时的服务端协议探针（0.0.29 落盘名改名）—— 桩客户端，不连真栈
  *
  * @remarks
- * 0.0.29 把参考 SQL 的表、函数、频道从 `rxdb_*` 改成了 `rx_*`，不留服务端兼容别名：服务端先升级，客户端后升级。
+ * 0.0.29 把参考 SQL 的表、函数、频道从旧名 `rxdb_*` 改成了 `rx_*`，不留服务端兼容别名：服务端先升级，客户端后升级。
  * 新客户端连到还停在 0.0.28 参考 SQL 的服务端时，每个 RPC 都是 PostgREST 的 `PGRST202` 原文，看不出是服务端太旧。
  * `connect()` 因此先问 `rx_server_protocol()`：它不在、而改名前的 `rxdb_server_version()` 还在，就报带升级指引的
  * {@link SupabaseConfigError}；其余情形（新服务端、两个都不在、探针本身失败）照旧往下连。
@@ -104,9 +104,13 @@ function createFakeClient(answers: Record<string, RpcScript | RpcScript[]>) {
 
 type FakeClient = ReturnType<typeof createFakeClient>;
 
-/** 不经实例连接，直接拿适配器 */
+/** 不经实例连接，直接拿适配器；实例级同步配置只登记远端，实体各自声明怎么同步 */
 function createAdapter(entities: EntityType[], fake: FakeClient): AiaoRxAdapterSupabase {
-  const rx = new AiaoRx({ dbName: `probe-${crypto.randomUUID().slice(0, 12)}`, entities });
+  const rx = new AiaoRx({
+    dbName: `probe-${crypto.randomUUID().slice(0, 12)}`,
+    entities,
+    sync: { type: SyncType.None, local: LOCAL, remote: REMOTE }
+  });
   return new AiaoRxAdapterSupabase(rx, { client: fake.client as never, supabaseUrl: SCOPE });
 }
 
@@ -127,7 +131,7 @@ describe('connect() 先探服务端协议（0.0.29 落盘名改名）', () => {
     expect(failure).toBeInstanceOf(SupabaseConfigError);
     expect(String((failure as Error).message)).toContain('0.0.28');
     expect(String((failure as Error).message)).toContain('docker/sql/production/rx-rename-upgrade.sql');
-    expect(String((failure as Error).message)).toContain('website/docs/migration/rx-identifier-rename.md');
+    expect(String((failure as Error).message)).toContain('website/docs/migration/persisted-identifiers.md');
     expect(fake.requests).toEqual(['rpc:rx_server_protocol', `rpc:${LEGACY_SERVER_VERSION}`]);
     expect(fake.client.channel).not.toHaveBeenCalled();
   });

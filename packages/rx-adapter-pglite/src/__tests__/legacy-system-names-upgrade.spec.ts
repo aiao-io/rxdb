@@ -342,7 +342,9 @@ describe('PGlite legacy system names upgrade', () => {
     await close(rx);
     await withRawDatabase(legacy.dataDir, async pg => {
       await pg.exec(`DELETE FROM "rxdb"."rxdb_migration"`);
-      await pg.exec(`INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ('__rxdb_system_schema__:7', now())`);
+      await pg.exec(
+        `INSERT INTO "rxdb"."rxdb_migration" ("name", "executedAt") VALUES ('__rxdb_system_schema__:7', now())`
+      );
     });
 
     const reopened = createDatabase(legacy.dataDir, legacy.dbName);
@@ -394,7 +396,9 @@ describe('PGlite legacy system names upgrade', () => {
     expect(await withRawDatabase(legacy.dataDir, pg => readCatalogSnapshot(pg))).toEqual(before);
 
     await withRawDatabase(legacy.dataDir, pg =>
-      pg.exec(`DROP TRIGGER inject_rename_failure ON "rxdb"."rxdb_migration"; DROP FUNCTION public.inject_rename_failure();`)
+      pg.exec(
+        `DROP TRIGGER inject_rename_failure ON "rxdb"."rxdb_migration"; DROP FUNCTION public.inject_rename_failure();`
+      )
     );
     const retried = createDatabase(legacy.dataDir, legacy.dbName);
     const adapter = await connect(retried);

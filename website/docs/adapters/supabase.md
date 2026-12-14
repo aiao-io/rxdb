@@ -803,15 +803,15 @@ const { data } = await client.rpc('rx_mutations', {
 
 延迟列在写任何东西之前校验，不合格就以 `RX003` 拒绝整次调用：
 
-| 不合格的延迟列                                  | `RX003` 的 `message`                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 参数不是 JSON 数组                              | `rx: p_deferred_columns must be a JSON array`                                           |
-| 元素缺键、或标识符不合法                        | `rx: invalid deferred column …`                                                         |
+| 不合格的延迟列                                  | `RX003` 的 `message`                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 参数不是 JSON 数组                              | `rx: p_deferred_columns must be a JSON array`                                         |
+| 元素缺键、或标识符不合法                        | `rx: invalid deferred column …`                                                       |
 | 表或列不存在                                    | `rx: deferred column table … does not exist` / `rx: deferred column … does not exist` |
-| 列是 `id`                                       | `rx: the id of … cannot be deferred`                                                    |
-| 列非空                                          | `rx: deferred column … is NOT NULL`                                                     |
-| 列不属于任何外键                                | `rx: deferred column … is not part of a foreign key`                                    |
-| 列所在的复合外键是 `MATCH FULL`（一列空就违约） | `rx: deferred column … belongs to a MATCH FULL foreign key`                             |
+| 列是 `id`                                       | `rx: the id of … cannot be deferred`                                                  |
+| 列非空                                          | `rx: deferred column … is NOT NULL`                                                   |
+| 列不属于任何外键                                | `rx: deferred column … is not part of a foreign key`                                  |
+| 列所在的复合外键是 `MATCH FULL`（一列空就违约） | `rx: deferred column … belongs to a MATCH FULL foreign key`                           |
 
 延迟列只对 main 分支生效：非 main 分支只写日志、不写业务表，客户端不发这个参数。服务端还没有这个参数时，PostgREST 找不到七个参数的签名（`PGRST202`），客户端报 `SupabaseConfigError`，指向[迁移说明](../migration/supabase-fk-cycle-push.md)；没有环的模型不发这个参数，照常推送。
 
@@ -819,9 +819,9 @@ const { data } = await client.rpc('rx_mutations', {
 
 同步插件的状态统计（`syncManager.getAllRepositorySyncStatus()`，以及实时订阅恢复之后的待拉数重算）一轮只问一次远端，不随仓库数增加；`pull()` 也只在开头问一次登记信息（US-236）：
 
-| 函数                         | 参数                                  | 用途                                                                                                                                |
-| ---------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `rx_entity_sync_infos`     | `p_entities jsonb`                    | 一次问齐多个实体的登记信息，按传入顺序返回，每一项就是 `rx_entity_sync_info` 的答案                                               |
+| 函数                       | 参数                                  | 用途                                                                                                                                |
+| -------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `rx_entity_sync_infos`     | `p_entities jsonb`                    | 一次问齐多个实体的登记信息，按传入顺序返回，每一项就是 `rx_entity_sync_info` 的答案                                                 |
 | `rx_pending_change_counts` | `p_probes jsonb, p_branch_ids text[]` | 一次数清多个仓库（分区实体细到一个区）在游标之后、给定分支上、不是本机推上去（`excludeIds`）的日志条数，以调用者身份按日志表 RLS 数 |
 
 两个函数都是 `SECURITY INVOKER`，授给 `anon` 与 `authenticated`：anon 只数得到可读的分区，数不到未分区日志；分区此刻已被撤销时数出 0。自定义远端适配器可以不实现对应的 `getEntitySyncInfos` / `countPendingChanges`，同步插件会逐个问，结果相同。
@@ -996,14 +996,14 @@ VALUES (
 
 登记了同步的业务表每次生效的写入都在 `rx_change_history` 记一条，分区表与未分区表一样。历史与业务写入在同一事务里，被拒、回滚的写入不记；非 main 分支的推送只写日志、不写业务表，也不记。
 
-| 字段                       | 含义                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `beforeData` / `afterData` | 写入前、写入后的整行；新增没有前像，删除没有后像                                                     |
-| `patch` / `inversePatch`   | 这次改了什么、撤回这次写入要改回什么                                                                 |
-| `actor` / `role`           | 操作者 `auth.uid()` 与 JWT 里的角色；`service_role` 或没有会话的写入，`actor` 为 `null`              |
+| 字段                       | 含义                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `beforeData` / `afterData` | 写入前、写入后的整行；新增没有前像，删除没有后像                                                   |
+| `patch` / `inversePatch`   | 这次改了什么、撤回这次写入要改回什么                                                               |
+| `actor` / `role`           | 操作者 `auth.uid()` 与 JWT 里的角色；`service_role` 或没有会话的写入，`actor` 为 `null`            |
 | `source`                   | `trigger`：直接写业务表；`push`：经 `rx_mutations` 推送；`cascade`：推送里删父行时由外键带走的子行 |
-| `clientId` / `localId`     | 推送这条变更的客户端与它的本地变更编号；直写为 `null`                                                |
-| `bucket`                   | 写入时这一行所在的区，换区的修改记新区；未分区实体为 `null`                                          |
+| `clientId` / `localId`     | 推送这条变更的客户端与它的本地变更编号；直写为 `null`                                              |
+| `bucket`                   | 写入时这一行所在的区，换区的修改记新区；未分区实体为 `null`                                        |
 | `changeId`                 | 同一次写入在 `rx_change` 里的 id                                                                   |
 
 推送记的是推上去的每条变更：两次推送之间的多次修改各记一条，撤销掉的那一对在本机就摘掉了，不会推上去。推送的快照是 `rx_mutations` 按调用者读到的前快照（或客户端补的 `inversePatch`）加上本次修改算出的，与它写进业务表的值一致。
@@ -1065,7 +1065,7 @@ REVOKE ALL ON FUNCTION public.rx_caller_can_edit(text, text, jsonb) FROM PUBLIC,
 
 ### 从改名前的服务端升级（0.0.29）
 
-0.0.29 把参考 SQL 的表、函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名。已部署 0.0.28 或改名之前参考 SQL 的库，先在一个事务里执行 `docker/sql/production/rx-rename-upgrade.sql`、`rx-sync-access-upgrade.sql`、新版 02、04、自己的覆盖（改成新名）与生产权限脚本，再升级客户端。改名脚本原地改名，数据、序列、远端身份、权限与 RLS 都不变，拉取游标照常有效；提交前核对整批完整，不完整整批回滚。已有的分区列 `rxdb_bucket` 不改名，新版 02 两个列名都认。连接时适配器先问 `rx_server_protocol()`，服务端还停在旧名时报带升级指引的 `SupabaseConfigError`。完整步骤见[迁移说明](../migration/rx-identifier-rename.md)。
+0.0.29 把参考 SQL 的表、函数、触发器、策略与 Realtime 频道从 `rxdb_*` 改成了 `rx_*`，服务端不留旧名别名。已部署 0.0.28 或改名之前参考 SQL 的库，先在一个事务里执行 `docker/sql/production/rx-rename-upgrade.sql`、`rx-sync-access-upgrade.sql`、新版 02、04、自己的覆盖（改成新名）与生产权限脚本，再升级客户端。改名脚本原地改名，数据、序列、远端身份、权限与 RLS 都不变，拉取游标照常有效；提交前核对整批完整，不完整整批回滚。已有的分区列 `rxdb_bucket` 不改名，新版 02 两个列名都认。连接时适配器先问 `rx_server_protocol()`，服务端还停在旧名时报带升级指引的 `SupabaseConfigError`。完整步骤见[迁移说明](../migration/persisted-identifiers.md)。
 
 ### 让日志 id 顺序等于提交顺序
 
@@ -1116,17 +1116,17 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rx-change-grant
 
 脚本收口四类入口：
 
-| 对象                                                                           | `anon`                              | `authenticated`                                                   |
-| ------------------------------------------------------------------------------ | ----------------------------------- | ----------------------------------------------------------------- |
-| 变更日志 `rx_change` 与序列                                                  | 只读 `public` 区；其他行由 RLS 隐藏 | 只读；按 caller buckets 过滤，`INSERT` / `UPDATE` / `DELETE` 收回 |
-| 分支 `rx_branch`                                                             | 无权限                              | 只读；写入只经 `rx_enable_sync_for_branch`                      |
-| 分支所有者 `rx_branch_owner`                                                 | 无权限                              | 无权限（只经内部函数认领）                                        |
+| 对象                                                                       | `anon`                              | `authenticated`                                                   |
+| -------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
+| 变更日志 `rx_change` 与序列                                                | 只读 `public` 区；其他行由 RLS 隐藏 | 只读；按 caller buckets 过滤，`INSERT` / `UPDATE` / `DELETE` 收回 |
+| 分支 `rx_branch`                                                           | 无权限                              | 只读；写入只经 `rx_enable_sync_for_branch`                        |
+| 分支所有者 `rx_branch_owner`                                               | 无权限                              | 无权限（只经内部函数认领）                                        |
 | 通用拉取、推送（`rx_mutations` 及其内部函数）、分支登记、`rx_existing_ids` | 不能调用；可调用按区只读 RPC        | 可以调用                                                          |
 | `rx_server_version`、`rx_server_protocol`、`rx_backend_id`、`rx_check_rls` | 可以调用（连接时用）                | 可以调用                                                          |
 | 实时通知频道 `rx:changes` / `rx:changes:bucket:<bucket>`                   | 订阅被拒                            | 旧日志只能接收，分区频道按 caller buckets 接收，不能发送          |
-| 远端身份 `rx_backend`                                                        | 只读                                | 只读                                                              |
-| 远端变更历史 `rx_change_history` 与序列                                      | 无权限                              | 无权限（只经 `rx_entity_history` 读取）                         |
-| `rx_entity_history`                                                          | 不能调用                            | 可以调用；只返回当前能编辑的行的历史，按列权限脱敏                |
+| 远端身份 `rx_backend`                                                      | 只读                                | 只读                                                              |
+| 远端变更历史 `rx_change_history` 与序列                                    | 无权限                              | 无权限（只经 `rx_entity_history` 读取）                           |
+| `rx_entity_history`                                                        | 不能调用                            | 可以调用；只返回当前能编辑的行的历史，按列权限脱敏                |
 | 成员权限 `rx_caller_grants`、`rx_caller_scopes`                            | 可以调用，结果为空                  | 可以调用；只返回调用者自己的授权                                  |
 
 `anon` 仍可按业务表自己的 GRANT 与 RLS 直接读取公开业务行，也可以调用按区快照与按区变更 RPC。写入、通用日志拉取、分支登记和存在性探针仍然收回。推送之所以连同存在性探针一起收回：推送对「被 RLS 拒绝」与「已不存在」分别报 `42501` / `RX001`，本身就能判断某个 id 是否存在。
@@ -1171,9 +1171,9 @@ main 推送的分区取写完之后业务表那一行的 `rx_bucket`。这次写
 
 收紧后，日志只剩两条写入路径：
 
-| 写入路径                                             | 怎么写日志                                                                                                                                                                   |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 推送 `rx_mutations`                                | 触发器捕获实际 DELETE，RPC 将隐式日志追加在源日志之后，经内部函数 `rx_insert_changes`（`SECURITY DEFINER`）统一写入；main 分支的源日志必须与同批实体写入配对，否则 `RX002` |
+| 写入路径                                             | 怎么写日志                                                                                                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 推送 `rx_mutations`                                  | 触发器捕获实际 DELETE，RPC 将隐式日志追加在源日志之后，经内部函数 `rx_insert_changes`（`SECURITY DEFINER`）统一写入；main 分支的源日志必须与同批实体写入配对，否则 `RX002` |
 | 直接写业务表（`mutations()`，`p_skip_sync = false`） | 同步触发器函数 `rx_log_change_trigger`（`SECURITY DEFINER`）写入                                                                                                           |
 
 客户端经 PostgREST 直接写 `rx_change`，得到 `42501 permission denied for table rx_change`。直接调用 `rx_insert_changes` 也得到 `42501`（`rx: rx_insert_changes may only be called by rx_mutations`）：它只认 `rx_mutations` 在同一事务里设置的守卫，客户端无法预置这个守卫。
@@ -1230,7 +1230,7 @@ ERROR: function rx_mutations does not exist
 
 确保已在 Supabase 数据库中创建所需的 RPC 函数（`rx_mutations`、`get_descendants` 等）。
 
-`connect()` 报 `SupabaseConfigError: The Supabase server still runs the 0.0.28 reference SQL …`：服务端还是改名前的 `rxdb_*` 对象（有 `rxdb_server_version()`、没有 `rx_server_protocol()`）。按[改名迁移说明](../migration/rx-identifier-rename.md)执行 `rx-rename-upgrade.sql` 与新版 SQL，再重连。本地的行与待推变更都原样保留。
+`connect()` 报 `SupabaseConfigError: The Supabase server still runs the 0.0.28 reference SQL …`：服务端还是改名前的 `rxdb_*` 对象（有 `rxdb_server_version()`、没有 `rx_server_protocol()`）。按[改名迁移说明](../migration/persisted-identifiers.md)执行 `rx-rename-upgrade.sql` 与新版 SQL，再重连。本地的行与待推变更都原样保留。
 
 新客户端连旧版 SQL 时，推送报 `Could not find the function public.rx_mutations(p_changes, p_deletes, p_skip_sync, p_updates, p_upserts)`：按[迁移说明](../migration/supabase-update-push.md)在同一事务中更新新版 02 与 04，再重试。
 

@@ -32,7 +32,7 @@ A case-sensitive replace over your own sources is enough: `RxDB`→`AiaoRx`, `rx
 
 ## Names inside the database changed too
 
-The names stored in your database and used on the wire moved from `rxdb` to `rx`. **A local database is upgraded automatically the first time the new version calls `connect()`**; your application code needs no migration for it. Self-hosted servers need one upgrade script: see [identifier rename](/migration/rx-identifier-rename.md).
+The names stored in your database and used on the wire moved from `rxdb` to `rx`. **A local database is upgraded automatically the first time the new version calls `connect()`**; your application code needs no migration for it. Self-hosted servers need one upgrade script: see [identifier rename](/migration/persisted-identifiers.md).
 
 | Object                                  | Old                                                                                                                 | New                                                                               |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -53,4 +53,4 @@ Your own `dbName`, `dataDir` (for example `idb://rxdb-${dbName}`) and business t
 2. Update imports, configuration paths, and package subpaths, then rename the public identifiers and Angular selectors as listed in the previous section.
 3. Reinstall dependencies, then run type checks and tests. Do not change your own database paths, `dbName` or `dataDir`.
 4. Back up the database first (export it with the old version: the old version cannot read backups written by the new one), then upgrade every client that shares it. This release upgrades the system schema from 7 to 10. An older client that opens an upgraded database is refused by version, and there is no downgrade path.
-5. If you run your own Supabase or Postgres server, run the upgrade script before upgrading clients: see [identifier rename](/migration/rx-identifier-rename.md).
+5. If you run your own Supabase or Postgres server, run the upgrade script before upgrading clients: see [identifier rename](/migration/persisted-identifiers.md).

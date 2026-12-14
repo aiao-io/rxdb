@@ -35,7 +35,8 @@ const syncFunctions = await sqlFile('02-rx-sync-functions.sql');
 const utilsFunctions = await sqlFile('04-rx-utils-functions.sql');
 
 /** 改名之前的 04 没有协议函数（它随改名一起加进来）：造旧库时去掉这一段，免得旧库里多出一个 rxdb_server_protocol() */
-const protocolSection = /\n-- 参考 SQL 的协议版本[\s\S]*?GRANT EXECUTE ON FUNCTION public\.rx_server_protocol\(\) TO anon, authenticated;\n/;
+const protocolSection =
+  /\n-- 参考 SQL 的协议版本[\s\S]*?GRANT EXECUTE ON FUNCTION public\.rx_server_protocol\(\) TO anon, authenticated;\n/;
 assert.match(utilsFunctions, protocolSection, '04 里找不到 rx_server_protocol() 那一段，造旧库的夹具要跟着改');
 const legacyUtilsFunctions = utilsFunctions.replace(protocolSection, '\n');
 const productionGrants = await sqlFile('production/rx-change-grants.sql');
@@ -117,6 +118,16 @@ async function legacyMainDatabase() {
     GRANT SELECT ON app.shared_items TO anon, authenticated;
     SELECT public.rxdb_enable_sync_for_table('shared_items', 'app', 'SharedItem');
 
+    -- 分区表：同步触发器建在父表上，每个分区各有一份克隆，克隆不能单独改名，只能随父表一起改
+    CREATE TABLE app.events (
+      id text NOT NULL,
+      day date NOT NULL,
+      title text NOT NULL,
+      PRIMARY KEY (id, day)
+    ) PARTITION BY RANGE (day);
+    CREATE TABLE app.events_2026 PARTITION OF app.events FOR VALUES FROM ('2026-01-01') TO ('2027-01-01');
+    SELECT public.rxdb_enable_sync_for_table('events', 'app', 'Event');
+
     CREATE OR REPLACE FUNCTION public.rxdb_caller_buckets()
     RETURNS text[]
     LANGUAGE sql
@@ -146,6 +157,7 @@ async function legacyMainDatabase() {
     INSERT INTO app.shared_items (id, owner_id, value) VALUES
       ('s1', NULL, 'public value'),
       ('s2', '${USER_A}', 'private value');
+    INSERT INTO app.events (id, day, title) VALUES ('e1', '2026-12-13', 'launch');
     INSERT INTO public.rxdb_branch_owner ("branchId", "ownerId") VALUES ('feature', '${USER_A}');
   `);
   return db;
@@ -285,16 +297,27 @@ test('改名之前的 main 版部署：整批升级后旧名全无、新名齐�
       assert.notEqual(await value(db, `SELECT pg_catalog.to_regclass($1)::text`, [relation]), null, relation);
     }
     for (const relation of ['rx_change_id_seq', 'rx_change_history_id_seq', 'rx_change_pkey', 'idx_rx_change_entity']) {
-      assert.notEqual(await value(db, `SELECT pg_catalog.to_regclass($1)::text`, [`public.${relation}`]), null, relation);
+      assert.notEqual(
+        await value(db, `SELECT pg_catalog.to_regclass($1)::text`, [`public.${relation}`]),
+        null,
+        relation
+      );
     }
     assert.deepEqual(
-      (await rows(
-        db,
-        `SELECT tgrelid::regclass::text AS relation, tgname FROM pg_catalog.pg_trigger
-         WHERE tgrelid IN ('public.notes'::regclass, 'app.shared_items'::regclass, 'public.rx_change'::regclass) AND NOT tgisinternal
+      (
+        await rows(
+          db,
+          `SELECT tgrelid::regclass::text AS relation, tgname FROM pg_catalog.pg_trigger
+         WHERE tgrelid IN (
+           'public.notes'::regclass, 'app.shared_items'::regclass, 'app.events'::regclass, 'app.events_2026'::regclass,
+           'public.rx_change'::regclass
+         ) AND NOT tgisinternal
          ORDER BY 1, 2`
-      )).map(({ relation, tgname }) => `${relation}.${tgname}`),
+        )
+      ).map(({ relation, tgname }) => `${relation}.${tgname}`),
       [
+        'app.events.rx_sync_trigger',
+        'app.events_2026.rx_sync_trigger',
         'app.shared_items.rx_sync_trigger',
         'notes.rx_sync_trigger',
         'notes.rx_timestamp_trigger',
@@ -335,7 +358,10 @@ test('改名之前的 main 版部署：整批升级后旧名全无、新名齐�
        ORDER BY 1`,
       [functionAcl.map(({ name }) => name)]
     );
-    assert.deepEqual(renamedFunctions, functionAcl.filter(({ name }) => renamedFunctions.some(item => item.name === name)));
+    assert.deepEqual(
+      renamedFunctions,
+      functionAcl.filter(({ name }) => renamedFunctions.some(item => item.name === name))
+    );
 
     // 部署方的分区覆盖在整批里重载，没被冲回平台默认
     assert.deepEqual(
@@ -399,7 +425,10 @@ test('改名之前的 main 版部署：整批升级后旧名全无、新名齐�
 
     // 产品自己加在日志表上的策略跟着表走
     assert.deepEqual(
-      await rows(db, `SELECT polname FROM pg_catalog.pg_policy WHERE polrelid = 'public.rx_change'::regclass ORDER BY 1`),
+      await rows(
+        db,
+        `SELECT polname FROM pg_catalog.pg_policy WHERE polrelid = 'public.rx_change'::regclass ORDER BY 1`
+      ),
       [{ polname: 'app_note_log' }, { polname: 'rx_change_read_by_bucket' }]
     );
 
@@ -436,7 +465,15 @@ test('整批不全时提交被拒，库原样停在旧名状态', async t => {
     ],
     [
       '缺生产权限脚本：Realtime 接收策略还在旧频道',
-      ['BEGIN;', renameUpgrade, syncAccessUpgrade, syncFunctions, utilsFunctions, callerBucketsOverride, 'COMMIT;'].join('\n'),
+      [
+        'BEGIN;',
+        renameUpgrade,
+        syncAccessUpgrade,
+        syncFunctions,
+        utilsFunctions,
+        callerBucketsOverride,
+        'COMMIT;'
+      ].join('\n'),
       /policies still use the old rxdb channel/
     ],
     [
@@ -552,12 +589,16 @@ test('只装最小安装集（授权函数）的库：改名后业务表策略�
 
 /** v0.0.28 发布的参考 SQL；拿不到发布标签（浅克隆）时为 null */
 async function v0028Sources() {
-  const show = async path => (await execFileAsync('git', ['show', `v0.0.28:docker/sql/${path}`], { cwd: repoRoot })).stdout;
+  const show = async path =>
+    (await execFileAsync('git', ['show', `v0.0.28:docker/sql/${path}`], { cwd: repoRoot })).stdout;
   try {
     return await Promise.all(
-      ['01-rxdb-system-tables.sql', '02-rxdb-sync-functions.sql', '04-rxdb-utils-functions.sql', 'production/rxdb-change-grants.sql'].map(
-        show
-      )
+      [
+        '01-rxdb-system-tables.sql',
+        '02-rxdb-sync-functions.sql',
+        '04-rxdb-utils-functions.sql',
+        'production/rxdb-change-grants.sql'
+      ].map(show)
     );
   } catch {
     return null;
@@ -587,7 +628,11 @@ test('0.0.28 发布的参考 SQL：整批升级到新名并补齐之后新增的
     assert.equal(await value(db, `SELECT pg_catalog.count(*)::int FROM public.rx_change`), changes);
     assert.equal(await value(db, `SELECT last_value FROM public.rx_change_id_seq`), sequence);
     for (const relation of ['rx_branch_owner', 'rx_sync_entity', 'rx_backend', 'rx_change_history']) {
-      assert.notEqual(await value(db, `SELECT pg_catalog.to_regclass($1)::text`, [`public.${relation}`]), null, relation);
+      assert.notEqual(
+        await value(db, `SELECT pg_catalog.to_regclass($1)::text`, [`public.${relation}`]),
+        null,
+        relation
+      );
     }
     await db.exec(`UPDATE public.notes SET title = 'edited' WHERE id = 'n1'`);
     assert.equal(await value(db, `SELECT pg_catalog.count(*)::int FROM public.rx_change`), changes + 1);

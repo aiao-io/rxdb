@@ -1,6 +1,6 @@
 # Supabase 外键成环的推送
 
-> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./rx-identifier-rename.md)的整批命令升级，它已包含本页的服务端变更；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
+> 0.0.29 起服务端对象改名为 `rx_*`（表、函数、触发器与 Realtime 频道），本页按改名之前的 `rxdb_*` 书写。还没改名的库直接按[落盘与跨进程标识符改名](./persisted-identifiers.md)的整批命令升级，它已包含本页的服务端变更；已改名或新装的库把本页的 `rxdb_` 读作 `rx_`。
 
 US-038 让互相持有外键的实体能推拉，例如 shop 的 `User.idCard` ↔ `IdCard.owner` 这种双向一对一。客户端在环上的可空外键处断环，把互相引用的行放进同一次 `rxdb_mutations`。新参数 `p_deferred_columns` 告诉服务端哪些外键列先写空、在同一个事务里再补写。用法见<a href="/docs/collaboration/sync#外键成环">外键成环</a>，服务端怎么执行见 <a href="/docs/adapters/supabase#外键成环的三遍执行">Supabase 适配器</a>。
 

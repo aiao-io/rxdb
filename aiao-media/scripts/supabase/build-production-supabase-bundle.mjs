@@ -44,7 +44,7 @@ export const productionSources = [
   'aiao-media/infra/supabase/migrations/027-template-release-audit.sql',
   'aiao-media/infra/supabase/migrations/028-partial-platform-configuration.sql',
   'aiao-media/infra/supabase/migrations/029-platform-capability.sql',
-  'aiao-media/infra/supabase/migrations/030-rx-rename.sql'
+  'aiao-media/infra/supabase/migrations/030-rx-rename-upgrade.sql'
 ];
 
 const transactionBoundary = /^\s*(?:BEGIN|COMMIT)\s*;\s*$/gm;
@@ -221,7 +221,7 @@ export const productionUpgrades = [
     // 改名只改对象名，函数体是文本：同一事务里接着重放平台参考 SQL（补齐系统对象、02、04、生产权限脚本），
     // 再重放 003，把产品对日志表的收紧授权、策略与 rx_enable_sync_for_branch 覆盖装回来（新装包里它也排在权限脚本之后）
     sources: [
-      'aiao-media/infra/supabase/migrations/030-rx-rename.sql',
+      'aiao-media/infra/supabase/migrations/030-rx-rename-upgrade.sql',
       'docker/sql/production/rx-sync-access-upgrade.sql',
       'docker/sql/02-rx-sync-functions.sql',
       'docker/sql/04-rx-utils-functions.sql',
@@ -280,7 +280,9 @@ $aiao_media_upgrade_guard$;`;
     sql: [
       `-- Aiao Media production upgrade: ${name}, schema ${upgrade.fromVersion} -> ${upgrade.toVersion}.`,
       ...(legacyNames ?
-        ['-- Targets a database that still uses the pre-0.0.29 rxdb_* platform names; sources are emitted with those names.']
+        [
+          '-- Targets a database that still uses the legacy rxdb_* platform names (before 0.0.29); sources are emitted with them.'
+        ]
       : []),
       ...sources.map(source => `-- SOURCE ${source.relativePath} sha256=${source.digest}`),
       'BEGIN;',

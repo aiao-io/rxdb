@@ -167,8 +167,10 @@ const getIndexColumnSql = (metadata: EntityMetadata, propertyName: string, norma
  * 单独导出是为了让旧名升级与它的对照用例拿到与建表**同一个**拼法：系统表改名后，截短过的旧索引名要按这个拼法
  * 用现名重算（见 `system/legacy_system_names.ts` 的 `LEGACY_TRUNCATED_INDEX_RENAMES`）。
  */
-export const entityIndexName = (metadata: Pick<EntityMetadata, 'tableName'>, index: { readonly name: string }): string =>
-  `idx_${metadata.tableName}_${index.name}`;
+export const entityIndexName = (
+  metadata: Pick<EntityMetadata, 'tableName'>,
+  index: { readonly name: string }
+): string => `idx_${metadata.tableName}_${index.name}`;
 
 /**
  * 实体声明的普通索引（含组合索引），`idx_` 前缀。
