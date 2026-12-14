@@ -30,10 +30,10 @@ Hand-off gate 3: one ordinary write that carries preconditions (US-333)
 
 #### Parameters
 
-| Parameter  | Type                                                                        | Description                                                                                                          |
-| ---------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](TransactionExecutor.md)                             | The transaction the business write runs in; the check happens before the business write, inside the same transaction |
-| `check`    | [`WorkingTreeWritePreconditionCheck`](WorkingTreeWritePreconditionCheck.md) | The expected branch and the rows about to be written (each with its baseline)                                        |
+| Parameter  | Type                                                                                             | Description                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](TransactionExecutor.md)                                                  | The transaction the business write runs in; the check happens before the business write, inside the same transaction |
+| `check`    | [`WorkingTreeWritePreconditionCheck`](/api/rxdb/interfaces/WorkingTreeWritePreconditionCheck.md) | The expected branch and the rows about to be written (each with its baseline)                                        |
 
 #### Returns
 
