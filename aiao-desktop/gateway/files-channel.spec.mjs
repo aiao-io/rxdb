@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -235,4 +236,216 @@ test('关闭通道时挂起的确认按拒绝处理，监听随之停止', async
   await next('files_confirm', 'c1');
   channel.close();
   assert.equal((await next('files_error', 'c1')).error, 'cancelled');
+});
+
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const present = path =>
+  stat(path).then(
+    () => true,
+    () => false
+  );
+
+/** 走完一张确认卡：等卡、核对卡面、回答。 */
+async function answer(next, channel, requestId, expected, allow = true) {
+  const card = await next('files_confirm', requestId);
+  assert.deepEqual(Object.fromEntries(Object.keys(expected).map(key => [key, card[key]])), expected);
+  channel.command({ kind: 'files_decision', id: card.id, allow });
+  return card;
+}
+
+test('新建文件夹、重命名与移动都先发确认卡，允许后执行并回新路径；名字不合规在确认前就被拒绝', async t => {
+  const { root, channel, next } = await setup(t);
+  channel.command({ kind: 'files_mkdir', requestId: 'm1', root: 'r0', parent: 'logs', name: 'archive' });
+  await answer(next, channel, 'm1', { operation: 'mkdir', root: 'r0', path: 'logs', name: 'archive' });
+  assert.deepEqual(await next('files_done', 'm1'), { kind: 'files_done', requestId: 'm1', path: 'logs/archive' });
+
+  channel.command({ kind: 'files_mkdir', requestId: 'm2', root: 'r0', parent: 'logs', name: '.ssh' });
+  assert.equal((await next('files_error', 'm2')).error, 'refused');
+
+  const version =
+    (await stat(join(root, 'notes.txt'))).size + ':' + Math.round((await stat(join(root, 'notes.txt'))).mtimeMs);
+  channel.command({ kind: 'files_rename', requestId: 'r1', root: 'r0', path: 'notes.txt', version, name: 'todo.txt' });
+  await answer(next, channel, 'r1', { operation: 'rename', root: 'r0', path: 'notes.txt', name: 'todo.txt' });
+  assert.equal((await next('files_done', 'r1')).path, 'todo.txt');
+  assert.equal(await readFile(join(root, 'todo.txt'), 'utf8'), 'notes');
+
+  channel.command({
+    kind: 'files_move',
+    requestId: 'v1',
+    root: 'r0',
+    path: 'todo.txt',
+    version,
+    destination: 'logs/archive'
+  });
+  await answer(next, channel, 'v1', { operation: 'move', root: 'r0', path: 'todo.txt', destination: 'logs/archive' });
+  assert.equal((await next('files_done', 'v1')).path, 'logs/archive/todo.txt');
+
+  channel.command({
+    kind: 'files_rename',
+    requestId: 'r2',
+    root: 'r0',
+    path: 'logs/app.log',
+    version: '1:1',
+    name: 'x.log'
+  });
+  assert.equal((await next('files_error', 'r2')).error, 'conflict', 'a stale version fails before the card');
+});
+
+test('删除的确认卡标出文件夹里的条目数；拒绝时不动远程，允许后直接删除', async t => {
+  const { root, channel, next } = await setup(t);
+  channel.command({ kind: 'files_delete', requestId: 'd1', root: 'r0', path: 'logs' });
+  await answer(next, channel, 'd1', { operation: 'delete', root: 'r0', path: 'logs', items: 1 }, false);
+  assert.equal((await next('files_error', 'd1')).error, 'denied');
+  assert.ok(await present(join(root, 'logs/app.log')));
+
+  channel.command({ kind: 'files_delete', requestId: 'd2', root: 'r0', path: 'logs' });
+  await answer(next, channel, 'd2', { operation: 'delete', path: 'logs', items: 1 });
+  assert.equal((await next('files_done', 'd2')).path, 'logs');
+  assert.equal(await present(join(root, 'logs')), false);
+});
+
+test('上传：协商命中时不收块直接复制；未命中时收块、确认长度与摘要后落盘，取消会清掉临时文件', async t => {
+  const { root, channel, next } = await setup(t);
+  const notes = Buffer.from('notes');
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'u1',
+    root: 'r0',
+    destination: 'logs',
+    name: 'notes.txt',
+    size: 5,
+    hash: sha256(notes)
+  });
+  await answer(next, channel, 'u1', {
+    operation: 'upload',
+    root: 'r0',
+    path: 'logs',
+    name: 'notes.txt',
+    size: 5,
+    replace: false
+  });
+  assert.deepEqual(await next('files_uploaded', 'u1'), {
+    kind: 'files_uploaded',
+    requestId: 'u1',
+    path: 'logs/notes.txt',
+    deduped: true
+  });
+
+  const content = Buffer.from('a'.repeat(30_000) + 'tail');
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'u2',
+    root: 'r0',
+    destination: '',
+    name: 'big.txt',
+    size: content.length,
+    hash: sha256(content)
+  });
+  await answer(next, channel, 'u2', { operation: 'upload', name: 'big.txt', size: content.length });
+  await next('files_upload_ready', 'u2');
+  channel.command({
+    kind: 'files_upload_chunk',
+    requestId: 'u2',
+    offset: 0,
+    data: content.subarray(0, 20_000).toString('base64')
+  });
+  channel.command({
+    kind: 'files_upload_chunk',
+    requestId: 'u2',
+    offset: 20_000,
+    data: content.subarray(20_000).toString('base64')
+  });
+  assert.equal((await next('files_upload_ack', 'u2')).written, 20_000);
+  assert.equal((await next('files_upload_ack', 'u2')).written, content.length);
+  assert.deepEqual(await next('files_uploaded', 'u2'), {
+    kind: 'files_uploaded',
+    requestId: 'u2',
+    path: 'big.txt',
+    deduped: false
+  });
+  assert.equal(await readFile(join(root, 'big.txt'), 'utf8'), content.toString());
+
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'u3',
+    root: 'r0',
+    destination: '',
+    name: 'half.txt',
+    size: 10,
+    hash: sha256(Buffer.from('0123456789'))
+  });
+  await answer(next, channel, 'u3', { name: 'half.txt' });
+  await next('files_upload_ready', 'u3');
+  channel.command({
+    kind: 'files_upload_chunk',
+    requestId: 'u3',
+    offset: 0,
+    data: Buffer.from('01234').toString('base64')
+  });
+  await next('files_upload_ack', 'u3');
+  channel.command({ kind: 'files_cancel', requestId: 'u3' });
+  assert.equal((await next('files_error', 'u3')).error, 'cancelled');
+  assert.ok(!(await readdir(root)).some(name => name.startsWith('.aiao-') || name === 'half.txt'));
+
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'u4',
+    root: 'r0',
+    destination: '',
+    name: 'bad.txt',
+    size: 3,
+    hash: sha256(Buffer.from('abc'))
+  });
+  await answer(next, channel, 'u4', { name: 'bad.txt' });
+  await next('files_upload_ready', 'u4');
+  channel.command({
+    kind: 'files_upload_chunk',
+    requestId: 'u4',
+    offset: 0,
+    data: Buffer.from('xyz').toString('base64')
+  });
+  assert.equal((await next('files_error', 'u4')).error, 'conflict');
+  assert.equal(await present(join(root, 'bad.txt')), false);
+});
+
+test('覆盖上传的确认卡标明覆盖；过大的块或乱序的块直接失败', async t => {
+  const { root, channel, next } = await setup(t);
+  const info = await stat(join(root, 'notes.txt'));
+  const version = `${info.size}:${Math.round(info.mtimeMs)}`;
+  const content = Buffer.from('replaced');
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'o1',
+    root: 'r0',
+    destination: '',
+    name: 'notes.txt',
+    size: content.length,
+    hash: sha256(content),
+    replace: version
+  });
+  await answer(next, channel, 'o1', { operation: 'upload', path: '', name: 'notes.txt', replace: true });
+  await next('files_upload_ready', 'o1');
+  channel.command({ kind: 'files_upload_chunk', requestId: 'o1', offset: 0, data: content.toString('base64') });
+  assert.equal((await next('files_uploaded', 'o1')).path, 'notes.txt');
+  assert.equal(await readFile(join(root, 'notes.txt'), 'utf8'), 'replaced');
+
+  const big = Buffer.alloc(40_000, 1);
+  channel.command({
+    kind: 'files_upload',
+    requestId: 'o2',
+    root: 'r0',
+    destination: '',
+    name: 'b.bin',
+    size: big.length,
+    hash: sha256(big)
+  });
+  await answer(next, channel, 'o2', { name: 'b.bin' });
+  await next('files_upload_ready', 'o2');
+  channel.command({
+    kind: 'files_upload_chunk',
+    requestId: 'o2',
+    offset: 5,
+    data: big.subarray(0, 10).toString('base64')
+  });
+  assert.equal((await next('files_error', 'o2')).error, 'invalid');
 });

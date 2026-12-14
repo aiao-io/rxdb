@@ -206,6 +206,62 @@ describe('远程文件传输', () => {
     expect(saved.has(done.id)).toBe(false);
   });
 
+  it('上传读出本机字节并算摘要交给网关；协商命中记为免传，失败可按原来的来源与落点重试', async () => {
+    const { transfers, session, disk, files } = setup();
+    await transfers.load('target-1');
+    files.set('Users/me/Desktop/data.txt', { bytes: encode('local data'), stamp: '1:10' });
+    session.upload = vi.fn((_target, _bytes, _hash, progress?: (done: number, total: number) => void) => {
+      progress?.(10, 10);
+      return { requestId: 'up-1', done: Promise.resolve({ path: 'logs/data.txt', deduped: true }) };
+    }) as never;
+    const done = await transfers.upload(['Users', 'me', 'Desktop', 'data.txt'], {
+      root: 'r0',
+      destination: 'logs',
+      name: 'data.txt'
+    });
+    expect(session.upload).toHaveBeenCalledWith(
+      { root: 'r0', destination: 'logs', name: 'data.txt' },
+      encode('local data'),
+      createHash('sha256').update('local data').digest('hex'),
+      expect.any(Function)
+    );
+    expect(done).toMatchObject({
+      kind: 'upload',
+      status: 'done',
+      result: 'logs/data.txt',
+      zeroTransfer: true,
+      local: 'Users/me/Desktop/data.txt'
+    });
+
+    session.upload = vi.fn(() => ({
+      requestId: 'up-2',
+      done: Promise.reject(new RemoteFilesError('conflict'))
+    })) as never;
+    const failed = await transfers.upload(['Users', 'me', 'Desktop', 'data.txt'], {
+      root: 'r0',
+      destination: '',
+      name: 'data.txt',
+      replace: '9:9'
+    });
+    expect(failed).toMatchObject({ status: 'failed', error: 'conflict', version: '9:9' });
+    session.upload = vi.fn(() => ({
+      requestId: 'up-3',
+      done: Promise.resolve({ path: 'data.txt', deduped: false })
+    })) as never;
+    expect(await transfers.retry(failed)).toMatchObject({ id: failed.id, status: 'done', result: 'data.txt' });
+    expect(session.upload).toHaveBeenCalledWith(
+      { root: 'r0', destination: '', name: 'data.txt', replace: '9:9' },
+      expect.anything(),
+      expect.anything(),
+      expect.any(Function)
+    );
+
+    disk.read.mockRejectedValueOnce(new DiskError('ENOENT', ['gone.txt']));
+    expect(await transfers.upload(['gone.txt'], { root: 'r0', destination: '', name: 'gone.txt' })).toMatchObject({
+      error: 'local_missing'
+    });
+  });
+
   it('切换网关后，旧网关上结束的任务不插进新网关的列表', async () => {
     const { transfers, session, store } = setup();
     await transfers.load('target-1');

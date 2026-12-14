@@ -4,7 +4,7 @@ import type { DiskPath } from '../../disk/disk-path';
 import { DiskError } from '../../disk/disk-store';
 import { MAX_IMPORT_BYTES } from '../../disk/file-operations';
 import { type RemoteFileEntry, type RemoteFileErrorCode, RemoteFilesError } from './remote-files-protocol';
-import type { RemoteFilesSession } from './remote-files-session';
+import type { RemoteFilesSession, RemoteUploadTarget } from './remote-files-session';
 import type { RemoteBlob, RemoteTransfer } from './remote-files-store';
 
 /** 单次读取 64 KiB，与网关上限一致；逐块顺序读，免得同时堆满网关的发送缓冲。 */
@@ -38,7 +38,7 @@ export interface LocalDisk {
   stamp(path: DiskPath): Promise<string | null>;
 }
 
-type Session = Pick<RemoteFilesSession, 'stat' | 'read' | 'copy' | 'cancel'>;
+type Session = Pick<RemoteFilesSession, 'stat' | 'read' | 'copy' | 'cancel' | 'upload'>;
 
 export interface TransferProgress {
   readonly done: number;
@@ -108,9 +108,49 @@ export class RemoteTransfers {
     });
   }
 
+  /**
+   * 上传本机文件（AC#12）：读出本地字节、算 SHA-256 交给网关协商，授权目录里有同内容时网关直接复制、不传字节；
+   * 覆盖已有文件时带上读到的远程版本，网关核对后才替换。
+   */
+  upload(local: DiskPath, target: RemoteUploadTarget, id: string = crypto.randomUUID()): Promise<RemoteTransfer> {
+    const path = target.destination ? `${target.destination}/${target.name}` : target.name;
+    const task = {
+      id,
+      kind: 'upload' as const,
+      source: { root: target.root, path, kind: 'file' as const },
+      destination: target.destination,
+      name: target.name,
+      local: local.join('/'),
+      ...(target.replace !== undefined && { version: target.replace })
+    };
+    return this.run(task, async () => {
+      const bytes = await this.disk.read(local);
+      if (bytes.length > DOWNLOAD_LIMIT) throw new RemoteFilesError('too_large');
+      const hash = await this.sha256(bytes);
+      if (this.cancelled.has(id)) throw new RemoteFilesError('cancelled');
+      const request = this.session.upload(target, bytes, hash, (done, total) => this.report(id, done, total));
+      this.copies.set(id, request.requestId);
+      try {
+        const { path: result, deduped } = await request.done;
+        return { result, zeroTransfer: deduped };
+      } finally {
+        this.copies.delete(id);
+      }
+    });
+  }
+
   /** 用原来的来源与落点重来一次，沿用同一条任务。 */
   retry(transfer: RemoteTransfer): Promise<RemoteTransfer> {
     if (transfer.kind === 'copy') return this.copy(transfer.source, transfer.destination, transfer.id);
+    if (transfer.kind === 'upload') {
+      const target = {
+        root: transfer.source.root,
+        destination: transfer.destination,
+        name: transfer.name ?? nameOf(transfer.source),
+        ...(transfer.version !== undefined && { replace: transfer.version })
+      };
+      return this.upload((transfer.local ?? '').split('/'), target, transfer.id);
+    }
     const folder = transfer.destination ? transfer.destination.split('/') : [];
     return this.download(transfer.source, { folder, name: transfer.name, replace: transfer.replace }, transfer.id);
   }
@@ -172,7 +212,7 @@ export class RemoteTransfers {
   }
 
   private async run(
-    task: Pick<RemoteTransfer, 'id' | 'kind' | 'source' | 'destination' | 'name' | 'replace'>,
+    task: Pick<RemoteTransfer, 'id' | 'kind' | 'source' | 'destination' | 'name' | 'replace' | 'local' | 'version'>,
     work: () => Promise<{ result: string; zeroTransfer: boolean }>
   ): Promise<RemoteTransfer> {
     this.cancelled.delete(task.id);

@@ -31,6 +31,7 @@ import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { finderDisk, sha256Hex } from './remote-files-disk';
+import { RemoteFilesOrganize, type RemoteOperationState, type RemoteSelection } from './remote-files-organize';
 import { type RemotePreview, readPreview } from './remote-files-preview';
 import { type RemoteConfirmation, type RemoteFileEntry, entryKey } from './remote-files-protocol';
 import { RemoteFilesSession } from './remote-files-session';
@@ -55,7 +56,7 @@ type PreviewState =
  */
 @Component({
   selector: 'app-remote-files',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, RemoteFilesOrganize, TrafficLights],
   providers: [RemoteTargets],
   templateUrl: './remote-files.html',
   styleUrl: './remote-files.scss'
@@ -101,6 +102,8 @@ export class RemoteFilesApp {
   );
   protected readonly operable = operable;
 
+  /** 全部登记目标；没授权 files 的列出来但不可选，并给出去登记的入口（AC#10，不伪装为可连接）。 */
+  protected readonly registered = this.registry.entries;
   protected readonly targets = computed(() =>
     this.registry.entries().filter(item => item.capabilities.includes('files'))
   );
@@ -141,6 +144,35 @@ export class RemoteFilesApp {
     const key = this.selectedKey();
     const entry = key ? this.byKey().get(key) : undefined;
     return entry?.kind === 'directory' ? null : (entry ?? null);
+  });
+  /** 选中的行：授权目录、目录（含索引截断时补出的上级目录）或文件；整理面板按它给出可做的操作。 */
+  protected readonly selectedItem = computed<RemoteSelection | null>(() => {
+    const key = this.selectedKey();
+    if (!key) return null;
+    const slash = key.indexOf('/');
+    const root = key.slice(0, slash);
+    const path = key.slice(slash + 1);
+    if (!path) return { root, path, folder: true, entry: null };
+    const entry = this.byKey().get(key) ?? null;
+    if (entry) return { root, path, folder: entry.kind === 'directory', entry };
+    return this.tree().has(key) ? { root, path, folder: true, entry: null } : null;
+  });
+  protected readonly organizable = computed(() => {
+    const item = this.selectedItem();
+    return !!item && (item.folder || operable(item.entry));
+  });
+  protected readonly folderDirectories = computed(() => {
+    const item = this.selectedItem();
+    return item ? directoriesOf(this.tree(), item.root) : [];
+  });
+  /** 最近一次整理操作；只在它挂着的那一行被选中时显示（改名、移动后跟到新位置，删除后在上级目录）。 */
+  protected readonly operation = signal<RemoteOperationState | null>(null);
+  protected readonly operationText = computed(() => {
+    const state = this.operation();
+    if (!state || state.key !== this.selectedKey()) return null;
+    if (state.state === 'running') return this.i18n.t('apps.remoteFiles.op.running');
+    if (state.state === 'failed') return this.i18n.t('apps.remoteFiles.op.failed', { reason: this.reason(state.code) });
+    return this.i18n.t(`apps.remoteFiles.op.done.${state.operation}`, { path: state.path });
   });
   protected readonly preview = signal<PreviewState | null>(null);
   protected readonly remoteDestination = linkedSignal(() => parentPath(this.selected()?.path ?? ''));
@@ -225,11 +257,55 @@ export class RemoteFilesApp {
     return path ? path : this.i18n.t('apps.remoteFiles.topLevel', { root: this.rootName(root) });
   }
 
+  /** 确认卡的正文按操作写清楚要做什么；删除与覆盖另加一行强调不可撤销。 */
   protected confirmationText(card: RemoteConfirmation): string {
-    return this.i18n.t('apps.remoteFiles.confirm.copy', {
-      path: card.path,
-      size: formatSize(card.size),
-      destination: this.destinationLabel(card.root, card.destination)
+    const size = formatSize(card.size ?? 0);
+    const destination = this.destinationLabel(card.root, card.destination ?? card.path);
+    switch (card.operation) {
+      case 'copy':
+        return this.i18n.t('apps.remoteFiles.confirm.copy', { path: card.path, size, destination });
+      case 'mkdir':
+        return this.i18n.t('apps.remoteFiles.confirm.mkdir', { name: card.name, destination });
+      case 'rename':
+        return this.i18n.t('apps.remoteFiles.confirm.rename', { path: card.path, name: card.name });
+      case 'move':
+        return this.i18n.t('apps.remoteFiles.confirm.move', { path: card.path, destination });
+      case 'upload':
+        return card.replace ?
+            this.i18n.t('apps.remoteFiles.confirm.replace', {
+              path: card.path ? `${card.path}/${card.name}` : card.name,
+              size
+            })
+          : this.i18n.t('apps.remoteFiles.confirm.upload', { name: card.name, size, destination });
+      default:
+        return card.entry === 'directory' ?
+            this.i18n.t('apps.remoteFiles.confirm.deleteFolder', { path: card.path, count: card.items })
+          : this.i18n.t('apps.remoteFiles.confirm.deleteFile', { path: card.path, size });
+    }
+  }
+
+  protected irreversible(card: RemoteConfirmation): boolean {
+    return card.operation === 'delete' || (card.operation === 'upload' && card.replace === true);
+  }
+
+  protected openSettings(): void {
+    this.wm.open('settings', { section: 'remote-targets' });
+  }
+
+  /** 整理操作完成后跟着选中新位置（改名、移动）或上级目录（删除），并展开到那里。 */
+  protected follow(key: string): void {
+    this.selectedKey.set(key);
+    this.activeKey.set(key);
+    const slash = key.indexOf('/');
+    const root = key.slice(0, slash);
+    const parts = key
+      .slice(slash + 1)
+      .split('/')
+      .slice(0, -1);
+    this.expanded.update(previous => {
+      const next = new Set(previous).add(`${root}/`);
+      parts.forEach((_, index) => next.add(`${root}/${parts.slice(0, index + 1).join('/')}`));
+      return next;
     });
   }
 

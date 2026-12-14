@@ -44,13 +44,47 @@ interface Pending {
   timer?: ReturnType<typeof setTimeout>;
 }
 
+/** 一次上传的发送状态：网关回 `files_upload_ready` 后按窗口发块，每块的回执推进窗口与进度。 */
+interface Upload {
+  readonly bytes: Uint8Array;
+  sent: number;
+  acked: number;
+}
+
+/** 远程整理的目标：授权目录与相对路径；文件带读到的版本，目录不带。 */
+export type RemoteItem = Pick<RemoteFileEntry, 'root' | 'path' | 'version'>;
+
+/** 上传的落点：授权目录、目标目录（空串为顶层）与文件名；覆盖已有文件时带读到的版本。 */
+export interface RemoteUploadTarget {
+  readonly root: string;
+  readonly destination: string;
+  readonly name: string;
+  readonly replace?: string;
+}
+
+/** 上传块的原始大小：网关入站帧限 32 KiB，base64 之后仍要放得下。 */
+export const UPLOAD_CHUNK = 16 * 1024;
+/** 同时在途的块数：编码后不到网关连接 128 KiB 的发送缓冲上限。 */
+const UPLOAD_WINDOW = 3;
+
+const toBase64 = (bytes: Uint8Array): string => {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+};
+
 const REQUEST_TIMEOUT_MS = 15_000;
 const PAGE = 500;
 const ANSWERS: Readonly<Record<string, string>> = {
   files_index: 'files_index',
   files_stat: 'files_stat',
   files_read: 'files_read',
-  files_copy: 'files_copied'
+  files_copy: 'files_copied',
+  files_mkdir: 'files_done',
+  files_rename: 'files_done',
+  files_move: 'files_done',
+  files_delete: 'files_done',
+  files_upload: 'files_uploaded'
 };
 
 /**
@@ -60,6 +94,7 @@ const ANSWERS: Readonly<Record<string, string>> = {
 export class RemoteFilesSession {
   private connection?: GatewayConnection;
   private readonly pending = new Map<string, Pending>();
+  private readonly uploads = new Map<string, Upload>();
   private syncing?: Promise<void>;
   private again = false;
   private cursor: string | null = null;
@@ -175,6 +210,50 @@ export class RemoteFilesSession {
     return { requestId, done };
   }
 
+  /** 新建文件夹：`parent` 为授权目录内的相对目录（空串为顶层）。 */
+  mkdir(root: string, parent: string, name: string): { requestId: string; done: Promise<string> } {
+    return this.write('files_mkdir', { root, parent, name });
+  }
+
+  rename(item: RemoteItem, name: string): { requestId: string; done: Promise<string> } {
+    return this.write('files_rename', { root: item.root, path: item.path, version: item.version, name });
+  }
+
+  move(item: RemoteItem, destination: string): { requestId: string; done: Promise<string> } {
+    return this.write('files_move', { root: item.root, path: item.path, version: item.version, destination });
+  }
+
+  /** 直接删除（D-35：网关不建回收站），确认卡由网关发出并强调不可逆。 */
+  remove(item: RemoteItem): { requestId: string; done: Promise<string> } {
+    return this.write('files_delete', { root: item.root, path: item.path, version: item.version });
+  }
+
+  /**
+   * 上传本机文件：先把大小与 SHA-256 交给网关协商，确认卡放行后网关要么在授权目录里找到同内容直接复制（`deduped`），
+   * 要么回 `files_upload_ready`，这里再按窗口逐块发送、按回执报进度。
+   */
+  upload(
+    target: RemoteUploadTarget,
+    bytes: Uint8Array,
+    hash: string,
+    progress?: (done: number, total: number) => void
+  ): { requestId: string; done: Promise<{ path: string; deduped: boolean }> } {
+    const requestId = crypto.randomUUID();
+    this.uploads.set(requestId, { bytes, sent: 0, acked: 0 });
+    const done = this.request(
+      'files_upload',
+      { ...target, size: bytes.length, hash },
+      { requestId, progress, timeout: false }
+    )
+      .then(frame => {
+        if (typeof frame['path'] !== 'string' || typeof frame['deduped'] !== 'boolean')
+          throw new RemoteFilesError('corrupt');
+        return { path: frame['path'], deduped: frame['deduped'] };
+      })
+      .finally(() => this.uploads.delete(requestId));
+    return { requestId, done };
+  }
+
   decide(id: string, allow: boolean): void {
     this.confirmations.update(rows => rows.filter(row => row.id !== id));
     this.connection?.send({ kind: 'files_decision', id, allow });
@@ -183,6 +262,32 @@ export class RemoteFilesSession {
   cancel(requestId: string): void {
     this.confirmations.update(rows => rows.filter(row => row.requestId !== requestId));
     this.connection?.send({ kind: 'files_cancel', requestId });
+  }
+
+  /** 写族请求：网关先发确认卡，用户回答后才执行；没有超时，结果或拒绝原因由网关给出。 */
+  private write(kind: string, payload: object): { requestId: string; done: Promise<string> } {
+    const requestId = crypto.randomUUID();
+    const done = this.request(kind, payload, { requestId, timeout: false }).then(frame => {
+      if (typeof frame['path'] !== 'string') throw new RemoteFilesError('corrupt');
+      return frame['path'];
+    });
+    return { requestId, done };
+  }
+
+  /** 在窗口内发上传块；发不出去（缓冲已满或断线）时整个上传失败，由用户重试。 */
+  private pump(requestId: string): void {
+    const upload = this.uploads.get(requestId);
+    if (!upload) return;
+    while (upload.sent < upload.bytes.length && upload.sent - upload.acked < UPLOAD_WINDOW * UPLOAD_CHUNK) {
+      const chunk = upload.bytes.subarray(upload.sent, upload.sent + UPLOAD_CHUNK);
+      if (
+        !this.connection?.send({ kind: 'files_upload_chunk', requestId, offset: upload.sent, data: toBase64(chunk) })
+      ) {
+        this.cancel(requestId);
+        return this.settle(requestId)?.reject(new RemoteFilesError('disconnected'));
+      }
+      upload.sent += chunk.length;
+    }
   }
 
   private async pull(): Promise<void> {
@@ -260,13 +365,27 @@ export class RemoteFilesSession {
         this.pending.get(requestId)?.progress?.(done as number, total as number);
       return;
     }
+    if (frame.kind === 'files_upload_ready' && typeof frame['requestId'] === 'string') {
+      this.pump(frame['requestId']);
+      return;
+    }
+    if (frame.kind === 'files_upload_ack') {
+      const { requestId, written } = frame;
+      const upload = typeof requestId === 'string' ? this.uploads.get(requestId) : undefined;
+      if (!upload || !Number.isSafeInteger(written)) return;
+      upload.acked = Math.max(upload.acked, written as number);
+      this.pending.get(requestId as string)?.progress?.(upload.acked, upload.bytes.length);
+      this.pump(requestId as string);
+      return;
+    }
     if (frame.kind === 'files_error') {
       this.confirmations.update(rows => rows.filter(row => row.requestId !== frame['requestId']));
       this.settle(frame['requestId'])?.reject(new RemoteFilesError(errorCodeOf(frame['error'])));
       return;
     }
-    const entry = Object.values(ANSWERS).includes(frame.kind) ? this.settle(frame['requestId']) : undefined;
-    entry?.resolve(frame);
+    if (!Object.values(ANSWERS).includes(frame.kind)) return;
+    this.confirmations.update(rows => rows.filter(row => row.requestId !== frame['requestId']));
+    this.settle(frame['requestId'])?.resolve(frame);
   }
 
   private stop(status: RemoteFilesStatus): void {

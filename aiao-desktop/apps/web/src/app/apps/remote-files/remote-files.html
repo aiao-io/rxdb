@@ -31,16 +31,22 @@
     <p class="rf-status" [attr.data-status]="status" data-remote-files-status role="status">{{ text }}</p>
   }
   @if (showPairing()) {
-    @if (targets().length) {
+    @if (registered().length) {
       <form class="rf-pair" (submit)="$event.preventDefault(); connect(code)">
         <label>
           {{ i18n.t('apps.remoteFiles.targetLabel') }}
           <select #choice (change)="choose(choice.value)" required tabindex="0">
             <option [selected]="!selectedTarget()" value="">{{ i18n.t('apps.remoteFiles.chooseRemote') }}</option>
-            @for (item of targets(); track item.id) {
-              <option [selected]="selectedTarget() === item.id" [value]="item.id">
-                {{ item.name }} · {{ item.address }}
-              </option>
+            @for (item of registered(); track item.id) {
+              @if (item.capabilities.includes('files')) {
+                <option [selected]="selectedTarget() === item.id" [value]="item.id">
+                  {{ item.name }} · {{ item.address }}
+                </option>
+              } @else {
+                <option [value]="item.id" disabled>
+                  {{ i18n.t('apps.remoteFiles.notAuthorized', { name: item.name + ' · ' + item.address }) }}
+                </option>
+              }
             }
           </select>
         </label>
@@ -62,6 +68,9 @@
     } @else {
       <p class="rf-status">{{ i18n.t('apps.remoteFiles.noTargets') }}</p>
     }
+    <button class="btn" (click)="openSettings()" data-remote-files-settings tabindex="0" type="button">
+      {{ i18n.t('apps.remoteFiles.openSettings') }}
+    </button>
   } @else {
     <div class="rf-pair">
       @if (status === 'disconnected') {
@@ -102,7 +111,12 @@
         data-remote-files-confirm
         tabindex="-1"
       >
-        <p class="rf-card-text" [id]="'rf-card-text-' + card.id">{{ confirmationText(card) }}</p>
+        <p class="rf-card-text" [id]="'rf-card-text-' + card.id">
+          {{ confirmationText(card) }}
+          @if (irreversible(card)) {
+            <strong class="rf-irreversible">{{ i18n.t('apps.remoteFiles.confirm.irreversible') }}</strong>
+          }
+        </p>
         <p class="rf-note">{{ i18n.t('apps.remoteFiles.confirm.timeout') }}</p>
         <div class="rf-card-actions">
           <button class="btn" (click)="decide(card, false)" tabindex="0" type="button">
@@ -219,6 +233,37 @@
             </button>
           </fieldset>
         </form>
+      }
+    } @else if (selectedItem(); as item) {
+      <h2 class="rf-file" data-remote-files-folder>{{ item.path || rootName(item.root) }}</h2>
+      <p class="rf-note">{{ i18n.t('apps.remoteFiles.folderDetails') }}</p>
+    } @else {
+      <p class="rf-empty">{{ i18n.t('apps.remoteFiles.selectFile') }}</p>
+    }
+    @if (organizable() && selectedItem(); as item) {
+      <app-remote-files-organize
+        [connected]="session.connected()"
+        [directories]="folderDirectories()"
+        [item]="item"
+        [rootName]="rootName(item.root)"
+        [session]="session"
+        [transfers]="transfers"
+        (changed)="operation.set($event)"
+        (followRow)="follow($event)"
+      />
+    }
+    @if (operationText(); as text) {
+      <p
+        class="rf-note"
+        [attr.role]="operation()?.state === 'failed' ? 'alert' : 'status'"
+        [class.rf-alert]="operation()?.state === 'failed'"
+        data-remote-files-op
+      >
+        {{ text }}
+      </p>
+    }
+    @if (selected(); as entry) {
+      @if (!noteOf(entry)) {
         <div
           class="rf-preview"
           [attr.aria-busy]="preview()?.loading === true"
@@ -263,8 +308,6 @@
           }
         </div>
       }
-    } @else {
-      <p class="rf-empty">{{ i18n.t('apps.remoteFiles.selectFile') }}</p>
     }
   </section>
 </div>
@@ -283,11 +326,7 @@
           <div class="rf-transfer-head">
             <span class="rf-transfer-name" [id]="'rf-transfer-' + transfer.id">{{ name }}</span>
             <span class="rf-note">
-              {{
-                i18n.t(
-                  transfer.kind === 'download' ? 'apps.remoteFiles.transfer.download' : 'apps.remoteFiles.transfer.copy'
-                )
-              }}
+              {{ i18n.t(`apps.remoteFiles.transfer.${transfer.kind}`) }}
               · {{ transfer.result ?? transfer.destination }}
             </span>
           </div>
@@ -301,7 +340,13 @@
           <p class="rf-transfer-status" [class.rf-alert]="transfer.status === 'failed'">{{ statusOf(transfer) }}</p>
           @if (transfer.zeroTransfer && transfer.status === 'done') {
             <p class="rf-note" data-remote-files-zero-transfer>
-              {{ i18n.t('apps.remoteFiles.transfer.zeroTransfer') }}
+              {{
+                i18n.t(
+                  transfer.kind === 'upload' ?
+                    'apps.remoteFiles.transfer.zeroUpload'
+                  : 'apps.remoteFiles.transfer.zeroTransfer'
+                )
+              }}
             </p>
           }
           <div class="rf-transfer-actions">

@@ -42,14 +42,26 @@ export interface RemoteFileStat {
   readonly hash: string;
 }
 
+/** 经网关确认卡的写操作（D-35：远程写操作全部确认）。 */
+export const REMOTE_OPERATIONS = ['copy', 'mkdir', 'rename', 'move', 'delete', 'upload'] as const;
+export type RemoteOperation = (typeof REMOTE_OPERATIONS)[number];
+
+/**
+ * 网关发来的确认卡。`path` 是被操作的条目；新建与上传时是目标目录（空串为授权目录顶层）。
+ * 其余字段按操作出现：复制、移动带 `destination`，新建、改名、上传带 `name`，删除带 `entry` 与大小或条目数，上传带 `replace`。
+ */
 export interface RemoteConfirmation {
   readonly id: string;
   readonly requestId: string;
-  readonly operation: 'copy';
+  readonly operation: RemoteOperation;
   readonly root: string;
   readonly path: string;
-  readonly destination: string;
-  readonly size: number;
+  readonly destination?: string;
+  readonly name?: string;
+  readonly size?: number;
+  readonly items?: number;
+  readonly entry?: 'file' | 'directory';
+  readonly replace?: boolean;
 }
 
 /** 网关回的结构化原因；桌面只认这些，未知原因按 `unavailable` 处理。 */
@@ -57,6 +69,7 @@ export const REMOTE_FILE_ERRORS = [
   'refused',
   'missing',
   'conflict',
+  'exists',
   'too_large',
   'busy',
   'denied',
@@ -174,11 +187,28 @@ export function readStat(frame: GatewayFrame): RemoteFileStat {
   };
 }
 
+/** 按操作核对确认卡的字段；缺字段或类型不对的卡不显示（对应的请求按超时处理）。 */
 export function readConfirmation(frame: GatewayFrame): RemoteConfirmation | null {
-  const { id, requestId, operation, root, path, destination, size } = frame;
-  if (!text(id, 64) || !text(requestId, 64) || operation !== 'copy') return null;
-  if (!text(root, 16) || !text(path) || typeof destination !== 'string' || !count(size)) return null;
-  return { id, requestId, operation, root, path, destination, size };
+  const { id, requestId, operation, root, path, destination, name, size, items, entry, replace } = frame;
+  if (!text(id, 64) || !text(requestId, 64) || !text(root, 16) || typeof path !== 'string' || path.length > 4096)
+    return null;
+  if (!REMOTE_OPERATIONS.some(known => known === operation)) return null;
+  const base = { id, requestId, operation: operation as RemoteOperation, root, path };
+  switch (operation) {
+    case 'copy':
+      return text(path) && typeof destination === 'string' && count(size) ? { ...base, destination, size } : null;
+    case 'move':
+      return text(path) && typeof destination === 'string' ? { ...base, destination } : null;
+    case 'mkdir':
+    case 'rename':
+      return text(name, 255) && (operation === 'mkdir' || text(path)) ? { ...base, name } : null;
+    case 'upload':
+      return text(name, 255) && count(size) && typeof replace === 'boolean' ? { ...base, name, size, replace } : null;
+    default:
+      if (!text(path)) return null;
+      if (entry === 'file' && count(size)) return { ...base, entry, size };
+      return entry === 'directory' && count(items) ? { ...base, entry, items } : null;
+  }
 }
 
 /** 索引条目的稳定键：同一网关内按授权目录与相对路径唯一。 */

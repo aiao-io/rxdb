@@ -366,7 +366,7 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-35：远程文件管理的协议与授权边界
 
-状态：已接受；阶段 A（本机档）已实现并通过验收，阶段 B 未开始（[ADESK-US-219](stories/application/ADESK-US-219-remote-files.md)）。2026-12-14 用户就[远程文件管理设计](plans/2026-12-09-remote-file-management.md)的 Q1～Q8 拍板，Q8 选了与 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 回显一致的做法，其余为设计稿推荐项：
+状态：已接受；阶段 A（本机档）已实现并通过验收，阶段 B 的功能已实现并通过本机档回归、局域网档待验（[ADESK-US-219](stories/application/ADESK-US-219-remote-files.md)）。2026-12-14 用户就[远程文件管理设计](plans/2026-12-09-remote-file-management.md)的 Q1～Q8 拍板，Q8 选了与 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 回显一致的做法，其余为设计稿推荐项：
 
 - 承载与形态：新建故事 ADESK-US-219，独立内置应用「远程文件」；[ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 只补 `files` 能力声明与登记勾选；Finder 侧栏卷留作候选。
 - 索引同步：网关维护索引快照与单调游标，桌面按游标增量拉取写进本地 RxDB，不在网关内运行 RxDB、不用 RxDB 复制协议；RxDB 网关同步仍随平台 US-712 阶段 B 另立。文件内容按需读取，不随索引同步。

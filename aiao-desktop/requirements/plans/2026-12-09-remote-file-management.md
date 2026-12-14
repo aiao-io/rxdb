@@ -89,6 +89,8 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 | `files_delete` | `{ path, version }`                                                    | 确认卡强调不可逆                                                                                                                              |
 | `files_copy`   | `{ source, destination, version }`                                     | 网关本地复制；大文件推 `files_progress` 帧                                                                                                    |
 
+**实现对照（2026-12-14）**：上传没有单独的 `files_write`，与分块上传合成一个帧族——`files_upload`（带大小、摘要与可选的覆盖版本，先协商、再确认）→ `files_upload_ready` → `files_upload_chunk` / `files_upload_ack` → `files_uploaded { deduped }`；整理操作完成统一回 `files_done`。删除前网关数清条目，子树里有受保护或敏感的名字就拒绝。细节见 [网关说明](../../gateway/README.md#远程文件)。
+
 **确认族**：写族请求到达后，网关发 `files_confirm { id, operation, path, destination?, size? }` 到桌面窗口，用户回答 `files_decision { id, allow, name? }`。超时（60 s，沿用现有口径）视为拒绝。删除与覆盖的确认卡文案单独强调不可逆。
 
 **版本与一致性**：`files_stat { path }` 返回 `{ kind, size, mtime, hash }`；写族均要求携带读到的版本，网关在执行前重新校验，变化即回 `conflict`——与「版本校验后再写」的既有惯例一致，保证断线重试不重放、竞态不覆盖。

@@ -1,11 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { constants, watch } from 'node:fs';
-import { link, lstat, open, opendir, realpath, unlink } from 'node:fs/promises';
-import { basename, isAbsolute, join, sep } from 'node:path';
+import { link, lstat, mkdir, open, opendir, realpath, rename, rm, unlink } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, sep } from 'node:path';
 import { sensitiveFileName } from './workspace-path.mjs';
 
 /** 远程文件（ADESK-US-219）：单次读取的上限，与回显通道的 64 KiB 口径一致。 */
 export const FILES_READ_LIMIT = 64 * 1024;
+
+/** 单个上传文件的上限，与桌面导入、复制到本地的 256 MiB 一致。 */
+export const FILES_UPLOAD_LIMIT = 256 * 1024 * 1024;
+
+/** 上传时按摘要找同内容文件最多核对的候选数（同大小的文件才算候选），免得一次上传把整个授权目录都算一遍摘要。 */
+const DEDUPE_CANDIDATES = 32;
+const HASH = /^[\da-f]{64}$/u;
 
 const PROTECTED = new Set(['.git', '.ssh', '.aws', '.gnupg', '.docker', '.kube', '.azure', '.gcloud', '.netrc']);
 const device = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu;
@@ -341,6 +348,227 @@ export async function filesIndex(
     }
   }
 
+  const relativeOf = (parent, name) => (parent === '' ? name : `${parent}/${name}`);
+  const parentOf = path => path.slice(0, Math.max(0, path.lastIndexOf('/')));
+
+  /** 新名字与浏览范围同一口径：受保护、敏感、临时前缀与带分隔符的名字一律拒绝。 */
+  function newName(name) {
+    if (!browsableName(name)) throw failure('refused');
+    return name;
+  }
+
+  /** 写之前重新核对：文件要普通、没有别的硬链接、版本与桌面读到的一致；目录不带版本；链接与特殊文件不可操作。 */
+  async function existing(rootId, path, version) {
+    const absolute = await resolve(rootId, path);
+    const info = await lstat(absolute);
+    if (info.isDirectory()) return { absolute, info, directory: true };
+    if (!info.isFile() || info.nlink !== 1) throw failure('refused');
+    if (versionOf(info) !== version) throw failure('conflict');
+    return { absolute, info, directory: false };
+  }
+
+  /** 文件夹的子树都在浏览范围内才可操作（删除前先数清楚）：里面藏着受保护或敏感的名字就整个拒绝。 */
+  async function subtree(absolute) {
+    let items = 0;
+    const pending = [absolute];
+    while (pending.length) {
+      for await (const item of await opendir(pending.pop())) {
+        if (!browsableName(item.name)) throw failure('refused');
+        items++;
+        if (item.isDirectory()) pending.push(join(item.parentPath, item.name));
+      }
+    }
+    return items;
+  }
+
+  /** 改名、移动前的核对：条目可操作、文件版本与桌面读到的一致；不展开子树（文件夹里的隐藏内容随文件夹一起走）。 */
+  async function check(rootId, path, version) {
+    const found = await existing(rootId, path, version);
+    return found.directory ? { kind: 'directory' } : { kind: 'file', size: found.info.size };
+  }
+
+  /** 删除确认卡要展示的事实：文件的大小与版本，文件夹里的条目数。 */
+  async function inspect(rootId, path) {
+    const absolute = await resolve(rootId, path);
+    const info = await lstat(absolute);
+    if (info.isDirectory()) return { kind: 'directory', items: await subtree(absolute) };
+    if (!info.isFile() || info.nlink !== 1) throw failure('refused');
+    return { kind: 'file', size: info.size, version: versionOf(info) };
+  }
+
+  /**
+   * 不覆盖地把条目挪到新名字：文件先用硬链接占住新名字再删旧名（新名字已存在时链接失败，绝不覆盖）；
+   * 目录先确认新名字空着再改名。新名字指向同一个节点（大小写不敏感的卷上只改大小写）时直接改名。
+   */
+  async function place(source, target) {
+    const there = await lstat(target).catch(error => {
+      if (error.code === 'ENOENT') return null;
+      throw failure('unavailable');
+    });
+    if (there && there.ino !== source.info.ino) throw failure('exists');
+    if (there || source.directory) await rename(source.absolute, target);
+    else {
+      try {
+        await link(source.absolute, target);
+      } catch (error) {
+        throw failure(error.code === 'EEXIST' ? 'exists' : 'unavailable');
+      }
+      await unlink(source.absolute);
+    }
+    void refresh();
+  }
+
+  async function makeDirectory(rootId, parent, name) {
+    const target = join(await directory(rootId, parent), newName(name));
+    await mkdir(target).catch(error => {
+      throw failure(error.code === 'EEXIST' ? 'exists' : 'unavailable');
+    });
+    void refresh();
+    return { root: rootId, path: relativeOf(parent, name) };
+  }
+
+  async function renameEntry(rootId, path, version, name) {
+    const source = await existing(rootId, path, version);
+    await place(source, join(dirname(source.absolute), newName(name)));
+    return { root: rootId, path: relativeOf(parentOf(path), name) };
+  }
+
+  async function moveEntry(rootId, path, version, destination) {
+    const source = await existing(rootId, path, version);
+    const into = await directory(rootId, destination);
+    if (source.directory && (into === source.absolute || into.startsWith(source.absolute + sep)))
+      throw failure('refused');
+    const name = path.split('/').at(-1);
+    await place(source, join(into, name));
+    return { root: rootId, path: relativeOf(destination, name) };
+  }
+
+  /** 直接删除（D-35：不建回收站）：文件核对版本后删除，文件夹核对子树后整个删除；不跟随链接。 */
+  async function removeEntry(rootId, path, version) {
+    const source = await existing(rootId, path, version);
+    if (source.directory) {
+      await subtree(source.absolute);
+      await rm(source.absolute, { recursive: true });
+    } else await unlink(source.absolute);
+    void refresh();
+    return { root: rootId, path };
+  }
+
+  /** 上传的内容协商：授权目录里同大小、同摘要的普通文件（摘要惰性计算、有缓存）。 */
+  async function sameContent(size, hash) {
+    let checked = 0;
+    for (const entry of entries.values()) {
+      if (entry.kind !== 'file' || entry.linked || entry.size !== size) continue;
+      if (++checked > DEDUPE_CANDIDATES) break;
+      const found = await stat(entry.root, entry.path).catch(() => null);
+      if (found?.hash === hash) return found;
+    }
+    return null;
+  }
+
+  /** 把写好、校验过的临时文件放到目标：新建按 Finder 规则改名、绝不覆盖；覆盖时再核对一次版本后原子替换。 */
+  async function commit({ rootId, temporary, target, destination, name, replace }) {
+    if (replace !== undefined) {
+      const path = relativeOf(destination, name);
+      const current = await existing(rootId, path, replace);
+      if (current.directory) throw failure('refused');
+      await rename(temporary, current.absolute);
+      return path;
+    }
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const chosen = uniqueCopyName(await namesIn(target), name);
+      try {
+        await link(temporary, join(target, chosen));
+        return relativeOf(destination, chosen);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+    }
+    throw failure('conflict');
+  }
+
+  /**
+   * 开始一次上传（本地 → 远程）：先核对目标目录、名字与覆盖版本，再按大小与摘要协商内容。返回的对象按顺序收块（`write`），
+   * `finish` 校验长度与摘要后落盘；协商命中（`source` 非空）时不收块，`finish` 直接从授权目录里的同内容文件复制。
+   * 先写进目标目录里的临时文件，校验通过才放到目标名字上，失败或放弃都删掉临时文件。
+   */
+  async function upload(rootId, destination, name, { size, hash, replace } = {}) {
+    if (!Number.isSafeInteger(size) || size < 0 || typeof hash !== 'string' || !HASH.test(hash))
+      throw failure('invalid');
+    if (replace !== undefined && typeof replace !== 'string') throw failure('invalid');
+    if (size > FILES_UPLOAD_LIMIT) throw failure('too_large');
+    const target = await directory(rootId, destination);
+    newName(name);
+    let mode = 0o644;
+    if (replace !== undefined) {
+      const current = await existing(rootId, relativeOf(destination, name), replace);
+      if (current.directory) throw failure('refused');
+      mode = current.info.mode & 0o777;
+    }
+    const source = await sameContent(size, hash);
+    const temporary = join(target, `${TEMPORARY}${randomUUID()}`);
+    const output = await open(temporary, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600);
+    const digest = createHash('sha256');
+    let written = 0;
+    let closed = false;
+    let ended = false;
+    const close = async () => {
+      if (closed) return;
+      closed = true;
+      await output.close().catch(() => undefined);
+    };
+    const discard = async () => {
+      ended = true;
+      await close();
+      await unlink(temporary).catch(() => undefined);
+    };
+    async function append(bytes) {
+      await output.write(bytes, 0, bytes.length, written);
+      digest.update(bytes);
+      written += bytes.length;
+    }
+    async function copyFrom(found) {
+      const { handle } = await openFile(found.root, found.path, found.version);
+      try {
+        const buffer = Buffer.alloc(COPY_CHUNK);
+        for (;;) {
+          const { bytesRead } = await handle.read(buffer, 0, buffer.length, written);
+          if (!bytesRead) break;
+          await append(buffer.subarray(0, bytesRead));
+        }
+      } finally {
+        await handle.close();
+      }
+    }
+    return {
+      source,
+      get written() {
+        return written;
+      },
+      async write(offset, bytes) {
+        if (ended || source || offset !== written || written + bytes.length > size) throw failure('invalid');
+        await append(bytes);
+      },
+      async finish() {
+        if (ended) throw failure('invalid');
+        ended = true;
+        try {
+          if (source) await copyFrom(source);
+          if (written !== size || digest.digest('hex') !== hash) throw failure('conflict');
+          await output.chmod(mode);
+          await output.sync();
+          await close();
+          const path = await commit({ rootId, temporary, target, destination, name, replace });
+          void refresh();
+          return { root: rootId, path, deduped: source !== null };
+        } finally {
+          await discard();
+        }
+      },
+      abort: discard
+    };
+  }
+
   /**
    * 去抖后重扫，游标比上次通知时前进了就告诉订阅者。不以「这次重扫有没有变化」为准：某个客户端先拉增量
    * （`changes` 会先重扫）时变化已经记进快照，其余客户端仍要收到通知。
@@ -397,6 +625,13 @@ export async function filesIndex(
     read,
     stat,
     copy,
+    check,
+    inspect,
+    mkdir: makeDirectory,
+    rename: renameEntry,
+    move: moveEntry,
+    remove: removeEntry,
+    upload,
     directory,
     subscribe,
     close,

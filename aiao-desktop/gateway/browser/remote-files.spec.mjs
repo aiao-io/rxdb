@@ -35,7 +35,8 @@ const LABELS = {
     target: 'Target',
     code: 'Pairing code',
     connect: 'Connect',
-    tree: 'Remote files'
+    tree: 'Remote files',
+    terminal: 'Terminal'
   },
   'zh-CN': {
     settings: '系统设置',
@@ -51,7 +52,8 @@ const LABELS = {
     target: '目标',
     code: '配对码',
     connect: '连接',
-    tree: '远程文件'
+    tree: '远程文件',
+    terminal: '终端'
   }
 };
 
@@ -77,10 +79,12 @@ async function authorizedFolder(t) {
 }
 
 /**
- * 正式桌面构建 + 回环网关：在「设置」里登记目标（只授 Files），再打开「远程文件」。
- * `gateways` 的每一项是一个独立网关：`files` 为授权目录的索引，没有则网关不开 files 能力。
+ * 正式桌面构建 + 回环网关：在「设置」里登记目标（默认只授 Files），再打开「远程文件」。
+ * `gateways` 的每一项是一个独立网关：`files` 为授权目录的索引，没有则网关不开 files 能力；
+ * `others` 只登记不起网关（`capability` 是登记时勾选的能力）。`routeSockets` 时网关的 WebSocket 经 Playwright 转发，
+ * 测试可以随时掐断（`drop`）来模拟断线。
  */
-async function desktopFixture(t, { locale = 'en-US', gateways }) {
+async function desktopFixture(t, { locale = 'en-US', gateways, others = [], routeSockets = false }) {
   const text = LABELS[locale];
   const desktop = await startDesktopServer();
   t.after(() => desktop.close());
@@ -95,6 +99,18 @@ async function desktopFixture(t, { locale = 'en-US', gateways }) {
   /* axe 的整页分析要在独立的浏览器上下文里开辅助页，所以不用 browser.newPage()。 */
   const context = await browser.newContext({ locale, serviceWorkers: 'block', viewport: { width: 1320, height: 900 } });
   const page = await context.newPage();
+  /* 未捕获的异常与 Angular 错误处理器打出的 ERROR 都算失败；外链被拦下产生的加载失败不算。 */
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && message.text().startsWith('ERROR')) errors.push(message.text());
+  });
+  const routed = [];
+  if (routeSockets)
+    for (const gateway of started.values())
+      await page.routeWebSocket(`${gateway.url.replace(/^http/u, 'ws')}/chat`, socket => {
+        routed.push({ socket, server: socket.connectToServer() });
+      });
   const origins = [desktop.origin, ...[...started.values()].map(gateway => gateway.url)];
   await page.route('**/*', route =>
     origins.includes(new URL(route.request().url()).origin) ? route.continue() : route.abort()
@@ -106,12 +122,16 @@ async function desktopFixture(t, { locale = 'en-US', gateways }) {
   const settings = helpers.win('settings');
   await settings.locator('[data-sec="remote-targets"]').click();
   const pane = settings.getByRole('region', { name: text.region });
-  for (const [name, gateway] of started) {
+  const targets = [
+    ...[...started].map(([name, gateway]) => ({ name, address: gateway.url, capability: text.files })),
+    ...others.map(other => ({ capability: text.terminal, ...other }))
+  ];
+  for (const { name, address, capability } of targets) {
     await pane.getByRole('button', { name: text.add, exact: true }).click();
     await pane.getByLabel(text.name).fill(name);
     await pane.getByLabel(text.system).fill('Linux');
-    await pane.getByLabel(text.address).fill(gateway.url);
-    await pane.getByRole('checkbox', { name: text.files, exact: true }).check();
+    await pane.getByLabel(text.address).fill(address);
+    await pane.getByRole('checkbox', { name: capability, exact: true }).check();
     await pane.getByLabel(text.consent).check();
     await pane.getByRole('button', { name: text.register }).click();
     await expect(pane.locator('[data-target-id]').filter({ hasText: name })).toBeVisible();
@@ -126,7 +146,15 @@ async function desktopFixture(t, { locale = 'en-US', gateways }) {
     helpers,
     window,
     tree,
+    errors,
     gateway: name => started.get(name),
+    /** 掐断所有经 Playwright 转发的网关连接（两端都关），桌面看到的是普通断线。 */
+    drop() {
+      for (const { socket, server } of routed.splice(0)) {
+        server.close();
+        socket.close({ code: 1001, reason: 'dropped by test' });
+      }
+    },
     status: window.locator('[data-remote-files-status]'),
     detail: window.locator('[data-remote-files-detail]'),
     card: window.locator('[data-remote-files-confirm]'),
@@ -332,6 +360,7 @@ test('浏览授权目录、预览、复制到本机与去重、远程复制经�
   await expect(latest).toHaveAttribute('data-status', 'done');
   assert.equal(await readFile(join(root, 'todo.txt'), 'utf8'), 'todo\n');
   await expect(tree).toBeVisible();
+  assert.deepEqual(fixture.errors, []);
 });
 
 test('网关按版本、链接与缺失拒绝时界面给出原因；没有授权目录时显示能力不可用；文案随系统语言', async t => {
@@ -360,6 +389,13 @@ test('网关按版本、链接与缺失拒绝时界面给出原因；没有授�
   await rowAt('docs/guide.md').click();
   await expect(alert).toHaveAttribute('data-error', 'conflict');
   await expect(alert).toHaveText('无法预览：文件已变化，等索引更新后重试');
+  /* AC#13：带着旧版本改名，网关在发确认卡之前就回 conflict，界面提示等索引更新。 */
+  const organize = window.locator('[data-remote-files-organize]');
+  await organize.getByLabel('新名称').fill('guide-2.md');
+  await organize.getByRole('button', { name: '重命名', exact: true }).click();
+  await expect(window.locator('[data-remote-files-op]')).toHaveText('操作失败：文件已变化，等索引更新后重试');
+  await expect(window.locator('[data-remote-files-confirm]')).toHaveCount(0);
+  assert.equal(await exists(join(root, 'docs', 'guide-2.md')), false);
   await rowAt('plain.txt').click();
   await expect(alert).toHaveAttribute('data-error', 'refused');
   await expect(alert).toHaveText('无法预览：网关拒绝了这个路径');
@@ -376,4 +412,148 @@ test('网关按版本、链接与缺失拒绝时界面给出原因；没有授�
   await fixture.connect('空网关');
   await expect(status).toHaveText('这个网关没有开放授权目录，文件管理不可用。');
   await expect(window.locator('[data-remote-files-tree]')).toHaveCount(0);
+  assert.deepEqual(fixture.errors, []);
+});
+
+test('整理与上传都经确认卡：新建、改名、移动、上传与同内容免传、覆盖、删除；断线期间的变化重连后按游标补齐', async t => {
+  const root = await authorizedFolder(t);
+  const files = await filesIndex(await filesRoots([root]), { debounceMs: 100, pollMs: 1_000 });
+  t.after(() => files.close());
+  const fixture = await desktopFixture(t, {
+    gateways: [{ name: 'Files box', files }],
+    others: [{ name: 'Shell only', address: 'https://shell.example.invalid' }],
+    routeSockets: true
+  });
+  const { page, helpers, window, status, detail, card, latest, row, rowAt } = fixture;
+  const rootName = basename(root);
+  const organize = window.locator('[data-remote-files-organize]');
+  const operation = window.locator('[data-remote-files-op]');
+  const panel = page.locator('[data-file-panel]');
+  const pickFromPanel = async name => {
+    await expect(panel).toBeVisible();
+    await panel.locator(`[data-fp-entry][data-name=${JSON.stringify(name)}]`).click();
+    await panel.locator('[data-fp-confirm]').click();
+    await expect(panel).toHaveCount(0);
+  };
+  /** 点文件夹行会切换展开；只在收起时点开。 */
+  const expand = async path => {
+    if ((await rowAt(path).getAttribute('aria-expanded')) === 'false') await rowAt(path).click();
+    await expect(rowAt(path)).toHaveAttribute('aria-expanded', 'true');
+  };
+  const allow = async text => {
+    await expect(card).toBeFocused();
+    await expect(card).toContainText(text);
+    await card.getByRole('button', { name: 'Allow' }).click();
+    await expect(card).toHaveCount(0);
+  };
+
+  /* AC#10：没授权 Files 的目标列出但不可选，并给出去登记的入口。 */
+  const targets = window.getByRole('combobox', { name: 'Target', exact: true });
+  await expect(targets.locator('option[disabled]')).toHaveText(
+    'Shell only · https://shell.example.invalid (no Files access)'
+  );
+  await window.getByRole('button', { name: 'Open Network Settings…' }).click();
+  await expect(helpers.win('settings').getByRole('region', { name: 'Remote targets' })).toBeVisible();
+  await helpers.win('settings').locator('.tl .c').click();
+  await window.dispatchEvent('pointerdown', { button: 0, pointerId: 1, isPrimary: true });
+  await fixture.connect('Files box');
+  await expect(status).toHaveText('Connected. Showing the authorized folders.');
+
+  /* AC#13：新建文件夹、改名、移动，每一步先弹确认卡，完成后选中跟到新位置。 */
+  await row(rootName).click();
+  await organize.getByLabel('New folder name').fill('archive');
+  await organize.getByRole('button', { name: 'New Folder' }).click();
+  await allow(`Create the folder “archive” in “${rootName} (top level)”?`);
+  await expect(operation).toHaveText('Created “archive”.');
+  await expect(rowAt('archive')).toBeVisible();
+  assert.ok((await stat(join(root, 'archive'))).isDirectory());
+
+  await rowAt('report.txt').click();
+  await organize.getByLabel('New name').fill('renamed.txt');
+  await organize.getByRole('button', { name: 'Rename', exact: true }).click();
+  await allow('Rename “report.txt” to “renamed.txt”?');
+  await expect(operation).toHaveText('Renamed to “renamed.txt”.');
+  await expect(detail.locator('h2')).toHaveText('renamed.txt');
+  assert.equal(await readFile(join(root, 'renamed.txt'), 'utf8'), REPORT);
+  await expect(rowAt('renamed.txt')).toBeVisible();
+  await organize.getByLabel('Move to').selectOption('archive');
+  await organize.getByRole('button', { name: 'Move', exact: true }).click();
+  await allow('Move “renamed.txt” to “archive”?');
+  await expect(operation).toHaveText('Moved to “archive/renamed.txt”.');
+  assert.equal(await readFile(join(root, 'archive', 'renamed.txt'), 'utf8'), REPORT);
+
+  /* AC#12：上传本机文件；同内容再上传由网关在授权目录里找到、不传字节；覆盖要带版本并强调不可撤销。 */
+  await rowAt('archive').click();
+  await organize.getByRole('button', { name: 'Upload a File from This Mac…' }).click();
+  await pickFromPanel('prasenx.txt');
+  await allow('Upload “prasenx.txt”');
+  await expect(latest).toContainText('archive/prasenx.txt');
+  await expect(latest).toHaveAttribute('data-status', 'done');
+  await expect(latest.locator('[data-remote-files-zero-transfer]')).toHaveCount(0);
+  const uploaded = await readFile(join(root, 'archive', 'prasenx.txt'));
+  assert.ok(uploaded.length > 0);
+  await rowAt('docs').click();
+  await organize.getByRole('button', { name: 'Upload a File from This Mac…' }).click();
+  await pickFromPanel('prasenx.txt');
+  await allow('Upload “prasenx.txt”');
+  await expect(latest).toContainText('docs/prasenx.txt');
+  await expect(latest.locator('[data-remote-files-zero-transfer]')).toHaveText(
+    'The gateway found the same content in the authorized folders; no bytes were sent.'
+  );
+  assert.deepEqual(await readFile(join(root, 'docs', 'prasenx.txt')), uploaded);
+  await expand('archive');
+  await rowAt('archive/renamed.txt').click();
+  await organize.getByRole('button', { name: 'Replace with a File from This Mac…' }).click();
+  await pickFromPanel('prasenx.txt');
+  await expect(card).toContainText('This can’t be undone.');
+  await allow('Replace “archive/renamed.txt” with the file from this Mac');
+  await expect(latest).toHaveAttribute('data-status', 'done');
+  assert.deepEqual(await readFile(join(root, 'archive', 'renamed.txt')), uploaded);
+
+  /* AC#13：删除文件夹先报条目数与不可撤销，Esc 拒绝不动远程；藏着受保护内容的文件夹在确认前就被网关拒绝。 */
+  await rowAt('archive').click();
+  await organize.getByRole('button', { name: 'Delete…' }).click();
+  await expect(card).toBeFocused();
+  await expect(card).toContainText('Delete the folder “archive” and the 2 items in it?');
+  await expect(card).toContainText('This can’t be undone. The gateway keeps no Trash.');
+  /* 整理面板、删除确认卡与传输列表同屏时扫一次读屏名称与角色。 */
+  const { violations } = await new AxeBuilder({ page }).include('app-remote-files').analyze();
+  assert.deepEqual(
+    violations.flatMap(violation => violation.nodes.map(node => [violation.id, node.target.join(' ')])),
+    []
+  );
+  await page.keyboard.press('Escape');
+  await expect(operation).toHaveText('The operation failed: declined on the confirmation card');
+  assert.ok(await exists(join(root, 'archive', 'prasenx.txt')));
+  await organize.getByRole('button', { name: 'Delete…' }).click();
+  await allow('Delete the folder “archive”');
+  await expect(operation).toHaveText('Deleted “archive”.');
+  assert.equal(await exists(join(root, 'archive')), false);
+  await expect(rowAt('archive')).toHaveCount(0);
+  await mkdir(join(root, 'project', '.git'), { recursive: true });
+  await writeFile(join(root, 'project', 'main.js'), 'code');
+  await expect(rowAt('project')).toBeVisible();
+  await rowAt('project').click();
+  await organize.getByRole('button', { name: 'Delete…' }).click();
+  await expect(operation).toHaveText('The operation failed: the gateway refused this path');
+  await expect(card).toHaveCount(0);
+  assert.ok(await exists(join(root, 'project', '.git')));
+
+  /* AC#11：断线时进行中的请求失败、不重放；断线期间的远程变化在重连后按游标补齐。 */
+  await rowAt('plain.txt').click();
+  await detail.getByRole('button', { name: 'Duplicate' }).click();
+  await expect(card).toBeFocused();
+  fixture.drop();
+  await expect(status).toHaveText('Connection lost. Reconnect to catch up on the changes.');
+  await expect(card).toHaveCount(0);
+  await expect(latest).toHaveAttribute('data-status', 'failed');
+  await expect(latest).toContainText('Failed: the connection was lost');
+  await writeFile(join(root, 'offline.txt'), 'written while disconnected');
+  await rm(join(root, 'plain.txt'));
+  await window.getByRole('button', { name: 'Reconnect', exact: true }).click();
+  await expect(status).toHaveText('Connected. Showing the authorized folders.');
+  await expect(rowAt('offline.txt')).toBeVisible();
+  await expect(rowAt('plain.txt')).toHaveCount(0);
+  assert.equal(await exists(join(root, 'plain 2.txt')), false, 'the dropped copy was not replayed');
+  assert.deepEqual(fixture.errors, []);
 });

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { link, mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { browsableName, filesIndex, filesRoots, uniqueCopyName } from './files-index.mjs';
+import { FILES_UPLOAD_LIMIT, browsableName, filesIndex, filesRoots, uniqueCopyName } from './files-index.mjs';
 
 async function tree(t) {
   const root = await mkdtemp(join(tmpdir(), 'aiao-files-'));
@@ -219,6 +219,139 @@ test('远程内复制按 Finder 规则改名、原子落盘，版本不符或目
   );
   const listing = await index.changes(undefined);
   assert.ok(!listing.upserts.some(entry => entry.path.includes('.aiao-')), 'no temporary file is left behind');
+});
+
+const present = path =>
+  stat(path).then(
+    () => true,
+    () => false
+  );
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+test('新建文件夹、重命名与移动都不覆盖已有条目，名字仍按浏览范围裁决', async t => {
+  const root = await tree(t);
+  const index = await open(t, root);
+  assert.deepEqual(await index.mkdir('r0', 'docs', 'archive'), { root: 'r0', path: 'docs/archive' });
+  assert.ok((await stat(join(root, 'docs/archive'))).isDirectory());
+  await assert.rejects(index.mkdir('r0', 'docs', 'ARCHIVE'), { code: /exists/u });
+  for (const name of ['.git', '.env.prod', 'a/b', '..', '.aiao-copy-x'])
+    await assert.rejects(index.mkdir('r0', 'docs', name), { code: 'refused' }, name);
+  await assert.rejects(index.mkdir('r0', 'docs/readme-link', 'x'), { code: 'refused' });
+
+  const report = await index.stat('r0', 'docs/报告 1.txt');
+  assert.deepEqual(await index.rename('r0', 'docs/报告 1.txt', report.version, 'report.txt'), {
+    root: 'r0',
+    path: 'docs/report.txt'
+  });
+  assert.equal(await readFile(join(root, 'docs/report.txt'), 'utf8'), 'hello');
+  assert.equal(await present(join(root, 'docs/报告 1.txt')), false);
+  const renamed = await index.stat('r0', 'docs/report.txt');
+  await assert.rejects(index.rename('r0', 'docs/report.txt', '1:1', 'other.txt'), { code: 'conflict' });
+  await writeFile(join(root, 'docs/taken.txt'), 'taken');
+  await assert.rejects(index.rename('r0', 'docs/report.txt', renamed.version, 'taken.txt'), { code: 'exists' });
+  assert.equal(await readFile(join(root, 'docs/taken.txt'), 'utf8'), 'taken');
+  await assert.rejects(index.rename('r0', 'docs/report.txt', renamed.version, 'id_rsa'), { code: 'refused' });
+  assert.deepEqual(await index.rename('r0', 'docs/archive', undefined, 'old'), { root: 'r0', path: 'docs/old' });
+
+  assert.deepEqual(await index.move('r0', 'docs/report.txt', renamed.version, 'docs/old'), {
+    root: 'r0',
+    path: 'docs/old/report.txt'
+  });
+  assert.deepEqual(await index.move('r0', 'docs/old', undefined, ''), { root: 'r0', path: 'old' });
+  await assert.rejects(index.move('r0', 'docs', undefined, 'docs/nested'), { code: 'refused' });
+  await writeFile(join(root, 'docs/note.txt'), 'note');
+  await writeFile(join(root, 'note.txt'), 'kept');
+  const note = await index.stat('r0', 'docs/note.txt');
+  await assert.rejects(index.move('r0', 'docs/note.txt', note.version, ''), { code: 'exists' });
+  assert.equal(await readFile(join(root, 'note.txt'), 'utf8'), 'kept');
+  await assert.rejects(index.move('r0', 'docs/readme-link', undefined, ''), { code: 'refused' });
+});
+
+test('删除先核对版本；文件夹里藏着受保护或敏感的名字时整个拒绝', async t => {
+  const root = await tree(t);
+  const index = await open(t, root);
+  const report = await index.stat('r0', 'docs/报告 1.txt');
+  await assert.rejects(index.remove('r0', 'docs/报告 1.txt', '1:1'), { code: 'conflict' });
+  assert.deepEqual(await index.inspect('r0', 'docs/报告 1.txt'), { kind: 'file', size: 5, version: report.version });
+  assert.deepEqual(await index.remove('r0', 'docs/报告 1.txt', report.version), {
+    root: 'r0',
+    path: 'docs/报告 1.txt'
+  });
+  assert.equal(await present(join(root, 'docs/报告 1.txt')), false);
+
+  assert.deepEqual(await index.inspect('r0', 'docs/nested'), { kind: 'directory', items: 1 });
+  await index.remove('r0', 'docs/nested', undefined);
+  assert.equal(await present(join(root, 'docs/nested')), false);
+
+  await mkdir(join(root, 'project/.git'), { recursive: true });
+  await writeFile(join(root, 'project/main.js'), 'code');
+  await assert.rejects(index.inspect('r0', 'project'), { code: 'refused' });
+  await assert.rejects(index.remove('r0', 'project', undefined), { code: 'refused' });
+  assert.ok(await present(join(root, 'project/.git')));
+  await assert.rejects(index.remove('r0', 'docs/readme-link', undefined), { code: 'refused' });
+  assert.ok(await present(join(root, 'README.md')), 'the link target stays');
+});
+
+test('上传先协商内容：授权目录里有同摘要的文件就本地复制，否则逐块写入并校验摘要', async t => {
+  const root = await tree(t);
+  const index = await open(t, root);
+  const hello = Buffer.from('hello');
+  const deduped = await index.upload('r0', 'docs/nested', 'copy.txt', { size: 5, hash: sha256(hello) });
+  assert.equal(deduped.source?.path, 'docs/报告 1.txt');
+  assert.deepEqual(await deduped.finish(), { root: 'r0', path: 'docs/nested/copy.txt', deduped: true });
+  assert.equal(await readFile(join(root, 'docs/nested/copy.txt'), 'utf8'), 'hello');
+
+  const content = Buffer.from('fresh upload content');
+  const fresh = await index.upload('r0', 'docs', 'README.md', { size: content.length, hash: sha256(content) });
+  assert.equal(fresh.source, null);
+  await fresh.write(0, content.subarray(0, 6));
+  await assert.rejects(fresh.write(0, content.subarray(0, 6)), { code: 'invalid' }, 'chunks must be in order');
+  await fresh.write(6, content.subarray(6));
+  assert.deepEqual(await fresh.finish(), { root: 'r0', path: 'docs/README.md', deduped: false });
+  assert.equal(await readFile(join(root, 'docs/README.md'), 'utf8'), 'fresh upload content');
+  await index.refresh();
+  const again = await index.upload('r0', 'docs', 'README.md', { size: content.length, hash: sha256(content) });
+  assert.equal(again.source?.path, 'docs/README.md', 'the file just uploaded is a dedupe source once indexed');
+  assert.equal((await again.finish()).path, 'docs/README 2.md', 'same name keeps both like Finder');
+
+  const wrong = await index.upload('r0', 'docs', 'wrong.txt', { size: 3, hash: sha256(Buffer.from('abc')) });
+  await wrong.write(0, Buffer.from('xyz'));
+  await assert.rejects(wrong.finish(), { code: 'conflict' });
+  assert.equal(await present(join(root, 'docs/wrong.txt')), false);
+  const abandoned = await index.upload('r0', 'docs', 'gone.txt', { size: 3, hash: sha256(Buffer.from('abc')) });
+  await abandoned.abort();
+  assert.ok(!(await readdir(join(root, 'docs'))).some(name => name.startsWith('.aiao-')), 'no temporary file is left');
+
+  for (const [destination, name, options, code] of [
+    ['docs', '.env', { size: 1, hash: sha256(Buffer.from('a')) }, 'refused'],
+    ['..', 'a.txt', { size: 1, hash: sha256(Buffer.from('a')) }, 'refused'],
+    ['docs', 'big.bin', { size: FILES_UPLOAD_LIMIT + 1, hash: sha256(Buffer.from('a')) }, 'too_large'],
+    ['docs', 'bad.txt', { size: 1, hash: 'nope' }, 'invalid']
+  ])
+    await assert.rejects(index.upload('r0', destination, name, options), { code }, name);
+});
+
+test('覆盖上传要带读到的版本：版本对上才原子替换，已变化回 conflict', async t => {
+  const root = await tree(t);
+  const index = await open(t, root);
+  const current = await index.stat('r0', 'README.md');
+  const content = Buffer.from('# replaced\n');
+  await assert.rejects(
+    index.upload('r0', '', 'README.md', { size: content.length, hash: sha256(content), replace: '1:1' }),
+    { code: 'conflict' }
+  );
+  const replace = await index.upload('r0', '', 'README.md', {
+    size: content.length,
+    hash: sha256(content),
+    replace: current.version
+  });
+  await replace.write(0, content);
+  assert.deepEqual(await replace.finish(), { root: 'r0', path: 'README.md', deduped: false });
+  assert.equal(await readFile(join(root, 'README.md'), 'utf8'), '# replaced\n');
+  await assert.rejects(
+    index.upload('r0', 'docs', 'missing.txt', { size: 1, hash: sha256(Buffer.from('a')), replace: '1:1' }),
+    { code: 'missing' }
+  );
 });
 
 test('复制名按大小写不敏感判重，保留扩展名', () => {

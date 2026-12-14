@@ -112,6 +112,12 @@ input {
   overflow-wrap: anywhere;
 }
 
+.rf-irreversible {
+  display: block;
+  margin-top: 4px;
+  color: var(--red);
+}
+
 .rf-card-actions,
 .rf-actions,
 .rf-transfer-actions {

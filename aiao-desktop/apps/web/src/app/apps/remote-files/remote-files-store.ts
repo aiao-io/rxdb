@@ -47,13 +47,16 @@ export type RemoteTransferStatus = 'running' | 'done' | 'failed' | 'cancelled' |
 /** 一次复制或下载任务；进度只在内存，库里只落状态与结果，窗口重开后仍能看到失败原因并重试。 */
 export interface RemoteTransfer {
   readonly id: string;
-  readonly kind: 'download' | 'copy';
+  readonly kind: 'download' | 'copy' | 'upload';
   readonly source: RemoteFileEntry;
   /** 下载为本地 Finder 目录（路径段以 `/` 相连），远程复制为同一授权目录内的相对目录（空串为顶层）。 */
   readonly destination: string;
-  /** 下载落成的文件名与是否覆盖同名文件（保存面板里确认过）；重试沿用。 */
+  /** 下载落成的文件名与是否覆盖同名文件（保存面板里确认过）；上传的远程文件名。重试沿用。 */
   readonly name?: string;
   readonly replace?: boolean;
+  /** 上传的本机来源（Finder 路径段以 `/` 相连）与覆盖时读到的远程版本。 */
+  readonly local?: string;
+  readonly version?: string;
   readonly status: RemoteTransferStatus;
   readonly error: string | null;
   readonly result: string | null;

@@ -45,7 +45,7 @@ capabilities: []
 | 阶段 | 范围                                                                                    | 关闭判据                      | 依赖                | 状态 |
 | ---- | --------------------------------------------------------------------------------------- | ----------------------------- | ------------------- | ---- |
 | A    | 本机档：授权目录与裁决、索引快照与游标增量、浏览预览、远程 → 本地复制与去重、远程内复制 | AC#1～AC#9 通过（本机档）     | ADESK-US-210 阶段 A | ✅   |
-| B    | 局域网档：登记目标接入、断线补齐、上传、重命名/移动/新建/删除、确认卡延迟               | AC#10～AC#14 通过（局域网档） | 阶段 A              | ⬜   |
+| B    | 局域网档：登记目标接入、断线补齐、上传、重命名/移动/新建/删除、确认卡延迟               | AC#10～AC#14 通过（局域网档） | 阶段 A              | ⚠️   |
 
 ## 验收标准
 
@@ -60,10 +60,10 @@ capabilities: []
 | 7   | 请求越界路径、敏感名、链接或特殊文件，或版本已变化的文件 | 读取、预览或复制                     | 网关拒绝并返回结构化原因（refused / missing / conflict），界面显示原因；越界在网关裁决，不依赖界面，用户确认也不放行                                       | ✅   |
 | 8   | 有已索引目录与进行中或失败的任务                         | 关闭并重开窗口，或刷新桌面           | 目录树与任务（含失败原因）仍在；进行中的任务标为中断，可重试，不静默重放                                                                                   | ✅   |
 | 9   | 使用键盘或读屏                                           | 浏览、预览、复制与处理确认卡         | 每一步有键盘等效操作，焦点与读屏名称完整；界面文案随系统语言中英切换                                                                                       | ✅   |
-| 10  | 已登记远程目标并授权 `files` 能力                        | 从目标列表连接                       | 显示目标身份与连接状态；未授权 `files` 的目标显示不可用与登记入口，不伪装为已连接                                                                          | ⬜   |
-| 11  | 浏览中断线、断线期间远程目录变化                         | 重连                                 | 按游标补齐断线期间的变化，不重放；断线时进行中的读写标为失败，不静默重放                                                                                   | ⬜   |
-| 12  | 选中本地 Finder 文件                                     | 上传到远程目录                       | 经确认卡写入远程；同 SHA-256 命中授权目录里的文件时免传内容；覆盖已存在文件需要带读到的版本并确认                                                          | ⬜   |
-| 13  | 选中远程文件或目录                                       | 新建文件夹、重命名、移动或删除       | 全部经确认卡；删除确认卡强调不可逆；版本变化返回 conflict 并提示刷新                                                                                       | ⬜   |
+| 10  | 已登记远程目标并授权 `files` 能力                        | 从目标列表连接                       | 显示目标身份与连接状态；未授权 `files` 的目标显示不可用与登记入口，不伪装为已连接                                                                          | ⚠️   |
+| 11  | 浏览中断线、断线期间远程目录变化                         | 重连                                 | 按游标补齐断线期间的变化，不重放；断线时进行中的读写标为失败，不静默重放                                                                                   | ⚠️   |
+| 12  | 选中本地 Finder 文件                                     | 上传到远程目录                       | 经确认卡写入远程；同 SHA-256 命中授权目录里的文件时免传内容；覆盖已存在文件需要带读到的版本并确认                                                          | ⚠️   |
+| 13  | 选中远程文件或目录                                       | 新建文件夹、重命名、移动或删除       | 全部经确认卡；删除确认卡强调不可逆；版本变化返回 conflict 并提示刷新                                                                                       | ⚠️   |
 | 14  | 同上（局域网档）                                         | 观察文件操作确认卡弹出延迟           | 从网关发出确认请求到确认卡可见：P95 ≤ 300 ms，口径与时钟偏移校准同 [ADESK-US-213](ADESK-US-213-remote-coding-client.md) AC#16；环境为 A/B 两机同局域网     | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -75,6 +75,8 @@ capabilities: []
 - AC#4 的取消：回环上几百 KB 的拉取在能点到「取消」之前就结束，「下一块之前生效的取消」与进度上报由传输单测覆盖，浏览器回归没有单独点取消。
 - AC#9 的读屏：键盘路径、焦点落点、Chromium 无障碍树里的名称与说明、axe 扫描（0 违规）属于自动化检查，不替代人工 VoiceOver 验收（[ADESK-US-108](../desktop/ADESK-US-108-accessibility.md)）。
 
+阶段 B 的功能 2026-12-14 先在本机档实现并通过（AC#10～AC#13 标 ⚠️：关闭判据是局域网档，待按 LAN 套件在 A/B 两机取证；AC#14 的确认卡延迟只能在局域网档测）：同一条浏览器回归的第三个用例覆盖未授权目标的不可选项与登记入口、新建 / 改名 / 移动 / 删除的确认卡（删除写明条目数与不可撤销，藏着受保护内容的文件夹在发卡前被拒绝）、上传与同内容免传、带版本的覆盖、断线时进行中的请求失败且不重放、重连后按游标补齐，连跑 3 轮通过，[证据](../../evidence/2026-12-14/remote-files-stage-b-local-browser.json)。
+
 ## 技术笔记
 
 - 帧前缀 `files_`，与 `shell_` 同构，挂在现有配对 WebSocket 上；桌面按 `ready` 帧报告的 `files` 能力开启通道。索引：`files_index { since }` → `{ cursor, upserts, removals, truncated }`；读：`files_stat`、`files_read`（单次不超过 64 KiB）；写族：`files_copy` 等先发 `files_confirm`，用户以 `files_decision` 回答，超时视为拒绝。
@@ -83,11 +85,13 @@ capabilities: []
 - 网关推送：去抖到期后按「游标比上次推送时前进了没有」决定是否推送 `files_changed`，不看这次重扫有没有新变化——否则某个客户端先拉增量（`changes` 会先重扫）就会吞掉其他客户端的推送（[files-index.spec.mjs](../../../gateway/files-index.spec.mjs) 有回归用例）。
 - 复制到本地：「复制到「下载」」走现有导入路径，重名按 Finder 规则改名；「复制到…」用桌面保存面板选目录与文件名，只有用户在面板里确认覆盖同名文件时才覆盖（与 TextEdit 另存一致），其余同样按规则改名。去重命中时对本地文件重算 SHA-256，与网关摘要一致才复用；本地文件版本戳变了或文件不在了就作废记录、重新拉取。
 - 不可操作的条目（符号链接、特殊文件、多硬链接文件）在树里带说明标签，读屏经 `aria-describedby` 念出；详情里不提供复制入口，网关侧另有同样的裁决。
+- 整理帧（阶段 B）：`files_mkdir { root, parent, name }`、`files_rename { root, path, version?, name }`、`files_move { root, path, version?, destination }`、`files_delete { root, path, version? }` 都先由网关核对（文件带版本，目录不带），再发确认卡，完成回 `files_done { path }`；新名字沿用浏览范围的裁决，移动与改名绝不覆盖已有条目（文件用硬链接占位再删旧名）。删除前网关数清文件夹里的条目，子树里有受保护或敏感的名字（如 `.git`）就整个拒绝，免得用户看不到也删掉；改名与移动不展开子树，隐藏内容随文件夹一起走。
+- 上传（阶段 B）：`files_upload { root, destination, name, size, hash, replace? }` 先在网关核对目标、名字与覆盖版本并按大小 + SHA-256 在授权目录里找同内容文件，再发确认卡；命中时直接本地复制（`deduped`），否则回 `files_upload_ready`，桌面按 16 KiB 一块、最多 3 块在途发 `files_upload_chunk`（入站帧限 32 KiB），网关逐块回 `files_upload_ack`，收满后校验长度与摘要才落盘，完成回 `files_uploaded`。新建按 Finder 规则改名，覆盖时再核对一次版本后原子替换；取消、乱序块、60 秒无块都放弃并删掉临时文件。上传任务与下载、复制一样落库，可重试。
 
 ## 实现文件
 
 - `aiao-desktop/gateway/` — `files` 通道、授权目录与索引游标
-- `aiao-desktop/apps/web/src/app/apps/remote-files/` — 「远程文件」内置应用：会话（`remote-files-session.ts`）、本地库（`remote-files-store.ts`）、传输队列（`remote-transfers.ts`）、目录树与预览（`remote-files-tree.ts`、`remote-files-preview.ts`）、写本地 Finder（`remote-files-disk.ts`）与窗口组件
+- `aiao-desktop/apps/web/src/app/apps/remote-files/` — 「远程文件」内置应用：会话（`remote-files-session.ts`）、本地库（`remote-files-store.ts`）、传输队列（`remote-transfers.ts`）、目录树与预览（`remote-files-tree.ts`、`remote-files-preview.ts`）、写本地 Finder（`remote-files-disk.ts`）、整理面板（`remote-files-organize.ts`）与窗口组件
 - `aiao-desktop/apps/web/src/app/services/` — 网关连接的 `files` 通道（`gateway-connections.ts`）与目标的 `files` 能力（`remote-targets.ts`）
 - `aiao-desktop/apps/web/src/app/i18n/remote-files-catalog.ts` — 中英文案
 - `aiao-desktop/gateway/browser/remote-files.spec.mjs` — 真实网关的浏览器回归

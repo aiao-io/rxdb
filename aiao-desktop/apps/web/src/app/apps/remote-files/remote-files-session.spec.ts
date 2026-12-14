@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { GatewayFrame, GatewayLoss } from '../../services/gateway-connections';
 import type { RemoteTarget } from '../../services/remote-targets';
 import { type RemoteFileEntry, type RemoteIndexPage, RemoteFilesError, entryKey } from './remote-files-protocol';
-import { type RemoteIndexState, type RemoteIndexStore, RemoteFilesSession } from './remote-files-session';
+import { type RemoteIndexState, type RemoteIndexStore, RemoteFilesSession, UPLOAD_CHUNK } from './remote-files-session';
 
 const target: RemoteTarget = {
   id: 'target-1',
@@ -291,6 +291,105 @@ describe('远程文件会话', () => {
     session.close();
     await expect(done).rejects.toEqual(new RemoteFilesError('disconnected'));
     expect(gateway.sent).toContainEqual({ kind: 'files_cancel', requestId });
+  });
+
+  it('整理操作带上读到的版本发给网关，确认卡按操作解析，结果是新路径', async () => {
+    const { session, gateway } = await connected();
+    gateway.receive({ kind: 'ready', files: true });
+    const made = session.mkdir('r0', 'logs', 'archive');
+    expect(gateway.last('files_mkdir')).toMatchObject({
+      requestId: made.requestId,
+      root: 'r0',
+      parent: 'logs',
+      name: 'archive'
+    });
+    gateway.receive({
+      kind: 'files_confirm',
+      id: 'c1',
+      requestId: made.requestId,
+      operation: 'mkdir',
+      root: 'r0',
+      path: 'logs',
+      name: 'archive'
+    });
+    expect(session.confirmations()[0]).toMatchObject({ operation: 'mkdir', path: 'logs', name: 'archive' });
+    gateway.receive({ kind: 'files_done', requestId: made.requestId, path: 'logs/archive' });
+    await expect(made.done).resolves.toBe('logs/archive');
+
+    const renamed = session.rename(file('a.txt'), 'b.txt');
+    expect(gateway.last('files_rename')).toMatchObject({ path: 'a.txt', version: '3:1', name: 'b.txt' });
+    gateway.receive({ kind: 'files_error', requestId: renamed.requestId, error: 'exists' });
+    await expect(renamed.done).rejects.toEqual(new RemoteFilesError('exists'));
+
+    const moved = session.move({ root: 'r0', path: 'docs' }, 'logs');
+    expect(gateway.last('files_move')).toEqual({
+      kind: 'files_move',
+      requestId: moved.requestId,
+      root: 'r0',
+      path: 'docs',
+      destination: 'logs'
+    });
+    const removed = session.remove(file('a.txt'));
+    gateway.receive({
+      kind: 'files_confirm',
+      id: 'c2',
+      requestId: removed.requestId,
+      operation: 'delete',
+      root: 'r0',
+      path: 'a.txt',
+      entry: 'file',
+      size: 3
+    });
+    gateway.receive({
+      kind: 'files_confirm',
+      id: 'c3',
+      requestId: moved.requestId,
+      operation: 'delete',
+      root: 'r0',
+      path: 'docs',
+      entry: 'directory'
+    });
+    expect(session.confirmations().map(card => card.id)).toEqual(['c2']);
+  });
+
+  it('上传按窗口逐块发送、按回执推进与报进度；协商命中时网关不要块，直接给结果', async () => {
+    const { session, gateway } = await connected();
+    gateway.receive({ kind: 'ready', files: true });
+    const bytes = new Uint8Array(UPLOAD_CHUNK * 4 + 5).map((_, index) => index % 251);
+    const progress = vi.fn();
+    const sending = session.upload(
+      { root: 'r0', destination: 'logs', name: 'data.bin' },
+      bytes,
+      'a'.repeat(64),
+      progress
+    );
+    expect(gateway.last('files_upload')).toMatchObject({
+      destination: 'logs',
+      name: 'data.bin',
+      size: bytes.length,
+      hash: 'a'.repeat(64)
+    });
+    gateway.receive({ kind: 'files_upload_ready', requestId: sending.requestId });
+    const chunks = () => gateway.sent.filter(frame => frame.kind === 'files_upload_chunk');
+    expect(chunks().map(frame => frame['offset'])).toEqual([0, UPLOAD_CHUNK, UPLOAD_CHUNK * 2]);
+    gateway.receive({ kind: 'files_upload_ack', requestId: sending.requestId, written: UPLOAD_CHUNK });
+    expect(progress).toHaveBeenLastCalledWith(UPLOAD_CHUNK, bytes.length);
+    expect(chunks()).toHaveLength(4);
+    gateway.receive({ kind: 'files_upload_ack', requestId: sending.requestId, written: UPLOAD_CHUNK * 2 });
+    expect(chunks()).toHaveLength(5);
+    const sent = chunks().map(frame => Uint8Array.from(atob(frame['data'] as string), char => char.charCodeAt(0)));
+    expect(Uint8Array.from(sent.flatMap(chunk => [...chunk]))).toEqual(bytes);
+    gateway.receive({ kind: 'files_uploaded', requestId: sending.requestId, path: 'logs/data.bin', deduped: false });
+    await expect(sending.done).resolves.toEqual({ path: 'logs/data.bin', deduped: false });
+
+    const known = session.upload(
+      { root: 'r0', destination: '', name: 'same.txt', replace: '3:1' },
+      new Uint8Array(3),
+      'b'.repeat(64)
+    );
+    expect(gateway.last('files_upload')).toMatchObject({ replace: '3:1' });
+    gateway.receive({ kind: 'files_uploaded', requestId: known.requestId, path: 'same.txt', deduped: true });
+    await expect(known.done).resolves.toEqual({ path: 'same.txt', deduped: true });
   });
 
   it('不属于挂起请求的确认卡不显示，取消会撤下对应的卡并通知网关', async () => {
